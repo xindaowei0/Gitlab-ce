@@ -26,11 +26,6 @@ type fakeUploadHandler struct {
 	handler func(w http.ResponseWriter, r *http.Request)
 }
 
-const (
-	tokenJSON = `{"Token": "token", "Url": "`
-	urlJSON   = `/url"}`
-)
-
 func (f *fakeUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.request = r
 
@@ -42,7 +37,7 @@ func (f *fakeUploadHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 type errWriter struct{ writes int }
 
 func (w *errWriter) Header() http.Header { return make(http.Header) }
-func (w *errWriter) WriteHeader(_ int)   {}
+func (w *errWriter) WriteHeader(h int)   {}
 
 // First call of Write function succeeds while all the subsequent ones fail
 func (w *errWriter) Write(p []byte) (int, error) {
@@ -110,7 +105,7 @@ func TestInject(t *testing.T) {
 		injector.SetUploadHandler(bodyUploader)
 
 		r := httptest.NewRequest("GET", "/target", nil)
-		sendData := base64.StdEncoding.EncodeToString([]byte(tokenJSON + originResourceServer.URL + urlJSON))
+		sendData := base64.StdEncoding.EncodeToString([]byte(`{"Token": "token", "Url": "` + originResourceServer.URL + `/url"}`))
 
 		injector.Inject(tc.responseWriter, r, sendData)
 
@@ -142,7 +137,7 @@ func TestSuccessfullRequest(t *testing.T) {
 	injector := NewInjector()
 	injector.SetUploadHandler(uploadHandler)
 
-	response := makeRequest(injector, tokenJSON+originResourceServer.URL+urlJSON)
+	response := makeRequest(injector, `{"Token": "token", "Url": "`+originResourceServer.URL+`/url"}`)
 
 	require.Equal(t, "/target/upload", uploadHandler.request.URL.Path)
 	require.Equal(t, int64(6), uploadHandler.request.ContentLength)
@@ -180,35 +175,35 @@ func TestValidUploadConfiguration(t *testing.T) {
 			desc: "with the default values",
 			expectedConfig: uploadConfig{
 				Method: http.MethodPost,
-				URL:    "/target/upload",
+				Url:    "/target/upload",
 			},
 		}, {
-			desc: "with overridden method",
+			desc: "with overriden method",
 			uploadConfig: &uploadConfig{
 				Method: http.MethodPut,
 			},
 			expectedConfig: uploadConfig{
 				Method: http.MethodPut,
-				URL:    "/target/upload",
+				Url:    "/target/upload",
 			},
 		}, {
-			desc: "with overridden url",
+			desc: "with overriden url",
 			uploadConfig: &uploadConfig{
-				URL: "http://test.org/overriden/upload",
+				Url: "http://test.org/overriden/upload",
 			},
 			expectedConfig: uploadConfig{
 				Method: http.MethodPost,
-				URL:    "http://test.org/overriden/upload",
+				Url:    "http://test.org/overriden/upload",
 			},
 		}, {
-			desc: "with overridden headers",
+			desc: "with overriden headers",
 			uploadConfig: &uploadConfig{
 				Headers: map[string][]string{"Private-Token": {"123456789"}},
 			},
 			expectedConfig: uploadConfig{
 				Headers: map[string][]string{"Private-Token": {"123456789"}},
 				Method:  http.MethodPost,
-				URL:     "/target/upload",
+				Url:     "/target/upload",
 			},
 		},
 	}
@@ -217,7 +212,7 @@ func TestValidUploadConfiguration(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			uploadHandler := &fakeUploadHandler{
 				handler: func(w http.ResponseWriter, r *http.Request) {
-					require.Equal(t, tc.expectedConfig.URL, r.URL.String())
+					require.Equal(t, tc.expectedConfig.Url, r.URL.String())
 					require.Equal(t, tc.expectedConfig.Method, r.Method)
 
 					if tc.expectedConfig.Headers != nil {
@@ -242,12 +237,12 @@ func TestValidUploadConfiguration(t *testing.T) {
 				sendData["UploadConfig"] = tc.uploadConfig
 			}
 
-			sendDataJSONString, err := json.Marshal(sendData)
+			sendDataJsonString, err := json.Marshal(sendData)
 			require.NoError(t, err)
 
-			response := makeRequest(injector, string(sendDataJSONString))
+			response := makeRequest(injector, string(sendDataJsonString))
 
-			// checking the response
+			//checking the response
 			require.Equal(t, 200, response.Code)
 			require.Equal(t, string(content), response.Body.String())
 			// checking remote file request
@@ -266,7 +261,7 @@ func TestInvalidUploadConfiguration(t *testing.T) {
 		sendData map[string]interface{}
 	}{
 		{
-			desc: "with an invalid overridden method",
+			desc: "with an invalid overriden method",
 			sendData: mergeMap(baseSendData, map[string]interface{}{
 				"UploadConfig": map[string]string{
 					"Method": "TEAPOT",
@@ -293,10 +288,10 @@ func TestInvalidUploadConfiguration(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-			sendDataJSONString, err := json.Marshal(tc.sendData)
+			sendDataJsonString, err := json.Marshal(tc.sendData)
 			require.NoError(t, err)
 
-			response := makeRequest(NewInjector(), string(sendDataJSONString))
+			response := makeRequest(NewInjector(), string(sendDataJsonString))
 
 			require.Equal(t, 500, response.Code)
 			require.Equal(t, "Internal Server Error\n", response.Body.String())
@@ -312,26 +307,24 @@ func TestTimeoutConfiguration(t *testing.T) {
 
 	injector := NewInjector()
 
-	var oldHTTPClient = httpClient
+	var oldHttpClient = httpClient
 	httpClient = &http.Client{
 		Transport: transport.NewRestrictedTransport(transport.WithResponseHeaderTimeout(10 * time.Millisecond)),
 	}
 
 	t.Cleanup(func() {
-		httpClient = oldHTTPClient
+		httpClient = oldHttpClient
 	})
 
 	sendData := map[string]string{
 		"Url": originResourceServer.URL + "/file",
 	}
 
-	sendDataJSONString, err := json.Marshal(sendData)
+	sendDataJsonString, err := json.Marshal(sendData)
 	require.NoError(t, err)
 
-	response := makeRequest(injector, string(sendDataJSONString))
-	responseResult := response.Result()
-	defer responseResult.Body.Close()
-	require.Equal(t, http.StatusGatewayTimeout, responseResult.StatusCode)
+	response := makeRequest(injector, string(sendDataJsonString))
+	require.Equal(t, http.StatusGatewayTimeout, response.Result().StatusCode)
 }
 
 func mergeMap(from map[string]interface{}, into map[string]interface{}) map[string]interface{} {
@@ -370,7 +363,7 @@ func TestFailedOriginServer(t *testing.T) {
 	injector := NewInjector()
 	injector.SetUploadHandler(uploadHandler)
 
-	response := makeRequest(injector, tokenJSON+originResourceServer.URL+urlJSON)
+	response := makeRequest(injector, `{"Token": "token", "Url": "`+originResourceServer.URL+`/url"}`)
 
 	require.Equal(t, 404, response.Code)
 	require.Equal(t, "Not found", response.Body.String())

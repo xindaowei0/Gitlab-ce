@@ -33,7 +33,7 @@ msgstr ""
 msgid " Please sign in."
 msgstr ""
 
-msgid " This action will also delete:"
+msgid " This action will also remove:"
 msgstr ""
 
 msgid " Try to %{action} this file again."
@@ -4598,10 +4598,10 @@ msgstr ""
 msgid "After you complete your purchase, you should ask %{requester_name} to make another request to add these users."
 msgstr ""
 
-msgid "After you delete a group, you %{strongOpen}cannot%{strongClose} restore it or its components."
+msgid "After you enable the integration, the following protected variables are created for CI/CD use:"
 msgstr ""
 
-msgid "After you enable the integration, the following protected variables are created for CI/CD use:"
+msgid "After you remove a group, you %{strongOpen}cannot%{strongClose} restore it or its components."
 msgstr ""
 
 msgid "After you've reviewed these contribution guidelines, you'll be all set to"
@@ -6725,7 +6725,7 @@ msgstr ""
 msgid "Archiving the project makes it entirely read-only. It is hidden from the dashboard and doesn't display in searches. %{strong_start}The repository cannot be committed to, and no issues, comments, or other entities can be created.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "Are you ABSOLUTELY SURE you wish to delete this group?"
+msgid "Are you ABSOLUTELY SURE you wish to remove this group?"
 msgstr ""
 
 msgid "Are you absolutely sure?"
@@ -6756,9 +6756,6 @@ msgid "Are you sure you want to close this blocked issue?"
 msgstr ""
 
 msgid "Are you sure you want to continue?"
-msgstr ""
-
-msgid "Are you sure you want to delete %{group_name}?"
 msgstr ""
 
 msgid "Are you sure you want to delete %{name}?"
@@ -6827,6 +6824,9 @@ msgid "Are you sure you want to reindex?"
 msgstr ""
 
 msgid "Are you sure you want to remove %{email}?"
+msgstr ""
+
+msgid "Are you sure you want to remove %{group_name}?"
 msgstr ""
 
 msgid "Are you sure you want to remove %{topic_name}?"
@@ -12771,9 +12771,6 @@ msgstr ""
 msgid "Comment/Reply (quoting selected text)"
 msgstr ""
 
-msgid "Commented on %{link_to_project}"
-msgstr ""
-
 msgid "Commenting on files that are only moved or renamed is not supported"
 msgstr ""
 
@@ -13682,9 +13679,6 @@ msgid "Configure with a merge request"
 msgstr ""
 
 msgid "Configure your environments to be deployed to specific geographical regions"
-msgstr ""
-
-msgid "Configuring path_prefix is only allowed when using multiple pages deployments per project, which is disabled for your project."
 msgstr ""
 
 msgid "Confirm"
@@ -17061,9 +17055,6 @@ msgstr ""
 msgid "Delete file"
 msgstr ""
 
-msgid "Delete group"
-msgstr ""
-
 msgid "Delete group immediately?"
 msgstr ""
 
@@ -17195,9 +17186,6 @@ msgstr ""
 msgid "Deleted commits:"
 msgstr ""
 
-msgid "Deleted group can not be restored!"
-msgstr ""
-
 msgid "Deleted projects cannot be restored!"
 msgstr ""
 
@@ -17217,9 +17205,6 @@ msgid "Deleting protected branches is blocked by security policies"
 msgstr ""
 
 msgid "Deleting the project will delete its repository and all related resources, including issues and merge requests."
-msgstr ""
-
-msgid "Deleting this group also deletes all child projects, including archived projects, and their resources."
 msgstr ""
 
 msgid "Deletion pending. This project will be deleted on %{date}. Repository and other project resources are read-only."
@@ -23508,7 +23493,7 @@ msgstr ""
 msgid "Gitea import"
 msgstr ""
 
-msgid "GithubImporter|%{code_start}read:org%{code_end} (optional): Used to import collaborators from GitHub repositories, or if your project has Git LFS files."
+msgid "GithubImporter|%{code_start}read:org%{code_end} (optional): Used to import collaborators from GitHub repositories."
 msgstr ""
 
 msgid "GithubImporter|%{code_start}repo%{code_end}: Used to display a list of your public and private repositories that are available to connect to."
@@ -26652,7 +26637,7 @@ msgstr ""
 msgid "ImportProjects|Select the repositories you want to import"
 msgstr ""
 
-msgid "ImportProjects|The more information you select, the longer it will take to import."
+msgid "ImportProjects|The more information you select, the longer it will take to import"
 msgstr ""
 
 msgid "ImportProjects|The remote data could not be imported."
@@ -26661,7 +26646,7 @@ msgstr ""
 msgid "ImportProjects|The repository could not be created."
 msgstr ""
 
-msgid "ImportProjects|To import collaborators, or if your project has Git LFS files, you must use a classic personal access token with %{codeStart}read:org%{codeEnd} scope. %{linkStart}Learn more%{linkEnd}."
+msgid "ImportProjects|To import collaborators, you must use a classic personal access token with %{codeStart}read:org%{codeEnd} scope. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ImportProjects|Update of imported projects with realtime changes failed"
@@ -33070,9 +33055,6 @@ msgstr ""
 msgid "Model registry"
 msgstr ""
 
-msgid "Model version not found"
-msgstr ""
-
 msgid "Model was successfully deleted"
 msgstr ""
 
@@ -35097,9 +35079,6 @@ msgstr ""
 msgid "ObservabilityLogs|Failed to load logs."
 msgstr ""
 
-msgid "ObservabilityLogs|Failed to load metadata."
-msgstr ""
-
 msgid "ObservabilityLogs|Fingerprint"
 msgstr ""
 
@@ -36375,9 +36354,6 @@ msgstr ""
 msgid "Package type must be Terraform Module"
 msgstr ""
 
-msgid "PackageRegistry|%{count} packages were not published to the registry. Remove these packages and try again."
-msgstr ""
-
 msgid "PackageRegistry|%{name} version %{version} was first created %{datetime}"
 msgstr ""
 
@@ -36418,6 +36394,9 @@ msgid "PackageRegistry|App group: %{group}"
 msgstr ""
 
 msgid "PackageRegistry|App name: %{name}"
+msgstr ""
+
+msgid "PackageRegistry|Are you sure you want to delete the package protection rule?"
 msgstr ""
 
 msgid "PackageRegistry|Author email: %{authorEmail}"
@@ -36537,16 +36516,13 @@ msgstr ""
 msgid "PackageRegistry|Delete package asset"
 msgstr ""
 
-msgid "PackageRegistry|Delete package protection rule"
-msgstr ""
-
-msgid "PackageRegistry|Delete package protection rule?"
-msgstr ""
-
 msgid "PackageRegistry|Delete package version"
 msgstr ""
 
 msgid "PackageRegistry|Delete packages"
+msgstr ""
+
+msgid "PackageRegistry|Delete rule"
 msgstr ""
 
 msgid "PackageRegistry|Delete selected"
@@ -36821,9 +36797,6 @@ msgstr ""
 msgid "PackageRegistry|Show Yarn commands"
 msgstr ""
 
-msgid "PackageRegistry|Show packages with errors"
-msgstr ""
-
 msgid "PackageRegistry|Skip metadata URL validation for the NuGet package"
 msgstr ""
 
@@ -36887,9 +36860,6 @@ msgstr ""
 msgid "PackageRegistry|There was a timeout and the package was not published. Delete this package and try again."
 msgstr ""
 
-msgid "PackageRegistry|There was an error publishing %{count} packages"
-msgstr ""
-
 msgid "PackageRegistry|There was an error publishing a %{packageName} package"
 msgstr ""
 
@@ -36908,7 +36878,7 @@ msgstr ""
 msgid "PackageRegistry|Unable to load package"
 msgstr ""
 
-msgid "PackageRegistry|Users with at least the Developer role for this project will be able to publish, edit, and delete packages with this package name."
+msgid "PackageRegistry|Users with at least the Developer role for this project will be able to publish, edit, and delete packages."
 msgstr ""
 
 msgid "PackageRegistry|Validate these URLs manually to ensure malicious packages are not uploaded to the NuGet package registry. Selecting and clearing the checkbox might lead to invalid records in the package registry that you cannot update."
@@ -36936,9 +36906,6 @@ msgid "PackageRegistry|You are about to delete %{filename}. This is a destructiv
 msgstr ""
 
 msgid "PackageRegistry|You are about to delete %{name}, are you sure?"
-msgstr ""
-
-msgid "PackageRegistry|You are about to delete the package protection rule for %{packageNamePattern}."
 msgstr ""
 
 msgid "PackageRegistry|You are about to delete version %{version} of %{name}. Are you sure?"
@@ -37220,7 +37187,7 @@ msgstr ""
 msgid "Percentage"
 msgstr ""
 
-msgid "Perform advanced options such as changing path, transferring, exporting, or deleting the group."
+msgid "Perform advanced options such as changing path, transferring, exporting, or removing the group."
 msgstr ""
 
 msgid "Perform code reviews and enhance collaboration with merge requests."
@@ -37337,7 +37304,7 @@ msgstr ""
 msgid "Permalink"
 msgstr ""
 
-msgid "Permanently delete group"
+msgid "Permanently remove group"
 msgstr ""
 
 msgid "Permissions"
@@ -42885,6 +42852,9 @@ msgstr ""
 msgid "Remove from epic"
 msgstr ""
 
+msgid "Remove group"
+msgstr ""
+
 msgid "Remove header logo"
 msgstr ""
 
@@ -42999,6 +42969,9 @@ msgstr ""
 msgid "Removed an issue from an epic."
 msgstr ""
 
+msgid "Removed group can not be restored!"
+msgstr ""
+
 msgid "Removed link with %{issue_ref}."
 msgstr ""
 
@@ -43066,6 +43039,9 @@ msgid "Removes time estimate."
 msgstr ""
 
 msgid "Removing the bypass will cause the merge request to be blocked if any reviews have requested changes."
+msgstr ""
+
+msgid "Removing this group also removes all child projects, including archived projects, and their resources."
 msgstr ""
 
 msgid "Rename file"
@@ -43819,7 +43795,7 @@ msgstr ""
 msgid "Restoring projects"
 msgstr ""
 
-msgid "Restoring the group will prevent the group, its subgroups and projects from being deleted on this date."
+msgid "Restoring the group will prevent the group, its subgroups and projects from being removed on this date."
 msgstr ""
 
 msgid "Restoring the project will prevent the project from being removed on this date and restore people's ability to make changes to it."
@@ -50294,6 +50270,9 @@ msgstr ""
 msgid "Step 4."
 msgstr ""
 
+msgid "Still loading..."
+msgstr ""
+
 msgid "Stop Terminal"
 msgstr ""
 
@@ -51842,7 +51821,7 @@ msgstr ""
 msgid "The content of this page is not encoded in UTF-8. Edits can only be made via the Git repository."
 msgstr ""
 
-msgid "The contents of this group, its subgroups and projects will be permanently deleted after %{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered."
+msgid "The contents of this group, its subgroups and projects will be permanently removed after %{deletion_adjourned_period} days on %{date}. After this point, your data cannot be recovered."
 msgstr ""
 
 msgid "The current epic"
@@ -52980,7 +52959,7 @@ msgstr ""
 msgid "This group does not have any group runners yet."
 msgstr ""
 
-msgid "This group has been scheduled for permanent deletion on %{date}"
+msgid "This group has been scheduled for permanent removal on %{date}"
 msgstr ""
 
 msgid "This group has no active access tokens."
@@ -59238,9 +59217,6 @@ msgid_plural "You are about to clear %{count} images from the cache. Once you co
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "You are about to delete the group %{group_name}."
-msgstr ""
-
 msgid "You are about to delete this forked project containing:"
 msgstr ""
 
@@ -59248,6 +59224,9 @@ msgid "You are about to delete this project containing:"
 msgstr ""
 
 msgid "You are about to incur additional charges"
+msgstr ""
+
+msgid "You are about to remove the group %{group_name}."
 msgstr ""
 
 msgid "You are about to transfer %{codeStart}%{groupName}%{codeEnd} to another namespace. This action changes the %{projectLinkStart}project's path%{projectLinkEnd} and can lead to %{documentationLinkStart}data loss%{documentationLinkEnd}."
@@ -61015,6 +60994,9 @@ msgid "comment"
 msgstr ""
 
 msgid "commented"
+msgstr ""
+
+msgid "commented on %{link_to_project}"
 msgstr ""
 
 msgid "commit"

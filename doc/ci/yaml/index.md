@@ -140,8 +140,6 @@ In this example:
 **Additional details**:
 
 - Control inheritance of default keywords in jobs with [`inherit:default`](#inheritdefault).
-- Global defaults are not passed to [downstream pipelines](../pipelines/downstream_pipelines.md),
-  which run independently of the upstream pipeline that triggered the downstream pipeline.
 
 ### `include`
 
@@ -2385,7 +2383,7 @@ for inclusion in URLs. If the `deploy as review app` job runs in a branch named
 `pow`, this environment would be accessible with a URL like `https://review-pow.example.com/`.
 
 The common use case is to create dynamic environments for branches and use them
-as review apps. You can see an example that uses review apps at
+as Review Apps. You can see an example that uses Review Apps at
 <https://gitlab.com/gitlab-examples/review-apps-nginx/>.
 
 ### `extends`

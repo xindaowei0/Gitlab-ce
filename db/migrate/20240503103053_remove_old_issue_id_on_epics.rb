@@ -12,11 +12,9 @@ class RemoveOldIssueIdOnEpics < Gitlab::Database::Migration[2.2]
   def up
     remove_foreign_key_if_exists(
       :epics,
-      :issues,
       column: :issue_id,
       on_delete: :nullify,
-      name: OLD_FK_NAME,
-      reverse_lock_order: true
+      name: OLD_FK_NAME
     )
   end
 
@@ -27,8 +25,7 @@ class RemoveOldIssueIdOnEpics < Gitlab::Database::Migration[2.2]
       :issues,
       column: :issue_id,
       on_delete: :nullify,
-      name: OLD_FK_NAME,
-      reverse_lock_order: true
+      name: OLD_FK_NAME
     )
   end
 end
