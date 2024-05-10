@@ -79,7 +79,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-py-6">
+  <div class="gl-py-6 gl-w-6!">
     <h1 class="gl-mt-0 gl-font-size-h-display">{{ $options.i18n.pageTitle }}</h1>
     <p>
       <gl-sprintf :message="$options.i18n.pageDescription">
