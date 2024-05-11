@@ -336,8 +336,6 @@ $language-filter-max-height: 20rem;
   .line_holder {
     pre {
       padding: 0; // This overrides the existing style that will add space between each line.
-      border-radius: 0;
-
       .line {
         word-break: break-word;
         white-space: break-spaces;
@@ -375,18 +373,6 @@ $language-filter-max-height: 20rem;
 
       .line-numbers {
         min-width: 4rem;
-      }
-    }
-
-    &:last-of-type {
-      border-radius: 0 0 $border-radius-default-inner $border-radius-default-inner;
-
-      pre {
-        border-bottom-right-radius: $border-radius-default-inner;
-      }
-
-      .diff-line-num:first-of-type {
-        border-bottom-left-radius: $border-radius-default-inner;
       }
     }
   }

@@ -25,7 +25,7 @@ RSpec.describe Integrations::Discord, feature_category: :integrations do
   describe 'validations' do
     let_it_be(:project) { create(:project) }
 
-    subject(:discord_integration) { integration }
+    subject { integration }
 
     describe 'only allows one channel on events' do
       context 'when given more than one channel' do
@@ -53,10 +53,8 @@ RSpec.describe Integrations::Discord, feature_category: :integrations do
       Gitlab::DataBuilder::Push.build_sample(project, user)
     end
 
-    subject(:discord_integration) { described_class.new }
-
     before do
-      allow(discord_integration).to receive_messages(
+      allow(subject).to receive_messages(
         project: project,
         project_id: project.id,
         webhook: webhook_url
@@ -73,7 +71,7 @@ RSpec.describe Integrations::Discord, feature_category: :integrations do
       end
 
       freeze_time do
-        discord_integration.execute(sample_data)
+        subject.execute(sample_data)
 
         expect(builder.to_json_hash[:embeds].first).to include(
           description: start_with("#{user.name} pushed to branch [master](http://localhost/#{project.namespace.path}/#{project.path}/-/commits/master) of"),
@@ -87,53 +85,13 @@ RSpec.describe Integrations::Discord, feature_category: :integrations do
       end
     end
 
-    context 'when description references attachments' do
-      let(:builder) { Discordrb::Webhooks::Builder.new }
-      let(:attachments) { ": foo\n - bar" }
-
-      before do
-        allow_next_instance_of(Discordrb::Webhooks::Client) do |client|
-          allow(client).to receive(:execute).and_yield(builder)
-        end
-
-        allow_next_instance_of(Integrations::ChatMessage::PushMessage) do |message|
-          allow(message).to receive(:pretext).and_return('pretext')
-          allow(message).to receive(:attachments).and_return(attachments)
-        end
-      end
-
-      it 'updates attachment format' do
-        freeze_time do
-          discord_integration.execute(sample_data)
-
-          expect(builder.to_json_hash[:embeds].first)
-            .to include(description: "pretext\n foo - bar\n")
-        end
-      end
-
-      context 'when description is large' do
-        let(:attachments) { "#{': -' * 20_000}: foo\n - bar" }
-
-        it 'updates attachment format' do
-          Timeout.timeout(1) do
-            freeze_time do
-              discord_integration.execute(sample_data)
-
-              expect(builder.to_json_hash[:embeds].first)
-                .to include(description: "pretext\n#{' -:' * 20_000} foo - bar\n")
-            end
-          end
-        end
-      end
-    end
-
     context 'DNS rebind to local address' do
       before do
         stub_dns(webhook_url, ip_address: '192.168.2.120')
       end
 
       it 'does not allow DNS rebinding' do
-        expect { discord_integration.execute(sample_data) }.to raise_error(ArgumentError, /is blocked/)
+        expect { subject.execute(sample_data) }.to raise_error(ArgumentError, /is blocked/)
       end
     end
 
@@ -143,8 +101,8 @@ RSpec.describe Integrations::Discord, feature_category: :integrations do
       end
 
       it 'logs an error and returns false' do
-        expect(discord_integration).to receive(:log_error).with('400 Bad Request')
-        expect(discord_integration.execute(sample_data)).to be(false)
+        expect(subject).to receive(:log_error).with('400 Bad Request')
+        expect(subject.execute(sample_data)).to be(false)
       end
     end
   end

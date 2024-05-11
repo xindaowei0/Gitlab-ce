@@ -20,8 +20,12 @@ module Resolvers
 
     def resolve_groups(**args)
       GroupsFinder
-        .new(context[:current_user], args)
+        .new(context[:current_user], finder_params(args))
         .execute
+    end
+
+    def finder_params(args)
+      args
     end
   end
 end

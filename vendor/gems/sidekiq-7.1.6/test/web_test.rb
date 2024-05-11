@@ -127,12 +127,9 @@ describe Sidekiq::Web do
   end
 
   it "can display queues" do
-    Time.stub(:now, Time.now) do
-      assert Sidekiq::Client.push("queue" => :foo, "class" => WebJob, "args" => [1, 3])
+    assert Sidekiq::Client.push("queue" => :foo, "class" => WebJob, "args" => [1, 3])
 
-      get "/queues"
-    end
-
+    get "/queues"
     assert_equal 200, last_response.status
     assert_match(/foo/, last_response.body)
     refute_match(/HardJob/, last_response.body)

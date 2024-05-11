@@ -1,9 +1,11 @@
 mutation integrationExclusionCreate($input: IntegrationExclusionCreateInput!) {
   integrationExclusionCreate(input: $input) {
     exclusions {
-      project {
-        id
-        name
+      nodes {
+        project {
+          id
+          name
+        }
       }
     }
     errors

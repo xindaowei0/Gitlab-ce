@@ -24,8 +24,7 @@ module Projects
           container_scanning_for_registry_enabled: container_scanning_for_registry_enabled,
           pre_receive_secret_detection_available:
             Gitlab::CurrentSettings.current_application_settings.pre_receive_secret_detection_enabled,
-          pre_receive_secret_detection_enabled: pre_receive_secret_detection_enabled,
-          user_is_project_admin: user_is_project_admin?
+          pre_receive_secret_detection_enabled: pre_receive_secret_detection_enabled
         }
       end
 
@@ -40,12 +39,8 @@ module Projects
 
       def can_enable_auto_devops?
         feature_available?(:builds, current_user) &&
-          user_is_project_admin? &&
+          can?(current_user, :admin_project, self) &&
           !archived?
-      end
-
-      def user_is_project_admin?
-        can?(current_user, :admin_project, self)
       end
 
       def gitlab_ci_history_path
@@ -63,14 +58,6 @@ module Projects
         # These scans are "fake" (non job) entries. Add them manually.
         scans << scan(:corpus_management, configured: true)
         scans << scan(:dast_profiles, configured: true)
-
-        # Add pre-receive before secret detection
-        if dedicated_instance? || pre_receive_secret_detection_feature_flag_enabled?
-          secret_detection_index = scans.index { |scan| scan[:type] == :secret_detection } || -1
-          scans.insert(secret_detection_index, scan(:pre_receive_secret_detection, configured: true))
-        end
-
-        scans
       end
 
       def latest_pipeline_path
@@ -95,18 +82,14 @@ module Projects
       end
 
       def scan_types
-        ::Security::SecurityJobsFinder.allowed_job_types + ::Security::LicenseComplianceJobsFinder.allowed_job_types
-      end
+        job_types = ::Security::SecurityJobsFinder.allowed_job_types +
+          ::Security::LicenseComplianceJobsFinder.allowed_job_types
 
-      def dedicated_instance?
-        ::Gitlab::CurrentSettings.gitlab_dedicated_instance?
-      end
+        unless Feature.enabled?(:pre_receive_secret_detection_beta_release)
+          job_types.delete(:pre_receive_secret_detection)
+        end
 
-      def pre_receive_secret_detection_feature_flag_enabled?
-        return false unless project.licensed_feature_available?(:pre_receive_secret_detection)
-
-        Feature.enabled?(:pre_receive_secret_detection_beta_release) && Feature.enabled?(
-          :pre_receive_secret_detection_push_check, project)
+        job_types
       end
 
       def project_settings

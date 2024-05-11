@@ -1,9 +1,8 @@
 import Vue from 'vue';
-import { GlBreadcrumb, GlToast } from '@gitlab/ui';
+import { GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import createDefaultClient from '~/lib/graphql';
-import { staticBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
 import {
@@ -79,28 +78,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
   return { showTrialStatusWidget: false };
 };
 
-const getDuoProdTrialStatusWidgetData = (sidebarData) => {
-  if (sidebarData.duo_pro_trial_status_widget_data_attrs) {
-    const {
-      containerId,
-      trialDaysUsed,
-      trialDuration,
-      percentageComplete,
-      widgetUrl,
-    } = convertObjectPropsToCamelCase(sidebarData.duo_pro_trial_status_widget_data_attrs);
-
-    return {
-      showDuoProTrialStatusWidget: true,
-      containerId,
-      trialDaysUsed: Number(trialDaysUsed),
-      trialDuration: Number(trialDuration),
-      percentageComplete: Number(percentageComplete),
-      widgetUrl,
-    };
-  }
-  return { showDuoProTrialStatusWidget: false };
-};
-
 export const initSuperSidebar = () => {
   const el = document.querySelector('.js-super-sidebar');
 
@@ -137,7 +114,6 @@ export const initSuperSidebar = () => {
       rootPath,
       isImpersonating,
       ...getTrialStatusWidgetData(sidebarData),
-      ...getDuoProdTrialStatusWidgetData(sidebarData),
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
@@ -191,21 +167,3 @@ export const initSuperSidebarToggle = () => {
     },
   });
 };
-
-export function initPageBreadcrumbs() {
-  const el = document.querySelector('#js-vue-page-breadcrumbs');
-  if (!el) return false;
-  const { breadcrumbsJson } = el.dataset;
-
-  staticBreadcrumbs.items = JSON.parse(breadcrumbsJson);
-
-  return new Vue({
-    el,
-    render(h) {
-      return h(GlBreadcrumb, {
-        props: staticBreadcrumbs,
-        attrs: { 'data-testid': 'breadcrumb-links' },
-      });
-    },
-  });
-}

@@ -53,15 +53,9 @@ module Gitlab
     private
 
     def sanitize_per_page(per_page)
-      limit = begin
-        Integer(per_page)
-      rescue ArgumentError, TypeError
-        nil
-      end
+      return @options[:default_per_page] unless per_page && per_page > 0
 
-      return @options[:default_per_page] unless limit && limit > 0
-
-      [@options[:max_per_page], limit].min
+      [@options[:max_per_page], per_page].min
     end
 
     def sanitize_page(page)

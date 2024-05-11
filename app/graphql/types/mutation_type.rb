@@ -63,8 +63,6 @@ module Types
     mount_mutation Mutations::IncidentManagement::TimelineEvent::Update
     mount_mutation Mutations::IncidentManagement::TimelineEvent::Destroy
     mount_mutation Mutations::IncidentManagement::TimelineEventTag::Create
-    mount_mutation Mutations::Integrations::Exclusions::Create, alpha: { milestone: '17.0' }
-    mount_mutation Mutations::Integrations::Exclusions::Delete, alpha: { milestone: '17.0' }
     mount_mutation Mutations::Issues::Create
     mount_mutation Mutations::Issues::SetAssignees
     mount_mutation Mutations::Issues::SetCrmContacts
@@ -173,7 +171,6 @@ module Types
     mount_mutation Mutations::Ci::PipelineTrigger::Update, alpha: { milestone: '16.3' }
     mount_mutation Mutations::Ci::ProjectCiCdSettingsUpdate
     mount_mutation Mutations::Ci::Runner::BulkDelete, alpha: { milestone: '15.3' }
-    mount_mutation Mutations::Ci::Runner::Cache::Clear
     mount_mutation Mutations::Ci::Runner::Create, alpha: { milestone: '15.10' }
     mount_mutation Mutations::Ci::Runner::Delete
     mount_mutation Mutations::Ci::Runner::Update
@@ -210,7 +207,6 @@ module Types
     mount_mutation Mutations::Admin::AbuseReportLabels::Create, alpha: { milestone: '16.4' }
     mount_mutation Mutations::Ml::Models::Create, alpha: { milestone: '16.8' }
     mount_mutation Mutations::Ml::Models::Destroy, alpha: { milestone: '16.10' }
-    mount_mutation Mutations::Ml::ModelVersions::Delete, alpha: { milestone: '17.0' }
     mount_mutation Mutations::BranchRules::Delete, alpha: { milestone: '16.9' }
   end
 end

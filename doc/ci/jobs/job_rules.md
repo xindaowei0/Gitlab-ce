@@ -397,8 +397,8 @@ You can check if a variable is defined but empty. For example:
 - `if: $VARIABLE == ""`
 - `if: $VARIABLE != ""`
 
-You can check if a variable is both defined and not empty by using just the variable name in
-the expression. For example:
+You can check for the existence of a variable by using just the variable name in
+the expression. The variable must not be empty. For example:
 
 - `if: $VARIABLE`
 
@@ -460,25 +460,6 @@ regex-job2:
   script: echo "This job will not run, because 'fghi' does not match the /^ab.*/ pattern."
   rules:
     - if: '$teststring =~ $pattern'
-```
-
-Variables in a regular expression are **not resolved**. For example:
-
-```yaml
-variables:
-  string1: 'regex-job1'
-  string2: 'regex-job2'
-  pattern: '/$string2/'
-
-regex-job1:
-  script: echo "This job will NOT run, because the 'string1' variable inside the regex pattern is not resolved."
-  rules:
-    - if: '$CI_JOB_NAME =~ /$string1/'
-
-regex-job2:
-  script: echo "This job will NOT run, because the 'string2' variable inside the 'pattern' variable is not resolved."
-  rules:
-    - if: '$CI_JOB_NAME =~ $pattern'
 ```
 
 ### Join variable expressions together

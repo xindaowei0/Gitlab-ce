@@ -83,14 +83,13 @@ module MarkupHelper
     render_links(text)
   end
 
-  def markdown(text, context = {}, postprocess = {})
+  def markdown(text, context = {})
     return '' unless text.present?
 
     context[:project] ||= @project
     context[:group] ||= @group
 
-    html = Markup::RenderingService.new(text, context: context,
-      postprocess_context: postprocess_context.merge!(postprocess)).execute
+    html = Markup::RenderingService.new(text, context: context, postprocess_context: postprocess_context).execute
 
     Hamlit::RailsHelpers.preserve(html)
   end

@@ -55,6 +55,7 @@ export default {
   inject: ['isGroupPage'],
   data() {
     return {
+      filters: [],
       sorting: {
         orderBy: LIST_KEY_CREATED_AT,
         sort: 'desc',
@@ -104,7 +105,7 @@ export default {
           if (filter.type === TOKEN_TYPE_STATUS) {
             return {
               ...acc,
-              packageStatus: filter.value.data.toUpperCase(),
+              packageStatus: filter.value.data,
             };
           }
 

@@ -12,11 +12,10 @@ query getWorkItems(
   $beforeCursor: String
   $firstPageSize: Int
   $lastPageSize: Int
-  $types: [IssueType!] = null
 ) {
   group(fullPath: $fullPath) {
     id
-    workItemStateCounts(sort: $sort, state: $state, types: $types) {
+    workItemStateCounts(sort: $sort, state: $state, types: EPIC) {
       all
       closed
       opened
@@ -27,11 +26,11 @@ query getWorkItems(
       state: $state
       authorUsername: $authorUsername
       in: $in
+      types: EPIC
       after: $afterCursor
       before: $beforeCursor
       first: $firstPageSize
       last: $lastPageSize
-      types: $types
     ) {
       pageInfo {
         ...PageInfo

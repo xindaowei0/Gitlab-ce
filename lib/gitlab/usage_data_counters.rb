@@ -9,7 +9,9 @@ module Gitlab
       DiffsCounter,
       KubernetesAgentCounter,
       NoteCounter,
+      SearchCounter,
       WebIdeCounter,
+      SnippetCounter,
       SourceCodeCounter,
       MergeRequestWidgetExtensionCounter
     ].freeze

@@ -139,7 +139,7 @@ export default {
         mutation: deleteExclusion,
         variables: {
           input: {
-            projectIds: [exclusionToRemove.id],
+            projectId: exclusionToRemove.id,
             integrationName: BEYOND_IDENTITY_INTEGRATION_NAME,
           },
         },
