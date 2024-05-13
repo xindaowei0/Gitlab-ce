@@ -2,7 +2,7 @@
 
 module Ci
   class RunnerManagerPolicy < BasePolicy
-    condition(:can_read_runner) do
+    condition(:can_read_runner, scope: :subject) do
       can?(:read_runner, @subject.runner)
     end
 

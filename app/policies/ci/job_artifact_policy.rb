@@ -16,7 +16,7 @@ module Ci
       can?(:read_build, @subject.job.project)
     end
 
-    condition(:has_access_to_project) do
+    condition(:has_access_to_project, scope: :subject) do
       can?(:developer_access, @subject.job.project)
     end
 

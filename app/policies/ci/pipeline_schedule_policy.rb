@@ -19,7 +19,7 @@ module Ci
       ref_protected?(@user, @subject.project, is_tag, ref_name)
     end
 
-    condition(:owner_of_schedule) do
+    condition(:owner_of_schedule, scope: :user) do
       pipeline_schedule.owned_by?(@user)
     end
 

@@ -16,7 +16,7 @@ module Ci
       end
     end
 
-    condition(:unprotected_ref) do
+    condition(:unprotected_ref, scope: :subject) do
       if @subject.tag?
         !ProtectedTag.protected?(@subject.project, @subject.ref)
       else
@@ -64,7 +64,7 @@ module Ci
       can?(:update_build, @subject.project)
     end
 
-    condition(:project_developer) do
+    condition(:project_developer, scope: :subject) do
       can?(:developer_access, @subject.project)
     end
 

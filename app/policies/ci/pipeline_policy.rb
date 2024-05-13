@@ -18,11 +18,11 @@ module Ci
       @subject.triggered_by?(@user)
     end
 
-    condition(:project_allows_read_dependency) do
+    condition(:project_allows_read_dependency, scope: :subject) do
       can?(:read_dependency, @subject.project)
     end
 
-    condition(:project_allows_read_build) do
+    condition(:project_allows_read_build, scope: :subject) do
       can?(:read_build, @subject.project)
     end
 
