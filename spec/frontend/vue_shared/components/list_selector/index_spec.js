@@ -33,6 +33,7 @@ describe('List Selector spec', () => {
   const USERS_MOCK_PROPS = {
     projectPath: 'some/project/path',
     groupPath: 'some/group/path',
+    usersQueryOptions: { active: true },
     type: 'users',
   };
 
@@ -70,7 +71,7 @@ describe('List Selector spec', () => {
   const findIcon = () => wrapper.findComponent(GlIcon);
   const findAllListBoxComponents = () => wrapper.findAllComponents(GlCollapsibleListbox);
   const findSearchResultsDropdown = () => findAllListBoxComponents().at(0);
-  const findNamespaceDropdown = () => findAllListBoxComponents().at(1);
+  const findNamespaceDropdown = () => wrapper.findByTestId('namespace-dropdown');
   const findSearchBox = () => wrapper.findComponent(GlSearchBoxByType);
   const findAllUserComponents = () => wrapper.findAllComponents(UserItem);
   const findAllGroupComponents = () => wrapper.findAllComponents(GroupItem);
@@ -123,9 +124,9 @@ describe('List Selector spec', () => {
     });
 
     describe.each`
-      dropdownItemValue | apiMethod         | apiParams                                          | searchResponse
-      ${'false'}        | ${'groupMembers'} | ${[USERS_MOCK_PROPS.groupPath, { query: search }]} | ${USERS_RESPONSE_MOCK}
-      ${'true'}         | ${'projectUsers'} | ${[USERS_MOCK_PROPS.projectPath, search]}          | ${USERS_RESPONSE_MOCK}
+      dropdownItemValue | apiMethod         | apiParams                                                   | searchResponse
+      ${'false'}        | ${'groupMembers'} | ${[USERS_MOCK_PROPS.groupPath, { query: search }]}          | ${USERS_RESPONSE_MOCK}
+      ${'true'}         | ${'projectUsers'} | ${[USERS_MOCK_PROPS.projectPath, search, { active: true }]} | ${USERS_RESPONSE_MOCK}
     `(
       'searching based on namespace dropdown selection',
       ({ dropdownItemValue, apiMethod, apiParams, searchResponse }) => {
@@ -173,6 +174,14 @@ describe('List Selector spec', () => {
       },
     );
 
+    describe('namespace dropdown rendering', () => {
+      beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, isProjectOnlyNamespace: true }));
+
+      it('does not render namespace dropdown with isProjectOnlyNamespace prop', () => {
+        expect(findNamespaceDropdown().exists()).toBe(false);
+      });
+    });
+
     describe('selected items', () => {
       const selectedUser = { username: 'root' };
       const selectedItems = [selectedUser];
@@ -195,7 +204,7 @@ describe('List Selector spec', () => {
         const username = 'root';
         findAllUserComponents().at(0).vm.$emit('delete', username);
 
-        expect(wrapper.emitted('delete')).toEqual([[username]]);
+        expect(wrapper.emitted('delete')).toEqual([[0]]);
       });
     });
   });
@@ -276,7 +285,7 @@ describe('List Selector spec', () => {
         const name = 'Flightjs';
         findAllGroupComponents().at(0).vm.$emit('delete', name);
 
-        expect(wrapper.emitted('delete')).toEqual([[name]]);
+        expect(wrapper.emitted('delete')).toEqual([[0]]);
       });
     });
   });
@@ -315,7 +324,7 @@ describe('List Selector spec', () => {
         const id = '123';
         findAllDeployKeyComponents().at(0).vm.$emit('delete', id);
 
-        expect(wrapper.emitted('delete')).toEqual([[id]]);
+        expect(wrapper.emitted('delete')).toEqual([[-1]]);
       });
 
       // TODO - add a test for the select event once we have API integration
@@ -385,7 +394,7 @@ describe('List Selector spec', () => {
         const name = 'Flightjs';
         findAllGroupComponents().at(0).vm.$emit('delete', name);
 
-        expect(wrapper.emitted('delete')).toEqual([[name]]);
+        expect(wrapper.emitted('delete')).toEqual([[0]]);
       });
     });
   });

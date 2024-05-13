@@ -48,6 +48,16 @@ export default {
       required: false,
       default: false,
     },
+    usersQueryOptions: {
+      type: Object,
+      required: false,
+      default: () => ({}),
+    },
+    isProjectOnlyNamespace: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -61,6 +71,9 @@ export default {
   computed: {
     config() {
       return CONFIG[this.type];
+    },
+    showNamespaceDropdown() {
+      return this.config.showNamespaceDropdown && !this.isProjectOnlyNamespace;
     },
     namespaceDropdownText() {
       return parseBoolean(this.isProjectNamespace)
@@ -110,7 +123,7 @@ export default {
     async fetchUsersBySearchTerm(search) {
       let users = [];
       if (parseBoolean(this.isProjectNamespace)) {
-        users = await Api.projectUsers(this.projectPath, search);
+        users = await Api.projectUsers(this.projectPath, search, this.usersQueryOptions);
       } else {
         const groupMembers = await Api.groupMembers(this.groupPath, { query: search });
         users = groupMembers?.data || [];
@@ -156,7 +169,8 @@ export default {
       this.$refs.results.close();
     },
     handleDeleteItem(key) {
-      this.$emit('delete', key);
+      const index = this.selectedItems.findIndex((item) => item[this.config.filterKey] === key);
+      this.$emit('delete', index);
     },
     handleSelectNamespace() {
       this.items = [];
@@ -210,10 +224,11 @@ export default {
       </gl-collapsible-listbox>
 
       <gl-collapsible-listbox
-        v-if="config.showNamespaceDropdown"
+        v-if="showNamespaceDropdown"
         v-model="isProjectNamespace"
         :toggle-text="namespaceDropdownText"
         :items="$options.namespaceOptions"
+        data-testid="namespace-dropdown"
         @select="handleSelectNamespace"
       />
     </div>

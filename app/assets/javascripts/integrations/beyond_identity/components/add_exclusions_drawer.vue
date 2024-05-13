@@ -39,8 +39,7 @@ export default {
     handleSelectExclusion(exclusion) {
       this.exclusions.push({ ...exclusion });
     },
-    handleRemoveExclusion(id) {
-      const exclusionIndex = this.exclusions.findIndex((exclusion) => exclusion.id === id);
+    handleRemoveExclusion(exclusionIndex) {
       this.exclusions.splice(exclusionIndex, 1);
     },
     async handleAddExclusions() {
