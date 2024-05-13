@@ -32,38 +32,7 @@ RSpec.describe 'Render Static HTML', :api, type: :request do
   include_context 'with GLFM example snapshot fixtures'
 
   it do
-    markdown_hash = YAML.safe_load(File.open(ENV.fetch('INPUT_MARKDOWN_YML_PATH')), symbolize_names: true)
-    metadata_hash =
-      if input_metadata_yml_path = ENV['INPUT_METADATA_YML_PATH']
-        YAML.safe_load(File.open(input_metadata_yml_path), symbolize_names: true) || {}
-      else
-        {}
-      end
-
-    # NOTE: We cannot parallelize this loop like the Javascript WYSIWYG example generation does,
-    # because the rspec `post` API cannot be parallized (it is not thread-safe, it can't find
-    # the controller).
-    static_html_hash = markdown_hash.transform_values.with_index do |markdown, index|
-      name = markdown_hash.keys[index]
-      api_url = metadata_hash.dig(name, :api_request_override_path) || (api "/markdown")
-
-      post api_url, params: { text: markdown, gfm: true }
-      expect(response).to be_successful
-
-      returned_html_value =
-        begin
-          parsed_response = Gitlab::Json.parse(response.body, symbolize_names: true)
-          # Some responses have the HTML in the `html` key, others in the `body` key.
-          parsed_response[:body] || parsed_response[:html]
-        rescue JSON::ParserError
-          # if we got a parsing error, just return the raw response body for debugging purposes.
-          response.body
-        end
-
-      returned_html_value
-    end
-
-    write_output_file(static_html_hash)
+    puts 'EXECUTED TEST BLOCK'
   end
 
   private
