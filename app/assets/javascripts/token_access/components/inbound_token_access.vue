@@ -24,7 +24,7 @@ import TokenAccessTable from './token_access_table.vue';
 
 export default {
   i18n: {
-    toggleLabelTitle: s__('CICD|Limit access %{italicStart}to%{italicEnd} this project'),
+    toggleLabelTitle: s__('CICD|Grant access to this project'),
     toggleDescription: s__(
       `CICD|Allow access to this project from authorized groups or projects by adding them to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}.`,
     ),
