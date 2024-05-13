@@ -105,7 +105,7 @@ fi
 
 # Do not use dashes (-) in filenames, use underscores (_) instead.
 # Number of filenames with dashes as of 2024-03-29
-FILE_NUMBER_DASHES=73
+FILE_NUMBER_DASHES=72
 FILE_FIND_DASHES=$(find doc -type f -name "*-*.md" | wc -l)
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Checking for filenames containing dashes...${COLOR_RESET}\n"
