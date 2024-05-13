@@ -65,7 +65,7 @@ export default {
 </script>
 
 <template>
-  <small class="edited-text js-issue-widgets">
+  <small class="gl-text-secondary gl-display-inline-block gl-font-sm js-issue-widgets">
     <template v-if="taskStatus">
       <template v-if="showCheck">&check;</template>
       {{ taskStatus }}
