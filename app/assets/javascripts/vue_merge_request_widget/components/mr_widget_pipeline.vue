@@ -195,7 +195,7 @@ export default {
     </template>
     <template v-else-if="hasPipeline">
       <ci-icon :status="status" class="gl-align-self-start gl-mt-2 gl-mr-3" />
-      <div class="ci-widget-container d-flex">
+      <div class="ci-widget-container gl-display-flex">
         <div class="ci-widget-content">
           <div class="media-body">
             <div

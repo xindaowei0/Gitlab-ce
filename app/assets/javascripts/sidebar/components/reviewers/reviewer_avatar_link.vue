@@ -55,7 +55,7 @@ export default {
     data-placement="left"
     class="gl-display-inline-block js-user-link"
   >
-    <!-- use d-flex so that slot can be appropriately styled -->
+    <!-- use gl-display-flex so that slot can be appropriately styled -->
     <span class="gl-display-flex">
       <reviewer-avatar :user="user" :img-size="24" :issuable-type="issuableType" />
       <slot :user="user"></slot>

@@ -63,7 +63,7 @@ export default {
 </script>
 
 <template>
-  <div class="d-flex gl-flex-direction-column">
+  <div class="gl-display-flex gl-flex-direction-column">
     <gl-form-group>
       <div class="gl-display-flex gl-align-items-center">
         <h4 class="gl-pr-3 gl-m-0">{{ s__('ClusterIntegration|GitLab Integration') }}</h4>

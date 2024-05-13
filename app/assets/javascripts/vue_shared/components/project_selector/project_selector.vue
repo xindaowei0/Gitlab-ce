@@ -103,7 +103,7 @@ export default {
       data-testid="project-search-field"
       @input="onInput"
     />
-    <div class="d-flex flex-column">
+    <div class="gl-display-flex flex-column">
       <gl-loading-icon v-if="showLoadingIndicator" size="sm" class="py-2 px-4" />
       <gl-infinite-scroll
         :max-list-height="maxListHeight"

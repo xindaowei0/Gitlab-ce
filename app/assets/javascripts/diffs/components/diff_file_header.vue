@@ -381,7 +381,7 @@ export default {
 
     <div
       v-if="!diffFile.submodule && addMergeRequestButtons"
-      class="file-actions d-flex gl-align-items-center gl-ml-auto gl-align-self-start"
+      class="file-actions gl-display-flex gl-align-items-center gl-ml-auto gl-align-self-start"
     >
       <diff-stats
         :diff-file="diffFile"

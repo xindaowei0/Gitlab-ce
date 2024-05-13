@@ -72,7 +72,7 @@ export default {
       :show-label="showLabel"
       :icon-classes="showLabel ? 'mr-2' : ''"
       :label="__('Upload file')"
-      class="d-flex"
+      class="gl-display-flex"
       icon="upload"
       @click="startFileUpload"
     />

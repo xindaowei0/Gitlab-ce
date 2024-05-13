@@ -72,7 +72,7 @@ export default {
       />
       <gl-icon name="search" class="gl-ml-5 gl-mt-1 input-icon" />
     </label>
-    <div class="dropdown-content ide-merge-requests-dropdown-content d-flex">
+    <div class="dropdown-content ide-merge-requests-dropdown-content gl-display-flex">
       <gl-loading-icon
         v-if="isLoading"
         size="lg"
@@ -86,7 +86,7 @@ export default {
         </template>
         <li
           v-else
-          class="ide-search-list-empty d-flex gl-align-items-center justify-content-center"
+          class="ide-search-list-empty gl-display-flex gl-align-items-center justify-content-center"
         >
           <template v-if="hasNoSearchResults">
             {{ __('No branches found') }}

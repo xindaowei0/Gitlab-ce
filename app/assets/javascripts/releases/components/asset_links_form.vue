@@ -100,7 +100,7 @@ export default {
 </script>
 
 <template>
-  <div class="d-flex flex-column release-assets-links-form">
+  <div class="gl-display-flex flex-column release-assets-links-form">
     <h2 class="text-4">{{ __('Release assets') }}</h2>
     <p class="m-0">
       <gl-sprintf
@@ -224,7 +224,7 @@ export default {
           :title="__('Remove asset link')"
           @click="onRemoveClicked(link.id)"
         >
-          <div class="d-flex">
+          <div class="gl-display-flex">
             <gl-icon class="mr-1 mr-sm-0" :size="16" name="remove" />
             <span class="d-inline d-sm-none">{{ __('Remove asset link') }}</span>
           </div>

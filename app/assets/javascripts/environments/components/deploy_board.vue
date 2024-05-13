@@ -174,7 +174,7 @@ export default {
               </gl-tooltip>
             </div>
 
-            <div class="deploy-board-instances-container d-flex flex-wrap flex-row">
+            <div class="deploy-board-instances-container gl-display-flex flex-wrap flex-row">
               <template v-for="(instance, i) in deployBoardData.instances">
                 <instance-component
                   :key="i"
@@ -220,7 +220,7 @@ export default {
         <section v-safe-html="deployBoardSvg" class="deploy-board-empty-state-svg"></section>
 
         <section class="deploy-board-empty-state-text">
-          <span class="deploy-board-empty-state-title d-flex">{{
+          <span class="deploy-board-empty-state-title gl-display-flex">{{
             __('Kubernetes deployment not found')
           }}</span>
           <span>

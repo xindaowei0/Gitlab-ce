@@ -40,8 +40,8 @@ export default {
 </script>
 
 <template>
-  <a :href="mergeRequestHref" class="btn-link d-flex gl-align-items-center">
-    <span class="d-flex gl-mr-3 ide-search-list-current-icon">
+  <a :href="mergeRequestHref" class="btn-link gl-display-flex gl-align-items-center">
+    <span class="gl-display-flex gl-mr-3 ide-search-list-current-icon">
       <gl-icon v-if="isActive" :size="16" name="mobile-issue-close" />
     </span>
     <span>
