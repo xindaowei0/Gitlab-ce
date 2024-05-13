@@ -103,7 +103,7 @@ export default {
           :size="16"
           css-classes="mr-0 float-none"
           tooltip-placement="bottom"
-          class="d-inline-block"
+          class="gl-inline-block"
         >
           <span class="bold d-block">{{ __('Author') }}</span> {{ suggestion.author.name }}
           <span class="text-tertiary">@{{ suggestion.author.username }}</span>

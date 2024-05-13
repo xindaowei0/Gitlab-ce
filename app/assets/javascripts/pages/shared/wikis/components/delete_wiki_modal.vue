@@ -86,7 +86,7 @@ export default {
 </script>
 
 <template>
-  <div class="d-inline-block">
+  <div class="gl-inline-block">
     <gl-button
       v-gl-modal="$options.modal.modalId"
       category="secondary"
