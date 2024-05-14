@@ -3812,9 +3812,6 @@ msgstr ""
 msgid "AdminSettings|Maximum number of DAG dependencies that a job can have"
 msgstr ""
 
-msgid "AdminSettings|Maximum number of Instance-level CI/CD variables that can be defined"
-msgstr ""
-
 msgid "AdminSettings|Maximum number of custom domains per project"
 msgstr ""
 
@@ -3936,9 +3933,6 @@ msgid "AdminSettings|Setting must be greater than 0."
 msgstr ""
 
 msgid "AdminSettings|Show a redirect page that warns you about user-generated content in GitLab Pages."
-msgstr ""
-
-msgid "AdminSettings|Silent exports by admins %{silent_admin_exports_link_start}%{icon}%{silent_admin_exports_link_end}"
 msgstr ""
 
 msgid "AdminSettings|Size and domain settings for Pages static sites."
@@ -16048,6 +16042,9 @@ msgstr ""
 msgid "DORA4Metrics|Days for an open incident"
 msgstr ""
 
+msgid "DORA4Metrics|Days from merge to deploy"
+msgstr ""
+
 msgid "DORA4Metrics|Deployment frequency"
 msgstr ""
 
@@ -16225,9 +16222,6 @@ msgid "DORA4Metrics|This is a lower-bound approximation. Your group has too many
 msgstr ""
 
 msgid "DORA4Metrics|This visualization is not supported for project namespaces."
-msgstr ""
-
-msgid "DORA4Metrics|Time from merge to deploy"
 msgstr ""
 
 msgid "DORA4Metrics|Time to restore service"
@@ -19135,6 +19129,21 @@ msgid "DuoChat|Use AI to answer questions about things like:"
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
+msgstr ""
+
+msgid "DuoProTrialAlert|Dismiss Code Suggestions banner"
+msgstr ""
+
+msgid "DuoProTrialAlert|Learn more about GitLab Duo Pro"
+msgstr ""
+
+msgid "DuoProTrialAlert|Start trial now"
+msgstr ""
+
+msgid "DuoProTrialAlert|Try GitLab Duo Pro for free"
+msgstr ""
+
+msgid "DuoProTrialAlert|You can now try GitLab Duo Pro for free for 30 days, no credit card required. Code Suggestions, GitLab Duo Chat (Beta), and other AI features are part of the GitLab Duo Pro add-on, which is designed to help give you a productivity boost across the software development life cycle."
 msgstr ""
 
 msgid "DuoProTrial|Activate my trial"
@@ -25890,7 +25899,7 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-msgid "Hook execution failed. %{error}"
+msgid "Hook execution failed. Ensure the group has a project with commits."
 msgstr ""
 
 msgid "Horizontal rule"
@@ -31885,9 +31894,6 @@ msgid "Members|Search invited"
 msgstr ""
 
 msgid "Members|User created"
-msgstr ""
-
-msgid "Members|You can no longer accept access requests because you've reached the %{limit} user limit."
 msgstr ""
 
 msgid "Members|You cannot remove yourself from a personal project."
@@ -39863,9 +39869,6 @@ msgstr ""
 msgid "Profiles|Type your %{confirmationValue} to confirm:"
 msgstr ""
 
-msgid "Profiles|Unverified secondary email addresses are automatically deleted after three days"
-msgstr ""
-
 msgid "Profiles|Update profile settings"
 msgstr ""
 
@@ -43608,7 +43611,7 @@ msgstr ""
 msgid "Requests"
 msgstr ""
 
-msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more%{docs_link_end}."
+msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more.%{docs_link_end}"
 msgstr ""
 
 msgid "Requests per period"

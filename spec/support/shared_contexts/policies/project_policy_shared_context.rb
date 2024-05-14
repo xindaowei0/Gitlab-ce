@@ -66,11 +66,11 @@ RSpec.shared_context 'ProjectPolicy context' do
   let(:base_maintainer_permissions) do
     %i[
       add_cluster admin_build admin_commit_status admin_container_image
-      admin_cicd_variables admin_deployment admin_environment admin_note admin_pipeline
-      admin_project admin_project_member admin_push_rules admin_snippet admin_terraform_state
-      admin_wiki create_deploy_token destroy_deploy_token manage_deploy_tokens
+      admin_deployment admin_environment admin_note admin_pipeline
+      admin_project admin_project_member admin_snippet admin_terraform_state
+      admin_wiki create_deploy_token destroy_deploy_token
       push_to_delete_protected_branch read_deploy_token update_snippet
-      destroy_upload admin_member_access_request rename_project manage_merge_request_settings
+      destroy_upload admin_member_access_request rename_project
     ]
   end
 
