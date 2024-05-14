@@ -94,4 +94,26 @@ RSpec.describe InviteMembersHelper do
       end
     end
   end
+
+  describe '#invite_accepted_notice' do
+    let_it_be(:role) { nil }
+    let_it_be(:group) { create(:group, name: 'My group') }
+    let(:member) { build(:group_member, :guest, group: group, member_role: role) }
+
+    context 'with a default role' do
+      it 'returns a string for default roles' do
+        expect(helper.invite_accepted_notice(member))
+          .to eq('You have been granted access to the My group group with the following role: Guest.')
+      end
+    end
+
+    context 'with a custom role' do
+      let_it_be(:role) { create(:member_role, :guest, namespace: group, read_code: true, name: 'My custom role') }
+
+      it 'returns a string for default roles' do
+        expect(helper.invite_accepted_notice(member))
+          .to eq('You have been granted access to the My group group with the following role: My custom role.')
+      end
+    end
+  end
 end
