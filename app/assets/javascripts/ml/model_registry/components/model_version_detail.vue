@@ -2,6 +2,7 @@
 import { convertCandidateFromGraphql } from '~/ml/model_registry/utils';
 import * as i18n from '../translations';
 import CandidateDetail from './candidate_detail.vue';
+import ImportArtifactZone from './import_artifact_zone.vue';
 
 export default {
   name: 'ModelVersionDetail',
@@ -9,8 +10,9 @@ export default {
     PackageFiles: () =>
       import('~/packages_and_registries/package_registry/components/details/package_files.vue'),
     CandidateDetail,
+    ImportArtifactZone,
   },
-  inject: ['projectPath'],
+  inject: ['projectPath', 'importPath', 'canWriteModelRegistry'],
   props: {
     modelVersion: {
       type: Object,
@@ -26,6 +28,14 @@ export default {
     },
     packageId() {
       return this.modelVersion.packageId;
+    },
+    showImportArtifactZone() {
+      return this.canWriteModelRegistry && this.importPath;
+    },
+  },
+  methods: {
+    refresh() {
+      this.$refs.packageFilesId.refreshPackageFiles();
     },
   },
   i18n,
@@ -45,10 +55,12 @@ export default {
 
     <template v-if="modelVersion.packageId">
       <package-files
+        ref="packageFilesId"
         :package-id="packageId"
         :project-path="projectPath"
         :package-type="packageType"
       />
+      <import-artifact-zone v-if="showImportArtifactZone" :path="importPath" @change="refresh" />
     </template>
 
     <div class="gl-mt-5">

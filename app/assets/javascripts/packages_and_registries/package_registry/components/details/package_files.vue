@@ -323,6 +323,9 @@ export default {
         focusable.focus();
       }
     },
+    refreshPackageFiles() {
+      this.$apollo.getClient().refetchQueries({ include: [getPackageFilesQuery] });
+    },
   },
   i18n: {
     deleteFile: s__('PackageRegistry|Delete asset'),

@@ -17,6 +17,8 @@ export default {
   provide() {
     return {
       projectPath: this.projectPath,
+      importPath: this.importPath,
+      canWriteModelRegistry: this.canWriteModelRegistry,
     };
   },
   props: {
@@ -38,6 +40,14 @@ export default {
     },
     projectPath: {
       type: String,
+      required: true,
+    },
+    importPath: {
+      type: String,
+      required: true,
+    },
+    canWriteModelRegistry: {
+      type: Boolean,
       required: true,
     },
   },
