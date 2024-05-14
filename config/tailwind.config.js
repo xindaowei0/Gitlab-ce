@@ -164,6 +164,21 @@ module.exports = {
         stroke: 'stroke',
         'stroke-opacity': 'stroke-opacity',
       },
+      transitionTimingFunction: {
+        DEFAULT: 'ease',
+      },
+      transitionDuration: {
+        DEFAULT: '200ms',
+        slow: '400ms',
+        medium: '200ms',
+        fast: '100ms',
+      },
+      transitionDelay: {
+        DEFAULT: 0,
+        slow: '400ms',
+        medium: '200ms',
+        fast: '100ms',
+      },
     },
   },
   plugins: [
