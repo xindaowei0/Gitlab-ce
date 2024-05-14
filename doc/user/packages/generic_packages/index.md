@@ -121,7 +121,6 @@ API or the UI.
 #### Do not allow duplicate Generic packages
 
 > - Required role [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/350682) from Developer to Maintainer in GitLab 15.0.
-> - Required role [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/370471) from Maintainer to Owner in GitLab 17.0.
 
 To prevent users from publishing duplicate generic packages, you can use the [GraphQL API](../../../api/graphql/reference/index.md#packagesettings)
 or the UI.
@@ -236,15 +235,6 @@ The [Write CI-CD Variables in Pipeline](https://gitlab.com/guided-explorations/c
 It also demonstrates how to manage a semantic version for the generic package: storing it in a CI/CD variable, retrieving it, incrementing it, and writing it back to the CI/CD variable when tests for the download work correctly.
 
 ## Troubleshooting
-
-### HTTP 403 errors
-
-You might get a `HTTP 403 Forbidden` error. This error happens when either:
-
-- You don't have access to a resource.
-- The package registry is not enabled for the project.
-
-To resolve the issue, ensure the package registry is enabled, and you have permission to access it.
 
 ### Internal Server error on large file uploads to S3
 

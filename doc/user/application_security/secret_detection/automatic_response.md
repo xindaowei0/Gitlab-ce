@@ -1,6 +1,6 @@
 ---
 stage: Secure
-group: Secret Detection
+group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -46,8 +46,6 @@ Credentials are only post-processed when Secret Detection finds them:
 This diagram describes how a post-processing hook revokes a secret in the GitLab application:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-
 sequenceDiagram
     autonumber
     GitLab Rails-->+GitLab Rails: gl-secret-detection-report.json

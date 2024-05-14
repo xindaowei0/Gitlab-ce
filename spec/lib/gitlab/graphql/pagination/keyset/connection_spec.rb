@@ -9,7 +9,7 @@ RSpec.describe Gitlab::Graphql::Pagination::Keyset::Connection do
   # The spec will be merged with connection_spec.rb in the future.
   let(:nodes) { Project.all.order(id: :asc) }
   let(:arguments) { {} }
-  let(:context) { GraphQL::Query::Context.new(query: query_double, values: nil) }
+  let(:context) { GraphQL::Query::Context.new(query: query_double, values: nil, object: nil) }
 
   let_it_be(:column_order_id) { Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(attribute_name: 'id', order_expression: Project.arel_table[:id].asc) }
   let_it_be(:column_order_id_desc) { Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(attribute_name: 'id', order_expression: Project.arel_table[:id].desc) }
@@ -341,12 +341,6 @@ RSpec.describe Gitlab::Graphql::Pagination::Keyset::Connection do
             self.table_name  = 'no_primary_key'
             self.primary_key = nil
           end
-
-          # Gitlab::Pagination::Keyset::SimpleOrderBuilder checks for multiple primary keys
-          # directly, without this mock it fails because the table doesn't actually exist.
-          allow(NoPrimaryKey.connection).to receive(:primary_keys)
-                                   .with('no_primary_key')
-                                   .and_return([])
         end
 
         let(:nodes) { NoPrimaryKey.all }

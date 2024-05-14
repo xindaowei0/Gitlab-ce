@@ -1,18 +1,14 @@
 <script>
 import { __ } from '~/locale';
-import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
-import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { findDesignWidget } from '~/work_items/utils';
 
 import WidgetWrapper from '../widget_wrapper.vue';
 import getWorkItemDesignListQuery from './graphql/design_collection.query.graphql';
 import Design from './design_item.vue';
-import DesignVersionDropdown from './design_version_dropdown.vue';
 
 export default {
   components: {
     Design,
-    DesignVersionDropdown,
     WidgetWrapper,
   },
   inject: ['fullPath'],
@@ -29,14 +25,11 @@ export default {
       variables() {
         return {
           id: this.workItemId,
-          atVersion: this.designsVersion,
+          atVersion: null,
         };
       },
       update(data) {
         const designWidget = findDesignWidget(data.workItem.widgets);
-        if (designWidget.designCollection === null) {
-          return null;
-        }
         const { copyState } = designWidget.designCollection;
         const designNodes = designWidget.designCollection.designs.nodes;
         const versionNodes = designWidget.designCollection.versions.nodes;
@@ -64,23 +57,8 @@ export default {
     designs() {
       return this.designCollection?.designs || [];
     },
-    allVersions() {
-      return this.designCollection?.versions || [];
-    },
     hasDesigns() {
       return this.designs.length > 0;
-    },
-    hasValidVersion() {
-      return (
-        this.$route.query.version &&
-        this.allVersions &&
-        this.allVersions.some((version) => version.id.endsWith(this.$route.query.version))
-      );
-    },
-    designsVersion() {
-      return this.hasValidVersion
-        ? convertToGraphQLId(TYPENAME_DESIGN_VERSION, this.$route.query.version)
-        : null;
     },
   },
   i18n: {
@@ -94,9 +72,6 @@ export default {
     <template #header>
       <span class="gl-font-weight-bold gl-mr-3">{{ s__('DesignManagement|Designs') }}</span>
     </template>
-    <template #header-suffix>
-      <design-version-dropdown :all-versions="allVersions" />
-    </template>
     <template #body>
       <ol class="list-unstyled row gl-px-3">
         <li
@@ -107,7 +82,6 @@ export default {
           <design v-bind="design" class="gl-bg-white" :is-uploading="false" />
         </li>
       </ol>
-      <router-view :key="$route.fullPath" />
     </template>
   </widget-wrapper>
 </template>

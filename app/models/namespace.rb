@@ -178,8 +178,8 @@ class Namespace < ApplicationRecord
   after_sync_traversal_ids :schedule_sync_event_worker # custom callback defined in Namespaces::Traversal::Linear
 
   after_commit :expire_child_caches, on: :update, if: -> {
-    (Feature.enabled?(:cached_route_lookups, self, type: :ops) &&
-      saved_change_to_name?) || saved_change_to_path? || saved_change_to_parent_id?
+    Feature.enabled?(:cached_route_lookups, self, type: :ops) &&
+      saved_change_to_name? || saved_change_to_path? || saved_change_to_parent_id?
   }
 
   scope :user_namespaces, -> { where(type: Namespaces::UserNamespace.sti_name) }
@@ -350,8 +350,6 @@ class Namespace < ApplicationRecord
   end
 
   def default_branch_protection_settings
-    return Gitlab::CurrentSettings.default_branch_protection_defaults if user_namespace?
-
     settings = default_branch_protection_defaults
 
     return settings unless settings.blank?
@@ -443,10 +441,6 @@ class Namespace < ApplicationRecord
   # any ancestor can disable emails for all descendants
   def emails_disabled?
     !emails_enabled?
-  end
-
-  def default_branch_protected?
-    Gitlab::Access::DefaultBranchProtection.new(default_branch_protection_settings).any?
   end
 
   def emails_enabled?

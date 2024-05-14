@@ -13,12 +13,8 @@ which itself includes files under
 for easier maintenance.
 
 We're striving to [dogfood](https://handbook.gitlab.com/handbook/engineering/development/principles/#dogfooding)
-GitLab [CI/CD features and best-practices](../../ci/index.md) as much as possible.
-
-Do not use [CI/CD components](../../ci/components/index.md) in `gitlab-org/gitlab` pipelines
-unless they are mirrored on the `dev.gitlab.com` instance. CI/CD components do not work across different instances,
-and [cause failing pipelines](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17683#note_1795756077)
-on the `dev.gitlab.com` mirror if they do not exist on that instance.
+GitLab [CI/CD features and best-practices](../../ci/index.md)
+as much as possible.
 
 ## Predictive test jobs before a merge request is approved
 
@@ -247,7 +243,7 @@ When this label is assigned, the following steps of the CI/CD pipeline are skipp
 
 - The `e2e:package-and-test` job.
 - The `rspec:undercoverage` job.
-- The entire [review apps process](../testing_guide/review_apps.md).
+- The entire [Review Apps process](../testing_guide/review_apps.md).
 
 Apply the label to the merge request, and run a new pipeline for the MR.
 
@@ -287,7 +283,7 @@ the specific list of rules.
 If you want to force a Review App to be deployed regardless of your changes, you can add the
 `pipeline:run-review-app` label to the merge request.
 
-Consult the [review apps](../testing_guide/review_apps.md) dedicated page for more information.
+Consult the [Review Apps](../testing_guide/review_apps.md) dedicated page for more information.
 
 ### As-if-FOSS jobs and cross project downstream pipeline
 
@@ -652,8 +648,8 @@ Exceptions to this general guideline should be motivated and documented.
 ### Ruby versions testing
 
 We're running Ruby 3.1 on GitLab.com, as well as for the default branch.
-To prepare for the next Ruby version, we run merge requests in Ruby 3.2.
-Please see the roadmap at
+To prepare for the next Ruby version, we will run merge requests in Ruby 3.2,
+starting on February 2024. Please see the roadmap at
 [Ruby 3.2 epic](https://gitlab.com/groups/gitlab-org/-/epics/9684#plan)
 for more details.
 
@@ -663,7 +659,19 @@ suite on dedicated 2-hourly scheduled pipelines for each supported versions.
 For merge requests, you can add the following labels to run the respective
 Ruby version only:
 
+- `pipeline:run-in-ruby3_0`
 - `pipeline:run-in-ruby3_1`
+- `pipeline:run-in-ruby3_2`
+
+Note that when you do this, the test suite will no longer run in the default
+Ruby version for merge requests. In this case, an additional job
+`verify-default-ruby` will also run and always fail to remind us to remove
+the label and run in default Ruby before merging the merge request.
+
+This should let us:
+
+- Test changes for any supported Ruby versions
+- Make sure it will not break anything when it's merged into the default branch
 
 ### PostgreSQL versions testing
 

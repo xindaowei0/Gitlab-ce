@@ -975,15 +975,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:users_unconfirmed_secondary_emails_deletion_cron
-  :worker_name: Users::UnconfirmedSecondaryEmailsDeletionCronWorker
-  :feature_category: :user_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:x509_issuer_crl_check
   :worker_name: X509IssuerCrlCheckWorker
   :feature_category: :source_code_management
@@ -2570,15 +2561,6 @@
   :tags: []
 - :name: bitbucket_server_import_import_pull_request
   :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestWorker
-  :feature_category: :importers
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-- :name: bitbucket_server_import_import_pull_request_note
-  :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker
   :feature_category: :importers
   :has_external_dependencies: true
   :urgency: :low

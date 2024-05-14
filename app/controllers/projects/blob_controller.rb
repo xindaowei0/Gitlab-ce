@@ -161,7 +161,7 @@ class Projects::BlobController < Projects::ApplicationController
   def commit
     @commit ||= @repository.commit(@ref)
 
-    render_404 unless @commit
+    return render_404 unless @commit
   end
 
   def redirect_renamed_default_branch?

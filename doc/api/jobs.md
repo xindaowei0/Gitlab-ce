@@ -799,9 +799,6 @@ Example of response
 }
 ```
 
-NOTE:
-Prior to GitLab 17.0, this endpoint does not support trigger jobs.
-
 ## Erase a job
 
 Erase a single job of a project (remove job artifacts and a job log)

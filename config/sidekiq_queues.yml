@@ -121,8 +121,6 @@
   - 1
 - - bitbucket_server_import_import_pull_request
   - 1
-- - bitbucket_server_import_import_pull_request_note
-  - 1
 - - bitbucket_server_import_import_pull_request_notes
   - 1
 - - bitbucket_server_import_stage_finish_import
@@ -378,8 +376,6 @@
 - - groups_enterprise_users_disassociate
   - 1
 - - groups_export_memberships
-  - 1
-- - groups_reset_seat_callouts
   - 1
 - - groups_schedule_bulk_repository_shard_moves
   - 1

@@ -36,7 +36,6 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, joinPaths } from '~/lib/utils/url_utility';
-import { __ } from '~/locale';
 import {
   OPERATORS_IS,
   OPERATORS_IS_NOT,
@@ -223,12 +222,12 @@ export default {
       subscribeDropdownOptions: {
         items: [
           {
-            text: __('Subscribe to RSS feed'),
+            text: i18n.rssLabel,
             href: this.rssPath,
             extraAttrs: { 'data-testid': 'subscribe-rss' },
           },
           {
-            text: __('Subscribe to calendar'),
+            text: i18n.calendarLabel,
             href: this.calendarPath,
             extraAttrs: { 'data-testid': 'subscribe-calendar' },
           },
@@ -737,7 +736,7 @@ export default {
           });
         })
         .catch((error) => {
-          this.issuesError = __('An error occurred while reordering issues.');
+          this.issuesError = this.$options.i18n.reorderError;
           Sentry.captureException(error);
         });
     },
@@ -888,7 +887,7 @@ export default {
           this.refetchIssuables();
         })
         .catch((error) => {
-          this.issuesError = __('An error occurred while deleting an issuable.');
+          this.issuesError = this.$options.i18n.deleteError;
           Sentry.captureException(error);
         });
     },
@@ -925,7 +924,6 @@ export default {
         <work-item-detail
           :key="activeIssuable.iid"
           :work-item-iid="activeIssuable.iid"
-          is-drawer
           class="gl-pt-0! work-item-drawer"
           @work-item-updated="updateIssuablesCache"
           @work-item-emoji-updated="updateIssuableEmojis"
@@ -991,14 +989,14 @@ export default {
                 data-testid="list-view-type"
                 @click="switchViewType($options.ISSUES_LIST_VIEW_KEY)"
               >
-                {{ __('List') }}
+                {{ $options.i18n.listLabel }}
               </gl-button>
               <gl-button
                 :variant="isGridView ? 'confirm' : 'default'"
                 data-testid="grid-view-type"
                 @click="switchViewType($options.ISSUES_GRID_VIEW_KEY)"
               >
-                {{ __('Grid') }}
+                {{ $options.i18n.gridLabel }}
               </gl-button>
             </gl-button-group>
           </local-storage-sync>
@@ -1009,7 +1007,7 @@ export default {
             class="gl-flex-grow-1"
             @click="handleBulkUpdateClick"
           >
-            {{ __('Bulk edit') }}
+            {{ $options.i18n.editIssues }}
           </gl-button>
           <slot name="new-issuable-button">
             <gl-button
@@ -1018,7 +1016,7 @@ export default {
               variant="confirm"
               class="gl-flex-grow-1"
             >
-              {{ __('New issue') }}
+              {{ $options.i18n.newIssueLabel }}
             </gl-button>
           </slot>
           <new-resource-dropdown
@@ -1068,10 +1066,6 @@ export default {
 
       <template #list-body>
         <slot name="list-body"></slot>
-      </template>
-
-      <template #title-icons="{ issuable }">
-        <slot name="title-icons" v-bind="{ issuable, apiFilterParams }"></slot>
       </template>
     </issuable-list>
 

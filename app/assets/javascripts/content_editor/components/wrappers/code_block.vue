@@ -134,7 +134,7 @@ export default {
 
       if (!this.editor.isActive('diagram')) return;
 
-      this.diagramSource = this.$refs.nodeViewContent?.$el.textContent || '';
+      this.diagramSource = this.$refs.nodeViewContent.$el.textContent;
 
       if (this.node.attrs.language !== 'mermaid') {
         this.diagramUrl = await this.contentEditor.renderDiagram(
@@ -198,7 +198,7 @@ export default {
           </div>
 
           <div
-            class="gl-display-flex gl-flex-wrap gl-align-items-center gl-pl-3 gl-gap-2 gl-whitespace-nowrap"
+            class="gl-display-flex gl-flex-wrap gl-align-items-center gl-pl-3 gl-gap-2 gl-white-space-nowrap"
           >
             <gl-sprintf :message="__('From line %{line1} to %{line2}')">
               <template #line1>

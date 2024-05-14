@@ -3,10 +3,8 @@
 module Gitlab
   module Cng
     module Commands
-      # Basic command to print the version of cng orchestrator
-      #
-      class Version < Command
-        desc "version", "Print cng orchestrator version"
+      class Version < Thor
+        desc 'version', 'Prints cng orchestrator version'
         def version
           puts Cng::VERSION
         end

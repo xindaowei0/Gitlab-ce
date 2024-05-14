@@ -5,16 +5,8 @@ module Gitlab
     class DefaultBranchProtection
       attr_reader :settings
 
-      def initialize(settings)
-        @settings = settings.deep_symbolize_keys
-      end
-
-      def code_owner_approval_required?
-        !!settings[:code_owner_approval_required]
-      end
-
-      def allow_force_push?
-        !!settings[:allow_force_push]
+      def initialize(project)
+        @settings = project.namespace.default_branch_protection_settings.deep_symbolize_keys
       end
 
       def any?

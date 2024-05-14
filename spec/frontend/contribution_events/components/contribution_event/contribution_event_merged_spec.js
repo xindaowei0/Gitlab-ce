@@ -24,6 +24,7 @@ describe('ContributionEventMerged', () => {
     expect(wrapper.findComponent(ContributionEventBase).props()).toEqual({
       event: defaultPropsData.event,
       iconName: 'git-merge',
+      iconClass: 'gl-text-blue-600',
       message: ContributionEventMerged.i18n.message,
     });
   });

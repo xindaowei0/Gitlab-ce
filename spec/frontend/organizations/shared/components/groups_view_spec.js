@@ -12,19 +12,18 @@ import {
 import { deleteGroup } from 'ee_else_ce/api/groups_api';
 import groupsQuery from '~/organizations/shared/graphql/queries/groups.query.graphql';
 import GroupsList from '~/vue_shared/components/groups_list/groups_list.vue';
-import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { createAlert } from '~/alert';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { organizationGroups as nodes } from '~/organizations/mock_data';
 import {
-  pageInfoMultiplePages,
+  organizationGroups as nodes,
+  pageInfo,
   pageInfoEmpty,
   pageInfoOnePage,
-} from 'jest/organizations/mock_data';
+} from '~/organizations/mock_data';
 
 const MOCK_DELETE_PARAMS = {
   testParam: true,
@@ -59,7 +58,7 @@ describe('GroupsView', () => {
 
   const groups = {
     nodes,
-    pageInfo: pageInfoMultiplePages,
+    pageInfo,
   };
 
   const successHandler = jest.fn().mockResolvedValue({
@@ -169,11 +168,10 @@ describe('GroupsView', () => {
       it('renders `GroupsList` component and passes correct props', async () => {
         await waitForPromises();
 
-        expect(findGroupsList().props()).toMatchObject({
+        expect(wrapper.findComponent(GroupsList).props()).toMatchObject({
           groups: formatGroups(nodes),
           showGroupIcon: true,
           listItemClass: defaultPropsData.listItemClass,
-          timestampType: TIMESTAMP_TYPE_CREATED_AT,
         });
       });
     });
@@ -203,9 +201,24 @@ describe('GroupsView', () => {
 
     describe('when there is a next page of groups', () => {
       const mockEndCursor = 'mockEndCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            groups: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: true,
+                hasPreviousPage: false,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -234,7 +247,7 @@ describe('GroupsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: mockEndCursor,
             before: null,
             first: DEFAULT_PER_PAGE,
@@ -249,9 +262,24 @@ describe('GroupsView', () => {
 
     describe('when there is a previous page of groups', () => {
       const mockStartCursor = 'mockStartCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            groups: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: false,
+                hasPreviousPage: true,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -282,7 +310,7 @@ describe('GroupsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: null,
             before: mockStartCursor,
             first: null,

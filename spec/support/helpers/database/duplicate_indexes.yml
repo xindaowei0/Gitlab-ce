@@ -1,8 +1,14 @@
 ---
 # It maps table_name to {index1: array_of_duplicate_indexes, index2: array_of_duplicate_indexes, ... }
+abuse_reports:
+  idx_abuse_reports_user_id_status_and_category:
+    - index_abuse_reports_on_user_id
 alert_management_http_integrations:
   index_http_integrations_on_project_and_endpoint:
     - index_alert_management_http_integrations_on_project_id
+board_group_recent_visits:
+  index_board_group_recent_visits_on_user_group_and_board:
+    - index_board_group_recent_visits_on_user_id
 board_project_recent_visits:
   index_board_project_recent_visits_on_user_project_and_board:
     - index_board_project_recent_visits_on_user_id
@@ -15,6 +21,13 @@ boards_epic_board_recent_visits:
 boards_epic_user_preferences:
   index_boards_epic_user_preferences_on_board_user_epic_unique:
     - index_boards_epic_user_preferences_on_board_id
+ci_job_artifacts:
+  index_ci_job_artifacts_on_id_project_id_and_created_at:
+    - index_ci_job_artifacts_on_project_id
+  index_ci_job_artifacts_on_id_project_id_and_file_type:
+    - index_ci_job_artifacts_on_project_id
+  index_ci_job_artifacts_on_project_id_and_id:
+    - index_ci_job_artifacts_on_project_id
 ci_stages:
   index_ci_stages_on_pipeline_id_and_position:
     - index_ci_stages_on_pipeline_id
@@ -74,6 +87,9 @@ ml_model_versions:
 ml_models:
   index_ml_models_on_project_id_and_name:
     - index_ml_models_on_project_id
+p_ci_runner_machine_builds:
+  index_p_ci_runner_machine_builds_on_runner_machine_id:
+    - index_ci_runner_machine_builds_on_runner_machine_id
 p_ci_stages:
   p_ci_stages_pipeline_id_name_partition_id_idx:
     - p_ci_stages_pipeline_id_idx
