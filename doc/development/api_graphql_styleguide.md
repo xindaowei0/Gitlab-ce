@@ -2075,6 +2075,17 @@ argument :username, GraphQL::Types::String, required: false
 validates mutually_exclusive: [:user_id, :username]
 ```
 
+When exactly one argument is required, you can use the `exactly_one_of` validator.
+
+Example:
+
+```ruby
+argument :user_id, GraphQL::Types::String, required: false
+argument :username, GraphQL::Types::String, required: false
+
+validates exactly_one_of: [:user_id, :username]
+```
+
 ### Keywords
 
 Each GraphQL `argument` defined is passed to the `#resolve` method

@@ -116,6 +116,8 @@ module Types
           type: ::GraphQL::Types::String,
           required: false,
           description: 'Name of the job.'
+
+        validates exactly_one_of: [:id, :name]
       end
 
       field :job_artifacts,
@@ -227,8 +229,6 @@ module Types
       end
 
       def job(id: nil, name: nil)
-        raise ::Gitlab::Graphql::Errors::ArgumentError, 'One of id or name is required' unless id || name
-
         if id
           pipeline.statuses.id_in(id.model_id)
         else

@@ -68,6 +68,20 @@ RSpec.describe 'Query.project(fullPath).pipelines.job(id)', feature_category: :c
         expect(graphql_data_at(*path)).to match a_graphql_entity_for(job_2, :name)
       end
     end
+
+    context 'when both name and id are provided' do
+      before do
+        query_path.last[1] = { name: job_2.name, id: job_2.to_global_id.to_s }
+      end
+
+      it 'returns an error' do
+        post_graphql(query, current_user: user)
+
+        expect_graphql_errors_to_include(
+          'One and only one of [id, name] arguments is required.'
+        )
+      end
+    end
   end
 
   describe '.detailedStatus' do
