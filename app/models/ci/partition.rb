@@ -2,6 +2,8 @@
 
 module Ci
   class Partition < Ci::ApplicationRecord
+    MAX_PARTITION_SIZE = 100.gigabytes
+
     validates :id, :status, presence: true
 
     state_machine :status, initial: :preparing do
@@ -12,6 +14,18 @@ module Ci
 
       event :ready do
         transition preparing: :ready
+      end
+
+      event :enable do
+        transition ready: :current
+      end
+
+      event :switch do
+        transition current: :active
+      end
+
+      after_transition current: :active do |partition|
+        Ci::Partition.next_available(partition.id).enable!
       end
     end
 
@@ -28,6 +42,14 @@ module Ci
 
       def create_next!
         create!(id: last.id.next, status: statuses[:preparing])
+      end
+
+      def next_available(partition_id)
+        Ci::Partition
+          .with_status(:ready)
+          .id_after(partition_id)
+          .order(id: :asc)
+          .first!
       end
     end
 
