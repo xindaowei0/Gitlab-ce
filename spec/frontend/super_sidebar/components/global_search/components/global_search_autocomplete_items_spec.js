@@ -13,6 +13,8 @@ import GlobalSearchAutocompleteItems from '~/super_sidebar/components/global_sea
 import SearchResultHoverLayover from '~/super_sidebar/components/global_search/components/global_search_hover_overlay.vue';
 import GlobalSearchNoResults from '~/super_sidebar/components/global_search/components/global_search_no_results.vue';
 
+import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
+
 import {
   MOCK_GROUPED_AUTOCOMPLETE_OPTIONS,
   MOCK_SCOPED_SEARCH_OPTIONS,
@@ -50,6 +52,9 @@ describe('GlobalSearchAutocompleteItems', () => {
   };
 
   const findItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
+  const findDisclosureDropdownItem = (index) =>
+    wrapper.findAllComponents(GlDisclosureDropdownItem).at(index).find('a');
+  const findGroupsDropdownItem = () => findDisclosureDropdownItem(0);
   const findItemTitles = () =>
     findItems().wrappers.map((w) => w.find('[data-testid="autocomplete-item-name"]').text());
   const findItemSubTitles = () =>
@@ -109,8 +114,20 @@ describe('GlobalSearchAutocompleteItems', () => {
       });
 
       describe('Search results items', () => {
+        const { bindInternalEventDocument } = useMockInternalEventsTracking();
         it('renders item for each option in autocomplete option', () => {
           expect(findItems()).toHaveLength(MOCK_SORTED_AUTOCOMPLETE_OPTIONS.length);
+        });
+
+        it('tracks click on project results', async () => {
+          const { trackEventSpy } = bindInternalEventDocument(findGroupsDropdownItem().element);
+          await findGroupsDropdownItem().vm.$emit('click');
+
+          expect(trackEventSpy).toHaveBeenCalledWith(
+            'click_group_result_in_command_palette',
+            {},
+            undefined,
+          );
         });
 
         it('renders titles correctly', () => {
