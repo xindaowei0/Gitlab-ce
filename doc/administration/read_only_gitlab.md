@@ -11,7 +11,8 @@ DETAILS:
 **Offering:** Self-managed
 
 NOTE:
-The recommended method to place GitLab in a read-only state is to enable
+In GitLab 13.9 and later, the recommended method to
+place GitLab in a read-only state is to enable
 [maintenance mode](../administration/maintenance_mode/index.md).
 
 In some cases, you might want to place GitLab under a read-only state.

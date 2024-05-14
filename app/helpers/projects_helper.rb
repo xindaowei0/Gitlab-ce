@@ -631,15 +631,6 @@ module ProjectsHelper
     'manual-ordering'
   end
 
-  def projects_explore_filtered_search_and_sort_app_data
-    {
-      initial_sort: project_list_sort_by,
-      programming_languages: programming_languages,
-      starred_explore_projects_path: starred_explore_projects_path,
-      explore_root_path: explore_root_path
-    }.to_json
-  end
-
   private
 
   def can_admin_project_clusters?(project)
@@ -808,7 +799,7 @@ module ProjectsHelper
 
   def project_allowed_visibility_levels(project)
     Gitlab::VisibilityLevel.values.select do |level|
-      project.visibility_level_allowed?(level) && restricted_levels.exclude?(level)
+      project.visibility_level_allowed?(level) && !restricted_levels.include?(level)
     end
   end
 

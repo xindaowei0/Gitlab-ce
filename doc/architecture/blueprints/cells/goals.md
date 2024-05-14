@@ -55,8 +55,9 @@ We should evaluate if the small to medium business and mid-market segment is int
 ### Self-managed
 
 For reasons of consistency, it is expected that self-managed instances will
-adopt the single cell architecture as well. Self-managed instances can
-continue with just a single Cell without needing the additional Cell services like routing or topology. Organizations, and possible User decomposition will also be adopted for
+adopt the cells architecture as well. To expand, self-managed instances can
+continue with just a single Cell while supporting the option of adding additional
+Cells. Organizations, and possible User decomposition will also be adopted for
 self-managed instances.
 
 ## Requirements
@@ -128,7 +129,7 @@ Currently on-premise has numerous advantages compared to our SaaS offering.
 On-premise allows to control all aspects of a GitLab installation, including but not limited to: managing users, access controls, or instance-wide settings.
 
 The difference between SaaS and on-premise is problematic for our customers,
-as it results in a different user experience.
+and us as it results in a different user experience.
 
 ### Minimize breaking changes
 

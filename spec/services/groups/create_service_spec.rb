@@ -21,7 +21,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     specify do
       expect { response }.to change { Group.count }
       expect(response).to be_success
-      expect(created_group.namespace_details.creator).to eq(current_user)
     end
   end
 
@@ -99,6 +98,48 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     end
   end
 
+  context 'with `emails_disabled` attribute' do
+    context 'when emails_disabled is false' do
+      let(:extra_params) { { emails_disabled: false } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to true' do
+        expect(created_group.emails_enabled).to eq(true)
+      end
+    end
+
+    context 'when emails_disabled is true' do
+      let(:extra_params) { { emails_disabled: true } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to false' do
+        expect(created_group.emails_enabled).to eq(false)
+      end
+    end
+
+    context 'when emails_disabled is nil' do
+      let(:extra_params) { { emails_disabled: nil } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to default true' do
+        expect(created_group.emails_enabled).to eq(true)
+      end
+    end
+
+    context 'when emails_disabled is the string "false"' do
+      let(:extra_params) { { emails_disabled: "false" } }
+
+      it_behaves_like 'creating a group'
+
+      it 'sets emails_enabled to false' do
+        expect(created_group.emails_enabled).to eq(true)
+      end
+    end
+  end
+
   context 'with `allow_mfa_for_subgroups` attribute' do
     let(:extra_params) { { allow_mfa_for_subgroups: false } }
 
@@ -127,24 +168,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
 
       context 'with before_commit callback' do
         it_behaves_like 'has sync-ed traversal_ids'
-      end
-
-      describe 'handling of allow_runner_registration_token default' do
-        context 'when on self-managed' do
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
-
-        context 'when instance is dedicated' do
-          before do
-            Gitlab::CurrentSettings.update!(gitlab_dedicated_instance: true)
-          end
-
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
       end
     end
 

@@ -58,7 +58,7 @@ You can completely replace the predefined rules of some SAST analyzers:
   can replace the default [njsscan configuration file](https://github.com/ajinabraham/njsscan#configure-njsscan)
   with your own.
 - [semgrep](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) - you can replace
-  the [GitLab-maintained ruleset](https://gitlab.com/gitlab-org/security-products/sast-rules)
+  the [GitLab-maintained ruleset](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep/-/tree/main/rules)
   with your own.
 
 You provide your customizations via passthroughs, which are composed into a
@@ -527,7 +527,7 @@ are used to iteratively assemble the `/sgrules/my-rules.yml` file, which
 is then provided to Semgrep as the ruleset. Each passthrough appends a
 single rule to the ruleset. The first passthrough is responsible for
 initialising the top-level `rules` object, according to the
-[Semgrep rule syntax](https://semgrep.dev/docs/writing-rules/rule-syntax).
+[Semgrep rule syntax](https://semgrep.dev/docs/writing-rules/rule-syntax/).
 
 ```toml
 [semgrep]

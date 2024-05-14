@@ -12,9 +12,7 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 WARNING:
-The DAST proxy-based analyzer was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/430966) in GitLab 16.9 and
-is replaced by DAST version 5 in GitLab 17.0. This change is a breaking change. For instructions on how to migrate
-to DAST version 5, see the [migration guide](proxy_based_to_browser_based_migration_guide.md).
+This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/430966) in GitLab 16.9 and will be removed in 17.0. Use [browser-based DAST](browser_based.md) instead. This change is a breaking change.
 
 The DAST proxy-based analyzer can be added to your [GitLab CI/CD](../../../ci/index.md) pipeline.
 This helps you discover vulnerabilities in web applications that do not use JavaScript heavily. For applications that do,
@@ -35,7 +33,7 @@ The analyzer uses the [Software Security Project Zed Attack Proxy](https://www.z
   actively attack your application.
 - Passive and active (or full) scan. DAST can be [configured](#full-scan) to also perform an active scan
   to attack your application and produce a more extensive security report. It can be very
-  useful when combined with [review apps](../../../ci/review_apps/index.md).
+  useful when combined with [Review Apps](../../../ci/review_apps/index.md).
 
 ## Templates
 

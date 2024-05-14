@@ -2,7 +2,6 @@
 
 class GroupsController < Groups::ApplicationController
   include API::Helpers::RelatedResourcesHelpers
-  include Groups::Params
   include IssuableCollectionsAction
   include ParamsBackwardCompatibility
   include PreviewMarkdown
@@ -193,11 +192,7 @@ class GroupsController < Groups::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def export
-    export_service = Groups::ImportExport::ExportService.new(
-      group: @group,
-      user: current_user,
-      exported_by_admin: current_user.can_admin_all_resources?
-    )
+    export_service = Groups::ImportExport::ExportService.new(group: @group, user: current_user)
 
     if export_service.async_execute
       redirect_to edit_group_path(@group), notice: _('Group export started. A download link will be sent by email and made available on this page.')
@@ -281,7 +276,6 @@ class GroupsController < Groups::ApplicationController
   end
 
   def group_params
-    normalize_default_branch_params!(:group)
     params.require(:group).permit(group_params_attributes)
   end
 
@@ -309,15 +303,7 @@ class GroupsController < Groups::ApplicationController
       :project_creation_level,
       :subgroup_creation_level,
       :default_branch_protection,
-      { default_branch_protection_defaults: [
-        :allow_force_push,
-        :developer_can_initial_push,
-        :code_owner_approval_required,
-        {
-          allowed_to_merge: [:access_level],
-          allowed_to_push: [:access_level]
-        }
-      ] },
+      { default_branch_protection_defaults: [:allow_force_push, { allowed_to_merge: [:access_level], allowed_to_push: [:access_level] }] },
       :default_branch_name,
       :allow_mfa_for_subgroups,
       :resource_access_token_creation_allowed,
@@ -423,6 +409,10 @@ class GroupsController < Groups::ApplicationController
 
   def captcha_required?
     captcha_enabled? && !params[:parent_id]
+  end
+
+  def group_feature_attributes
+    []
   end
 end
 

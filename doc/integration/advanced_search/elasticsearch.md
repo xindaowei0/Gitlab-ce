@@ -75,14 +75,10 @@ Before you use a new Elasticsearch cluster in production, see the
 
 > - Support for Elasticsearch 6.8 [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/350275) in GitLab 15.0.
 
-When you upgrade Elasticsearch, you do not have to change the GitLab configuration.
+You don't have to change the GitLab configuration when you upgrade Elasticsearch.
 
-During an Elasticsearch upgrade, you must:
-
-- Pause indexing so changes can still be tracked.
-- Disable advanced search so searches do not fail with an `HTTP 500` error.
-
-When the Elasticsearch cluster is fully upgraded and active, [resume indexing](#unpause-indexing) and enable advanced search.
+You should pause indexing during an Elasticsearch upgrade so changes can still be tracked.
+When the Elasticsearch cluster is fully upgraded and active, [resume indexing](#unpause-indexing).
 
 When you upgrade to GitLab 15.0 and later, you must use Elasticsearch 7.x and later.
 
@@ -654,14 +650,6 @@ If you upgrade GitLab before all pending advanced search migrations are complete
 any pending migrations that have been removed in the new version cannot be executed or retried.
 In this case, you must
 [re-create your index from scratch](elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
-
-### Skippable migrations
-
-Skippable migrations are only executed when a condition is met.
-For example, if a migration depends on a specific version of Elasticsearch, it could be skipped until that version is reached.
-
-If a skippable migration is not executed by the time the migration is marked as obsolete, to apply the change you must
-[re-create the index](elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
 ## GitLab advanced search Rake tasks
 

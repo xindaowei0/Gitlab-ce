@@ -224,7 +224,7 @@ For more information, see [Limit the environment scope of CI/CD variables](../..
 ## Customize `.gitlab-ci.yml`
 
 Auto DevOps is highly customizable because the [Auto DevOps template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Auto-DevOps.gitlab-ci.yml)
-is an implementation of a `.gitlab-ci.yml` file.
+is an implementation of a [`.gitlab-ci.yml` file](../../ci/index.md#the-gitlab-ciyml-file).
 The template uses only features available to any implementation of `.gitlab-ci.yml`.
 
 To add custom behaviors to the CI/CD pipeline used by Auto DevOps:
@@ -353,7 +353,7 @@ To use an external managed provider:
 
 1. Disable the built-in PostgreSQL installation for the required environments with
    environment-scoped [CI/CD variables](../../ci/environments/index.md#limit-the-environment-scope-of-a-cicd-variable).
-   Because the built-in PostgreSQL setup for review apps and staging is sufficient, you might only need to
+   Because the built-in PostgreSQL setup for Review Apps and staging is sufficient, you might only need to
    disable the installation for `production`.
 
    ![Auto Metrics](img/disable_postgres.png)

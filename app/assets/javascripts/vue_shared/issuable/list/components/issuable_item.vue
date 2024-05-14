@@ -265,7 +265,7 @@ export default {
       <span class="gl-sr-only">{{ issuable.title }}</span>
     </gl-form-checkbox>
     <div class="issuable-main-info">
-      <div data-testid="issuable-title" class="issue-title title gl-font-size-0">
+      <div data-testid="issuable-title" class="issue-title title">
         <work-item-type-icon
           v-if="showWorkItemTypeIcon"
           class="gl-mr-2"
@@ -278,7 +278,6 @@ export default {
           name="eye-slash"
           :title="__('Confidential')"
           :aria-label="__('Confidential')"
-          class="gl-mr-2"
         />
         <gl-icon
           v-if="issuable.hidden"
@@ -288,7 +287,7 @@ export default {
           :aria-label="__('Hidden')"
         />
         <gl-link
-          class="issue-title-text gl-font-base"
+          class="issue-title-text"
           dir="auto"
           :href="issuableLinkHref"
           data-testid="issuable-title-link"
@@ -298,7 +297,6 @@ export default {
           {{ issuable.title }}
           <gl-icon v-if="isIssuableUrlExternal" name="external-link" class="gl-ml-2" />
         </gl-link>
-        <slot v-if="hasSlotContents('title-icons')" name="title-icons"></slot>
         <span
           v-if="taskStatus"
           class="task-status gl-display-none gl-sm-display-inline-block! gl-ml-2 gl-font-sm"

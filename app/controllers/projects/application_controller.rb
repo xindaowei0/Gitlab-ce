@@ -91,7 +91,7 @@ class Projects::ApplicationController < ApplicationController
   end
 
   def check_issues_available!
-    render_404 unless @project.feature_available?(:issues, current_user)
+    return render_404 unless @project.feature_available?(:issues, current_user)
   end
 
   def set_is_ambiguous_ref

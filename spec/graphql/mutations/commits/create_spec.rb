@@ -14,7 +14,8 @@ RSpec.describe Mutations::Commits::Create do
   let(:context) do
     GraphQL::Query::Context.new(
       query: query_double(schema: nil), # rubocop:disable RSpec/VerifiedDoubles
-      values: { current_user: user }
+      values: { current_user: user },
+      object: nil
     )
   end
 

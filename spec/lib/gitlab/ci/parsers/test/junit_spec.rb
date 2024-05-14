@@ -523,23 +523,23 @@ RSpec.describe Gitlab::Ci::Parsers::Test::Junit do
       end
     end
 
-    it 'parses XML using XmlConverter' do
+    it 'parses XML using XmlConverter instead of Hash.from_xml' do
       expect(Gitlab::XmlConverter).to receive(:new).with(junit).once.and_call_original
+      expect(Hash).not_to receive(:from_xml)
 
       subject
     end
 
-    context 'when XML is empty string' do
-      let(:junit) { '' }
+    context 'when feature flag `allow_nokogiri_parse_huge_xml` is disabled' do
+      before do
+        stub_feature_flags(allow_nokogiri_parse_huge_xml: false)
+      end
 
-      it 'returns 0 tests cases and has no errors' do
-        expect { subject }.not_to raise_error
-        expect(test_suite.suite_error).to be_nil
+      it 'parses XML using Hash.from_xml instead of XmlConverter' do
+        expect(Gitlab::XmlConverter).not_to receive(:new)
+        expect(Hash).to receive(:from_xml).with(junit).once.and_call_original
 
-        expect(test_cases).to be_empty
-        expect(test_suite.total_count).to eq(0)
-        expect(test_suite.success_count).to eq(0)
-        expect(test_suite.error_count).to eq(0)
+        subject
       end
     end
 

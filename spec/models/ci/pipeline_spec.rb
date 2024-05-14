@@ -30,7 +30,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it { is_expected.to have_many(:trigger_requests).with_foreign_key(:commit_id).inverse_of(:pipeline) }
   it { is_expected.to have_many(:variables) }
   it { is_expected.to have_many(:builds) }
-  it { is_expected.to have_many(:build_execution_configs).class_name('Ci::BuildExecutionConfig').inverse_of(:pipeline) }
 
   it do
     is_expected.to have_many(:statuses_order_id_desc)
@@ -354,15 +353,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
         end
       end
     end
-  end
-
-  describe '.no_tag' do
-    let_it_be(:pipeline) { create(:ci_pipeline) }
-    let_it_be(:tag_pipeline) { create(:ci_pipeline, tag: true) }
-
-    subject { described_class.no_tag }
-
-    it { is_expected.to contain_exactly(pipeline) }
   end
 
   describe '.processables' do
@@ -1496,9 +1486,9 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     let(:build_b) { create_build('build2', queued_at: 0) }
     let(:build_c) { create_build('build3', queued_at: 0) }
 
-    describe '#start_cancel' do
+    describe '#canceling' do
       it 'transitions to canceling' do
-        expect { pipeline.start_cancel }.to change { pipeline.status }.from('created').to('canceling')
+        expect { pipeline.canceling }.to change { pipeline.status }.from('created').to('canceling')
       end
     end
 

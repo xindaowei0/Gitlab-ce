@@ -21,10 +21,6 @@ You can migrate GitLab groups:
 - From one self-managed GitLab instance to another.
 - Between groups in the same GitLab instance.
 
-Migration by direct transfer creates a new copy of the group. If you want to move groups instead of copying groups, you
-can [transfer groups](../manage.md#transfer-a-group) if the groups are in the same GitLab instance. Transferring groups
-instead of migrating them is a faster and more complete option.
-
 You can migrate groups in two ways:
 
 - By direct transfer (recommended).
@@ -59,6 +55,9 @@ ready for production use.
 We invite you to leave your feedback about migrating by direct transfer in
 [the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/284495).
 
+If you want to move groups instead of copying groups, you can [transfer groups](../manage.md#transfer-a-group) if the
+groups are in the same GitLab instance. Transferring groups is a faster and more complete option.
+
 ## Known issues
 
 - Because of [issue 406685](https://gitlab.com/gitlab-org/gitlab/-/issues/406685), files with a filename longer than 255 characters are not migrated.
@@ -68,11 +67,6 @@ We invite you to leave your feedback about migrating by direct transfer in
 - In GitLab 16.9 and earlier, because of [issue 438422](https://gitlab.com/gitlab-org/gitlab/-/issues/438422), you might see the
   `DiffNote::NoteDiffFileCreationError` error. When this error occurs, the diff of a note on a merge request's diff
   is missing, but the note and the merge request are still imported.
-- When imported from the source instance, shared members are created as direct members on the destination unless those
-  memberships already exist on the destination. This means that importing a top-level group on the source instance to a
-  top-level group on the destination instance always creates direct members in projects, even though the source top-level
-  group contains the necessary shared membership hierarchy details. Support for full replication of shared memberships is
-  proposed in [issue 458345](https://gitlab.com/gitlab-org/gitlab/-/issues/458345).
 
 ## Estimating migration duration
 
@@ -118,11 +112,6 @@ There's no exact formula to reliably estimate a migration. However, the average 
 | Pipeline Schedules          | 0.5                                          |
 | References                  | 5                                            |
 | Push Rule                   | 0.1                                          |
-
-Though it's difficult to predict migration duration, we've seen:
-
-- 100 projects (19.9k issues, 83k merge requests, 100k+ pipelines) migrated in 8 hours.
-- 1926 projects (22k issues, 160k merge requests, 1.1 million pipelines) migrated in 34 hours.
 
 If you are migrating large projects and encounter problems with timeouts or duration of the migration, see [Reducing migration duration](#reducing-migration-duration).
 
@@ -180,10 +169,8 @@ All [direct and indirect](../../../user/project/members/index.md#membership-type
 
 Indirect members are imported as [direct members](../../project/members/index.md#membership-types) if:
 
-- They are not already an indirect member of the target namespace.
+- They are not already an indirect member.
 - They are an indirect member, but have a lower [permission](../../../user/permissions.md).
-
-There is a [known issue](#known-issues) affecting the transfer of shared memberships.
 
 ## Prerequisites
 
@@ -304,15 +291,12 @@ To view group import history:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429109) in GitLab 16.6 [with a flag](../../feature_flags.md) named `bulk_import_details_page`. Enabled by default.
 > - Feature flag `bulk_import_details_page` removed in GitLab 16.8.
 > - Details for partially completed and completed imports [added](https://gitlab.com/gitlab-org/gitlab/-/issues/437874) in GitLab 16.9.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443492) in GitLab 17.0, an **Imported** badge to indicate that designs, epics, issues, merge requests, notes (system notes and comments), snippets, and user profile activity were imported.
 
 To review the results of an import:
 
 1. Go to the [Group import history page](#group-import-history).
 1. To see the details of a failed import, select the **See failures** link on any import with a **Failed** or **Partially completed** status.
 1. If the import has a **Partially completed** or **Complete** status, to see which items were and were not imported, select **Details**.
-
-You can also see that an item was imported when you see an **Imported** badge on some items in the GitLab UI.
 
 ## Cancel a running import
 

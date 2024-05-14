@@ -203,6 +203,66 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
         end
       end
 
+      context 'filtering by group_id' do
+        let(:params) { { group_id: group.id } }
+
+        context 'when include_subgroup param not set' do
+          it 'returns all group items' do
+            expect(items).to contain_exactly(item1, item5)
+          end
+
+          context 'when projects outside the group are passed' do
+            let(:params) { { group_id: group.id, projects: [project2.id] } }
+
+            it 'returns no items' do
+              expect(items).to be_empty
+            end
+          end
+
+          context 'when projects of the group are passed' do
+            let(:params) { { group_id: group.id, projects: [project1.id] } }
+
+            it 'returns the item within the group and projects' do
+              expect(items).to contain_exactly(item1, item5)
+            end
+          end
+
+          context 'when projects of the group are passed as a subquery' do
+            let(:params) { { group_id: group.id, projects: Project.id_in(project1.id) } }
+
+            it 'returns the item within the group and projects' do
+              expect(items).to contain_exactly(item1, item5)
+            end
+          end
+
+          context 'when release_tag is passed as a parameter' do
+            let(:params) { { group_id: group.id, release_tag: 'dne-release-tag' } }
+
+            it 'ignores the release_tag parameter' do
+              expect(items).to contain_exactly(item1, item5)
+            end
+          end
+        end
+
+        context 'when include_subgroup param is true' do
+          before do
+            params[:include_subgroups] = true
+          end
+
+          it 'returns all group and subgroup items' do
+            expect(items).to contain_exactly(item1, item4, item5)
+          end
+
+          context 'when mixed projects are passed' do
+            let(:params) { { group_id: group.id, projects: [project2.id, project3.id] } }
+
+            it 'returns the item within the group and projects' do
+              expect(items).to contain_exactly(item4)
+            end
+          end
+        end
+      end
+
       context 'filtering by author' do
         context 'by author ID' do
           let(:params) { { author_id: user2.id } }
@@ -1295,36 +1355,6 @@ RSpec.shared_examples 'issues or work items finder' do |factory, execute_context
           end
         end
       end
-
-      context 'when filtering items assigned to the current user' do
-        let_it_be(:assigned_user) { create(:user) }
-        let_it_be(:assigned_public_item) { create(factory, project: project, assignees: [assigned_user]) }
-        let_it_be(:assigned_confidential_item) do
-          create(factory, project: project, confidential: true, assignees: [assigned_user])
-        end
-
-        let(:params) { { assignee_id: assigned_user.id } }
-
-        subject { described_class.new(assigned_user, params).execute }
-
-        it 'returns items assigned to the user' do
-          expect(subject).to contain_exactly(assigned_public_item, assigned_confidential_item)
-        end
-
-        it 'does not filter by confidentiality' do
-          expect(items_model).not_to receive(:where).with(a_string_matching('confidential'), anything)
-
-          subject
-        end
-      end
-    end
-
-    context 'when both assignee_id and assignee_username are provided' do
-      let(:params) { { assignee_id: 'NONE', assignee_username: user.username } }
-
-      subject { described_class.new(user, params).execute }
-
-      it_behaves_like 'returns public, does not return hidden or confidential'
     end
   end
 

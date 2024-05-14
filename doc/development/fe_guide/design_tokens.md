@@ -14,102 +14,89 @@ We manage design tokens in the [`gitlab-ui`](https://gitlab.com/gitlab-org/gitla
 
 Design tokens are provided in different modes (default/dark) and file formats for use in CSS (custom properties), JavaScript (ES6 Constants/JSON), and SCSS (variables), for example:
 
+**JavaScript**
+
+```javascript
+import { BLUE_500 } from '@gitlab/ui/dist/tokens/js/tokens';
+
+const color = BLUE_500; // #1f75cb
+```
+
 **CSS**
 
 ```css
-@import '@gitlab/ui/src/tokens/build/css/tokens';
+@import '@gitlab/ui/dist/tokens/css/tokens';
 
-h1 {
-  color: var(--gl-text-color-heading); /* #1f1e24 */
+.elem {
+  color: var(--blue-500); /* #1f75cb */
 }
 ```
 
 **SCSS**
 
 ```scss
-@import '@gitlab/ui/src/tokens/build/scss/tokens';
+@import '@gitlab/ui/dist/tokens/scss/tokens';
 
-h1 {
-  color: $gl-text-color-heading; /* #1f1e24 */
+.elem {
+  color: $blue-500; /* #1f75cb */
 }
-```
-
-**JavaScript**
-
-```javascript
-import { GL_TEXT_COLOR_HEADING } from '@gitlab/ui/src/tokens/build/js/tokens';
-
-const color = GL_TEXT_COLOR_HEADING; // #1f1e24
 ```
 
 ### Dark mode
 
 Where color design tokens are updated for dark mode, their values are provided with the same name in files appended with `.dark`, for example:
 
+**JavaScript**
+
+```javascript
+import { BLUE_500 } from '@gitlab/ui/dist/tokens/js/tokens.dark';
+
+const color = BLUE_500; // #428fdc
+```
+
 **CSS**
 
 ```css
-@import '@gitlab/ui/src/tokens/build/css/tokens.dark';
+@import '@gitlab/ui/dist/tokens/css/tokens.dark';
 
-h1 {
-  color: var(--gl-text-color-heading); /* #fff */
+.elem {
+  color: var(--blue-500); /* #428fdc */
 }
 ```
 
 **SCSS**
 
 ```scss
-@import '@gitlab/ui/src/tokens/build/scss/tokens.dark';
+@import '@gitlab/ui/dist/tokens/scss/tokens.dark';
 
-h1 {
-  color: $gl-text-color-heading; /* #fff */
+.elem {
+  color: $blue-500; /* #428fdc */
 }
-```
-
-**JavaScript**
-
-```javascript
-import { GL_TEXT_COLOR_HEADING } from '@gitlab/ui/src/tokens/build/js/tokens.dark';
-
-const color = GL_TEXT_COLOR_HEADING; // #fff
 ```
 
 ## Creating or updating design tokens
 
 ### Format
 
-Our design tokens use the [Design Tokens Format Module](https://tr.designtokens.org/format/) for defining design tokens that integrate with different tools and are converted to required file formats. It is a [community group draft report](https://www.w3.org/standards/types/#reports), published by the [Design Tokens Community Group](https://www.w3.org/community/design-tokens/).
+Our design tokens use the [Design Tokens Format Module](https://tr.designtokens.org/format/) for defining design tokens that integrate with different tools and are converted to required file formats. It is a [community group draft report](https://www.w3.org/standards/types#reports), published by the [Design Tokens Community Group](https://www.w3.org/community/design-tokens/).
 
 The Design Tokens Format Module promotes a `*.token.json` extension standard for design token files, with a format that includes [a name and `$value`](https://tr.designtokens.org/format/#name-and-value) and an explicit [`$type`](https://tr.designtokens.org/format/#type-0):
 
 ```json
-// text.color.tokens.json
+// color.tokens.json
 {
-  "heading": {
-    "$value": "#1f1e24",
+  "token name": {
+    "$value": "#000",
     "$type": "color"
   }
 }
 ```
 
-### Automation
+### Transformations
 
-Our design tokens use [style-dictionary](https://amzn.github.io/style-dictionary/) to compile design tokens into consumable file formats (CSS/SCSS/JavaScript/JSON).
+Our design tokens use [style-dictionary](https://amzn.github.io/style-dictionary/) to convert design tokens into consumable file formats (CSS/SCSS/JavaScript/JSON).
 
-#### Transforms
-
-[Transforms](https://amzn.github.io/style-dictionary/#/api?id=registertransform) modify design tokens before being compiled and are
-used to prefix compiled output, and use [mode](#modes) values when provided.
-
-#### Transform groups
-
-[Transform groups](https://amzn.github.io/style-dictionary/#/api?id=registertransform) apply transforms to platforms, for example, CSS and
-JavaScript have different transform groups for casing `kebab-case` for
-CSS and SCSS output, `CONSTANT_CASE` for JavaScript output.
-
-#### Parser
-
-A parser makes [Design Tokens Format Module properties](https://tr.designtokens.org/format/#design-token-properties) compatible with [style-dictionary design token attributes](https://amzn.github.io/style-dictionary/#/tokens?id=design-token-attributes).
+A parser makes [design tokens format properties](https://tr.designtokens.org/format/#design-token-properties) compatible with [style-dictionary design token attributes](https://amzn.github.io/style-dictionary/#/tokens?id=design-token-attributes).
 
 | Design Tokens Format Module                                                | style-dictionary                                                                                                                    |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -119,65 +106,42 @@ A parser makes [Design Tokens Format Module properties](https://tr.designtokens.
 
 ### Names
 
-A design token [name](https://tr.designtokens.org/format/#name-and-value)
-is a unique and case-sensitive identifier of a value.
-
-Names have [character restrictions](https://tr.designtokens.org/format/#character-restrictions) including:
-
-1. Names must not begin with `$`
-1. Names must not contain `{` or `}`
-1. Names must not contain `.`
+A design token name is a unique and case-sensitive identifier of a value. A name can be used across different [modes](#modes) to generate style overrides.
 
 ### Groups
 
-[Groups](https://tr.designtokens.org/format/#groups) are arbitrary ways to cluster tokens together in a category. They should not be used to infer the type or purpose of design tokens. For that purpose, use the [`$type`](#type) property.
+Groups are arbitrary ways to cluster tokens together in a category. They should not be used to infer the type or purpose of design tokens. For that purpose, use the [`$type`](#type) property.
 
 ```json
 {
-  "color": {
-    "heading": {
-       "$value": "#1f1e24",
-       "$type": "color"
+  "group name": {
+    "token name": {
+      "$value": "#000"
     }
-  }
-}
-```
-
-Groups can also be nested for greater context setting:
-
-```json
-{
-  "text": {
-     "color": {
-       "heading": {
-          "$value": "#1f1e24",
-          "$type": "color"
-       }
-     }
   }
 }
 ```
 
 Group names prepend design token names in generated output, for example:
 
+**JavaScript**
+
+```javascript
+const GROUP_NAME_TOKEN_NAME = "#000";
+```
+
 **CSS**
 
 ```css
 :root {
-  --gl-text-color-heading: #1f1e24;
+  --group-name-token-name: #000;
 }
 ```
 
 **SCSS**
 
 ```scss
-$gl-text-color-heading: #1f1e24;
-```
-
-**JavaScript**
-
-```javascript
-const GL_TEXT_COLOR_HEADING = "#1f1e24";
+$group-name-token-name: #000;
 ```
 
 ### Values
@@ -196,7 +160,7 @@ A design token value can be a string or [alias](#aliases), for example:
 
 | Example       | Value               |
 | ------------- | ------------------- |
-| color         | `"#1f1e24"`         |
+| color         | `"#1f75cb"`         |
 | font weight   | `"bold"`            |
 | spacing scale | `"16"`              |
 | easing        | `"ease-out"`        |
@@ -205,13 +169,12 @@ A design token value can be a string or [alias](#aliases), for example:
 
 ### Aliases
 
-[Aliases](https://tr.designtokens.org/format/#aliases-references) allow
-a design token value to reference to another token, for example the alias token `custom-token` has the value `{text.color.heading}`:
+A design token's value can be a reference to another token, for example the alias token `text-color` has the value `{color.default}`:
 
 ```json
 {
-  "custom-token": {
-    "$value": "{text.color.heading}"
+  "text-color": {
+    "$value": "{color.default}"
   }
 }
 ```
@@ -222,19 +185,19 @@ This allows generated CSS and SCSS that are output by using [Output References](
 
 ```css
 :root {
-  --gl-custom-token: var(--gl-text-color-heading);
+  --text-color: var(--color-default);
 }
 ```
 
 **SCSS**
 
 ```scss
-$gl-custom-token: $gl-text-color-heading;
+$text-color: $color-default;
 ```
 
 ### Type
 
-An optional [$type](https://tr.designtokens.org/format/#type-0) property is used for tools to reliably interpret their value.
+An optional [$type](https://tr.designtokens.org/format/#type-0) property is used for value transformations and grouping tokens together, for example:
 
 ```json
 {
@@ -245,28 +208,58 @@ An optional [$type](https://tr.designtokens.org/format/#type-0) property is used
 }
 ```
 
-## Modes
+Results in the output `tokens.grouped.json` that can be used for documentation or tooling configuration:
 
-Modes allow design tokens to update value for different use cases, for
-example, light and dark mode colors.
+```json
+{
+  "color": {
+    "token name": "#000"
+  }
+}
+```
 
-Modes are defined as an object in the `$value` property:
+### Modes
+
+Modes are processed on top of default tokens and can be combined with other modes, and inherited separately from stylesheets. Modes are denoted with a `.{mode}.token.json` filename which is used to filter tokens by file, for example: for dark mode token files, end with `.dark.token.json`.
+
+#### Default design tokens
+
+**Input**
+
+`color.tokens.json`
 
 ```json
 {
   "text-color": {
-    "$value": {
-      "default": "#000",
-      "dark": "#fff",
-    },
+    "$value": "#000",
     "$type": "color"
   }
 }
 ```
 
-When defined each mode value is compiled into separate output:
+**Output**
 
-**CSS**
+`tokens.grouped.json`
+
+```json
+{
+  "color": {
+    "text-color": "#000"
+  }
+}
+```
+
+`tokens.js`
+
+```javascript
+export const TEXT_COLOR = "#000";
+```
+
+`tokens.scss`
+
+```scss
+$text-color: #000;
+```
 
 `tokens.css`
 
@@ -276,20 +269,39 @@ When defined each mode value is compiled into separate output:
 }
 ```
 
-`tokens.dark.css`
+#### Dark mode design tokens
 
-```css
-:root {
-  --text-color: #fff;
+Design tokens for different modes are generated separately from default tokens. Using the same name for tokens ensures they will override default values when imported, for example:
+
+**Input**
+
+`color.dark.tokens.json`
+
+```json
+{
+  "text-color": {
+    "$value": "#fff",
+    "$type": "color"
+  }
 }
 ```
 
-**CSS**
+**Output**
 
-`tokens.scss`
+`tokens.dark.grouped.json`
 
-```scss
-$text-color: #000;
+```json
+{
+  "color": {
+    "text-color": "#fff"
+  }
+}
+```
+
+`tokens.dark.js`
+
+```javascript
+export const TEXT_COLOR = "#fff";
 ```
 
 `tokens.dark.scss`
@@ -298,16 +310,10 @@ $text-color: #000;
 $text-color: #fff;
 ```
 
-**JavaScript**
+`tokens.dark.css`
 
-`tokens.js`
-
-```javascript
-export const TEXT_COLOR = "#000";
-```
-
-`tokens.dark.js`
-
-```javascript
-export const TEXT_COLOR = "#fff";
+```css
+:root {
+  --text: #fff;
+}
 ```

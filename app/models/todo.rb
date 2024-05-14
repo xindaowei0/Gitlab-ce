@@ -69,17 +69,17 @@ class Todo < ApplicationRecord
 
   scope :pending, -> { with_state(:pending) }
   scope :done, -> { with_state(:done) }
-  scope :for_action, ->(action) { where(action: action) }
-  scope :for_author, ->(author) { where(author: author) }
-  scope :for_user, ->(user) { where(user: user) }
-  scope :for_project, ->(projects) { where(project: projects) }
-  scope :for_note, ->(notes) { where(note: notes) }
+  scope :for_action, -> (action) { where(action: action) }
+  scope :for_author, -> (author) { where(author: author) }
+  scope :for_user, -> (user) { where(user: user) }
+  scope :for_project, -> (projects) { where(project: projects) }
+  scope :for_note, -> (notes) { where(note: notes) }
   scope :for_undeleted_projects, -> { joins(:project).merge(Project.without_deleted) }
-  scope :for_group, ->(group) { where(group: group) }
-  scope :for_type, ->(type) { where(target_type: type) }
-  scope :for_target, ->(id) { where(target_id: id) }
-  scope :for_commit, ->(id) { where(commit_id: id) }
-  scope :not_in_users, ->(user_ids) { where.not('todos.user_id' => user_ids) }
+  scope :for_group, -> (group) { where(group: group) }
+  scope :for_type, -> (type) { where(target_type: type) }
+  scope :for_target, -> (id) { where(target_id: id) }
+  scope :for_commit, -> (id) { where(commit_id: id) }
+  scope :not_in_users, -> (user_ids) { where.not('todos.user_id' => user_ids) }
   scope :with_entity_associations, -> do
     preload(:target, :author, :note, group: :route, project: [:route, :group, { namespace: [:route, :owner] }, :project_setting])
   end
@@ -186,17 +186,20 @@ class Todo < ApplicationRecord
           order_expression: asc ? highest_priority_arel.asc.nulls_last : highest_priority_arel.desc.nulls_first,
           reversed_order_expression: asc ? highest_priority_arel.desc.nulls_first : highest_priority_arel.asc.nulls_last,
           nullable: asc ? :nulls_last : :nulls_first,
-          order_direction: asc ? :asc : :desc
+          order_direction: asc ? :asc : :desc,
+          distinct: false
         ),
         Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
           attribute_name: 'created_at',
           order_expression: asc ? Todo.arel_table[:created_at].asc : Todo.arel_table[:created_at].desc,
-          nullable: :not_nullable
+          nullable: :not_nullable,
+          distinct: false
         ),
         Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
           attribute_name: 'id',
           order_expression: asc ? Todo.arel_table[:id].asc : Todo.arel_table[:id].desc,
-          nullable: :not_nullable
+          nullable: :not_nullable,
+          distinct: true
         )
       ])
 

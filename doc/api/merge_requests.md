@@ -99,8 +99,6 @@ Example response:
     "title": "test1",
     "description": "fixed login page css paddings",
     "state": "merged",
-    "imported": false,
-    "imported_from": "none",
     "merged_by": { // Deprecated and will be removed in API v5, use `merge_user` instead
       "id": 87854,
       "name": "Douwe Maan",
@@ -293,8 +291,6 @@ Example response:
     "title": "test1",
     "description": "fixed login page css paddings",
     "state": "merged",
-    "imported": false,
-    "imported_from": "none",
     "merged_by": { // Deprecated and will be removed in API v5, use `merge_user` instead
       "id": 87854,
       "name": "Douwe Maan",
@@ -475,8 +471,6 @@ Example response:
     "title": "test1",
     "description": "fixed login page css paddings",
     "state": "merged",
-    "imported": false,
-    "imported_from": "none",
     "merged_by": { // Deprecated and will be removed in API v5, use `merge_user` instead
       "id": 87854,
       "name": "Douwe Maan",
@@ -681,8 +675,6 @@ Example response:
   "title": "Manual job rules",
   "description": "",
   "state": "opened",
-  "imported": false,
-  "imported_from": "none",
   "created_at": "2022-05-13T07:26:38.402Z",
   "updated_at": "2022-05-14T03:38:31.354Z",
   "merged_by": null, // Deprecated and will be removed in API v5. Use `merge_user` instead.
@@ -833,23 +825,21 @@ to get updated status. This affects the `has_conflicts` property as it is depend
 Use `detailed_merge_status` instead of `merge_status` to account for all potential statuses.
 
 - The `detailed_merge_status` field can contain one of the following values related to the merge request:
-  - `approvals_syncing`: The merge request's approvals are currently syncing.
   - `blocked_status`: Blocked by another merge request.
   - `checking`: Git is testing if a valid merge is possible.
+  - `unchecked`: Git has not yet tested if a valid merge is possible.
   - `ci_must_pass`: A CI/CD pipeline must succeed before merge.
   - `ci_still_running`: A CI/CD pipeline is still running.
-  - `conflict`: There are conflicts between the source and target branches.
   - `discussions_not_resolved`: All discussions must be resolved before merge.
   - `draft_status`: Can't merge because the merge request is a draft.
   - `external_status_checks`: All status checks must pass before merge.
-  - `jira_association_missing`: The title or description must reference a Jira issue. To configure, see
-    [Require associated Jira issue for merge requests to be merged](../integration/jira/issues.md#require-associated-jira-issue-for-merge-requests-to-be-merged).
   - `mergeable`: The branch can merge cleanly into the target branch.
-  - `need_rebase`: The merge request must be rebased.
   - `not_approved`: Approval is required before merge.
   - `not_open`: The merge request must be open before merge.
+  - `jira_association_missing`: The title or description must reference a Jira issue.
+  - `need_rebase`: The merge request must be rebased.
+  - `conflict`: There are conflicts between the source and target branches.
   - `requested_changes`: The merge request has reviewers who have requested changes.
-  - `unchecked`: Git has not yet tested if a valid merge is possible.
 
 ### Preparation steps
 
@@ -1333,8 +1323,6 @@ Example response:
   "title": "test1",
   "description": "fixed login page css paddings",
   "state": "merged",
-  "imported": false,
-  "imported_from": "none",
   "created_at": "2017-04-29T08:46:00Z",
   "updated_at": "2017-04-29T08:46:00Z",
   "target_branch": "main",

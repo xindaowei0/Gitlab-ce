@@ -143,8 +143,7 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
           members_mapper: instance_of(BulkImports::UsersMapper),
           object_builder: Gitlab::ImportExport::Group::ObjectBuilder,
           user: user,
-          excluded_keys: nil,
-          import_source: Import::SOURCE_DIRECT_TRANSFER
+          excluded_keys: nil
         )
         .and_return(relation_object)
       expect(relation_object).to receive(:assign_attributes).with(group: group)

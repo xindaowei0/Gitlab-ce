@@ -62,6 +62,9 @@
 .if-merge-request-targeting-stable-branch: &if-merge-request-targeting-stable-branch
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^[\d-]+-stable(-ee|-jh)?$/'
 
+.if-merge-request-labels-run-in-ruby: &if-merge-request-labels-run-in-ruby
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/'
+
 .if-merge-request-labels-as-if-foss: &if-merge-request-labels-as-if-foss
   if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-as-if-foss/'
 
@@ -967,9 +970,6 @@
     # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
       changes: *qa-patterns
-    # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
-    - <<: *if-merge-request
-      changes: *gitaly-patterns
     # Otherwise, only run tests after the MR is approved
     - <<: *if-merge-request-not-approved
       when: never
@@ -1579,9 +1579,6 @@
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
       allow_failure: true
-     # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
-    - <<: *if-merge-request
-      changes: *gitaly-patterns
     - <<: *if-merge-request
       # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
       changes: *gdk-component-patterns
@@ -1704,14 +1701,9 @@
     - <<: *if-merge-request-labels-run-all-e2e
     - <<: *if-force-ci
       when: manual
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
     # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
       changes: *qa-patterns
-    # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
-    - <<: *if-merge-request
-      changes: *gitaly-patterns
     # Otherwise, only run tests after the MR is approved
     - <<: *if-merge-request-not-approved
       when: never
@@ -2054,37 +2046,6 @@
     - <<: *if-default-refs
       changes: *db-patterns
 
-# Union rules of:
-#   .rails:rules:rspec-predictive
-#   .rails:rules:rspec-predictive:single-db
-#   .rails:rules:rspec-predictive:single-db-ci-connection
-.rails:rules:rspec-predictive:pipeline-generate:
-  rules:
-    - <<: *if-fork-merge-request
-      changes: *code-backstage-patterns
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_PIPELINE_GENERATE == "true"'
-    - <<: *if-merge-request
-      changes: *db-patterns
-    - <<: *if-merge-request
-      changes: *decomposed-db-models-patterns
-    - <<: *if-merge-request-labels-run-all-rspec
-      when: never
-    - <<: *if-merge-request
-      changes: *core-backend-patterns
-      when: never
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-      when: never
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-      when: never
-    - <<: *if-merge-request-approved
-      when: never
-    - <<: *if-merge-request
-      changes: *code-backstage-patterns
-
 # Inverse rules compared to .rails:rules:ee-and-foss-default-rules
 #
 # See CI specs in spec/dot_gitlab_ci/rules_spec.rb for details.
@@ -2094,7 +2055,6 @@
       changes: *code-backstage-patterns
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_TRIGGER == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
       when: never
     - <<: *if-merge-request
@@ -2122,7 +2082,6 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB == "true"'
     - <<: *if-merge-request-approved
       when: never
     - <<: *if-merge-request
@@ -2141,7 +2100,6 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB_CI_CONNECTION == "true"'
     - <<: *if-merge-request-approved
       when: never
     - <<: *if-merge-request
@@ -2374,9 +2332,6 @@
       changes: *code-backstage-qa-patterns
     - <<: *if-merge-request
       changes: *workhorse-patterns
-    - <<: *if-merge-request
-      changes: *rubocop-patterns
-
 
 .rails:rules:detect-previous-failed-tests:
   rules:
@@ -2385,6 +2340,19 @@
 .rails:rules:rerun-previous-failed-tests:
   rules:
     - !reference [".rails:rules:previous-failed-tests-default-rules", rules]
+
+.rails:rules:rspec-foss-impact:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - <<: *if-merge-request-labels-as-if-foss
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-security-merge-request
+      changes: *code-backstage-patterns
+    - <<: *if-dot-com-gitlab-org-merge-request
+      changes: *code-backstage-patterns
 
 .rails:rules:rspec fail-fast:
   rules:
@@ -2540,6 +2508,17 @@
       changes: *static-analysis-patterns
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
+
+.static-analysis:rules:trigger-depsaster:
+  rules:
+    - if: "$ENABLE_DEPSASTER != 'true'"
+      when: never
+    - <<: *if-fork-merge-request
+      when: never
+    - <<: *if-not-ee
+      when: never
+    - <<: *if-merge-request
+      changes: ["**/Gemfile.checksum"]
 
 .semgrep-appsec-custom-rules:rules:
   rules:
@@ -2923,6 +2902,10 @@
       when: never
     - <<: *if-default-refs
       changes: *code-backstage-patterns
+
+.setup:rules:verify-default-ruby:
+  rules:
+    - <<: *if-merge-request-labels-run-in-ruby
 
 .setup:rules:set-pipeline-name:
   rules:

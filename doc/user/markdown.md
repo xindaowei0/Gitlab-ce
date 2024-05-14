@@ -10,6 +10,8 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
+> - The abbreviation [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/24592) from `GFM` to `GLFM` in GitLab 14.10.
+
 When you enter text in the GitLab UI, GitLab assumes the text is in the Markdown language.
 The text is rendered with a set of styles. These styles are called *GitLab Flavored Markdown*.
 
@@ -747,6 +749,7 @@ For example:
 
 ### Show the issue, merge request, or epic title in the reference
 
+> - Support for issues, merge requests, and epics [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/15694) in GitLab 14.6.
 > - Support for work items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
 
 To include the title in the rendered link of an issue, work item, merge request, or epic:
@@ -1102,8 +1105,6 @@ Alt-H2
 
 ### Heading IDs and links
 
-> - Heading link generation [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/440733) in GitLab 17.0.
-
 [View this topic in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#heading-ids-and-links).
 
 All Markdown-rendered headings automatically
@@ -1130,18 +1131,19 @@ Example:
 ## This heading has spaces in it
 ### This heading has spaces in it
 ## This heading has 3.5 in it (and parentheses)
-## This heading has  multiple spaces and --- hyphens
 ```
 
 Would generate the following link IDs:
 
 1. `this-heading-has-spaces-in-it`
-1. `this-heading-has-a-thumbsup-in-it`
+1. `this-heading-has-a-in-it`
 1. `this-heading-has-unicode-in-it-한글`
 1. `this-heading-has-spaces-in-it-1`
 1. `this-heading-has-spaces-in-it-2`
-1. `this-heading-has-35-in-it-and-parentheses`
-1. `this-heading-has--multiple-spaces-and-----hyphens`
+1. `this-heading-has-3-5-in-it-and-parentheses`
+
+Emoji processing happens before the heading IDs are generated. The
+emoji is converted to an image, which is then removed from the ID.
 
 ## Horizontal rule
 
@@ -1264,6 +1266,8 @@ Here's an example audio clip:
 ![Sample Audio](img/markdown_audio.mp3)
 
 ## Inline HTML
+
+> - Allowing `rel="license"` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/20857) in GitLab 14.6.
 
 [View this topic in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#inline-html).
 

@@ -209,7 +209,7 @@ describe('graph component', () => {
         'gl-text-truncate',
         'gl-line-height-36',
         'gl-pl-4',
-        '-gl-mb-2',
+        'gl-mb-n2',
       ];
 
       expect(findStageColumnTitle().classes()).toEqual(expect.arrayContaining(titleClasses));
@@ -219,6 +219,7 @@ describe('graph component', () => {
       const jobClasses = [
         'gl-p-3',
         'gl-border-0',
+        'gl-bg-transparent',
         'gl-rounded-base',
         'gl-hover-bg-gray-50',
         'gl-focus-bg-gray-50',

@@ -68,9 +68,9 @@ export default {
 </script>
 
 <template>
-  <ul class="gl-list-none">
+  <ul class="gl-list-style-none">
     <workload-details-item :label="$options.i18n.name">
-      <span class="gl-break-anywhere"> {{ item.name }}</span>
+      <span class="gl-word-break-word"> {{ item.name }}</span>
     </workload-details-item>
     <workload-details-item :label="$options.i18n.kind">
       {{ item.kind }}
