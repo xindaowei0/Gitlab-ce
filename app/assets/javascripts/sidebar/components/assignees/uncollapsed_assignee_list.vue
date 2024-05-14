@@ -86,7 +86,7 @@ export default {
         <assignee-avatar-link
           :user="user"
           :issuable-type="issuableType"
-          class="gl-break-anywhere"
+          class="gl-word-break-word"
           data-css-area="user"
         >
           <div

@@ -176,7 +176,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_custom_emoji
     enable :read_counts
     enable :read_issue
-    enable :read_work_item
     enable :read_namespace
   end
 
@@ -291,7 +290,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :edit_billing
 
     enable :remove_group
-    enable :manage_merge_request_settings
   end
 
   rule { can?(:read_nested_project_resources) }.policy do

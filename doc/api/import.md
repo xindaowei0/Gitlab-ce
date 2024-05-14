@@ -224,9 +224,7 @@ curl --request POST \
 
 ## Import repository from Bitbucket Cloud
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/215036) in GitLab 17.0.
-
-Import your projects from Bitbucket Cloud to GitLab using by the API.
+Import your projects from Bitbucket Cloud to GitLab using the API.
 
 Prerequisites:
 

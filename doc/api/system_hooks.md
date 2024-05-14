@@ -40,8 +40,6 @@ Example response:
   {
     "id":1,
     "url":"https://gitlab.example.com/hook",
-    "name": "Hook name",
-    "description": "Hook description",
     "created_at":"2016-10-31T12:32:15.192Z",
     "push_events":true,
     "tag_push_events":false,
@@ -77,8 +75,6 @@ Example response:
   {
     "id": 1,
     "url": "https://gitlab.example.com/hook",
-    "name": "Hook name",
-    "description": "Hook description",
     "created_at": "2016-10-31T12:32:15.192Z",
     "push_events": true,
     "tag_push_events": false,
@@ -100,8 +96,6 @@ POST /hooks
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
 | `url` | string | yes | The hook URL |
-| `name` | string | no | Name of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1) |
-| `description` | string | no | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1) |
 | `token` | string | no | Secret token to validate received payloads; this isn't returned in the response |
 | `push_events` | boolean |  no | When true, the hook fires on push events |
 | `tag_push_events` | boolean | no | When true, the hook fires on new tags being pushed |
@@ -122,8 +116,6 @@ Example response:
   {
     "id":1,
     "url":"https://gitlab.example.com/hook",
-    "name": "Hook name",
-    "description": "Hook description",
     "created_at":"2016-10-31T12:32:15.192Z",
     "push_events":true,
     "tag_push_events":false,

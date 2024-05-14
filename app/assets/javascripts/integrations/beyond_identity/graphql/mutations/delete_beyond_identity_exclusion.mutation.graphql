@@ -1,8 +1,7 @@
 mutation integrationExclusionDelete($input: IntegrationExclusionDeleteInput!) {
   integrationExclusionDelete(input: $input) {
-    exclusions {
+    exclusion {
       project {
-        id
         name
       }
     }

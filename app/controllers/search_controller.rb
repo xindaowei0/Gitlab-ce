@@ -4,7 +4,6 @@ class SearchController < ApplicationController
   include ControllerWithCrossProjectAccessCheck
   include SearchHelper
   include ProductAnalyticsTracking
-  include Gitlab::InternalEventsTracking
   include SearchRateLimitable
 
   RESCUE_FROM_TIMEOUT_ACTIONS = [:count, :show, :autocomplete, :aggregations].freeze
@@ -188,11 +187,11 @@ class SearchController < ApplicationController
   end
 
   def increment_search_counters
-    track_internal_event('perform_search', user: current_user)
+    Gitlab::UsageDataCounters::SearchCounter.count(:all_searches)
 
     return if params[:nav_source] != 'navbar'
 
-    track_internal_event('perform_navbar_search', user: current_user)
+    Gitlab::UsageDataCounters::SearchCounter.count(:navbar_searches)
   end
 
   def append_info_to_payload(payload)

@@ -1,11 +1,4 @@
-import {
-  GlTable,
-  GlAlert,
-  GlLoadingIcon,
-  GlDisclosureDropdown,
-  GlAvatar,
-  GlLink,
-} from '@gitlab/ui';
+import { GlTable, GlAlert, GlLoadingIcon, GlDropdown, GlAvatar, GlLink } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
@@ -33,7 +26,7 @@ describe('AlertManagementTable', () => {
   const findAlerts = () => wrapper.findAll('table tbody tr');
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findLoader = () => wrapper.findComponent(GlLoadingIcon);
-  const findStatusDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
+  const findStatusDropdown = () => wrapper.findComponent(GlDropdown);
   const findDateFields = () => wrapper.findAllComponents(TimeAgo);
   const findSearch = () => wrapper.findComponent(FilteredSearchBar);
   const findSeverityColumnHeader = () => wrapper.findByTestId('alert-management-severity-sort');

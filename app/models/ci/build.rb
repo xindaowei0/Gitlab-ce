@@ -28,13 +28,6 @@ module Ci
       inverse_of: :builds
     belongs_to :project_mirror, primary_key: :project_id, foreign_key: :project_id, inverse_of: :builds
 
-    belongs_to :execution_config,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::BuildExecutionConfig',
-      foreign_key: :execution_config_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :builds
-
     RUNNER_FEATURES = {
       upload_multiple_artifacts: ->(build) { build.publishes_artifacts_reports? },
       refspecs: ->(build) { build.merge_request_ref? },
@@ -1167,7 +1160,23 @@ module Ci
     end
 
     def job_jwt_variables
-      id_tokens_variables
+      if Feature.enabled?(:remove_shared_jwts) || id_tokens?
+        id_tokens_variables
+      else
+        predefined_jwt_variables
+      end
+    end
+
+    def predefined_jwt_variables
+      Gitlab::Ci::Variables::Collection.new.tap do |variables|
+        jwt = Gitlab::Ci::Jwt.for_build(self)
+        jwt_v2 = Gitlab::Ci::JwtV2.for_build(self)
+        variables.append(key: 'CI_JOB_JWT', value: jwt, public: false, masked: true)
+        variables.append(key: 'CI_JOB_JWT_V1', value: jwt, public: false, masked: true)
+        variables.append(key: 'CI_JOB_JWT_V2', value: jwt_v2, public: false, masked: true)
+      rescue OpenSSL::PKey::RSAError, Gitlab::Ci::Jwt::NoSigningKeyError => e
+        Gitlab::ErrorTracking.track_exception(e)
+      end
     end
 
     def id_tokens_variables

@@ -5,7 +5,6 @@ query requestingReview(
   $state: MergeRequestState = opened
   $reviewState: MergeRequestReviewState
   $reviewStates: [MergeRequestReviewState!]
-  $reviewerWildcardId: ReviewerWildcardId
   $mergedAfter: Time
   $perPage: Int!
   $afterCursor: String
@@ -16,7 +15,6 @@ query requestingReview(
       state: $state
       reviewState: $reviewState
       reviewStates: $reviewStates
-      reviewerWildcardId: $reviewerWildcardId
       mergedAfter: $mergedAfter
       first: $perPage
       after: $afterCursor

@@ -64,10 +64,7 @@ export default {
     },
     sortOptions: {
       type: Array,
-      required: false,
-      default() {
-        return [];
-      },
+      required: true,
     },
     activeSortOption: {
       type: Object,
@@ -83,17 +80,11 @@ export default {
       const tokens = prepareTokens(
         urlQueryToFilter(this.filteredSearchQuery, {
           filteredSearchTermKey: this.filteredSearchTermKey,
-          filterNamesAllowList: [
-            FILTERED_SEARCH_TERM,
-            ...this.filteredSearchTokens.map(({ type }) => type),
-          ],
+          filterNamesAllowList: [FILTERED_SEARCH_TERM],
         }),
       );
 
       return tokens.length ? tokens : [TOKEN_EMPTY_SEARCH_TERM];
-    },
-    shouldShowSort() {
-      return this.sortOptions.length;
     },
   },
   methods: {
@@ -102,7 +93,6 @@ export default {
         'filter',
         filterToQueryObject(processFilters(filters), {
           filteredSearchTermKey: this.filteredSearchTermKey,
-          shouldExcludeEmpty: true,
         }),
       );
     },
@@ -128,7 +118,7 @@ export default {
       <div v-if="$scopedSlots.default">
         <slot></slot>
       </div>
-      <div v-if="shouldShowSort" data-testid="groups-projects-sort">
+      <div>
         <gl-sorting
           class="gl-display-flex"
           dropdown-class="gl-w-full"

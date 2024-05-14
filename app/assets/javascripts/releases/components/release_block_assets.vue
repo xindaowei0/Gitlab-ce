@@ -98,12 +98,11 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="card-text gl-mt-3">
     <gl-button
       data-testid="accordion-button"
       variant="link"
-      class="gl-text-black-normal!"
-      button-text-classes="gl-heading-5"
+      class="gl-font-weight-bold gl-text-black-normal!"
       @click="toggleAssetsExpansion"
     >
       <gl-icon

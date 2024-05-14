@@ -1,4 +1,4 @@
-@import '@gitlab/ui/src/tokens/build/scss/tokens';
+@import '@gitlab/ui/dist/tokens/scss/tokens';
 
 /*
  * Layout
@@ -204,8 +204,7 @@ $limited-layout-width: 1006px;
 $fixed-layout-width: 1296px;
 $container-margin: $gl-padding;
 $container-margin-xl: $gl-padding-24;
-$gl-border-radius-base: 4px;
-$gl-border-radius-base-inner: $gl-border-radius-base - 1px;
+$border-radius-default: 4px;
 $border-radius-small: 2px;
 $border-radius-large: 8px;
 $default-icon-size: 16px;

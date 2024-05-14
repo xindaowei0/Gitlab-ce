@@ -3,8 +3,8 @@
 module Ci
   class Stage < Ci::ApplicationRecord
     include Ci::Partitionable
-    include Ci::HasStatus
     include Importable
+    include Ci::HasStatus
     include Gitlab::OptimisticLocking
     include Presentable
 

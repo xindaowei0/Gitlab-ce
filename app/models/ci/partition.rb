@@ -33,20 +33,21 @@ module Ci
 
     def above_threshold?(threshold)
       with_ci_connection do
-        Gitlab::Database::PostgresPartition
-          .with_parent_tables(parent_table_names)
-          .with_list_constraint(id)
-          .above_threshold(threshold)
-          .exists?
+        Ci::Partitionable.registered_models.any? do |model|
+          database_partition =  model.partitioning_strategy.partition_for_id(id)
+          database_partition && database_partition.data_size > threshold
+        end
       end
     end
 
     def all_partitions_exist?
       with_ci_connection do
-        Gitlab::Database::PostgresPartition
-          .with_parent_tables(parent_table_names)
-          .with_list_constraint(id)
-          .count == parent_table_names.size
+        Ci::Partitionable.registered_models.all? do |model|
+          model
+            .partitioning_strategy
+            .partition_for_id(id)
+            .present?
+        end
       end
     end
 
@@ -54,10 +55,6 @@ module Ci
 
     def with_ci_connection(&block)
       Gitlab::Database::SharedModel.using_connection(connection, &block)
-    end
-
-    def parent_table_names
-      Ci::Partitionable.registered_models.map(&:table_name)
     end
   end
 end

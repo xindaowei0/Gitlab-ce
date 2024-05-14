@@ -3,7 +3,6 @@ import { GlBreadcrumb, GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import createDefaultClient from '~/lib/graphql';
-import { staticBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
 import {
@@ -33,9 +32,21 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
     } = convertObjectPropsToCamelCase(sidebarData.trial_status_widget_data_attrs);
 
-    const { daysRemaining, targetId, trialEndDate } = convertObjectPropsToCamelCase(
-      sidebarData.trial_status_popover_data_attrs,
-    );
+    const {
+      daysRemaining,
+      targetId,
+      trialEndDate,
+      namespaceId,
+      userName,
+      firstName,
+      lastName,
+      companyName,
+      glmContent,
+      createHandRaiseLeadPath,
+      trackAction,
+      trackLabel,
+      productInteraction,
+    } = convertObjectPropsToCamelCase(sidebarData.trial_status_popover_data_attrs);
 
     return {
       showTrialStatusWidget: true,
@@ -48,8 +59,20 @@ const getTrialStatusWidgetData = (sidebarData) => {
       plansHref,
       daysRemaining,
       targetId,
+      createHandRaiseLeadPath,
+      trackAction,
+      trackLabel,
       trialEndDate: new Date(trialEndDate),
       trialDiscoverPagePath,
+      user: {
+        namespaceId,
+        userName,
+        firstName,
+        lastName,
+        companyName,
+        glmContent,
+        productInteraction,
+      },
     };
   }
   return { showTrialStatusWidget: false };
@@ -173,14 +196,17 @@ export function initPageBreadcrumbs() {
   if (!el) return false;
   const { breadcrumbsJson } = el.dataset;
 
-  staticBreadcrumbs.items = JSON.parse(breadcrumbsJson);
+  const props = {
+    items: JSON.parse(breadcrumbsJson),
+  };
 
   return new Vue({
     el,
     render(h) {
       return h(GlBreadcrumb, {
-        props: staticBreadcrumbs,
+        props,
         attrs: { 'data-testid': 'breadcrumb-links' },
+        class: 'gl-flex-grow-1',
       });
     },
   });

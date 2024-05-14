@@ -21,16 +21,10 @@ export function initMergeRequestDashboard(el) {
                 merge: true,
                 fields: {
                   reviewRequestedMergeRequests: {
-                    keyArgs: ['state', 'reviewState', 'reviewStates', 'mergedAfter'],
+                    keyArgs: ['state', 'reviewState', 'reviewStates'],
                   },
                   assignedMergeRequests: {
-                    keyArgs: [
-                      'state',
-                      'reviewState',
-                      'reviewStates',
-                      'reviewerWildcardId',
-                      'mergedAfter',
-                    ],
+                    keyArgs: ['state', 'reviewState', 'reviewStates'],
                   },
                 },
               },
