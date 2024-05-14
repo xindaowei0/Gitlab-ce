@@ -38,6 +38,8 @@ To view your project's dependencies, ensure you meet the following requirements:
 
 ## View project dependencies
 
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/353487) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `project_dependencies_show_only_active_vulnerabilities` to only show `detected` and `confirmed` vulnerabilities. Disabled by default.
+
 To view the dependencies of a project or all projects in a group:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
