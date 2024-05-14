@@ -48,6 +48,7 @@ class PersonalAccessToken < ApplicationRecord
   validates :expires_at, presence: true, on: :create, unless: :allow_expires_at_to_be_empty?
 
   validate :validate_scopes
+  validate :validate_advanced_scopes
   validate :expires_at_before_instance_max_expiry_date, on: :create
 
   def revoke!
@@ -75,6 +76,10 @@ class PersonalAccessToken < ApplicationRecord
     fuzzy_search(query, [:name])
   end
 
+  def advanced_scopes?
+    advanced_scopes.present?
+  end
+
   def hook_attrs
     Gitlab::HookData::ResourceAccessTokenBuilder.new(self).build
   end
@@ -84,6 +89,21 @@ class PersonalAccessToken < ApplicationRecord
   def validate_scopes
     unless revoked || scopes.all? { |scope| Gitlab::Auth.all_available_scopes.include?(scope.to_sym) }
       errors.add :scopes, "can only contain available scopes"
+    end
+  end
+
+  def validate_advanced_scopes
+    return unless advanced_scopes?
+
+    advanced_scopes.each_line do |l|
+      scope = l.split(" ")
+      errors.add :advanced_scopes, "invalid format" unless scope.length == 2
+      begin
+        Gitlab::UntrustedRegexp.new(scope[0])
+        Gitlab::UntrustedRegexp.new(scope[1])
+      rescue RegexpError => e
+        errors.add :advanced_scopes, e.message
+      end
     end
   end
 

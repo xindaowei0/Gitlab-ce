@@ -5,9 +5,11 @@ module UserSettings
     include RenderAccessTokens
 
     feature_category :system_access
-
     before_action :check_personal_access_tokens_enabled
 
+    before_action do
+      push_frontend_feature_flag :advanced_token_scopes, current_user
+    end
     def index
       set_index_vars
       scopes = params[:scopes].split(',').map(&:squish).select(&:present?).map(&:to_sym) unless params[:scopes].nil?
@@ -57,7 +59,11 @@ module UserSettings
     end
 
     def personal_access_token_params
-      params.require(:personal_access_token).permit(:name, :expires_at, scopes: [])
+      if ::Feature.enabled?(:advanced_token_scopes, current_user)
+        params.require(:personal_access_token).permit(:name, :expires_at, :advanced_scopes, scopes: [])
+      else
+        params.require(:personal_access_token).permit(:name, :expires_at, scopes: [])
+      end
     end
 
     def set_index_vars

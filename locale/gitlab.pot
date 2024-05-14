@@ -4547,6 +4547,9 @@ msgstr ""
 msgid "Advanced"
 msgstr ""
 
+msgid "Advanced Scopes"
+msgstr ""
+
 msgid "Advanced Search"
 msgstr ""
 
@@ -4554,6 +4557,9 @@ msgid "Advanced Settings"
 msgstr ""
 
 msgid "Advanced export options"
+msgstr ""
+
+msgid "Advanced scopes"
 msgstr ""
 
 msgid "AdvancedSearch|Could not fetch index entities. Please try again later."
@@ -16048,9 +16054,6 @@ msgstr ""
 msgid "DORA4Metrics|Days for an open incident"
 msgstr ""
 
-msgid "DORA4Metrics|Days from merge to deploy"
-msgstr ""
-
 msgid "DORA4Metrics|Deployment frequency"
 msgstr ""
 
@@ -16228,6 +16231,9 @@ msgid "DORA4Metrics|This is a lower-bound approximation. Your group has too many
 msgstr ""
 
 msgid "DORA4Metrics|This visualization is not supported for project namespaces."
+msgstr ""
+
+msgid "DORA4Metrics|Time from merge to deploy"
 msgstr ""
 
 msgid "DORA4Metrics|Time to restore service"
@@ -48398,6 +48404,9 @@ msgid "Set a group, access level or users who are required to deploy."
 msgstr ""
 
 msgid "Set a password on your account to pull or push via %{protocol}."
+msgstr ""
+
+msgid "Set advanced scopes for the access token"
 msgstr ""
 
 msgid "Set due date"

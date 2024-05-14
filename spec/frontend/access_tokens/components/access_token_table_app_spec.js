@@ -51,6 +51,7 @@ describe('~/access_tokens/components/access_token_table_app', () => {
         initialActiveAccessTokens: defaultActiveAccessTokens,
         noActiveTokensMessage,
         showRole,
+        glFeatures: { advancedTokenScopes: false },
         ...props,
       },
     });
@@ -267,6 +268,22 @@ describe('~/access_tokens/components/access_token_table_app', () => {
         initialActiveAccessTokens: Array(PAGE_SIZE + 1).fill(defaultActiveAccessTokens[0]),
       });
       expect(findPagination().exists()).toBe(true);
+    });
+  });
+
+  describe('advanced token scopes feature flag', () => {
+    it('should include the advanced token scopes header', () => {
+      createComponent({ glFeatures: { advancedTokenScopes: true } });
+      const headers = findHeaders();
+      expect(headers.wrappers.map((header) => header.text())).toStrictEqual([
+        __('Token name'),
+        __('Scopes'),
+        __('Advanced Scopes'),
+        s__('AccessTokens|Created'),
+        'Last Used',
+        __('Expires'),
+        __('Action'),
+      ]);
     });
   });
 });

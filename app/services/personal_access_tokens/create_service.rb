@@ -36,7 +36,8 @@ module PersonalAccessTokens
         name: params[:name],
         impersonation: params[:impersonation] || false,
         scopes: params[:scopes],
-        expires_at: pat_expiration
+        expires_at: pat_expiration,
+        advanced_scopes: params[:advanced_scopes]
       }
     end
 

@@ -22,6 +22,9 @@ class AccessTokenValidationService
     elsif token.revoked?
       REVOKED
 
+    elsif token.is_a?(PersonalAccessToken) && token.advanced_scopes?
+      validate_advanced_scopes!
+
     elsif !self.include_any_scope?(scopes)
       INSUFFICIENT_SCOPE
 
@@ -51,5 +54,19 @@ class AccessTokenValidationService
         scope.sufficient?(token_scopes, request)
       end
     end
+  end
+
+  def validate_advanced_scopes!
+    result = INSUFFICIENT_SCOPE
+    token.advanced_scopes.each_line do |scope|
+      verb, path = scope.split(" ")
+      match_verb = Gitlab::UntrustedRegexp.new(verb)
+      match_path = Gitlab::UntrustedRegexp.new(path)
+      if match_verb.match(request.request_method) && match_path.match(request.path)
+        result = VALID
+        break
+      end
+    end
+    result
   end
 end
