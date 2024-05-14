@@ -479,6 +479,28 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
+  describe 'scopes for preloading' do
+    before_all do
+      first_build = create(:ci_build, :trace_artifact, :artifacts, :metadata, :test_reports, pipeline: pipeline)
+      first_build.runner = create(:ci_runner)
+      first_build.user = create(:user)
+      first_build.save!
+    end
+
+    describe '.eager_load_for_api' do
+      subject(:eager_load_for_api) { described_class.eager_load_for_api }
+
+      it { expect(eager_load_for_api.first.association(:user)).to be_loaded }
+      it { expect(eager_load_for_api.first.association(:metadata)).to be_loaded }
+      it { expect(eager_load_for_api.first.association(:job_artifacts_archive)).to be_loaded }
+      it { expect(eager_load_for_api.first.association(:job_artifacts)).to be_loaded }
+      it { expect(eager_load_for_api.first.association(:runner)).to be_loaded }
+      it { expect(eager_load_for_api.first.association(:tags)).to be_loaded }
+      it { expect(eager_load_for_api.first.association(:pipeline)).to be_loaded }
+      it { expect(eager_load_for_api.first.pipeline.association(:project)).to be_loaded }
+    end
+  end
+
   describe '#stick_build_if_status_changed' do
     it 'sticks the build if the status changed' do
       job = create(:ci_build, :pending, pipeline: pipeline)

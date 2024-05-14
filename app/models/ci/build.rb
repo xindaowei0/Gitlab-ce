@@ -143,6 +143,9 @@ module Ci
     scope :eager_load_job_artifacts, -> { includes(:job_artifacts) }
     scope :eager_load_tags, -> { includes(:tags) }
     scope :eager_load_for_archiving_trace, -> { preload(:project, :pending_state) }
+    scope :eager_load_for_api, -> do
+      preload(:user, :metadata, :job_artifacts_archive, :job_artifacts, :runner, :tags, pipeline: :project)
+    end
 
     scope :eager_load_everything, -> do
       includes(
