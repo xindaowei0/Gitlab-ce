@@ -1,0 +1,47 @@
+%section.settings.as-project-apis-limits.no-animate#js-project-apis-limits-settings{ class: ('expanded' if expanded_by_default?) }
+  .settings-header
+    %h4.settings-title.js-settings-toggle.js-settings-toggle-trigger-only
+      = _('Project APIs rate limits')
+    = render Pajamas::ButtonComponent.new(button_options: { class: 'js-settings-toggle' }) do
+      = expanded_by_default? ? _('Collapse') : _('Expand')
+    %p.gl-text-secondary
+      = _('Set the per-user and per-IP address rate limits for the requests to Project APIs.')
+      = link_to _('Learn more.'), help_page_path('administration/settings/rate_limit_on_project_apis'), target: '_blank', rel: 'noopener noreferrer'
+  .settings-content
+    = gitlab_ui_form_for @application_setting, url: network_admin_application_settings_path(anchor: 'js-project-apis-limits-settings'), html: { class: 'fieldset-form' } do |f|
+      = form_errors(@application_setting)
+
+      %fieldset
+        = _("Set to 0 to disable the limits.")
+
+      %fieldset
+        .form-group
+          = f.label :projects_api_rate_limit_unauthenticated, _('Maximum requests to the GET /projects API per 10 minutes per IP address for unauthenticated requests'), class: 'label-bold'
+          = f.number_field :projects_api_rate_limit_unauthenticated,  min: 0, class: 'form-control gl-form-input'
+
+      %fieldset
+        .form-group
+          = f.label :projects_api_limit, _('Maximum requests to the GET /projects API per 10 minutes per user for authenticated requests'), class: 'label-bold'
+          = f.number_field :projects_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      %fieldset
+        .form-group
+          = f.label :project_api_limit, _('Maximum requests to the GET /projects/:id API per minute per user or IP address'), class: 'label-bold'
+          = f.number_field :project_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      %fieldset
+        .form-group
+          = f.label :user_projects_api_limit, _('Maximum requests to the GET /users/:user_id/projects API per minute per user or IP address'), class: 'label-bold'
+          = f.number_field :user_projects_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      %fieldset
+        .form-group
+          = f.label :user_contributed_projects_api_limit, _('Maximum requests to the GET /users/:user_id/contributed_projects API per minute per user or IP address'), class: 'label-bold'
+          = f.number_field :user_contributed_projects_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      %fieldset
+        .form-group
+          = f.label :user_starred_projects_api_limit, _('Maximum requests to the GET /users/:user_id/starred_projects API per minute per user or IP address'), class: 'label-bold'
+          = f.number_field :user_starred_projects_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      = f.submit _('Save changes'), pajamas_button: true

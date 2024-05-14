@@ -1,0 +1,32 @@
+%section.settings.as-group-apis-limits.no-animate#js-group-apis-limits-settings{ class: ('expanded' if expanded_by_default?) }
+  .settings-header
+    %h4.settings-title.js-settings-toggle.js-settings-toggle-trigger-only
+      = _('Group APIs rate limits')
+    = render Pajamas::ButtonComponent.new(button_options: { class: 'js-settings-toggle' }) do
+      = expanded_by_default? ? _('Collapse') : _('Expand')
+    %p.gl-text-secondary
+      = _('Set the per-user and per-IP address rate limits for the requests to Group APIs.')
+      = link_to _('Learn more.'), help_page_path('administration/settings/rate_limit_on_group_apis'), target: '_blank', rel: 'noopener noreferrer'
+  .settings-content
+    = gitlab_ui_form_for @application_setting, url: network_admin_application_settings_path(anchor: 'js-group-apis-limits-settings'), html: { class: 'fieldset-form' } do |f|
+      = form_errors(@application_setting)
+
+      %fieldset
+        = _("Set to 0 to disable the limits.")
+
+      %fieldset
+        .form-group
+          = f.label :groups_api_limit, _('Maximum requests to the GET /groups API per minute per user or IP address'), class: 'label-bold'
+          = f.number_field :groups_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      %fieldset
+        .form-group
+          = f.label :group_api_limit, _('Maximum requests to the GET /groups/:id API per minute per user or IP address'), class: 'label-bold'
+          = f.number_field :group_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      %fieldset
+        .form-group
+          = f.label :group_projects_api_limit, _('Maximum requests to the GET /groups/:id/projects API per minute per user or IP address'), class: 'label-bold'
+          = f.number_field :group_projects_api_limit, min: 0, class: 'form-control gl-form-input'
+
+      = f.submit _('Save changes'), pajamas_button: true

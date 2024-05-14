@@ -24548,6 +24548,9 @@ msgstr ""
 msgid "Group '%{group_name}' was successfully updated."
 msgstr ""
 
+msgid "Group APIs rate limits"
+msgstr ""
+
 msgid "Group Access Tokens"
 msgstr ""
 
@@ -25905,7 +25908,7 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-msgid "Hook execution failed. Ensure the group has a project with commits."
+msgid "Hook execution failed. %{error}"
 msgstr ""
 
 msgid "Horizontal rule"
@@ -31475,9 +31478,6 @@ msgstr ""
 msgid "Maximum push size (MiB)"
 msgstr ""
 
-msgid "Maximum requests per 10 minutes per IP address"
-msgstr ""
-
 msgid "Maximum requests per 10 minutes per user"
 msgstr ""
 
@@ -31485,6 +31485,33 @@ msgid "Maximum requests per minute"
 msgstr ""
 
 msgid "Maximum requests per minute per group / project"
+msgstr ""
+
+msgid "Maximum requests to the GET /groups API per minute per user or IP address"
+msgstr ""
+
+msgid "Maximum requests to the GET /groups/:id API per minute per user or IP address"
+msgstr ""
+
+msgid "Maximum requests to the GET /groups/:id/projects API per minute per user or IP address"
+msgstr ""
+
+msgid "Maximum requests to the GET /projects API per 10 minutes per IP address for unauthenticated requests"
+msgstr ""
+
+msgid "Maximum requests to the GET /projects API per 10 minutes per user for authenticated requests"
+msgstr ""
+
+msgid "Maximum requests to the GET /projects/:id API per minute per user or IP address"
+msgstr ""
+
+msgid "Maximum requests to the GET /users/:user_id/contributed_projects API per minute per user or IP address"
+msgstr ""
+
+msgid "Maximum requests to the GET /users/:user_id/projects API per minute per user or IP address"
+msgstr ""
+
+msgid "Maximum requests to the GET /users/:user_id/starred_projects API per minute per user or IP address"
 msgstr ""
 
 msgid "Maximum running slices"
@@ -40022,6 +40049,9 @@ msgstr ""
 msgid "Project '%{project_name}' will be deleted on %{date}"
 msgstr ""
 
+msgid "Project APIs rate limits"
+msgstr ""
+
 msgid "Project Access Tokens"
 msgstr ""
 
@@ -41127,9 +41157,6 @@ msgid "Projects (%{count})"
 msgstr ""
 
 msgid "Projects API"
-msgstr ""
-
-msgid "Projects API rate limits"
 msgstr ""
 
 msgid "Projects Successfully Retrieved"
@@ -43620,7 +43647,7 @@ msgstr ""
 msgid "Requests"
 msgstr ""
 
-msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more.%{docs_link_end}"
+msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more%{docs_link_end}."
 msgstr ""
 
 msgid "Requests per period"
@@ -48475,7 +48502,10 @@ msgstr ""
 msgid "Set the milestone to %{milestone_reference}."
 msgstr ""
 
-msgid "Set the per-IP address rate limit applicable to unauthenticated requests for getting a list of projects via the API."
+msgid "Set the per-user and per-IP address rate limits for the requests to Group APIs."
+msgstr ""
+
+msgid "Set the per-user and per-IP address rate limits for the requests to Project APIs."
 msgstr ""
 
 msgid "Set the per-user rate limit for getting a user by ID via the API."
