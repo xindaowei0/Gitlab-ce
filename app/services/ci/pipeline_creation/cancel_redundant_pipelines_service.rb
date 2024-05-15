@@ -7,6 +7,8 @@ module Ci
 
       BATCH_SIZE = 25
       PAGE_SIZE = 500
+      REDUNDANT_CANCELLABLE_SOURCES = Enums::Ci::Pipeline.ci_sources.keys << :parent_pipeline
+      ID_BATCH_SIZE = 1000
 
       def initialize(pipeline)
         @pipeline = pipeline
@@ -18,6 +20,12 @@ module Ci
         return if service_disabled?
         return if pipeline.parent_pipeline? # skip if child pipeline
         return unless project.auto_cancel_pending_pipelines?
+
+        if Feature.enabled?(:cancel_redundant_pipelines_without_hierarchy_cte, @project, type: :wip)
+          auto_cancel_all_pipelines_with_cancelable_statuses
+
+          return
+        end
 
         paginator.each do |ids|
           pipelines = parent_and_child_pipelines(ids)
@@ -68,6 +76,48 @@ module Ci
         Ci::Pipeline.object_hierarchy(parent_auto_cancelable_pipelines(ids), project_condition: :same)
           .base_and_descendants
           .cancelable
+      end
+
+      def cancelable_status_pipeline_ids
+        project.all_pipelines
+          .for_ref(pipeline.ref)
+          .id_not_in(pipeline.id)
+          .with_status(Ci::Pipeline::CANCELABLE_STATUSES)
+          .pluck(:id)
+      end
+      strong_memoize_attr :cancelable_status_pipeline_ids
+
+      def auto_cancel_all_pipelines_with_cancelable_statuses
+        cancelable_status_pipeline_ids.each_slice(ID_BATCH_SIZE) do |ids_batch|
+          Ci::Pipeline.id_in(ids_batch).each do |cancelable|
+            # Restrict to cancellable sources
+            next unless REDUNDANT_CANCELLABLE_SOURCES.include?(cancelable.source.to_sym)
+
+            # Skip cancellation if Pipeline is newer than the Pipeline triggering this service
+            next if Enums::Ci::Pipeline.ci_sources.key?(cancelable.source.to_sym) &&
+              cancelable.created_at >= pipeline.created_at
+
+            next if cancelable.source == 'parent_pipeline' &&
+              cancelable.root_ancestor.created_at >= pipeline.created_at
+
+            next if cancelable.sha == pipeline.sha
+
+            # Cancel method based on configured strategy
+            case cancelable.auto_cancel_on_new_commit
+            when 'none'
+              # no-op
+            when 'conservative'
+              next unless conservative_cancellable_pipeline_ids(ids_batch).include?(cancelable.id)
+
+              cancel_pipeline(cancelable, safe_cancellation: false)
+            when 'interruptible'
+              cancel_pipeline(cancelable, safe_cancellation: true)
+            else
+              raise ArgumentError,
+                "Unknown auto_cancel_on_new_commit value: #{cancelable.auto_cancel_on_new_commit}"
+            end
+          end
+        end
       end
 
       def auto_cancel_pipelines(pipeline_ids)

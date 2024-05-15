@@ -20,6 +20,9 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
     create(:ci_build, :interruptible, pipeline: pipeline)
   end
 
+  # We are in the process of testing a cancellation process that does not have a recency
+  # limit on cancellable Pipelines. These specs and contexts are not all being renamed, for the
+  # sake of limiting changes while the feature flag is still in place.
   shared_examples 'time limits pipeline cancellation' do
     context 'with old pipelines' do
       let(:old_pipeline) { create(:ci_pipeline, project: project, created_at: 5.days.ago) }
@@ -28,12 +31,26 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
         create(:ci_build, :interruptible, :pending, pipeline: old_pipeline)
       end
 
-      it 'ignores old pipelines' do
+      it 'cancels all previous pipelines' do
         execute
 
         expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
         expect(build_statuses(pipeline)).to contain_exactly('pending')
-        expect(build_statuses(old_pipeline)).to contain_exactly('pending')
+        expect(build_statuses(old_pipeline)).to contain_exactly('canceled')
+      end
+
+      context 'with cancel_redundant_pipelines_without_hierarchy_cte disabled' do
+        before do
+          stub_feature_flags(cancel_redundant_pipelines_without_hierarchy_cte: false)
+        end
+
+        it 'ignores old pipelines' do
+          execute
+
+          expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+          expect(build_statuses(pipeline)).to contain_exactly('pending')
+          expect(build_statuses(old_pipeline)).to contain_exactly('pending')
+        end
       end
     end
   end
@@ -72,6 +89,22 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
           canceled_by_pipeline_id: pipeline.id,
           canceled_by_pipeline_source: pipeline.source
         )
+      end
+
+      context 'when the previous pipeline is running on the same SHA' do
+        # This setup specifies the SHA for clarity, but every
+        # FactoryBot Pipeline record has the same hardcoded SHA
+        let(:pipeline) do
+          create(:ci_pipeline, project: project, ref: prev_pipeline.ref, sha: prev_pipeline.sha)
+        end
+
+        it 'does not cancel the prior Pipeline' do
+          expect(build_statuses(prev_pipeline)).to contain_exactly('running', 'success', 'created')
+
+          execute
+
+          expect(build_statuses(prev_pipeline)).to contain_exactly('running', 'success', 'created')
+        end
       end
 
       context 'when the previous pipeline has a child pipeline' do
