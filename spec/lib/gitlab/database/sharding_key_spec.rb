@@ -14,8 +14,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'ml_model_metadata', # has a desired sharding key instead.
       'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
-      'p_ci_stages', # https://gitlab.com/gitlab-org/gitlab/-/issues/448630
-      'sbom_occurrences_vulnerabilities' # https://gitlab.com/gitlab-org/gitlab/-/issues/432900
+      'p_ci_stages' # https://gitlab.com/gitlab-org/gitlab/-/issues/448630
     ]
   end
 
@@ -81,7 +80,11 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'value_stream_dashboard_counts.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439555
       'zoekt_indices.namespace_id',
       'zoekt_repositories.project_identifier',
-      'zoekt_tasks.project_identifier'
+      'zoekt_tasks.project_identifier',
+      # aggregated table, a worker ensures eventual consistency
+      'analytics_cycle_analytics_issue_stage_events.group_id',
+      # aggregated table, a worker ensures eventual consistency
+      'analytics_cycle_analytics_merge_request_stage_events.group_id'
     ]
   end
 
