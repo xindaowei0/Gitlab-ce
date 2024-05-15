@@ -16,8 +16,18 @@ module Types
           extras: [:parent],
           description: 'Allowed child types for the work item type.'
 
+        field :allowed_parent_types, Types::WorkItems::TypeType.connection_type,
+          null: true,
+          extras: [:parent],
+          complexity: 5,
+          description: 'Allowed parent types for the work item type.'
+
         def allowed_child_types(parent:)
           parent.allowed_child_types(cache: true)
+        end
+
+        def allowed_parent_types(parent:)
+          parent.allowed_parent_types(cache: true)
         end
       end
       # rubocop:enable Graphql/AuthorizeTypes
