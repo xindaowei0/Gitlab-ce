@@ -11,7 +11,7 @@ import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
 import RuleView from '~/projects/settings/branch_rules/components/view/index.vue';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
-import Protection from '~/projects/settings/branch_rules/components/view/protection.vue';
+import ProtectionCard from '~/projects/settings/branch_rules/components/view/protection_card.vue';
 import BranchRuleModal from '~/projects/settings/components/branch_rule_modal.vue';
 import getProtectableBranches from '~/projects/settings/graphql/queries/protectable_branches.query.graphql';
 
@@ -95,7 +95,7 @@ describe('View branch rules', () => {
       apolloProvider: fakeApollo,
       provide: { projectPath, protectedBranchesPath, branchRulesPath, glFeatures },
       stubs: {
-        Protection,
+        ProtectionCard,
         BranchRuleModal,
         GlCard: stubComponent(GlCard, { template: RENDER_ALL_SLOTS_TEMPLATE }),
         GlModal: stubComponent(GlModal, { template: RENDER_ALL_SLOTS_TEMPLATE }),
@@ -111,7 +111,7 @@ describe('View branch rules', () => {
   const findBranchName = () => wrapper.findByTestId('branch');
   const findAllBranches = () => wrapper.findByTestId('all-branches');
   const findBranchProtectionTitle = () => wrapper.findByText(I18N.protectBranchTitle);
-  const findBranchProtections = () => wrapper.findAllComponents(Protection);
+  const findBranchProtections = () => wrapper.findAllComponents(ProtectionCard);
   const findForcePushIcon = () => wrapper.findByTestId('force-push-icon');
   const findForcePushTitle = (title) => wrapper.findByText(title);
   const findForcePushDescription = () => wrapper.findByText(I18N.forcePushDescription);

@@ -26,7 +26,7 @@ import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutatio
 import editBranchRuleMutation from '../../mutations/edit_branch_rule.mutation.graphql';
 import { getAccessLevels } from '../../../utils';
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
-import Protection from './protection.vue';
+import ProtectionCard from './protection_card.vue';
 import {
   I18N,
   ALL_BRANCHES_WILDCARD,
@@ -52,7 +52,7 @@ export default {
   },
   editModalId: EDIT_RULE_MODAL_ID,
   components: {
-    Protection,
+    ProtectionCard,
     GlSprintf,
     GlLink,
     GlLoadingIcon,
@@ -285,7 +285,7 @@ export default {
         </gl-sprintf>
 
         <!-- Allowed to push -->
-        <protection
+        <protection-card
           class="gl-mt-3"
           :header="allowedToPushHeader"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
@@ -299,7 +299,7 @@ export default {
         />
 
         <!-- Allowed to merge -->
-        <protection
+        <protection-card
           :header="allowedToMergeHeader"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
@@ -374,7 +374,7 @@ export default {
           </template>
         </gl-sprintf>
 
-        <protection
+        <protection-card
           class="gl-mt-3"
           :header="statusChecksHeader"
           :header-link-title="$options.i18n.statusChecksLinkTitle"
