@@ -2219,6 +2219,9 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
+msgid "API token (if needed)"
+msgstr ""
+
 msgid "API?"
 msgstr ""
 
@@ -3596,6 +3599,12 @@ msgstr ""
 msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Define your set of self-hosted models"
+msgstr ""
+
+msgid "AdminSelfHostedModels|They point to the self-hosted AI models that can be used for backing up GitLab AI features."
+msgstr ""
+
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
 msgstr ""
 
@@ -4478,6 +4487,9 @@ msgstr ""
 msgid "Admin|CI/CD"
 msgstr ""
 
+msgid "Admin|Code Suggestions"
+msgstr ""
+
 msgid "Admin|Credentials"
 msgstr ""
 
@@ -5235,6 +5247,9 @@ msgid "AmbiguousRef|Which reference would you like to view?"
 msgstr ""
 
 msgid "An %{link_start}alert%{link_end} with the same fingerprint is already open. To change the status of this alert, resolve the linked alert."
+msgstr ""
+
+msgid "An API key is set"
 msgstr ""
 
 msgid "An Administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
@@ -15037,6 +15052,9 @@ msgstr ""
 msgid "Create New Domain"
 msgstr ""
 
+msgid "Create Self-Hosted Model"
+msgstr ""
+
 msgid "Create a GitLab account first, and then connect it to your %{label} account."
 msgstr ""
 
@@ -19107,6 +19125,9 @@ msgstr ""
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr ""
 
+msgid "Duo feature must be enabled at the instance level"
+msgstr ""
+
 msgid "DuoChatGAAlert|Access Chat in the IDE"
 msgstr ""
 
@@ -19179,7 +19200,13 @@ msgstr ""
 msgid "DuoProTrial|GitLab Duo Pro is only available for purchase for Premium and Ultimate users."
 msgstr ""
 
+msgid "DuoProTrial|Learn about features"
+msgstr ""
+
 msgid "DuoProTrial|Organizational controls"
+msgstr ""
+
+msgid "DuoProTrial|Purchase now"
 msgstr ""
 
 msgid "DuoProTrial|Start your free Duo Pro trial"
@@ -19195,6 +19222,14 @@ msgid "DuoProTrial|We just need some additional information to activate your tri
 msgstr ""
 
 msgid "DuoProTrial|You have successfully created a trial subscription for GitLab Duo Pro. It will expire on %{exp_date}.%{new_line}To get started, enable the GitLab Duo Pro add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
+msgstr ""
+
+msgid "DuoProTrial|You've got %{daysRemaining} day remaining on your GitLab Duo Pro trial!"
+msgid_plural "DuoProTrial|You've got %{daysRemaining} days remaining on your GitLab Duo Pro trial!"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab Duo Pro. To continue using your AI-powered assistant after you trial ends, you'll need to buy an add-on subscription."
 msgstr ""
 
 msgid "Duplicate page: A page with that title already exists in the file %{file}"
@@ -19275,6 +19310,9 @@ msgstr ""
 msgid "Edit Deploy Key"
 msgstr ""
 
+msgid "Edit Edit Self-Hosted Model"
+msgstr ""
+
 msgid "Edit Geo Site"
 msgstr ""
 
@@ -19297,6 +19335,9 @@ msgid "Edit Pipeline Schedule"
 msgstr ""
 
 msgid "Edit Release"
+msgstr ""
+
+msgid "Edit Self-Hosted Model"
 msgstr ""
 
 msgid "Edit Slack integration"
@@ -19408,6 +19449,9 @@ msgid "Edit title and description"
 msgstr ""
 
 msgid "Edit topic: %{topic_name}"
+msgstr ""
+
+msgid "Edit trigger token"
 msgstr ""
 
 msgid "Edit user: %{user_name}"
@@ -33304,6 +33348,9 @@ msgstr ""
 msgid "Name new label"
 msgstr ""
 
+msgid "Name the deployment (must be unique)"
+msgstr ""
+
 msgid "Name to be used as the sender for emails from Service Desk."
 msgstr ""
 
@@ -33799,6 +33846,9 @@ msgid "New Requirement"
 msgstr ""
 
 msgid "New Security findings"
+msgstr ""
+
+msgid "New Self-Hosted Model"
 msgstr ""
 
 msgid "New Snippet"
@@ -37931,6 +37981,9 @@ msgstr ""
 msgid "Pipelines|Active train"
 msgstr ""
 
+msgid "Pipelines|An error occurred while updating the trigger token. Please try again."
+msgstr ""
+
 msgid "Pipelines|Are you sure you want to run this pipeline?"
 msgstr ""
 
@@ -37940,7 +37993,7 @@ msgstr ""
 msgid "Pipelines|Build with confidence"
 msgstr ""
 
-msgid "Pipelines|By revoking a trigger you will break any processes making use of it. Are you sure?"
+msgid "Pipelines|By revoking a trigger token you will break any processes making use of it. Are you sure?"
 msgstr ""
 
 msgid "Pipelines|CI lint"
@@ -38030,7 +38083,7 @@ msgstr ""
 msgid "Pipelines|More Information"
 msgstr ""
 
-msgid "Pipelines|No triggers have been created yet. Add one using the form above."
+msgid "Pipelines|No trigger tokens have been created yet. Add one using the form above."
 msgstr ""
 
 msgid "Pipelines|Owner"
@@ -38148,6 +38201,9 @@ msgid "Pipelines|Unable to create pipeline"
 msgstr ""
 
 msgid "Pipelines|Unable to validate CI/CD configuration. See the %{linkStart}GitLab CI/CD troubleshooting guide%{linkEnd} for more details."
+msgstr ""
+
+msgid "Pipelines|Update Trigger"
 msgstr ""
 
 msgid "Pipelines|Use a sample %{codeStart}.gitlab-ci.yml%{codeEnd} template file to explore how CI/CD works."
@@ -48005,6 +48061,21 @@ msgid "Selected tag is already in use. Choose another option."
 msgstr ""
 
 msgid "Selecting a GitLab user will add a link to the GitLab user in the descriptions of issues and comments (e.g. \"By %{link_open}@johnsmith%{link_close}\"). It will also associate and/or assign these issues and comments with the selected user."
+msgstr ""
+
+msgid "Self-Hosted Model was created"
+msgstr ""
+
+msgid "Self-Hosted Model was deleted"
+msgstr ""
+
+msgid "Self-Hosted Model was updated"
+msgstr ""
+
+msgid "Self-Hosted Models"
+msgstr ""
+
+msgid "Self-hosted models dropdown"
 msgstr ""
 
 msgid "Send"
