@@ -16,6 +16,7 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
   let(:redirected_path) { nil }
   let(:auth_result_type) { nil }
   let(:changes) { Gitlab::GitAccess::ANY }
+  let(:push_access_check_build) { access_build.check('git-receive-pack', changes) }
   let(:push_access_check) { access.check('git-receive-pack', changes) }
   let(:pull_access_check) { access.check('git-upload-pack', changes) }
 
@@ -23,6 +24,18 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
     Class.new(described_class) do
       def push_ability
         :push_code
+      end
+
+      def download_ability
+        :download_code
+      end
+    end
+  end
+
+  let(:access_class_build_push_code) do
+    Class.new(described_class) do
+      def push_ability
+        :build_push_code
       end
 
       def download_ability
@@ -1279,12 +1292,53 @@ RSpec.describe Gitlab::GitAccess, :aggregate_failures, feature_category: :system
         end
       end
     end
+
+    describe 'when request is made from CI' do
+      let(:auth_result_type) { :build }
+      let(:job) { build_stubbed(:ci_build, project: project, user: user) }
+
+      before do
+        accept_terms(user)
+        project.add_maintainer(user)
+        project.ci_push_repository_for_job_token_allowed = ci_push_repository_for_job_token_allowed
+        project.save!
+
+        allow(user).to receive(:ci_job_token_scope).and_return(user.set_ci_job_token_scope!(job))
+      end
+
+      context 'when push to repositry is allowed by project settings' do
+        let(:ci_push_repository_for_job_token_allowed) { true }
+
+        it "doesn't block push" do
+          aggregate_failures do
+            expect { push_access_check_build }.not_to raise_error
+          end
+        end
+      end
+
+      context 'when push to repositry is not allowed by project settings' do
+        let(:ci_push_repository_for_job_token_allowed) { false }
+
+        it 'raises forbidden exception on push' do
+          aggregate_failures do
+            expect { push_access_check_build }.to raise_error(Gitlab::GitAccess::ForbiddenError)
+          end
+        end
+      end
+    end
   end
 
   private
 
   def access
     access_class.new(actor, project, protocol,
+                        authentication_abilities: authentication_abilities,
+                        repository_path: repository_path,
+                        redirected_path: redirected_path, auth_result_type: auth_result_type)
+  end
+
+  def access_build
+    access_class_build_push_code.new(actor, project, protocol,
                         authentication_abilities: authentication_abilities,
                         repository_path: repository_path,
                         redirected_path: redirected_path, auth_result_type: auth_result_type)
