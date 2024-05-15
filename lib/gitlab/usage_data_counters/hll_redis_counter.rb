@@ -58,6 +58,12 @@ module Gitlab
           @known_events ||= load_events
         end
 
+        def legacy_events
+          YAML.safe_load(File.read(LEGACY_EVENTS_PATH))
+        end
+
+        strong_memoize_attr :legacy_events
+
         def calculate_events_union(event_names:, property_name:, start_date:, end_date:)
           # :used_in_aggregate_metric is needed because this method is
           # used by AggregatedMetrics, which sends :property_name even for legacy events
@@ -174,12 +180,7 @@ module Gitlab
           YAML.safe_load(File.read(KEY_OVERRIDES_PATH))
         end
 
-        def legacy_events
-          YAML.safe_load(File.read(LEGACY_EVENTS_PATH))
-        end
-
         strong_memoize_attr :key_overrides
-        strong_memoize_attr :legacy_events
       end
     end
   end

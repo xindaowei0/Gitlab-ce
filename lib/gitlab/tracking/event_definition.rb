@@ -16,6 +16,13 @@ module Gitlab
           @definitions ||= paths.flat_map { |glob_path| load_all_from_path(glob_path) }
         end
 
+        def internal_event_exists?(event_name)
+          definitions
+            .select { |event| event.attributes[:internal_events] && event.attributes[:action] == event_name }
+            .present? ||
+            Gitlab::UsageDataCounters::HLLRedisCounter.legacy_events.include?(event_name)
+        end
+
         private
 
         def paths
