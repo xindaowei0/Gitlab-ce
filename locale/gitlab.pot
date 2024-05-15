@@ -2018,6 +2018,9 @@ msgstr ""
 msgid "AI actions"
 msgstr ""
 
+msgid "AI-Powered Features"
+msgstr ""
+
 msgid "AI-generated summary"
 msgstr ""
 
@@ -3389,6 +3392,9 @@ msgstr ""
 msgid "Admin notes"
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|AI-Powered Features that can be enabled, disabled or linked to a cloud-based or self-hosted model."
+msgstr ""
+
 msgid "AdminArea|%{billable_users_link_start}Learn more%{billable_users_link_end} about what defines a billable user"
 msgstr ""
 
@@ -4455,6 +4461,9 @@ msgid "Administrators"
 msgstr ""
 
 msgid "Administrators are not permitted to connect applications with these scopes: %{code_open}api%{code_close}, %{code_open}read_api%{code_close}, %{code_open}read_repository%{code_close}, %{code_open}write_repository%{code_close}, %{code_open}write_registry%{code_close}, %{code_open}read_registry%{code_close}, and %{code_open}sudo%{code_close}. To permit this, change the %{code_open}disable_admin_oauth_scopes%{code_close} setting using the API."
+msgstr ""
+
+msgid "Admin|AI-Powered Features"
 msgstr ""
 
 msgid "Admin|Abuse Reports"
@@ -21749,6 +21758,9 @@ msgstr ""
 msgid "Feature flag was successfully removed."
 msgstr ""
 
+msgid "Feature settings updated successfully"
+msgstr ""
+
 msgid "FeatureFlags|%d user"
 msgid_plural "FeatureFlags|%d users"
 msgstr[0] ""
@@ -21958,6 +21970,9 @@ msgid "FeatureFlag|User IDs"
 msgstr ""
 
 msgid "FeatureFlag|User List"
+msgstr ""
+
+msgid "Features"
 msgstr ""
 
 msgid "Feb"
@@ -33067,6 +33082,9 @@ msgstr ""
 msgid "Modal|Close"
 msgstr ""
 
+msgid "Model Provider"
+msgstr ""
+
 msgid "Model deleted but failed to remove associated packages"
 msgstr ""
 
@@ -33086,6 +33104,9 @@ msgid "ModelRegistry|Model registry"
 msgstr ""
 
 msgid "ModelRegistry|New model"
+msgstr ""
+
+msgid "Models"
 msgstr ""
 
 msgid "Modified"

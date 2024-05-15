@@ -1,0 +1,10 @@
+---
+table_name: ai_feature_settings
+classes:
+- Ai::FeatureSetting
+feature_categories:
+- custom_models
+description: The table links an AI feature with the self-hosted model
+introduced_by_url:
+milestone: '17.0'
+gitlab_schema: gitlab_main_clusterwide
