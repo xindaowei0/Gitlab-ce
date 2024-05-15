@@ -106,6 +106,12 @@ RSpec.describe UserSettings::PersonalAccessTokensController, feature_category: :
       expect(json_response.count).to eq(1)
     end
 
+    it 'returns redirect for ics format' do
+      get :index, params: { format: :ics }
+
+      expect(response).to have_gitlab_http_status(:found)
+    end
+
     it 'sets available scopes' do
       expect(assigns(:scopes)).to eq(Gitlab::Auth.available_scopes_for(access_token_user))
     end
