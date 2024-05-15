@@ -3812,9 +3812,6 @@ msgstr ""
 msgid "AdminSettings|Maximum number of DAG dependencies that a job can have"
 msgstr ""
 
-msgid "AdminSettings|Maximum number of Instance-level CI/CD variables that can be defined"
-msgstr ""
-
 msgid "AdminSettings|Maximum number of custom domains per project"
 msgstr ""
 
@@ -3936,9 +3933,6 @@ msgid "AdminSettings|Setting must be greater than 0."
 msgstr ""
 
 msgid "AdminSettings|Show a redirect page that warns you about user-generated content in GitLab Pages."
-msgstr ""
-
-msgid "AdminSettings|Silent exports by admins %{silent_admin_exports_link_start}%{icon}%{silent_admin_exports_link_end}"
 msgstr ""
 
 msgid "AdminSettings|Size and domain settings for Pages static sites."
@@ -9017,9 +9011,6 @@ msgstr ""
 msgid "BranchRules|Cancel"
 msgstr ""
 
-msgid "BranchRules|Changes require a merge request. The following users can push and merge directly."
-msgstr ""
-
 msgid "BranchRules|Check for a status response in merge requests. Failures do not block merges. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -9078,15 +9069,6 @@ msgid "BranchRules|No data to display"
 msgstr ""
 
 msgid "BranchRules|No matching results"
-msgstr ""
-
-msgid "BranchRules|No one is allowed to merge changes."
-msgstr ""
-
-msgid "BranchRules|No one is allowed to push and merge changes."
-msgstr ""
-
-msgid "BranchRules|No status checks have been added."
 msgstr ""
 
 msgid "BranchRules|Protect branch"
@@ -16060,6 +16042,9 @@ msgstr ""
 msgid "DORA4Metrics|Days for an open incident"
 msgstr ""
 
+msgid "DORA4Metrics|Days from merge to deploy"
+msgstr ""
+
 msgid "DORA4Metrics|Deployment frequency"
 msgstr ""
 
@@ -16237,9 +16222,6 @@ msgid "DORA4Metrics|This is a lower-bound approximation. Your group has too many
 msgstr ""
 
 msgid "DORA4Metrics|This visualization is not supported for project namespaces."
-msgstr ""
-
-msgid "DORA4Metrics|Time from merge to deploy"
 msgstr ""
 
 msgid "DORA4Metrics|Time to restore service"
@@ -19147,6 +19129,21 @@ msgid "DuoChat|Use AI to answer questions about things like:"
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
+msgstr ""
+
+msgid "DuoProTrialAlert|Dismiss Code Suggestions banner"
+msgstr ""
+
+msgid "DuoProTrialAlert|Learn more about GitLab Duo Pro"
+msgstr ""
+
+msgid "DuoProTrialAlert|Start trial now"
+msgstr ""
+
+msgid "DuoProTrialAlert|Try GitLab Duo Pro for free"
+msgstr ""
+
+msgid "DuoProTrialAlert|You can now try GitLab Duo Pro for free for 30 days, no credit card required. Code Suggestions, GitLab Duo Chat (Beta), and other AI features are part of the GitLab Duo Pro add-on, which is designed to help give you a productivity boost across the software development life cycle."
 msgstr ""
 
 msgid "DuoProTrial|Activate my trial"
@@ -25902,7 +25899,7 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-msgid "Hook execution failed. %{error}"
+msgid "Hook execution failed. Ensure the group has a project with commits."
 msgstr ""
 
 msgid "Horizontal rule"
@@ -31897,9 +31894,6 @@ msgid "Members|Search invited"
 msgstr ""
 
 msgid "Members|User created"
-msgstr ""
-
-msgid "Members|You can no longer accept access requests because you've reached the %{limit} user limit."
 msgstr ""
 
 msgid "Members|You cannot remove yourself from a personal project."
@@ -39875,9 +39869,6 @@ msgstr ""
 msgid "Profiles|Type your %{confirmationValue} to confirm:"
 msgstr ""
 
-msgid "Profiles|Unverified secondary email addresses are automatically deleted after three days"
-msgstr ""
-
 msgid "Profiles|Update profile settings"
 msgstr ""
 
@@ -41206,9 +41197,6 @@ msgid_plural "ProjectsNew|%d groups or namespaces found"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "ProjectsNew|(optional)"
-msgstr ""
-
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr ""
 
@@ -41251,9 +41239,6 @@ msgstr ""
 msgid "ProjectsNew|Experimental settings"
 msgstr ""
 
-msgid "ProjectsNew|Get started with one of our popular project templates."
-msgstr ""
-
 msgid "ProjectsNew|Group name"
 msgstr ""
 
@@ -41273,9 +41258,6 @@ msgid "ProjectsNew|Might break existing functionality with other repositories or
 msgstr ""
 
 msgid "ProjectsNew|Migrate your data from an external source like GitHub, Bitbucket, or another instance of GitLab."
-msgstr ""
-
-msgid "ProjectsNew|More templates are available after sign-up."
 msgstr ""
 
 msgid "ProjectsNew|Must start with a lowercase or uppercase letter, digit, emoji, or underscore. Can also contain dots, pluses, dashes, or spaces."
@@ -41312,12 +41294,6 @@ msgid "ProjectsNew|Recommended if you're new to GitLab"
 msgstr ""
 
 msgid "ProjectsNew|Run CI/CD for external repository"
-msgstr ""
-
-msgid "ProjectsNew|Select"
-msgstr ""
-
-msgid "ProjectsNew|Select a template"
 msgstr ""
 
 msgid "ProjectsNew|Unable to suggest a path. Please refresh and try again."
@@ -43635,7 +43611,7 @@ msgstr ""
 msgid "Requests"
 msgstr ""
 
-msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more%{docs_link_end}."
+msgid "Requests for pages at %{code_start}%{help_text_url}%{code_end} redirect to the URL. The destination must meet certain requirements. %{docs_link_start}Learn more.%{docs_link_end}"
 msgstr ""
 
 msgid "Requests per period"
@@ -44134,9 +44110,6 @@ msgstr ""
 msgid "Runners|%{linkStart}View available zones%{linkEnd}. Must have the format %{format}. Example: %{example}."
 msgstr ""
 
-msgid "Runners|%{linkStart}Where's my project ID?%{linkEnd} Can be 6 to 30 lowercase letters, digits, or hyphens. Must start with a letter and end with a letter or number. Example: %{example}."
-msgstr ""
-
 msgid "Runners|%{link_start}These runners%{link_end} are available to all groups and projects."
 msgstr ""
 
@@ -44152,18 +44125,6 @@ msgid "Runners|%{strongStart}%{count}%{strongEnd} runner will be permanently del
 msgid_plural "Runners|%{strongStart}%{count}%{strongEnd} runners will be permanently deleted and no longer available for projects or groups in the instance. Are you sure you want to continue?"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Runners|1. Configure your Google Cloud project"
-msgstr ""
-
-msgid "Runners|1. Environment"
-msgstr ""
-
-msgid "Runners|2. Install and register GitLab Runner"
-msgstr ""
-
-msgid "Runners|2. Set up GitLab Runner"
-msgstr ""
 
 msgid "Runners|75th percentile"
 msgstr ""
@@ -44201,7 +44162,10 @@ msgstr ""
 msgid "Runners|Administrator"
 msgstr ""
 
-msgid "Runners|After GitLab Runner is installed and registered, an autoscaling fleet of runners can execute your CI/CD jobs in Google Cloud. Based on demand, a runner manager creates temporary runners."
+msgid "Runners|After GitLab Runner is installed and registered, an autoscaling fleet of runners is available to execute your CI/CD jobs in Google Cloud."
+msgstr ""
+
+msgid "Runners|After you complete the steps below, an autoscaling fleet of runners is available to execute your CI/CD jobs in Google Cloud. Based on demand, a runner manager automatically creates temporary runners."
 msgstr ""
 
 msgid "Runners|All"
@@ -44318,9 +44282,6 @@ msgstr ""
 msgid "Runners|Copy registration token"
 msgstr ""
 
-msgid "Runners|Create a %{codeStart}main.tf%{codeEnd} file with the following Terraform configuration."
-msgstr ""
-
 msgid "Runners|Create a group runner"
 msgstr ""
 
@@ -44404,7 +44365,7 @@ msgstr ""
 msgid "Runners|Enable stale runner cleanup?"
 msgstr ""
 
-msgid "Runners|Ensure that %{linkStart}billing is enabled%{linkEnd} for your Google Cloud project."
+msgid "Runners|Ensure that %{linkStart}billing is enabled for your Google Cloud project%{linkEnd}."
 msgstr ""
 
 msgid "Runners|Ensure you have the %{linkStart}Owner%{linkEnd} IAM role on your Google Cloud project."
@@ -44413,7 +44374,7 @@ msgstr ""
 msgid "Runners|Enter the job timeout in seconds. Must be a minimum of 600 seconds."
 msgstr ""
 
-msgid "Runners|Environment in Google Cloud where runners execute CI/CD jobs. Runners are created in temporary virtual machines based on demand. To improve security, use a Google Cloud project for CI/CD only."
+msgid "Runners|Environment in Google Cloud where runners execute CI/CD jobs. Runners are created in temporary virtual machines based on demand."
 msgstr ""
 
 msgid "Runners|Executor"
@@ -44476,19 +44437,19 @@ msgstr ""
 msgid "Runners|Idle"
 msgstr ""
 
+msgid "Runners|If you haven't already configured your Google Cloud project, this step enables the required services and creates a service account with the required permissions. "
+msgstr ""
+
 msgid "Runners|In GitLab Runner 15.6, the use of registration tokens and runner parameters in the 'register' command was deprecated. They have been replaced by authentication tokens. %{linkStart}How does this impact my current registration workflow?%{linkEnd}"
 msgstr ""
 
-msgid "Runners|In the directory with that Terraform configuration file, run the following command to apply the configuration."
+msgid "Runners|In the directory with that Terraform configuration file, run the following on your command line."
 msgstr ""
 
 msgid "Runners|Install GitLab Runner"
 msgstr ""
 
 msgid "Runners|Install a runner"
-msgstr ""
-
-msgid "Runners|Install the %{gcloudLinkStart}Google Cloud CLI%{gcloudLinkEnd} and %{terraformLinkStart}Terraform%{terraformLinkEnd}."
 msgstr ""
 
 msgid "Runners|Instance"
@@ -44750,7 +44711,7 @@ msgstr ""
 msgid "Runners|Revision"
 msgstr ""
 
-msgid "Runners|Run the following command to enable the required services and create a service account with the required permissions. Only do this once for each Google Cloud project. You might be prompted to sign in to Google."
+msgid "Runners|Run the following on your command line. You might be prompted to sign in to Google."
 msgstr ""
 
 msgid "Runners|Runner"
@@ -44912,7 +44873,19 @@ msgstr ""
 msgid "Runners|Step 1"
 msgstr ""
 
+msgid "Runners|Step 1: Configure your Google Cloud project"
+msgstr ""
+
+msgid "Runners|Step 1: Specify environment"
+msgstr ""
+
 msgid "Runners|Step 2"
+msgstr ""
+
+msgid "Runners|Step 2: Install and register GitLab Runner"
+msgstr ""
+
+msgid "Runners|Step 2: Set up GitLab Runner"
 msgstr ""
 
 msgid "Runners|Step 3 (optional)"
@@ -45006,6 +44979,15 @@ msgstr ""
 msgid "Runners|This runner is outdated, an upgrade is recommended"
 msgstr ""
 
+msgid "Runners|This step creates the required infrastructure in Google Cloud, installs GitLab Runner, and registers it to this GitLab project. "
+msgstr ""
+
+msgid "Runners|To follow the setup instructions, %{gcloudLinkStart}install the Google Cloud CLI%{gcloudLinkEnd} and %{terraformLinkStart}install Terraform%{terraformLinkEnd}."
+msgstr ""
+
+msgid "Runners|To improve security, use a project just for CI/CD. %{linkStart}Where's my project ID?%{linkEnd} Can be 6 to 30 lowercase letters, digits, or hyphens. Must start with a letter and end with a letter or number. Example: %{example}."
+msgstr ""
+
 msgid "Runners|To install Runner in Kubernetes follow the instructions described in the GitLab documentation."
 msgstr ""
 
@@ -45016,9 +44998,6 @@ msgid "Runners|To register new runners, contact your administrator."
 msgstr ""
 
 msgid "Runners|To register them, go to the %{link_start}group's Runners page%{link_end}."
-msgstr ""
-
-msgid "Runners|To set up an autoscaling fleet of runners on Google Cloud, you can use the following recommended setup or %{linkStart}customize the Terraform configuration%{linkEnd}."
 msgstr ""
 
 msgid "Runners|To view the runner, go to %{runnerListName}."
@@ -45066,7 +45045,7 @@ msgstr ""
 msgid "Runners|Use Group runners when you want all projects in a group to have access to a set of runners."
 msgstr ""
 
-msgid "Runners|Use Terraform to create the required infrastructure in Google Cloud, install GitLab Runner, and register it to this GitLab project."
+msgid "Runners|Use a text editor to create a %{codeStart}main.tf%{codeEnd} file with the following Terraform configuration."
 msgstr ""
 
 msgid "Runners|Use the dashboard to view performance statistics of your runner fleet."
@@ -59074,16 +59053,10 @@ msgstr ""
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
 msgstr ""
 
-msgid "Workspaces|Agents connect workspaces to your Kubernetes cluster. To create a workspace with an allowed agent, group members must have at least the Developer role."
-msgstr ""
-
 msgid "Workspaces|Cancel"
 msgstr ""
 
 msgid "Workspaces|Cluster agent"
-msgstr ""
-
-msgid "Workspaces|Could not load available agents. Refresh the page to try again."
 msgstr ""
 
 msgid "Workspaces|Could not load workspaces"
@@ -59123,9 +59096,6 @@ msgid "Workspaces|Git reference"
 msgstr ""
 
 msgid "Workspaces|GitLab Workspaces is a powerful collaborative platform that provides a comprehensive set of tools for software development teams to manage their entire development lifecycle."
-msgstr ""
-
-msgid "Workspaces|Group agents"
 msgstr ""
 
 msgid "Workspaces|If your devfile is not in the root directory of your project, specify a relative path."
@@ -59177,9 +59147,6 @@ msgid "Workspaces|Terminating"
 msgstr ""
 
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
-msgstr ""
-
-msgid "Workspaces|This group has no available agents. Select the All agents tab and allow at least one agent."
 msgstr ""
 
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
@@ -61702,13 +61669,46 @@ msgstr ""
 msgid "mrWidget|%{boldHeaderStart}Looks like there's no pipeline here.%{boldHeaderEnd}"
 msgstr ""
 
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} Select %{boldStart}Mark as ready%{boldEnd} to remove it from Draft status."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} Users who can write to the source or target branches can resolve the conflicts."
+msgstr ""
+
 msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} a Jira issue key must be mentioned in the title or description."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} all required approvals must be given."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} all status checks must pass."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} all threads must be resolved."
 msgstr ""
 
 msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} denied licenses must be removed."
 msgstr ""
 
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} fast-forward merge is not possible. To merge this request, first rebase locally."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} merge conflicts must be resolved."
+msgstr ""
+
 msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} new changes were just added."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} pipeline must succeed. It's waiting for a manual action to continue."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} pipeline must succeed. Push a commit that fixes the failure or %{linkStart}learn about other solutions.%{linkEnd}"
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} the source branch must be rebased onto the target branch."
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} you can only merge after the above items are resolved."
 msgstr ""
 
 msgid "mrWidget|%{boldStart}Merge unavailable:%{boldEnd} merge requests are read-only in a secondary Geo node."
@@ -61742,6 +61742,9 @@ msgid "mrWidget|%{boldStart}Merging!%{boldEnd} This is going to be great…"
 msgstr ""
 
 msgid "mrWidget|%{boldStart}Merging!%{boldEnd} We're almost there…"
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Ready to be merged automatically.%{boldEnd} Ask someone with write access to this repository to merge this request."
 msgstr ""
 
 msgid "mrWidget|%{dangerStart}%{rules} rule can't be approved%{dangerEnd}"
@@ -61887,6 +61890,9 @@ msgstr ""
 msgid "mrWidget|Loading deployment statistics"
 msgstr ""
 
+msgid "mrWidget|Mark as ready"
+msgstr ""
+
 msgid "mrWidget|Members who can merge are allowed to add commits."
 msgstr ""
 
@@ -61916,6 +61922,9 @@ msgstr ""
 msgid "mrWidget|Rebase"
 msgstr ""
 
+msgid "mrWidget|Rebase in progress"
+msgstr ""
+
 msgid "mrWidget|Rebase without pipeline"
 msgstr ""
 
@@ -61929,6 +61938,12 @@ msgid "mrWidget|Refreshing now"
 msgstr ""
 
 msgid "mrWidget|Remove from merge train"
+msgstr ""
+
+msgid "mrWidget|Resolve conflicts"
+msgstr ""
+
+msgid "mrWidget|Resolve locally"
 msgstr ""
 
 msgid "mrWidget|Revert"

@@ -18,13 +18,14 @@ module WebHooks
     end
 
     def create
-      result = WebHooks::CreateService.new(current_user).execute(hook_params, relation)
+      self.hook = relation.new(hook_params)
+      hook.save
 
-      if result.success?
+      if hook.valid?
         flash[:notice] = _('Webhook was created')
       else
         self.hooks = relation.select(&:persisted?)
-        flash[:alert] = result.message
+        flash[:alert] = hook.errors.full_messages.to_sentence.html_safe
       end
 
       redirect_to action: :index
