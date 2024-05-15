@@ -16,7 +16,7 @@ import {
   OVERLAY_FILE,
   USERS_GROUP_TITLE,
   PROJECTS_GROUP_TITLE,
-  ISSUE_GROUP_TITLE,
+  ISSUES_GROUP_TITLE,
   PAGES_GROUP_TITLE,
 } from '../command_palette/constants';
 import SearchResultHoverLayover from './global_search_hover_overlay.vue';
@@ -33,7 +33,7 @@ export default {
     OVERLAY_FILE,
     USERS_GROUP_TITLE,
     PROJECTS_GROUP_TITLE,
-    ISSUE_GROUP_TITLE,
+    ISSUES_GROUP_TITLE,
     PAGES_GROUP_TITLE,
   },
   components: {
@@ -87,7 +87,7 @@ export default {
         case this.$options.i18n.PROJECTS_GROUP_TITLE:
           text = this.$options.i18n.OVERLAY_PROJECT;
           break;
-        case this.$options.i18n.ISSUE_GROUP_TITLE:
+        case this.$options.i18n.ISSUES_GROUP_TITLE:
           text = this.$options.i18n.OVERLAY_GOTO;
           break;
         case this.$options.i18n.PAGES_GROUP_TITLE:

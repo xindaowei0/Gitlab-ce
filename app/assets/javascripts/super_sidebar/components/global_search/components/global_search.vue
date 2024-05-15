@@ -1,8 +1,9 @@
 <script>
-import { GlSearchBoxByType, GlOutsideDirective as Outside, GlModal } from '@gitlab/ui';
+import { GlSearchBoxByType, GlModal } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { debounce, clamp } from 'lodash';
+import { InternalEvents } from '~/tracking';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { sprintf } from '~/locale';
@@ -13,6 +14,7 @@ import {
   HOME_KEY,
   ESC_KEY,
   NUMPAD_ENTER_KEY,
+  ENTER_KEY,
 } from '~/lib/utils/keys';
 import {
   COMMAND_PALETTE,
@@ -36,13 +38,26 @@ import {
 } from '../constants';
 import CommandPaletteItems from '../command_palette/command_palette_items.vue';
 import FakeSearchInput from '../command_palette/fake_search_input.vue';
-import { COMMON_HANDLES, SEARCH_OR_COMMAND_MODE_PLACEHOLDER } from '../command_palette/constants';
+import {
+  COMMON_HANDLES,
+  SEARCH_OR_COMMAND_MODE_PLACEHOLDER,
+  COMMAND_HANDLE,
+  USER_HANDLE,
+  PROJECT_HANDLE,
+  ISSUE_HANDLE,
+  PATH_HANDLE,
+  MODAL_CLOSE_ESC,
+  MODAL_CLOSE_BACKGROUND,
+  MODAL_CLOSE_HEADERCLOSE,
+} from '../command_palette/constants';
 import CommandPaletteLottery from '../command_palette/command_palette_lottery.vue';
 import CommandsOverviewDropdown from '../command_palette/command_overview_dropdown.vue';
 import { commandPaletteDropdownItems } from '../utils';
 import GlobalSearchAutocompleteItems from './global_search_autocomplete_items.vue';
 import GlobalSearchDefaultItems from './global_search_default_items.vue';
 import GlobalSearchScopedItems from './global_search_scoped_items.vue';
+
+const trackingMixin = InternalEvents.mixin();
 
 export default {
   name: 'GlobalSearchModal',
@@ -58,7 +73,6 @@ export default {
     COMMAND_PALETTE_TIP,
     COMMON_HANDLES,
   },
-  directives: { Outside },
   components: {
     GlSearchBoxByType,
     GlobalSearchDefaultItems,
@@ -71,6 +85,7 @@ export default {
     ScrollScrim,
     CommandsOverviewDropdown,
   },
+  mixins: [trackingMixin],
   data() {
     return {
       nextFocusedItemIndex: null,
@@ -162,10 +177,18 @@ export default {
 
       let stop = true;
 
+      if (code === ENTER_KEY) {
+        this.submitSearch();
+        this.trackEvent('press_enter_to_advanced_search', { label: 'command_palette' });
+        event.stopPropagation();
+        event.preventDefault();
+      }
+
       const elements = this.getFocusableOptions();
+
       if (elements.length < 1) return;
 
-      const isSearchInput = target.matches(SEARCH_INPUT_SELECTOR);
+      const isSearchInput = target?.matches(SEARCH_INPUT_SELECTOR);
 
       if (code === HOME_KEY) {
         if (isSearchInput) return;
@@ -242,11 +265,28 @@ export default {
 
       window.addEventListener('keydown', this.onKeyComboDown);
     },
-    onSearchModalHidden() {
+    onSearchModalHidden({ trigger } = {}) {
       this.searchText = '';
       this.$emit('hidden');
 
       window.removeEventListener('keydown', this.onKeyComboDown);
+
+      switch (trigger) {
+        case this.$options.MODAL_CLOSE_ESC:
+        case this.$options.MODAL_CLOSE_HEADERCLOSE: {
+          // when esc is pressed with focus
+          // in the input field modal issues headerclose
+          this.trackEvent('press_escape_in_command_palette');
+          break;
+        }
+        case this.$options.MODAL_CLOSE_BACKGROUND: {
+          this.trackEvent('click_outside_of_command_palette');
+          break;
+        }
+        default: {
+          /* empty */
+        }
+      }
     },
     highlightFirstCommand() {
       if (this.isCommandMode) {
@@ -263,6 +303,28 @@ export default {
         : `${selected}${this.searchText}`;
 
       this.focusSearchInput();
+
+      switch (selected) {
+        case this.$options.COMMAND_HANDLE: {
+          this.trackEvent('press_greater_than_in_command_palette');
+          break;
+        }
+        case this.$options.USER_HANDLE: {
+          this.trackEvent('press_at_symbol_in_command_palette');
+          break;
+        }
+        case this.$options.PROJECT_HANDLE: {
+          this.trackEvent('press_colon_in_command_palette');
+          break;
+        }
+        case this.$options.PATH_HANDLE: {
+          this.trackEvent('press_forward_slash_in_command_palette');
+          break;
+        }
+        default: {
+          /* empty */
+        }
+      }
     },
     stringHasCommand(string) {
       const isHandle = (handle) => handle === string?.trim().charAt(0);
@@ -278,6 +340,14 @@ export default {
   },
   SEARCH_INPUT_DESCRIPTION,
   SEARCH_RESULTS_DESCRIPTION,
+  COMMAND_HANDLE,
+  USER_HANDLE,
+  PROJECT_HANDLE,
+  ISSUE_HANDLE,
+  PATH_HANDLE,
+  MODAL_CLOSE_ESC,
+  MODAL_CLOSE_BACKGROUND,
+  MODAL_CLOSE_HEADERCLOSE,
 };
 </script>
 
@@ -312,7 +382,6 @@ export default {
           :aria-describedby="$options.SEARCH_INPUT_DESCRIPTION"
           borderless
           @input="getAutocompleteOptions"
-          @keydown.enter.stop.prevent="submitSearch"
           @keydown="onKeydown"
         />
         <span :id="$options.SEARCH_INPUT_DESCRIPTION" role="region" class="gl-sr-only">
