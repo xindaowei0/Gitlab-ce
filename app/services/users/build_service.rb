@@ -11,7 +11,6 @@ module Users
     def initialize(current_user, params = {})
       @current_user = current_user
       @params = params.dup
-      @organization_id = params.delete(:organization_id)
       @identity_params = params.slice(*identity_attributes)
     end
 
@@ -25,7 +24,7 @@ module Users
 
     private
 
-    attr_reader :identity_params, :user_params, :user, :organization_id
+    attr_reader :identity_params, :user_params, :user
 
     def identity_attributes
       [:extern_uid, :provider]
@@ -38,9 +37,7 @@ module Users
         standard_build_user
       end
 
-      organization = Organizations::Organization.find_by_id(organization_id) if organization_id
-
-      user.assign_personal_namespace(organization)
+      user.assign_personal_namespace
     end
 
     def admin?
@@ -153,7 +150,6 @@ module Users
         :avatar,
         :bio,
         :can_create_group,
-        :color_mode_id,
         :color_scheme_id,
         :email,
         :external,

@@ -38,8 +38,8 @@ export default {
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
-    newCommentTemplatePaths: {
-      default: () => [],
+    newCommentTemplatePath: {
+      default: null,
     },
     editorAiActions: { default: () => [] },
     mrGeneratedContent: { default: null },
@@ -130,16 +130,6 @@ export default {
     mdCollapsibleSection() {
       const expandText = s__('MarkdownEditor|Click to expand');
       return [`<details><summary>${expandText}</summary>`, `{text}`, '</details>'].join('\n');
-    },
-    hideDividerBeforeTable() {
-      return (
-        this.previewMarkdown ||
-        (this.restrictedToolBarItems.includes('table') &&
-          this.restrictedToolBarItems.includes('attach-file') &&
-          !this.drawioEnabled &&
-          !this.supportsQuickActions &&
-          !this.newCommentTemplatePath)
-      );
     },
   },
   watch: {
@@ -281,7 +271,7 @@ export default {
           >
           <template v-if="!previewMarkdown && canSuggest">
             <div class="gl-display-flex gl-row-gap-2">
-              <header-divider v-if="!previewMarkdown" />
+              <header-divider :preview-markdown="previewMarkdown" />
               <toolbar-button
                 ref="suggestButton"
                 :tag="mdSuggestion"
@@ -328,14 +318,14 @@ export default {
               v-if="!previewMarkdown && editorAiActions.length"
               class="gl-display-flex gl-row-gap-2"
             >
-              <header-divider v-if="!previewMarkdown" />
+              <header-divider :preview-markdown="previewMarkdown" />
               <ai-actions-dropdown
                 :actions="editorAiActions"
                 @input="insertAIAction"
                 @replace="replaceTextarea"
               />
             </div>
-            <header-divider v-if="enablePreview && !previewMarkdown" />
+            <header-divider :preview-markdown="previewMarkdown" />
           </div>
           <toolbar-button
             v-show="!previewMarkdown"
@@ -379,7 +369,7 @@ export default {
               icon="strikethrough"
               tracking-property="strike"
             />
-            <header-divider v-if="!previewMarkdown" />
+            <header-divider :preview-markdown="previewMarkdown" />
           </div>
           <toolbar-button
             v-if="!restrictedToolBarItems.includes('quote')"
@@ -482,7 +472,7 @@ export default {
               icon="details-block"
               tracking-property="details"
             />
-            <header-divider v-if="!hideDividerBeforeTable" />
+            <header-divider :preview-markdown="previewMarkdown" />
           </div>
           <toolbar-button
             v-if="!restrictedToolBarItems.includes('table')"
@@ -522,8 +512,8 @@ export default {
             tracking-property="quickAction"
           />
           <comment-templates-dropdown
-            v-if="!previewMarkdown && newCommentTemplatePaths.length"
-            :new-comment-template-paths="newCommentTemplatePaths"
+            v-if="!previewMarkdown && newCommentTemplatePath"
+            :new-comment-template-path="newCommentTemplatePath"
             @select="insertSavedReply"
           />
         </div>

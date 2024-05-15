@@ -1,6 +1,6 @@
 ---
 description: Milestone changed on an issue
-internal_events: true
+category: InternalEventTracking
 action: g_project_management_issue_milestone_changed
 label_description:
 property_description:

@@ -38,11 +38,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    disableNotes: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   apollo: {
     activeDiscussion: {
@@ -281,31 +276,29 @@ export default {
       @mouseup="onAddCommentMouseup"
     ></button>
 
-    <template v-if="!disableNotes">
-      <design-note-pin
-        v-for="note in visibleNotes"
-        :key="note.id"
-        :label="note.index"
-        :position="
-          isMovingNote(note.id) && movingNoteNewPosition
-            ? getNotePositionStyle(movingNoteNewPosition)
-            : getNotePositionStyle(note.position)
-        "
-        :is-inactive="isNoteInactive(note)"
-        :is-resolved="note.resolved"
-        is-on-image
-        data-testid="note-pin"
-        @mousedown.stop="onNoteMousedown($event, note)"
-        @mouseup.stop="onNoteMouseup(note)"
-      />
+    <design-note-pin
+      v-for="note in visibleNotes"
+      :key="note.id"
+      :label="note.index"
+      :position="
+        isMovingNote(note.id) && movingNoteNewPosition
+          ? getNotePositionStyle(movingNoteNewPosition)
+          : getNotePositionStyle(note.position)
+      "
+      :is-inactive="isNoteInactive(note)"
+      :is-resolved="note.resolved"
+      is-on-image
+      data-testid="note-pin"
+      @mousedown.stop="onNoteMousedown($event, note)"
+      @mouseup.stop="onNoteMouseup(note)"
+    />
 
-      <design-note-pin
-        v-if="currentCommentForm"
-        :position="currentCommentPositionStyle"
-        data-testid="comment-badge"
-        @mousedown.stop="onNoteMousedown"
-        @mouseup.stop="onNoteMouseup"
-      />
-    </template>
+    <design-note-pin
+      v-if="currentCommentForm"
+      :position="currentCommentPositionStyle"
+      data-testid="comment-badge"
+      @mousedown.stop="onNoteMousedown"
+      @mouseup.stop="onNoteMouseup"
+    />
   </div>
 </template>

@@ -1,20 +1,27 @@
 <script>
 import {
+  GlAvatar,
   GlLoadingIcon,
   GlBadge,
   GlButton,
+  GlIcon,
+  GlLabel,
   GlPopover,
   GlLink,
   GlTooltipDirective,
 } from '@gitlab/ui';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { visitUrl } from '~/lib/utils/url_utility';
-import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import UserAccessRoleBadge from '~/vue_shared/components/user_access_role_badge.vue';
-import VisibilityIcon from '~/vue_shared/components/visibility_icon.vue';
+import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { __ } from '~/locale';
-import { VISIBILITY_LEVELS_STRING_TO_INTEGER } from '~/visibility_level/constants';
+import {
+  VISIBILITY_LEVELS_STRING_TO_INTEGER,
+  VISIBILITY_TYPE_ICON,
+  GROUP_VISIBILITY_TYPE,
+  PROJECT_VISIBILITY_TYPE,
+} from '~/visibility_level/constants';
 import { ITEM_TYPE, ACTIVE_TAB_SHARED } from '../constants';
 
 import eventHub from '../event_hub';
@@ -29,19 +36,18 @@ export default {
     SafeHtml,
   },
   components: {
+    GlAvatar,
     GlBadge,
     GlButton,
     GlLoadingIcon,
+    GlIcon,
+    GlLabel,
     GlPopover,
     GlLink,
     UserAccessRoleBadge,
     ItemTypeIcon,
     ItemActions,
     ItemStats,
-    ProjectAvatar,
-    VisibilityIcon,
-    FrameworkBadge: () =>
-      import('ee_component/compliance_dashboard/components/shared/framework_badge.vue'),
   },
   inject: {
     currentGroupVisibility: {
@@ -90,6 +96,16 @@ export default {
     },
     isGroup() {
       return this.group.type === ITEM_TYPE.GROUP;
+    },
+    isGroupPendingRemoval() {
+      return this.group.type === ITEM_TYPE.GROUP && this.group.pendingRemoval;
+    },
+    visibilityIcon() {
+      return VISIBILITY_TYPE_ICON[this.group.visibility];
+    },
+    visibilityTooltip() {
+      if (this.isGroup) return GROUP_VISIBILITY_TYPE[this.group.visibility];
+      return PROJECT_VISIBILITY_TYPE[this.group.visibility];
     },
     microdata() {
       return this.group.microdata || {};
@@ -143,6 +159,7 @@ export default {
     },
   ),
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },
+  AVATAR_SHAPE_OPTION_RECT,
 };
 </script>
 
@@ -185,12 +202,14 @@ export default {
         :href="group.relativePath"
         :aria-label="group.name"
       >
-        <project-avatar
+        <gl-avatar
+          :shape="$options.AVATAR_SHAPE_OPTION_RECT"
+          :entity-id="group.id"
+          :entity-name="group.name"
+          :src="group.avatarUrl"
           :alt="group.name"
+          :size="32"
           :itemprop="microdata.imageItemprop"
-          :project-avatar-url="group.avatarUrl"
-          :project-id="group.id"
-          :project-name="group.name"
         />
       </a>
       <div class="group-text-container d-flex flex-fill gl-align-items-center">
@@ -203,19 +222,19 @@ export default {
               data-testid="group-name"
               :href="group.relativePath"
               :title="group.fullName"
-              class="no-expand gl-mr-3 gl-text-gray-900! gl-break-anywhere"
+              class="no-expand gl-mr-3 gl-text-gray-900! gl-word-break-word"
               :itemprop="microdata.nameItemprop"
             >
               <!-- ending bracket must be by closing tag to prevent -->
               <!-- link hover text-decoration from over-extending -->
               {{ group.name }}
             </a>
-            <visibility-icon
-              :is-group="isGroup"
-              :visibility-level="group.visibility"
-              class="gl-mr-3"
+            <gl-icon
+              v-gl-tooltip.bottom
+              class="gl-display-inline-flex gl-align-items-center gl-mr-3 gl-text-gray-500"
+              :name="visibilityIcon"
+              :title="visibilityTooltip"
               data-testid="group-visibility-icon"
-              tooltip-placement="bottom"
             />
             <template v-if="shouldShowVisibilityWarning">
               <gl-button
@@ -241,13 +260,15 @@ export default {
                 </div>
               </gl-popover>
             </template>
-            <user-access-role-badge v-if="group.permission" size="sm" class="gl-mr-2">
+            <user-access-role-badge v-if="group.permission" size="sm" class="gl-mr-3">
               {{ group.permission }}
             </user-access-role-badge>
-            <framework-badge
+            <gl-label
               v-if="hasComplianceFramework"
-              :framework="complianceFramework"
-              :show-edit="false"
+              :title="complianceFramework.name"
+              :background-color="complianceFramework.color"
+              :description="complianceFramework.description"
+              size="sm"
             />
           </div>
           <div v-if="group.description" class="description gl-font-sm gl-mt-1">
@@ -259,18 +280,15 @@ export default {
             </span>
           </div>
         </div>
-        <div v-if="group.pendingRemoval">
-          <gl-badge variant="warning">{{ __('Pending deletion') }}</gl-badge>
-        </div>
-        <div v-else-if="group.archived">
-          <gl-badge variant="info">{{ __('Archived') }}</gl-badge>
+        <div v-if="isGroupPendingRemoval">
+          <gl-badge variant="warning">{{ __('pending deletion') }}</gl-badge>
         </div>
         <div
           class="metadata gl-display-flex gl-flex-grow-1 gl-flex-shrink-0 gl-flex-wrap justify-content-md-between"
         >
           <item-stats
             :item="group"
-            class="group-stats gl-display-none gl-md-display-flex gl-align-items-center"
+            class="group-stats gl-mt-2 gl-display-none gl-md-display-flex gl-align-items-center"
           />
           <item-actions
             v-if="showActionsMenu"

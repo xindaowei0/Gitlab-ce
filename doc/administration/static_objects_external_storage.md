@@ -10,6 +10,8 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/31025) in GitLab 12.3.
+
 Configure GitLab to serve repository static objects (such as archives or raw blobs) from external
 storage such as a content delivery network (CDN).
 
@@ -50,10 +52,7 @@ The following example shows a sequence of requests and responses between:
 - The content delivery network.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-    accTitle: Request and response flow
-    accDescr: Describes how requests and responses flow from the user, GitLab, and a CDN.
     User->>GitLab: GET /project/-/archive/master.zip
     GitLab->>User: 302 Found
     Note over User,GitLab: Location: https://cdn.com/project/-/archive/master.zip?token=secure-user-token

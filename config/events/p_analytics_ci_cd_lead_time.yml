@@ -1,6 +1,6 @@
 ---
 description: Project level CI CD Analytics lead time tab has been visited
-internal_events: true
+category: InternalEventTracking
 action: p_analytics_ci_cd_lead_time
 label_description:
 property_description:

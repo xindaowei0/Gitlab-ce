@@ -93,13 +93,13 @@ module API
       end
 
       def automatically_mergeable?(merge_when_pipeline_succeeds, merge_request)
-        pipeline_active = merge_request.head_pipeline_active? || merge_request.diff_head_pipeline_active?
+        pipeline_active = merge_request.head_pipeline_active? || merge_request.actual_head_pipeline_active?
         merge_when_pipeline_succeeds && merge_request.mergeable_state?(skip_ci_check: true) && pipeline_active
       end
 
       def immediately_mergeable?(merge_when_pipeline_succeeds, merge_request)
         if merge_when_pipeline_succeeds
-          merge_request.diff_head_pipeline_success?
+          merge_request.actual_head_pipeline_success?
         else
           merge_request.mergeable_state?
         end
@@ -276,7 +276,7 @@ module API
 
         present_cached merge_requests,
           expires_in: 8.hours,
-          cache_context: ->(mr) do
+          cache_context: -> (mr) do
             [
               current_user&.cache_key,
               mr.merge_status,
@@ -558,7 +558,7 @@ module API
         ]
         tags %w[merge_requests]
       end
-      get ':id/merge_requests/:merge_request_iid/pipelines', urgency: :low, feature_category: :pipeline_composition do
+      get ':id/merge_requests/:merge_request_iid/pipelines', urgency: :low, feature_category: :continuous_integration do
         pipelines = merge_request_pipelines_with_access
         present paginate(pipelines), with: Entities::Ci::PipelineBasic
       end
@@ -573,7 +573,7 @@ module API
         ]
         tags %w[merge_requests]
       end
-      post ':id/merge_requests/:merge_request_iid/pipelines', urgency: :low, feature_category: :pipeline_composition do
+      post ':id/merge_requests/:merge_request_iid/pipelines', urgency: :low, feature_category: :continuous_integration do
         pipeline = ::MergeRequests::CreatePipelineService
           .new(project: user_project, current_user: current_user, params: { allow_duplicate: true })
           .execute(find_merge_request_with_access(params[:merge_request_iid]))

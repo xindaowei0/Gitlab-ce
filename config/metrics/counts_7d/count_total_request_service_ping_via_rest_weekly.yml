@@ -19,5 +19,8 @@ tier:
 - free
 - premium
 - ultimate
+options:
+  events:
+  - request_service_ping_via_rest
 events:
 - name: request_service_ping_via_rest

@@ -7,7 +7,6 @@ import {
   URLS_CACHE_STORAGE_KEY,
   REFERRER_TTL,
   INTERNAL_EVENTS_SELECTOR,
-  ALLOWED_ADDITIONAL_PROPERTIES,
 } from './constants';
 
 export const addExperimentContext = (opts) => {
@@ -72,15 +71,9 @@ export const createEventPayload = (el, { suffix = '' } = {}) => {
 };
 
 export const createInternalEventPayload = (el) => {
-  const { eventTracking, eventLabel, eventProperty, eventValue } = el?.dataset || {};
+  const { eventTracking } = el?.dataset || {};
 
-  return {
-    event: eventTracking,
-    additionalProperties: omitBy(
-      { label: eventLabel, property: eventProperty, value: parseInt(eventValue, 10) || undefined },
-      isUndefined,
-    ),
-  };
+  return eventTracking;
 };
 
 export const InternalEventHandler = (e, func) => {
@@ -89,9 +82,9 @@ export const InternalEventHandler = (e, func) => {
   if (!el) {
     return;
   }
-  const { event, additionalProperties = {} } = createInternalEventPayload(el);
+  const event = createInternalEventPayload(el);
 
-  func(event, additionalProperties);
+  func(event);
 };
 
 export const eventHandler = (e, func, opts = {}) => {
@@ -144,20 +137,4 @@ export const addReferrersCacheEntry = (cache, entry) => {
   const referrers = JSON.stringify([{ ...entry, timestamp: Date.now() }, ...cache]);
 
   window.localStorage.setItem(URLS_CACHE_STORAGE_KEY, referrers);
-};
-
-export const validateAdditionalProperties = (additionalProperties) => {
-  const disallowedProperties = Object.keys(additionalProperties).filter(
-    (key) => !ALLOWED_ADDITIONAL_PROPERTIES.includes(key),
-  );
-
-  if (disallowedProperties.length > 0) {
-    throw new Error(
-      `Allowed additional properties are ${ALLOWED_ADDITIONAL_PROPERTIES.join(
-        ', ',
-      )} for InternalEvents tracking.\nDisallowed additional properties were provided: ${disallowedProperties.join(
-        ', ',
-      )}.`,
-    );
-  }
 };

@@ -426,7 +426,6 @@ Gzip
 Hackathon
 Haml
 HAProxy
-HAR
 hardcode
 hardcoded
 hardcodes
@@ -471,7 +470,6 @@ injective
 innersource
 innersourcing
 inodes
-Instrumentor
 interdependencies
 interdependency
 interruptible
@@ -533,8 +531,6 @@ ldapsearch
 Lefthook
 Leiningen
 Lemmy
-LLM
-LLMs
 libFuzzer
 Libgcrypt
 Libravatar
@@ -563,7 +559,6 @@ Mailroom
 Makefile
 Makefiles
 malloc
-Maniphest
 Markdown
 markdownlint
 Marketo
@@ -660,7 +655,6 @@ Opsgenie
 Opstrace
 ORMs
 OS
-osquery
 OSs
 OTel
 outdent
@@ -685,12 +679,10 @@ PgBouncer
 pgFormatter
 pgLoader
 pgMustard
-pgvector
 Phabricator
 phaser
 phasers
 phpenv
-Phorge
 PHPUnit
 PIDs
 pipenv
@@ -988,7 +980,6 @@ sunsetting
 supercookie
 supercookies
 supergroup
-supergroups
 superset
 supersets
 supertype
@@ -1005,7 +996,6 @@ syslog
 systemd
 tablespace
 tablespaces
-Tamland
 tanuki
 taskscaler
 tcpdump
@@ -1183,7 +1173,6 @@ virtualizing
 Vite
 VMs
 VPCs
-VSCodium
 Vue
 Vuex
 waitlist

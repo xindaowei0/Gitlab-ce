@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe DraftNote, feature_category: :code_review_workflow do
+RSpec.describe DraftNote do
   include RepoHelpers
 
   let_it_be(:project)       { create(:project, :repository) }

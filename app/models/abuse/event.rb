@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Abuse
-  class Event < MainClusterwide::ApplicationRecord
+  class Event < ApplicationRecord
     self.table_name = 'abuse_events'
 
     validates :category, presence: true

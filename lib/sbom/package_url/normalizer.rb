@@ -3,9 +3,6 @@
 module Sbom
   class PackageUrl
     class Normalizer
-      # Based on https://peps.python.org/pep-0503/#normalized-names
-      PYPI_REGEX = /[-_\.]+/
-
       def initialize(type:, text:)
         @type = type
         @text = text
@@ -27,7 +24,7 @@ module Sbom
 
       def normalize
         case type
-        when 'bitbucket', 'github', 'golang'
+        when 'bitbucket', 'github'
           downcase
         when 'pypi'
           normalize_pypi
@@ -43,7 +40,7 @@ module Sbom
       end
 
       def normalize_pypi
-        downcase.gsub(PYPI_REGEX, '-')
+        downcase.tr('_', '-')
       end
     end
   end

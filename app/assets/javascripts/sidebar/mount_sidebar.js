@@ -187,18 +187,12 @@ function mountSidebarReviewers(mediator) {
     return;
   }
 
-  const { id, iid, fullPath, multipleApprovalRulesAvailable = false } = getSidebarOptions();
+  const { iid, fullPath } = getSidebarOptions();
   // eslint-disable-next-line no-new
   new Vue({
     el,
     name: 'SidebarReviewersRoot',
     apolloProvider,
-    provide: {
-      issuableIid: String(iid),
-      issuableId: String(id),
-      projectPath: fullPath,
-      multipleApprovalRulesAvailable: parseBoolean(multipleApprovalRulesAvailable),
-    },
     render: (createElement) =>
       createElement(SidebarReviewers, {
         props: {
@@ -276,12 +270,9 @@ function mountSidebarMilestoneWidget() {
           attrWorkspacePath: projectPath,
           workspacePath: projectPath,
           iid: issueIid,
-          issuableType:
-            isInIssuePage() || isInIncidentPage() || isInDesignPage()
-              ? TYPE_ISSUE
-              : TYPE_MERGE_REQUEST,
+          issuableType: isInIssuePage() || isInDesignPage() ? TYPE_ISSUE : TYPE_MERGE_REQUEST,
           issuableAttribute: IssuableAttributeType.Milestone,
-          icon: 'milestone',
+          icon: 'clock',
         },
       }),
   });
@@ -787,7 +778,7 @@ export function mountAssigneesDropdown() {
       return h(UserSelect, {
         props: {
           text: component.selectedUserName || __('Select assignee'),
-          headerText: __('Select assignees'),
+          headerText: __('Assign to'),
           fullPath,
           currentUser,
           value: component.value,

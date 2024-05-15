@@ -47,7 +47,7 @@ export default {
   configHelpLink: helpPagePath('user/clusters/agent/install/index', {
     anchor: 'create-an-agent-configuration-file',
   }),
-  inject: ['kasCheckVersion'],
+  inject: ['gitlabVersion', 'kasCheckVersion'],
   props: {
     agents: {
       required: true,
@@ -72,7 +72,7 @@ export default {
   },
   computed: {
     fields() {
-      const tdClass = 'gl-pt-3! gl-pb-4! !gl-align-middle';
+      const tdClass = 'gl-pt-3! gl-pb-4! gl-vertical-align-middle!';
       return [
         {
           key: 'name',
@@ -120,6 +120,9 @@ export default {
         const versions = this.getAgentVersions(agent);
         return { ...agent, versions };
       });
+    },
+    serverVersion() {
+      return this.kasCheckVersion || this.gitlabVersion;
     },
     showPagination() {
       return !this.maxAgents && this.agents.length > this.limit;
@@ -177,12 +180,12 @@ export default {
       const agentVersion = this.getAgentVersionString(agent);
       let allowableAgentVersion = semverInc(agentVersion, 'minor');
 
-      const isServerPrerelease = Boolean(semverPrerelease(this.kasCheckVersion));
+      const isServerPrerelease = Boolean(semverPrerelease(this.serverVersion));
       if (isServerPrerelease) {
         allowableAgentVersion = semverInc(allowableAgentVersion, 'minor');
       }
 
-      return semverLt(allowableAgentVersion, this.kasCheckVersion);
+      return semverLt(allowableAgentVersion, this.serverVersion);
     },
 
     getVersionPopoverTitle(agent) {
@@ -290,7 +293,7 @@ export default {
 
             <p class="gl-mb-0">
               <gl-sprintf :message="$options.i18n.versionOutdatedText">
-                <template #version>{{ kasCheckVersion }}</template>
+                <template #version>{{ serverVersion }}</template>
               </gl-sprintf>
               <gl-link :href="$options.versionUpdateLink" class="gl-font-sm">
                 {{ $options.i18n.viewDocsText }}</gl-link
@@ -303,7 +306,7 @@ export default {
 
           <p v-else-if="isVersionOutdated(item)" class="gl-mb-0">
             <gl-sprintf :message="$options.i18n.versionOutdatedText">
-              <template #version>{{ kasCheckVersion }}</template>
+              <template #version>{{ serverVersion }}</template>
             </gl-sprintf>
             <gl-link :href="$options.versionUpdateLink" class="gl-font-sm">
               {{ $options.i18n.viewDocsText }}</gl-link
@@ -335,7 +338,7 @@ export default {
               :href="$options.configHelpLink"
               :title="$options.i18n.defaultConfigTooltip"
               :aria-label="$options.i18n.defaultConfigTooltip"
-              class="gl-align-middle"
+              class="gl-vertical-align-middle"
               ><gl-icon name="question-o" :size="14" /></gl-link
           ></span>
         </span>

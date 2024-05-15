@@ -1,6 +1,6 @@
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
-import typeDefs from './typedefs.graphql';
+import typeDefs from '~/environments/graphql/typedefs.graphql';
 import k8sPodsQuery from './queries/k8s_dashboard_pods.query.graphql';
 import k8sDeploymentsQuery from './queries/k8s_dashboard_deployments.query.graphql';
 import k8sStatefulSetsQuery from './queries/k8s_dashboard_stateful_sets.query.graphql';
@@ -24,46 +24,104 @@ export const apolloProvider = () => {
     labels: null,
     annotations: null,
   };
-  const data = { nodes: { metadata, status: {}, spec: {} } };
 
   cache.writeQuery({
     query: k8sPodsQuery,
-    data,
+    data: {
+      metadata,
+      status: {
+        phase: null,
+      },
+    },
   });
 
   cache.writeQuery({
     query: k8sDeploymentsQuery,
-    data,
+    data: {
+      metadata,
+      status: {
+        conditions: null,
+      },
+    },
   });
 
   cache.writeQuery({
     query: k8sStatefulSetsQuery,
-    data,
+    data: {
+      metadata,
+      status: {
+        readyReplicas: null,
+      },
+      spec: {
+        replicas: null,
+      },
+    },
   });
 
   cache.writeQuery({
     query: k8sReplicaSetsQuery,
-    data,
+    data: {
+      metadata,
+      status: {
+        readyReplicas: null,
+      },
+      spec: {
+        replicas: null,
+      },
+    },
   });
 
   cache.writeQuery({
     query: k8sDaemonSetsQuery,
-    data,
+    data: {
+      metadata,
+      status: {
+        numberMisscheduled: null,
+        numberReady: null,
+        desiredNumberScheduled: null,
+      },
+    },
   });
 
   cache.writeQuery({
     query: k8sJobsQuery,
-    data,
+    data: {
+      metadata,
+      status: {
+        failed: null,
+        succeeded: null,
+      },
+      spec: {
+        completions: null,
+      },
+    },
   });
 
   cache.writeQuery({
     query: k8sCronJobsQuery,
-    data,
+    data: {
+      metadata,
+      status: {
+        active: null,
+        lastScheduleTime: null,
+      },
+      spec: {
+        suspend: null,
+      },
+    },
   });
 
   cache.writeQuery({
     query: k8sServicesQuery,
-    data,
+    data: {
+      metadata,
+      spec: {
+        type: null,
+        clusterIP: null,
+        externalIP: null,
+        ports: null,
+      },
+    },
   });
 
   return new VueApollo({

@@ -2,6 +2,8 @@
 
 module Organizations
   class OrganizationSetting < ApplicationRecord
+    extend ::Organization::CurrentOrganization
+
     belongs_to :organization
 
     validates :settings, json_schema: { filename: "organization_settings" }
@@ -17,10 +19,10 @@ module Organizations
       end
     end
 
-    def self.for(organization_id)
-      return unless organization_id
+    def self.for_current_organization
+      return unless current_organization
 
-      Organizations::OrganizationSetting.find_or_initialize_by(organization_id: organization_id)
+      current_organization.settings || current_organization.build_settings
     end
   end
 end

@@ -5,9 +5,9 @@ require_relative '../../../../tooling/lib/tooling/kubernetes_client'
 
 RSpec.describe Tooling::KubernetesClient do
   let(:instance)       { described_class.new }
-  let(:one_day_ago)    { Time.now - (3600 * 24 * 1) }
-  let(:two_days_ago)   { Time.now - (3600 * 24 * 2) }
-  let(:three_days_ago) { Time.now - (3600 * 24 * 3) }
+  let(:one_day_ago)    { Time.now - 3600 * 24 * 1 }
+  let(:two_days_ago)   { Time.now - 3600 * 24 * 2 }
+  let(:three_days_ago) { Time.now - 3600 * 24 * 3 }
 
   before do
     # Global mock to ensure that no kubectl commands are run by accident in a test.
@@ -48,16 +48,9 @@ RSpec.describe Tooling::KubernetesClient do
     subject { instance.cleanup_namespaces_by_created_at(created_before: two_days_ago) }
 
     before do
-      allow(instance).to receive(:run_command).with([
-        'kubectl',
-        'get',
-        'namespace',
-        '--all-namespaces',
-        '--sort-by',
-        '{.metadata.creationTimestamp}',
-        '-o',
-        'json'
-      ]).and_return(kubectl_namespaces_json)
+      allow(instance).to receive(:run_command).with(
+        "kubectl get namespace --all-namespaces --sort-by='{.metadata.creationTimestamp}' -o json"
+      ).and_return(kubectl_namespaces_json)
     end
 
     context 'when no namespaces are stale' do
@@ -80,9 +73,8 @@ RSpec.describe Tooling::KubernetesClient do
         let(:namespace_2_name) { 'review-apps' } # This is not a review apps namespace, so we should not try to delete it
 
         it 'only deletes the review app namespaces' do
-          expect(instance).to receive(:run_command).with(
-            %W[kubectl delete namespace --now --ignore-not-found #{namespace_1_name}]
-          )
+          expect(instance).to receive(:run_command).with("kubectl delete namespace --now --ignore-not-found #{namespace_1_name}")
+
           subject
         end
       end
@@ -92,10 +84,8 @@ RSpec.describe Tooling::KubernetesClient do
         let(:namespace_2_name) { 'review-another-review-app' }
 
         it 'deletes all of the stale namespaces' do
-          namespaces = [namespace_1_name, namespace_2_name].join(' ')
-          expect(instance).to receive(:run_command).with(
-            %W[kubectl delete namespace --now --ignore-not-found #{namespaces}]
-          )
+          expect(instance).to receive(:run_command).with("kubectl delete namespace --now --ignore-not-found #{namespace_1_name} #{namespace_2_name}")
+
           subject
         end
       end
@@ -119,9 +109,7 @@ RSpec.describe Tooling::KubernetesClient do
       let(:namespaces) { %w[review-ns-1 review-ns-2] }
 
       it 'deletes the namespaces' do
-        expect(instance).to receive(:run_command).with(
-          %W[kubectl delete namespace --now --ignore-not-found #{namespaces.join(' ')}]
-        )
+        expect(instance).to receive(:run_command).with("kubectl delete namespace --now --ignore-not-found #{namespaces.join(' ')}")
 
         subject
       end
@@ -162,16 +150,9 @@ RSpec.describe Tooling::KubernetesClient do
     end
 
     it 'returns an array of namespaces' do
-      allow(instance).to receive(:run_command).with([
-        'kubectl',
-        'get',
-        'namespace',
-        '--all-namespaces',
-        '--sort-by',
-        '{.metadata.creationTimestamp}',
-        '-o',
-        'json'
-      ]).and_return(kubectl_namespaces_json)
+      allow(instance).to receive(:run_command).with(
+        "kubectl get namespace --all-namespaces --sort-by='{.metadata.creationTimestamp}' -o json"
+      ).and_return(kubectl_namespaces_json)
 
       expect(subject).to match_array(%w[review-first-review-app])
     end
@@ -189,10 +170,10 @@ RSpec.describe Tooling::KubernetesClient do
     end
 
     context 'when executing a successful command' do
-      let(:command) { ['true'] } # https://linux.die.net/man/1/true
+      let(:command) { 'true' } # https://linux.die.net/man/1/true
 
       it 'displays the name of the command to stdout' do
-        expect(instance).to receive(:puts).with("Running command: `#{command.join(' ')}`")
+        expect(instance).to receive(:puts).with("Running command: `#{command}`")
 
         subject
       end
@@ -203,10 +184,10 @@ RSpec.describe Tooling::KubernetesClient do
     end
 
     context 'when executing an unsuccessful command' do
-      let(:command) { ['false'] } # https://linux.die.net/man/1/false
+      let(:command) { 'false' } # https://linux.die.net/man/1/false
 
       it 'displays the name of the command to stdout' do
-        expect(instance).to receive(:puts).with("Running command: `#{command.join(' ')}`")
+        expect(instance).to receive(:puts).with("Running command: `#{command}`")
 
         expect { subject }.to raise_error(described_class::CommandFailedError)
       end

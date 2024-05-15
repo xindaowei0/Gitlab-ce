@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-
 module Packages
   module Maven
     class FindOrCreatePackageService < BaseService
@@ -13,8 +12,8 @@ module Packages
           ::Packages::Maven::PackageFinder.new(current_user, project, path: path)
           .execute&.last
 
-        if !Namespace::PackageSetting.duplicates_allowed?(package) && target_package_is_duplicate?(package)
-          return ServiceResponse.error(message: 'Duplicate package is not allowed')
+        unless Namespace::PackageSetting.duplicates_allowed?(package)
+          return ServiceResponse.error(message: 'Duplicate package is not allowed') if target_package_is_duplicate?(package)
         end
 
         unless package
@@ -50,13 +49,9 @@ module Packages
             version: version
           }
 
-          service_response =
+          package =
             ::Packages::Maven::CreatePackageService.new(project, current_user, package_params)
                                                    .execute
-
-          return service_response if service_response.error?
-
-          package = service_response[:package]
         end
 
         package.create_build_infos!(params[:build])
@@ -99,7 +94,7 @@ module Packages
         match_data = file_name.match(Gitlab::Regex::Packages::MAVEN_SNAPSHOT_DYNAMIC_PARTS)
 
         if match_data
-          file_name.gsub(match_data.captures.last, '')
+          file_name.gsub(match_data.captures.last, "")
         else
           file_name
         end

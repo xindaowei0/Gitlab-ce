@@ -22,7 +22,7 @@ export const initReviewBar = () => {
       ReviewBar: () => import('./components/review_bar.vue'),
     },
     provide: {
-      newCommentTemplatePaths: JSON.parse(el.dataset.newCommentTemplatePaths),
+      newCommentTemplatePath: el.dataset.newCommentTemplatePath,
       canSummarize: parseBoolean(el.dataset.canSummarize),
     },
     computed: {

@@ -8,7 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/34940) in GitLab 12.7.
 
 ## Error Tracking project settings
 
@@ -49,7 +51,7 @@ The API allows you to create Error Tracking settings for a project. Only for use
 the project.
 
 NOTE:
-This API is only available when used with [integrated error tracking](../operations/integrated_error_tracking.md).
+This API is only available when used with [integrated error tracking](../operations/error_tracking.md#integrated-error-tracking).
 
 ```plaintext
 PUT /projects/:id/error_tracking/settings
@@ -61,7 +63,7 @@ Supported attributes:
 | ------------ | ------- |----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `id`         | integer | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user.                                            |
 | `active`     | boolean | yes      | Pass `true` to enable the error tracking setting configuration or `false` to disable it.                                                                        |
-| `integrated` | boolean | yes      | Pass `true` to enable the integrated error tracking backend. |
+| `integrated` | boolean | yes      | Pass `true` to enable the integrated error tracking backend. [Available in](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/68260) GitLab 14.2 and later. |
 
 Example request:
 
@@ -94,7 +96,7 @@ PATCH /projects/:id/error_tracking/settings
 | ------------ | ------- | -------- | --------------------- |
 | `id`         | integer | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user. |
 | `active`     | boolean | yes      | Pass `true` to enable the already configured error tracking settings or `false` to disable it. |
-| `integrated` | boolean | no       | Pass `true` to enable the integrated error tracking backend. |
+| `integrated` | boolean | no       | Pass `true` to enable the integrated error tracking backend. [Available in](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/68260) GitLab 14.2 and later. |
 
 ```shell
 curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/error_tracking/settings?active=true"
@@ -113,6 +115,8 @@ Example response:
 ```
 
 ## Error Tracking client keys
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/68384) in GitLab 14.3.
 
 For [integrated error tracking](https://gitlab.com/gitlab-org/gitlab/-/issues/329596) feature. Only for users with the
 Maintainer role for the project.

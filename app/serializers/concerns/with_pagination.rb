@@ -15,7 +15,7 @@ module WithPagination
   #
   # we shouldn't try to paginate single resources
   def represent(resource, opts = {})
-    if paginated? && (resource.respond_to?(:page) || resource.respond_to?(:cursor_for_next_page))
+    if paginated? && resource.respond_to?(:page)
       super(paginator.paginate(resource), opts)
     else
       super(resource, opts)

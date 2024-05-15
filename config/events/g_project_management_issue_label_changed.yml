@@ -1,6 +1,6 @@
 ---
 description: Label was changed on an issue
-internal_events: true
+category: InternalEventTracking
 action: g_project_management_issue_label_changed
 label_description:
 property_description:

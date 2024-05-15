@@ -15,7 +15,7 @@ module Ci
 
           def execute
             build_catalog_resource_version
-            fetch_and_build_components
+            fetch_and_build_components if Feature.enabled?(:ci_catalog_create_metadata, project)
             publish_catalog_resource!
 
             if errors.empty?
@@ -35,8 +35,7 @@ module Ci
             @version = Ci::Catalog::Resources::Version.new(
               release: release,
               catalog_resource: project.catalog_resource,
-              project: project,
-              semver: release.tag
+              project: project
             )
           end
 
@@ -70,7 +69,8 @@ module Ci
 
             {
               name: component_name,
-              spec: components_project.extract_spec(blob.data)
+              inputs: components_project.extract_inputs(blob.data),
+              path: "#{Settings.gitlab.host}/#{project.full_path}/#{component_name}@#{release.tag}"
             }
           end
 
@@ -80,8 +80,9 @@ module Ci
             component = @version.components.build(
               name: metadata[:name],
               project: @version.project,
-              spec: metadata[:spec],
+              inputs: metadata[:inputs],
               catalog_resource: @version.catalog_resource,
+              path: metadata[:path],
               created_at: Time.current
             )
 

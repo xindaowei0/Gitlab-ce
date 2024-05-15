@@ -31,14 +31,20 @@ module QA
       end
 
       it(
-        'creates, retrieves and deletes branches', :smoke,
+        'creates, retrieves and deletes branches', :reliable,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347740'
       ) do
         # Create branch
-        create(:branch, name: created_branch, project: project)
+        Resource::Repository::Branch.fabricate_via_api! do |branch|
+          branch.name = created_branch
+          branch.project = project
+        end
 
         # Retrieve branch
-        delete_branch = build(:branch, name: deleted_branch, project: project).reload!
+        delete_branch = Resource::Repository::Branch.fabricate_via_api! do |branch|
+          branch.name = deleted_branch
+          branch.project = project
+        end
 
         # Delete branch
         delete_branch.remove_via_api!

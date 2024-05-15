@@ -3,7 +3,6 @@ import { GlBadge } from '@gitlab/ui';
 import Vuex from 'vuex';
 import Vue, { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { __ } from '~/locale';
 import CreateMenu from '~/super_sidebar/components/create_menu.vue';
 import UserMenu from '~/super_sidebar/components/user_menu.vue';
@@ -18,7 +17,7 @@ import { userCounts } from '~/super_sidebar/user_counts_manager';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { stubComponent } from 'helpers/stub_component';
 import { sidebarData as mockSidebarData, loggedOutSidebarData } from '../mock_data';
-import { MOCK_DEFAULT_SEARCH_OPTIONS, MOCK_SEARCH_QUERY } from './global_search/mock_data';
+import { MOCK_DEFAULT_SEARCH_OPTIONS } from './global_search/mock_data';
 
 jest.mock('~/lib/utils/common_utils');
 
@@ -43,14 +42,8 @@ describe('UserBar component', () => {
   Vue.use(Vuex);
 
   const store = new Vuex.Store({
-    state: {
-      search: 'test',
-      commandChar: '>',
-    },
     getters: {
       searchOptions: () => MOCK_DEFAULT_SEARCH_OPTIONS,
-      isCommandMode: () => true,
-      searchQuery: () => MOCK_SEARCH_QUERY,
     },
   });
   const createWrapper = ({
@@ -135,20 +128,12 @@ describe('UserBar component', () => {
         expect(todosCounter.attributes('class')).toContain('shortcuts-todos');
       });
 
-      it('should update todo counter when event with count is emitted', async () => {
+      it('should update todo counter when event is emitted', async () => {
         createWrapper();
         const count = 100;
         document.dispatchEvent(new CustomEvent('todo:toggle', { detail: { count } }));
         await nextTick();
         expect(findTodosCounter().props('count')).toBe(count);
-      });
-
-      it('should update todo counter when event with diff is emitted', async () => {
-        createWrapper();
-        expect(findTodosCounter().props('count')).toBe(3);
-        document.dispatchEvent(new CustomEvent('todo:toggle', { detail: { delta: -2 } }));
-        await nextTick();
-        expect(findTodosCounter().props('count')).toBe(1);
       });
     });
 
@@ -190,15 +175,7 @@ describe('UserBar component', () => {
     });
   });
 
-  it('does not render merge request menu when merge_request_menu is null', () => {
-    createWrapper({ sidebarData: { ...mockSidebarData, merge_request_menu: null } });
-
-    expect(findMergeRequestMenu().exists()).toBe(false);
-  });
-
   describe('Search', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
     beforeEach(async () => {
       createWrapper();
       await waitForPromises();
@@ -211,17 +188,6 @@ describe('UserBar component', () => {
     it('search button should have tooltip', () => {
       const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
       expect(tooltip.value).toBe(`Type <kbd>/</kbd> to search`);
-    });
-
-    it('search button should have tracking', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(findSearchButton().element);
-      await findSearchButton().trigger('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'click_search_button_to_activate_command_palette',
-        {},
-        undefined,
-      );
     });
 
     it('should render search modal', () => {

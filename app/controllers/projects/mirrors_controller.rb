@@ -17,28 +17,23 @@ class Projects::MirrorsController < Projects::ApplicationController
   end
 
   def update
-    if push_mirror_create? && Feature.enabled?(:use_remote_mirror_create_service, project)
-      service = ::RemoteMirrors::CreateService.new(project, current_user, push_mirror_attributes)
-      result = service.execute
+    result = ::Projects::UpdateService.new(project, current_user, mirror_params).execute
 
-      if result.success?
-        flash[:notice] = notice_message
-      else
-        flash[:alert] = alert_error(result.message)
-      end
+    if result[:status] == :success
+      flash[:notice] = _('Mirroring settings were successfully updated.')
+    else
+      flash[:alert] = project.errors.full_messages.join(', ').html_safe
+    end
 
-      respond_to do |format|
-        format.html { redirect_to_repository_settings(project, anchor: 'js-push-remote-settings') }
-        format.json do
-          if result.error?
-            render json: result.message, status: :unprocessable_entity
-          else
-            render json: ProjectMirrorSerializer.new.represent(project)
-          end
+    respond_to do |format|
+      format.html { redirect_to_repository_settings(project, anchor: 'js-push-remote-settings') }
+      format.json do
+        if project.errors.present?
+          render json: project.errors, status: :unprocessable_entity
+        else
+          render json: ProjectMirrorSerializer.new.represent(project)
         end
       end
-    else
-      deprecated_update_procedure
     end
   end
 
@@ -69,43 +64,6 @@ class Projects::MirrorsController < Projects::ApplicationController
 
   private
 
-  def safe_mirror_params
-    mirror_params
-  end
-
-  def notice_message
-    _('Mirroring settings were successfully updated.')
-  end
-
-  def push_mirror_create?
-    push_mirror_attributes.present?
-  end
-
-  def push_mirror_attributes
-    mirror_params.dig(:remote_mirrors_attributes, '0')
-  end
-
-  def deprecated_update_procedure
-    result = ::Projects::UpdateService.new(project, current_user, safe_mirror_params).execute
-
-    if result[:status] == :success
-      flash[:notice] = notice_message
-    else
-      flash[:alert] = project.errors.full_messages.join(', ').html_safe
-    end
-
-    respond_to do |format|
-      format.html { redirect_to_repository_settings(project, anchor: 'js-push-remote-settings') }
-      format.json do
-        if project.errors.present?
-          render json: project.errors, status: :unprocessable_entity
-        else
-          render json: ProjectMirrorSerializer.new.represent(project)
-        end
-      end
-    end
-  end
-
   def remote_mirror
     @remote_mirror = project.remote_mirrors.first_or_initialize
   end
@@ -134,12 +92,6 @@ class Projects::MirrorsController < Projects::ApplicationController
 
   def mirror_params
     params.require(:project).permit(mirror_params_attributes)
-  end
-
-  def alert_error(error)
-    return error.full_messages.to_sentence if error.respond_to?(:full_messages)
-
-    error
   end
 end
 

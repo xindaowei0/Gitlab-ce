@@ -66,7 +66,7 @@ module ClickHouse
       end
 
       def enabled?
-        Gitlab::ClickHouse.globally_enabled_for_analytics?
+        Gitlab::ClickHouse.configured? && Feature.enabled?(:event_sync_worker_for_click_house)
       end
 
       def runtime_limiter

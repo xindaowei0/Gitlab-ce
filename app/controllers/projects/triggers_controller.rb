@@ -48,12 +48,10 @@ class Projects::TriggersController < Projects::ApplicationController
   end
 
   def destroy
-    response = ::Ci::PipelineTriggers::DestroyService.new(user: current_user, trigger: trigger).execute
-
-    if response.success?
-      flash[:notice] = _("Trigger token removed.")
+    if trigger.destroy
+      flash[:notice] = _("Trigger removed.")
     else
-      flash[:alert] = response.message
+      flash[:alert] = _("Could not remove the trigger.")
     end
 
     redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers'), status: :found

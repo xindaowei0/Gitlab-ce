@@ -216,10 +216,9 @@ describe('Filter bar', () => {
       urlUtils.mergeUrlParams = jest.fn();
 
       mock = new MockAdapter(axios);
-      store = storeConfig();
-      wrapper = createComponent(store);
+      wrapper = createComponent(storeConfig());
 
-      store.dispatch('filters/setFilters', {
+      wrapper.vm.$store.dispatch('filters/setFilters', {
         ...initialFilterBarState,
         [stateKey]: payload,
       });

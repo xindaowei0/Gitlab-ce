@@ -23,7 +23,7 @@ export default {
   vueDraggableAttributes: {
     animation: 200,
     forceFallback: true,
-    ghostClass: 'gl-invisible',
+    ghostClass: 'gl-visibility-hidden',
     tag: 'ul',
     delay: DRAG_DELAY,
     delayOnTouchOnly: true,
@@ -411,12 +411,6 @@ export default {
           <template #statistics>
             <slot name="statistics" :issuable="issuable"></slot>
           </template>
-          <template #pipeline-status>
-            <slot name="pipeline-status" :issuable="issuable"></slot>
-          </template>
-          <template #title-icons>
-            <slot name="title-icons" :issuable="issuable"></slot>
-          </template>
         </issuable-item>
       </component>
       <div v-else-if="issuables.length > 0 && isGridView">
@@ -425,9 +419,7 @@ export default {
       <slot v-else name="empty-state"></slot>
     </template>
 
-    <div
-      class="gl-display-flex gl-justify-content-space-between gl-md-justify-content-center! gl-mt-6 gl-relative"
-    >
+    <div class="gl-text-center gl-mt-6 gl-relative">
       <gl-keyset-pagination
         v-if="showPaginationControls && useKeysetPagination"
         :has-next-page="hasNextPage"
@@ -455,7 +447,7 @@ export default {
       >
         <page-size-selector
           :value="defaultPageSize"
-          class="gl-right-0 gl-relative md:gl-absolute"
+          class="gl-absolute gl-right-0"
           @input="handlePageSizeChange"
         />
       </local-storage-sync>

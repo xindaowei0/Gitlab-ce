@@ -156,7 +156,7 @@ export default {
           iid,
         },
         update(data) {
-          return data.workspace.workItem;
+          return data.workspace.workItems.nodes[0];
         },
       });
     },
@@ -234,7 +234,7 @@ export default {
               },
               (sourceData) =>
                 produce(sourceData, (draftData) => {
-                  const { widgets } = draftData.workspace.workItem;
+                  const { widgets } = draftData.workspace.workItems.nodes[0];
                   const hierarchyWidget = findHierarchyWidgets(widgets);
                   hierarchyWidget.children.nodes = updatedChildren;
                 }),
@@ -286,7 +286,6 @@ export default {
       :has-indirect-children="hasIndirectChildren"
       :show-labels="showLabels"
       :work-item-full-path="fullPath"
-      is-top-level
       @mouseover="prefetchWorkItem(child)"
       @mouseout="clearPrefetching"
       @removeChild="removeChild"

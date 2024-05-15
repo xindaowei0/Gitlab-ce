@@ -91,12 +91,10 @@ module Gitlab
           end
         end
 
-        def table_without_model(
-          table_name:, partitioned_column:, strategy:, limit_connection_names: nil,
-          **strategy_args)
+        def table_without_model(table_name:, partitioned_column:, strategy:, limit_connection_names: nil)
           Class.new(TableWithoutModel).tap do |klass|
             klass.table_name = table_name
-            klass.partitioned_by(partitioned_column, strategy: strategy, **strategy_args)
+            klass.partitioned_by(partitioned_column, strategy: strategy)
             klass.limit_connection_names = limit_connection_names
           end
         end

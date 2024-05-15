@@ -1,7 +1,6 @@
 <script>
-import { GlCard, GlLink, GlButton } from '@gitlab/ui';
+import { GlCard, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import ProtectionRow from './protection_row.vue';
 
 export const i18n = {
@@ -13,8 +12,7 @@ export const i18n = {
 export default {
   name: 'ProtectionDetail',
   i18n,
-  components: { GlCard, GlLink, GlButton, ProtectionRow },
-  mixins: [glFeatureFlagsMixin()],
+  components: { GlCard, GlLink, ProtectionRow },
   props: {
     header: {
       type: String,
@@ -53,68 +51,26 @@ export default {
       required: false,
       default: () => [],
     },
-    isEditAvailable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    emptyStateCopy: {
-      type: String,
-      required: true,
-    },
-    helpText: {
-      type: String,
-      required: false,
-      default: () => '',
-    },
   },
   computed: {
-    hasRoles() {
+    showUsersDivider() {
       return Boolean(this.roles.length);
     },
-    hasUsers() {
-      return Boolean(this.users.length);
-    },
-    hasStatusChecks() {
-      return Boolean(this.statusChecks.length);
-    },
     showGroupsDivider() {
-      return this.hasRoles || this.hasUsers;
-    },
-    showEmptyState() {
-      return !this.hasRoles && !this.hasUsers && !this.hasStatusChecks;
-    },
-    showHelpText() {
-      return Boolean(this.helpText.length);
+      return Boolean(this.roles.length || this.users.length);
     },
   },
 };
 </script>
 
 <template>
-  <gl-card
-    class="gl-new-card gl-mb-5"
-    header-class="gl-new-card-header gl-flex-wrap"
-    body-class="gl-new-card-body gl-px-5 gl-pt-4"
-  >
+  <gl-card class="gl-mb-5" body-class="gl-py-0">
     <template #header>
-      <strong>{{ header }}</strong>
-      <gl-button
-        v-if="glFeatures.editBranchRules && isEditAvailable"
-        size="small"
-        data-testid="edit-button"
-        @click="$emit('edit')"
-        >{{ __('Edit') }}</gl-button
-      >
-      <gl-link v-else :href="headerLinkHref">{{ headerLinkTitle }}</gl-link>
-      <p v-if="showHelpText" class="gl-flex-basis-full gl-mb-0 gl-text-secondary">
-        {{ helpText }}
-      </p></template
-    >
-
-    <p v-if="showEmptyState" class="gl-text-secondary" data-testid="protection-empty-state">
-      {{ emptyStateCopy }}
-    </p>
+      <div class="gl-display-flex gl-justify-content-space-between">
+        <strong>{{ header }}</strong>
+        <gl-link :href="headerLinkHref">{{ headerLinkTitle }}</gl-link>
+      </div>
+    </template>
 
     <!-- Roles -->
     <protection-row v-if="roles.length" :title="$options.i18n.rolesTitle" :access-levels="roles" />
@@ -122,7 +78,7 @@ export default {
     <!-- Users -->
     <protection-row
       v-if="users.length"
-      :show-divider="hasRoles"
+      :show-divider="showUsersDivider"
       :users="users"
       :title="$options.i18n.usersTitle"
     />

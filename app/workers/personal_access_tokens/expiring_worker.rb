@@ -18,29 +18,21 @@ module PersonalAccessTokens
     BATCH_SIZE = 100
 
     def perform(*args)
-      process_user_tokens
-      process_project_access_tokens
-    end
+      limit_date = PersonalAccessToken::DAYS_TO_EXPIRE.days.from_now.to_date
 
-    private
-
-    def process_user_tokens
       # rubocop: disable CodeReuse/ActiveRecord -- We need to specify batch size to avoid timing out of worker
       loop do
-        tokens = PersonalAccessToken
-                   .expiring_and_not_notified_without_impersonation
-                   .owner_is_human
-                   .select(:user_id)
-                   .limit(BATCH_SIZE)
-                   .load
+        tokens = PersonalAccessToken.without_impersonation.expiring_and_not_notified(limit_date)
+          .select(:user_id).limit(BATCH_SIZE).to_a
 
         break if tokens.empty?
 
-        users = User.id_in(tokens.pluck(:user_id).uniq).with_personal_access_tokens_expiring_soon
+        users = User.where(id: tokens.pluck(:user_id).uniq)
 
         users.each do |user|
           with_context(user: user) do
-            expiring_user_tokens = user.expiring_soon_and_unnotified_personal_access_tokens
+            expiring_user_tokens = user.personal_access_tokens
+            .without_impersonation.expiring_and_not_notified(limit_date)
 
             next if expiring_user_tokens.empty?
 
@@ -50,58 +42,32 @@ module PersonalAccessTokens
             # We're limiting to 100 tokens so we avoid loading too many tokens into memory.
             # At the time of writing this would only affect 69 users on GitLab.com
 
-            deliver_user_notifications(user, token_names)
+            # rubocop: enable CodeReuse/ActiveRecord
+            if user.project_bot?
+              deliver_bot_notifications(token_names, user)
+            else
+              deliver_user_notifications(token_names, user)
+            end
 
             expiring_user_tokens.update_all(expire_notification_delivered: true)
           end
         end
       end
-      # rubocop: enable CodeReuse/ActiveRecord
     end
 
-    def process_project_access_tokens
-      # rubocop: disable CodeReuse/ActiveRecord -- We need to specify batch size to avoid timing out of worker
-      notifications_delivered = 0
-      loop do
-        tokens = PersonalAccessToken
-                   .without_impersonation
-                   .expiring_and_not_notified_without_impersonation
-                   .project_access_token
-                   .select(:id, :user_id)
-                   .limit(BATCH_SIZE)
-                   .load
+    private
 
-        break if tokens.empty?
-
-        bot_users = User.id_in(tokens.pluck(:user_id).uniq).with_personal_access_tokens_and_resources
-
-        bot_users.each do |user|
-          with_context(user: user) do
-            expiring_user_token = user.personal_access_tokens.first # bot user should not have more than 1 token
-
-            execute_web_hooks(user, expiring_user_token)
-            deliver_bot_notifications(user, expiring_user_token.name)
-          end
-        end
-
-        tokens.update_all(expire_notification_delivered: true)
-        notifications_delivered += tokens.count
-      end
-      log_extra_metadata_on_done(:total_notification_delivered_for_bot_personal_access_tokens, notifications_delivered)
-      # rubocop: enable CodeReuse/ActiveRecord
-    end
-
-    def deliver_bot_notifications(bot_user, token_name)
-      notification_service.bot_resource_access_token_about_to_expire(bot_user, token_name)
+    def deliver_bot_notifications(token_names, user)
+      notification_service.resource_access_tokens_about_to_expire(user, token_names)
 
       Gitlab::AppLogger.info(
         message: "Notifying Bot User resource owners about expiring tokens",
         class: self.class,
-        user_id: bot_user.id
+        user_id: user.id
       )
     end
 
-    def deliver_user_notifications(user, token_names)
+    def deliver_user_notifications(token_names, user)
       notification_service.access_token_about_to_expire(user, token_names)
 
       Gitlab::AppLogger.info(
@@ -109,15 +75,6 @@ module PersonalAccessTokens
         class: self.class,
         user_id: user.id
       )
-    end
-
-    def execute_web_hooks(bot_user, token)
-      resource = bot_user.resource_bot_resource
-
-      return if resource.is_a?(Project) && !resource.has_active_hooks?(:resource_access_token_hooks)
-
-      hook_data = Gitlab::DataBuilder::ResourceAccessToken.build(token, :expiring, resource)
-      resource.execute_hooks(hook_data, :resource_access_token_hooks)
     end
 
     def notification_service

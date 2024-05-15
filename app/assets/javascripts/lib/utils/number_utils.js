@@ -1,4 +1,4 @@
-import { formatNumber, sprintf, __ } from '~/locale';
+import { sprintf, __ } from '~/locale';
 import { BYTES_IN_KIB, THOUSAND } from './constants';
 
 /**
@@ -70,24 +70,21 @@ export function bytesToGiB(number) {
  *
  * @param {number} size
  * @param {number} [digits=2] - The number of digits to appear after the decimal point
- * @param {string} locale
  * @returns {string[]}
  */
-export function numberToHumanSizeSplit({ size, digits = 2, locale } = {}) {
+export function numberToHumanSizeSplit(size, digits = 2) {
   const abs = Math.abs(size);
-  const digitsOptions = { minimumFractionDigits: digits, maximumFractionDigits: digits };
-  const formatNumberWithLocaleAndDigits = (n) => formatNumber(n, digitsOptions, locale);
 
   if (abs < BYTES_IN_KIB) {
     return [size.toString(), __('B')];
   }
   if (abs < BYTES_IN_KIB ** 2) {
-    return [formatNumberWithLocaleAndDigits(bytesToKiB(size)), __('KiB')];
+    return [bytesToKiB(size).toFixed(digits), __('KiB')];
   }
   if (abs < BYTES_IN_KIB ** 3) {
-    return [formatNumberWithLocaleAndDigits(bytesToMiB(size)), __('MiB')];
+    return [bytesToMiB(size).toFixed(digits), __('MiB')];
   }
-  return [formatNumberWithLocaleAndDigits(bytesToGiB(size)), __('GiB')];
+  return [bytesToGiB(size).toFixed(digits), __('GiB')];
 }
 
 /**
@@ -97,11 +94,10 @@ export function numberToHumanSizeSplit({ size, digits = 2, locale } = {}) {
  *
  * @param {number} size
  * @param {number} [digits=2] - The number of digits to appear after the decimal point
- * @param {string} locale
  * @returns {string}
  */
-export function numberToHumanSize(size, digits = 2, locale) {
-  const [humanSize, label] = numberToHumanSizeSplit({ size, digits, locale });
+export function numberToHumanSize(size, digits = 2) {
+  const [humanSize, label] = numberToHumanSizeSplit(size, digits);
 
   switch (label) {
     case __('B'):
@@ -134,9 +130,9 @@ export function numberToMetricPrefix(number, digits = 1) {
     return number.toString();
   }
   if (number < THOUSAND ** 2) {
-    return `${Number((number / THOUSAND).toFixed(digits))}k`;
+    return `${(number / THOUSAND).toFixed(digits)}k`;
   }
-  return `${Number((number / THOUSAND ** 2).toFixed(digits))}m`;
+  return `${(number / THOUSAND ** 2).toFixed(digits)}m`;
 }
 /**
  * A simple method that returns the value of a + b

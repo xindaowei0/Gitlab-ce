@@ -1,6 +1,6 @@
 ---
 description: User clicks New merge request on MR list
-internal_events: true
+category: InternalEventTracking
 action: click_new_merge_request_list
 identifiers:
   - project

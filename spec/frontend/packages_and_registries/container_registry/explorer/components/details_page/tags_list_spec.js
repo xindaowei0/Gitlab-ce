@@ -20,7 +20,7 @@ import {
   NO_TAGS_MESSAGE,
   NO_TAGS_MATCHING_FILTERS_TITLE,
   NO_TAGS_MATCHING_FILTERS_DESCRIPTION,
-} from '~/packages_and_registries/container_registry/explorer/constants';
+} from '~/packages_and_registries/container_registry/explorer/constants/index';
 import { FILTERED_SEARCH_TERM } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   graphQLDeleteImageRepositoryTagsMock,
@@ -40,14 +40,6 @@ describe('Tags List', () => {
     noContainersImage: 'noContainersImage',
   };
 
-  const queryData = {
-    first: GRAPHQL_PAGE_SIZE,
-    name: '',
-    sort: 'NAME_ASC',
-    id: '1',
-    referrers: true,
-  };
-
   const findDeleteModal = () => wrapper.findComponent(DeleteModal);
   const findPersistedPagination = () => wrapper.findComponent(PersistedPagination);
   const findPersistedSearch = () => wrapper.findComponent(PersistedSearch);
@@ -56,12 +48,16 @@ describe('Tags List', () => {
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findTagsLoader = () => wrapper.findComponent(TagsLoader);
 
-  const mountComponent = ({
-    disabled = false,
-    showContainerRegistryTagSignatures = true,
-    isImageLoading = false,
-    mutationResolver,
-  } = {}) => {
+  const fireFirstSortUpdate = () => {
+    findPersistedSearch().vm.$emit('update', { sort: 'NAME_ASC', filters: [], pageInfo: {} });
+  };
+
+  const waitForApolloRequestRender = async () => {
+    fireFirstSortUpdate();
+    await waitForPromises();
+  };
+
+  const mountComponent = ({ propsData = { isMobile: false, id: 1 }, mutationResolver } = {}) => {
     Vue.use(VueApollo);
 
     const requestHandlers = [
@@ -72,22 +68,14 @@ describe('Tags List', () => {
     apolloProvider = createMockApollo(requestHandlers);
     wrapper = shallowMount(component, {
       apolloProvider,
-      propsData: {
-        id: 1,
-        disabled,
-        isImageLoading,
-      },
+      propsData,
       stubs: { RegistryList, DeleteModal },
       provide() {
         return {
           config: defaultConfig,
-          glFeatures: { showContainerRegistryTagSignatures },
         };
       },
     });
-
-    findPersistedSearch().vm.$emit('update', { sort: 'NAME_ASC', filters: [], pageInfo: {} });
-    return waitForPromises();
   };
 
   beforeEach(() => {
@@ -96,8 +84,9 @@ describe('Tags List', () => {
   });
 
   describe('registry list', () => {
-    beforeEach(() => {
-      return mountComponent();
+    beforeEach(async () => {
+      mountComponent();
+      await waitForApolloRequestRender();
     });
 
     it('has a persisted search', () => {
@@ -135,10 +124,12 @@ describe('Tags List', () => {
         // so we expect the resolver to have been called twice
         expect(resolver).toHaveBeenCalledTimes(2);
         expect(resolver).toHaveBeenCalledWith({
-          ...queryData,
           first: null,
+          name: '',
+          sort: 'NAME_ASC',
           before: tagsPageInfo.startCursor,
           last: GRAPHQL_PAGE_SIZE,
+          id: '1',
         });
       });
 
@@ -149,7 +140,13 @@ describe('Tags List', () => {
         // we are fetching next page after load,
         // so we expect the resolver to have been called twice
         expect(resolver).toHaveBeenCalledTimes(2);
-        expect(resolver).toHaveBeenCalledWith({ ...queryData, after: tagsPageInfo.endCursor });
+        expect(resolver).toHaveBeenCalledWith({
+          after: tagsPageInfo.endCursor,
+          first: GRAPHQL_PAGE_SIZE,
+          name: '',
+          sort: 'NAME_ASC',
+          id: '1',
+        });
       });
 
       describe('delete event', () => {
@@ -202,7 +199,6 @@ describe('Tags List', () => {
     });
 
     it('with before calls resolver with pagination params', async () => {
-      mountComponent();
       findPersistedSearch().vm.$emit('update', {
         sort: 'NAME_ASC',
         filters: [],
@@ -210,12 +206,14 @@ describe('Tags List', () => {
       });
       await waitForPromises();
 
-      expect(resolver).toHaveBeenCalledTimes(2);
+      expect(resolver).toHaveBeenCalledTimes(1);
       expect(resolver).toHaveBeenCalledWith({
-        ...queryData,
         first: null,
+        name: '',
+        sort: 'NAME_ASC',
         before: tagsPageInfo.startCursor,
         last: GRAPHQL_PAGE_SIZE,
+        id: '1',
       });
     });
 
@@ -227,23 +225,30 @@ describe('Tags List', () => {
       });
       await waitForPromises();
 
-      expect(resolver).toHaveBeenCalledTimes(2);
+      expect(resolver).toHaveBeenCalledTimes(1);
       expect(resolver).toHaveBeenCalledWith({
-        ...queryData,
         after: tagsPageInfo.endCursor,
+        first: GRAPHQL_PAGE_SIZE,
+        name: '',
+        sort: 'NAME_ASC',
+        id: '1',
       });
     });
   });
 
   describe('list rows', () => {
     it('one row exist for each tag', async () => {
-      await mountComponent();
+      mountComponent();
+
+      await waitForApolloRequestRender();
 
       expect(findTagsListRow()).toHaveLength(tags.length);
     });
 
     it('the correct props are bound to it', async () => {
-      await mountComponent({ disabled: true });
+      mountComponent({ propsData: { disabled: true, id: 1 } });
+
+      await waitForApolloRequestRender();
 
       const rows = findTagsListRow();
 
@@ -255,7 +260,8 @@ describe('Tags List', () => {
 
     describe('events', () => {
       it('select event update the selected items', async () => {
-        await mountComponent();
+        mountComponent();
+        await waitForApolloRequestRender();
 
         findTagsListRow().at(0).vm.$emit('select');
 
@@ -270,8 +276,9 @@ describe('Tags List', () => {
         beforeEach(async () => {
           mutationResolver = jest.fn().mockResolvedValue(graphQLDeleteImageRepositoryTagsMock);
           resolver = jest.fn().mockResolvedValue(imageTagsMock());
-          await mountComponent({ mutationResolver });
+          mountComponent({ mutationResolver });
 
+          await waitForApolloRequestRender();
           findTagsListRow().at(0).vm.$emit('delete');
         });
 
@@ -294,7 +301,12 @@ describe('Tags List', () => {
 
           await waitForPromises();
 
-          expect(resolver).toHaveBeenLastCalledWith(queryData);
+          expect(resolver).toHaveBeenLastCalledWith({
+            first: GRAPHQL_PAGE_SIZE,
+            name: '',
+            sort: 'NAME_ASC',
+            id: '1',
+          });
         });
       });
     });
@@ -302,12 +314,9 @@ describe('Tags List', () => {
 
   describe('when user does not have permission to delete list rows', () => {
     it('sets registry list hiddenDelete prop to true', async () => {
-      resolver = jest
-        .fn()
-        .mockResolvedValue(
-          imageTagsMock({ userPermissions: { destroyContainerRepository: false } }),
-        );
-      await mountComponent();
+      resolver = jest.fn().mockResolvedValue(imageTagsMock({ canDelete: false }));
+      mountComponent();
+      await waitForApolloRequestRender();
 
       expect(findRegistryList().props('hiddenDelete')).toBe(true);
     });
@@ -316,7 +325,8 @@ describe('Tags List', () => {
   describe('when the list of tags is empty', () => {
     beforeEach(async () => {
       resolver = jest.fn().mockResolvedValue(imageTagsMock({ nodes: [] }));
-      await mountComponent();
+      mountComponent();
+      await waitForApolloRequestRender();
     });
 
     it('does not show the loader', () => {
@@ -353,16 +363,18 @@ describe('Tags List', () => {
     });
   });
 
-  describe('delete modal', () => {
+  describe('modal', () => {
     it('exists', async () => {
-      await mountComponent();
+      mountComponent();
+      await waitForApolloRequestRender();
 
       expect(findDeleteModal().exists()).toBe(true);
     });
 
     describe('cancel event', () => {
       it('tracks cancel_delete', async () => {
-        await mountComponent();
+        mountComponent();
+        await waitForApolloRequestRender();
 
         findDeleteModal().vm.$emit('cancel');
 
@@ -378,8 +390,9 @@ describe('Tags List', () => {
       describe('when mutation', () => {
         beforeEach(async () => {
           mutationResolver = jest.fn().mockResolvedValue(graphQLDeleteImageRepositoryTagsMock);
-          await mountComponent({ mutationResolver });
+          mountComponent({ mutationResolver });
 
+          await waitForApolloRequestRender();
           findRegistryList().vm.$emit('delete', [tags[0]]);
 
           findDeleteModal().vm.$emit('confirmDelete');
@@ -434,7 +447,9 @@ describe('Tags List', () => {
       ])('when mutation fails with $description', ({ mutationMock }) => {
         beforeEach(() => {
           mutationResolver = mutationMock;
-          return mountComponent({ mutationResolver });
+          mountComponent({ mutationResolver });
+
+          return waitForApolloRequestRender();
         });
 
         it('when one item is selected to be deleted calls apollo mutation with the right parameters and emits delete event with right arguments', async () => {
@@ -478,7 +493,9 @@ describe('Tags List', () => {
       describe('when mutation is successful', () => {
         beforeEach(() => {
           mutationResolver = jest.fn().mockResolvedValue(graphQLDeleteImageRepositoryTagsMock);
-          return mountComponent({ mutationResolver });
+          mountComponent({ mutationResolver });
+
+          return waitForApolloRequestRender();
         });
 
         it('and one item is selected to be deleted calls apollo mutation with the right parameters and refetches the tags list query', async () => {
@@ -490,7 +507,12 @@ describe('Tags List', () => {
             expect.objectContaining({ tagNames: [tags[0].name] }),
           );
 
-          expect(resolver).toHaveBeenLastCalledWith(queryData);
+          expect(resolver).toHaveBeenLastCalledWith({
+            first: GRAPHQL_PAGE_SIZE,
+            name: '',
+            sort: 'NAME_ASC',
+            id: '1',
+          });
 
           await waitForPromises();
 
@@ -507,7 +529,12 @@ describe('Tags List', () => {
             expect.objectContaining({ tagNames: tagsMock.map((t) => t.name) }),
           );
 
-          expect(resolver).toHaveBeenLastCalledWith(queryData);
+          expect(resolver).toHaveBeenLastCalledWith({
+            first: GRAPHQL_PAGE_SIZE,
+            name: '',
+            sort: 'NAME_ASC',
+            id: '1',
+          });
 
           await waitForPromises();
 
@@ -528,10 +555,9 @@ describe('Tags List', () => {
     `(
       'when the isImageLoading is $isImageLoading, and is $queryExecuting that the query is still executing is $loadingVisible that the loader is shown',
       async ({ isImageLoading, queryExecuting, loadingVisible }) => {
-        if (queryExecuting) {
-          mountComponent({ isImageLoading });
-        } else {
-          await mountComponent({ isImageLoading });
+        mountComponent({ propsData: { isImageLoading, isMobile: false, id: 1 } });
+        if (!queryExecuting) {
+          await waitForApolloRequestRender();
         }
 
         expect(findTagsLoader().exists()).toBe(loadingVisible);
@@ -543,11 +569,5 @@ describe('Tags List', () => {
         }
       },
     );
-  });
-
-  it('sends referrers as false for the tags query when showContainerRegistryTagSignatures feature flag is off', async () => {
-    await mountComponent({ showContainerRegistryTagSignatures: false });
-
-    expect(resolver).toHaveBeenCalledWith({ ...queryData, referrers: false });
   });
 });

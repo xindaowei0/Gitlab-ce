@@ -89,10 +89,6 @@ export default {
       return fullPath.replace(/.*?\s?\/\s?/, '');
     },
     isCostFactored(project) {
-      if (project.statistics.costFactoredStorageSize === undefined) {
-        return false;
-      }
-
       return project.statistics.storageSize !== project.statistics.costFactoredStorageSize;
     },
   },
@@ -144,7 +140,7 @@ export default {
 
       <gl-link
         :href="getUsageQuotasUrl(project.webUrl)"
-        class="gl-text-gray-900! js-project-link gl-break-anywhere"
+        class="gl-text-gray-900! js-project-link gl-word-break-word"
         data-testid="project-link"
       >
         {{ getProjectRelativePath(project.nameWithNamespace) }}

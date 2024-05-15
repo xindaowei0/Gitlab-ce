@@ -169,9 +169,9 @@ There are two ways of marking builds as "stuck" and drop them.
     - [In the future](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121761), if the project is not on the plan that available runners for the build require via `allowed_plans`, then the build is immediately dropped with `no_matching_runner`.
 1. If there is no available Runner to pick up a build, it is dropped after 1 hour by [`Ci::StuckBuilds::DropPendingService`](https://gitlab.com/gitlab-org/gitlab/-/blob/v16.0.4-ee/app/services/ci/stuck_builds/drop_pending_service.rb).
     - If a job is not picked up by a runner in 24 hours it is automatically removed from
-      the processing queue after that time.
+    the processing queue after that time.
     - If a pending job is **stuck**, when there is no
-      runner available that can process it, it is removed from the queue after 1 hour.
+    runner available that can process it, it is removed from the queue after 1 hour.
     - In both cases the job's status is changed to `failed` with an appropriate failure reason.
 
 #### The reason behind this difference
@@ -227,7 +227,7 @@ See [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/16111) for the fu
 
 > - [Renamed](https://gitlab.com/groups/gitlab-com/-/epics/2150) from "CI/CD minutes" to "compute quota" and "compute minutes" in GitLab 16.1.
 
-This diagram shows how the [Compute quota](../../ci/pipelines/compute_minutes.md)
+This diagram shows how the [Compute quota](../../ci/pipelines/cicd_minutes.md)
 feature and its components work.
 
 ![compute quota architecture](img/ci_minutes.png)

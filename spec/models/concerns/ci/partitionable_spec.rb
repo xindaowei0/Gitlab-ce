@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
+RSpec.describe Ci::Partitionable do
   let(:ci_model) { Class.new(Ci::ApplicationRecord) }
 
   around do |ex|
@@ -91,7 +91,6 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
           end
 
           ci_model.table_name = :_test_table_name
-          stub_const('Ci::Pipeline::NEXT_PARTITION_VALUE', 101)
         end
 
         subject(:value) { partitioning_strategy.next_partition_if.call(active_partition) }
@@ -163,26 +162,6 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
       it 'adds a partition_id filter' do
         expect(scope_values).to include('partition_id' => 101)
       end
-    end
-  end
-
-  describe '.registered_models' do
-    subject(:ci_partitioned_models) { described_class.registered_models }
-
-    it 'returns a list of CI models being partitioned' do
-      expected_list = %w[
-        Ci::BuildMetadata
-        Ci::BuildExecutionConfig
-        Ci::BuildName
-        Ci::JobAnnotation
-        Ci::JobArtifact
-        Ci::PipelineVariable
-        Ci::RunnerManagerBuild
-        Ci::Stage
-        CommitStatus
-      ]
-
-      expect(ci_partitioned_models.map(&:name)).to eq(expected_list)
     end
   end
 end

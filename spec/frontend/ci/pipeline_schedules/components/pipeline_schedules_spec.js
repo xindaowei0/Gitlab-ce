@@ -25,8 +25,6 @@ import {
   emptyPipelineSchedulesResponse,
   mockPipelineSchedulesResponseWithPagination,
   mockPipelineSchedulesResponsePlanLimitReached,
-  mockPipelineSchedulesResponseUnlimited,
-  noPlanLimitResponse,
 } from '../mock_data';
 
 Vue.use(VueApollo);
@@ -46,10 +44,6 @@ describe('Pipeline schedules app', () => {
   const planLimitReachedHandler = jest
     .fn()
     .mockResolvedValue(mockPipelineSchedulesResponsePlanLimitReached);
-  const noPlanLimitHandler = jest.fn().mockResolvedValue(noPlanLimitResponse);
-  const unlimitedSchedulesHandler = jest
-    .fn()
-    .mockResolvedValue(mockPipelineSchedulesResponseUnlimited);
   const failedHandler = jest.fn().mockRejectedValue(new Error('GraphQL error'));
 
   const deleteMutationHandlerSuccess = jest.fn().mockResolvedValue(deleteMutationResponse);
@@ -456,20 +450,16 @@ describe('Pipeline schedules app', () => {
     });
   });
 
-  it.each`
-    description        | handler                      | buttonDisabled | alertExists
-    ${'limit reached'} | ${planLimitReachedHandler}   | ${true}        | ${true}
-    ${'no access'}     | ${noPlanLimitHandler}        | ${true}        | ${false}
-    ${'unlimited'}     | ${unlimitedSchedulesHandler} | ${false}       | ${false}
-  `(
-    'Alert should show: $alertExists and button should be disabled: $buttonDisabled when plan limit: $description',
-    async ({ handler, buttonDisabled, alertExists }) => {
-      createComponent([[getPipelineSchedulesQuery, handler]]);
+  describe('plan limit reached', () => {
+    beforeEach(async () => {
+      createComponent([[getPipelineSchedulesQuery, planLimitReachedHandler]]);
 
       await waitForPromises();
+    });
 
-      expect(findNewButton().props('disabled')).toBe(buttonDisabled);
-      expect(findPlanLimitReachedAlert().exists()).toBe(alertExists);
-    },
-  );
+    it('shows disabled new schedule button with alert', () => {
+      expect(findNewButton().props('disabled')).toBe(true);
+      expect(findPlanLimitReachedAlert().exists()).toBe(true);
+    });
+  });
 });

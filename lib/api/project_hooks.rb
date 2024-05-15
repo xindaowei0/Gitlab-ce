@@ -7,10 +7,7 @@ module API
     project_hooks_tags = %w[project_hooks]
 
     before { authenticate! }
-    before do
-      ability = route.request_method == 'GET' ? :read_web_hook : :admin_web_hook
-      authorize! ability, user_project
-    end
+    before { authorize_admin_project }
 
     feature_category :webhooks
 
@@ -22,8 +19,6 @@ module API
       end
 
       params :common_hook_parameters do
-        optional :name, type: String, desc: 'Name of the hook'
-        optional :description, type: String, desc: 'Description of the hook'
         optional :push_events, type: Boolean, desc: "Trigger hook on push events"
         optional :issues_events, type: Boolean, desc: "Trigger hook on issues events"
         optional :confidential_issues_events, type: Boolean, desc: "Trigger hook on confidential issues events"
@@ -37,11 +32,9 @@ module API
         optional :deployment_events, type: Boolean, desc: "Trigger hook on deployment events"
         optional :releases_events, type: Boolean, desc: "Trigger hook on release events"
         optional :emoji_events, type: Boolean, desc: "Trigger hook on emoji events"
-        optional :resource_access_token_events, type: Boolean, desc: "Trigger hook on project access token expiry events"
         optional :enable_ssl_verification, type: Boolean, desc: "Do SSL verification when triggering the hook"
         optional :token, type: String, desc: "Secret token to validate received payloads; this will not be returned in the response"
         optional :push_events_branch_filter, type: String, desc: "Trigger hook on specified branch only"
-        optional :custom_webhook_template, type: String, desc: "Custom template for the request payload"
         use :url_variables
       end
     end
@@ -99,14 +92,9 @@ module API
       end
       post ":id/hooks" do
         hook_params = create_hook_params
+        hook = user_project.hooks.new(hook_params)
 
-        result = WebHooks::CreateService.new(current_user).execute(hook_params, hook_scope)
-
-        if result[:status] == :success
-          present result[:hook], with: Entities::ProjectHook
-        else
-          error!(result.message, result.http_status || 422)
-        end
+        save_hook(hook, Entities::ProjectHook)
       end
 
       desc 'Edit project hook' do
@@ -145,12 +133,6 @@ module API
         destroy_conditionally!(hook) do
           WebHooks::DestroyService.new(current_user).execute(hook)
         end
-      end
-
-      namespace ':id/hooks/' do
-        mount ::API::Hooks::TriggerTest, with: {
-          entity: ProjectHook
-        }
       end
     end
   end

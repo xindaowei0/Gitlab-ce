@@ -7,7 +7,7 @@ module API
 
       HTTP_GITLAB_EVENT_HEADER = "HTTP_#{::Gitlab::WebHooks::GITLAB_EVENT_HEADER}".underscore.upcase
 
-      feature_category :pipeline_composition
+      feature_category :continuous_integration
       urgency :low
 
       params do
@@ -168,7 +168,7 @@ module API
           end
         end
 
-        desc 'Delete a trigger token' do
+        desc 'Delete a trigger' do
           success code: 204
           failure [
             { code: 401, message: 'Unauthorized' },
@@ -178,11 +178,11 @@ module API
           ]
         end
         params do
-          requires :trigger_id, type: Integer, desc: 'The trigger token ID', documentation: { example: 10 }
+          requires :trigger_id, type: Integer, desc: 'The trigger ID', documentation: { example: 10 }
         end
         delete ':id/triggers/:trigger_id' do
           authenticate!
-          authorize! :manage_trigger, user_project
+          authorize! :admin_build, user_project
 
           trigger = user_project.triggers.find(params.delete(:trigger_id))
           break not_found!('Trigger') unless trigger

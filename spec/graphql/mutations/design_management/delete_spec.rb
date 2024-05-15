@@ -88,7 +88,6 @@ RSpec.describe Mutations::DesignManagement::Delete do
 
         it 'runs no more than 34 queries' do
           allow(Gitlab::Tracking).to receive(:event) # rubocop:disable RSpec/ExpectGitlabTracking
-          allow(Gitlab::InternalEvents).to receive(:track_event)
 
           filenames.each(&:present?) # ignore setup
           # Queries: as of 2022-12-01
@@ -126,9 +125,8 @@ RSpec.describe Mutations::DesignManagement::Delete do
           # 32. find project by id (same query as 10)
           # 33. create event
           # 34. find plan for standard context
-          # 35. find issue(work item) type, after query 09
           #
-          expect { run_mutation }.not_to exceed_query_limit(35)
+          expect { run_mutation }.not_to exceed_query_limit(34)
         end
       end
 

@@ -14,7 +14,7 @@ function initPopovers(elements) {
     .catch(() => {});
 }
 
-// Render GitLab flavored Markdown
+// Render GitLab flavoured Markdown
 export function renderGFM(element) {
   if (!element) {
     return;
@@ -25,9 +25,9 @@ export function renderGFM(element) {
     '.js-render-kroki[hidden]',
     '.js-render-math',
     '.js-render-mermaid',
-    '[data-canonical-lang="json"][data-lang-params="table"]',
+    '[lang="json"][data-lang-params="table"]',
     '.gfm-project_member',
-    '.gfm-issue, .gfm-work_item, .gfm-merge_request, .gfm-epic, .gfm-milestone',
+    '.gfm-issue, .gfm-work_item, .gfm-merge_request, .gfm-epic',
   ].map((selector) => Array.from(element.querySelectorAll(selector)));
 
   syntaxHighlight(highlightEls);

@@ -25,9 +25,8 @@ const maxFilesAllowed = 10
 
 // ErrInjectedClientParam means that the client sent a parameter that overrides one of our own fields
 var (
-	ErrInjectedClientParam    = errors.New("injected client parameter")
-	ErrTooManyFilesUploaded   = fmt.Errorf("upload request contains more than %v files", maxFilesAllowed)
-	ErrUnexpectedMultipartEOF = fmt.Errorf("unexpected EOF when reading multipart data")
+	ErrInjectedClientParam  = errors.New("injected client parameter")
+	ErrTooManyFilesUploaded = fmt.Errorf("upload request contains more than %v files", maxFilesAllowed)
 )
 
 var (
@@ -87,14 +86,6 @@ func rewriteFormFilesFromMultipart(r *http.Request, writer *multipart.Writer, fi
 		if err != nil {
 			if err == io.EOF {
 				break
-			}
-			// Unfortunately as described in https://github.com/golang/go/issues/54133,
-			// we don't have a good way to determine the actual error cause of NextPart()
-			// without an ugly string comparison.
-			// io.EOF is treated differently from an unexpected EOF:
-			// https://github.com/golang/go/blob/69d6c7b8ee62b4db5a8f6399e15f27d47b209a29/src/mime/multipart/multipart.go#L395-L405
-			if err.Error() == "multipart: NextPart: EOF" {
-				return ErrUnexpectedMultipartEOF
 			}
 			return err
 		}
@@ -157,11 +148,7 @@ func (rew *rewriter) handleFilePart(r *http.Request, name string, p *multipart.P
 	if err != nil {
 		return err
 	}
-	defer func() {
-		if err = inputReader.Close(); err != nil {
-			fmt.Printf("error closing multipart file: %v", err)
-		}
-	}()
+	defer inputReader.Close()
 
 	fh, err := destination.Upload(ctx, inputReader, -1, filename, opts)
 	if err != nil {
@@ -179,9 +166,7 @@ func (rew *rewriter) handleFilePart(r *http.Request, name string, p *multipart.P
 	}
 
 	for key, value := range fields {
-		if err := rew.writer.WriteField(key, value); err != nil {
-			return err
-		}
+		rew.writer.WriteField(key, value)
 		rew.finalizedFields[key] = true
 	}
 
@@ -213,7 +198,7 @@ type fileAuthorizer interface {
 
 type eagerAuthorizer struct{ response *api.Response }
 
-func (ea *eagerAuthorizer) AuthorizeFile(_ *http.Request) (*api.Response, error) {
+func (ea *eagerAuthorizer) AuthorizeFile(r *http.Request) (*api.Response, error) {
 	return ea.response, nil
 }
 

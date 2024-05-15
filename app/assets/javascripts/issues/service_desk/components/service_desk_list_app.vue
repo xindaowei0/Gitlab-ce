@@ -9,36 +9,32 @@ import { getParameterByName, joinPaths } from '~/lib/utils/url_utility';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
-import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
-import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
-
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import {
   convertToSearchQuery,
   convertToApiParams,
-  deriveSortKey,
   getInitialPageParams,
   getFilterTokens,
+  isSortKey,
   getSortOptions,
+  getSortKey,
 } from '~/issues/list/utils';
 import {
   OPERATORS_IS_NOT,
   OPERATORS_IS_NOT_OR,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
-  CLOSED_MOVED,
-  CLOSED,
-  CREATED_DESC,
-  ISSUE_REFERENCE,
   MAX_LIST_SIZE,
+  ISSUE_REFERENCE,
+  PARAM_STATE,
   PARAM_FIRST_PAGE_SIZE,
   PARAM_LAST_PAGE_SIZE,
   PARAM_PAGE_AFTER,
   PARAM_PAGE_BEFORE,
   PARAM_SORT,
-  PARAM_STATE,
-  RELATIVE_POSITION_ASC,
+  CREATED_DESC,
   UPDATED_DESC,
+  RELATIVE_POSITION_ASC,
   urlSortParams,
 } from '~/issues/list/constants';
 import { createAlert, VARIANT_INFO } from '~/alert';
@@ -82,15 +78,11 @@ export default {
     errorFetchingIssues,
     issueRepositioningMessage,
     reorderError,
-    closed: CLOSED,
-    closedMoved: CLOSED_MOVED,
   },
   issuableListTabs,
   components: {
     IssuableList,
     InfoBanner,
-    IssueCardTimeInfo,
-    IssueCardStatistics,
     EmptyStateWithAnyIssues,
     EmptyStateWithoutAnyIssues,
   },
@@ -521,16 +513,20 @@ export default {
           Sentry.captureException(error);
         });
     },
-    updateData(sort) {
+    updateData(sortValue) {
       const firstPageSize = getParameterByName(PARAM_FIRST_PAGE_SIZE);
       const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
       const state = getParameterByName(PARAM_STATE);
 
-      let sortKey = deriveSortKey({ sort, state });
+      const defaultSortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+      const dashboardSortKey = getSortKey(sortValue);
+      const graphQLSortKey = isSortKey(sortValue?.toUpperCase()) && sortValue.toUpperCase();
+
+      let sortKey = dashboardSortKey || graphQLSortKey || defaultSortKey;
 
       if (this.isIssueRepositioningDisabled && sortKey === RELATIVE_POSITION_ASC) {
         this.showIssueRepositioningMessage();
-        sortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+        sortKey = defaultSortKey;
       }
 
       this.filterTokens = getFilterTokens(window.location.search);
@@ -550,15 +546,6 @@ export default {
         message: this.$options.i18n.issueRepositioningMessage,
         variant: VARIANT_INFO,
       });
-    },
-    getStatus(issue) {
-      if (issue.state === STATUS_CLOSED && issue.moved) {
-        return this.$options.i18n.closedMoved;
-      }
-      if (issue.state === STATUS_CLOSED) {
-        return this.$options.i18n.closed;
-      }
-      return undefined;
     },
   },
 };
@@ -599,18 +586,6 @@ export default {
       @previous-page="handlePreviousPage"
       @page-size-change="handlePageSizeChange"
     >
-      <template #timeframe="{ issuable = {} }">
-        <issue-card-time-info :issue="issuable" />
-      </template>
-
-      <template #status="{ issuable = {} }">
-        {{ getStatus(issuable) }}
-      </template>
-
-      <template #statistics="{ issuable = {} }">
-        <issue-card-statistics :issue="issuable" />
-      </template>
-
       <template #empty-state>
         <empty-state-with-any-issues :has-search="hasSearch" :is-open-tab="isOpenTab" />
       </template>

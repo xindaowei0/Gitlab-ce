@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-imports */
 import {
   BrowserClient,
   defaultStackParser,
@@ -9,8 +8,8 @@ import {
   // exports
   captureException,
   SDK_VERSION,
-} from '@sentry/browser';
-import * as Sentry from '@sentry/browser';
+} from 'sentrybrowser';
+import * as Sentry from 'sentrybrowser';
 
 import { initSentry } from '~/sentry/init_sentry';
 
@@ -24,14 +23,14 @@ const mockFeatureCategory = 'my_feature_category';
 const mockPage = 'index:page';
 const mockSentryClientsideTracesSampleRate = 0.1;
 
-jest.mock('@sentry/browser', () => {
+jest.mock('sentrybrowser', () => {
   return {
-    ...jest.createMockFromModule('@sentry/browser'),
+    ...jest.createMockFromModule('sentrybrowser'),
 
     // unmock actual configuration options
-    defaultStackParser: jest.requireActual('@sentry/browser').defaultStackParser,
-    makeFetchTransport: jest.requireActual('@sentry/browser').makeFetchTransport,
-    defaultIntegrations: jest.requireActual('@sentry/browser').defaultIntegrations,
+    defaultStackParser: jest.requireActual('sentrybrowser').defaultStackParser,
+    makeFetchTransport: jest.requireActual('sentrybrowser').makeFetchTransport,
+    defaultIntegrations: jest.requireActual('sentrybrowser').defaultIntegrations,
   };
 });
 

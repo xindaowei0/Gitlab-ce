@@ -49,9 +49,9 @@ module Gitlab
             FOR EACH STATEMENT EXECUTE FUNCTION #{TRIGGER_FUNCTION_NAME}();
         SQL
 
-        result = process_query(sql_statement, 'lock')
+        execute_sql_statement(sql_statement)
 
-        result_hash(action: result)
+        result_hash(action: dry_run ? 'needs_lock' : 'locked')
       end
 
       def unlock_writes
@@ -65,27 +65,19 @@ module Gitlab
           DROP TRIGGER IF EXISTS #{write_trigger_name} ON #{table_name};
         SQL
 
-        result = process_query(sql_statement, 'unlock')
+        execute_sql_statement(sql_statement)
 
-        result_hash(action: result)
+        result_hash(action: dry_run ? 'needs_unlock' : 'unlocked')
       end
 
       private
 
       attr_reader :table_name, :connection, :database_name, :logger, :dry_run, :table_name_without_schema, :with_retries
 
-      def process_query(sql, action)
+      def execute_sql_statement(sql)
         if dry_run
           logger&.info sql
-          "needs_#{action}"
-        else
-          execute_sql_statement(sql)
-          "#{action}ed"
-        end
-      end
-
-      def execute_sql_statement(sql)
-        if with_retries
+        elsif with_retries
           raise "Cannot call lock_retries_helper if a transaction is already open" if connection.transaction_open?
 
           run_with_retries(connection) do

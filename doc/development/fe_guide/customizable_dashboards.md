@@ -102,17 +102,6 @@ To add a new visualization render type:
 1. Add your component to the list of conditional imports in [`panel_base.vue`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/assets/javascripts/vue_shared/components/customizable_dashboard/panels_base.vue#L13).
 1. Add your component to the schema's list of `AnalyticsVisualization` types in [`analytics_visualizations.json`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/analytics_visualization.json).
 
-##### Migrating existing components to visualizations
-
-You can migrate existing components to dashboard visualizations. To do this,
-wrap your existing component in a new visualization that provides the component with the
-required context and data. See [`dora_performers_score.vue`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/assets/javascripts/analytics/analytics_dashboards/components/visualizations/dora_performers_score.vue) as an example.
-
-As an upgrade path, your component may fetch its own data internally.
-This method is fine for the first few iterations, but eventually you should migrate
-your visualization to use the standard and shared analytics data sources method.
-See [`value_stream.js`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/assets/javascripts/analytics/analytics_dashboards/data_sources/value_stream.js) as an example.
-
 #### Adding a new visualization data source
 
 To add a new data source:
@@ -137,7 +126,6 @@ export const dashboard = {
   slug: 'my_dashboard', // Used to set the URL path for the dashboard.
   title: 'My dashboard title', // The title to display.
   description: 'This is a description of the dashboard', // A description of the dashboard
-  userDefined: true, // The dashboard editor is only available when true.
   // Each dashboard consists of an array of panels to display.
   panels: [
     {
@@ -174,14 +162,12 @@ Here is an example component that renders a customizable dashboard:
 ```vue
 <script>
 import CustomizableDashboard from 'ee/vue_shared/components/customizable_dashboard/customizable_dashboard.vue';
-import PanelsBase from `ee/vue_shared/components/customizable_dashboard/panels_base.vue`;
 import { dashboard } from './constants';
 
 export default {
-  name: 'MyCustomDashboard',
+  name: 'AnalyticsDashboard',
   components: {
     CustomizableDashboard,
-    PanelsBase,
   },
   data() {
     return {
@@ -202,14 +188,6 @@ export default {
       showDateRangeFilter: true,
       // The maximum size of the date range allowed in days. 0 for unlimited.
       dateRangeLimit: 0,
-      // Array of GlDisclosureDropdown items to show on each panel when editing
-      panelActions: [
-        {
-          text: __('Delete'),
-          action: () => this.$emit('delete'),
-          icon: 'remove',
-        },
-      ],
     };
   },
 };
@@ -223,20 +201,6 @@ export default {
     :show-date-range-filter="showDateRangeFilter"
     :date-range-limit="dateRangeLimit"
   />
-    <template #panel="{ panel, filters, editing, deletePanel }">
-      <!-- Panels base provides a styled wrapper for your visualizations. -->
-      <panels-base
-        :title="panel.title"
-        :editing="editing"
-        :actions="panelActions"
-        @delete="deletePanel"
-      >
-        <template #body>
-          <!-- Render the panel's visualization here -->
-        </template>
-      </panels-base>
-    </template>
-  </customizable-dashboard>
 </template>
 ```
 
@@ -245,26 +209,25 @@ export default {
 > - Introduced in GitLab 16.1 [with a flag](../../administration/feature_flags.md) named `combined_analytics_dashboards_editor`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/411407) in GitLab 16.6. Feature flag `combined_analytics_dashboards_editor` removed.
 
-The CustomizableDashboard component provides a graphical interface for users to
-modify panels of existing dashboards and create new dashboards.
+The dashboard designer provides a graphical interface for users to modify the
+panels and add new ones on user-defined dashboards. Is is not available on
+GitLab hardcoded dashboards.
 
-The dashboard editor is only available when `dashboard.userDefined` is `true`.
+NOTE:
+The dashboard designer is in the early experimental stage and subject to
+change.
 
 ```vue
 <script>
-import CustomizableDashboard from 'ee/vue_shared/components/customizable_dashboard/customizable_dashboard.vue';
 import { s__ } from '~/locale';
-import { dashboard } from './constants';
 
 export const I18N_MY_NEW_CATEGORY = s__('Namespace|My data source');
 
 export default {
-  name: 'MyCustomDashboard',
+  name: 'AnalyticsDashboard',
   data() {
     return {
       ...,
-      // The initial saved dashboard. Used to track changes.
-      initialDashboard: dashboard,
       // Set to true to render the dashboard saving state.
       isSaving: false,
       // A list of availble visualizations categorized by feature.
@@ -289,11 +252,15 @@ export default {
      * @param  {String} newDashboardObject The newly modified dashboard object.
      */
     saveDashboard(dashboardId, newDashboardObject) {
-      this.isSaving = true;
-      // Save changes somewhere.
-      // Then update the saved dashboard version
-      this.initialDashboard = newDashboardObject;
-      this.isSaving = false;
+      // Save changes and modify `this.dashboard`.
+    },
+    /**
+     * Event handler for when a user adds a visualization in a new panel.
+     * @param  {String} visualizationId The ID (usually filename) of the visualization.
+     * @param  {String} visualizationSource The source to get the new visualization config.
+     */
+    addNewPanel(visualizationId, visualizationSource) {
+      // Load the visualization and push a new panel onto `this.dashboard.panels`.
     },
   },
 }
@@ -301,14 +268,11 @@ export default {
 
 <template>
   <customizable-dashboard
-    :initial-dashboard="initialDashboard"
+    ...
     :available-visualizations="availableVisualizations"
     :is-saving="isSaving"
-    @save="saveDashboard"
+    @save="handleSave"
+    @add-panel="handleAddPanel"
   />
-    <template #panel="{ panel, filters, editing, deletePanel }">
-      <my-dashboard-panel :panel="panel" />
-    </template>
-  </customizable-dashboard>
 </template>
 ```

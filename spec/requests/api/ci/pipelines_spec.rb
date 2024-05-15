@@ -9,7 +9,7 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
 
   # We need to reload as the shared example 'pipelines visibility table' is changing project
   let_it_be(:project, reload: true) do
-    create(:project, :repository, creator: user, maintainers: user)
+    create(:project, :repository, creator: user)
   end
 
   let_it_be(:pipeline) do
@@ -21,6 +21,10 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       user: user,
       name: 'Build pipeline'
     )
+  end
+
+  before do
+    project.add_maintainer(user)
   end
 
   describe 'GET /projects/:id/pipelines ' do
@@ -1252,31 +1256,14 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
       create(:ci_empty_pipeline, project: project, sha: project.commit.id, ref: project.default_branch)
     end
 
-    let_it_be(:job) { create(:ci_build, :running, pipeline: pipeline) }
+    let_it_be(:build) { create(:ci_build, :running, pipeline: pipeline) }
 
     context 'authorized user', :aggregate_failures do
-      context 'when supports canceling is true' do
-        include_context 'when canceling support'
+      it 'retries failed builds', :sidekiq_might_not_need_inline do
+        post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
 
-        it 'cancels builds', :sidekiq_inline do
-          post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['status']).to eq('canceling')
-        end
-
-        context 'when ci_canceling_status is disabled' do
-          before do
-            stub_feature_flags(ci_canceling_status: false)
-          end
-
-          it 'cancels builds', :sidekiq_inline do
-            post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['status']).to eq('canceled')
-          end
-        end
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(json_response['status']).to eq('canceled')
       end
     end
 

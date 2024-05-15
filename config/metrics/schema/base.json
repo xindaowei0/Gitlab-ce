@@ -33,7 +33,8 @@
       ]
     },
     "product_group": {
-      "$ref": "product_groups.json"
+      "type": "string",
+      "pattern": "^$|^([a-z]+_)*[a-z]+$"
     },
     "value_type": {
       "type": "string",

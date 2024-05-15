@@ -36,8 +36,9 @@ module API
     end
     post 'import/github' do
       result = Import::GithubService.new(client, current_user, params).execute(access_params, provider)
+
       if result[:status] == :success
-        present ProjectSerializer.new.represent(result[:project], { serializer: :import, warning: result[:warning] })
+        present ProjectSerializer.new.represent(result[:project])
       else
         status result[:http_status]
         { errors: result[:message] }

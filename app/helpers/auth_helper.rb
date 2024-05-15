@@ -8,6 +8,8 @@ module AuthHelper
     azure_activedirectory_v2
     azure_oauth2
     bitbucket
+    facebook
+    dingtalk
     github
     gitlab
     google_oauth2
@@ -67,7 +69,7 @@ module AuthHelper
   end
 
   def form_based_provider_priority
-    ['crowd', /^ldap/]
+    ['crowd', /^ldap/, 'kerberos']
   end
 
   def form_based_provider_with_highest_priority

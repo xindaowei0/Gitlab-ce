@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Migration, feature_category: :database do
+RSpec.describe Gitlab::Database::Migration do
   describe '.[]' do
     context 'version: 1.0' do
       subject { described_class[1.0] }
@@ -45,19 +45,19 @@ RSpec.describe Gitlab::Database::Migration, feature_category: :database do
   describe Gitlab::Database::Migration::LockRetriesConcern do
     subject { class_def.new }
 
-    let(:class_def) do
-      Class.new do
-        include Gitlab::Database::Migration::LockRetriesConcern
-      end
-    end
-
     context 'when not explicitly called' do
-      it 'does not enable lock retries' do
+      let(:class_def) do
+        Class.new do
+          include Gitlab::Database::Migration::LockRetriesConcern
+        end
+      end
+
+      it 'does not disable lock retries by default' do
         expect(subject.enable_lock_retries?).not_to be_truthy
       end
     end
 
-    context 'when explicitly called' do
+    context 'when explicitly disabled' do
       let(:class_def) do
         Class.new do
           include Gitlab::Database::Migration::LockRetriesConcern
@@ -66,20 +66,8 @@ RSpec.describe Gitlab::Database::Migration, feature_category: :database do
         end
       end
 
-      it 'enables lock retries when used in the class definition' do
+      it 'does not disable lock retries by default' do
         expect(subject.enable_lock_retries?).to be_truthy
-      end
-    end
-
-    describe '#with_lock_retries_used?' do
-      it 'returns false without using with_lock_retries' do
-        expect(subject.with_lock_retries_used?).not_to be_truthy
-      end
-
-      it 'returns true on using with_lock_retries' do
-        subject.with_lock_retries_used!
-
-        expect(subject.with_lock_retries_used?).to be_truthy
       end
     end
   end

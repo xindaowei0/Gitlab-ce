@@ -58,7 +58,6 @@ module Gitlab
           state :finished, value: 3
           state :failed, value: 4
           state :finalizing, value: 5
-          state :finalized, value: 6
 
           event :pause do
             transition [:active, :paused] => :paused
@@ -78,10 +77,6 @@ module Gitlab
 
           event :finalize do
             transition any => :finalizing
-          end
-
-          event :confirm_finalize do
-            transition [:finalized, :finished] => :finalized
           end
 
           before_transition any => :finished do |migration|
@@ -262,7 +257,7 @@ module Gitlab
         # estimated as `total_tuple_count` so the progress may not show 100%. For that reason when
         # we know migration completed successfully, we just return the 100 value
         def progress
-          return FINISHED_PROGRESS_VALUE if finished? || finalized?
+          return FINISHED_PROGRESS_VALUE if finished?
 
           return unless total_tuple_count.to_i > 0
 

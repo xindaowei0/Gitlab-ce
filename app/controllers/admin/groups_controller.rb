@@ -38,10 +38,9 @@ class Admin::GroupsController < Admin::ApplicationController
   end
 
   def create
-    response = ::Groups::CreateService.new(current_user, group_params.with_defaults(organization_id: Current.organization_id)).execute
-    @group = response[:group]
+    @group = ::Groups::CreateService.new(current_user, group_params).execute
 
-    if response.success?
+    if @group.persisted?
       redirect_to [:admin, @group], notice: format(_('Group %{group_name} was successfully created.'), group_name: @group.name)
     else
       render "new"
@@ -103,10 +102,9 @@ class Admin::GroupsController < Admin::ApplicationController
       :enabled_git_access_protocol,
       :project_creation_level,
       :subgroup_creation_level,
-      :organization_id,
-      { admin_note_attributes: [
+      admin_note_attributes: [
         :note
-      ] }
+      ]
     ]
   end
 end

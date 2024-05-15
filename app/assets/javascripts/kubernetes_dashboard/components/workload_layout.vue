@@ -70,13 +70,7 @@ export default {
   </gl-alert>
   <div v-else>
     <workload-stats :stats="stats" />
-    <workload-table
-      :items="items"
-      :fields="fields"
-      class="gl-mt-8"
-      @select-item="onItemSelect"
-      @remove-selection="closeDetailsDrawer"
-    />
+    <workload-table :items="items" :fields="fields" class="gl-mt-8" @select-item="onItemSelect" />
 
     <gl-drawer
       :open="showDetailsDrawer"
@@ -85,7 +79,7 @@ export default {
       @close="closeDetailsDrawer"
     >
       <template #title>
-        <h4 class="gl-font-weight-bold gl-font-size-h2 gl-m-0 gl-break-anywhere">
+        <h4 class="gl-font-weight-bold gl-font-size-h2 gl-m-0 gl-word-break-word">
           {{ selectedItem.name }}
         </h4>
       </template>

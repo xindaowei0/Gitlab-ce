@@ -3,7 +3,6 @@
 class Admin::ApplicationSettingsController < Admin::ApplicationController
   include InternalRedirect
   include IntegrationsHelper
-  include DefaultBranchProtection
 
   # NOTE: Use @application_setting in this controller when you need to access
   # application_settings after it has been modified. This is because the
@@ -74,7 +73,7 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
       end
 
       format.json do
-        Gitlab::InternalEvents.track_event('usage_data_download_payload_clicked', user: current_user)
+        Gitlab::UsageDataCounters::ServiceUsageDataCounter.count(:download_payload_click)
 
         render json: Gitlab::Json.dump(prerecorded_service_ping_data)
       end
@@ -154,7 +153,11 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
     params[:application_setting][:package_metadata_purl_types]&.delete("")
     params[:application_setting][:package_metadata_purl_types]&.map!(&:to_i)
 
-    normalize_default_branch_params!(:application_setting)
+    if params[:application_setting].key?(:required_instance_ci_template)
+      if params[:application_setting][:required_instance_ci_template].empty?
+        params[:application_setting][:required_instance_ci_template] = nil
+      end
+    end
 
     remove_blank_params_for!(:elasticsearch_aws_secret_access_key, :eks_secret_access_key)
 
@@ -178,14 +181,6 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
       *::ApplicationSettingsHelper.visible_attributes,
       *::ApplicationSettingsHelper.external_authorization_service_attributes,
       *ApplicationSetting.kroki_formats_attributes.keys.map { |key| "kroki_formats_#{key}".to_sym },
-      { default_branch_protection_defaults: [
-        :allow_force_push,
-        :developer_can_initial_push,
-        {
-          allowed_to_merge: [:access_level],
-          allowed_to_push: [:access_level]
-        }
-      ] },
       :can_create_organization,
       :lets_encrypt_notification_email,
       :lets_encrypt_terms_of_service_accepted,
@@ -195,12 +190,12 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
       :notes_create_limit,
       :pipeline_limit_per_project_user_sha,
       :default_branch_name,
-      { disabled_oauth_sign_in_sources: [],
-        import_sources: [],
-        package_metadata_purl_types: [],
-        restricted_visibility_levels: [],
-        repository_storages_weighted: {},
-        valid_runner_registrars: [] }
+      disabled_oauth_sign_in_sources: [],
+      import_sources: [],
+      package_metadata_purl_types: [],
+      restricted_visibility_levels: [],
+      repository_storages_weighted: {},
+      valid_runner_registrars: []
     ]
   end
 

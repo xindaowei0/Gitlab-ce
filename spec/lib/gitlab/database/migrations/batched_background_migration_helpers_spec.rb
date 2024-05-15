@@ -303,7 +303,7 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
 
       it 'does raise an exception' do
         expect { migration.finalize_batched_background_migration(job_class_name: 'MyJobClass', table_name: :projects, column_name: :id, job_arguments: []) }
-          .to raise_error(/`finalize_batched_background_migration` cannot be run inside a transaction./)
+          .to raise_error /`finalize_batched_background_migration` cannot be run inside a transaction./
       end
     end
 
@@ -342,7 +342,7 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
             expect do
               migration.finalize_batched_background_migration(
                 job_class_name: 'Ci::MyClass', table_name: :ci_builds, column_name: :id, job_arguments: [])
-            end.to raise_error(/Could not find batched background migration/)
+            end.to raise_error /Could not find batched background migration/
           end
         end
 
@@ -351,7 +351,7 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
             expect do
               migration.finalize_batched_background_migration(
                 job_class_name: 'Ci::MyClass', table_name: :ci_builds, column_name: :id, job_arguments: [])
-            end.to raise_error(/Could not find batched background migration/)
+            end.to raise_error /Could not find batched background migration/
           end
         end
       end
@@ -364,7 +364,7 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
 
       it 'does raise an exception' do
         expect { migration.finalize_batched_background_migration(job_class_name: 'MyJobClass', table_name: :projects, column_name: :id, job_arguments: []) }
-          .to raise_error(/`finalize_batched_background_migration` cannot be run inside a transaction./)
+          .to raise_error /`finalize_batched_background_migration` cannot be run inside a transaction./
       end
     end
   end
@@ -533,25 +533,6 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
       end
     end
 
-    context 'when the migration is `finished`' do
-      let(:finished_status) { 3 }
-      let(:finalized_status) { 6 }
-      let(:migration_record) { create(:batched_background_migration, :finished) }
-
-      let(:configuration) do
-        {
-          job_class_name: migration_record.job_class_name,
-          table_name: migration_record.table_name,
-          column_name: migration_record.column_name,
-          job_arguments: migration_record.job_arguments
-        }
-      end
-
-      it 'updates the status to `finalized`' do
-        expect { ensure_batched_background_migration_is_finished }.to change { migration_record.reload.status }.from(finished_status).to(finalized_status)
-      end
-    end
-
     context 'when within transaction' do
       before do
         allow(migration).to receive(:transaction_open?).and_return(true)
@@ -559,7 +540,7 @@ RSpec.describe Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers, 
 
       it 'does raise an exception' do
         expect { ensure_batched_background_migration_is_finished }
-          .to raise_error(/`ensure_batched_background_migration_is_finished` cannot be run inside a transaction./)
+          .to raise_error /`ensure_batched_background_migration_is_finished` cannot be run inside a transaction./
       end
     end
 

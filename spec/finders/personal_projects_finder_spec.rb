@@ -2,26 +2,30 @@
 
 require 'spec_helper'
 
-RSpec.describe PersonalProjectsFinder, feature_category: :groups_and_projects do
+RSpec.describe PersonalProjectsFinder do
   let_it_be(:source_user)     { create(:user) }
   let_it_be(:current_user)    { create(:user) }
   let_it_be(:admin)           { create(:admin) }
 
   let(:finder)                { described_class.new(source_user) }
-  let_it_be(:public_project) do
-    create(:project, :public, namespace: source_user.namespace, last_activity_at: 1.year.ago, path: 'pblc')
+  let!(:public_project) do
+    create(:project, :public, namespace: source_user.namespace, updated_at: 1.hour.ago, path: 'pblc')
   end
 
-  let_it_be(:private_project_shared) do
-    create(:project, :private, namespace: source_user.namespace, last_activity_at: 2.hours.ago, path: 'mepmep', developers: current_user)
+  let!(:private_project_shared) do
+    create(:project, :private, namespace: source_user.namespace, updated_at: 3.hours.ago, path: 'mepmep')
   end
 
-  let_it_be(:internal_project) do
-    create(:project, :internal, namespace: source_user.namespace, last_activity_at: 3.hours.ago, path: 'C')
+  let!(:internal_project) do
+    create(:project, :internal, namespace: source_user.namespace, updated_at: 2.hours.ago, path: 'C')
   end
 
-  let_it_be(:private_project_self) do
-    create(:project, :private, namespace: source_user.namespace, last_activity_at: 4.hours.ago, path: 'D')
+  let!(:private_project_self) do
+    create(:project, :private, namespace: source_user.namespace, updated_at: 3.hours.ago, path: 'D')
+  end
+
+  before do
+    private_project_shared.add_developer(current_user)
   end
 
   describe 'without a current user' do
@@ -34,7 +38,7 @@ RSpec.describe PersonalProjectsFinder, feature_category: :groups_and_projects do
     context 'normal user' do
       subject { finder.execute(current_user) }
 
-      it { is_expected.to eq([private_project_shared, internal_project, public_project]) }
+      it { is_expected.to match_array([public_project, internal_project, private_project_shared]) }
     end
 
     context 'external' do
@@ -44,13 +48,13 @@ RSpec.describe PersonalProjectsFinder, feature_category: :groups_and_projects do
         current_user.update!(external: true)
       end
 
-      it { is_expected.to eq([private_project_shared, public_project]) }
+      it { is_expected.to match_array([public_project, private_project_shared]) }
     end
 
     context 'and searching with an admin user', :enable_admin_mode do
       subject { finder.execute(admin) }
 
-      it { is_expected.to eq([private_project_shared, internal_project, private_project_self, public_project]) }
+      it { is_expected.to match_array([public_project, internal_project, private_project_self, private_project_shared]) }
     end
   end
 end

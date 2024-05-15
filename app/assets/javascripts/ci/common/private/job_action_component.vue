@@ -80,9 +80,7 @@ export default {
      * different apps it avoids repetition & complexity.
      *
      */
-    onClickAction(e) {
-      e.preventDefault();
-
+    onClickAction() {
       if (this.withConfirmationModal) {
         this.$emit('showActionConfirmationModal');
       } else {
@@ -119,8 +117,6 @@ export default {
   <gl-button
     :id="`js-ci-action-${link}`"
     ref="button"
-    v-gl-tooltip.viewport.right
-    :title="tooltipText"
     :class="cssClass"
     :disabled="isDisabled"
     size="small"
@@ -128,7 +124,12 @@ export default {
     data-testid="ci-action-button"
     @click.stop="onClickAction"
   >
-    <div class="gl-display-flex gl-align-items-center gl-justify-content-center gl-h-full">
+    <div
+      v-gl-tooltip.viewport
+      :title="tooltipText"
+      class="gl-display-flex gl-align-items-center gl-justify-content-center gl-h-full"
+      data-testid="ci-action-icon-tooltip-wrapper"
+    >
       <gl-loading-icon
         v-if="isLoading"
         size="sm"

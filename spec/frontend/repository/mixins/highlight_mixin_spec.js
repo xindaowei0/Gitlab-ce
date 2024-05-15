@@ -1,9 +1,9 @@
 import { shallowMount } from '@vue/test-utils';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
-import { nextTick } from 'vue';
 import { splitIntoChunks } from '~/vue_shared/components/source_viewer/workers/highlight_utils';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
+import LineHighlighter from '~/blob/line_highlighter';
 import waitForPromises from 'helpers/wait_for_promises';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { TEXT_FILE_TYPE } from '~/repository/constants';
@@ -14,6 +14,8 @@ import {
 } from '~/vue_shared/components/source_viewer/constants';
 import Tracking from '~/tracking';
 
+const lineHighlighter = new LineHighlighter();
+jest.mock('~/blob/line_highlighter', () => jest.fn().mockReturnValue({ highlightHash: jest.fn() }));
 jest.mock('~/vue_shared/components/source_viewer/workers/highlight_utils', () => ({
   splitIntoChunks: jest.fn().mockResolvedValue([]),
 }));
@@ -24,8 +26,7 @@ const onErrorMock = jest.fn();
 
 describe('HighlightMixin', () => {
   let wrapper;
-  let dummyComponent;
-  const hash = '#L50-100';
+  const hash = '#L50';
   const contentArray = Array.from({ length: 140 }, () => 'newline'); // simulate 140 lines of code
   const rawTextBlob = contentArray.join('\n');
   const languageMock = 'json';
@@ -36,17 +37,12 @@ describe('HighlightMixin', () => {
   ) => {
     const simpleViewer = { fileType };
 
-    dummyComponent = {
+    const dummyComponent = {
       mixins: [highlightMixin],
       inject: {
         highlightWorker: { default: workerMock },
       },
-      template: `<div>
-          <div v-for="(chunk, index) in chunks">
-            {{chunk.highlightedContent}}
-            highlighted({{index}}): {{chunk.isHighlighted}}
-          </div>
-        </div>`,
+      template: '<div>{{chunks[0]?.highlightedContent}}</div>',
       created() {
         this.initHighlightWorker(
           { rawTextBlob, simpleViewer, language, fileType, externalStorageUrl, rawPath },
@@ -104,33 +100,16 @@ describe('HighlightMixin', () => {
   });
 
   describe('worker message handling', () => {
-    const highlightedContent = 'some content';
-    const CHUNK_1_MOCK = { startingFrom: 0, totalLines: 70, highlightedContent };
-    const CHUNK_2_MOCK = { startingFrom: 71, totalLines: 70, highlightedContent };
+    const CHUNK_MOCK = { startingFrom: 0, totalLines: 70, highlightedContent: 'some content' };
 
-    beforeEach(() => workerMock.onmessage({ data: [CHUNK_1_MOCK, CHUNK_2_MOCK] }));
+    beforeEach(() => workerMock.onmessage({ data: [CHUNK_MOCK] }));
 
     it('updates the chunks data', () => {
-      expect(wrapper.text()).toContain(CHUNK_1_MOCK.highlightedContent);
+      expect(wrapper.text()).toBe(CHUNK_MOCK.highlightedContent);
     });
 
-    it('ensures the hash gets highlighted by setting isHighlighted to true on chunks that fall in the range of the hash', () => {
-      expect(wrapper.text()).toContain('highlighted(0): true');
-      expect(wrapper.text()).toContain('highlighted(1): true');
-    });
-
-    describe('when order of events are incorrect', () => {
-      it('renders the correct data', async () => {
-        const chunk1 = { highlightedContent: 'chunk 1 content' };
-        const chunk2 = { highlightedContent: 'chunk 2 content' };
-
-        workerMock.onmessage({ data: [chunk1, chunk2] });
-        workerMock.onmessage({ data: [chunk2] });
-
-        await nextTick();
-
-        expect(wrapper.text()).toContain(chunk1.highlightedContent);
-      });
+    it('highlights hash', () => {
+      expect(lineHighlighter.highlightHash).toHaveBeenCalledWith(hash);
     });
   });
 

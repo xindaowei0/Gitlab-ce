@@ -37,9 +37,9 @@ export default (EmptyStateComponent) => {
       GroupsApp,
     },
     provide() {
-      const { groupsEmptyStateIllustration, emptySearchIllustration } = dataset;
+      const { groupsEmptyStateIllustration } = dataset;
 
-      return { groupsEmptyStateIllustration, emptySearchIllustration };
+      return { groupsEmptyStateIllustration };
     },
     data() {
       const showSchemaMarkup = parseBoolean(dataset.showSchemaMarkup);

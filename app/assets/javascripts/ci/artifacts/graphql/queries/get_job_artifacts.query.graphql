@@ -1,4 +1,3 @@
-#import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
 #import "~/graphql_shared/fragments/page_info.fragment.graphql"
 
 query getJobArtifacts(
@@ -22,7 +21,10 @@ query getJobArtifacts(
         name
         webPath
         detailedStatus {
-          ...CiIcon
+          id
+          group
+          icon
+          label
         }
         pipeline {
           id

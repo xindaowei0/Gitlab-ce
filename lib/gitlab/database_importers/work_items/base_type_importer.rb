@@ -27,8 +27,7 @@ module Gitlab
           rolledup_dates: 'Rolledup dates',
           participants: 'Participants',
           time_tracking: 'Time tracking',
-          designs: 'Designs',
-          development: 'Development'
+          designs: 'Designs'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -49,8 +48,7 @@ module Gitlab
             :linked_items,
             :participants,
             :time_tracking,
-            :designs,
-            :development
+            :designs
           ],
           incident: [
             :assignees,
@@ -62,8 +60,7 @@ module Gitlab
             :award_emoji,
             :linked_items,
             :participants,
-            :time_tracking,
-            :development
+            :time_tracking
           ],
           test_case: [
             :description,

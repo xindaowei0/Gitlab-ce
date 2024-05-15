@@ -3,17 +3,25 @@
 #import "~/work_items/graphql/milestone.fragment.graphql"
 
 fragment WorkItemMetadataWidgets on WorkItemWidget {
-  type
+  ... on WorkItemWidgetDescription {
+    type
+  }
   ... on WorkItemWidgetStartAndDueDate {
+    type
     dueDate
     startDate
   }
+  ... on WorkItemWidgetNotes {
+    type
+  }
   ... on WorkItemWidgetMilestone {
+    type
     milestone {
       ...MilestoneFragment
     }
   }
   ... on WorkItemWidgetAssignees {
+    type
     allowsMultipleAssignees
     canInviteMembers
     assignees {
@@ -23,6 +31,7 @@ fragment WorkItemMetadataWidgets on WorkItemWidget {
     }
   }
   ... on WorkItemWidgetLabels {
+    type
     labels {
       nodes {
         ...Label
@@ -30,14 +39,27 @@ fragment WorkItemMetadataWidgets on WorkItemWidget {
     }
   }
   ... on WorkItemWidgetNotifications {
+    type
     subscribed
   }
 
   ... on WorkItemWidgetCurrentUserTodos {
+    type
     currentUserTodos(state: pending) {
       nodes {
         id
       }
     }
+  }
+  ... on WorkItemWidgetAwardEmoji {
+    type
+  }
+
+  ... on WorkItemWidgetLinkedItems {
+    type
+  }
+
+  ... on WorkItemWidgetHierarchy {
+    type
   }
 }

@@ -15,8 +15,7 @@ class Projects::PipelinesController < Projects::ApplicationController
   before_action :pipeline, except: [:index, :new, :create, :charts]
   before_action :set_pipeline_path, only: [:show]
   before_action :authorize_read_pipeline!
-  before_action :authorize_read_build!, only: [:index]
-  before_action :authorize_read_build_on_pipeline!, only: [:show]
+  before_action :authorize_read_build!, only: [:index, :show]
   before_action :authorize_read_ci_cd_analytics!, only: [:charts]
   before_action :authorize_create_pipeline!, only: [:new, :create]
   before_action :authorize_update_pipeline!, only: [:retry]
@@ -48,9 +47,8 @@ class Projects::PipelinesController < Projects::ApplicationController
   feature_category :continuous_integration, [
     :charts, :show, :stage, :cancel, :retry,
     :builds, :dag, :failures, :status,
-    :index, :new, :destroy
+    :index, :create, :new, :destroy
   ]
-  feature_category :pipeline_composition, [:create]
   feature_category :code_testing, [:test_report]
   feature_category :build_artifacts, [:downloadable_artifacts]
 
@@ -228,17 +226,26 @@ class Projects::PipelinesController < Projects::ApplicationController
   private
 
   def serialize_pipelines
+    serializer_options = {
+      disable_coverage: true,
+      disable_manual_and_scheduled_actions: true,
+      preload: true
+    }
+
+    if Feature.enabled?(:skip_status_preload_in_pipeline_lists, @project, type: :gitlab_com_derisk)
+      serializer_options.merge!(
+        disable_failed_builds: true,
+        preload_statuses: false,
+        preload_downstream_statuses: false
+      )
+    end
+
     PipelineSerializer
       .new(project: @project, current_user: @current_user)
       .with_pagination(request, response)
       .represent(
         @pipelines,
-        disable_coverage: true,
-        disable_failed_builds: true,
-        disable_manual_and_scheduled_actions: true,
-        preload: true,
-        preload_statuses: false,
-        preload_downstream_statuses: false
+        **serializer_options
       )
   end
 
@@ -316,15 +323,11 @@ class Projects::PipelinesController < Projects::ApplicationController
   end
 
   def authorize_update_pipeline!
-    access_denied! unless can?(current_user, :update_pipeline, @pipeline)
+    return access_denied! unless can?(current_user, :update_pipeline, @pipeline)
   end
 
   def authorize_cancel_pipeline!
-    access_denied! unless can?(current_user, :cancel_pipeline, @pipeline)
-  end
-
-  def authorize_read_build_on_pipeline!
-    access_denied! unless can?(current_user, :read_build, @pipeline)
+    return access_denied! unless can?(current_user, :cancel_pipeline, @pipeline)
   end
 
   def limited_pipelines_count(project, scope = nil)

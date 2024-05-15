@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ClustersHelper, feature_category: :deployment_management do
+RSpec.describe ClustersHelper do
   describe '#has_rbac_enabled?' do
     context 'when kubernetes platform has been created' do
       let(:platform_kubernetes) { build_stubbed(:cluster_platform_kubernetes) }
@@ -63,7 +63,7 @@ RSpec.describe ClustersHelper, feature_category: :deployment_management do
 
     it 'displays empty image path' do
       expect(subject[:clusters_empty_state_image]).to match(%r{/illustrations/empty-state/empty-state-clusters|svg})
-      expect(subject[:empty_state_image]).to match(%r{/illustrations/empty-state/empty-environment-md|svg})
+      expect(subject[:empty_state_image]).to match(%r{/illustrations/empty-state/empty-state-agents|svg})
     end
 
     it 'displays add cluster using certificate path' do
@@ -86,7 +86,11 @@ RSpec.describe ClustersHelper, feature_category: :deployment_management do
       expect(subject[:kas_address]).to eq(Gitlab::Kas.external_url)
     end
 
-    it 'displays KAS versions' do
+    it 'displays GitLab version' do
+      expect(subject[:gitlab_version]).to eq(Gitlab.version_info)
+    end
+
+    it 'displays KAS version' do
       expect(subject[:kas_install_version]).to eq(Gitlab::Kas.install_version_info)
       expect(subject[:kas_check_version]).to eq(Gitlab::Kas.display_version_info)
     end

@@ -237,7 +237,7 @@
 .repository-languages-bar {
   height: 0.5rem;
   background-color: var(--white, $white);
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 
   .progress-bar {
     margin-right: 2px;
@@ -392,6 +392,10 @@
       margin-left: $gl-spacing-scale-3;
       margin-right: 0;
     }
+
+    .user-access-role {
+      line-height: $gl-line-height-14;
+    }
   }
 
   @include media-breakpoint-down(md) {
@@ -472,7 +476,7 @@
   .form-control {
     min-width: 100px;
   }
-
+  
   &.form-group {
     @include media-breakpoint-up(sm) {
       margin-bottom: 0;

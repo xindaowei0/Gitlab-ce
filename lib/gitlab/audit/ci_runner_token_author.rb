@@ -14,7 +14,7 @@ module Gitlab
           token = audit_event.details[:runner_registration_token]
           name = "Registration token: #{token}"
         else
-          name = "Token not available"
+          raise ArgumentError, 'Runner token missing'
         end
 
         super(id: -1, name: name)

@@ -11,7 +11,7 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 - **Write tests**: As with any code, EE features must have good test coverage to prevent
   regressions. All `ee/` code must have corresponding tests in `ee/`.
 - **Write documentation.**: Add documentation to the `doc/` directory. Describe
-  the feature and include screenshots, if applicable. Indicate [what editions](documentation/styleguide/availability_details.md)
+  the feature and include screenshots, if applicable. Indicate [what editions](documentation/styleguide/index.md#product-tier-badges)
   the feature applies to.
 <!-- markdownlint-disable MD044 -->
 - **Submit a MR to the [`www-gitlab-com`](https://gitlab.com/gitlab-com/www-gitlab-com) project.**: Add the new feature to the
@@ -189,9 +189,9 @@ Use the following questions to guide you:
      or `ULTIMATE_FEATURES`.
 1. Will this feature be available globally (system-wide at the GitLab instance level)?
     - Features such as [Geo](../administration/geo/index.md) and
-      [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
-      and cannot be restricted to individual user namespaces. These features are defined in the instance license.
-      Add these features to `GLOBAL_FEATURES`.
+    [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
+    and cannot be restricted to individual user namespaces. These features are defined in the instance license.
+    Add these features to `GLOBAL_FEATURES`.
 
 ### Guard your EE feature
 

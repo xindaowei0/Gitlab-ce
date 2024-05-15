@@ -12,7 +12,6 @@ import createNoteMutation from '~/work_items/graphql/notes/create_work_item_note
 import { TRACKING_CATEGORY_SHOW } from '~/work_items/constants';
 import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import {
   createWorkItemNoteResponse,
   groupWorkItemByIidResponseFactory,
@@ -35,7 +34,7 @@ describe('Work item add note', () => {
   let groupWorkItemResponseHandler;
 
   const findCommentForm = () => wrapper.findComponent(WorkItemCommentForm);
-  const findReplyPlaceholder = () => wrapper.findComponent(DiscussionReplyPlaceholder);
+  const findTextarea = () => wrapper.findByTestId('note-reply-textarea');
   const findWorkItemLockedComponent = () => wrapper.findComponent(WorkItemCommentLocked);
 
   const createComponent = async ({
@@ -85,7 +84,7 @@ describe('Work item add note', () => {
     await waitForPromises();
 
     if (isEditing) {
-      findReplyPlaceholder().vm.$emit('focus');
+      findTextarea().trigger('click');
     }
   };
 
@@ -268,11 +267,13 @@ describe('Work item add note', () => {
 
         const {
           data: {
-            workspace: { workItem },
+            workspace: {
+              workItems: { nodes },
+            },
           },
         } = workItemByIidResponseFactory({ canUpdate: true, canCreateNote: true });
 
-        expect(findCommentForm().props('isWorkItemConfidential')).toBe(workItem.confidential);
+        expect(findCommentForm().props('isWorkItemConfidential')).toBe(nodes[0].confidential);
       });
     });
   });

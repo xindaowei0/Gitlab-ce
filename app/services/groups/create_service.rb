@@ -2,65 +2,43 @@
 
 module Groups
   class CreateService < Groups::BaseService
-    VisibilityError = Class.new(StandardError)
-    PermissionError = Class.new(StandardError)
+    include Organization::CurrentOrganization
 
     def initialize(user, params = {})
       @current_user = user
       @params = params.dup
       @chat_team = @params.delete(:create_chat_team)
+      @create_event = @params.delete(:create_event)
     end
 
     def execute
-      build_group
-      after_build_hook
-
-      validate_visibility_level!
-      validate_user_permissions!
-
-      @group.name ||= @group.path.dup
-
-      create_chat_team
-      create_group
-
-      if @group.persisted?
-        after_successful_creation_hook
-
-        ServiceResponse.success(payload: { group: @group })
-      else
-        ServiceResponse.error(message: 'Group has errors', payload: { group: @group })
-      end
-
-    rescue VisibilityError, PermissionError
-      ServiceResponse.error(message: 'Group has errors', payload: { group: @group })
-    end
-
-    private
-
-    def create_chat_team
-      return unless valid_to_create_chat_team?
-
-      response = ::Mattermost::CreateTeamService.new(@group, current_user).execute
-      return ServiceResponse.error(message: 'Group has errors', payload: { group: @group }) if @group.errors.any?
-
-      @group.build_chat_team(name: response['name'], team_id: response['id'])
-    end
-
-    def build_group
       remove_unallowed_params
-
       set_visibility_level
 
-      except_keys = ::NamespaceSetting.allowed_namespace_settings_params + [:organization_id]
-      @group = Group.new(params.except(*except_keys))
+      @group = Group.new(params.except(*::NamespaceSetting.allowed_namespace_settings_params))
 
-      set_organization
+      set_organization unless @params[:organization_id]
 
       @group.build_namespace_settings
       handle_namespace_settings
-    end
 
-    def create_group
+      after_build_hook(@group, params)
+
+      inherit_group_shared_runners_settings
+
+      unless can_use_visibility_level? && can_create_group?
+        return @group
+      end
+
+      @group.name ||= @group.path.dup
+
+      if create_chat_team?
+        response = ::Mattermost::CreateTeamService.new(@group, current_user).execute
+        return @group if @group.errors.any?
+
+        @group.build_chat_team(name: response['name'], team_id: response['id'])
+      end
+
       Gitlab::Database::QueryAnalyzers::PreventCrossDatabaseModification.temporary_ignore_tables_in_transaction(
         %w[routes redirect_routes], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424281'
       ) do
@@ -68,28 +46,24 @@ module Groups
           if @group.save
             @group.add_owner(current_user)
             Integration.create_from_active_default_integrations(@group, :group_id)
-            add_creator
           end
         end
       end
+
+      after_create_hook
+
+      @group
     end
 
-    def after_build_hook
-      inherit_group_shared_runners_settings
+    private
+
+    attr_reader :create_event
+
+    def after_build_hook(group, params)
+      # overridden in EE
     end
 
-    def add_creator
-      # The creator needs to be added after the group is saved because a database trigger automatically creates the
-      # namespace_details after a namespace is created. If we attempt to build the namespace details
-      # like we do with the namespace settings, the trigger will fire first and rails will subsequently try
-      # to create the namespace_details which will result in an error due to a primary key conflict.
-      #
-      # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/82958/diffs#diff-content-c02244956d423e6837379548e5f9b1fa093bb289
-      @group.namespace_details.creator = current_user
-      @group.namespace_details.save
-    end
-
-    def after_successful_creation_hook
+    def after_create_hook
       # overridden in EE
     end
 
@@ -104,33 +78,35 @@ module Groups
       params.delete(:lock_math_rendering_limits_enabled)
     end
 
-    def valid_to_create_chat_team?
-      Gitlab.config.mattermost.enabled && @chat_team && @group.chat_team.nil?
+    def create_chat_team?
+      Gitlab.config.mattermost.enabled && @chat_team && group.chat_team.nil?
     end
 
-    def validate_user_permissions!
+    def can_create_group?
       if @group.subgroup?
         unless can?(current_user, :create_subgroup, @group.parent)
           @group.parent = nil
           @group.errors.add(:parent_id, s_('CreateGroup|You don’t have permission to create a subgroup in this group.'))
 
-          raise PermissionError
+          return false
         end
       else
         unless can?(current_user, :create_group)
           @group.errors.add(:base, s_('CreateGroup|You don’t have permission to create groups.'))
 
-          raise PermissionError
+          return false
         end
       end
 
-      return if organization_setting_valid?
+      unless organization_setting_valid?
+        # We are unsetting this here to match behavior of invalid parent_id above and protect against possible
+        # committing to the database of a value that isn't allowed.
+        @group.organization = nil
 
-      # We are unsetting this here to match behavior of invalid parent_id above and protect against possible
-      # committing to the database of a value that isn't allowed.
-      @group.organization = nil
+        return false
+      end
 
-      raise PermissionError
+      true
     end
 
     def can_create_group_in_organization?
@@ -160,21 +136,18 @@ module Groups
       # 2. We shouldn't need to check if this is allowed if the user didn't try to set it themselves. i.e.
       #    provided in the params
       return true if params[:organization_id].blank?
-      # There is a chance the organization is still blank(if not default organization), but that is the only case
-      # where we should allow this to not actually be a record in the database.
-      # Otherwise it isn't valid to set this to a non-existent record id and we'll check that in the lines after
-      # this code.
-      return true if @group.organization.blank? && Organizations::Organization.default?(params[:organization_id])
+      return true if @group.organization.blank?
 
       can_create_group_in_organization? && matches_parent_organization?
     end
 
-    def validate_visibility_level!
-      return if Gitlab::VisibilityLevel.allowed_for?(current_user, visibility_level)
+    def can_use_visibility_level?
+      unless Gitlab::VisibilityLevel.allowed_for?(current_user, visibility_level)
+        deny_visibility_level(@group)
+        return false
+      end
 
-      deny_visibility_level(@group)
-
-      raise VisibilityError, 'Visibility level not allowed'
+      true
     end
 
     def set_visibility_level
@@ -191,13 +164,10 @@ module Groups
     end
 
     def set_organization
-      if params[:organization_id]
-        @group.organization_id = params[:organization_id]
-      elsif @group.parent_id
+      if @group.parent_id
         @group.organization = @group.parent.organization
-      # Rely on middleware setting of the organization, but sometimes it won't be set, so we need to guard it here.
-      elsif Current.organization
-        @group.organization = Current.organization
+      elsif current_organization
+        @group.organization = current_organization
       end
     end
   end

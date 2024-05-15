@@ -51,7 +51,7 @@ h5,
 
 b,
 strong {
-  font-weight: $gl-font-weight-bold;
+  font-weight: bold;
 }
 
 hr {
@@ -62,7 +62,7 @@ code {
   padding: 2px 4px;
   color: $code-color;
   background-color: $gray-50;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 
   .code > &,
   .build-log & {

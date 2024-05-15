@@ -1,4 +1,3 @@
-import { GlIcon } from '@gitlab/ui';
 import { shallowMount, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import DesignTodoButton from '~/design_management/components/design_todo_button.vue';
@@ -22,7 +21,6 @@ const mutate = jest.fn().mockResolvedValue();
 
 describe('Design management design todo button', () => {
   let wrapper;
-  const findIcon = () => wrapper.findComponent(GlIcon);
 
   function createComponent(props = {}, { mountFn = shallowMount } = {}) {
     wrapper = mountFn(DesignTodoButton, {
@@ -61,8 +59,8 @@ describe('Design management design todo button', () => {
       createComponent({ design: mockDesignWithPendingTodos }, { mountFn: mount });
     });
 
-    it('renders correct button icon', () => {
-      expect(findIcon().props('name')).toBe('todo-done');
+    it('renders correct button text', () => {
+      expect(wrapper.text()).toBe('Mark as done');
     });
 
     describe('when clicked', () => {
@@ -70,6 +68,9 @@ describe('Design management design todo button', () => {
 
       beforeEach(async () => {
         dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');
+        jest.spyOn(document, 'querySelector').mockReturnValue({
+          innerText: 2,
+        });
 
         createComponent({ design: mockDesignWithPendingTodos }, { mountFn: mount });
         wrapper.trigger('click');
@@ -93,7 +94,7 @@ describe('Design management design todo button', () => {
         const dispatchedEvent = dispatchEventSpy.mock.calls[0][0];
 
         expect(dispatchEventSpy).toHaveBeenCalledTimes(1);
-        expect(dispatchedEvent.detail).toEqual({ delta: -1 });
+        expect(dispatchedEvent.detail).toEqual({ count: 1 });
         expect(dispatchedEvent.type).toBe('todo:toggle');
       });
     });
@@ -105,7 +106,7 @@ describe('Design management design todo button', () => {
     });
 
     it('renders correct button text', () => {
-      expect(findIcon().props('name')).toBe('todo-add');
+      expect(wrapper.text()).toBe('Add a to do');
     });
 
     describe('when clicked', () => {
@@ -113,6 +114,9 @@ describe('Design management design todo button', () => {
 
       beforeEach(async () => {
         dispatchEventSpy = jest.spyOn(document, 'dispatchEvent');
+        jest.spyOn(document, 'querySelector').mockReturnValue({
+          innerText: 2,
+        });
 
         createComponent({}, { mountFn: mount });
         wrapper.trigger('click');
@@ -141,7 +145,7 @@ describe('Design management design todo button', () => {
         const dispatchedEvent = dispatchEventSpy.mock.calls[0][0];
 
         expect(dispatchEventSpy).toHaveBeenCalledTimes(1);
-        expect(dispatchedEvent.detail).toEqual({ delta: 1 });
+        expect(dispatchedEvent.detail).toEqual({ count: 3 });
         expect(dispatchedEvent.type).toBe('todo:toggle');
       });
     });

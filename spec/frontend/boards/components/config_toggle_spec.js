@@ -1,6 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import { GlButton } from '@gitlab/ui';
 import ConfigToggle from '~/boards/components/config_toggle.vue';
+import eventHub from '~/boards/eventhub';
 import { mockTracking } from 'helpers/tracking_helper';
 
 describe('ConfigToggle', () => {
@@ -28,11 +29,12 @@ describe('ConfigToggle', () => {
   });
 
   it('emits `showBoardModal` when button is clicked', () => {
+    const eventHubSpy = jest.spyOn(eventHub, '$emit');
     wrapper = createComponent();
 
     findButton().vm.$emit('click', { preventDefault: () => {} });
 
-    expect(wrapper.emitted('showBoardModal')).toEqual([['edit']]);
+    expect(eventHubSpy).toHaveBeenCalledWith('showBoardModal', 'edit');
   });
 
   it('tracks clicking the button', () => {

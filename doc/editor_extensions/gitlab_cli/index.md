@@ -2,14 +2,13 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Use the GitLab CLI (glab) to perform common GitLab actions in your terminal."
 ---
 
 # GitLab CLI - `glab`
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 GLab is an open source GitLab CLI tool. It brings GitLab to your terminal:
 next to where you are already working with Git and your code, without
@@ -70,20 +69,18 @@ glab mr merge
 - [`glab user`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/user)
 - [`glab variable`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/variable)
 
-## Git suggestions
+## GitLab Duo commands
 
-The GitLab CLI includes Git suggestions, powered by [GitLab Duo](../../user/ai_features.md).
-
-To ask questions about `git` commands while you work, type:
+The GitLab CLI also provides support for GitLab Duo AI/ML powered features. These include:
 
 - [`glab ask`](https://gitlab.com/gitlab-org/cli/-/tree/main/docs/source/ask)
 
-The `glab ask` command can help you remember a command you forgot,
-or provide suggestions on how to run commands to perform other tasks.
+Use `glab ask` to ask questions about `git` commands. It can help you remember a
+command you forgot, or provide suggestions on how to run commands to perform other tasks.
 
 ## Install the CLI
 
-Installation instructions are available in the `glab`
+Installation instructions are available in the GLab
 [`README`](https://gitlab.com/gitlab-org/cli/#installation).
 
 ## Authenticate with GitLab

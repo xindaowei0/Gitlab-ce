@@ -21,7 +21,7 @@ module Gitlab
           end
 
           def value
-            @config.flatten
+            @config.flatten(MAX_NESTING_LEVEL)
           end
         end
       end

@@ -1,6 +1,6 @@
 ---
 description: A comment on an issue was edited
-internal_events: true
+category: InternalEventTracking
 action: g_project_management_issue_comment_edited
 label_description:
 property_description:

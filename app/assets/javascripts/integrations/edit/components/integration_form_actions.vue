@@ -121,7 +121,7 @@ export default {
     <template v-if="showResetButton">
       <gl-button
         v-gl-modal.confirmResetIntegration
-        category="secondary"
+        category="tertiary"
         variant="danger"
         :loading="isResetting"
         :disabled="disableButtons"

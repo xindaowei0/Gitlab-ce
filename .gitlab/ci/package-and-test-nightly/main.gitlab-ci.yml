@@ -9,11 +9,11 @@ workflow:
 
 .ce:
   variables:
-    RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ce:${RELEASE_IMAGE_TAG}"
+    RELEASE: ${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ce:${CI_COMMIT_SHA}
 
 .ee:
   variables:
-    RELEASE: "${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ee:${RELEASE_IMAGE_TAG}"
+    RELEASE: ${REGISTRY_HOST}/${REGISTRY_GROUP}/build/omnibus-gitlab-mirror/gitlab-ee:${CI_COMMIT_SHA}
 
 # ==========================================
 # Prepare stage
@@ -75,7 +75,7 @@ integration-elasticsearch-compatibility-version-8:
     - .qa
     - .ee
   variables:
-    ELASTIC_VERSION: "8.11.4"
+    ELASTIC_VERSION: "8.6.2"
     QA_SCENARIO: "Test::Integration::Elasticsearch"
 
 # ------------------------------------------
@@ -107,28 +107,6 @@ relative-url:
     - .parallel
   variables:
     QA_SCENARIO: Test::Instance::RelativeUrl
-
-# ------------------------------------------
-# Decomposition jobs
-# ------------------------------------------
-decomposition-single-db:
-  extends:
-    - .qa
-    - .ee
-    - .parallel
-  variables:
-    QA_SCENARIO: Test::Instance::Image
-    GITLAB_QA_OPTS: --omnibus-config decomposition_single_db
-
-decomposition-multiple-db:
-  extends:
-    - .qa
-    - .ee
-    - .parallel
-  variables:
-    QA_SCENARIO: Test::Instance::Image
-    GITLAB_ALLOW_SEPARATE_CI_DATABASE: "true"
-    GITLAB_QA_OPTS: --omnibus-config decomposition_multiple_db
 
 # ==========================================
 # Post test stage

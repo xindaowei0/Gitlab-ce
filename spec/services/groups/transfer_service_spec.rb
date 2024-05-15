@@ -61,7 +61,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
       context 'with a project within subgroup' do
         let_it_be(:root_group) { create(:group) }
-        let_it_be_with_reload(:group) { create(:group, parent: root_group) }
+        let_it_be(:group) { create(:group, parent: root_group) }
         let_it_be(:project) { create(:project, namespace: group) }
 
         before do
@@ -138,27 +138,6 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
         transfer_service.execute(new_parent_group)
         expect(transfer_service.error).to eq('Transfer failed: namespace directory cannot be moved')
       end
-    end
-  end
-
-  context 'transferring labels' do
-    let(:new_parent_group) { create(:group, :private) }
-    let(:parent_group) { create(:group) }
-    let(:group) { create(:group, parent: parent_group) }
-    let(:project) { create(:project, group: group) }
-
-    before do
-      group.add_owner(user)
-      parent_group.add_owner(user)
-      new_parent_group.add_owner(user)
-    end
-
-    it 'delegates transfer to Labels::TransferService' do
-      expect_next_instance_of(Labels::TransferService, user, project.group, project) do |labels_transfer_service|
-        expect(labels_transfer_service).to receive(:execute).once.and_call_original
-      end
-
-      transfer_service.execute(new_parent_group)
     end
   end
 

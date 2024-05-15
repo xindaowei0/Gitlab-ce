@@ -49,7 +49,7 @@ In GitLab 16.1 and earlier, you should **not** use direct transfer with [schedul
 
 WARNING:
 This feature is in [Beta](../../policy/experiment-beta-support.md#beta) and subject to change without notice.
-This feature is not ready for production use.
+The feature is not ready for production use.
 
 Migration of groups and projects by direct transfer is disabled by default.
 To enable migration of groups and projects by direct transfer:
@@ -66,24 +66,6 @@ The same setting
 [is available](../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls) in the API as the
 `bulk_import_enabled` attribute.
 
-## Enable silent admin exports
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151278) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `export_audit_events`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-Enable silent admin exports to prevent [audit events](../audit_event_reports.md) when
-instance administrators trigger a [project or group file export](../../user/project/settings/import_export.md).
-Exports from non-administrators still generate audit events.
-
-To enable silent admin project and group file exports:
-
-1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings > General**, then expand **Import and export settings**.
-1. Scroll to **Silent exports by admins**.
-1. Select the **Enabled** checkbox.
-
 ## Max export size
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86124) in GitLab 15.0.
@@ -95,6 +77,8 @@ To modify the maximum file size for exports in GitLab:
 1. Increase or decrease by changing the value in **Maximum export size (MiB)**.
 
 ## Max import size
+
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/251106) from 50 MiB to unlimited in GitLab 13.8.
 
 To modify the maximum file size for imports in GitLab:
 
@@ -173,30 +157,3 @@ To modify the maximum decompressed file size for imports in GitLab:
 1. Select **Settings > General**.
 1. Expand **Import and export settings**.
 1. Set another value for **Timeout for decompressing archived files (seconds)**.
-
-## Maximum number of simultaneous import jobs
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143875) in GitLab 16.11.
-
-You can specify the maximum number of import jobs that are executed simultaneously for:
-
-- [GitHub importer](../../user/project/import/github.md)
-- [Bitbucket Cloud importer](../../user/project/import/bitbucket.md)
-- [Bitbucket Server importer](../../user/project/import/bitbucket_server.md)
-
-The job limit is not applied when importing merge requests because there is a hard-coded limit for merge requests to
-avoid overloading servers.
-
-The default job limit is:
-
-- For the GitHub importer, 1000.
-- For the Bitbucket Cloud and Bitbucket Server importer, 100. The Bitbucket importers have a low default limit because
-  we haven't yet determined a good default limit. Administrators of self-managed GitLab instances should experiment with
-  a higher limit.
-
-To modify this setting:
-
-1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **Settings > General**.
-1. Expand **Import and export settings**.
-1. Set another value for **Maximum number of simultaneous import jobs** for the desired importer.

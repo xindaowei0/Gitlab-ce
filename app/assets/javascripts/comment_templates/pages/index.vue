@@ -15,7 +15,6 @@ export default {
       update: (r) => r.object?.savedReplies?.nodes,
       variables() {
         return {
-          path: this.path,
           ...this.pagination,
         };
       },
@@ -38,10 +37,7 @@ export default {
     CreateForm,
     List,
   },
-  inject: {
-    path: { default: '' },
-    fetchAllQuery: { required: true },
-  },
+  inject: ['fetchAllQuery'],
   data() {
     return {
       savedReplies: [],
@@ -69,14 +65,14 @@ export default {
 
 <template>
   <gl-card
-    class="gl-new-card"
+    class="gl-new-card gl-overflow-hidden"
     header-class="gl-new-card-header"
     body-class="gl-new-card-body gl-px-0"
   >
     <template #header>
       <div class="gl-new-card-title-wrapper" data-testid="title">
         <h3 class="gl-new-card-title">
-          {{ __('Comment templates') }}
+          {{ __('My comment templates') }}
         </h3>
         <div class="gl-new-card-count">
           <gl-icon name="comment-lines" class="gl-mr-2" />
@@ -93,13 +89,13 @@ export default {
     </div>
     <gl-loading-icon v-if="$apollo.queries.savedReplies.loading" size="sm" class="gl-my-5" />
     <list
-      v-else-if="savedReplies && savedReplies.length"
+      v-else-if="savedReplies"
       :saved-replies="savedReplies"
       :page-info="pageInfo"
       @input="changePage"
     />
     <div v-else class="gl-new-card-empty gl-px-5 gl-py-4">
-      {{ __('You have no comment templates yet.') }}
+      {{ __('You have no saved replies yet.') }}
     </div>
   </gl-card>
 </template>

@@ -1,6 +1,6 @@
 ---
 description: User clicks Create confidential merge request on issues list
-internal_events: true
+category: InternalEventTracking
 action: click_create_confidential_mr_issues_list
 identifiers:
   - project
