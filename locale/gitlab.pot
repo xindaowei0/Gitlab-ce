@@ -16287,9 +16287,6 @@ msgstr ""
 msgid "DORA4Metrics|Total projects (%{count}) with DORA metrics"
 msgstr ""
 
-msgid "DORA4Metrics|Value Streams Dashboard"
-msgstr ""
-
 msgid "DSN"
 msgstr ""
 
