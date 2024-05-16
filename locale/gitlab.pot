@@ -7628,6 +7628,9 @@ msgstr ""
 msgid "Autosave|Note"
 msgstr ""
 
+msgid "Availability"
+msgstr ""
+
 msgid "Available"
 msgstr ""
 
@@ -13690,6 +13693,9 @@ msgstr ""
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
+msgid "Configure settings for exact code search."
+msgstr ""
+
 msgid "Configure specific limits for Files API requests that supersede the general user and IP rate limits."
 msgstr ""
 
@@ -13979,6 +13985,9 @@ msgstr ""
 msgid "ContainerRegistry|Copy push command"
 msgstr ""
 
+msgid "ContainerRegistry|Could not load signature details."
+msgstr ""
+
 msgid "ContainerRegistry|Created %{time}"
 msgstr ""
 
@@ -14135,6 +14144,9 @@ msgid "ContainerRegistry|Set up cleanup"
 msgstr ""
 
 msgid "ContainerRegistry|Show full path"
+msgstr ""
+
+msgid "ContainerRegistry|Signature details"
 msgstr ""
 
 msgid "ContainerRegistry|Signature digest: %{digest}"
@@ -21124,6 +21136,9 @@ msgstr ""
 msgid "Evidence collection"
 msgstr ""
 
+msgid "Exact code search"
+msgstr ""
+
 msgid "Exactly one of %{attributes} is required"
 msgstr ""
 
@@ -21610,7 +21625,7 @@ msgstr ""
 msgid "Failed to load branches. Please try again."
 msgstr ""
 
-msgid "Failed to load deploy keys."
+msgid "Failed to load data."
 msgstr ""
 
 msgid "Failed to load error details from Sentry."
@@ -21620,9 +21635,6 @@ msgid "Failed to load errors from Sentry."
 msgstr ""
 
 msgid "Failed to load group activity metrics. Please try again."
-msgstr ""
-
-msgid "Failed to load groups, users and deploy keys."
 msgstr ""
 
 msgid "Failed to load groups."
@@ -55553,9 +55565,6 @@ msgstr ""
 msgid "Update appearance settings"
 msgstr ""
 
-msgid "Update approval rule"
-msgstr ""
-
 msgid "Update approvers"
 msgstr ""
 
@@ -59151,6 +59160,12 @@ msgstr ""
 msgid "Workspaces|Agents connect workspaces to your Kubernetes cluster. To create a workspace with an allowed agent, group members must have at least the Developer role."
 msgstr ""
 
+msgid "Workspaces|All agents"
+msgstr ""
+
+msgid "Workspaces|Allowed Agents"
+msgstr ""
+
 msgid "Workspaces|Cancel"
 msgstr ""
 
@@ -59253,7 +59268,10 @@ msgstr ""
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
 msgstr ""
 
-msgid "Workspaces|This group has no available agents. Select the All agents tab and allow at least one agent."
+msgid "Workspaces|This group has no agents. Start by creating an agent."
+msgstr ""
+
+msgid "Workspaces|This group has no available agents. Select the %{strongStart}All agents%{strongEnd} tab and allow at least one agent."
 msgstr ""
 
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
@@ -60608,6 +60626,9 @@ msgid "added a %{link_type} link"
 msgstr ""
 
 msgid "added a Zoom call to this issue"
+msgstr ""
+
+msgid "agents"
 msgstr ""
 
 msgid "ago"
