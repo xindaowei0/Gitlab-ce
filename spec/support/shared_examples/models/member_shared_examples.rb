@@ -480,6 +480,37 @@ RSpec.shared_examples_for "bulk member creation" do
     expect(members).to all(be_persisted)
   end
 
+  context 'with same email with different cases' do
+    context 'when the lowercased email is invited first' do
+      it 'invites the first and errors on the uppercase one' do
+        email = 'bob@example.com'
+
+        expect do
+          members = described_class.add_members(source, [email, email.upcase], :maintainer)
+
+          expect(source.members.invite.pluck(:invite_email)).to include(email)
+          expect(members.size).to eq(2)
+          expect(members.first).to be_persisted
+          expect(members.last).to be_invalid
+        end.to change { Member.count }.by(1)
+      end
+    end
+
+    context 'when the lowercased email is invited last' do
+      it 'invites the first and finds updates that record for the second one' do
+        email = 'bob@example.com'
+
+        expect do
+          members = described_class.add_members(source, [email.upcase, email], :maintainer)
+
+          expect(source.members.invite.pluck(:invite_email)).to include(email)
+          expect(members.size).to eq(2)
+          expect(members).to all(be_persisted)
+        end.to change { Member.count }.by(1)
+      end
+    end
+  end
+
   context 'when a member already exists' do
     before do
       source.add_member(user1, :developer)

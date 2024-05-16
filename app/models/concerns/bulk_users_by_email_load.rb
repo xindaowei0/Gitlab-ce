@@ -6,7 +6,8 @@ module BulkUsersByEmailLoad
   included do
     def users_by_emails(emails)
       Gitlab::SafeRequestLoader.execute(resource_key: user_by_email_resource_key, resource_ids: emails) do |emails|
-        # have to consider all emails - even secondary, so use all_emails here
+        # We have to consider all emails - even secondary, so use all_emails here
+        # by_any_email will search for downcased emails only...
         grouped_users_by_email = User.by_any_email(emails, confirmed: true).preload(:emails).group_by(&:all_emails)
 
         grouped_users_by_email.each_with_object({}) do |(found_emails, users), h|
