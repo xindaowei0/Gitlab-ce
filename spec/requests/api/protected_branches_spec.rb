@@ -357,6 +357,33 @@ RSpec.describe API::ProtectedBranches, feature_category: :source_code_management
         expect(response).to have_gitlab_http_status(:forbidden)
       end
     end
+
+    context 'with blocking approval policy' do
+      let(:user) { maintainer }
+      let(:params) { { allow_force_push: true, name: protected_branch.name.reverse } }
+
+      subject(:update_branch) { patch api(route, user), params: params }
+
+      include_context 'with scan result policy blocking protected branches' do
+        let(:policy_configuration) do
+          create(:security_orchestration_policy_configuration, project: project)
+        end
+
+        it 'updates attributes other than name' do
+          expect { update_branch }.to change { protected_branch.reload.allow_force_push }.to(true)
+        end
+
+        it 'does not update the name' do
+          expect { update_branch }.not_to change { protected_branch.reload.name }
+        end
+
+        it 'responds with 2xx' do
+          update_branch
+
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+      end
+    end
   end
 
   describe "DELETE /projects/:id/protected_branches/unprotect/:branch" do
