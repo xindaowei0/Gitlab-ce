@@ -485,10 +485,16 @@ INDEX_NAME = 'index_ci_builds_on_some_column'
 # TODO: Index to be created synchronously in https://gitlab.com/gitlab-org/gitlab/-/issues/XXXXX
 def up
   prepare_async_index :ci_builds, :some_column, name: INDEX_NAME
+
+  # Or in case of partitioned tables, use:
+  prepare_partitioned_async_index :p_ci_builds, :some_column, name: INDEX_NAME
 end
 
 def down
   unprepare_async_index :ci_builds, :some_column, name: INDEX_NAME
+
+   # Or in case of partitioned tables, use:
+  unprepare_partitioned_async_index :p_ci_builds, :some_column, name: INDEX_NAME
 end
 ```
 
