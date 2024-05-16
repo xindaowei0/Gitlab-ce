@@ -7,6 +7,10 @@ class Namespace::Detail < ApplicationRecord
   validates :description, length: { maximum: 255 }
 
   self.primary_key = :namespace_id
+
+  def add_creator(user)
+    update_attribute(:creator, user)
+  end
 end
 
 Namespace::Detail.prepend_mod

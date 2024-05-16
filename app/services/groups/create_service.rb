@@ -4,6 +4,7 @@ module Groups
   class CreateService < Groups::BaseService
     VisibilityError = Class.new(StandardError)
     PermissionError = Class.new(StandardError)
+    IdentityVerificationError = Class.new(StandardError)
 
     def initialize(user, params = {})
       @current_user = user
@@ -17,6 +18,7 @@ module Groups
 
       validate_visibility_level!
       validate_user_permissions!
+      validate_identity_verification_state!
 
       @group.name ||= @group.path.dup
 
@@ -31,7 +33,7 @@ module Groups
         ServiceResponse.error(message: 'Group has errors', payload: { group: @group })
       end
 
-    rescue VisibilityError, PermissionError
+    rescue VisibilityError, PermissionError, IdentityVerificationError
       ServiceResponse.error(message: 'Group has errors', payload: { group: @group })
     end
 
@@ -181,6 +183,10 @@ module Groups
       return if visibility_level.present?
 
       params[:visibility_level] = Gitlab::CurrentSettings.current_application_settings.default_group_visibility
+    end
+
+    def validate_identity_verification_state!
+      # overridden in EE
     end
 
     def inherit_group_shared_runners_settings
