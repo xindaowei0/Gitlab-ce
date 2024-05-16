@@ -434,6 +434,18 @@ describe('JobArtifactsTable component', () => {
       );
     });
 
+    it('only refetches jobs when an artifactless job remains in the list', () => {
+      jest.spyOn(wrapper.vm.$apollo.queries.jobArtifacts, 'refetch');
+
+      wrapper.vm.$options.watch.hasJobWithNoArtifacts.call(wrapper.vm, false);
+
+      expect(wrapper.vm.$apollo.queries.jobArtifacts.refetch).not.toHaveBeenCalled();
+
+      wrapper.vm.$options.watch.hasJobWithNoArtifacts.call(wrapper.vm, true);
+
+      expect(wrapper.vm.$apollo.queries.jobArtifacts.refetch).toHaveBeenCalled();
+    });
+
     it('does not clear selected artifacts on success', async () => {
       // select job 2 via checkbox
       findJobCheckbox(2).vm.$emit('change', true);
