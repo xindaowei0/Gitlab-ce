@@ -2,7 +2,6 @@
 # Cop supports --autocorrect.
 Style/RedundantInterpolation:
   Exclude:
-    - 'lib/backup/manager.rb'
     - 'lib/gitlab/application_rate_limiter.rb'
     - 'lib/gitlab/chat/responder/mattermost.rb'
     - 'lib/gitlab/ci/build/releaser.rb'
@@ -15,4 +14,3 @@ Style/RedundantInterpolation:
     - 'lib/gitlab/repository_cache.rb'
     - 'lib/gitlab/repository_cache_adapter.rb'
     - 'lib/gitlab/repository_hash_cache.rb'
-
