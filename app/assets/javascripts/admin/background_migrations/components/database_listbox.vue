@@ -1,7 +1,7 @@
 <script>
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import { s__ } from '~/locale';
-import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
+import { , visitUrl } from '~/lib/utils/url_utility';
 
 export default {
   name: 'BackgroundMigrationsDatabaseListbox',
@@ -28,7 +28,7 @@ export default {
   },
   methods: {
     selectDatabase(database) {
-      visitUrl(setUrlParams({ database }));
+      visitUrl(({ database }));
     },
   },
 };
