@@ -689,4 +689,27 @@ RSpec.describe MergeRequestPresenter do
       end
     end
   end
+
+  describe '#ci_integration_jenkins' do
+    subject do
+      described_class.new(resource, current_user: user)
+        .ci_integration_jenkins
+    end
+
+    context 'when Jenkins integration is active' do
+      it 'returns true' do
+        allow(resource.source_project).to receive(:ci_integration_jenkins?).and_return(true)
+
+        is_expected.to eq(true)
+      end
+    end
+
+    context 'when Jenkins integration is not active' do
+      it 'returns false' do
+        allow(resource.source_project).to receive(:ci_integration_jenkins?).and_return(false)
+
+        is_expected.to eq(false)
+      end
+    end
+  end
 end

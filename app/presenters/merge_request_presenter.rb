@@ -246,6 +246,10 @@ class MergeRequestPresenter < Gitlab::View::Presenter::Delegated
     '%.2f' % merge_request.pipeline_coverage_delta
   end
 
+  def ci_integration_jenkins
+    merge_request.project.ci_integration_jenkins?
+  end
+
   private
 
   def cached_can_be_reverted?

@@ -1814,6 +1814,10 @@ class Project < ApplicationRecord
     @ci_integration ||= ci_integrations.reorder(nil).find_by(active: true)
   end
 
+  def ci_integration_jenkins?
+    jenkins_integration&.active?
+  end
+
   def avatar_in_git
     repository.avatar
   end

@@ -6263,6 +6263,30 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#ci_integration_jenkins?' do
+    let(:project) { create(:project) }
+
+    subject { project.ci_integration_jenkins? }
+
+    before do
+      create(:jenkins_integration, push_events: true, active: active, project: project)
+    end
+
+    context 'when project has an activated Jenkins integration' do
+      let(:active) { true }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context 'when project has an inactive Jenkins integration' do
+      let(:active) { false }
+
+      it 'the integration is marked as inactive' do
+        expect(subject).to be_falsey
+      end
+    end
+  end
+
   describe '#has_active_hooks?' do
     let_it_be_with_refind(:project) { create(:project) }
 

@@ -9,6 +9,7 @@ RSpec.describe MergeRequestPollWidgetEntity do
   let_it_be(:project)  { create :project, :repository }
   let_it_be(:resource) { create(:merge_request, source_project: project, target_project: project) }
   let_it_be(:user)     { create(:user) }
+  let_it_be(:integration) { create(:jenkins_integration, push_events: true, active: true, project: project) }
 
   let(:request) { double('request', current_user: user, project: project) }
   let(:options) { {} }
@@ -181,6 +182,12 @@ RSpec.describe MergeRequestPollWidgetEntity do
       it 'calculates mergeability and returns true' do
         expect(subject[:mergeable]).to eq(true)
       end
+    end
+  end
+
+  describe '#ci_integration_jenkins' do
+    it 'shows whether the project of a merge request has a Jenkins integration active' do
+      expect(subject[:ci_integration_jenkins]).to eq(true)
     end
   end
 end

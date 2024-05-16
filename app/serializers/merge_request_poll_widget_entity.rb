@@ -124,6 +124,10 @@ class MergeRequestPollWidgetEntity < Grape::Entity
     presenter(merge_request).approvals_widget_type
   end
 
+  expose :ci_integration_jenkins do |merge_request|
+    presenter(merge_request).ci_integration_jenkins
+  end
+
   private
 
   delegate :current_user, to: :request
