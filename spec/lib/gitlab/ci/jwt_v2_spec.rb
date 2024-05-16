@@ -27,7 +27,9 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
     )
   end
 
-  subject(:ci_job_jwt_v2) { described_class.new(build, ttl: 30, aud: aud, target_audience: target_audience) }
+  subject(:ci_job_jwt_v2) do
+    described_class.new(build, ttl: 30, claims: { audience: aud, target_audience: target_audience })
+  end
 
   it { is_expected.to be_a Gitlab::Ci::Jwt }
 
