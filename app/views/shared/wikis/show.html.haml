@@ -11,7 +11,7 @@
         = wiki_page_version_author_header(@page.last_version)
         = time_ago_with_tooltip(@page.last_version.authored_date)
 
-  .nav-controls.pb-md-3.pb-lg-0
+  .nav-controls.md:pb-md-3.pb-lg-0
     - if can?(current_user, :create_wiki, @wiki.container) && @page.latest? && @valid_encoding
       - edit_action_description = @page.template? ? _('Edit template') : _('Edit page')
       - edit_action_shortcut = 'e'
