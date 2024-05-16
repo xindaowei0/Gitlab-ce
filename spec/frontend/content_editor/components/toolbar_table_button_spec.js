@@ -103,6 +103,40 @@ describe('content_editor/components/toolbar_table_button', () => {
     });
   });
 
+  it('does not reduce the size of the grid when focusing on a smaller table', async () => {
+    await wrapper.findComponent({ ref: 'table-5-5' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(36); // 6x6
+
+    await wrapper.findComponent({ ref: 'table-6-6' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(49); // 7x7
+
+    await wrapper.findComponent({ ref: 'table-7-7' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(64); // 8x8
+
+    await wrapper.findComponent({ ref: 'table-8-8' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(81); // 9x9
+
+    await wrapper.findComponent({ ref: 'table-9-9' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(100); // 10x10
+
+    await wrapper.findComponent({ ref: 'table-5-5' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(100); // 10x10
+
+    await wrapper.findComponent({ ref: 'table-4-4' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(100); // 10x10
+  });
+
+  it('resets the grid when closing the dropdown', async () => {
+    await wrapper.findComponent({ ref: 'table-5-5' }).trigger('mouseover');
+    await wrapper.findComponent({ ref: 'table-6-6' }).trigger('mouseover');
+    await wrapper.findComponent({ ref: 'table-7-7' }).trigger('mouseover');
+    await wrapper.findComponent({ ref: 'table-8-8' }).trigger('mouseover');
+    expect(getNumButtons()).toBe(81); // 9x9
+
+    await findDropdown().vm.$emit('hidden');
+    expect(getNumButtons()).toBe(25); // 5x5
+  });
+
   it('does not create more buttons than a 10x10 grid', async () => {
     for (let i = 5; i < 10; i += 1) {
       expect(getNumButtons()).toBe(i * i);
