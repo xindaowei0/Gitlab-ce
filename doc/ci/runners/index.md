@@ -84,10 +84,10 @@ For more information about how caching works, see [Architecture diagram of hoste
 
 ### Pricing of hosted runners for GitLab.com
 
-Jobs that run on hosted runners for GitLab.com consume [compute minutes](../pipelines/compute_minutes.md) allocated to your namespace.
-The number of minutes you can use on these runners depends on the included compute minutes in your [subscription plan](https://about.gitlab.com/pricing/) or [additionally purchased compute minutes](../pipelines/compute_minutes.md#purchase-additional-compute-minutes).
+Jobs that run on hosted runners for GitLab.com consume [compute minutes](../pipelines/cicd_minutes.md) allocated to your namespace.
+The number of minutes you can use on these runners depends on the included compute minutes in your [subscription plan](https://about.gitlab.com/pricing/) or [additionally purchased compute minutes](../pipelines/cicd_minutes.md#purchase-additional-compute-minutes).
 
-For more information about the cost factor applied to the machine type based on size, see [cost factor](../../ci/pipelines/compute_minutes.md#gitlab-hosted-runner-costs).
+For more information about the cost factor applied to the machine type based on size, see [cost factor](../../ci/pipelines/cicd_minutes.md#gitlab-hosted-runner-costs).
 
 ### SLO & Release cycle for hosted runners for GitLab.com
 
@@ -120,16 +120,16 @@ Supported images have the following lifecycle:
 
 ### Beta
 
-New images are released as beta. This allows us to gather feedback and address potential issues before General Availablility (GA).
-Any jobs running on beta images are not covered by the service-level agreement.
-If you use beta images, you can provide feedback by creating an issue.
+New images are released as Beta. This allows us to gather feedback and address potential issues before General Availablility (GA).
+Any jobs running on Beta images are not covered by the service-level agreement.
+If you use Beta images, you can provide feedback by creating an issue.
 
 ### General Availablility (GA)
 
-A image becomes generally available after the image completes the beta phase and is considered stable.
+A image becomes generally available after the image completes the Beta phase and is considered stable.
 To become GA, the image must fulfill the following requirements:
 
-- Successful completion of a beta phase by resolving all reported significant bugs
+- Successful completion of a Beta phase by resolving all reported significant bugs
 - Compatibility of installed software with the underlying OS
 
 Jobs that run on GA images are covered by the defined service-level agreement.

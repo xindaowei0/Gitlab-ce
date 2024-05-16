@@ -691,8 +691,7 @@ which variables take precedence.
 The order of precedence for variables is (from highest to lowest):
 
 1. [Scan Execution Policies variables](../../user/application_security/policies/scan-execution-policies.md).
-1. Pipeline variables. These variables all have the same precedence:
-   - [Variables passed to downstream pipelines](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
+1. These variables all have the same (highest) precedence:
    - [Trigger variables](../triggers/index.md#pass-cicd-variables-in-the-api-call).
    - [Scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule).
    - [Manual pipeline run variables](../pipelines/index.md#run-a-pipeline-manually).
@@ -728,7 +727,7 @@ have higher precedence than variables defined globally in the `.gitlab-ci.yml` f
 
 ### Override a defined CI/CD variable
 
-You can override the value of a variable, including [predefined variables](predefined_variables.md), when you:
+You can override the value of a variable when you:
 
 - [Run a pipeline manually](../pipelines/index.md#run-a-pipeline-manually) in the UI.
 - Create a pipeline by using [the `pipelines` API endpoint](../../api/pipelines.md#create-a-new-pipeline).
@@ -738,7 +737,8 @@ You can override the value of a variable, including [predefined variables](prede
   or [by using `dotenv` variables](../pipelines/downstream_pipelines.md#pass-dotenv-variables-created-in-a-job).
 - Specify variables when [running a manual job](../pipelines/index.md#run-a-pipeline-manually).
 
-You should avoid overriding predefined variables in most cases, as it can cause the pipeline to behave unexpectedly.
+You should avoid overriding [predefined variables](predefined_variables.md), as it
+can cause the pipeline to behave unexpectedly.
 
 ### Restrict who can override variables
 

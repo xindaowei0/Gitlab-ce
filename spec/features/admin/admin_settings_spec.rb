@@ -63,10 +63,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       end
 
       it 'change Visibility and Access Controls' do
-        expect(current_settings.project_export_enabled).to be(true)
-        expect(current_settings.bulk_import_enabled).to be(false)
-        expect(current_settings.silent_admin_exports_enabled).to be(false)
-
         within_testid('admin-import-export-settings') do
           within_testid('project-export') do
             uncheck 'Enabled'
@@ -76,28 +72,12 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
             check 'Enabled'
           end
 
-          within_testid('silent-admin-exports') do
-            check 'Enabled'
-          end
-
           click_button 'Save changes'
         end
 
-        expect(current_settings.project_export_enabled).to be(false)
+        expect(current_settings.project_export_enabled).to be_falsey
         expect(current_settings.bulk_import_enabled).to be(true)
-        expect(current_settings.silent_admin_exports_enabled).to be(true)
         expect(page).to have_content 'Application settings saved successfully'
-      end
-
-      context 'when `export_audit_events` flag is disabled' do
-        before do
-          stub_feature_flags(export_audit_events: false)
-          visit general_admin_application_settings_path
-        end
-
-        it 'does not display the silent admin exports setting' do
-          expect(page).not_to have_selector('[data-testid="silent-admin-exports"]')
-        end
       end
 
       it 'change Keys settings' do
@@ -496,7 +476,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         visit ci_cd_admin_application_settings_path
 
         page.within('.as-ci-cd') do
-          fill_in 'plan_limits_ci_instance_level_variables', with: 5
           fill_in 'plan_limits_ci_pipeline_size', with: 10
           fill_in 'plan_limits_ci_active_jobs', with: 20
           fill_in 'plan_limits_ci_project_subscriptions', with: 30
@@ -508,7 +487,6 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         end
 
         limits = default_plan.reload.limits
-        expect(limits.ci_instance_level_variables).to eq(5)
         expect(limits.ci_pipeline_size).to eq(10)
         expect(limits.ci_active_jobs).to eq(20)
         expect(limits.ci_project_subscriptions).to eq(30)

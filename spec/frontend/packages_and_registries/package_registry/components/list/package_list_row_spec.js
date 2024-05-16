@@ -328,13 +328,13 @@ describe('packages_list_row', () => {
 
   describe('badge "protected"', () => {
     const mountComponentForBadgeProtected = ({
-      packageEntityProtectionRuleExists = true,
+      packageEntityPackageProtectionRuleExists = true,
       glFeaturesPackagesProtectedPackages = true,
     } = {}) =>
       mountComponent({
         packageEntity: {
           ...packageWithoutTags,
-          protectionRuleExists: packageEntityProtectionRuleExists,
+          packageProtectionRuleExists: packageEntityPackageProtectionRuleExists,
         },
         provide: {
           ...defaultProvide,
@@ -363,7 +363,7 @@ describe('packages_list_row', () => {
 
     describe('when package is not protected', () => {
       it('does not show badge', () => {
-        mountComponentForBadgeProtected({ packageEntityProtectionRuleExists: false });
+        mountComponentForBadgeProtected({ packageEntityPackageProtectionRuleExists: false });
 
         expect(findBadgeProtected().exists()).toBe(false);
       });
