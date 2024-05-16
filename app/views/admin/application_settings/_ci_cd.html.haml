@@ -66,6 +66,9 @@
       #js-runner-token-expiration-intervals{ data: runner_token_expiration_interval_attributes }
       .form-group
         = f.gitlab_ui_checkbox_component :enable_artifact_external_redirect_warning_page, s_('AdminSettings|Enable the external redirect warning page for job artifacts'), help_text: s_('AdminSettings|Show a redirect page that warns you about user-generated content in GitLab Pages.')
+      .form-group
+        = f.label :security_policy_scheduled_scans_max_concurrency, _('Security Policy Scheduled Scans Max Concurrency'), class: 'label-bold'
+        = f.number_field :security_policy_scheduled_scans_max_concurrency, class: 'form-control gl-form-input'
 
     = f.submit _('Save changes'), pajamas_button: true
 

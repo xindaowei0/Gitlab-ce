@@ -46308,6 +46308,9 @@ msgstr ""
 msgid "Security Finding not found"
 msgstr ""
 
+msgid "Security Policy Scheduled Scans Max Concurrency"
+msgstr ""
+
 msgid "Security Policy project already exists, but is not linked."
 msgstr ""
 
