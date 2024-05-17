@@ -70,7 +70,9 @@ module BulkImports
     attr_reader :batch, :tracker, :pending_retry, :entity
 
     def run
+      return if batch.canceled?
       return batch.skip! if tracker.failed? || tracker.finished?
+      return batch.cancel! if tracker.canceled?
 
       logger.info(log_attributes(message: 'Batch tracker started'))
       batch.start!
