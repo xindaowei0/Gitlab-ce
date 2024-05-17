@@ -50,7 +50,7 @@
   img.lazy {
     min-width: 200px;
     min-height: 100px;
-    background-color: $gray-lightest;
+    background-color: $gray-10;
   }
 
   img.js-lazy-loaded,
@@ -333,7 +333,7 @@
     &.stripes-odd tr:nth-of-type(odd),
     &.stripes-even tr:nth-of-type(even),
     &.stripes-hover tr:hover {
-      background: $gray-light;
+      background: $gray-10;
     }
   }
 
@@ -607,7 +607,7 @@
   }
 
   .sidebarblock {
-    background: $gray-darker;
+    background: $gray-50;
     padding: $gl-padding-12 $gl-padding-24;
     border-radius: $gl-border-radius-large;
 
@@ -727,7 +727,7 @@ pre {
   word-break: break-all;
   word-wrap: break-word;
   color: $gl-text-color;
-  background-color: $gray-light;
+  background-color: $gray-10;
   border: 1px solid $gray-100;
   border-radius: $border-radius-small;
 

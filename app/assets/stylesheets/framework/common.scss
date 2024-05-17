@@ -122,7 +122,7 @@
 }
 
 .bg-gray-light {
-  background-color: $gray-light;
+  background-color: $gray-10;
 }
 
 .bg-white {
@@ -184,7 +184,7 @@ pre {
 
 hr {
   margin: 1.5rem 0;
-  border-top: 1px solid $gray-darker;
+  border-top: 1px solid $gray-100;
 }
 
 .str-truncated {
@@ -332,7 +332,7 @@ li.note {
   margin-bottom: $gl-padding;
 
   hr {
-    border-color: $gray-darker;
+    border-color: $gray-100;
   }
 }
 
@@ -369,7 +369,7 @@ li.note {
     clip: auto;
     text-decoration: none;
     color: $gl-text-color;
-    background: $gray-light;
+    background: $gray-10;
     z-index: 1;
   }
 }
