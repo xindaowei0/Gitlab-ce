@@ -21,17 +21,30 @@ const mountWikiContentApp = () => {
   }
 };
 
-const mountWikiExportApp = () => {
-  const el = document.querySelector('#js-export-actions');
+const mountWikiMoreDropdownApp = () => {
+  const el = document.querySelector('#js-more-actions');
 
   if (!el) return false;
-  const { history, print } = JSON.parse(el.dataset.options);
+  const {
+    newUrl,
+    history,
+    print,
+    templatesUrl,
+    templatesLinkClass,
+    cloneUrl,
+    cloneLinkClass,
+  } = el.dataset;
 
   return new Vue({
     el,
     provide: {
+      newUrl,
       history,
-      print,
+      print: JSON.parse(print),
+      templatesUrl,
+      templatesLinkClass,
+      cloneUrl,
+      cloneLinkClass,
     },
     render(createElement) {
       return createElement(WikiMoreDropdown);
@@ -43,5 +56,5 @@ export const mountApplications = () => {
   // eslint-disable-next-line no-new
   new Wikis();
   mountWikiContentApp();
-  mountWikiExportApp();
+  mountWikiMoreDropdownApp();
 };
