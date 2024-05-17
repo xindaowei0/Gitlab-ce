@@ -1,5 +1,15 @@
-import Vue from 'vue';
-import { GlForm, GlFormInput, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
+import Vue, { nextTick } from 'vue';
+import {
+  GlForm,
+  GlFormInput,
+  GlFormCheckbox,
+  GlTooltip,
+  GlDropdown,
+  GlDropdownItem,
+  GlDropdownDivider,
+  GlDropdownSectionHeader,
+  GlSearchBoxByType,
+} from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import projectWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_work_item_types.query.graphql.json';
 import groupWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/group_work_item_types.query.graphql.json';
@@ -12,29 +22,45 @@ import WorkItemTokenInput from '~/work_items/components/shared/work_item_token_i
 import {
   FORM_TYPES,
   WORK_ITEM_TYPE_ENUM_TASK,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_ISSUE,
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL,
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP,
+  SEARCH_DEBOUNCE,
 } from '~/work_items/constants';
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import groupWorkItemTypesQuery from '~/work_items/graphql/group_work_item_types.query.graphql';
 import projectWorkItemTypesQuery from '~/work_items/graphql/project_work_item_types.query.graphql';
 import createWorkItemMutation from '~/work_items/graphql/create_work_item.mutation.graphql';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
+import groupProjectsForLinksWidgetQuery from '~/work_items/graphql/group_projects_for_links_widget.query.graphql';
 import {
   availableWorkItemsResponse,
   createWorkItemMutationResponse,
   updateWorkItemMutationResponse,
   mockIterationWidgetResponse,
+  groupProjectsList,
+  mockFrequentlyUsedProjects,
 } from '../../mock_data';
 
 Vue.use(VueApollo);
 
-const workItemTypeIdForTask = projectWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-  (node) => node.name === 'Task',
-).id;
+const projectData = groupProjectsList.data.group.projects.nodes;
+
+const findWorkItemTypeId = (typeName) => {
+  return projectWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
+    (node) => node.name === typeName,
+  ).id;
+};
+
+const workItemTypeIdForTask = findWorkItemTypeId('Task');
+const workItemTypeIdForIssue = findWorkItemTypeId('Issue');
 
 describe('WorkItemLinksForm', () => {
+  /**
+   * @type {import('helpers/vue_test_utils_helper').ExtendedWrapper}
+   */
   let wrapper;
 
   const updateMutationResolver = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
@@ -44,6 +70,19 @@ describe('WorkItemLinksForm', () => {
     .fn()
     .mockResolvedValue(projectWorkItemTypesQueryResponse);
   const groupWorkItemTypesResolver = jest.fn().mockResolvedValue(groupWorkItemTypesQueryResponse);
+  const groupProjectsFormLinksWidgetResolver = jest.fn().mockResolvedValue(groupProjectsList);
+
+  const getLocalstorageKey = () => {
+    return 'root/frequent-projects';
+  };
+
+  const setLocalstorageFrequentItems = (json = mockFrequentlyUsedProjects) => {
+    localStorage.setItem(getLocalstorageKey(), JSON.stringify(json));
+  };
+
+  const removeLocalstorageFrequentItems = () => {
+    localStorage.removeItem(getLocalstorageKey());
+  };
 
   const mockParentIteration = mockIterationWidgetResponse;
 
@@ -61,11 +100,12 @@ describe('WorkItemLinksForm', () => {
         [projectWorkItemsQuery, availableWorkItemsResolver],
         [projectWorkItemTypesQuery, projectWorkItemTypesResolver],
         [groupWorkItemTypesQuery, groupWorkItemTypesResolver],
+        [groupProjectsForLinksWidgetQuery, groupProjectsFormLinksWidgetResolver],
         [updateWorkItemMutation, updateMutationResolver],
         [createWorkItemMutation, createMutationResolver],
       ]),
       propsData: {
-        fullPath: 'project/path',
+        fullPath: 'group-a',
         issuableGid: 'gid://gitlab/WorkItem/1',
         parentConfidential,
         parentIteration,
@@ -79,6 +119,7 @@ describe('WorkItemLinksForm', () => {
       },
     });
 
+    jest.advanceTimersByTime(SEARCH_DEBOUNCE);
     await waitForPromises();
   };
 
@@ -89,6 +130,18 @@ describe('WorkItemLinksForm', () => {
   const findTooltip = () => wrapper.findComponent(GlTooltip);
   const findAddChildButton = () => wrapper.findByTestId('add-child-button');
   const findValidationElement = () => wrapper.findByTestId('work-items-invalid');
+  const findDropdown = () => wrapper.findComponent(GlDropdown);
+  const findDropdownItemAt = (n) => findDropdown().findAllComponents(GlDropdownItem).at(n);
+  const findDropdownContentDivider = () => wrapper.findComponent(GlDropdownDivider);
+  const findDropdownHeader = () => wrapper.findComponent(GlDropdownSectionHeader);
+  const findRecentDropdown = () => wrapper.findByTestId('frequent-items-content');
+  const findRecentDropdownItemAt = (n) =>
+    findRecentDropdown().findAllComponents(GlDropdownItem).at(n);
+  const findSearchInput = () => wrapper.findComponent(GlSearchBoxByType);
+
+  beforeEach(() => {
+    gon.current_username = 'root';
+  });
 
   it.each`
     workspace    | isGroup  | queryResolver
@@ -104,63 +157,212 @@ describe('WorkItemLinksForm', () => {
   );
 
   describe('creating a new work item', () => {
-    beforeEach(async () => {
-      await createComponent();
-    });
-
-    it('renders create form', () => {
-      expect(findForm().exists()).toBe(true);
-      expect(findInput().exists()).toBe(true);
-      expect(findAddChildButton().text()).toBe('Create task');
-      expect(findWorkItemTokenInput().exists()).toBe(false);
-    });
-
-    it('creates child task in non confidential parent', async () => {
-      findInput().vm.$emit('input', 'Create task test');
-
-      findForm().vm.$emit('submit', {
-        preventDefault: jest.fn(),
+    describe('for project level work items', () => {
+      beforeEach(async () => {
+        await createComponent();
       });
-      await waitForPromises();
 
-      expect(createMutationResolver).toHaveBeenCalledWith({
-        input: {
-          title: 'Create task test',
-          projectPath: 'project/path',
-          workItemTypeId: workItemTypeIdForTask,
-          hierarchyWidget: {
-            parentId: 'gid://gitlab/WorkItem/1',
+      it('renders create form', () => {
+        expect(findForm().exists()).toBe(true);
+        expect(findInput().exists()).toBe(true);
+        expect(findAddChildButton().text()).toBe('Create task');
+        expect(findWorkItemTokenInput().exists()).toBe(false);
+      });
+
+      it('creates child task in non confidential parent', async () => {
+        findInput().vm.$emit('input', 'Create task test');
+
+        findForm().vm.$emit('submit', {
+          preventDefault: jest.fn(),
+        });
+        await waitForPromises();
+
+        expect(createMutationResolver).toHaveBeenCalledWith({
+          input: {
+            title: 'Create task test',
+            projectPath: 'group-a',
+            workItemTypeId: workItemTypeIdForTask,
+            hierarchyWidget: {
+              parentId: 'gid://gitlab/WorkItem/1',
+            },
+            confidential: false,
           },
-          confidential: false,
-        },
+        });
+        expect(wrapper.emitted('addChild')).toEqual([[]]);
       });
-      expect(wrapper.emitted('addChild')).toEqual([[]]);
+
+      it('creates child task in confidential parent', async () => {
+        await createComponent({ parentConfidential: true });
+
+        findInput().vm.$emit('input', 'Create confidential task');
+
+        findForm().vm.$emit('submit', {
+          preventDefault: jest.fn(),
+        });
+        await waitForPromises();
+        expect(wrapper.vm.childWorkItemType).toEqual(workItemTypeIdForTask);
+        expect(createMutationResolver).toHaveBeenCalledWith({
+          input: {
+            title: 'Create confidential task',
+            projectPath: 'group-a',
+            workItemTypeId: workItemTypeIdForTask,
+            hierarchyWidget: {
+              parentId: 'gid://gitlab/WorkItem/1',
+            },
+            confidential: true,
+          },
+        });
+      });
     });
 
-    it('creates child task in confidential parent', async () => {
-      await createComponent({ parentConfidential: true });
-
-      findInput().vm.$emit('input', 'Create confidential task');
-
-      findForm().vm.$emit('submit', {
-        preventDefault: jest.fn(),
+    describe('for group level work items', () => {
+      beforeEach(async () => {
+        await createComponent({
+          isGroup: true,
+          parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
+          childrenType: WORK_ITEM_TYPE_ENUM_ISSUE,
+        });
       });
-      await waitForPromises();
-      expect(wrapper.vm.childWorkItemType).toEqual(workItemTypeIdForTask);
-      expect(createMutationResolver).toHaveBeenCalledWith({
-        input: {
-          title: 'Create confidential task',
-          projectPath: 'project/path',
-          workItemTypeId: workItemTypeIdForTask,
-          hierarchyWidget: {
-            parentId: 'gid://gitlab/WorkItem/1',
+
+      it('renders create form with project selection', () => {
+        expect(findForm().exists()).toBe(true);
+        expect(findInput().exists()).toBe(true);
+        expect(findAddChildButton().text()).toBe('Create issue');
+        expect(findDropdown().exists()).toBe(true);
+        expect(findWorkItemTokenInput().exists()).toBe(false);
+      });
+
+      it('renders projects in projects dropdown', () => {
+        removeLocalstorageFrequentItems();
+
+        expect(findDropdownContentDivider().exists()).toBe(false);
+        expect(findDropdownHeader().exists()).toBe(false);
+        expect(findRecentDropdown().exists()).toBe(false);
+
+        const dropdownItem = findDropdownItemAt(0);
+
+        expect(dropdownItem.text()).toContain(projectData[0].name);
+        expect(dropdownItem.text()).toContain(projectData[0].namespace.name);
+      });
+
+      it('renders recent projects if present', async () => {
+        setLocalstorageFrequentItems();
+
+        findDropdown().vm.$emit('show');
+
+        await nextTick();
+
+        expect(findDropdownContentDivider().exists()).toBe(true);
+        expect(findDropdownHeader().exists()).toBe(true);
+
+        const content = findRecentDropdown();
+
+        expect(content.exists()).toBe(true);
+        expect(content.findAllComponents(GlDropdownItem)).toHaveLength(
+          mockFrequentlyUsedProjects.length,
+        );
+      });
+
+      it('supports selecting a recent project', async () => {
+        setLocalstorageFrequentItems();
+
+        findDropdown().vm.$emit('show');
+
+        await nextTick();
+
+        findRecentDropdownItemAt(0).vm.$emit('click');
+
+        await nextTick();
+
+        expect(findDropdown().props('text')).toContain(projectData[1].name);
+        expect(findDropdown().props('text')).toContain(projectData[1].namespace.name);
+      });
+
+      it('supports filtering recent projects via search input', async () => {
+        setLocalstorageFrequentItems();
+
+        findDropdown().vm.$emit('show');
+
+        await nextTick();
+
+        let content = findRecentDropdown();
+
+        expect(content.findAllComponents(GlDropdownItem)).toHaveLength(
+          mockFrequentlyUsedProjects.length,
+        );
+
+        findSearchInput().vm.$emit('input', 'project a');
+
+        await nextTick();
+
+        content = findRecentDropdown();
+
+        expect(content.findAllComponents(GlDropdownItem)).toHaveLength(1);
+        expect(content.findComponent(GlDropdownItem).text()).toContain(projectData[0].name);
+      });
+
+      it('creates child issue in non confidential parent', async () => {
+        findInput().vm.$emit('input', 'Create issue test');
+
+        findDropdownItemAt(0).vm.$emit('click');
+
+        findForm().vm.$emit('submit', {
+          preventDefault: jest.fn(),
+        });
+
+        await waitForPromises();
+
+        expect(createMutationResolver).toHaveBeenCalledWith({
+          input: {
+            title: 'Create issue test',
+            namespacePath: 'group-a/example-project-a',
+            workItemTypeId: workItemTypeIdForIssue,
+            hierarchyWidget: {
+              parentId: 'gid://gitlab/WorkItem/1',
+            },
+            confidential: false,
           },
-          confidential: true,
-        },
+        });
+        expect(wrapper.emitted('addChild')).toEqual([[]]);
+      });
+
+      it('creates child issue in confidential parent', async () => {
+        await createComponent({
+          parentConfidential: true,
+          isGroup: true,
+          parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
+          childrenType: WORK_ITEM_TYPE_ENUM_ISSUE,
+        });
+
+        findInput().vm.$emit('input', 'Create confidential issue');
+
+        findDropdownItemAt(0).vm.$emit('click');
+
+        findForm().vm.$emit('submit', {
+          preventDefault: jest.fn(),
+        });
+
+        await waitForPromises();
+
+        expect(createMutationResolver).toHaveBeenCalledWith({
+          input: {
+            title: 'Create confidential issue',
+            namespacePath: 'group-a/example-project-a',
+            workItemTypeId: workItemTypeIdForIssue,
+            hierarchyWidget: {
+              parentId: 'gid://gitlab/WorkItem/1',
+            },
+            confidential: true,
+          },
+        });
       });
     });
 
     describe('confidentiality checkbox', () => {
+      beforeEach(async () => {
+        await createComponent();
+      });
+
       it('renders confidentiality checkbox', () => {
         const confidentialCheckbox = findConfidentialCheckbox();
 
@@ -214,7 +416,7 @@ describe('WorkItemLinksForm', () => {
     it('renders work item token input with default props', () => {
       expect(findWorkItemTokenInput().props()).toMatchObject({
         value: [],
-        fullPath: 'project/path',
+        fullPath: 'group-a',
         childrenType: WORK_ITEM_TYPE_ENUM_TASK,
         childrenIds: [],
         parentWorkItemId: 'gid://gitlab/WorkItem/1',
@@ -278,7 +480,7 @@ describe('WorkItemLinksForm', () => {
       expect(createMutationResolver).toHaveBeenCalledWith({
         input: {
           title: 'Create task test',
-          projectPath: 'project/path',
+          projectPath: 'group-a',
           workItemTypeId: workItemTypeIdForTask,
           hierarchyWidget: {
             parentId: 'gid://gitlab/WorkItem/1',
@@ -303,7 +505,7 @@ describe('WorkItemLinksForm', () => {
       expect(createMutationResolver).not.toHaveBeenCalledWith({
         input: {
           title: 'Create task test',
-          projectPath: 'project/path',
+          projectPath: 'group-a',
           workItemTypeId: 'gid://gitlab/WorkItems::Type/3',
           hierarchyWidget: {
             parentId: 'gid://gitlab/WorkItem/1',

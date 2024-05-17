@@ -7,14 +7,26 @@ import {
   GlFormInput,
   GlFormCheckbox,
   GlTooltip,
+  GlDropdown,
+  GlSearchBoxByType,
+  GlDropdownSectionHeader,
+  GlDropdownItem,
+  GlDropdownDivider,
+  GlLoadingIcon,
 } from '@gitlab/ui';
+import fuzzaldrinPlus from 'fuzzaldrin-plus';
+import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import { __, s__, sprintf } from '~/locale';
+import { STORAGE_KEY } from '~/super_sidebar/constants';
+import AccessorUtilities from '~/lib/utils/accessor';
+import { getTopFrequentItems } from '~/super_sidebar/utils';
 import WorkItemTokenInput from '../shared/work_item_token_input.vue';
 import { addHierarchyChild } from '../../graphql/cache_utils';
 import groupWorkItemTypesQuery from '../../graphql/group_work_item_types.query.graphql';
 import projectWorkItemTypesQuery from '../../graphql/project_work_item_types.query.graphql';
 import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
 import createWorkItemMutation from '../../graphql/create_work_item.mutation.graphql';
+import groupProjectsForLinksWidgetQuery from '../../graphql/group_projects_for_links_widget.query.graphql';
 import {
   FORM_TYPES,
   WORK_ITEMS_TYPE_MAP,
@@ -24,7 +36,9 @@ import {
   I18N_WORK_ITEM_ADD_MULTIPLE_BUTTON_LABEL,
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL,
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP,
+  MAX_FREQUENT_PROJECTS,
   sprintfWorkItem,
+  SEARCH_DEBOUNCE,
 } from '../../constants';
 
 export default {
@@ -36,6 +50,13 @@ export default {
     GlFormInput,
     GlFormCheckbox,
     GlTooltip,
+    GlDropdownDivider,
+    GlDropdownItem,
+    GlDropdownSectionHeader,
+    GlSearchBoxByType,
+    GlDropdown,
+    GlLoadingIcon,
+    ProjectAvatar,
     WorkItemTokenInput,
   },
   inject: ['hasIterationsFeature', 'isGroup'],
@@ -103,13 +124,36 @@ export default {
         return data.workspace?.workItemTypes?.nodes;
       },
     },
+    projects: {
+      query() {
+        return groupProjectsForLinksWidgetQuery;
+      },
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          projectSearch: this.searchKey,
+        };
+      },
+      update(data) {
+        return data.group?.projects?.nodes;
+      },
+      skip() {
+        return !this.isGroup;
+      },
+      debounce: SEARCH_DEBOUNCE,
+    },
   },
   data() {
     return {
       workItemTypes: [],
+      isUsingSearchbar: false,
       workItemsToAdd: [],
       error: null,
       search: '',
+      frequentProjects: [],
+      searchKey: '',
+      selectedProject: null,
+      projects: [],
       childToCreateTitle: null,
       confidential: this.parentConfidential,
     };
@@ -118,13 +162,24 @@ export default {
     workItemInput() {
       let workItemInput = {
         title: this.search?.title || this.search,
-        projectPath: this.fullPath,
         workItemTypeId: this.childWorkItemType,
         hierarchyWidget: {
           parentId: this.issuableGid,
         },
         confidential: this.parentConfidential || this.confidential,
       };
+
+      if (this.selectedProject) {
+        workItemInput = {
+          ...workItemInput,
+          namespacePath: this.selectedProject.fullPath,
+        };
+      } else {
+        workItemInput = {
+          ...workItemInput,
+          projectPath: this.fullPath,
+        };
+      }
 
       if (this.parentMilestoneId) {
         workItemInput = {
@@ -145,6 +200,9 @@ export default {
       }
 
       return workItemInput;
+    },
+    projectsFetchInProgress() {
+      return this.$apollo.queries.projects.loading;
     },
     isCreateForm() {
       return this.formType === FORM_TYPES.create;
@@ -192,11 +250,14 @@ export default {
     parentMilestoneId() {
       return this.parentMilestone?.id;
     },
-    isSubmitButtonDisabled() {
+    canSubmitForm() {
       if (this.isCreateForm) {
-        return this.search.length === 0;
+        if (this.isGroup) {
+          return this.search.length > 0 && this.selectedProject !== null;
+        }
+        return this.search.length > 0;
       }
-      return this.workItemsToAdd.length === 0 || !this.areWorkItemsToAddValid;
+      return this.workItemsToAdd.length > 0 && this.areWorkItemsToAddValid;
     },
     invalidWorkItemsToAdd() {
       return this.parentConfidential
@@ -220,6 +281,21 @@ export default {
           parentWorkItemType: this.parentWorkItemType,
         },
       );
+    },
+    dropdownToggleText() {
+      if (this.selectedProject) {
+        /** When selectedProject is fetched from localStorage
+         * name_with_namespace doesn't exist. Therefore we rely on
+         * namespace directly.
+         * */
+        return this.selectedProject.nameWithNamespace || this.selectedProject.namespace;
+      }
+      return s__('WorkItem|Select a project');
+    },
+  },
+  watch: {
+    searchKey(newValue) {
+      this.setFrequentProjects(newValue);
     },
   },
   methods: {
@@ -260,6 +336,9 @@ export default {
         });
     },
     createChild() {
+      if (!this.canSubmitForm) {
+        return;
+      }
       this.$apollo
         .mutate({
           mutation: createWorkItemMutation,
@@ -291,17 +370,65 @@ export default {
           this.childToCreateTitle = null;
         });
     },
+    handleDropdownShow() {
+      this.searchKey = '';
+      this.setFrequentProjects();
+    },
+    setFrequentProjects(searchTerm) {
+      const { current_username: currentUsername } = gon;
+
+      if (!currentUsername) {
+        this.frequentProjects = [];
+        return;
+      }
+
+      const storageKey = `${currentUsername}/${STORAGE_KEY.projects}`;
+
+      if (!AccessorUtilities.canUseLocalStorage()) {
+        this.frequentProjects = [];
+        return;
+      }
+
+      const storedRawItems = localStorage.getItem(storageKey);
+
+      let storedFrequentProjects = storedRawItems ? JSON.parse(storedRawItems) : [];
+
+      /* Filter for the current group */
+      storedFrequentProjects = storedFrequentProjects.filter((item) => {
+        return Boolean(item.webUrl?.slice(1)?.startsWith(this.fullPath));
+      });
+
+      if (searchTerm) {
+        storedFrequentProjects = fuzzaldrinPlus.filter(storedFrequentProjects, searchTerm, {
+          key: ['namespace'],
+        });
+      }
+
+      this.frequentProjects = getTopFrequentItems(
+        storedFrequentProjects,
+        MAX_FREQUENT_PROJECTS,
+      ).map((item) => {
+        return { ...item, avatar_url: item.avatarUrl, web_url: item.webUrl };
+      });
+    },
+    handleFrequentProjectSelection(selectedProject) {
+      this.selectedProject = this.projects.find((proj) => {
+        return `/${proj.fullPath}` === selectedProject.webUrl;
+      });
+    },
   },
   i18n: {
-    inputLabel: __('Title'),
+    titleInputLabel: __('Title'),
+    projectInputLabel: __('Project'),
     addChildErrorMessage: s__(
       'WorkItem|Something went wrong when trying to add a child. Please try again.',
     ),
     createChildErrorMessage: s__(
       'WorkItem|Something went wrong when trying to create a child. Please try again.',
     ),
-    createPlaceholder: s__('WorkItem|Add a title'),
-    fieldValidationMessage: __('Maximum of 255 characters'),
+    titleInputPlaceholder: s__('WorkItem|Add a title'),
+    projectInputPlaceholder: s__('WorkItem|Select a project'),
+    titleInputValidationMessage: __('Maximum of 255 characters'),
   },
 };
 </script>
@@ -315,20 +442,103 @@ export default {
     <gl-alert v-if="error" variant="danger" class="gl-mb-3" @dismiss="unsetError">
       {{ error }}
     </gl-alert>
-    <gl-form-group
-      v-if="isCreateForm"
-      :label="$options.i18n.inputLabel"
-      :description="$options.i18n.fieldValidationMessage"
-    >
-      <gl-form-input
-        ref="wiTitleInput"
-        v-model="search"
-        :placeholder="$options.i18n.createPlaceholder"
-        maxlength="255"
-        class="gl-mb-3"
-        autofocus
-      />
-    </gl-form-group>
+    <div v-if="isCreateForm" class="gl-flex gl-gap-x-3">
+      <gl-form-group
+        class="gl-w-full"
+        :label="$options.i18n.titleInputLabel"
+        :description="$options.i18n.titleInputValidationMessage"
+      >
+        <gl-form-input
+          ref="wiTitleInput"
+          v-model="search"
+          :placeholder="$options.i18n.titleInputPlaceholder"
+          maxlength="255"
+          class="gl-mb-3"
+          autofocus
+        />
+      </gl-form-group>
+      <gl-form-group
+        v-if="isGroup"
+        class="gl-w-full"
+        :label="$options.i18n.projectInputLabel"
+        :description="$options.i18n.projectValidationMessage"
+      >
+        <gl-dropdown
+          ref="dropdownButton"
+          :text="dropdownToggleText"
+          class="gl-w-full projects-dropdown"
+          menu-class="!gl-w-full !gl-overflow-hidden"
+          toggle-class="gl-flex gl-items-center gl-justify-content-between gl-truncate"
+          @show="handleDropdownShow"
+        >
+          <gl-search-box-by-type
+            ref="searchInputField"
+            v-model="searchKey"
+            class="gl-mx-3 gl-mb-2"
+            :disabled="projectsFetchInProgress && !isUsingSearchbar"
+            @focus="isUsingSearchbar = true"
+            @blur="isUsingSearchbar = false"
+          />
+          <div class="dropdown-contents gl-overflow-auto gl-pb-2">
+            <gl-dropdown-section-header v-if="frequentProjects.length > 0">{{
+              __('Recently used')
+            }}</gl-dropdown-section-header>
+
+            <div v-if="frequentProjects.length > 0" data-testid="frequent-items-content">
+              <gl-dropdown-item
+                v-for="project in frequentProjects"
+                :key="`frequent-${project.id}`"
+                class="gl-w-full select-project-dropdown"
+                @click="() => handleFrequentProjectSelection(project)"
+              >
+                <div class="gl-flex">
+                  <project-avatar
+                    :project-id="project.id"
+                    :project-avatar-url="project.avatar_url"
+                    :project-name="project.name"
+                  />
+                  <span
+                    ><span class="block">{{ project.name }}</span>
+                    <span class="block text-secondary">{{ project.namespace }}</span></span
+                  >
+                </div>
+              </gl-dropdown-item>
+            </div>
+
+            <gl-dropdown-divider v-if="frequentProjects.length > 0" />
+            <template v-if="!projectsFetchInProgress">
+              <span v-if="!projects.length" class="gl-block text-center gl-p-3">{{
+                __('No matches found')
+              }}</span>
+              <gl-dropdown-item
+                v-for="project in projects"
+                :key="project.id"
+                :data-testid="`project-item-${project.id}`"
+                class="gl-w-full select-project-dropdown"
+                @click="selectedProject = project"
+              >
+                <div class="gl-flex">
+                  <project-avatar
+                    :project-id="project.id"
+                    :project-avatar-url="project.avatar_url"
+                    :project-name="project.name"
+                  />
+                  <span
+                    ><span class="block">{{ project.name }}</span>
+                    <span class="block text-secondary">{{ project.namespace.name }}</span></span
+                  >
+                </div>
+              </gl-dropdown-item>
+            </template>
+          </div>
+          <gl-loading-icon
+            v-show="projectsFetchInProgress"
+            class="projects-fetch-loading gl-items-center gl-p-3"
+            size="lg"
+          />
+        </gl-dropdown>
+      </gl-form-group>
+    </div>
     <gl-form-checkbox
       v-if="isCreateForm"
       ref="confidentialityCheckbox"
@@ -368,7 +578,7 @@ export default {
       variant="confirm"
       size="small"
       type="submit"
-      :disabled="isSubmitButtonDisabled"
+      :disabled="!canSubmitForm"
       data-testid="add-child-button"
       class="gl-mr-2"
     >
