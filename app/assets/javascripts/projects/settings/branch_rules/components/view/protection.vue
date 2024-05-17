@@ -43,6 +43,11 @@ export default {
       required: false,
       default: () => [],
     },
+    approvals: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     statusChecks: {
       type: Array,
       required: false,
@@ -70,17 +75,14 @@ export default {
     hasUsers() {
       return Boolean(this.users.length);
     },
-    hasGroups() {
-      return Boolean(this.groups.length);
-    },
     hasStatusChecks() {
       return Boolean(this.statusChecks.length);
     },
-    showDivider() {
+    showGroupsDivider() {
       return this.hasRoles || this.hasUsers;
     },
     showEmptyState() {
-      return !this.hasRoles && !this.hasUsers && !this.hasGroups && !this.hasStatusChecks;
+      return !this.hasRoles && !this.hasUsers && !this.hasStatusChecks;
     },
     showHelpText() {
       return Boolean(this.helpText.length);
@@ -121,16 +123,26 @@ export default {
     <protection-row
       v-if="users.length"
       :show-divider="hasRoles"
-      :title="$options.i18n.usersTitle"
       :users="users"
+      :title="$options.i18n.usersTitle"
     />
 
     <!-- Groups -->
     <protection-row
       v-if="groups.length"
-      :show-divider="showDivider"
+      :show-divider="showGroupsDivider"
       :title="$options.i18n.groupsTitle"
       :access-levels="groups"
+    />
+
+    <!-- Approvals -->
+    <protection-row
+      v-for="(approval, index) in approvals"
+      :key="approval.name"
+      :show-divider="index !== 0"
+      :title="approval.name"
+      :users="approval.eligibleApprovers.nodes"
+      :approvals-required="approval.approvalsRequired"
     />
 
     <!-- Status checks -->

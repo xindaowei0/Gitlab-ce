@@ -152,6 +152,11 @@ msgid_plural "%d additional users"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d approval required"
+msgid_plural "%d approvals required"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d approver"
 msgid_plural "%d approvers"
 msgstr[0] ""
@@ -3624,9 +3629,6 @@ msgstr ""
 msgid "AdminSettings|Allow runner registration token"
 msgstr ""
 
-msgid "AdminSettings|Allow users to make their profiles private"
-msgstr ""
-
 msgid "AdminSettings|Auto DevOps domain"
 msgstr ""
 
@@ -3798,9 +3800,6 @@ msgstr ""
 msgid "AdminSettings|Limit the amount of namespace and project data to index"
 msgstr ""
 
-msgid "AdminSettings|Make new users' profiles private by default"
-msgstr ""
-
 msgid "AdminSettings|Maximum downstream pipeline trigger rate"
 msgstr ""
 
@@ -3933,9 +3932,6 @@ msgstr ""
 msgid "AdminSettings|Set visibility of project contents and configure Git access protocols."
 msgstr ""
 
-msgid "AdminSettings|Setting locked"
-msgstr ""
-
 msgid "AdminSettings|Setting must be greater than 0."
 msgstr ""
 
@@ -3964,9 +3960,6 @@ msgid "AdminSettings|The maximum number of downstream pipelines that can be trig
 msgstr ""
 
 msgid "AdminSettings|The maximum number of included files per pipeline."
-msgstr ""
-
-msgid "AdminSettings|The option to make profiles private has been disabled. Profiles are required to be public in this instance, and cannot be set to private by default. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "AdminSettings|The selected level must be different from the selected default group and project visibility."
@@ -13685,9 +13678,6 @@ msgstr ""
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
-msgid "Configure settings for exact code search."
-msgstr ""
-
 msgid "Configure specific limits for Files API requests that supersede the general user and IP rate limits."
 msgstr ""
 
@@ -13977,9 +13967,6 @@ msgstr ""
 msgid "ContainerRegistry|Copy push command"
 msgstr ""
 
-msgid "ContainerRegistry|Could not load signature details."
-msgstr ""
-
 msgid "ContainerRegistry|Created %{time}"
 msgstr ""
 
@@ -14136,9 +14123,6 @@ msgid "ContainerRegistry|Set up cleanup"
 msgstr ""
 
 msgid "ContainerRegistry|Show full path"
-msgstr ""
-
-msgid "ContainerRegistry|Signature details"
 msgstr ""
 
 msgid "ContainerRegistry|Signature digest: %{digest}"
@@ -20433,9 +20417,6 @@ msgstr ""
 msgid "Epic summary"
 msgstr ""
 
-msgid "Epic swimlanes"
-msgstr ""
-
 msgid "Epic title"
 msgstr ""
 
@@ -21128,9 +21109,6 @@ msgstr ""
 msgid "Evidence collection"
 msgstr ""
 
-msgid "Exact code search"
-msgstr ""
-
 msgid "Exactly one of %{attributes} is required"
 msgstr ""
 
@@ -21569,6 +21547,9 @@ msgstr ""
 msgid "Failed to delete custom emoji. Please try again."
 msgstr ""
 
+msgid "Failed to delete model"
+msgstr ""
+
 msgid "Failed to deploy to"
 msgstr ""
 
@@ -21617,7 +21598,7 @@ msgstr ""
 msgid "Failed to load branches. Please try again."
 msgstr ""
 
-msgid "Failed to load data."
+msgid "Failed to load deploy keys."
 msgstr ""
 
 msgid "Failed to load error details from Sentry."
@@ -21627,6 +21608,9 @@ msgid "Failed to load errors from Sentry."
 msgstr ""
 
 msgid "Failed to load group activity metrics. Please try again."
+msgstr ""
+
+msgid "Failed to load groups, users and deploy keys."
 msgstr ""
 
 msgid "Failed to load groups."
@@ -27980,10 +27964,10 @@ msgstr ""
 msgid "Invite members"
 msgstr ""
 
-msgid "InviteEmail|%{inviter} invited you to join the %{project_or_group_name} %{project_or_group} with the following role: %{role}."
+msgid "InviteEmail|%{inviter} invited you to join the %{project_or_group_name} %{project_or_group} as a %{role}"
 msgstr ""
 
-msgid "InviteEmail|%{inviter} invited you to join the %{strong_start}%{project_or_group_name}%{strong_end}%{br_tag}%{project_or_group} with the following role: %{role}.%{br_tag}This is a %{role_type} role."
+msgid "InviteEmail|%{inviter} invited you to join the %{strong_start}%{project_or_group_name}%{strong_end}%{br_tag}%{project_or_group} as a %{role}"
 msgstr ""
 
 msgid "InviteEmail|%{project_or_group} details"
@@ -28007,10 +27991,10 @@ msgstr ""
 msgid "InviteEmail|What's it about?"
 msgstr ""
 
-msgid "InviteEmail|You are invited to join the %{strong_start}%{project_or_group_name}%{strong_end}%{br_tag}%{project_or_group} with the following role: %{role}.%{br_tag}This is a %{role_type} role."
+msgid "InviteEmail|You are invited to join the %{strong_start}%{project_or_group_name}%{strong_end}%{br_tag}%{project_or_group} as a %{role}"
 msgstr ""
 
-msgid "InviteEmail|You have been invited to join the %{project_or_group_name} %{project_or_group} with the following role: %{role}."
+msgid "InviteEmail|You have been invited to join the %{project_or_group_name} %{project_or_group} as a %{role}"
 msgstr ""
 
 msgid "InviteMembersBanner|Collaborate with your team"
@@ -31022,6 +31006,9 @@ msgstr ""
 msgid "Make everyone on your team more productive regardless of their location. GitLab Geo creates read-only mirrors of your GitLab instance so you can reduce the time it takes to clone and fetch large repos."
 msgstr ""
 
+msgid "Make new users' profiles private by default"
+msgstr ""
+
 msgid "Make sure you choose a strong, unique password."
 msgstr ""
 
@@ -33121,6 +33108,9 @@ msgstr ""
 msgid "Modal|Close"
 msgstr ""
 
+msgid "Model deleted but failed to remove associated packages"
+msgstr ""
+
 msgid "Model experiments"
 msgstr ""
 
@@ -33128,6 +33118,9 @@ msgid "Model registry"
 msgstr ""
 
 msgid "Model version not found"
+msgstr ""
+
+msgid "Model was successfully deleted"
 msgstr ""
 
 msgid "ModelRegistry|Model registry"
@@ -39173,7 +39166,7 @@ msgstr ""
 msgid "ProductAnalytics|3. Initiate the tracking"
 msgstr ""
 
-msgid "ProductAnalytics|A deployed instance of the %{linkStart}helm-charts%{linkEnd} project."
+msgid "ProductAnalytics|A deployed instance of the analytics-stack project."
 msgstr ""
 
 msgid "ProductAnalytics|Add another dimension"
@@ -45432,10 +45425,7 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{labelStart}File path:%{labelEnd} %{filePath}"
 msgstr ""
 
-msgid "ScanExecutionPolicy|%{overrideSelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
-msgstr ""
-
-msgid "ScanExecutionPolicy|%{overrideSelector}the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
+msgid "ScanExecutionPolicy|%{overrideSelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector} And run with reference (Optional) %{refSelector}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|%{period} %{days} around %{time} %{timezoneLabel} %{timezone}"
@@ -45478,9 +45468,6 @@ msgid "ScanExecutionPolicy|DAST scan profiles"
 msgstr ""
 
 msgid "ScanExecutionPolicy|DAST site profiles"
-msgstr ""
-
-msgid "ScanExecutionPolicy|File reference (Optional) %{refSelector}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|If there are any conflicting variables with the local pipeline configuration (Ex, gitlab-ci.yml) then variables defined here will take precedence. %{linkStart}Learn more%{linkEnd}."
@@ -45561,10 +45548,7 @@ msgstr ""
 msgid "ScanExecutionPolicy|Select timezone"
 msgstr ""
 
-msgid "ScanExecutionPolicy|The content of this pipeline execution YAML file is injected into the .gitlab-ci.yml file of the target project. All GitLab CI/CD features are supported."
-msgstr ""
-
-msgid "ScanExecutionPolicy|The content of this pipeline execution YAML file overrides the .gitlab-ci.yml file of the target project. All GitLab CI/CD features are supported."
+msgid "ScanExecutionPolicy|The content of this pipeline execution YAML file is included in the .gitlab-ci.yml file of the target project. All GitLab CI/CD features are supported."
 msgstr ""
 
 msgid "ScanExecutionPolicy|The file at that project, ref, and path doesn't exist"
@@ -53136,12 +53120,6 @@ msgstr ""
 msgid "This is a \"Ghost User\", created to hold all issues authored by users that have since been deleted. This user cannot be removed."
 msgstr ""
 
-msgid "This is a %{role_type} role."
-msgstr ""
-
-msgid "This is a %{role_type}."
-msgstr ""
-
 msgid "This is a Jira user."
 msgstr ""
 
@@ -55563,6 +55541,9 @@ msgstr ""
 msgid "Update appearance settings"
 msgstr ""
 
+msgid "Update approval rule"
+msgstr ""
+
 msgid "Update approvers"
 msgstr ""
 
@@ -57180,9 +57161,6 @@ msgid "View on %{url}"
 msgstr ""
 
 msgid "View open merge request"
-msgstr ""
-
-msgid "View options"
 msgstr ""
 
 msgid "View page @ "
@@ -59820,7 +59798,16 @@ msgstr ""
 msgid "You have been added to ticket #%{issue_iid}."
 msgstr ""
 
-msgid "You have been granted access to the %{source_name} %{source_type} with the following role: %{role_name}."
+msgid "You have been granted %{access_level} access to the %{source_link} %{source_type}."
+msgstr ""
+
+msgid "You have been granted %{access_level} access to the %{source_name} %{source_type}."
+msgstr ""
+
+msgid "You have been granted %{member_human_access} access to group %{name}."
+msgstr ""
+
+msgid "You have been granted %{member_human_access} access to project %{name}."
 msgstr ""
 
 msgid "You have been invited by %{link_to_inviter} to join %{source_name} %{strong_open}%{link_to_source}%{strong_close} as %{role}"

@@ -59,7 +59,7 @@ You can use the [project access tokens API](../api/project_access_tokens.md) to
 programmatically take action, such as
 [rotating a project access token](../api/project_access_tokens.md#rotate-a-project-access-token).
 
-Project maintainers receive an email when project access tokens are 7 days or less from expiration.
+Project owners and maintainers receive an email when project access tokens are 7 days or less from expiration.
 
 ## Group access tokens
 
@@ -383,7 +383,11 @@ expires_at_date = "2024-05-22"
 
 PersonalAccessToken.project_access_token.where(expires_at: expires_at_date).find_each do |token|
   token.user.members.each do |member|
-    type = member.is_a?(GroupMember) ? 'Group' : 'Project'
+    type = if member.is_a?(GroupMember)
+      'Group'
+    elsif member.is_a?(ProjectMember)
+      'Project'
+    end
 
     puts "Expired #{type} access token in #{type} ID #{member.source_id}, Token ID: #{token.id}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
   end
@@ -407,14 +411,14 @@ the exact date your instance was upgraded to GitLab 16.0. To use it:
 
 1. In your terminal window, connect to your instance.
 1. Copy this entire script, and save it as a file on your instance:
-   - Name it `expired_tokens_date_range.rb`.
+   - Name it `expired_tokens.rb`.
    - If desired, change the `date_range` to a different range.
    - The file must be accessible to `git:git`.
-1. Run this command, changing `/path/to/expired_tokens_date_range.rb`
-   to the _full_ path to your `expired_tokens_date_range.rb` file:
+1. Run this command, changing `/path/to/expired_tokens.rb`
+   to the _full_ path to your `expired_tokens.rb` file:
 
    ```shell
-   sudo gitlab-rails runner /path/to/expired_tokens_date_range.rb
+   sudo gitlab-rails runner /path/to/expired_tokens.rb
    ```
 
 For more information, see the [Rails Runner troubleshooting section](../administration/operations/rails_console.md#troubleshooting).
