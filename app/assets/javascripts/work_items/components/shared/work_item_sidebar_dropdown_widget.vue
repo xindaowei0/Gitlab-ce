@@ -208,7 +208,6 @@ export default {
       <gl-collapsible-listbox
         :id="inputId"
         ref="listbox"
-        class="gl-w-full!"
         :multiple="multiSelect"
         :searchable="searchable"
         start-opened
@@ -219,11 +218,13 @@ export default {
         :header-text="headerText"
         :toggle-text="toggleText"
         :no-results-text="$options.i18n.noMatchingResults"
+        positioning-strategy="fixed"
         :items="listItems"
         :selected="localSelectedItem"
         :reset-button-label="resetButton"
         :infinite-scroll-loading="infiniteScrollLoading"
         toggle-class="work-item-sidebar-dropdown-toggle"
+        :dropdown-offset="5"
         @reset="unassignValue"
         @search="debouncedSearchKeyUpdate"
         @select="handleItemClick"
