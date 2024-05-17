@@ -107,6 +107,10 @@ module.exports = {
       9: '.9',
       10: '1',
     },
+    // TODO: Backport to GitLab UI.
+    lineHeight: {
+      reset: 'inherit',
+    },
     // These extends probably should be moved to GitLab UI:
     extend: {
       borderWidth: {
