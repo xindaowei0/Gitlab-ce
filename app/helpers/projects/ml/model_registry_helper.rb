@@ -40,7 +40,8 @@ module Projects
           model_version_id: model_version.id,
           model_name: model_version.name,
           version_name: model_version.version,
-          can_write_model_registry: can_write_model_registry?(user, project)
+          can_write_model_registry: can_write_model_registry?(user, project),
+          model_path: project_ml_model_path(project, model_version.model)
         }
 
         to_json(data)

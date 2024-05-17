@@ -21617,7 +21617,7 @@ msgstr ""
 msgid "Failed to load branches. Please try again."
 msgstr ""
 
-msgid "Failed to load data."
+msgid "Failed to load deploy keys."
 msgstr ""
 
 msgid "Failed to load error details from Sentry."
@@ -21627,6 +21627,9 @@ msgid "Failed to load errors from Sentry."
 msgstr ""
 
 msgid "Failed to load group activity metrics. Please try again."
+msgstr ""
+
+msgid "Failed to load groups, users and deploy keys."
 msgstr ""
 
 msgid "Failed to load groups."
@@ -30966,6 +30969,24 @@ msgid "MD5"
 msgstr ""
 
 msgid "MLExperimentTracking|Delete experiment?"
+msgstr ""
+
+msgid "MLOps|Are you sure you want to delete model version %{versionName}?"
+msgstr ""
+
+msgid "MLOps|Delete model version"
+msgstr ""
+
+msgid "MLOps|Delete model version?"
+msgstr ""
+
+msgid "MLOps|Deleting this model version will delete the associated artifacts."
+msgstr ""
+
+msgid "MLOps|Model version %{versionName} deleted successfully"
+msgstr ""
+
+msgid "MLOps|Something went wrong while trying to delete the model version. Please try again later."
 msgstr ""
 
 msgid "MRApprovals|Approvals"
