@@ -3,8 +3,11 @@ import { GlDisclosureDropdownItem, GlModal } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
+import { visitUrl } from '~/lib/utils/url_utility';
 
-const showToast = jest.fn();
+jest.mock('~/lib/utils/url_utility', () => ({
+  visitUrl: jest.fn(),
+}));
 
 describe('CreateWorkItemModal', () => {
   let wrapper;
@@ -14,29 +17,27 @@ describe('CreateWorkItemModal', () => {
   const findModal = () => wrapper.findComponent(GlModal);
   const findForm = () => wrapper.findComponent(CreateWorkItem);
 
-  const createComponent = (propsData = {}) => {
+  const createComponent = ({ workItemType, asDropdownItem = false } = {}) => {
     wrapper = shallowMount(CreateWorkItemModal, {
-      propsData,
-      mocks: {
-        $toast: {
-          show: showToast,
-        },
+      propsData: {
+        workItemType,
+        asDropdownItem,
       },
     });
   };
 
-  it('passes workItemTypeName to CreateWorkItem', () => {
-    createComponent({ workItemTypeName: 'issue' });
+  it('passes workItemType to CreateWorkItem', () => {
+    createComponent({ workItemType: 'issue' });
 
-    expect(findForm().props('workItemTypeName')).toBe('issue');
+    expect(findForm().props('workItemType')).toBe('issue');
   });
 
-  it('shows toast on workItemCreated', () => {
+  it('calls visitUrl on workItemCreated', () => {
     createComponent();
 
     findForm().vm.$emit('workItemCreated', { webUrl: '/' });
 
-    expect(showToast).toHaveBeenCalledWith('Item created', expect.any(Object));
+    expect(visitUrl).toHaveBeenCalledWith('/');
   });
 
   describe('default trigger', () => {

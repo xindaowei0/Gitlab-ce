@@ -9,9 +9,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
-> - [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Use inputs to increase the flexibility of CI/CD configuration files that are designed
 to be reused.
@@ -159,8 +159,6 @@ test_job:
 
 #### Array type
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407176) in GitLab 16.11.
-
 The content of the items in an array type can be any valid YAML map, sequence, or scalar. More complex YAML features
 like [`!reference`](yaml_optimization.md#reference-tags) cannot be used.
 
@@ -295,31 +293,6 @@ spec:
   script: ./lint --$[[ inputs.linter ]] --path=$[[ inputs.lint-path ]]
 ```
 
-### Reuse configuration in `inputs`
-
-To reuse configuration with `inputs`, you can use [YAML anchors](yaml_optimization.md#anchors).
-
-For example, to reuse the same `rules` configuration with multiple components that support
-`rules` arrays in the inputs:
-
-```yaml
-.my-job-rules: &my-job-rules
-  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
-include:
-  - component: gitlab.com/project/path/component1@main
-    inputs:
-      job-rules: *my-job-rules
-  - component: gitlab.com/project/path/component2@main
-    inputs:
-      job-rules: *my-job-rules
-```
-
-You cannot use [`!reference` tags](yaml_optimization.md#reference-tags) in inputs,
-but [issue 424481](https://gitlab.com/gitlab-org/gitlab/-/issues/424481) proposes adding
-this functionality.
-
 ## Specify functions to manipulate input values
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
@@ -447,7 +420,7 @@ spec:
 $[[ inputs.environment | expand_vars ]] job:
   script: echo
   rules:
-    - if: '"$[[ inputs.environment | expand_vars ]]" == "production"'
+    - if: '"$[[ inputs.environment1 | expand_vars ]]" == "production"'
 ```
 
 In this example, quoting the input block and also the entire variable expression

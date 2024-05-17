@@ -111,10 +111,10 @@ Monitored events: i_code_review_user_create_mr
 +-----------------------------------------------------------------------------+------------------------------+-----------------------+---------------+---------------+
 | Key Path                                                                    | Monitored Events             | Instrumentation Class | Initial Value | Current Value |
 +-----------------------------------------------------------------------------+------------------------------+-----------------------+---------------+---------------+
-| counts_monthly.aggregated_metrics.code_review_category_monthly_active_users | i_code_review_user_create_mr | RedisHLLMetric        | 13            | 14            |
-| counts_monthly.aggregated_metrics.code_review_group_monthly_active_users    | i_code_review_user_create_mr | RedisHLLMetric        | 13            | 14            |
-| counts_weekly.aggregated_metrics.code_review_category_monthly_active_users  | i_code_review_user_create_mr | RedisHLLMetric        | 0             | 1             |
-| counts_weekly.aggregated_metrics.code_review_group_monthly_active_users     | i_code_review_user_create_mr | RedisHLLMetric        | 0             | 1             |
+| counts_monthly.aggregated_metrics.code_review_category_monthly_active_users | i_code_review_user_create_mr | AggregatedMetric      | 13            | 14            |
+| counts_monthly.aggregated_metrics.code_review_group_monthly_active_users    | i_code_review_user_create_mr | AggregatedMetric      | 13            | 14            |
+| counts_weekly.aggregated_metrics.code_review_category_monthly_active_users  | i_code_review_user_create_mr | AggregatedMetric      | 0             | 1             |
+| counts_weekly.aggregated_metrics.code_review_group_monthly_active_users     | i_code_review_user_create_mr | AggregatedMetric      | 0             | 1             |
 | redis_hll_counters.code_review.i_code_review_user_create_mr_monthly         | i_code_review_user_create_mr | RedisHLLMetric        | 8             | 9             |
 | redis_hll_counters.code_review.i_code_review_user_create_mr_weekly          | i_code_review_user_create_mr | RedisHLLMetric        | 0             | 1             |
 +-----------------------------------------------------------------------------+------------------------------+-----------------------+---------------+---------------+
@@ -125,25 +125,6 @@ Monitored events: i_code_review_user_create_mr
 +------------------------------+--------------------------+---------+--------------+------------+---------+
 | i_code_review_user_create_mr | 2023-10-11T10:17:15.504Z | 29      | 93           |            | default |
 +------------------------------+--------------------------+---------+--------------+------------+---------+
-```
-
-## Manually check the relevant metric values in GDK
-
-As a quick test of whether an event is getting triggered & metric is updated, you can check the latest values in the rails console.
-Make sure to load the helpers below so that the most recent events & records are included in the output.
-
-To view the entire service ping payload:
-
-```ruby
-require_relative 'spec/support/helpers/service_ping_helpers.rb'
-ServicePingHelpers.get_current_service_ping_payload
-```
-
-To view the current value for a specific metric:
-
-```ruby
-require_relative 'spec/support/helpers/service_ping_helpers.rb'
-ServicePingHelpers.get_current_usage_metric_value(key_path)
 ```
 
 ## Snowplow Analytics Debugger Chrome Extension

@@ -136,7 +136,7 @@ class Projects::JobsController < Projects::ApplicationController
   def raw
     if @build.trace.archived?
       workhorse_set_content_type!
-      send_upload(@build.job_artifacts_trace.file, send_params: raw_send_params, redirect_params: raw_redirect_params, proxy: params[:proxy])
+      send_upload(@build.job_artifacts_trace.file, send_params: raw_send_params, redirect_params: raw_redirect_params)
     else
       @build.trace.read do |stream|
         if stream.file?
@@ -188,27 +188,27 @@ class Projects::JobsController < Projects::ApplicationController
   attr_reader :build
 
   def authorize_read_build_report_results!
-    access_denied! unless can?(current_user, :read_build_report_results, build)
+    return access_denied! unless can?(current_user, :read_build_report_results, build)
   end
 
   def authorize_update_build!
-    access_denied! unless can?(current_user, :update_build, @build)
+    return access_denied! unless can?(current_user, :update_build, @build)
   end
 
   def authorize_cancel_build!
-    access_denied! unless can?(current_user, :cancel_build, @build)
+    return access_denied! unless can?(current_user, :cancel_build, @build)
   end
 
   def authorize_erase_build!
-    access_denied! unless can?(current_user, :erase_build, @build)
+    return access_denied! unless can?(current_user, :erase_build, @build)
   end
 
   def authorize_use_build_terminal!
-    access_denied! unless can?(current_user, :create_build_terminal, @build)
+    return access_denied! unless can?(current_user, :create_build_terminal, @build)
   end
 
   def authorize_create_proxy_build!
-    access_denied! unless can?(current_user, :create_build_service_proxy, @build)
+    return access_denied! unless can?(current_user, :create_build_service_proxy, @build)
   end
 
   def verify_api_request!

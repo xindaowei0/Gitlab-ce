@@ -35,8 +35,8 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10368) in GitLab 16.0 as an [experiment](../../../policy/experiment-beta-support.md#experiment) on GitLab.com.
-> - Promoted to [beta](../../../policy/experiment-beta-support.md#beta) status in GitLab 16.2.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10368) in GitLab 16.0 as an [Experiment](../../../policy/experiment-beta-support.md#experiment) on GitLab.com.
+> - Promoted to [Beta](../../../policy/experiment-beta-support.md#beta) status in GitLab 16.2.
 
 GitLab can help you with a vulnerability by using a large language model to:
 
@@ -93,7 +93,7 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10779) in GitLab 16.7 as an [experiment](../../../policy/experiment-beta-support.md#experiment) on GitLab.com.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10779) in GitLab 16.7 as an [Experiment](../../../policy/experiment-beta-support.md#experiment) on GitLab.com.
 
 Use GitLab Duo Vulnerability resolution to automatically create a merge request that
 resolves the vulnerability.
@@ -235,8 +235,8 @@ Be aware of the following conditions between a vulnerability and a linked GitLab
 
 Prerequisites:
 
-- Ensure the Jira issue integration is [configured](../../../integration/jira/configure.md#configure-the-integration)
-  and the **Create Jira issues for vulnerabilities** checkbox is selected.
+- Ensure the Jira issue integration is [configured](../../../integration/jira/configure.md#configure-the-integration) and the
+  **View Jira issues** and **Create Jira issues for vulnerabilities** checkboxes are selected.
 
 To link a vulnerability to existing Jira issues, add the following line to the Jira issue's description:
 
@@ -259,13 +259,8 @@ Be aware of the following conditions between a vulnerability and a linked Jira i
 
 ## Resolve a vulnerability
 
-For some vulnerabilities a solution is already known but needs to be implemented manually. The
-**Solution** field in the Vulnerability page is provided by the security scanning tool that
-reported the security finding, or entered during the [manual creation of a vulnerability](../vulnerability_report/index.md#manually-add-a-vulnerability).
-The GitLab tools utilize information from the [GitLab Advisory Database](../gitlab_advisory_database/index.md).
-
-Additionally, some tools may include a software patch to apply the suggested solution. In those instances,
-a vulnerability's page includes a **Resolve with merge request** option.
+For some vulnerabilities a solution is already known. In those instances, a vulnerability's page
+includes a **Resolve with merge request** option.
 
 The following scanners are supported by this feature:
 

@@ -38,22 +38,6 @@ RSpec.shared_examples 'graphql issue list request spec' do
       end
     end
 
-    context 'when filtering by milestone' do
-      context 'when both negated milestone_id and milestone_wildcard_id filters are provided' do
-        let(:issue_filter_params) do
-          { not: { milestone_title: 'some_milestone', milestone_wildcard_id: :STARTED } }
-        end
-
-        it 'returns a mutually exclusive param error' do
-          post_query
-
-          expect_graphql_errors_to_include(
-            'only one of [milestoneTitle, milestoneWildcardId] arguments is allowed at the same time.'
-          )
-        end
-      end
-    end
-
     context 'when filtering by assignees' do
       context 'when both assignee_username filters are provided' do
         let(:issue_filter_params) do
@@ -150,6 +134,20 @@ RSpec.shared_examples 'graphql issue list request spec' do
           post_query
 
           expect_graphql_errors_to_be_empty
+        end
+      end
+
+      context 'when feature flag is disabled' do
+        let(:issue_filter_params) { { or: { assignee_usernames: [current_user.username] } } }
+
+        it 'returns an error' do
+          stub_feature_flags(or_issuable_queries: false)
+
+          post_query
+
+          expect_graphql_errors_to_include(
+            "'or' arguments are only allowed when the `or_issuable_queries` feature flag is enabled."
+          )
         end
       end
     end

@@ -140,8 +140,6 @@ In this example:
 **Additional details**:
 
 - Control inheritance of default keywords in jobs with [`inherit:default`](#inheritdefault).
-- Global defaults are not passed to [downstream pipelines](../pipelines/downstream_pipelines.md),
-  which run independently of the upstream pipeline that triggered the downstream pipeline.
 
 ### `include`
 
@@ -390,7 +388,7 @@ include:
 
 #### `include:inputs`
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Use `include:inputs` to set the values for input parameters when the included configuration
 uses [`spec:inputs`](#specinputs) and is added to the pipeline.
@@ -802,7 +800,7 @@ with `---`.
 
 ### `spec`
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Add a `spec` section to the header of a YAML file to configure the behavior of a pipeline
 when a configuration is added to the pipeline with the `include` keyword.
@@ -852,7 +850,7 @@ scan-website:
 
 ##### `spec:inputs:default`
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Inputs are mandatory when included, unless you set a default value with `spec:inputs:default`.
 
@@ -1015,7 +1013,7 @@ spec:
     available:
       type: boolean
     array_input:
-      type: array
+      type: array  
 ---
 
 # The pipeline configuration would follow...
@@ -2385,7 +2383,7 @@ for inclusion in URLs. If the `deploy as review app` job runs in a branch named
 `pow`, this environment would be accessible with a URL like `https://review-pow.example.com/`.
 
 The common use case is to create dynamic environments for branches and use them
-as review apps. You can see an example that uses review apps at
+as Review Apps. You can see an example that uses Review Apps at
 <https://gitlab.com/gitlab-examples/review-apps-nginx/>.
 
 ### `extends`
@@ -2507,12 +2505,12 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/experiment-beta-support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [Beta](../../policy/experiment-beta-support.md).
 
 FLAG:
 On GitLab.com, this feature is available for a subset of users. On GitLab Dedicated, this feature is not available.
 
-This feature is in [beta](../../policy/experiment-beta-support.md).
+This feature is in [Beta](../../policy/experiment-beta-support.md).
 
 Use `identity` to authenticate with third party services using identity federation.
 
@@ -3419,7 +3417,7 @@ DETAILS:
 **Offering:** Self-managed
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../policy/experiment-beta-support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [Experiment](../../policy/experiment-beta-support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
 
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available,
@@ -3430,7 +3428,11 @@ Use `pages.path_prefix` to configure a path prefix for [multiple deployments](..
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
-**Possible inputs**: A string, a [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file), or a combination of both. The given value is converted to lowercase, shortened to 63 bytes, and everything except alphanumeric characters is replaced with a hyphen. Leading and trailing hyphens are not permitted.
+**Possible inputs**:
+
+- A string with valid [URL characters](https://www.ietf.org/rfc/rfc1738.txt).
+- [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+- A combination of both.
 
 **Example of `pages.path_prefix`**:
 
@@ -4250,8 +4252,6 @@ job:
   globs always match. In other words, the `exists` rule always assumes a match in
   projects with more than 10,000 files, or if there are fewer than 10,000 files but
   the `exists` rules are checked more than 10,000 times.
-  - If there are multiple patterned globs, the limit is 10,000 divided by the number
-    of globs. For example, a rule with 4 patterned globs has file limit of 2500.
 - A maximum of 50 patterns or file paths can be defined per `rules:exists` section.
 - `exists` resolves to `true` if any of the listed files are found (an `OR` operation).
 
@@ -4266,7 +4266,11 @@ job:
 ##### `rules:exists:paths`
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386040) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/386040) in GitLab 17.0. Feature flag `ci_support_rules_exists_paths_and_project` removed.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
 
 `rules:exists:paths` is the same as using [`rules:exists`](#rulesexists) without
 any subkeys. All additional details are the same.
@@ -4301,7 +4305,11 @@ In this example, both jobs have the same behavior.
 ##### `rules:exists:project`
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386040) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/386040) in GitLab 17.0. Feature flag `ci_support_rules_exists_paths_and_project` removed.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `ci_support_rules_exists_paths_and_project`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
 
 Use `rules:exists:project` to specify the location in which to search for the files
 listed under [`rules:exists:paths`](#rulesexistspaths). Must be used with `rules:exists:paths`.
@@ -4438,18 +4446,18 @@ build-prod:
 
 tests:
   stage: test
+  needs: ['build-dev']
   rules:
-    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
-      needs: ['build-dev']
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
       needs: ['build-prod']
-  script: echo "Running dev specs by default, or prod specs when default branch..."
+    - when: on_success # Run the job in other cases
+  script: echo "Running tests for dev by default, or prod when default branch..."
 ```
 
 In this example:
 
-- If the pipeline runs on a branch that is not the default branch, and therefore the rule matches the first condition, the `specs` job needs the `build-dev` job.
-- If the pipeline runs on the default branch, and therefore the rule matches the second condition, the `specs` job needs the `build-prod` job.
+- If the pipeline runs on a branch that is not the default branch, the `tests` job needs the `build-dev` job (default behavior).
+- If the pipeline runs on the default branch, and therefore the rule matches the condition, the `tests` job needs the `build-prod` job instead.
 
 **Additional details**:
 
@@ -5103,11 +5111,10 @@ trigger-multi-project-pipeline:
   for more details.
 - You cannot [manually specify CI/CD variables](../jobs/index.md#specifying-variables-when-running-manual-jobs)
   before running a manual trigger job.
-- [CI/CD variables](#variables) defined in a top-level `variables` section (globally) or in the trigger job are forwarded
-  to the downstream pipeline as [trigger variables](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
-- [Pipeline variables](../variables/index.md#cicd-variable-precedence) are not passed
-  to downstream pipelines by default. Use [trigger:forward](#triggerforward) to forward
-  these variables to downstream pipelines.
+- [Manual pipeline variables](../variables/index.md#override-a-defined-cicd-variable)
+  and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
+  are not passed to downstream pipelines by default. Use [trigger:forward](#triggerforward)
+  to forward these variables to downstream pipelines.
 - [Job-level persisted variables](../variables/where_variables_can_be_used.md#persisted-variables)
   are not available in trigger jobs.
 - Environment variables [defined in the runner's `config.toml`](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-runners-section) are not available to trigger jobs and are not passed to downstream pipelines.
@@ -5229,15 +5236,12 @@ Use `trigger:forward` to specify what to forward to the downstream pipeline. You
 what is forwarded to both [parent-child pipelines](../pipelines/downstream_pipelines.md#parent-child-pipelines)
 and [multi-project pipelines](../pipelines/downstream_pipelines.md#multi-project-pipelines).
 
-Forwarded variables do not get forwarded again in nested downstream pipelines by default,
-unless the nested downstream trigger job also uses `trigger:forward`.
-
 **Possible inputs**:
 
 - `yaml_variables`: `true` (default), or `false`. When `true`, variables defined
   in the trigger job are passed to downstream pipelines.
-- `pipeline_variables`: `true` or `false` (default). When `true`, [pipeline variables](../variables/index.md#cicd-variable-precedence)
-  are passed to the downstream pipeline.
+- `pipeline_variables`: `true` or `false` (default). When `true`, [manual pipeline variables](../variables/index.md#override-a-defined-cicd-variable) and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
+  are passed to downstream pipelines.
 
 **Example of `trigger:forward`**:
 
@@ -5276,9 +5280,10 @@ child3:
 
 **Additional details**:
 
-- CI/CD variables forwarded to downstream pipelines with `trigger:forward` are [pipeline variables](../variables/index.md#cicd-variable-precedence),
-  which have high precedence. If a variable with the same name is defined in the downstream pipeline,
-  that variable is usually overwritten by the forwarded variable.
+- CI/CD variables forwarded to downstream pipelines with `trigger:forward` have the
+  [highest precedence](../variables/index.md#cicd-variable-precedence). If a variable
+  with the same name is defined in the downstream pipeline, that variable is overwritten
+  by the forwarded variable.
 
 ### `variables`
 

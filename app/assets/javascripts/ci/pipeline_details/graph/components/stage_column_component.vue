@@ -69,6 +69,7 @@ export default {
   jobClasses: [
     'gl-p-3',
     'gl-border-0',
+    'gl-bg-transparent',
     'gl-rounded-base',
     'gl-hover-bg-gray-50',
     'gl-focus-bg-gray-50',
@@ -129,9 +130,9 @@ export default {
     <template #stages>
       <div
         data-testid="stage-column-title"
-        class="stage-column-title gl-display-flex gl-justify-content-space-between gl-relative gl-font-weight-bold gl-pipeline-job-width gl-text-truncate gl-line-height-36 gl-pl-4 -gl-mb-2"
+        class="stage-column-title gl-display-flex gl-justify-content-space-between gl-relative gl-font-weight-bold gl-pipeline-job-width gl-text-truncate gl-line-height-36 gl-pl-4 gl-mb-n2"
       >
-        <span :title="name" class="gl-text-truncate gl-pr-3 gl-w-17/20">
+        <span :title="name" class="gl-text-truncate gl-pr-3 gl-w-85p">
           {{ name }}
         </span>
         <action-component
@@ -168,6 +169,7 @@ export default {
             { 'gl-opacity-3': isFadedOut(group.name) },
             'gl-transition-duration-slow gl-transition-timing-function-ease',
           ]"
+          data-testid="job-item-container"
           @pipelineActionRequestComplete="$emit('refreshPipelineGraph')"
           @setSkipRetryModal="$emit('setSkipRetryModal')"
         />

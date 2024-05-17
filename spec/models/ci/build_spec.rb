@@ -33,7 +33,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to belong_to(:trigger_request) }
   it { is_expected.to belong_to(:erased_by) }
   it { is_expected.to belong_to(:pipeline).inverse_of(:builds) }
-  it { is_expected.to belong_to(:execution_config).class_name('Ci::BuildExecutionConfig').inverse_of(:builds) }
 
   it { is_expected.to have_many(:needs).with_foreign_key(:build_id) }
 
@@ -476,32 +475,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:runner_manager) { nil }
 
       it { is_expected.to be_empty }
-    end
-  end
-
-  describe 'scopes for preloading' do
-    let_it_be(:runner) { create(:ci_runner) }
-    let_it_be(:user) { create(:user).tap { |user| create(:user_detail, user: user) } }
-
-    before_all do
-      build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: pipeline)
-      build.runner = runner
-      build.user = user
-      build.save!
-    end
-
-    describe '.eager_load_for_api' do
-      subject(:eager_load_for_api) { described_class.eager_load_for_api }
-
-      it { expect(eager_load_for_api.last.association(:user)).to be_loaded }
-      it { expect(eager_load_for_api.last.user.association(:user_detail)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:metadata)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:job_artifacts_archive)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:job_artifacts)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:runner)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:tags)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:pipeline)).to be_loaded }
-      it { expect(eager_load_for_api.last.pipeline.association(:project)).to be_loaded }
     end
   end
 
@@ -2550,7 +2523,36 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it { is_expected.to be_instance_of(Gitlab::Ci::Variables::Collection) }
 
-      it { expect(subject.to_runner_variables).to eq(predefined_variables) }
+      context 'when feature flag remove_shared_jwts enabled' do
+        it { expect(subject.to_runner_variables).to eq(predefined_variables) }
+      end
+
+      context 'when feature flag remove_shared_jwts disabled' do
+        before do
+          stub_feature_flags(remove_shared_jwts: false)
+          predefined_variables.insert(11,
+            *[{ key: 'CI_JOB_JWT', value: 'ci.job.jwt', public: false, masked: true },
+            { key: 'CI_JOB_JWT_V1', value: 'ci.job.jwt', public: false, masked: true },
+            { key: 'CI_JOB_JWT_V2', value: 'ci.job.jwtv2', public: false, masked: true }])
+        end
+
+        it { expect(subject.to_runner_variables).to eq(predefined_variables) }
+
+        context 'when CI_JOB_JWT generation fails' do
+          [
+            OpenSSL::PKey::RSAError,
+            Gitlab::Ci::Jwt::NoSigningKeyError
+          ].each do |reason_to_fail|
+            it 'CI_JOB_JWT is not included' do
+              expect(Gitlab::Ci::Jwt).to receive(:for_build).and_raise(reason_to_fail)
+              expect(Gitlab::ErrorTracking).to receive(:track_exception)
+
+              expect { subject }.not_to raise_error
+              expect(subject.pluck(:key)).not_to include('CI_JOB_JWT')
+            end
+          end
+        end
+      end
 
       it 'excludes variables that require an environment or user' do
         environment_based_variables_collection = subject.filter do |variable|

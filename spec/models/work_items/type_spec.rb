@@ -113,9 +113,8 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
   describe '.default_by_type' do
     let(:default_issue_type) { described_class.find_by(namespace_id: nil, base_type: :issue) }
-    let(:base_type) { :issue }
 
-    subject { described_class.default_by_type(base_type) }
+    subject { described_class.default_by_type(:issue) }
 
     it 'returns default work item type by base type without calling importer' do
       expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).not_to receive(:upsert_types).and_call_original
@@ -132,49 +131,13 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
         described_class.delete_all
       end
 
-      it 'raises an error' do
-        expect do
-          subject
-        end.to raise_error(
-          WorkItems::Type::DEFAULT_TYPES_NOT_SEEDED,
-          <<~STRING
-            Default work item types have not been created yet. Make sure the DB has been seeded successfully.
-            See related documentation in
-            https://docs.gitlab.com/omnibus/settings/database.html#seed-the-database-fresh-installs-only
+      it 'creates types and restrictions and returns default work item type by base type' do
+        expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).to receive(:upsert_types).and_call_original
+        expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).to receive(:upsert_widgets)
+        expect(Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter).to receive(:upsert_restrictions)
+        expect(Gitlab::DatabaseImporters::WorkItems::RelatedLinksRestrictionsImporter).to receive(:upsert_restrictions)
 
-            If you have additional questions, you can ask in
-            https://gitlab.com/gitlab-org/gitlab/-/issues/423483
-          STRING
-        )
-      end
-
-      context 'when an invalid issue_type is passed' do
-        let(:base_type) { :invalid_type }
-
-        it { is_expected.to be_nil }
-
-        it 'does not raise an error' do
-          expect do
-            subject
-          end.not_to raise_error
-        end
-      end
-
-      context 'when rely_on_work_item_type_seeder feature flag is disabled' do
-        before do
-          stub_feature_flags(rely_on_work_item_type_seeder: false)
-        end
-
-        it 'creates types and restrictions and returns default work item type by base type' do
-          expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).to receive(:upsert_types).and_call_original
-          expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).to receive(:upsert_widgets)
-          expect(Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter).to receive(:upsert_restrictions)
-          expect(
-            Gitlab::DatabaseImporters::WorkItems::RelatedLinksRestrictionsImporter
-          ).to receive(:upsert_restrictions)
-
-          expect(subject).to eq(default_issue_type)
-        end
+        expect(subject).to eq(default_issue_type)
       end
     end
   end

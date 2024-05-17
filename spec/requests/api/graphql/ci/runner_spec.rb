@@ -17,11 +17,15 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       creator: user,
       contacted_at: 2.hours.ago,
       active: true,
+      version: 'adfe156',
+      revision: 'a',
       locked: true,
+      ip_address: '127.0.0.1',
       maximum_timeout: 600,
       access_level: 0,
       tag_list: %w[tag1 tag2],
       run_untagged: true,
+      executor_type: :custom,
       maintenance_note: '**Test maintenance note**')
   end
 
@@ -31,6 +35,9 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       creator: another_admin,
       contacted_at: 1.day.ago,
       active: false,
+      version: 'adfe157',
+      revision: 'b',
+      ip_address: '10.10.10.10',
       access_level: 1,
       run_untagged: true)
   end
@@ -41,11 +48,15 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       description: 'Group runner 1',
       contacted_at: 2.hours.ago,
       active: true,
+      version: 'adfe156',
+      revision: 'a',
       locked: true,
+      ip_address: '127.0.0.1',
       maximum_timeout: 600,
       access_level: 0,
       tag_list: %w[tag1 tag2],
-      run_untagged: true)
+      run_untagged: true,
+      executor_type: :shell)
   end
 
   let_it_be(:project1) { create(:project) }
@@ -88,7 +99,6 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
         access_level: runner.access_level.to_s.upcase,
         run_untagged: runner.run_untagged,
         runner_type: runner.instance_type? ? 'INSTANCE_TYPE' : 'PROJECT_TYPE',
-        creation_method: runner.authenticated_user_registration_type? ? 'AUTHENTICATED_USER' : 'REGISTRATION_TOKEN',
         ephemeral_authentication_token: nil,
         maintenance_note: runner.maintenance_note,
         maintenance_note_html:
@@ -329,6 +339,9 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
         contacted_at: 1.day.ago,
         active: false,
         locked: false,
+        version: 'adfe157',
+        revision: 'b',
+        ip_address: '10.10.10.10',
         access_level: 1,
         run_untagged: true
       )
@@ -543,8 +556,8 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
     it_behaves_like 'runner details fetch'
   end
 
-  describe 'for creation method' do
-    context 'when created with registration token' do
+  describe 'for registration type' do
+    context 'when registered with registration token' do
       let(:runner) do
         create(:ci_runner, registration_type: :registration_token)
       end
@@ -552,7 +565,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       it_behaves_like 'runner details fetch'
     end
 
-    context 'when created by authenticated user' do
+    context 'when registered with authenticated user' do
       let(:runner) do
         create(:ci_runner, registration_type: :authenticated_user)
       end

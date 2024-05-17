@@ -161,9 +161,6 @@ export default {
     kind() {
       return this.job?.kind || '';
     },
-    isFailed() {
-      return this.job?.status?.group === 'failed';
-    },
     shouldRenderLink() {
       return this.isLink && this.hasDetails;
     },
@@ -180,6 +177,9 @@ export default {
     },
     status() {
       return this.job && this.job.status ? this.job.status : {};
+    },
+    testId() {
+      return this.hasDetails ? 'job-with-link' : 'job-without-link';
     },
     tooltipText() {
       if (!this.hideTooltip) {
@@ -241,7 +241,7 @@ export default {
         { 'gl-rounded-lg': this.isBridge },
         this.cssClassJobName,
         {
-          'ci-job-item-failed': this.isSingleItem && this.isFailed,
+          [`job-${this.status.group}`]: this.isSingleItem,
         },
       ];
     },
@@ -310,7 +310,6 @@ export default {
   <div
     :id="computedJobId"
     class="ci-job-component gl-display-flex gl-justify-content-space-between gl-pipeline-job-width"
-    data-testid="ci-job-item"
   >
     <component
       :is="nameComponent"
@@ -318,8 +317,8 @@ export default {
       :title="tooltipText"
       :class="jobClasses"
       :href="detailsPath"
-      class="menu-item gl-text-gray-900 gl-active-text-decoration-none gl-focus-text-decoration-none gl-hover-text-decoration-none gl-hover-bg-gray-50 gl-focus-bg-gray-50 gl-w-full"
-      data-testid="ci-job-item-content"
+      class="js-pipeline-graph-job-link menu-item gl-text-gray-900 gl-active-text-decoration-none gl-focus-text-decoration-none gl-hover-text-decoration-none gl-hover-bg-gray-50 gl-focus-bg-gray-50 gl-w-full"
+      :data-testid="testId"
       @click="jobItemClick"
       @mouseout="hideTooltips"
     >

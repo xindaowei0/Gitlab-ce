@@ -1,8 +1,4 @@
 <script>
-import {
-  TIMESTAMP_TYPE_CREATED_AT,
-  TIMESTAMP_TYPE_UPDATED_AT,
-} from '~/vue_shared/components/resource_lists/constants';
 import GroupsListItem from './groups_list_item.vue';
 
 export default {
@@ -22,14 +18,6 @@ export default {
       required: false,
       default: '',
     },
-    timestampType: {
-      type: String,
-      required: false,
-      default: TIMESTAMP_TYPE_CREATED_AT,
-      validator(value) {
-        return [TIMESTAMP_TYPE_CREATED_AT, TIMESTAMP_TYPE_UPDATED_AT].includes(value);
-      },
-    },
   },
 };
 </script>
@@ -42,7 +30,6 @@ export default {
       :group="group"
       :show-group-icon="showGroupIcon"
       :class="listItemClass"
-      :timestamp-type="timestampType"
       @delete="$emit('delete', $event)"
     />
   </ul>

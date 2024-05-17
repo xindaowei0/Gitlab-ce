@@ -141,7 +141,7 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     let_it_be(:merge_request2) do
-      create(:merge_request, :unprepared, :unique_branches, reviewers: [user1, user2], created_at:
+      create(:merge_request, :unprepared, :unique_branches, reviewers: [user2], created_at:
              3.hours.ago)
     end
 
@@ -154,7 +154,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     before_all do
       merge_request1.merge_request_reviewers.update_all(state: :requested_changes)
-      merge_request2.merge_request_reviewers.update_all(state: :reviewed)
     end
 
     describe '.preload_target_project_with_namespace' do
@@ -179,30 +178,24 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
 
     describe '.review_requested_to' do
-      let(:states) { nil }
+      let(:state) { nil }
 
-      subject(:merge_requests) { described_class.review_requested_to(user1, states) }
+      subject(:merge_requests) { described_class.review_requested_to(user1, state) }
 
       it 'returns MRs that the user has been requested to review' do
-        expect(merge_requests).to match_array([merge_request1, merge_request2])
+        expect(merge_requests).to eq([merge_request1])
       end
 
       context 'when state is requested_changes' do
-        let(:states) { MergeRequestReviewer.states[:requested_changes] }
+        let(:state) { 'requested_changes' }
 
         it 'returns MRs that the user has been requested to review and has the passed state' do
           expect(merge_requests).to eq([merge_request1])
         end
       end
 
-      context 'when states includes requested_changes and reviewed' do
-        let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-
-        it { expect(merge_requests).to match_array([merge_request1, merge_request2]) }
-      end
-
       context 'when state is approved' do
-        let(:states) { MergeRequestReviewer.states[:approved] }
+        let(:state) { 'approved' }
 
         it 'returns MRs that the user has been requested to review and has the passed state' do
           expect(merge_requests).to eq([])
@@ -213,23 +206,13 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     describe '.no_review_requested_to' do
       it 'returns MRs that the user has not been requested to review' do
         expect(described_class.no_review_requested_to(user1))
-          .to match_array([merge_request3, merge_request4])
+          .to eq([merge_request2, merge_request3, merge_request4])
       end
     end
 
-    describe '.review_states' do
-      let(:states) { MergeRequestReviewer.states[:requested_changes] }
-
-      subject(:merge_requests) { described_class.review_states(states) }
-
+    describe '.review_state' do
       it 'returns MRs that have a reviewer with the passed state' do
-        expect(merge_requests).to eq([merge_request1])
-      end
-
-      context 'when states includes requested_changes and reviewed' do
-        let(:states) { [MergeRequestReviewer.states[:reviewed], MergeRequestReviewer.states[:requested_changes]] }
-
-        it { expect(merge_requests).to match_array([merge_request1, merge_request2]) }
+        expect(described_class.review_state(:requested_changes)).to eq([merge_request1])
       end
     end
 
@@ -3738,18 +3721,18 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       let(:options) { { auto_merge_requested: true, auto_merge_strategy: auto_merge_strategy } }
 
       where(:auto_merge_strategy, :skip_approved_check, :skip_draft_check, :skip_blocked_check,
-        :skip_discussions_check, :skip_external_status_check, :skip_requested_changes_check, :feature_flag) do
-        ''                                                      | false | false | false | false | false | false | true
-        AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS | false | false | false | false | false | false | true
-        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true | true | true | true | true | true | true
-        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true | false | false | false | false | false | false
+        :skip_discussions_check, :skip_external_status_check, :feature_flag) do
+        ''                                                      | false | false | false | false | false | true
+        AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS | false | false | false | false | false | true
+        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true | true | true | true | true | true
+        AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS       | true | false | false | false | false | false
       end
 
       with_them do
         it do
           is_expected.to include(skip_approved_check: skip_approved_check, skip_draft_check: skip_draft_check,
             skip_blocked_check: skip_blocked_check, skip_discussions_check: skip_discussions_check,
-            skip_external_status_check: skip_external_status_check, skip_requested_changes_check: skip_requested_changes_check)
+            skip_external_status_check: skip_external_status_check)
         end
       end
     end
@@ -3993,53 +3976,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#has_ci_enabled?' do
-    subject { build(:merge_request, source_project: project) }
-
-    let(:project) { build(:project, :auto_devops, only_allow_merge_if_pipeline_succeeds: false) }
-    let(:mr_ci) { true }
-    let(:project_ci) { true }
-
-    before do
-      allow(subject).to receive(:has_ci?).and_return(mr_ci)
-      allow(project).to receive(:has_ci?).and_return(project_ci)
-    end
-
-    context 'when MR has_ci? is true' do
-      context 'when project has_ci? is true' do
-        it 'returns true' do
-          expect(subject.has_ci_enabled?).to eq(true)
-        end
-      end
-
-      context 'when project has_ci? is false' do
-        let(:project_ci) { false }
-
-        it 'returns false' do
-          expect(subject.has_ci_enabled?).to eq(true)
-        end
-      end
-    end
-
-    context 'when MR has_ci? is false' do
-      let(:mr_ci) { false }
-
-      context 'when project has_ci? is true' do
-        it 'returns true' do
-          expect(subject.has_ci_enabled?).to eq(true)
-        end
-      end
-
-      context 'when project has_ci? is false' do
-        let(:project_ci) { false }
-
-        it 'returns false' do
-          expect(subject.has_ci_enabled?).to eq(false)
-        end
-      end
-    end
-  end
-
   describe '#mergeable_ci_state?' do
     let(:pipeline) { build(:ci_empty_pipeline) }
 
@@ -4051,10 +3987,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       subject { build(:merge_request, source_project: project, auto_merge_strategy: ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS, auto_merge_enabled: true) }
 
       let(:project) { build(:project, :auto_devops, only_allow_merge_if_pipeline_succeeds: false) }
-
-      before do
-        allow(subject).to receive(:has_ci_enabled?).and_return(true)
-      end
 
       context 'and a failed pipeline is associated' do
         before do
@@ -6558,14 +6490,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       it { is_expected.to eq(false) }
     end
-  end
-
-  describe '#temporarily_unapproved?' do
-    subject(:temporarily_unapproved) { merge_request.temporarily_unapproved? }
-
-    let(:merge_request) { build_stubbed(:merge_request) }
-
-    it { is_expected.to eq(false) }
   end
 
   describe '#allows_multiple_assignees?' do

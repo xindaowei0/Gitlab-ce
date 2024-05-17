@@ -19,7 +19,7 @@ import WorkItemRelationships from '~/work_items/components/work_item_relationshi
 import WorkItemNotes from '~/work_items/components/work_item_notes.vue';
 import WorkItemDetailModal from '~/work_items/components/work_item_detail_modal.vue';
 import WorkItemStickyHeader from '~/work_items/components/work_item_sticky_header.vue';
-import WorkItemTitle from '~/work_items/components/work_item_title.vue';
+import WorkItemTitleWithEdit from '~/work_items/components/work_item_title_with_edit.vue';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import WorkItemTodos from '~/work_items/components/work_item_todos.vue';
 import DesignWidget from '~/work_items/components/design_management/design_management_widget.vue';
@@ -75,7 +75,7 @@ describe('WorkItemDetail component', () => {
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findWorkItemLoading = () => wrapper.findComponent(WorkItemLoading);
   const findWorkItemActions = () => wrapper.findComponent(WorkItemActions);
-  const findWorkItemTitle = () => wrapper.findComponent(WorkItemTitle);
+  const findWorkItemTitle = () => wrapper.findComponent(WorkItemTitleWithEdit);
   const findCreatedUpdated = () => wrapper.findComponent(WorkItemCreatedUpdated);
   const findWorkItemDescription = () => wrapper.findComponent(WorkItemDescription);
   const findWorkItemAttributesWrapper = () => wrapper.findComponent(WorkItemAttributesWrapper);
@@ -97,7 +97,6 @@ describe('WorkItemDetail component', () => {
   const createComponent = ({
     isGroup = false,
     isModal = false,
-    isDrawer = false,
     updateInProgress = false,
     workItemIid = '1',
     handler = successHandler,
@@ -117,7 +116,6 @@ describe('WorkItemDetail component', () => {
       propsData: {
         isModal,
         workItemIid,
-        isDrawer,
       },
       data() {
         return {
@@ -654,18 +652,13 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('design widget', () => {
-    it('renders if work item has design widget', async () => {
+    beforeEach(async () => {
       createComponent();
       await waitForPromises();
-
-      expect(findWorkItemDesigns().exists()).toBe(true);
     });
 
-    it('does not render if within a drawer', async () => {
-      createComponent({ isDrawer: true });
-      await waitForPromises();
-
-      expect(findWorkItemDesigns().exists()).toBe(false);
+    it('renders if work item has design widget', () => {
+      expect(findWorkItemDesigns().exists()).toBe(true);
     });
   });
 
@@ -691,7 +684,7 @@ describe('WorkItemDetail component', () => {
 
   describe('work item two column view', () => {
     beforeEach(async () => {
-      createComponent();
+      createComponent({ workItemsBeta: true });
       await waitForPromises();
     });
 
@@ -708,24 +701,10 @@ describe('WorkItemDetail component', () => {
     });
   });
 
-  describe('work item sticky header', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-    });
-
-    it('enables the edit mode when event `toggleEditMode` is emitted', async () => {
-      findStickyHeader().vm.$emit('toggleEditMode');
-      await nextTick();
-
-      expect(findWorkItemDescription().props('editMode')).toBe(true);
-    });
-  });
-
   describe('edit button for work item title and description', () => {
     describe('with permissions to update', () => {
       beforeEach(async () => {
-        createComponent();
+        createComponent({ workItemsBeta: true });
         await waitForPromises();
       });
 

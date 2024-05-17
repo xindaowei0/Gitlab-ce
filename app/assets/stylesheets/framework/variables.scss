@@ -1,4 +1,4 @@
-@import '@gitlab/ui/src/tokens/build/scss/tokens';
+@import '@gitlab/ui/dist/tokens/scss/tokens';
 
 /*
  * Layout
@@ -135,6 +135,7 @@ $gl-font-weight-bold: 600;
 $gl-text-color: $gray-900;
 $gl-text-color-secondary: $gray-500 !default;
 $gl-text-color-tertiary: $gray-400;
+$gl-text-color-quaternary: #d6d6d6;
 $gl-text-color-inverted: $white;
 $gl-text-color-secondary-inverted: rgba($white, 0.85);
 $gl-text-color-disabled: $gray-400;
@@ -203,8 +204,7 @@ $limited-layout-width: 1006px;
 $fixed-layout-width: 1296px;
 $container-margin: $gl-padding;
 $container-margin-xl: $gl-padding-24;
-$gl-border-radius-base: 4px;
-$gl-border-radius-base-inner: $gl-border-radius-base - 1px;
+$border-radius-default: 4px;
 $border-radius-small: 2px;
 $border-radius-large: 8px;
 $default-icon-size: 16px;
@@ -345,6 +345,14 @@ $gl-btn-small-line-height: 18px;
 * Badges
 */
 $badge-bg: rgba($black, 0.07);
+
+/*
+* Social Icons
+*/
+$discord: #5865f2;
+$linkedin: #2867b2;
+$mastodon: #6364ff;
+$skype: #0078d7;
 
 /*
  *  Award emoji

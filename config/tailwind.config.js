@@ -1,7 +1,6 @@
 const path = require('path');
 const plugin = require('tailwindcss/plugin');
 const tailwindDefaults = require('@gitlab/ui/tailwind.defaults');
-const { range, round } = require('lodash');
 
 // Try loading the tailwind css_in_js, in case they exist
 let utilities = {};
@@ -31,14 +30,8 @@ function gitLabUIUtilities({ addUtilities }) {
         'var(--default-mono-font, "GitLab Mono"), "JetBrains Mono", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Ubuntu Mono", "Courier New", "andale mono", "lucida console", monospace',
       'font-variant-ligatures': 'none',
     },
-    '.break-anywhere': {
-      'overflow-wrap': 'anywhere',
-      'word-break': 'normal',
-    },
   });
 }
-
-const widthPercentageScales = [8, 10, 20];
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -69,6 +62,13 @@ module.exports = {
      */
     lineClamp: false,
     /*
+    Our opacity scale is 0 to 10, tailwind is 0, 100
+    So:
+    opacity-5 => opacity-50
+    opacity-10 => opacity-100
+     */
+    opacity: false,
+    /*
     outline-none in tailwind is 2px solid transparent, we have outline: none
 
     I assume that tailwind has it's reasons, and we probably could enable it
@@ -93,20 +93,6 @@ module.exports = {
       regular:
         'var(--default-regular-font, "GitLab Sans"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
     },
-    // TODO: Backport to GitLab UI
-    opacity: {
-      0: '0',
-      1: '.1',
-      2: '.2',
-      3: '.3',
-      4: '.4',
-      5: '.5',
-      6: '.6',
-      7: '.7',
-      8: '.8',
-      9: '.9',
-      10: '1',
-    },
     // These extends probably should be moved to GitLab UI:
     extend: {
       borderWidth: {
@@ -127,7 +113,6 @@ module.exports = {
 
         // TODO: backport these inset box shadows to GitLab UI
         'inner-1-gray-100': 'inset 0 0 0 1px var(--gray-100, #dcdcde)',
-        'inner-b-1-gray-100': 'inset 0 -1px 0 0 var(--gray-100, #dcdcde)',
         'inner-1-gray-200': 'inset 0 0 0 1px var(--gray-200, #bfbfc3)',
         'inner-l-4-gray-100': 'inset 4px 0 0 0 var(--gray-100, #dcdcde)',
         'inner-1-red-400': 'inset 0 0 0 1px var(--red-400, #ec5941)',
@@ -140,30 +125,12 @@ module.exports = {
         'x0-y2-b4-s0': '0 2px 4px 0 #0000001a',
         'x0-y0-b3-s1-blue-500': 'inset 0 0 3px 1px var(--blue-500, #1f75cb)',
       },
-      // TODO: backport these width percentage classes to GitLab UI
-      width: widthPercentageScales.reduce((accumulator1, denominator) => {
-        return {
-          ...accumulator1,
-          ...range(1, denominator).reduce((accumulator2, numerator) => {
-            const width = (numerator / denominator) * 100;
-
-            return {
-              ...accumulator2,
-              [`${numerator}/${denominator}`]: `${round(width, 6)}%`,
-            };
-          }, {}),
-        };
-      }, {}),
       zIndex: {
         1: '1',
         2: '2',
         3: '3',
         200: '200',
         9999: '9999',
-      },
-      transitionProperty: {
-        stroke: 'stroke',
-        'stroke-opacity': 'stroke-opacity',
       },
     },
   },

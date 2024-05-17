@@ -21,10 +21,6 @@ You can migrate GitLab groups:
 - From one self-managed GitLab instance to another.
 - Between groups in the same GitLab instance.
 
-Migration by direct transfer creates a new copy of the group. If you want to move groups instead of copying groups, you
-can [transfer groups](../manage.md#transfer-a-group) if the groups are in the same GitLab instance. Transferring groups
-instead of migrating them is a faster and more complete option.
-
 You can migrate groups in two ways:
 
 - By direct transfer (recommended).
@@ -43,7 +39,7 @@ Migrating groups by direct transfer copies the groups from one place to another.
   - The subgroup of any existing top-level group.
   - Another GitLab instance, including GitLab.com.
 - In the [API](../../../api/bulk_imports.md), copy top-level groups and subgroups to these locations.
-- Copy groups with projects (in [beta](../../../policy/experiment-beta-support.md#beta) and not ready for production
+- Copy groups with projects (in [Beta](../../../policy/experiment-beta-support.md#beta) and not ready for production
   use) or without projects. Copying projects with groups is available:
   - On GitLab.com by default.
 
@@ -53,11 +49,14 @@ Not all group and project resources are copied. See list of copied resources bel
 - [Migrated project items](#migrated-project-items).
 
 WARNING:
-Importing groups with projects is in [beta](../../../policy/experiment-beta-support.md#beta). This feature is not
+Importing groups with projects is in [Beta](../../../policy/experiment-beta-support.md#beta). This feature is not
 ready for production use.
 
 We invite you to leave your feedback about migrating by direct transfer in
 [the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/284495).
+
+If you want to move groups instead of copying groups, you can [transfer groups](../manage.md#transfer-a-group) if the
+groups are in the same GitLab instance. Transferring groups is a faster and more complete option.
 
 ## Known issues
 
@@ -118,11 +117,6 @@ There's no exact formula to reliably estimate a migration. However, the average 
 | Pipeline Schedules          | 0.5                                          |
 | References                  | 5                                            |
 | Push Rule                   | 0.1                                          |
-
-Though it's difficult to predict migration duration, we've seen:
-
-- 100 projects (19.9k issues, 83k merge requests, 100k+ pipelines) migrated in 8 hours.
-- 1926 projects (22k issues, 160k merge requests, 1.1 million pipelines) migrated in 34 hours.
 
 If you are migrating large projects and encounter problems with timeouts or duration of the migration, see [Reducing migration duration](#reducing-migration-duration).
 
@@ -276,7 +270,7 @@ role.
 1. After a group has been imported, select its GitLab path to open its GitLab URL.
 
 WARNING:
-Importing groups with projects is in [beta](../../../policy/experiment-beta-support.md#beta). This feature is not
+Importing groups with projects is in [Beta](../../../policy/experiment-beta-support.md#beta). This feature is not
 ready for production use.
 
 ## Group import history
@@ -304,15 +298,12 @@ To view group import history:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429109) in GitLab 16.6 [with a flag](../../feature_flags.md) named `bulk_import_details_page`. Enabled by default.
 > - Feature flag `bulk_import_details_page` removed in GitLab 16.8.
 > - Details for partially completed and completed imports [added](https://gitlab.com/gitlab-org/gitlab/-/issues/437874) in GitLab 16.9.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443492) in GitLab 17.0, an **Imported** badge to indicate that designs, epics, issues, merge requests, notes (system notes and comments), snippets, and user profile activity were imported.
 
 To review the results of an import:
 
 1. Go to the [Group import history page](#group-import-history).
 1. To see the details of a failed import, select the **See failures** link on any import with a **Failed** or **Partially completed** status.
 1. If the import has a **Partially completed** or **Complete** status, to see which items were and were not imported, select **Details**.
-
-You can also see that an item was imported when you see an **Imported** badge on some items in the GitLab UI.
 
 ## Cancel a running import
 
@@ -430,7 +421,7 @@ If you choose not to migrate projects along with groups or if you want to retry 
 initiate project-only migrations using the [API](../../../api/bulk_imports.md).
 
 WARNING:
-Migrating projects when migrating groups by direct transfer is in [beta](../../../policy/experiment-beta-support.md#beta)
+Migrating projects when migrating groups by direct transfer is in [Beta](../../../policy/experiment-beta-support.md#beta)
 and is not ready for production use.
 
 Project items that are migrated to the destination GitLab instance include:

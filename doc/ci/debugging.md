@@ -249,9 +249,6 @@ between the two.
 The [common `if` clauses for `rules`](jobs/job_rules.md#common-if-clauses-with-predefined-variables)
 can be very helpful for examples of how to write rules that behave the way you expect.
 
-If a pipeline contains only jobs in the `.pre` or `.post` stages, it does not run.
-There must be at least one other job in a different stage.
-
 ### Unexpected behavior when `.gitlab-ci.yml` file contains a byte order mark (BOM)
 
 A [UTF-8 Byte-Order Mark (BOM)](https://en.wikipedia.org/wiki/Byte_order_mark) in
@@ -355,7 +352,7 @@ and error messages.
 
 ### `A CI/CD pipeline must run and be successful before merge` message
 
-This message is shown if the [**Pipelines must succeed**](../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge)
+This message is shown if the [**Pipelines must succeed**](../user/project/merge_requests/merge_when_pipeline_succeeds.md#require-a-successful-pipeline-for-merge)
 setting is enabled in the project and a pipeline has not yet run successfully.
 This also applies if the pipeline has not been created yet, or if you are waiting
 for an external CI service.
@@ -378,8 +375,8 @@ This issue is [resolved](https://gitlab.com/gitlab-org/gitlab/-/issues/229352) i
 
 ### `Checking pipeline status` message
 
-This message displays with a spinning status icon (**{spinner}**) when the merge request
-does not yet have a pipeline associated with the latest commit. This might be because:
+This message displays when the merge request does not yet have a pipeline associated with the
+latest commit. This might be because:
 
 - GitLab hasn't finished creating the pipeline yet.
 - You are using an external CI service and GitLab hasn't heard back from the service yet.
@@ -389,11 +386,6 @@ does not yet have a pipeline associated with the latest commit. This might be be
 - The source branch of the merge request is on a private fork.
 
 After the pipeline is created, the message updates with the pipeline status.
-
-In some of these cases, the message might get stuck with the icon spinning endlessly
-if the [**Pipelines must succeed**](../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge)
-setting is enabled. See [issue 334281](https://gitlab.com/gitlab-org/gitlab/-/issues/334281)
-for more details.
 
 ### `Project <group/project> not found or access denied` message
 
@@ -467,7 +459,7 @@ These errors can happen if the following are both true:
   the private project's allowlist.
 
 To resolve this issue, add any projects with CI/CD jobs that fetch images from the container
-registry to the target project's [job token allowlist](jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist).
+registry to the target project's [job token allowlist](jobs/ci_job_token.md#add-a-project-to-the-job-token-allowlist).
 
 These errors might also happen when trying to use a [project access token](../user/project/settings/project_access_tokens.md)
 to access images in another project. Project access tokens are scoped to one project,

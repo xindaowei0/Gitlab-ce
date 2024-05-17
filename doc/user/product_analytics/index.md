@@ -10,25 +10,17 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - Introduced in GitLab 15.4 as an [experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
+> - Introduced in GitLab 15.4 as an [Experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
 > - `cube_api_proxy` changed to reference only the [product analytics API](../../api/product_analytics.md) in GitLab 15.6.
 > - `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
 > - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
 > - Snowplow integration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398253) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `product_analytics_snowplow_support`. Disabled by default.
 > - Snowplow integration feature flag `product_analytics_snowplow_support` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130228) in GitLab 16.4.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/414865) from GitLab self-managed to GitLab.com in 16.7.
-> - Enabled in GitLab 16.7 as a [beta](../../policy/experiment-beta-support.md#beta) feature.
+> - Enabled in GitLab 16.7 as a [Beta](../../policy/experiment-beta-support.md#beta) feature.
 > - `product_analytics_dashboards` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/398653) by default in GitLab 16.11.
-> - [Enabled on self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/444345) in GitLab 16.11.
-
-FLAG:
-The availability of this feature is controlled by feature flags. For more information, see the history.
-
-The product analytics feature empowers you to track user behavior and gain insights into how your
-applications are used and how users interact with your product.
-By using the data collected with product analytics in GitLab, you can better understand your users,
-identify friction points in funnels, make data-driven product decisions, and ultimately build better
-products that drive user engagement and business growth.
+> - `product_analytics_admin_settings` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/385602) by default in GitLab 16.11.
+> - [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/444345) to GitLab self-managed and GitLab Dedicated in 16.11.
 
 For more information about the vision and development of product analytics, see the [group direction page](https://about.gitlab.com/direction/monitor/product-analytics/).
 To leave feedback about product analytics bugs or functionality:
@@ -53,16 +45,16 @@ title: Product Analytics flow
 flowchart TB
     subgraph Event collection
         A([SDK]) --Send user data--> B[Snowplow Collector]
-        B --Pass data--> C[Snowplow Enricher]
+        B --Pass data through--> C[Snowplow Enricher]
     end
     subgraph Data warehouse
         C --Transform and enrich data--> D([ClickHouse])
     end
-    subgraph Data visualization
-        F([Dashboards with panels/visualizations])
+    subgraph Data visualization with dashboards
+        E([Dashboards]) --Generated from the YAML definition--> F[Panels/Visualizations]
         F --Request data--> G[Product Analytics API]
         G --Run Cube queries with pre-aggregations--> H[Cube]
-        H --Get data--> D
+        H --Get data from database--> D
         D --Return results--> H
         H --Transform data to be rendered--> G
         G --Return data--> F
@@ -73,9 +65,8 @@ flowchart TB
 
 > - Introduced in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
 > - Moved behind a [flag](../../administration/feature_flags.md) named `product_analytics_admin_settings` in GitLab 15.7. Disabled by default.
-> - Feature flag `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
-> - Feature flag `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
-> - Feature flag `product_analytics_admin_settings` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/385602) by default in GitLab 16.11.
+> - `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
+> - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
 
 To track events in your project's applications,
 you must enable and configure product analytics.
@@ -93,7 +84,7 @@ process, store and query your analytics data.
 DETAILS:
 **Offering:** GitLab.com
 
-On GitLab.com, if you signed up for beta, you can use a GitLab-managed provider offered only in the Google Cloud Platform zone `us-central-1`.
+On GitLab.com, if you signed up for Beta, you can use a GitLab-managed provider offered only in the Google Cloud Platform zone `us-central-1`.
 To sign up, contact the GitLab [sales team](https://about.gitlab.com/sales/).
 
 If GitLab manages your product analytics provider, then your analytics data is retained for one year.
@@ -229,6 +220,7 @@ You can instrument code to collect data by using [tracking SDKs](instrumentation
 ## Product analytics dashboards
 
 > - Introduced in GitLab 15.5 [with a flag](../../administration/feature_flags.md) named `product_analytics_internal_preview`. Disabled by default.
+> - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
 
 Product analytics dashboards are a subset of dashboards under [Analytics dashboards](../analytics/analytics_dashboards.md).
 

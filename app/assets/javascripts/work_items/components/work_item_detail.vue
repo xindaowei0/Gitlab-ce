@@ -45,7 +45,7 @@ import WorkItemAwardEmoji from './work_item_award_emoji.vue';
 import WorkItemRelationships from './work_item_relationships/work_item_relationships.vue';
 import WorkItemStickyHeader from './work_item_sticky_header.vue';
 import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
-import WorkItemTitle from './work_item_title.vue';
+import WorkItemTitleWithEdit from './work_item_title_with_edit.vue';
 import WorkItemLoading from './work_item_loading.vue';
 import DesignWidget from './design_management/design_management_widget.vue';
 
@@ -74,7 +74,7 @@ export default {
     WorkItemRelationships,
     WorkItemStickyHeader,
     WorkItemAncestors,
-    WorkItemTitle,
+    WorkItemTitleWithEdit,
     WorkItemLoading,
   },
   mixins: [glFeatureFlagMixin()],
@@ -94,11 +94,6 @@ export default {
       type: String,
       required: false,
       default: '',
-    },
-    isDrawer: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -461,7 +456,7 @@ export default {
             :class="titleClassHeader"
             data-testid="work-item-type"
           >
-            <work-item-title
+            <work-item-title-with-edit
               v-if="workItem.title"
               ref="title"
               :is-editing="editMode"
@@ -532,7 +527,7 @@ export default {
           />
         </div>
         <div>
-          <work-item-title
+          <work-item-title-with-edit
             v-if="workItem.title && parentWorkItem"
             ref="title"
             :is-editing="editMode"
@@ -566,7 +561,6 @@ export default {
           @toggleWorkItemConfidentiality="toggleConfidentiality"
           @error="updateError = $event"
           @promotedToObjective="$emit('promotedToObjective', workItemIid)"
-          @toggleEditMode="enableEditMode"
         />
         <div data-testid="work-item-overview" class="work-item-overview">
           <section>
@@ -591,10 +585,7 @@ export default {
               @error="updateError = $event"
               @emoji-updated="$emit('work-item-emoji-updated', $event)"
             />
-            <design-widget
-              v-if="!workItemLoading && !isDrawer && hasDesignWidget"
-              :work-item-id="workItem.id"
-            />
+            <design-widget v-if="!workItemLoading && hasDesignWidget" :work-item-id="workItem.id" />
           </section>
           <aside
             data-testid="work-item-overview-right-sidebar"

@@ -52,6 +52,11 @@ tests = [
       spec/lib/gitlab/usage_data_counters/web_ide_counter_spec.rb
     ]
   },
+  {
+    explanation: 'EE usage counters map to usage data spec',
+    changed_file: 'ee/lib/gitlab/usage_data_counters/license_testing_counter.rb',
+    expected: ['spec/lib/gitlab/usage_data_spec.rb']
+  },
 
   {
     explanation: 'https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/54#note_1160811638',
@@ -363,17 +368,6 @@ tests = [
     expected: %w[
       ee/spec/graphql/types/remote_development/workspace_type_spec.rb
       ee/spec/requests/api/graphql/remote_development/workspace/with_id_arg_spec.rb
-    ]
-  },
-  {
-    explanation: 'Run database dictionary related specs on db/docs changes.',
-    changed_file: 'db/docs/design_management_repositories.yml',
-    expected: %w[
-      ee/spec/lib/gitlab/database/desired_sharding_key_spec.rb
-      spec/db/docs_spec.rb
-      spec/lib/gitlab/database/dictionary_spec.rb
-      spec/lib/gitlab/database/no_new_tables_with_gitlab_main_schema_spec.rb
-      spec/lib/gitlab/database/sharding_key_spec.rb
     ]
   }
 ]

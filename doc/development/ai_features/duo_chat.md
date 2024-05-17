@@ -22,7 +22,7 @@ There is a difference in the setup for Saas and self-managed instances.
 We recommend to start with a process described for SaaS-only AI features.
 
 1. [Setup SaaS-only AI features](index.md#saas-only-features).
-1. [Setup self-managed AI features](index.md#set-up).
+1. [Setup self-managed AI features](index.md#local-setup).
 
 ## Working with GitLab Duo Chat
 
@@ -39,8 +39,8 @@ If you find an undocumented issue, you should document it in this section after 
 
 | Problem                                                               | Solution                                                                                                                                                                                                                                                                              |
 |-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| There is no Chat button in the GitLab UI.                             | Make sure your user is a part of a group with enabled experimental and beta features.                                                                                                                                                                                                 |
-| Chat replies with "Forbidden by auth provider" error.                 | Backend can't access LLMs. Make sure your [AI Gateway](index.md#set-up) is set up correctly.                                                                                                                                                                                      |
+| There is no Chat button in the GitLab UI.                             | Make sure your user is a part of a group with enabled Experimental and Beta features.                                                                                                                                                                                                 |
+| Chat replies with "Forbidden by auth provider" error.                 | Backend can't access LLMs. Make sure your [AI Gateway](index.md#local-setup) is set up correctly.                                                                                                                                                                                      |
 | Requests take too long to appear in UI                               | Consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`. Alternatively, you can bypass Sidekiq entirely. To do that temporary alter `Llm::CompletionWorker.perform_async` statements with `Llm::CompletionWorker.perform_inline` |
 | There is no chat button in GitLab UI when GDK is running on non-SaaS mode | You do not have cloud connector access token record or seat assigned. To create cloud connector access record, in rails console put following code: `CloudConnector::Access.new(data: { available_services: [{ name: "duo_chat", serviceStartTime: ":date_in_the_future" }] }).save`. |
 
@@ -62,56 +62,6 @@ the large language model.
 
 After the tools have gathered the required information, it is returned to the zero-shot agent, which asks the large language
 model if enough information has been gathered to provide the final answer to the user's question.
-
-### Customizing interaction with GitLab Duo Chat
-
-You can customize user interaction with GitLab Duo Chat in several ways.
-
-#### Programmatically open GitLab Duo Chat
-
-To provide users with a more dynamic way to access GitLab Duo Chat, you can integrate functionality directly into their applications to open the GitLab Duo Chat interface. The
-following example shows how to open the GitLab Duo Chat drawer by using an event listener and the GitLab Duo Chat global state:
-
-```javascript
-import { helpCenterState } from '~/super_sidebar/constants';
-myFancyToggleToOpenChat.addEventListener('click', () => {
-  helpCenterState.showTanukiBotChatDrawer = true;
-});
-```
-
-#### Initiating GitLab Duo Chat with a pre-defined prompt
-
-In some scenarios, you may want to direct users towards a specific topic or query when they open GitLab Duo Chat. The following example method:
-
-1. Opens the GitLab Duo Chat drawer.
-1. Sends a pre-defined prompt to GitLab Duo Chat.
-
-```javascript
-import chatMutation from 'ee/ai/graphql/chat.mutation.graphql';
-import { helpCenterState } from '~/super_sidebar/constants';
-[...]
-
-methods: {
-  openChatWithPrompt() {
-    const myPrompt = "What is the meaning of life?"
-    helpCenterState.showTanukiBotChatDrawer = true;
-
-    this.$apollo
-      .mutate({
-        mutation: chatMutation,
-        variables: {
-          question: myPrompt,
-          resourceId: this.resourceId,
-        },
-      })
-      .catch((error) => {
-        // handle potential errors here
-      });
-  }
-}
-```
-
-This enhancement allows for a more tailored user experience by guiding the conversation in GitLab Duo Chat towards predefined areas of interest or concern.
 
 ### Adding a new tool
 

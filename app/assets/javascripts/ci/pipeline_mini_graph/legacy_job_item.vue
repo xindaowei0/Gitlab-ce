@@ -132,7 +132,7 @@ export default {
     :class="[
       cssClassJobName,
       {
-        'gl-text-gray-900 gl-active-text-decoration-none gl-focus-text-decoration-none gl-hover-text-decoration-none': hasDetails,
+        'js-pipeline-graph-job-link gl-text-gray-900 gl-active-text-decoration-none gl-focus-text-decoration-none gl-hover-text-decoration-none': hasDetails,
         'js-job-component-tooltip non-details-job-component': !hasDetails,
       },
     ]"
@@ -140,7 +140,7 @@ export default {
   >
     <template #list-item>
       <div
-        class="gl-display-flex gl-align-items-center gl-justify-content-space-between -gl-mt-2 -gl-mb-2 -gl-ml-2"
+        class="gl-display-flex gl-align-items-center gl-justify-content-space-between gl-mt-n2 gl-mb-n2 gl-ml-n2"
       >
         <job-name-component
           v-gl-tooltip.viewport.left
@@ -155,7 +155,7 @@ export default {
           :tooltip-text="jobActionTooltipText"
           :link="status.action.path"
           :action-icon="status.action.icon"
-          class="-gl-mt-2 -gl-mr-2"
+          class="gl-mt-n2 gl-mr-n2"
         />
       </div>
     </template>

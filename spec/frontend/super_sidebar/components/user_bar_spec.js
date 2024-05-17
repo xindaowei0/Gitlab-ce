@@ -3,7 +3,6 @@ import { GlBadge } from '@gitlab/ui';
 import Vuex from 'vuex';
 import Vue, { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { __ } from '~/locale';
 import CreateMenu from '~/super_sidebar/components/create_menu.vue';
 import UserMenu from '~/super_sidebar/components/user_menu.vue';
@@ -190,15 +189,7 @@ describe('UserBar component', () => {
     });
   });
 
-  it('does not render merge request menu when merge_request_menu is null', () => {
-    createWrapper({ sidebarData: { ...mockSidebarData, merge_request_menu: null } });
-
-    expect(findMergeRequestMenu().exists()).toBe(false);
-  });
-
   describe('Search', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
-
     beforeEach(async () => {
       createWrapper();
       await waitForPromises();
@@ -211,17 +202,6 @@ describe('UserBar component', () => {
     it('search button should have tooltip', () => {
       const tooltip = getBinding(findSearchButton().element, 'gl-tooltip');
       expect(tooltip.value).toBe(`Type <kbd>/</kbd> to search`);
-    });
-
-    it('search button should have tracking', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(findSearchButton().element);
-      await findSearchButton().trigger('click');
-
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'click_search_button_to_activate_command_palette',
-        {},
-        undefined,
-      );
     });
 
     it('should render search modal', () => {

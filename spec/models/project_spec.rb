@@ -2959,53 +2959,111 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#default_branch_protected?' do
-    let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:project) { create(:project, namespace: namespace) }
-
-    subject { project.default_branch_protected? }
-
-    where(:default_branch_protection_level, :result) do
-      Gitlab::Access::BranchProtection.protection_none                    | false
-      Gitlab::Access::BranchProtection.protection_partial                 | false
-      Gitlab::Access::BranchProtection.protected_against_developer_pushes | true
-      Gitlab::Access::BranchProtection.protected_fully                    | true
-      Gitlab::Access::BranchProtection.protected_after_initial_push       | true
+  context 'when feature flag `default_branch_protection_defaults` is disabled' do
+    before do
+      stub_feature_flags(default_branch_protection_defaults: false)
     end
 
-    with_them do
-      before do
-        expect(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(default_branch_protection_level)
+    describe '#default_branch_protected?' do
+      let_it_be(:namespace) { create(:namespace) }
+      let_it_be(:project) { create(:project, namespace: namespace) }
+
+      subject { project.default_branch_protected? }
+
+      where(:default_branch_protection_level, :result) do
+        Gitlab::Access::PROTECTION_NONE                 | false
+        Gitlab::Access::PROTECTION_DEV_CAN_PUSH         | false
+        Gitlab::Access::PROTECTION_DEV_CAN_MERGE        | true
+        Gitlab::Access::PROTECTION_FULL                 | true
+        Gitlab::Access::PROTECTION_DEV_CAN_INITIAL_PUSH | true
       end
 
-      it { is_expected.to eq(result) }
+      with_them do
+        before do
+          expect(project.namespace).to receive(:default_branch_protection).and_return(default_branch_protection_level)
+        end
+
+        it { is_expected.to eq(result) }
+      end
+    end
+
+    describe 'initial_push_to_default_branch_allowed_for_developer?' do
+      let_it_be(:namespace) { create(:namespace) }
+      let_it_be(:project) { create(:project, namespace: namespace) }
+
+      subject { project.initial_push_to_default_branch_allowed_for_developer? }
+
+      where(:default_branch_protection_level, :result) do
+        Gitlab::Access::PROTECTION_NONE                 | true
+        Gitlab::Access::PROTECTION_DEV_CAN_PUSH         | true
+        Gitlab::Access::PROTECTION_DEV_CAN_MERGE        | false
+        Gitlab::Access::PROTECTION_FULL                 | false
+        Gitlab::Access::PROTECTION_DEV_CAN_INITIAL_PUSH | true
+      end
+
+      with_them do
+        before do
+          expect(project.namespace).to receive(:default_branch_protection).and_return(default_branch_protection_level)
+        end
+
+        it { is_expected.to eq(result) }
+      end
     end
   end
 
-  describe 'initial_push_to_default_branch_allowed_for_developer?' do
-    let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:project) { create(:project, namespace: namespace) }
-
-    subject { project.initial_push_to_default_branch_allowed_for_developer? }
-
-    where(:default_branch_protection_level, :result) do
-      Gitlab::Access::BranchProtection.protection_none                    | true
-      Gitlab::Access::BranchProtection.protection_partial                 | true
-      Gitlab::Access::BranchProtection.protected_against_developer_pushes | false
-      Gitlab::Access::BranchProtection.protected_fully                    | false
-      Gitlab::Access::BranchProtection.protected_after_initial_push       | true
+  context 'when feature flag `default_branch_protection_defaults` is enabled' do
+    before do
+      stub_feature_flags(default_branch_protection_defaults: true)
     end
 
-    with_them do
-      before do
-        expect(project.namespace)
-          .to receive(:default_branch_protection_settings)
-                .and_return(default_branch_protection_level)
+    describe '#default_branch_protected?' do
+      let_it_be(:namespace) { create(:namespace) }
+      let_it_be(:project) { create(:project, namespace: namespace) }
+
+      subject { project.default_branch_protected? }
+
+      where(:default_branch_protection_level, :result) do
+        Gitlab::Access::BranchProtection.protection_none                    | false
+        Gitlab::Access::BranchProtection.protection_partial                 | false
+        Gitlab::Access::BranchProtection.protected_against_developer_pushes | true
+        Gitlab::Access::BranchProtection.protected_fully                    | true
+        Gitlab::Access::BranchProtection.protected_after_initial_push       | true
       end
 
-      it { is_expected.to eq(result) }
+      with_them do
+        before do
+          expect(project.namespace)
+            .to receive(:default_branch_protection_settings)
+                  .and_return(default_branch_protection_level)
+        end
+
+        it { is_expected.to eq(result) }
+      end
+    end
+
+    describe 'initial_push_to_default_branch_allowed_for_developer?' do
+      let_it_be(:namespace) { create(:namespace) }
+      let_it_be(:project) { create(:project, namespace: namespace) }
+
+      subject { project.initial_push_to_default_branch_allowed_for_developer? }
+
+      where(:default_branch_protection_level, :result) do
+        Gitlab::Access::BranchProtection.protection_none                    | true
+        Gitlab::Access::BranchProtection.protection_partial                 | true
+        Gitlab::Access::BranchProtection.protected_against_developer_pushes | false
+        Gitlab::Access::BranchProtection.protected_fully                    | false
+        Gitlab::Access::BranchProtection.protected_after_initial_push       | true
+      end
+
+      with_them do
+        before do
+          expect(project.namespace)
+            .to receive(:default_branch_protection_settings)
+                  .and_return(default_branch_protection_level)
+        end
+
+        it { is_expected.to eq(result) }
+      end
     end
   end
 
@@ -6016,50 +6074,108 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    context 'branch protection' do
-      let_it_be(:namespace) { create(:namespace) }
-
-      let_it_be(:project) { create(:project, :repository, namespace: namespace) }
-
+    context 'when feature flag `default_branch_protection_defaults` is disabled' do
       before do
-        create(:import_state, :started, project: project)
+        stub_feature_flags(default_branch_protection_defaults: false)
       end
 
-      it 'does not protect when branch protection is disabled' do
-        expect(project.namespace).to receive(:default_branch_protection_settings).and_return(Gitlab::Access::BranchProtection.protection_none)
+      context 'branch protection' do
+        let_it_be(:namespace) { create(:namespace) }
+        let_it_be(:project) { create(:project, :repository, namespace: namespace) }
 
-        project.after_import
+        before do
+          create(:import_state, :started, project: project)
+        end
 
-        expect(project.protected_branches).to be_empty
+        it 'does not protect when branch protection is disabled' do
+          expect(project.namespace).to receive(:default_branch_protection).and_return(Gitlab::Access::PROTECTION_NONE)
+
+          project.after_import
+
+          expect(project.protected_branches).to be_empty
+        end
+
+        it "gives developer access to push when branch protection is set to 'developers can push'" do
+          expect(project.namespace).to receive(:default_branch_protection).and_return(Gitlab::Access::PROTECTION_DEV_CAN_PUSH)
+
+          project.after_import
+
+          expect(project.protected_branches).not_to be_empty
+          expect(project.default_branch).to eq(project.protected_branches.first.name)
+          expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
+        end
+
+        it "gives developer access to merge when branch protection is set to 'developers can merge'" do
+          expect(project.namespace).to receive(:default_branch_protection).and_return(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
+
+          project.after_import
+
+          expect(project.protected_branches).not_to be_empty
+          expect(project.default_branch).to eq(project.protected_branches.first.name)
+          expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
+        end
+
+        it 'protects default branch' do
+          project.after_import
+
+          expect(project.protected_branches).not_to be_empty
+          expect(project.default_branch).to eq(project.protected_branches.first.name)
+          expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
+          expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
+        end
+      end
+    end
+
+    context 'when feature flag `default_branch_protection_defaults` is enabled' do
+      before do
+        stub_feature_flags(default_branch_protection_defaults: true)
       end
 
-      it "gives developer access to push when branch protection is set to 'developers can push'" do
-        expect(project.namespace).to receive(:default_branch_protection_settings).and_return(Gitlab::Access::BranchProtection.protection_partial)
+      context 'branch protection' do
+        let_it_be(:namespace) { create(:namespace) }
 
-        project.after_import
+        let_it_be(:project) { create(:project, :repository, namespace: namespace) }
 
-        expect(project.protected_branches).not_to be_empty
-        expect(project.default_branch).to eq(project.protected_branches.first.name)
-        expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
-      end
+        before do
+          create(:import_state, :started, project: project)
+        end
 
-      it "gives developer access to merge when branch protection is set to 'developers can merge'" do
-        expect(project.namespace).to receive(:default_branch_protection_settings).and_return(Gitlab::Access::BranchProtection.protected_against_developer_pushes)
+        it 'does not protect when branch protection is disabled' do
+          expect(project.namespace).to receive(:default_branch_protection_settings).and_return(Gitlab::Access::BranchProtection.protection_none)
 
-        project.after_import
+          project.after_import
 
-        expect(project.protected_branches).not_to be_empty
-        expect(project.default_branch).to eq(project.protected_branches.first.name)
-        expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
-      end
+          expect(project.protected_branches).to be_empty
+        end
 
-      it 'protects default branch' do
-        project.after_import
+        it "gives developer access to push when branch protection is set to 'developers can push'" do
+          expect(project.namespace).to receive(:default_branch_protection_settings).and_return(Gitlab::Access::BranchProtection.protection_partial)
 
-        expect(project.protected_branches).not_to be_empty
-        expect(project.default_branch).to eq(project.protected_branches.first.name)
-        expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
-        expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
+          project.after_import
+
+          expect(project.protected_branches).not_to be_empty
+          expect(project.default_branch).to eq(project.protected_branches.first.name)
+          expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
+        end
+
+        it "gives developer access to merge when branch protection is set to 'developers can merge'" do
+          expect(project.namespace).to receive(:default_branch_protection_settings).and_return(Gitlab::Access::BranchProtection.protected_against_developer_pushes)
+
+          project.after_import
+
+          expect(project.protected_branches).not_to be_empty
+          expect(project.default_branch).to eq(project.protected_branches.first.name)
+          expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::DEVELOPER])
+        end
+
+        it 'protects default branch' do
+          project.after_import
+
+          expect(project.protected_branches).not_to be_empty
+          expect(project.default_branch).to eq(project.protected_branches.first.name)
+          expect(project.protected_branches.first.push_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
+          expect(project.protected_branches.first.merge_access_levels.map(&:access_level)).to eq([Gitlab::Access::MAINTAINER])
+        end
       end
     end
 
@@ -7706,27 +7822,15 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#add_export_job' do
     let_it_be(:user) { create(:user) }
-    let_it_be_with_reload(:project) { create(:project) }
+    let_it_be(:project) { create(:project) }
 
     context 'when parallel_project_export feature flag is enabled' do
       it 'enqueues CreateionProjectExportWorker' do
         expect(Projects::ImportExport::CreateRelationExportsWorker)
           .to receive(:perform_async)
-          .with(user.id, project.id, nil, { exported_by_admin: false })
+          .with(user.id, project.id, nil, {})
 
         project.add_export_job(current_user: user)
-      end
-
-      context 'when user is admin', :enable_admin_mode do
-        let_it_be(:user) { create(:admin) }
-
-        it 'passes `exported_by_admin` correctly in the `params` hash' do
-          expect(Projects::ImportExport::CreateRelationExportsWorker)
-          .to receive(:perform_async)
-          .with(user.id, project.id, nil, { exported_by_admin: true })
-
-          project.add_export_job(current_user: user)
-        end
       end
     end
 
@@ -7735,20 +7839,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         stub_feature_flags(parallel_project_export: false)
       end
 
-      it 'enqueues ProjectExportWorker' do
-        expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: false })
+      it 'enquques ProjectExportWorker' do
+        expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
         project.add_export_job(current_user: user)
-      end
-
-      context 'when user is admin', :enable_admin_mode do
-        let_it_be(:user) { create(:admin) }
-
-        it 'passes `exported_by_admin` correctly in the `params` hash' do
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: true })
-
-          project.add_export_job(current_user: user)
-        end
       end
 
       context 'when project storage_size does not exceed the application setting max_export_size' do
@@ -7756,7 +7850,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           stub_application_setting(max_export_size: 1)
           allow(project.statistics).to receive(:storage_size).and_return(0.megabytes)
 
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: false })
+          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
           project.add_export_job(current_user: user)
         end
@@ -7767,7 +7861,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           stub_application_setting(max_export_size: 1)
           allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
 
-          expect(ProjectExportWorker).not_to receive(:perform_async)
+          expect(ProjectExportWorker).not_to receive(:perform_async).with(user.id, project.id, nil, {})
           expect { project.add_export_job(current_user: user) }.to raise_error(Project::ExportLimitExceeded)
         end
       end
@@ -7775,7 +7869,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       context 'when application setting max_export_size is not set' do
         it 'starts project export worker' do
           allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: false })
+          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
           project.add_export_job(current_user: user)
         end

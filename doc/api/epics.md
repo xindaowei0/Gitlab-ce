@@ -4,16 +4,11 @@ group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Epics API (deprecated)
+# Epics API
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-WARNING:
-The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
-and is planned for removal in v5 of the API. Use the [Work Items API](../architecture/blueprints/work_items/index.md) instead.
-This change is a breaking change.
 
 Every API call to epic must be authenticated.
 
@@ -179,8 +174,6 @@ Example response:
   "created_at": "2018-07-17T13:36:22.770Z",
   "updated_at": "2018-07-18T12:22:05.239Z",
   "closed_at": "2018-08-18T12:22:05.239Z",
-  "imported": false,
-  "imported_from": "none",
   "labels": [],
   "upvotes": 4,
   "downvotes": 0,
@@ -224,8 +217,6 @@ Example response:
   "title": "Ea cupiditate dolores ut vero consequatur quasi veniam voluptatem et non.",
   "description": "Molestias dolorem eos vitae expedita impedit necessitatibus quo voluptatum.",
   "state": "opened",
-  "imported": false,
-  "imported_from": "none",
   "web_url": "http://gitlab.example.com/groups/test/-/epics/5",
   "reference": "&5",
   "references": {
@@ -313,8 +304,6 @@ Example response:
   "title": "Epic",
   "description": "Epic description",
   "state": "opened",
-  "imported": false,
-  "imported_from": "none",
   "confidential": "false",
   "web_url": "http://gitlab.example.com/groups/test/-/epics/6",
   "reference": "&6",
@@ -401,8 +390,6 @@ Example response:
   "title": "New Title",
   "description": "Epic description",
   "state": "opened",
-  "imported": false,
-  "imported_from": "none",
   "confidential": "false",
   "web_url": "http://gitlab.example.com/groups/test/-/epics/6",
   "reference": "&6",

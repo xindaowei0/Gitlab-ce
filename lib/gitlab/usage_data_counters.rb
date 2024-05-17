@@ -5,10 +5,14 @@ module Gitlab
     COUNTERS = [
       PackageEventCounter,
       MergeRequestCounter,
+      DesignsCounter,
       DiffsCounter,
       KubernetesAgentCounter,
       NoteCounter,
+      SearchCounter,
       WebIdeCounter,
+      SnippetCounter,
+      SourceCodeCounter,
       MergeRequestWidgetExtensionCounter
     ].freeze
 

@@ -15,7 +15,11 @@ DETAILS:
 > - Operational container scanning [introduced](https://gitlab.com/groups/gitlab-org/-/epics/3410) in GitLab 15.5
 > - Support for custom CI variables in the Scan Execution Policies editor [introduced](https://gitlab.com/groups/gitlab-org/-/epics/9566) in GitLab 16.2.
 > - Enforcement of scan execution policies on projects with an existing GitLab CI/CD configuration [introduced](https://gitlab.com/groups/gitlab-org/-/epics/6880) in GitLab 16.2 [with a flag](../../../administration/feature_flags.md) named `scan_execution_policy_pipelines`. Feature flag `scan_execution_policy_pipelines` removed in GitLab 16.5.
-> - Overriding predefined variables in scan execution policies [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440855) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `allow_restricted_variables_at_policy_level`. Enabled by default.
+> - Overriding predefined variables in scan execution policies [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440855) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `allow_restricted_variables_at_policy_level`. Disabled by default.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `allow_restricted_variables_at_policy_level`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
 
 Use scan execution policies to enforce security scans, either as part of the pipeline or on a
 specified schedule. The security scans run with multiple project pipelines if you define the policy
@@ -154,15 +158,14 @@ If the project does not have a security policy bot user, the bot will be automat
 
 GitLab supports the following types of CRON syntax for the `cadence` field:
 
-- A daily cadence of once per hour around specified time, for example: `0 18 * * *`
-- A weekly cadence of once per week on a specified day and around specified time, for example: `0 13 * * 0`
+- A daily cadence of once per hour at a specified hour, for example: `0 18 * * *`
+- A weekly cadence of once per week on a specified day and at a specified hour, for example: `0 13 * * 0`
 
 NOTE:
 Other elements of the [CRON syntax](https://docs.oracle.com/cd/E12058_01/doc/doc.1014/e12030/cron_expressions.htm) may work in the cadence field if supported by the [cron](https://github.com/robfig/cron) we are using in our implementation, however, GitLab does not officially test or support them.
 The comma (,), hyphens (-), or step operators (/) are not supported for minutes and hours.
 An error is displayed if the cadence is invalid when creating or editing a policy.
 The scheduled pipelines for a previously created policy using comma (,), hyphen(-), or step operator (/) in minutes or hours fields is skipped.
-The pipelines that have been scheduled will use the `cadence` value to create a new pipeline around the time mentioned in the policy. The pipeline will be executed after a specified time when the resources become available to create it.
 
 When using the `schedule` rule type in conjunction with the `agents` field, note the following:
 
@@ -251,15 +254,15 @@ Note the following:
   SAST_EXCLUDED_PATHS: spec, test, tests, tmp
   SECRET_DETECTION_EXCLUDED_PATHS: ''
   SECRET_DETECTION_HISTORIC_SCAN: false
-  SAST_EXCLUDED_ANALYZERS: ''
-  DS_EXCLUDED_ANALYZERS: ''
+  SAST_DISABLED_ANALYZERS: ''
+  DS_DISABLED_ANALYZERS: ''
   ```
 
   In GitLab 16.9 and earlier:
 
   - If the CI/CD variables suffixed `_EXCLUDED_PATHS` were declared in a policy, their values _could_
     be overridden by group or project CI/CD variables.
-  - If the CI/CD variables suffixed `_EXCLUDED_ANALYZERS` were declared in a policy, their values were
+  - If the CI/CD variables suffixed `_DISABLED_ANALYZERS` were declared in a policy, their values were
     ignored, regardless of where they were defined: policy, group, or project.
 
 ## Security policy scopes
@@ -454,6 +457,14 @@ CI you want enforced. Scan execution policies then merge this file with the
 project's `.gitlab-ci.yml` to execute the compliance jobs for each project
 enforced by the policy.
 
+#### `ci_configuration_path` object
+
+| Field     | Type                | Required | Description |
+|-----------|---------------------|----------|-------------|
+| `project` | `string`            | true     | A project namespace path. |
+| `file`    | `string`            | true     | The filename of the CI/CD YAML file. |
+| `ref`     | `string`            | false    | The branch name, tag name, or commit SHA. If not specified, uses the default branch. |
+
 #### `scan` action type
 
 This action executes the selected `scan` with additional parameters when
@@ -464,14 +475,6 @@ conditions for at least one rule in the defined policy are met.
 | `scan`                  | `string` | `custom`        | The action's type. |
 | `ci_configuration`      | `string` |                 | GitLab CI YAML as formatted as string. |
 | `ci_configuration_path` | object   |                 | Object with project path and filename pointing to a CI configuration. |
-
-#### `ci_configuration_path` object
-
-| Field     | Type                | Required | Description |
-|-----------|---------------------|----------|-------------|
-| `project` | `string`            | true     | A project namespace path. |
-| `file`    | `string`            | true     | The filename of the CI/CD YAML file. |
-| `ref`     | `string`            | false    | The branch name, tag name, or commit SHA. If not specified, uses the default branch. |
 
 Note the following:
 

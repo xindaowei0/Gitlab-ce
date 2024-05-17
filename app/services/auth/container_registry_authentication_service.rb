@@ -37,6 +37,10 @@ module Auth
       access_token(names_and_actions)
     end
 
+    def self.import_access_token
+      access_token({ 'import' => %w[*] }, 'registry')
+    end
+
     def self.pull_access_token(*names)
       names_and_actions = names.index_with { %w[pull] }
       access_token(names_and_actions)
@@ -335,8 +339,6 @@ module Auth
     end
 
     def deploy_token
-      return unless Gitlab::ExternalAuthorization.allow_deploy_tokens_and_deploy_keys?
-
       params[:deploy_token]
     end
 

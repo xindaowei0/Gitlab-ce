@@ -489,9 +489,6 @@ prompt is built by AI Gateway).
 
 ## Embeddings
 
-NOTE:
-For the embedding database, see [RAG for GitLab Duo](../gitlab_duo_rag/index.md).
-
 Embeddings can be requested for all features in a single endpoint, for
 example through a request like this:
 
@@ -560,7 +557,6 @@ Alternative solutions were discussed in
 ## Decisions
 
 - [ADR-001: Allow direct connections](decisions/001_direct_connections.md)
-- [ADR-002: Exposing proxy endpoints to AI providers](decisions/002_proxy.md)
 
 ## Future work
 

@@ -26,12 +26,6 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
   let(:definition) { described_class.new(path, attributes) }
   let(:yaml_content) { attributes.deep_stringify_keys.to_yaml }
 
-  around do |example|
-    described_class.instance_variable_set(:@definitions, nil)
-    example.run
-    described_class.instance_variable_set(:@definitions, nil)
-  end
-
   def write_metric(metric, path, content)
     path = File.join(metric, path)
     dir = File.dirname(path)
@@ -135,42 +129,6 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
       write_metric(metric1, path, yaml_content)
 
       is_expected.to be_one
-    end
-
-    context 'when definitions are already loaded' do
-      before do
-        allow(Dir).to receive(:glob).and_call_original
-        described_class.definitions
-      end
-
-      it 'does not read any files' do
-        expect(Dir).not_to receive(:glob)
-        described_class.definitions
-      end
-    end
-  end
-
-  describe '.find' do
-    let(:event_definition1) { described_class.new(nil, { action: 'event1' }) }
-    let(:event_definition2) { described_class.new(nil, { action: 'event2' }) }
-
-    before do
-      described_class.clear_memoization(:find)
-      allow(described_class).to receive(:definitions).and_return([event_definition1, event_definition2])
-    end
-
-    it 'finds the event definition by action' do
-      expect(described_class.find('event1')).to eq(event_definition1)
-    end
-
-    it 'memorizes results' do
-      expect(described_class).to receive(:definitions).exactly(3).times.and_call_original
-
-      10.times do
-        described_class.find('event1')
-        described_class.find('event2')
-        described_class.find('non-existing-event')
-      end
     end
   end
 end

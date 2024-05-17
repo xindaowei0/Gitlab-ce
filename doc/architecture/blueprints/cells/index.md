@@ -38,7 +38,7 @@ We can't ship the entire Cells architecture in one go - it is too large.
 Instead, we are defining key workstreams required by the project.
 For each workstream, we need to define the effort necessary to make features compliant with Cell 1.0, Cell 1.5, and Cell 2.0, respectively.
 
-It is expected that some objectives will not be completed for general availability (GA), but will be enough to run Cells in production.
+It is expected that some objectives will not be completed for General Availability (GA), but will be enough to run Cells in production.
 
 ### 1. Data access layer
 
@@ -66,7 +66,7 @@ Under this objective the following steps are expected:
 
 1. **Cluster-wide deletions**
 
-    If entities deleted in Cell 2 are cross-referenced, they are properly deleted or nullified across clusters. We will likely reuse existing [loose foreign keys](../../../development/database/loose_foreign_keys.md) to extend it with cross-Cells data removal.
+    If entities deleted in Cell 2 are cross-referenced, they are properly deleted or nullified across clusters. We will likely re-use existing [loose foreign keys](../../../development/database/loose_foreign_keys.md) to extend it with cross-Cells data removal.
 
 1. **Data access layer**
 
@@ -79,13 +79,13 @@ Under this objective the following steps are expected:
 ### 2. Workflows
 
 To make Cells viable we require to define and support essential workflows before we can consider the Cells to be of Beta quality.
-Workflows are meant to cover the majority of application functionality that makes the product mostly usable, but with some caveats.
+Workflows are meant to cover the majority of application functionality that makes the product mostly useable, but with some caveats.
 
 The current approach is to define workflows from top to bottom.
 The order defines the presumed priority of the items.
 This list is not exhaustive as we would be expecting other teams to help and fix their workflows after the initial phase, in which we fix the fundamental ones.
 
-To consider a project ready for the beta phase, it is expected that all features defined below are supported by Cells.
+To consider a project ready for the Beta phase, it is expected that all features defined below are supported by Cells.
 In the cases listed below, the workflows define a set of tables to be properly attributed to the feature.
 In some cases, a table with an ambiguous usage has to be broken down.
 For example: `uploads` are used to store user avatars, as well as uploaded attachments for comments.
@@ -186,7 +186,7 @@ flowchart TD
 
 ### 3. Routing layer
 
-See [Cells: Routing Service](http_routing_service.md) for HTTP Routing.
+See [Cells: Routing Service](routing-service.md) for HTTP Routing.
 
 See [Cells: SSH Routing Service](ssh_routing_service.md) for SSH Routing.
 
@@ -214,13 +214,13 @@ When we reach production and are able to store new Organizations on new Cells, w
 
 ## Availability of the feature
 
-We are following the [Support for experiment, beta, and generally available features](../../../policy/experiment-beta-support.md).
+We are following the [Support for Experiment, Beta, and Generally Available features](../../../policy/experiment-beta-support.md).
 
 ### 1. Experiment
 
 Expectations:
 
-- We can deploy a Cell on staging or another testing environment by using a separate domain (for example `cell2.staging.gitlab.com`) using [infrastructure](#4-infrastructure) tooling.
+- We can deploy a Cell on staging or another testing environment by using a separate domain (for example `cell2.staging.gitlab.com`) using [infrastucture](#4-infrastructure) tooling.
 - User can create Organization, Group and Project, and run some of the [workflows](#2-workflows).
 - It is not expected to be able to run a router to serve all requests under a single domain.
 - We expect data loss of data stored on additional Cells.
@@ -254,13 +254,8 @@ Expectations:
 The Cells architecture has long lasting implications to data processing, location, scalability and the GitLab architecture.
 This section links all different technical proposals that are being evaluated.
 
-- Cells Services:
-  - [HTTP Routing Service](http_routing_service.md)
-  - [SSH Routing Service](ssh_routing_service.md)
-  - [Topology Service](topology_service.md)
-  - Planned: Indexing Service
+- [Routing Service](routing-service.md)
 - [Feature Flags](feature_flags.md)
-- [Cluster wide unique sequences](unique_sequences.md)
 
 ## Impacted features
 
@@ -273,6 +268,7 @@ Below is a list of known affected features with preliminary proposed solutions.
 - [Cells: CI Runners](impacted_features/ci-runners.md)
 - [Cells: Container Registry](impacted_features/container-registry.md)
 - [Cells: Contributions: Forks](impacted_features/contributions-forks.md)
+- [Cells: Database Sequences](impacted_features/database-sequences.md)
 - [Cells: Data Migration](impacted_features/data-migration.md)
 - [Cells: Explore](impacted_features/explore.md)
 - [Cells: Git Access](impacted_features/git-access.md)
@@ -387,10 +383,7 @@ The Tenant Scale team sees an opportunity to use GitLab Dedicated as a base for 
 - [ADR-002: One GCP Project per Cell](decisions/002_gcp_project_boundary.md)
 - [ADR-003: One GKE Cluster per Cell](decisions/003_num_gke_clusters_per_cell.md)
 - [ADR-004: One VPC per Cell, with Private Service Connect for internal communication between Cells](decisions/004_vpc_subnet_design.md)
-- [ADR-005: Cells use Flexible Reference Architectures](decisions/005_flexible_reference_architectures.md)
 - [ADR-006: Use Geo for Disaster Recovery](decisions/006_disaster_recovery_geo.md)
-- [ADR-007: Cells 1.0 for internal customers only](decisions/007_internal_customers.md)
-- [ADR-008: Cluster wide unique database sequences](decisions/008_database_sequences.md)
 
 ## Links
 

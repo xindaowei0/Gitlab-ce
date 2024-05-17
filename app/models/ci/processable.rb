@@ -24,13 +24,13 @@ module Ci
     scope :preload_needs, -> { preload(:needs) }
     scope :manual_actions, -> { where(when: :manual, status: COMPLETED_STATUSES + %i[manual]) }
 
-    scope :with_needs, ->(names = nil) do
+    scope :with_needs, -> (names = nil) do
       needs = Ci::BuildNeed.scoped_build.select(1)
       needs = needs.where(name: names) if names
       where('EXISTS (?)', needs)
     end
 
-    scope :without_needs, ->(names = nil) do
+    scope :without_needs, -> (names = nil) do
       needs = Ci::BuildNeed.scoped_build.select(1)
       needs = needs.where(name: names) if names
       where('NOT EXISTS (?)', needs)
@@ -72,7 +72,8 @@ module Ci
 
       after_transition any => :waiting_for_resource do |processable|
         processable.run_after_commit do
-          assign_resource_from_resource_group(processable)
+          Ci::ResourceGroups::AssignResourceFromResourceGroupWorker
+            .perform_async(processable.resource_group_id)
         end
       end
 
@@ -82,7 +83,8 @@ module Ci
         processable.resource_group.release_resource_from(processable)
 
         processable.run_after_commit do
-          assign_resource_from_resource_group(processable)
+          Ci::ResourceGroups::AssignResourceFromResourceGroupWorker
+            .perform_async(processable.resource_group_id)
         end
       end
 
@@ -93,14 +95,6 @@ module Ci
         processable.run_after_commit do
           processable.pipeline.cancel_async_on_job_failure
         end
-      end
-    end
-
-    def assign_resource_from_resource_group(processable)
-      if Feature.enabled?(:assign_resource_worker_deduplicate_until_executing, processable.project)
-        Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2.perform_async(processable.resource_group_id)
-      else
-        Ci::ResourceGroups::AssignResourceFromResourceGroupWorker.perform_async(processable.resource_group_id)
       end
     end
 

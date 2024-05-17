@@ -50,9 +50,6 @@ export const WORK_ITEM_TYPE_VALUE_OBJECTIVE = 'Objective';
 
 export const WORK_ITEM_TITLE_MAX_LENGTH = 255;
 
-export const WORK_ITEM_ROUTE_NAME = 'workItem';
-export const DESIGN_ROUTE_NAME = 'design';
-
 export const i18n = {
   fetchErrorTitle: s__('WorkItem|Work item not found'),
   fetchError: s__(
@@ -86,7 +83,6 @@ export const I18N_WORK_ITEM_ARE_YOU_SURE_DELETE = s__(
 export const I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY = s__(
   'WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed.',
 );
-export const I18N_WORK_ITEM_CREATED = s__('WorkItem|%{workItemType} created');
 export const I18N_WORK_ITEM_DELETED = s__('WorkItem|%{workItemType} deleted');
 
 export const I18N_WORK_ITEM_FETCH_ITERATIONS_ERROR = s__(

@@ -44,9 +44,6 @@ export default {
     newReleasePath: {
       default: '',
     },
-    atomFeedPath: {
-      default: '',
-    },
   },
   apollo: {
     /**
@@ -167,9 +164,6 @@ export default {
      */
     isFullRequestLoaded() {
       return Boolean(!this.isFullRequestLoading && this.fullGraphqlResponse?.data.project);
-    },
-    atomFeedBtnTitle() {
-      return this.$options.i18n.atomFeedBtnTitle;
     },
     releaseBtnTitle() {
       return this.isCatalogResource
@@ -292,19 +286,8 @@ export default {
       </gl-link>
     </gl-alert>
     <releases-empty-state v-if="shouldRenderEmptyState" />
-    <div v-else class="gl-align-self-end gl-display-flex gl-gap-3">
-      <releases-sort :value="sort" @input="onSortChanged" />
-
-      <gl-button
-        v-if="atomFeedPath"
-        v-gl-tooltip.hover
-        :title="atomFeedBtnTitle"
-        :href="atomFeedPath"
-        icon="rss"
-        class="gl-ml-2"
-        data-testid="atom-feed-btn"
-        :aria-label="atomFeedBtnTitle"
-      />
+    <div v-else class="gl-align-self-end gl-mb-3 gl-display-flex">
+      <releases-sort :value="sort" class="gl-mr-2" @input="onSortChanged" />
 
       <div
         v-if="newReleasePath"
@@ -315,7 +298,6 @@ export default {
         <gl-button
           :disabled="isCatalogResource"
           :href="newReleasePath"
-          class="gl-ml-2"
           category="primary"
           variant="confirm"
           >{{ $options.i18n.newRelease }}</gl-button
@@ -331,7 +313,7 @@ export default {
       :class="{ 'linked-card': releases.length > 1 && index !== releases.length - 1 }"
     />
 
-    <release-skeleton-loader v-if="shouldRenderLoadingIndicator" class="gl-mt-5" />
+    <release-skeleton-loader v-if="shouldRenderLoadingIndicator" />
 
     <releases-pagination
       v-if="shouldRenderPagination"
@@ -349,6 +331,6 @@ export default {
   height: 17px;
   top: 100%;
   position: absolute;
-  left: 23px;
+  left: 32px;
 }
 </style>

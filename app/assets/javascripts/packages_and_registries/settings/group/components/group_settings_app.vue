@@ -64,10 +64,7 @@ export default {
 </script>
 
 <template>
-  <div
-    data-testid="packages-and-registries-group-settings"
-    class="js-hide-when-nothing-matches-search"
-  >
+  <div data-testid="packages-and-registries-group-settings">
     <gl-alert v-if="alertMessage" variant="warning" class="gl-mt-4" @dismiss="dismissAlert">
       {{ alertMessage }}
     </gl-alert>

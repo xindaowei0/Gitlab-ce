@@ -24,8 +24,6 @@ import {
   TOKEN_TYPE_MY_REACTION,
   TOKEN_TYPE_ORGANIZATION,
   TOKEN_TYPE_RELEASE,
-  TOKEN_TYPE_SOURCE_BRANCH,
-  TOKEN_TYPE_TARGET_BRANCH,
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_WEIGHT,
   TOKEN_TYPE_SEARCH_WITHIN,
@@ -91,19 +89,47 @@ export const CLOSED_MOVED = __('Closed (moved)');
 
 export const i18n = {
   actionsLabel: __('Actions'),
+  calendarLabel: __('Subscribe to calendar'),
   closed: CLOSED,
   closedMoved: CLOSED_MOVED,
   confidentialNo: __('No'),
   confidentialYes: __('Yes'),
   downvotes: __('Downvotes'),
+  editIssues: __('Bulk edit'),
   errorFetchingCounts: __('An error occurred while getting issue counts'),
   errorFetchingIssues: __('An error occurred while loading issues'),
+  importIssues: __('Import issues'),
   issueRepositioningMessage: __(
     'Issues are being rebalanced at the moment, so manual reordering is disabled.',
   ),
+  jiraIntegrationMessage: s__(
+    'JiraService|%{jiraDocsLinkStart}Enable the Jira integration%{jiraDocsLinkEnd} to view your Jira issues in GitLab.',
+  ),
+  jiraIntegrationSecondaryMessage: s__('JiraService|This feature requires a Premium plan.'),
+  jiraIntegrationTitle: s__('JiraService|Using Jira for issue tracking?'),
+  newIssueLabel: __('New issue'),
+  newProjectLabel: __('New project'),
+  noClosedIssuesTitle: __('There are no closed issues'),
+  noGroupIssuesSignedInDescription: __(
+    'Issues exist in projects, so to create an issue, first create a project.',
+  ),
+  noOpenIssuesDescription: __('To keep this project going, create a new issue'),
+  noOpenIssuesTitle: __('There are no open issues'),
+  noIssuesDescription: __('Learn more about issues.'),
+  noIssuesTitle: __('Use issues to collaborate on ideas, solve problems, and plan work'),
+  noIssuesSignedOutButtonText: __('Register / Sign In'),
+  noSearchNoFilterTitle: __('Please select at least one filter to see results'),
+  noSearchResultsDescription: __('To widen your search, change or remove filters above'),
+  noSearchResultsTitle: __('Sorry, your filter produced no results'),
+  relatedMergeRequests: __('Related merge requests'),
+  reorderError: __('An error occurred while reordering issues.'),
+  deleteError: __('An error occurred while deleting an issuable.'),
+  rssLabel: __('Subscribe to RSS feed'),
   upvotes: __('Upvotes'),
   titles: __('Titles'),
   descriptions: __('Descriptions'),
+  listLabel: __('List'),
+  gridLabel: __('Grid'),
 };
 
 export const urlSortParams = {
@@ -266,26 +292,6 @@ export const filtersMap = {
       },
       [OPERATOR_OR]: {
         [ALTERNATIVE_FILTER]: 'or[label_name][]',
-      },
-    },
-  },
-  [TOKEN_TYPE_SOURCE_BRANCH]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'sourceBranches',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'source_branches[]',
-      },
-    },
-  },
-  [TOKEN_TYPE_TARGET_BRANCH]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'targetBranches',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'target_branches[]',
       },
     },
   },

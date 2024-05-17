@@ -21,7 +21,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     specify do
       expect { response }.to change { Group.count }
       expect(response).to be_success
-      expect(created_group.namespace_details.creator).to eq(current_user)
     end
   end
 
@@ -127,24 +126,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
 
       context 'with before_commit callback' do
         it_behaves_like 'has sync-ed traversal_ids'
-      end
-
-      describe 'handling of allow_runner_registration_token default' do
-        context 'when on self-managed' do
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
-
-        context 'when instance is dedicated' do
-          before do
-            Gitlab::CurrentSettings.update!(gitlab_dedicated_instance: true)
-          end
-
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
       end
     end
 
