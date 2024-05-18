@@ -40,6 +40,7 @@ export const member = {
   createdAt: '2020-07-17T16:22:46.923Z',
   expiresAt: null,
   usingLicense: false,
+  readBillableMember: false,
   groupSso: false,
   groupManagedAccount: false,
   enterpriseUserOfThisGroup: false,
