@@ -753,14 +753,50 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
             stub_ci_pipeline_to_return_yaml_file
           end
 
+          subject(:run_pipeline) do
+            find_by_testid('run-pipeline-button', text: 'Run pipeline').click
+
+            wait_for_requests
+          end
+
           it 'creates a new pipeline' do
-            expect do
-              find_by_testid('run-pipeline-button', text: 'Run pipeline').click
-              wait_for_requests
-            end
-              .to change { Ci::Pipeline.count }.by(1)
+            expect { run_pipeline }.to change { Ci::Pipeline.count }.by(1)
 
             expect(Ci::Pipeline.last).to be_web
+          end
+
+          describe 'identity verification requirement' do
+            include IdentityVerificationHelpers
+
+            let_it_be_with_reload(:user) { create(:user, created_at: IdentityVerifiable::IDENTITY_VERIFICATION_RELEASE_DATE + 1.day) }
+
+            before do
+              stub_saas_features(identity_verification: true)
+            end
+
+            it 'prompts the user to verify their account' do
+              expect { run_pipeline }.not_to change { Ci::Pipeline.count }
+
+              expect(page).to have_content('Before you can run pipelines, we need to verify your account.')
+
+              click_on 'Verify my account'
+
+              wait_for_requests
+
+              expect_to_see_identity_verification_page
+
+              solve_arkose_verify_challenge
+
+              verify_phone_number
+
+              click_link 'Next'
+
+              wait_for_requests
+
+              run_pipeline
+
+              expect(page).not_to have_content('Before you can run pipelines, we need to verify your account.')
+            end
           end
 
           context 'when variables are specified' do

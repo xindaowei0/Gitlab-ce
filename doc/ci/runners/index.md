@@ -20,8 +20,8 @@ Your jobs can run on:
 
 - [Hosted runners on Linux](hosted_runners/linux.md)
 - [GPU-enabled hosted runners](hosted_runners/gpu_enabled.md)
-- [Hosted runners on Windows](hosted_runners/windows.md) ([beta](../../policy/experiment-beta-support.md#beta))
-- [Hosted runners on macOS](hosted_runners/macos.md) ([beta](../../policy/experiment-beta-support.md#beta))
+- [Hosted runners on Windows](hosted_runners/windows.md) ([Beta](../../policy/experiment-beta-support.md#beta))
+- [Hosted runners on macOS](hosted_runners/macos.md) ([Beta](../../policy/experiment-beta-support.md#beta))
 
 ### How hosted runners for GitLab.com work
 
@@ -111,7 +111,7 @@ As we want to encourage people to contribute, these runners are free of charge.
 These runners are created on-demand for GitLab Dedicated customers and are fully integrated with your GitLab Dedicated instance.
 Your jobs can run on:
 
-- [Hosted runners on Linux](hosted_runners/linux.md) ([beta](../../policy/experiment-beta-support.md#beta))
+- [Hosted runners on Linux](hosted_runners/linux.md) ([Beta](../../policy/experiment-beta-support.md#beta))
 
 ## Supported image lifecycle
 
@@ -120,22 +120,22 @@ Supported images have the following lifecycle:
 
 ### Beta
 
-New images are released as beta. This allows us to gather feedback and address potential issues before general availablility (GA).
-Any jobs running on beta images are not covered by the service-level agreement.
-If you use beta images, you can provide feedback by creating an issue.
+New images are released as Beta. This allows us to gather feedback and address potential issues before General Availablility (GA).
+Any jobs running on Beta images are not covered by the service-level agreement.
+If you use Beta images, you can provide feedback by creating an issue.
 
-### General availability (GA)
+### General Availablility (GA)
 
-A image becomes generally available after the image completes the beta phase and is considered stable.
+A image becomes generally available after the image completes the Beta phase and is considered stable.
 To become GA, the image must fulfill the following requirements:
 
-- Successful completion of a beta phase by resolving all reported significant bugs
+- Successful completion of a Beta phase by resolving all reported significant bugs
 - Compatibility of installed software with the underlying OS
 
 Jobs that run on GA images are covered by the defined service-level agreement.
 
 ### Deprecated
 
-A maximum of two generally available (GA) images are supported at a time. After a new GA image is released,
+A maximum of two Generally Available (GA) images are supported at a time. After a new GA image is released,
 the oldest GA image becomes deprecated. A deprecated image is no longer updated and is deleted after 3 months
 in accordance with the [deprecation guidelines](../../development/deprecation_guidelines/index.md).

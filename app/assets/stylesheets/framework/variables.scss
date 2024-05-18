@@ -97,6 +97,7 @@ $gray-lighter: lighten($gray-50, 4) !default;
 $gray-normal: lighten($gray-50, 2) !default;
 $gray-dark: darken($gray-light, $darken-dark-factor) !default;
 $gray-darker: $gray-50 !default;
+$gray-darkest: $gray-200 !default;
 
 $t-white-a-02: rgba(255, 255, 255, 0.02) !default;
 $t-white-a-04: rgba(255, 255, 255, 0.04) !default;
@@ -134,6 +135,7 @@ $gl-font-weight-bold: 600;
 $gl-text-color: $gray-900;
 $gl-text-color-secondary: $gray-500 !default;
 $gl-text-color-tertiary: $gray-400;
+$gl-text-color-quaternary: #d6d6d6;
 $gl-text-color-inverted: $white;
 $gl-text-color-secondary-inverted: rgba($white, 0.85);
 $gl-text-color-disabled: $gray-400;

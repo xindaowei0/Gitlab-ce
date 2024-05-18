@@ -8,6 +8,7 @@ const mountPipelineNewForm = (el) => {
   const {
     // provide/inject
     projectRefsEndpoint,
+    identityVerificationPath,
 
     // props
     defaultBranch,
@@ -37,6 +38,7 @@ const mountPipelineNewForm = (el) => {
     apolloProvider,
     provide: {
       projectRefsEndpoint,
+      identityVerificationPath,
     },
     render(createElement) {
       return createElement(PipelineNewForm, {

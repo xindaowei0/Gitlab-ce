@@ -3,6 +3,7 @@ import VueApollo from 'vue-apollo';
 import { GlForm, GlSprintf, GlLoadingIcon } from '@gitlab/ui';
 import MockAdapter from 'axios-mock-adapter';
 import CreditCardValidationRequiredAlert from 'ee_component/billings/components/cc_validation_required_alert.vue';
+import PipelineAccountVerificationAlert from 'ee_component/vue_shared/components/pipeline_account_verification_alert.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { TEST_HOST } from 'helpers/test_constants';
@@ -23,6 +24,7 @@ import RefsDropdown from '~/ci/pipeline_new/components/refs_dropdown.vue';
 import VariableValuesListbox from '~/ci/pipeline_new/components/variable_values_listbox.vue';
 import {
   mockCreditCardValidationRequiredError,
+  mockIdentityVerificationRequiredError,
   mockCiConfigVariablesResponse,
   mockCiConfigVariablesResponseWithoutDesc,
   mockEmptyCiConfigVariablesResponse,
@@ -71,6 +73,8 @@ describe('Pipeline New Form', () => {
   const findWarnings = () => wrapper.findAllByTestId('run-pipeline-warning');
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findCCAlert = () => wrapper.findComponent(CreditCardValidationRequiredAlert);
+  const findPipelineAccountVerificationAlert = () =>
+    wrapper.findComponent(PipelineAccountVerificationAlert);
   const getFormPostParams = () => JSON.parse(mock.history.post[0].data);
 
   const advanceToNextFetch = (milliseconds) => {
@@ -101,6 +105,9 @@ describe('Pipeline New Form', () => {
 
     wrapper = shallowMountExtended(PipelineNewForm, {
       apolloProvider: mockApollo,
+      provide: {
+        identityVerificationPath: '/test',
+      },
       propsData: {
         projectId: mockProjectId,
         pipelinesPath,
@@ -554,6 +561,28 @@ describe('Pipeline New Form', () => {
 
           expect(findCCAlert().exists()).toBe(false);
           expect(wrapper.vm.$data.error).toBe(null);
+        });
+      });
+
+      describe('when the error response is identity verification required', () => {
+        beforeEach(async () => {
+          mock
+            .onPost(pipelinesPath)
+            .reply(HTTP_STATUS_BAD_REQUEST, mockIdentityVerificationRequiredError);
+
+          window.gon = {
+            subscriptions_url: TEST_HOST,
+            payment_form_url: TEST_HOST,
+          };
+
+          findForm().vm.$emit('submit', dummySubmitEvent);
+
+          await waitForPromises();
+        });
+
+        it('shows identity verification required alert', () => {
+          expect(findErrorAlert().exists()).toBe(false);
+          expect(findPipelineAccountVerificationAlert().exists()).toBe(true);
         });
       });
     });

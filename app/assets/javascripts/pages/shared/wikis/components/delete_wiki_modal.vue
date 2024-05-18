@@ -12,7 +12,20 @@ export default {
   directives: {
     'gl-modal': GlModalDirective,
   },
-  inject: ['deleteWikiUrl', 'pageTitle', 'csrfToken', 'pagePersisted'],
+  props: {
+    deleteWikiUrl: {
+      type: String,
+      required: true,
+    },
+    pageTitle: {
+      type: String,
+      required: true,
+    },
+    csrfToken: {
+      type: String,
+      required: true,
+    },
+  },
   computed: {
     isTemplate,
     title() {
@@ -73,7 +86,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="pagePersisted" class="gl-inline-block">
+  <div class="d-inline-block">
     <gl-button
       v-gl-modal="$options.modal.modalId"
       category="secondary"
