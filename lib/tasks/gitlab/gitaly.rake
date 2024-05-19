@@ -31,6 +31,21 @@ Usage: rake "gitlab:gitaly:install[/installation/dir,/storage/path]")
       end
     end
 
+    desc 'GitLab | Gitaly | Update removed storage projects'
+    task :update_removed_storage_projects,
+      [:removed_storage_name, :target_storage_name] => :gitlab_environment do |t, args|
+      warn_user_is_not_gitlab
+
+      unless args.removed_storage_name.present? && args.target_storage_name.present?
+        abort %(Please specify the names of the removed storage and the storage to move projects to
+Usage: rake "gitlab:gitaly:update_removed_storage_projects[removed_storage_name,target_storage_name]")
+      end
+
+      Project
+        .where(repository_storage: args.removed_storage_name)
+        .update_all(repository_storage: args.target_storage_name)
+    end
+
     def make_cmd
       _, status = Gitlab::Popen.popen(%w[which gmake])
       status == 0 ? 'gmake' : 'make'
