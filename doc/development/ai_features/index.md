@@ -264,26 +264,6 @@ Apply the following feature flags to any AI feature work:
 
 See the [feature flag tracker epic](https://gitlab.com/groups/gitlab-org/-/epics/10524) for the list of all feature flags and how to use them.
 
-### Experimental REST API
-
-Use the [experimental REST API endpoints](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/api/ai/experimentation) to quickly experiment and prototype AI features.
-
-The endpoints are:
-
-- `https://gitlab.example.com/api/v4/ai/experimentation/anthropic/complete`
-- `https://gitlab.example.com/api/v4/ai/experimentation/vertex/chat`
-
-These endpoints are only for prototyping, not for rolling features out to customers.
-
-In your local development environment, you can experiment with these endpoints locally with the feature flag enabled:
-
-```ruby
-Feature.enable(:ai_experimentation_api)
-```
-
-On production, the experimental endpoints are only available to GitLab team members. Use a
-[GitLab API token](../../user/profile/personal_access_tokens.md) to authenticate.
-
 ### GraphQL API
 
 To connect to the AI provider API using the Abstraction Layer, use an extendable GraphQL API called
