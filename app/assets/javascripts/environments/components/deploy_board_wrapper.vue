@@ -78,7 +78,7 @@ export default {
         :is-empty="isEmpty"
         :environment="environment"
         graphql
-        class="!gl-bg-inherit"
+        class="gl-reset-bg!"
         @changeCanaryWeight="changeCanaryWeight"
       />
     </gl-collapse>

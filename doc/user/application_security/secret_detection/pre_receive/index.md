@@ -11,14 +11,14 @@ DETAILS:
 **Offering:** GitLab Dedicated
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11439) in GitLab 16.7 as an [experiment](../../../../policy/experiment-beta-support.md) for GitLab Dedicated customers.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11439) in GitLab 16.7 as an [Experiment](../../../../policy/experiment-beta-support.md) for GitLab Dedicated customers.
 
 NOTE:
-This feature is an [experiment](../../../../policy/experiment-beta-support.md), available only on GitLab Dedicated, and is subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
+This feature is an [Experiment](../../../../policy/experiment-beta-support.md), available only on GitLab Dedicated, and is subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 
 Block secrets such as keys and API tokens from being pushed to your GitLab instance. Pre-receive secret detection is triggered when commits are pushed to any repository. If any secrets are detected, the push is blocked.
 
-Pre-receive secret detection is an experiment, and only available on GitLab Dedicated. To use secret detection in your instance, use [pipeline secret detection](../index.md) instead.
+Pre-receive secret detection is an Experiment, and only available on GitLab Dedicated. To use secret detection in your instance, use [pipeline secret detection](../index.md) instead.
 
 ## Enable pre-receive secret detection
 
@@ -31,6 +31,13 @@ Prerequisites:
 1. Select **Settings > Security and Compliance**.
 1. Expand **Secret Detection**.
 1. Select the **Enable pre-receive secret detection** checkbox.
+
+## Limitations
+
+- This feature only scans non-binary blobs under 1 MiB in size. Binary blobs and blobs larger than 1 MiB are not scanned.
+- The scan does not analyze the content of a commit if it is identical to the content of another file already present in the source code.
+- The scan skips analyzing files that are renamed, deleted, or moved, unless their content is modified in the same commit.
+- The feature does not analyze files that are introduced during a repository creation.
 
 ## Resolve a blocked push
 
@@ -78,17 +85,3 @@ git push -o secret_detection.skip_all
 
 NOTE:
 [Pipeline secret detection](../index.md) still scans the bypassed secrets when pre-receive secret detection is skipped.
-
-## Troubleshooting
-
-When working with pre-receive secret detection, you might encounter the following issues.
-
-### My file was not analyzed
-
-If your file was not scanned, it could be because:
-
-- The blob was binary.
-- The blob was larger than 1 MiB.
-- The file was renamed, deleted, or moved.
-- The content of the commit was identical to the content of another file already present in the source code.
-- The file was introduced when the repository was created.
