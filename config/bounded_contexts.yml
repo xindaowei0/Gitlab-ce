@@ -104,6 +104,16 @@ domains:
     feature_categories:
       - container_registry
 
+  ContainerScanning:
+    description:
+    feature_categories:
+      - container_scanning
+
+  Dast:
+    description:
+    feature_categories:
+      - dynamic_application_security_testing
+
   DependencyManagement:
     description:
     feature_categories:
@@ -245,20 +255,20 @@ domains:
       - source_code_management
       - gitaly
 
+  Sast:
+    description:
+    feature_categories:
+      - static_application_security_testing
+
   Search:
     description: Code and content global search feature, including RAG, Elasticsearch and Zoekt integrations.
     feature_categories:
       - global_search
 
-  Security:
-    description: Manage and execute security scanners and policies 
+  SecurityPolicies:
+    description:
     feature_categories:
-      - container_scanning
-      - dynamic_application_security_testing
       - security_policy_management
-      - software_composition_analysis
-      - static_application_security_testing
-      - vulnerability_management
 
   ServiceDesk:
     description:
@@ -269,6 +279,11 @@ domains:
     description:
     feature_categories:
       - service_ping
+
+  SoftwareCompositionAnalysis:
+    description:
+    feature_categories:
+      - software_composition_analysis
 
   StatusPage:
     description:
@@ -290,6 +305,11 @@ domains:
     description:
     feature_categories:
       - consumables_cost_management
+
+  Vulnerabilities:
+    description:
+    feature_categories:
+      - vulnerability_management
 
   WebHooks:
     description: Outbound integration of GitLab with external tools and workflows
