@@ -1074,7 +1074,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     end
 
     describe 'development widget' do
-      context 'when fetching related feature flags' do
+      context 'when fetching closing merge requests' do
         let_it_be(:merge_request1) { create(:merge_request, source_project: project) }
         let_it_be(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feature2') }
         let_it_be(:private_project) { create(:project, :repository, :private) }
@@ -1085,8 +1085,10 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             widgets {
               type
               ... on WorkItemWidgetDevelopment {
-                relatedMergeRequests {
+                closingMergeRequests {
                   nodes {
+                    id
+                    fromMrDescription
                     mergeRequest { id }
                   }
                 }
@@ -1100,7 +1102,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             create(
               :merge_requests_closing_issues,
               merge_request: merge_request,
-              issue: work_item
+              issue: work_item,
+              from_mr_description: false
             )
           end
         end
@@ -1118,14 +1121,16 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               'widgets' => array_including(
                 hash_including(
                   'type' => 'DEVELOPMENT',
-                  'relatedMergeRequests' => {
+                  'closingMergeRequests' => {
                     'nodes' => containing_exactly(
-                      {
-                        'mergeRequest' => { 'id' => merge_request1.to_global_id.to_s }
-                      },
-                      {
-                        'mergeRequest' => { 'id' => merge_request2.to_global_id.to_s }
-                      }
+                      hash_including(
+                        'mergeRequest' => { 'id' => merge_request1.to_global_id.to_s },
+                        'fromMrDescription' => false
+                      ),
+                      hash_including(
+                        'mergeRequest' => { 'id' => merge_request2.to_global_id.to_s },
+                        'fromMrDescription' => false
+                      )
                     )
                   }
                 )
