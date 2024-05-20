@@ -143,9 +143,6 @@ class Member < ApplicationRecord
 
   scope :invite, -> { where.not(invite_token: nil) }
   scope :non_invite, -> { where(invite_token: nil) }
-  scope :with_case_insensitive_invite_emails, ->(emails) do
-    where(arel_table[:invite_email].lower.in(emails.map(&:downcase)))
-  end
 
   scope :request, -> { where.not(requested_at: nil) }
   scope :non_request, -> { where(requested_at: nil) }
@@ -209,11 +206,6 @@ class Member < ApplicationRecord
                        .order(Arel.sql(order))
 
     unscoped.from(distinct_members, :members)
-  end
-
-  scope :distinct_on_source_and_case_insensitive_invite_email, -> do
-    select('DISTINCT ON (source_id, source_type, LOWER(invite_email)) members.*')
-      .order('source_id, source_type, LOWER(invite_email)')
   end
 
   scope :order_name_asc, -> do
@@ -295,8 +287,6 @@ class Member < ApplicationRecord
       nullable: :nulls_last
     )
   end
-
-  scope :order_updated_desc, -> { order(updated_at: :desc) }
 
   scope :on_project_and_ancestors, ->(project) { where(source: [project] + project.ancestors) }
 
@@ -461,7 +451,7 @@ class Member < ApplicationRecord
   def accept_request(current_user)
     return false unless request?
 
-    updated = self.update(requested_at: nil, created_by: current_user, request_accepted_at: Time.current.utc)
+    updated = self.update(requested_at: nil, created_by: current_user)
     after_accept_request if updated
 
     updated
