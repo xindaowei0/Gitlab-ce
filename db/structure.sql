@@ -11129,7 +11129,6 @@ CREATE TABLE members (
     member_namespace_id bigint,
     member_role_id bigint,
     expiry_notified_at timestamp with time zone,
-    request_accepted_at timestamp with time zone,
     CONSTRAINT check_508774aac0 CHECK ((member_namespace_id IS NOT NULL))
 );
 
@@ -11542,8 +11541,7 @@ CREATE TABLE merge_requests_closing_issues (
     issue_id integer NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    closes_work_item boolean DEFAULT true NOT NULL,
-    from_mr_description boolean DEFAULT true NOT NULL
+    closes_work_item boolean DEFAULT true NOT NULL
 );
 
 CREATE SEQUENCE merge_requests_closing_issues_id_seq

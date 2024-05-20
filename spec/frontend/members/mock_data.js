@@ -52,6 +52,28 @@ export const member = {
     'Minimal access': 5,
   },
   customRoles: [],
+  customPermissions: [],
+};
+
+export const memberWithCustomRole = {
+  ...member,
+  ...{
+    accessLevel: {
+      ...member.accessLevel,
+      memberRoleId: 1,
+      description: 'Custom role description',
+    },
+    customRoles: [
+      {
+        memberRoleId: 1,
+        baseAccessLevel: 50,
+        permissions: [
+          { name: 'Permission 0', description: 'Permission description 0' },
+          { name: 'Permission 1', description: 'Permission description 1' },
+        ],
+      },
+    ],
+  },
 };
 
 export const group = {
@@ -112,8 +134,6 @@ export const accessRequest = {
 };
 
 export const members = [member];
-
-export const membersJsonString = JSON.stringify(members);
 
 export const directMember = { ...member, isDirectMember: true };
 export const inheritedMember = { ...member, isDirectMember: false };
