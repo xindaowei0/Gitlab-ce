@@ -2214,9 +2214,6 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-msgid "API token (if needed)"
-msgstr ""
-
 msgid "API?"
 msgstr ""
 
@@ -3594,12 +3591,6 @@ msgstr ""
 msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Define your set of self-hosted models"
-msgstr ""
-
-msgid "AdminSelfHostedModels|They point to the self-hosted AI models that can be used for backing up GitLab AI features."
-msgstr ""
-
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
 msgstr ""
 
@@ -4473,9 +4464,6 @@ msgstr ""
 msgid "Administrators are not permitted to connect applications with these scopes: %{code_open}api%{code_close}, %{code_open}read_api%{code_close}, %{code_open}read_repository%{code_close}, %{code_open}write_repository%{code_close}, %{code_open}write_registry%{code_close}, %{code_open}read_registry%{code_close}, and %{code_open}sudo%{code_close}. To permit this, change the %{code_open}disable_admin_oauth_scopes%{code_close} setting using the API."
 msgstr ""
 
-msgid "Admin|AI-Powered Features"
-msgstr ""
-
 msgid "Admin|Abuse Reports"
 msgstr ""
 
@@ -5256,9 +5244,6 @@ msgstr ""
 msgid "An %{link_start}alert%{link_end} with the same fingerprint is already open. To change the status of this alert, resolve the linked alert."
 msgstr ""
 
-msgid "An API key is set"
-msgstr ""
-
 msgid "An Administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr ""
 
@@ -5886,9 +5871,6 @@ msgid "Analytics|Example: Number of users over time, grouped weekly"
 msgstr ""
 
 msgid "Analytics|Exclude anonymous users"
-msgstr ""
-
-msgid "Analytics|Failed to clear project-level settings. Please try again or %{linkStart}clear them manually%{linkEnd}."
 msgstr ""
 
 msgid "Analytics|Failed to fetch data"
@@ -9516,16 +9498,7 @@ msgstr ""
 msgid "BulkImport| %{host} is running outdated GitLab version (v%{version})"
 msgstr ""
 
-msgid "BulkImport|%{count} placeholder users matched to users."
-msgstr ""
-
-msgid "BulkImport|%{count} placeholder users not matched to users."
-msgstr ""
-
 msgid "BulkImport|%{feature} (require v%{version})"
-msgstr ""
-
-msgid "BulkImport|All items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
 msgstr ""
 
 msgid "BulkImport|Be aware of %{linkStart}visibility rules%{linkEnd} when importing groups."
@@ -9594,9 +9567,6 @@ msgstr ""
 msgid "BulkImport|Invalid source URL. Enter only the base URL of the source GitLab instance."
 msgstr ""
 
-msgid "BulkImport|Items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
-msgstr ""
-
 msgid "BulkImport|Items that failed to be imported for %{id}"
 msgstr ""
 
@@ -9633,12 +9603,6 @@ msgstr ""
 msgid "BulkImport|Path of the new group."
 msgstr ""
 
-msgid "BulkImport|Placeholder reassignments completed successfully"
-msgstr ""
-
-msgid "BulkImport|Placeholder reassignments completed with errors"
-msgstr ""
-
 msgid "BulkImport|Please select a parent group."
 msgstr ""
 
@@ -9646,9 +9610,6 @@ msgid "BulkImport|Project import history"
 msgstr ""
 
 msgid "BulkImport|Re-import creates a new group. It does not sync with the existing group."
-msgstr ""
-
-msgid "BulkImport|Review results"
 msgstr ""
 
 msgid "BulkImport|Select parent group"
@@ -15059,9 +15020,6 @@ msgstr ""
 msgid "Couldn't link issues. You must have at least the Guest role in both projects."
 msgstr ""
 
-msgid "Couldn't re-order due to an internal error."
-msgstr ""
-
 msgid "Couldn't reorder child due to an internal error."
 msgstr ""
 
@@ -15092,13 +15050,13 @@ msgstr ""
 msgid "Create %{workspace} label"
 msgstr ""
 
+msgid "Create AI-generated commit message"
+msgstr ""
+
 msgid "Create New Directory"
 msgstr ""
 
 msgid "Create New Domain"
-msgstr ""
-
-msgid "Create Self-Hosted Model"
 msgstr ""
 
 msgid "Create a GitLab account first, and then connect it to your %{label} account."
@@ -15617,7 +15575,7 @@ msgstr ""
 msgid "CredentialsInventory|SSH Keys"
 msgstr ""
 
-msgid "Credit card required to be on file in order to run CI jobs"
+msgid "Credit card required to be on file in order to create a pipeline"
 msgstr ""
 
 msgid "Credit card validation record saved"
@@ -19353,9 +19311,6 @@ msgstr ""
 msgid "Edit Deploy Key"
 msgstr ""
 
-msgid "Edit Edit Self-Hosted Model"
-msgstr ""
-
 msgid "Edit Geo Site"
 msgstr ""
 
@@ -19378,9 +19333,6 @@ msgid "Edit Pipeline Schedule"
 msgstr ""
 
 msgid "Edit Release"
-msgstr ""
-
-msgid "Edit Self-Hosted Model"
 msgstr ""
 
 msgid "Edit Slack integration"
@@ -21665,7 +21617,7 @@ msgstr ""
 msgid "Failed to load branches. Please try again."
 msgstr ""
 
-msgid "Failed to load deploy keys."
+msgid "Failed to load data."
 msgstr ""
 
 msgid "Failed to load error details from Sentry."
@@ -21675,9 +21627,6 @@ msgid "Failed to load errors from Sentry."
 msgstr ""
 
 msgid "Failed to load group activity metrics. Please try again."
-msgstr ""
-
-msgid "Failed to load groups, users and deploy keys."
 msgstr ""
 
 msgid "Failed to load groups."
@@ -22685,9 +22634,6 @@ msgstr ""
 msgid "Generate a default set of labels"
 msgstr ""
 
-msgid "Generate commit message"
-msgstr ""
-
 msgid "Generate group access tokens scoped to this group for your applications that need access to the GitLab API."
 msgstr ""
 
@@ -23392,6 +23338,9 @@ msgid "GitLab Next|Next"
 msgstr ""
 
 msgid "GitLab Pages"
+msgstr ""
+
+msgid "GitLab Pages has moved"
 msgstr ""
 
 msgid "GitLab Premium"
@@ -31019,15 +30968,6 @@ msgstr ""
 msgid "MLExperimentTracking|Delete experiment?"
 msgstr ""
 
-msgid "MLOps|Drop or %{linkStart}select%{linkEnd} artifact to attach"
-msgstr ""
-
-msgid "MLOps|Drop to start upload"
-msgstr ""
-
-msgid "MLOps|Error importing artifact. Please try again."
-msgstr ""
-
 msgid "MRApprovals|Approvals"
 msgstr ""
 
@@ -33196,9 +33136,6 @@ msgstr ""
 msgid "ModelRegistry|New model"
 msgstr ""
 
-msgid "Models"
-msgstr ""
-
 msgid "Modified"
 msgstr ""
 
@@ -33413,9 +33350,6 @@ msgid "Name must start with a letter, digit, emoji, or underscore."
 msgstr ""
 
 msgid "Name new label"
-msgstr ""
-
-msgid "Name the deployment (must be unique)"
 msgstr ""
 
 msgid "Name to be used as the sender for emails from Service Desk."
@@ -33913,9 +33847,6 @@ msgid "New Requirement"
 msgstr ""
 
 msgid "New Security findings"
-msgstr ""
-
-msgid "New Self-Hosted Model"
 msgstr ""
 
 msgid "New Snippet"
@@ -36484,6 +36415,9 @@ msgid "Package type must be NuGet"
 msgstr ""
 
 msgid "Package type must be PyPi"
+msgstr ""
+
+msgid "Package type must be RPM"
 msgstr ""
 
 msgid "Package type must be Terraform Module"
@@ -39515,7 +39449,7 @@ msgstr ""
 msgid "ProductAnalytics|This might take a while, feel free to navigate away from this page and come back later."
 msgstr ""
 
-msgid "ProductAnalytics|This project has analytics provider settings configured. If you continue, these project-level settings will be reset so that GitLab-managed provider settings can be used."
+msgid "ProductAnalytics|This project uses the provider configuration. To connect to a GitLab-managed provider, you'll be redirected to the %{analyticsSettingsLink} page where you must remove the current configuration."
 msgstr ""
 
 msgid "ProductAnalytics|This table excludes projects that do not have product analytics onboarded."
@@ -46650,6 +46584,9 @@ msgstr ""
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
 msgstr ""
 
+msgid "SecurityOrchestration|After enabling a group-level policy, this policy automatically applies to all projects and sub-groups in this group."
+msgstr ""
+
 msgid "SecurityOrchestration|All projects in the group."
 msgstr ""
 
@@ -47330,7 +47267,7 @@ msgstr ""
 msgid "SecurityOrchestration|all namespaces"
 msgstr ""
 
-msgid "SecurityOrchestration|all subgroups/projects in this group"
+msgid "SecurityOrchestration|all projects in this group"
 msgstr ""
 
 msgid "SecurityOrchestration|any"
@@ -48131,21 +48068,6 @@ msgid "Selected tag is already in use. Choose another option."
 msgstr ""
 
 msgid "Selecting a GitLab user will add a link to the GitLab user in the descriptions of issues and comments (e.g. \"By %{link_open}@johnsmith%{link_close}\"). It will also associate and/or assign these issues and comments with the selected user."
-msgstr ""
-
-msgid "Self-Hosted Model was created"
-msgstr ""
-
-msgid "Self-Hosted Model was deleted"
-msgstr ""
-
-msgid "Self-Hosted Model was updated"
-msgstr ""
-
-msgid "Self-Hosted Models"
-msgstr ""
-
-msgid "Self-hosted models dropdown"
 msgstr ""
 
 msgid "Send"
@@ -54144,6 +54066,9 @@ msgstr ""
 msgid "To get started, use the link below to confirm your account."
 msgstr ""
 
+msgid "To go to GitLab Pages, on the left sidebar, select %{pages_link}."
+msgstr ""
+
 msgid "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} user or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 30-day trial which includes unlimited users."
 msgid_plural "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 30-day trial which includes unlimited users."
 msgstr[0] ""
@@ -59986,6 +59911,9 @@ msgid "You have no comment templates yet."
 msgstr ""
 
 msgid "You have no permissions"
+msgstr ""
+
+msgid "You have not added any approvers. Start by adding users or groups."
 msgstr ""
 
 msgid "You have set up 2FA for your account! If you lose access to your 2FA device, you can use your recovery codes to access your account. Alternatively, if you upload an SSH key, you can %{anchorOpen}use that key to generate additional recovery codes%{anchorClose}."
