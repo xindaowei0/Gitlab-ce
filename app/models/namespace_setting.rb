@@ -26,6 +26,7 @@ class NamespaceSetting < ApplicationRecord
 
   validate :allow_mfa_for_group
   validate :allow_resource_access_token_creation_for_group
+  validate :valid_remove_dormant_members_period
 
   sanitizes! :default_branch_name
 
@@ -122,6 +123,20 @@ class NamespaceSetting < ApplicationRecord
     if namespace&.subgroup? && !resource_access_token_creation_allowed
       errors.add(:resource_access_token_creation_allowed, _('is not allowed since the group is not top-level group.'))
     end
+  end
+
+  def valid_remove_dormant_members_period
+    return unless remove_dormant_members_period_changed?
+
+    unless remove_dormant_members?
+      errors.add(:remove_dormant_members_period, _('is not allowed since remove_dormant_members is disabled.'))
+    end
+
+    if namespace&.subgroup?
+      errors.add(:remove_dormant_members_period, _('is not allowed since the group is not top-level group.'))
+    end
+
+    errors.add(:remove_dormant_members_period, _('must be 90 days or more.')) if remove_dormant_members_period < 90
   end
 end
 
