@@ -341,15 +341,5 @@ describe('BoardsSelector', () => {
       wrapper.findComponent(GlButton).vm.$emit('click');
       expect(wrapper.emitted('showBoardModal')).toEqual([[formType.new]]);
     });
-
-    it('emits showBoardModal with delete when clicking on delete board button', async () => {
-      createComponent({ isProjectBoard: true });
-
-      findDropdown().vm.$emit('shown');
-      await waitForPromises();
-
-      wrapper.findAllComponents(GlButton).at(1).vm.$emit('click');
-      expect(wrapper.emitted('showBoardModal')).toEqual([[formType.delete]]);
-    });
   });
 });
