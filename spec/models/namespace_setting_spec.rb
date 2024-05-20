@@ -131,6 +131,62 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
         it { is_expected.to allow_value({ name: value }).for(:default_branch_protection_defaults) }
       end
     end
+
+    describe 'remove_dormant_members_period' do
+      let(:root_group) { create(:group) }
+      let(:subgroup) { create(:group, parent: root_group) }
+      let(:group) { root_group }
+      let(:remove_dormant_members_period) { 90 }
+
+      shared_examples 'is invalid' do
+        it do
+          group.namespace_settings.remove_dormant_members_period = remove_dormant_members_period
+
+          expect(group.namespace_settings).to be_invalid
+          expect(group.namespace_settings.errors.messages[:remove_dormant_members_period][0]).to eq(error_message)
+        end
+      end
+
+      before do
+        group.namespace_settings.remove_dormant_members = true
+      end
+
+      context 'when remove_dormant_members is false' do
+        let(:error_message) { "is not allowed since remove_dormant_members is disabled." }
+
+        before do
+          group.namespace_settings.remove_dormant_members = false
+        end
+
+        it_behaves_like 'is invalid'
+      end
+
+      context 'when not top-level group' do
+        let(:group) { subgroup }
+        let(:error_message) { "is not allowed since the group is not top-level group." }
+
+        it_behaves_like 'is invalid'
+      end
+
+      context 'when bellow 90' do
+        let(:remove_dormant_members_period) { 10 }
+        let(:error_message) { "must be 90 days or more." }
+
+        it_behaves_like 'is invalid'
+      end
+
+      it 'is valid when 90' do
+        group.namespace_settings.remove_dormant_members_period = 90
+
+        expect(group.namespace_settings).to be_valid
+      end
+
+      it 'is valid when above 90' do
+        group.namespace_settings.remove_dormant_members_period = 100
+
+        expect(group.namespace_settings).to be_valid
+      end
+    end
   end
 
   describe '#prevent_sharing_groups_outside_hierarchy' do

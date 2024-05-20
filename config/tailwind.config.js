@@ -109,11 +109,6 @@ module.exports = {
     },
     // These extends probably should be moved to GitLab UI:
     extend: {
-      // TODO: Backport to GitLab UI. This should be part of the default colors config.
-      colors: {
-        current: 'currentColor',
-        inherit: 'inherit',
-      },
       borderWidth: {
         // We have a border-1 class, while tailwind was missing it
         1: '1px',
