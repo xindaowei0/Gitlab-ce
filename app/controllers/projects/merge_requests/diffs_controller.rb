@@ -5,6 +5,7 @@ class Projects::MergeRequests::DiffsController < Projects::MergeRequests::Applic
   include RendersNotes
   include Gitlab::Cache::Helpers
   include Gitlab::Tracking::Helpers
+  include ActionController::Live
 
   before_action :commit
   before_action :define_diff_vars
@@ -98,6 +99,28 @@ class Projects::MergeRequests::DiffsController < Projects::MergeRequests::Applic
 
     render json: DiffsMetadataSerializer.new(project: @merge_request.project, current_user: current_user)
                    .represent(diffs, options)
+  end
+
+  def diffs_stream
+    return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+
+    stream_headers
+
+    offset = params[:offset].to_i
+
+    @merge_request.diffs(offset_index: offset).diff_files.each do |diff|
+      response.stream.write(
+        render_to_string(
+          ::RapidDiffs::DiffFileComponent.new(diff_file: diff),
+          layout: false
+        )
+      )
+    end
+
+  rescue StandardError => e
+    response.stream.write e.message
+  ensure
+    response.stream.close
   end
 
   private
