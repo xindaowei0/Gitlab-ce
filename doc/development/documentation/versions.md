@@ -44,7 +44,7 @@ This feature does something.
 
 The item text must include these words in order. Capitalization doesn't matter.
 
-- `introduced`, `added`, `enabled`, `deprecated`, `changed`, `moved`, `recommended`, `removed`, or `renamed`
+- `introduced`, `enabled`, `deprecated`, `changed`, `moved`, `recommended`, `removed`, or `renamed`
 - `in` or `to`
 - `GitLab` (or, for external projects, the name of the project)
 
@@ -78,15 +78,6 @@ Or on email notifications page:
 > - Notifications for expiring tokens [introduced](<link-to-issue>) in GitLab 14.3.
 ```
 
-#### Making features available as part of a program
-
-When a feature is made available to users as a part of a program, add a new list item.
-
-```markdown
-> - [Introduced](<link-to-issue>) in GitLab 15.1.
-> - Merged results pipelines [added](<link-to-issue>) to the [Registration Features Program](<link-to-page>) in GitLab 16.7.
-```
-
 #### Moving subscription tiers
 
 If a feature is moved to another subscription tier, use `moved`:
@@ -98,14 +89,14 @@ If a feature is moved to another subscription tier, use `moved`:
 
 #### Changing the feature status
 
-If the feature status changes to experiment or beta, use `changed`:
+If the feature status changes to Experiment or Beta, use `changed`:
 
 ```markdown
-> - [Introduced](<link-to-issue>) as an [experiment](../../policy/experiment-beta-support.md) in GitLab 15.7.
-> - [Changed](<link-to-issue>) to beta in GitLab 16.0.
+> - [Introduced](<link-to-issue>) as an [Experiment](../../policy/experiment-beta-support.md) in GitLab 15.7.
+> - [Changed](<link-to-issue>) to Beta in GitLab 16.0.
 ```
 
-For a change to generally available, use:
+For a change to Generally Available, use:
 
 ```markdown
 > - [Generally available](issue-link) in GitLab 16.10.
