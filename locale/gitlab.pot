@@ -28646,6 +28646,9 @@ msgstr ""
 msgid "It seems your question relates to GitLab documentation. Unfortunately, this feature is not yet available in this GitLab instance. Your feedback is welcome."
 msgstr ""
 
+msgid "It's already present in this item's hierarchy"
+msgstr ""
+
 msgid "It's you"
 msgstr ""
 
@@ -61577,9 +61580,6 @@ msgid "is already associated to a GitLab Issue. New issue will not be associated
 msgstr ""
 
 msgid "is already linked to this vulnerability"
-msgstr ""
-
-msgid "is already present in ancestors"
 msgstr ""
 
 msgid "is an invalid IP address range"
