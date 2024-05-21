@@ -15,13 +15,13 @@ GitLab Duo is a suite of AI-powered features that assist you while you work in G
 These features aim to help increase velocity and solve key pain points across the software development lifecycle.
 
 GitLab Duo features are available in [IDE extensions](../editor_extensions/index.md) and the GitLab UI.
-Some features are also available as part of [GitLab Duo Chat](gitlab_duo_chat_examples.md).
+Some features are also available as part of [GitLab Duo Chat](gitlab_duo_chat.md).
 
 GitLab is [transparent](https://handbook.gitlab.com/handbook/values/#transparency).
 As GitLab Duo features mature, the documentation will be updated to clearly state
 how and where you can access these features.
 
-## Generally available features
+## Generally Available features
 
 ### Code Suggestions
 
@@ -31,8 +31,8 @@ DETAILS:
 
 - Helps you write code more efficiently by showing code suggestions as you type.
 - Large language model (LLM) for code completion: Vertex AI Codey [`code-gecko`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/code-completion)
-- LLM for code generation: Anthropic [`claude-3-sonnet-20240229`](https://docs.anthropic.com/claude/docs/models-overview)
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://youtu.be/ds7SG1wgcVM)
+- LLM for code generation: Anthropic [`Claude-3-Sonnet`](https://docs.anthropic.com/claude/docs/models-overview)
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=hCAyCTacdAQ)
 - [View documentation](project/repository/code_suggestions/index.md).
 
 ### GitLab Duo Chat
@@ -43,7 +43,7 @@ DETAILS:
 
 - Processes and generates text and code in a conversational manner.
   Helps you quickly identify useful information in large volumes of text in issues, epics, code, and GitLab documentation.
-- LLM: Anthropic [`claude-3-sonnet-20240229`](https://docs.anthropic.com/en/docs/models-overview#claude-3-a-new-generation-of-ai) and Vertex AI Codey [`textembedding-gecko`](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings)
+- LLM: Anthropic [`Claude-2.1`](https://docs.anthropic.com/claude/docs/models-overview#model-comparison) and Vertex AI Codey [`textembedding-gecko`](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings)
 - [View documentation](gitlab_duo_chat.md).
 
 ### Suggested Reviewers
@@ -57,6 +57,8 @@ DETAILS:
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=ivwZQgh4Rxw)
 - [View documentation](project/merge_requests/reviews/index.md#gitlab-duo-suggested-reviewers).
 
+## Beta features
+
 ### Test generation
 
 DETAILS:
@@ -66,9 +68,7 @@ DETAILS:
 - Automates repetitive tasks and helps catch bugs early.
 - LLM: Anthropic [`Claude-2.1`](https://docs.anthropic.com/claude/docs/models-overview#model-comparison)
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=g6MS1JsRWgs)
-- [View documentation](gitlab_duo_chat_examples.md#write-tests-in-the-ide).
-
-## Beta features
+- [View documentation](gitlab_duo_chat.md#write-tests-in-the-ide).
 
 ### Merge request summary
 
@@ -80,16 +80,6 @@ DETAILS:
 - LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text)
 - [View documentation](project/merge_requests/ai_in_merge_requests.md#summarize-merge-request-changes).
 
-### Merge request template population
-
-DETAILS:
-**Tier:** Freely available for Ultimate for a limited time. In the future, will require Ultimate with [GitLab Duo Enterprise](../subscriptions/subscription-add-ons.md).
-**Offering:** GitLab.com
-
-- Generates a description for the merge request based on the contents of the template.
-- LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text)
-- [View documentation](project/merge_requests/ai_in_merge_requests.md#fill-in-merge-request-templates).
-
 ### Vulnerability explanation
 
 DETAILS:
@@ -98,7 +88,7 @@ DETAILS:
 
 - Helps you remediate vulnerabilities more efficiently, boost your skills, and write more secure code.
 - LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text). If degraded performance, then Anthropic [`Claude-2.1`](https://docs.anthropic.com/claude/docs/models-overview#model-comparison).
-- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://youtu.be/ctD_qcVpIJY)
+- <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Watch overview](https://www.youtube.com/watch?v=6sDf73QOav8)
 - [View documentation](application_security/vulnerabilities/index.md#explaining-a-vulnerability).
 
 ## Experimental features
@@ -111,7 +101,7 @@ DETAILS:
 
 - Helps you discover or recall Git commands when and where you need them.
 - LLM: Vertex AI Codey [`codechat-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/code-chat)
-- [View documentation](../editor_extensions/gitlab_cli/index.md#git-suggestions).
+- [View documentation](../editor_extensions/gitlab_cli/index.md#gitlab-duo-commands).
 
 ### Discussion summary
 
@@ -133,6 +123,16 @@ DETAILS:
 - Generates issue descriptions.
 - LLM: Anthropic [`Claude-2.1`](https://docs.anthropic.com/claude/docs/models-overview#model-comparison)
 - [View documentation](ai_experiments.md#summarize-an-issue-with-issue-description-generation).
+
+### Merge request template population
+
+DETAILS:
+**Tier:** Freely available for Ultimate for a limited time. In the future, will require Ultimate with [GitLab Duo Enterprise](../subscriptions/subscription-add-ons.md).
+**Offering:** GitLab.com
+
+- Generates a description for the merge request based on the contents of the template.
+- LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text)
+- [View documentation](project/merge_requests/ai_in_merge_requests.md#fill-in-merge-request-templates).
 
 ### Code review summary
 
@@ -194,16 +194,6 @@ DETAILS:
 - Processes and responds to your questions about your application's usage data.
 - LLM: Vertex AI Codey [`codechat-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/code-chat)
 - [View documentation](analytics/analytics_dashboards.md#generate-a-custom-visualization-with-gitlab-duo).
-
-### Merge and squash commit generation
-
-DETAILS:
-**Tier:** Freely available for Ultimate for a limited time. In the future, will require Ultimate with [GitLab Duo Enterprise](../subscriptions/subscription-add-ons.md).
-**Offering:** GitLab.com
-
-- Helps users generate meaningful commit messages for merge and squash commits.
-- LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text).
-- [View documentation](project/merge_requests/ai_in_merge_requests.md#generate-messages-for-merge-or-squash-commits).
 
 ## Disable GitLab Duo features for specific groups or projects or an entire instance
 

@@ -2304,21 +2304,17 @@ class Project < ApplicationRecord
 
     enqueue_record_project_target_platforms
 
-    reset_counters_and_iids
-
-    import_state&.finish
-    after_create_default_branch
-    join_pool_repository
-    refresh_markdown_cache!
-  end
-
-  def reset_counters_and_iids
     # The import assigns iid values on its own, e.g. by re-using GitHub ids.
     # Flush existing InternalId records for this project for consistency reasons.
     # Those records are going to be recreated with the next normal creation
     # of a model instance (e.g. an Issue).
     InternalId.flush_records!(project: self)
+
+    import_state&.finish
     update_project_counter_caches
+    after_create_default_branch
+    join_pool_repository
+    refresh_markdown_cache!
   end
 
   def update_project_counter_caches
@@ -2345,8 +2341,6 @@ class Project < ApplicationRecord
 
   def add_export_job(current_user:, after_export_strategy: nil, params: {})
     check_project_export_limit!
-
-    params[:exported_by_admin] = current_user.can_admin_all_resources?
 
     job_id = if Feature.enabled?(:parallel_project_export, current_user)
                Projects::ImportExport::CreateRelationExportsWorker

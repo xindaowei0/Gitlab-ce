@@ -81,19 +81,11 @@ export default {
     primaryModalProps() {
       return {
         text: this.$options.i18n.modalRemove,
-        attributes: {
-          disabled: this.disableModalSubmit,
-          variant: 'danger',
-          type: 'submit',
-          form: this.$options.removeFormId,
-        },
+        attributes: { disabled: this.disableModalSubmit, variant: 'danger' },
       };
     },
     commandModalId() {
       return `init-command-modal-${this.state.name}`;
-    },
-    modalInputId() {
-      return `terraform-state-remove-input-${this.state.name}`;
     },
   },
   methods: {
@@ -196,7 +188,6 @@ export default {
       this.showCommandModal = true;
     },
   },
-  removeFormId: 'remove-state-form',
 };
 </script>
 
@@ -264,26 +255,30 @@ export default {
         </gl-sprintf>
       </template>
 
-      <form :id="$options.removeFormId" @submit.prevent="remove">
-        <p>
-          <gl-sprintf :message="$options.i18n.modalBody">
+      <p>
+        <gl-sprintf :message="$options.i18n.modalBody">
+          <template #name>
+            <span>{{ state.name }}</span>
+          </template>
+        </gl-sprintf>
+      </p>
+
+      <gl-form-group>
+        <template #label>
+          <gl-sprintf :message="$options.i18n.modalInputLabel">
             <template #name>
               <code>{{ state.name }}</code>
             </template>
           </gl-sprintf>
-        </p>
-
-        <gl-form-group :label-for="modalInputId">
-          <template #label>
-            <gl-sprintf :message="$options.i18n.modalInputLabel">
-              <template #name>
-                <code>{{ state.name }}</code>
-              </template>
-            </gl-sprintf>
-          </template>
-          <gl-form-input :id="modalInputId" ref="input" v-model="removeConfirmText" type="text" />
-        </gl-form-group>
-      </form>
+        </template>
+        <gl-form-input
+          :id="`terraform-state-remove-input-${state.name}`"
+          ref="input"
+          v-model="removeConfirmText"
+          type="text"
+          @keyup.enter="remove"
+        />
+      </gl-form-group>
     </gl-modal>
 
     <init-command-modal
