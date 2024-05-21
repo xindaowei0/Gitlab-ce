@@ -3,7 +3,7 @@
 %aside.right-sidebar.right-sidebar-expanded.wiki-sidebar.js-wiki-sidebar.js-right-sidebar{ data: { "offset-top" => "50", "spy" => "affix" }, 'aria-label': _('Wiki') }
   .sidebar-container
     .block.wiki-sidebar-header.gl-mb-3.gl-w-full
-      %a.gutter-toggle.gl-float-right.d-block.d-md-none.js-sidebar-wiki-toggle{ href: "#" }
+      %a.gutter-toggle.gl-float-right.gl-block.js-sidebar-wiki-toggle{ href: "#", class: 'md:!gl-hidden' }
         = sprite_icon('chevron-double-lg-right', css_class: 'gl-icon')
 
       .gl-display-flex.gl-flex-direction-column.gl-gap-3
