@@ -68,6 +68,8 @@ Support for PDF files is tracked in [issue 32811](https://gitlab.com/gitlab-org/
 
 ## View a design
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/456074) for Issue type work items in GitLab 17.0.
+
 The **Designs** section is in the issue description.
 
 Prerequisites:
