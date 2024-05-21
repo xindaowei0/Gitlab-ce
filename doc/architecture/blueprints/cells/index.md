@@ -38,7 +38,7 @@ We can't ship the entire Cells architecture in one go - it is too large.
 Instead, we are defining key workstreams required by the project.
 For each workstream, we need to define the effort necessary to make features compliant with Cell 1.0, Cell 1.5, and Cell 2.0, respectively.
 
-It is expected that some objectives will not be completed for general availability (GA), but will be enough to run Cells in production.
+It is expected that some objectives will not be completed for General Availability (GA), but will be enough to run Cells in production.
 
 ### 1. Data access layer
 
@@ -327,9 +327,9 @@ Not directly, our goal is to keep them isolated and only communicate using globa
 
 ### How are Cells provisioned?
 
-The GitLab.com cluster of Cells will use GitLab Dedicated tooling to create instances.
-Once this instance gets provisioned it could join the GitLab.com cluster and become a Cell.
-One requirement will be that the instance does not contain any prior data.
+The GitLab.com cluster of Cells will use GitLab Dedicated instances.
+Once a GitLab Dedicated instance gets provisioned it could join the GitLab.com cluster and become a Cell.
+One requirement will be that the GitLab Dedicated instance does not contain any prior data.
 
 To reach shared resources, Cells will use [Private Service Connect](https://cloud.google.com/vpc/docs/private-service-connect).
 

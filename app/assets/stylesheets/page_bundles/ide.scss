@@ -223,7 +223,7 @@ $ide-commit-header-height: 48px;
   }
 
   .file-container {
-    background-color: var(--ide-empty-state-background, $gray-50);
+    background-color: var(--ide-empty-state-background, $gray-darker);
     display: flex;
     height: 100%;
     align-items: center;
@@ -1147,7 +1147,7 @@ $ide-commit-header-height: 48px;
 
   .terminal-wrapper {
     background: $black;
-    color: $gray-200;
+    color: $gray-darkest;
     overflow: hidden;
   }
 

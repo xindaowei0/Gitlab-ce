@@ -109,7 +109,10 @@ export default {
       return Boolean(this.features?.groupLevelAnalyticsDashboard && this.groupPath);
     },
     dashboardsPath() {
-      return this.showLinkToDashboard ? generateValueStreamsDashboardLink(this.groupPath) : null;
+      const { fullPath } = this.namespace;
+      return this.showLinkToDashboard
+        ? generateValueStreamsDashboardLink(this.groupPath, [fullPath])
+        : null;
     },
     query() {
       return {

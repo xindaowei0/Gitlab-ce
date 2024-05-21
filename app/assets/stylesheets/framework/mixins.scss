@@ -42,7 +42,7 @@
     @include clearfix;
 
     padding: 10px 0;
-    border-bottom: 1px solid $gray-50;
+    border-bottom: 1px solid $gray-darker;
     display: block;
     margin: 0;
 
@@ -224,7 +224,7 @@
 */
 @mixin build-log($background: $black) {
   background: $background;
-  color: $gray-200;
+  color: $gray-darkest;
   white-space: pre;
   overflow-x: auto;
   font-size: 12px;

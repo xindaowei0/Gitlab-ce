@@ -50,7 +50,7 @@
   img.lazy {
     min-width: 200px;
     min-height: 100px;
-    background-color: $gray-10;
+    background-color: $gray-lightest;
   }
 
   img.js-lazy-loaded,
@@ -607,7 +607,7 @@
   }
 
   .sidebarblock {
-    background: $gray-50;
+    background: $gray-darker;
     padding: $gl-padding-12 $gl-padding-24;
     border-radius: $gl-border-radius-large;
 
