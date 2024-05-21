@@ -164,7 +164,6 @@ const SUPPORTED_TRACING_FILTERS = {
   durationMs: ['>', '<'],
   operation: ['=', '!='],
   service: ['=', '!='],
-  period: ['='],
   traceId: ['=', '!='],
   attribute: ['='],
   status: ['=', '!='],
@@ -181,26 +180,7 @@ const TRACING_FILTER_TO_QUERY_PARAM = {
   traceId: 'trace_id',
   status: 'status',
   // `attribute` is handled separately, see `handleAttributeFilter` method
-  // `period` is handled separately, see `handleTracingPeriodFilter` method
 };
-
-function handleTracingPeriodFilter(rawValue, filterName, filterParams) {
-  if (rawValue.trim().indexOf(' ') < 0) {
-    filterParams.append(filterName, rawValue.trim());
-    return;
-  }
-
-  const dateParts = rawValue.split(' - ');
-  if (dateParts.length === 2) {
-    const [start, end] = dateParts;
-    const startDate = new Date(start);
-    const endDate = new Date(end);
-    if (isValidDate(startDate) && isValidDate(endDate)) {
-      filterParams.append('start_time', startDate.toISOString());
-      filterParams.append('end_time', endDate.toISOString());
-    }
-  }
-}
 
 /**
  * Builds URLSearchParams from a filter object of type { [filterName]: undefined | null | Array<{operator: String, value: any} }
@@ -217,20 +197,15 @@ function handleTracingPeriodFilter(rawValue, filterName, filterParams) {
  * @param {Object} filterObj : An Object representing filters
  * @returns URLSearchParams
  */
-function tracingFilterObjToQueryParams(filterObj) {
-  const filterParams = new URLSearchParams();
-
+function addTracingAttributesFiltersToQueryParams(filterObj, filterParams) {
   Object.keys(SUPPORTED_TRACING_FILTERS).forEach((filterName) => {
     const filterValues = Array.isArray(filterObj[filterName]) ? filterObj[filterName] : [];
     const validFilters = filterValues.filter((f) =>
       SUPPORTED_TRACING_FILTERS[filterName].includes(f.operator),
     );
-
     validFilters.forEach(({ operator, value: rawValue }) => {
       if (filterName === 'attribute') {
         handleAttributeFilter(rawValue, operator, filterParams, 'attr_name', 'attr_value');
-      } else if (filterName === 'period') {
-        handleTracingPeriodFilter(rawValue, filterName, filterParams);
       } else {
         const paramName = getFilterParamName(filterName, operator, TRACING_FILTER_TO_QUERY_PARAM);
         let value = rawValue;
@@ -266,13 +241,23 @@ async function fetchTraces(
   tracingUrl,
   { filters = {}, pageToken, pageSize, sortBy, abortController } = {},
 ) {
-  const params = tracingFilterObjToQueryParams(filters);
+  const params = new URLSearchParams();
+
+  const { dateRange, attributes } = filters;
+  if (dateRange) {
+    addDateRangeFilterToQueryParams(dateRange, params);
+  }
+  if (attributes) {
+    addTracingAttributesFiltersToQueryParams(attributes, params);
+  }
+
   if (pageToken) {
     params.append('page_token', pageToken);
   }
   if (pageSize) {
     params.append('page_size', pageSize);
   }
+
   const sortOrder = Object.values(SORTING_OPTIONS).includes(sortBy)
     ? sortBy
     : DEFAULT_SORTING_OPTION;
@@ -294,7 +279,16 @@ async function fetchTraces(
 }
 
 async function fetchTracesAnalytics(tracingAnalyticsUrl, { filters = {}, abortController } = {}) {
-  const params = tracingFilterObjToQueryParams(filters);
+  const params = new URLSearchParams();
+
+  const { dateRange, attributes } = filters;
+  if (dateRange) {
+    addDateRangeFilterToQueryParams(dateRange, params);
+  }
+
+  if (attributes) {
+    addTracingAttributesFiltersToQueryParams(attributes, params);
+  }
 
   try {
     const { data } = await axios.get(tracingAnalyticsUrl, {

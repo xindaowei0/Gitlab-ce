@@ -109,9 +109,8 @@ module.exports = {
     },
     // These extends probably should be moved to GitLab UI:
     extend: {
-      // TODO: Backport to GitLab UI. This should be part of the default colors config.
+      // TODO: Backport to GitLab UI.
       colors: {
-        current: 'currentColor',
         inherit: 'inherit',
       },
       borderWidth: {
@@ -159,11 +158,6 @@ module.exports = {
           }, {}),
         };
       }, {}),
-      maxWidth: {
-        screen: '100vw',
-        limited: '1006px',
-        '1/2': '50%',
-      },
       zIndex: {
         1: '1',
         2: '2',

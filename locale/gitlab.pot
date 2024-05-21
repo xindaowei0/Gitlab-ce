@@ -643,14 +643,6 @@ msgid_plural "%{count} Participants"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} Reviewer"
-msgid_plural "%{count} Reviewers"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{count} Reviewers"
-msgstr ""
-
 msgid "%{count} approval required from %{name}"
 msgid_plural "%{count} approvals required from %{name}"
 msgstr[0] ""
@@ -5821,6 +5813,9 @@ msgstr ""
 msgid "Analytics|Custom events"
 msgstr ""
 
+msgid "Analytics|DORA performers score for %{namespaceName} group"
+msgstr ""
+
 msgid "Analytics|Dashboard description"
 msgstr ""
 
@@ -5891,9 +5886,6 @@ msgid "Analytics|Example: Number of users over time, grouped weekly"
 msgstr ""
 
 msgid "Analytics|Exclude anonymous users"
-msgstr ""
-
-msgid "Analytics|Failed to clear project-level settings. Please try again or %{linkStart}clear them manually%{linkEnd}."
 msgstr ""
 
 msgid "Analytics|Failed to fetch data"
@@ -7077,9 +7069,6 @@ msgid "Assign to commenting user"
 msgstr ""
 
 msgid "Assign to me"
-msgstr ""
-
-msgid "Assign yourself"
 msgstr ""
 
 msgid "Assigned"
@@ -8831,6 +8820,9 @@ msgstr ""
 msgid "Boards|Create new issue"
 msgstr ""
 
+msgid "Boards|Edit board"
+msgstr ""
+
 msgid "Boards|Edit list settings"
 msgstr ""
 
@@ -8864,16 +8856,16 @@ msgstr ""
 msgid "Boards|View all blocking %{issuableType}s"
 msgstr ""
 
+msgid "Boards|View scope"
+msgstr ""
+
 msgid "Boards|You can add a new list to the board here"
 msgstr ""
 
 msgid "Board|Are you sure you want to delete this board?"
 msgstr ""
 
-msgid "Board|Board configuration"
-msgstr ""
-
-msgid "Board|Configure board"
+msgid "Board|Board scope"
 msgstr ""
 
 msgid "Board|Create board"
@@ -8883,6 +8875,9 @@ msgid "Board|Create new board"
 msgstr ""
 
 msgid "Board|Delete board"
+msgstr ""
+
+msgid "Board|Edit board"
 msgstr ""
 
 msgid "Board|Enter board name"
@@ -9518,16 +9513,7 @@ msgstr ""
 msgid "BulkImport| %{host} is running outdated GitLab version (v%{version})"
 msgstr ""
 
-msgid "BulkImport|%{count} placeholder users matched to users."
-msgstr ""
-
-msgid "BulkImport|%{count} placeholder users not matched to users."
-msgstr ""
-
 msgid "BulkImport|%{feature} (require v%{version})"
-msgstr ""
-
-msgid "BulkImport|All items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
 msgstr ""
 
 msgid "BulkImport|Be aware of %{linkStart}visibility rules%{linkEnd} when importing groups."
@@ -9596,9 +9582,6 @@ msgstr ""
 msgid "BulkImport|Invalid source URL. Enter only the base URL of the source GitLab instance."
 msgstr ""
 
-msgid "BulkImport|Items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
-msgstr ""
-
 msgid "BulkImport|Items that failed to be imported for %{id}"
 msgstr ""
 
@@ -9635,12 +9618,6 @@ msgstr ""
 msgid "BulkImport|Path of the new group."
 msgstr ""
 
-msgid "BulkImport|Placeholder reassignments completed successfully"
-msgstr ""
-
-msgid "BulkImport|Placeholder reassignments completed with errors"
-msgstr ""
-
 msgid "BulkImport|Please select a parent group."
 msgstr ""
 
@@ -9648,9 +9625,6 @@ msgid "BulkImport|Project import history"
 msgstr ""
 
 msgid "BulkImport|Re-import creates a new group. It does not sync with the existing group."
-msgstr ""
-
-msgid "BulkImport|Review results"
 msgstr ""
 
 msgid "BulkImport|Select parent group"
@@ -15061,9 +15035,6 @@ msgstr ""
 msgid "Couldn't link issues. You must have at least the Guest role in both projects."
 msgstr ""
 
-msgid "Couldn't re-order due to an internal error."
-msgstr ""
-
 msgid "Couldn't reorder child due to an internal error."
 msgstr ""
 
@@ -16117,6 +16088,9 @@ msgstr ""
 msgid "DORA4Metrics|Cycle time"
 msgstr ""
 
+msgid "DORA4Metrics|DORA performers score"
+msgstr ""
+
 msgid "DORA4Metrics|Date"
 msgstr ""
 
@@ -16136,6 +16110,15 @@ msgid "DORA4Metrics|Failed to generate forecast. Try again later. If the problem
 msgstr ""
 
 msgid "DORA4Metrics|Failed to load DORA performance scores for Group: %{fullPath}"
+msgstr ""
+
+msgid "DORA4Metrics|Failed to load Group: %{fullPath}"
+msgstr ""
+
+msgid "DORA4Metrics|Failed to load YAML config from Project: %{fullPath}"
+msgstr ""
+
+msgid "DORA4Metrics|Failed to load comparison chart for Namespace: %{fullPath}"
 msgstr ""
 
 msgid "DORA4Metrics|Failed to load labels matching the filter: %{labels}"
@@ -16221,6 +16204,12 @@ msgstr ""
 msgid "DORA4Metrics|Metrics comparison for %{name}"
 msgstr ""
 
+msgid "DORA4Metrics|Metrics comparison for %{name} group"
+msgstr ""
+
+msgid "DORA4Metrics|Metrics comparison for %{name} project"
+msgstr ""
+
 msgid "DORA4Metrics|Month to date"
 msgstr ""
 
@@ -16267,6 +16256,9 @@ msgid "DORA4Metrics|Something went wrong while getting lead time data."
 msgstr ""
 
 msgid "DORA4Metrics|Something went wrong while getting time to restore service data."
+msgstr ""
+
+msgid "DORA4Metrics|The Value Streams Dashboard allows all stakeholders from executives to individual contributors to identify trends, patterns, and opportunities for software development improvements."
 msgstr ""
 
 msgid "DORA4Metrics|The chart displays the frequency of deployments to production environment(s) that are based on the %{linkStart}deployment_tier%{linkEnd} value."
@@ -16324,6 +16316,9 @@ msgid "DORA4Metrics|Took more than 7 days to restore service when a service inci
 msgstr ""
 
 msgid "DORA4Metrics|Total projects (%{count}) with DORA metrics"
+msgstr ""
+
+msgid "DORA4Metrics|Value Streams Dashboard"
 msgstr ""
 
 msgid "DSN"
@@ -23372,6 +23367,9 @@ msgstr ""
 msgid "GitLab Pages"
 msgstr ""
 
+msgid "GitLab Pages has moved"
+msgstr ""
+
 msgid "GitLab Premium"
 msgstr ""
 
@@ -29501,13 +29499,13 @@ msgstr ""
 msgid "Jobs|Raw text search is not currently supported for the jobs filtered search feature. Please use the available search tokens."
 msgstr ""
 
+msgid "Jobs|Root cause analysis"
+msgstr ""
+
 msgid "Jobs|Stage"
 msgstr ""
 
 msgid "Jobs|There was a problem fetching the failed jobs."
-msgstr ""
-
-msgid "Jobs|Troubleshoot"
 msgstr ""
 
 msgid "Jobs|Use jobs to automate your tasks"
@@ -30997,18 +30995,6 @@ msgstr ""
 msgid "MLExperimentTracking|Delete experiment?"
 msgstr ""
 
-msgid "MLOps|Are you sure you want to delete model version %{versionName}?"
-msgstr ""
-
-msgid "MLOps|Delete model version"
-msgstr ""
-
-msgid "MLOps|Delete model version?"
-msgstr ""
-
-msgid "MLOps|Deleting this model version will delete the associated artifacts."
-msgstr ""
-
 msgid "MLOps|Drop or %{linkStart}select%{linkEnd} artifact to attach"
 msgstr ""
 
@@ -31016,12 +31002,6 @@ msgid "MLOps|Drop to start upload"
 msgstr ""
 
 msgid "MLOps|Error importing artifact. Please try again."
-msgstr ""
-
-msgid "MLOps|Model version %{versionName} deleted successfully"
-msgstr ""
-
-msgid "MLOps|Something went wrong while trying to delete the model version. Please try again later."
 msgstr ""
 
 msgid "MRApprovals|Approvals"
@@ -34370,9 +34350,6 @@ msgid "No results found"
 msgstr ""
 
 msgid "No results found."
-msgstr ""
-
-msgid "No reviewers assigned"
 msgstr ""
 
 msgid "No runner executable"
@@ -39514,7 +39491,7 @@ msgstr ""
 msgid "ProductAnalytics|This might take a while, feel free to navigate away from this page and come back later."
 msgstr ""
 
-msgid "ProductAnalytics|This project has analytics provider settings configured. If you continue, these project-level settings will be reset so that GitLab-managed provider settings can be used."
+msgid "ProductAnalytics|This project uses the provider configuration. To connect to a GitLab-managed provider, you'll be redirected to the %{analyticsSettingsLink} page where you must remove the current configuration."
 msgstr ""
 
 msgid "ProductAnalytics|This table excludes projects that do not have product analytics onboarded."
@@ -46649,6 +46626,9 @@ msgstr ""
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
 msgstr ""
 
+msgid "SecurityOrchestration|After enabling a group-level policy, this policy automatically applies to all projects and sub-groups in this group."
+msgstr ""
+
 msgid "SecurityOrchestration|All projects in the group."
 msgstr ""
 
@@ -47329,7 +47309,7 @@ msgstr ""
 msgid "SecurityOrchestration|all namespaces"
 msgstr ""
 
-msgid "SecurityOrchestration|all subgroups/projects in this group"
+msgid "SecurityOrchestration|all projects in this group"
 msgstr ""
 
 msgid "SecurityOrchestration|any"
@@ -54141,6 +54121,9 @@ msgid "To get started, please enter your Gitea host URL and a %{link_to_personal
 msgstr ""
 
 msgid "To get started, use the link below to confirm your account."
+msgstr ""
+
+msgid "To go to GitLab Pages, on the left sidebar, select %{pages_link}."
 msgstr ""
 
 msgid "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} user or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 30-day trial which includes unlimited users."

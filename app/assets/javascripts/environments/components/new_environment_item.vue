@@ -195,7 +195,7 @@ export default {
         class="gl-min-w-0 gl-mr-4 gl-display-flex gl-align-items-center"
       >
         <gl-button
-          class="gl-mr-4 gl-min-w-fit"
+          class="gl-mr-4 gl-min-w-fit-content"
           :icon="icon"
           :aria-label="label"
           size="small"
