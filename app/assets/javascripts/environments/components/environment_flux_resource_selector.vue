@@ -36,6 +36,9 @@ export default {
     kustomizationsGroupLabel: s__('Environments|Kustomizations'),
     helmReleasesGroupLabel: s__('Environments|HelmReleases'),
     fluxResourcesHelpText: s__('Environments|Select Flux resource'),
+    fluxResourceSelectorDescription: s__(
+      'Environments|If a Flux resource is specified, its reconciliation status is reflected in GitLab.',
+    ),
     errorTitle: s__(
       'Environments|Unable to access the following resources from this environment. Check your authorization on the following and try again:',
     ),
@@ -206,5 +209,8 @@ export default {
       @select="onChange"
       @reset="onChange(null)"
     />
+    <template #description>
+      {{ $options.i18n.fluxResourceSelectorDescription }}
+    </template>
   </gl-form-group>
 </template>

@@ -1,8 +1,9 @@
-import { GlCollapsibleListbox, GlAlert } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlAlert, GlFormGroup } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMount } from '@vue/test-utils';
 import waitForPromises from 'helpers/wait_for_promises';
+import { stubComponent } from 'helpers/stub_component';
 import { s__ } from '~/locale';
 import EnvironmentFluxResourceSelector from '~/environments/components/environment_flux_resource_selector.vue';
 import createMockApollo from '../__helpers__/mock_apollo_helper';
@@ -45,6 +46,7 @@ describe('~/environments/components/flux_resource_selector.vue', () => {
     propsData = {},
     kustomizationsQueryResult = null,
     helmReleasesQueryResult = null,
+    stubs = {},
   } = {}) => {
     Vue.use(VueApollo);
 
@@ -60,6 +62,7 @@ describe('~/environments/components/flux_resource_selector.vue', () => {
         ...DEFAULT_PROPS,
         ...propsData,
       },
+      stubs: { ...stubs },
       apolloProvider: createMockApollo([], mockResolvers),
     });
   };
@@ -173,6 +176,24 @@ describe('~/environments/components/flux_resource_selector.vue', () => {
       );
       expect(findAlert().text()).toContain('Kustomization');
       expect(findAlert().text()).not.toContain('HelmRelease');
+    });
+  });
+
+  describe('Flux resource selector', () => {
+    beforeEach(() => {
+      wrapper = createWrapper({
+        stubs: {
+          GlFormGroup: stubComponent(GlFormGroup, {
+            template: `<div><slot name="description"></slot></div>`,
+          }),
+        },
+      });
+    });
+
+    it('has a description', () => {
+      expect(wrapper.text()).toBe(
+        'If a Flux resource is specified, its reconciliation status is reflected in GitLab.',
+      );
     });
   });
 });
