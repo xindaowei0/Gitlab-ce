@@ -5,10 +5,10 @@ description: AI-powered features and functionality.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# GitLab Duo experiments
+# GitLab Duo Experiments
 
-The following GitLab Duo features are
-[experiments](../policy/experiment-beta-support.md#experiment).
+The following GitLab Duo features are in the
+[Experiment](../policy/experiment-beta-support.md#experiment) phase.
 
 ## Explain code in the Web UI with Code explanation
 
@@ -17,14 +17,14 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - Introduced in GitLab 15.11 as an [experiment](../policy/experiment-beta-support.md#experiment) on GitLab.com.
+> - Introduced in GitLab 15.11 as an [Experiment](../policy/experiment-beta-support.md#experiment) on GitLab.com.
 
 To use this feature:
 
 - The parent group of the project must:
-  - Enable the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features).
+  - Enable the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features).
 - You must:
-  - Belong to at least one group with the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features) enabled.
+  - Belong to at least one group with the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features) enabled.
   - Have sufficient permissions to view the project.
 
 GitLab can help you get up to speed faster if you:
@@ -69,14 +69,14 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10344) in GitLab 16.0 as an [experiment](../policy/experiment-beta-support.md#experiment).
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10344) in GitLab 16.0 as an [Experiment](../policy/experiment-beta-support.md#experiment).
 
 To use this feature:
 
 - The parent group of the issue must:
-  - Enable the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features).
+  - Enable the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features).
 - You must:
-  - Belong to at least one group with the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features) enabled.
+  - Belong to at least one group with the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features) enabled.
   - Have sufficient permissions to view the issue.
 
 You can generate a summary of discussions on an issue:
@@ -99,14 +99,14 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10228) in GitLab 16.2 as an [experiment](../policy/experiment-beta-support.md#experiment).
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10228) in GitLab 16.2 as an [Experiment](../policy/experiment-beta-support.md#experiment).
 
 To use this feature:
 
 - The parent group of the project must:
-  - Enable the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features).
+  - Enable the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features).
 - You must:
-  - Belong to at least one group with the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features) enabled.
+  - Belong to at least one group with the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features) enabled.
   - Have sufficient permissions to view the CI/CD analytics.
 
 In CI/CD Analytics, you can view a forecast of deployment frequency:
@@ -131,25 +131,19 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123692) in GitLab 16.2 as an [experiment](../policy/experiment-beta-support.md#experiment).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123692) in GitLab 16.2 as an [Experiment](../policy/experiment-beta-support.md#experiment).
 
-You can learn more about failed CI/CD jobs by using GitLab Duo Root cause analysis.
-
-Prerequisites:
+To use this feature:
 
 - The parent group of the project must:
-  - Enable the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features).
+  - Enable the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features).
 - You must:
-  - Belong to at least one group with the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features) enabled.
+  - Belong to at least one group with the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features) enabled.
   - Have sufficient permissions to view the CI/CD job.
 
-To view root cause analysis:
-
-1. Open a merge request.
-1. On the **Pipelines** tab, select the failed CI/CD job.
-1. Above the job output, select **Troubleshoot**.
-
-An analysis of the reasons for the failure is displayed.
+When the feature is available, the "Root cause analysis" button will appears on
+a failed CI/CD job. Selecting this button generates an analysis regarding the
+reason for the failure.
 
 ## Summarize an issue with Issue description generation
 
@@ -158,14 +152,14 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10762) in GitLab 16.3 as an [experiment](../policy/experiment-beta-support.md#experiment).
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10762) in GitLab 16.3 as an [Experiment](../policy/experiment-beta-support.md#experiment).
 
 To use this feature:
 
 - The parent group of the project must:
-  - Enable the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features).
+  - Enable the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features).
 - You must:
-  - Belong to at least one group with the [experiment and beta features setting](ai_features_enable.md#turn-on-beta-and-experimental-features) enabled.
+  - Belong to at least one group with the [experiment and beta features setting](group/manage.md#enable-experiment-and-beta-features) enabled.
   - Have sufficient permissions to view the issue.
 
 You can generate the description for an issue from a short summary.

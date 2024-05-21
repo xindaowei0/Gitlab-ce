@@ -77,7 +77,7 @@
   right: -1px;
   pointer-events: none;
   opacity: 0;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
   animation-name: board-column-flash-border;
   animation-duration: 1.2s;
   animation-fill-mode: forwards;

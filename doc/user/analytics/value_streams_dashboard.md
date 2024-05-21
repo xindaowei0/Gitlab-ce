@@ -10,8 +10,8 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - Introduced in GitLab 15.8 as a closed [beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Disabled by default.
-> - Released in GitLab 15.11 as an open [beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Enabled by default.
+> - Introduced in GitLab 15.8 as a Closed [Beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Disabled by default.
+> - Released in GitLab 15.11 as an Open [Beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/392734) in GitLab 16.0. Feature flag `group_analytics_dashboards_page` removed.
 
 To help us improve the Value Streams Dashboard, share feedback about your experience in this [survey](https://gitlab.fra1.qualtrics.com/jfe/form/SV_50guMGNU2HhLeT4).
@@ -136,8 +136,7 @@ For example, if a project has a high score for deployment frequency (velocity), 
 
 #### Filter the DORA Performers score by project topics
 
-When you customize dashboards with a YAML configuration,
-you can filter the displayed projects by assigned [topics](../project/project_topics.md).
+When used in combination with a [YAML configuration](#using-yaml-configuration), you can filter the projects shown based on their assigned [topics](../project/project_topics.md).
 
 ```yaml
 panels:
@@ -155,15 +154,11 @@ If multiple topics are provided, all topics must match for the project to be inc
 
 ### AI Impact analytics
 
-DETAILS:
-**Offering:** GitLab.com, Self-managed
-
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443696) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `ai_impact_analytics_dashboard`. Disabled by default.
 
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `ai_impact_analytics_dashboard`.
-On GitLab.com this feature is available.
-On GitLab Dedicated this feature is not available.
+On GitLab.com and GitLab Dedicated, this feature is available.
 
 AI Impact analytics displays SDLC metrics for a group or project in the month-to-date and the past six months. You can use this table to observe how changes in the AI usage metric correlate with changes in other metrics.
 
@@ -195,7 +190,7 @@ To enable or disable the overview count aggregation for the Value Streams Dashbo
 
 To retrieve aggregated usage counts in the group, use the [GraphQL API](../../api/graphql/reference/index.md#groupvaluestreamdashboardusageoverview).
 
-## View the Value Streams Dashboard
+## View the value streams dashboard
 
 Prerequisites:
 
@@ -206,7 +201,7 @@ Prerequisites:
   - Configure [ClickHouse for contribution analytics](../../user/group/contribution_analytics/index.md#contribution-analytics-with-clickhouse).
 - To view the contributor count metric in the comparison panel, you must [set up ClickHouse](../../integration/clickhouse.md).
 
-To view the Value Streams Dashboard:
+To view the value streams dashboard:
 
 - From Analytics Dashboards:
 
@@ -220,32 +215,18 @@ To view the Value Streams Dashboard:
    1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
    1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL (for example, `https://gitlab.com/groups/gitlab-org/-/analytics/dashboards/value_streams_dashboard`).
 
-### View the Value Streams Dashboard for a project
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137483) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `project_analytics_dashboard_dynamic_vsd`. Disabled by default.
-
-Prerequisites:
-
-- You must have at least the Reporter role for the project.
-- Overview background aggregation for Value Streams Dashboards must be enabled.
-
-To view the Value Streams Dashboard as an analytics dashboard for a project:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Analyze > Analytics dashboards**.
-1. From the list of available dashboards, select **Value Streams Dashboard**.
+You can also view the Value Streams Dashboard rendered as an analytics dashboard for a [group](analytics_dashboards.md#view-group-dashboards) or [project](analytics_dashboards.md#view-project-dashboards).
 
 ## Customize the dashboard panels
 
 You can customize the Value Streams Dashboard and configure what subgroups and projects to include in the page.
 
-To customize the default content of the page, you need to create a YAML configuration file in a project of your choice.
-In this file, you can define various settings and parameters, such as title, description, and number of panels and labels filters.
-The file is schema-driven and managed with version control systems like Git.
-This enables tracking and maintaining a history of configuration changes, reverting to previous versions if necessary, and collaborating effectively with team members.
+### Using YAML configuration
+
+To customize the default content of the page, you need to create a YAML configuration file in a project of your choice. In this file you can define various settings and parameters, such as title, description, and number of panels and labels filters. The file is schema-driven and managed with version control systems like Git. This enables tracking and maintaining a history of configuration changes, reverting to previous versions if necessary, and collaborating effectively with team members.
 Query parameters can still be used to override the YAML configuration.
 
-Before you customize the dashboard panels, you must select a project to store your YAML configuration file.
+First, you need to set up the project.
 
 Prerequisites:
 
@@ -258,7 +239,7 @@ Prerequisites:
 
 After you have set up the project, set up the configuration file:
 
-1. On the left sidebar, select **Search or go to** and find the project you selected in the previous step.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. In the default branch, create the configuration file: `.gitlab/analytics/dashboards/value_streams/value_streams.yaml`.
 1. In the `value_streams.yaml` configuration file, fill in the configuration options:
 
@@ -342,11 +323,11 @@ panels:
       width: 12
 ```
 
-### Supported visualization filters
+#### Supported visualization filters
 
 The `filters` subfield on the `queryOverrides` field can be used to customize the data displayed in a panel.
 
-#### DevSecOps metrics comparison panel filters
+##### DevSecOps metrics comparison panel filters
 
 Filters for the `dora_chart` visualization.
 
@@ -355,7 +336,7 @@ Filters for the `dora_chart` visualization.
 |`excludeMetrics`| Hides rows by metric ID from the chart panel | `deployment_frequency`, `lead_time_for_changes`,`time_to_restore_service`, `change_failure_rate`, `lead_time`, `cycle_time`, `issues`, `issues_completed`, `deploys`, `merge_request_throughput`, `median_time_to_merge`, `contributor_count`, `vulnerability_critical`, `vulnerability_high`|
 | `labels` | Filters data by labels | Any available group label |
 
-#### DORA Performers score panel filters
+##### DORA Performers score panel filters
 
 Filters for the `dora_performers_score` visualization.
 
@@ -363,7 +344,7 @@ Filters for the `dora_performers_score` visualization.
 |---|---|---|
 |`projectTopics`|Filters the projects shown based on their assigned [topics](../project/project_topics.md)| Any available group topic|
 
-#### Usage overview panel filters
+##### Usage overview panel filters
 
 Filters for the `usage_overview` visualization.
 

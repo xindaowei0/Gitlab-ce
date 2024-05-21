@@ -29,7 +29,7 @@ export default {
     icon() {
       return this.canPlay
         ? { name: 'check-circle-filled', class: 'gl-fill-green-500' }
-        : { name: 'timer', class: 'gl-fill-current' };
+        : { name: 'timer', class: 'gl-fill-current-color' };
     },
     text() {
       return this.canPlay ? this.$options.i18n.ready : this.$options.i18n.waiting;

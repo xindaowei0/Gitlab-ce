@@ -5991,9 +5991,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       expect(project.repository).to receive(:remove_prohibited_branches).ordered
       expect(project.wiki.repository).to receive(:expire_content_cache)
       expect(import_state).to receive(:finish)
-      expect(project).to receive(:reset_counters_and_iids)
+      expect(project).to receive(:update_project_counter_caches)
       expect(project).to receive(:after_create_default_branch)
       expect(project).to receive(:refresh_markdown_cache!)
+      expect(InternalId).to receive(:flush_records!).with(project: project)
       expect(ProjectCacheWorker).to receive(:perform_async).with(project.id, [], [:repository_size, :wiki_size])
       expect(DetectRepositoryLanguagesWorker).to receive(:perform_async).with(project.id)
       expect(AuthorizedProjectUpdate::ProjectRecalculateWorker).to receive(:perform_async).with(project.id)
@@ -6072,17 +6073,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
         project.after_import
       end
-    end
-  end
-
-  describe '#reset_counters_and_iids' do
-    let(:project) { build(:project) }
-
-    it 'runs the correct hooks' do
-      expect(project).to receive(:update_project_counter_caches)
-      expect(InternalId).to receive(:flush_records!).with(project: project)
-
-      project.reset_counters_and_iids
     end
   end
 
@@ -7716,27 +7706,15 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#add_export_job' do
     let_it_be(:user) { create(:user) }
-    let_it_be_with_reload(:project) { create(:project) }
+    let_it_be(:project) { create(:project) }
 
     context 'when parallel_project_export feature flag is enabled' do
       it 'enqueues CreateionProjectExportWorker' do
         expect(Projects::ImportExport::CreateRelationExportsWorker)
           .to receive(:perform_async)
-          .with(user.id, project.id, nil, { exported_by_admin: false })
+          .with(user.id, project.id, nil, {})
 
         project.add_export_job(current_user: user)
-      end
-
-      context 'when user is admin', :enable_admin_mode do
-        let_it_be(:user) { create(:admin) }
-
-        it 'passes `exported_by_admin` correctly in the `params` hash' do
-          expect(Projects::ImportExport::CreateRelationExportsWorker)
-          .to receive(:perform_async)
-          .with(user.id, project.id, nil, { exported_by_admin: true })
-
-          project.add_export_job(current_user: user)
-        end
       end
     end
 
@@ -7745,20 +7723,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         stub_feature_flags(parallel_project_export: false)
       end
 
-      it 'enqueues ProjectExportWorker' do
-        expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: false })
+      it 'enquques ProjectExportWorker' do
+        expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
         project.add_export_job(current_user: user)
-      end
-
-      context 'when user is admin', :enable_admin_mode do
-        let_it_be(:user) { create(:admin) }
-
-        it 'passes `exported_by_admin` correctly in the `params` hash' do
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: true })
-
-          project.add_export_job(current_user: user)
-        end
       end
 
       context 'when project storage_size does not exceed the application setting max_export_size' do
@@ -7766,7 +7734,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           stub_application_setting(max_export_size: 1)
           allow(project.statistics).to receive(:storage_size).and_return(0.megabytes)
 
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: false })
+          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
           project.add_export_job(current_user: user)
         end
@@ -7777,7 +7745,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           stub_application_setting(max_export_size: 1)
           allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
 
-          expect(ProjectExportWorker).not_to receive(:perform_async)
+          expect(ProjectExportWorker).not_to receive(:perform_async).with(user.id, project.id, nil, {})
           expect { project.add_export_job(current_user: user) }.to raise_error(Project::ExportLimitExceeded)
         end
       end
@@ -7785,7 +7753,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       context 'when application setting max_export_size is not set' do
         it 'starts project export worker' do
           allow(project.statistics).to receive(:storage_size).and_return(2.megabytes)
-          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, { exported_by_admin: false })
+          expect(ProjectExportWorker).to receive(:perform_async).with(user.id, project.id, nil, {})
 
           project.add_export_job(current_user: user)
         end

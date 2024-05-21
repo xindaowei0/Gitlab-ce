@@ -1,6 +1,4 @@
 import Vue from 'vue';
-import { parseBoolean } from '~/lib/utils/common_utils';
-import csrf from '~/lib/utils/csrf';
 import Wikis from './wikis';
 import WikiContent from './components/wiki_content.vue';
 import WikiMoreDropdown from './components/wiki_more_dropdown.vue';
@@ -23,21 +21,17 @@ const mountWikiContentApp = () => {
   }
 };
 
-const mountWikiMoreDropdownApp = () => {
-  const el = document.querySelector('#js-wiki-more-actions');
+const mountWikiExportApp = () => {
+  const el = document.querySelector('#js-export-actions');
 
   if (!el) return false;
-  const { history, print, deleteWikiUrl, pageTitle, pagePersisted } = el.dataset;
+  const { history, print } = JSON.parse(el.dataset.options);
 
   return new Vue({
     el,
     provide: {
       history,
-      print: JSON.parse(print),
-      pageTitle,
-      deleteWikiUrl,
-      csrfToken: csrf.token,
-      pagePersisted: parseBoolean(pagePersisted),
+      print,
     },
     render(createElement) {
       return createElement(WikiMoreDropdown);
@@ -49,5 +43,5 @@ export const mountApplications = () => {
   // eslint-disable-next-line no-new
   new Wikis();
   mountWikiContentApp();
-  mountWikiMoreDropdownApp();
+  mountWikiExportApp();
 };
