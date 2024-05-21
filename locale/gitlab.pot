@@ -92,6 +92,9 @@ msgstr ""
 msgid "#general, #development"
 msgstr ""
 
+msgid "%%"
+msgstr ""
+
 msgid "%d Alert"
 msgid_plural "%d Alerts"
 msgstr[0] ""
