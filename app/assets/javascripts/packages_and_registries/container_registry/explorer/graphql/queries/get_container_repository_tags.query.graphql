@@ -12,7 +12,6 @@ query getContainerRepositoryTags(
 ) {
   containerRepository(id: $id) {
     id
-    tagsCount
     userPermissions {
       destroyContainerRepository
     }
