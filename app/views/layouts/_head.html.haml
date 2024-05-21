@@ -68,7 +68,19 @@
   - if vite_enabled?
     - if Rails.env.development?
       = vite_client_tag
-    = vite_javascript_tag "main", *vite_page_entrypoint_paths
+    -# = vite_javascript_tag "main", *vite_page_entrypoint_paths
+    - entrypoints = ['main.js', *vite_page_entrypoint_paths]
+    = javascript_tag nonce: content_security_policy_nonce do
+      :plain
+        #{entrypoints}.forEach(entry => {
+          const script = document.createElement('script');
+          script.nonce = "#{content_security_policy_nonce}"
+          script.type = "module"
+          script.src = '/vite-dev/javascripts/entrypoints/' + entry
+          const handler = (error) => { console.error('Script failed to load', error) }
+          script.addEventListener('error', handler);
+          document.head.appendChild(script)
+        })
   - else
     = webpack_controller_bundle_tags
 
