@@ -48,7 +48,7 @@ RSpec.shared_examples 'User updates wiki page' do
       click_on('Edit')
 
       expect(page).to have_current_path(%r{one/two/three-test}, ignore_query: true)
-      expect(page).to have_content('Edit page')
+      expect(page).to have_content('Edit Page')
 
       fill_in('Content', with: 'Updated Wiki Content')
       click_on('Save changes')
@@ -144,16 +144,9 @@ RSpec.shared_examples 'User updates wiki page' do
       expect(page).to have_field('wiki[message]', with: 'Update Wiki title')
     end
 
-    it "does not disable the submit button", :js do
-      page.within(".wiki-form") do
-        fill_in(:wiki_content, with: "")
-        expect(page).to have_button('Save changes', disabled: false)
-      end
-    end
-
     it "disables the submit button", :js do
       page.within(".wiki-form") do
-        fill_in(:wiki_title, with: "")
+        fill_in(:wiki_content, with: "")
         expect(page).to have_button('Save changes', disabled: true)
       end
     end

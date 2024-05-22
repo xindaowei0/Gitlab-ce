@@ -207,14 +207,6 @@ export default {
     showDropdownTooltip() {
       return !this.isDesktopDropdownVisible ? this.dropdownText : '';
     },
-    promoteToEpicItem() {
-      return {
-        text: __('Promote to epic'),
-        extraAttrs: {
-          disabled: this.isToggleStateButtonLoading,
-        },
-      };
-    },
   },
   created() {
     eventHub.$on('toggle.issuable.state', this.toggleIssueState);
@@ -369,11 +361,9 @@ export default {
           <template #list-item>{{ buttonText }}</template>
         </gl-disclosure-dropdown-item>
         <gl-disclosure-dropdown-item v-if="canCreateIssue" :item="newIssueItem" />
-        <gl-disclosure-dropdown-item
-          v-if="canPromoteToEpic"
-          :item="promoteToEpicItem"
-          @action="promoteToEpic"
-        />
+        <gl-disclosure-dropdown-item v-if="canPromoteToEpic" @action="promoteToEpic">
+          <template #list-item>{{ __('Promote to epic') }}</template>
+        </gl-disclosure-dropdown-item>
         <template v-if="showLockIssueOption">
           <issuable-lock-form :is-editable="false" data-testid="lock-issue-toggle" />
         </template>
@@ -426,7 +416,7 @@ export default {
       :title="editTooltip"
       :aria-label="$options.i18n.editTitleAndDescription"
       :aria-keyshortcuts="editShortcutKey"
-      class="js-issuable-edit !gl-hidden gl-md-display-block!"
+      class="js-issuable-edit gl-display-none! gl-md-display-block!"
       data-testid="edit-button"
       @click="edit"
     >
@@ -438,7 +428,7 @@ export default {
       id="new-actions-header-dropdown"
       ref="issuableActionsDropdownDesktop"
       v-gl-tooltip="showDropdownTooltip"
-      class="gl-hidden gl-md-display-inline-flex!"
+      class="gl-display-none gl-md-display-inline-flex!"
       icon="ellipsis_v"
       category="tertiary"
       placement="left"
@@ -471,10 +461,12 @@ export default {
       <gl-disclosure-dropdown-item v-if="canCreateIssue && isUserSignedIn" :item="newIssueItem" />
       <gl-disclosure-dropdown-item
         v-if="canPromoteToEpic"
-        :item="promoteToEpicItem"
+        :disabled="isToggleStateButtonLoading"
         data-testid="promote-button"
         @action="promoteToEpic"
-      />
+      >
+        <template #list-item>{{ __('Promote to epic') }}</template>
+      </gl-disclosure-dropdown-item>
       <template v-if="showLockIssueOption">
         <issuable-lock-form :is-editable="false" data-testid="lock-issue-toggle" />
       </template>

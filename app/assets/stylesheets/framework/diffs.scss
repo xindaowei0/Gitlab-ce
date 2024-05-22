@@ -56,7 +56,7 @@ $diff-file-header: 41px;
     }
 
     &:hover {
-      background-color: $gray-50;
+      background-color: $gray-normal;
     }
 
     svg {
@@ -103,7 +103,7 @@ $diff-file-header: 41px;
   }
 
   .image {
-    background: $gray-50;
+    background: $gray-darker;
     text-align: center;
     padding: 30px;
 
@@ -304,7 +304,7 @@ $diff-file-header: 41px;
   .view-modes {
     padding: 10px;
     text-align: center;
-    background: $gray-50;
+    background: $gray-darker;
 
     ul,
     li {
