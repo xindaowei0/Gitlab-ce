@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 # rubocop:disable RSpec/FactoriesInMigrationSpecs
-RSpec.describe Gitlab::BackgroundMigration::BackfillProjectRepositories do
+RSpec.describe Gitlab::BackgroundMigration::BackfillProjectRepositories, feature_category: :groups_and_projects do
   let(:group) { create(:group, name: 'foo', path: 'foo') }
 
   describe described_class::ShardFinder do
@@ -86,19 +86,15 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillProjectRepositories do
 
           expect(project.disk_path).to eq('zoo/new-test')
         end
+      end
+    end
 
-        it 'raises OrphanedNamespaceError when any parent namespace does not exist' do
-          subgroup = create(:group, parent: group)
-          project_orphaned_namespace = create(:project, name: 'baz', path: 'baz', namespace: subgroup, storage_version: nil)
-          subgroup.update_column(:parent_id, non_existing_record_id)
+    context 'when a namespace has associated a project' do
+      it 'cannot be deleted' do
+        subgroup = create(:group, parent: group)
+        create(:project, name: 'baz', path: 'baz', namespace: subgroup, storage_version: nil)
 
-          project = described_class.find(project_orphaned_namespace.id)
-          project.route.destroy!
-          subgroup.route.destroy!
-
-          expect { project.reload.disk_path }
-            .to raise_error(Gitlab::BackgroundMigration::BackfillProjectRepositories::OrphanedNamespaceError)
-        end
+        expect { group.destroy! }.to raise_error(ActiveRecord::InvalidForeignKey)
       end
     end
   end
