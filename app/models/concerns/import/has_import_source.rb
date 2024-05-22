@@ -2,6 +2,7 @@
 
 module Import
   SOURCE_DIRECT_TRANSFER = :gitlab_migration # aka BulkImports
+  SOURCE_PROJECT_EXPORT_IMPORT = :gitlab_project
 
   module HasImportSource
     extend ActiveSupport::Concern
@@ -9,7 +10,7 @@ module Import
     IMPORT_SOURCES = {
       none: 0, # not imported
       SOURCE_DIRECT_TRANSFER => 1,
-      gitlab_project: 2, # aka gitlab import/export
+      SOURCE_PROJECT_EXPORT_IMPORT => 2,
       github: 3,
       bitbucket: 4, # aka bitbucket cloud
       bitbucket_server: 5,
