@@ -30180,7 +30180,7 @@ msgstr ""
 msgid "Last edited %{date}"
 msgstr ""
 
-msgid "Last edited by %{link_start}%{avatar} %{name}%{link_end}"
+msgid "Last edited by %{link_start} %{name}%{link_end}"
 msgstr ""
 
 msgid "Last event"

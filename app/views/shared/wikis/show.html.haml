@@ -2,16 +2,13 @@
 - add_page_specific_style 'page_bundles/wiki'
 - page_history = @page&.persisted? ? wiki_page_path(@wiki, @page, action: :history) : ''
 
-.wiki-page-header.top-area.has-sidebar-toggle.flex-column.flex-lg-row.gl-border-b-0
+.wiki-page-header.has-sidebar-toggle.detail-page-header.border-bottom-0.gl-block.gl-pt-5{ class: 'sm:!gl-flex' }
   = wiki_sidebar_toggle_button
 
-  .nav-text.flex-fill
-    %span.wiki-last-edit-by
-      - if @page.last_version
-        = wiki_page_version_author_header(@page.last_version)
-        = time_ago_with_tooltip(@page.last_version.authored_date)
+  .detail-page-header-body
+    %h1.title.page-title.gl-font-size-h-display.gl-my-0.gl-inline-block.gl-grow.gl-break-anywhere{ data: { testid: 'wiki-page-title' } }= @page.human_title
 
-  .nav-controls.pb-md-3.pb-lg-0
+  .detail-page-header-actions.gl-self-start.gl-flex.gl-gap-3
     - if can?(current_user, :create_wiki, @wiki.container) && @page.latest? && @valid_encoding
       - edit_action_description = @page.template? ? _('Edit template') : _('Edit page')
       - edit_action_shortcut = 'e'
@@ -32,6 +29,12 @@
       page_persisted: (@page.persisted? && can?(current_user, :create_wiki, @wiki.container)).to_s,
     } }
 
+.nav-text.flex-fill.gl-mb-6
+  .wiki-last-edit-by.gl-mt-2
+    - if @page.last_version
+      = wiki_page_version_author_header(@page.last_version)
+      = time_ago_with_tooltip(@page.last_version.authored_date)
+
 - if @page.historical?
   = render Pajamas::AlertComponent.new(variant: :warning,
     dismissible: false) do |c|
@@ -44,10 +47,6 @@
         = render Pajamas::ButtonComponent.new(href: wiki_page_path(@wiki, @page, action: :history)) do
           = s_('WikiHistoricalPage|Browse history')
 
-.gl-mb-3
-  .gl-display-flex.gl-justify-content-space-between
-    %h2.gl-mt-0.gl-mb-5{ data: { testid: 'wiki-page-title' } }= @page.human_title
-
-  .js-async-wiki-page-content.md.gl-pt-2{ data: { testid: 'wiki-page-content', tracking_context: wiki_page_tracking_context(@page).to_json, get_wiki_content_url: wiki_page_render_api_endpoint(@page) } }
+.js-async-wiki-page-content.md.gl-pt-2{ data: { testid: 'wiki-page-content', tracking_context: wiki_page_tracking_context(@page).to_json, get_wiki_content_url: wiki_page_render_api_endpoint(@page) } }
 
 = render 'shared/wikis/sidebar'
