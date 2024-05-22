@@ -56,7 +56,7 @@ describe('diff_with_note', () => {
     });
 
     it('removes trailing "-" char', () => {
-      const richText = wrapper.vm.$el.querySelector('#LC13').parentNode.textContent[0];
+      const richText = wrapper.vm.$el.querySelector('.line_content.old').textContent[0];
 
       expect(richText).not.toEqual('-');
     });

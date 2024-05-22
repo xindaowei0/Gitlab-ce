@@ -92,6 +92,8 @@ class DiffFileBaseEntity < Grape::Entity
   expose :renamed_file?, as: :renamed_file
   expose :deleted_file?, as: :deleted_file
 
+  expose :language
+
   expose :diff_refs
 
   expose :stored_externally?, as: :stored_externally

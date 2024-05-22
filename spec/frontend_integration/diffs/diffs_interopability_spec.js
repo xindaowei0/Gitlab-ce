@@ -112,7 +112,7 @@ describe('diffs third party interoperability', () => {
     Array.from(findDiffFile().querySelectorAll(sel));
 
   const findCodeElements = (lines, sel = 'td.line_content') => {
-    return lines.map((x) => x.querySelector(`${sel} span.line`));
+    return lines.map((x) => x.querySelector(sel));
   };
 
   const getCodeElementsInteropModel = (codeElements) =>

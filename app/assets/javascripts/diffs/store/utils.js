@@ -322,7 +322,7 @@ function ensureBasicDiffFileLines(file) {
 }
 
 function cleanRichText(text) {
-  return text ? text.replace(/^[+ -]/, '') : undefined;
+  return text ? text.replace(/(^[+ -]|\n$)/g, '') : undefined;
 }
 
 function prepareLine(line, file) {

@@ -226,6 +226,10 @@ module Gitlab
         @highlighted_diff_lines.present?
       end
 
+      def language
+        Rouge::Lexer.guess(filename: file_path).new.tag
+      end
+
       def highlighted_diff_lines
         @highlighted_diff_lines ||=
           Gitlab::Diff::Highlight.new(self, repository: self.repository).highlight

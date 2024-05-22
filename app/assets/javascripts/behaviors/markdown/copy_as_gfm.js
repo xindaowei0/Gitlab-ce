@@ -14,9 +14,13 @@ export class CopyAsGFM {
     $(document).on('copy', '.md', (e) => {
       CopyAsGFM.copyAsGFM(e, CopyAsGFM.transformGFMSelection);
     });
-    $(document).on('copy', 'pre.code.highlight, table.code td.line_content', (e) => {
-      CopyAsGFM.copyAsGFM(e, CopyAsGFM.transformCodeSelection);
-    });
+    $(document).on(
+      'copy',
+      'pre.code.highlight, table.code td.line_content, .diff-td.line_content',
+      (e) => {
+        CopyAsGFM.copyAsGFM(e, CopyAsGFM.transformCodeSelection);
+      },
+    );
     $(document).on('paste', '.js-gfm-input', CopyAsGFM.pasteGFM);
   }
 
@@ -123,14 +127,14 @@ export class CopyAsGFM {
   }
 
   static transformCodeSelection(documentFragment, target) {
-    let lineSelector = '.line';
+    let lineSelector = '.line_content, .line';
 
     if (target) {
       const lineClass = ['left-side', 'right-side'].filter((name) =>
         target.classList.contains(name),
       )[0];
       if (lineClass) {
-        lineSelector = `.line_content.${lineClass} ${lineSelector}`;
+        lineSelector = `.line_content.${lineClass}`;
       }
     }
 
@@ -141,7 +145,9 @@ export class CopyAsGFM {
       codeElement = document.createElement('pre');
       codeElement.className = 'code highlight';
 
-      const lang = lineElements[0].getAttribute('lang');
+      const lang =
+        target.closest('[data-canonical-lang]')?.dataset.canonicalLang ||
+        lineElements[0].getAttribute('lang');
       if (lang) {
         codeElement.setAttribute('lang', lang);
       }

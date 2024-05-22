@@ -22,8 +22,6 @@ module Rouge
           yield "\n" unless is_first
           is_first = false
 
-          yield %(<span id="LC#{@line_number}" class="line" lang="#{@tag}">)
-
           line.each do |token, value|
             value = value.chomp! || value
             value = replace_space_characters(value)
@@ -32,8 +30,6 @@ module Rouge
           end
 
           yield ellipsis if @ellipsis_indexes.include?(@line_number - 1) && @ellipsis_svg.present?
-
-          yield %(</span>)
 
           @line_number += 1
         end

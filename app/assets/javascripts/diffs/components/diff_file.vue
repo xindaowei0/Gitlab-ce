@@ -406,6 +406,7 @@ export default {
       'pinned-file': isPinnedFile,
     }"
     :data-path="file.new_path"
+    :data-canonical-lang="file.language"
     class="diff-file file-holder gl-border-none gl-mb-0! gl-pb-5"
   >
     <diff-file-header
