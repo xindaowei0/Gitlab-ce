@@ -348,3 +348,7 @@ export const EPIC_COLORS = [
 export const DEFAULT_EPIC_COLORS = '#1068bf';
 
 export const CREATE_NEW_WORK_ITEM_MODAL = 'create_new_work_item_modal';
+
+export const NEW_WORK_ITEM_IID = 'new-work-item-iid';
+
+export const NEW_WORK_ITEM_GID = 'gid://gitlab/WorkItem/new';

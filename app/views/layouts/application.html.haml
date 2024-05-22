@@ -1,6 +1,7 @@
 - page_classes = page_class << @html_class
 - page_classes = [user_application_color_mode, user_application_theme, page_classes.flatten.compact]
 - body_classes = [user_tab_width, @body_class, client_class_list, *custom_diff_color_classes]
+- add_page_specific_style 'page_bundles/work_items'
 - ff_simplified_badges_classes = Feature.enabled?(:simplified_badges, current_user) ? 'ff-simplified-badges-enabled' : ''
 
 !!! 5

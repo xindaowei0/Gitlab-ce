@@ -11,7 +11,8 @@ import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_i
 import { s__, sprintf, __ } from '~/locale';
 import Tracking from '~/tracking';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
-import { i18n, TRACKING_CATEGORY_SHOW } from '../constants';
+import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
+import { i18n, TRACKING_CATEGORY_SHOW, NEW_WORK_ITEM_GID } from '../constants';
 
 export default {
   components: {
@@ -198,7 +199,14 @@ export default {
       // https://gitlab.com/gitlab-org/gitlab/-/issues/417757#note_1480434390
       // we need the previous results of users after resetting the search since we want to show the name of thes user out of the 20 results searched as well
       // participants are the ones which have sometime commented on the work item, same logic as legacy issues
-      return unionBy(this.assignees, this.searchUsers, this.participants, this.localUsers, 'id');
+      return unionBy(
+        this.assignees,
+        this.searchUsers,
+        this.participants,
+        this.localUsers,
+        [this.currentUser],
+        'id',
+      );
     },
     localAssignees() {
       return (
@@ -234,6 +242,22 @@ export default {
     async setAssignees() {
       this.updateInProgress = true;
       const { localAssigneeIds } = this;
+
+      if (this.workItemId === NEW_WORK_ITEM_GID) {
+        this.$apollo.mutate({
+          mutation: updateNewWorkItemMutation,
+          variables: {
+            input: {
+              isGroup: this.isGroup,
+              fullPath: this.fullPath,
+              assignees: this.localAssignees,
+            },
+          },
+        });
+
+        this.updateInProgress = false;
+        return;
+      }
 
       try {
         const {
