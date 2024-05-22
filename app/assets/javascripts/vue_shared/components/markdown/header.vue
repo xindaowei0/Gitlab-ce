@@ -235,6 +235,10 @@ export default {
     },
     insertSavedReply(savedReply) {
       this.insertIntoTextarea(savedReply);
+
+      setTimeout(() => {
+        this.$el.closest('.md-area')?.querySelector('textarea')?.focus();
+      }, 500);
     },
   },
   shortcuts: {

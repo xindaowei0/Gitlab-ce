@@ -1,6 +1,17 @@
 <script>
-import { GlCollapsibleListbox, GlTooltip, GlButton } from '@gitlab/ui';
+import {
+  GlTooltipDirective,
+  GlButton,
+  GlModal,
+  GlModalDirective,
+  GlSearchBoxByType,
+  GlTruncate,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownGroup,
+} from '@gitlab/ui';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
+import { uniqueId } from 'lodash';
+import modalKeyboardNavigationMixin from '~/vue_shared/mixins/modal_keyboard_navigation_mixin';
 import { getDerivedMergeRequestInformation } from '~/diffs/utils/merge_request';
 import { InternalEvents } from '~/tracking';
 import savedRepliesQuery from 'ee_else_ce/vue_shared/components/markdown/saved_replies.query.graphql';
@@ -39,11 +50,18 @@ export default {
     },
   },
   components: {
-    GlCollapsibleListbox,
     GlButton,
-    GlTooltip,
+    GlModal,
+    GlSearchBoxByType,
+    GlTruncate,
+    GlDisclosureDropdown,
+    GlDisclosureDropdownGroup,
   },
-  mixins: [InternalEvents.mixin()],
+  directives: {
+    GlModal: GlModalDirective,
+    GlTooltip: GlTooltipDirective,
+  },
+  mixins: [InternalEvents.mixin(), modalKeyboardNavigationMixin],
   props: {
     newCommentTemplatePaths: {
       type: Array,
@@ -61,8 +79,8 @@ export default {
   computed: {
     allSavedReplies() {
       return COMMENT_TEMPLATES_KEYS.map((key) => ({
-        text: COMMENT_TEMPLATES_TITLES[key],
-        options: (this.savedReplies[key]?.savedReplies?.nodes || []).map((r) => ({
+        name: COMMENT_TEMPLATES_TITLES[key],
+        items: (this.savedReplies[key]?.savedReplies?.nodes || []).map((r) => ({
           value: r.id,
           text: r.name,
           content: r.content,
@@ -76,44 +94,29 @@ export default {
         savedReplies = savedReplies
           .map((group) => ({
             ...group,
-            options: fuzzaldrinPlus.filter(group.options, this.commentTemplateSearch, {
+            items: fuzzaldrinPlus.filter(group.items, this.commentTemplateSearch, {
               key: ['text'],
             }),
           }))
-          .filter(({ options }) => options.length);
+          .filter(({ items }) => items.length);
       }
 
-      return savedReplies.filter(({ options }) => options.length);
+      return savedReplies.filter(({ items }) => items.length);
     },
-  },
-  mounted() {
-    this.tooltipTarget = this.$el.querySelector('.js-comment-template-toggle');
+    modalId() {
+      return uniqueId('insert-comment-template-modal-');
+    },
   },
   methods: {
-    fetchCommentTemplates() {
-      this.shouldFetchCommentTemplates = true;
-    },
-    setCommentTemplateSearch(search) {
-      this.commentTemplateSearch = search;
-    },
-    onSelect(id) {
-      let savedReply;
+    onSelect(savedReply) {
       const isInMr = Boolean(getDerivedMergeRequestInformation({ endpoint: window.location }).id);
 
-      for (let i = 0, len = this.allSavedReplies.length; i < len; i += 1) {
-        const { options } = this.allSavedReplies[i];
-        savedReply = options.find(({ value }) => value === id);
-
-        if (savedReply) break;
-      }
-
-      if (savedReply) {
-        this.$emit('select', savedReply.content);
-        this.trackEvent(TRACKING_SAVED_REPLIES_USE);
-        this.trackEvent(
-          isInMr ? TRACKING_SAVED_REPLIES_USE_IN_MR : TRACKING_SAVED_REPLIES_USE_IN_OTHER,
-        );
-      }
+      this.$emit('select', savedReply.content);
+      this.trackEvent(TRACKING_SAVED_REPLIES_USE);
+      this.trackEvent(
+        isInMr ? TRACKING_SAVED_REPLIES_USE_IN_MR : TRACKING_SAVED_REPLIES_USE_IN_OTHER,
+      );
+      this.shouldFetchCommentTemplates = false;
     },
   },
 };
@@ -121,66 +124,68 @@ export default {
 
 <template>
   <span>
-    <gl-collapsible-listbox
-      :header-text="__('Insert comment template')"
-      :items="filteredSavedReplies"
-      :toggle-text="__('Insert comment template')"
-      text-sr-only
-      no-caret
-      toggle-class="js-comment-template-toggle"
-      icon="comment-lines"
-      category="tertiary"
-      placement="right"
-      searchable
-      size="small"
-      class="comment-template-dropdown gl-mr-2"
-      positioning-strategy="fixed"
-      :searching="$apollo.queries.savedReplies.loading"
-      @shown="fetchCommentTemplates"
-      @search="setCommentTemplateSearch"
-      @select="onSelect"
+    <gl-modal
+      ref="modal"
+      v-model="shouldFetchCommentTemplates"
+      :title="__('Select a comment template')"
+      scrollable
+      :modal-id="modalId"
+      modal-class="comment-templates-modal"
     >
-      <template #list-item="{ item }">
-        <div class="gl-display-flex js-comment-template-content">
-          <div class="gl-text-truncate">
-            <strong>{{ item.text }}</strong
-            ><span class="gl-ml-2">{{ item.content }}</span>
-          </div>
-        </div>
-      </template>
-      <template #footer>
-        <div
-          class="gl-border-t-solid gl-border-t-1 gl-border-t-gray-200 gl-display-flex gl-justify-content-center gl-flex-direction-column gl-p-2"
+      <gl-search-box-by-type
+        ref="searchInput"
+        v-model="commentTemplateSearch"
+        :placeholder="__('Search comment templates')"
+        @keydown="onKeydown"
+      />
+      <section v-if="!filteredSavedReplies.length" class="gl-mt-3">
+        {{ __('No comment templates found.') }}
+      </section>
+      <ul
+        v-else
+        ref="resultsList"
+        class="gl-m-0 gl-p-0 gl-list-none comment-templates-options"
+        @keydown="onKeydown"
+      >
+        <gl-disclosure-dropdown-group
+          v-for="(commentTemplateGroup, index) in filteredSavedReplies"
+          :key="commentTemplateGroup.name"
+          :class="{ 'gl-mt-0! gl-border-t-0! gl-pt-0': index === 0 }"
+          :group="commentTemplateGroup"
+          bordered
+          @action="onSelect"
         >
-          <gl-button
-            v-for="(manage, index) in newCommentTemplatePaths"
-            :key="index"
-            :href="manage.path"
-            category="tertiary"
-            block
-            class="gl-justify-content-start! gl-mt-0! gl-mb-0! gl-px-3!"
-            data-testid="manage-button"
-            >{{ manage.text }}</gl-button
-          >
-        </div>
+          <template #list-item="{ item }">
+            <strong class="gl-block gl-w-full">{{ item.text }}</strong>
+            <gl-truncate class="gl-mt-2" :text="item.content" position="end" />
+          </template>
+        </gl-disclosure-dropdown-group>
+      </ul>
+      <template #modal-footer>
+        <gl-disclosure-dropdown
+          :items="newCommentTemplatePaths"
+          :toggle-text="__('Manage comment templates')"
+          placement="bottom-end"
+          fluid-width
+        >
+          <template #header>
+            <div
+              class="gl-font-sm gl-font-weight-bold gl-p-4! gl-min-h-8 gl-border-b-1 gl-border-b-solid gl-border-b-gray-200"
+            >
+              {{ __('Manage') }}
+            </div>
+          </template>
+        </gl-disclosure-dropdown>
       </template>
-    </gl-collapsible-listbox>
-    <gl-tooltip :target="() => tooltipTarget">
-      {{ __('Insert comment template') }}
-    </gl-tooltip>
+    </gl-modal>
+    <gl-button
+      v-gl-modal="modalId"
+      v-gl-tooltip
+      :title="__('Insert comment template')"
+      :aria-label="__('Insert comment template')"
+      category="tertiary"
+      size="small"
+      icon="comment-lines"
+    />
   </span>
 </template>
-
-<style>
-.comment-template-dropdown .gl-new-dropdown-panel {
-  width: 350px !important;
-}
-
-.comment-template-dropdown .gl-new-dropdown-item-check-icon {
-  display: none;
-}
-
-.comment-template-dropdown input {
-  border-radius: 0;
-}
-</style>
