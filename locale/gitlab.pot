@@ -9029,6 +9029,9 @@ msgstr ""
 msgid "BranchRules|Allow all users with push access to %{linkStart}force push%{linkEnd}."
 msgstr ""
 
+msgid "BranchRules|Allow force push"
+msgstr ""
+
 msgid "BranchRules|Allowed to force push"
 msgstr ""
 
@@ -9045,12 +9048,6 @@ msgid "BranchRules|Allowed to push and merge (%{total})"
 msgstr ""
 
 msgid "BranchRules|Allows force push"
-msgstr ""
-
-msgid "BranchRules|Also accepts code pushes that change files listed in CODEOWNERS file."
-msgstr ""
-
-msgid "BranchRules|Also rejects code pushes that change files listed in CODEOWNERS file."
 msgstr ""
 
 msgid "BranchRules|An error occurred while fetching branches."
@@ -9075,6 +9072,9 @@ msgid "BranchRules|Branch rule details"
 msgstr ""
 
 msgid "BranchRules|Cancel"
+msgstr ""
+
+msgid "BranchRules|Changed files listed in %{linkStart}CODEOWNERS%{linkEnd} will require an approval for merge requests and will be rejected for code pushes."
 msgstr ""
 
 msgid "BranchRules|Changes require a merge request. The following users can push and merge directly."
@@ -9111,9 +9111,6 @@ msgid "BranchRules|Does not require approval from code owners"
 msgstr ""
 
 msgid "BranchRules|Edit"
-msgstr ""
-
-msgid "BranchRules|From users with push access."
 msgstr ""
 
 msgid "BranchRules|Groups"
@@ -9164,7 +9161,7 @@ msgstr ""
 msgid "BranchRules|Requires CODEOWNERS approval"
 msgstr ""
 
-msgid "BranchRules|Requires approval from code owners"
+msgid "BranchRules|Requires code owner approval"
 msgstr ""
 
 msgid "BranchRules|Roles"

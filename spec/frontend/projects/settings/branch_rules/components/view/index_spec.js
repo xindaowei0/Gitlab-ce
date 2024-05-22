@@ -12,16 +12,13 @@ import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component
 import RuleView from '~/projects/settings/branch_rules/components/view/index.vue';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
 import Protection from '~/projects/settings/branch_rules/components/view/protection.vue';
+import ProtectionToggle from '~/projects/settings/branch_rules/components/view/protection_toggle.vue';
 import BranchRuleModal from '~/projects/settings/components/branch_rule_modal.vue';
 import getProtectableBranches from '~/projects/settings/graphql/queries/protectable_branches.query.graphql';
 
 import {
   I18N,
   ALL_BRANCHES_WILDCARD,
-  REQUIRED_ICON,
-  NOT_REQUIRED_ICON,
-  REQUIRED_ICON_CLASS,
-  NOT_REQUIRED_ICON_CLASS,
   DELETE_RULE_MODAL_ID,
   EDIT_RULE_MODAL_ID,
 } from '~/projects/settings/branch_rules/components/view/constants';
@@ -67,6 +64,7 @@ describe('View branch rules', () => {
   const projectPath = 'test/testing';
   const protectedBranchesPath = 'protected/branches';
   const branchRulesPath = '/-/settings/repository#branch_rules';
+  const canEdit = true;
   const branchRulesMockRequestHandler = jest.fn().mockResolvedValue(branchProtectionsMockResponse);
   const predefinedBranchRulesMockRequestHandler = jest
     .fn()
@@ -93,9 +91,10 @@ describe('View branch rules', () => {
 
     wrapper = shallowMountExtended(RuleView, {
       apolloProvider: fakeApollo,
-      provide: { projectPath, protectedBranchesPath, branchRulesPath, glFeatures },
+      provide: { projectPath, protectedBranchesPath, branchRulesPath, canEdit, glFeatures },
       stubs: {
         Protection,
+        ProtectionToggle,
         BranchRuleModal,
         GlCard: stubComponent(GlCard, { template: RENDER_ALL_SLOTS_TEMPLATE }),
         GlModal: stubComponent(GlModal, { template: RENDER_ALL_SLOTS_TEMPLATE }),
@@ -112,9 +111,7 @@ describe('View branch rules', () => {
   const findAllBranches = () => wrapper.findByTestId('all-branches');
   const findBranchProtectionTitle = () => wrapper.findByText(I18N.protectBranchTitle);
   const findBranchProtections = () => wrapper.findAllComponents(Protection);
-  const findForcePushIcon = () => wrapper.findByTestId('force-push-icon');
-  const findForcePushTitle = (title) => wrapper.findByText(title);
-  const findForcePushDescription = () => wrapper.findByText(I18N.forcePushDescription);
+  const findProtectionToggles = () => wrapper.findAllComponents(ProtectionToggle);
   const findApprovalsTitle = () => wrapper.findByText(I18N.approvalsTitle);
   const findpageTitle = () => wrapper.findByText(I18N.pageTitle);
   const findStatusChecksTitle = () => wrapper.findByText(I18N.statusChecksTitle);
@@ -183,20 +180,18 @@ describe('View branch rules', () => {
   });
 
   it.each`
-    allowForcePush | iconName             | iconClass                  | title
-    ${true}        | ${REQUIRED_ICON}     | ${REQUIRED_ICON_CLASS}     | ${I18N.allowForcePushTitle}
-    ${false}       | ${NOT_REQUIRED_ICON} | ${NOT_REQUIRED_ICON_CLASS} | ${I18N.doesNotAllowForcePushTitle}
+    allowForcePush | title                              | description
+    ${true}        | ${I18N.allowForcePushTitle}        | ${I18N.forcePushDescription}
+    ${false}       | ${I18N.doesNotAllowForcePushTitle} | ${''}
   `(
-    'renders force push section with the correct icon, title and description',
-    async ({ allowForcePush, iconName, iconClass, title }) => {
+    'renders force push section with the correct title and description',
+    async ({ allowForcePush, title, description }) => {
       const mockResponse = branchProtectionsMockResponse;
       mockResponse.data.project.branchRules.nodes[0].branchProtection.allowForcePush = allowForcePush;
       await createComponent(mockResponse);
 
-      expect(findForcePushIcon().props('name')).toBe(iconName);
-      expect(findForcePushIcon().attributes('class')).toBe(iconClass);
-      expect(findForcePushTitle(title).exists()).toBe(true);
-      expect(findForcePushDescription().exists()).toBe(true);
+      expect(findProtectionToggles().at(0).props('iconTitle')).toEqual(title);
+      expect(findProtectionToggles().at(0).props('description')).toEqual(description);
     },
   );
 

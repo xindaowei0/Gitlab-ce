@@ -25,6 +25,7 @@ export default function mountBranchRules(el, store) {
     showStatusChecks,
     showApprovers,
     showCodeOwners,
+    canEdit,
   } = el.dataset;
 
   return new Vue({
@@ -41,6 +42,7 @@ export default function mountBranchRules(el, store) {
       showStatusChecks: parseBoolean(showStatusChecks),
       showApprovers: parseBoolean(showApprovers),
       showCodeOwners: parseBoolean(showCodeOwners),
+      canEdit: parseBoolean(canEdit),
     },
     render(h) {
       return h(View);
