@@ -48,6 +48,7 @@ describe('tags list row', () => {
   const findDeleteButton = () => wrapper.findComponent(GlDisclosureDropdownItem);
   const findSignedBadge = () => wrapper.findComponent(GlBadge);
   const findSignatureDetailsModal = () => wrapper.findComponent(SignatureDetailsModal);
+  const getTooltipFor = (component) => getBinding(component.element, 'gl-tooltip');
 
   const mountComponent = (propsData = defaultProps) => {
     wrapper = shallowMountExtended(TagsListRow, {
@@ -59,9 +60,7 @@ describe('tags list row', () => {
         GlDisclosureDropdownItem,
       },
       propsData,
-      directives: {
-        GlTooltip: createMockDirective('gl-tooltip'),
-      },
+      directives: { GlTooltip: createMockDirective('gl-tooltip') },
     });
   };
 
@@ -126,9 +125,7 @@ describe('tags list row', () => {
     it('has a tooltip', () => {
       mountComponent();
 
-      const tooltip = getBinding(findName().element, 'gl-tooltip');
-
-      expect(tooltip.value).toBe(tag.name);
+      expect(getTooltipFor(findName()).value).toBe(tag.name);
     });
 
     it('on mobile has mw-s class', () => {
@@ -183,8 +180,7 @@ describe('tags list row', () => {
     it('has an appropriate tooltip', () => {
       mountComponent({ tag: { ...tag, digest: null } });
 
-      const tooltip = getBinding(findWarningIcon().element, 'gl-tooltip');
-      expect(tooltip.value).toBe(MISSING_MANIFEST_WARNING_TOOLTIP);
+      expect(getTooltipFor(findWarningIcon()).value).toBe(MISSING_MANIFEST_WARNING_TOOLTIP);
     });
   });
 
@@ -473,8 +469,15 @@ describe('tags list row', () => {
         expect(findSignedBadge().text()).toBe('Signed');
         expect(findSignedBadge().props()).toMatchObject({
           icon: 'check-circle',
-          variant: 'success',
+          variant: 'muted',
         });
+      });
+
+      it('shows the signed badge tooltip', () => {
+        expect(getTooltipFor(findSignedBadge()).modifiers.d0).toBe(true);
+        expect(getTooltipFor(findSignedBadge()).value).toBe(
+          'GitLab is unable to analyze whether this signature is valid or not.  Please validate the signature manually before trusting it.',
+        );
       });
 
       describe('signature details rows', () => {
