@@ -28,6 +28,9 @@ const mountWikiMoreDropdownApp = () => {
 
   if (!el) return false;
   const {
+    wikiPath,
+    cloneSshUrl,
+    cloneHttpUrl,
     newUrl,
     history,
     print,
@@ -43,6 +46,9 @@ const mountWikiMoreDropdownApp = () => {
   return new Vue({
     el,
     provide: {
+      wikiPath,
+      cloneSshUrl,
+      cloneHttpUrl,
       newUrl,
       history,
       print: JSON.parse(print),
