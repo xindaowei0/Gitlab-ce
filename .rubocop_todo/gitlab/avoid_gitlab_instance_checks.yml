@@ -36,7 +36,6 @@ Gitlab/AvoidGitlabInstanceChecks:
     - 'config/initializers/gitlab_suggested_reviewers_secret.rb'
     - 'config/initializers/rack_multipart_patch.rb'
     - 'config/initializers/validate_puma.rb'
-    - 'config/initializers/warden.rb'
     - 'ee/app/controllers/admin/namespace_limits_controller.rb'
     - 'ee/app/controllers/ee/admin/users_controller.rb'
     - 'ee/app/controllers/ee/application_controller.rb'
