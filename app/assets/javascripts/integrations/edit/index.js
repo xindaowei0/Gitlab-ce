@@ -40,6 +40,8 @@ function parseDatasetToProps(data) {
     artifactRegistryPath,
     personalAccessTokensPath,
     workloadIdentityFederationPath,
+    workloadIdentityFederationProjectNumber,
+    workloadIdentityPoolId,
     wlifIssuer,
     redirectTo,
     upgradeSlackUrl,
@@ -95,6 +97,8 @@ function parseDatasetToProps(data) {
     googleArtifactManagementProps: {
       artifactRegistryPath,
       workloadIdentityFederationPath,
+      workloadIdentityFederationProjectNumber,
+      workloadIdentityPoolId,
     },
     learnMorePath,
     aboutPricingUrl,
