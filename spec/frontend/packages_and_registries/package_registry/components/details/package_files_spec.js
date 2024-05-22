@@ -864,29 +864,18 @@ describe('Package Files', () => {
       });
     });
   });
-
   describe('upload slot', () => {
     const resolver = jest.fn().mockResolvedValue(packageFilesQuery({ files: [file] }));
-    const findUploadSlot = () => wrapper.findByTestId('upload-slot');
+    const uploadSlotSpy = jest.fn();
+
+    const callFetchSlotProp = () => uploadSlotSpy.mock.calls[0][0].refetch();
 
     beforeEach(async () => {
       createComponent({
         resolver,
         options: {
           scopedSlots: {
-            upload(props) {
-              return this.$createElement('div', {
-                attrs: {
-                  'data-testid': 'upload-slot',
-                  ...props,
-                },
-                on: {
-                  click: () => {
-                    return props.refetch();
-                  },
-                },
-              });
-            },
+            upload: uploadSlotSpy,
           },
         },
       });
@@ -894,11 +883,11 @@ describe('Package Files', () => {
     });
 
     it('should render slot content', () => {
-      expect(findUploadSlot().attributes()).toMatchObject({ refetch: expect.anything() });
+      expect(uploadSlotSpy).toHaveBeenLastCalledWith({ refetch: expect.anything() });
     });
 
-    it('should refetch when clicked', async () => {
-      await findUploadSlot().trigger('click');
+    it('should refetch on change', () => {
+      callFetchSlotProp();
       expect(resolver).toHaveBeenCalledTimes(2);
     });
   });

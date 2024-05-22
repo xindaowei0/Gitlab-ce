@@ -178,7 +178,7 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
 
       context 'with unknown event' do
         it 'returns status ok' do
-          expect(Gitlab::Redis::HLL).not_to receive(:add)
+          expect(Gitlab::Redis::HLL).not_to receive(:add).with(hash_including(key: unknown_event))
 
           post api(endpoint, user), params: { event: unknown_event }
 
@@ -263,6 +263,50 @@ RSpec.describe API::UsageData, feature_category: :service_ping do
               )
 
             post api(endpoint, user), params: { event: known_event, namespace_id: namespace.id, project_id: project.id }
+
+            expect(response).to have_gitlab_http_status(:ok)
+          end
+        end
+      end
+
+      context 'with AI related metric' do
+        let_it_be(:additional_properties) do
+          {
+            language: 'ruby',
+            timestamp: DateTime.parse('2024-01-01')
+          }
+        end
+
+        let(:event_name) { 'code_suggestions_shown' }
+
+        it 'triggers AI tracking' do
+          expect(Gitlab::Tracking::AiTracking).to receive(:track_event)
+                                              .with(
+                                                event_name,
+                                                additional_properties.merge(user: user)
+                                              ).and_call_original
+
+          post api(endpoint, user), params: {
+            event: event_name,
+            additional_properties: additional_properties
+          }
+
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+
+        context 'with transition approach' do
+          before do
+            allow(Gitlab::Tracking::AiTracking)
+              .to receive(:track_via_code_suggestions?).with(event_name, anything).and_return(true)
+          end
+
+          it 'does not trigger AI tracking' do
+            expect(Gitlab::Tracking::AiTracking).not_to receive(:track_event)
+
+            post api(endpoint, user), params: {
+              event: event_name,
+              additional_properties: additional_properties
+            }
 
             expect(response).to have_gitlab_http_status(:ok)
           end

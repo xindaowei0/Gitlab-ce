@@ -35,6 +35,7 @@ export const SP_HELP_CONTENT = s__(
 );
 export const SP_HELP_URL = `${DOCS_URL_IN_EE_DIR}/ci/quick_start/`;
 export const SP_ICON_NAME = 'status_notfound';
+export const M_JENKINS_TITLE_ICON_NAME = 'information';
 
 export const MERGE_ACTIVE_STATUS_PHRASES = [
   {

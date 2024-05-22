@@ -2102,10 +2102,10 @@ msgstr ""
 msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this instance."
 msgstr ""
 
-msgid "AIPoweredSM|Enable GitLab Duo features"
+msgid "AIPoweredSM|Enable Experiment and Beta AI-powered features"
 msgstr ""
 
-msgid "AIPoweredSM|Enable experiment and beta AI-powered features"
+msgid "AIPoweredSM|Enable GitLab Duo features"
 msgstr ""
 
 msgid "AIPoweredSM|Enforce Duo features setting for all subgroups"
@@ -5944,9 +5944,6 @@ msgstr ""
 msgid "Analytics|Host"
 msgstr ""
 
-msgid "Analytics|Invalid dashboard configuration"
-msgstr ""
-
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
@@ -7685,9 +7682,6 @@ msgstr ""
 msgid "Autosave|Note"
 msgstr ""
 
-msgid "Availability"
-msgstr ""
-
 msgid "Available"
 msgstr ""
 
@@ -8003,28 +7997,34 @@ msgstr ""
 msgid "Beta"
 msgstr ""
 
-msgid "BetaBadge|A beta feature is not yet production-ready, but is ready for testing and unlikely to change significantly before it's released."
+msgid "BetaBadge|A Beta feature is not production-ready, but is unlikely to change drastically before it's released. We encourage users to try Beta features and provide feedback."
 msgstr ""
 
-msgid "BetaBadge|Are subject to the GitLab Testing Agreement."
+msgid "BetaBadge|A Beta feature:"
 msgstr ""
 
-msgid "BetaBadge|Are supported on a commercially-reasonable effort basis."
+msgid "BetaBadge|A Beta feature: "
 msgstr ""
 
 msgid "BetaBadge|Beta"
 msgstr ""
 
-msgid "BetaBadge|Beta features:"
+msgid "BetaBadge|Is complete or near completion."
 msgstr ""
 
-msgid "BetaBadge|Have a low risk of data loss, but might still be unstable."
+msgid "BetaBadge|Is supported by a commercially reasonable effort."
 msgstr ""
 
-msgid "BetaBadge|Have a near complete user experience."
+msgid "BetaBadge|May be unstable."
 msgstr ""
 
-msgid "BetaBadge|What's a beta?"
+msgid "BetaBadge|Should not cause data loss."
+msgstr ""
+
+msgid "BetaBadge|What's Beta?"
+msgstr ""
+
+msgid "BetaBadge|What's a Beta?"
 msgstr ""
 
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
@@ -9038,9 +9038,6 @@ msgstr ""
 msgid "BranchRules|Allowed to merge (%{total})"
 msgstr ""
 
-msgid "BranchRules|Allowed to merge updated"
-msgstr ""
-
 msgid "BranchRules|Allowed to push and merge"
 msgstr ""
 
@@ -9114,9 +9111,6 @@ msgid "BranchRules|Does not require approval from code owners"
 msgstr ""
 
 msgid "BranchRules|Edit"
-msgstr ""
-
-msgid "BranchRules|Edit allowed to merge"
 msgstr ""
 
 msgid "BranchRules|From users with push access."
@@ -14360,9 +14354,6 @@ msgid "ContainerRegistry|You can add an image to this registry with the followin
 msgstr ""
 
 msgid "Containers"
-msgstr ""
-
-msgid "Contains errors"
 msgstr ""
 
 msgid "Contains only whitespace changes."
@@ -21288,28 +21279,28 @@ msgstr ""
 msgid "Experiment features' settings not allowed."
 msgstr ""
 
-msgid "ExperimentBadge|An experiment is not yet production-ready, but is released for initial testing and feedback during development."
+msgid "ExperimentBadge|An Experiment is a feature that's in the process of being developed. It's not production-ready. We encourage users to try Experimental features and provide feedback."
 msgstr ""
 
-msgid "ExperimentBadge|Are not supported and might not be documented."
+msgid "ExperimentBadge|An Experiment:"
 msgstr ""
 
-msgid "ExperimentBadge|Are subject to the GitLab Testing Agreement."
+msgid "ExperimentBadge|Can be removed at any time."
 msgstr ""
 
-msgid "ExperimentBadge|Could be changed or removed at any time."
+msgid "ExperimentBadge|Can cause data loss."
 msgstr ""
 
 msgid "ExperimentBadge|Experiment"
 msgstr ""
 
-msgid "ExperimentBadge|Experiments:"
+msgid "ExperimentBadge|Has no support and might not be documented."
 msgstr ""
 
-msgid "ExperimentBadge|Might be unstable or cause data loss."
+msgid "ExperimentBadge|May be unstable."
 msgstr ""
 
-msgid "ExperimentBadge|What's an experiment?"
+msgid "ExperimentBadge|What's an Experiment?"
 msgstr ""
 
 msgid "Experiments"
@@ -25084,7 +25075,7 @@ msgstr ""
 msgid "GroupSelect|Select a group"
 msgstr ""
 
-msgid "GroupSettings| %{link_start}What do experiment and beta mean?%{link_end}"
+msgid "GroupSettings| %{link_start}What do Experiment and Beta mean?%{link_end}"
 msgstr ""
 
 msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}."
@@ -25195,7 +25186,7 @@ msgstr ""
 msgid "GroupSettings|Experiment"
 msgstr ""
 
-msgid "GroupSettings|Experiment and beta features"
+msgid "GroupSettings|Experiment and Beta features"
 msgstr ""
 
 msgid "GroupSettings|Export group"
@@ -25318,7 +25309,7 @@ msgstr ""
 msgid "GroupSettings|Use Duo features"
 msgstr ""
 
-msgid "GroupSettings|Use experiment and beta features"
+msgid "GroupSettings|Use Experiment and Beta features"
 msgstr ""
 
 msgid "GroupSettings|Users can create %{link_start_project}project access tokens%{link_end} and %{link_start_group}group access tokens%{link_end} in this group"
@@ -27203,6 +27194,9 @@ msgid "Incidents|Add text or a link to display with your image. If you don't add
 msgstr ""
 
 msgid "Incidents|Drop or %{linkStart}upload%{linkEnd} a metric screenshot to attach it to the incident"
+msgstr ""
+
+msgid "Incidents|Must start with http or https"
 msgstr ""
 
 msgid "Incidents|Must start with http:// or https://"
@@ -39025,7 +39019,7 @@ msgstr ""
 msgid "Preferences|Enable Gitpod integration"
 msgstr ""
 
-msgid "Preferences|Enable exact code search"
+msgid "Preferences|Enable Zoekt code search"
 msgstr ""
 
 msgid "Preferences|Enable extension marketplace"
@@ -39041,9 +39035,6 @@ msgid "Preferences|Enable integrated code intelligence on code views"
 msgstr ""
 
 msgid "Preferences|Enable keyboard shortcuts"
-msgstr ""
-
-msgid "Preferences|Exact code search"
 msgstr ""
 
 msgid "Preferences|Failed to save preferences."
@@ -39118,7 +39109,7 @@ msgstr ""
 msgid "Preferences|Turns on or off the ability to follow or be followed by other users."
 msgstr ""
 
-msgid "Preferences|Use exact code search instead of advanced search to search for code in GitLab."
+msgid "Preferences|Turns on or off the preference to search with Zoekt instead of Elasticsearch."
 msgstr ""
 
 msgid "Preferences|Use relative times"
@@ -40256,9 +40247,6 @@ msgid "Project members"
 msgstr ""
 
 msgid "Project milestone"
-msgstr ""
-
-msgid "Project mismatch"
 msgstr ""
 
 msgid "Project must have default branch"
@@ -42953,9 +42941,6 @@ msgstr ""
 msgid "Remote"
 msgstr ""
 
-msgid "Remote mirror is missing"
-msgstr ""
-
 msgid "Remote object has no absolute path."
 msgstr ""
 
@@ -44605,6 +44590,9 @@ msgid "Runners|Go to first invalid form field"
 msgstr ""
 
 msgid "Runners|Google Cloud project ID"
+msgstr ""
+
+msgid "Runners|Google Cloud provisioning is disabled for this top-level namespace"
 msgstr ""
 
 msgid "Runners|Group"
@@ -58674,10 +58662,16 @@ msgstr ""
 msgid "WikiPage|Write your content or drag files here…"
 msgstr ""
 
-msgid "Wiki|Edit page"
+msgid "Wiki|Edit Page"
 msgstr ""
 
-msgid "Wiki|Edit template"
+msgid "Wiki|Edit Template"
+msgstr ""
+
+msgid "Wiki|New Page"
+msgstr ""
+
+msgid "Wiki|New Template"
 msgstr ""
 
 msgid "Wiki|New page"
@@ -58716,10 +58710,10 @@ msgstr ""
 msgid "Wiki|Wiki Pages"
 msgstr ""
 
-msgid "Wiki|Wiki actions"
+msgid "Wiki|Wiki Templates"
 msgstr ""
 
-msgid "Wiki|Wiki templates"
+msgid "Wiki|Wiki actions"
 msgstr ""
 
 msgid "Will be created"
@@ -59253,12 +59247,6 @@ msgstr ""
 msgid "Workspaces|Agents connect workspaces to your Kubernetes cluster. To create a workspace with an allowed agent, group members must have at least the Developer role."
 msgstr ""
 
-msgid "Workspaces|All agents"
-msgstr ""
-
-msgid "Workspaces|Allowed Agents"
-msgstr ""
-
 msgid "Workspaces|Cancel"
 msgstr ""
 
@@ -59361,10 +59349,7 @@ msgstr ""
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
 msgstr ""
 
-msgid "Workspaces|This group has no agents. Start by creating an agent."
-msgstr ""
-
-msgid "Workspaces|This group has no available agents. Select the %{strongStart}All agents%{strongEnd} tab and allow at least one agent."
+msgid "Workspaces|This group has no available agents. Select the All agents tab and allow at least one agent."
 msgstr ""
 
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
@@ -60709,9 +60694,6 @@ msgstr ""
 msgid "added a Zoom call to this issue"
 msgstr ""
 
-msgid "agents"
-msgstr ""
-
 msgid "ago"
 msgstr ""
 
@@ -60945,9 +60927,6 @@ msgid "cannot be enabled unless all domains have TLS certificates"
 msgstr ""
 
 msgid "cannot be enabled until a valid credit card is on file"
-msgstr ""
-
-msgid "cannot be enabled until identity verification is completed"
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."
@@ -62089,6 +62068,9 @@ msgstr ""
 msgid "mrWidget|Merging immediately isn't recommended as it may negatively impact the existing merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
 msgstr ""
 
+msgid "mrWidget|Migrate to GitLab CI/CD from Jenkins"
+msgstr ""
+
 msgid "mrWidget|Please restore it or use a different %{type} branch."
 msgstr ""
 
@@ -62131,6 +62113,12 @@ msgstr ""
 msgid "mrWidget|Set by %{merge_author} to start a merge train when the pipeline succeeds"
 msgstr ""
 
+msgid "mrWidget|Start with migration plan"
+msgstr ""
+
+msgid "mrWidget|Take advantage of simple, scalable pipelines and CI/CD enabled features. You can view integration results, security scans, tests, code coverage and more directly in merge requests!"
+msgstr ""
+
 msgid "mrWidget|The %{type} branch %{codeStart}%{name}%{codeEnd} does not exist."
 msgstr ""
 
@@ -62162,6 +62150,9 @@ msgid "mrWidget|Your merge request is almost ready!"
 msgstr ""
 
 msgid "mrWidget|Your password"
+msgstr ""
+
+msgid "must be a Debian package"
 msgstr ""
 
 msgid "must be a boolean value"
@@ -62764,6 +62755,9 @@ msgid "triggered"
 msgstr ""
 
 msgid "two-factor authentication settings"
+msgstr ""
+
+msgid "type must be Debian"
 msgstr ""
 
 msgid "type parameter is missing and is required"
