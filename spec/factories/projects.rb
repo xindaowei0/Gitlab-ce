@@ -10,6 +10,7 @@ FactoryBot.define do
   factory :project, class: 'Project' do
     sequence(:path) { |n| "project-#{n}" }
     name { "#{path.humanize} Name" }
+    organization
 
     # Behaves differently to nil due to cache_has_external_* methods.
     has_external_issue_tracker { false }
@@ -100,7 +101,8 @@ FactoryBot.define do
         path: evaluator.path,
         parent: evaluator.namespace,
         shared_runners_enabled: evaluator.shared_runners_enabled,
-        visibility_level: evaluator.visibility_level
+        visibility_level: evaluator.visibility_level,
+        organization: project.organization
       }
 
       project_namespace_hash[:id] = evaluator.project_namespace_id.presence

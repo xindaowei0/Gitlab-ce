@@ -4,6 +4,7 @@ FactoryBot.define do
   # This factory is called :namespace but actually maps (and always has) to User type
   # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/74152#note_730034103 for context
   factory :namespace, class: 'Namespaces::UserNamespace' do
+    organization
     sequence(:name) { |n| "namespace#{n}" }
     type { Namespaces::UserNamespace.sti_name }
 
