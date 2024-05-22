@@ -19,7 +19,11 @@ module Gitlab
       end
 
       def key
-        key_path
+        attributes[:key_path]
+      end
+
+      def key_path
+        attributes[:key_path]
       end
 
       def events
@@ -82,6 +86,10 @@ module Gitlab
 
       def valid_service_ping_status?
         VALID_SERVICE_PING_STATUSES.include?(attributes[:status])
+      end
+
+      def data_source
+        attributes[:data_source]
       end
 
       def internal_events?
@@ -153,14 +161,6 @@ module Gitlab
       end
 
       private
-
-      def method_missing(method, *args)
-        attributes[method] || super
-      end
-
-      def respond_to_missing?(method, *args)
-        attributes[method].present? || super
-      end
 
       def events_from_new_structure
         events = attributes[:events]
