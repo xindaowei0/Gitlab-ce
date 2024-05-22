@@ -20,6 +20,8 @@ export const mountWorkItemsListApp = () => {
     hasIssueWeightsFeature,
     initialSort,
     isSignedIn,
+    showNewIssueLink,
+    signInPath,
     workItemType,
   } = el.dataset;
 
@@ -37,6 +39,8 @@ export const mountWorkItemsListApp = () => {
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       isGroup: true,
+      showNewIssueLink: parseBoolean(showNewIssueLink),
+      signInPath,
       workItemType,
     },
     render: (createComponent) => createComponent(WorkItemsListApp),

@@ -1,10 +1,12 @@
 <script>
-import { GlFilteredSearchToken } from '@gitlab/ui';
+import emptyStateSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-epic-md.svg';
+import { GlEmptyState, GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
+import EmptyStateWithAnyIssues from '~/issues/list/components/empty_state_with_any_issues.vue';
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import {
@@ -31,18 +33,31 @@ import getWorkItemsQuery from '../queries/get_work_items.query.graphql';
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
 
 export default {
+  emptyStateSvg,
   issuableListTabs,
   sortOptions,
   components: {
+    EmptyStateWithAnyIssues,
+    GlEmptyState,
+    GlLoadingIcon,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
   },
   inject: ['fullPath', 'initialSort', 'isSignedIn', 'workItemType'],
+  props: {
+    eeCreatedWorkItems: {
+      type: Number,
+      required: false,
+      default: 0,
+    },
+  },
   data() {
     return {
       error: undefined,
       filterTokens: [],
+      hasAnyIssues: false,
+      isInitialAllCountSet: false,
       pageInfo: {},
       pageParams: getInitialPageParams(),
       sortKey: deriveSortKey({ sort: this.initialSort, sortMap: urlSortParams }),
@@ -77,6 +92,11 @@ export default {
           [STATUS_CLOSED]: closed,
           [STATUS_ALL]: all,
         };
+
+        if (!this.isInitialAllCountSet) {
+          this.hasAnyIssues = Boolean(all);
+          this.isInitialAllCountSet = true;
+        }
       },
       error(error) {
         this.error = s__(
@@ -89,6 +109,14 @@ export default {
   computed: {
     apiFilterParams() {
       return convertToApiParams(this.filterTokens);
+    },
+    hasSearch() {
+      return Boolean(
+        this.searchQuery || this.pageParams.afterCursor || this.pageParams.beforeCursor,
+      );
+    },
+    isOpenTab() {
+      return this.state === STATUS_OPEN;
     },
     searchQuery() {
       return convertToSearchQuery(this.filterTokens);
@@ -135,6 +163,15 @@ export default {
     },
     showPaginationControls() {
       return this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage;
+    },
+  },
+  watch: {
+    eeCreatedWorkItems() {
+      // Only reset isInitialAllCountSet when there's no issues to minimize unmounting IssuableList
+      if (!this.hasAnyIssues) {
+        this.isInitialAllCountSet = false;
+      }
+      this.$apollo.queries.workItems.refetch();
     },
   },
   methods: {
@@ -199,7 +236,10 @@ export default {
 </script>
 
 <template>
+  <gl-loading-icon v-if="!isInitialAllCountSet" class="gl-mt-5" size="lg" />
+
   <issuable-list
+    v-else-if="hasAnyIssues"
     :current-tab="state"
     :error="error"
     :has-next-page="pageInfo.hasNextPage"
@@ -239,8 +279,29 @@ export default {
       <issue-card-statistics :issue="issuable" />
     </template>
 
+    <template #empty-state>
+      <empty-state-with-any-issues :has-search="hasSearch" is-epic :is-open-tab="isOpenTab">
+        <template #new-issue-button>
+          <slot name="new-issue-button"></slot>
+        </template>
+      </empty-state-with-any-issues>
+    </template>
+
     <template #list-body>
       <slot name="list-body"></slot>
     </template>
   </issuable-list>
+
+  <gl-empty-state
+    v-else
+    :description="__('Track groups of issues that share a theme, across projects and milestones')"
+    :svg-path="$options.emptyStateSvg"
+    :title="
+      __('Epics let you manage your portfolio of projects more efficiently and with less effort')
+    "
+  >
+    <template #actions>
+      <slot name="new-issue-button"></slot>
+    </template>
+  </gl-empty-state>
 </template>

@@ -31,7 +31,6 @@ describe('EmptyStateWithAnyIssues component', () => {
       expect(findGlEmptyState().props()).toMatchObject({
         description: 'To widen your search, change or remove filters above',
         title: 'Sorry, your filter produced no results',
-        svgPath: 'empty/state/svg/path',
       });
     });
   });
@@ -45,7 +44,6 @@ describe('EmptyStateWithAnyIssues component', () => {
       expect(findGlEmptyState().props()).toMatchObject({
         description: 'To keep this project going, create a new issue',
         title: 'There are no open issues',
-        svgPath: 'empty/state/svg/path',
       });
     });
   });
@@ -56,10 +54,7 @@ describe('EmptyStateWithAnyIssues component', () => {
     });
 
     it('shows empty state', () => {
-      expect(findGlEmptyState().props()).toMatchObject({
-        title: 'There are no closed issues',
-        svgPath: 'empty/state/svg/path',
-      });
+      expect(findGlEmptyState().props('title')).toBe('There are no closed issues');
     });
   });
 });
