@@ -476,14 +476,21 @@ describe('URL utility', () => {
     });
 
     it('navigates to a new page', () => {
+      const otherWindow = {
+        location: {
+          assign: jest.fn(),
+        },
+      };
+
       Object.defineProperty(window, 'open', {
         writable: true,
-        value: jest.fn(),
+        value: jest.fn().mockReturnValue(otherWindow),
       });
 
       urlUtils.visitUrl(mockUrl, true);
 
-      expect(window.open).toHaveBeenCalledWith(mockUrl, '_blank', 'noreferrer');
+      expect(otherWindow.opener).toBe(null);
+      expect(otherWindow.location.assign).toHaveBeenCalledWith(mockUrl);
     });
   });
 

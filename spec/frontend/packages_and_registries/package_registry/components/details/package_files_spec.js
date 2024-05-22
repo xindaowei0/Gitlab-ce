@@ -82,7 +82,6 @@ describe('Package Files', () => {
     packageType = 'NPM',
     projectPath = 'gitlab-test',
     canDelete = true,
-    deleteAllFiles = false,
     stubs,
     resolver = jest.fn().mockResolvedValue(packageFilesQuery({ files: [file] })),
     filesDeleteMutationResolver = jest.fn().mockResolvedValue(packageDestroyFilesMutation()),
@@ -98,7 +97,6 @@ describe('Package Files', () => {
       apolloProvider,
       propsData: {
         canDelete,
-        deleteAllFiles,
         packageId,
         packageType,
         projectPath,
@@ -392,121 +390,57 @@ describe('Package Files', () => {
         );
       });
 
-      describe('When deleteAllFiles is disabled', () => {
-        const deleteAllFiles = false;
-
-        describe('emits delete-all-files event', () => {
-          it('with right content for last file in package', async () => {
-            createComponent({
-              deleteAllFiles,
-              resolver: jest.fn().mockResolvedValue(
-                packageFilesQuery({
-                  files: [file],
-                  extendPagination: {
-                    hasPreviousPage: false,
-                    hasNextPage: false,
-                  },
-                }),
-              ),
-            });
-            await waitForPromises();
-            const first = findAllRowCheckboxes().at(0);
-
-            await first.setChecked(true);
-
-            await findDeleteSelectedButton().trigger('click');
-
-            expect(showMock).toHaveBeenCalledTimes(0);
-
-            expect(wrapper.emitted('delete-all-files')).toHaveLength(1);
-            expect(wrapper.emitted('delete-all-files')[0]).toEqual([
-              DELETE_LAST_PACKAGE_FILE_MODAL_CONTENT,
-            ]);
+      describe('emits delete-all-files event', () => {
+        it('with right content for last file in package', async () => {
+          createComponent({
+            resolver: jest.fn().mockResolvedValue(
+              packageFilesQuery({
+                files: [file],
+                extendPagination: {
+                  hasPreviousPage: false,
+                  hasNextPage: false,
+                },
+              }),
+            ),
           });
+          await waitForPromises();
+          const first = findAllRowCheckboxes().at(0);
 
-          it('with right content for all files in package', async () => {
-            createComponent({
-              deleteAllFiles,
-              resolver: jest.fn().mockResolvedValue(
-                packageFilesQuery({
-                  extendPagination: {
-                    hasPreviousPage: false,
-                    hasNextPage: false,
-                  },
-                }),
-              ),
-            });
-            await waitForPromises();
+          await first.setChecked(true);
 
-            await findCheckAllCheckbox().setChecked(true);
+          await findDeleteSelectedButton().trigger('click');
 
-            await findDeleteSelectedButton().trigger('click');
+          expect(showMock).toHaveBeenCalledTimes(0);
 
-            expect(showMock).toHaveBeenCalledTimes(0);
-
-            expect(wrapper.emitted('delete-all-files')).toHaveLength(1);
-            expect(wrapper.emitted('delete-all-files')[0]).toEqual([
-              DELETE_ALL_PACKAGE_FILES_MODAL_CONTENT,
-            ]);
-          });
+          expect(wrapper.emitted('delete-all-files')).toHaveLength(1);
+          expect(wrapper.emitted('delete-all-files')[0]).toEqual([
+            DELETE_LAST_PACKAGE_FILE_MODAL_CONTENT,
+          ]);
         });
-      });
 
-      describe('When deleteAllFiles is enabled', () => {
-        const deleteAllFiles = true;
-
-        describe('deletes and does not emit delete-all-files event', () => {
-          it('with right content for last file in package', async () => {
-            createComponent({
-              deleteAllFiles,
-              resolver: jest.fn().mockResolvedValue(
-                packageFilesQuery({
-                  files: [file],
-                  extendPagination: {
-                    hasPreviousPage: false,
-                    hasNextPage: false,
-                  },
-                }),
-              ),
-            });
-            await waitForPromises();
-            const first = findAllRowCheckboxes().at(0);
-
-            await first.setChecked(true);
-
-            await findDeleteSelectedButton().trigger('click');
-
-            expect(showMock).toHaveBeenCalledTimes(1);
-            expect(findDeleteFilesModal().text()).toMatchInterpolatedText(
-              'You are about to delete foo-1.0.1.tgz. This is a destructive action that may render your package unusable. Are you sure?',
-            );
-            expect(wrapper.emitted('delete-all-files')).toBeUndefined();
+        it('with right content for all files in package', async () => {
+          createComponent({
+            resolver: jest.fn().mockResolvedValue(
+              packageFilesQuery({
+                extendPagination: {
+                  hasPreviousPage: false,
+                  hasNextPage: false,
+                },
+              }),
+            ),
           });
+          await waitForPromises();
 
-          it('with right content for all files in package', async () => {
-            createComponent({
-              deleteAllFiles,
-              resolver: jest.fn().mockResolvedValue(
-                packageFilesQuery({
-                  extendPagination: {
-                    hasPreviousPage: false,
-                    hasNextPage: false,
-                  },
-                }),
-              ),
-            });
-            await waitForPromises();
+          await findCheckAllCheckbox().setChecked(true);
 
-            await findCheckAllCheckbox().setChecked(true);
+          await findDeleteSelectedButton().trigger('click');
 
-            await findDeleteSelectedButton().trigger('click');
+          expect(showMock).toHaveBeenCalledTimes(0);
 
-            expect(showMock).toHaveBeenCalledTimes(1);
-            expect(findDeleteFilesModal().text()).toMatchInterpolatedText(
-              'You are about to delete 2 assets. This operation is irreversible.',
-            );
-            expect(wrapper.emitted('delete-all-files')).toBeUndefined();
-          });
+          expect(wrapper.emitted('delete-all-files')).toHaveLength(1);
+          expect(wrapper.emitted('delete-all-files')[0]).toEqual([
+            DELETE_ALL_PACKAGE_FILES_MODAL_CONTENT,
+          ]);
         });
       });
     });
@@ -784,6 +718,7 @@ describe('Package Files', () => {
       });
     });
   });
+
   describe('additional details', () => {
     describe('details toggle button', () => {
       it('exists', async () => {
@@ -862,33 +797,6 @@ describe('Package Files', () => {
 
         expect(findFirstRowShaComponent('md5').exists()).toBe(false);
       });
-    });
-  });
-  describe('upload slot', () => {
-    const resolver = jest.fn().mockResolvedValue(packageFilesQuery({ files: [file] }));
-    const uploadSlotSpy = jest.fn();
-
-    const callFetchSlotProp = () => uploadSlotSpy.mock.calls[0][0].refetch();
-
-    beforeEach(async () => {
-      createComponent({
-        resolver,
-        options: {
-          scopedSlots: {
-            upload: uploadSlotSpy,
-          },
-        },
-      });
-      await waitForPromises();
-    });
-
-    it('should render slot content', () => {
-      expect(uploadSlotSpy).toHaveBeenLastCalledWith({ refetch: expect.anything() });
-    });
-
-    it('should refetch on change', () => {
-      callFetchSlotProp();
-      expect(resolver).toHaveBeenCalledTimes(2);
     });
   });
 });
