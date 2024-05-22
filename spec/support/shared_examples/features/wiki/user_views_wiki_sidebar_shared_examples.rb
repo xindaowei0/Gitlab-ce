@@ -25,7 +25,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
       it 'renders a default sidebar' do
         within('.right-sidebar') do
           expect(page).to have_content('another')
-          expect(page).not_to have_link('View All Pages')
+          expect(page).to have_link('View sitemap')
         end
       end
 
@@ -81,7 +81,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
       visit wiki_path(wiki)
 
       (1..15).each { |i| expect(page).to have_content("my page #{i}") }
-      expect(page).not_to have_link('View All Pages')
+      expect(page).to have_link('View sitemap')
     end
 
     it 'shows all collapse buttons in the sidebar' do
@@ -131,7 +131,7 @@ RSpec.shared_examples 'User views wiki sidebar' do
         visit wiki_path(wiki)
 
         expect(page).to have_text('my page', count: 15)
-        expect(page).to have_link('View All Pages')
+        expect(page).to have_link('View sitemap')
       end
     end
   end

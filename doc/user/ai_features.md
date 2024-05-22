@@ -43,17 +43,8 @@ DETAILS:
 
 - Processes and generates text and code in a conversational manner.
   Helps you quickly identify useful information in large volumes of text in issues, epics, code, and GitLab documentation.
-- LLM: Anthropic [`claude-3-sonnet-20240229`](https://docs.anthropic.com/en/docs/models-overview#claude-3-a-new-generation-of-ai),
-  Anthropic [`claude-3-haiku-20240307`](https://docs.anthropic.com/en/docs/models-overview#claude-3-a-new-generation-of-ai),
-  [`claude-2.1`](https://docs.anthropic.com/en/docs/legacy-model-guide#anthropics-legacy-models),
-  and [Vertex AI Search](https://cloud.google.com/enterprise-search).
+- LLM: Anthropic [`claude-3-sonnet-20240229`](https://docs.anthropic.com/en/docs/models-overview#claude-3-a-new-generation-of-ai) and Vertex AI Codey [`textembedding-gecko`](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings)
 - [View documentation](gitlab_duo_chat.md).
-
-NOTE:
-The LLM for GitLab Duo Chat depends on the question asked. For more information, see
-the [Duo Chat examples](gitlab_duo_chat_examples.md).
-For self-managed, the models also depend on your GitLab version.
-For the most benefit, use the latest GitLab version whenever possible.
 
 ### Suggested Reviewers
 
@@ -87,7 +78,7 @@ DETAILS:
 
 - Efficiently communicates the impact of your merge request changes.
 - LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text)
-- [View documentation](project/merge_requests/ai_in_merge_requests.md#generate-a-description-by-summarizing-code-changes).
+- [View documentation](project/merge_requests/ai_in_merge_requests.md#summarize-merge-request-changes).
 
 ### Merge request template population
 
@@ -97,7 +88,7 @@ DETAILS:
 
 - Generates a description for the merge request based on the contents of the template.
 - LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text)
-- [View documentation](project/merge_requests/ai_in_merge_requests.md#generate-a-description-from-a-template).
+- [View documentation](project/merge_requests/ai_in_merge_requests.md#fill-in-merge-request-templates).
 
 ### Vulnerability explanation
 
@@ -151,7 +142,7 @@ DETAILS:
 
 - Helps ease merge request handoff between authors and reviewers and help reviewers efficiently understand suggestions.
 - LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text)
-- [View documentation](project/merge_requests/ai_in_merge_requests.md#summarize-a-code-review).
+- [View documentation](project/merge_requests/ai_in_merge_requests.md#summarize-my-merge-request-review).
 
 ### Vulnerability resolution
 
@@ -212,7 +203,7 @@ DETAILS:
 
 - Helps users generate meaningful commit messages for merge and squash commits.
 - LLM: Vertex AI Codey [`text-bison`](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text).
-- [View documentation](project/merge_requests/ai_in_merge_requests.md#generate-a-merge-or-squash-commit-message).
+- [View documentation](project/merge_requests/ai_in_merge_requests.md#generate-messages-for-merge-or-squash-commits).
 
 ## Disable GitLab Duo features for specific groups or projects or an entire instance
 
