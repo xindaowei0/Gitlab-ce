@@ -7685,6 +7685,9 @@ msgstr ""
 msgid "Autosave|Note"
 msgstr ""
 
+msgid "Availability"
+msgstr ""
+
 msgid "Available"
 msgstr ""
 
@@ -46832,6 +46835,12 @@ msgstr ""
 msgid "SecurityOrchestration|Exceptions"
 msgstr ""
 
+msgid "SecurityOrchestration|Fail closed: Block the merge request until all criteria are met."
+msgstr ""
+
+msgid "SecurityOrchestration|Fail open: Allow the merge request to proceed, even if not all criteria are met."
+msgstr ""
+
 msgid "SecurityOrchestration|Failed to fetch the scope information. Please refresh the page to try again."
 msgstr ""
 
@@ -46845,6 +46854,9 @@ msgid "SecurityOrchestration|Failed to load group projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Failed to load images."
+msgstr ""
+
+msgid "SecurityOrchestration|Fallback behavior in case of policy failure"
 msgstr ""
 
 msgid "SecurityOrchestration|Fetching"
@@ -59250,6 +59262,12 @@ msgstr ""
 msgid "Workspaces|Agents connect workspaces to your Kubernetes cluster. To create a workspace with an allowed agent, group members must have at least the Developer role."
 msgstr ""
 
+msgid "Workspaces|All agents"
+msgstr ""
+
+msgid "Workspaces|Allowed Agents"
+msgstr ""
+
 msgid "Workspaces|Cancel"
 msgstr ""
 
@@ -59352,7 +59370,10 @@ msgstr ""
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
 msgstr ""
 
-msgid "Workspaces|This group has no available agents. Select the All agents tab and allow at least one agent."
+msgid "Workspaces|This group has no agents. Start by creating an agent."
+msgstr ""
+
+msgid "Workspaces|This group has no available agents. Select the %{strongStart}All agents%{strongEnd} tab and allow at least one agent."
 msgstr ""
 
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
@@ -60697,6 +60718,9 @@ msgstr ""
 msgid "added a Zoom call to this issue"
 msgstr ""
 
+msgid "agents"
+msgstr ""
+
 msgid "ago"
 msgstr ""
 
@@ -60930,6 +60954,9 @@ msgid "cannot be enabled unless all domains have TLS certificates"
 msgstr ""
 
 msgid "cannot be enabled until a valid credit card is on file"
+msgstr ""
+
+msgid "cannot be enabled until identity verification is completed"
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."
