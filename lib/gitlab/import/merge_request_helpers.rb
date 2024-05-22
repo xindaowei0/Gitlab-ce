@@ -6,6 +6,14 @@ module Gitlab
       include DatabaseHelpers
 
       # rubocop: disable CodeReuse/ActiveRecord
+      # @param attributes [Hash]
+      def create_merge_request_metrics(attributes)
+        metric = MergeRequest::Metrics.find_or_initialize_by(merge_request: merge_request)
+        metric.update(attributes)
+      end
+      # rubocop: enable CodeReuse/ActiveRecord
+
+      # rubocop: disable CodeReuse/ActiveRecord
       def create_merge_request_without_hooks(project, attributes, iid)
         # This work must be wrapped in a transaction as otherwise we can leave
         # behind incomplete data in the event of an error. This can then lead
