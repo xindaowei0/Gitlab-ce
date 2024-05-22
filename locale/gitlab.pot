@@ -3896,9 +3896,6 @@ msgstr ""
 msgid "AdminSettings|Pause Elasticsearch indexing"
 msgstr ""
 
-msgid "AdminSettings|Pre-receive secret detection"
-msgstr ""
-
 msgid "AdminSettings|Prevent non-administrators from using the selected visibility levels for groups, projects and snippets."
 msgstr ""
 
@@ -3930,6 +3927,9 @@ msgid "AdminSettings|Save %{name} limits"
 msgstr ""
 
 msgid "AdminSettings|Search with Elasticsearch enabled"
+msgstr ""
+
+msgid "AdminSettings|Secret Push Protection"
 msgstr ""
 
 msgid "AdminSettings|Select a group to use as a source of custom templates for new projects. %{link_start}Learn more%{link_end}."
@@ -5189,19 +5189,19 @@ msgstr ""
 msgid "Allow possible spam"
 msgstr ""
 
-msgid "Allow pre-receive secret detection"
-msgstr ""
-
 msgid "Allow project maintainers to configure repository mirroring"
 msgstr ""
 
 msgid "Allow projects and subgroups to override the group setting"
 msgstr ""
 
-msgid "Allow projects to enable pre-receive detection. This does not enable pre-receive secret detection. When you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
+msgid "Allow projects to enable secret push protection. This does not enable secret push protection. When you enable this feature, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "Allow public access to pipelines and job details, including output logs and artifacts."
+msgstr ""
+
+msgid "Allow secret push protection"
 msgstr ""
 
 msgid "Allow this key to push to this repository"
@@ -8600,7 +8600,7 @@ msgstr ""
 msgid "BlobViewer|View on %{environmentName}"
 msgstr ""
 
-msgid "Block secrets such as keys and API tokens from being pushed to your repositories. Pre-receive secret detection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
+msgid "Block secrets such as keys and API tokens from being pushed to your repositories. Secret push protection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
 msgstr ""
 
 msgid "Block user"
@@ -9038,6 +9038,9 @@ msgstr ""
 msgid "BranchRules|Allowed to merge (%{total})"
 msgstr ""
 
+msgid "BranchRules|Allowed to merge updated"
+msgstr ""
+
 msgid "BranchRules|Allowed to push and merge"
 msgstr ""
 
@@ -9111,6 +9114,9 @@ msgid "BranchRules|Does not require approval from code owners"
 msgstr ""
 
 msgid "BranchRules|Edit"
+msgstr ""
+
+msgid "BranchRules|Edit allowed to merge"
 msgstr ""
 
 msgid "BranchRules|From users with push access."
@@ -38863,12 +38869,6 @@ msgstr ""
 msgid "Pre-defined push rules"
 msgstr ""
 
-msgid "Pre-receive Secret Detection"
-msgstr ""
-
-msgid "Pre-receive secret detection skipped via"
-msgstr ""
-
 msgid "PreScanVerification|(optional)"
 msgstr ""
 
@@ -46218,6 +46218,15 @@ msgstr ""
 msgid "Secret Detection"
 msgstr ""
 
+msgid "Secret Push Protection"
+msgstr ""
+
+msgid "Secret push protection"
+msgstr ""
+
+msgid "Secret push protection skipped via"
+msgstr ""
+
 msgid "Secret token"
 msgstr ""
 
@@ -46230,10 +46239,10 @@ msgstr ""
 msgid "SecretDetection|Only a project maintainer or owner can toggle this feature."
 msgstr ""
 
-msgid "SecretDetection|Pre-receive Secret Detection is disabled"
+msgid "SecretDetection|Secret push protection is disabled"
 msgstr ""
 
-msgid "SecretDetection|Pre-receive Secret Detection is enabled"
+msgid "SecretDetection|Secret push protection is enabled"
 msgstr ""
 
 msgid "SecretDetection|This comment appears to have a token in it. Are you sure you want to add it?"
@@ -46551,7 +46560,7 @@ msgstr ""
 msgid "SecurityConfiguration|The status of the tools only applies to the default branch and is based on the %{linkStart}latest pipeline%{linkEnd}."
 msgstr ""
 
-msgid "SecurityConfiguration|Toggle Pre-receive secret detection"
+msgid "SecurityConfiguration|Toggle Secret push protection"
 msgstr ""
 
 msgid "SecurityConfiguration|Upgrade or start a free trial"
@@ -62161,9 +62170,6 @@ msgstr ""
 msgid "mrWidget|Your password"
 msgstr ""
 
-msgid "must be a Debian package"
-msgstr ""
-
 msgid "must be a boolean value"
 msgstr ""
 
@@ -62764,9 +62770,6 @@ msgid "triggered"
 msgstr ""
 
 msgid "two-factor authentication settings"
-msgstr ""
-
-msgid "type must be Debian"
 msgstr ""
 
 msgid "type parameter is missing and is required"
