@@ -1,0 +1,8 @@
+%h4.gl-heading-4= s_('ProjectMaintenance|Remove blobs')
+%p.gl-text-secondary
+  = s_('ProjectMaintenance|Provide a list of blob object IDs to be removed.')
+  = link_to _('Learn more.'), help_page_path('user/project/repository/reducing_the_repo_size_using_git'), target: '_blank', rel: 'noopener noreferrer'
+%p.gl-text-secondary
+  = s_('ProjectMaintenance|Housekeeping will need to be triggered manually afterwards to remove old versions of the file.')
+
+.js-maintenance-remove-blobs
