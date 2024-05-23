@@ -27,32 +27,16 @@ const mountWikiMoreDropdownApp = () => {
   const el = document.querySelector('#js-wiki-more-actions');
 
   if (!el) return false;
-  const {
-    newUrl,
-    history,
-    print,
-    pageTitle,
-    templatesUrl,
-    templatesLinkClass,
-    cloneUrl,
-    cloneLinkClass,
-    deleteWikiUrl,
-    pagePersisted,
-  } = el.dataset;
+  const { history, print, deleteWikiUrl, pageTitle, pagePersisted } = el.dataset;
 
   return new Vue({
     el,
     provide: {
-      newUrl,
       history,
       print: JSON.parse(print),
       pageTitle,
-      csrfToken: csrf.token,
-      templatesUrl,
-      templatesLinkClass,
-      cloneUrl,
-      cloneLinkClass,
       deleteWikiUrl,
+      csrfToken: csrf.token,
       pagePersisted: parseBoolean(pagePersisted),
     },
     render(createElement) {

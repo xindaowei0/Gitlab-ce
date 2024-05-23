@@ -1137,10 +1137,6 @@ class Project < ApplicationRecord
     !!prometheus_integration&.active?
   end
 
-  def jenkins_integration_active?
-    !!jenkins_integration&.active?
-  end
-
   def personal_namespace_holder?(user)
     return false unless personal?
     return false unless user
@@ -1337,7 +1333,9 @@ class Project < ApplicationRecord
 
   def container_repositories_size
     strong_memoize(:container_repositories_size) do
+      next unless Gitlab.com?
       next 0 if container_repositories.empty?
+      next unless container_repositories.all_migrated?
       next unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
 
       ContainerRegistry::GitlabApiClient.deduplicated_size(full_path)

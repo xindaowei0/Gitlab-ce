@@ -2102,10 +2102,10 @@ msgstr ""
 msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this instance."
 msgstr ""
 
-msgid "AIPoweredSM|Enable GitLab Duo features"
+msgid "AIPoweredSM|Enable Experiment and Beta AI-powered features"
 msgstr ""
 
-msgid "AIPoweredSM|Enable experiment and beta AI-powered features"
+msgid "AIPoweredSM|Enable GitLab Duo features"
 msgstr ""
 
 msgid "AIPoweredSM|Enforce Duo features setting for all subgroups"
@@ -7682,9 +7682,6 @@ msgstr ""
 msgid "Autosave|Note"
 msgstr ""
 
-msgid "Availability"
-msgstr ""
-
 msgid "Available"
 msgstr ""
 
@@ -8000,28 +7997,34 @@ msgstr ""
 msgid "Beta"
 msgstr ""
 
-msgid "BetaBadge|A beta feature is not yet production-ready, but is ready for testing and unlikely to change significantly before it's released."
+msgid "BetaBadge|A Beta feature is not production-ready, but is unlikely to change drastically before it's released. We encourage users to try Beta features and provide feedback."
 msgstr ""
 
-msgid "BetaBadge|Are subject to the GitLab Testing Agreement."
+msgid "BetaBadge|A Beta feature:"
 msgstr ""
 
-msgid "BetaBadge|Are supported on a commercially-reasonable effort basis."
+msgid "BetaBadge|A Beta feature: "
 msgstr ""
 
 msgid "BetaBadge|Beta"
 msgstr ""
 
-msgid "BetaBadge|Beta features:"
+msgid "BetaBadge|Is complete or near completion."
 msgstr ""
 
-msgid "BetaBadge|Have a low risk of data loss, but might still be unstable."
+msgid "BetaBadge|Is supported by a commercially reasonable effort."
 msgstr ""
 
-msgid "BetaBadge|Have a near complete user experience."
+msgid "BetaBadge|May be unstable."
 msgstr ""
 
-msgid "BetaBadge|What's a beta?"
+msgid "BetaBadge|Should not cause data loss."
+msgstr ""
+
+msgid "BetaBadge|What's Beta?"
+msgstr ""
+
+msgid "BetaBadge|What's a Beta?"
 msgstr ""
 
 msgid "BeyondIdentityService|API Token. User must have access to `git-commit-signing` endpoint."
@@ -8171,6 +8174,9 @@ msgstr ""
 msgid "BillingPlans|Free guest users"
 msgstr ""
 
+msgid "BillingPlans|Free upgrade!"
+msgstr ""
+
 msgid "BillingPlans|Have a question? We're here to help."
 msgstr ""
 
@@ -8309,6 +8315,9 @@ msgstr ""
 msgid "BillingPlans|billed annually at %{price_per_year}"
 msgstr ""
 
+msgid "BillingPlans|for the remainder of your subscription"
+msgstr ""
+
 msgid "BillingPlans|frequently asked questions"
 msgstr ""
 
@@ -8322,6 +8331,9 @@ msgid "BillingPlans|per user"
 msgstr ""
 
 msgid "BillingPlan|Upgrade"
+msgstr ""
+
+msgid "BillingPlan|Upgrade for free"
 msgstr ""
 
 msgid "Billings|Error validating card details"
@@ -9026,9 +9038,6 @@ msgstr ""
 msgid "BranchRules|Allowed to merge (%{total})"
 msgstr ""
 
-msgid "BranchRules|Allowed to merge updated"
-msgstr ""
-
 msgid "BranchRules|Allowed to push and merge"
 msgstr ""
 
@@ -9102,9 +9111,6 @@ msgid "BranchRules|Does not require approval from code owners"
 msgstr ""
 
 msgid "BranchRules|Edit"
-msgstr ""
-
-msgid "BranchRules|Edit allowed to merge"
 msgstr ""
 
 msgid "BranchRules|From users with push access."
@@ -14115,9 +14121,6 @@ msgid "ContainerRegistry|Keep the most recent:"
 msgstr ""
 
 msgid "ContainerRegistry|Keep these tags"
-msgstr ""
-
-msgid "ContainerRegistry|Last published at %{time}"
 msgstr ""
 
 msgid "ContainerRegistry|Login"
@@ -19463,6 +19466,9 @@ msgstr ""
 msgid "Edit release"
 msgstr ""
 
+msgid "Edit sidebar"
+msgstr ""
+
 msgid "Edit single file"
 msgstr ""
 
@@ -21273,28 +21279,28 @@ msgstr ""
 msgid "Experiment features' settings not allowed."
 msgstr ""
 
-msgid "ExperimentBadge|An experiment is not yet production-ready, but is released for initial testing and feedback during development."
+msgid "ExperimentBadge|An Experiment is a feature that's in the process of being developed. It's not production-ready. We encourage users to try Experimental features and provide feedback."
 msgstr ""
 
-msgid "ExperimentBadge|Are not supported and might not be documented."
+msgid "ExperimentBadge|An Experiment:"
 msgstr ""
 
-msgid "ExperimentBadge|Are subject to the GitLab Testing Agreement."
+msgid "ExperimentBadge|Can be removed at any time."
 msgstr ""
 
-msgid "ExperimentBadge|Could be changed or removed at any time."
+msgid "ExperimentBadge|Can cause data loss."
 msgstr ""
 
 msgid "ExperimentBadge|Experiment"
 msgstr ""
 
-msgid "ExperimentBadge|Experiments:"
+msgid "ExperimentBadge|Has no support and might not be documented."
 msgstr ""
 
-msgid "ExperimentBadge|Might be unstable or cause data loss."
+msgid "ExperimentBadge|May be unstable."
 msgstr ""
 
-msgid "ExperimentBadge|What's an experiment?"
+msgid "ExperimentBadge|What's an Experiment?"
 msgstr ""
 
 msgid "Experiments"
@@ -25069,7 +25075,7 @@ msgstr ""
 msgid "GroupSelect|Select a group"
 msgstr ""
 
-msgid "GroupSettings| %{link_start}What do experiment and beta mean?%{link_end}"
+msgid "GroupSettings| %{link_start}What do Experiment and Beta mean?%{link_end}"
 msgstr ""
 
 msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}."
@@ -25180,7 +25186,7 @@ msgstr ""
 msgid "GroupSettings|Experiment"
 msgstr ""
 
-msgid "GroupSettings|Experiment and beta features"
+msgid "GroupSettings|Experiment and Beta features"
 msgstr ""
 
 msgid "GroupSettings|Export group"
@@ -25303,7 +25309,7 @@ msgstr ""
 msgid "GroupSettings|Use Duo features"
 msgstr ""
 
-msgid "GroupSettings|Use experiment and beta features"
+msgid "GroupSettings|Use Experiment and Beta features"
 msgstr ""
 
 msgid "GroupSettings|Users can create %{link_start_project}project access tokens%{link_end} and %{link_start_group}group access tokens%{link_end} in this group"
@@ -25349,9 +25355,6 @@ msgid "Groups"
 msgstr ""
 
 msgid "Groups (%{count})"
-msgstr ""
-
-msgid "Groups API rate limits"
 msgstr ""
 
 msgid "Groups and projects"
@@ -27193,6 +27196,9 @@ msgstr ""
 msgid "Incidents|Drop or %{linkStart}upload%{linkEnd} a metric screenshot to attach it to the incident"
 msgstr ""
 
+msgid "Incidents|Must start with http or https"
+msgstr ""
+
 msgid "Incidents|Must start with http:// or https://"
 msgstr ""
 
@@ -27742,9 +27748,6 @@ msgstr ""
 msgid "Integrations|Group-level integration management"
 msgstr ""
 
-msgid "Integrations|Groups and projects in this list no longer require commits to be signed."
-msgstr ""
-
 msgid "Integrations|Includes Standard, plus the entire commit message, commit hash, and issue IDs"
 msgstr ""
 
@@ -27770,6 +27773,9 @@ msgid "Integrations|Notification settings"
 msgstr ""
 
 msgid "Integrations|Perform common tasks with slash commands."
+msgstr ""
+
+msgid "Integrations|Projects in this list no longer require commits to be signed."
 msgstr ""
 
 msgid "Integrations|Projects using custom settings"
@@ -31570,6 +31576,9 @@ msgstr ""
 msgid "Maximum push size (MiB)"
 msgstr ""
 
+msgid "Maximum requests per 10 minutes per IP address"
+msgstr ""
+
 msgid "Maximum requests per 10 minutes per user"
 msgstr ""
 
@@ -31577,15 +31586,6 @@ msgid "Maximum requests per minute"
 msgstr ""
 
 msgid "Maximum requests per minute per group / project"
-msgstr ""
-
-msgid "Maximum requests to the %{api_name} API per %{timeframe} per IP address for unauthenticated requests"
-msgstr ""
-
-msgid "Maximum requests to the %{api_name} API per %{timeframe} per user for authenticated requests"
-msgstr ""
-
-msgid "Maximum requests to the %{api_name} API per %{timeframe} per user or IP address"
 msgstr ""
 
 msgid "Maximum running slices"
@@ -39019,7 +39019,7 @@ msgstr ""
 msgid "Preferences|Enable Gitpod integration"
 msgstr ""
 
-msgid "Preferences|Enable exact code search"
+msgid "Preferences|Enable Zoekt code search"
 msgstr ""
 
 msgid "Preferences|Enable extension marketplace"
@@ -39035,9 +39035,6 @@ msgid "Preferences|Enable integrated code intelligence on code views"
 msgstr ""
 
 msgid "Preferences|Enable keyboard shortcuts"
-msgstr ""
-
-msgid "Preferences|Exact code search"
 msgstr ""
 
 msgid "Preferences|Failed to save preferences."
@@ -39112,7 +39109,7 @@ msgstr ""
 msgid "Preferences|Turns on or off the ability to follow or be followed by other users."
 msgstr ""
 
-msgid "Preferences|Use exact code search instead of advanced search to search for code in GitLab."
+msgid "Preferences|Turns on or off the preference to search with Zoekt instead of Elasticsearch."
 msgstr ""
 
 msgid "Preferences|Use relative times"
@@ -39310,9 +39307,6 @@ msgstr ""
 msgid "ProductAnalytics|Back to dashboards"
 msgstr ""
 
-msgid "ProductAnalytics|By providing feedback on AI-generated content, you acknowledge that GitLab may review the prompts you submitted alongside this feedback."
-msgstr ""
-
 msgid "ProductAnalytics|Collector host"
 msgstr ""
 
@@ -39367,9 +39361,6 @@ msgstr ""
 msgid "ProductAnalytics|Events over time"
 msgstr ""
 
-msgid "ProductAnalytics|Feedback acknowledgement"
-msgstr ""
-
 msgid "ProductAnalytics|For more information, see the %{linkStart}docs%{linkEnd}."
 msgstr ""
 
@@ -39394,16 +39385,10 @@ msgstr ""
 msgid "ProductAnalytics|Help us improve Product Analytics Dashboards by sharing your experience."
 msgstr ""
 
-msgid "ProductAnalytics|Helpful"
-msgstr ""
-
 msgid "ProductAnalytics|How many sessions a user has"
 msgstr ""
 
 msgid "ProductAnalytics|How often users returned compared to all sessions"
-msgstr ""
-
-msgid "ProductAnalytics|How was the result?"
 msgstr ""
 
 msgid "ProductAnalytics|I agree to event collection and processing in this region."
@@ -39520,9 +39505,6 @@ msgstr ""
 msgid "ProductAnalytics|Tell us what you think!"
 msgstr ""
 
-msgid "ProductAnalytics|Thank you for your feedback."
-msgstr ""
-
 msgid "ProductAnalytics|The Product Analytics Beta on GitLab.com is offered only in the Google Cloud Platform zone %{zone}."
 msgstr ""
 
@@ -39571,9 +39553,6 @@ msgstr ""
 msgid "ProductAnalytics|Uncheck if you would like to configure a different provider for this project."
 msgstr ""
 
-msgid "ProductAnalytics|Unhelpful"
-msgstr ""
-
 msgid "ProductAnalytics|Unique Users"
 msgstr ""
 
@@ -39614,9 +39593,6 @@ msgid "ProductAnalytics|Waiting for events"
 msgstr ""
 
 msgid "ProductAnalytics|What metric do you want to visualize?"
-msgstr ""
-
-msgid "ProductAnalytics|Wrong"
 msgstr ""
 
 msgid "ProductAnalytics|You can instrument your application using a JS module or an HTML script. Follow the instructions below for the option you prefer."
@@ -40271,9 +40247,6 @@ msgid "Project members"
 msgstr ""
 
 msgid "Project milestone"
-msgstr ""
-
-msgid "Project mismatch"
 msgstr ""
 
 msgid "Project must have default branch"
@@ -42968,9 +42941,6 @@ msgstr ""
 msgid "Remote"
 msgstr ""
 
-msgid "Remote mirror is missing"
-msgstr ""
-
 msgid "Remote object has no absolute path."
 msgstr ""
 
@@ -44622,6 +44592,9 @@ msgstr ""
 msgid "Runners|Google Cloud project ID"
 msgstr ""
 
+msgid "Runners|Google Cloud provisioning is disabled for this top-level namespace"
+msgstr ""
+
 msgid "Runners|Group"
 msgstr ""
 
@@ -45725,9 +45698,6 @@ msgstr ""
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
-msgid "ScanResultPolicy|Allow the merge request to be merged"
-msgstr ""
-
 msgid "ScanResultPolicy|Attribute is:"
 msgstr ""
 
@@ -45735,9 +45705,6 @@ msgid "ScanResultPolicy|Attribute:"
 msgstr ""
 
 msgid "ScanResultPolicy|Attributes are automatically applied by the scanners"
-msgstr ""
-
-msgid "ScanResultPolicy|Block the merge request until all criteria are met"
 msgstr ""
 
 msgid "ScanResultPolicy|Choose criteria type"
@@ -45755,18 +45722,6 @@ msgstr ""
 msgid "ScanResultPolicy|Except"
 msgstr ""
 
-msgid "ScanResultPolicy|Fail closed"
-msgstr ""
-
-msgid "ScanResultPolicy|Fail open"
-msgstr ""
-
-msgid "ScanResultPolicy|Failure cases:"
-msgstr ""
-
-msgid "ScanResultPolicy|Fallback behavior in case of policy failure"
-msgstr ""
-
 msgid "ScanResultPolicy|False positive"
 msgstr ""
 
@@ -45774,9 +45729,6 @@ msgid "ScanResultPolicy|Fix available"
 msgstr ""
 
 msgid "ScanResultPolicy|Fix available is only applicable to container and dependency scanning"
-msgstr ""
-
-msgid "ScanResultPolicy|For scanners that require builds, when a project does not have a build pipeline."
 msgstr ""
 
 msgid "ScanResultPolicy|If selected, the following choices will overwrite %{linkStart}project settings%{linkEnd} but only affect the branches selected in the policy."
@@ -45857,12 +45809,6 @@ msgstr ""
 msgid "ScanResultPolicy|Require the user's password to approve"
 msgstr ""
 
-msgid "ScanResultPolicy|Required number of approvals became higher than available, valid approvers."
-msgstr ""
-
-msgid "ScanResultPolicy|Required scanners defined in the condition did not run or produce any artifacts."
-msgstr ""
-
 msgid "ScanResultPolicy|Select a scan type before adding criteria"
 msgstr ""
 
@@ -45896,9 +45842,6 @@ msgstr ""
 msgid "ScanResultPolicy|When %{scanners} find scanner specified conditions in an open merge request targeting the %{branches} %{branchExceptions} and match %{boldDescription} of the following criteria"
 msgstr ""
 
-msgid "ScanResultPolicy|When a security policy fails for an unspecified reason."
-msgstr ""
-
 msgid "ScanResultPolicy|When enabled, if an MR receives all necessary approvals to merge, but then a new commit is added, new approvals are required."
 msgstr ""
 
@@ -45915,9 +45858,6 @@ msgid "ScanResultPolicy|When enabled, there will be password confirmation on app
 msgstr ""
 
 msgid "ScanResultPolicy|When enabled, users who have contributed code to the MR are ineligible for approval."
-msgstr ""
-
-msgid "ScanResultPolicy|When this policy's criteria %{strongStart}cannot be met:%{strongEnd}"
 msgstr ""
 
 msgid "ScanResultPolicy|You have selected all protected branches in this policy's rules. To better protect your project, you should leave this setting enabled. %{linkStart}What are the risks of allowing pushing and force pushing?%{linkEnd}"
@@ -48702,10 +48642,7 @@ msgstr ""
 msgid "Set the milestone to %{milestone_reference}."
 msgstr ""
 
-msgid "Set the per-user and per-IP address rate limits for the requests to Groups API."
-msgstr ""
-
-msgid "Set the per-user and per-IP address rate limits for the requests to Projects API."
+msgid "Set the per-IP address rate limit applicable to unauthenticated requests for getting a list of projects via the API."
 msgstr ""
 
 msgid "Set the per-user rate limit for getting a user by ID via the API."
@@ -51767,9 +51704,6 @@ msgid "Terraform|Removing"
 msgstr ""
 
 msgid "Terraform|Reported Resource Changes: %{addNum} to add, %{changeNum} to change, %{deleteNum} to delete"
-msgstr ""
-
-msgid "Terraform|Support for periods (`.`) in Terraform state names might break existing states."
 msgstr ""
 
 msgid "Terraform|Terraform init command"
@@ -55820,6 +55754,9 @@ msgstr ""
 msgid "Updating…"
 msgstr ""
 
+msgid "Upgrade offers available!"
+msgstr ""
+
 msgid "Upload"
 msgstr ""
 
@@ -58725,16 +58662,16 @@ msgstr ""
 msgid "WikiPage|Write your content or drag files here…"
 msgstr ""
 
-msgid "Wiki|Create a new page under \"%{page_title}\""
+msgid "Wiki|Edit Page"
 msgstr ""
 
-msgid "Wiki|Edit page"
+msgid "Wiki|Edit Template"
 msgstr ""
 
-msgid "Wiki|Edit template"
+msgid "Wiki|New Page"
 msgstr ""
 
-msgid "Wiki|Edit wiki sidebar"
+msgid "Wiki|New Template"
 msgstr ""
 
 msgid "Wiki|New page"
@@ -58767,16 +58704,16 @@ msgstr ""
 msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
 msgstr ""
 
-msgid "Wiki|View all"
+msgid "Wiki|View All Pages"
 msgstr ""
 
 msgid "Wiki|Wiki Pages"
 msgstr ""
 
-msgid "Wiki|Wiki actions"
+msgid "Wiki|Wiki Templates"
 msgstr ""
 
-msgid "Wiki|Wiki templates"
+msgid "Wiki|Wiki actions"
 msgstr ""
 
 msgid "Will be created"
@@ -59310,12 +59247,6 @@ msgstr ""
 msgid "Workspaces|Agents connect workspaces to your Kubernetes cluster. To create a workspace with an allowed agent, group members must have at least the Developer role."
 msgstr ""
 
-msgid "Workspaces|All agents"
-msgstr ""
-
-msgid "Workspaces|Allowed Agents"
-msgstr ""
-
 msgid "Workspaces|Cancel"
 msgstr ""
 
@@ -59418,10 +59349,7 @@ msgstr ""
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
 msgstr ""
 
-msgid "Workspaces|This group has no agents. Start by creating an agent."
-msgstr ""
-
-msgid "Workspaces|This group has no available agents. Select the %{strongStart}All agents%{strongEnd} tab and allow at least one agent."
+msgid "Workspaces|This group has no available agents. Select the All agents tab and allow at least one agent."
 msgstr ""
 
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
@@ -60766,9 +60694,6 @@ msgstr ""
 msgid "added a Zoom call to this issue"
 msgstr ""
 
-msgid "agents"
-msgstr ""
-
 msgid "ago"
 msgstr ""
 
@@ -61002,9 +60927,6 @@ msgid "cannot be enabled unless all domains have TLS certificates"
 msgstr ""
 
 msgid "cannot be enabled until a valid credit card is on file"
-msgstr ""
-
-msgid "cannot be enabled until identity verification is completed"
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."
@@ -61690,6 +61612,9 @@ msgstr ""
 msgid "is already linked to this vulnerability"
 msgstr ""
 
+msgid "is already present in ancestors"
+msgstr ""
+
 msgid "is an invalid IP address range"
 msgstr ""
 
@@ -61807,9 +61732,6 @@ msgid "it is stored in LFS"
 msgstr ""
 
 msgid "it is too large"
-msgstr ""
-
-msgid "it's already present in this item's hierarchy"
 msgstr ""
 
 msgid "item"
@@ -62219,6 +62141,9 @@ msgid "mrWidget|Your merge request is almost ready!"
 msgstr ""
 
 msgid "mrWidget|Your password"
+msgstr ""
+
+msgid "must be a Debian package"
 msgstr ""
 
 msgid "must be a boolean value"
@@ -62821,6 +62746,9 @@ msgid "triggered"
 msgstr ""
 
 msgid "two-factor authentication settings"
+msgstr ""
+
+msgid "type must be Debian"
 msgstr ""
 
 msgid "type parameter is missing and is required"
