@@ -363,6 +363,7 @@ export default {
       @actionButtonClicked="handleConfirmationModalPreferences"
       @pipelineActionRequestComplete="pipelineActionRequestComplete"
       @showActionConfirmationModal="showActionConfirmationModal"
+      @focus.native="hideTooltips"
     />
     <action-component
       v-if="hasUnauthorizedManualAction"

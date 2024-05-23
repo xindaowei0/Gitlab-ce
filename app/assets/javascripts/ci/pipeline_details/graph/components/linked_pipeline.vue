@@ -256,7 +256,7 @@ export default {
           <span class="gl-text-truncate" data-testid="downstream-title-content">
             {{ downstreamTitle }}
           </span>
-          <div class="gl-text-truncate">
+          <div class="gl-text-truncate gl-p-2 gl-mx-n2 gl-my-n2">
             <gl-link
               class="gl-text-blue-500! gl-font-sm"
               :href="pipeline.path"

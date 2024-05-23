@@ -6,6 +6,7 @@ import {
   GlResizeObserverDirective,
 } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
+import { sprintf } from '~/locale';
 import { reportToSentry } from '~/ci/utils';
 import { JOB_DROPDOWN, SINGLE_JOB } from '../constants';
 import JobItem from './job_item.vue';
@@ -54,6 +55,7 @@ export default {
   data() {
     return {
       isMobile: false,
+      isDropdownVisible: false,
     };
   },
   computed: {
@@ -81,6 +83,9 @@ export default {
       // https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2615
       return this.isMobile ? 'left' : 'right-start';
     },
+    moreActionsTooltip() {
+      return !this.isDropdownVisible ? this.jobStatusText : '';
+    },
   },
   errorCaptured(err, _vm, info) {
     reportToSentry('job_group_dropdown', `error: ${err}, info: ${info}`);
@@ -95,8 +100,32 @@ export default {
         href: job.status?.detailsPath,
       };
     },
+    jobItemTooltip(job) {
+      const textBuilder = [];
+      const { tooltip: statusTooltip } = job.status;
+
+      if (statusTooltip) {
+        const statusText = statusTooltip.charAt(0).toUpperCase() + statusTooltip.slice(1);
+
+        if (this.isDelayedJob) {
+          textBuilder.push(sprintf(statusText, { remainingTime: job.remainingTime }));
+        } else {
+          textBuilder.push(statusText);
+        }
+      } else {
+        textBuilder.push(job.status?.text);
+      }
+
+      return textBuilder.join(' ');
+    },
     handleResize() {
       this.isMobile = GlBreakpointInstance.getBreakpointSize() === 'xs';
+    },
+    showDropdown() {
+      this.isDropdownVisible = true;
+    },
+    hideDropdown() {
+      this.isDropdownVisible = false;
     },
   },
 };
@@ -105,13 +134,14 @@ export default {
   <gl-disclosure-dropdown
     :id="computedJobId"
     v-gl-resize-observer="handleResize"
-    v-gl-tooltip.viewport.left
-    :title="jobStatusText"
+    v-gl-tooltip.viewport.left="moreActionsTooltip"
     class="ci-job-group-dropdown"
     block
     fluid-width
     :placement="placement"
     data-testid="job-dropdown-container"
+    @shown="showDropdown"
+    @hidden="hideDropdown"
   >
     <template #toggle>
       <button type="button" :class="cssClassJobName" class="gl-w-full gl-bg-transparent gl-pr-4">
@@ -130,13 +160,19 @@ export default {
       </button>
     </template>
 
-    <gl-disclosure-dropdown-item v-for="job in group.jobs" :key="job.id" :item="jobItem(job)">
+    <gl-disclosure-dropdown-item
+      v-for="job in group.jobs"
+      :key="job.id"
+      v-gl-tooltip.viewport.left="jobItemTooltip(job)"
+      :item="jobItem(job)"
+    >
       <template #list-item>
         <job-item
           :is-link="false"
           :job="job"
           :type="$options.jobItemTypes.singleJob"
           css-class-job-name="gl-p-3"
+          hide-tooltip
           @pipelineActionRequestComplete="pipelineActionRequestComplete"
         />
       </template>
