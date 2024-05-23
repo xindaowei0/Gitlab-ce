@@ -120,7 +120,6 @@ Layout/LineBreakAfterFinalMixin:
     - 'ee/lib/gitlab/status_page/storage/s3_multipart_upload.rb'
     - 'ee/lib/remote_development/agent_config/main.rb'
     - 'ee/lib/remote_development/agent_config/updater.rb'
-    - 'ee/lib/remote_development/settings/main.rb'
     - 'ee/lib/remote_development/workspaces/create/main.rb'
     - 'ee/lib/remote_development/workspaces/reconcile/main.rb'
     - 'ee/lib/remote_development/workspaces/update/main.rb'
