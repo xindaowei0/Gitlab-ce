@@ -175,6 +175,15 @@ describe('List Selector spec', () => {
       expect(findNamespaceDropdown().props('items').length).toBe(2);
     });
 
+    it('does not render namespace dropdown with disableProjectNamespace prop set to true', () => {
+      createComponent({
+        ...GROUPS_MOCK_PROPS,
+        disableProjectNamespace: true,
+      });
+
+      expect(findNamespaceDropdown().exists()).toBe(false);
+    });
+
     describe('searching', () => {
       const searchResponse = GROUPS_RESPONSE_MOCK.data.groups.nodes.map((group) => ({
         ...group,
@@ -221,6 +230,7 @@ describe('List Selector spec', () => {
               name: 'Flightjs',
               text: 'Flightjs',
               value: 'Flightjs',
+              type: 'group',
             },
           ],
         ]);
