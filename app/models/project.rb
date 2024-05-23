@@ -46,7 +46,6 @@ class Project < ApplicationRecord
   include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
-  include Importable
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
 
@@ -1338,7 +1337,9 @@ class Project < ApplicationRecord
 
   def container_repositories_size
     strong_memoize(:container_repositories_size) do
+      next unless Gitlab.com?
       next 0 if container_repositories.empty?
+      next unless container_repositories.all_migrated?
       next unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
 
       ContainerRegistry::GitlabApiClient.deduplicated_size(full_path)

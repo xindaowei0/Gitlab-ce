@@ -5944,6 +5944,9 @@ msgstr ""
 msgid "Analytics|Host"
 msgstr ""
 
+msgid "Analytics|Invalid dashboard configuration"
+msgstr ""
+
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
@@ -14351,6 +14354,9 @@ msgid "ContainerRegistry|You can add an image to this registry with the followin
 msgstr ""
 
 msgid "Containers"
+msgstr ""
+
+msgid "Contains errors"
 msgstr ""
 
 msgid "Contains only whitespace changes."
@@ -31777,12 +31783,6 @@ msgstr ""
 msgid "MemberRole|Permissions"
 msgstr ""
 
-msgid "MemberRole|Role"
-msgstr ""
-
-msgid "MemberRole|Role details"
-msgstr ""
-
 msgid "MemberRole|Role is assigned to one or more group members. Remove role from all group members, then delete role."
 msgstr ""
 
@@ -31802,9 +31802,6 @@ msgid "MemberRole|Standard roles"
 msgstr ""
 
 msgid "MemberRole|To delete custom role, remove role from all group members."
-msgstr ""
-
-msgid "MemberRole|View permissions"
 msgstr ""
 
 msgid "MemberRole|You can create a custom role by adding specific %{linkStart}permissions to a base role.%{linkEnd}"
@@ -62144,6 +62141,9 @@ msgid "mrWidget|Merge blocked: all required approvals must be given."
 msgstr ""
 
 msgid "mrWidget|Merge failed."
+msgstr ""
+
+msgid "mrWidget|Merge request was removed from the merge train."
 msgstr ""
 
 msgid "mrWidget|Merged by"
