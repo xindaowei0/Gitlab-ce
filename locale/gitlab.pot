@@ -16930,6 +16930,9 @@ msgstr ""
 msgid "Days of inactivity before deactivation"
 msgstr ""
 
+msgid "Days of inactivity before removal"
+msgstr ""
+
 msgid "Days to merge"
 msgstr ""
 
@@ -19042,6 +19045,9 @@ msgid "Don't show this again"
 msgstr ""
 
 msgid "Done"
+msgstr ""
+
+msgid "Dormant members"
 msgstr ""
 
 msgid "Dormant users"
@@ -39508,13 +39514,7 @@ msgstr ""
 msgid "ProductAnalytics|Sessions"
 msgstr ""
 
-msgid "ProductAnalytics|Set up Product Analytics to track how your product is performing. Combine analytics with your GitLab data to better understand where you can improve your product and development processes."
-msgstr ""
-
 msgid "ProductAnalytics|Set up Product Analytics to track how your product is performing. Combine analytics with your GitLab data to better understand where you can improve your product and development processes. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "ProductAnalytics|Set up product analytics"
 msgstr ""
 
 msgid "ProductAnalytics|Set up to track how your product is performing and optimize your product and development processes."
@@ -43061,6 +43061,9 @@ msgstr ""
 msgid "Remove description history"
 msgstr ""
 
+msgid "Remove dormant members after a period of inactivity"
+msgstr ""
+
 msgid "Remove due date"
 msgstr ""
 
@@ -43203,6 +43206,9 @@ msgid "Removed an issue from an epic."
 msgstr ""
 
 msgid "Removed link with %{issue_ref}."
+msgstr ""
+
+msgid "Removed members no longer have access to this top-level group, its sub-groups, and their projects."
 msgstr ""
 
 msgid "Removed parent epic %{epic_ref}."
