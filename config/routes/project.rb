@@ -254,7 +254,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
 
         resource :mattermost, only: [:new, :create]
         resource :variables, only: [:show, :update]
-        resources :triggers, only: [:index, :create, :update, :destroy]
+        resources :triggers, only: [:index, :create, :edit, :update, :destroy]
 
         resource :mirror, only: [:show, :update] do
           member do
@@ -359,10 +359,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           collection do
             post :import_csv
             post 'import_csv/authorize', to: 'work_items#authorize'
-          end
-
-          member do
-            get '/designs(/*vueroute)', to: 'work_items#show', as: :designs, format: false
           end
         end
 

@@ -45,14 +45,14 @@ Prerequisites:
 PUT /projects/:id/packages/generic/:package_name/:package_version/:file_name?status=:status
 ```
 
-| Attribute         | Type           | Required | Description |
-|-------------------|----------------|----------|-------------|
-| `id`              | integer/string | yes      | The ID or [URL-encoded path of the project](../../../api/rest/index.md#namespaced-path-encoding). |
-| `package_name`    | string         | yes      | The package name. It can contain only lowercase letters (`a-z`), uppercase letter (`A-Z`), numbers (`0-9`), dots (`.`), hyphens (`-`), or underscores (`_`). |
-| `package_version` | string         | yes      | The package version. The following regex validates this: `\A(\.?[\w\+-]+\.?)+\z`. You can test your version strings on [Rubular](https://rubular.com/r/aNCV0wG5K14uq8). |
-| `file_name`       | string         | yes      | The filename. It can contain only lowercase letters (`a-z`), uppercase letter (`A-Z`), numbers (`0-9`), dots (`.`), hyphens (`-`), or underscores (`_`). |
-| `status`          | string         | no       | The package status. It can be `default` or `hidden`. Hidden packages do not appear in the UI or [package API list endpoints](../../../api/packages.md). |
-| `select`          | string         | no       | The response payload. By default, the response is empty. Valid values are: `package_file`. `package_file` returns details of the package file record created by this request. |
+| Attribute          | Type            | Required | Description                                                                                                                      |
+| -------------------| --------------- | ---------| -------------------------------------------------------------------------------------------------------------------------------- |
+| `id`               | integer/string  | yes      | The ID or [URL-encoded path of the project](../../../api/rest/index.md#namespaced-path-encoding).                                              |
+| `package_name`     | string          | yes      | The package name. It can contain only lowercase letters (`a-z`), uppercase letter (`A-Z`), numbers (`0-9`), dots (`.`), hyphens (`-`), or underscores (`_`). |
+| `package_version`  | string          | yes      | The package version. The following regex validates this: `\A(\.?[\w\+-]+\.?)+\z`. You can test your version strings on [Rubular](https://rubular.com/r/aNCV0wG5K14uq8). |
+| `file_name`        | string          | yes      | The filename. It can contain only lowercase letters (`a-z`), uppercase letter (`A-Z`), numbers (`0-9`), dots (`.`), hyphens (`-`), or underscores (`_`). |
+| `status`           | string          | no       | The package status. It can be `default` or `hidden`. Hidden packages do not appear in the UI or [package API list endpoints](../../../api/packages.md). |
+| `select`           | string          | no       | The response payload. By default, the response is empty. Valid values are: `package_file`. `package_file` returns details of the package file record created by this request. |
 
 Provide the file context in the request body.
 
@@ -146,19 +146,17 @@ Prerequisites:
 - You need to [authenticate with the API](../../../api/rest/index.md#authentication).
   - If authenticating with a deploy token, it must be configured with the `read_package_registry` and/or `write_package_registry` scope.
   - Project access tokens require the `read_api` scope and at least the `Reporter` role.
-- If you use cURL to download artifacts from a GitLab instance with object storage enabled,
-  use the `--location` parameter, as the request might be redirected.
 
 ```plaintext
 GET /projects/:id/packages/generic/:package_name/:package_version/:file_name
 ```
 
-| Attribute         | Type           | Required | Description |
-|-------------------|----------------|----------|-------------|
-| `id`              | integer/string | yes      | The ID or [URL-encoded path of the project](../../../api/rest/index.md#namespaced-path-encoding). |
-| `package_name`    | string         | yes      | The package name. |
-| `package_version` | string         | yes      | The package version. |
-| `file_name`       | string         | yes      | The filename. |
+| Attribute          | Type            | Required | Description                                                                         |
+| -------------------| --------------- | ---------| ------------------------------------------------------------------------------------|
+| `id`               | integer/string  | yes      | The ID or [URL-encoded path of the project](../../../api/rest/index.md#namespaced-path-encoding). |
+| `package_name`     | string          | yes      | The package name.                                                                   |
+| `package_version`  | string          | yes      | The package version.                                                                |
+| `file_name`        | string          | yes      | The filename.                                                                      |
 
 The file context is served in the response body. The response content type is `application/octet-stream`.
 
@@ -170,11 +168,11 @@ Example request that uses a personal access token:
 
 ```shell
 # Header authentication
-curl --output file.txt --header "PRIVATE-TOKEN: <your_access_token>" \
+curl --header "PRIVATE-TOKEN: <your_access_token>" \
      "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
 
 # Basic authentication
-curl --output file.txt --user "user:<your_access_token>" \
+curl --user "user:<your_access_token>" \
      "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
 ```
 
@@ -184,11 +182,11 @@ Example request that uses a `CI_JOB_TOKEN`:
 
 ```shell
 # Header authentication
-curl --output file.txt --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
      "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
 
 # Basic authentication
-curl --output file.txt --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
+curl --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
      "https://gitlab.example.com/api/v4/projects/24/packages/generic/my_package/0.0.1/file.txt"
 ```
 
@@ -239,15 +237,6 @@ It also demonstrates how to manage a semantic version for the generic package: s
 
 ## Troubleshooting
 
-### HTTP 403 errors
-
-You might get a `HTTP 403 Forbidden` error. This error happens when either:
-
-- You don't have access to a resource.
-- The package registry is not enabled for the project.
-
-To resolve the issue, ensure the package registry is enabled, and you have permission to access it.
-
 ### Internal Server error on large file uploads to S3
 
 S3-compatible object storage [limits the size of a single PUT request to 5 GB](https://docs.aws.amazon.com/AmazonS3/latest/userguide/upload-objects.html). If the `aws_signature_version` is set to `2` in the [object storage connection settings](../../../administration/object_storage.md), attempting to publish a package file larger than the 5 GB limit can result in a `HTTP 500: Internal Server Error` response.
@@ -260,7 +249,7 @@ gitlab_rails['object_store']['connection'] = {
   # Other connection settings
   'aws_signature_version' => '4'
 }
-# OR
+# OR 
 # Storage-specific form settings
 gitlab_rails['packages_object_store_connection'] = {
   # Other connection settings

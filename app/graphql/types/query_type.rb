@@ -81,13 +81,13 @@ module Types
       null: true,
       alpha: { milestone: '15.6' },
       resolver: Resolvers::IssuesResolver,
-      description: 'Find issues visible to the current user. ' \
-                   'At least one filter must be provided.'
+      description: 'Find issues visible to the current user.' \
+                   ' At least one filter must be provided.'
     field :jobs,
       ::Types::Ci::JobType.connection_type,
       null: true,
-      description: 'All jobs on this GitLab instance. ' \
-                   'Returns an empty result for users without administrator access.',
+      description: 'All jobs on this GitLab instance.' \
+                   ' Returns an empty result for users without administrator access.',
       resolver: ::Resolvers::Ci::AllJobsResolver
     field :merge_request, Types::MergeRequestType,
       null: true,
@@ -222,23 +222,12 @@ module Types
       description: 'Find machine learning models.',
       resolver: Resolvers::Ml::ModelDetailResolver
 
-    field :integration_exclusions, Types::Integrations::ExclusionType.connection_type,
-      null: true,
-      alpha: { milestone: '17.0' },
-      resolver: Resolvers::Integrations::ExclusionsResolver
-
     field :work_items_by_reference,
       null: true,
       alpha: { milestone: '16.7' },
       description: 'Find work items by their reference.',
       extras: [:lookahead],
       resolver: Resolvers::WorkItemReferencesResolver
-
-    field :feature_flag_enabled, GraphQL::Types::Boolean,
-      null: false,
-      alpha: { milestone: '17.1' },
-      description: 'Check if a feature flag is enabled',
-      resolver: Resolvers::FeatureFlagResolver
 
     def design_management
       DesignManagementObject.new(nil)

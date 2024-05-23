@@ -79,10 +79,6 @@ module PreferencesHelper
     user_application_color_mode == 'gl-dark'
   end
 
-  def user_application_system_mode?
-    user_application_color_mode == 'gl-system'
-  end
-
   def user_theme_primary_color
     Gitlab::Themes.for_user(current_user).primary_color
   end
@@ -158,8 +154,8 @@ module PreferencesHelper
   # Ensure that anyone adding new options updates `localized_dashboard_choices` too
   def validate_dashboard_choices!(user_dashboards)
     if user_dashboards.size != localized_dashboard_choices.size
-      raise "`User` defines #{user_dashboards.size} dashboard choices, " \
-        "but `localized_dashboard_choices` defined #{localized_dashboard_choices.size}."
+      raise "`User` defines #{user_dashboards.size} dashboard choices," \
+        " but `localized_dashboard_choices` defined #{localized_dashboard_choices.size}."
     end
   end
 

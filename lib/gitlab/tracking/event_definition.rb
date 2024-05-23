@@ -12,23 +12,19 @@ module Gitlab
       attr_reader :attributes
 
       class << self
-        include Gitlab::Utils::StrongMemoize
-
-        def definitions
-          @definitions ||= paths.flat_map { |glob_path| load_all_from_path(glob_path) }
-        end
-
-        def find(event_name)
-          strong_memoize_with(:find, event_name) do
-            definitions.find { |definition| definition.attributes[:action] == event_name }
-          end
-        end
-
-        private
-
         def paths
           @paths ||= [Rails.root.join('config', 'events', '*.yml'), Rails.root.join('ee', 'config', 'events', '*.yml')]
         end
+
+        def definitions
+          paths.flat_map { |glob_path| load_all_from_path(glob_path) }
+        end
+
+        def find(event_name)
+          definitions.find { |definition| definition.attributes[:action] == event_name }
+        end
+
+        private
 
         def load_from_file(path)
           definition = File.read(path)
@@ -67,18 +63,11 @@ module Gitlab
             Error type: #{error['type']}
             Data: #{error['data']}
             Path: #{error['data_pointer']}
-            Details: #{error['details']}
           ERROR_MSG
         end
       end
 
       def event_selection_rules
-        @event_selection_rules ||= find_event_selection_rules
-      end
-
-      private
-
-      def find_event_selection_rules
         result = [
           { name: attributes[:action], time_framed?: false, filter: {} },
           { name: attributes[:action], time_framed?: true, filter: {} }

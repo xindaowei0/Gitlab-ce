@@ -279,8 +279,6 @@ class User < MainClusterwide::ApplicationRecord
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
   has_many :organizations, through: :organization_users, class_name: 'Organizations::Organization', inverse_of: :users,
     disable_joins: true
-  has_many :owned_organizations, -> { where(organization_users: { access_level: Gitlab::Access::OWNER }) },
-    through: :organization_users, source: :organization, class_name: 'Organizations::Organization'
 
   has_one :status, class_name: 'UserStatus'
   has_one :user_preference
@@ -591,18 +589,18 @@ class User < MainClusterwide::ApplicationRecord
     .where(project_authorizations: { user_id: nil })
     .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/422045')
   end
-  scope :by_username, ->(usernames) { iwhere(username: Array(usernames).map(&:to_s)) }
-  scope :by_name, ->(names) { iwhere(name: Array(names)) }
-  scope :by_login, ->(login) do
+  scope :by_username, -> (usernames) { iwhere(username: Array(usernames).map(&:to_s)) }
+  scope :by_name, -> (names) { iwhere(name: Array(names)) }
+  scope :by_login, -> (login) do
     return none if login.blank?
 
     login.include?('@') ? iwhere(email: login) : iwhere(username: login)
   end
-  scope :by_user_email, ->(emails) { iwhere(email: Array(emails)) }
-  scope :by_emails, ->(emails) { joins(:emails).where(emails: { email: Array(emails).map(&:downcase) }) }
-  scope :for_todos, ->(todos) { where(id: todos.select(:user_id).distinct) }
+  scope :by_user_email, -> (emails) { iwhere(email: Array(emails)) }
+  scope :by_emails, -> (emails) { joins(:emails).where(emails: { email: Array(emails).map(&:downcase) }) }
+  scope :for_todos, -> (todos) { where(id: todos.select(:user_id).distinct) }
   scope :with_emails, -> { preload(:emails) }
-  scope :with_dashboard, ->(dashboard) { where(dashboard: dashboard) }
+  scope :with_dashboard, -> (dashboard) { where(dashboard: dashboard) }
   scope :with_public_profile, -> { where(private_profile: false) }
   scope :with_expiring_and_not_notified_personal_access_tokens, ->(at) do
     where('EXISTS (?)', ::PersonalAccessToken
@@ -641,7 +639,7 @@ class User < MainClusterwide::ApplicationRecord
   scope :dormant, -> { with_state(:active).human_or_service_user.where('last_activity_on <= ?', Gitlab::CurrentSettings.deactivate_dormant_users_period.day.ago.to_date) }
   scope :with_no_activity, -> { with_state(:active).human_or_service_user.where(last_activity_on: nil).where('created_at <= ?', MINIMUM_DAYS_CREATED.day.ago.to_date) }
   scope :by_provider_and_extern_uid, ->(provider, extern_uid) { joins(:identities).merge(Identity.with_extern_uid(provider, extern_uid)) }
-  scope :by_ids_or_usernames, ->(ids, usernames) { where(username: usernames).or(where(id: ids)) }
+  scope :by_ids_or_usernames, -> (ids, usernames) { where(username: usernames).or(where(id: ids)) }
   scope :without_forbidden_states, -> { where.not(state: FORBIDDEN_SEARCH_STATES) }
   scope :trusted, -> do
     where('EXISTS (?)', ::UserCustomAttribute
@@ -805,11 +803,6 @@ class User < MainClusterwide::ApplicationRecord
 
       items = [from_users, from_emails]
 
-      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/461885
-      # What about private commit emails with capitalized username, we'd never find them and
-      # since the private_commit_email derives from the username, it can
-      # be uppercase in parts. So we'll never find an existing user during the invite
-      # process by email if that is true as we are case sensitive in this case.
       user_ids = Gitlab::PrivateCommitEmail.user_ids_for_emails(Array(emails).map(&:downcase))
       items << where(id: user_ids) if user_ids.present?
 
@@ -1162,9 +1155,9 @@ class User < MainClusterwide::ApplicationRecord
 
   def two_factor_otp_enabled?
     otp_required_for_login? ||
-      forti_authenticator_enabled?(self) ||
-      forti_token_cloud_enabled?(self) ||
-      duo_auth_enabled?(self)
+    forti_authenticator_enabled?(self) ||
+    forti_token_cloud_enabled?(self) ||
+    duo_auth_enabled?(self)
   end
 
   def two_factor_webauthn_enabled?
@@ -1250,17 +1243,7 @@ class User < MainClusterwide::ApplicationRecord
   # Returns the groups a user has access to, either through a membership or a project authorization
   def authorized_groups
     Group.unscoped do
-      direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
-      direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
-
-      Group
-        .with(direct_groups_cte.to_arel)
-        .from_union([
-          Group.from(direct_groups_cte_alias),
-          Group.id_in(authorized_projects.select(:namespace_id)),
-          Group.joins(:shared_with_group_links)
-            .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
-        ])
+      authorized_groups_with_shared_membership
     end
   end
 
@@ -1619,24 +1602,6 @@ class User < MainClusterwide::ApplicationRecord
       .where_exists(counts)
   end
 
-  # All organizations that are owned by this user, and only this user.
-  def solo_owned_organizations
-    ownerships_cte = Gitlab::SQL::CTE.new(:ownerships, organization_users.owners, materialized: false)
-
-    owned_orgs_from_cte = Organizations::Organization
-      .joins('INNER JOIN ownerships ON ownerships.organization_id = organizations.id')
-
-    counts = Organizations::OrganizationUser
-      .owners
-      .joins('INNER JOIN ownerships ON ownerships.organization_id = organization_users.organization_id')
-      .having('count(organization_users.user_id) = 1')
-
-    Organizations::Organization
-      .with(ownerships_cte.to_arel)
-      .from(owned_orgs_from_cte, :organizations)
-      .where_exists(counts)
-  end
-
   def can_leave_project?(project)
     project.namespace != namespace &&
       project.member(self)
@@ -1679,7 +1644,7 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def pending_invitations
-    Members::PendingInvitationsFinder.new(verified_emails).execute
+    Member.where(invite_email: verified_emails).invite
   end
 
   def all_emails(include_private_email: true)
@@ -1711,7 +1676,7 @@ class User < MainClusterwide::ApplicationRecord
 
     # handle the outdated private commit email case
     return true if persisted? &&
-      id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
+        id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
 
     all_emails.include?(check_email.downcase)
   end
@@ -1721,7 +1686,7 @@ class User < MainClusterwide::ApplicationRecord
 
     # handle the outdated private commit email case
     return true if persisted? &&
-      id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
+        id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
 
     verified_emails.include?(check_email.downcase)
   end
@@ -2559,6 +2524,28 @@ class User < MainClusterwide::ApplicationRecord
 
   def group_callouts_by_feature_name
     @group_callouts_by_feature_name ||= group_callouts.index_by(&:source_feature_name)
+  end
+
+  def authorized_groups_without_shared_membership
+    Group.from_union(
+      [
+        groups,
+        Group.id_in(authorized_projects.select(:namespace_id))
+      ]
+    )
+  end
+
+  def authorized_groups_with_shared_membership
+    cte = Gitlab::SQL::CTE.new(:direct_groups, authorized_groups_without_shared_membership)
+    cte_alias = cte.table.alias(Group.table_name)
+
+    Group
+      .with(cte.to_arel)
+      .from_union([
+                    Group.from(cte_alias),
+                    Group.joins(:shared_with_group_links)
+                         .where(group_group_links: { shared_with_group_id: Group.from(cte_alias) })
+                  ])
   end
 
   def has_current_license?

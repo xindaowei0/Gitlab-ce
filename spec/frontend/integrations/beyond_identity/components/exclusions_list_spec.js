@@ -69,9 +69,7 @@ describe('ExclusionsList component', () => {
 
     it('renders help text', () => {
       expect(
-        findByText(
-          'Groups and projects in this list no longer require commits to be signed.',
-        ).exists(),
+        findByText('Projects in this list no longer require commits to be signed.').exists(),
       ).toBe(true);
     });
 
@@ -218,7 +216,7 @@ describe('ExclusionsList component', () => {
 
       it('calls a GraphQL mutation to remove the exclusion', () => {
         expect(deleteMutationMock).toHaveBeenCalledWith({
-          input: { integrationName: 'BEYOND_IDENTITY', projectIds: ['gid://gitlab/Project/2'] },
+          input: { integrationName: 'BEYOND_IDENTITY', projectId: 'gid://gitlab/Project/2' },
         });
       });
 

@@ -22,12 +22,11 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import branchRulesQuery from 'ee_else_ce/projects/settings/branch_rules/queries/branch_rules_details.query.graphql';
 import { createAlert } from '~/alert';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import editBranchRuleMutation from 'ee_else_ce/projects/settings/branch_rules/mutations/edit_branch_rule.mutation.graphql';
 import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
+import editBranchRuleMutation from '../../mutations/edit_branch_rule.mutation.graphql';
 import { getAccessLevels } from '../../../utils';
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
 import Protection from './protection.vue';
-import RuleDrawer from './rule_drawer.vue';
 import {
   I18N,
   ALL_BRANCHES_WILDCARD,
@@ -62,7 +61,6 @@ export default {
     GlModal,
     GlButton,
     BranchRuleModal,
-    RuleDrawer,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
@@ -117,8 +115,6 @@ export default {
       statusChecks: [],
       branchRule: {},
       matchingBranchesCount: null,
-      isAllowedToMergeDrawerOpen: false,
-      isRuleUpdating: false,
     };
   },
   computed: {
@@ -218,39 +214,18 @@ export default {
           });
         });
     },
-    openAllowedToMergeDrawer() {
-      this.isAllowedToMergeDrawerOpen = true;
-    },
-    closeAllowedToMergeDrawer() {
-      this.isAllowedToMergeDrawerOpen = false;
-    },
-    editBranchRule({ name = this.branchRule.name, branchProtection = null, toastMessage = '' }) {
-      this.isRuleUpdating = true;
+    editBranchRule({ name }) {
       this.$apollo
         .mutate({
           mutation: editBranchRuleMutation,
           variables: {
-            input: {
-              id: this.branchRule.id,
-              name,
-              ...(branchProtection && { branchProtection }),
-            },
+            id: this.branchRule.id,
+            name,
           },
         })
-        .then(() => {
-          const isRedirectNeeded = !branchProtection;
-          if (isRedirectNeeded) {
-            visitUrl(setUrlParams({ branch: name }));
-          } else {
-            this.closeAllowedToMergeDrawer();
-            this.$toast.show(toastMessage);
-          }
-        })
+        .then(visitUrl(setUrlParams({ branch: name })))
         .catch(() => {
           createAlert({ message: this.$options.i18n.updateBranchRuleError });
-        })
-        .finally(() => {
-          this.isRuleUpdating = false;
         });
     },
   },
@@ -278,14 +253,13 @@ export default {
         class="gl-new-card"
         header-class="gl-new-card-header"
         body-class="gl-new-card-body gl-p-5"
-        data-testid="rule-target-card"
       >
         <template #header>
           <strong>{{ $options.i18n.ruleTarget }}</strong>
           <gl-button
             v-if="glFeatures.editBranchRules && !isPredefinedRule"
             v-gl-modal="$options.editModalId"
-            data-testid="edit-rule-name-button"
+            data-testid="edit-rule-button"
             size="small"
             >{{ $options.i18n.edit }}</gl-button
           >
@@ -308,6 +282,7 @@ export default {
             </gl-link>
           </template>
         </gl-sprintf>
+
         <!-- Allowed to push -->
         <protection
           class="gl-mt-3"
@@ -317,8 +292,6 @@ export default {
           :roles="pushAccessLevels.roles"
           :users="pushAccessLevels.users"
           :groups="pushAccessLevels.groups"
-          :empty-state-copy="$options.i18n.allowedToPushEmptyState"
-          :help-text="$options.i18n.allowedToPushDescription"
           data-testid="allowed-to-push-content"
         />
 
@@ -330,26 +303,8 @@ export default {
           :roles="mergeAccessLevels.roles"
           :users="mergeAccessLevels.users"
           :groups="mergeAccessLevels.groups"
-          :empty-state-copy="$options.i18n.allowedToMergeEmptyState"
           is-edit-available
           data-testid="allowed-to-merge-content"
-          @edit="openAllowedToMergeDrawer"
-        />
-
-        <rule-drawer
-          :is-open="isAllowedToMergeDrawerOpen"
-          :roles="mergeAccessLevels.roles"
-          :users="mergeAccessLevels.users"
-          :groups="mergeAccessLevels.groups"
-          :is-loading="isRuleUpdating"
-          :title="s__('BranchRules|Edit allowed to merge')"
-          @editRule="
-            editBranchRule({
-              branchProtection: { mergeAccessLevels: $event },
-              toastMessage: s__('BranchRules|Allowed to merge updated'),
-            })
-          "
-          @close="closeAllowedToMergeDrawer"
         />
 
         <!-- Force push -->
@@ -363,7 +318,7 @@ export default {
           <strong class="gl-ml-2">{{ forcePushAttributes.title }}</strong>
         </div>
 
-        <div class="gl-text-secondary gl-mb-2">{{ $options.i18n.forcePushDescription }}</div>
+        <div class="gl-text-gray-400 gl-mb-2">{{ $options.i18n.forcePushDescription }}</div>
 
         <!-- EE start -->
         <!-- Code Owners -->
@@ -378,7 +333,7 @@ export default {
             <strong class="gl-ml-2">{{ codeOwnersApprovalAttributes.title }}</strong>
           </div>
 
-          <div class="gl-text-secondary">{{ codeOwnersApprovalAttributes.description }}</div>
+          <div class="gl-text-gray-400">{{ codeOwnersApprovalAttributes.description }}</div>
         </div>
       </section>
 
@@ -421,7 +376,6 @@ export default {
           :header-link-title="$options.i18n.statusChecksLinkTitle"
           :header-link-href="statusChecksPath"
           :status-checks="statusChecks"
-          :empty-state-copy="$options.i18n.statusChecksEmptyState"
         />
       </template>
       <!-- EE end -->

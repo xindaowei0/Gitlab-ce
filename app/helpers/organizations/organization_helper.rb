@@ -52,22 +52,15 @@ module Organizations
 
     def organization_groups_new_app_data(organization)
       {
+        organization_id: organization.id,
         base_path: root_url,
-        groups_and_projects_organization_path:
-          groups_and_projects_organization_path(organization, { display: 'groups' }),
-        groups_organization_path: groups_organization_path(organization),
+        groups_organization_path: groups_and_projects_organization_path(organization, { display: 'groups' }),
         mattermost_enabled: Gitlab.config.mattermost.enabled,
         available_visibility_levels: available_visibility_levels(Group),
         restricted_visibility_levels: restricted_visibility_levels,
         default_visibility_level: default_group_visibility,
         path_maxlength: ::Namespace::URL_MAX_LENGTH,
         path_pattern: Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX_JS
-      }.to_json
-    end
-
-    def organization_groups_edit_app_data(group)
-      {
-        group: group.slice(:full_name)
       }.to_json
     end
 

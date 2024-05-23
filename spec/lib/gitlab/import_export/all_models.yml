@@ -214,6 +214,7 @@ merge_requests:
 - merge_request_context_commit_diff_files
 - events
 - merge_requests_closing_issues
+- merge_requests_closing_issues_closes_work_item
 - cached_closes_issues
 - metrics
 - timelogs
@@ -348,7 +349,6 @@ ci_pipelines:
 - package_file_build_infos
 - build_trace_chunks
 - pipeline_metadata
-- build_execution_configs
 pipeline_metadata:
 - project
 - pipeline
@@ -382,7 +382,6 @@ builds:
 - needs
 - resource
 - pipeline
-- execution_config
 - sourced_pipeline
 - resource_group
 - metadata
@@ -660,7 +659,6 @@ project:
 - import_data
 - commit_statuses
 - ci_pipelines
-- build_execution_configs
 - all_pipelines
 - stages
 - ci_refs

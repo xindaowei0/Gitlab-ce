@@ -31,8 +31,8 @@ module Resolvers
       argument :confidential,
         GraphQL::Types::Boolean,
         required: false,
-        description: 'Filter for confidential issues. If "false", excludes confidential issues. ' \
-                     'If "true", returns only confidential issues.'
+        description: 'Filter for confidential issues. If "false", excludes confidential issues.' \
+                     ' If "true", returns only confidential issues.'
       argument :created_after, Types::TimeType,
         required: false,
         description: 'Issues created after this date.'
@@ -62,8 +62,8 @@ module Resolvers
         description: 'Filter issues by milestone ID wildcard.'
       argument :my_reaction_emoji, GraphQL::Types::String,
         required: false,
-        description: 'Filter by reaction emoji applied by the current user. ' \
-                     'Wildcard values "NONE" and "ANY" are supported.'
+        description: 'Filter by reaction emoji applied by the current user.' \
+                     ' Wildcard values "NONE" and "ANY" are supported.'
       argument :not, Types::Issues::NegatedIssueFilterInputType,
         description: 'Negated arguments.',
         required: false
@@ -80,10 +80,6 @@ module Resolvers
       argument :updated_before, Types::TimeType,
         required: false,
         description: 'Issues updated before this date.'
-
-      validates mutually_exclusive: [:assignee_usernames, :assignee_username, :assignee_wildcard_id]
-      validates mutually_exclusive: [:milestone_title, :milestone_wildcard_id]
-      validates mutually_exclusive: [:release_tag, :release_tag_wildcard_id]
 
       class << self
         def resolver_complexity(args, child_complexity:)
@@ -104,13 +100,31 @@ module Resolvers
       end
 
       def ready?(**args)
+        if args[:or].present? && or_issuable_queries_disabled?
+          raise ::Gitlab::Graphql::Errors::ArgumentError,
+            "'or' arguments are only allowed when the `or_issuable_queries` feature flag is enabled."
+        end
+
         args[:not] = args[:not].to_h if args[:not]
         args[:or] = args[:or].to_h if args[:or]
+
+        params_not_mutually_exclusive(args, mutually_exclusive_assignee_username_args)
+        params_not_mutually_exclusive(args, mutually_exclusive_milestone_args)
+        params_not_mutually_exclusive(args.fetch(:not, {}), mutually_exclusive_milestone_args)
+        params_not_mutually_exclusive(args, mutually_exclusive_release_tag_args)
 
         super
       end
 
       private
+
+      def or_issuable_queries_disabled?
+        if respond_to?(:resource_parent, true)
+          ::Feature.disabled?(:or_issuable_queries, resource_parent)
+        else
+          ::Feature.disabled?(:or_issuable_queries)
+        end
+      end
 
       def prepare_finder_params(args)
         params = super(args)
@@ -142,6 +156,26 @@ module Resolvers
 
       def rewrite_param_name(params, old_name, new_name)
         params[new_name] = params.delete(old_name) if params && params[old_name].present?
+      end
+
+      def mutually_exclusive_release_tag_args
+        [:release_tag, :release_tag_wildcard_id]
+      end
+
+      def mutually_exclusive_milestone_args
+        [:milestone_title, :milestone_wildcard_id]
+      end
+
+      def mutually_exclusive_assignee_username_args
+        [:assignee_usernames, :assignee_username, :assignee_wildcard_id]
+      end
+
+      def params_not_mutually_exclusive(args, mutually_exclusive_args)
+        return unless args.slice(*mutually_exclusive_args).compact.size > 1
+
+        arg_str = mutually_exclusive_args.map { |x| x.to_s.camelize(:lower) }.join(', ')
+        raise ::Gitlab::Graphql::Errors::ArgumentError,
+          "only one of [#{arg_str}] arguments is allowed at the same time."
       end
     end
     # rubocop:enable Graphql/ResolverType

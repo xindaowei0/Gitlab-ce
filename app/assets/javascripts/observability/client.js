@@ -613,29 +613,6 @@ export async function fetchLogs(logsSearchUrl, { pageToken, pageSize, filters = 
   }
 }
 
-export async function fetchLogsSearchMetadata(logsSearchMetadataUrl, { filters = {} } = {}) {
-  try {
-    const params = new URLSearchParams();
-
-    const { dateRange, attributes } = filters;
-    if (dateRange) {
-      addDateRangeFilterToQueryParams(dateRange, params);
-    }
-
-    if (attributes) {
-      addLogsAttributesFiltersToQueryParams(attributes, params);
-    }
-
-    const { data } = await axios.get(logsSearchMetadataUrl, {
-      withCredentials: true,
-      params,
-    });
-    return data;
-  } catch (e) {
-    return reportErrorAndThrow(e);
-  }
-}
-
 /** ****
  *
  * ObservabilityClient
@@ -657,7 +634,6 @@ export function buildClient(config) {
     metricsSearchUrl,
     metricsSearchMetadataUrl,
     logsSearchUrl,
-    logsSearchMetadataUrl,
   } = config;
 
   if (typeof provisioningUrl !== 'string') {
@@ -696,10 +672,6 @@ export function buildClient(config) {
     throw new Error('logsSearchUrl param must be a string');
   }
 
-  if (typeof logsSearchMetadataUrl !== 'string') {
-    throw new Error('logsSearchMetadataUrl param must be a string');
-  }
-
   return {
     enableObservability: () => enableObservability(provisioningUrl),
     isObservabilityEnabled: () => isObservabilityEnabled(provisioningUrl),
@@ -714,6 +686,5 @@ export function buildClient(config) {
     fetchMetricSearchMetadata: (metricName, metricType) =>
       fetchMetricSearchMetadata(metricsSearchMetadataUrl, metricName, metricType),
     fetchLogs: (options) => fetchLogs(logsSearchUrl, options),
-    fetchLogsSearchMetadata: (options) => fetchLogsSearchMetadata(logsSearchMetadataUrl, options),
   };
 }

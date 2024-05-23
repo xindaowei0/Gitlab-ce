@@ -82,30 +82,7 @@ Example of response
       "status": "pending"
     },
     "ref": "main",
-    "runner": {
-      "id": 32,
-      "description": "",
-      "ip_address": null,
-      "active": true,
-      "paused": false,
-      "is_shared": true,
-      "runner_type": "instance_type",
-      "name": null,
-      "online": false,
-      "status": "offline"
-    },
-    "runner_manager": {
-      "id": 1,
-      "system_id": "s_89e5e9956577",
-      "version": "16.11.1",
-      "revision": "535ced5f",
-      "platform": "linux",
-      "architecture": "amd64",
-      "created_at": "2024-05-01T10:12:02.507Z",
-      "contacted_at": "2024-05-07T06:30:09.355Z",
-      "ip_address": "127.0.0.1",
-      "status": "offline"
-    },
+    "runner": null,
     "stage": "test",
     "status": "failed",
     "failure_reason": "script_failure",
@@ -167,7 +144,6 @@ Example of response
     "ref": "main",
     "artifacts": [],
     "runner": null,
-    "runner_manager": null,
     "stage": "test",
     "status": "failed",
     "failure_reason": "stuck_or_timeout_failure",
@@ -262,29 +238,7 @@ Example of response
     },
     "ref": "main",
     "artifacts": [],
-    "runner": {
-      "id": 32,
-      "description": "",
-      "ip_address": null,
-      "active": true,
-      "paused": false,
-      "is_shared": true,
-      "runner_type": "instance_type",
-      "name": null,
-      "online": false,
-      "status": "offline"
-    },
-    "runner_manager": {
-      "id": 1,
-      "system_id": "s_89e5e9956577",
-      "version": "16.11.1",
-      "revision": "535ced5f",
-      "platform": "linux",
-      "architecture": "amd64",
-      "created_at": "2024-05-01T10:12:02.507Z",
-      "contacted_at": "2024-05-07T06:30:09.355Z",
-      "ip_address": "127.0.0.1",
-    },
+    "runner": null,
     "stage": "test",
     "status": "failed",
     "failure_reason": "stuck_or_timeout_failure",
@@ -355,7 +309,6 @@ Example of response
     },
     "ref": "main",
     "runner": null,
-    "runner_manager": null,
     "stage": "test",
     "status": "failed",
     "failure_reason": "script_failure",
@@ -476,6 +429,9 @@ Example of response
 ]
 ```
 
+NOTE:
+This endpoint does not support trigger jobs.
+
 ## Get job token's job
 
 Retrieve the job that generated a job token.
@@ -527,7 +483,6 @@ Example of response
   "ref": "main",
   "artifacts": [],
   "runner": null,
-  "runner_manager": null,
   "stage": "test",
   "status": "failed",
   "failure_reason": "script_failure",
@@ -686,7 +641,6 @@ Example of response
   "ref": "main",
   "artifacts": [],
   "runner": null,
-  "runner_manager": null,
   "stage": "test",
   "status": "failed",
   "tag": false,
@@ -782,7 +736,6 @@ Example of response
   "ref": "main",
   "artifacts": [],
   "runner": null,
-  "runner_manager": null,
   "stage": "test",
   "status": "canceled",
   "tag": false,
@@ -838,7 +791,6 @@ Example of response
   "ref": "main",
   "artifacts": [],
   "runner": null,
-  "runner_manager": null,
   "stage": "test",
   "status": "pending",
   "tag": false,
@@ -851,7 +803,7 @@ Example of response
 ```
 
 NOTE:
-Prior to GitLab 17.0, this endpoint does not support trigger jobs.
+This endpoint does not support trigger jobs.
 
 ## Erase a job
 
@@ -896,7 +848,6 @@ Example of response
   "ref": "main",
   "artifacts": [],
   "runner": null,
-  "runner_manager": null,
   "stage": "test",
   "created_at": "2016-01-11T10:13:33.506Z",
   "started_at": "2016-01-11T10:13:33.506Z",
@@ -985,7 +936,6 @@ Example response:
   "ref": "main",
   "artifacts": [],
   "runner": null,
-  "runner_manager": null,
   "stage": "test",
   "status": "pending",
   "tag": false,

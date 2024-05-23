@@ -14,13 +14,12 @@ export default {
     },
     count: {
       type: Number,
-      required: false,
-      default: null,
+      required: true,
     },
   },
   data() {
     return {
-      open: true,
+      open: this.count > 0,
     };
   },
   computed: {

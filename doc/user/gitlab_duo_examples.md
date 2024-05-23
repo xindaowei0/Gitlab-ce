@@ -27,7 +27,7 @@ The challenge is to create a CLI tool for querying the GitLab REST API.
 - Ask GitLab Duo Chat how to start a new C# project and learn how to use the dotNET CLI:
 
   ```markdown
-  How can I get started creating an empty C# console application in VS Code?
+  How can I get started creating an empty C# console application in VSCode?
   ```
 
 - Use Code Suggestions to generate a REST API client with a new code comment:
@@ -306,7 +306,7 @@ Resources:
 
 ### Answer questions about GitLab
 
-In this example, the challenge is exploring the GitLab Duo Chat beta to solve problems.
+In this example, the challenge is exploring the GitLab Duo Chat Beta to solve problems.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 Watch the recording here: [GitLab Duo Coffee Chat: Solve problems with GitLab Duo Chat Beta Challenge](https://www.youtube.com/watch?v=Ypwx4lFnHP0)

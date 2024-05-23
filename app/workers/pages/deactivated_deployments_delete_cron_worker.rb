@@ -12,7 +12,8 @@ module Pages
 
     def perform
       PagesDeployment.deactivated.each_batch do |deployments|
-        deployments.each(&:destroy!)
+        deployments.each { |deployment| deployment.file.remove! }
+        deployments.delete_all
       end
     end
   end

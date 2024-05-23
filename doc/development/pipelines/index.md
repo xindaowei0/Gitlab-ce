@@ -13,12 +13,8 @@ which itself includes files under
 for easier maintenance.
 
 We're striving to [dogfood](https://handbook.gitlab.com/handbook/engineering/development/principles/#dogfooding)
-GitLab [CI/CD features and best-practices](../../ci/index.md) as much as possible.
-
-Do not use [CI/CD components](../../ci/components/index.md) in `gitlab-org/gitlab` pipelines
-unless they are mirrored on the `dev.gitlab.com` instance. CI/CD components do not work across different instances,
-and [cause failing pipelines](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17683#note_1795756077)
-on the `dev.gitlab.com` mirror if they do not exist on that instance.
+GitLab [CI/CD features and best-practices](../../ci/index.md)
+as much as possible.
 
 ## Predictive test jobs before a merge request is approved
 
@@ -247,7 +243,7 @@ When this label is assigned, the following steps of the CI/CD pipeline are skipp
 
 - The `e2e:package-and-test` job.
 - The `rspec:undercoverage` job.
-- The entire [review apps process](../testing_guide/review_apps.md).
+- The entire [Review Apps process](../testing_guide/review_apps.md).
 
 Apply the label to the merge request, and run a new pipeline for the MR.
 
@@ -271,7 +267,7 @@ the specific list of rules.
 If you want to force `e2e:package-and-test` to run regardless of your changes, you can add the
 `pipeline:run-all-e2e` label to the merge request.
 
-The [`e2e:test-on-gdk`](../testing_guide/end_to_end/index.md#using-the-test-on-gdk-job) child pipeline runs `:blocking`
+The [`e2e:test-on-gdk`](../testing_guide/end_to_end/index.md#using-the-test-on-gdk-job) child pipeline runs `:reliable`
 E2E specs automatically for all `code patterns changes`. See `.qa:rules:e2e-blocking` [`rules.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/rules.gitlab-ci.yml) for specific set of rules.
 
 Consult the [End-to-end Testing](../testing_guide/end_to_end/index.md) dedicated page for more information.
@@ -287,7 +283,7 @@ the specific list of rules.
 If you want to force a Review App to be deployed regardless of your changes, you can add the
 `pipeline:run-review-app` label to the merge request.
 
-Consult the [review apps](../testing_guide/review_apps.md) dedicated page for more information.
+Consult the [Review Apps](../testing_guide/review_apps.md) dedicated page for more information.
 
 ### As-if-FOSS jobs and cross project downstream pipeline
 

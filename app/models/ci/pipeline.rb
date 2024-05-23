@@ -19,7 +19,7 @@ module Ci
     include FastDestroyAll::Helpers
 
     include IgnorableColumns
-    ignore_column :id_convert_to_bigint, remove_with: '17.2', remove_after: '2024-06-15'
+    ignore_column :id_convert_to_bigint, remove_with: '16.3', remove_after: '2023-08-22'
 
     MAX_OPEN_MERGE_REQUESTS_REFS = 4
 
@@ -86,7 +86,6 @@ module Ci
       inverse_of: :pipeline, partition_foreign_key: :partition_id
     has_many :bridges, ->(pipeline) { in_partition(pipeline) }, class_name: 'Ci::Bridge', foreign_key: :commit_id, inverse_of: :pipeline, partition_foreign_key: :partition_id
     has_many :builds, ->(pipeline) { in_partition(pipeline) }, foreign_key: :commit_id, inverse_of: :pipeline, partition_foreign_key: :partition_id
-    has_many :build_execution_configs, ->(pipeline) { in_partition(pipeline) }, class_name: 'Ci::BuildExecutionConfig', inverse_of: :pipeline, partition_foreign_key: :partition_id
     has_many :generic_commit_statuses, ->(pipeline) { in_partition(pipeline) }, foreign_key: :commit_id, inverse_of: :pipeline, class_name: 'GenericCommitStatus', partition_foreign_key: :partition_id
     #
     # NEW:
@@ -1235,9 +1234,7 @@ module Ci
     end
 
     def modified_paths_since(compare_to_sha)
-      strong_memoize_with(:modified_paths_since, compare_to_sha) do
-        project.repository.diff_stats(project.repository.merge_base(compare_to_sha, sha), sha).paths
-      end
+      project.repository.diff_stats(project.repository.merge_base(compare_to_sha, sha), sha).paths
     end
 
     def all_worktree_paths

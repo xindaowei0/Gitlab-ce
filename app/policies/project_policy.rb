@@ -604,9 +604,6 @@ class ProjectPolicy < BasePolicy
     enable :stop_environment
     enable :read_import_error
     enable :admin_cicd_variables
-    enable :admin_push_rules
-    enable :manage_deploy_tokens
-    enable :manage_merge_request_settings
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
@@ -1021,6 +1018,10 @@ class ProjectPolicy < BasePolicy
   end
 
   private
+
+  def user_is_user?
+    user.is_a?(User)
+  end
 
   def team_member?
     return false if @user.nil?

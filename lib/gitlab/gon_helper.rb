@@ -13,7 +13,6 @@ module Gitlab
       gon.asset_host                    = ActionController::Base.asset_host
       gon.webpack_public_path           = webpack_public_path
       gon.relative_url_root             = Gitlab.config.gitlab.relative_url_root
-      gon.user_color_mode               = Gitlab::ColorModes.for_user(current_user).css_class
       gon.user_color_scheme             = Gitlab::ColorSchemes.for_user(current_user).css_class
       gon.markdown_surround_selection   = current_user&.markdown_surround_selection
       gon.markdown_automatic_lists      = current_user&.markdown_automatic_lists
@@ -40,8 +39,8 @@ module Gitlab
       gon.secure                 = Gitlab.config.gitlab.https
       gon.sprite_icons           = IconsHelper.sprite_icon_path
       gon.sprite_file_icons      = IconsHelper.sprite_file_icons_path
-      gon.emoji_sprites_css_path = universal_path_to_stylesheet('emoji_sprites')
-      gon.gridstack_css_path     = universal_path_to_stylesheet('lazy_bundles/gridstack')
+      gon.emoji_sprites_css_path = ActionController::Base.helpers.stylesheet_path('emoji_sprites')
+      gon.gridstack_css_path     = ActionController::Base.helpers.stylesheet_path('lazy_bundles/gridstack.css')
       gon.test_env               = Rails.env.test?
       gon.disable_animations     = Gitlab.config.gitlab['disable_animations']
       gon.suggested_label_colors = LabelsHelper.suggested_colors

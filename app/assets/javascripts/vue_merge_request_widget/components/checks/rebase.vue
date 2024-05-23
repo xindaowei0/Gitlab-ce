@@ -26,7 +26,7 @@ export default {
       variables() {
         return this.mergeRequestQueryVariables;
       },
-      update: (data) => data.project?.mergeRequest || null,
+      update: (data) => data.project.mergeRequest,
     },
   },
   inject: {

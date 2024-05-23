@@ -10,8 +10,8 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - Introduced in GitLab 15.8 as a closed [beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Disabled by default.
-> - Released in GitLab 15.11 as an open [beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Enabled by default.
+> - Introduced in GitLab 15.8 as a Closed [Beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Disabled by default.
+> - Released in GitLab 15.11 as an Open [Beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/392734) in GitLab 16.0. Feature flag `group_analytics_dashboards_page` removed.
 
 To help us improve the Value Streams Dashboard, share feedback about your experience in this [survey](https://gitlab.fra1.qualtrics.com/jfe/form/SV_50guMGNU2HhLeT4).
@@ -93,23 +93,6 @@ The sparkline for the past six months represents value trends over this time per
 The sparkline color ranges from blue to green, where green indicates a positive trend, and blue indicates a negative trend.
 Sparklines help you identify patterns in metric trends (such as seasonal changes) over time.
 
-#### Filter the DevSecOps metrics comparison panel by labels
-
-Label filters are appended as query parameters to the URL of the drill-down report of each eligible metric and automatically applied.
-If the comparison panel from the configuration file is enabled with `filters.labels`, the drill-down links inherit the labels from the panel filter.
-
-```yaml
-panels:
-  - title: 'Group dora and issue metrics'
-    visualization: dora_chart
-    queryOverrides:
-      namespace: my-dora-group
-      filters:
-        labels:
-          - in_development
-          - in_review
-```
-
 ### DORA Performers score panel
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386843) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `dora_performers_score_panel`. Disabled by default.
@@ -134,40 +117,17 @@ For example, if a project has a high score for deployment frequency (velocity), 
 | Time to restore service | The number of days to restore service when a service incident or a defect that impacts users occurs | ≤1 | 2-6 | ≥7 |
 | Change failure rate  | The percentage of changes to production resulted in degraded service | ≤15% | 16%-44% | ≥45% |
 
-#### Filter the DORA Performers score by project topics
-
-When you customize dashboards with a YAML configuration,
-you can filter the displayed projects by assigned [topics](../project/project_topics.md).
-
-```yaml
-panels:
-  - title: 'My dora performers scores'
-    visualization: dora_performers_score
-    queryOverrides:
-      namespace: group/my-custom-group
-      filters:
-        projectTopics:
-          - JavaScript
-          - Vue.js
-```
-
-If multiple topics are provided, all topics must match for the project to be included in the results.
-
 ### AI Impact analytics
-
-DETAILS:
-**Offering:** GitLab.com, Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443696) in GitLab 16.11 [with a flag](../../administration/feature_flags.md) named `ai_impact_analytics_dashboard`. Disabled by default.
 
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `ai_impact_analytics_dashboard`.
-On GitLab.com this feature is available.
-On GitLab Dedicated this feature is not available.
+On GitLab.com and GitLab Dedicated, this feature is available.
 
 AI Impact analytics displays SDLC metrics for a group or project in the month-to-date and the past six months. You can use this table to observe how changes in the AI usage metric correlate with changes in other metrics.
 
-The metric **Monthly Code Suggestions Usage rate** represents users that engage with Code Suggestions every month. It is calculated as the number of monthly unique Code Suggestions users divided by total monthly [unique contributors](../../user/profile/contributions_calendar.md#user-contribution-events). Only unique code contributors, meaning users with `pushed` events, are included in the calculation.
+The metric **Monthly Code Suggestions Usage rate** is calculated as the number of monthly unique Code Suggestions users divided by total monthly [unique contributors](../../user/profile/contributions_calendar.md#user-contribution-events). GitLab considers the total monthly unique code contributors, meaning only users with `pushed` events are included in the calculation.
 
 The month-over-month comparison of the AI Usage unique users rate gives a more accurate indication of this metric, as it eliminates factors such as developer experience level and project type or complexity.
 
@@ -176,6 +136,21 @@ The baseline for the AI Usage trend is the total number of code contributors, no
 NOTE:
 Usage rate for Code Suggestions is calculated with data starting on 2024-04-04.
 For more information, see [epic 12978](https://gitlab.com/groups/gitlab-org/-/epics/12978).
+
+#### Filter the DORA Performers score by project topics
+
+When used in combination with a [YAML configuration](#using-yaml-configuration), you can filter the projects shown based on their assigned [topics](../project/project_topics.md).
+
+```yaml
+panels:
+  - data:
+      namespace: group/my-custom-group
+      filter_project_topics:
+        - JavaScript
+        - Vue.js
+```
+
+If multiple topics are provided, all topics must match for the project to be included in the results.
 
 ## Enable or disable overview background aggregation
 
@@ -195,7 +170,7 @@ To enable or disable the overview count aggregation for the Value Streams Dashbo
 
 To retrieve aggregated usage counts in the group, use the [GraphQL API](../../api/graphql/reference/index.md#groupvaluestreamdashboardusageoverview).
 
-## View the Value Streams Dashboard
+## View the value streams dashboard
 
 Prerequisites:
 
@@ -206,7 +181,7 @@ Prerequisites:
   - Configure [ClickHouse for contribution analytics](../../user/group/contribution_analytics/index.md#contribution-analytics-with-clickhouse).
 - To view the contributor count metric in the comparison panel, you must [set up ClickHouse](../../integration/clickhouse.md).
 
-To view the Value Streams Dashboard:
+To view the value streams dashboard:
 
 - From Analytics Dashboards:
 
@@ -220,32 +195,18 @@ To view the Value Streams Dashboard:
    1. Below the **Filter results** text box, in the **Lifecycle metrics** row, select **Value Streams Dashboard / DORA**.
    1. Optional. To open the new page, append this path `/analytics/dashboards/value_streams_dashboard` to the group URL (for example, `https://gitlab.com/groups/gitlab-org/-/analytics/dashboards/value_streams_dashboard`).
 
-### View the Value Streams Dashboard for a project
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137483) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `project_analytics_dashboard_dynamic_vsd`. Disabled by default.
-
-Prerequisites:
-
-- You must have at least the Reporter role for the project.
-- Overview background aggregation for Value Streams Dashboards must be enabled.
-
-To view the Value Streams Dashboard as an analytics dashboard for a project:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Analyze > Analytics dashboards**.
-1. From the list of available dashboards, select **Value Streams Dashboard**.
+You can also view the Value Streams Dashboard rendered as an analytics dashboard for a [group](analytics_dashboards.md#view-group-dashboards) or [project](analytics_dashboards.md#view-project-dashboards).
 
 ## Customize the dashboard panels
 
 You can customize the Value Streams Dashboard and configure what subgroups and projects to include in the page.
 
-To customize the default content of the page, you need to create a YAML configuration file in a project of your choice.
-In this file, you can define various settings and parameters, such as title, description, and number of panels and labels filters.
-The file is schema-driven and managed with version control systems like Git.
-This enables tracking and maintaining a history of configuration changes, reverting to previous versions if necessary, and collaborating effectively with team members.
+### Using YAML configuration
+
+To customize the default content of the page, you need to create a YAML configuration file in a project of your choice. In this file you can define various settings and parameters, such as title, description, and number of panels and labels filters. The file is schema-driven and managed with version control systems like Git. This enables tracking and maintaining a history of configuration changes, reverting to previous versions if necessary, and collaborating effectively with team members.
 Query parameters can still be used to override the YAML configuration.
 
-Before you customize the dashboard panels, you must select a project to store your YAML configuration file.
+First, you need to set up the project.
 
 Prerequisites:
 
@@ -258,7 +219,7 @@ Prerequisites:
 
 After you have set up the project, set up the configuration file:
 
-1. On the left sidebar, select **Search or go to** and find the project you selected in the previous step.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. In the default branch, create the configuration file: `.gitlab/analytics/dashboards/value_streams/value_streams.yaml`.
 1. In the `value_streams.yaml` configuration file, fill in the configuration options:
 
@@ -342,11 +303,11 @@ panels:
       width: 12
 ```
 
-### Supported visualization filters
+#### Supported visualization filters
 
 The `filters` subfield on the `queryOverrides` field can be used to customize the data displayed in a panel.
 
-#### DevSecOps metrics comparison panel filters
+##### DevSecOps metrics comparison panel filters
 
 Filters for the `dora_chart` visualization.
 
@@ -355,7 +316,7 @@ Filters for the `dora_chart` visualization.
 |`excludeMetrics`| Hides rows by metric ID from the chart panel | `deployment_frequency`, `lead_time_for_changes`,`time_to_restore_service`, `change_failure_rate`, `lead_time`, `cycle_time`, `issues`, `issues_completed`, `deploys`, `merge_request_throughput`, `median_time_to_merge`, `contributor_count`, `vulnerability_critical`, `vulnerability_high`|
 | `labels` | Filters data by labels | Any available group label |
 
-#### DORA Performers score panel filters
+##### DORA Performers score panel filters
 
 Filters for the `dora_performers_score` visualization.
 
@@ -363,13 +324,26 @@ Filters for the `dora_performers_score` visualization.
 |---|---|---|
 |`projectTopics`|Filters the projects shown based on their assigned [topics](../project/project_topics.md)| Any available group topic|
 
-#### Usage overview panel filters
+##### Usage overview panel filters
 
 Filters for the `usage_overview` visualization.
 
 |Filter|Description|Supported values|
 |---|---|---|
 |`include`|Limits the metrics returned, by default displays all available| `groups`, `projects`, `issues`, `merge_requests`, `pipelines`, `users`|
+
+### Filter the DevSecOps metrics comparison panel by labels
+
+Label filters are appended as query parameters to the URL of the drill-down report of each eligible metric and automatically applied.
+If the comparison panel from the configuration file is enabled with `filter_labels`, the drill-down links inherit the labels from the panel filter.
+
+```yaml
+  - data:
+      namespace: group/another-project
+      filter_labels:
+        - in_development
+        - in_review
+```
 
 ## Dashboard metrics and drill-down reports
 

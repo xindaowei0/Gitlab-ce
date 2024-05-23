@@ -82,10 +82,12 @@ module Ci
           strategy: :ci_sliding_list,
           next_partition_if: ->(latest_partition) do
             latest_partition.blank? ||
-              ::Ci::Partitionable::Organizer.create_database_partition?(latest_partition)
+              ::Ci::Partitionable::Organizer.new_partition_required?(latest_partition.values.max)
           end,
           detach_partition_if: proc { false },
-          analyze_interval: 3.days
+          # Most of the db tasks are run in a weekly basis, e.g. execute_batched_migrations.
+          # Therefore, let's start with 1.week and see how it'd go.
+          analyze_interval: 1.week
       end
     end
   end

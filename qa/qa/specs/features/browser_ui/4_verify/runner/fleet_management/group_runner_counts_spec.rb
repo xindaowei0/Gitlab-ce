@@ -4,8 +4,14 @@ module QA
   RSpec.describe 'Verify', :runner, product_group: :runner do
     describe 'Runner fleet management' do
       let(:executor) { "qa-runner-#{Time.now.to_i}" }
+      let(:description) { "test-runner-#{Time.now.to_i}" }
 
-      let!(:runner) { create(:group_runner, name: executor) }
+      let!(:runner) do
+        Resource::GroupRunner.fabricate! do |runner|
+          runner.name = executor
+          runner.description = description
+        end
+      end
 
       after do
         runner.remove_via_api!

@@ -31,7 +31,6 @@ module QA
           personal_access_token: ENV['GITLAB_QA_ACCESS_TOKEN'])
         @delete_before = Date.parse(ENV['DELETE_BEFORE'] || (Date.today - 1).to_s)
         @dry_run = dry_run
-        @permanently_delete = !!(ENV['PERMANENTLY_DELETE'].to_s =~ /true|1|y/i)
         @type = nil
       end
 
@@ -48,7 +47,7 @@ module QA
         response = delete(resource_request(resource, permanently_remove: true, full_path: path))
         wait_for_resource_deletion(resource, true) if success?(response&.code)
 
-        if permanently_deleted?(resource)
+        if success?(response&.code) && permanently_deleted?(resource)
           log_permanent_deletion(resource)
         else
           log_failure(resource, response)
@@ -85,9 +84,7 @@ module QA
 
           return log_failure(resource, response) unless mark_for_deletion_possible?(resource)
 
-          @permanently_delete ? delete_permanently(resource) : log_marked_for_deletion(resource)
-        elsif response&.code == HTTP_STATUS_NOT_FOUND
-          log_permanent_deletion(resource)
+          ENV['PERMANENTLY_DELETE'] ? delete_permanently(resource) : log_marked_for_deletion(resource)
         else
           log_failure(resource, response)
         end
@@ -98,7 +95,6 @@ module QA
 
         unless user_response.code == HTTP_STATUS_OK
           logger.error("Request for #{qa_username} returned (#{user_response.code}): `#{user_response}` ")
-          exit 1 if user_response.code == HTTP_STATUS_UNAUTHORIZED
           return
         end
 
@@ -136,7 +132,6 @@ module QA
             resources.concat(parse_body(response).select { |r| Date.parse(r[:created_at]) < @delete_before })
           else
             logger.error("Request for #{@type} returned (#{response.code}): `#{response}` ")
-            exit 1 if response.code == HTTP_STATUS_UNAUTHORIZED
           end
 
           page_no = response.headers[:x_next_page].to_s
@@ -188,7 +183,7 @@ module QA
       # @return [Array<String, Hash>] results
       def log_failure(resource, response)
         path = resource_path(resource)
-        logger.error("\e[31mFAILED\e[0m to delete #{@type} #{path} with #{response.code}.\n")
+        logger.error("\e[31mFAILED\e[0m to delete #{@type} #{path} with #{response.code}. Resource still exists.\n")
         ["failed_deletions", { path: path, response: response }]
       end
 
@@ -233,8 +228,6 @@ module QA
         print_failed_deletion_attempts(failed_deletions)
 
         logger.info('Done')
-
-        exit 1 unless failed_deletions.blank?
       end
 
       # Check if a resource can be marked for deletion
@@ -265,7 +258,7 @@ module QA
       # @return [Boolean]
       def permanently_deleted?(resource)
         response = get(resource_request(resource))
-        response.code == HTTP_STATUS_NOT_FOUND
+        response.code == 404
       end
 
       # Prints failed deletion attempts
@@ -307,13 +300,8 @@ module QA
       def wait_for_resource_deletion(resource, permanent = false)
         wait_until(max_duration: 60, sleep_interval: 1, raise_on_failure: false) do
           response = get(resource_request(resource))
-          deleted = response&.code == HTTP_STATUS_NOT_FOUND
 
-          if permanent
-            deleted
-          else
-            deleted || (success?(response&.code) && marked_for_deletion?(parse_body(response)))
-          end
+          permanent ? response.code == 404 : response.code == 404 || marked_for_deletion?(parse_body(response))
         end
       end
     end

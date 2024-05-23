@@ -1,11 +1,8 @@
 # frozen_string_literal: true
 
-require "simplecov"
 require "rspec"
-require "climate_control"
-require "gitlab/cng/cli"
 
-require_relative "command_helper"
+require "gitlab/cng/cli"
 
 RSpec.configure do |config|
   # Disable RSpec exposing methods globally on `Module` and `main`

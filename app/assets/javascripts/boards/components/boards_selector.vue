@@ -8,7 +8,7 @@ import BoardForm from 'ee_else_ce/boards/components/board_form.vue';
 import { formType } from '~/boards/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { isMetaKey } from '~/lib/utils/common_utils';
-import { updateHistory, visitUrl } from '~/lib/utils/url_utility';
+import { updateHistory } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__, __ } from '~/locale';
 
@@ -243,7 +243,7 @@ export default {
     async switchBoardKeyEvent(boardId, e) {
       if (isMetaKey(e)) {
         e.stopPropagation();
-        visitUrl(`${this.boardBaseUrl}/${boardId}`, true);
+        window.open(`${this.boardBaseUrl}/${boardId}`, '_blank');
       }
     },
     switchBoardGroup(value) {
@@ -257,7 +257,7 @@ export default {
 </script>
 
 <template>
-  <div class="boards-switcher" data-testid="boards-selector">
+  <div class="boards-switcher gl-mr-3" data-testid="boards-selector">
     <span class="boards-selector-wrapper">
       <gl-collapsible-listbox
         v-if="showDropdown"

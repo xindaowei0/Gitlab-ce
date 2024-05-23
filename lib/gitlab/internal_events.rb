@@ -113,15 +113,11 @@ module Gitlab
 
           event_specific_part_of_path = convert_event_selection_rule_to_path_part(event_selection_rule)
 
-          if event_selection_rule[:time_framed?]
-            redis_key = Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(
-              event_specific_part_of_path,
-              Date.today
-            )
-            increment(redis_key, expiry: 6.weeks)
-          else
-            increment(Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(event_specific_part_of_path))
-          end
+          date = event_selection_rule[:time_framed?] ? Date.today : nil
+          increment(
+            Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(event_specific_part_of_path, date),
+            expiry: 6.weeks
+          )
         end
       end
 

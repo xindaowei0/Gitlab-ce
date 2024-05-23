@@ -67,7 +67,7 @@ export default {
     showBadgeProtected() {
       return (
         Boolean(this.glFeatures.packagesProtectedPackages) &&
-        Boolean(this.packageEntity?.protectionRuleExists)
+        Boolean(this.packageEntity?.packageProtectionRuleExists)
       );
     },
   },
