@@ -17,7 +17,13 @@ export default {
   props: {
     path: {
       type: String,
-      required: true,
+      required: false,
+      default: null,
+    },
+    submitOnSelect: {
+      type: Boolean,
+      required: false,
+      default: true,
     },
   },
   data() {
@@ -30,20 +36,23 @@ export default {
     formattedFileSize() {
       return numberToHumanSize(this.file.size);
     },
-    importUrl() {
-      return joinPaths(this.path, encodeURIComponent(this.file.name));
-    },
   },
   methods: {
     resetFile() {
       this.file = null;
       this.loading = false;
     },
-    submitRequest() {
+    submitRequest(importPath) {
+      if (!this.file) {
+        return Promise.resolve();
+      }
       const formData = new FormData();
       formData.append('file', this.file);
+      this.loading = true;
+      const importUrl = joinPaths(importPath, encodeURIComponent(this.file.name));
+
       return axios
-        .put(this.importUrl, formData, {
+        .put(importUrl, formData, {
           headers: {
             ...contentTypeMultipartFormData,
           },
@@ -59,9 +68,10 @@ export default {
     },
     uploadFile(file) {
       this.file = file;
-      this.loading = true;
 
-      return this.submitRequest();
+      if (this.submitOnSelect && this.path) {
+        this.submitRequest(this.path);
+      }
     },
   },
   i18n: {
@@ -70,6 +80,7 @@ export default {
       'MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach',
     ),
     errorMessage: s__('MlModelRegistry|Error importing artifact. Please try again.'),
+    submitErrorMessage: s__('MlModelRegistry|Nothing to submit. Please try again.'),
   },
   validFileMimetypes: [],
 };
@@ -88,7 +99,7 @@ export default {
       v-if="file"
       class="card upload-dropzone-card upload-dropzone-border gl-w-full gl-h-full align-items-center justify-content-center gl-p-3"
     >
-      <gl-loading-icon class="gl-p-5" size="sm" />
+      <gl-loading-icon v-if="loading" class="gl-p-5" size="sm" />
       <div data-testid="formatted-file-size">{{ formattedFileSize }}</div>
       <div data-testid="file-name">{{ file.name }}</div>
     </div>
