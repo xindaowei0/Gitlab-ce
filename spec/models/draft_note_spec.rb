@@ -63,4 +63,52 @@ RSpec.describe DraftNote, feature_category: :code_review_workflow do
       end
     end
   end
+
+  describe '#type' do
+    let(:draft_note) { build(:draft_note, merge_request: merge_request) }
+
+    context 'when note_type is present' do
+      before do
+        draft_note.note_type = 'DiffNote'
+      end
+
+      it 'returns the note_type' do
+        expect(draft_note.type).to eq('DiffNote')
+      end
+    end
+
+    context 'when note_type is not present' do
+      context 'when on_diff? is true' do
+        before do
+          allow(draft_note).to receive(:on_diff?).and_return(true)
+        end
+
+        it 'returns "DiffNote"' do
+          expect(draft_note.type).to eq('DiffNote')
+        end
+      end
+
+      context 'when on_diff? is false and discussion_id is present' do
+        before do
+          allow(draft_note).to receive(:on_diff?).and_return(false)
+          draft_note.discussion_id = 'some_id'
+        end
+
+        it 'returns "DiscussionNote"' do
+          expect(draft_note.type).to eq('DiscussionNote')
+        end
+      end
+
+      context 'when on_diff? is false and discussion_id is not present' do
+        before do
+          allow(draft_note).to receive(:on_diff?).and_return(false)
+          draft_note.discussion_id = nil
+        end
+
+        it 'returns "Note"' do
+          expect(draft_note.type).to eq('Note')
+        end
+      end
+    end
+  end
 end

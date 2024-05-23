@@ -2942,6 +2942,9 @@ msgstr ""
 msgid "Add CONTRIBUTING"
 msgstr ""
 
+msgid "Add Comment to Review"
+msgstr ""
+
 msgid "Add Kubernetes cluster"
 msgstr ""
 
@@ -2955,6 +2958,9 @@ msgid "Add New Site"
 msgstr ""
 
 msgid "Add README"
+msgstr ""
+
+msgid "Add Thread to Review"
 msgstr ""
 
 msgid "Add Wiki"
@@ -3204,6 +3210,9 @@ msgid "Add suggestion to batch"
 msgstr ""
 
 msgid "Add tag"
+msgstr ""
+
+msgid "Add thread now"
 msgstr ""
 
 msgid "Add time entry"
