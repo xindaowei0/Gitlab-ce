@@ -31,12 +31,14 @@ Requests to this endpoint are proxied to the
 
 Parameters:
 
-| Attribute      | Type    | Required | Description |
-|----------------|---------|----------|-------------|
-| `current_file` | hash    | yes      | Attributes of file for which code suggestions are being generated. See [File attributes](#file-attributes) for a list of strings this attribute accepts. |
-| `intent`       | string  | no       | The intent of the completion request. Options: `completion` or `generation`. |
-| `stream`       | boolean | no       | Whether to stream the response as smaller chunks as they are ready (if applicable). Default: `false`. |
-| `project_path` | string  | no       | The path of the project. |
+| Attribute          | Type    | Required | Description |
+|--------------------|---------|----------|-------------|
+| `current_file`     | hash    | yes      | Attributes of file for which code suggestions are being generated. See [File attributes](#file-attributes) for a list of strings this attribute accepts. |
+| `intent`           | string  | no       | The intent of the completion request. Options: `completion` or `generation`. |
+| `stream`           | boolean | no       | Whether to stream the response as smaller chunks as they are ready (if applicable). Default: `false`. |
+| `project_path`     | string  | no       | The path of the project. |
+| `context`          | array   | no       | Additional context to be used for code suggestions. See [Context attributes](#context-attributes) for a list of parameters this attribute accepts. |
+| `user_instruction` | string  | no       | A user's instructions for code suggestions. |
 
 ### File attributes
 
@@ -45,6 +47,14 @@ The `current_file` attribute accepts the following strings:
 - `file_name` - The name of the file. Required.
 - `content_above_cursor` - The content of the file above the current cursor position. Required.
 - `content_below_cursor` - The content of the file below the current cursor position. Optional.
+
+### Context attributes
+
+The `context` attribute accepts a list of elements with the following attributes:
+
+- `type` - The type of the context element. Options: `file` or `snippet`.
+- `name` - The name of the context element. A name of the file or a code snippet.
+- `content` - The content of the context element. The body of the file or a function.
 
 Example request:
 
