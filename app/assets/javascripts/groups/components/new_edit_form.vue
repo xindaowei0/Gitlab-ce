@@ -7,11 +7,16 @@ import VisibilityLevelRadioButtons from '~/visibility_level/components/visibilit
 import { GROUP_VISIBILITY_LEVEL_DESCRIPTIONS } from '~/visibility_level/constants';
 import { restrictedVisibilityLevelsMessage } from '~/visibility_level/utils';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { FORM_FIELD_NAME, FORM_FIELD_PATH, FORM_FIELD_VISIBILITY_LEVEL } from '../constants';
+import {
+  FORM_FIELD_NAME,
+  FORM_FIELD_PATH,
+  FORM_FIELD_ID,
+  FORM_FIELD_VISIBILITY_LEVEL,
+} from '../constants';
 import GroupPathField from './group_path_field.vue';
 
 export default {
-  name: 'NewGroupForm',
+  name: 'NewEditForm',
   components: {
     GlForm,
     GlFormFields,
@@ -27,7 +32,12 @@ export default {
     warningForUsingDotInName: s__(
       'Groups|Your group name must not contain a period if you intend to use SCIM integration, as it can lead to errors.',
     ),
+    warningForChangingUrl: s__('Groups|Changing group URL can have unintended side effects.'),
+    learnMore: __('Learn more'),
   },
+  changingGroupPathHelpPagePath: helpPagePath('user/group/manage', {
+    anchor: 'change-a-groups-path',
+  }),
   GROUP_VISIBILITY_LEVEL_DESCRIPTIONS,
   formId: 'organization-new-group-form',
   props: {
@@ -114,6 +124,20 @@ export default {
               : null,
           },
         },
+        ...(this.isEditing
+          ? {
+              [FORM_FIELD_ID]: {
+                label: s__('Groups|Group ID'),
+                groupAttrs: {
+                  class: 'gl-w-full',
+                },
+                inputAttrs: {
+                  class: 'gl-md-form-input-lg',
+                  disabled: true,
+                },
+              },
+            }
+          : {}),
         [FORM_FIELD_VISIBILITY_LEVEL]: {
           label: __('Visibility level'),
           labelDescription: {
@@ -131,6 +155,9 @@ export default {
           },
         },
       };
+    },
+    isEditing() {
+      return this.initialFormValues[FORM_FIELD_ID];
     },
   },
   watch: {
@@ -183,6 +210,20 @@ export default {
           @blur="blur"
           @loading-change="onPathLoading"
         />
+      </template>
+      <template v-if="isEditing" #after(path)>
+        <gl-alert
+          class="gl-mb-5"
+          :dismissible="false"
+          variant="warning"
+          data-testid="changing-url-alert"
+        >
+          {{ $options.i18n.warningForChangingUrl }}
+          <gl-link :href="$options.changingGroupPathHelpPagePath">{{
+            $options.i18n.learnMore
+          }}</gl-link
+          >.
+        </gl-alert>
       </template>
       <template #input(visibilityLevel)="{ value, input }">
         <visibility-level-radio-buttons
