@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :aggregate_failures, feature_category: :user_profile do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :system_access do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
