@@ -214,14 +214,14 @@ export const createModelResponses = {
 export const destroyModelResponses = {
   success: {
     data: {
-      mlModelDelete: {
+      mlModelDestroy: {
         errors: [],
       },
     },
   },
   failure: {
     data: {
-      mlModelDelete: {
+      mlModelDestroy: {
         errors: ['Model not found'],
       },
     },
