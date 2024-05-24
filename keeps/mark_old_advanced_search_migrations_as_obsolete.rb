@@ -155,12 +155,21 @@ module Keeps
     end
 
     def add_obsolete_to_migration_spec(version, file)
-      content = "it_behaves_like 'a deprecated Advanced Search migration', #{version}"
-
       source = RuboCop::ProcessedSource.new(File.read(file), RuboCop::ConfigStore.new.for_file('.').target_ruby_version)
+
+      describe_block = source.ast.each_node(:block).first
+      describe_node = source.ast.each_node(:send).find { |node| node.children[1] == :describe }
+      klass_name = describe_node.children[2].source
+
+      content = <<~RUBY.strip
+        RSpec.describe #{klass_name}, feature_category: :global_search do
+          it_behaves_like 'a deprecated Advanced Search migration', #{version}
+        end
+      RUBY
+
       rewriter = Parser::Source::TreeRewriter.new(source.buffer)
-      describe_block = source.ast.each_node(:block).first.each_node(:begin).first
       rewriter.replace(describe_block.loc.expression, content)
+
       process = rewriter.process.lstrip.gsub(/\n{3,}/, "\n\n")
 
       File.write(file, process)
