@@ -81,36 +81,19 @@ module Tooling
 
       def check_removed_metric_fields!
         modified_config_files.each do |filename|
-          affected = false
-          removed_url = false
-          removed_milestone = false
+          metric_removed = false
+          url_added = false
+          milestone_added = false
           helper.changed_lines(filename).each do |mod_line, _i|
-            affected =  true if mod_line == '+status: removed'
-            removed_url = true if /^\+removed_by_url:\s?\w+/.match?(mod_line)
-            removed_milestone = true if /^\+milestone_removed:\s?\w+/.match?(mod_line)
+            metric_removed = true if mod_line == '+status: removed'
+            url_added = true if /^\+removed_by_url:\s.+/.match?(mod_line)
+            milestone_added = true if /^\+milestone_removed:\s.+/.match?(mod_line)
           end
 
-          next unless affected
+          next unless metric_removed
+          next if url_added && milestone_added
 
-          milestone = helper.mr_milestone || '[PLEASE SET MILESTONE]'
-          comment_text = helper.mr_milestone ? nil : "Please set the `milestone_removed` value manually"
-
-          replacement = "status: removed\n"
-          if !removed_url && !removed_milestone
-            replacement += "removed_by_url: #{helper.mr_web_url}\nmilestone_removed: #{milestone}"
-          elsif !removed_url
-            replacement += "removed_by_url: #{helper.mr_web_url}"
-            comment_text = nil
-          elsif !removed_milestone
-            replacement += "milestone_removed: #{milestone}"
-          end
-
-          add_suggestion(
-            filename: filename,
-            regex: STATUS_REMOVED_REGEX,
-            replacement: replacement,
-            comment_text: comment_text
-          )
+          comment_removed_metric(filename, url_added, milestone_added)
         end
       end
 
@@ -119,6 +102,29 @@ module Tooling
       end
 
       private
+
+      def comment_removed_metric(filename, url_added, milestone_added)
+        mr_has_milestone = !helper.mr_milestone.nil?
+        milestone = mr_has_milestone ? helper.mr_milestone['title'] : '[PLEASE SET MILESTONE]'
+        comment_text = mr_has_milestone ? nil : "Please set the `milestone_removed` value manually"
+
+        replacement = "status: removed\n"
+        if !url_added && !milestone_added
+          replacement += "removed_by_url: #{helper.mr_web_url}\nmilestone_removed: '#{milestone}'"
+        elsif !url_added
+          replacement += "removed_by_url: #{helper.mr_web_url}"
+          comment_text = nil
+        elsif !milestone_added
+          replacement += "milestone_removed: '#{milestone}'"
+        end
+
+        add_suggestion(
+          filename: filename,
+          regex: STATUS_REMOVED_REGEX,
+          replacement: replacement,
+          comment_text: comment_text
+        )
+      end
 
       def convert_to_table(items)
         message = "Scope | Affected files |\n"
