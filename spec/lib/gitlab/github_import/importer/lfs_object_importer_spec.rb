@@ -8,7 +8,8 @@ RSpec.describe Gitlab::GithubImport::Importer::LfsObjectImporter do
     {
       oid: 'oid',
       size: 1,
-      link: 'http://www.gitlab.com/lfs_objects/oid'
+      link: 'http://www.gitlab.com/lfs_objects/oid',
+      headers: { 'Authorization' => 'RemoteAuth 12345' }
     }
   end
 
