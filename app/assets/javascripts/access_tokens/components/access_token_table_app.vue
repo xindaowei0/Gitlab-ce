@@ -6,6 +6,7 @@ import { __, sprintf } from '~/locale';
 import DomElementListener from '~/vue_shared/components/dom_element_listener.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import UserDate from '~/vue_shared/components/user_date.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { EVENT_SUCCESS, FIELDS, FORM_SELECTOR, INITIAL_PAGE, PAGE_SIZE } from './constants';
 
 export default {
@@ -26,6 +27,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagsMixin()],
   lastUsedHelpLink: helpPagePath('/user/profile/personal_access_tokens.md', {
     anchor: 'view-the-last-time-a-token-was-used',
   }),
@@ -69,7 +71,9 @@ export default {
       if (!this.showRole) {
         ignoredFields.push('role');
       }
-
+      if (!this.glFeatures.advancedTokenScopes) {
+        ignoredFields.push('advancedScopes');
+      }
       return FIELDS.filter(({ key }) => !ignoredFields.includes(key));
     },
     showPagination() {

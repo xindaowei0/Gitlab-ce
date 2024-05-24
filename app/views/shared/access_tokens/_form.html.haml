@@ -41,6 +41,14 @@
       = link_to _("Learn more."), help_path, target: '_blank', rel: 'noopener noreferrer'
     = render 'shared/tokens/scopes_form', prefix: prefix, description_prefix: description_prefix, token: token, scopes: scopes, f: f
 
+  - if Feature.enabled?(:advanced_token_scopes, current_user)
+    - unless resource
+      .form-group
+        = f.label :name, _('Advanced scopes'), class: 'label-bold'
+        = f.text_area :advanced_scopes, class: 'form-control gl-form-input gl-form-input-xl', required: false, :'aria-describedby' => 'access_token_help_text'
+        %span.form-text.text-muted#access_token_help_text= _("Set advanced scopes for the access token")
+
+
   .gl-mt-3
     = f.submit s_('AccessTokens|Create %{type}') % { type: type }, data: { testid: 'create-token-button' }, pajamas_button: true
     = render Pajamas::ButtonComponent.new(button_options: { type: 'reset', class: 'gl-ml-2 js-toggle-button' }) do

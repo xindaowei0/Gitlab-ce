@@ -22,6 +22,11 @@ export const FIELDS = [
     sortable: true,
   },
   {
+    key: 'advancedScopes',
+    label: s__('AccessTokens|Advanced scopes'),
+    tdClass: 'gl-py-3!',
+  },
+  {
     key: 'createdAt',
     label: s__('AccessTokens|Created'),
     sortable: true,
