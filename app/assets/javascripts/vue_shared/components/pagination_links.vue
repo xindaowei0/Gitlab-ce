@@ -23,6 +23,33 @@ export default {
       required: true,
     },
   },
+  computed: {
+    glPaginationProps() {
+      const baseProps = {
+        ...this.$attrs,
+        value: this.pageInfo.page,
+        prevText: this.$options.prevText,
+        nextText: this.$options.nextText,
+        labelFirstPage: this.$options.labelFirstPage,
+        labelPrevPage: this.$options.labelPrevPage,
+        labelNextPage: this.$options.labelNextPage,
+        labelLastPage: this.$options.labelLastPage,
+      };
+
+      if (this.pageInfo.total) {
+        return {
+          ...baseProps,
+          totalItems: this.pageInfo.total,
+        };
+      }
+
+      return {
+        ...baseProps,
+        nextPage: this.pageInfo.nextPage,
+        prevPage: this.pageInfo.previousPage,
+      };
+    },
+  },
   prevText: PREV,
   nextText: NEXT,
   labelFirstPage: LABEL_FIRST_PAGE,
@@ -33,17 +60,5 @@ export default {
 </script>
 
 <template>
-  <gl-pagination
-    v-bind="$attrs"
-    :value="pageInfo.page"
-    :per-page="pageInfo.perPage"
-    :total-items="pageInfo.total"
-    :prev-text="$options.prevText"
-    :next-text="$options.nextText"
-    :label-first-page="$options.labelFirstPage"
-    :label-prev-page="$options.labelPrevPage"
-    :label-next-page="$options.labelNextPage"
-    :label-last-page="$options.labelLastPage"
-    @input="change"
-  />
+  <gl-pagination v-bind="glPaginationProps" @input="change" />
 </template>
