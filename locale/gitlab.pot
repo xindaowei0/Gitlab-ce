@@ -9593,6 +9593,9 @@ msgstr ""
 msgid "BulkImport|History"
 msgstr ""
 
+msgid "BulkImport|Import completed"
+msgstr ""
+
 msgid "BulkImport|Import failed. '%{path}' already exists. Change the destination and try again."
 msgstr ""
 
@@ -9609,6 +9612,9 @@ msgid "BulkImport|Import groups by direct transfer"
 msgstr ""
 
 msgid "BulkImport|Import is finished. Pick another name for re-import"
+msgstr ""
+
+msgid "BulkImport|Import of %{source_group} from %{hostname}"
 msgstr ""
 
 msgid "BulkImport|Import with projects"
@@ -9707,6 +9713,9 @@ msgstr ""
 msgid "BulkImport|Template / File-based import / Direct transfer"
 msgstr ""
 
+msgid "BulkImport|The import of %{strong_open}%{source_group}%{strong_close} from %{strong_open}%{hostname}%{strong_close} to %{strong_color_open}%{destination_group}%{strong_color_close} is complete. You can view the results of the import."
+msgstr ""
+
 msgid "BulkImport|This %{importable} was imported from another instance."
 msgstr ""
 
@@ -9714,6 +9723,9 @@ msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{ve
 msgstr ""
 
 msgid "BulkImport|Update of import statuses with realtime changes failed"
+msgstr ""
+
+msgid "BulkImport|View import results"
 msgstr ""
 
 msgid "BulkImport|Your imported groups and projects will appear here."
@@ -39310,6 +39322,9 @@ msgstr ""
 msgid "ProductAnalytics|All Sessions Compared"
 msgstr ""
 
+msgid "ProductAnalytics|An analytics provider has been successfully created, but it has not received any events yet. To continue with the setup, instrument your application and start sending events."
+msgstr ""
+
 msgid "ProductAnalytics|An error occurred while fetching data. Refresh the page to try again."
 msgstr ""
 
@@ -39359,6 +39374,9 @@ msgid "ProductAnalytics|Connect your own provider"
 msgstr ""
 
 msgid "ProductAnalytics|Contact our sales team"
+msgstr ""
+
+msgid "ProductAnalytics|Continue set up"
 msgstr ""
 
 msgid "ProductAnalytics|Creating your product analytics instance..."
@@ -39551,6 +39569,9 @@ msgid "ProductAnalytics|The receiver of tracking events"
 msgstr ""
 
 msgid "ProductAnalytics|The sender of tracking events"
+msgstr ""
+
+msgid "ProductAnalytics|The system is creating your analytics provider. In the meantime, you can instrument your application."
 msgstr ""
 
 msgid "ProductAnalytics|Then, return to this page and continue with the setup."
@@ -40390,7 +40411,37 @@ msgstr ""
 msgid "ProjectMaintenance| To ensure that a full backup is available in case changes need to be restored, you should make an %{docs_link_start}export of the project%{docs_link_end}."
 msgstr ""
 
+msgid "ProjectMaintenance|Blob IDs to remove"
+msgstr ""
+
+msgid "ProjectMaintenance|Cancel"
+msgstr ""
+
+msgid "ProjectMaintenance|Enter a list of object IDs to be removed to reduce repository size."
+msgstr ""
+
+msgid "ProjectMaintenance|Enter multiple entries on separate lines."
+msgstr ""
+
+msgid "ProjectMaintenance|Housekeeping will need to be triggered manually afterwards to remove old versions of the file."
+msgstr ""
+
+msgid "ProjectMaintenance|How do I get a list of object IDs?"
+msgstr ""
+
 msgid "ProjectMaintenance|Manage repository storage and cleanup."
+msgstr ""
+
+msgid "ProjectMaintenance|Provide a list of blob object IDs to be removed."
+msgstr ""
+
+msgid "ProjectMaintenance|Remove blobs"
+msgstr ""
+
+msgid "ProjectMaintenance|Removing blobs by ID cannot be undone. Are you sure you want to continue?"
+msgstr ""
+
+msgid "ProjectMaintenance|Yes, remove blobs"
 msgstr ""
 
 msgid "ProjectOverview|Create new fork"
@@ -51594,6 +51645,9 @@ msgstr ""
 msgid "Target branch: %{target_branch}"
 msgstr ""
 
+msgid "Target branches"
+msgstr ""
+
 msgid "Target project"
 msgstr ""
 
@@ -56461,7 +56515,7 @@ msgstr ""
 msgid "User cap cannot be enabled. The group or one of its subgroups or projects is shared externally."
 msgstr ""
 
-msgid "User caps is enabled for this group, visit the %{pending_members_link_start}pending members%{pending_members_link_end} page to manage them."
+msgid "User caps is enabled for this group. You can manage members on the %{pending_members_link_start}pending members%{pending_members_link_end} page."
 msgstr ""
 
 msgid "User created at"
@@ -59897,7 +59951,10 @@ msgstr ""
 msgid "You cannot access the raw file. Please wait a minute."
 msgstr ""
 
-msgid "You cannot add any more epics. This epic already has maximum number of child epics."
+msgid "You cannot add any more epics. This epic already has maximum number of child issues & epics."
+msgstr ""
+
+msgid "You cannot add any more issues. This epic already has maximum number of child issues & epics."
 msgstr ""
 
 msgid "You cannot approve your own deployment. This configuration can be adjusted in the protected environment settings."
@@ -61080,6 +61137,9 @@ msgid "cannot be enabled until a valid credit card is on file"
 msgstr ""
 
 msgid "cannot be enabled until identity verification is completed"
+msgstr ""
+
+msgid "cannot be linked to the epic. This epic already has maximum number of child issues & epics."
 msgstr ""
 
 msgid "cannot be used because it belongs to a compromised private key. Stop using this key and generate a new one."
