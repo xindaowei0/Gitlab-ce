@@ -18,8 +18,6 @@ export const mismatchAllowList = [
   '.shadow-sm',
   '.shadow-md',
   '.shadow-lg',
-  '.shadow-x0-y2-b4-s0',
-  '.shadow-x0-y0-b3-s1-blue-500',
   // Difference between tailwind and gitlab ui: border-width: 0 vs border: 0
   '.sr-only',
   // tailwind uses --tw-rotate and --tw-translate custom properties
@@ -151,14 +149,14 @@ export function getColorTokens(tokens) {
  * from our gray scale
  */
 const { text, ...lightModeTokensRaw } = JSON.parse(
-  fs.readFileSync(path.join(GITLAB_UI_DIR, 'src/tokens/build/json/tokens.json'), 'utf-8'),
+  fs.readFileSync(path.join(GITLAB_UI_DIR, 'dist/tokens/json/tokens.json'), 'utf-8'),
 );
 const lightModeHexToToken = Object.fromEntries(getColorTokens(lightModeTokensRaw));
 
 export const darkModeTokenToHex = Object.fromEntries(
   getColorTokens(
     JSON.parse(
-      fs.readFileSync(path.join(GITLAB_UI_DIR, 'src/tokens/build/json/tokens.dark.json'), 'utf-8'),
+      fs.readFileSync(path.join(GITLAB_UI_DIR, 'dist/tokens/json/tokens.dark.json'), 'utf-8'),
     ),
   ).map(([color, key]) => [key.startsWith('text-') ? `gl-${key}` : key, color]),
 );

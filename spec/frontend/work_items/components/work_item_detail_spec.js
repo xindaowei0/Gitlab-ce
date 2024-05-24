@@ -19,10 +19,9 @@ import WorkItemRelationships from '~/work_items/components/work_item_relationshi
 import WorkItemNotes from '~/work_items/components/work_item_notes.vue';
 import WorkItemDetailModal from '~/work_items/components/work_item_detail_modal.vue';
 import WorkItemStickyHeader from '~/work_items/components/work_item_sticky_header.vue';
-import WorkItemTitle from '~/work_items/components/work_item_title.vue';
+import WorkItemTitleWithEdit from '~/work_items/components/work_item_title_with_edit.vue';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import WorkItemTodos from '~/work_items/components/work_item_todos.vue';
-import DesignWidget from '~/work_items/components/design_management/design_management_widget.vue';
 import { i18n } from '~/work_items/constants';
 import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
@@ -66,7 +65,7 @@ describe('WorkItemDetail component', () => {
     .mockResolvedValue(workItemQueryResponseWithNoPermissions);
   const groupSuccessHandler = jest.fn().mockResolvedValue(groupWorkItemQueryResponse);
   const showModalHandler = jest.fn();
-  const { id } = workItemQueryResponse.data.workspace.workItem;
+  const { id } = workItemQueryResponse.data.workspace.workItems.nodes[0];
   const workItemUpdatedSubscriptionHandler = jest
     .fn()
     .mockResolvedValue({ data: { workItemUpdated: null } });
@@ -75,7 +74,7 @@ describe('WorkItemDetail component', () => {
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findWorkItemLoading = () => wrapper.findComponent(WorkItemLoading);
   const findWorkItemActions = () => wrapper.findComponent(WorkItemActions);
-  const findWorkItemTitle = () => wrapper.findComponent(WorkItemTitle);
+  const findWorkItemTitle = () => wrapper.findComponent(WorkItemTitleWithEdit);
   const findCreatedUpdated = () => wrapper.findComponent(WorkItemCreatedUpdated);
   const findWorkItemDescription = () => wrapper.findComponent(WorkItemDescription);
   const findWorkItemAttributesWrapper = () => wrapper.findComponent(WorkItemAttributesWrapper);
@@ -92,12 +91,10 @@ describe('WorkItemDetail component', () => {
   const findWorkItemTwoColumnViewContainer = () => wrapper.findByTestId('work-item-overview');
   const findRightSidebar = () => wrapper.findByTestId('work-item-overview-right-sidebar');
   const findEditButton = () => wrapper.findByTestId('work-item-edit-form-button');
-  const findWorkItemDesigns = () => wrapper.findComponent(DesignWidget);
 
   const createComponent = ({
     isGroup = false,
     isModal = false,
-    isDrawer = false,
     updateInProgress = false,
     workItemIid = '1',
     handler = successHandler,
@@ -105,6 +102,7 @@ describe('WorkItemDetail component', () => {
     error = undefined,
     workItemsMvc2Enabled = false,
     workItemsBeta = false,
+    linkedWorkItemsEnabled = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -117,7 +115,6 @@ describe('WorkItemDetail component', () => {
       propsData: {
         isModal,
         workItemIid,
-        isDrawer,
       },
       data() {
         return {
@@ -128,6 +125,7 @@ describe('WorkItemDetail component', () => {
       provide: {
         glFeatures: {
           workItemsMvc2: workItemsMvc2Enabled,
+          linkedWorkItems: linkedWorkItemsEnabled,
           workItemsBeta,
         },
         hasIssueWeightsFeature: true,
@@ -247,7 +245,7 @@ describe('WorkItemDetail component', () => {
     const mutationHandler = jest.fn().mockResolvedValue({
       data: {
         workItemUpdate: {
-          workItem: confidentialWorkItem.data.workspace.workItem,
+          workItem: confidentialWorkItem.data.workspace.workItems.nodes[0],
           errors: [],
         },
       },
@@ -518,13 +516,8 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('relationship widget', () => {
-    it('does not render when no linkedItems present', async () => {
-      const mockEmptyLinkedItems = workItemByIidResponseFactory({
-        linkedItems: [],
-      });
-      const handler = jest.fn().mockResolvedValue(mockEmptyLinkedItems);
-
-      createComponent({ handler });
+    it('does not render linked items by default', async () => {
+      createComponent();
       await waitForPromises();
 
       expect(findWorkItemRelationships().exists()).toBe(false);
@@ -537,7 +530,7 @@ describe('WorkItemDetail component', () => {
       const handler = jest.fn().mockResolvedValue(mockWorkItemLinkedItem);
 
       it('renders relationship widget when work item has linked items', async () => {
-        createComponent({ handler });
+        createComponent({ handler, linkedWorkItemsEnabled: true });
         await waitForPromises();
 
         expect(findWorkItemRelationships().exists()).toBe(true);
@@ -546,6 +539,7 @@ describe('WorkItemDetail component', () => {
       it('opens the modal with the linked item when `showModal` is emitted', async () => {
         createComponent({
           handler,
+          linkedWorkItemsEnabled: true,
           workItemsMvc2Enabled: true,
         });
         await waitForPromises();
@@ -570,6 +564,7 @@ describe('WorkItemDetail component', () => {
             isModal: true,
             handler,
             workItemsMvc2Enabled: true,
+            linkedWorkItemsEnabled: true,
           });
 
           await waitForPromises();
@@ -601,7 +596,7 @@ describe('WorkItemDetail component', () => {
       createComponent();
       await waitForPromises();
 
-      const { confidential } = workItemQueryResponse.data.workspace.workItem;
+      const { confidential } = workItemQueryResponse.data.workspace.workItems.nodes[0];
 
       expect(findNotesWidget().exists()).toBe(true);
       expect(findNotesWidget().props('isWorkItemConfidential')).toBe(confidential);
@@ -653,22 +648,6 @@ describe('WorkItemDetail component', () => {
     });
   });
 
-  describe('design widget', () => {
-    it('renders if work item has design widget', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemDesigns().exists()).toBe(true);
-    });
-
-    it('does not render if within a drawer', async () => {
-      createComponent({ isDrawer: true });
-      await waitForPromises();
-
-      expect(findWorkItemDesigns().exists()).toBe(false);
-    });
-  });
-
   describe('work item attributes wrapper', () => {
     beforeEach(async () => {
       createComponent();
@@ -691,7 +670,7 @@ describe('WorkItemDetail component', () => {
 
   describe('work item two column view', () => {
     beforeEach(async () => {
-      createComponent();
+      createComponent({ workItemsBeta: true });
       await waitForPromises();
     });
 
@@ -708,24 +687,10 @@ describe('WorkItemDetail component', () => {
     });
   });
 
-  describe('work item sticky header', () => {
-    beforeEach(async () => {
-      createComponent();
-      await waitForPromises();
-    });
-
-    it('enables the edit mode when event `toggleEditMode` is emitted', async () => {
-      findStickyHeader().vm.$emit('toggleEditMode');
-      await nextTick();
-
-      expect(findWorkItemDescription().props('editMode')).toBe(true);
-    });
-  });
-
   describe('edit button for work item title and description', () => {
     describe('with permissions to update', () => {
       beforeEach(async () => {
-        createComponent();
+        createComponent({ workItemsBeta: true });
         await waitForPromises();
       });
 
@@ -753,6 +718,7 @@ describe('WorkItemDetail component', () => {
         });
 
         it('work item description component shows in edit mode', () => {
+          expect(findWorkItemDescription().props('disableInlineEditing')).toBe(true);
           expect(findWorkItemDescription().props('editMode')).toBe(true);
         });
       });

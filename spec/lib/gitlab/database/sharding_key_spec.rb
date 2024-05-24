@@ -11,7 +11,6 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     [
       'compliance_framework_security_policies', # has a desired sharding key instead
       'merge_request_diff_commits_b5377a7a34', # has a desired sharding key instead
-      'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'ml_model_metadata', # has a desired sharding key instead.
       'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
       'p_ci_stages', # https://gitlab.com/gitlab-org/gitlab/-/issues/448630
@@ -44,7 +43,8 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'sprints.group_id',
       'subscription_add_on_purchases.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444338
       'temp_notes_backup.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/443667'
-      *['todos.project_id', 'todos.group_id']
+      *['todos.project_id', 'todos.group_id'],
+      *['vulnerability_exports.project_id', 'vulnerability_exports.group_id']
     ]
   end
 
@@ -71,6 +71,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'ci_job_artifacts.project_id',
       'ci_namespace_monthly_usages.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/321400
       'ci_builds_metadata.project_id',
+      'geo_repository_deleted_events.project_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439935
       'ldap_group_links.group_id',
       'namespace_descendants.namespace_id',
       'p_batched_git_ref_updates_deletions.project_id',
@@ -81,9 +82,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'value_stream_dashboard_counts.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/439555
       'zoekt_indices.namespace_id',
       'zoekt_repositories.project_identifier',
-      'zoekt_tasks.project_identifier',
-      'project_audit_events.project_id',
-      'group_audit_events.group_id'
+      'zoekt_tasks.project_identifier'
     ]
   end
 

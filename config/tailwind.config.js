@@ -1,7 +1,6 @@
 const path = require('path');
 const plugin = require('tailwindcss/plugin');
 const tailwindDefaults = require('@gitlab/ui/tailwind.defaults');
-const { range, round } = require('lodash');
 
 // Try loading the tailwind css_in_js, in case they exist
 let utilities = {};
@@ -31,14 +30,8 @@ function gitLabUIUtilities({ addUtilities }) {
         'var(--default-mono-font, "GitLab Mono"), "JetBrains Mono", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Ubuntu Mono", "Courier New", "andale mono", "lucida console", monospace',
       'font-variant-ligatures': 'none',
     },
-    '.break-anywhere': {
-      'overflow-wrap': 'anywhere',
-      'word-break': 'normal',
-    },
   });
 }
-
-const widthPercentageScales = [8, 10, 20];
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -69,6 +62,13 @@ module.exports = {
      */
     lineClamp: false,
     /*
+    Our opacity scale is 0 to 10, tailwind is 0, 100
+    So:
+    opacity-5 => opacity-50
+    opacity-10 => opacity-100
+     */
+    opacity: false,
+    /*
     outline-none in tailwind is 2px solid transparent, we have outline: none
 
     I assume that tailwind has it's reasons, and we probably could enable it
@@ -93,46 +93,8 @@ module.exports = {
       regular:
         'var(--default-regular-font, "GitLab Sans"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
     },
-    // TODO: Backport to GitLab UI
-    opacity: {
-      0: '0',
-      1: '.1',
-      2: '.2',
-      3: '.3',
-      4: '.4',
-      5: '.5',
-      6: '.6',
-      7: '.7',
-      8: '.8',
-      9: '.9',
-      10: '1',
-    },
-    // TODO: Backport to GitLab UI
-    zIndex: {
-      0: '0',
-      1: '1',
-      2: '2',
-      3: '3',
-      200: '200',
-      9999: '9999',
-    },
-    // TODO: Backport to GitLab UI.
-    lineHeight: {
-      reset: 'inherit',
-    },
-    transitionDuration: {
-      DEFAULT: '200ms',
-      slow: '400ms',
-      medium: '200ms',
-      fast: '100ms',
-    },
     // These extends probably should be moved to GitLab UI:
     extend: {
-      // TODO: Backport to GitLab UI. This should be part of the default colors config.
-      colors: {
-        current: 'currentColor',
-        inherit: 'inherit',
-      },
       borderWidth: {
         // We have a border-1 class, while tailwind was missing it
         1: '1px',
@@ -148,51 +110,6 @@ module.exports = {
         sm: '0 1px 2px var(--t-gray-a-08, #1f1e2414)',
         md: '0 2px 8px var(--t-gray-a-16, #1f1e2429), 0 0 2px var(--t-gray-a-16, #1f1e2429)',
         lg: '0 4px 12px var(--t-gray-a-16, #1f1e2429), 0 0 4px var(--t-gray-a-16, #1f1e2429)',
-
-        // TODO: backport these inset box shadows to GitLab UI
-        'inner-1-gray-100': 'inset 0 0 0 1px var(--gray-100, #dcdcde)',
-        'inner-b-1-gray-100': 'inset 0 -1px 0 0 var(--gray-100, #dcdcde)',
-        'inner-1-gray-200': 'inset 0 0 0 1px var(--gray-200, #bfbfc3)',
-        'inner-l-4-gray-100': 'inset 4px 0 0 0 var(--gray-100, #dcdcde)',
-        'inner-1-red-400': 'inset 0 0 0 1px var(--red-400, #ec5941)',
-        'inner-1-gray-400': 'inset 0 0 0 1px var(--gray-400, #89888d)',
-        'inner-2-blue-400': 'inset 0 0 0 2px var(--blue-400, #428fdc)',
-        'inner-1-blue-500': 'inset 0 0 0 1px var(--blue-500, #1f75cb)',
-        'inner-1-red-500': 'inset 0 0 0 1px var(--red-500, #dd2b0e)',
-        'inner-l-3-red-600': 'inset 3px 0 0 0 var(--red-600, #c91c00)',
-        'inner-b-2-theme-accent':
-          'inset 0 -2px 0 0 var(--gl-theme-accent, var(--theme-indigo-500, #6666c4))',
-        'x0-y2-b4-s0': '0 2px 4px 0 #0000001a',
-        'x0-y0-b3-s1-blue-500': 'inset 0 0 3px 1px var(--blue-500, #1f75cb)',
-      },
-      // TODO: backport these width percentage classes to GitLab UI
-      width: widthPercentageScales.reduce((accumulator1, denominator) => {
-        return {
-          ...accumulator1,
-          ...range(1, denominator).reduce((accumulator2, numerator) => {
-            const width = (numerator / denominator) * 100;
-
-            return {
-              ...accumulator2,
-              [`${numerator}/${denominator}`]: `${round(width, 6)}%`,
-            };
-          }, {}),
-        };
-      }, {}),
-      maxWidth: {
-        screen: '100vw',
-        limited: '1006px',
-        '1/2': '50%',
-      },
-      transitionProperty: {
-        stroke: 'stroke',
-        'stroke-opacity': 'stroke-opacity',
-      },
-      transitionTimingFunction: {
-        DEFAULT: 'ease',
-      },
-      gridTemplateRows: {
-        auto: 'auto',
       },
     },
   },

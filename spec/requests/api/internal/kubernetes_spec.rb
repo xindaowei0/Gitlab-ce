@@ -79,7 +79,7 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
       let!(:agent_token) { create(:cluster_agent_token) }
 
       it 'returns no_content for valid events' do
-        counters = { k8s_api_proxy_request: 5 }
+        counters = { gitops_sync: 10, k8s_api_proxy_request: 5 }
         unique_counters = { k8s_api_proxy_requests_unique_users_via_ci_access: [10] }
 
         send_request(params: { counters: counters, unique_counters: unique_counters })
@@ -88,7 +88,7 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
       end
 
       it 'returns no_content for counts of zero' do
-        counters = { k8s_api_proxy_request: 0 }
+        counters = { gitops_sync: 0, k8s_api_proxy_request: 0 }
         unique_counters = { k8s_api_proxy_requests_unique_users_via_ci_access: [] }
 
         send_request(params: { counters: counters, unique_counters: unique_counters })
@@ -97,7 +97,7 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
       end
 
       it 'returns 400 for non counter number' do
-        counters = { k8s_api_proxy_request: 'string' }
+        counters = { gitops_sync: 'string', k8s_api_proxy_request: 0 }
 
         send_request(params: { counters: counters })
 
@@ -115,6 +115,7 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
       it 'tracks events and unique events', :aggregate_failures do
         request_count = 2
         counters = {
+          gitops_sync: 10,
           k8s_api_proxy_request: 5,
           flux_git_push_notifications_total: 42,
           k8s_api_proxy_requests_via_ci_access: 43,
@@ -123,57 +124,57 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
         }
         users = create_list(:user, 3)
         user_ids = users.map(&:id) << users[0].id
-        unique_counters = {
+        unique_value_counters = {
           k8s_api_proxy_requests_unique_agents_via_ci_access: user_ids,
           k8s_api_proxy_requests_unique_agents_via_user_access: user_ids,
           k8s_api_proxy_requests_unique_agents_via_pat_access: user_ids,
-          flux_git_push_notified_unique_projects: user_ids,
+          flux_git_push_notified_unique_projects: user_ids
+        }
+        unique_user_counters = {
           k8s_api_proxy_requests_unique_users_via_ci_access: user_ids,
           k8s_api_proxy_requests_unique_users_via_user_access: user_ids,
           k8s_api_proxy_requests_unique_users_via_pat_access: user_ids
         }
+        expected_counters = {
+          kubernetes_agent_gitops_sync: request_count * counters[:gitops_sync],
+          kubernetes_agent_k8s_api_proxy_request: request_count * counters[:k8s_api_proxy_request],
+          kubernetes_agent_flux_git_push_notifications_total: request_count * counters[:flux_git_push_notifications_total],
+          kubernetes_agent_k8s_api_proxy_requests_via_ci_access: request_count * counters[:k8s_api_proxy_requests_via_ci_access],
+          kubernetes_agent_k8s_api_proxy_requests_via_user_access: request_count * counters[:k8s_api_proxy_requests_via_user_access],
+          kubernetes_agent_k8s_api_proxy_requests_via_pat_access: request_count * counters[:k8s_api_proxy_requests_via_pat_access]
+        }
 
-        internal_events = %w[
-          k8s_api_proxy_requests_unique_users_via_ci_access
-          k8s_api_proxy_requests_unique_users_via_user_access
-          k8s_api_proxy_requests_unique_users_via_pat_access
-        ]
+        request_count.times do
+          send_request(
+            params: {
+              counters: counters,
+              unique_counters: { **unique_value_counters, **unique_user_counters }
+            }
+          )
+        end
 
-        unique_user_metrics = %w[
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_ci_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_ci_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_user_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_user_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_pat_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_pat_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_user_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_user_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_ci_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_ci_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_pat_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_pat_access_monthly
-          redis_hll_counters.kubernetes_agent.flux_git_push_notified_unique_projects_weekly
-          redis_hll_counters.kubernetes_agent.flux_git_push_notified_unique_projects_monthly
-        ]
+        expect(Gitlab::UsageDataCounters::KubernetesAgentCounter.totals).to eq(expected_counters)
 
-        expect do
-          request_count.times do
-            send_request(params: { counters: counters, unique_counters: unique_counters })
-          end
-        end.to trigger_internal_events(internal_events).with(user: users[0], category: 'InternalEventTracking').exactly(4).times
-          .and trigger_internal_events(internal_events).with(user: users[1], category: 'InternalEventTracking').twice
-          .and trigger_internal_events(internal_events).with(user: users[2], category: 'InternalEventTracking').twice
-          .and increment_usage_metrics(unique_user_metrics).by(user_ids.uniq.count)
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_request')
-            .by(request_count * counters[:k8s_api_proxy_request])
-          .and increment_usage_metrics('counts.kubernetes_agent_flux_git_push_notifications_total')
-            .by(request_count * counters[:flux_git_push_notifications_total])
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_requests_via_ci_access')
-            .by(request_count * counters[:k8s_api_proxy_requests_via_ci_access])
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_requests_via_user_access')
-            .by(request_count * counters[:k8s_api_proxy_requests_via_user_access])
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_requests_via_pat_access')
-            .by(request_count * counters[:k8s_api_proxy_requests_via_pat_access])
+        unique_value_counters.each do |c, xs|
+          expect(
+            Gitlab::UsageDataCounters::HLLRedisCounter
+              .unique_events(
+                event_names: c.to_s,
+                start_date: Date.current, end_date: Date.current + 10
+              )
+          ).to eq(xs.uniq.count)
+        end
+
+        unique_user_counters.each do |c, xs|
+          expect(
+            Gitlab::UsageDataCounters::HLLRedisCounter
+              .unique_events(
+                event_names: c.to_s,
+                start_date: Date.current, end_date: Date.current + 10,
+                property_name: :user
+              )
+          ).to eq(xs.uniq.count)
+        end
       end
     end
   end

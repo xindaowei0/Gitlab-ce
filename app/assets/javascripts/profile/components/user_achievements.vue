@@ -5,7 +5,6 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { s__ } from '~/locale';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import { joinPaths } from '~/lib/utils/url_utility';
 import getUserAchievements from './graphql/get_user_achievements.query.graphql';
 
 export const MAX_VISIBLE_ACHIEVEMENTS = 7;
@@ -54,7 +53,7 @@ export default {
             description,
             namespace: namespace && {
               fullPath: namespace.fullPath,
-              webUrl: joinPaths(this.rootUrl, namespace.achievementsPath),
+              webUrl: this.rootUrl + namespace.fullPath,
             },
             count,
           };
@@ -88,7 +87,7 @@ export default {
     <div
       v-for="userAchievement in userAchievements"
       :key="userAchievement.id"
-      class="gl-mr-2 gl-display-inline-block gl-align-top gl-text-center"
+      class="gl-mr-2 gl-display-inline-block gl-vertical-align-top gl-text-center"
       data-testid="user-achievement"
     >
       <gl-avatar

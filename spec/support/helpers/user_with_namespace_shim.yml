@@ -122,6 +122,7 @@
 - ee/spec/finders/security/approval_groups_finder_spec.rb
 - ee/spec/frontend/fixtures/search.rb
 - ee/spec/graphql/ee/resolvers/board_lists_resolver_spec.rb
+- ee/spec/graphql/mutations/namespaces/increase_storage_temporarily_spec.rb
 - ee/spec/graphql/mutations/security_policy/assign_security_policy_project_spec.rb
 - ee/spec/graphql/mutations/security_policy/commit_scan_execution_policy_spec.rb
 - ee/spec/graphql/mutations/security_policy/create_security_policy_project_spec.rb
@@ -171,8 +172,10 @@
 - ee/spec/models/ee/pages_domain_spec.rb
 - ee/spec/models/ee/project_member_spec.rb
 - ee/spec/models/ee/project_spec.rb
+- ee/spec/models/ee/project_wiki_spec.rb
 - ee/spec/models/elastic/migration_record_spec.rb
 - ee/spec/models/epic_spec.rb
+- ee/spec/models/factories_spec.rb
 - ee/spec/models/gitlab_subscription_spec.rb
 - ee/spec/models/iteration_spec.rb
 - ee/spec/models/member_spec.rb
@@ -329,6 +332,7 @@
 - spec/features/calendar_spec.rb
 - spec/features/canonical_link_spec.rb
 - spec/features/commits_spec.rb
+- spec/features/contextual_sidebar_spec.rb
 - spec/features/dashboard/datetime_on_tooltips_spec.rb
 - spec/features/dashboard/issuables_counter_spec.rb
 - spec/features/dashboard/issues_filter_spec.rb
@@ -763,6 +767,7 @@
 - spec/migrations/add_namespaces_emails_enabled_column_data_spec.rb
 - spec/migrations/add_okr_hierarchy_restrictions_spec.rb
 - spec/migrations/add_projects_emails_enabled_column_data_spec.rb
+- spec/migrations/cleanup_bigint_conversion_for_merge_request_metrics_for_self_hosts_spec.rb
 - spec/migrations/cleanup_vulnerability_state_transitions_with_same_from_state_to_state_spec.rb
 - spec/migrations/delete_migrate_shared_vulnerability_scanners_spec.rb
 - spec/migrations/ensure_commit_user_mentions_note_id_bigint_backfill_is_finished_for_gitlab_dot_com_spec.rb

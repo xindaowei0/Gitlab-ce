@@ -1,6 +1,6 @@
 include:
   - project: gitlab-org/quality/pipeline-common
-    ref: 8.11.0
+    ref: 8.6.1
     file:
       - /ci/danger-review.yml
 
@@ -9,12 +9,10 @@ danger-review:
     - .default-retry
     - .ruby-node-cache
     - .review:rules:danger
-  variables:
-    BUNDLE_WITH: "danger"
   image: "${DEFAULT_CI_IMAGE}"
   before_script:
     - source scripts/utils.sh
-    - bundle_install_script
+    - bundle_install_script "--with danger"
     - yarn_install_script
 
 danger-review-local:

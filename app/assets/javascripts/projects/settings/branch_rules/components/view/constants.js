@@ -1,20 +1,19 @@
 import { s__ } from '~/locale';
 
 export const I18N = {
-  pageTitle: s__('BranchRules|Branch rule details'),
+  pageTitle: s__('BranchRules|Branch rules details'),
   deleteRule: s__('BranchRules|Delete rule'),
   manageProtectionsLinkTitle: s__('BranchRules|Manage in protected branches'),
   targetBranch: s__('BranchRules|Target branch'),
   ruleTarget: s__('BranchRules|Rule target'),
   branchNameOrPattern: s__('BranchRules|Branch name or pattern'),
   allBranches: s__('BranchRules|All branches'),
-  allProtectedBranches: s__('BranchRules|All protected branches'),
   matchingBranchesLinkTitle: s__('BranchRules|%{total} matching %{subject}'),
   protectBranchTitle: s__('BranchRules|Protect branch'),
   protectBranchDescription: s__(
     'BranchRules|Keep stable branches secure and force developers to use merge requests. %{linkStart}What are protected branches?%{linkEnd}',
   ),
-  approvalsTitle: s__('BranchRules|Merge request approvals'),
+  approvalsTitle: s__('BranchRules|Approvals'),
   manageApprovalsLinkTitle: s__('BranchRules|Manage in merge request approvals'),
   approvalsDescription: s__(
     'BranchRules|Approvals to ensure separation of duties for new merge requests. %{linkStart}Learn more.%{linkEnd}',
@@ -50,12 +49,6 @@ export const I18N = {
   update: s__('BranchRules|Update'),
   edit: s__('BranchRules|Edit'),
   updateBranchRuleError: s__('BranchRules|Something went wrong while updating branch rule.'),
-  allowedToPushDescription: s__(
-    'BranchRules|Changes require a merge request. The following users can push and merge directly.',
-  ),
-  allowedToPushEmptyState: s__('BranchRules|No one is allowed to push and merge changes.'),
-  allowedToMergeEmptyState: s__('BranchRules|No one is allowed to merge changes.'),
-  statusChecksEmptyState: s__('BranchRules|No status checks have been added.'),
 };
 
 export const EDIT_RULE_MODAL_ID = 'editRuleModal';
@@ -77,5 +70,3 @@ export const REQUIRED_ICON_CLASS = 'gl-fill-green-500';
 export const NOT_REQUIRED_ICON_CLASS = 'gl-text-red-500';
 
 export const DELETE_RULE_MODAL_ID = 'delete-branch-rule-modal';
-
-export const projectUsersOptions = { push_code: true, active: true };

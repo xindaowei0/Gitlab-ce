@@ -79,7 +79,7 @@ export default {
     <transition name="issuable-header-slide">
       <div
         v-if="show"
-        class="issue-sticky-header gl-fixed gl-z-3 gl-bg-white gl-border-1 gl-border-b-solid gl-border-b-gray-100 gl-py-3"
+        class="issue-sticky-header gl-fixed gl-z-index-3 gl-bg-white gl-border-1 gl-border-b-solid gl-border-b-gray-100 gl-py-3"
         data-testid="issue-sticky-header"
       >
         <div
@@ -87,7 +87,7 @@ export default {
         >
           <gl-badge :variant="statusVariant">
             <gl-icon :name="statusIcon" />
-            <span class="gl-hidden gl-sm-display-block gl-ml-2">{{ statusText }}</span>
+            <span class="gl-display-none gl-sm-display-block gl-ml-2">{{ statusText }}</span>
           </gl-badge>
           <confidentiality-badge
             v-if="isConfidential"

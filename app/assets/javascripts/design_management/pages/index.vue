@@ -344,7 +344,7 @@ export default {
   },
   dragOptions: {
     animation: 200,
-    ghostClass: 'gl-invisible',
+    ghostClass: 'gl-visibility-hidden',
   },
   i18n,
 };

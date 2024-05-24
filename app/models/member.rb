@@ -143,9 +143,6 @@ class Member < ApplicationRecord
 
   scope :invite, -> { where.not(invite_token: nil) }
   scope :non_invite, -> { where(invite_token: nil) }
-  scope :with_case_insensitive_invite_emails, ->(emails) do
-    where(arel_table[:invite_email].lower.in(emails.map(&:downcase)))
-  end
 
   scope :request, -> { where.not(requested_at: nil) }
   scope :non_request, -> { where(requested_at: nil) }
@@ -186,34 +183,11 @@ class Member < ApplicationRecord
   scope :with_source_id, ->(source_id) { where(source_id: source_id) }
   scope :including_source, -> { includes(:source) }
 
-  scope :distinct_on_user_with_max_access_level, -> (for_object) do
-    valid_objects = %w[Project Namespace]
-    obj_class = if for_object.is_a?(Group)
-                  'Namespace'
-                else
-                  for_object.class.name
-                end
-
-    raise ArgumentError, "Invalid object: #{obj_class}" unless valid_objects.include?(obj_class)
-
-    # in case a user has same access_level in multiple groups/project, we always want to retrieve the one
-    # that belongs to the object we request for
-    order = <<~SQL
-      user_id, invite_email,
-      CASE WHEN source_id = #{for_object.id} and source_type = '#{obj_class}'
-      THEN access_level + 1 ELSE access_level END DESC,
-      expires_at DESC, created_at ASC
-    SQL
-
+  scope :distinct_on_user_with_max_access_level, -> do
     distinct_members = select('DISTINCT ON (user_id, invite_email) *')
-                       .order(Arel.sql(order))
+                       .order('user_id, invite_email, access_level DESC, expires_at DESC, created_at ASC')
 
     unscoped.from(distinct_members, :members)
-  end
-
-  scope :distinct_on_source_and_case_insensitive_invite_email, -> do
-    select('DISTINCT ON (source_id, source_type, LOWER(invite_email)) members.*')
-      .order('source_id, source_type, LOWER(invite_email)')
   end
 
   scope :order_name_asc, -> do
@@ -295,8 +269,6 @@ class Member < ApplicationRecord
       nullable: :nulls_last
     )
   end
-
-  scope :order_updated_desc, -> { order(updated_at: :desc) }
 
   scope :on_project_and_ancestors, ->(project) { where(source: [project] + project.ancestors) }
 
@@ -408,10 +380,9 @@ class Member < ApplicationRecord
       pluck(:user_id)
     end
 
-    def with_group_group_sharing_access(shared_groups)
+    def with_group_group_sharing_access
       joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
         .select(member_columns_with_group_sharing_access)
-        .where(group_group_links: { shared_group_id: shared_groups })
     end
 
     def member_columns_with_group_sharing_access
@@ -461,7 +432,7 @@ class Member < ApplicationRecord
   def accept_request(current_user)
     return false unless request?
 
-    updated = self.update(requested_at: nil, created_by: current_user, request_accepted_at: Time.current.utc)
+    updated = self.update(requested_at: nil, created_by: current_user)
     after_accept_request if updated
 
     updated

@@ -877,7 +877,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     it 'enqueues the elements in the breadcrumb schema list' do
       expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner))
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project))
 
       subject
     end
@@ -1823,65 +1823,28 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   end
 
   describe '#show_invalid_gpg_key_message?' do
-    subject { helper.show_invalid_gpg_key_message?(project) }
+    subject { helper.show_invalid_gpg_key_message? }
 
     it { is_expected.to be_falsey }
 
-    context 'when beyond identity is disabled for a project' do
-      let_it_be(:integration) { create(:beyond_identity_integration, active: false) }
+    context 'when external verification is required for gpg keys' do
+      let!(:integration) { create(:beyond_identity_integration) }
 
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
+      context 'and user has a gpg key' do
+        let!(:gpg_key) { create :gpg_key, externally_verified: externally_verified, user: user }
+
+        context 'and the gpg key is not verified' do
+          let(:externally_verified) { false }
+
+          it { is_expected.to be_truthy }
+        end
+
+        context 'and the gpg key is verified' do
+          let(:externally_verified) { true }
+
+          it { is_expected.to be_falsy }
+        end
       end
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when a GPG key failed external validation and one GPC key is externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-        create(:gpg_key, externally_verified: true, user: user)
-        create(:another_gpg_key, externally_verified: false, user: user)
-      end
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when there are no GPG keys externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-        create(:gpg_key, externally_verified: false, user: user)
-        create(:another_gpg_key, externally_verified: false, user: user)
-      end
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when GPG keys are missing' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-      end
-
-      it { is_expected.to be_truthy }
-    end
-  end
-
-  describe '#projects_explore_filtered_search_and_sort_app_data' do
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.projects_explore_filtered_search_and_sort_app_data)).to eq(
-        {
-          'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'starred_explore_projects_path' => starred_explore_projects_path,
-          'explore_root_path' => explore_root_path
-        }
-      )
     end
   end
 end

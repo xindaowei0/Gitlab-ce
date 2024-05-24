@@ -46,7 +46,7 @@ describe('packages_list_row', () => {
   const findRightSecondary = () => wrapper.findByTestId('right-secondary');
   const findListItem = () => wrapper.findComponent(ListItem);
   const findBulkDeleteAction = () => wrapper.findComponent(GlFormCheckbox);
-  const findPackageName = () => wrapper.findByTestId('package-name');
+  const findPackageName = () => wrapper.findComponent(GlTruncate);
 
   const mountComponent = ({
     packageEntity = packageWithoutTags,
@@ -88,7 +88,9 @@ describe('packages_list_row', () => {
   it('lists the package name', () => {
     mountComponent();
 
-    expect(findPackageName().text()).toBe('@gitlab-org/package-15');
+    expect(findPackageName().props()).toMatchObject({
+      text: '@gitlab-org/package-15',
+    });
   });
 
   describe('tags', () => {
@@ -166,15 +168,9 @@ describe('packages_list_row', () => {
     });
 
     it('lists the package name', () => {
-      expect(findPackageName().text()).toBe('@gitlab-org/package-15');
-    });
-
-    it('does not show the publish method', () => {
-      expect(findPublishMethod().exists()).toBe(false);
-    });
-
-    it('does not show the published time', () => {
-      expect(findRightSecondary().exists()).toBe(false);
+      expect(findPackageName().props()).toMatchObject({
+        text: '@gitlab-org/package-15',
+      });
     });
 
     it('does not have a link to navigate to the details page', () => {
@@ -328,13 +324,13 @@ describe('packages_list_row', () => {
 
   describe('badge "protected"', () => {
     const mountComponentForBadgeProtected = ({
-      packageEntityProtectionRuleExists = true,
+      packageEntityPackageProtectionRuleExists = true,
       glFeaturesPackagesProtectedPackages = true,
     } = {}) =>
       mountComponent({
         packageEntity: {
           ...packageWithoutTags,
-          protectionRuleExists: packageEntityProtectionRuleExists,
+          packageProtectionRuleExists: packageEntityPackageProtectionRuleExists,
         },
         provide: {
           ...defaultProvide,
@@ -363,7 +359,7 @@ describe('packages_list_row', () => {
 
     describe('when package is not protected', () => {
       it('does not show badge', () => {
-        mountComponentForBadgeProtected({ packageEntityProtectionRuleExists: false });
+        mountComponentForBadgeProtected({ packageEntityPackageProtectionRuleExists: false });
 
         expect(findBadgeProtected().exists()).toBe(false);
       });

@@ -26,7 +26,7 @@ RSpec.describe ApplicationWorker, feature_category: :shared do
   before do
     # Set up Sidekiq.default_configuration's Thread.current[:sidekiq_redis_pool].
     # Creating a RedisConnection during spec's runtime will perform Sidekiq.info which messes with our spec expectations.
-    Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls { Sidekiq.redis(&:ping) }
+    Sidekiq.redis(&:ping)
 
     allow(Feature).to receive(:enabled?).and_call_original
     allow(Feature).to receive(:enabled?).with(:route_to_main, type: :ops).and_return(true)
@@ -615,24 +615,6 @@ RSpec.describe ApplicationWorker, feature_category: :shared do
           operation
         end
       end
-    end
-
-    context 'when calling perform_async with setter' do
-      subject(:operation) { worker.set(testing: true).perform_async }
-
-      it_behaves_like 'uses shard router'
-    end
-
-    context 'when calling perform_in with setter' do
-      subject(:operation) { worker.set(testing: true).perform_in(1) }
-
-      it_behaves_like 'uses shard router'
-    end
-
-    context 'when calling perform_at with setter' do
-      subject(:operation) { worker.set(testing: true).perform_at(1) }
-
-      it_behaves_like 'uses shard router'
     end
 
     context 'when calling perform_async' do

@@ -443,7 +443,7 @@ export default {
       </gl-sprintf>
     </div>
 
-    <div v-if="isMRDiffView" class="timeline-avatar gl-float-left gl-pt-7 sm:gl-pt-2">
+    <div v-if="isMRDiffView" class="timeline-avatar gl-float-left gl-pt-2">
       <gl-avatar-link
         :href="author.path"
         :data-user-id="author.id"
@@ -486,7 +486,6 @@ export default {
           :created-at="note.created_at"
           :note-id="note.id"
           :is-internal-note="note.internal"
-          :is-imported="note.imported"
           :noteable-type="noteableType"
           :email-participant="note.external_author"
         >

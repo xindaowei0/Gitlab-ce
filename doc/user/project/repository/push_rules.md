@@ -161,6 +161,8 @@ Use these rules to validate files contained in the commit.
 
 ### Prevent pushing secrets to the repository
 
+> - Moved to GitLab Premium in 13.9.
+
 Never commit secrets, such as credential files and SSH private keys, to a version control
 system. In GitLab, you can use a predefined list of files to block those files from a
 repository. Merge requests that contain a file that matches the list are blocked.
@@ -209,7 +211,7 @@ Files blocked by this rule are listed below. For a complete list of criteria, re
   - `id_ecdsa`
   - `.id_ecdsa`
 
-- Private ECDSA_SK SSH keys:
+- Private ECDSA_SK SSH keys (GitLab 14.8 and later):
 
   - `/ssh/id_ecdsa_sk`
   - `/.ssh/personal_ecdsa_sk`
@@ -217,7 +219,7 @@ Files blocked by this rule are listed below. For a complete list of criteria, re
   - `id_ecdsa_sk`
   - `.id_ecdsa_sk`
 
-- Private ED25519_SK SSH keys:
+- Private ED25519_SK SSH keys (GitLab 14.8 and later):
 
   - `/ssh/id_ed25519_sk`
   - `/.ssh/personal_ed25519_sk`
@@ -233,6 +235,8 @@ Files blocked by this rule are listed below. For a complete list of criteria, re
   - `*_history`
 
 ### Prohibit files by name
+
+> - Moved to GitLab Premium in 13.9.
 
 In Git, filenames include both the file's name, and all directories preceding the name.
 When you `git push`, each filename in the push is compared to the regular expression
@@ -296,7 +300,7 @@ to use them as standard characters in a match condition.
 
 ### Reject unsigned commits push rule disables Web IDE
 
-If a project has the **Reject unsigned commits** push rule, the user cannot
+In GitLab 13.10, if a project has the **Reject unsigned commits** push rule, the user cannot
 create commits through the GitLab Web IDE.
 
 To allow committing through the Web IDE on a project with this push rule, a GitLab administrator

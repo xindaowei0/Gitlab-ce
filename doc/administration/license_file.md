@@ -4,6 +4,8 @@ group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
+<!-- To promote the workflow described in license.md, this page is not included in global left nav. -->
+
 # Activate GitLab EE with a license file or key
 
 If you receive a license file from GitLab (for example, for a trial), you can
@@ -148,7 +150,7 @@ License.current.license_id
 License.current.data
 
 # Confirm the current billable seat count excluding guest users. This is useful for customers who use an Ultimate subscription tier where Guest seats are not counted.
-User.active.without_bots.excluding_guests_and_requests.count
+User.active.without_bots.excluding_guests.count
 
 ```
 

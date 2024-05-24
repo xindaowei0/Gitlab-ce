@@ -425,6 +425,8 @@ osx job:
 
 ### Use CI/CD variables in tags
 
+> - Introduced in [GitLab 14.1](https://gitlab.com/gitlab-org/gitlab/-/issues/35742).
+
 In the `.gitlab-ci.yml` file, use [CI/CD variables](../variables/index.md) with `tags` for dynamic runner selection:
 
 ```yaml
@@ -499,8 +501,7 @@ to [your `.gitlab-ci.yml` script](../yaml/index.md#script).
 
 It can be used for jobs that operate exclusively on artifacts, like a deployment job.
 Git repository data may be present, but it's likely out of date. You should only
-rely on files brought into the local working copy from cache or artifacts, and be
-aware that cache and artifact files from previous pipelines might still be present.
+rely on files brought into the local working copy from cache or artifacts.
 
 ### Git submodule strategy
 

@@ -52,6 +52,7 @@ export const member = {
     'Minimal access': 5,
   },
   customRoles: [],
+  customPermissions: [],
 };
 
 export const group = {
@@ -112,6 +113,8 @@ export const accessRequest = {
 };
 
 export const members = [member];
+
+export const membersJsonString = JSON.stringify(members);
 
 export const directMember = { ...member, isDirectMember: true };
 export const inheritedMember = { ...member, isDirectMember: false };

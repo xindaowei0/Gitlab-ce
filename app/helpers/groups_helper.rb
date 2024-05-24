@@ -54,21 +54,18 @@ module GroupsHelper
 
     sorted_ancestors(group).with_route.reverse_each.with_index do |parent, index|
       if index > 0
-        add_to_breadcrumb_collapsed_links(
-          { text: simple_sanitize(parent.name), href: group_path(parent), avatar_url: parent.try(:avatar_url) },
-          location: :before
-        )
+        add_to_breadcrumb_collapsed_links(group_title_link(parent), location: :before)
       else
         full_title << breadcrumb_list_item(group_title_link(parent, hidable: false))
       end
 
-      push_to_schema_breadcrumb(simple_sanitize(parent.name), group_path(parent), parent.try(:avatar_url))
+      push_to_schema_breadcrumb(simple_sanitize(parent.name), group_path(parent))
     end
 
     full_title << render("layouts/nav/breadcrumbs/collapsed_inline_list", location: :before, title: _("Show all breadcrumbs"))
 
     full_title << breadcrumb_list_item(group_title_link(group))
-    push_to_schema_breadcrumb(simple_sanitize(group.name), group_path(group), group.try(:avatar_url))
+    push_to_schema_breadcrumb(simple_sanitize(group.name), group_path(group))
 
     full_title.join.html_safe
   end
@@ -102,7 +99,7 @@ module GroupsHelper
   def remove_group_message(group)
     content_tag :div do
       content = ''.html_safe
-      content << content_tag(:span, _("You are about to delete the group %{group_name}.") % { group_name: group.name })
+      content << content_tag(:span, _("You are about to remove the group %{group_name}.") % { group_name: group.name })
 
       additional_content = additional_removed_items(group)
       content << additional_content if additional_content.present?
@@ -124,7 +121,7 @@ module GroupsHelper
     end.join.html_safe
 
     if counts.present?
-      content_tag(:span, _(" This action will also delete:")) +
+      content_tag(:span, _(" This action will also remove:")) +
         content_tag(:ul, counts)
     else
       ''.html_safe
@@ -132,7 +129,7 @@ module GroupsHelper
   end
 
   def remove_group_warning
-    message = _('After you delete a group, you %{strongOpen}cannot%{strongClose} restore it or its components.')
+    message = _('After you remove a group, you %{strongOpen}cannot%{strongClose} restore it or its components.')
     content_tag(:p, class: 'gl-mb-0') do
       ERB::Util.html_escape(message) % {
         strongOpen: '<strong>'.html_safe,
@@ -291,15 +288,6 @@ module GroupsHelper
     end
 
     dropdown_data
-  end
-
-  def groups_explore_app_data
-    {
-      endpoint: explore_groups_path(format: :json),
-      empty_search_illustration: image_path('illustrations/empty-state/empty-search-md.svg'),
-      groups_empty_state_illustration: image_path('illustrations/empty-state/empty-groups-md.svg'),
-      initial_sort: project_list_sort_by
-    }.to_json
   end
 
   private

@@ -17,7 +17,7 @@ require 'spec_helper'
 # - https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105849
 # - https://gitlab.com/gitlab-org/gitlab/-/issues/383970
 #
-RSpec.describe 'Project issue boards', :js, feature_category: :portfolio_management do
+RSpec.describe 'Project issue boards', :js, feature_category: :team_planning do
   include DragTo
   include MobileHelpers
   include BoardHelpers
@@ -524,7 +524,7 @@ RSpec.describe 'Project issue boards', :js, feature_category: :portfolio_managem
     end
 
     it 'does not show create new list' do
-      expect(page).not_to have_button('New list')
+      expect(page).not_to have_button('Create list')
     end
 
     it 'does not allow dragging' do
@@ -543,7 +543,7 @@ RSpec.describe 'Project issue boards', :js, feature_category: :portfolio_managem
     end
 
     it 'does not show create new list' do
-      expect(page).not_to have_button('New list')
+      expect(page).not_to have_button('Create list')
     end
   end
 

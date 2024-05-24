@@ -1,7 +1,6 @@
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 import { GlLoadingIcon, GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
-import organizationProjectsGraphQlResponse from 'test_fixtures/graphql/organizations/projects.query.graphql.json';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
 import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
@@ -13,7 +12,6 @@ import {
 } from 'ee_else_ce/organizations/shared/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
-import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import { createAlert } from '~/alert';
 import { deleteProject } from '~/api/projects_api';
 import { DEFAULT_PER_PAGE } from '~/api';
@@ -21,10 +19,11 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
-  pageInfoMultiplePages,
+  organizationProjects as nodes,
+  pageInfo,
   pageInfoEmpty,
   pageInfoOnePage,
-} from 'jest/organizations/mock_data';
+} from '~/organizations/mock_data';
 
 jest.mock('~/alert');
 jest.mock('~/api/projects_api');
@@ -40,14 +39,6 @@ jest.mock('ee_else_ce/organizations/shared/utils', () => ({
 }));
 
 Vue.use(VueApollo);
-
-const {
-  data: {
-    organization: {
-      projects: { nodes },
-    },
-  },
-} = organizationProjectsGraphQlResponse;
 
 describe('ProjectsView', () => {
   let wrapper;
@@ -68,7 +59,7 @@ describe('ProjectsView', () => {
 
   const projects = {
     nodes,
-    pageInfo: pageInfoMultiplePages,
+    pageInfo,
   };
 
   const successHandler = jest.fn().mockResolvedValue({
@@ -184,7 +175,6 @@ describe('ProjectsView', () => {
           projects: formatProjects(nodes),
           showProjectIcon: true,
           listItemClass: defaultPropsData.listItemClass,
-          timestampType: TIMESTAMP_TYPE_CREATED_AT,
         });
       });
     });
@@ -214,9 +204,24 @@ describe('ProjectsView', () => {
 
     describe('when there is a next page of projects', () => {
       const mockEndCursor = 'mockEndCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            projects: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: true,
+                hasPreviousPage: false,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -246,7 +251,7 @@ describe('ProjectsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: mockEndCursor,
             before: null,
             first: DEFAULT_PER_PAGE,
@@ -261,9 +266,24 @@ describe('ProjectsView', () => {
 
     describe('when there is a previous page of projects', () => {
       const mockStartCursor = 'mockStartCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            projects: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: false,
+                hasPreviousPage: true,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -293,7 +313,7 @@ describe('ProjectsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: null,
             before: mockStartCursor,
             first: null,

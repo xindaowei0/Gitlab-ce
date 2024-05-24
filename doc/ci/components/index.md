@@ -9,12 +9,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Beta
 
-> - Introduced as an [experimental feature](../../policy/experiment-beta-support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
+> - Introduced as an [experimental feature](../../policy/experiment-beta-support.md) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
 > - [Feature flag `ci_namespace_catalog_experimental` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/394772) in GitLab 16.3.
-> - [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [beta](../../policy/experiment-beta-support.md#beta) in GitLab 16.6.
-> - [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
+> - [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [Beta status](../../policy/experiment-beta-support.md) in GitLab 16.6.
 
 A CI/CD component is a reusable single pipeline configuration unit. Use components
 to create a small part of a larger pipeline, or even to compose a complete pipeline configuration.
@@ -52,7 +52,7 @@ To create a component project, you must:
 
 1. [Create a new project](../../user/project/index.md#create-a-blank-project) with a `README.md` file:
    - Ensure the description gives a clear introduction to the component.
-   - Optional. After the project is created, you can [add a project avatar](../../user/project/working_with_projects.md#edit-project-name-description-and-avatar).
+   - Optional. After the project is created, you can [add a project avatar](../../user/project/working_with_projects.md#edit-project-name-and-description).
 
    Components published to the [CI/CD catalog](#cicd-catalog) use both the description and avatar when displaying the component project's summary.
 
@@ -166,20 +166,126 @@ In order of highest priority first, the component version can be:
   the tag takes precedence over the branch.
 - `~latest`, which always points to the latest semantic version
   published in the CI/CD Catalog. Use `~latest` only if you want to use the absolute
-  latest version at all times, which could include breaking changes. `~latest`
-  does not include pre-releases, for example `1.0.1-rc`, which are not considered
-  production-ready.
+  latest version at all times, which could include breaking changes.
 
 You can use any version supported by the component, but using a version published
 to the CI/CD catalog is recommended. The version referenced with a commit SHA or branch name
 might not be published in the CI/CD catalog, but could be used for testing.
 
-#### Semantic version ranges
+## CI/CD Catalog
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Beta
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407249) in GitLab 16.1 as an [experiment](../../policy/experiment-beta-support.md#experiment).
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/432045) to [beta](../../policy/experiment-beta-support.md#beta) in GitLab 16.7.
+
+The CI/CD Catalog is a list of projects with published CI/CD components you can use
+to extend your CI/CD workflow.
+
+Anyone can [create a component project](#create-a-component-project) and add it to
+the CI/CD Catalog, or contribute to an existing project to improve the available components.
+
+For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitlab.navattic.com/cicd-catalog).
+<!-- Demo published on 2024-01-24 -->
+
+### View the CI/CD Catalog
+
+To access the CI/CD Catalog and view the published components that are available to you:
+
+1. On the left sidebar, select **Search or go to**.
+1. Select **Explore**.
+1. Select **CI/CD Catalog**.
+
+Alternatively, if you are already in the [pipeline editor](../pipeline_editor/index.md)
+in your project, you can select **Browse CI/CD Catalog**.
+
+NOTE:
+Only public and internal projects are discoverable in the CI/CD Catalog.
+
+### Publish a component project
+
+To publish a component project in the CI/CD catalog, you must:
+
+1. Set the project as a catalog project.
+1. Publish a new release.
+
+#### Set a component project as a catalog project
+
+To make published versions of a component project visible in the CI/CD catalog,
+you must set the project as a catalog project.
+
+Prerequisites:
+
+- You must have the Owner role in the project.
+
+To set the project as a catalog project:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > General**.
+1. Expand **Visibility, project features, permissions**.
+1. Turn on the **CI/CD Catalog project** toggle.
+
+The project only becomes findable in the catalog after you publish a new release.
+
+#### Publish a new release
+
+CI/CD components can be [used](#use-a-component) without being listed in the CI/CD catalog.
+However, publishing a component's releases in the catalog makes it discoverable to other users.
+
+Prerequisites:
+
+- The project must:
+  - Be set as a [catalog project](#set-a-component-project-as-a-catalog-project).
+  - Have a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description) defined.
+  - Have a `README.md` file in the root directory for the commit SHA of the tag being released.
+  - Have at least one [CI/CD component in the `templates/` directory](#directory-structure)
+    for the commit SHA of the tag being released.
+
+To publish a new version of the component to the catalog:
+
+1. Add a job to the project's `.gitlab-ci.yml` file that uses the [`release`](../yaml/index.md#release)
+   keyword to create the new release when a tag is created.
+   You should configure the tag pipeline to [test the components](#test-the-component) before
+   running the release job. For example:
+
+   ```yaml
+   create-release:
+     stage: deploy
+     image: registry.gitlab.com/gitlab-org/release-cli:latest
+     script: echo "Creating release $CI_COMMIT_TAG"
+     rules:
+       - if: $CI_COMMIT_TAG
+     release:
+       tag_name: $CI_COMMIT_TAG
+       description: "Release $CI_COMMIT_TAG of components in $CI_PROJECT_PATH"
+   ```
+
+1. Create a [new tag](../../user/project/repository/tags/index.md#create-a-tag) for the release,
+   which should trigger a tag pipeline that contains the job responsible for creating the release.
+   The tag must use [semantic versioning](#semantic-versioning).
+
+After the release job completes successfully, the release is created and the new version
+is published to the CI/CD catalog.
+
+#### Semantic versioning
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427286) in GitLab 16.10.
+
+When tagging and [releasing new versions](#publish-a-new-release) of components to the Catalog,
+you must use [semantic versioning](https://semver.org). Semantic versioning is the standard
+for communicating that a change is a major, minor, patch, or other kind of change.
+
+For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions.
+
+##### Semantic version ranges
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450835) in GitLab 16.11
 
 When [referencing a CI/CD catalog component](#component-versions), you can use a
-special format to specify the latest [semantic version](#semantic-versioning) in a range.
+special format to specify the latest version in a range.
 
 To specify the latest release of:
 
@@ -207,10 +313,29 @@ In this example, referencing the component with:
 - `1.1` would use the `1.1.1` version.
 - `~latest` would use the `2.1.0` version.
 
-Pre-release versions are never fetched when referencing a version range. To fetch
-a pre-release version, specify the full version, for example `1.0.1-rc`.
+### Unpublish a component project
 
-## Write a component
+To remove a component project from the catalog, turn off the [**CI/CD Catalog resource**](#set-a-component-project-as-a-catalog-project)
+toggle in the project settings.
+
+WARNING:
+This action destroys the metadata about the component project and its versions published
+in the catalog. The project and its repository still exist, but are not visible in the catalog.
+
+To publish the component project in the catalog again, you need to [publish a new release](#publish-a-new-release).
+
+### Verified component creators
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
+
+Some CI/CD components are badged with an icon to show that the component was created
+and is maintained by users verified by GitLab:
+
+- GitLab-maintained (**{tanuki-verified}**): Components that are created and maintained by GitLab.
+- GitLab Partner (**{partner-verified}**): Components that are created and maintained by
+  a GitLab-verified partner.
+
+## Best practices
 
 This section describes some best practices for creating high quality component projects.
 
@@ -288,8 +413,8 @@ ensure-job-added:
   # Replace "component job of my-component" with the job name in your component.
   script:
     - |
-      route="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/jobs"
-      count=`curl --silent "$route" | jq 'map(select(.name | contains("component job of my-component"))) | length'`
+      route="${CI_API_V4_URL}/projects/$CI_PROJECT_ID/pipelines/$CI_PIPELINE_ID/jobs"
+      count=`curl --silent --header $route | jq 'map(select(.name | contains("component job of my-component"))) | length'`
       if [ "$count" != "1" ]; then
         exit 1; else
         echo "Component Job present"
@@ -300,9 +425,9 @@ ensure-job-added:
 create-release:
   stage: release
   image: registry.gitlab.com/gitlab-org/release-cli:latest
-  script: echo "Creating release $CI_COMMIT_TAG"
   rules:
-    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_TAG =~ /\d+/
+  script: echo "Creating release $CI_COMMIT_TAG"
   release:
     tag_name: $CI_COMMIT_TAG
     description: "Release $CI_COMMIT_TAG of components repository $CI_PROJECT_PATH"
@@ -324,18 +449,6 @@ You can include sample files like these directly in the component project, to be
 during component testing.
 
 You can learn more in [examples for testing a component](examples.md#test-a-component).
-
-### Avoid hard-coding instance or project-specific values
-
-When [using another component](#use-a-component) in your component, use `$CI_SERVER_FQDN`
-instead of your instance's Fully Qualified Domain Name (like `gitlab.com`).
-
-When accessing the GitLab API in your component, use the `$CI_API_V4_URL` instead of the
-full URL and path for your instance (like `https://gitlab.com/api/v4`).
-
-These [predefined variables](../variables/predefined_variables.md)
-ensure that your component also works when used on another instance, for example when using
-[a GitLab.com component in a self-managed instance](#use-a-gitlabcom-component-in-a-self-managed-instance).
 
 ### Avoid using global keywords
 
@@ -432,7 +545,7 @@ For example, to create a component with `stage` configuration that can be define
 - In a project using the component:
 
   ```yaml
-  stages: [verify, release]
+  stages: [verify, deploy]
 
   include:
     - component: $CI_SERVER_FQDN/myorg/ruby/test@1.0.0
@@ -479,140 +592,6 @@ In other cases, CI/CD variables might still be preferred. For example:
   a component to match a user's project.
 - Ask users to store sensitive values as [masked or protected CI/CD variables in project settings](../variables/index.md#define-a-cicd-variable-in-the-ui).
 
-## CI/CD Catalog
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407249) as an [experiment](../../policy/experiment-beta-support.md#experiment) in GitLab 16.1.
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/432045) to [beta](../../policy/experiment-beta-support.md#beta) in GitLab 16.7.
-> - [Made Generally Available](https://gitlab.com/gitlab-org/gitlab/-/issues/454306) in GitLab 17.0.
-
-The CI/CD Catalog is a list of projects with published CI/CD components you can use
-to extend your CI/CD workflow.
-
-Anyone can [create a component project](#create-a-component-project) and add it to
-the CI/CD Catalog, or contribute to an existing project to improve the available components.
-
-For a click-through demo, see [the CI/CD Catalog beta Product Tour](https://gitlab.navattic.com/cicd-catalog).
-<!-- Demo published on 2024-01-24 -->
-
-### View the CI/CD Catalog
-
-To access the CI/CD Catalog and view the published components that are available to you:
-
-1. On the left sidebar, select **Search or go to**.
-1. Select **Explore**.
-1. Select **CI/CD Catalog**.
-
-Alternatively, if you are already in the [pipeline editor](../pipeline_editor/index.md)
-in your project, you can select **Browse CI/CD Catalog**.
-
-Visibility of components in the CI/CD catalog follows the component source project's
-[visibility setting](../../user/public_access.md). Components with source projects set to:
-
-- Private are visible only to users assigned at least the Guest role in the source component project.
-- Internal are visible only to users logged into the GitLab instance.
-- Public are visible to anyone with access to the GitLab instance.
-
-### Publish a component project
-
-To publish a component project in the CI/CD catalog, you must:
-
-1. Set the project as a catalog project.
-1. Publish a new release.
-
-#### Set a component project as a catalog project
-
-To make published versions of a component project visible in the CI/CD catalog,
-you must set the project as a catalog project.
-
-Prerequisites:
-
-- You must have the Owner role in the project.
-
-To set the project as a catalog project:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > General**.
-1. Expand **Visibility, project features, permissions**.
-1. Turn on the **CI/CD Catalog project** toggle.
-
-The project only becomes findable in the catalog after you publish a new release.
-
-#### Publish a new release
-
-CI/CD components can be [used](#use-a-component) without being listed in the CI/CD catalog.
-However, publishing a component's releases in the catalog makes it discoverable to other users.
-
-Prerequisites:
-
-- The project must:
-  - Be set as a [catalog project](#set-a-component-project-as-a-catalog-project).
-  - Have a [project description](../../user/project/working_with_projects.md#edit-project-name-description-and-avatar) defined.
-  - Have a `README.md` file in the root directory for the commit SHA of the tag being released.
-  - Have at least one [CI/CD component in the `templates/` directory](#directory-structure)
-    for the commit SHA of the tag being released.
-
-To publish a new version of the component to the catalog:
-
-1. Add a job to the project's `.gitlab-ci.yml` file that uses the [`release`](../yaml/index.md#release)
-   keyword to create the new release when a tag is created.
-   You should configure the tag pipeline to [test the components](#test-the-component) before
-   running the release job. For example:
-
-   ```yaml
-   create-release:
-     stage: release
-     image: registry.gitlab.com/gitlab-org/release-cli:latest
-     script: echo "Creating release $CI_COMMIT_TAG"
-     rules:
-       - if: $CI_COMMIT_TAG
-     release:
-       tag_name: $CI_COMMIT_TAG
-       description: "Release $CI_COMMIT_TAG of components in $CI_PROJECT_PATH"
-   ```
-
-1. Create a [new tag](../../user/project/repository/tags/index.md#create-a-tag) for the release,
-   which should trigger a tag pipeline that contains the job responsible for creating the release.
-   The tag must use [semantic versioning](#semantic-versioning).
-
-After the release job completes successfully, the release is created and the new version
-is published to the CI/CD catalog.
-
-#### Semantic versioning
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427286) in GitLab 16.10.
-
-When tagging and [releasing new versions](#publish-a-new-release) of components to the Catalog,
-you must use [semantic versioning](https://semver.org). Semantic versioning is the standard
-for communicating that a change is a major, minor, patch, or other kind of change.
-
-For example, `1.0.0`, `2.3.4`, and `1.0.0-alpha` are all valid semantic versions.
-
-### Unpublish a component project
-
-To remove a component project from the catalog, turn off the [**CI/CD Catalog resource**](#set-a-component-project-as-a-catalog-project)
-toggle in the project settings.
-
-WARNING:
-This action destroys the metadata about the component project and its versions published
-in the catalog. The project and its repository still exist, but are not visible in the catalog.
-
-To publish the component project in the catalog again, you need to [publish a new release](#publish-a-new-release).
-
-### Verified component creators
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433443) in GitLab 16.11
-
-Some CI/CD components are badged with an icon to show that the component was created
-and is maintained by users verified by GitLab:
-
-- GitLab-maintained (**{tanuki-verified}**): Components that are created and maintained by GitLab.
-- GitLab Partner (**{partner-verified}**): Components that are created and maintained by
-  a GitLab-verified partner.
-
 ## Convert a CI/CD template to a component
 
 Any existing CI/CD template that you use in projects by using the `include:` syntax
@@ -623,7 +602,7 @@ can be converted to a CI/CD component:
 1. Create a YAML file in the component project according to the [directory structure](index.md#directory-structure).
 1. Copy the content of the original template YAML file into the new component YAML file.
 1. Refactor the new component's configuration to:
-   - Follow the guidance on [writing a component](#write-a-component).
+   - Follow the [best practices](index.md#best-practices) for components.
    - Improve the configuration, for example by enabling [merge request pipelines](../pipelines/merge_request_pipelines.md)
      or making it [more efficient](../pipelines/pipeline_efficiency.md).
 1. Leverage the `.gitlab-ci.yml` in the components repository to [test changes to the component](index.md#test-the-component).
@@ -632,10 +611,6 @@ can be converted to a CI/CD component:
 You can learn more by following a practical example for [migrating the Go CI/CD template to CI/CD component](examples.md#cicd-component-migration-example-go).
 
 ## Use a GitLab.com component in a self-managed instance
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
 
 The CI/CD catalog of a fresh install of a GitLab instance starts with no published CI/CD components.
 To populate your instance's catalog, you can:
@@ -647,8 +622,8 @@ To mirror a GitLab.com component in your self-managed instance:
 
 1. Make sure that [network outbound requests](../../security/webhooks.md) are allowed for `gitlab.com`.
 1. [Create a group](../../user/group/index.md#create-a-group) to host the component projects (recommended group: `components`).
-1. [Create a mirror of the component project](../../user/project/repository/mirror/pull.md) in the new group.
-1. Write a [project description](../../user/project/working_with_projects.md#edit-project-name-description-and-avatar)
+1. [Create a mirror of the component project](../../user/project/repository/mirror/index.md) in the new group.
+1. Write a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description)
    for the component project mirror because mirroring repositories does not copy the description.
 1. [Set the self-hosted component project as a catalog resource](#set-a-component-project-as-a-catalog-project).
 1. Publish [a new release](../../user/project/releases/index.md) in the self-hosted component project by

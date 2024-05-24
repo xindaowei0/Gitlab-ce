@@ -22,7 +22,7 @@ module Gitlab
           link :storage_tab
           link :purchase_more_storage
           div :namespace_usage_total
-          span :group_usage_message
+          div :group_usage_message
           span :dependency_proxy_size
           div :storage_purchased
           div :storage_purchase_successful_alert, text: /You have successfully purchased a storage/
@@ -32,6 +32,8 @@ module Gitlab
           span :project_containers_registry_size
 
           # Pending members
+          button :view_pending_approvals, text: /View pending approvals/
+          div :pending_members_alert
           div :pending_members
           button :approve_member
           button :confirm_member_approval, text: /^OK$/

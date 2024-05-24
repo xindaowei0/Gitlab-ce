@@ -135,6 +135,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'BackgroundMigrationWorker' => 3,
         'BackgroundMigration::CiDatabaseWorker' => 3,
         'BuildQueueWorker' => 3,
+        'BuildSuccessWorker' => 3,
         'BulkImportWorker' => 3,
         'BulkImports::ExportRequestWorker' => 5,
         'BulkImports::EntityWorker' => 3,
@@ -169,7 +170,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Ci::RefDeleteUnlockArtifactsWorker' => 3,
         'Ci::Refs::UnlockPreviousPipelinesWorker' => 3,
         'Ci::ResourceGroups::AssignResourceFromResourceGroupWorker' => 3,
-        'Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2' => 3,
         'Ci::TestFailureHistoryWorker' => 3,
         'Ci::TriggerDownstreamSubscriptionsWorker' => 3,
         'Ci::UnlockPipelinesInQueueWorker' => 0,
@@ -478,8 +478,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Issuable::RelatedLinksCreateWorker' => 3,
         'BulkImports::RelationBatchExportWorker' => 6,
         'BulkImports::RelationExportWorker' => 6,
-        'Ci::Runners::ExportUsageCsvWorker' => 3,
-        'AppSec::ContainerScanning::ScanImageWorker' => 3
+        'Ci::Runners::ExportUsageCsvWorker' => 3
       }.merge(extra_retry_exceptions)
     end
 

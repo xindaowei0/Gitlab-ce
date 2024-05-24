@@ -10,7 +10,6 @@ import {
   renderDeleteSuccessToast,
   deleteParams,
   formatProjects,
-  timestampType,
 } from 'ee_else_ce/organizations/shared/utils';
 import { SORT_ITEM_NAME, SORT_DIRECTION_ASC } from '../constants';
 import projectsQuery from '../graphql/queries/projects.query.graphql';
@@ -31,6 +30,8 @@ export default {
       ),
     },
     project: __('Project'),
+    prev: __('Prev'),
+    next: __('Next'),
   },
   components: {
     ProjectsList,
@@ -156,9 +157,6 @@ export default {
 
       return baseProps;
     },
-    timestampType() {
-      return timestampType(this.sortName);
-    },
   },
   methods: {
     onNext(endCursor) {
@@ -201,11 +199,16 @@ export default {
       :projects="nodes"
       show-project-icon
       :list-item-class="listItemClass"
-      :timestamp-type="timestampType"
       @delete="deleteProject"
     />
     <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-text-center gl-mt-5">
-      <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
+      <gl-keyset-pagination
+        v-bind="pageInfo"
+        :prev-text="$options.i18n.prev"
+        :next-text="$options.i18n.next"
+        @prev="onPrev"
+        @next="onNext"
+      />
     </div>
   </div>
   <gl-empty-state v-else v-bind="emptyStateProps">

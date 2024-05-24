@@ -9,11 +9,6 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
   let(:logger) { subject.logger }
   let(:backup_tasks) { nil }
   let(:options) { build(:backup_options, :skip_none) }
-  let(:backup_path) { Pathname(Dir.mktmpdir('backup-manager', TestEnv::TMP_TEST_PATH)) }
-  let(:fixtures_path) { Rails.root.join('spec/fixtures/backups') }
-  let(:backup_fixture_filename) { '1714155640_2024_04_26_17.0.0-pre_gitlab_backup.tar' }
-  let(:backup_fixture_version) { '17.0.0-pre' }
-  let(:backup_fixture) { fixtures_path.join(backup_fixture_filename) }
 
   subject { described_class.new(progress, backup_tasks: backup_tasks) }
 
@@ -25,11 +20,10 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
     allow(FileUtils).to receive(:rm_rf).and_call_original
 
     allow(progress).to receive(:puts).and_call_original
-    allow(Gitlab.config.backup).to receive(:path).and_return(backup_path)
   end
 
-  after do
-    FileUtils.rm_rf(backup_path)
+  def backup_path
+    Pathname(Gitlab.config.backup.path)
   end
 
   describe '#run_create_task' do
@@ -131,7 +125,6 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
                                    .tap { |task| allow(task).to receive(:target).and_return(target) }
     end
 
-    let(:task_name) { 'terraform_state' }
     let(:pre_restore_warning) { '' }
     let(:post_restore_warning) { '' }
     let(:target) { instance_double(::Backup::Targets::Target) }
@@ -141,15 +134,6 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
     end
 
     let(:backup_information) { { backup_created_at: Time.zone.parse('2019-01-01'), gitlab_version: '12.3' } }
-    let(:backup_id) { "1546300800_2019_01_01_#{Gitlab::VERSION}" }
-    let(:restore_process) do
-      Backup::Restore::Process.new(
-        backup_id: backup_id,
-        backup_path: backup_path,
-        backup_task: backup_tasks[task_name],
-        logger: logger
-      )
-    end
 
     before do
       allow_next_instance_of(Backup::Metadata) do |metadata|
@@ -166,7 +150,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
       expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
 
-      restore_process.execute!
+      subject.run_restore_task(terraform_state)
     end
 
     describe 'disabled' do
@@ -176,95 +160,59 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
         expect(target).not_to receive(:restore)
         expect(logger).to receive(:info).with('Restoring terraform states ... [DISABLED]').ordered
 
-        restore_process.execute!
+        subject.run_restore_task(terraform_state)
       end
     end
 
     describe 'pre_restore_warning' do
       let(:pre_restore_warning) { 'Watch out!' }
 
-      describe 'skip prompt' do
-        before do
-          stub_env('GITLAB_ASSUME_YES', 1)
-        end
+      it 'displays and waits for the user' do
+        expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
+        expect(logger).to receive(:warn).with('Watch out!').ordered
+        expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
+        expect(Gitlab::TaskHelpers).to receive(:ask_to_continue)
+        expect(target).to receive(:restore)
 
-        it 'does not ask to continue' do
-          expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
-          expect(logger).to receive(:warn).with('Watch out!').ordered
-          expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
-          expect(Gitlab::TaskHelpers).not_to receive(:prompt)
-          expect(target).to receive(:restore)
-
-          restore_process.execute!
-        end
+        subject.run_restore_task(terraform_state)
       end
 
-      describe 'with prompt' do
-        it 'displays and waits for the user' do
-          expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
-          expect(logger).to receive(:warn).with('Watch out!').ordered
-          expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
-          expect(Gitlab::TaskHelpers).to receive(:ask_to_continue)
-          expect(target).to receive(:restore)
+      it 'does not continue when the user quits' do
+        expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
+        expect(logger).to receive(:warn).with('Watch out!').ordered
+        expect(logger).to receive(:error).with('Quitting...').ordered
+        expect(Gitlab::TaskHelpers).to receive(:ask_to_continue).and_raise(Gitlab::TaskAbortedByUserError)
 
-          restore_process.execute!
-        end
-
-        it 'does not continue when the user quits' do
-          expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
-          expect(logger).to receive(:warn).with('Watch out!').ordered
-          expect(logger).to receive(:error).with('Quitting...').ordered
-          expect(Gitlab::TaskHelpers).to receive(:ask_to_continue).and_raise(Gitlab::TaskAbortedByUserError)
-
-          expect do
-            restore_process.execute!
-          end.to raise_error(SystemExit)
-        end
+        expect do
+          subject.run_restore_task(terraform_state)
+        end.to raise_error(SystemExit)
       end
     end
 
     describe 'post_restore_warning' do
       let(:post_restore_warning) { 'Watch out!' }
 
-      describe 'skip prompt' do
-        before do
-          stub_env('GITLAB_ASSUME_YES', 1)
-        end
+      it 'displays and waits for the user' do
+        expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
+        expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
+        expect(logger).to receive(:warn).with('Watch out!').ordered
+        expect(Gitlab::TaskHelpers).to receive(:ask_to_continue)
+        expect(target).to receive(:restore)
 
-        it "does not ask to continue" do
-          expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
-          expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
-          expect(logger).to receive(:warn).with('Watch out!').ordered
-          expect(Gitlab::TaskHelpers).not_to receive(:prompt)
-          expect(target).to receive(:restore)
-
-          restore_process.execute!
-        end
+        subject.run_restore_task(terraform_state)
       end
 
-      describe "prompt" do
-        it 'displays and waits for the user' do
-          expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
-          expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
-          expect(logger).to receive(:warn).with('Watch out!').ordered
-          expect(Gitlab::TaskHelpers).to receive(:ask_to_continue)
-          expect(target).to receive(:restore)
+      it 'does not continue when the user quits' do
+        expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
+        expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
+        expect(logger).to receive(:warn).with('Watch out!').ordered
+        expect(logger).to receive(:error).with('Quitting...').ordered
+        expect(target).to receive(:restore)
+        expect(Gitlab::TaskHelpers).to receive(:ask_to_continue).and_raise(Gitlab::TaskAbortedByUserError)
 
-          restore_process.execute!
-        end
-
-        it 'does not continue when the user quits' do
-          expect(logger).to receive(:info).with('Restoring terraform states ... ').ordered
-          expect(logger).to receive(:info).with('Restoring terraform states ... done').ordered
-          expect(logger).to receive(:warn).with('Watch out!').ordered
-          expect(logger).to receive(:error).with('Quitting...').ordered
-          expect(target).to receive(:restore)
-          expect(Gitlab::TaskHelpers).to receive(:ask_to_continue).and_raise(Gitlab::TaskAbortedByUserError)
-
-          expect do
-            restore_process.execute!
-          end.to raise_error(SystemExit)
-        end
+        expect do
+          subject.run_restore_task(terraform_state)
+        end.to raise_error(SystemExit)
       end
     end
   end
@@ -518,7 +466,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
       end
 
       describe 'cloud storage' do
-        let(:backup_file) { Tempfile.new('backup', backup_path) }
+        let(:backup_file) { Tempfile.new('backup', Gitlab.config.backup.path) }
         let(:backup_filename) { File.basename(backup_file.path) }
 
         before do
@@ -821,7 +769,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
         end
 
         it 'unpacks and packs the backup' do
-          expect(subject).to receive(:run_unpack).and_call_original
+          expect(subject).to receive(:unpack).and_call_original
           expect(subject).to receive(:pack).and_call_original
 
           travel_to(backup_time) do
@@ -913,7 +861,7 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
         end
 
         it 'unpacks and packs the backup' do
-          expect(subject).to receive(:run_unpack).and_call_original
+          expect(subject).to receive(:unpack).and_call_original
           expect(subject).to receive(:pack).and_call_original
 
           travel_to(backup_time) do
@@ -1255,65 +1203,6 @@ RSpec.describe Backup::Manager, feature_category: :backup_restore do
 
       expect(tar_version).to be_a(String)
       expect(tar_version).to match(/tar \(GNU tar\) [0-9]\.[0-9]+/)
-    end
-  end
-
-  describe '#verify!' do
-    let(:backup_id) { '1714155640_2024_04_26_17.0.0-pre' }
-
-    before do
-      FileUtils.cp(backup_fixture, backup_path)
-    end
-
-    it 'unpacks the backup and reads information from disk' do
-      expect(subject).to receive(:run_unpack).and_call_original
-      expect(subject).to receive(:read_backup_information).and_call_original
-
-      allow_next_instance_of(Backup::Restore::Preconditions) do |preconditions|
-        allow(preconditions).to receive(:validate_backup_version!)
-      end
-
-      metadata = subject.instance_variable_get(:@metadata)
-      expect { subject.verify! }.to change { metadata.backup_information.try(:backup_id) }.from(nil).to(backup_id)
-    end
-
-    context 'when backup version matches with running gitlab version' do
-      it 'runs precondition verification and exit 0' do
-        stub_const('Gitlab::VERSION', backup_fixture_version)
-
-        allow_next_instance_of(Backup::Restore::Preconditions) do |preconditions|
-          allow(preconditions).to receive(:validate_backup_version!).and_call_original
-        end
-
-        expect { subject.verify! }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(0)
-        end
-      end
-    end
-
-    context 'when backup version doesnt match with running gitlab version' do
-      it 'runs precondition verification and exit 0' do
-        stub_const('Gitlab::VERSION', '13.5.0')
-
-        allow_next_instance_of(Backup::Restore::Preconditions) do |preconditions|
-          allow(preconditions).to receive(:validate_backup_version!).and_call_original
-        end
-
-        expect { subject.verify! }.to raise_error(SystemExit) do |error|
-          expect(error.status).to eq(1)
-        end
-      end
-    end
-
-    it 'cleans up the backup temporary folder after verification' do
-      allow_next_instance_of(Backup::Restore::Preconditions) do |preconditions|
-        allow(preconditions).to receive(:validate_backup_version!)
-      end
-
-      subject.verify!
-
-      expect(backup_path.children.size).to eq(1)
-      expect(backup_path.children[0]).to eq(backup_path.join(backup_fixture_filename))
     end
   end
 end

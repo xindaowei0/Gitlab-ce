@@ -21,7 +21,7 @@ export default {
     GlIcon,
     ModalCopyButton,
   },
-  inject: ['kasAddress', 'kasInstallVersion'],
+  inject: ['kasAddress', 'kasVersion'],
   props: {
     agentName: {
       required: true,
@@ -41,7 +41,7 @@ export default {
       return generateAgentRegistrationCommand({
         name: this.agentName,
         token: this.agentToken,
-        version: this.kasInstallVersion,
+        version: this.kasVersion,
         address: this.kasAddress,
       });
     },

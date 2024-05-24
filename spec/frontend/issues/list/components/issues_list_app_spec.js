@@ -146,9 +146,6 @@ describe('CE IssuesListApp component', () => {
     defaultQueryResponse.data.project.issues.nodes[0].blockingCount = 1;
     defaultQueryResponse.data.project.issues.nodes[0].healthStatus = null;
     defaultQueryResponse.data.project.issues.nodes[0].weight = 5;
-    defaultQueryResponse.data.project.issues.nodes[0].epic = {
-      id: 'gid://gitlab/Epic/1',
-    };
   }
 
   const mockIssuesQueryResponse = jest.fn().mockResolvedValue(defaultQueryResponse);
@@ -501,7 +498,7 @@ describe('CE IssuesListApp component', () => {
 
         it('shows an alert to tell the user that manual reordering is disabled', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message: 'Issues are being rebalanced at the moment, so manual reordering is disabled.',
+            message: IssuesListApp.i18n.issueRepositioningMessage,
             variant: VARIANT_INFO,
           });
         });
@@ -729,8 +726,8 @@ describe('CE IssuesListApp component', () => {
   describe('errors', () => {
     describe.each`
       error                      | mountOption                    | message
-      ${'fetching issues'}       | ${'issuesQueryResponse'}       | ${'An error occurred while loading issues'}
-      ${'fetching issue counts'} | ${'issuesCountsQueryResponse'} | ${'An error occurred while getting issue counts'}
+      ${'fetching issues'}       | ${'issuesQueryResponse'}       | ${IssuesListApp.i18n.errorFetchingIssues}
+      ${'fetching issue counts'} | ${'issuesCountsQueryResponse'} | ${IssuesListApp.i18n.errorFetchingCounts}
     `('when there is an error $error', ({ mountOption, message }) => {
       beforeEach(() => {
         wrapper = mountComponent({
@@ -899,9 +896,7 @@ describe('CE IssuesListApp component', () => {
           findIssuableList().vm.$emit('reorder', { oldIndex: 0, newIndex: 1 });
           await waitForPromises();
 
-          expect(findIssuableList().props('error')).toBe(
-            'An error occurred while reordering issues.',
-          );
+          expect(findIssuableList().props('error')).toBe(IssuesListApp.i18n.reorderError);
           expect(Sentry.captureException).toHaveBeenCalledWith(
             new Error('Request failed with status code 500'),
           );
@@ -946,7 +941,7 @@ describe('CE IssuesListApp component', () => {
 
         it('shows an alert to tell the user that manual reordering is disabled', () => {
           expect(createAlert).toHaveBeenCalledWith({
-            message: 'Issues are being rebalanced at the moment, so manual reordering is disabled.',
+            message: IssuesListApp.i18n.issueRepositioningMessage,
             variant: VARIANT_INFO,
           });
         });
@@ -1202,13 +1197,13 @@ describe('CE IssuesListApp component', () => {
         });
 
         it('updates the upvotes count of active issuable', async () => {
-          const { workItem } = workItemByIidResponseFactory({
+          const workItem = workItemByIidResponseFactory({
             iid: '789',
             awardEmoji: {
               ...mockAwardsWidget,
               nodes: [mockAwardEmojiThumbsUp],
             },
-          }).data.workspace;
+          }).data.workspace.workItems.nodes[0];
 
           findDrawerWorkItem().vm.$emit('work-item-emoji-updated', workItem);
 

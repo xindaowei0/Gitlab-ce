@@ -90,6 +90,7 @@ class Label < ApplicationRecord
           column_expression: order_expression,
           order_expression: order_expression.desc,
           order_direction: :desc,
+          distinct: false,
           add_to_projections: true
         ),
         Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
@@ -190,17 +191,7 @@ class Label < ApplicationRecord
   #
   # Returns an ActiveRecord::Relation.
   def self.search(query, **options)
-    # make sure we prevent passing in disallowed columns
-    search_in = case options[:search_in]
-                when [:title]
-                  [:title]
-                when [:description]
-                  [:description]
-                else
-                  [:title, :description]
-                end
-
-    fuzzy_search(query, search_in)
+    fuzzy_search(query, [:title, :description])
   end
 
   # Override Gitlab::SQL::Pattern.min_chars_for_partial_matching as
@@ -317,20 +308,7 @@ class Label < ApplicationRecord
   end
 
   def hook_attrs
-    return attributes unless Feature.enabled?(:webhooks_static_label_hook_attrs, Group.actor_from_id(group_id))
-
-    {
-      id: id,
-      title: title,
-      color: color,
-      project_id: project_id,
-      created_at: created_at,
-      updated_at: updated_at,
-      template: template,
-      description: description,
-      type: type,
-      group_id: group_id
-    }
+    attributes
   end
 
   def present(attributes = {})
@@ -357,7 +335,7 @@ class Label < ApplicationRecord
   def label_format_reference(format = :id)
     raise StandardError, 'Unknown format' unless [:id, :name].include?(format)
 
-    if format == :name && name.exclude?('"')
+    if format == :name && !name.include?('"')
       %("#{name}")
     else
       id

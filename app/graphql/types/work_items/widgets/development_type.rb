@@ -11,19 +11,6 @@ module Types
         description 'Represents a development widget'
 
         implements Types::WorkItems::WidgetInterface
-
-        field :closing_merge_requests,
-          Types::WorkItems::ClosingMergeRequestType.connection_type,
-          null: true,
-          description: 'Merge requests that will close the work item when merged.'
-
-        def closing_merge_requests
-          if object.closing_merge_requests.loaded?
-            object.closing_merge_requests
-          else
-            object.closing_merge_requests.preload_merge_request_for_authorization
-          end
-        end
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

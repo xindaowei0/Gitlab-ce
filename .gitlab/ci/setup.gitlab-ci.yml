@@ -88,6 +88,15 @@ gitlab_git_test:
   script:
     - spec/support/prepare-gitlab-git-test-for-commit --check-for-changes
 
+verify-default-ruby:
+  extends:
+    - .absolutely-predictive-job
+    - .setup:rules:verify-default-ruby
+  stage: prepare
+  script:
+    - echo 'Please remove label ~"pipeline:run-in-ruby3_2" or ~"pipeline:run-in-ruby3_0" so we do test against default Ruby version before merging the merge request'
+    - exit 1
+
 verify-tests-yml:
   extends:
     - .setup:rules:verify-tests-yml
@@ -143,8 +152,7 @@ detect-tests:
     - retrieve_tests_mapping
     - retrieve_frontend_fixtures_mapping
     - |
-      # $FIND_CHANGES_MERGE_REQUEST_IID is defined in as-if-foss.gitlab-ci.yml
-      if [ -n "$CI_MERGE_REQUEST_IID" ] || [ -n "$FIND_CHANGES_MERGE_REQUEST_IID" ]; then
+      if [ -n "$CI_MERGE_REQUEST_IID" ]; then
         mkdir -p $(dirname "$RSPEC_CHANGED_FILES_PATH")
 
         tooling/bin/predictive_tests

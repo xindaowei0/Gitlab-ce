@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :user_profile do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
@@ -1617,7 +1617,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
           update_password(admin, admin)
 
           expect(response).to have_gitlab_http_status(:ok)
-          expect(admin.reload.password_expired?).to eq(false)
+          expect(user.reload.password_expired?).to eq(false)
         end
 
         it 'does not enqueue the `admin changed your password` email' do
@@ -2188,7 +2188,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'GET /users/:id/project_deploy_keys', feature_category: :continuous_delivery do
+  describe 'GET /users/:id/project_deploy_keys' do
     let(:project) { create(:project) }
     let(:path) { "/users/#{user.id}/project_deploy_keys" }
 
@@ -4604,36 +4604,6 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
           expect(user_with_status.status.clear_status_at).not_to be_nil
         end
       end
-    end
-  end
-
-  describe 'PUT /user/avatar' do
-    let(:path) { "/user/avatar" }
-
-    it "returns 200 OK on success" do
-      workhorse_form_with_file(
-        api(path, user),
-        method: :put,
-        file_key: :avatar,
-        params: { avatar: fixture_file_upload('spec/fixtures/banana_sample.gif', 'image/gif') }
-      )
-
-      user.reload
-      expect(user.avatar).to be_present
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response['avatar_url']).to include(user.avatar_path)
-    end
-
-    it "returns 400 when avatar file size over 200 KiB" do
-      workhorse_form_with_file(
-        api(path, user),
-        method: :put,
-        file_key: :avatar,
-        params: { avatar: fixture_file_upload('spec/fixtures/big-image.png', 'image/png') }
-      )
-
-      expect(response).to have_gitlab_http_status(:bad_request)
-      expect(json_response['message']).to include("Avatar is too big (should be at most 200 KiB)")
     end
   end
 

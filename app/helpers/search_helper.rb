@@ -345,11 +345,11 @@ module SearchHelper
 
     [
       {
-        category: 'In this project',
-        id: issue.id,
-        label: search_result_sanitize("#{issue.title} (#{issue.to_reference})"),
-        url: issue_path(issue),
-        avatar_url: issue.project.avatar_url || ''
+          category: 'In this project',
+          id: issue.id,
+          label: search_result_sanitize("#{issue.title} (#{issue.to_reference})"),
+          url: issue_path(issue),
+          avatar_url: issue.project.avatar_url || ''
       }
     ]
   end
@@ -549,7 +549,7 @@ module SearchHelper
   def highlight_and_truncate_issuable(issuable, search_term, _search_highlight)
     return unless issuable.description.present?
 
-    simple_search_highlight_and_truncate(issuable.description, search_term)
+    simple_search_highlight_and_truncate(issuable.description, search_term, highlighter: '<span class="gl-text-gray-900 gl-font-weight-bold">\1</span>')
   end
 
   def issuable_state_to_badge_class(issuable)

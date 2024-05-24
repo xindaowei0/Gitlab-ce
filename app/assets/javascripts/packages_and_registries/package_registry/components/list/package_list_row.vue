@@ -109,7 +109,7 @@ export default {
     showBadgeProtected() {
       return (
         Boolean(this.glFeatures.packagesProtectedPackages) &&
-        Boolean(this.packageEntity.protectionRuleExists)
+        Boolean(this.packageEntity.packageProtectionRuleExists)
       );
     },
     nonDefaultRow() {
@@ -144,43 +144,35 @@ export default {
       />
     </template>
     <template #left-primary>
-      <div
-        class="gl-display-flex gl-align-items-center gl-gap-3 gl-mr-5 gl-min-w-0"
-        data-testid="package-name"
-      >
+      <div class="gl-display-flex gl-align-items-center gl-mr-3 gl-min-w-0">
         <router-link
           v-if="containsWebPathLink"
           :class="errorPackageStyle"
-          class="gl-text-body gl-min-w-0 gl-break-all"
+          class="gl-text-body gl-min-w-0"
           data-testid="details-link"
           :to="{ name: 'details', params: { id: packageId } }"
         >
-          {{ packageEntity.name }}
+          <gl-truncate :text="packageEntity.name" />
         </router-link>
-        <span v-else :class="errorPackageStyle">
-          {{ packageEntity.name }}
-        </span>
+        <gl-truncate v-else :class="errorPackageStyle" :text="packageEntity.name" />
 
-        <div v-if="showTags || showBadgeProtected" class="gl-display-flex gl-gap-2">
-          <package-tags
-            v-if="showTags"
-            class="gl-ml-2"
-            :tags="packageEntity.tags.nodes"
-            hide-label
-            :tag-display-limit="1"
-          />
+        <package-tags
+          v-if="showTags"
+          class="gl-ml-3"
+          :tags="packageEntity.tags.nodes"
+          hide-label
+          :tag-display-limit="1"
+        />
 
-          <gl-badge
-            v-if="showBadgeProtected"
-            v-gl-tooltip="{ title: $options.i18n.badgeProtectedTooltipText }"
-            class="gl-ml-2"
-            icon-size="sm"
-            size="sm"
-            variant="neutral"
-          >
-            {{ __('protected') }}
-          </gl-badge>
-        </div>
+        <gl-badge
+          v-if="showBadgeProtected"
+          v-gl-tooltip="{ title: $options.i18n.badgeProtectedTooltipText }"
+          class="gl-ml-3"
+          icon-size="sm"
+          size="sm"
+          variant="neutral"
+          >{{ __('protected') }}</gl-badge
+        >
       </div>
     </template>
     <template #left-secondary>
@@ -204,11 +196,11 @@ export default {
       </div>
     </template>
 
-    <template v-if="!errorStatusRow" #right-primary>
+    <template #right-primary>
       <publish-method :pipeline="pipeline" />
     </template>
 
-    <template v-if="!errorStatusRow" #right-secondary>
+    <template #right-secondary>
       <span data-testid="right-secondary">
         <gl-sprintf :message="publishedMessage">
           <template v-if="isGroupPage" #projectName>

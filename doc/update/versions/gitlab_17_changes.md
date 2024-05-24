@@ -16,7 +16,7 @@ Ensure you review these instructions for:
 - Your installation type.
 - All versions between your current version and your target version.
 
-For more information about upgrading GitLab Helm Chart, see [the release notes for 8.0](https://docs.gitlab.com/charts/releases/8_0.html).
+For more information about upgrading GitLab Helm Chart, see [the release notes for 7.0](https://docs.gitlab.com/charts/releases/7_0.html).
 
 ## 17.0.0
 
@@ -25,38 +25,3 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   In GitLab 16.0, we introduced a new runner creation workflow that uses runner authentication tokens to register runners.
   The legacy workflow that uses registration tokens is now disabled by default in GitLab 17.0 and will be removed in GitLab 18.0.
   If registration tokens are still being used, upgrading to GitLab 17.0 will cause runner registration to fail.
-
-- Gitaly storages can no longer share the same path as in this example:
-
-  ```ruby
-  gitaly['configuration'] = {
-    storage: [
-      {
-         name: 'default',
-         path: '/var/opt/gitlab/git-data/repositories',
-      },
-      {
-         name: 'duplicate-path',
-         path: '/var/opt/gitlab/git-data/repositories',
-      },
-    ],
-  }
-  ```
-
-  In this example, the `duplicate-path` storage must be removed or relocated to a new path. If the storage is removed,
-  then any projects associated with it must have their storage updated in the GitLab database. You can update their
-  storage using the Rails console. For example:
-
-  ```shell
-  $ sudo gitlab-rails console
-  Project.where(repository_storage: 'duplicate-path').update_all(repository_storage: 'default')
-  ```
-
-### Linux package installations
-
-Specific information applies to Linux package installations:
-
-- The binaries for PostgreSQL 13 have been removed.
-
-  Prior to upgrading, you must ensure your installation is using
-  [PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).

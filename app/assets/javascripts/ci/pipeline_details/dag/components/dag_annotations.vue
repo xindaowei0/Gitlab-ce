@@ -32,7 +32,7 @@ export default {
         'gl-fixed',
         'gl-right-1',
         'gl-deprecated-top-66vh',
-        'gl-w-max',
+        'gl-w-max-content',
         'gl-px-5',
         'gl-py-4',
         'gl-rounded-base',

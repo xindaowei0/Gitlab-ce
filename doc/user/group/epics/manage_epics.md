@@ -108,7 +108,7 @@ Prerequisites:
 
 To edit an epic's title or description:
 
-1. Select **Edit**.
+1. Select **Edit title and description** **{pencil}**.
 1. Make your changes.
 1. Select **Save changes**.
 
@@ -163,10 +163,10 @@ Prerequisites:
 
 - You must have the Owner role for the epic's group.
 
-To delete an epic:
+To delete the epic:
 
-1. Select **Epic actions** (**{ellipsis_v}**), then **Delete epic**.
-1. Select **Delete**. On the confirmation dialog, select **Delete epic**.
+1. Select **Edit title and description** **{pencil}**.
+1. Select **Delete**. A modal appears to confirm your action.
 
 Deleting an epic releases all existing issues from their associated epic in the system.
 
@@ -176,9 +176,7 @@ Prerequisites:
 
 - You must have at least the Reporter role for the epic's group.
 
-To close an epic:
-
-- In the upper-right corner, select **Epic actions** (**{ellipsis_v}**), then **Close epic**.
+To close an epic, in the upper-right corner, select **epic actions** (**{ellipsis_v}**) and then **Close epic**.
 
 You can also use the `/close` [quick action](../../project/quick_actions.md).
 
@@ -192,7 +190,7 @@ Prerequisites:
 
 To do so, either:
 
-- In the upper-right corner, select **Epic actions** (**{ellipsis_v}**) and then **Reopen epic**.
+- In the upper-right corner, select **epic actions** (**{ellipsis_v}**) and then **Reopen epic**
 - Use the `/reopen` [quick action](../../project/quick_actions.md).
 
 You can also create an epic by
@@ -265,10 +263,15 @@ To filter:
 ### Filter with the OR operator
 
 > - OR filtering for labels and authors was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382969) in GitLab 15.9 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
-> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/296031) in GitLab 17.0. Feature flag `or_issuable_queries` removed.
 
-You can use the OR operator (**is one of: `||`**) when you [filter the list of epics](#filter-the-list-of-epics) by:
+FLAG:
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `or_issuable_queries`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
+This feature is not ready for production use.
+
+When this feature is enabled, you can use the OR operator (**is one of: `||`**)
+when you [filter the list of epics](#filter-the-list-of-epics) by:
 
 - Authors
 - Labels
@@ -293,7 +296,7 @@ The sort option and order is saved and used wherever you browse epics, including
 ## Change activity sort order
 
 You can reverse the default order and interact with the activity feed sorted by most recent items
-at the top. Your preference is saved in local storage and automatically applied to every epic and issue
+at the top. Your preference is saved via local storage and automatically applied to every epic and issue
 you view.
 
 To change the activity sort order, select the **Oldest first** dropdown list and select either oldest
@@ -344,14 +347,10 @@ On the **Child issues and epics** section, under each epic name, hover over the 
 The number indicates all epics associated with the project, including issues
 you might not have permission to.
 
-### Add an issue to an epic
-
-> - Maximum number of child issues and epics [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/452111) to 100 in GitLab 17.0.
+### Add a new issue to an epic
 
 Add an existing issue to an epic, or create a new issue that's automatically
 added to the epic.
-
-The maximum number of direct child issues and epics is 100.
 
 #### Add an existing issue to an epic
 
@@ -502,18 +501,6 @@ Prerequisites:
 - Multi-level child epics must be available for both the child and parent epics' groups.
 
 To add a child epic from another group, paste the epic's URL when [adding an existing epic](#add-a-child-epic-to-an-epic).
-
-### View child epics on a roadmap
-
-From an epic, view its child epics and related milestones on the [roadmap](../roadmap/index.md).
-
-Prerequisites:
-
-- You must have at least the Guest role for the parent epic's group.
-
-To view child epics from the parent:
-
-- In an epic, in the **Child issues and epics** section, select **Roadmap view**.
 
 ### Add a child epic to an epic
 

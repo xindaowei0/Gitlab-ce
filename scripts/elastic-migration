@@ -132,6 +132,7 @@ end
     "# frozen_string_literal: true
 
 require 'spec_helper'
+require_relative 'migration_shared_examples'
 require File.expand_path('#{file_path}')
 
 RSpec.describe #{options.name}, feature_category: :#{options.group.parameterize.underscore} do
@@ -150,7 +151,7 @@ end
       'version' => timestamp,
       'description' => options.description,
       'group' => "group::#{options.group}",
-      'milestone' => options.milestone.to_s,
+      'milestone' => options.milestone,
       'introduced_by_url' => options.introduced_by_url,
       'obsolete' => false,
       'marked_obsolete_by_url' => nil,

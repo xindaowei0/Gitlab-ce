@@ -93,7 +93,7 @@ $ide-commit-header-height: 48px;
     display: flex;
     align-items: center;
     padding: $grid-size $gl-padding;
-    background-color: var(--ide-background-hover, $gray-50);
+    background-color: var(--ide-background-hover, $gray-normal);
     border-right: 1px solid var(--ide-border-color, $border-color);
     border-bottom: 1px solid var(--ide-border-color, $border-color);
 
@@ -135,7 +135,7 @@ $ide-commit-header-height: 48px;
         box-shadow: none !important;
         font-weight: normal !important;
 
-        background-color: var(--ide-background-hover, $gray-50);
+        background-color: var(--ide-background-hover, $gray-normal);
         border-right: 1px solid var(--ide-border-color, $border-color);
         border-bottom: 1px solid var(--ide-border-color, $border-color);
 
@@ -168,7 +168,7 @@ $ide-commit-header-height: 48px;
   margin-left: $grid-size;
   background: none;
   border: 0;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
   color: var(--ide-text-color, $gray-900);
 
   svg {
@@ -223,7 +223,7 @@ $ide-commit-header-height: 48px;
   }
 
   .file-container {
-    background-color: var(--ide-empty-state-background, $gray-50);
+    background-color: var(--ide-empty-state-background, $gray-darker);
     display: flex;
     height: 100%;
     align-items: center;
@@ -425,7 +425,7 @@ $ide-commit-header-height: 48px;
   margin-left: -$grid-size;
   margin-right: -$grid-size;
   padding: $grid-size / 2 $grid-size;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
   text-align: left;
   cursor: pointer;
   height: $ide-commit-row-height;
@@ -1147,7 +1147,7 @@ $ide-commit-header-height: 48px;
 
   .terminal-wrapper {
     background: $black;
-    color: $gray-200;
+    color: $gray-darkest;
     overflow: hidden;
   }
 

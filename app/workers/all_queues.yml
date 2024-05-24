@@ -264,15 +264,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:ci_partitioning
-  :worker_name: Ci::PartitioningWorker
-  :feature_category: :ci_scaling
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:ci_pipeline_artifacts_expire_artifacts
   :worker_name: Ci::PipelineArtifacts::ExpireArtifactsWorker
   :feature_category: :build_artifacts
@@ -978,15 +969,6 @@
 - :name: cronjob:users_migrate_records_to_ghost_user_in_batches
   :worker_name: Users::MigrateRecordsToGhostUserInBatchesWorker
   :feature_category: :user_profile
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: cronjob:users_unconfirmed_secondary_emails_deletion_cron
-  :worker_name: Users::UnconfirmedSecondaryEmailsDeletionCronWorker
-  :feature_category: :user_management
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2021,7 +2003,7 @@
   :tags: []
 - :name: pipeline_creation:ci_external_pull_requests_create_pipeline
   :worker_name: Ci::ExternalPullRequests::CreatePipelineWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :cpu
@@ -2030,7 +2012,7 @@
   :tags: []
 - :name: pipeline_creation:create_pipeline
   :worker_name: CreatePipelineWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :cpu
@@ -2039,7 +2021,7 @@
   :tags: []
 - :name: pipeline_creation:merge_requests_create_pipeline
   :worker_name: MergeRequests::CreatePipelineWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :cpu
@@ -2048,7 +2030,7 @@
   :tags: []
 - :name: pipeline_creation:run_pipeline_schedule
   :worker_name: RunPipelineScheduleWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2145,6 +2127,15 @@
   :weight: 5
   :idempotent: false
   :tags: []
+- :name: pipeline_processing:build_success
+  :worker_name: BuildSuccessWorker
+  :feature_category: :continuous_integration
+  :has_external_dependencies: false
+  :urgency: :high
+  :resource_boundary: :unknown
+  :weight: 5
+  :idempotent: false
+  :tags: []
 - :name: pipeline_processing:ci_build_finished
   :worker_name: Ci::BuildFinishedWorker
   :feature_category: :continuous_integration
@@ -2183,15 +2174,6 @@
   :tags: []
 - :name: pipeline_processing:ci_resource_groups_assign_resource_from_resource_group
   :worker_name: Ci::ResourceGroups::AssignResourceFromResourceGroupWorker
-  :feature_category: :continuous_delivery
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 5
-  :idempotent: true
-  :tags: []
-- :name: pipeline_processing:ci_resource_groups_assign_resource_from_resource_group_worker_v2
-  :worker_name: Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2
   :feature_category: :continuous_delivery
   :has_external_dependencies: false
   :urgency: :low
@@ -2586,15 +2568,6 @@
   :weight: 1
   :idempotent: false
   :tags: []
-- :name: bitbucket_server_import_import_pull_request_note
-  :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNoteWorker
-  :feature_category: :importers
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
 - :name: bitbucket_server_import_import_pull_request_notes
   :worker_name: Gitlab::BitbucketServerImport::ImportPullRequestNotesWorker
   :feature_category: :importers
@@ -2757,15 +2730,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: bulk_imports_user_contributions_export
-  :worker_name: BulkImports::UserContributionsExportWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :memory
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: chat_notification
   :worker_name: ChatNotificationWorker
   :feature_category: :integrations
@@ -2878,6 +2842,33 @@
   :worker_name: ClickHouse::AuditEventPartitionSyncWorker
   :feature_category: :compliance_management
   :has_external_dependencies: true
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: container_registry_migration_enqueuer
+  :worker_name: ContainerRegistry::Migration::EnqueuerWorker
+  :feature_category: :container_registry
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: container_registry_migration_guard
+  :worker_name: ContainerRegistry::Migration::GuardWorker
+  :feature_category: :container_registry
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: container_registry_migration_observer
+  :worker_name: ContainerRegistry::Migration::ObserverWorker
+  :feature_category: :container_registry
+  :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
   :weight: 1
@@ -3278,15 +3269,6 @@
   :resource_boundary: :unknown
   :weight: 2
   :idempotent: false
-  :tags: []
-- :name: issuable_create_reminder
-  :worker_name: Issuable::CreateReminderWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
 - :name: issuable_export_csv
   :worker_name: IssuableExportCsvWorker

@@ -5,13 +5,18 @@ require 'spec_helper'
 RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
   let_it_be(:developer) { create(:user) }
   let_it_be(:guest) { create(:user) }
-  let_it_be(:project) { create(:project, developers: developer, guests: guest) }
+  let_it_be(:project) { create(:project) }
   let_it_be(:parent) { create(:work_item, project: project) }
   let_it_be_with_reload(:work_item) { create(:work_item, project: project, assignees: [developer]) }
 
   let(:widget_params) { {} }
   let(:opts) { {} }
   let(:current_user) { developer }
+
+  before do
+    project.add_developer(developer)
+    project.add_guest(guest)
+  end
 
   describe '#execute' do
     let(:service) do
@@ -428,8 +433,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         end
 
         it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
-          let(:trigger_call_counter) { 2 }
-
           subject(:execute_service) { update_work_item }
         end
 
@@ -562,37 +565,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
               update_work_item
               work_item.reload
             end.to change(Todo, :count).by(1)
-          end
-        end
-      end
-
-      context 'for assignees widget' do
-        let_it_be(:assignee) { create(:user, developer_of: project) }
-
-        let(:widget_params) { { assignees_widget: { assignee_ids: [assignee.id] } } }
-
-        it 'updates assignees of the work item' do
-          expect do
-            update_work_item
-            work_item.reload
-          end.to change(work_item, :assignees).from([developer]).to([assignee]).and change(work_item, :updated_at)
-        end
-
-        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
-          attributes: %w[
-            updated_at
-            updated_by_id
-          ],
-          widgets: %w[
-            assignees_widget
-          ]
-
-        context 'when work item validation fails' do
-          let(:opts) { { title: '' } }
-
-          it 'does not update assignees and returns validation errors' do
-            expect(update_work_item[:message]).to contain_exactly("Title can't be blank")
-            expect(work_item.reload.assignees).to contain_exactly(developer)
           end
         end
       end

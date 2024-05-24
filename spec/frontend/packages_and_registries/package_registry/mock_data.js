@@ -93,6 +93,7 @@ export const dependencyLinks = () => [
 export const packageProject = () => ({
   id: '1',
   name: 'gitlab-test',
+  fullPath: 'gitlab-org/gitlab-test',
   webUrl: 'http://gdk.test:3000/gitlab-org/gitlab-test',
   __typename: 'Project',
 });
@@ -166,7 +167,6 @@ export const packageData = (extend) => ({
     'http://__token__:<your_personal_token>@gdk.test:3000/api/v4/projects/1/packages/pypi/simple',
   publicPackage: false,
   pypiSetupUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/pypi',
-  protectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
 });
@@ -431,9 +431,9 @@ export const packagesListQuery = ({
         nodes: [
           {
             ...packageData(),
-            protectionRuleExists: false,
+            packageProtectionRuleExists: false,
             ...linksData,
-            ...(type === 'group' && { project: packageProject() }),
+            project: packageProject(),
             tags: { nodes: packageTags() },
             pipelines: {
               nodes: packagePipelines(),
@@ -441,8 +441,8 @@ export const packagesListQuery = ({
           },
           {
             ...packageData(),
-            protectionRuleExists: false,
-            ...(type === 'group' && { project: packageProject() }),
+            packageProtectionRuleExists: false,
+            project: packageProject(),
             tags: { nodes: [] },
             pipelines: { nodes: [] },
             ...linksData,

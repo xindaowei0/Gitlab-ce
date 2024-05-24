@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Build, automate, and customize changelogs in your GitLab project."
 ---
 
 # Changelogs
@@ -41,7 +40,7 @@ of these sections can be changed. The section names derive from the values of th
 Git trailer used to include or exclude commits.
 
 Commits for changelogs can be retrieved when operating on a mirror. GitLab itself
-uses this feature, because patch releases can include changes from both public
+uses this feature, because security releases can include changes from both public
 projects and private security mirrors.
 
 ## Add a trailer to a Git commit
@@ -358,10 +357,7 @@ reverted in that range. In this example, commit C reverts commit B. Because
 commit C has no other trailer, only commit A is added to the changelog:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph LR
-    accTitle: Flowchart of 3 commits
-    accDescr: Shows the flow of 3 commits, where commit C reverts commit B, but it contains no trailer
     A[Commit A<br>Changelog: changed] --> B[Commit B<br>Changelog: changed]
     B --> C[Commit C<br>Reverts commit B]
 ```
@@ -370,10 +366,7 @@ However, if the revert commit (commit C) _also_ contains a changelog trailer,
 both commits A and C are included in the changelog:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph LR
-    accTitle: Flowchart of 3 commits
-    accDescr: Shows the flow of 3 commits, where commit C reverts commit B, but both commits A and C contain trailers
     A[Commit A<br><br>Changelog: changed] --> B[Commit B<br><br>Changelog: changed]
     B --> C[Commit C<br>Reverts commit B<br>Changelog: changed]
 ```

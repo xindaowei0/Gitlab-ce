@@ -6,7 +6,6 @@ import { waitForElement } from '~/lib/utils/dom_utils';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 import Shortcuts, { LOCAL_MOUSETRAP_DATA_KEY } from '~/behaviors/shortcuts/shortcuts';
 import MarkdownPreview from '~/behaviors/preview_markdown';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 
 const mockSearchInput = document.createElement('input');
 
@@ -122,7 +121,6 @@ describe('Shortcuts', () => {
 
   describe('focusSearch', () => {
     let event;
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
     beforeEach(() => {
       event = new KeyboardEvent('keydown', { cancelable: true });
@@ -137,13 +135,6 @@ describe('Shortcuts', () => {
 
     it('cancels the default behaviour of the event', () => {
       expect(event.defaultPrevented).toBe(true);
-    });
-
-    it('triggers internal_event tracking', () => {
-      const { trackEventSpy } = bindInternalEventDocument(document.body);
-      expect(trackEventSpy).toHaveBeenCalledWith(
-        'press_keyboard_shortcut_to_activate_command_palette',
-      );
     });
   });
 

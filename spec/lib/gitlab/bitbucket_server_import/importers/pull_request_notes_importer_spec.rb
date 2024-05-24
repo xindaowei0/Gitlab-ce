@@ -100,7 +100,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
       end
     end
 
-    context 'when a matching merge request is found', :clean_gitlab_redis_shared_state do
+    context 'when a matching merge request is found', :clean_gitlab_redis_cache do
       let_it_be(:merge_request) { create(:merge_request, iid: pull_request.iid, source_project: project) }
 
       it 'logs its progress' do
@@ -176,18 +176,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
             subject.execute
 
             expect(Note.first.note).to include("> #{pr_parent_note.note}\n\n")
-          end
-        end
-
-        context 'when the `bitbucket_server_convert_mentions_to_users` flag is disabled' do
-          before do
-            stub_feature_flags(bitbucket_server_convert_mentions_to_users: false)
-          end
-
-          it 'does not convert mentions' do
-            expect(mentions_converter).not_to receive(:convert)
-
-            subject.execute
           end
         end
 
@@ -273,18 +261,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
           expect(reply_note.position.new_line).to eq(pr_inline_note.new_pos)
         end
 
-        context 'when the `bitbucket_server_convert_mentions_to_users` flag is disabled' do
-          before do
-            stub_feature_flags(bitbucket_server_convert_mentions_to_users: false)
-          end
-
-          it 'does not convert mentions' do
-            expect(mentions_converter).not_to receive(:convert)
-
-            subject.execute
-          end
-        end
-
         it 'logs its progress' do
           expect_log(stage: 'import_inline_comments', message: 'starting')
           expect_log(stage: 'import_inline_comments', message: 'finished')
@@ -342,27 +318,12 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotesImporte
             pull_request_author.update!(username: 'another_username')
           end
 
-          it 'does not set an approver' do
-            expect { importer.execute }
-              .to not_change { merge_request.approvals.count }
-              .and not_change { merge_request.notes.count }
-              .and not_change { merge_request.reviewers.count }
+          it 'finds the user based on email' do
+            importer.execute
 
-            expect(merge_request.approvals).to be_empty
-          end
+            approval = merge_request.approvals.first
 
-          context 'when bitbucket_server_user_mapping_by_username flag is disabled' do
-            before do
-              stub_feature_flags(bitbucket_server_user_mapping_by_username: false)
-            end
-
-            it 'finds the user based on email' do
-              importer.execute
-
-              approval = merge_request.approvals.first
-
-              expect(approval.user).to eq(pull_request_author)
-            end
+            expect(approval.user).to eq(pull_request_author)
           end
 
           context 'when no users match email or username' do

@@ -22,7 +22,6 @@ import {
   sprintfWorkItem,
   I18N_WORK_ITEM_DELETE,
   I18N_WORK_ITEM_ARE_YOU_SURE_DELETE,
-  I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY,
   TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
   TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
   TEST_ID_DELETE_ACTION,
@@ -158,11 +157,6 @@ export default {
       required: false,
       default: false,
     },
-    hasChildren: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -182,7 +176,7 @@ export default {
         return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
-        return !this.canUpdate || this.workItemType !== WORK_ITEM_TYPE_VALUE_KEY_RESULT;
+        return !this.canUpdate;
       },
     },
   },
@@ -190,6 +184,7 @@ export default {
     i18n() {
       return {
         deleteWorkItem: sprintfWorkItem(I18N_WORK_ITEM_DELETE, this.workItemType),
+        areYouSureDelete: sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE, this.workItemType),
         convertError: sprintfWorkItem(I18N_WORK_ITEM_ERROR_CONVERTING, this.workItemType),
         copyCreateNoteEmail: sprintfWorkItem(
           I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL,
@@ -201,11 +196,6 @@ export default {
           this.workItemType,
         ),
       };
-    },
-    areYouSureDeleteMessage() {
-      return this.hasChildren
-        ? sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY, this.workItemType)
-        : sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE, this.workItemType);
     },
     canLockWorkItem() {
       return this.canUpdate && this.glFeatures.workItemsBeta;
@@ -435,7 +425,6 @@ export default {
       <gl-disclosure-dropdown-item
         :data-testid="$options.copyReferenceTestId"
         :data-clipboard-text="workItemReference"
-        class="shortcut-copy-reference"
         @action="copyToClipboard(workItemReference, $options.i18n.referenceCopied)"
       >
         <template #list-item>{{ $options.i18n.copyReference }}</template>
@@ -473,7 +462,7 @@ export default {
       @ok="handleDeleteWorkItem"
       @hide="handleCancelDeleteWorkItem"
     >
-      {{ areYouSureDeleteMessage }}
+      {{ i18n.areYouSureDelete }}
     </gl-modal>
   </div>
 </template>

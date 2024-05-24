@@ -3,6 +3,7 @@
 $design-pin-diameter: 28px;
 $design-pin-diameter-sm: 24px;
 $t-gray-a-16-design-pin: rgba($black, 0.16);
+$zindex-design-detail: 1061;
 
 .design-card-header {
   background: transparent;
@@ -14,6 +15,7 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 
 .design-detail {
   bottom: $calc-application-footer-height;
+  z-index: $zindex-design-detail;
 
   .comment-indicator {
     border-radius: 50%;
@@ -59,10 +61,6 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
     position: absolute;
     right: 10px;
     top: 10px;
-  }
-
-  &:hover {
-    border-color: var(--gray-400, $gray-400);
   }
 }
 
@@ -179,8 +177,8 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
       padding: $gl-padding-8;
       list-style: none;
       transition: background $gl-transition-duration-medium $general-hover-transition-curve;
-      border-top-left-radius: $gl-border-radius-base; // same border radius used by .bordered-box
-      border-top-right-radius: $gl-border-radius-base;
+      border-top-left-radius: $border-radius-default; // same border radius used by .bordered-box
+      border-top-right-radius: $border-radius-default;
 
       video {
         width: 100%;
@@ -189,7 +187,7 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 
     .reply-wrapper {
       padding: $gl-padding-8;
-      border-radius: 0 0 $gl-border-radius-base $gl-border-radius-base;
+      border-radius: 0 0 $border-radius-default $border-radius-default;
     }
   }
 

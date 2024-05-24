@@ -14,6 +14,7 @@ import {
 } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert, VARIANT_SUCCESS, VARIANT_WARNING } from '~/alert';
+import { NEXT, PREV } from '~/vue_shared/components/pagination/constants';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { scrollToElement } from '~/lib/utils/common_utils';
 import { __, s__ } from '~/locale';
@@ -71,11 +72,6 @@ export default {
   },
   props: {
     canDelete: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    deleteAllFiles: {
       type: Boolean,
       required: false,
       default: false,
@@ -142,9 +138,6 @@ export default {
     },
     isLoading() {
       return this.$apollo.queries.packageFiles.loading || this.mutationLoading;
-    },
-    isLastPage() {
-      return !this.pageInfo.hasPreviousPage && !this.pageInfo.hasNextPage;
     },
     filesTableHeaderFields() {
       return [
@@ -270,7 +263,7 @@ export default {
     },
     handleFileDelete(files) {
       this.track(REQUEST_DELETE_PACKAGE_FILE_TRACKING_ACTION);
-      if (!this.deleteAllFiles && files.length === this.packageFiles.length && this.isLastPage) {
+      if (files.length === this.packageFiles.length && !this.pageInfo.hasNextPage) {
         this.$emit(
           'delete-all-files',
           this.hasOneItem(files)
@@ -328,9 +321,6 @@ export default {
         focusable.focus();
       }
     },
-    refetchPackageFiles() {
-      this.$apollo.getClient().refetchQueries({ include: [getPackageFilesQuery] });
-    },
   },
   i18n: {
     deleteFile: s__('PackageRegistry|Delete asset'),
@@ -345,6 +335,8 @@ export default {
     deleteSelected: s__('PackageRegistry|Delete selected'),
     moreActionsText: __('More actions'),
     fetchPackageFilesErrorMessage: FETCH_PACKAGE_FILES_ERROR_MESSAGE,
+    prev: PREV,
+    next: NEXT,
   },
   modal: {
     fileDeletePrimaryAction: {
@@ -428,7 +420,7 @@ export default {
             :aria-label="detailsShowing ? __('Collapse') : __('Expand')"
             data-testid="toggle-details-button"
             category="tertiary"
-            class="!-gl-mt-2"
+            class="gl-mt-n2!"
             size="small"
             @click="
               toggleDetails();
@@ -477,7 +469,7 @@ export default {
 
         <template #row-details="{ item }">
           <div
-            class="gl-display-flex gl-flex-direction-column gl-flex-grow-1 gl-bg-gray-10 gl-rounded-base gl-shadow-inner-1-gray-100"
+            class="gl-display-flex gl-flex-direction-column gl-flex-grow-1 gl-bg-gray-10 gl-rounded-base gl-inset-border-1-gray-100"
           >
             <file-sha
               v-if="item.fileSha256"
@@ -494,12 +486,13 @@ export default {
         <gl-keyset-pagination
           :disabled="isLoading"
           v-bind="pageInfo"
+          :prev-text="$options.i18n.prev"
+          :next-text="$options.i18n.next"
           class="gl-mt-3"
           @prev="fetchPreviousFilesPage"
           @next="fetchNextFilesPage"
         />
       </div>
-      <slot name="upload" :refetch="refetchPackageFiles"></slot>
     </template>
 
     <gl-modal

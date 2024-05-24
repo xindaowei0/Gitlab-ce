@@ -61,6 +61,10 @@ module Integrations
     # We should use username/password for Jira Server and email/api_token for Jira Cloud,
     # for more information check: https://gitlab.com/gitlab-org/gitlab-foss/issues/49936.
 
+    before_save :copy_project_key_to_project_keys,
+      if: -> {
+        Feature.disabled?(:jira_multiple_project_keys, group || project&.group)
+      }
     before_save :format_project_keys, if: :project_keys_changed?
     after_commit :update_deployment_type, on: [:create, :update], if: :update_deployment_type?
 
@@ -134,10 +138,6 @@ module Integrations
 
     field :jira_issue_transition_id, api_only: true
 
-    field :issues_enabled,
-      required: false,
-      api_only: true
-
     field :project_keys,
       required: false,
       api_only: true
@@ -147,6 +147,7 @@ module Integrations
     # These fields are API only, so no field definition is required.
     data_field :jira_issue_transition_automatic
     data_field :project_key
+    data_field :issues_enabled
     data_field :vulnerabilities_enabled
     data_field :vulnerabilities_issuetype
 
@@ -256,20 +257,28 @@ module Integrations
 
       # Currently, Jira issues are only configurable at the project and group levels.
       unless instance_level?
+        issues_title = if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
+                         s_('JiraService|Jira issues (optional)')
+                       else
+                         _('Issues')
+                       end
+
         sections.push({
           type: SECTION_TYPE_JIRA_ISSUES,
-          title: s_('JiraService|Jira issues (optional)'),
+          title: issues_title,
           description: jira_issues_section_description,
           plan: 'premium'
         })
 
-        sections.push({
-          type: SECTION_TYPE_JIRA_ISSUE_CREATION,
-          title: s_('JiraService|Jira issues for vulnerabilities (optional)'),
-          description: s_('JiraService|Create Jira issues from GitLab to track any action taken ' \
-                          'to resolve or mitigate vulnerabilities.'),
-          plan: 'ultimate'
-        })
+        if Feature.enabled?(:jira_multiple_project_keys, group || project&.group)
+          sections.push({
+            type: SECTION_TYPE_JIRA_ISSUE_CREATION,
+            title: s_('JiraService|Jira issues for vulnerabilities (optional)'),
+            description: s_('JiraService|Create Jira issues from GitLab to track any action taken ' \
+                            'to resolve or mitigate vulnerabilities.'),
+            plan: 'ultimate'
+          })
+        end
       end
 
       sections
@@ -444,7 +453,11 @@ module Integrations
     end
 
     def issue_key_allowed?(issue_key)
-      project_keys.blank? || project_keys.include?(parse_project_from_issue_key(issue_key))
+      if Feature.disabled?(:jira_multiple_project_keys)
+        parse_project_from_issue_key(issue_key) == project_key
+      else
+        project_keys.blank? || project_keys.include?(parse_project_from_issue_key(issue_key))
+      end
     end
 
     def branch_name(commit)
@@ -715,6 +728,10 @@ module Integrations
       else
         data_fields.deployment_server!
       end
+    end
+
+    def copy_project_key_to_project_keys
+      data_fields.project_keys = [project_key]
     end
 
     def format_project_keys

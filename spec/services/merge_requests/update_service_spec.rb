@@ -285,6 +285,24 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
         end
       end
 
+      it 'executes hooks with update action' do
+        expect(service).to have_received(:execute_hooks)
+          .with(
+            @merge_request,
+            'update',
+            old_associations: {
+              labels: [],
+              mentioned_users: [user2],
+              assignees: [user3],
+              reviewers: [],
+              milestone: nil,
+              total_time_spent: 0,
+              time_change: 0,
+              description: "FYI #{user2.to_reference}"
+            }
+          )
+      end
+
       context 'with reviewers' do
         let(:opts) { { reviewer_ids: [user2.id] } }
 
@@ -1074,7 +1092,7 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
       let(:first_issue) { create(:issue, project: project) }
       let(:second_issue) { create(:issue, project: project) }
 
-      it 'creates a `MergeRequestsClosingIssues` record marked as from_mr_description for each issue' do
+      it 'creates a `MergeRequestsClosingIssues` record marked as closes_work_item for each issue' do
         issue_closing_opts = { description: "Closes #{first_issue.to_reference} and #{second_issue.to_reference}" }
         service = described_class.new(project: project, current_user: user, params: issue_closing_opts)
         allow(service).to receive(:execute_hooks)
@@ -1084,26 +1102,25 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
         end.to change { MergeRequestsClosingIssues.count }.by(2)
 
         expect(MergeRequestsClosingIssues.where(merge_request: merge_request)).to contain_exactly(
-          have_attributes(issue_id: first_issue.id, from_mr_description: true),
-          have_attributes(issue_id: second_issue.id, from_mr_description: true)
+          have_attributes(issue_id: first_issue.id, closes_work_item: true),
+          have_attributes(issue_id: second_issue.id, closes_work_item: true)
         )
       end
 
-      it 'removes `MergeRequestsClosingIssues` records marked as from_mr_description' do
-        third_issue = create(:issue, project: project)
+      it 'removes `MergeRequestsClosingIssues` records marked as closes_work_item' do
         create(:merge_requests_closing_issues, issue: first_issue, merge_request: merge_request)
         create(:merge_requests_closing_issues, issue: second_issue, merge_request: merge_request)
         create(
           :merge_requests_closing_issues,
-          issue: third_issue,
+          issue: second_issue,
           merge_request: merge_request,
-          from_mr_description: false
+          closes_work_item: false
         )
 
         service = described_class.new(project: project, current_user: user, params: { description: "not closing any issues" })
         allow(service).to receive(:execute_hooks)
 
-        # Does not delete the one marked as from_mr_description: false
+        # Does not delete the one marked as closes_work_item: false
         expect do
           service.execute(merge_request.reload)
         end.to change { MergeRequestsClosingIssues.count }.from(3).to(1)

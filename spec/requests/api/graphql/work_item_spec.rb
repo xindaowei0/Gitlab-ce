@@ -695,6 +695,24 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             expect(widget_data.dig("nodes", 0, "linkType")).to eq('relates_to')
           end
         end
+
+        context 'when `linked_work_items` feature flag is disabled' do
+          before do
+            stub_feature_flags(linked_work_items: false)
+            post_graphql(query, current_user: current_user)
+          end
+
+          it 'returns empty result' do
+            expect(work_item_data).to include(
+              'widgets' => include(
+                hash_including(
+                  'type' => 'LINKED_ITEMS',
+                  'linkedItems' => { "nodes" => [] }
+                )
+              )
+            )
+          end
+        end
       end
     end
 
@@ -1057,7 +1075,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       end
 
       context 'when work item base type is non issue' do
-        let_it_be(:epic) { create(:work_item, :task, namespace: group) }
+        let_it_be(:epic) { create(:work_item, :epic, namespace: group) }
         let_it_be(:global_id) { epic.to_gid.to_s }
 
         it 'returns without design' do
@@ -1069,102 +1087,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               'type' => 'DESIGNS'
             )
           )
-        end
-      end
-    end
-
-    describe 'development widget' do
-      context 'when fetching closing merge requests' do
-        let_it_be(:merge_request1) { create(:merge_request, source_project: project) }
-        let_it_be(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feature2') }
-        let_it_be(:private_project) { create(:project, :repository, :private) }
-        let_it_be(:private_merge_request) { create(:merge_request, source_project: private_project) }
-        let(:work_item_fields) do
-          <<~GRAPHQL
-            id
-            widgets {
-              type
-              ... on WorkItemWidgetDevelopment {
-                closingMergeRequests {
-                  nodes {
-                    id
-                    fromMrDescription
-                    mergeRequest { id }
-                  }
-                }
-              }
-            }
-          GRAPHQL
-        end
-
-        let_it_be(:mr_closing_issue1) do
-          create(
-            :merge_requests_closing_issues,
-            merge_request: merge_request1,
-            issue: work_item,
-            from_mr_description: false
-          )
-        end
-
-        let_it_be(:mr_closing_issue2) do
-          create(
-            :merge_requests_closing_issues,
-            merge_request: merge_request2,
-            issue: work_item,
-            from_mr_description: true
-          )
-        end
-
-        before do
-          post_graphql(query, current_user: current_user)
-        end
-
-        context 'when user is developer' do
-          let(:current_user) { developer }
-
-          it 'returns related merge requests in the response' do
-            expect(work_item_data).to include(
-              'id' => work_item.to_global_id.to_s,
-              'widgets' => array_including(
-                hash_including(
-                  'type' => 'DEVELOPMENT',
-                  'closingMergeRequests' => {
-                    'nodes' => containing_exactly(
-                      hash_including(
-                        'id' => mr_closing_issue1.to_gid.to_s,
-                        'mergeRequest' => { 'id' => merge_request1.to_global_id.to_s },
-                        'fromMrDescription' => false
-                      ),
-                      hash_including(
-                        'id' => mr_closing_issue2.to_gid.to_s,
-                        'mergeRequest' => { 'id' => merge_request2.to_global_id.to_s },
-                        'fromMrDescription' => true
-                      )
-                    )
-                  }
-                )
-              )
-            )
-          end
-
-          it 'avoids N + 1 queries', :use_sql_query_cache do
-            # warm-up already done in the before block
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-              post_graphql(query, current_user: current_user)
-            end
-            expect(graphql_errors).to be_blank
-
-            create(
-              :merge_requests_closing_issues,
-              merge_request: create(:merge_request, source_project: project, target_branch: 'feature3'),
-              issue: work_item
-            )
-
-            expect do
-              post_graphql(query, current_user: current_user)
-            end.to issue_same_number_of_queries_as(control)
-            expect(graphql_errors).to be_blank
-          end
         end
       end
     end

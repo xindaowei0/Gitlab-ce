@@ -22,7 +22,9 @@ module QA
           project: @project,
           name: 'second',
           content: 'second file content',
-          commit_message: @commit_message)
+          commit_message: @commit_message,
+          author_name: @user.name,
+          author_email: @user.public_email)
       end
 
       def view_commit
@@ -43,7 +45,7 @@ module QA
 
         Page::Project::Commit::Show.perform(&:select_email_patches)
 
-        expect(page).to have_content(/From: "?#{Regexp.escape(@user.name)}"? <#{@user.commit_email}>/)
+        expect(page).to have_content(/From: "?#{Regexp.escape(@user.name)}"? <#{@user.public_email}>/)
         expect(page).to have_content('Subject: [PATCH] Add second file')
         expect(page).to have_content('diff --git a/second b/second')
       end

@@ -30,13 +30,13 @@ export const FIELDS = [
       asc: 'name_asc',
       desc: 'name_desc',
     },
-    tdClass: '!gl-align-middle',
+    tdClass: 'gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_SOURCE,
     label: __('Source'),
     thClass: 'col-meta',
-    tdClass: 'col-meta !gl-align-middle',
+    tdClass: 'col-meta gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_GRANTED,
@@ -45,25 +45,25 @@ export const FIELDS = [
       asc: 'last_joined',
       desc: 'oldest_joined',
     },
-    tdClass: '!gl-align-middle',
+    tdClass: 'gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_INVITED,
     label: __('Invited'),
     thClass: 'col-meta',
-    tdClass: 'col-meta !gl-align-middle',
+    tdClass: 'col-meta gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_REQUESTED,
     label: __('Requested'),
     thClass: 'col-meta',
-    tdClass: 'col-meta !gl-align-middle',
+    tdClass: 'col-meta gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_MAX_ROLE,
     label: __('Max role'),
     thClass: 'col-max-role',
-    tdClass: 'col-max-role !gl-align-middle',
+    tdClass: 'col-max-role gl-vertical-align-middle!',
     sort: {
       asc: 'access_level_asc',
       desc: 'access_level_desc',
@@ -73,13 +73,13 @@ export const FIELDS = [
     key: FIELD_KEY_EXPIRATION,
     label: __('Expiration'),
     thClass: 'col-expiration',
-    tdClass: 'col-expiration !gl-align-middle',
+    tdClass: 'col-expiration gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_ACTIVITY,
     label: s__('Members|Activity'),
     thClass: 'col-activity',
-    tdClass: 'col-activity !gl-align-middle',
+    tdClass: 'col-activity gl-vertical-align-middle!',
   },
   {
     key: FIELD_KEY_USER_CREATED_AT,
@@ -166,7 +166,6 @@ export const MEMBER_TYPES = Object.freeze({
   group: 'group',
   invite: 'invite',
   accessRequest: 'accessRequest',
-  placeholder: 'placeholder',
 });
 
 // `app/models/members/group_member.rb`
@@ -179,8 +178,33 @@ export const TAB_QUERY_PARAM_VALUES = Object.freeze({
   group: 'groups',
   invite: 'invited',
   accessRequest: 'access_requests',
-  placeholder: 'placeholders',
 });
+
+// Overridden in EE
+export const TABS = [
+  {
+    namespace: MEMBER_TYPES.user,
+    title: __('Members'),
+  },
+  {
+    namespace: MEMBER_TYPES.group,
+    title: __('Groups'),
+    attrs: { 'data-testid': 'groups-list-tab' },
+    queryParamValue: TAB_QUERY_PARAM_VALUES.group,
+  },
+  {
+    namespace: MEMBER_TYPES.invite,
+    title: __('Invited'),
+    requiredPermissions: ['canManageMembers'],
+    queryParamValue: TAB_QUERY_PARAM_VALUES.invite,
+  },
+  {
+    namespace: MEMBER_TYPES.accessRequest,
+    title: __('Access requests'),
+    requiredPermissions: ['canManageAccessRequests'],
+    queryParamValue: TAB_QUERY_PARAM_VALUES.accessRequest,
+  },
+];
 
 /**
  * This user state value comes from the User model

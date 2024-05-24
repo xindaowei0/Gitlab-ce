@@ -179,15 +179,12 @@ module Gitlab
         yield response_enum.next.commit_id
 
         request_enum.push(Gitaly::UserMergeBranchRequest.new(apply: true))
-        request_enum.close
 
         second_response = response_enum.next
 
         branch_update = second_response.branch_update
         return if branch_update.nil?
         raise Gitlab::Git::CommitError, 'failed to apply merge to branch' unless branch_update.commit_id.present?
-
-        consume_final_message(response_enum)
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(branch_update)
       rescue GRPC::BadStatus => e
@@ -372,10 +369,7 @@ module Gitlab
 
         # Second request confirms with gitaly to finalize the rebase
         request_enum.push(Gitaly::UserRebaseConfirmableRequest.new(apply: true))
-        request_enum.close
         response_enum.next
-
-        consume_final_message(response_enum)
 
         rebase_sha
       rescue GRPC::BadStatus => e
@@ -485,11 +479,11 @@ module Gitlab
       # rubocop:disable Metrics/ParameterLists
       def user_commit_files(
         user, branch_name, commit_message, actions, author_email, author_name,
-        start_branch_name, start_repository, force = false, start_sha = nil, sign = true)
+        start_branch_name, start_repository, force = false, start_sha = nil)
         req_enum = Enumerator.new do |y|
           header = user_commit_files_request_header(user, branch_name,
           commit_message, actions, author_email, author_name,
-          start_branch_name, start_repository, force, start_sha, sign)
+          start_branch_name, start_repository, force, start_sha)
 
           y.yield Gitaly::UserCommitFilesRequest.new(header: header)
 
@@ -578,19 +572,10 @@ module Gitlab
 
       private
 
-      # consume_final_message consumes the final message that contains the status from the response
-      # stream and raises an exception if it wasn't the last one.
-      def consume_final_message(response_enum)
-        response_enum.next
-      rescue StopIteration
-      else
-        raise 'expected response stream to finish'
-      end
-
       # rubocop:disable Metrics/ParameterLists
       def user_commit_files_request_header(
         user, branch_name, commit_message, actions, author_email, author_name,
-        start_branch_name, start_repository, force, start_sha, sign)
+        start_branch_name, start_repository, force, start_sha)
 
         Gitaly::UserCommitFilesRequestHeader.new(
           repository: @gitaly_repo,
@@ -603,7 +588,6 @@ module Gitlab
           start_repository: start_repository&.gitaly_repository,
           force: force,
           start_sha: encode_binary(start_sha),
-          sign: sign,
           timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
       end

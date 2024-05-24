@@ -14,8 +14,6 @@
   = Gon::Base.render_data(nonce: content_security_policy_nonce)
   = yield :project_javascripts
 
-  = render 'layouts/application_color_mode_js'
-
   = render 'layouts/startup_js'
   = yield :startup_js
 
@@ -32,33 +30,28 @@
     = stylesheet_link_tag_defer "application_dark"
     = yield :page_specific_styles
     = stylesheet_link_tag_defer "application_utilities_dark"
-  - elsif user_application_system_mode?
-    %meta{ name: 'color-scheme', content: 'light dark' }
-    = stylesheet_link_tag "application", media: "(prefers-color-scheme: light)"
-    = stylesheet_link_tag "application_dark", media: "(prefers-color-scheme: dark)"
-    = yield :page_specific_styles
-    = stylesheet_link_tag "application_utilities", media: "(prefers-color-scheme: light)"
-    = stylesheet_link_tag "application_utilities_dark", media: "(prefers-color-scheme: dark)"
   - else
     = stylesheet_link_tag_defer "application"
     = yield :page_specific_styles
     = stylesheet_link_tag_defer 'application_utilities'
   = stylesheet_link_tag_defer 'tailwind'
-  = universal_stylesheet_link_tag "disable_animations", media: "all" if Rails.env.test? || Gitlab.config.gitlab['disable_animations']
-  = universal_stylesheet_link_tag "test_environment", media: "all" if Rails.env.test?
+  = stylesheet_link_tag "disable_animations", media: "all" if Rails.env.test? || Gitlab.config.gitlab['disable_animations']
+  = stylesheet_link_tag "test_environment", media: "all" if Rails.env.test?
 
   = stylesheet_link_tag_defer "fonts"
 
   = stylesheet_link_tag_defer "highlight/themes/#{user_color_scheme}"
 
-  = universal_stylesheet_link_tag 'performance_bar' if performance_bar_enabled?
+  = stylesheet_link_tag 'performance_bar' if performance_bar_enabled?
 
   = render 'layouts/snowplow'
   = render 'layouts/loading_hints'
 
   = render_if_exists 'layouts/header/translations'
-  - if Gitlab::CurrentSettings.sentry_enabled
+  - if Feature.enabled?(:enable_new_sentry_integration) && Gitlab::CurrentSettings.sentry_enabled
     = webpack_bundle_tag 'sentry'
+  - elsif Gitlab.config.sentry.enabled
+    = webpack_bundle_tag 'legacy_sentry'
   = webpack_bundle_tag 'performance_bar' if performance_bar_enabled?
 
   = yield :page_specific_javascripts

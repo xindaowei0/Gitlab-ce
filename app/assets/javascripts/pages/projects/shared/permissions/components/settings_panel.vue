@@ -669,7 +669,7 @@ export default {
             />
             <input v-model="enforceAuthChecksOnUploads" type="checkbox" />
             {{ s__('ProjectSettings|Require authentication to view media files') }}
-            <span class="gl-text-gray-500 gl-display-block gl-ml-5 -gl-mt-3">{{
+            <span class="gl-text-gray-500 gl-display-block gl-ml-5 gl-mt-n3">{{
               s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
             }}</span>
           </label>
@@ -789,11 +789,7 @@ export default {
         <project-setting-row
           ref="pipeline-settings"
           :label="$options.i18n.ciCdLabel"
-          :help-text="
-            s__(
-              'ProjectSettings|Build, test, and deploy your changes. Does not apply to project integrations.',
-            )
-          "
+          :help-text="s__('ProjectSettings|Build, test, and deploy your changes.')"
         >
           <project-feature-setting
             v-model="buildsAccessLevel"

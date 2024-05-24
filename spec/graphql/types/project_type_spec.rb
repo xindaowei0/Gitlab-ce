@@ -18,7 +18,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       user_permissions id full_path path name_with_namespace
       name description description_html tag_list topics ssh_url_to_repo
       http_url_to_repo web_url star_count forks_count
-      created_at updated_at last_activity_at archived visibility
+      created_at last_activity_at archived visibility
       container_registry_enabled shared_runners_enabled
       lfs_enabled merge_requests_ff_only_enabled avatar_url
       issues_enabled merge_requests_enabled wiki_enabled
@@ -349,17 +349,11 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         :merged_before,
         :created_after,
         :created_before,
-        :deployed_after,
-        :deployed_before,
-        :deployment_id,
         :updated_after,
         :updated_before,
         :author_username,
         :assignee_username,
         :reviewer_username,
-        :reviewer_wildcard_id,
-        :review_state,
-        :review_states,
         :milestone_title,
         :not,
         :sort
@@ -477,7 +471,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
   end
 
   it_behaves_like 'a GraphQL type with labels' do
-    let(:labels_resolver_arguments) { [:search_term, :includeAncestorGroups, :searchIn] }
+    let(:labels_resolver_arguments) { [:search_term, :includeAncestorGroups] }
   end
 
   describe 'jira_imports' do

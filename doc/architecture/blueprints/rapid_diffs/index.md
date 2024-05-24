@@ -1,7 +1,7 @@
 ---
 status: proposed
 creation-date: "2023-10-10"
-authors: [ "@patrickbajao", "@igor.drozdov", "@jerasmus", "@iamphill", "@slashmanov", "@psjakubowska", "@thomasrandolph" ]
+authors: [ "@thomasrandolph", "@patrickbajao", "@igor.drozdov", "@jerasmus", "@iamphill", "@slashmanov", "@psjakubowska" ]
 coach: [ "@ntepluhina" ]
 approvers: [ ]
 owning-stage: "~devops::create"
@@ -21,19 +21,6 @@ to improve all areas of diff rendering, from the backend creation of diffs to th
 the diffs.
 
 All the diffs features related to this document are [listed on a dedicated page](features.md).
-
-## Work breakdown
-
-[Rapid Diffs work](https://gitlab.com/groups/gitlab-org/-/epics/13236) is split into 3 stages and can be tracked in the following epics:
-
-1. [Stage 0 — foundation](https://gitlab.com/groups/gitlab-org/-/epics/13764):
-    - Have foundational components in place.
-    - Stream diffs on MR, commit and compare revisions pages.
-1. [Stage 1 — baseline features](https://gitlab.com/groups/gitlab-org/-/epics/13765):
-    - Most of the features are working (dicussions, navigation, review, etc.)
-1. [Stage 2 — production ready](https://gitlab.com/groups/gitlab-org/-/epics/13767):
-    - Feature specs pass against Rapid Diffs
-    - Full accessibility compliance
 
 ## Motivation
 
@@ -415,36 +402,6 @@ sequenceDiagram
     Endpoints ->> Web User: "Do with this diff whatever you'd like to"
 ```
 
-###### A complete, single render
-
-```mermaid
-sequenceDiagram
-actor User
-participant UI
-participant UX as Interaction handlers
-participant FeApp as Front end behaviors
-participant FeData as Data abstraction
-participant FeNet as Network connectivity
-participant API as Web API
-participant BE as Back end
-participant xxx
-participant Cache
-participant Database
-participant Gitaly
-
-User -->> BE: (MR page load)
-BE ->> xxx: ???
-xxx ->> Cache: ???
-Cache ->> xxx: ???
-xxx ->> Database: ???
-Database ->> xxx: ???
-xxx ->> Gitaly: ???
-Gitaly ->> xxx: ???
-xxx ->> BE: Rendered HTML
-BE ->> User: A rendered diffs page for the MR
-
-```
-
 ### Accessibility
 
 Reusable Rapid Diffs should be displayed in a way that is compliant with [Web Content Accessibility Guidelines 2.1](https://www.w3.org/TR/WCAG21/) level AA for web-based content and [Authoring Tool Accessibility Guidelines 2.0](https://www.w3.org/TR/ATAG20/) level AA for user interface.
@@ -488,7 +445,7 @@ Possible structure could include:
 </table>
 ```
 
-See [WAI tutorial on tables](https://www.w3.org/WAI/tutorials/tables/) for
+See [WAI tutorial on tables](https://www.w3.org/WAI/tutorials/tables) for
 more implementation guidelines.
 
 Each file table should include a short summary of changes that will read out:

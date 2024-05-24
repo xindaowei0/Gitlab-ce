@@ -38,7 +38,7 @@ class Admin::GroupsController < Admin::ApplicationController
   end
 
   def create
-    response = ::Groups::CreateService.new(current_user, group_params.with_defaults(organization_id: Current.organization_id)).execute
+    response = ::Groups::CreateService.new(current_user, group_params).execute
     @group = response[:group]
 
     if response.success?
@@ -103,10 +103,9 @@ class Admin::GroupsController < Admin::ApplicationController
       :enabled_git_access_protocol,
       :project_creation_level,
       :subgroup_creation_level,
-      :organization_id,
-      { admin_note_attributes: [
+      admin_note_attributes: [
         :note
-      ] }
+      ]
     ]
   end
 end

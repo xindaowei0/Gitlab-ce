@@ -75,14 +75,10 @@ Before you use a new Elasticsearch cluster in production, see the
 
 > - Support for Elasticsearch 6.8 [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/350275) in GitLab 15.0.
 
-When you upgrade Elasticsearch, you do not have to change the GitLab configuration.
+You don't have to change the GitLab configuration when you upgrade Elasticsearch.
 
-During an Elasticsearch upgrade, you must:
-
-- Pause indexing so changes can still be tracked.
-- Disable advanced search so searches do not fail with an `HTTP 500` error.
-
-When the Elasticsearch cluster is fully upgraded and active, [resume indexing](#unpause-indexing) and enable advanced search.
+You should pause indexing during an Elasticsearch upgrade so changes can still be tracked.
+When the Elasticsearch cluster is fully upgraded and active, [resume indexing](#unpause-indexing).
 
 When you upgrade to GitLab 15.0 and later, you must use Elasticsearch 7.x and later.
 
@@ -655,14 +651,6 @@ any pending migrations that have been removed in the new version cannot be execu
 In this case, you must
 [re-create your index from scratch](elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
-### Skippable migrations
-
-Skippable migrations are only executed when a condition is met.
-For example, if a migration depends on a specific version of Elasticsearch, it could be skipped until that version is reached.
-
-If a skippable migration is not executed by the time the migration is marked as obsolete, to apply the change you must
-[re-create the index](elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
-
 ## GitLab advanced search Rake tasks
 
 Rake tasks are available to:
@@ -761,11 +749,7 @@ For basic guidance on choosing a cluster configuration you may refer to [Elastic
 
 #### Number of Elasticsearch shards
 
-For single-node clusters, set the number of Elasticsearch shards per index to the number of
-CPU cores. Keep the average shard size between a few GB and 30 GB.
-
-For multi-node clusters, set the number of Elasticsearch shards per index to at least `5`.
-
+Set the number of Elasticsearch shards per index to at least `5`.
 To update the shard size for an index, change the setting and trigger [zero-downtime reindexing](#zero-downtime-reindexing).
 
 ##### Indices with database data
@@ -801,9 +785,7 @@ For example, a node with a 30 GB heap must have a maximum of 600 shards.
 
 #### Number of Elasticsearch replicas
 
-For single-node clusters, set the number of Elasticsearch replicas per index to `0`.
-
-For multi-node clusters, set the number of Elasticsearch replicas per index to `1` (each shard has one replica).
+Set the number of Elasticsearch replicas per index to `1` (each shard has one replica).
 The number must not be `0` because losing one node corrupts the index.
 
 ### How to index large instances efficiently

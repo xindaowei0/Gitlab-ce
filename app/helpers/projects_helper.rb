@@ -242,11 +242,10 @@ module ProjectsHelper
       current_user.require_ssh_key?
   end
 
-  def show_invalid_gpg_key_message?(project)
-    return false unless project.beyond_identity_integration&.active?
-    return false if current_user.gpg_keys.externally_valid.exists?
+  def show_invalid_gpg_key_message?
+    return false unless Integrations::BeyondIdentity.activated_for_instance?
 
-    true
+    current_user.gpg_keys.externally_invalid.exists?
   end
 
   def show_no_password_message?
@@ -343,7 +342,7 @@ module ProjectsHelper
     setting = @project.error_tracking_setting
 
     return if setting.blank? || setting.project_slug.blank? ||
-      setting.organization_slug.blank?
+        setting.organization_slug.blank?
 
     {
       sentry_project_id: setting.sentry_project_id,
@@ -632,15 +631,6 @@ module ProjectsHelper
     'manual-ordering'
   end
 
-  def projects_explore_filtered_search_and_sort_app_data
-    {
-      initial_sort: project_list_sort_by,
-      programming_languages: programming_languages,
-      starred_explore_projects_path: starred_explore_projects_path,
-      explore_root_path: explore_root_path
-    }.to_json
-  end
-
   private
 
   def can_admin_project_clusters?(project)
@@ -809,7 +799,7 @@ module ProjectsHelper
 
   def project_allowed_visibility_levels(project)
     Gitlab::VisibilityLevel.values.select do |level|
-      project.visibility_level_allowed?(level) && restricted_levels.exclude?(level)
+      project.visibility_level_allowed?(level) && !restricted_levels.include?(level)
     end
   end
 
@@ -902,7 +892,7 @@ module ProjectsHelper
   def build_project_breadcrumb_link(project)
     project_name = simple_sanitize(project.name)
 
-    push_to_schema_breadcrumb(project_name, project_path(project), project.try(:avatar_url))
+    push_to_schema_breadcrumb(project_name, project_path(project))
 
     link_to project_path(project), class: 'gl-display-inline-flex!' do
       icon = render Pajamas::AvatarComponent.new(project, alt: project.name, size: 16, class: 'avatar-tile') if project.avatar_url && !Rails.env.test?

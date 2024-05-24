@@ -298,8 +298,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
 
         it 'includes the failure reason' do
           page.within('#ci-badge-test') do
-            # TODO Find way to locate this link with title
-            build_link = find_by_testid('ci-job-item').find('a')
+            build_link = page.find('.js-pipeline-graph-job-link')
             expect(build_link['title']).to eq('Failed - (unknown failure)')
           end
         end
@@ -325,7 +324,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           find('#ci-badge-manual-build .ci-action-icon-container').click
           wait_for_requests
 
-          expect(page).not_to have_content('Run job')
+          expect(page).not_to have_content('Play job')
           within_testid('pipeline-header') do
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
@@ -817,7 +816,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'does link to job' do
-        expect(page).to have_selector('[data-testid="ci-job-item"]')
+        expect(page).to have_selector('.js-pipeline-graph-job-link')
       end
     end
   end
@@ -1077,7 +1076,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       expect(page).to have_content(build_external.id)
       expect(page).to have_content('Retry')
       expect(page).to have_content('Cancel pipeline')
-      expect(page).to have_button('Run')
+      expect(page).to have_button('Play')
     end
 
     context 'page tabs' do
@@ -1123,7 +1122,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
     context 'playing manual job' do
       before do
         within_testid 'jobs-tab-table' do
-          click_button('Run')
+          click_button('Play')
 
           wait_for_requests
         end
@@ -1140,7 +1139,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'unschedules the delayed job and shows play button as a manual job' do
-        expect(page).to have_button('Run')
+        expect(page).to have_button('Play')
         expect(page).not_to have_button('Unschedule')
       end
     end

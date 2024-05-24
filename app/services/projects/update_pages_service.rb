@@ -77,7 +77,7 @@ module Projects
         stage.project = build.project
       end
     end
-    strong_memoize_attr :stage
+    strong_memoize_attr :commit_status
     # rubocop: enable Performance/ActiveRecordSubtransactionMethods
 
     def create_pages_deployment(artifacts_path, build)

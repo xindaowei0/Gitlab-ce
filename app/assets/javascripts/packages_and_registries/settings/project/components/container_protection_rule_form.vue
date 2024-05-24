@@ -4,8 +4,8 @@ import createProtectionRuleMutation from '~/packages_and_registries/settings/pro
 import { s__, __ } from '~/locale';
 
 const GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER = 'MAINTAINER';
+const GRAPHQL_ACCESS_LEVEL_VALUE_DEVELOPER = 'DEVELOPER';
 const GRAPHQL_ACCESS_LEVEL_VALUE_OWNER = 'OWNER';
-const GRAPHQL_ACCESS_LEVEL_VALUE_ADMIN = 'ADMIN';
 
 export default {
   components: {
@@ -26,8 +26,8 @@ export default {
     return {
       protectionRuleFormData: {
         repositoryPathPattern: '',
-        minimumAccessLevelForPush: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
-        minimumAccessLevelForDelete: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
+        pushProtectedUpToAccessLevel: GRAPHQL_ACCESS_LEVEL_VALUE_DEVELOPER,
+        deleteProtectedUpToAccessLevel: GRAPHQL_ACCESS_LEVEL_VALUE_DEVELOPER,
       },
       updateInProgress: false,
       alertErrorMessage: '',
@@ -50,15 +50,15 @@ export default {
       return {
         projectPath: this.projectPath,
         repositoryPathPattern: this.protectionRuleFormData.repositoryPathPattern,
-        minimumAccessLevelForPush: this.protectionRuleFormData.minimumAccessLevelForPush,
-        minimumAccessLevelForDelete: this.protectionRuleFormData.minimumAccessLevelForDelete,
+        pushProtectedUpToAccessLevel: this.protectionRuleFormData.pushProtectedUpToAccessLevel,
+        deleteProtectedUpToAccessLevel: this.protectionRuleFormData.deleteProtectedUpToAccessLevel,
       };
     },
-    minimumAccessLevelOptions() {
+    protectedUpToAccessLevelOptions() {
       return [
+        { value: GRAPHQL_ACCESS_LEVEL_VALUE_DEVELOPER, text: __('Developer') },
         { value: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER, text: __('Maintainer') },
         { value: GRAPHQL_ACCESS_LEVEL_VALUE_OWNER, text: __('Owner') },
-        { value: GRAPHQL_ACCESS_LEVEL_VALUE_ADMIN, text: __('Admin') },
       ];
     },
   },
@@ -130,28 +130,28 @@ export default {
       </gl-form-group>
 
       <gl-form-group
-        :label="s__('ContainerRegistry|Minimum access level for push')"
-        label-for="input-minimum-access-level-for-push"
+        :label="s__('ContainerRegistry|Maximum access level prevented from pushing')"
+        label-for="input-push-protected-up-to-access-level"
         :disabled="isFieldDisabled"
       >
         <gl-form-select
-          id="input-minimum-access-level-for-push"
-          v-model="protectionRuleFormData.minimumAccessLevelForPush"
-          :options="minimumAccessLevelOptions"
+          id="input-push-protected-up-to-access-level"
+          v-model="protectionRuleFormData.pushProtectedUpToAccessLevel"
+          :options="protectedUpToAccessLevelOptions"
           :disabled="isFieldDisabled"
           required
         />
       </gl-form-group>
 
       <gl-form-group
-        :label="s__('ContainerRegistry|Minimum access level for delete')"
-        label-for="input-minimum-access-level-for-delete"
+        :label="s__('ContainerRegistry|Maximum access level prevented from deleting')"
+        label-for="input-delete-protected-up-to-access-level"
         :disabled="isFieldDisabled"
       >
         <gl-form-select
-          id="input-minimum-access-level-for-delete"
-          v-model="protectionRuleFormData.minimumAccessLevelForDelete"
-          :options="minimumAccessLevelOptions"
+          id="input-delete-protected-up-to-access-level"
+          v-model="protectionRuleFormData.deleteProtectedUpToAccessLevel"
+          :options="protectedUpToAccessLevelOptions"
           :disabled="isFieldDisabled"
           required
         />

@@ -30,7 +30,7 @@ export default {
       label: s__('CiVariables|Key'),
       tdClass: 'text-plain',
       sortable: true,
-      thClass: 'gl-w-2/5',
+      thClass: 'gl-w-40p',
     },
     {
       key: 'value',
@@ -279,11 +279,11 @@ export default {
         <template #cell(key)="{ item }">
           <div data-testid="ci-variable-table-row-variable">
             <div
-              class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start -gl-mr-3"
+              class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start gl-mr-n3"
             >
               <span
                 :id="`ci-variable-key-${item.id}`"
-                class="gl-display-inline-block gl-max-w-full gl-break-anywhere"
+                class="gl-display-inline-block gl-max-w-full gl-word-break-word"
                 >{{ item.key }}</span
               >
               <gl-button
@@ -315,7 +315,7 @@ export default {
         </template>
         <template v-if="!isInheritedGroupVars" #cell(value)="{ item }">
           <div
-            class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start -gl-mr-3"
+            class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start gl-mr-n3"
           >
             <span v-if="areValuesHidden" data-testid="hiddenValue">*****</span>
             <span
@@ -339,11 +339,11 @@ export default {
         </template>
         <template #cell(environmentScope)="{ item }">
           <div
-            class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start -gl-mr-3"
+            class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start gl-mr-n3"
           >
             <span
               :id="`ci-variable-env-${item.id}`"
-              class="gl-display-inline-block gl-max-w-full gl-break-anywhere"
+              class="gl-display-inline-block gl-max-w-full gl-word-break-word"
               >{{ convertEnvironmentScopeValue(item.environmentScope) }}</span
             >
             <gl-button
@@ -360,12 +360,12 @@ export default {
         </template>
         <template v-if="isInheritedGroupVars" #cell(group)="{ item }">
           <div
-            class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start -gl-mr-3"
+            class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start gl-mr-n3"
           >
             <gl-link
               :id="`ci-variable-group-${item.id}`"
               data-testid="ci-variable-table-row-cicd-path"
-              class="gl-display-inline-block gl-max-w-full gl-break-anywhere"
+              class="gl-display-inline-block gl-max-w-full gl-word-break-word"
               :href="item.groupCiCdSettingsPath"
             >
               {{ item.groupName }}
@@ -373,7 +373,7 @@ export default {
           </div>
         </template>
         <template v-if="!isInheritedGroupVars" #cell(actions)="{ item }">
-          <div class="gl-display-flex gl-justify-content-end -gl-mt-2 -gl-mb-2">
+          <div class="gl-display-flex gl-justify-content-end gl-mt-n2 gl-mb-n2">
             <gl-button
               icon="pencil"
               size="small"
@@ -421,6 +421,8 @@ export default {
       <div v-if="showPagination" class="gl-display-flex gl-justify-content-center gl-mt-5">
         <gl-keyset-pagination
           v-bind="pageInfo"
+          :prev-text="__('Previous')"
+          :next-text="__('Next')"
           @prev="$emit('handle-prev-page')"
           @next="$emit('handle-next-page')"
         />

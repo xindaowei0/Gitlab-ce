@@ -181,7 +181,7 @@ B3 -->|build and tag edge| D3[edge]
 Per our Continuous Deployment flow, for new components that do not have a counterpart in the GitLab
 Rails application, the component can be released at any time. Until the components
 are integrated with the existing application, iteration should not be blocked by
-[our standard release cycle and process](https://handbook.gitlab.com/handbook/product/product-processes/).
+[our standard release cycle and process](https://about.gitlab.com/product-process).
 
 ### Manual release process
 
@@ -396,6 +396,7 @@ This issue will guide you through the whole release process. In general, you hav
 
   - [SAST vendored CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/SAST.gitlab-ci.yml)
   - [Dependency Scanning vendored CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/Dependency-Scanning.gitlab-ci.yml)
+  - [License Scanning vendored CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/License-Scanning.gitlab-ci.yml)
   - [Container Scanning CI/CD template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/Container-Scanning.gitlab-ci.yml)
 
   If needed, go to the pipeline corresponding to the last Git tag,

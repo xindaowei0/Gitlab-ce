@@ -304,35 +304,45 @@ deploy_prod:
 
 The `when: manual` action:
 
-- Exposes the **Run** (**{play}**) button for the job in the GitLab UI, with the text **Can be manually deployed to &lt;environment&gt;**.
-- Means the `deploy_prod` job must be triggered manually.
+- Exposes a play button for the job in the GitLab UI, with the text **Can be manually deployed to &lt;environment&gt;**.
+- Means the `deploy_prod` job is only triggered when the play button is selected.
 
-You can find **Run** (**{play}**) in the pipelines, environments, deployments, and jobs views.
+You can find the play button in the pipelines, environments, deployments, and jobs views.
 
 ## Track newly included merge requests per deployment
+
+> - Feature flag `link_fast_forward_merge_requests_to_deployment` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384104) in GitLab 16.10. Disabled by default.
 
 GitLab can track newly included merge requests per deployment.
 When a deployment succeeds, the system calculates commit-diffs between the latest deployment and the previous deployment.
 You can fetch tracking information with the [Deployment API](../../api/deployments.md#list-of-merge-requests-associated-with-a-deployment)
 or view it at a post-merge pipeline in [merge request pages](../../user/project/merge_requests/index.md).
 
-To enable tracking configure your environment so either:
+To enable tracking:
 
-- The [environment name](../yaml/index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
-- The [environment tier](#deployment-tier-of-environments) is either `production` or `staging`.
+1. Set your [project's merge method](../../user/project/merge_requests/methods/index.md).
+   The merge method:
 
-  Here are some example configurations using the [`environment` keyword](../yaml/index.md#environment) in `.gitlab-ci.yml`:
+   - Must _not_ be **Fast-forward merge**.
+   - Can be **Fast-forward merge** if the `link_fast_forward_merge_requests_to_deployment` feature flag is enabled.
 
-  ```yaml
-  # Trackable
-  environment: production
-  environment: production/aws
-  environment: development
+1. Configure your environment so either:
 
-  # Non Trackable
-  environment: review/$CI_COMMIT_REF_SLUG
-  environment: testing/aws
-  ```
+   - The [environment name](../yaml/index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
+   - The [environment tier](#deployment-tier-of-environments) is either `production` or `staging`.
+
+   Here are some example configurations using the [`environment` keyword](../yaml/index.md#environment) in `.gitlab-ci.yml`:
+
+   ```yaml
+   # Trackable
+   environment: production
+   environment: production/aws
+   environment: development
+
+   # Non Trackable
+   environment: review/$CI_COMMIT_REF_SLUG
+   environment: testing/aws
+   ```
 
 Configuration changes apply only to new deployments. Existing deployment records do not have merge requests linked or unlinked from them.
 
@@ -401,7 +411,7 @@ For example:
 #### Go from source files to public pages
 
 With GitLab [Route Maps](../review_apps/index.md#route-maps), you can go directly
-from source files to public pages in the environment set for review apps.
+from source files to public pages in the environment set for Review Apps.
 
 ### Stopping an environment
 
@@ -480,11 +490,22 @@ stop_review:
 #### Run a pipeline job when environment is stopped
 
 > - Feature flag `environment_stop_actions_include_all_finished_deployments` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435128) in GitLab 16.9. Disabled by default.
-> - Feature flag `environment_stop_actions_include_all_finished_deployments` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150932) in GitLab 17.0.
+
+FLAG:
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../administration/feature_flags.md) named `environment_stop_actions_include_all_finished_deployments`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
 
 You can define a stop job for the environment with an [`on_stop` action](../yaml/index.md#environmenton_stop) in the environment's deploy job.
 
-The stop jobs of finished deployments in the latest finished pipeline are run when an environment is stopped. A deployment or pipeline is _finished_ if it has the successful, canceled, or failed status.
+If `environment_stop_actions_include_all_finished_deployments` is disabled:
+
+- The stop jobs of successful deployments in the latest successful pipeline are run when an environment is stopped.
+
+If `environment_stop_actions_include_all_finished_deployments` is enabled:
+
+- The stop jobs of finished deployments in the latest finished pipeline are run when an environment is stopped.
+
+  A deployment or pipeline is _finished_ if it has the successful, canceled, or failed status.
 
 Prerequisites:
 
@@ -582,22 +603,17 @@ To view an environment's expiration date and time:
 
 The expiration date and time is displayed in the upper-left corner, next to the environment's name.
 
-##### Override an environment's scheduled stop date and time
+##### Override a environment's scheduled stop date and time
 
 When a environment has been [scheduled to stop after a specified time period](#stop-an-environment-after-a-certain-time-period),
 you can override its expiration.
 
-To override an environment's expiration in the UI:
+To override an environment's expiration:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Operate > Environments**.
 1. Select the deployment name.
 1. in the upper-right corner, select the thumbtack (**{thumbtack}**).
-
-To override an environment's expiration in the `.gitlab-ci.yml`:
-
-1. Open the project's `.gitlab-ci.yml`.
-1. Update the `auto_stop_in` setting of the corresponding deploy job to `auto_stop_in: never`.
 
 The `auto_stop_in` setting is overridden and the environment remains active until it's stopped
 manually.
@@ -606,7 +622,7 @@ manually.
 
 There may be times when you want to stop an environment without running the defined
 [`on_stop`](../yaml/index.md#environmenton_stop) action. For example, you want to delete many
-environments without using [compute quota](../pipelines/compute_minutes.md).
+environments without using [compute quota](../pipelines/cicd_minutes.md).
 
 To stop an environment without running the defined `on_stop` action, execute the
 [Stop an environment API](../../api/environments.md#stop-an-environment) with the parameter
@@ -784,9 +800,7 @@ problematic deployment, they can roll back to a previous stable version.
 
 GitLab Auto Rollback eases this workflow by automatically triggering a rollback when a
 [critical alert](../../operations/incident_management/alerts.md)
-is detected. 
-For GitLab to select the appropriate environment for the rollback, the alert should contain a `gitlab_environment_name` key with the name of the environment.
-GitLab selects and redeploys the most recent successful deployment.
+is detected. GitLab selects and redeploys the most recent successful deployment.
 
 Limitations of GitLab Auto Rollback:
 
@@ -948,7 +962,7 @@ See [Deployment-only access to protected environments](protected_environments.md
 - [Dashboard for Kubernetes](kubernetes_dashboard.md)
 - [Downstream pipelines for deployments](../pipelines/downstream_pipelines.md#downstream-pipelines-for-deployments)
 - [Deploy to multiple environments with GitLab CI/CD (blog post)](https://about.gitlab.com/blog/2021/02/05/ci-deployment-and-environments/)
-- [Review apps](../review_apps/index.md)
+- [Review Apps](../review_apps/index.md)
 - [Protected environments](protected_environments.md)
 - [Environments Dashboard](../environments/environments_dashboard.md)
 - [Deployment safety](deployment_safety.md#restrict-write-access-to-a-critical-environment)
@@ -1050,7 +1064,7 @@ To fix this, use one of the following solutions:
 - Ensure the variable exists in the pipeline. Review the
   [limitation on supported variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
 
-#### If you get this error on review apps
+#### If you get this error on Review Apps
 
 For example, if you have the following in your `.gitlab-ci.yml`:
 

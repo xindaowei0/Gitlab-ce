@@ -58,6 +58,21 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
     end
   end
 
+  shared_examples 'it requires a group' do
+    context 'when given an deleted group' do
+      before do
+        # destroy group and group member
+        group_member.destroy!
+        group.destroy!
+      end
+
+      it 'returns NullMail type message' do
+        expect(Gitlab::AppLogger).to receive(:info)
+        expect(subject.message).to be_a(ActionMailer::Base::NullMail)
+      end
+    end
+  end
+
   context 'for a project' do
     shared_examples 'an assignee email' do
       let(:recipient) { assignee }
@@ -1070,7 +1085,6 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         is_expected.to have_body_text project.full_name
         is_expected.to have_body_text project.web_url
         is_expected.to have_body_text project_member.human_access
-        is_expected.to have_body_text 'default role'
         is_expected.to have_body_text 'leave the project'
         is_expected.to have_body_text project_url(project, leave: 1)
       end
@@ -1108,8 +1122,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         it 'contains all the useful information' do
           is_expected.to have_subject "#{inviter.name} invited you to join GitLab"
           is_expected.to have_body_text project.full_name
-          is_expected.to have_body_text project_member.human_access
-          is_expected.to have_body_text 'default role'
+          is_expected.to have_body_text project_member.human_access.downcase
           is_expected.to have_body_text project_member.invite_token
           is_expected.to have_link(
             'Join now',
@@ -1127,8 +1140,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         it 'contains all the useful information' do
           is_expected.to have_subject "Invitation to join the #{project.full_name} project"
           is_expected.to have_body_text project.full_name
-          is_expected.to have_body_text project_member.human_access
-          is_expected.to have_body_text 'default role'
+          is_expected.to have_body_text project_member.human_access.downcase
           is_expected.to have_body_text project_member.invite_token
           is_expected.to have_link(
             'Join now',
@@ -1741,6 +1753,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       it_behaves_like "a user cannot unsubscribe through footer link"
       it_behaves_like 'appearance header and footer enabled'
       it_behaves_like 'appearance header and footer not enabled'
+      it_behaves_like 'it requires a group'
 
       it 'contains all the useful information' do
         is_expected.to have_subject "Access to the #{group.name} group was granted"
@@ -1776,13 +1789,14 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       it_behaves_like "a user cannot unsubscribe through footer link"
       it_behaves_like 'appearance header and footer enabled'
       it_behaves_like 'appearance header and footer not enabled'
+      it_behaves_like 'it requires a group'
       it_behaves_like 'does not render a manage notifications link'
 
       context 'when there is an inviter' do
         it 'contains all the useful information' do
           is_expected.to have_subject "#{group_member.created_by.name} invited you to join GitLab"
           is_expected.to have_body_text group.name
-          is_expected.to have_body_text group_member.human_access
+          is_expected.to have_body_text group_member.human_access.downcase
           is_expected.to have_body_text group_member.invite_token
         end
       end
@@ -1793,7 +1807,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
         it 'contains all the useful information' do
           is_expected.to have_subject "Invitation to join the #{group.name} group"
           is_expected.to have_body_text group.name
-          is_expected.to have_body_text group_member.human_access
+          is_expected.to have_body_text group_member.human_access.downcase
           is_expected.to have_body_text group_member.invite_token
         end
       end
@@ -1897,6 +1911,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       it_behaves_like "a user cannot unsubscribe through footer link"
       it_behaves_like 'appearance header and footer enabled'
       it_behaves_like 'appearance header and footer not enabled'
+      it_behaves_like 'it requires a group'
 
       it 'contains all the useful information' do
         is_expected.to have_subject 'Invitation accepted'

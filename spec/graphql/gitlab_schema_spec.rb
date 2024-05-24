@@ -4,11 +4,12 @@ require 'spec_helper'
 
 RSpec.describe GitlabSchema do
   let_it_be(:connections) { described_class.connections.all_wrappers }
+  let_it_be(:tracers) { described_class.tracers }
 
   let(:user) { build :user }
 
   it 'uses batch loading' do
-    expect(described_class.trace_modules_for(:default)).to include(BatchLoader::GraphQL::Trace)
+    expect(tracers).to include(BatchLoader::GraphQL)
   end
 
   it 'has the base mutation' do
@@ -32,7 +33,7 @@ RSpec.describe GitlabSchema do
   end
 
   it 'sets an appropriate validation timeout' do
-    expect(described_class.validate_timeout).to be <= 0.2.seconds
+    expect(described_class.validate_timeout).to be <= 0.5.seconds
   end
 
   describe '.execute' do

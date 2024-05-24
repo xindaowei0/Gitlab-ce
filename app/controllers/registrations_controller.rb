@@ -28,7 +28,7 @@ class RegistrationsController < Devise::RegistrationsController
 
   feature_category :instance_resiliency
 
-  helper_method :arkose_labs_enabled?, :registration_path_params, :preregistration_tracking_label
+  helper_method :arkose_labs_enabled?, :registration_path_params, :registration_tracking_label
 
   def new
     @resource = build_resource
@@ -162,6 +162,7 @@ class RegistrationsController < Devise::RegistrationsController
     {}
   end
 
+  # overridden in EE
   def track_successful_user_creation(user)
     label = user_invited? ? 'invited' : 'signup'
     Gitlab::Tracking.event(self.class.name, 'create_user', label: label, user: user)
@@ -315,7 +316,7 @@ class RegistrationsController < Devise::RegistrationsController
     false
   end
 
-  def preregistration_tracking_label
+  def registration_tracking_label
     # overridden by EE module
   end
 end

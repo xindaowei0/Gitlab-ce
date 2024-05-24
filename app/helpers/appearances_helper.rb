@@ -63,7 +63,7 @@ module AppearancesHelper
   end
 
   def brand_image
-    image_tag(brand_image_path, alt: brand_title, class: 'gl-invisible gl-h-10 js-portrait-logo-detection')
+    image_tag(brand_image_path, alt: brand_title, class: 'gl-visibility-hidden gl-h-10 js-portrait-logo-detection')
   end
 
   def brand_image_path
@@ -73,7 +73,11 @@ module AppearancesHelper
   end
 
   def custom_sign_in_description
-    markdown_field(current_appearance, :description)
+    [
+      markdown_field(current_appearance, :description),
+      markdown_field(Gitlab::CurrentSettings.current_application_settings, :sign_in_text),
+      markdown(Gitlab::CurrentSettings.help_text)
+    ].compact_blank.join("<br>").html_safe
   end
 
   def brand_member_guidelines

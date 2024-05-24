@@ -192,7 +192,7 @@ export default {
       return this.invalidFeedbackMessage ? null : this.$options.labels.placeHolder;
     },
     shouldShowSeatOverageNotification() {
-      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON && this.addSeatsHref;
+      return this.errorReason === BLOCKED_SEAT_OVERAGES_ERROR_REASON;
     },
   },
   watch: {
@@ -438,7 +438,7 @@ export default {
               </ul>
             </gl-collapse>
             <gl-button
-              class="gl-text-decoration-none! !gl-shadow-none gl-mt-3"
+              class="gl-text-decoration-none! gl-shadow-none! gl-mt-3"
               data-testid="accordion-button"
               variant="link"
               @click="toggleErrorExpansion"
@@ -446,7 +446,7 @@ export default {
               {{ errorCollapseText }}
               <gl-icon
                 name="chevron-down"
-                class="gl-transition-all"
+                class="gl-transition-medium"
                 :class="{ 'gl-rotate-180': isErrorsSectionExpanded }"
               />
             </gl-button>
@@ -474,6 +474,7 @@ export default {
         :exception-state="exceptionState"
         :users-filter="usersFilter"
         :filter-id="filterId"
+        :group-id="id"
         :invalid-members="invalidMembers"
         @clear="clearValidation"
         @token-remove="removeToken"

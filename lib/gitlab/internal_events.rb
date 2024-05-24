@@ -7,7 +7,6 @@ module Gitlab
     InvalidPropertyTypeError = Class.new(StandardError)
 
     SNOWPLOW_EMITTER_BUFFER_SIZE = 100
-    DEFAULT_BUFFER_SIZE = 1
     ALLOWED_ADDITIONAL_PROPERTIES = {
       label: [String],
       property: [String],
@@ -23,25 +22,19 @@ module Gitlab
       def track_event(
         event_name, category: nil, send_snowplow_event: true,
         additional_properties: DEFAULT_ADDITIONAL_PROPERTIES, **kwargs)
-
-        unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
-          raise UnknownEventError, "Unknown event: #{event_name}"
-        end
+        raise UnknownEventError, "Unknown event: #{event_name}" unless EventDefinitions.known_event?(event_name)
 
         validate_properties!(additional_properties, kwargs)
 
         project = kwargs[:project]
         kwargs[:namespace] ||= project.namespace if project
 
-        update_redis_values(event_name, additional_properties)
+        increase_total_counter(event_name)
+        increase_weekly_total_counter(event_name)
         update_unique_counters(event_name, kwargs)
 
         trigger_snowplow_event(event_name, category, additional_properties, kwargs) if send_snowplow_event
         send_application_instrumentation_event(event_name, additional_properties, kwargs) if send_snowplow_event
-
-        if Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
-          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs[:user])
-        end
       rescue StandardError => e
         extra = {}
         kwargs.each_key do |k|
@@ -54,19 +47,6 @@ module Gitlab
           kwargs: extra
         )
         nil
-      end
-
-      def convert_event_selection_rule_to_path_part(event_selection_rule)
-        path = event_selection_rule[:name]
-
-        if event_selection_rule[:filter].present?
-          filter = event_selection_rule[:filter]
-          sorted_filter_keys = filter.keys.sort
-          serialized_filter = sorted_filter_keys.map { |key| "#{key}:#{filter[key]}" }.join(',')
-          path = "#{path}-filter:[#{serialized_filter}]"
-        end
-
-        path
       end
 
       private
@@ -102,30 +82,16 @@ module Gitlab
         end
       end
 
-      def update_redis_values(event_name, additional_properties)
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
+      def increase_total_counter(event_name)
+        redis_counter_key = Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(event_name)
 
-        return unless event_definition
+        increment(redis_counter_key)
+      end
 
-        event_definition.event_selection_rules.each do |event_selection_rule|
-          matches_filter = event_selection_rule[:filter].all? do |property_name, value|
-            additional_properties[property_name] == value
-          end
+      def increase_weekly_total_counter(event_name)
+        redis_counter_key = Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(event_name, Date.today)
 
-          next unless matches_filter
-
-          event_specific_part_of_path = convert_event_selection_rule_to_path_part(event_selection_rule)
-
-          if event_selection_rule[:time_framed?]
-            redis_key = Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(
-              event_specific_part_of_path,
-              Date.today
-            )
-            increment(redis_key, expiry: 6.weeks)
-          else
-            increment(Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(event_specific_part_of_path))
-          end
-        end
+        increment(redis_counter_key)
       end
 
       def update_unique_counters(event_name, kwargs)
@@ -189,22 +155,13 @@ module Gitlab
         gitlab_sdk_client.track(event_name, tracked_attributes)
       end
 
-      def create_early_access_program_event(event_name, category, event_label, user)
-        return if user.nil? || !user.user_preference.early_access_event_tracking?
-
-        ::EarlyAccessProgram::TrackingEvent.create(
-          user: user, event_name: event_name.to_s, event_label: event_label, category: category
-        )
-      end
-
       def gitlab_sdk_client
         app_id = ENV['GITLAB_ANALYTICS_ID']
         host = ENV['GITLAB_ANALYTICS_URL']
 
         return unless app_id.present? && host.present?
 
-        buffer_size = Feature.enabled?(:internal_events_batching) ? SNOWPLOW_EMITTER_BUFFER_SIZE : DEFAULT_BUFFER_SIZE
-        GitlabSDK::Client.new(app_id: app_id, host: host, buffer_size: buffer_size)
+        GitlabSDK::Client.new(app_id: app_id, host: host, buffer_size: SNOWPLOW_EMITTER_BUFFER_SIZE)
       end
       strong_memoize_attr :gitlab_sdk_client
     end

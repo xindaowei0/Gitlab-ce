@@ -1,4 +1,4 @@
-ARG GDK_SHA=8b0c3fcbf534ce26dcd9c59fafd4a5f4f718ca55
+ARG GDK_SHA=e2dd970a535ecf5083f2fb534fe69474c8bc9323
 # Use tag prefix when running on 'stable' branch to make sure 'protected' image is used which is not deleted by registry cleanup
 ARG GDK_BASE_TAG_PREFIX
 

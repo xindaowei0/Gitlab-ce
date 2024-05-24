@@ -14,25 +14,25 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
   describe 'enums' do
     it {
       is_expected.to(
-        define_enum_for(:minimum_access_level_for_push)
+        define_enum_for(:push_protected_up_to_access_level)
           .with_values(
+            developer: Gitlab::Access::DEVELOPER,
             maintainer: Gitlab::Access::MAINTAINER,
-            owner: Gitlab::Access::OWNER,
-            admin: Gitlab::Access::ADMIN
+            owner: Gitlab::Access::OWNER
           )
-          .with_prefix(:minimum_access_level_for_push)
+          .with_prefix(:push_protected_up_to)
       )
     }
 
     it {
       is_expected.to(
-        define_enum_for(:minimum_access_level_for_delete)
-        .with_values(
-          maintainer: Gitlab::Access::MAINTAINER,
-          owner: Gitlab::Access::OWNER,
-          admin: Gitlab::Access::ADMIN
-        )
-        .with_prefix(:minimum_access_level_for_delete)
+        define_enum_for(:delete_protected_up_to_access_level)
+          .with_values(
+            developer: Gitlab::Access::DEVELOPER,
+            maintainer: Gitlab::Access::MAINTAINER,
+            owner: Gitlab::Access::OWNER
+          )
+          .with_prefix(:delete_protected_up_to)
       )
     }
   end
@@ -90,12 +90,12 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
       end
     end
 
-    describe '#minimum_access_level_for_delete' do
-      it { is_expected.to validate_presence_of(:minimum_access_level_for_delete) }
+    describe '#delete_protected_up_to_access_level' do
+      it { is_expected.to validate_presence_of(:delete_protected_up_to_access_level) }
     end
 
-    describe '#minimum_access_level_for_push' do
-      it { is_expected.to validate_presence_of(:minimum_access_level_for_push) }
+    describe '#push_protected_up_to_access_level' do
+      it { is_expected.to validate_presence_of(:push_protected_up_to_access_level) }
     end
   end
 
@@ -240,7 +240,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-stage*",
-          minimum_access_level_for_push: :maintainer
+          push_protected_up_to_access_level: :developer
         )
       end
 
@@ -248,7 +248,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-prod*",
-          minimum_access_level_for_push: :owner
+          push_protected_up_to_access_level: :maintainer
         )
       end
 
@@ -256,7 +256,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-release*",
-          minimum_access_level_for_push: :admin
+          push_protected_up_to_access_level: :owner
         )
       end
 
@@ -264,7 +264,7 @@ RSpec.describe ContainerRegistry::Protection::Rule, type: :model, feature_catego
         create(:container_registry_protection_rule,
           project: project_with_crpr,
           repository_path_pattern: "#{project_with_crpr.full_path}/my-container-*",
-          minimum_access_level_for_push: :maintainer
+          push_protected_up_to_access_level: :developer
         )
       end
 

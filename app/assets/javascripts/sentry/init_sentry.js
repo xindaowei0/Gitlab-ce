@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-imports */
 import {
   BrowserClient,
   getCurrentHub,
@@ -10,7 +9,7 @@ import {
   // exports
   captureException,
   SDK_VERSION,
-} from '@sentry/browser';
+} from 'sentrybrowser';
 
 const initSentry = () => {
   if (!gon?.sentry_dsn) {

@@ -66,8 +66,6 @@ RSpec.describe ApplicationSettingsHelper do
           raw_blob_request_limit group_export_limit group_download_export_limit
           group_import_limit users_get_by_id_limit search_rate_limit search_rate_limit_unauthenticated
           members_delete_limit downstream_pipeline_trigger_limit_per_project_user_sha
-          group_api_limit group_projects_api_limit groups_api_limit project_api_limit projects_api_limit
-          user_contributed_projects_api_limit user_projects_api_limit user_starred_projects_api_limit
         ])
     end
 
@@ -79,6 +77,18 @@ RSpec.describe ApplicationSettingsHelper do
 
     it 'contains :namespace_aggregation_schedule_lease_duration_in_seconds' do
       expect(helper.visible_attributes).to include(:namespace_aggregation_schedule_lease_duration_in_seconds)
+    end
+
+    it 'does not contain :container_registry_import_* and :container_registry_pre_import_*', :aggregate_failures do
+      expect(helper.visible_attributes).not_to include(:container_registry_import_max_tags_count)
+      expect(helper.visible_attributes).not_to include(:container_registry_import_max_retries)
+      expect(helper.visible_attributes).not_to include(:container_registry_import_start_max_retries)
+      expect(helper.visible_attributes).not_to include(:container_registry_import_max_step_duration)
+      expect(helper.visible_attributes).not_to include(:container_registry_pre_import_tags_rate)
+      expect(helper.visible_attributes).not_to include(:container_registry_pre_import_timeout)
+      expect(helper.visible_attributes).not_to include(:container_registry_import_timeout)
+      expect(helper.visible_attributes).not_to include(:container_registry_import_target_plan)
+      expect(helper.visible_attributes).not_to include(:container_registry_import_created_before)
     end
 
     it 'contains service ping settings' do
@@ -95,6 +105,18 @@ RSpec.describe ApplicationSettingsHelper do
 
       it 'does not contain :deactivate_dormant_users_period' do
         expect(helper.visible_attributes).not_to include(:deactivate_dormant_users_period)
+      end
+
+      it 'does contain :container_registry_import_* and :container_registry_pre_import_*', :aggregate_failures do
+        expect(helper.visible_attributes).to include(:container_registry_import_max_tags_count)
+        expect(helper.visible_attributes).to include(:container_registry_import_max_retries)
+        expect(helper.visible_attributes).to include(:container_registry_import_start_max_retries)
+        expect(helper.visible_attributes).to include(:container_registry_import_max_step_duration)
+        expect(helper.visible_attributes).to include(:container_registry_pre_import_tags_rate)
+        expect(helper.visible_attributes).to include(:container_registry_pre_import_timeout)
+        expect(helper.visible_attributes).to include(:container_registry_import_timeout)
+        expect(helper.visible_attributes).to include(:container_registry_import_target_plan)
+        expect(helper.visible_attributes).to include(:container_registry_import_created_before)
       end
     end
   end

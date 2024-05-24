@@ -49,20 +49,6 @@ After you purchase GitLab Duo Pro, you can assign seats to billable users to gra
 
 To use Code Suggestions in any project or group, a user must be assigned a seat in at least one top-level group.
 
-#### Enable automatic assignment of new users
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13637) in GitLab 17.0 [with a flag](../administration/feature_flags.md) named `auto_assign_gitlab_duo_pro_seats`.
-
-You can enable automatic assignment of GitLab Duo Pro seats for new users. When this feature is enabled,
-any member added to a top-level group, subgroup, or project is automatically allocated a GitLab Duo Pro
-seat if one is available.
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > General**.
-1. Expand **Permissions and group features**.
-1. Locate **GitLab Duo Pro seats**.
-1. Select the **Automatic assignment of GitLab Duo Pro seats** checkbox.
-
 ### For self-managed
 
 Prerequisites:
@@ -80,28 +66,25 @@ Prerequisites:
 
 #### Configure network and proxy settings
 
-For self-managed instances, to enable GitLab Duo features,
-You must [enable network connectivity](../user/ai_features_enable.md#configure-gitlab-duo-on-a-self-managed-instance).
+For all self-managed AI features:
 
-## Assign and remove GitLab Duo Pro seats in bulk
+- Your firewalls and HTTP/S proxy servers must allow outbound connections
+  to `cloud.gitlab.com` on port `443`.
+- Both `HTTP2` and the `'upgrade'` header must be allowed, because GitLab Duo
+  uses both REST and WebSockets.
+- To use an HTTP/S proxy, both `gitLab_workhorse` and `gitLab_rails` must have the necessary
+  [web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html) set.
+- Check for restrictions on WebSocket (`wss://`) traffic to `wss://gitlab.com/-/cable` and other `.com` domains.
+  Network policy restrictions on `wss://` traffic can cause issues with some GitLab Duo Chat
+  services. Consider policy updates to allow these services.
 
-You can assign or remove seats in bulk for multiple users.
+### Assign seats in bulk
 
-### For GitLab.com
+To assign seats in bulk, you can use [this GraphQL API endpoint](../api/graphql/reference/index.md#mutationuseraddonassignmentcreate).
 
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
-1. Select the **GitLab Duo Pro** tab.
-1. Select the users to assign or remove seats for:
-   - To select multiple users, to the left of each user, select the checkbox.
-   - To select all, select the checkbox at the top of the table.
-1. Assign or remove seats:
-   - To assign seats, select **Assign seat**, then **Assign seats** to confirm.
-   - To remove users from seats, select **Remove seat**, then **Remove seats** to confirm.
+This endpoint works for both self-managed and SaaS.
 
-### For self-managed
-
-Administrators of self-managed instances can use a [Rake task](../raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro) to assign or remove seats in bulk.
+Administrators of self-managed instances can also assign users by using a [Rake task](../raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro).
 
 ## Purchase additional GitLab Duo Pro seats
 
@@ -147,7 +130,7 @@ DETAILS:
 
 Prerequisites:
 
-- You must be an owner of a top-level group that has an active paid subscription or Ultimate trial.
+- You must have an active paid Premium or Ultimate subscription.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Billing**.
@@ -162,10 +145,10 @@ Prerequisites:
 
 Prerequisites:
 
-- You must have an active paid Premium or Ultimate subscription. GitLab Duo Pro trials are not available to free users of self-managed at this time.
+- You must have an active paid Premium or Ultimate subscription.
 - You must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
 
-1. Go to the [GitLab Duo Pro trial page](https://about.gitlab.com/solutions/gitlab-duo-pro/self-managed-and-gitlab-dedicated-trial/).
+1. Go to the [GitLab Duo Pro trial page](http://about.gitlab.com/solutions/gitlab-duo-pro/self-managed-and-gitlab-dedicated-trial).
 1. Complete the fields.
 
    - To find your subscription name:
@@ -177,18 +160,3 @@ Prerequisites:
 1. Select **Submit**.
 
 The trial automatically syncs to your instance within 24 hours. After the trial has synced, [assign seats](#assign-gitlab-duo-pro-seats) to users that you want to access GitLab Duo Pro.
-
-## Automatic seat removal for seat overages
-
-If your quantity of purchased GitLab Duo Pro seats is reduced, seat assignments are automatically removed to match the seat quantity available in the subscription.
-
-For example:
-
-- You have a 50 seat GitLab Duo Pro subscription with all seats assigned.
-- You renew the subscription for 30 seats. The 20 users over subscription are automatically removed from GitLab Duo Pro seat assignment.
-- If only 20 users were assigned a GitLab Duo Pro seat before renewal, then no removal of seats would occur.
-
-Seats are selected for removal based on the following criteria, in this order:
-
-1. Users who have not yet used Code Suggestions, ordered by most recently assigned.
-1. Users who have used Code Suggestions, ordered by least recent usage of Code Suggestions.
