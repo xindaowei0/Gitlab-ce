@@ -19,13 +19,13 @@ class Projects::EnvironmentsController < Projects::ApplicationController
   before_action :authorize_stop_environment!, only: [:stop]
   before_action :authorize_update_environment!, only: [:edit, :update, :cancel_auto_stop]
   before_action :authorize_admin_environment!, only: [:terminal, :terminal_websocket_authorize]
-  before_action :environment, only: [:show, :edit, :update, :stop, :terminal, :terminal_websocket_authorize, :cancel_auto_stop, :k8s]
+  before_action :environment, only: [:show, :edit, :update, :stop, :terminal, :terminal_websocket_authorize, :cancel_auto_stop]
   before_action :verify_api_request!, only: :terminal_websocket_authorize
   before_action :expire_etag_cache, only: [:index], unless: -> { request.format.json? }
-  before_action :set_kas_cookie, only: [:edit, :new, :show, :k8s], if: -> { current_user && request.format.html? }
+  before_action :set_kas_cookie, only: [:edit, :new, :show], if: -> { current_user && request.format.html? }
   after_action :expire_etag_cache, only: [:cancel_auto_stop]
 
-  track_event :index, :folder, :show, :new, :edit, :create, :update, :stop, :cancel_auto_stop, :terminal, :k8s,
+  track_event :index, :folder, :show, :new, :edit, :create, :update, :stop, :cancel_auto_stop, :terminal,
     name: 'users_visiting_environments_pages'
 
   feature_category :continuous_delivery
@@ -81,6 +81,7 @@ class Projects::EnvironmentsController < Projects::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def show
+    @deployments = deployments
   end
 
   def new
@@ -88,10 +89,6 @@ class Projects::EnvironmentsController < Projects::ApplicationController
   end
 
   def edit
-  end
-
-  def k8s
-    render action: :show
   end
 
   def create
@@ -133,7 +130,7 @@ class Projects::EnvironmentsController < Projects::ApplicationController
 
   def cancel_auto_stop
     result = Environments::ResetAutoStopService.new(project, current_user)
-                                               .execute(environment)
+      .execute(environment)
 
     if result[:status] == :success
       respond_to do |format|

@@ -46,7 +46,6 @@ class Project < ApplicationRecord
   include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
-  include Importable
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
 
@@ -1138,10 +1137,6 @@ class Project < ApplicationRecord
     !!prometheus_integration&.active?
   end
 
-  def jenkins_integration_active?
-    !!jenkins_integration&.active?
-  end
-
   def personal_namespace_holder?(user)
     return false unless personal?
     return false unless user
@@ -1338,7 +1333,9 @@ class Project < ApplicationRecord
 
   def container_repositories_size
     strong_memoize(:container_repositories_size) do
+      next unless Gitlab.com?
       next 0 if container_repositories.empty?
+      next unless container_repositories.all_migrated?
       next unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
 
       ContainerRegistry::GitlabApiClient.deduplicated_size(full_path)
@@ -2037,11 +2034,11 @@ class Project < ApplicationRecord
     # Backward compatibility
     if backward
       attrs.merge!({
-        homepage: web_url,
-        url: url_to_repo,
-        ssh_url: ssh_url_to_repo,
-        http_url: http_url_to_repo
-      })
+                    homepage: web_url,
+                    url: url_to_repo,
+                    ssh_url: ssh_url_to_repo,
+                    http_url: http_url_to_repo
+                  })
     end
 
     attrs
