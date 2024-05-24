@@ -6720,4 +6720,74 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       end
     end
   end
+
+  describe '#merge_exclusive_lease' do
+    let(:merge_request) { build_stubbed(:merge_request) }
+
+    it 'returns a Gitlab::ExclusiveLease instance' do
+      expect(merge_request.merge_exclusive_lease).to be_a(Gitlab::ExclusiveLease)
+    end
+  end
+
+  describe '#source_and_target_branches_exist?' do
+    let(:merge_request) { build_stubbed(:merge_request) }
+
+    before do
+      allow(merge_request).to receive(:source_branch_sha).and_return(source_branch_sha)
+      allow(merge_request).to receive(:target_branch_sha).and_return(target_branch_sha)
+    end
+
+    context 'when both source_branch_sha and target_branch_sha are present' do
+      let(:source_branch_sha) { 'abc123' }
+      let(:target_branch_sha) { 'def456' }
+
+      it 'returns true' do
+        expect(merge_request.source_and_target_branches_exist?).to eq(true)
+      end
+    end
+
+    context 'when source_branch_sha is nil' do
+      let(:source_branch_sha) { nil }
+      let(:target_branch_sha) { 'def456' }
+
+      it 'returns false' do
+        expect(merge_request.source_and_target_branches_exist?).to eq(false)
+      end
+    end
+
+    context 'when target_branch_sha is nil' do
+      let(:source_branch_sha) { 'abc123' }
+      let(:target_branch_sha) { nil }
+
+      it 'returns false' do
+        expect(merge_request.source_and_target_branches_exist?).to eq(false)
+      end
+    end
+  end
+
+  describe '#has_diffs?' do
+    let(:merge_request) { build_stubbed(:merge_request) }
+
+    before do
+      allow_next_instance_of(Gitlab::Git::Compare) do |compare|
+        allow(compare).to receive(:diffs).and_return(diff_collection)
+      end
+    end
+
+    context 'when Gitlab::Git::Compare#diffs returns `true` as `any?`' do
+      let(:diff_collection) { instance_double(Gitlab::Git::DiffCollection, any?: true) }
+
+      it 'returns true' do
+        expect(merge_request.has_diffs?).to eq(true)
+      end
+    end
+
+    context 'when Gitlab::Git::Compare#diffs returns `false` as `any?`' do
+      let(:diff_collection) { instance_double(Gitlab::Git::DiffCollection, any?: false) }
+
+      it 'returns false' do
+        expect(merge_request.has_diffs?).to eq(false)
+      end
+    end
+  end
 end
