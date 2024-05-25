@@ -70,7 +70,7 @@ export default {
   data() {
     return {
       models: [],
-      errorMessage: '',
+      errorMessage: undefined,
       skipQueries: true,
       queryVariables: {},
     };
@@ -99,7 +99,7 @@ export default {
         sort: variables.sort?.toUpperCase() || 'DESC',
       };
 
-      this.errorMessage = '';
+      this.errorMessage = null;
       this.skipQueries = false;
 
       this.$apollo.queries.models.fetchMore({});

@@ -549,9 +549,8 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86705) in GitLab 15.0.
 
-Changes the membership state of a user in a group. 
-When a user is over [the free user limit](../user/free_user_limit.md), changing their membership state for a group or project to `awaiting` or `active` can allow them to
-access that group or project. The change is applied to applied to all subgroups and projects.
+Changes the membership state of a user in a group. The state is applied to
+all subgroups and projects.
 
 ```plaintext
 PUT /groups/:id/members/:user_id/state
@@ -586,11 +585,10 @@ POST /projects/:id/members
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id`      | integer/string | yes | The ID or [URL-encoded path of the project or group](rest/index.md#namespaced-path-encoding) owned by the authenticated user. |
-| `user_id` | integer/string | yes, if `username` is not provided | The user ID of the new member or multiple IDs separated by commas. |
-| `username` | string | yes, if `user_id` is not provided | The username of the new member or multiple usernames separated by commas. |
-| `access_level` | integer | yes | [A valid access level](access_requests.md#valid-access-levels). |
-| `expires_at` | string | no | A date string in the format `YEAR-MONTH-DAY`. |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the project or group](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
+| `user_id` | integer/string | yes | The user ID of the new member or multiple IDs separated by commas |
+| `access_level` | integer | yes | [A valid access level](access_requests.md#valid-access-levels) |
+| `expires_at` | string | no | A date string in the format `YEAR-MONTH-DAY` |
 | `invite_source` | string | no | The source of the invitation that starts the member creation process. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/327120>`. |
 | `member_role_id` | integer | no | The ID of a member role. Ultimate only. |
 

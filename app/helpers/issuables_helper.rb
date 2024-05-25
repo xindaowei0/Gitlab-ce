@@ -8,7 +8,7 @@ module IssuablesHelper
   def sidebar_gutter_toggle_icon
     content_tag(:span, class: 'js-sidebar-toggle-container gl-button-text', data: { is_expanded: !sidebar_gutter_collapsed? }) do
       sprite_icon('chevron-double-lg-left', css_class: "js-sidebar-expand #{'hidden' unless sidebar_gutter_collapsed?}") +
-        sprite_icon('chevron-double-lg-right', css_class: "js-sidebar-collapse #{'hidden' if sidebar_gutter_collapsed?}")
+      sprite_icon('chevron-double-lg-right', css_class: "js-sidebar-collapse #{'hidden' if sidebar_gutter_collapsed?}")
     end
   end
 
@@ -421,8 +421,8 @@ module IssuablesHelper
 
   def new_comment_template_paths(group, project = nil)
     [{
-      text: _('Your comment templates'),
-      href: profile_comment_templates_path
+      text: _('Manage your comment templates'),
+      path: profile_comment_templates_path
     }]
   end
 end

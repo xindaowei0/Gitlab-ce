@@ -63,7 +63,7 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
   end
 
   it 'has event definitions for all events used in Internal Events metric definitions', :aggregate_failures do
-    from_metric_definitions = Gitlab::Usage::MetricDefinition.not_removed
+    from_metric_definitions = Gitlab::Usage::MetricDefinition.definitions
       .values
       .select { |m| m.attributes[:data_source] == 'internal_events' }
       .flat_map { |m| m.events&.keys }
@@ -146,30 +146,6 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
       it 'does not read any files' do
         expect(Dir).not_to receive(:glob)
         described_class.definitions
-      end
-    end
-  end
-
-  describe '.find' do
-    let(:event_definition1) { described_class.new(nil, { action: 'event1' }) }
-    let(:event_definition2) { described_class.new(nil, { action: 'event2' }) }
-
-    before do
-      described_class.clear_memoization(:find)
-      allow(described_class).to receive(:definitions).and_return([event_definition1, event_definition2])
-    end
-
-    it 'finds the event definition by action' do
-      expect(described_class.find('event1')).to eq(event_definition1)
-    end
-
-    it 'memorizes results' do
-      expect(described_class).to receive(:definitions).exactly(3).times.and_call_original
-
-      10.times do
-        described_class.find('event1')
-        described_class.find('event2')
-        described_class.find('non-existing-event')
       end
     end
   end

@@ -355,8 +355,6 @@ Do not use **CI/CD minutes**. This term was renamed to [**compute minutes**](#co
 Do not use **click**. Instead, use **select** with buttons, links, menu items, and lists.
 **Select** applies to more devices, while **click** is more specific to a mouse.
 
-However, you can make an exception for **right-click** and **click-through demo**.
-
 ## cloud licensing
 
 Do not use the phrase **cloud licensing**. Instead, focus on the fact
@@ -415,7 +413,7 @@ Use **compute** for the resources used by runners to run CI/CD jobs.
 Related terms:
 
 - [**compute minutes**](#compute-minutes): How compute usage is calculated. For example, `400 compute minutes`.
-- [**compute quota**](../../../ci/pipelines/compute_minutes.md): The limit of compute minutes that a namespace can use each month.
+- [**compute quota**](../../../ci/pipelines/cicd_minutes.md): The limit of compute minutes that a namespace can use each month.
 - **compute usage**: The number of compute minutes that the namespace has used from the monthly quota.
 
 ## compute minutes
@@ -713,7 +711,7 @@ Use lowercase for **experiment**. For example:
 - These features are experiments.
 - This experiment is ready to test.
 
-If you must, you can use **experimental**.
+If you must, you can use **experimental**. 
 
 You might also want to link to [this topic](../../../policy/experiment-beta-support.md#experiment)
 when writing about experimental features.
@@ -1361,7 +1359,7 @@ The current product offerings are:
 - [GitLab self-managed](#gitlab-self-managed)
 - [GitLab Dedicated](#gitlab-dedicated)
 
-The [availability details](availability_details.md) reflect these offerings.
+The [tier badges](index.md#available-product-tier-badges) reflect these offerings.
 
 ## older
 
@@ -1746,8 +1744,6 @@ Instead of:
 
 Use **select** with buttons, links, menu items, and lists. **Select** applies to more devices,
 while **click** is more specific to a mouse.
-
-However, you can make an exception for **right-click** and **click-through demo**.
 
 ## self-managed
 
