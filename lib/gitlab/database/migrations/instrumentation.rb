@@ -32,6 +32,12 @@ module Gitlab
         rescue StandardError => error
           observation.error_message = error.message
 
+          observation.exception = {
+            class: error.class,
+            message: error.message,
+            trace: error.backtrace.join("\n")
+          }
+
           raise
         ensure
           observation.walltime = Process.clock_gettime(Process::CLOCK_MONOTONIC) - start

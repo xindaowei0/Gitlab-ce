@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Migrations::Instrumentation do
+RSpec.describe Gitlab::Database::Migrations::Instrumentation, feature_category: :database do
   subject(:instrumentation) { described_class.new(result_dir: result_dir) }
 
   let(:result_dir) { Dir.mktmpdir }
@@ -16,11 +16,27 @@ RSpec.describe Gitlab::Database::Migrations::Instrumentation do
       Gitlab::Json.parse(File.read(File.join(result_dir, migration_name, described_class::STATS_FILENAME)))
     end
 
+    let(:custom_standard_error) do
+      Class.new(StandardError) do
+        def backtrace
+          ['path_1']
+        end
+      end
+    end
+
+    let(:custom_statement_timeout) do
+      Class.new(ActiveRecord::StatementTimeout) do
+        def backtrace
+          ['path_2']
+        end
+      end
+    end
+
     let(:migration_name) { 'test' }
     let(:migration_version) { '12345' }
     let(:migration_meta) { { 'max_batch_size' => 1, 'total_tuple_count' => 10, 'interval' => 60 } }
     let(:expected_json_keys) do
-      %w[version name walltime success total_database_size_change query_statistics error_message]
+      %w[version name walltime success total_database_size_change query_statistics error_message exception]
     end
 
     it 'executes the given block' do
@@ -97,8 +113,8 @@ RSpec.describe Gitlab::Database::Migrations::Instrumentation do
     end
 
     context 'upon failure' do
-      where(:exception, :error_message) do
-        [[StandardError, 'something went wrong'], [ActiveRecord::StatementTimeout, 'timeout']]
+      where(:exception, :error_message, :backtrace) do
+        [[custom_standard_error, 'something went wrong', 'path_1'], [custom_statement_timeout, 'timeout', 'path_2']]
       end
 
       with_them do
@@ -126,6 +142,9 @@ RSpec.describe Gitlab::Database::Migrations::Instrumentation do
             expect(subject['version']).to eq(migration_version)
             expect(subject['name']).to eq(migration_name)
             expect(subject['error_message']).to eq(error_message)
+            expect(subject['exception']['message']).to eq(error_message)
+            expect(subject['exception']['class']).to eq(exception.name)
+            expect(subject['exception']['trace']).to eq(backtrace)
           end
 
           it 'transforms observation to expected json' do
