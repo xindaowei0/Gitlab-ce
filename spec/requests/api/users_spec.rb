@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Users, :aggregate_failures, feature_category: :user_management do
+RSpec.describe API::Users, :aggregate_failures, feature_category: :user_profile do
   include WorkhorseHelpers
   include KeysetPaginationHelpers
   include CryptoHelpers
@@ -1608,6 +1608,10 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
 
     context 'updating password' do
+      # user should have `last_on_activity` set to today,
+      # so that `Users::ActivityService` does not register any more updates.
+      let_it_be(:admin) { create(:admin, :with_last_activity_on_today) }
+
       def update_password(user, admin, password = User.random_password)
         put api("/users/#{user.id}", admin, admin_mode: true), params: { password: password }
       end
@@ -2188,7 +2192,7 @@ RSpec.describe API::Users, :aggregate_failures, feature_category: :user_manageme
     end
   end
 
-  describe 'GET /users/:id/project_deploy_keys', feature_category: :continuous_delivery do
+  describe 'GET /users/:id/project_deploy_keys' do
     let(:project) { create(:project) }
     let(:path) { "/users/#{user.id}/project_deploy_keys" }
 

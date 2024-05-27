@@ -32,18 +32,18 @@ export default {
   <div class="form-group js-description-input">
     <label for="snippet-description">{{ s__('Snippets|Description (optional)') }}</label>
     <div class="js-collapsible-input">
-      <div class="js-collapsed" :class="{ '!gl-hidden': value }">
+      <div class="js-collapsed" :class="{ 'd-none': value }">
         <gl-form-textarea
           class="form-control"
           rows="2"
-          no-resize
+          :no-resize="true"
           :placeholder="s__('Snippets|Describe what your snippet does or how to use it…')"
           data-testid="description-placeholder"
         />
       </div>
       <markdown-field
         class="js-expanded"
-        :class="{ '!gl-hidden': !value }"
+        :class="{ 'd-none': !value }"
         :add-spacing-classes="false"
         :markdown-preview-path="markdownPreviewPath"
         :markdown-docs-path="markdownDocsPath"
