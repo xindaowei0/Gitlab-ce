@@ -9212,7 +9212,7 @@ msgstr ""
 msgid "BranchRules|Update target branch"
 msgstr ""
 
-msgid "BranchRules|Users"
+msgid "BranchRules|Users & groups"
 msgstr ""
 
 msgid "BranchRules|View details"
@@ -32040,6 +32040,15 @@ msgid "Members|Remove \"%{groupName}\""
 msgstr ""
 
 msgid "Members|Remove group"
+msgstr ""
+
+msgid "Members|Requested By"
+msgstr ""
+
+msgid "Members|Requested On"
+msgstr ""
+
+msgid "Members|Requested Role"
 msgstr ""
 
 msgid "Members|Revert to LDAP synced settings"
