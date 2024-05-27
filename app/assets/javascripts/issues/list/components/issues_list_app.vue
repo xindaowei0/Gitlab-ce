@@ -909,7 +909,7 @@ export default {
       v-if="issuesDrawerEnabled"
       :open="isIssuableSelected"
       header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
-      class="gl-w-full gl-sm-w-40p gl-leading-reset"
+      class="gl-w-full gl-sm-w-40p gl-reset-line-height"
       @close="activeIssuable = null"
     >
       <template #title>
@@ -922,7 +922,7 @@ export default {
           :key="activeIssuable.iid"
           :work-item-iid="activeIssuable.iid"
           is-drawer
-          class="gl-pt-0!"
+          class="gl-pt-0! work-item-drawer"
           @work-item-updated="updateIssuablesCache"
           @work-item-emoji-updated="updateIssuableEmojis"
           @addChild="refetchIssuables"

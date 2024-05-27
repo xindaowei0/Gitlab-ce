@@ -273,7 +273,7 @@ After you saved a visualization, you can add it to a new or existing custom dash
 ### Generate a custom visualization with GitLab Duo
 
 DETAILS:
-**Tier:** Freely available for Ultimate for a limited time. In the future, will require [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
+**Tier:** Ultimate
 **Offering:** GitLab.com
 **Status:** Experiment
 
