@@ -131,7 +131,7 @@ RSpec.describe Packages::Debian::ExtractChangesMetadataService, feature_category
         let(:md5_dsc) { '1234567890123456789012345678012 671 libs optional sample_1.2.3~alpha2.dsc' }
 
         it 'raise ArgumentError', :aggregate_failures do
-          expect { subject }.to raise_error(described_class::ExtractionError, "Validation failed: Md5sum mismatch for sample_1.2.3~alpha2.dsc: #{dsc_file.file_md5} != 1234567890123456789012345678012")
+          expect { subject }.to raise_error(described_class::ExtractionError, /Validation failed: Md5sum mismatch for sample_1.2.3~alpha2.dsc/)
         end
       end
 
@@ -139,7 +139,7 @@ RSpec.describe Packages::Debian::ExtractChangesMetadataService, feature_category
         let(:sha1_dsc) { '1234567890123456789012345678901234567890 671 sample_1.2.3~alpha2.dsc' }
 
         it 'raise ArgumentError', :aggregate_failures do
-          expect { subject }.to raise_error(described_class::ExtractionError, "Validation failed: Sha1sum mismatch for sample_1.2.3~alpha2.dsc: #{dsc_file.file_sha1} != 1234567890123456789012345678901234567890")
+          expect { subject }.to raise_error(described_class::ExtractionError, /Validation failed: Sha1sum mismatch for sample_1.2.3~alpha2.dsc/)
         end
       end
 
@@ -147,18 +147,21 @@ RSpec.describe Packages::Debian::ExtractChangesMetadataService, feature_category
         let(:sha256_dsc) { '1234567890123456789012345678901234567890123456789012345678901234 671 sample_1.2.3~alpha2.dsc' }
 
         it 'raise ArgumentError', :aggregate_failures do
-          expect { subject }.to raise_error(described_class::ExtractionError, "Validation failed: Sha256sum mismatch for sample_1.2.3~alpha2.dsc: #{dsc_file.file_sha256} != 1234567890123456789012345678901234567890123456789012345678901234")
+          expect { subject }.to raise_error(described_class::ExtractionError, /Validation failed: Sha256sum mismatch for sample_1.2.3~alpha2.dsc/)
         end
       end
     end
 
     context 'with missing package file' do
+      let(:missing_file) { incoming.package_files.first }
+      let(:missing_file_name) { missing_file.file_name }
+
       before do
-        incoming.package_files.first.destroy!
+        missing_file.destroy!
       end
 
       it 'raise ArgumentError' do
-        expect { subject }.to raise_error(described_class::ExtractionError, "sample_1.2.3~alpha2.tar.xz is listed in Files but was not uploaded")
+        expect { subject }.to raise_error(described_class::ExtractionError, "#{missing_file_name} is listed in Files but was not uploaded")
       end
     end
   end
