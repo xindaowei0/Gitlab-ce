@@ -10,6 +10,8 @@ export const VARIANT_DANGER = 'danger';
 export const VARIANT_INFO = 'info';
 export const VARIANT_TIP = 'tip';
 
+// Test
+
 /**
  * Render an alert at the top of the page, or, optionally an
  * arbitrary existing container. This alert is always dismissible.
