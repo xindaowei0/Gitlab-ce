@@ -21793,6 +21793,9 @@ msgstr ""
 msgid "Failed to retrieve page"
 msgstr ""
 
+msgid "Failed to save dismissal"
+msgstr ""
+
 msgid "Failed to save merge conflicts resolutions. Please try again!"
 msgstr ""
 
@@ -33202,6 +33205,12 @@ msgstr ""
 msgid "MlModelRegistry|ID"
 msgstr ""
 
+msgid "MlModelRegistry|Import model"
+msgstr ""
+
+msgid "MlModelRegistry|Import your machine learning using GitLab directly or using the MLflow client:"
+msgstr ""
+
 msgid "MlModelRegistry|Info"
 msgstr ""
 
@@ -33209,6 +33218,9 @@ msgid "MlModelRegistry|Latest version"
 msgstr ""
 
 msgid "MlModelRegistry|Leave empty to auto increment."
+msgstr ""
+
+msgid "MlModelRegistry|MLflow compatibility"
 msgstr ""
 
 msgid "MlModelRegistry|MLflow run ID"
@@ -33245,6 +33257,9 @@ msgid "MlModelRegistry|No logged metrics"
 msgstr ""
 
 msgid "MlModelRegistry|No logged parameters"
+msgstr ""
+
+msgid "MlModelRegistry|No models registered"
 msgstr ""
 
 msgid "MlModelRegistry|No registered versions"

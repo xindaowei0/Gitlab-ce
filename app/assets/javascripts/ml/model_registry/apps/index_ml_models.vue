@@ -4,7 +4,7 @@ import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import EmptyState from '../components/empty_state.vue';
+import EmptyState from '../components/model_list_empty_state.vue';
 import * as i18n from '../translations';
 import { BASE_SORT_FIELDS, MODEL_ENTITIES } from '../constants';
 import ModelRow from '../components/model_row.vue';
@@ -28,6 +28,7 @@ export default {
   provide() {
     return {
       mlflowTrackingUrl: this.mlflowTrackingUrl,
+      createModelPath: this.createModelPath,
     };
   },
   props: {
@@ -149,7 +150,7 @@ export default {
       @fetch-page="fetchPage"
     >
       <template #empty-state>
-        <empty-state :entity-type="$options.modelEntity" />
+        <empty-state />
       </template>
 
       <template #item="{ item }">

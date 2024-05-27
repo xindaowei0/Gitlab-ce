@@ -4,10 +4,9 @@ import VueApollo from 'vue-apollo';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { IndexMlModels } from '~/ml/model_registry/apps';
 import ModelRow from '~/ml/model_registry/components/model_row.vue';
-import { MODEL_ENTITIES } from '~/ml/model_registry/constants';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
-import EmptyState from '~/ml/model_registry/components/empty_state.vue';
+import EmptyState from '~/ml/model_registry/components/model_list_empty_state.vue';
 import ActionsDropdown from '~/ml/model_registry/components/actions_dropdown.vue';
 import SearchableList from '~/ml/model_registry/components/searchable_list.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -88,7 +87,7 @@ describe('ml/model_registry/apps/index_ml_models', () => {
 
       await waitForPromises();
 
-      expect(findEmptyState().props('entityType')).toBe(MODEL_ENTITIES.model);
+      expect(findEmptyState().exists()).toBe(true);
     });
   });
 
