@@ -21793,6 +21793,9 @@ msgstr ""
 msgid "Failed to retrieve page"
 msgstr ""
 
+msgid "Failed to save dismissal"
+msgstr ""
+
 msgid "Failed to save merge conflicts resolutions. Please try again!"
 msgstr ""
 
@@ -36576,9 +36579,6 @@ msgid "Package registry types for which metadata is stored, required for License
 msgstr ""
 
 msgid "Package type"
-msgstr ""
-
-msgid "Package type must be Composer"
 msgstr ""
 
 msgid "Package type must be Conan"
