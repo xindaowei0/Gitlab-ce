@@ -19,9 +19,8 @@ module Gitlab
       end
 
       def key
-        attributes[:key_path]
+        key_path
       end
-      alias_method :key_path, :key
 
       def events
         events_from_new_structure || events_from_old_structure || {}
@@ -33,14 +32,6 @@ module Gitlab
         else
           attributes[:instrumentation_class]
         end
-      end
-
-      def status
-        attributes[:status]
-      end
-
-      def value_json_schema
-        attributes[:value_json_schema]
       end
 
       def to_context
@@ -81,16 +72,16 @@ module Gitlab
         end
       end
 
+      def category_to_lowercase
+        attributes[:data_category]&.downcase!
+      end
+
       def available?
         AVAILABLE_STATUSES.include?(attributes[:status])
       end
 
       def valid_service_ping_status?
         VALID_SERVICE_PING_STATUSES.include?(attributes[:status])
-      end
-
-      def data_source
-        attributes[:data_source]
       end
 
       def internal_events?
@@ -143,7 +134,7 @@ module Gitlab
           definition = YAML.safe_load(definition)
           definition.deep_symbolize_keys!
 
-          self.new(path, definition)
+          self.new(path, definition).tap(&:category_to_lowercase)
         rescue StandardError => e
           Gitlab::ErrorTracking.track_and_raise_for_dev_exception(InvalidError.new(e.message))
         end
@@ -162,6 +153,14 @@ module Gitlab
       end
 
       private
+
+      def method_missing(method, *args)
+        attributes[method] || super
+      end
+
+      def respond_to_missing?(method, *args)
+        attributes[method].present? || super
+      end
 
       def events_from_new_structure
         events = attributes[:events]
