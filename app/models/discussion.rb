@@ -78,7 +78,7 @@ class Discussion
   end
 
   def self.base_discussion_id(note)
-    noteable_id = note.noteable_id || note.commit_id
+    noteable_id = note.noteable_id || note.try(:commit_id)
     [:discussion, note.noteable_type.try(:underscore), noteable_id]
   end
 

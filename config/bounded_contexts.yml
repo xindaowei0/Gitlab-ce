@@ -194,6 +194,14 @@ domains:
     feature_categories:
       - navigation
 
+  Notes:
+    description: Notes, discussions on issuables and abuse reports
+    feature_categories:
+      - team_planning
+      - portfolio_management
+      - code_review_workflow
+      - insider_threat
+
   Observability:
     description:
     feature_categories:
@@ -251,7 +259,7 @@ domains:
       - global_search
 
   Security:
-    description: Manage and execute security scanners and policies 
+    description: Manage and execute security scanners and policies
     feature_categories:
       - container_scanning
       - dynamic_application_security_testing
