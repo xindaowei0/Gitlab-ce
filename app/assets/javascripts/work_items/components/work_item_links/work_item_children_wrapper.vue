@@ -59,6 +59,7 @@ export default {
   data() {
     return {
       prefetchedWorkItem: null,
+      isDragging: false,
     };
   },
   computed: {
@@ -207,6 +208,7 @@ export default {
       };
     },
     handleDragOnEnd(params) {
+      this.isDragging = false;
       const { oldIndex, newIndex } = params;
 
       if (oldIndex === newIndex) return;
@@ -273,6 +275,7 @@ export default {
     v-bind="treeRootOptions"
     class="content-list"
     :class="{ 'gl-cursor-grab sortable-container': canReorder }"
+    @start="isDragging = true"
     @end="handleDragOnEnd"
   >
     <work-item-link-child
@@ -286,6 +289,7 @@ export default {
       :has-indirect-children="hasIndirectChildren"
       :show-labels="showLabels"
       :work-item-full-path="fullPath"
+      :disable-link="isDragging"
       is-top-level
       @mouseover="prefetchWorkItem(child)"
       @mouseout="clearPrefetching"

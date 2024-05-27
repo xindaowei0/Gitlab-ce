@@ -94,6 +94,7 @@ describe('WorkItemLinkChild', () => {
         canUpdate: true,
         showLabels: true,
         workItemFullPath,
+        disableLink: false,
       });
     });
   });

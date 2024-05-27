@@ -49,6 +49,11 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   props: {
+    disableLink: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     childItem: {
       type: Object,
       required: true,
@@ -145,7 +150,7 @@ export default {
 
 <template>
   <div
-    class="item-body work-item-link-child gl-relative gl-display-flex gl-flex-grow-1 gl-break-words gl-hyphens-auto gl-min-w-0 gl-rounded-base gl-p-3 gl-gap-3"
+    class="item-body work-item-link-child gl-relative gl-flex gl-grow gl-break-words gl-hyphens-auto gl-min-w-0 gl-rounded gl-p-3 gl-gap-3"
     data-testid="links-child"
   >
     <div ref="stateIcon" class="gl-cursor-help">
@@ -154,9 +159,9 @@ export default {
         {{ childItemType }}
       </gl-tooltip>
     </div>
-    <div class="gl-display-flex gl-flex-direction-column gl-flex-grow-1 gl-flex-wrap gl-min-w-0">
+    <div class="gl-flex gl-flex-col gl-grow gl-flex-wrap gl-min-w-0">
       <div
-        class="gl-display-flex gl-flex-wrap flex-xl-nowrap gl-justify-content-space-between gl-gap-3 gl-min-w-0 gl-mb-2"
+        class="gl-flex gl-flex-wrap flex-xl-nowrap gl-justify-between gl-gap-3 gl-min-w-0 gl-mb-2"
       >
         <div class="item-title gl-min-w-0">
           <span v-if="childItem.confidential">
@@ -169,9 +174,17 @@ export default {
               :title="$options.i18n.confidential"
             />
           </span>
+          <p
+            v-if="disableLink"
+            class="gl-break-words gl-hyphens-auto gl-font-semibold gl-m-0"
+            data-testid="link-placeholder"
+          >
+            {{ childItem.title }}
+          </p>
           <gl-link
+            v-else
             :href="childItem.webUrl"
-            class="gl-break-words gl-hyphens-auto gl-font-weight-semibold"
+            class="gl-break-words gl-hyphens-auto gl-font-semibold"
             @click="$emit('click', $event)"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"
@@ -179,7 +192,7 @@ export default {
             {{ childItem.title }}
           </gl-link>
         </div>
-        <div class="gl-display-flex gl-justify-content-end">
+        <div class="gl-flex gl-justify-end">
           <gl-avatars-inline
             v-if="assignees.length"
             :avatars="assignees"
@@ -220,7 +233,7 @@ export default {
         :metadata-widgets="metadataWidgets"
         class="ml-xl-0"
       />
-      <div v-if="displayLabels" class="gl-display-flex gl-flex-wrap">
+      <div v-if="displayLabels" class="gl-flex gl-flex-wrap">
         <gl-label
           v-for="label in labels"
           :key="label.id"

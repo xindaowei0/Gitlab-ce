@@ -63,6 +63,11 @@ export default {
       required: false,
       default: false,
     },
+    disableLink: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -240,6 +245,7 @@ export default {
       <work-item-link-child-contents
         :child-item="childItem"
         :can-update="canUpdate"
+        :disable-link="disableLink"
         :class="childItemClass"
         :parent-work-item-id="issuableGid"
         :work-item-type="workItemType"

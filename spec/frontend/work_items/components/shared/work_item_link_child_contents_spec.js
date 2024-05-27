@@ -24,6 +24,9 @@ jest.mock('~/alert');
 describe('WorkItemLinkChildContents', () => {
   Vue.use(VueApollo);
 
+  /**
+   * @type {import('helpers/vue_test_utils_helper').ExtendedWrapper}
+   */
   let wrapper;
   const { LABELS, ASSIGNEES } = workItemObjectiveMetadataWidgets;
   const mockAssignees = ASSIGNEES.assignees.nodes;
@@ -33,6 +36,7 @@ describe('WorkItemLinkChildContents', () => {
     wrapper.findByTestId('item-status-icon').findComponent(GlIcon);
   const findConfidentialIconComponent = () => wrapper.findByTestId('confidential-icon');
   const findTitleEl = () => wrapper.findComponent(GlLink);
+  const findLinkPlaceholder = () => wrapper.findByTestId('link-placeholder');
   const findStatusTooltipComponent = () => wrapper.findComponent(RichTimestampTooltip);
   const findMetadataComponent = () => wrapper.findComponent(WorkItemLinkChildMetadata);
   const findAllLabels = () => wrapper.findAllComponents(GlLabel);
@@ -44,12 +48,14 @@ describe('WorkItemLinkChildContents', () => {
     canUpdate = true,
     childItem = workItemTask,
     showLabels = true,
+    disableLink = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
         canUpdate,
         childItem,
         showLabels,
+        disableLink,
         workItemFullPath: 'test-project-path',
       },
     });
@@ -189,6 +195,22 @@ describe('WorkItemLinkChildContents', () => {
       createComponent({ showLabels, childItem: workItemObjectiveWithChild });
 
       expect(findAllLabels().exists()).toBe(showLabels);
+    });
+  });
+
+  describe('disableLink', () => {
+    it('renders a link by default', () => {
+      createComponent();
+
+      expect(findTitleEl().exists()).toBe(true);
+      expect(findLinkPlaceholder().exists()).toBe(false);
+    });
+
+    it('renders a <p> by when link is disabled', () => {
+      createComponent({ disableLink: true });
+
+      expect(findTitleEl().exists()).toBe(false);
+      expect(findLinkPlaceholder().exists()).toBe(true);
     });
   });
 });
