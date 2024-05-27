@@ -42,12 +42,6 @@ export default {
         );
       });
     },
-    shouldShowExportButton() {
-      return this.canExportMembers && !this.tabs[this.selectedTabIndex].hideExportButton;
-    },
-    tabs() {
-      return this.$options.TABS.filter(this.showTab);
-    },
   },
   methods: {
     getTabUrlParams(namespace) {
@@ -91,27 +85,33 @@ export default {
     sync-active-tab-with-query-params
     :query-param-name="$options.ACTIVE_TAB_QUERY_PARAM_NAME"
   >
-    <gl-tab
-      v-for="tab in tabs"
-      :key="tab.namespace"
-      :title-link-attributes="tab.attrs"
-      :query-param-value="tab.queryParamValue"
-    >
-      <template #title>
-        <span>{{ tab.title }}</span>
-        <gl-badge size="sm" class="gl-tab-counter-badge">{{ getTabCount(tab) }}</gl-badge>
-      </template>
-      <component
-        :is="tab.component"
-        v-if="tab.component"
-        :namespace="tab.namespace"
-        :tab-query-param-value="tab.queryParamValue"
-      />
-      <members-app v-else :namespace="tab.namespace" :tab-query-param-value="tab.queryParamValue" />
-    </gl-tab>
+    <template v-for="(tab, index) in $options.TABS">
+      <gl-tab
+        v-if="showTab(tab, index)"
+        :key="tab.namespace"
+        :title-link-attributes="tab.attrs"
+        :query-param-value="tab.queryParamValue"
+      >
+        <template #title>
+          <span>{{ tab.title }}</span>
+          <gl-badge size="sm" class="gl-tab-counter-badge">{{ getTabCount(tab) }}</gl-badge>
+        </template>
+        <component
+          :is="tab.component"
+          v-if="tab.component"
+          :namespace="tab.namespace"
+          :tab-query-param-value="tab.queryParamValue"
+        />
+        <members-app
+          v-else
+          :namespace="tab.namespace"
+          :tab-query-param-value="tab.queryParamValue"
+        />
+      </gl-tab>
+    </template>
     <template #tabs-end>
       <gl-button
-        v-if="shouldShowExportButton"
+        v-if="canExportMembers"
         class="gl-align-self-center gl-ml-auto"
         icon="export"
         :href="exportCsvPath"

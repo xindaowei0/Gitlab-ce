@@ -98,18 +98,30 @@ module API
         use :mirror_branches_setting
       end
       post ':id/remote_mirrors' do
-        service = ::RemoteMirrors::CreateService.new(
-          user_project,
-          current_user,
-          declared_params(include_missing: false)
-        )
+        if Feature.enabled?(:use_remote_mirror_create_service, user_project)
+          service = ::RemoteMirrors::CreateService.new(
+            user_project,
+            current_user,
+            declared_params(include_missing: false)
+          )
 
-        result = service.execute
+          result = service.execute
 
-        if result.success?
-          present result.payload[:remote_mirror], with: Entities::RemoteMirror
+          if result.success?
+            present result.payload[:remote_mirror], with: Entities::RemoteMirror
+          else
+            render_api_error!(result.message, 400)
+          end
         else
-          render_api_error!(result.message, 400)
+          create_params = declared_params(include_missing: false)
+          verify_mirror_branches_setting(create_params)
+          new_mirror = user_project.remote_mirrors.create(create_params)
+
+          if new_mirror.persisted?
+            present new_mirror, with: Entities::RemoteMirror
+          else
+            render_validation_error!(new_mirror)
+          end
         end
       end
 
@@ -133,32 +145,20 @@ module API
       put ':id/remote_mirrors/:mirror_id' do
         mirror = find_remote_mirror
 
-        if Feature.enabled?(:use_remote_service_update_service, user_project)
-          service = ::RemoteMirrors::UpdateService.new(
-            user_project,
-            current_user,
-            declared_params(include_missing: false)
-          )
+        mirror_params = declared_params(include_missing: false)
+        mirror_params[:id] = mirror_params.delete(:mirror_id)
 
-          result = service.execute(mirror)
+        verify_mirror_branches_setting(mirror_params)
+        update_params = { remote_mirrors_attributes: mirror_params }
 
-          render_api_error!(result.message, 400) if result.error?
+        result = ::Projects::UpdateService
+          .new(user_project, current_user, update_params)
+          .execute
 
-          present result.payload[:remote_mirror], with: Entities::RemoteMirror
-        else
-          mirror_params = declared_params(include_missing: false)
-          mirror_params[:id] = mirror_params.delete(:mirror_id)
-
-          verify_mirror_branches_setting(mirror_params)
-          update_params = { remote_mirrors_attributes: mirror_params }
-
-          result = ::Projects::UpdateService
-                     .new(user_project, current_user, update_params)
-                     .execute
-
-          render_api_error!(result[:message], 400) unless result[:status] == :success
-
+        if result[:status] == :success
           present mirror.reset, with: Entities::RemoteMirror
+        else
+          render_api_error!(result[:message], 400)
         end
       end
 
