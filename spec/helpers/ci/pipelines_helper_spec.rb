@@ -27,10 +27,13 @@ RSpec.describe Ci::PipelinesHelper, feature_category: :continuous_integration do
   end
 
   describe '#pipelines_list_data' do
+    let_it_be(:current_user) { build_stubbed(:user) }
+
     subject(:data) { helper.pipelines_list_data(project, 'list_url') }
 
     before do
       allow(helper).to receive(:can?).and_return(true)
+      allow(helper).to receive(:current_user).and_return(current_user)
     end
 
     it 'has the expected keys' do
