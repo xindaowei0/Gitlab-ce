@@ -609,7 +609,7 @@ class User < MainClusterwide::ApplicationRecord
   scope :with_expiring_and_not_notified_personal_access_tokens, ->(at) do
     where('EXISTS (?)', ::PersonalAccessToken
       .where('personal_access_tokens.user_id = users.id')
-      .without_impersonation
+      .without_impersonations
       .expiring_and_not_notified(at).select(1)
     )
   end
@@ -661,6 +661,7 @@ class User < MainClusterwide::ApplicationRecord
     .includes(:projects)
   end
 
+  scope :left_join_user_detail, -> { left_joins(:user_detail) }
   scope :preload_user_detail, -> { preload(:user_detail) }
 
   def self.supported_keyset_orderings
