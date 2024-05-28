@@ -7,7 +7,7 @@ import initSourcegraph from '~/sourcegraph';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
+import ShortcutsBlob, { shortcircuitPermalinkButton } from '~/behaviors/shortcuts/shortcuts_blob';
 import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
 import {
   keysFor,
@@ -133,15 +133,8 @@ export default {
   },
   methods: {
     initShortcuts() {
-      const fileBlobPermalinkUrlElement = document.querySelector(
-        '.js-data-file-blob-permalink-url',
-      );
-      const fileBlobPermalinkUrl =
-        fileBlobPermalinkUrlElement && fileBlobPermalinkUrlElement.getAttribute('href');
-      addShortcutsExtension(ShortcutsBlob, {
-        fileBlobPermalinkUrl,
-        fileBlobPermalinkUrlElement,
-      });
+      shortcircuitPermalinkButton();
+      addShortcutsExtension(ShortcutsBlob);
     },
     initLinksUpdate() {
       // eslint-disable-next-line no-new
