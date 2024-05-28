@@ -97,9 +97,12 @@ module Resolvers
     argument :merged_before, Types::TimeType,
       required: false,
       description: 'Merge requests merged before this date.'
-    argument :milestone_title, GraphQL::Types::String,
+    argument :milestone_title, [GraphQL::Types::String, { null: true }],
       required: false,
-      description: 'Title of the milestone.'
+      description: 'Milestone applied to this merge request.'
+    argument :milestone_wildcard_id, ::Types::MilestoneWildcardIdEnum,
+      required: false,
+      description: 'Filter merge requests by milestone ID wildcard.'
     argument :review_state, ::Types::MergeRequestReviewStateEnum,
       required: false,
       description: 'Reviewer state of the merge request.',

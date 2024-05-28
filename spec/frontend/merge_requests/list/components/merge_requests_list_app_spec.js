@@ -10,6 +10,7 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import {
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_DRAFT,
+  TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_SOURCE_BRANCH,
   TOKEN_TYPE_TARGET_BRANCH,
 } from '~/vue_shared/components/filtered_search_bar/constants';
@@ -109,6 +110,7 @@ describe('Merge requests list app', () => {
         expect(findIssuableList().props('searchTokens')).toMatchObject([
           { type: TOKEN_TYPE_AUTHOR, preloadedUsers: [] },
           { type: TOKEN_TYPE_DRAFT },
+          { type: TOKEN_TYPE_MILESTONE },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
         ]);
@@ -116,8 +118,19 @@ describe('Merge requests list app', () => {
     });
 
     describe('when all tokens are available', () => {
+      const urlParams = {
+        draft: 'yes',
+        milestone_title: 'milestone',
+        'target_branches[]': 'branch-a',
+        'source_branches[]': 'branch-b',
+      };
+
       beforeEach(async () => {
-        setWindowLocation('?draft=yes&target_branches[]=branch-a&source_branches[]=branch-b');
+        setWindowLocation(
+          `?${Object.entries(urlParams)
+            .map(([k, v]) => `${k}=${v}`)
+            .join('&')}`,
+        );
         window.gon = {
           current_user_id: mockCurrentUser.id,
           current_user_fullname: mockCurrentUser.name,
@@ -143,6 +156,7 @@ describe('Merge requests list app', () => {
         expect(findIssuableList().props('searchTokens')).toMatchObject([
           { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
           { type: TOKEN_TYPE_DRAFT },
+          { type: TOKEN_TYPE_MILESTONE },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
         ]);
@@ -151,6 +165,7 @@ describe('Merge requests list app', () => {
       it('pre-displays tokens that are in the url search parameters', () => {
         expect(findIssuableList().props('initialFilterValue')).toMatchObject([
           { type: TOKEN_TYPE_DRAFT },
+          { type: TOKEN_TYPE_MILESTONE },
           { type: TOKEN_TYPE_TARGET_BRANCH },
           { type: TOKEN_TYPE_SOURCE_BRANCH },
         ]);
