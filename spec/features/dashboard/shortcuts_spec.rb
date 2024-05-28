@@ -71,6 +71,6 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :shared do
   end
 
   def check_page_title(title)
-    expect(find('.page-title')).to have_content(title)
+    expect(find('.gl-page-heading-holder h1')).to have_content(title)
   end
 end

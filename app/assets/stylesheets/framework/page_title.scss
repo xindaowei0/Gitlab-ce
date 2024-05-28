@@ -8,3 +8,24 @@
     margin-left: auto;
   }
 }
+
+.gl-page-heading-holder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $gl-spacing-scale-2 $gl-spacing-scale-5;
+  margin-top: $gl-spacing-scale-5;
+  margin-bottom: $gl-spacing-scale-3;
+
+  h1 {
+    @include gl-heading-1;
+    margin: 0;
+  }
+
+  .gl-page-heading-controls {
+    display: flex;
+    align-items: center;
+    gap: $gl-spacing-scale-5;
+  }
+}

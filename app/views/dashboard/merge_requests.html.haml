@@ -18,15 +18,14 @@
 
 - if merge_request_dashboard_enabled?(current_user)
   #js-merge-request-dashboard{ data: { initial_data: merge_request_dashboard_data.to_json } }
-    .page-title-holder
-      %h1.page-title.gl-font-size-h-display= _('Merge Requests')
+    .gl-page-heading-holder
+      %h1= _('Merge Requests')
     = gl_loading_icon(size: 'lg')
 - else
-  .page-title-holder.d-flex.align-items-start.flex-column.flex-sm-row.align-items-sm-center
-    %h1.page-title.gl-font-size-h-display= title
-
+  .gl-page-heading-holder
+    %h1= title
     - if current_user
-      .page-title-controls.ml-0.mb-3.ml-sm-auto.mb-sm-0
+      .gl-page-heading-controls
         = render 'shared/new_project_item_vue_select'
 
   .top-area

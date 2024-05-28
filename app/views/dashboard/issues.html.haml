@@ -9,11 +9,10 @@
 = render_if_exists 'shared/dashboard/saml_reauth_notice',
   groups_requiring_saml_reauth: user_groups_requiring_reauth
 
-.page-title-holder.gl-display-flex.gl-align-items-center
-  %h1.page-title.gl-font-size-h-display= _('Issues')
-
+.gl-page-heading-holder
+  %h1= _('Issues')
   - if current_user
-    .page-title-controls
+    .gl-page-heading-controls
       = render 'shared/new_project_item_vue_select'
 
 .js-issues-dashboard{ data: dashboard_issues_list_data(current_user) }
