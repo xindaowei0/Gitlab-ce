@@ -166,6 +166,23 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       end
     end
 
+    context 'with data_source internal_events metric' do
+      before do
+        attributes[:data_source] = 'internal_events'
+        attributes[:events] = [
+          { name: 'web_ide_viewed' }
+        ]
+      end
+
+      it 'returns a ServicePingContext with first event as event_name' do
+        expect(subject.to_h[:data][:event_name]).to eq('web_ide_viewed')
+      end
+
+      it 'return a ServicePingContext with redis_hll as data_source' do
+        expect(subject.to_h[:data][:data_source]).to eq('redis_hll')
+      end
+    end
+
     context 'with data_source database metric' do
       before do
         attributes[:data_source] = 'database'

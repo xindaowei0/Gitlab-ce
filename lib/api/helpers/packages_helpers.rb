@@ -92,7 +92,13 @@ module API
       strong_memoize_attr :user_project_with_read_package
 
       def track_package_event(action, scope, **args)
-        service = ::Packages::CreateEventService.new(nil, current_user, event_name: action, scope: scope)
+        service = ::Packages::CreateEventService.new(
+          args[:project],
+          current_user,
+          namespace: args[:namespace],
+          event_name: action,
+          scope: scope
+        )
         service.execute
 
         category = args.delete(:category) || self.options[:for].name

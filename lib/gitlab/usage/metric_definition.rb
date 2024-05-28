@@ -44,9 +44,14 @@ module Gitlab
       end
 
       def to_context
-        return unless %w[redis redis_hll].include?(data_source)
+        data_source_for_service_ping_context = internal_events? ? 'redis_hll' : data_source
 
-        Gitlab::Tracking::ServicePingContext.new(data_source: data_source, event: events.each_key.first)
+        return unless %w[redis redis_hll].include?(data_source_for_service_ping_context)
+
+        Gitlab::Tracking::ServicePingContext.new(
+          data_source: data_source_for_service_ping_context,
+          event: events.each_key.first
+        )
       end
 
       def to_h

@@ -295,6 +295,28 @@ RSpec.describe API::Helpers::PackagesHelpers, feature_category: :package_registr
       end
     end
 
+    context 'with internal event event' do
+      let(:user) { project.creator }
+      let(:category) { described_class.name }
+      let(:namespace) { project.namespace }
+
+      it 'calls internal events' do
+        expect(Gitlab::InternalEvents).to receive(:track_event)
+          .with('pull_package_from_registry',
+            additional_properties: {
+              label: 'terraform_module',
+              property: 'user'
+            },
+            user: user,
+            project: project,
+            namespace: namespace
+          )
+
+        args = { category: category, user: user, project: project, namespace: namespace }
+        helper.track_package_event('pull_package', :terraform_module, **args)
+      end
+    end
+
     context 'when using deploy token and action is push package' do
       let(:user) { create(:deploy_token, write_registry: true, projects: [project]) }
       let(:scope) { :rubygems }
