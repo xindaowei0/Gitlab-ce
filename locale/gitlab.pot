@@ -31057,6 +31057,18 @@ msgstr ""
 msgid "Logs"
 msgstr ""
 
+msgid "LogsViewer|Enter full screen"
+msgstr ""
+
+msgid "LogsViewer|Exit full screen"
+msgstr ""
+
+msgid "LogsViewer|Scroll to bottom"
+msgstr ""
+
+msgid "LogsViewer|Scroll to top"
+msgstr ""
+
 msgid "Low - S4"
 msgstr ""
 
