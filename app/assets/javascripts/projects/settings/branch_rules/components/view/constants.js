@@ -91,3 +91,19 @@ export const NOT_REQUIRED_ICON_CLASS = 'gl-text-red-500';
 export const DELETE_RULE_MODAL_ID = 'delete-branch-rule-modal';
 
 export const projectUsersOptions = { push_code: true, active: true };
+
+export const ADMIN_LEVEL = 60;
+export const MAINTAINERS_LEVEL = 40;
+export const DEVELOPERS_MAINTAINERS_LEVEL = 30;
+
+export const accessLevelsConfig = {
+  [ADMIN_LEVEL]: {
+    accessLevelLabel: s__('BranchRules|Admins'),
+  },
+  [MAINTAINERS_LEVEL]: {
+    accessLevelLabel: s__('BranchRules|Maintainers'),
+  },
+  [DEVELOPERS_MAINTAINERS_LEVEL]: {
+    accessLevelLabel: s__('BranchRules|Developers and Maintainers'),
+  },
+};
