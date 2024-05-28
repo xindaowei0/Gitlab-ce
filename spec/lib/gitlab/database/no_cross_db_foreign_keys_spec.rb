@@ -29,7 +29,6 @@ RSpec.describe 'cross-database foreign keys' do
       'protected_branch_push_access_levels.user_id',         # https://gitlab.com/gitlab-org/gitlab/-/issues/431054
       'protected_branch_merge_access_levels.user_id',        # https://gitlab.com/gitlab-org/gitlab/-/issues/431055
       'user_group_callouts.user_id',                         # https://gitlab.com/gitlab-org/gitlab/-/issues/421287
-      'subscription_user_add_on_assignments.user_id',        # https://gitlab.com/gitlab-org/gitlab/-/issues/444666
       'subscription_add_on_purchases.subscription_add_on_id' # https://gitlab.com/gitlab-org/gitlab/-/issues/444666
     ]
   end

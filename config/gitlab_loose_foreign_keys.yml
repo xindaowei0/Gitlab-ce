@@ -385,6 +385,10 @@ security_scans:
   - table: p_ci_builds
     column: build_id
     on_delete: async_delete
+subscription_user_add_on_assignments:
+  - table: users
+    column: user_id
+    on_delete: async_delete
 terraform_state_versions:
   - table: ci_builds
     column: ci_build_id
