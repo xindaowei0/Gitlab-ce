@@ -233,8 +233,13 @@ module Gitlab
         raise "storage #{storage.inspect} is missing a gitaly_address"
       end
 
-      unless %w[tcp unix tls dns].include?(URI(address).scheme)
+      uri = URI(address)
+      unless %w[tcp unix tls dns].include?(uri.scheme)
         raise "Unsupported Gitaly address: #{address.inspect} does not use URL scheme 'tcp' or 'unix' or 'tls' or 'dns'"
+      end
+
+      if uri.scheme == 'unix'
+        address = format('unix:%s', File.expand_path(address.delete_prefix('unix:')))
       end
 
       address

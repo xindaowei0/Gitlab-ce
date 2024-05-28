@@ -186,7 +186,7 @@ RSpec.describe Gitlab::GitalyClient, feature_category: :gitaly do
   describe '.create_channel' do
     where(:storage, :address, :expected_target) do
       [
-        ['default', 'unix:tmp/gitaly.sock', 'unix:tmp/gitaly.sock'],
+        ['default', 'unix:/tmp/gitaly.sock', 'unix:/tmp/gitaly.sock'],
         ['default', 'tcp://localhost:9876', 'dns:///localhost:9876'],
         ['default', 'tls://localhost:9876', 'dns:///localhost:9876'],
         ['default', 'dns:///localhost:9876', 'dns:///localhost:9876'],
