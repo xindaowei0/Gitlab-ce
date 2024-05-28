@@ -205,6 +205,13 @@
   }
 }
 
+.job-log-time {
+  padding-right: $gl-padding-8;
+  color: $gray-500;
+  user-select: none;
+  flex-shrink: 0;
+}
+
 .job-log-line-header {
   display: flex;
   position: relative;
