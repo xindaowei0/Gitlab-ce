@@ -18,8 +18,8 @@ RSpec.describe ContainerRegistry::Tag, feature_category: :container_registry do
 
   before do
     stub_container_registry_config(enabled: true,
-                                   api_url: 'http://registry.gitlab',
-                                   host_port: 'registry.gitlab')
+      api_url: 'http://registry.gitlab',
+      host_port: 'registry.gitlab')
   end
 
   it { expect(tag).to respond_to(:repository) }
@@ -30,8 +30,8 @@ RSpec.describe ContainerRegistry::Tag, feature_category: :container_registry do
     context 'when tag belongs to zero-level repository' do
       let(:repository) do
         create(:container_repository, name: '',
-                                      tags: %w[rc1],
-                                      project: project)
+          tags: %w[rc1],
+          project: project)
       end
 
       it 'returns path to the image' do
@@ -42,8 +42,8 @@ RSpec.describe ContainerRegistry::Tag, feature_category: :container_registry do
     context 'when tag belongs to first-level repository' do
       let(:repository) do
         create(:container_repository, name: 'my_image',
-                                      tags: %w[tag],
-                                      project: project)
+          tags: %w[tag],
+          project: project)
       end
 
       it 'returns path to the image' do

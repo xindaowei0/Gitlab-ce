@@ -168,10 +168,10 @@ RSpec.describe Feature::Definition do
 
     let(:definition) do
       described_class.new("development/enabled_feature_flag.yml",
-                          name: :enabled_feature_flag,
-                          type: 'development',
-                          milestone: milestone,
-                          default_enabled: false)
+        name: :enabled_feature_flag,
+        type: 'development',
+        milestone: milestone,
+        default_enabled: false)
     end
 
     before do
@@ -253,11 +253,11 @@ RSpec.describe Feature::Definition do
 
     let(:definition) do
       described_class.new("development/enabled_feature_flag.yml",
-                          name: :enabled_feature_flag,
-                          type: 'development',
-                          milestone: milestone,
-                          log_state_changes: log_state_change,
-                          default_enabled: false)
+        name: :enabled_feature_flag,
+        type: 'development',
+        milestone: milestone,
+        log_state_changes: log_state_change,
+        default_enabled: false)
     end
 
     before do

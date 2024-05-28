@@ -8,8 +8,8 @@ RSpec.describe ContainerRegistry::Blob do
 
   let(:repository) do
     create(:container_repository, name: 'image',
-                                  tags: %w[latest rc1],
-                                  project: project)
+      tags: %w[latest rc1],
+      project: project)
   end
 
   let(:config) do
@@ -22,8 +22,8 @@ RSpec.describe ContainerRegistry::Blob do
 
   before do
     stub_container_registry_config(enabled: true,
-                                   api_url: 'http://registry.gitlab',
-                                   host_port: 'registry.gitlab')
+      api_url: 'http://registry.gitlab',
+      host_port: 'registry.gitlab')
   end
 
   it { expect(blob).to respond_to(:repository) }

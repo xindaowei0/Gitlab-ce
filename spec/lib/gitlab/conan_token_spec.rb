@@ -78,8 +78,8 @@ RSpec.describe Gitlab::ConanToken do
 
     it 'returns nil for expired JWT' do
       jwt = build_jwt(access_token_id: 123,
-                      user_id: 456,
-                      expire_time: Time.zone.now - (::Gitlab::ConanToken::CONAN_TOKEN_EXPIRE_TIME + 1.hour))
+        user_id: 456,
+        expire_time: Time.zone.now - (::Gitlab::ConanToken::CONAN_TOKEN_EXPIRE_TIME + 1.hour))
 
       expect(described_class.decode(jwt.encoded)).to be_nil
     end
