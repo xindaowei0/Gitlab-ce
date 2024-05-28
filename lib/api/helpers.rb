@@ -362,6 +362,10 @@ module API
       forbidden!(reason) unless can?(current_user, action, subject)
     end
 
+    def authorize_any!(abilities, subject = :global, reason = nil)
+      forbidden!(reason) unless abilities.any? { |ability| can?(current_user, ability, subject) }
+    end
+
     def authorize_push_project
       authorize! :push_code, user_project
     end
