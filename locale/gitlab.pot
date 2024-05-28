@@ -9212,7 +9212,7 @@ msgstr ""
 msgid "BranchRules|Update target branch"
 msgstr ""
 
-msgid "BranchRules|Users & groups"
+msgid "BranchRules|Users"
 msgstr ""
 
 msgid "BranchRules|View details"
@@ -10109,9 +10109,6 @@ msgid "Can't contain spaces"
 msgstr ""
 
 msgid "Can't contain spaces, %{chars}"
-msgstr ""
-
-msgid "Can't create model version package"
 msgstr ""
 
 msgid "Can't create snippet: %{err}"
@@ -14108,9 +14105,6 @@ msgstr ""
 msgid "ContainerRegistry|Enable cleanup policy"
 msgstr ""
 
-msgid "ContainerRegistry|GitLab is unable to validate this signature automatically. Validate the signature manually before trusting it."
-msgstr ""
-
 msgid "ContainerRegistry|If you are not already logged in, you need to authenticate to the Container Registry by using your GitLab username and password. If you have %{twofaDocLinkStart}Two-Factor Authentication%{twofaDocLinkEnd} enabled, use a %{personalAccessTokensDocLinkStart}Personal Access Token%{personalAccessTokensDocLinkEnd} instead of a password."
 msgstr ""
 
@@ -14257,6 +14251,9 @@ msgstr ""
 msgid "ContainerRegistry|Something went wrong while fetching the repository list."
 msgstr ""
 
+msgid "ContainerRegistry|Something went wrong while fetching the tags list."
+msgstr ""
+
 msgid "ContainerRegistry|Something went wrong while marking the tag for deletion."
 msgstr ""
 
@@ -14324,6 +14321,9 @@ msgid "ContainerRegistry|There are no container images available in this group"
 msgstr ""
 
 msgid "ContainerRegistry|There are no container images stored for this project"
+msgstr ""
+
+msgid "ContainerRegistry|There was an error during the deletion of this image repository, please try again."
 msgstr ""
 
 msgid "ContainerRegistry|This image has no active tags"
@@ -33148,9 +33148,6 @@ msgstr ""
 msgid "MlModelRegistry|Create model version & import artifacts"
 msgstr ""
 
-msgid "MlModelRegistry|Create model, version & import artifacts"
-msgstr ""
-
 msgid "MlModelRegistry|Creating models is also possible through the MLflow client. %{linkStart}Follow the documentation to learn more.%{linkEnd}"
 msgstr ""
 
@@ -33181,13 +33178,7 @@ msgstr ""
 msgid "MlModelRegistry|Enter some description"
 msgstr ""
 
-msgid "MlModelRegistry|Enter some model description"
-msgstr ""
-
 msgid "MlModelRegistry|Error creating model version and uploading artifacts. Please try again."
-msgstr ""
-
-msgid "MlModelRegistry|Error creating model, version and uploading artifacts. Please try again."
 msgstr ""
 
 msgid "MlModelRegistry|Error importing artifact. Please try again."
@@ -33211,25 +33202,16 @@ msgstr ""
 msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
-msgid "MlModelRegistry|For example my-model"
-msgstr ""
-
 msgid "MlModelRegistry|ID"
 msgstr ""
 
 msgid "MlModelRegistry|Info"
 msgstr ""
 
-msgid "MlModelRegistry|Initial version name. Must be a semantic version."
-msgstr ""
-
 msgid "MlModelRegistry|Latest version"
 msgstr ""
 
 msgid "MlModelRegistry|Leave empty to auto increment."
-msgstr ""
-
-msgid "MlModelRegistry|Leave empty to skip version creation."
 msgstr ""
 
 msgid "MlModelRegistry|MLflow run ID"
@@ -33242,15 +33224,6 @@ msgid "MlModelRegistry|Metadata"
 msgstr ""
 
 msgid "MlModelRegistry|Model deleted successfully"
-msgstr ""
-
-msgid "MlModelRegistry|Model has been created but version or artifacts could not be uploaded. Try creating model version."
-msgstr ""
-
-msgid "MlModelRegistry|Model name"
-msgstr ""
-
-msgid "MlModelRegistry|Model name must not contain spaces or upper case letter."
 msgstr ""
 
 msgid "MlModelRegistry|Model performance"
@@ -33302,9 +33275,6 @@ msgid "MlModelRegistry|Triggered by"
 msgstr ""
 
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
-msgstr ""
-
-msgid "MlModelRegistry|Version Description"
 msgstr ""
 
 msgid "MlModelRegistry|Version candidates"
@@ -44463,6 +44433,12 @@ msgid_plural "Runners|%{highlightStart}%{duration}%{highlightEnd} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Runners|%{installLinkStart}Upgrade GitLab Runner%{installLinkEnd} to match your GitLab version. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
+msgstr ""
+
+msgid "Runners|%{installLinkStart}Upgrade GitLab Runner%{installLinkEnd} to match your GitLab version. This upgrade is highly recommended for this runner and may contain security or compatibilty fixes. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
+msgstr ""
+
 msgid "Runners|%{linkStart}Create a new runner%{linkEnd} to get started."
 msgstr ""
 
@@ -44487,12 +44463,6 @@ msgid "Runners|%{strongStart}%{count}%{strongEnd} runner will be permanently del
 msgid_plural "Runners|%{strongStart}%{count}%{strongEnd} runners will be permanently deleted and no longer available for projects or groups in the instance. Are you sure you want to continue?"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Runners|%{upgradeLinkStart}Upgrade GitLab Runner%{upgradeLinkEnd} to match your GitLab version. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
-msgstr ""
-
-msgid "Runners|%{upgradeLinkStart}Upgrade GitLab Runner%{upgradeLinkEnd} to match your GitLab version. This upgrade is highly recommended for this runner and may contain security or compatibilty fixes. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
-msgstr ""
 
 msgid "Runners|1. Configure your Google Cloud project"
 msgstr ""
@@ -57399,9 +57369,6 @@ msgid "Version %{versionNumber}"
 msgstr ""
 
 msgid "Version %{versionNumber} (latest)"
-msgstr ""
-
-msgid "Version must be semantic version"
 msgstr ""
 
 msgid "VersionCheck|%{details}"
