@@ -13,6 +13,15 @@ module Gitlab
 
             return if workflow_passed?
 
+            if force_pipeline_creation_to_continue?
+              # Ensure we empty the existing jobs in the data structure
+              # so that if we want to continue (example: Pipeline Execution Policies)
+              # we seed an empty pipeline.
+              @command.yaml_processor_result&.clear_jobs!
+
+              return
+            end
+
             error(
               'Pipeline filtered out by workflow rules.',
               drop_reason: :filtered_by_workflow_rules
@@ -54,8 +63,15 @@ module Gitlab
               @command.yaml_processor_result.workflow_rules
             end
           end
+
+          # Overridden in EE
+          def force_pipeline_creation_to_continue?
+            false
+          end
         end
       end
     end
   end
 end
+
+Gitlab::Ci::Pipeline::Chain::EvaluateWorkflowRules.prepend_mod
