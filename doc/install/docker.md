@@ -278,7 +278,7 @@ services:
     ports:
       - '8929:8929'
       - '443:443'
-      - '2424:22'
+      - '2424:2424'
     volumes:
       - '$GITLAB_HOME/config:/etc/gitlab'
       - '$GITLAB_HOME/logs:/var/log/gitlab'
@@ -286,7 +286,7 @@ services:
     shm_size: '256m'
 ```
 
-This configuration is the same as using `--publish 8929:8929 --publish 2424:22`.
+This configuration is the same as using `--publish 8929:8929 --publish 2424:2424`.
 
 ### Install GitLab using Docker swarm mode
 
@@ -475,7 +475,7 @@ port `2424`:
    sudo docker run --detach \
      --hostname gitlab.example.com \
      --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com:8929'; gitlab_rails['gitlab_shell_ssh_port'] = 2424" \
-     --publish 8929:8929 --publish 2424:22 \
+     --publish 8929:8929 --publish 2424:2424 \
      --name gitlab \
      --restart always \
      --volume $GITLAB_HOME/config:/etc/gitlab \
@@ -692,7 +692,7 @@ GitLab from backup. The secrets file is stored at `/etc/gitlab/gitlab-secrets.js
 
 ### Create a database backup
 
-A database backup is required to roll back a GitLab upgrade if you encounter issues.
+A database backup is required to roll back GitLab upgrade if you encounter issues.
 
 ```shell
 docker exec -t <container name> gitlab-backup create SKIP=artifacts,repositories,registry,uploads,builds,pages,lfs,packages,terraform_state

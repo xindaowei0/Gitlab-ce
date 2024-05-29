@@ -11,10 +11,10 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9423) in GitLab 16.8 as an [experiment](../../../../policy/experiment-beta-support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `model_registry`. Disabled by default. To enable the feature, an administrator can [enable the feature flag](../../../../administration/feature_flags.md) named `model_registry`.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9423) in GitLab 16.8 as an [Experiment](../../../../policy/experiment-beta-support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `model_registry`. Disabled by default. To enable the feature, an administrator can [enable the feature flag](../../../../administration/feature_flags.md) named `model_registry`.
 
 NOTE:
-Model registry is an [experiment](../../../../policy/experiment-beta-support.md). [Provide feedback](https://gitlab.com/groups/gitlab-org/-/epics/9423).
+Model registry is an [Experiment](../../../../policy/experiment-beta-support.md). [Provide feedback](https://gitlab.com/groups/gitlab-org/-/epics/9423).
 
 Model registry allows data scientists and developers to manage their machine learning
 models, along with all metadata associated with their creation: parameters, performance
@@ -72,7 +72,7 @@ if a new version can be deployed without changes to the application:
 - **Minor (integer):** A change in the minor component signifies a non-breaking change, and that the
   consumer can safely use the new version without breaking, although the consumer might
   need to be updated to use its new functionality. For example, adding a non-mandatory
-  feature column with a default value to the model is a minor bump, because when a value for
+  feature column with a default value to the model is a minor bump, because when a value for 
   the added column is not passed, inference will still work.
 
 - **Patch (integer):** A change in the patch component means that a new version is out that does not
@@ -80,7 +80,7 @@ if a new version can be deployed without changes to the application:
   model does not change the feature set or how the application consumes the
   model version. Auto updating to a new patch is a safe update.
 
-- **Prerelease (text):**  Represents a version that is not yet ready for production use.
+- **Prerelease (text):**  Represents a version that is not yet ready for production use. 
   Used to identify alpha, beta, or release candidate versions of the model.
 
 ### Model version examples

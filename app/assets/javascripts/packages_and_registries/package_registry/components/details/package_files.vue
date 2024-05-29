@@ -75,11 +75,6 @@ export default {
       required: false,
       default: false,
     },
-    deleteAllFiles: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     packageId: {
       type: String,
       required: true,
@@ -270,7 +265,7 @@ export default {
     },
     handleFileDelete(files) {
       this.track(REQUEST_DELETE_PACKAGE_FILE_TRACKING_ACTION);
-      if (!this.deleteAllFiles && files.length === this.packageFiles.length && this.isLastPage) {
+      if (files.length === this.packageFiles.length && this.isLastPage) {
         this.$emit(
           'delete-all-files',
           this.hasOneItem(files)
@@ -327,9 +322,6 @@ export default {
       if (focusable) {
         focusable.focus();
       }
-    },
-    refetchPackageFiles() {
-      this.$apollo.getClient().refetchQueries({ include: [getPackageFilesQuery] });
     },
   },
   i18n: {
@@ -428,7 +420,7 @@ export default {
             :aria-label="detailsShowing ? __('Collapse') : __('Expand')"
             data-testid="toggle-details-button"
             category="tertiary"
-            class="!-gl-mt-2"
+            class="gl-mt-n2!"
             size="small"
             @click="
               toggleDetails();
@@ -459,7 +451,7 @@ export default {
             category="tertiary"
             icon="ellipsis_v"
             placement="bottom-end"
-            class="!-gl-my-3"
+            class="gl-my-n3!"
             :toggle-text="$options.i18n.moreActionsText"
             text-sr-only
             no-caret
@@ -499,7 +491,6 @@ export default {
           @next="fetchNextFilesPage"
         />
       </div>
-      <slot name="upload" :refetch="refetchPackageFiles"></slot>
     </template>
 
     <gl-modal

@@ -78,9 +78,7 @@ work_item_type:
 - widget_definitions
 - enabled_widget_definitions
 - child_restrictions
-- parent_restrictions
 - allowed_child_types_by_name
-- allowed_parent_types_by_name
 events:
 - author
 - project
@@ -216,6 +214,7 @@ merge_requests:
 - merge_request_context_commit_diff_files
 - events
 - merge_requests_closing_issues
+- merge_requests_closing_issues_closes_work_item
 - cached_closes_issues
 - metrics
 - timelogs
@@ -760,7 +759,6 @@ project:
 - self_managed_prometheus_alert_events
 - software_license_policies
 - software_licenses
-- custom_software_licenses
 - project_registry
 - packages
 - package_files
