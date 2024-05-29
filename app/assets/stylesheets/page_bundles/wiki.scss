@@ -92,18 +92,13 @@
   .wiki-list {
     min-height: 30px;
 
-    &:hover,
-    &.active {
-      background: var(--gray-50, $gray-50);
-    }
-
     &:hover {
+      background: var(--gray-50, $gray-50);
+
       a {
         color: $black;
       }
-    }
 
-    &:hover, &:focus, &:focus-within {
       .wiki-list-create-child-button {
         display: block;
       }
@@ -143,9 +138,7 @@ ul.wiki-pages-list.content-list {
   }
 }
 
-.wiki-form .markdown-area,
-.wiki-form .ProseMirror {
-  min-height: min(20vh, 320px);
+.wiki-form .markdown-area {
   max-height: 55vh;
 }
 
