@@ -301,9 +301,7 @@ export default {
       toggleState()
         .then(() => {
           fetchUserCounts();
-          // badgeState is only initialized for MR type
-          // To avoid undefined error added an optional chaining to function
-          return badgeState?.updateStatus?.();
+          return badgeState?.updateStatus();
         })
         .catch(() =>
           createAlert({

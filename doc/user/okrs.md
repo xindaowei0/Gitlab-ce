@@ -12,7 +12,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/103355) in GitLab 15.6 [with a flag](../administration/feature_flags.md) named `okrs_mvc`. Disabled by default.
 
-OKRs are an [experiment](../policy/experiment-beta-support.md#experiment).
+OKRs are an [Experiment](../policy/experiment-beta-support.md#experiment).
 For the OKR feature roadmap, see [epic 7864](https://gitlab.com/groups/gitlab-org/-/epics/7864).
 
 FLAG:
@@ -178,29 +178,20 @@ To add an objective to a milestone:
    If an objective already belongs to a milestone, the dropdown list shows the current milestone.
 1. From the dropdown list, select the milestone to be associated with the objective.
 
-## Set progress
-
-> - Setting progress for key results [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382433) in GitLab 15.8.
+## Set objective progress
 
 Show how much of the work needed to achieve an objective is finished.
 
-You can set progress manually on objectives and key results.
-
-When you enter progress for a child item, progress of all parent items in the hierarchy is updated
-to the average of the child items' progress.
-You can override progress at any level and enter a value manually, but when a child item's progress
-value is updated, the automation updates all parents again to show the average.
+You can only set progress manually on objectives, and it's not rolled up from child objectives or
+key results.
 
 Prerequisites:
 
 - You must have at least the Reporter role for the project.
 
-To set progress of an objective or key result:
+To set progress of an objective:
 
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Plan > Issues**.
-1. [Filter the list of issues](project/issues/managing_issues.md#filter-the-list-of-issues)
-   for `Type = objective` or `Type = key result` and select your item.
+1. [Open the objective](okrs.md#view-an-objective) that you want to edit.
 1. Next to **Progress**, select the text box.
 1. Enter a number from 0 to 100.
 
@@ -523,7 +514,7 @@ If an OKR is closed with a locked discussion, then you cannot reopen it until th
 DETAILS:
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default. This feature is in [beta](../policy/experiment-beta-support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415077) in GitLab 16.2 [with a flag](../administration/feature_flags.md) named `work_items_mvc_2`. Disabled by default. This feature is in [Beta](../policy/experiment-beta-support.md).
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/446064) to feature flag named `work_items_beta` in GitLab 16.10. Disabled by default.
 
 FLAG:
@@ -535,7 +526,7 @@ When enabled, OKRs use a two-column layout, similar to issues.
 The description and threads are on the left, and attributes, such as labels
 or assignees, on the right.
 
-This feature is in [beta](../policy/experiment-beta-support.md).
+This feature is in [Beta](../policy/experiment-beta-support.md).
 If you find a bug, [comment on the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/442090).
 
 ![OKR two column view](img/objective_two_column_view_v16_10.png)

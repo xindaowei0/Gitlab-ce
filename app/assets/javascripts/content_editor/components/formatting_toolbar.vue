@@ -1,5 +1,5 @@
 <script>
-import CommentTemplatesModal from '~/vue_shared/components/markdown/comment_templates_modal.vue';
+import CommentTemplatesDropdown from '~/vue_shared/components/markdown/comment_templates_dropdown.vue';
 import { __, sprintf } from '~/locale';
 import { getModifierKey } from '~/constants';
 import trackUIControl from '../services/track_ui_control';
@@ -17,7 +17,7 @@ export default {
     ToolbarTableButton,
     ToolbarAttachmentButton,
     ToolbarMoreDropdown,
-    CommentTemplatesModal,
+    CommentTemplatesDropdown,
     HeaderDivider,
   },
   inject: {
@@ -75,7 +75,7 @@ export default {
 </script>
 <template>
   <div
-    class="gl-w-full gl-py-3 gl-gap-y-2 gl-display-flex gl-align-items-center gl-flex-wrap gl-border-b gl-border-gray-100 gl-px-3 gl-rounded-top-base"
+    class="gl-w-full gl-py-3 gl-row-gap-2 gl-display-flex gl-align-items-center gl-flex-wrap gl-border-b gl-border-gray-100 gl-px-3 gl-rounded-top-base"
     data-testid="formatting-toolbar"
   >
     <div class="gl-display-flex">
@@ -201,7 +201,7 @@ export default {
       />
       <header-divider v-if="newCommentTemplatePaths.length" />
     </div>
-    <comment-templates-modal
+    <comment-templates-dropdown
       v-if="newCommentTemplatePaths.length"
       :new-comment-template-paths="newCommentTemplatePaths"
       @select="insertSavedReply"

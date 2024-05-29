@@ -58,7 +58,7 @@ export default {
 </script>
 
 <template>
-  <li
+  <div
     class="gl-display-flex gl-flex-direction-column gl-border-b-solid gl-border-t-solid gl-border-t-1 gl-border-b-1"
     :class="optionalClasses"
   >
@@ -94,7 +94,6 @@ export default {
               :aria-expanded="isDetailsShown"
               @click="toggleDetails"
             />
-            <slot name="left-after-toggle"></slot>
           </div>
           <div
             v-if="
@@ -159,5 +158,5 @@ export default {
       </div>
       <div class="gl-w-9"></div>
     </div>
-  </li>
+  </div>
 </template>
