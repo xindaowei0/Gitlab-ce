@@ -374,8 +374,8 @@ RSpec.describe 'Query.project(fullPath).pipelines', feature_category: :continuou
 
     it 'fetches the jobs matching the report type filter' do
       pipeline = create(:ci_pipeline, project: project)
-      create(:ci_build, :dast, name: 'DAST Job 1', pipeline: pipeline)
-      create(:ci_build, :sast, name: 'SAST Job 1', pipeline: pipeline)
+      create(:ee_ci_build, :dast, name: 'DAST Job 1', pipeline: pipeline)
+      create(:ee_ci_build, :sast, name: 'SAST Job 1', pipeline: pipeline)
 
       post_graphql(query, current_user: user)
 

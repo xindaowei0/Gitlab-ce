@@ -56,10 +56,10 @@ RSpec.shared_examples ::Security::JobsFinder do |default_job_types|
 
       context 'when there is more than one pipeline' do
         let(:job_type) { default_job_types.first }
-        let!(:build) { create(:ci_build, job_type, pipeline: pipeline) }
+        let!(:build) { create(:ee_ci_build, job_type, pipeline: pipeline) }
 
         before do
-          create(:ci_build, job_type, pipeline: create(:ci_pipeline))
+          create(:ee_ci_build, job_type, pipeline: create(:ci_pipeline))
         end
 
         it 'returns jobs associated with provided pipeline' do

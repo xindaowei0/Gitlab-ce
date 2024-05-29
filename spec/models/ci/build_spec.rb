@@ -1650,7 +1650,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     with_them do
-      let(:build) { create(:ci_build, trait, pipeline: pipeline) }
+      let(:build) { create(:ee_ci_build, trait, pipeline: pipeline) }
       let(:event) { state }
 
       context "when transitioning to #{params[:state]}", :saas do

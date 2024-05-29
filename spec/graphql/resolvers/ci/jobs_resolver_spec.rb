@@ -10,9 +10,9 @@ RSpec.describe Resolvers::Ci::JobsResolver, feature_category: :continuous_integr
 
   before_all do
     create(:ci_build, name: 'Normal job', pipeline: pipeline)
-    create(:ci_build, :sast, name: 'DAST job', pipeline: pipeline)
-    create(:ci_build, :dast, name: 'SAST job', pipeline: pipeline)
-    create(:ci_build, :container_scanning, name: 'Container scanning job', pipeline: pipeline)
+    create(:ee_ci_build, :sast, name: 'DAST job', pipeline: pipeline)
+    create(:ee_ci_build, :dast, name: 'SAST job', pipeline: pipeline)
+    create(:ee_ci_build, :container_scanning, name: 'Container scanning job', pipeline: pipeline)
     create(:ci_build, name: 'Job with tags', pipeline: pipeline, tag_list: ['review'])
     create(:ci_bridge, name: 'Bridge job', pipeline: pipeline)
   end

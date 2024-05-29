@@ -11,10 +11,10 @@ RSpec.describe Security::LicenseComplianceJobsFinder do
     let(:pipeline) { create(:ci_pipeline) }
     let(:finder) { described_class.new(pipeline: pipeline) }
 
-    let!(:sast_build) { create(:ci_build, :sast, pipeline: pipeline) }
-    let!(:container_scanning_build) { create(:ci_build, :container_scanning, pipeline: pipeline) }
-    let!(:dast_build) { create(:ci_build, :dast, pipeline: pipeline) }
-    let!(:license_scanning_build) { create(:ci_build, :license_scanning, pipeline: pipeline) }
+    let!(:sast_build) { create(:ee_ci_build, :sast, pipeline: pipeline) }
+    let!(:container_scanning_build) { create(:ee_ci_build, :container_scanning, pipeline: pipeline) }
+    let!(:dast_build) { create(:ee_ci_build, :dast, pipeline: pipeline) }
+    let!(:license_scanning_build) { create(:ee_ci_build, :license_scanning, pipeline: pipeline) }
 
     it 'returns only the license_scanning job' do
       is_expected.to contain_exactly(license_scanning_build)

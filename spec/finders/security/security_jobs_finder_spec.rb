@@ -12,10 +12,10 @@ RSpec.describe Security::SecurityJobsFinder do
     subject { finder.execute }
 
     context 'with specific secure job types' do
-      let!(:sast_build) { create(:ci_build, :sast, pipeline: pipeline) }
-      let!(:container_scanning_build) { create(:ci_build, :container_scanning, pipeline: pipeline) }
-      let!(:dast_build) { create(:ci_build, :dast, pipeline: pipeline) }
-      let!(:secret_detection_build) { create(:ci_build, :secret_detection, pipeline: pipeline) }
+      let!(:sast_build) { create(:ee_ci_build, :sast, pipeline: pipeline) }
+      let!(:container_scanning_build) { create(:ee_ci_build, :container_scanning, pipeline: pipeline) }
+      let!(:dast_build) { create(:ee_ci_build, :dast, pipeline: pipeline) }
+      let!(:secret_detection_build) { create(:ee_ci_build, :secret_detection, pipeline: pipeline) }
 
       let(:finder) { described_class.new(pipeline: pipeline, job_types: [:sast, :container_scanning, :secret_detection]) }
 
@@ -29,11 +29,11 @@ RSpec.describe Security::SecurityJobsFinder do
     end
 
     context 'with combination of security jobs and license scanning jobs' do
-      let!(:sast_build) { create(:ci_build, :sast, pipeline: pipeline) }
-      let!(:container_scanning_build) { create(:ci_build, :container_scanning, pipeline: pipeline) }
-      let!(:dast_build) { create(:ci_build, :dast, pipeline: pipeline) }
-      let!(:secret_detection_build) { create(:ci_build, :secret_detection, pipeline: pipeline) }
-      let!(:license_scanning_build) { create(:ci_build, :license_scanning, pipeline: pipeline) }
+      let!(:sast_build) { create(:ee_ci_build, :sast, pipeline: pipeline) }
+      let!(:container_scanning_build) { create(:ee_ci_build, :container_scanning, pipeline: pipeline) }
+      let!(:dast_build) { create(:ee_ci_build, :dast, pipeline: pipeline) }
+      let!(:secret_detection_build) { create(:ee_ci_build, :secret_detection, pipeline: pipeline) }
+      let!(:license_scanning_build) { create(:ee_ci_build, :license_scanning, pipeline: pipeline) }
 
       it 'returns only the security jobs' do
         is_expected.to include(sast_build)

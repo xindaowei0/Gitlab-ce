@@ -30,9 +30,9 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
         )
       end
 
-      let!(:build_sast) { create(:ci_build, :sast, pipeline: pipeline) }
-      let!(:build_dast) { create(:ci_build, :dast, pipeline: pipeline) }
-      let!(:build_license_scanning) { create(:ci_build, :license_scanning, pipeline: pipeline) }
+      let!(:build_sast) { create(:ee_ci_build, :sast, pipeline: pipeline) }
+      let!(:build_dast) { create(:ee_ci_build, :dast, pipeline: pipeline) }
+      let!(:build_license_scanning) { create(:ee_ci_build, :license_scanning, pipeline: pipeline) }
 
       it 'includes links to auto devops and secure product docs' do
         expect(html_data[:auto_devops_help_page_path]).to eq(help_page_path('topics/autodevops/index'))
@@ -229,9 +229,9 @@ RSpec.describe Projects::Security::ConfigurationPresenter, feature_category: :so
         )
       end
 
-      let!(:build_sast) { create(:ci_build, :sast, pipeline: pipeline, status: 'success') }
-      let!(:build_dast) { create(:ci_build, :dast, pipeline: pipeline, status: 'success') }
-      let!(:ci_build) { create(:ci_build, :secret_detection, pipeline: pipeline, status: 'pending') }
+      let!(:build_sast) { create(:ee_ci_build, :sast, pipeline: pipeline, status: 'success') }
+      let!(:build_dast) { create(:ee_ci_build, :dast, pipeline: pipeline, status: 'success') }
+      let!(:ci_build) { create(:ee_ci_build, :secret_detection, pipeline: pipeline, status: 'pending') }
 
       it 'reports that auto devops is enabled' do
         expect(html_data[:auto_devops_enabled]).to be_truthy
