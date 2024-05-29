@@ -412,7 +412,7 @@ export default {
               boardId: this.boardId,
               itemToMove,
             }),
-            withColor: this.isEpicBoard && this.glFeatures.epicColorHighlight,
+            withColor: this.isEpicBoard,
           },
           update: (cache, { data: { issuableMoveList } }) =>
             this.updateCacheAfterMovingItem({
@@ -505,7 +505,7 @@ export default {
               itemToMove: item,
             }),
             positionInList,
-            withColor: this.isEpicBoard && this.glFeatures.epicColorHighlight,
+            withColor: this.isEpicBoard,
           },
           optimisticResponse: {
             issuableMoveList: {
@@ -558,7 +558,7 @@ export default {
           mutation: listIssuablesQueries[this.issuableType].createMutation,
           variables: {
             input: this.isEpicBoard ? input : { ...input, moveAfterId: this.boardListItems[0]?.id },
-            withColor: this.isEpicBoard && this.glFeatures.epicColorHighlight,
+            withColor: this.isEpicBoard,
           },
           update: (cache, { data: { createIssuable } }) => {
             issuable = createIssuable.issuable;
