@@ -235,20 +235,6 @@ To view the Value Streams Dashboard as an analytics dashboard for a project:
 1. Select **Analyze > Analytics dashboards**.
 1. From the list of available dashboards, select **Value Streams Dashboard**.
 
-### Schedule Value Streams Dashboard reports
-
-You can schedule reports using the CI/CD component
-[Value Streams Dashboard Scheduled Reports tool](https://gitlab.com/components/vsd-reports-generator).
-This tool saves time and effort by eliminating the need to manually search for the right dashboard with the relevant data, so that you can focus on analyzing insights.
-By scheduling reports, you can ensure that the decision-makers in your organization receive proactive, timely, and relevant information.
-
-The Scheduled Reports tool collects metrics from projects or groups through the public GitLab GraphQL API,
-then builds a report using [GitLab Flavored Markdown](../../user/markdown.md),
-and opens an issue in a specified project.
-The issue includes a comparison metrics table in Markdown format.
-
-See an [example scheduled report](https://gitlab.com/components/vsd-reports-generator#example-for-monthly-executive-value-streams-report).
-
 ## Customize the dashboard panels
 
 You can customize the Value Streams Dashboard and configure what subgroups and projects to include in the page.
@@ -290,10 +276,13 @@ After you have set up the project, set up the configuration file:
 | `height` (subfield of `gridAttributes`) | Height of the panel |
 
 ```yaml
-# title - Change the title of the Value Streams Dashboard. [optional]
+# version - The latest version of the analytics dashboard schema
+version: '2'
+
+# title - Change the title of the Value Streams Dashboard.
 title: 'Custom Dashboard title'
 
-# description - Change the description of the Value Streams Dashboard. [optional]
+# description - Change the description of the Value Streams Dashboard.
 description: 'Custom description'
 
 # panels - List of panels that contain panel settings.

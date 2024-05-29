@@ -51,11 +51,10 @@ Product analytics uses the following tools:
 The following diagram illustrates the product analytics flow:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
+---
+title: Product Analytics flow
+---
 flowchart TB
-accTitle: Product Analytics flow
-accDescr: How data is collected, processed, and visualized in dashboards.
-
     subgraph Event collection
         A([SDK]) --Send user data--> B[Snowplow Collector]
         B --Pass data--> C[Snowplow Enricher]
@@ -181,7 +180,9 @@ To onboard a project:
 1. Select **Analyze > Analytics dashboards**.
 1. Under **Product analytics**, select **Set up**.
 
-Then continue with the setup depending on the provider type.
+Then continue with the setup depending on your environment.
+
+### On GitLab.com
 
 ::Tabs
 
@@ -217,6 +218,13 @@ Your instance is being created, and the project onboarded.
 Your instance is being created, and the project onboarded.
 
 ::EndTabs
+
+### On GitLab self-managed or GitLab Dedicated
+
+- Select **Set up product analytics**.
+  Project-level settings are used if defined, otherwise [instance-level settings](#instance-level-settings).
+
+Your instance is being created, and the project onboarded.
 
 ## Instrument your application
 
