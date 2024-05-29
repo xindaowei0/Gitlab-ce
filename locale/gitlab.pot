@@ -9623,9 +9623,6 @@ msgstr ""
 msgid "BulkImport|Import without projects"
 msgstr ""
 
-msgid "BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature."
-msgstr ""
-
 msgid "BulkImport|Importing the group failed."
 msgstr ""
 
@@ -14426,6 +14423,9 @@ msgid "Contribution Analytics"
 msgstr ""
 
 msgid "Contribution analytics"
+msgstr ""
+
+msgid "Contribution type"
 msgstr ""
 
 msgid "ContributionAnalytics|%{createdCount} created, %{closedCount} closed."
@@ -25576,6 +25576,9 @@ msgstr ""
 msgid "Groups|Changing group URL can have unintended side effects."
 msgstr ""
 
+msgid "Groups|Changing group URL can have unintended side effects. %{linkStart}Learn more%{linkEnd}."
+msgstr ""
+
 msgid "Groups|Checking group URL availability..."
 msgstr ""
 
@@ -33321,6 +33324,9 @@ msgstr ""
 msgid "MlModelRegistry|Triggered by"
 msgstr ""
 
+msgid "MlModelRegistry|Upload files under path: "
+msgstr ""
+
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
 msgstr ""
 
@@ -40518,10 +40524,10 @@ msgstr ""
 msgid "ProjectList|Yours"
 msgstr ""
 
-msgid "ProjectMaintenance| To ensure that a full backup is available in case changes need to be restored, you should make an %{docs_link_start}export of the project%{docs_link_end}."
+msgid "ProjectMaintenance|Blob IDs to remove"
 msgstr ""
 
-msgid "ProjectMaintenance|Blob IDs to remove"
+msgid "ProjectMaintenance|Blobs removed"
 msgstr ""
 
 msgid "ProjectMaintenance|Cancel"
@@ -40531,6 +40537,12 @@ msgid "ProjectMaintenance|Enter a list of object IDs to be removed to reduce rep
 msgstr ""
 
 msgid "ProjectMaintenance|Enter multiple entries on separate lines."
+msgstr ""
+
+msgid "ProjectMaintenance|Enter the following to confirm:"
+msgstr ""
+
+msgid "ProjectMaintenance|Go to housekeeping"
 msgstr ""
 
 msgid "ProjectMaintenance|Housekeeping will need to be triggered manually afterwards to remove old versions of the file."
@@ -40549,6 +40561,15 @@ msgid "ProjectMaintenance|Remove blobs"
 msgstr ""
 
 msgid "ProjectMaintenance|Removing blobs by ID cannot be undone. Are you sure you want to continue?"
+msgstr ""
+
+msgid "ProjectMaintenance|Run housekeeping to remove old versions from repository."
+msgstr ""
+
+msgid "ProjectMaintenance|Something went wrong while removing blobs."
+msgstr ""
+
+msgid "ProjectMaintenance|To ensure that a full backup is available in case changes need to be restored, you should make an %{docs_link_start}export of the project%{docs_link_end}."
 msgstr ""
 
 msgid "ProjectMaintenance|Yes, remove blobs"
@@ -57659,6 +57680,9 @@ msgstr ""
 msgid "Visibility level"
 msgstr ""
 
+msgid "Visibility level not allowed"
+msgstr ""
+
 msgid "Visibility level:"
 msgstr ""
 
@@ -57699,6 +57723,15 @@ msgid "VisibilityLevel|The project can be accessed by any logged in user except 
 msgstr ""
 
 msgid "VisibilityLevel|The project can be accessed without any authentication."
+msgstr ""
+
+msgid "VisibilityLevel|This visibility level has been restricted by your administrator."
+msgstr ""
+
+msgid "VisibilityLevel|This visibility level is not allowed because a child of %{group_name} has a less restrictive visibility level. %{learn_more_link_start}Learn more%{learn_more_link_end}."
+msgstr ""
+
+msgid "VisibilityLevel|This visibility level is not allowed because the parent group has a more restrictive visibility level."
 msgstr ""
 
 msgid "VisibilityLevel|Unknown"
