@@ -1,4 +1,5 @@
 import Vue from 'vue';
+import FormErrorTracker from '~/pages/shared/form_error_tracker';
 import GlFieldErrors from '~/gl_field_errors';
 import PasswordInput from './components/password_input.vue';
 
@@ -9,7 +10,16 @@ export const initPasswordInput = () => {
     }
 
     const { form } = el;
-    const { title, id, minimumPasswordLength, testid, autocomplete, name } = el.dataset;
+
+    const {
+      title,
+      id,
+      minimumPasswordLength,
+      testid,
+      trackActionForErrors,
+      autocomplete,
+      name,
+    } = el.dataset;
 
     // eslint-disable-next-line no-new
     new Vue({
@@ -22,6 +32,7 @@ export const initPasswordInput = () => {
             id,
             minimumPasswordLength,
             testid,
+            trackActionForErrors,
             autocomplete,
             name,
           },
@@ -30,6 +41,7 @@ export const initPasswordInput = () => {
     });
 
     // Since we replaced password input, we need to re-initialize the field errors handler
+    new FormErrorTracker(); // eslint-disable-line no-new
     return new GlFieldErrors(form);
   });
 };
