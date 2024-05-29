@@ -5,7 +5,7 @@
 - f = local_assigns.fetch(:f)
 
 %fieldset
-  - scopes.each do |scope|
+  - scopes.sort.each do |scope|
     - help_text = t scope, scope: scope_description(description_prefix)
     = f.gitlab_ui_checkbox_component :scopes, scope,
       help_text: help_text,
