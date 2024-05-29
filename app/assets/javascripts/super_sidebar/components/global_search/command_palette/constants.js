@@ -56,6 +56,7 @@ export const MERGE_REQUESTS_GROUP_TITLE = s__('GlobalSearch|Merge Requests');
 export const RECENT_ISSUES_GROUP_TITLE = s__('GlobalSearch|Recent issues');
 export const RECENT_EPICS_GROUP_TITLE = s__('GlobalSearch|Recent epics');
 export const RECENT_MERGE_REQUESTS_GROUP_TITLE = s__('GlobalSearch|Recent merge requests');
+export const SETTINGS_GROUP_TITLE = s__('CommandPalette|Settings');
 
 export const FREQUENTLY_VISITED_PROJECTS_HANDLE = 'FREQUENTLY_VISITED_PROJECTS_HANDLE';
 export const FREQUENTLY_VISITED_GROUPS_HANDLE = 'FREQUENTLY_VISITED_GROUPS_HANDLE';

@@ -23,18 +23,19 @@ import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { mockTracking } from 'helpers/tracking_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { COMMANDS, LINKS, USERS, FILES } from './mock_data';
+import { COMMANDS, LINKS, USERS, FILES, SETTINGS } from './mock_data';
 
 const links = LINKS.reduce(linksReducer, []);
 
 describe('CommandPaletteItems', () => {
   let wrapper;
   const autocompletePath = '/autocomplete';
+  const settingsPath = '/settings';
   const searchContext = { project: { id: 1 }, group: { id: 2 } };
   const projectFilesPath = 'project/files/path';
   const projectBlobPath = '/blob/main';
 
-  const createComponent = (props, options = {}) => {
+  const createComponent = (props, options = {}, provide = {}) => {
     wrapper = shallowMount(CommandPaletteItems, {
       propsData: {
         handle: COMMAND_HANDLE,
@@ -49,9 +50,11 @@ describe('CommandPaletteItems', () => {
         commandPaletteCommands: COMMANDS,
         commandPaletteLinks: LINKS,
         autocompletePath,
+        settingsPath,
         searchContext,
         projectFilesPath,
         projectBlobPath,
+        ...provide,
       },
       ...options,
     });
@@ -62,6 +65,13 @@ describe('CommandPaletteItems', () => {
   const findLoader = () => wrapper.findComponent(GlLoadingIcon);
 
   describe('Commands and links', () => {
+    let mockAxios;
+
+    beforeEach(() => {
+      mockAxios = new MockAdapter(axios);
+      mockAxios.onGet(settingsPath).replyOnce(HTTP_STATUS_OK, []);
+    });
+
     it('renders all commands initially', () => {
       createComponent();
       const commandGroup = COMMANDS.map(commandMapper)[0];
@@ -228,6 +238,46 @@ describe('CommandPaletteItems', () => {
       await wrapper.setProps({ searchQuery: newSearchQuery });
 
       expect(axios.get).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Settings search', () => {
+    let mockAxios;
+
+    beforeEach(() => {
+      mockAxios = new MockAdapter(axios);
+      mockAxios.onGet().replyOnce(HTTP_STATUS_OK, SETTINGS);
+    });
+
+    describe('when in a project', () => {
+      it('fetches settings when entering command mode', async () => {
+        jest.spyOn(axios, 'get');
+
+        createComponent({ handle: COMMAND_HANDLE });
+        await waitForPromises();
+
+        expect(axios.get).toHaveBeenCalledTimes(1);
+        expect(wrapper.vm.$data.settings).toEqual(SETTINGS);
+      });
+
+      it('does not fetch settings when in another mode', () => {
+        jest.spyOn(axios, 'get');
+        createComponent({ handle: USER_HANDLE });
+        expect(axios.get).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when not in a project', () => {
+      it('does not fetch settings when entering command mode', () => {
+        jest.spyOn(axios, 'get');
+
+        createComponent(
+          { handle: COMMAND_HANDLE },
+          {},
+          { searchContext: { project: { id: null }, group: { id: 2 } } },
+        );
+        expect(axios.get).not.toHaveBeenCalled();
+      });
     });
   });
 
