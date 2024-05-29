@@ -578,10 +578,7 @@ function addLogsAttributesFiltersToQueryParams(filterObj, filterParams) {
   return filterParams;
 }
 
-export async function fetchLogs(
-  logsSearchUrl,
-  { pageToken, pageSize, filters = {}, abortController } = {},
-) {
+export async function fetchLogs(logsSearchUrl, { pageToken, pageSize, filters = {} } = {}) {
   try {
     const params = new URLSearchParams();
 
@@ -603,7 +600,6 @@ export async function fetchLogs(
     const { data } = await axios.get(logsSearchUrl, {
       withCredentials: true,
       params,
-      signal: abortController?.signal,
     });
     if (!Array.isArray(data.results)) {
       throw new Error('logs are missing/invalid in the response'); // eslint-disable-line @gitlab/require-i18n-strings
@@ -617,10 +613,7 @@ export async function fetchLogs(
   }
 }
 
-export async function fetchLogsSearchMetadata(
-  logsSearchMetadataUrl,
-  { filters = {}, abortController } = {},
-) {
+export async function fetchLogsSearchMetadata(logsSearchMetadataUrl, { filters = {} } = {}) {
   try {
     const params = new URLSearchParams();
 
@@ -636,7 +629,6 @@ export async function fetchLogsSearchMetadata(
     const { data } = await axios.get(logsSearchMetadataUrl, {
       withCredentials: true,
       params,
-      signal: abortController?.signal,
     });
     return data;
   } catch (e) {

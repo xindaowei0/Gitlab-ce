@@ -6575,7 +6575,7 @@ msgstr ""
 msgid "ApprovalRule|Increase quality and maintain standards."
 msgstr ""
 
-msgid "ApprovalRule|Learn more about merge request approval rules"
+msgid "ApprovalRule|Learn more about merge request approval rules."
 msgstr ""
 
 msgid "ApprovalRule|Less than"
@@ -8867,6 +8867,9 @@ msgstr ""
 msgid "Boards|Failed to fetch blocking %{issuableType}s"
 msgstr ""
 
+msgid "Boards|Got it"
+msgstr ""
+
 msgid "Boards|Move to end of list"
 msgstr ""
 
@@ -8882,7 +8885,13 @@ msgstr ""
 msgid "Boards|Retrieving blocking %{issuableType}s"
 msgstr ""
 
+msgid "Boards|The \"New list\" button has moved"
+msgstr ""
+
 msgid "Boards|View all blocking %{issuableType}s"
+msgstr ""
+
+msgid "Boards|You can add a new list to the board here"
 msgstr ""
 
 msgid "Board|Are you sure you want to delete this board?"
@@ -9203,7 +9212,7 @@ msgstr ""
 msgid "BranchRules|Update target branch"
 msgstr ""
 
-msgid "BranchRules|Users & groups"
+msgid "BranchRules|Users"
 msgstr ""
 
 msgid "BranchRules|View details"
@@ -10100,9 +10109,6 @@ msgid "Can't contain spaces"
 msgstr ""
 
 msgid "Can't contain spaces, %{chars}"
-msgstr ""
-
-msgid "Can't create model version package"
 msgstr ""
 
 msgid "Can't create snippet: %{err}"
@@ -14099,9 +14105,6 @@ msgstr ""
 msgid "ContainerRegistry|Enable cleanup policy"
 msgstr ""
 
-msgid "ContainerRegistry|GitLab is unable to validate this signature automatically. Validate the signature manually before trusting it."
-msgstr ""
-
 msgid "ContainerRegistry|If you are not already logged in, you need to authenticate to the Container Registry by using your GitLab username and password. If you have %{twofaDocLinkStart}Two-Factor Authentication%{twofaDocLinkEnd} enabled, use a %{personalAccessTokensDocLinkStart}Personal Access Token%{personalAccessTokensDocLinkEnd} instead of a password."
 msgstr ""
 
@@ -14248,6 +14251,9 @@ msgstr ""
 msgid "ContainerRegistry|Something went wrong while fetching the repository list."
 msgstr ""
 
+msgid "ContainerRegistry|Something went wrong while fetching the tags list."
+msgstr ""
+
 msgid "ContainerRegistry|Something went wrong while marking the tag for deletion."
 msgstr ""
 
@@ -14315,6 +14321,9 @@ msgid "ContainerRegistry|There are no container images available in this group"
 msgstr ""
 
 msgid "ContainerRegistry|There are no container images stored for this project"
+msgstr ""
+
+msgid "ContainerRegistry|There was an error during the deletion of this image repository, please try again."
 msgstr ""
 
 msgid "ContainerRegistry|This image has no active tags"
@@ -18429,9 +18438,6 @@ msgid "DevOps adoption"
 msgstr ""
 
 msgid "Developer"
-msgstr ""
-
-msgid "Development widget is not enabled for this work item type"
 msgstr ""
 
 msgid "Devfile"
@@ -31900,16 +31906,8 @@ msgstr ""
 msgid "Members of a group may only view projects they have permission to access"
 msgstr ""
 
-msgid "MembersOverage|Continue with overages"
-msgstr ""
-
 msgid "MembersOverage|If you continue, the %{groupName} group will have %{quantity} seat in use and will be billed for the overage."
 msgid_plural "MembersOverage|If you continue, the %{groupName} group will have %{quantity} seats in use and will be billed for the overage."
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "MembersOverage|If you continue, the %{groupName} group will have %{seatCount} seat in use and will be billed for the overage."
-msgid_plural "MembersOverage|If you continue, the %{groupName} group will have %{seatCount} seats in use and will be billed for the overage."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -33101,15 +33099,6 @@ msgstr ""
 msgid "MlExperimentTracking|Version"
 msgstr ""
 
-msgid "MlModelRegistry|# Create a model"
-msgstr ""
-
-msgid "MlModelRegistry|# Create a version"
-msgstr ""
-
-msgid "MlModelRegistry|# Log artifacts"
-msgstr ""
-
 msgid "MlModelRegistry|%d model"
 msgid_plural "MlModelRegistry|%d models"
 msgstr[0] ""
@@ -33159,9 +33148,6 @@ msgstr ""
 msgid "MlModelRegistry|Create model version & import artifacts"
 msgstr ""
 
-msgid "MlModelRegistry|Create model, version & import artifacts"
-msgstr ""
-
 msgid "MlModelRegistry|Creating models is also possible through the MLflow client. %{linkStart}Follow the documentation to learn more.%{linkEnd}"
 msgstr ""
 
@@ -33192,13 +33178,7 @@ msgstr ""
 msgid "MlModelRegistry|Enter some description"
 msgstr ""
 
-msgid "MlModelRegistry|Enter some model description"
-msgstr ""
-
 msgid "MlModelRegistry|Error creating model version and uploading artifacts. Please try again."
-msgstr ""
-
-msgid "MlModelRegistry|Error creating model, version and uploading artifacts. Please try again."
 msgstr ""
 
 msgid "MlModelRegistry|Error importing artifact. Please try again."
@@ -33222,31 +33202,16 @@ msgstr ""
 msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
-msgid "MlModelRegistry|For example my-model"
-msgstr ""
-
 msgid "MlModelRegistry|ID"
 msgstr ""
 
-msgid "MlModelRegistry|Import your machine learning using GitLab directly or using the MLflow client:"
-msgstr ""
-
 msgid "MlModelRegistry|Info"
-msgstr ""
-
-msgid "MlModelRegistry|Initial version name. Must be a semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Latest version"
 msgstr ""
 
 msgid "MlModelRegistry|Leave empty to auto increment."
-msgstr ""
-
-msgid "MlModelRegistry|Leave empty to skip version creation."
-msgstr ""
-
-msgid "MlModelRegistry|MLflow compatibility"
 msgstr ""
 
 msgid "MlModelRegistry|MLflow run ID"
@@ -33259,15 +33224,6 @@ msgid "MlModelRegistry|Metadata"
 msgstr ""
 
 msgid "MlModelRegistry|Model deleted successfully"
-msgstr ""
-
-msgid "MlModelRegistry|Model has been created but version or artifacts could not be uploaded. Try creating model version."
-msgstr ""
-
-msgid "MlModelRegistry|Model name"
-msgstr ""
-
-msgid "MlModelRegistry|Model name must not contain spaces or upper case letter."
 msgstr ""
 
 msgid "MlModelRegistry|Model performance"
@@ -33292,9 +33248,6 @@ msgid "MlModelRegistry|No logged metrics"
 msgstr ""
 
 msgid "MlModelRegistry|No logged parameters"
-msgstr ""
-
-msgid "MlModelRegistry|No models registered"
 msgstr ""
 
 msgid "MlModelRegistry|No registered versions"
@@ -33322,9 +33275,6 @@ msgid "MlModelRegistry|Triggered by"
 msgstr ""
 
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
-msgstr ""
-
-msgid "MlModelRegistry|Version Description"
 msgstr ""
 
 msgid "MlModelRegistry|Version candidates"
@@ -34405,6 +34355,9 @@ msgid "No forks are available to you."
 msgstr ""
 
 msgid "No group provided"
+msgstr ""
+
+msgid "No grouping"
 msgstr ""
 
 msgid "No issues found"
@@ -44480,6 +44433,12 @@ msgid_plural "Runners|%{highlightStart}%{duration}%{highlightEnd} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Runners|%{installLinkStart}Upgrade GitLab Runner%{installLinkEnd} to match your GitLab version. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
+msgstr ""
+
+msgid "Runners|%{installLinkStart}Upgrade GitLab Runner%{installLinkEnd} to match your GitLab version. This upgrade is highly recommended for this runner and may contain security or compatibilty fixes. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
+msgstr ""
+
 msgid "Runners|%{linkStart}Create a new runner%{linkEnd} to get started."
 msgstr ""
 
@@ -44504,12 +44463,6 @@ msgid "Runners|%{strongStart}%{count}%{strongEnd} runner will be permanently del
 msgid_plural "Runners|%{strongStart}%{count}%{strongEnd} runners will be permanently deleted and no longer available for projects or groups in the instance. Are you sure you want to continue?"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Runners|%{upgradeLinkStart}Upgrade GitLab Runner%{upgradeLinkEnd} to match your GitLab version. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
-msgstr ""
-
-msgid "Runners|%{upgradeLinkStart}Upgrade GitLab Runner%{upgradeLinkEnd} to match your GitLab version. This upgrade is highly recommended for this runner and may contain security or compatibilty fixes. %{versionLinkStart}Major and minor versions%{versionLinkEnd} must match."
-msgstr ""
 
 msgid "Runners|1. Configure your Google Cloud project"
 msgstr ""
@@ -44825,9 +44778,6 @@ msgstr ""
 msgid "Runners|How do runners pick up jobs?"
 msgstr ""
 
-msgid "Runners|How is this calculated?"
-msgstr ""
-
 msgid "Runners|IP Address"
 msgstr ""
 
@@ -44970,9 +44920,6 @@ msgid "Runners|New runner"
 msgstr ""
 
 msgid "Runners|No description"
-msgstr ""
-
-msgid "Runners|No jobs have been run by group runners assigned to this group in the past 3 hours."
 msgstr ""
 
 msgid "Runners|No jobs have been run by instance runners in the past 3 hours."
@@ -45317,10 +45264,7 @@ msgid_plural "Runners|%d runners will be permanently deleted and no longer avail
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Runners|The time it takes for a group runner assigned to this group to pick up a job. Jobs waiting for runners are in the pending state."
-msgstr ""
-
-msgid "Runners|The time it takes for an instance runner to pick up a job. Jobs waiting for runners are in the pending state."
+msgid "Runners|The time it takes for an instance runner to pick up a job. Jobs waiting for runners are in the pending state. %{linkStart}How is this calculated?%{linkEnd}"
 msgstr ""
 
 msgid "Runners|The unique ID for each runner that uses this configuration."
@@ -45928,7 +45872,7 @@ msgstr ""
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
-msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
+msgid "ScanResultPolicy|Allow the merge request to be merged"
 msgstr ""
 
 msgid "ScanResultPolicy|Attribute is:"
@@ -45961,13 +45905,7 @@ msgstr ""
 msgid "ScanResultPolicy|Fail closed"
 msgstr ""
 
-msgid "ScanResultPolicy|Fail closed: Block the merge request until all criteria are met"
-msgstr ""
-
 msgid "ScanResultPolicy|Fail open"
-msgstr ""
-
-msgid "ScanResultPolicy|Fail open: Allow the merge request to proceed, even if not all criteria are met"
 msgstr ""
 
 msgid "ScanResultPolicy|Failure cases:"
@@ -47122,9 +47060,6 @@ msgstr ""
 msgid "SecurityOrchestration|Failed to load images."
 msgstr ""
 
-msgid "SecurityOrchestration|Fallback behavior in case of policy failure"
-msgstr ""
-
 msgid "SecurityOrchestration|Fetching"
 msgstr ""
 
@@ -47407,9 +47342,6 @@ msgid "SecurityOrchestration|Select security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|Select users"
-msgstr ""
-
-msgid "SecurityOrchestration|Send a bot message when the conditions match."
 msgstr ""
 
 msgid "SecurityOrchestration|Send bot message"
@@ -55318,6 +55250,9 @@ msgstr ""
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
 msgstr ""
 
+msgid "Trial|Continue"
+msgstr ""
+
 msgid "Trial|Cookie Policy"
 msgstr ""
 
@@ -55330,16 +55265,10 @@ msgstr ""
 msgid "Trial|Privacy Statement"
 msgstr ""
 
-msgid "Trial|Start free GitLab Ultimate trial"
-msgstr ""
-
 msgid "Trial|State/Province"
 msgstr ""
 
 msgid "Trial|To activate your trial, we need additional details from you."
-msgstr ""
-
-msgid "Trial|You don't need a credit card to start a trial. After the 30-day trial period, your account automatically becomes a GitLab Free account. You can use your GitLab Free account forever, or upgrade to a paid tier."
 msgstr ""
 
 msgid "Trial|Your GitLab Ultimate trial lasts for 30 days, but you can keep your free GitLab account forever. We just need some additional information to activate your trial."
@@ -57442,9 +57371,6 @@ msgstr ""
 msgid "Version %{versionNumber} (latest)"
 msgstr ""
 
-msgid "Version must be semantic version"
-msgstr ""
-
 msgid "VersionCheck|%{details}"
 msgstr ""
 
@@ -59391,9 +59317,6 @@ msgid "WorkItem|Save and overwrite"
 msgstr ""
 
 msgid "WorkItem|Search existing items, paste URL, or enter reference ID"
-msgstr ""
-
-msgid "WorkItem|Select a project"
 msgstr ""
 
 msgid "WorkItem|Select type"

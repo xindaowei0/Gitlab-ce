@@ -14,7 +14,12 @@ module Integrations
         create_integration_for_groups_without_integration
         create_integration_for_projects_without_integration
       else
-        update_inherited_descendant_integrations
+        if integration.class.instance_specific?
+          update_descendant_integrations
+        else
+          update_inherited_descendant_integrations
+        end
+
         create_integration_for_groups_without_integration_belonging_to_group
         create_integration_for_projects_without_integration_belonging_to_group
       end
@@ -35,6 +40,13 @@ module Integrations
       propagate_integrations(
         Integration.by_type(integration.type).inherit_from_id(integration.id),
         PropagateIntegrationInheritWorker
+      )
+    end
+
+    def update_descendant_integrations
+      propagate_integrations(
+        Integration.descendants_from_self_or_ancestors_from(integration),
+        PropagateIntegrationDescendantWorker
       )
     end
 
