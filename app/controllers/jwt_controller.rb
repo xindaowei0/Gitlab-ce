@@ -18,6 +18,7 @@ class JwtController < ApplicationController
   }.freeze
 
   def auth
+    raise 'boom!'
     service = SERVICES[params[:service]]
     return head :not_found unless service
 
