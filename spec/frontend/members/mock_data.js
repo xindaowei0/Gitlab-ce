@@ -54,6 +54,35 @@ export const member = {
   customRoles: [],
 };
 
+export const customRoleMember = {
+  ...member,
+  isDirectMember: true,
+  canUpdate: true,
+  accessLevel: { integerValue: 50, stringValue: 'Owner', memberRoleId: 1 },
+  customRoles: [
+    {
+      memberRoleId: 1,
+      baseAccessLevel: 50,
+      name: 'Custom role',
+      description: 'Custom role description',
+      permissions: [
+        { name: 'Permission 0', description: 'Permission description 0' },
+        { name: 'Permission 1', description: 'Permission description 1' },
+      ],
+    },
+    {
+      memberRoleId: 2,
+      baseAccessLevel: 40,
+      name: 'Custom role 2',
+      description: 'Custom role description 2',
+      permissions: [
+        { name: 'Permission 2', description: 'Permission description 2' },
+        { name: 'Permission 3', description: 'Permission description 3' },
+      ],
+    },
+  ],
+};
+
 export const group = {
   accessLevel: { integerValue: 10, stringValue: 'Guest' },
   sharedWithGroup: {
