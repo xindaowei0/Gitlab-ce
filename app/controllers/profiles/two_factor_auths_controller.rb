@@ -105,7 +105,9 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
   private
 
   def update_current_user_otp!
-    current_user.update_otp_secret! if current_user.needs_new_otp_secret?
+    if current_user.needs_new_otp_secret?
+      current_user.update_otp_secret!
+    end
 
     unless current_user.otp_grace_period_started_at && two_factor_grace_period
       current_user.otp_grace_period_started_at = Time.current
@@ -160,7 +162,9 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
     @registrations = webauthn_registrations
     @webauthn_registration ||= WebauthnRegistration.new
 
-    current_user.user_detail.update!(webauthn_xid: WebAuthn.generate_user_id) unless current_user.webauthn_xid
+    unless current_user.webauthn_xid
+      current_user.user_detail.update!(webauthn_xid: WebAuthn.generate_user_id)
+    end
 
     options = webauthn_options
     session[:challenge] = options.challenge
@@ -219,7 +223,7 @@ class Profiles::TwoFactorAuthsController < Profiles::ApplicationController
 
       unless two_factor_grace_period_expired?
         grace_period_deadline = current_user.otp_grace_period_started_at + two_factor_grace_period.hours
-        flash.now[:alert] = flash.now[:alert] + (_(" You need to do this before %{grace_period_deadline}.") % { grace_period_deadline: l(grace_period_deadline) })
+        flash.now[:alert] = flash.now[:alert] + _(" You need to do this before %{grace_period_deadline}.") % { grace_period_deadline: l(grace_period_deadline) }
       end
     end
 

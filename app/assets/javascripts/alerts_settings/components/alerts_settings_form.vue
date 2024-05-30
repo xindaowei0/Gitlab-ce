@@ -491,7 +491,6 @@ export default {
                   :debounce="$options.JSON_VALIDATE_DELAY"
                   rows="6"
                   max-rows="10"
-                  no-resize
                   @input="validateJson"
                 />
               </gl-form-group>
@@ -537,9 +536,7 @@ export default {
               </div>
             </template>
           </div>
-          <div
-            class="gl-display-flex gl-gap-3 gl-justify-content-start gl-py-3 gl-flex-direction-column gl-md-flex-direction-row"
-          >
+          <div class="gl-display-flex gl-justify-content-start gl-py-3">
             <gl-button
               :disabled="!canSubmitForm"
               variant="confirm"
@@ -554,14 +551,14 @@ export default {
               :disabled="!canSubmitForm"
               variant="confirm"
               category="secondary"
-              class="js-no-auto-disable"
+              class="gl-ml-3 js-no-auto-disable"
               data-testid="save-and-create-alert-button"
               @click="submit(true)"
             >
               {{ $options.i18n.saveAndTestIntegration }}
             </gl-button>
 
-            <gl-button type="reset" class="js-no-auto-disable">{{
+            <gl-button type="reset" class="gl-ml-3 js-no-auto-disable">{{
               $options.i18n.cancelAndClose
             }}</gl-button>
           </div>
@@ -657,7 +654,6 @@ export default {
               :debounce="$options.JSON_VALIDATE_DELAY"
               rows="6"
               max-rows="10"
-              no-resize
               data-testid="test-payload-field"
               @input="validateJson(false)"
             />

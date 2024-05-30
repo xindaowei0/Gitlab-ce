@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Project issue boards sidebar labels', :js, feature_category: :portfolio_management do
+RSpec.describe 'Project issue boards sidebar labels', :js, feature_category: :team_planning do
   include BoardHelpers
 
   let_it_be(:group)       { create(:group, :public) }
@@ -133,7 +133,7 @@ RSpec.describe 'Project issue boards sidebar labels', :js, feature_category: :po
 
         click_on 'Create project label'
         fill_in 'Name new label', with: 'test label'
-        first('.suggested-colors a').click
+        first('.suggest-colors-dropdown a').click
         click_button 'Create'
         wait_for_requests
 

@@ -66,15 +66,9 @@ export default {
       type: String,
       required: true,
     },
-    allowRegistrationToken: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     registrationToken: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
   },
   data() {
@@ -218,9 +212,9 @@ export default {
           {{ s__('Runners|New instance runner') }}
         </gl-button>
         <registration-dropdown
-          :allow-registration-token="allowRegistrationToken"
           :registration-token="registrationToken"
           :type="$options.INSTANCE_TYPE"
+          placement="right"
         />
       </template>
     </runner-list-header>

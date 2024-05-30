@@ -1,13 +1,16 @@
-- if Feature.enabled?('new_pages_ui', @project)
-  #js-pages
-- else
-  - page_title s_('GitLabPages|Pages')
+- page_title s_('GitLabPages|Pages')
 
-  - unless @project.pages_deployed?
-    = render 'waiting'
-  - else
-    = render 'header'
-    = render 'pages_settings'
+- unless @project.pages_deployed?
+  = render 'waiting'
+
+- else
+  = render 'header'
+
+  %section
+
+  = render 'pages_settings'
+
+  %hr.clearfix
     = render 'ssl_limitations_warning' if pages_subdomain(@project).include?(".")
     = render 'access'
     - if Gitlab.config.pages.external_http || Gitlab.config.pages.external_https

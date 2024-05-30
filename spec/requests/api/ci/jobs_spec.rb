@@ -426,21 +426,19 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
         expect(json_job['pipeline']['status']).to eq job.pipeline.status
       end
 
-      it 'avoids N+1 queries', :skip_before_request, :use_sql_query_cache do
+      it 'avoids N+1 queries', :skip_before_request do
         first_build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: pipeline)
         first_build.runner = create(:ci_runner)
         first_build.user = create(:user)
         first_build.save!
 
-        control = ActiveRecord::QueryRecorder.new(skip_cached: false) { go }
+        control = ActiveRecord::QueryRecorder.new { go }
 
-        5.times do
-          another_pipeline = create(:ci_pipeline, project: project, sha: project.commit.id, ref: project.default_branch)
-          another_build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: another_pipeline)
-          another_build.runner = create(:ci_runner)
-          another_build.user = create(:user)
-          another_build.save!
-        end
+        second_pipeline = create(:ci_empty_pipeline, project: project, sha: project.commit.id, ref: project.default_branch)
+        second_build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: second_pipeline)
+        second_build.runner = create(:ci_runner)
+        second_build.user = create(:user)
+        second_build.save!
 
         expect { go }.not_to exceed_query_limit(control)
       end
@@ -823,24 +821,14 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
     let(:job) { create(:ci_build, :canceled, pipeline: pipeline) }
 
     before do
-      allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(103)
       post api("/projects/#{project.id}/jobs/#{job.id}/retry", api_user)
     end
 
-    context 'authorized user with :update_build permission' do
-      context 'when the job is a build' do
+    context 'authorized user' do
+      context 'user with :update_build permission' do
         it 'retries non-running job' do
           expect(response).to have_gitlab_http_status(:created)
           expect(project.builds.first.status).to eq('canceled')
-          expect(json_response['status']).to eq('pending')
-        end
-      end
-
-      context 'when the job is a bridge' do
-        let_it_be(:job) { create(:ci_bridge, :canceled, pipeline: pipeline, downstream: project) }
-
-        it 'retries the bridge' do
-          expect(response).to have_gitlab_http_status(:created)
           expect(json_response['status']).to eq('pending')
         end
       end
@@ -853,13 +841,13 @@ RSpec.describe API::Ci::Jobs, feature_category: :continuous_integration do
           expect(response).to have_gitlab_http_status(:forbidden)
         end
       end
-    end
 
-    context 'user without :update_build permission' do
-      let(:api_user) { reporter }
+      context 'user without :update_build permission' do
+        let(:api_user) { reporter }
 
-      it 'does not retry job' do
-        expect(response).to have_gitlab_http_status(:forbidden)
+        it 'does not retry job' do
+          expect(response).to have_gitlab_http_status(:forbidden)
+        end
       end
     end
 

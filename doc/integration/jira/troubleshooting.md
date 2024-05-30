@@ -132,21 +132,32 @@ To change all Jira projects to use instance-level integration settings:
 
 1. In a [Rails console](../../administration/operations/rails_console.md#starting-a-rails-console-session), run the following:
 
-   ```ruby
-   Integrations::Jira.where(active: true, instance: false, inherit_from_id: nil).find_each do |integration|
-     default_integration = Integration.default_integration(integration.type, integration.project)
+   - In GitLab 15.0 and later:
 
-     integration.inherit_from_id = default_integration.id
+     ```ruby
+     Integrations::Jira.where(active: true, instance: false, inherit_from_id: nil).find_each do |integration|
+       default_integration = Integration.default_integration(integration.type, integration.project)
 
-     if integration.save(context: :manual_change)
-       if Gitlab.version_info >= Gitlab::VersionInfo.new(16, 9)
-         Integrations::Propagation::BulkUpdateService.new(default_integration, [integration]).execute
-       else
-         BulkUpdateIntegrationService.new(default_integration, [integration]).execute
+       integration.inherit_from_id = default_integration.id
+
+       if integration.save(context: :manual_change)
+         if Gitlab.version_info >= Gitlab::VersionInfo.new(16, 9)
+           Integrations::Propagation::BulkUpdateService.new(default_integration, [integration]).execute
+         else
+           BulkUpdateIntegrationService.new(default_integration, [integration]).execute
+         end
        end
      end
-   end
-   ```
+     ```
+
+   - In GitLab 14.10 and earlier:
+
+     ```ruby
+     jira_integration_instance_id = Integrations::Jira.find_by(instance: true).id
+     Integrations::Jira.where(active: true, instance: false, template: false, inherit_from_id: nil).find_each do |integration|
+       integration.update_attribute(:inherit_from_id, jira_integration_instance_id)
+     end
+     ```
 
 1. Modify and save the instance-level integration from the UI to propagate the changes to all group-level and project-level integrations.
 
@@ -229,19 +240,15 @@ Check [`production.log`](../../administration/logs/index.md#productionlog) to se
 
 If that's the case, ensure the [**Due date** field is visible for issues](https://confluence.atlassian.com/jirakb/due-date-field-is-missing-189431917.html) in the integrated Jira project.
 
-### Error when requesting data from Jira
+### `An error occurred while requesting data from Jira`
 
-When you try to view the Jira issue list or create a Jira issue in GitLab, you might get one of the following errors:
+When you try to view the Jira issue list in GitLab, you might get this message:
 
 ```plaintext
 An error occurred while requesting data from Jira
 ```
 
-```plaintext
-An error occurred while fetching issue list. Connection failed. Check your integration settings.
-```
-
-These errors occur when the authentication for the Jira issue integration is not complete or correct.
+This error occurs when the authentication for the Jira issue integration is not complete or correct.
 
 To resolve this issue, [configure the Jira issue integration](configure.md#configure-the-integration) again.
 Ensure the authentication details are correct, enter your API token or password again, and save your changes.
@@ -252,20 +259,7 @@ Your Jira project key must not have [restricted words and characters](https://co
 
 ### Jira credentials not allowed to access the data
 
-When you try to view the Jira issue list in GitLab, you might see one of the following messages:
-
-```plaintext
-An error occurred while requesting data from Jira: The value 'AB' does not exist for the field 'project'. Check your Jira integration configuration and try again.
-```
-
-This error occurs when using the wrong authentication credential type based on the type of Jira installation:
-
-- Jira Cloud requires an email and API token.
-- Jira Data Center and Server require a username and password combination.
-
-For more information, see the [integration guide](configure.md#configure-the-integration).
-
-To resolve this issue, update the authentication credentials to match the required authentication details for your type of Jira.
+When you try to view the Jira issue list in GitLab, you might get this message:
 
 ```plaintext
 The credentials for accessing Jira are not allowed to access the data. Check your Jira integration credentials and try again.

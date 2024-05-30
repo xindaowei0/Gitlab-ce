@@ -219,7 +219,7 @@ In the following steps, replace `<ssh_host_key_path>` with the one you're using:
    gitlab-ctl reconfigure
    ```
 
-1. Go to the primary node GitLab instance:
+1. Navigate to the Primary Node GitLab Instance:
    1. On the left sidebar, at the bottom, select **Admin Area**.
    1. On the left sidebar, select **Geo > Sites**.
    1. Select **Add site**.
@@ -230,7 +230,7 @@ In the following steps, replace `<ssh_host_key_path>` with the one you're using:
    1. In **External URL**, enter the value for `external_url` in `/etc/gitlab/gitlab.rb`. These
       values must always match, but it doesn't matter if one ends with a `/` and
       the other doesn't.
-   1. Optional. In **Internal URL (optional)**, enter an internal URL for the secondary site.
+   1. Optional. In **Internal URL (optional)**, enter an internal URL for the primary site.
    1. Optional. Select which groups or storage shards should be replicated by the
       **secondary** site. Leave blank to replicate all. For more information, see
       [selective synchronization](#selective-synchronization).
@@ -404,6 +404,8 @@ Selective synchronization:
      not the **primary** site.
 
 ### Git operations on unreplicated repositories
+
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/2562) in GitLab 12.10 for HTTP(S) and in GitLab 13.0 for SSH.
 
 Git clone, pull, and push operations over HTTP(S) and SSH are supported for repositories that
 exist on the **primary** site but not on **secondary** sites. This situation can occur

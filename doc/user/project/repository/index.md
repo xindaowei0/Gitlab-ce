@@ -83,7 +83,7 @@ to a branch in the repository. When you use the command line, you can commit mul
 
 ## Clone a repository
 
-You can [clone a repository by using the command line](../../../topics/git/clone.md).
+You can [clone a repository by using the command line](../../../gitlab-basics/start-using-git.md#clone-a-repository).
 
 Alternatively, you can clone directly into a code editor.
 
@@ -100,6 +100,8 @@ The project is cloned onto your computer and you are
 prompted to open Xcode.
 
 ### Clone and open in Visual Studio Code
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/220957) in GitLab 13.10.
 
 All projects can be cloned into Visual Studio Code from the GitLab user interface, but you
 can also install the [GitLab Workflow VS Code extension](../../../editor_extensions/visual_studio_code/index.md) to clone from
@@ -212,6 +214,8 @@ These files can either be plain text or have the extension of a
 
 ### OpenAPI viewer
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/19515) in GitLab 12.6.
+
 GitLab can render OpenAPI specification files. The filename must include `openapi` or `swagger` and the extension must be `yaml`,
 `yml`, or `json`. The following examples are all correct:
 
@@ -232,7 +236,8 @@ GitLab can render OpenAPI specification files. The filename must include `openap
 To render an OpenAPI file:
 
 1. Go to the OpenAPI file in your repository.
-1. Select **Display rendered file**.
+1. Between the **Display source** and **Edit** buttons, select **Display OpenAPI**. When an OpenAPI file is found, it replaces the
+   **Display rendered file** button.
 1. To display the `operationId` in the operations list, add `displayOperationId=true` to the query string.
 
 NOTE:

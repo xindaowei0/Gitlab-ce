@@ -11,7 +11,6 @@ module Ci
       include PgFullTextSearchable
       include Gitlab::VisibilityLevel
       include Sortable
-      include EachBatch
 
       self.table_name = 'catalog_resources'
 
@@ -25,7 +24,7 @@ module Ci
       has_many :sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
 
-      enum verification_level: VerifiedNamespace::VERIFICATION_LEVELS
+      enum verification_level: { unverified: 0, gitlab: 1 }
 
       scope :for_projects, ->(project_ids) { where(project_id: project_ids) }
 
@@ -48,11 +47,6 @@ module Ci
           nullable: :nulls_last
         )
       end
-
-      # TODO: The usage counts will be populated by a worker that aggregates the data daily.
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/452545.
-      scope :order_by_last_30_day_usage_count_desc, -> { reorder(last_30_day_usage_count: :desc) }
-      scope :order_by_last_30_day_usage_count_asc, -> { reorder(last_30_day_usage_count: :asc) }
 
       delegate :avatar_path, :star_count, :full_path, to: :project
 

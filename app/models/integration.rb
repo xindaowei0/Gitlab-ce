@@ -10,7 +10,7 @@ class Integration < ApplicationRecord
   include Integrations::ResetSecretFields
   include FromUnion
   include EachBatch
-  extend SafeFormatHelper
+  include IgnorableColumns
   extend ::Gitlab::Utils::Override
 
   UnknownType = Class.new(StandardError)
@@ -22,7 +22,7 @@ class Integration < ApplicationRecord
     asana assembla bamboo bugzilla buildkite campfire clickup confluence custom_issue_tracker
     datadog diffblue_cover discord drone_ci emails_on_push ewm external_wiki
     gitlab_slack_application hangouts_chat harbor irker jira
-    mattermost mattermost_slash_commands microsoft_teams packagist phorge pipelines_email
+    mattermost mattermost_slash_commands microsoft_teams packagist pipelines_email
     pivotaltracker prometheus pumble pushover redmine slack slack_slash_commands squash_tm teamcity telegram
     unify_circuit webex_teams youtrack zentao
   ].freeze
@@ -155,7 +155,6 @@ class Integration < ApplicationRecord
   scope :deployment, -> { where(category: 'deployment') }
   scope :group_mention_hooks, -> { where(group_mention_events: true, active: true) }
   scope :group_confidential_mention_hooks, -> { where(group_confidential_mention_events: true, active: true) }
-  scope :exclusions_for_project, ->(project) { where(project: project, active: false) }
 
   class << self
     private
@@ -331,7 +330,7 @@ class Integration < ApplicationRecord
   def self.integration_names
     names = INTEGRATION_NAMES.dup
 
-    unless Feature.enabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta) &&
+    unless Feature.enabled?(:gitlab_for_slack_app_instance_and_group_level, type: :wip) &&
         (Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?)
       names.delete('gitlab_slack_application')
     end
@@ -352,7 +351,7 @@ class Integration < ApplicationRecord
   def self.project_specific_integration_names
     names = PROJECT_SPECIFIC_INTEGRATION_NAMES.dup
 
-    if Feature.disabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta) &&
+    if Feature.disabled?(:gitlab_for_slack_app_instance_and_group_level, type: :wip) &&
         (Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?)
       names << 'gitlab_slack_application'
     end
@@ -578,7 +577,7 @@ class Integration < ApplicationRecord
     fields.reject { _1[:type] == :password || _1[:name] == 'webhook' || (_1.key?(:if) && _1[:if] != true) }.pluck(:name)
   end
 
-  def self.api_arguments
+  def self.api_fields
     fields.filter_map do |field|
       next if field.if != true
 
@@ -678,18 +677,6 @@ class Integration < ApplicationRecord
 
   def ci?
     category == :ci
-  end
-
-  def deactivate!
-    update(active: false)
-  end
-
-  def activate!
-    update(active: true)
-  end
-
-  def toggle!
-    active? ? deactivate! : activate!
   end
 
   private

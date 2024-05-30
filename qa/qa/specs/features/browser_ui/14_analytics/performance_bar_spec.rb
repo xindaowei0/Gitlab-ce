@@ -21,11 +21,7 @@ module QA
         end
 
         it(
-          'shows results for the original request and AJAX requests', :blocking,
-          quarantine: {
-            issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/460351',
-            type: :investigating
-          },
+          'shows results for the original request and AJAX requests', :reliable,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348030'
         ) do
           # Issue pages always make AJAX requests

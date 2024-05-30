@@ -72,8 +72,6 @@ class User < MainClusterwide::ApplicationRecord
   INCOMING_MAIL_TOKEN_PREFIX = 'glimt-'
   FEED_TOKEN_PREFIX = 'glft-'
 
-  FIRST_GROUP_PATHS_LIMIT = 200
-
   # lib/tasks/tokens.rake needs to be updated when changing mail and feed tokens
   add_authentication_token_field :incoming_email_token, token_generator: -> { self.generate_incoming_mail_token } # rubocop:disable Gitlab/TokenWithoutPrefix -- wontfix: the prefix is in the generator
   add_authentication_token_field :feed_token, format_with_prefix: :prefix_for_feed_token
@@ -220,7 +218,6 @@ class User < MainClusterwide::ApplicationRecord
   has_many :project_members, -> { where(requested_at: nil) }
   has_many :projects,                 through: :project_members
   has_many :created_projects,         foreign_key: :creator_id, class_name: 'Project', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
-  has_many :created_namespace_details, foreign_key: :creator_id, class_name: 'Namespace::Detail'
   has_many :projects_with_active_memberships, -> { where(members: { state: ::Member::STATE_ACTIVE }) }, through: :project_members, source: :project
   has_many :users_star_projects, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :starred_projects, through: :users_star_projects, source: :project
@@ -279,8 +276,6 @@ class User < MainClusterwide::ApplicationRecord
   has_many :organization_users, class_name: 'Organizations::OrganizationUser', inverse_of: :user
   has_many :organizations, through: :organization_users, class_name: 'Organizations::Organization', inverse_of: :users,
     disable_joins: true
-  has_many :owned_organizations, -> { where(organization_users: { access_level: Gitlab::Access::OWNER }) },
-    through: :organization_users, source: :organization, class_name: 'Organizations::Organization'
 
   has_one :status, class_name: 'UserStatus'
   has_one :user_preference
@@ -301,7 +296,6 @@ class User < MainClusterwide::ApplicationRecord
   has_many :issue_assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
   has_many :merge_request_assignment_events, class_name: 'ResourceEvents::MergeRequestAssignmentEvent', dependent: :nullify # rubocop:disable Cop/ActiveRecordDependent
   has_many :authored_events, class_name: 'Event', dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
-  has_many :early_access_program_tracking_events, class_name: 'EarlyAccessProgram::TrackingEvent', inverse_of: :user
   has_many :namespace_commit_emails, class_name: 'Users::NamespaceCommitEmail'
   has_many :user_achievements, class_name: 'Achievements::UserAchievement', inverse_of: :user
   has_many :awarded_user_achievements, class_name: 'Achievements::UserAchievement', foreign_key: 'awarded_by_user_id', inverse_of: :awarded_by_user
@@ -311,8 +305,6 @@ class User < MainClusterwide::ApplicationRecord
 
   has_many :requested_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'requested_by_id'
   has_many :reviewed_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'reviewed_by_id'
-
-  has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
 
   #
   # Validations
@@ -414,8 +406,6 @@ class User < MainClusterwide::ApplicationRecord
     :sourcegraph_enabled, :sourcegraph_enabled=,
     :gitpod_enabled, :gitpod_enabled=,
     :use_web_ide_extension_marketplace, :use_web_ide_extension_marketplace=,
-    :extensions_marketplace_opt_in_status, :extensions_marketplace_opt_in_status=,
-    :extensions_marketplace_enabled, :extensions_marketplace_enabled=,
     :setup_for_company, :setup_for_company=,
     :project_shortcut_buttons, :project_shortcut_buttons=,
     :keyboard_shortcuts_enabled, :keyboard_shortcuts_enabled=,
@@ -593,18 +583,18 @@ class User < MainClusterwide::ApplicationRecord
     .where(project_authorizations: { user_id: nil })
     .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/422045')
   end
-  scope :by_username, ->(usernames) { iwhere(username: Array(usernames).map(&:to_s)) }
-  scope :by_name, ->(names) { iwhere(name: Array(names)) }
-  scope :by_login, ->(login) do
+  scope :by_username, -> (usernames) { iwhere(username: Array(usernames).map(&:to_s)) }
+  scope :by_name, -> (names) { iwhere(name: Array(names)) }
+  scope :by_login, -> (login) do
     return none if login.blank?
 
     login.include?('@') ? iwhere(email: login) : iwhere(username: login)
   end
-  scope :by_user_email, ->(emails) { iwhere(email: Array(emails)) }
-  scope :by_emails, ->(emails) { joins(:emails).where(emails: { email: Array(emails).map(&:downcase) }) }
-  scope :for_todos, ->(todos) { where(id: todos.select(:user_id).distinct) }
+  scope :by_user_email, -> (emails) { iwhere(email: Array(emails)) }
+  scope :by_emails, -> (emails) { joins(:emails).where(emails: { email: Array(emails).map(&:downcase) }) }
+  scope :for_todos, -> (todos) { where(id: todos.select(:user_id).distinct) }
   scope :with_emails, -> { preload(:emails) }
-  scope :with_dashboard, ->(dashboard) { where(dashboard: dashboard) }
+  scope :with_dashboard, -> (dashboard) { where(dashboard: dashboard) }
   scope :with_public_profile, -> { where(private_profile: false) }
   scope :with_expiring_and_not_notified_personal_access_tokens, ->(at) do
     where('EXISTS (?)', ::PersonalAccessToken
@@ -630,8 +620,9 @@ class User < MainClusterwide::ApplicationRecord
         .expiring_soon_and_not_notified)
   end
 
-  scope :with_personal_access_tokens_expiring_soon, -> do
-    includes(:expiring_soon_and_unnotified_personal_access_tokens)
+  scope :with_personal_access_tokens_expiring_soon_and_ids, ->(ids) do
+    where(id: ids)
+    .includes(:expiring_soon_and_unnotified_personal_access_tokens)
   end
 
   scope :order_recent_sign_in, -> { reorder(arel_table[:current_sign_in_at].desc.nulls_last) }
@@ -643,8 +634,7 @@ class User < MainClusterwide::ApplicationRecord
   scope :dormant, -> { with_state(:active).human_or_service_user.where('last_activity_on <= ?', Gitlab::CurrentSettings.deactivate_dormant_users_period.day.ago.to_date) }
   scope :with_no_activity, -> { with_state(:active).human_or_service_user.where(last_activity_on: nil).where('created_at <= ?', MINIMUM_DAYS_CREATED.day.ago.to_date) }
   scope :by_provider_and_extern_uid, ->(provider, extern_uid) { joins(:identities).merge(Identity.with_extern_uid(provider, extern_uid)) }
-  scope :by_ids, ->(ids) { where(id: ids) }
-  scope :by_ids_or_usernames, ->(ids, usernames) { where(username: usernames).or(where(id: ids)) }
+  scope :by_ids_or_usernames, -> (ids, usernames) { where(username: usernames).or(where(id: ids)) }
   scope :without_forbidden_states, -> { where.not(state: FORBIDDEN_SEARCH_STATES) }
   scope :trusted, -> do
     where('EXISTS (?)', ::UserCustomAttribute
@@ -808,11 +798,6 @@ class User < MainClusterwide::ApplicationRecord
 
       items = [from_users, from_emails]
 
-      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/461885
-      # What about private commit emails with capitalized username, we'd never find them and
-      # since the private_commit_email derives from the username, it can
-      # be uppercase in parts. So we'll never find an existing user during the invite
-      # process by email if that is true as we are case sensitive in this case.
       user_ids = Gitlab::PrivateCommitEmail.user_ids_for_emails(Array(emails).map(&:downcase))
       items << where(id: user_ids) if user_ids.present?
 
@@ -877,7 +862,7 @@ class User < MainClusterwide::ApplicationRecord
         END
       SQL
 
-      sanitized_order_sql = Arel.sql(sanitize_sql_array([order, { query: query }]))
+      sanitized_order_sql = Arel.sql(sanitize_sql_array([order, query: query]))
 
       scope = options[:with_private_emails] ? with_primary_or_secondary_email(query) : with_public_email(query)
       scope = scope.or(search_by_name_or_username(query, use_minimum_char_limit: options[:use_minimum_char_limit]))
@@ -887,19 +872,22 @@ class User < MainClusterwide::ApplicationRecord
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'users_match_priority',
             order_expression: sanitized_order_sql.asc,
-            add_to_projections: true
+            add_to_projections: true,
+            distinct: false
           ),
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'users_name',
             order_expression: arel_table[:name].asc,
             add_to_projections: true,
-            nullable: :not_nullable
+            nullable: :not_nullable,
+            distinct: false
           ),
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'users_id',
             order_expression: arel_table[:id].asc,
             add_to_projections: true,
-            nullable: :not_nullable
+            nullable: :not_nullable,
+            distinct: true
           )
         ])
       scope.reorder(order)
@@ -915,8 +903,8 @@ class User < MainClusterwide::ApplicationRecord
       ).order(
         Arel.sql(sanitize_sql(
           [
-            "CASE WHEN REPLACE(users.name, ' ', '') ILIKE :prefix_pattern OR users.username ILIKE :prefix_pattern THEN 1 ELSE 2 END",
-            { prefix_pattern: "#{sanitize_sql_like(query)}%" }
+            "CASE WHEN starts_with(REPLACE(users.name, ' ', ''), :pattern) OR starts_with(users.username, :pattern) THEN 1 ELSE 2 END",
+            { pattern: query }
           ]
         )),
         :username,
@@ -1025,10 +1013,6 @@ class User < MainClusterwide::ApplicationRecord
     def generate_incoming_mail_token
       "#{INCOMING_MAIL_TOKEN_PREFIX}#{SecureRandom.hex.to_i(16).to_s(36)}"
     end
-
-    def username_exists?(username)
-      exists?(username: username)
-    end
   end
 
   #
@@ -1074,7 +1058,6 @@ class User < MainClusterwide::ApplicationRecord
   def valid_password?(password)
     return false unless password_allowed?(password)
     return false if password_automatically_set?
-    return false unless allow_password_authentication?
 
     super
   end
@@ -1165,9 +1148,9 @@ class User < MainClusterwide::ApplicationRecord
 
   def two_factor_otp_enabled?
     otp_required_for_login? ||
-      forti_authenticator_enabled?(self) ||
-      forti_token_cloud_enabled?(self) ||
-      duo_auth_enabled?(self)
+    forti_authenticator_enabled?(self) ||
+    forti_token_cloud_enabled?(self) ||
+    duo_auth_enabled?(self)
   end
 
   def two_factor_webauthn_enabled?
@@ -1203,23 +1186,10 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def unique_email
-    email_taken = errors.added?(:email, _('has already been taken'))
+    return if errors.added?(:email, _('has already been taken'))
 
-    if !email_taken && !emails.exists?(email: email) && Email.exists?(email: email)
+    if !emails.exists?(email: email) && Email.exists?(email: email)
       errors.add(:email, _('has already been taken'))
-      email_taken = true
-    end
-
-    if email_taken &&
-        ::Feature.enabled?(:delay_delete_own_user) &&
-        User.find_by_any_email(email)&.deleted_own_account?
-
-      help_page_url = Rails.application.routes.url_helpers.help_page_url(
-        'user/profile/account/delete_account',
-        anchor: 'delete-your-own-account'
-      )
-
-      errors.add(:email, _('is linked to an account pending deletion.'), help_page_url: help_page_url)
     end
   end
 
@@ -1253,17 +1223,7 @@ class User < MainClusterwide::ApplicationRecord
   # Returns the groups a user has access to, either through a membership or a project authorization
   def authorized_groups
     Group.unscoped do
-      direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
-      direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
-
-      Group
-        .with(direct_groups_cte.to_arel)
-        .from_union([
-          Group.from(direct_groups_cte_alias),
-          Group.id_in(authorized_projects.select(:namespace_id)),
-          Group.joins(:shared_with_group_links)
-            .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
-        ])
+      authorized_groups_with_shared_membership
     end
   end
 
@@ -1288,18 +1248,6 @@ class User < MainClusterwide::ApplicationRecord
     Gitlab::ObjectHierarchy.new(expanded_groups_requiring_two_factor_authentication)
       .all_objects
       .where(id: groups)
-  end
-
-  def direct_groups_with_route
-    groups.with_route.order_id_asc
-  end
-
-  def first_group_paths
-    first_groups = direct_groups_with_route.take(FIRST_GROUP_PATHS_LIMIT + 1)
-
-    return if first_groups.count > FIRST_GROUP_PATHS_LIMIT
-
-    first_groups.map(&:full_path).sort!
   end
 
   # rubocop: disable CodeReuse/ServiceClass
@@ -1622,24 +1570,6 @@ class User < MainClusterwide::ApplicationRecord
       .where_exists(counts)
   end
 
-  # All organizations that are owned by this user, and only this user.
-  def solo_owned_organizations
-    ownerships_cte = Gitlab::SQL::CTE.new(:ownerships, organization_users.owners, materialized: false)
-
-    owned_orgs_from_cte = Organizations::Organization
-      .joins('INNER JOIN ownerships ON ownerships.organization_id = organizations.id')
-
-    counts = Organizations::OrganizationUser
-      .owners
-      .joins('INNER JOIN ownerships ON ownerships.organization_id = organization_users.organization_id')
-      .having('count(organization_users.user_id) = 1')
-
-    Organizations::Organization
-      .with(ownerships_cte.to_arel)
-      .from(owned_orgs_from_cte, :organizations)
-      .where_exists(counts)
-  end
-
   def can_leave_project?(project)
     project.namespace != namespace &&
       project.member(self)
@@ -1682,7 +1612,7 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def pending_invitations
-    Members::PendingInvitationsFinder.new(verified_emails).execute
+    Member.where(invite_email: verified_emails).invite
   end
 
   def all_emails(include_private_email: true)
@@ -1714,7 +1644,7 @@ class User < MainClusterwide::ApplicationRecord
 
     # handle the outdated private commit email case
     return true if persisted? &&
-      id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
+        id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
 
     all_emails.include?(check_email.downcase)
   end
@@ -1724,7 +1654,7 @@ class User < MainClusterwide::ApplicationRecord
 
     # handle the outdated private commit email case
     return true if persisted? &&
-      id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
+        id == Gitlab::PrivateCommitEmail.user_id_for_email(downcased)
 
     verified_emails.include?(check_email.downcase)
   end
@@ -1746,12 +1676,10 @@ class User < MainClusterwide::ApplicationRecord
     end
   end
 
-  def assign_personal_namespace(organization)
+  def assign_personal_namespace(organization = nil)
     return namespace if namespace
 
     namespace_attributes = { path: username, name: name }
-
-    # Do not explicitly assign if organization is `nil`
     namespace_attributes[:organization] = organization if organization
 
     build_namespace(namespace_attributes)
@@ -1862,6 +1790,14 @@ class User < MainClusterwide::ApplicationRecord
       followee
     rescue ActiveRecord::RecordNotUnique
       nil
+    end
+  end
+
+  def unfollow(user)
+    if Users::UserFollowUser.where(follower_id: self.id, followee_id: user.id).delete_all > 0
+      self.followees.reset
+    else
+      false
     end
   end
 
@@ -2012,27 +1948,15 @@ class User < MainClusterwide::ApplicationRecord
     @global_notification_setting
   end
 
-  def merge_request_dashboard_enabled?
-    Feature.enabled?(:merge_request_dashboard, self, type: :wip)
-  end
-
   def assigned_open_merge_requests_count(force: false)
-    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      review_states = if merge_request_dashboard_enabled?
-                        %w[requested_changes reviewed]
-                      end
-
-      MergeRequestsFinder.new(self, assignee_id: self.id, review_states: review_states, state: 'opened', non_archived: true).execute.count
+    Rails.cache.fetch(['users', id, 'assigned_open_merge_requests_count'], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
+      MergeRequestsFinder.new(self, assignee_id: self.id, state: 'opened', non_archived: true).execute.count
     end
   end
 
   def review_requested_open_merge_requests_count(force: false)
-    Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
-      review_state = if merge_request_dashboard_enabled?
-                       'unreviewed'
-                     end
-
-      MergeRequestsFinder.new(self, reviewer_id: id, review_state: review_state, state: 'opened', non_archived: true).execute.count
+    Rails.cache.fetch(['users', id, 'review_requested_open_merge_requests_count'], force: force, expires_in: COUNT_CACHE_VALIDITY_PERIOD) do
+      MergeRequestsFinder.new(self, reviewer_id: id, state: 'opened', non_archived: true).execute.count
     end
   end
 
@@ -2078,8 +2002,8 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def invalidate_merge_request_cache_counts
-    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count', merge_request_dashboard_enabled?])
-    Rails.cache.delete(['users', id, 'review_requested_open_merge_requests_count', merge_request_dashboard_enabled?])
+    Rails.cache.delete(['users', id, 'assigned_open_merge_requests_count'])
+    Rails.cache.delete(['users', id, 'review_requested_open_merge_requests_count'])
   end
 
   def invalidate_todos_cache_counts
@@ -2132,20 +2056,6 @@ class User < MainClusterwide::ApplicationRecord
 
   def can_admin_all_resources?
     can?(:admin_all_resources)
-  end
-
-  def owns_organization?(organization)
-    strong_memoize_with(:owns_organization, organization) do
-      break false unless organization
-
-      organization_id = organization.is_a?(Integer) ? organization : organization.id
-
-      organization_users.where(organization_id: organization_id).owner.exists?
-    end
-  end
-
-  def can_admin_organization?(organization)
-    owns_organization?(organization)
   end
 
   def update_two_factor_requirement
@@ -2562,6 +2472,28 @@ class User < MainClusterwide::ApplicationRecord
 
   def group_callouts_by_feature_name
     @group_callouts_by_feature_name ||= group_callouts.index_by(&:source_feature_name)
+  end
+
+  def authorized_groups_without_shared_membership
+    Group.from_union(
+      [
+        groups,
+        Group.id_in(authorized_projects.select(:namespace_id))
+      ]
+    )
+  end
+
+  def authorized_groups_with_shared_membership
+    cte = Gitlab::SQL::CTE.new(:direct_groups, authorized_groups_without_shared_membership)
+    cte_alias = cte.table.alias(Group.table_name)
+
+    Group
+      .with(cte.to_arel)
+      .from_union([
+                    Group.from(cte_alias),
+                    Group.joins(:shared_with_group_links)
+                         .where(group_group_links: { shared_with_group_id: Group.from(cte_alias) })
+                  ])
   end
 
   def has_current_license?

@@ -7,20 +7,24 @@ describe('work items graphql cache utils', () => {
   const iid = '10';
   const mockCacheData = {
     workspace: {
-      workItem: {
-        id: 'gid://gitlab/WorkItem/10',
-        title: 'Work item',
-        widgets: [
+      workItems: {
+        nodes: [
           {
-            type: WIDGET_TYPE_HIERARCHY,
-            children: {
-              nodes: [
-                {
-                  id: 'gid://gitlab/WorkItem/20',
-                  title: 'Child',
+            id: 'gid://gitlab/WorkItem/10',
+            title: 'Work item',
+            widgets: [
+              {
+                type: WIDGET_TYPE_HIERARCHY,
+                children: {
+                  nodes: [
+                    {
+                      id: 'gid://gitlab/WorkItem/20',
+                      title: 'Child',
+                    },
+                  ],
                 },
-              ],
-            },
+              },
+            ],
           },
         ],
       },
@@ -46,21 +50,25 @@ describe('work items graphql cache utils', () => {
         variables: { fullPath, iid },
         data: {
           workspace: {
-            workItem: {
-              id: 'gid://gitlab/WorkItem/10',
-              title: 'Work item',
-              widgets: [
+            workItems: {
+              nodes: [
                 {
-                  type: WIDGET_TYPE_HIERARCHY,
-                  children: {
-                    nodes: [
-                      {
-                        id: 'gid://gitlab/WorkItem/20',
-                        title: 'Child',
+                  id: 'gid://gitlab/WorkItem/10',
+                  title: 'Work item',
+                  widgets: [
+                    {
+                      type: WIDGET_TYPE_HIERARCHY,
+                      children: {
+                        nodes: [
+                          {
+                            id: 'gid://gitlab/WorkItem/20',
+                            title: 'Child',
+                          },
+                          child,
+                        ],
                       },
-                      child,
-                    ],
-                  },
+                    },
+                  ],
                 },
               ],
             },
@@ -105,15 +113,19 @@ describe('work items graphql cache utils', () => {
         variables: { fullPath, iid },
         data: {
           workspace: {
-            workItem: {
-              id: 'gid://gitlab/WorkItem/10',
-              title: 'Work item',
-              widgets: [
+            workItems: {
+              nodes: [
                 {
-                  type: WIDGET_TYPE_HIERARCHY,
-                  children: {
-                    nodes: [],
-                  },
+                  id: 'gid://gitlab/WorkItem/10',
+                  title: 'Work item',
+                  widgets: [
+                    {
+                      type: WIDGET_TYPE_HIERARCHY,
+                      children: {
+                        nodes: [],
+                      },
+                    },
+                  ],
                 },
               ],
             },

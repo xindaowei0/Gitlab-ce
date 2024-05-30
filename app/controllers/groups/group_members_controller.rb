@@ -17,7 +17,6 @@ class Groups::GroupMembersController < Groups::ApplicationController
   before_action :authorize_read_group_member!, only: :index
 
   before_action only: [:index] do
-    push_frontend_feature_flag(:bulk_import_user_mapping, @group)
     push_frontend_feature_flag(:service_accounts_crud, @group)
     push_frontend_feature_flag(:webui_members_inherited_users, current_user)
   end
@@ -35,11 +34,7 @@ class Groups::GroupMembersController < Groups::ApplicationController
 
     if can?(current_user, :admin_group_member, @group)
       @invited_members = invited_members
-
-      if params[:search_invited].present?
-        @invited_members = @invited_members.search_invite_email(params[:search_invited])
-      end
-
+      @invited_members = @invited_members.search_invite_email(params[:search_invited]) if params[:search_invited].present?
       @invited_members = present_invited_members(@invited_members)
     end
 

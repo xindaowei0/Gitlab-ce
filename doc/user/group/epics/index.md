@@ -10,11 +10,8 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-An epic in GitLab describes a large body of work that can be broken down into smaller parts.
-Epics organize issues and features into a high-level theme or goal.
-
 When [issues](../../project/issues/index.md) share a theme across projects and
-milestones, you can group them by using epics.
+milestones, you can manage them by using epics.
 
 You can also create child epics and assign start and end dates, which creates
 a visual roadmap for you to view progress.
@@ -41,10 +38,7 @@ The possible relationships between epics and issues are:
 - An epic is the parent of one or more [child epics](manage_epics.md#multi-level-child-epics). Ultimate only.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-accTitle: Epics and issues
-accDescr: How issues and child epics relate to parent epics
     Parent_epic --> Issue1
     Parent_epic --> Child_epic
     Child_epic --> Issue2

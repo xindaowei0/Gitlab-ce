@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Configure project templates and make them available to all projects on your GitLab instance."
 ---
 
 # Custom instance-level project templates
@@ -55,7 +54,7 @@ Prerequisites:
    - **Public** and **Internal** projects can be selected by any authenticated user.
    - **Private** projects can be selected only by members of that project.
 1. Review the project's
-   [feature settings](../user/project/settings/index.md#configure-project-features-and-permissions).
+   [feature settings](../user/project/settings/project_features_permissions.md#configure-project-features-and-permissions).
    All enabled project features should be set to **Everyone With Access**, except
    **GitLab Pages** and **Security and Compliance**.
 

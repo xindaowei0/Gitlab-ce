@@ -28,6 +28,11 @@ export default {
       default: PAGE_SIZE,
       required: false,
     },
+    rowClickable: {
+      type: Boolean,
+      default: true,
+      required: false,
+    },
   },
   data() {
     return {
@@ -43,10 +48,8 @@ export default {
         };
       });
     },
-  },
-  watch: {
-    items() {
-      this.currentPage = 1;
+    tableRowClass() {
+      return this.rowClickable ? 'gl-hover-cursor-pointer' : '';
     },
   },
   methods: {
@@ -55,8 +58,6 @@ export default {
 
       if (selectedItem) {
         this.$emit('select-item', selectedItem);
-      } else {
-        this.$emit('remove-selection');
       }
     },
   },
@@ -75,8 +76,10 @@ export default {
       :per-page="pageSize"
       :current-page="currentPage"
       :empty-text="$options.i18n.emptyText"
-      hover
-      selectable
+      :tbody-tr-class="tableRowClass"
+      :hover="rowClickable"
+      :selectable="rowClickable"
+      :no-select-on-click="!rowClickable"
       select-mode="single"
       selected-variant="primary"
       show-empty

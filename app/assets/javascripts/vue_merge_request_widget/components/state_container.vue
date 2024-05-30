@@ -100,7 +100,7 @@ export default {
             'gl-display-flex gl-align-items-center': actions.length,
             'gl-md-display-flex gl-align-items-center gl-flex-wrap gl-gap-3': !actions.length,
           }"
-          class="media-body gl-leading-normal"
+          class="media-body gl-line-height-normal"
         >
           <slot></slot>
           <div
@@ -127,7 +127,7 @@ export default {
             :icon="collapsed ? 'chevron-lg-down' : 'chevron-lg-up'"
             category="tertiary"
             size="small"
-            class="gl-align-top"
+            class="gl-vertical-align-top"
             data-testid="widget-toggle"
             @click="() => $emit('toggle')"
           />

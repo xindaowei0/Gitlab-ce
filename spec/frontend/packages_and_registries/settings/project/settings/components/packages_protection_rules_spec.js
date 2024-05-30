@@ -31,15 +31,14 @@ describe('Packages protection rules project settings', () => {
   const $toast = { show: jest.fn() };
 
   const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
-  const findTable = () =>
-    extendedWrapper(wrapper.findByRole('table', { name: /protected packages/i }));
+  const findTable = () => extendedWrapper(wrapper.findByRole('table', /protected packages/i));
   const findTableBody = () => extendedWrapper(findTable().findAllByRole('rowgroup').at(1));
   const findTableRow = (i) => extendedWrapper(findTableBody().findAllByRole('row').at(i));
   const findTableRowButtonDelete = (i) => findTableRow(i).findByRole('button', { name: /delete/i });
   const findTableLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findProtectionRuleForm = () => wrapper.findComponent(PackagesProtectionRuleForm);
   const findAddProtectionRuleButton = () =>
-    wrapper.findByRole('button', { name: /add protection rule/i });
+    wrapper.findByRole('button', { name: /add package protection rule/i });
   const findAlert = () => wrapper.findByRole('alert');
   const findModal = () => wrapper.findComponent(GlModal);
 
@@ -198,7 +197,7 @@ describe('Packages protection rules project settings', () => {
           .mockResolvedValueOnce(packagesProtectionRuleQueryPayload());
 
         const findPaginationButtonPrev = () =>
-          extendedWrapper(findPagination()).findByRole('button', { name: /previous/i });
+          extendedWrapper(findPagination()).findByRole('button', { name: 'Previous' });
 
         beforeEach(async () => {
           createComponent({ packagesProtectionRuleQueryResolver });
@@ -237,7 +236,7 @@ describe('Packages protection rules project settings', () => {
           );
 
         const findPaginationButtonNext = () =>
-          extendedWrapper(findPagination()).findByRole('button', { name: /next/i });
+          extendedWrapper(findPagination()).findByRole('button', { name: 'Next' });
 
         beforeEach(async () => {
           createComponent({ packagesProtectionRuleQueryResolver });
@@ -425,19 +424,19 @@ describe('Packages protection rules project settings', () => {
         });
 
         describe('when button is clicked', () => {
-          it('renders the "delete container protection rule" confirmation modal', async () => {
+          it('binds modal "confirmation for delete action"', async () => {
             createComponent();
 
             await waitForPromises();
 
-            await findTableRowButtonDelete(0).trigger('click');
-
             const modalId = getBinding(findTableRowButtonDelete(0).element, 'gl-modal');
 
             expect(findModal().props('modal-id')).toBe(modalId);
-            expect(findModal().props('title')).toBe('Delete package protection rule?');
-            expect(findModal().text()).toContain(
-              'Users with at least the Developer role for this project will be able to publish, edit, and delete packages with this package name.',
+            expect(findModal().props('title')).toBe(
+              'Are you sure you want to delete the package protection rule?',
+            );
+            expect(findModal().text()).toBe(
+              'Users with at least the Developer role for this project will be able to publish, edit, and delete packages.',
             );
           });
         });

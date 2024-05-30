@@ -189,7 +189,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace?.workItem ?? {};
+        return data.workspace?.workItems?.nodes[0] ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -343,7 +343,7 @@ export default {
             :note-url="note.url"
             :is-internal-note="note.internal"
           >
-            <span v-if="note.createdAt" class="gl-hidden sm:gl-inline">&middot;</span>
+            <span v-if="note.createdAt" class="d-none d-sm-inline">&middot;</span>
           </note-header>
           <div class="gl-display-inline-flex">
             <note-actions

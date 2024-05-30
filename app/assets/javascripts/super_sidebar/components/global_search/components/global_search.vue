@@ -2,10 +2,18 @@
 import { GlSearchBoxByType, GlOutsideDirective as Outside, GlModal } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapActions, mapGetters } from 'vuex';
-import { debounce } from 'lodash';
+import { debounce, clamp } from 'lodash';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { sprintf } from '~/locale';
+import {
+  ARROW_DOWN_KEY,
+  ARROW_UP_KEY,
+  END_KEY,
+  HOME_KEY,
+  ESC_KEY,
+  NUMPAD_ENTER_KEY,
+} from '~/lib/utils/keys';
 import {
   COMMAND_PALETTE,
   MIN_SEARCH_TERM,
@@ -15,7 +23,6 @@ import {
   SEARCH_RESULTS_LOADING,
   COMMAND_PALETTE_TIP,
 } from '~/vue_shared/global_search/constants';
-import modalKeyboardNavigationMixin from '~/vue_shared/mixins/modal_keyboard_navigation_mixin';
 import { darkModeEnabled } from '~/lib/utils/color_utils';
 import ScrollScrim from '~/super_sidebar/components/scroll_scrim.vue';
 import {
@@ -23,7 +30,8 @@ import {
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_SHORTCUTS_MIN_CHARACTERS,
   SEARCH_MODAL_ID,
-  KEY_K,
+  SEARCH_INPUT_SELECTOR,
+  SEARCH_RESULTS_ITEM_SELECTOR,
 } from '../constants';
 import CommandPaletteItems from '../command_palette/command_palette_items.vue';
 import FakeSearchInput from '../command_palette/fake_search_input.vue';
@@ -62,12 +70,10 @@ export default {
     ScrollScrim,
     CommandsOverviewDropdown,
   },
-  mixins: [modalKeyboardNavigationMixin],
   data() {
     return {
       nextFocusedItemIndex: null,
       commandPaletteDropdownItems,
-      commandPaletteDropdownOpen: false,
     };
   },
   computed: {
@@ -144,17 +150,65 @@ export default {
         this.fetchAutocompleteOptions();
       }
     }, DEFAULT_DEBOUNCE_AND_THROTTLE_MS),
-    onKeyComboDown(event) {
-      const { code, metaKey } = event;
+    getFocusableOptions() {
+      return Array.from(
+        this.$refs.resultsList?.querySelectorAll(SEARCH_RESULTS_ITEM_SELECTOR) || [],
+      );
+    },
+    onKeydown(event) {
+      const { code, target } = event;
 
-      if (code === KEY_K && metaKey) {
-        if (!this.commandPaletteDropdownOpen) {
-          this.$refs.commandDropdown.open();
+      let stop = true;
+
+      const elements = this.getFocusableOptions();
+      if (elements.length < 1) return;
+
+      const isSearchInput = target.matches(SEARCH_INPUT_SELECTOR);
+
+      if (code === HOME_KEY) {
+        if (isSearchInput) return;
+
+        this.focusItem(0, elements);
+      } else if (code === END_KEY) {
+        if (isSearchInput) return;
+
+        this.focusItem(elements.length - 1, elements);
+      } else if (code === ARROW_UP_KEY) {
+        if (isSearchInput) return;
+
+        if (elements.indexOf(target) === 0) {
+          this.focusSearchInput();
         } else {
-          this.$refs.commandDropdown.close();
+          this.focusNextItem(event, elements, -1);
         }
-        this.commandPaletteDropdownOpen = !this.commandPaletteDropdownOpen;
+      } else if (code === ARROW_DOWN_KEY) {
+        this.focusNextItem(event, elements, 1);
+      } else if (code === ESC_KEY) {
+        this.$refs.searchModal.close();
+      } else if (code === NUMPAD_ENTER_KEY) {
+        event.target?.firstChild.click();
+      } else {
+        stop = false;
       }
+
+      if (stop) {
+        event.preventDefault();
+      }
+    },
+    focusSearchInput() {
+      this.$refs.searchInput.$el.querySelector('input')?.focus();
+    },
+    focusNextItem(event, elements, offset) {
+      const { target } = event;
+      const currentIndex = elements.indexOf(target);
+      const nextIndex = clamp(currentIndex + offset, 0, elements.length - 1);
+
+      this.focusItem(nextIndex, elements);
+    },
+    focusItem(index, elements) {
+      this.nextFocusedItemIndex = index;
+
+      elements[index]?.focus();
     },
     submitSearch() {
       if (this.isCommandMode) {
@@ -171,14 +225,10 @@ export default {
     },
     onSearchModalShown() {
       this.$emit('shown');
-
-      window.addEventListener('keydown', this.onKeyComboDown);
     },
     onSearchModalHidden() {
       this.searchText = '';
       this.$emit('hidden');
-
-      window.removeEventListener('keydown', this.onKeyComboDown);
     },
     highlightFirstCommand() {
       if (this.isCommandMode) {
@@ -215,7 +265,7 @@ export default {
 
 <template>
   <gl-modal
-    ref="modal"
+    ref="searchModal"
     :modal-id="$options.SEARCH_MODAL_ID"
     hide-header
     hide-header-close
@@ -232,7 +282,7 @@ export default {
       :aria-label="$options.i18n.SEARCH_OR_COMMAND_MODE_PLACEHOLDER"
       class="gl-relative gl-rounded-lg gl-w-full gl-pb-0"
     >
-      <div class="input-box-wrapper gl-bg-white gl-border-b -gl-mb-1 gl-p-2">
+      <div class="input-box-wrapper gl-bg-white gl-border-b gl-mb-n1 gl-p-2">
         <gl-search-box-by-type
           id="search"
           ref="searchInput"
@@ -315,14 +365,13 @@ export default {
     </form>
     <template #modal-footer>
       <div
-        class="gl-display-flex gl-flex-grow-1 gl-m-0 gl-align-middle gl-justify-content-space-between"
+        class="gl-display-flex gl-flex-grow-1 gl-m-0 gl-vertical-align-middle gl-justify-content-space-between"
       >
         <span class="gl-text-gray-500"
           >{{ $options.i18n.COMMAND_PALETTE_TIP }} <command-palette-lottery
         /></span>
         <span
           ><commands-overview-dropdown
-            ref="commandDropdown"
             :items="commandPaletteDropdownItems"
             @selected="handleCommandSelection"
         /></span>

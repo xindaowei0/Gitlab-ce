@@ -56,7 +56,7 @@ export default {
   },
   computed: {
     hasPipeline() {
-      return Boolean(this.packageEntity.pipeline?.user?.name);
+      return Boolean(this.packageEntity.pipeline);
     },
     hasProjectLink() {
       return Boolean(this.packageEntity.project_path);

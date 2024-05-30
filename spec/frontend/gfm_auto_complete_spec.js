@@ -23,8 +23,6 @@ import {
   crmContactsMock,
 } from 'ee_else_ce_jest/gfm_auto_complete/mock_data';
 
-const mockSpriteIcons = '/icons.svg';
-
 describe('escape', () => {
   it.each`
     xssPayload                                           | escapedPayload
@@ -56,10 +54,6 @@ describe('GfmAutoComplete', () => {
 
     jest.runOnlyPendingTimers();
   };
-
-  beforeEach(() => {
-    window.gon = { sprite_icons: mockSpriteIcons };
-  });
 
   describe('DefaultOptions.filter', () => {
     let items;
@@ -188,6 +182,22 @@ describe('GfmAutoComplete', () => {
       mock.restore();
     });
 
+    describe('already loading data', () => {
+      beforeEach(() => {
+        const context = {
+          isLoadingData: { '[vulnerability:': true },
+          dataSources: {},
+          cachedData: {},
+        };
+        fetchData.call(context, {}, '[vulnerability:', '');
+      });
+
+      it('should not call either axios nor AjaxCache', () => {
+        expect(axios.get).not.toHaveBeenCalled();
+        expect(AjaxCache.retrieve).not.toHaveBeenCalled();
+      });
+    });
+
     describe('backend filtering', () => {
       describe('data is not in cache', () => {
         let context;
@@ -205,26 +215,6 @@ describe('GfmAutoComplete', () => {
 
           expect(axios.get).toHaveBeenCalledWith('vulnerabilities_autocomplete_url', {
             params: { search: 'query' },
-            signal: expect.any(AbortSignal),
-          });
-        });
-
-        it('should abort previous request and call axios again with another search query', () => {
-          const abortSpy = jest.spyOn(AbortController.prototype, 'abort');
-
-          fetchData.call(context, {}, '[vulnerability:', 'query');
-          fetchData.call(context, {}, '[vulnerability:', 'query2');
-
-          expect(axios.get).toHaveBeenCalledWith('vulnerabilities_autocomplete_url', {
-            params: { search: 'query' },
-            signal: expect.any(AbortSignal),
-          });
-
-          expect(abortSpy).toHaveBeenCalled();
-
-          expect(axios.get).toHaveBeenCalledWith('vulnerabilities_autocomplete_url', {
-            params: { search: 'query2' },
-            signal: expect.any(AbortSignal),
           });
         });
 
@@ -587,7 +577,7 @@ describe('GfmAutoComplete', () => {
           title: 'My Group',
           search: 'MyGroup my-group',
           icon:
-            '<svg class="s16 vertical-align-middle gl-ml-2"><use xlink:href="/icons.svg#notifications-off" /></svg>',
+            '<svg class="s16 vertical-align-middle gl-ml-2"><use xlink:href="undefined#notifications-off" /></svg>',
         },
       ]);
     });
@@ -778,54 +768,6 @@ describe('GfmAutoComplete', () => {
         it('filters out non-matches, then puts matches with start of name/username first', () => {
           expect(GfmAutoComplete.Members.sort(query, items)).toMatchObject(expected);
         });
-      });
-    });
-  });
-
-  describe('GfmAutoComplete.Wikis', () => {
-    const wikiPage1 = {
-      title: 'My Wiki Page',
-      slug: 'my-wiki-page',
-      path: '/path/to/project/-/wikis/my-wiki-page',
-    };
-    const wikiPage2 = {
-      title: 'Home',
-      slug: 'home',
-      path: '/path/to/project/-/wikis/home',
-    };
-
-    describe('templateFunction', () => {
-      it('shows both title and slug, if they are different', () => {
-        expect(GfmAutoComplete.Wikis.templateFunction(wikiPage1)).toMatchInlineSnapshot(`
-          <li>
-            <svg
-              class="gl-mr-2 s16 vertical-align-middle"
-            >
-              <use
-                xlink:href="/icons.svg#document"
-              />
-            </svg>
-            My Wiki Page
-            <small>
-              (my-wiki-page)
-            </small>
-          </li>
-        `);
-      });
-
-      it('shows only title, if title and slug are the same', () => {
-        expect(GfmAutoComplete.Wikis.templateFunction(wikiPage2)).toMatchInlineSnapshot(`
-          <li>
-            <svg
-              class="gl-mr-2 s16 vertical-align-middle"
-            >
-              <use
-                xlink:href="/icons.svg#document"
-              />
-            </svg>
-            Home
-          </li>
-        `);
       });
     });
   });

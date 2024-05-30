@@ -2,17 +2,17 @@
 
 require 'spec_helper'
 
-RSpec.describe ForkTargetsFinder, feature_category: :source_code_management do
+RSpec.describe ForkTargetsFinder do
   subject(:finder) { described_class.new(project, user) }
 
   let_it_be(:project) { create(:project, namespace: create(:group)) }
   let_it_be(:user) { create(:user) }
   let_it_be(:maintained_group) do
-    create(:group, maintainers: user)
+    create(:group).tap { |g| g.add_maintainer(user) }
   end
 
   let_it_be(:owned_group) do
-    create(:group, owners: user)
+    create(:group).tap { |g| g.add_owner(user) }
   end
 
   let_it_be(:developer_group) do
@@ -22,11 +22,11 @@ RSpec.describe ForkTargetsFinder, feature_category: :source_code_management do
   end
 
   let_it_be(:reporter_group) do
-    create(:group, reporters: user)
+    create(:group).tap { |g| g.add_reporter(user) }
   end
 
   let_it_be(:guest_group) do
-    create(:group, guests: user)
+    create(:group).tap { |g| g.add_guest(user) }
   end
 
   let_it_be(:shared_group_to_group_with_owner_access) do
@@ -74,14 +74,6 @@ RSpec.describe ForkTargetsFinder, feature_category: :source_code_management do
     context 'when search is provided' do
       it 'filters the targets by the param' do
         expect(finder.execute(search: maintained_group.path)).to eq([maintained_group])
-      end
-
-      context 'when searching by a full path' do
-        let_it_be(:subgroup) { create(:group, :nested, parent: maintained_group) }
-
-        it 'returns a group for an exact match' do
-          expect(finder.execute(search: subgroup.full_path)).to eq([subgroup])
-        end
       end
     end
   end

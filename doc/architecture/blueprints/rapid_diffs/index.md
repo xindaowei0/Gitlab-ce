@@ -1,7 +1,7 @@
 ---
 status: proposed
 creation-date: "2023-10-10"
-authors: [ "@patrickbajao", "@igor.drozdov", "@jerasmus", "@iamphill", "@slashmanov", "@psjakubowska", "@thomasrandolph" ]
+authors: [ "@thomasrandolph", "@patrickbajao", "@igor.drozdov", "@jerasmus", "@iamphill", "@slashmanov", "@psjakubowska" ]
 coach: [ "@ntepluhina" ]
 approvers: [ ]
 owning-stage: "~devops::create"
@@ -21,19 +21,6 @@ to improve all areas of diff rendering, from the backend creation of diffs to th
 the diffs.
 
 All the diffs features related to this document are [listed on a dedicated page](features.md).
-
-## Work breakdown
-
-[Rapid Diffs work](https://gitlab.com/groups/gitlab-org/-/epics/13236) is split into 3 stages and can be tracked in the following epics:
-
-1. [Stage 0 — foundation](https://gitlab.com/groups/gitlab-org/-/epics/13764):
-    - Have foundational components in place.
-    - Stream diffs on MR, commit and compare revisions pages.
-1. [Stage 1 — baseline features](https://gitlab.com/groups/gitlab-org/-/epics/13765):
-    - Most of the features are working (dicussions, navigation, review, etc.)
-1. [Stage 2 — production ready](https://gitlab.com/groups/gitlab-org/-/epics/13767):
-    - Feature specs pass against Rapid Diffs
-    - Full accessibility compliance
 
 ## Motivation
 
@@ -248,203 +235,6 @@ flowchart LR
 
 <sup>*</sup>: Front end obscures many unexplored phases. It is likely that the front end will need caches, databases, API abstractions (over sub-modules like network connectivity, etc.), and more. While these have not been expanded on, "Front end" stands in for all of that complexity here.
 
-###### Gitaly
-
-For fetching Diffs, Gitaly provides two basic utilities:
-
-1. Retrieve a list of modified files with associated pre- and post-image blob IDs for a set of revisions.
-1. Retrieve a set of Git diffs for an arbitrary set of specified files using pre- and post-image blob IDs.
-
-```mermaid
-sequenceDiagram
-    Back end ->> Gitaly: "What files were modified between<br />this pair of/in this single revision?"
-    Gitaly ->> Back end: List of paths
-    Back end ->> Gitaly: "What are the diffs for this set of paths<br /> between this pair of/in this single revision?"
-    Gitaly ->> Back end: List of diffs
-```
-
-###### Database
-
-```mermaid
-sequenceDiagram
-    Back end ->> Database: What are the file paths for a known MR version?
-    Database ->> Back end: List of paths
-```
-
-###### Cache
-
-- Fresh render of a diff
-
-```mermaid
-sequenceDiagram
-    Back end ->> Cache: Give me the diff template for scenario XYZ
-    Cache ->> Back end: Static template to render diff in scenario XYZ
-```
-
-- Repeated render of a diff
-
-```mermaid
-sequenceDiagram
-    Back end ->> Cache: Give me the compiled UI for diff ABC123
-    alt Cache miss
-        Cache ->> Back end: ☹️
-        Back end ->> Cache: Cache the compiled UI for diff ABC123
-    else
-        Cache ->> Back end: Existing compiled diff UI
-    end
-```
-
-###### Diff Storage
-
-```mermaid
-sequenceDiagram
-    Back end ->> Diff Storage: Give me the raw diff of this file
-    Diff Storage ->> Back end: Raw diff
-```
-
-###### Backend
-
-- First files rendered on page load
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant Back end
-    participant Authorization
-    participant HAML
-    participant Cache
-    participant Database
-    participant Diff storage
-    participant Gitaly
-
-    Client ->> Back end: Page load request
-    Back end ->> Authorization: Check is good request
-    alt Unauthorized
-        Authorization ->> Back end: No!
-        Back end ->> Client: 403 or 404
-    else
-        Authorization ->> Back end: Authorized.
-        alt MR Diff
-            Back end ->> Database: Get N files
-            Database ->> Back end: Files
-            Back end ->> Diff storage: Get diffs of N files
-            Diff storage ->> Back end: Diffs
-        else
-            Back end ->> Gitaly: Get diffs of N files
-            Gitaly ->> Back end: Diffs
-        end
-        loop Iterate through each diff file
-            Back end ->> HAML: Render diff file
-            HAML ->> Cache: Give me the cached rendered UI per file
-            alt Cache miss
-                Cache ->> HAML: Nada!
-                HAML ->> Cache: Cache rendered UI per file
-                Cache ->> HAML: Cached, rendered UI per file
-            else
-                Cache ->> HAML: Cached, rendered UI per file
-            end
-            HAML ->> Back end: Rendered UI
-        end
-        Back end ->> Client: Respond with application layout with rendered UI
-    end
-```
-
-- Future files rendered and streamed to the front end
-
-```mermaid
-sequenceDiagram
-    participant Client
-    participant Back end
-    participant Authorization
-    participant HAML
-    participant Cache
-    participant Database
-    participant Diff storage
-    participant Gitaly
-
-    Client ->> Back end: Stream request
-    Back end ->> Authorization: Check is good request
-    alt All the possible unhappy paths
-        Authorization ->> Back end: No!
-        Back end ->> Client: 403
-    else
-        Authorization ->> Back end: Authorized.
-        alt MR Diff
-            Back end ->> Database: Get files
-            Database ->> Back end: Files
-            Back end ->> Diff storage: Get diffs
-            Diff storage ->> Back end: Diffs
-        else
-            Back end ->> Gitaly: Get diffs
-            Gitaly ->> Back end: Diffs
-        end
-        loop Iterate through each diff file
-            Back end ->> HAML: Render diff file
-            HAML ->> Cache: Give me the cached rendered UI per file
-            alt Cache miss
-                Cache ->> HAML: Nada!
-                HAML ->> Cache: Cache rendered UI per file
-                Cache ->> HAML: Cached, rendered UI per file
-            else
-                Cache ->> HAML: Cached, rendered UI per file
-            end
-            HAML ->> Back end: Rendered UI
-        end
-        Back end ->> Client: Stream rendered UI per file
-    end
-```
-
-###### Web API
-
-The Web API provides both internal and public access to the back end implementation for diffs.
-
-Eventually, this diagram should expand (and possibly split) to show each endpoint that our application or a user could interface with, and what each of those endpoints expects and returns.
-
-Note that this is separate from the Back End diagrams, which elaborate on business logic and implementation details.
-The API endpoints are consumer-facing and so have different requirements and structures.
-
-```mermaid
-sequenceDiagram
-    actor Web User
-    participant Endpoints
-    participant Back end
-
-    Web User ->> Endpoints: Give me the diff for [x] file
-    Endpoints ->> Back end: User [u] is requesting [x] diff
-    Back end ->> Endpoints: Here is the resolved, rendered UI for that diff
-    Endpoints ->> Web User: "Do with this diff whatever you'd like to"
-```
-
-###### A complete, single render
-
-```mermaid
-sequenceDiagram
-actor User
-participant UI
-participant UX as Interaction handlers
-participant FeApp as Front end behaviors
-participant FeData as Data abstraction
-participant FeNet as Network connectivity
-participant API as Web API
-participant BE as Back end
-participant xxx
-participant Cache
-participant Database
-participant Gitaly
-
-User -->> BE: (MR page load)
-BE ->> xxx: ???
-xxx ->> Cache: ???
-Cache ->> xxx: ???
-xxx ->> Database: ???
-Database ->> xxx: ???
-xxx ->> Gitaly: ???
-Gitaly ->> xxx: ???
-xxx ->> BE: Rendered HTML
-BE ->> User: A rendered diffs page for the MR
-
-```
-
 ### Accessibility
 
 Reusable Rapid Diffs should be displayed in a way that is compliant with [Web Content Accessibility Guidelines 2.1](https://www.w3.org/TR/WCAG21/) level AA for web-based content and [Authoring Tool Accessibility Guidelines 2.0](https://www.w3.org/TR/ATAG20/) level AA for user interface.
@@ -488,7 +278,7 @@ Possible structure could include:
 </table>
 ```
 
-See [WAI tutorial on tables](https://www.w3.org/WAI/tutorials/tables/) for
+See [WAI tutorial on tables](https://www.w3.org/WAI/tutorials/tables) for
 more implementation guidelines.
 
 Each file table should include a short summary of changes that will read out:

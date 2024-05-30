@@ -130,10 +130,7 @@ module Gitlab
         end
 
         def handle_section_end(scanner, section, timestamp)
-          unless @state.section_open?(section)
-            @state.offset += scanner.matched_size
-            return
-          end
+          return unless @state.section_open?(section)
 
           # We flush the content to make the end
           # of section to be a new line

@@ -3,7 +3,6 @@ import {
   markdownPreviewPath,
   isReference,
   getWorkItemIcon,
-  workItemRoadmapPath,
 } from '~/work_items/utils';
 
 describe('autocompleteDataSources', () => {
@@ -35,13 +34,13 @@ describe('markdownPreviewPath', () => {
 
   it('returns correct data sources', () => {
     expect(markdownPreviewPath({ fullPath: 'project/group', iid: '2' })).toBe(
-      '/foobar/project/group/-/preview_markdown?target_type=WorkItem&target_id=2',
+      '/foobar/project/group/preview_markdown?target_type=WorkItem&target_id=2',
     );
   });
 
   it('returns correct data sources with group context', () => {
     expect(markdownPreviewPath({ fullPath: 'group', iid: '2', isGroup: true })).toBe(
-      '/foobar/groups/group/-/preview_markdown?target_type=WorkItem&target_id=2',
+      '/foobar/groups/group/preview_markdown?target_type=WorkItem&target_id=2',
     );
   });
 });
@@ -71,12 +70,5 @@ describe('isReference', () => {
     ${'&gitlab-org101'}                        | ${false}
   `('returns $result for $referenceId', ({ referenceId, result }) => {
     expect(isReference(referenceId)).toBe(result);
-  });
-});
-
-describe('workItemRoadmapPath', () => {
-  it('constructs a path to the roadmap page', () => {
-    const path = workItemRoadmapPath('project/group', '2');
-    expect(path).toBe('/groups/project/group/-/roadmap?epic_iid=2');
   });
 });

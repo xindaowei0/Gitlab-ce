@@ -10,8 +10,9 @@ RSpec.describe Gitlab::Graphql::Tracers::MetricsTracer do
 
   let(:fake_schema) do
     Class.new(GraphQL::Schema) do
-      trace_with Gitlab::Graphql::Tracers::MetricsTracer
-      trace_with Gitlab::Graphql::Tracers::ApplicationContextTracer
+      use Gitlab::Graphql::Tracers::ApplicationContextTracer
+      use Gitlab::Graphql::Tracers::MetricsTracer
+      use Gitlab::Graphql::Tracers::TimerTracer
 
       query Graphql::FakeQueryType
     end
@@ -29,8 +30,8 @@ RSpec.describe Gitlab::Graphql::Tracers::MetricsTracer do
 
   describe 'when used as tracer and query is executed' do
     where(:duration, :expected_success) do
-      0.1 | true
-      (0.1 + ::Gitlab::EndpointAttributes::DEFAULT_URGENCY.duration) | false
+      0.1                                                          | true
+      0.1 + ::Gitlab::EndpointAttributes::DEFAULT_URGENCY.duration | false
     end
 
     with_them do

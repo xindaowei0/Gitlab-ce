@@ -17,7 +17,8 @@ DISCLAIMER:
 This page contains information related to upcoming products, features, and functionality.
 It is important to note that the information presented is for informational purposes only.
 Please do not rely on this information for purchasing or planning purposes.
-The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
+As with all projects, the items mentioned on this page are subject to change or delay.
+The development, release, and timing of any products, features, or functionality remain at the
 sole discretion of GitLab Inc.
 
 NOTE:
@@ -65,16 +66,6 @@ To view the organizations you have access to:
 1. Expand the **Advanced** section.
 1. In the **Organization URL** text box, edit the URL.
 1. Select **Change organization URL**.
-
-## Switch organizations
-
-NOTE:
-Switching between organizations is not supported in [Cells 1.0](../../architecture/blueprints/cells/iterations/cells-1.0.md),
-but is supported in [Cells 1.5](../../architecture/blueprints/cells/iterations/cells-1.5.md).
-
-To switch organizations:
-
-- On the left sidebar, in the upper corner, from the **Current organization** dropdown list select the organization you want to switch to.
 
 ## Manage groups and projects
 

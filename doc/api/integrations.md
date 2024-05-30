@@ -12,6 +12,11 @@ DETAILS:
 
 This API enables you to work with external services that integrate with GitLab.
 
+NOTE:
+In GitLab 14.4, the `services` endpoint was [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/334500) to `integrations`.
+Calls to the integrations API can be made to both `/projects/:id/services` and `/projects/:id/integrations`.
+The examples in this document refer to the endpoint at `/projects/:id/integrations`.
+
 This API requires an access token with the Maintainer or Owner role.
 
 ## List all active integrations
@@ -442,10 +447,10 @@ Parameters:
 |------------------------|---------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `api_key`              | string  | true     | API key used for authentication with Datadog.                                                                                                                                          |
 | `api_url`              | string  | false    | (Advanced) The full URL for your Datadog site.                                                                                                                                          |
-| `datadog_env`          | string  | false    | For self-managed deployments, set the `env%` tag for all the data sent to Datadog.                                                                                                      |
-| `datadog_service`      | string  | false    | Tag all data from this GitLab instance in Datadog. Can be used when managing several self-managed deployments.                                                                          |
+| `datadog_env`          | string  | false    | For self-managed deployments, set the `env%` tag for all the data sent to Datadog.                                                                                                       |
+| `datadog_service`      | string  | false    | Tag all data from this GitLab instance in Datadog. Can be used when managing several self-managed deployments.                                                                               |
 | `datadog_site`         | string  | false    | The Datadog site to send data to. To send data to the EU site, use `datadoghq.eu`.                                                                                                      |
-| `datadog_tags`         | string  | false    | Custom tags in Datadog. Specify one tag per line in the format `key:value\nkey2:value2`                                                                                                 |
+| `datadog_tags`         | string  | false    | Custom tags in Datadog. Specify one tag per line in the format `key:value\nkey2:value2` ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/79665) in GitLab 14.8.).   |
 | `archive_trace_events` | boolean | false    | When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346339) in GitLab 15.3). |
 
 ### Disable Datadog
@@ -801,10 +806,7 @@ GET /projects/:id/integrations/github
 
 Update the GitLab for Slack app integration for a project.
 
-You cannot create a GitLab for Slack app through the API because the integration
-requires an OAuth 2.0 token that you cannot get from the GitLab API alone.
-Instead, you must [install the app](../user/project/integrations/gitlab_slack_application.md#install-the-gitlab-for-slack-app) from the GitLab UI.
-You can then use this API endpoint to update the integration.
+You cannot create a GitLab for Slack app. You must [install the app](../user/project/integrations/gitlab_slack_application.md#install-the-gitlab-for-slack-app) from the GitLab UI.
 
 ```plaintext
 PUT /projects/:id/integrations/gitlab-slack-application
@@ -892,21 +894,20 @@ Get the Google Chat integration settings for a project.
 GET /projects/:id/integrations/hangouts-chat
 ```
 
-## Google Artifact Management
+## Google Artifact Registry
 
 DETAILS:
-**Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425066) in GitLab 16.9 as a [beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425066) in GitLab 16.9 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
 
-This feature is in [beta](../policy/experiment-beta-support.md).
+FLAG:
+On GitLab.com, this feature is not available. The feature is not ready for production use.
 
-### Set up Google Artifact Management
+### Set up Google Artifact Registry
 
-Set up the Google Artifact Management integration for a project.
+Set up the Google Artifact Registry integration for a project.
 
 ```plaintext
 PUT /projects/:id/integrations/google-cloud-platform-artifact-registry
@@ -920,17 +921,17 @@ Parameters:
 | `artifact_registry_location` | string | true | Location of the Artifact Registry repository. |
 | `artifact_registry_repositories` | string | true | Repository of Artifact Registry. |
 
-### Disable Google Artifact Management
+### Disable Google Artifact Registry
 
-Disable the Google Artifact Management integration for a project. Integration settings are reset.
+Disable the Google Artifact Registry integration for a project. Integration settings are reset.
 
 ```plaintext
 DELETE /projects/:id/integrations/google-cloud-platform-artifact-registry
 ```
 
-### Get Google Artifact Management settings
+### Get Google Artifact Registry settings
 
-Get the Google Artifact Management integration settings for a project.
+Get the Google Artifact Registry integration settings for a project.
 
 ```plaintext
 GET /projects/:id/integrations/google-cloud-platform-artifact-registry
@@ -938,15 +939,11 @@ GET /projects/:id/integrations/google-cloud-platform-artifact-registry
 
 ## Google Cloud Identity and Access Management (IAM)
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
-**Status:** Beta
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
-
-This feature is in [beta](../policy/experiment-beta-support.md).
+FLAG:
+On GitLab.com, this feature is not available.
+This feature is not ready for production use.
 
 ### Set up Google Cloud Identity and Access Management
 
@@ -1194,8 +1191,6 @@ Parameters:
 | `commit_events` | boolean | false | Enable notifications for commit events. |
 | `merge_requests_events` | boolean | false | Enable notifications for merge request events. |
 | `comment_on_event_enabled` | boolean | false | Enable comments in Jira issues on each GitLab event (commit or merge request). |
-| `issues_enabled` | boolean | false | Enable viewing Jira issues in GitLab. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/267015) in GitLab 17.0. |
-| `project_keys` | array of strings | false | Keys of Jira projects. When `issues_enabled` is `true`, this setting specifies which Jira projects to view issues from in GitLab. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/267015) in GitLab 17.0. |
 
 ### Disable Jira
 
@@ -1417,41 +1412,6 @@ Get the Packagist integration settings for a project.
 
 ```plaintext
 GET /projects/:id/integrations/packagist
-```
-
-## Phorge
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145863) in GitLab 16.11.
-
-### Set up Phorge
-
-Set up the Phorge integration for a project.
-
-```plaintext
-PUT /projects/:id/integrations/phorge
-```
-
-Parameters:
-
-| Parameter       | Type   | Required | Description           |
-|-----------------|--------|----------|-----------------------|
-| `issues_url`    | string | true     | URL of the issue.     |
-| `project_url`   | string | true     | URL of the project.   |
-
-### Disable Phorge
-
-Disable the Phorge integration for a project. Integration settings are reset.
-
-```plaintext
-DELETE /projects/:id/integrations/phorge
-```
-
-### Get Phorge settings
-
-Get the Phorge integration settings for a project.
-
-```plaintext
-GET /projects/:id/integrations/phorge
 ```
 
 ## Pipeline status emails
@@ -1807,10 +1767,8 @@ Parameters:
 
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `hostname`   | string | false | Custom hostname of the Telegram API ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461313) in GitLab 17.1). The default value is `https://api.telegram.org`. |
 | `token`   | string | true | The Telegram bot token (for example, `123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`). |
 | `room` | string | true | Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`). |
-| `thread` | integer | false | Unique identifier for the target message thread (topic in a forum supergroup). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/441097) in GitLab 16.11. |
 | `notify_only_broken_pipelines` | boolean | false | Send notifications for broken pipelines. |
 | `branches_to_be_notified` | string | false | Branches to send notifications for ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134361) in GitLab 16.5). Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `push_events` | boolean | true | Enable notifications for push events. |

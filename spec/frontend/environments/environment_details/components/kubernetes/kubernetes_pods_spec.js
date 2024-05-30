@@ -1,4 +1,4 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMount } from '@vue/test-utils';
 import { GlLoadingIcon, GlTab } from '@gitlab/ui';
@@ -8,12 +8,8 @@ import KubernetesPods from '~/environments/environment_details/components/kubern
 import WorkloadStats from '~/kubernetes_dashboard/components/workload_stats.vue';
 import WorkloadTable from '~/kubernetes_dashboard/components/workload_table.vue';
 import { useFakeDate } from 'helpers/fake_date';
-import { mockKasTunnelUrl } from 'jest/environments/mock_data';
-import {
-  k8sPodsMock,
-  mockPodStats,
-  mockPodsTableItems,
-} from 'jest/kubernetes_dashboard/graphql/mock_data';
+import { mockKasTunnelUrl } from '../../../mock_data';
+import { k8sPodsMock, k8sPodsStatsData, k8sPodsTableData } from '../../../graphql/mock_data';
 
 Vue.use(VueApollo);
 
@@ -89,14 +85,14 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_po
       createWrapper();
       await waitForPromises();
 
-      expect(findWorkloadStats().props('stats')).toEqual(mockPodStats);
+      expect(findWorkloadStats().props('stats')).toEqual(k8sPodsStatsData);
     });
 
     it('renders workload table with the correct data', async () => {
       createWrapper();
       await waitForPromises();
 
-      expect(findWorkloadTable().props('items')).toMatchObject(mockPodsTableItems);
+      expect(findWorkloadTable().props('items')).toMatchObject(k8sPodsTableData);
     });
 
     it('emits a update-failed-state event for each pod', async () => {
@@ -110,38 +106,6 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_po
         [{ pods: false }],
         [{ pods: true }],
       ]);
-    });
-
-    it('emits show-resource-details event on item select', async () => {
-      createWrapper();
-      await waitForPromises();
-
-      expect(wrapper.emitted('show-resource-details')).toBeUndefined();
-
-      findWorkloadTable().vm.$emit('select-item', mockPodsTableItems[0]);
-      expect(wrapper.emitted('show-resource-details')).toEqual([[mockPodsTableItems[0]]]);
-    });
-
-    it('emits remove-selection event when receives it from the WorkloadTable component', async () => {
-      createWrapper();
-      await waitForPromises();
-
-      expect(wrapper.emitted('remove-selection')).toBeUndefined();
-
-      findWorkloadTable().vm.$emit('remove-selection');
-      expect(wrapper.emitted('remove-selection')).toHaveLength(1);
-    });
-
-    it('filters pods when receives a stat select event', async () => {
-      createWrapper();
-      await waitForPromises();
-
-      const status = 'Failed';
-      findWorkloadStats().vm.$emit('select', status);
-      await nextTick();
-
-      const filteredPods = mockPodsTableItems.filter((pod) => pod.status === status);
-      expect(findWorkloadTable().props('items')).toMatchObject(filteredPods);
     });
   });
 

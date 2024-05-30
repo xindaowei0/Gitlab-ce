@@ -19,7 +19,7 @@
           = user_status(user)
           %span.cgray= user.to_reference
 
-        .mx-n1.gl-inline-flex.gl-flex-wrap
+        .mx-n1.d-inline-flex.gl-flex-wrap
           = render_if_exists 'shared/members/ee/sso_badge', member: member
 
           = render_if_exists 'shared/members/ee/gma_badge', member: member
@@ -61,4 +61,4 @@
   - if show_roles
     .controls.member-controls.gl-align-items-center
       = render_if_exists 'shared/members/ee/ldap_tag', can_override: member.can_override?
-      = render Pajamas::BadgeComponent.new(member.human_access, variant: 'neutral', class: 'gl-bg-transparent! !gl-shadow-inner-1-gray-100')
+      %span.member-access-text.user-access-role= member.human_access

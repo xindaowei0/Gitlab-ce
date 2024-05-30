@@ -1,14 +1,5 @@
 <script>
-import {
-  GlAlert,
-  GlButton,
-  GlFormGroup,
-  GlForm,
-  GlFormInput,
-  GlFormSelect,
-  GlSprintf,
-} from '@gitlab/ui';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
+import { GlAlert, GlButton, GlFormGroup, GlForm, GlFormInput, GlFormSelect } from '@gitlab/ui';
 import createPackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/create_packages_protection_rule.mutation.graphql';
 import { s__, __ } from '~/locale';
 
@@ -29,16 +20,11 @@ export default {
     GlFormGroup,
     GlAlert,
     GlForm,
-    GlSprintf,
-    HelpPageLink,
   },
   inject: ['projectPath'],
   i18n: {
     PACKAGES_PROTECTION_RULES_SAVED_SUCCESS_MESSAGE,
     PACKAGES_PROTECTION_RULES_SAVED_ERROR_MESSAGE,
-    packageNamePatternInputHelpText: s__(
-      'PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `@my-scope/my-package-*` are supported.',
-    ),
   },
   data() {
     return {
@@ -136,7 +122,7 @@ export default {
       </gl-alert>
 
       <gl-form-group
-        :label="s__('PackageRegistry|Name pattern')"
+        :label="s__('PackageRegistry|Package name pattern')"
         label-for="input-package-name-pattern"
       >
         <gl-form-input
@@ -146,21 +132,10 @@ export default {
           required
           :disabled="isFieldDisabled"
         />
-        <template #description>
-          <gl-sprintf :message="$options.i18n.packageNamePatternInputHelpText">
-            <template #link="{ content }">
-              <help-page-link
-                href="user/packages/package_registry/package_protection_rules.md"
-                target="_blank"
-                >{{ content }}</help-page-link
-              >
-            </template>
-          </gl-sprintf>
-        </template>
       </gl-form-group>
 
       <gl-form-group
-        :label="s__('PackageRegistry|Type')"
+        :label="s__('PackageRegistry|Package type')"
         label-for="input-package-type"
         :disabled="isFieldDisabled"
       >
@@ -193,7 +168,7 @@ export default {
           type="submit"
           :disabled="isSubmitButtonDisabled"
           :loading="showLoadingIcon"
-          >{{ s__('PackageRegistry|Add rule') }}</gl-button
+          >{{ __('Protect') }}</gl-button
         >
         <gl-button class="gl-ml-3" type="reset">{{ __('Cancel') }}</gl-button>
       </div>

@@ -98,17 +98,16 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="card-text gl-mt-3">
     <gl-button
       data-testid="accordion-button"
       variant="link"
-      class="gl-text-black-normal!"
-      button-text-classes="gl-heading-5"
+      class="gl-font-weight-bold"
       @click="toggleAssetsExpansion"
     >
       <gl-icon
         name="chevron-right"
-        class="gl-transition-all"
+        class="gl-transition-medium"
         :class="{ 'gl-rotate-90': isAssetsExpanded }"
       />
       {{ __('Assets') }}
@@ -126,7 +125,7 @@ export default {
             <li v-for="link in section.links" :key="link.url" class="gl-display-flex">
               <gl-link
                 :href="link.directAssetUrl || link.url"
-                class="gl-display-flex gl-align-items-center gl-leading-24"
+                class="gl-display-flex gl-align-items-center gl-line-height-24"
               >
                 <gl-icon :name="section.iconName" class="gl-mr-2 gl-flex-shrink-0 gl-flex-grow-0" />
                 {{ link.name }}

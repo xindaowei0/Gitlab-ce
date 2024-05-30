@@ -207,27 +207,8 @@ For the second log, you might have one of the following scenarios:
   - `json.message`, `json.jira_status_code`, and `json.jira_body` are present.
   - `json.message` is `Proxy lifecycle event received error response` or similar.
   - `json.jira_status_code` and `json.jira_body` might contain the response received from the self-managed instance or a proxy in front of the instance.
-  - If `json.jira_status_code` is `401 Unauthorized` and `json.jira_body` is empty:
-    - [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance) might not be set to `https://gitlab.com`.
-    - If a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy) is in front of your self-managed instance,
-      the `Host` header sent to the self-managed instance might not match the reverse proxy FQDN.
-      Check the [Workhorse logs](../logs/index.md#workhorse-logs) on the self-managed instance:
-
-      ```shell
-      grep /-/jira_connect/events/installed /var/log/gitlab/gitlab-workhorse/current
-      ```
-
-      The output might contain the following:
-
-      ```json
-      {
-        "host":"gitlab.mycompany.com:443", // The host should match the reverse proxy FQDN entered into the GitLab for Jira Cloud app
-        "remote_ip":"34.74.226.3", // This IP should be within the GitLab.com IP range https://docs.gitlab.com/ee/user/gitlab_com/#ip-range
-        "status":401,
-        "uri":"/-/jira_connect/events/installed"
-      }
-      ```
-
+  - If `json.jira_status_code` is `401 Unauthorized` and `json.jira_body` is empty,
+    [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance) might not be set to `https://gitlab.com`.
 - Scenario 2:
   - `json.exception.class` and `json.exception.message` are present.
   - `json.exception.class` and `json.exception.message` contain whether an issue occurred while contacting the self-managed instance.
@@ -244,10 +225,6 @@ A `403 Forbidden` is returned if the user information cannot be fetched from Jir
 
 To resolve this issue, ensure the Jira user that installs and configures the app
 meets certain [requirements](jira_cloud_app.md#jira-user-requirements).
-
-This error might also occur if you use a rewrite or subfilter with a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy).
-The app key used in requests contains part of the server hostname, which some reverse proxy filters might capture.
-The app key in Atlassian and GitLab must match for authentication to work correctly.
 
 ## `Failed to load Jira Connect Application ID`
 

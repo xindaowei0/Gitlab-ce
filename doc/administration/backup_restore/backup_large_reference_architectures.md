@@ -18,7 +18,7 @@ This document describes how to:
 
 This document is intended for environments using:
 
-- [Linux package (Omnibus) and cloud-native hybrid reference architectures 60 RPS / 3,000 users and up](../reference_architectures/index.md)
+- [Linux package (Omnibus) and cloud-native hybrid reference architectures 3,000 users and up](../reference_architectures/index.md)
 - [Amazon RDS](https://aws.amazon.com/rds/) for PostgreSQL data
 - [Amazon S3](https://aws.amazon.com/s3/) for object storage
 - [Object storage](../object_storage.md) to store everything possible, including [blobs](backup_gitlab.md#blobs) and [container registry](backup_gitlab.md#container-registry)
@@ -103,7 +103,7 @@ Configure AWS Backup to back up S3 data. This can be done at the same time when 
 
 ### Configure backup of Git repositories
 
-If using scaled reference architectures or cloud native hybrid, provision a VM running the GitLab Linux package:
+If using Cloud native hybrid, provision a VM running the GitLab Linux package:
 
 1. Spin up a VM with 8 vCPU and 7.2 GB memory. This node will be used to back up Git repositories.
    Adding support for Gitaly server-side backups to `backup-utility` is proposed in

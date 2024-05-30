@@ -21,7 +21,7 @@ module SystemNoteHelper
     'branch' => 'fork',
     'confidential' => 'eye-slash',
     'visible' => 'eye',
-    'milestone' => 'milestone',
+    'milestone' => 'clock',
     'discussion' => 'comment',
     'moved' => 'arrow-right',
     'outdated' => 'pencil',
@@ -47,8 +47,7 @@ module SystemNoteHelper
     'relate_to_child' => 'link',
     'unrelate_from_child' => 'link',
     'relate_to_parent' => 'link',
-    'unrelate_from_parent' => 'link',
-    'requested_changes' => 'error'
+    'unrelate_from_parent' => 'link'
   }.freeze
 
   def system_note_icon_name(note)

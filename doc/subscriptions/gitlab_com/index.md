@@ -95,7 +95,7 @@ Every user is included in seat usage, with the following exceptions:
 
 Seat usage is reviewed [quarterly or annually](../quarterly_reconciliation.md).
 
-If a user goes to a different top-level group (one they have created themselves, for example)
+If a user navigates to a different top-level group (one they have created themselves, for example)
 and that group does not have a paid subscription, they would not see any of the paid features.
 
 It is also possible for users to belong to two different top-level groups with different subscriptions.
@@ -142,6 +142,8 @@ For example:
 | Amir       | `amr`         | No      |
 
 ### Export seat usage
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/262877) in GitLab 14.2.
 
 To export seat usage data as a CSV file:
 
@@ -372,10 +374,11 @@ If you have difficulty during the renewal process, contact the
 
 #### Renew for fewer seats
 
-There are two options to renew a subscription for fewer seats, as long as the seat total is equal to or greater than the billable user quantity at the time of renewal:
+There are several options to renew a subscription for fewer seats, as long as the seat total is equal to or greater than the billable user quantity at the time of renewal:
 
-- [Manually renew](#renew-or-change-a-gitlabcom-subscription) within 15 days of subscription renewal date, and **specify the desired seat quantity** on the renewal page. To reduce billable user quantity, [remove users from your group](#remove-users-from-your-subscription).
-- Work with the Sales team to renew your subscription. To avoid auto-renewing at a higher seat quantity while you work with Sales, [cancel your subscription](#enable-or-disable-automatic-subscription-renewal).
+1. [Turn off auto-renewal](#enable-or-disable-automatic-subscription-renewal) to avoid renewing at a higher seat quantity.
+1. [Manually renew](#renew-or-change-a-gitlabcom-subscription) within 15 days of subscription renewal date, and specify the desired seat quantity.
+1. Work with the Sales team to renew your subscription.
 
 ## Add or change the contacts for your subscription
 
@@ -395,12 +398,12 @@ To add a secondary contact for your subscription:
 Compute is the resource consumed when running [pipelines](../../ci/pipelines/index.md)
 on GitLab instance runners.
 
-Refer to [Compute usage](../../ci/pipelines/compute_minutes.md)
+Refer to [Compute usage](../../ci/pipelines/cicd_minutes.md)
 for more information.
 
 ### Purchase additional compute minutes
 
-You can [purchase additional compute minutes](../../ci/pipelines/compute_minutes.md#purchase-additional-compute-minutes)
+You can [purchase additional compute minutes](../../ci/pipelines/cicd_minutes.md#purchase-additional-compute-minutes)
 for your personal or group namespace. Compute minutes are a **one-time purchase**, so they do not renew.
 
 ## Add-on subscription for additional Storage and Transfer
@@ -449,6 +452,8 @@ The **Purchased storage available** total is incremented by the amount purchased
 state for all projects is removed, and their excess usage is deducted from the additional storage.
 
 #### For your group namespace
+
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/5789) in GitLab 14.6.
 
 If you're using GitLab.com, you can purchase additional storage so your
 pipelines aren't blocked after you have used all your storage from your

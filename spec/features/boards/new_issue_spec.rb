@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Issue Boards new issue', :js, feature_category: :portfolio_management do
+RSpec.describe 'Issue Boards new issue', :js, feature_category: :team_planning do
   let_it_be(:project)        { create(:project, :public) }
   let_it_be(:board)          { create(:board, project: project) }
   let_it_be(:label)          { create(:label, project: project, name: 'Label 1') }
@@ -106,7 +106,7 @@ RSpec.describe 'Issue Boards new issue', :js, feature_category: :portfolio_manag
     end
 
     it 'allows creating an issue in newly created list' do
-      click_button 'New list'
+      click_button 'Create list'
       wait_for_all_requests
 
       click_button 'Select a label'

@@ -6,7 +6,6 @@ import {
   GlLoadingIcon,
   GlModal,
   GlModalDirective,
-  GlTooltipDirective,
   GlToggle,
 } from '@gitlab/ui';
 
@@ -22,7 +21,6 @@ import {
   sprintfWorkItem,
   I18N_WORK_ITEM_DELETE,
   I18N_WORK_ITEM_ARE_YOU_SURE_DELETE,
-  I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY,
   TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
   TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
   TEST_ID_DELETE_ACTION,
@@ -54,7 +52,6 @@ export default {
     copyReference: __('Copy reference'),
     referenceCopied: __('Reference copied'),
     emailAddressCopied: __('Email address copied'),
-    moreActions: __('More actions'),
   },
   components: {
     GlDisclosureDropdown,
@@ -67,7 +64,6 @@ export default {
   },
   directives: {
     GlModal: GlModalDirective,
-    GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagMixin(), Tracking.mixin({ label: 'actions_menu' })],
   isLoggedIn: isLoggedIn(),
@@ -79,6 +75,7 @@ export default {
   promoteActionTestId: TEST_ID_PROMOTE_ACTION,
   lockDiscussionTestId: TEST_ID_LOCK_ACTION,
   stateToggleTestId: TEST_ID_TOGGLE_ACTION,
+  inject: ['isGroup'],
   props: {
     fullPath: {
       type: String,
@@ -89,11 +86,6 @@ export default {
       required: true,
     },
     workItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    workItemIid: {
       type: String,
       required: false,
       default: null,
@@ -158,16 +150,10 @@ export default {
       required: false,
       default: false,
     },
-    hasChildren: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       isLockDiscussionUpdating: false,
-      isDropdownVisible: false,
     };
   },
   apollo: {
@@ -182,7 +168,7 @@ export default {
         return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
-        return !this.canUpdate || this.workItemType !== WORK_ITEM_TYPE_VALUE_KEY_RESULT;
+        return !this.canUpdate;
       },
     },
   },
@@ -190,6 +176,7 @@ export default {
     i18n() {
       return {
         deleteWorkItem: sprintfWorkItem(I18N_WORK_ITEM_DELETE, this.workItemType),
+        areYouSureDelete: sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE, this.workItemType),
         convertError: sprintfWorkItem(I18N_WORK_ITEM_ERROR_CONVERTING, this.workItemType),
         copyCreateNoteEmail: sprintfWorkItem(
           I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL,
@@ -201,11 +188,6 @@ export default {
           this.workItemType,
         ),
       };
-    },
-    areYouSureDeleteMessage() {
-      return this.hasChildren
-        ? sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY, this.workItemType)
-        : sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE, this.workItemType);
     },
     canLockWorkItem() {
       return this.canUpdate && this.glFeatures.workItemsBeta;
@@ -223,9 +205,6 @@ export default {
     },
     objectiveWorkItemTypeId() {
       return this.workItemTypes.find((type) => type.name === WORK_ITEM_TYPE_VALUE_OBJECTIVE).id;
-    },
-    showDropdownTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.moreActions : '';
     },
   },
   methods: {
@@ -346,15 +325,6 @@ export default {
         this.closeDropdown();
       }
     },
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
-    },
-    emitStateToggleError(error) {
-      this.$emit('error', error);
-    },
   },
 };
 </script>
@@ -363,17 +333,14 @@ export default {
   <div>
     <gl-disclosure-dropdown
       ref="workItemsMoreActions"
-      v-gl-tooltip="showDropdownTooltip"
       icon="ellipsis_v"
       data-testid="work-item-actions-dropdown"
       text-sr-only
-      :toggle-text="$options.i18n.moreActions"
+      :toggle-text="__('More actions')"
       category="tertiary"
       :auto-close="false"
       no-caret
       right
-      @shown="showDropdown"
-      @hidden="hideDropdown"
     >
       <template v-if="$options.isLoggedIn && !hideSubscribe">
         <gl-disclosure-dropdown-item
@@ -392,18 +359,6 @@ export default {
         </gl-disclosure-dropdown-item>
         <gl-dropdown-divider />
       </template>
-
-      <work-item-state-toggle
-        v-if="canUpdate"
-        :data-testid="$options.stateToggleTestId"
-        :work-item-id="workItemId"
-        :work-item-iid="workItemIid"
-        :work-item-state="workItemState"
-        :work-item-type="workItemType"
-        :full-path="fullPath"
-        show-as-dropdown-item
-        @error="emitStateToggleError"
-      />
 
       <gl-disclosure-dropdown-item
         v-if="canPromoteToObjective"
@@ -432,10 +387,18 @@ export default {
         <template #list-item>{{ confidentialItemText }}</template>
       </gl-disclosure-dropdown-item>
 
+      <work-item-state-toggle
+        v-if="canUpdate"
+        :data-testid="$options.stateToggleTestId"
+        :work-item-id="workItemId"
+        :work-item-state="workItemState"
+        :work-item-type="workItemType"
+        show-as-dropdown-item
+      />
+
       <gl-disclosure-dropdown-item
         :data-testid="$options.copyReferenceTestId"
         :data-clipboard-text="workItemReference"
-        class="shortcut-copy-reference"
         @action="copyToClipboard(workItemReference, $options.i18n.referenceCopied)"
       >
         <template #list-item>{{ $options.i18n.copyReference }}</template>
@@ -473,7 +436,7 @@ export default {
       @ok="handleDeleteWorkItem"
       @hide="handleCancelDeleteWorkItem"
     >
-      {{ areYouSureDeleteMessage }}
+      {{ i18n.areYouSureDelete }}
     </gl-modal>
   </div>
 </template>

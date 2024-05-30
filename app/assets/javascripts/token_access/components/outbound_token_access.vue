@@ -18,7 +18,7 @@ import removeProjectCIJobTokenScopeMutation from '../graphql/mutations/remove_pr
 import updateCIJobTokenScopeMutation from '../graphql/mutations/update_ci_job_token_scope.mutation.graphql';
 import getCIJobTokenScopeQuery from '../graphql/queries/get_ci_job_token_scope.query.graphql';
 import getProjectsWithCIJobTokenScopeQuery from '../graphql/queries/get_projects_with_ci_job_token_scope.query.graphql';
-import TokenAccessTable from './token_access_table.vue';
+import TokenProjectsTable from './token_projects_table.vue';
 
 // Note: This component will be removed in 17.0, as the outbound access token is getting deprecated
 export default {
@@ -39,7 +39,7 @@ export default {
     projectsFetchError: __('There was a problem fetching the projects'),
     scopeFetchError: __('There was a problem fetching the job token scope value'),
     outboundTokenAlertDeprecationMessage: s__(
-      `CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and will be removed in the 18.0 milestone. Use the %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}to%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}`,
+      `CICD|The %{boldStart}Limit CI_JOB_TOKEN%{boldEnd} scope is deprecated and will be removed the 17.0 milestone. Configure the %{boldStart}CI_JOB_TOKEN%{boldEnd} allowlist instead. %{linkStart}How do I do this?%{linkEnd}`,
     ),
     disableToggleWarning: s__('CICD|Disabling this feature is a permanent change.'),
   },
@@ -48,13 +48,15 @@ export default {
   }),
   fields: [
     {
-      key: 'fullPath',
+      key: 'project',
       label: __('Project that can be accessed'),
+      thClass: 'gl-border-t-none!',
     },
     {
       key: 'actions',
       label: '',
       tdClass: 'gl-text-right',
+      thClass: 'gl-border-t-none!',
     },
   ],
   components: {
@@ -66,7 +68,7 @@ export default {
     GlLoadingIcon,
     GlSprintf,
     GlToggle,
-    TokenAccessTable,
+    TokenProjectsTable,
   },
   mixins: [glFeatureFlagMixin()],
   inject: {
@@ -172,7 +174,7 @@ export default {
         this.getProjects();
       }
     },
-    async removeProject(project) {
+    async removeProject(removeTargetPath) {
       try {
         const {
           data: {
@@ -183,7 +185,7 @@ export default {
           variables: {
             input: {
               projectPath: this.fullPath,
-              targetProjectPath: project.fullPath,
+              targetProjectPath: removeTargetPath,
             },
           },
         });
@@ -220,11 +222,6 @@ export default {
         <gl-sprintf :message="$options.i18n.outboundTokenAlertDeprecationMessage">
           <template #bold="{ content }">
             <strong>{{ content }}</strong>
-          </template>
-          <template #italicAndBold="{ content }">
-            <i
-              ><strong>{{ content }}</strong></i
-            >
           </template>
           <template #link="{ content }">
             <gl-link
@@ -280,10 +277,10 @@ export default {
               <gl-button size="small" disabled>{{ $options.i18n.addProject }}</gl-button>
             </div>
           </template>
-          <token-access-table
-            :items="projects"
+          <token-projects-table
+            :projects="projects"
             :table-fields="$options.fields"
-            @removeItem="removeProject"
+            @removeProject="removeProject"
           />
         </gl-card>
       </div>

@@ -245,16 +245,6 @@ merge_request_metrics:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-merge_request_requested_changes:
-  - table: merge_requests
-    column: merge_request_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_delete
 merge_requests:
   - table: ci_pipelines
     column: head_pipeline_id
@@ -269,10 +259,6 @@ ml_candidates:
     on_delete: async_nullify
   - table: p_ci_builds
     column: ci_build_id
-    on_delete: async_nullify
-namespace_details:
-  - table: users
-    column: creator_id
     on_delete: async_nullify
 namespaces:
   - table: organizations
@@ -289,10 +275,6 @@ organization_users:
   - table: users
     column: user_id
     on_delete: async_delete
-p_ci_build_names:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_builds:
   - table: users
     column: user_id
@@ -303,10 +285,6 @@ p_ci_builds:
   - table: ci_runners
     column: runner_id
     on_delete: async_nullify
-p_ci_builds_execution_configs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_builds_metadata:
   - table: projects
     column: project_id

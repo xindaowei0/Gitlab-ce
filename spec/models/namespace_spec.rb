@@ -3,7 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Namespace, feature_category: :groups_and_projects do
-  include ContainerRegistryHelpers
   include ProjectForksHelper
   include ReloadHelpers
 
@@ -471,14 +470,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.ordered_by_name' do
-      let!(:namespace) { create(:group, name: 'Beta') }
-
-      it 'includes namespaces in order' do
-        expect(described_class.ordered_by_name).to eq [namespace, namespace1, namespace2, namespace1sub, namespace2sub]
-      end
-    end
-
     describe '.sorted_by_similarity_and_parent_id_desc' do
       it 'returns exact matches and top level groups first' do
         expect(described_class.sorted_by_similarity_and_parent_id_desc(namespace1.path)).to eq([namespace1, namespace2, namespace2sub, namespace1sub, namespace])
@@ -536,7 +527,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -615,17 +605,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         it 'returns the instance level setting' do
           expected_settings = Gitlab::Access::BranchProtection.protected_against_developer_pushes.deep_stringify_keys
           settings = namespace.default_branch_protection_settings.to_hash
-
-          expect(settings).to eq(expected_settings)
-        end
-      end
-
-      context 'for a user namespace' do
-        let_it_be(:user_namespace) { create(:user_namespace) }
-
-        it 'returns the instance level setting' do
-          expected_settings = Gitlab::Access::BranchProtection.protected_against_developer_pushes.deep_stringify_keys
-          settings = user_namespace.default_branch_protection_settings.to_hash
 
           expect(settings).to eq(expected_settings)
         end
@@ -920,7 +899,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     context 'when Gitlab API is not supported' do
       before do
         stub_container_registry_config(enabled: true)
-        stub_gitlab_api_client_to_support_gitlab_api(supported: false)
+        allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
       end
 
       it 'returns the project' do
@@ -951,7 +930,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     context 'when Gitlab API is supported' do
       before do
         allow(Gitlab).to receive(:com_except_jh?).and_return(true)
-        stub_gitlab_api_client_to_support_gitlab_api(supported: true)
+        allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
         stub_container_registry_config(enabled: true, api_url: 'http://container-registry', key: 'spec/fixtures/x509_certificate_pk.key')
       end
 
@@ -977,71 +956,52 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     subject { project_namespace.container_repositories_size }
 
-    context 'for a root' do
-      context 'when the GitLab API is supported' do
-        before do
-          stub_gitlab_api_client_to_support_gitlab_api(supported: true)
-        end
+    context 'on gitlab.com' do
+      using RSpec::Parameterized::TableSyntax
 
-        context 'when there are non-empty container repositories' do
-          before do
-            allow(project_namespace).to receive_message_chain(:all_container_repositories, :empty?).and_return(false)
-          end
-
-          shared_examples "caching the result" do
-            it 'caches the result' do
-              expect(Rails.cache)
-                .to receive(:fetch)
-                .with(project_namespace.container_repositories_size_cache_key, expires_in: 7.days)
-
-              subject
-            end
-          end
-
-          context 'when the Gitlab API client returns a value for deduplicated_size' do
-            before do
-              allow(ContainerRegistry::GitlabApiClient).to receive(:deduplicated_size).with(project_namespace.full_path).and_return(321)
-            end
-
-            it { is_expected.to eq(321) }
-
-            it_behaves_like 'caching the result'
-          end
-
-          context 'when the Gitlab API client returns nil for deduplicated_size' do
-            before do
-              allow(ContainerRegistry::GitlabApiClient).to receive(:deduplicated_size).with(project_namespace.full_path).and_return(nil)
-            end
-
-            it { is_expected.to be_nil }
-
-            it_behaves_like 'caching the result'
-          end
-        end
-
-        context 'when all the container repositories are empty' do
-          before do
-            allow(project_namespace).to receive_message_chain(:all_container_repositories, :empty?).and_return(true)
-          end
-
-          it { is_expected.to eq(0) }
-        end
+      where(:gitlab_api_supported, :no_container_repositories, :all_migrated, :returned_size, :expected_result) do
+        nil   | nil   | nil   | nil | nil
+        false | nil   | nil   | nil | nil
+        true  | true  | nil   | nil | 0
+        true  | false | false | nil | nil
+        true  | false | true  | 555 | 555
+        true  | false | true  | nil | nil
       end
 
-      context 'when the GitLab API is not supported' do
+      with_them do
         before do
-          stub_gitlab_api_client_to_support_gitlab_api(supported: false)
+          allow(ContainerRegistry::GitlabApiClient).to receive(:one_project_with_container_registry_tag).and_return(nil)
+          stub_container_registry_config(enabled: true, api_url: 'http://container-registry', key: 'spec/fixtures/x509_certificate_pk.key')
+          allow(Gitlab).to receive(:com_except_jh?).and_return(true)
+          allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(gitlab_api_supported)
+          allow(project_namespace).to receive_message_chain(:all_container_repositories, :empty?).and_return(no_container_repositories)
+          allow(project_namespace).to receive_message_chain(:all_container_repositories, :all_migrated?).and_return(all_migrated)
+          allow(ContainerRegistry::GitlabApiClient).to receive(:deduplicated_size).with(project_namespace.full_path).and_return(returned_size)
         end
 
-        it { is_expected.to be_nil }
+        it { is_expected.to eq(expected_result) }
+
+        it 'caches the result when all migrated' do
+          if all_migrated
+            expect(Rails.cache)
+              .to receive(:fetch)
+              .with(project_namespace.container_repositories_size_cache_key, expires_in: 7.days)
+
+            subject
+          end
+        end
       end
+    end
+
+    context 'not on gitlab.com' do
+      it { is_expected.to eq(nil) }
     end
 
     context 'for a sub-group' do
       let(:parent_namespace) { create(:group) }
       let(:project_namespace) { create(:group, parent: parent_namespace) }
 
-      it { is_expected.to be_nil }
+      it { is_expected.to eq(nil) }
     end
   end
 
@@ -1206,7 +1166,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
 
     it 'prioritizes sorting of matches that start with the query' do
-      expect(described_class.gfm_autocomplete_search('pArE')).to eq([parent_group, group_1, group_2])
+      expect(described_class.gfm_autocomplete_search('pare')).to eq([parent_group, group_1, group_2])
     end
 
     it 'falls back to sorting by full path' do
@@ -1910,8 +1870,13 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'then the parent is deleted' do
-          it 'throws an InvalidForeignKey exception' do
-            expect { parent.destroy! }.to raise_error(ActiveRecord::InvalidForeignKey)
+          before do
+            parent.delete
+            group.reload
+          end
+
+          it 'returns its own config with status based on the instance settings' do
+            expect(group.first_auto_devops_config).to eq({ scope: :instance, status: instance_autodevops_status })
           end
         end
       end
@@ -1984,16 +1949,64 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   describe '#emails_disabled?' do
-    let_it_be_with_refind(:group) { create(:group) }
+    context 'when not a subgroup' do
+      let(:group) { create(:group) }
 
-    it 'returns false when emails are enabled' do
-      expect(group.emails_disabled?).to be_falsey
+      it 'returns false' do
+        group.update_attribute(:emails_enabled, true)
+
+        expect(group.emails_disabled?).to be_falsey
+      end
+
+      it 'returns true' do
+        group.update_attribute(:emails_enabled, false)
+
+        expect(group.emails_disabled?).to be_truthy
+      end
+
+      it 'does not query the db when there is no parent group' do
+        group.update_attribute(:emails_enabled, false)
+
+        expect { group.emails_disabled? }.not_to exceed_query_limit(0)
+      end
     end
 
-    it 'returns true when emails are disabled' do
-      group.emails_enabled = false
+    context 'when a subgroup' do
+      let(:grandparent) { create(:group) }
+      let(:parent)      { create(:group, parent: grandparent) }
+      let(:group)       { create(:group, parent: parent) }
 
-      expect(group.emails_disabled?).to be_truthy
+      it 'returns false' do
+        expect(group.emails_disabled?).to be_falsey
+      end
+
+      context 'when ancestor emails are disabled' do
+        it 'returns true' do
+          grandparent.update_attribute(:emails_disabled, true)
+
+          expect(group.emails_disabled?).to be_truthy
+        end
+      end
+    end
+  end
+
+  describe '#emails_enabled?' do
+    context 'without a persisted namespace_setting object' do
+      let(:group_settings) { create(:namespace_settings) }
+      let(:group) { build(:group, emails_disabled: false, namespace_settings: group_settings) }
+
+      it "is the opposite of emails_disabled" do
+        expect(group.emails_enabled?).to be_truthy
+      end
+    end
+
+    context 'with a persisted namespace_setting object' do
+      let(:namespace_settings) { create(:namespace_settings, emails_enabled: true) }
+      let(:group) { build(:group, emails_disabled: false, namespace_settings: namespace_settings) }
+
+      it "is the opposite of emails_disabled" do
+        expect(group.emails_enabled?).to be_truthy
+      end
     end
   end
 
@@ -2117,12 +2130,15 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
     where(:shared_runners_enabled, :allow_descendants_override_disabled_shared_runners, :other_setting, :result) do
       true  | true  | Namespace::SR_ENABLED                    | false
+      true  | true  | Namespace::SR_DISABLED_WITH_OVERRIDE     | true
       true  | true  | Namespace::SR_DISABLED_AND_OVERRIDABLE   | true
       true  | true  | Namespace::SR_DISABLED_AND_UNOVERRIDABLE | true
       false | true  | Namespace::SR_ENABLED                    | false
+      false | true  | Namespace::SR_DISABLED_WITH_OVERRIDE     | false
       false | true  | Namespace::SR_DISABLED_AND_OVERRIDABLE   | false
       false | true  | Namespace::SR_DISABLED_AND_UNOVERRIDABLE | true
       false | false | Namespace::SR_ENABLED                    | false
+      false | false | Namespace::SR_DISABLED_WITH_OVERRIDE     | false
       false | false | Namespace::SR_DISABLED_AND_OVERRIDABLE   | false
       false | false | Namespace::SR_DISABLED_AND_UNOVERRIDABLE | false
     end

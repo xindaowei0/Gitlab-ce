@@ -61,7 +61,7 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
 
       context 'with a project within subgroup' do
         let_it_be(:root_group) { create(:group) }
-        let_it_be_with_reload(:group) { create(:group, parent: root_group) }
+        let_it_be(:group) { create(:group, parent: root_group) }
         let_it_be(:project) { create(:project, namespace: group) }
 
         before do
@@ -151,6 +151,18 @@ RSpec.describe Groups::TransferService, :sidekiq_inline, feature_category: :grou
       group.add_owner(user)
       parent_group.add_owner(user)
       new_parent_group.add_owner(user)
+    end
+
+    context 'when the feature flag "group_labels_transfer" is disabled' do
+      before do
+        stub_feature_flags(group_labels_transfer: false)
+      end
+
+      it 'does not use Labels::TransferService' do
+        expect(Labels::TransferService).not_to receive(:new)
+
+        transfer_service.execute(new_parent_group)
+      end
     end
 
     it 'delegates transfer to Labels::TransferService' do

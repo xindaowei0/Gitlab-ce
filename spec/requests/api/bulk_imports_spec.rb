@@ -317,10 +317,11 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
         request
         expect(response).to have_gitlab_http_status(:bad_request)
-        expect(json_response['error']).to include("entities[0][destination_slug] can only include " \
-                                                  "non-accented letters, digits, '_', '-' and '.'. " \
-                                                  "It must not start with '-', end in '.', '.git', or '.atom'. " \
-                                                  "For example, 'destination_namespace' not 'destination/namespace'")
+        expect(json_response['error']).to include("entities[0][destination_slug] must not start or " \
+                                                  "end with a special character and must not contain " \
+                                                  "consecutive special characters. It can only contain " \
+                                                  "alphanumeric characters, periods, underscores, and " \
+                                                  "dashes. For example, 'destination_namespace' not 'destination/namespace'")
       end
     end
 
@@ -487,37 +488,5 @@ RSpec.describe API::BulkImports, feature_category: :importers do
     end
 
     it_behaves_like 'disabled feature'
-  end
-
-  describe 'POST /bulk_imports/:id/cancel' do
-    let(:import) { create(:bulk_import, user: user) }
-
-    context 'when authenticated as admin' do
-      let_it_be(:admin) { create(:admin) }
-
-      it 'cancels the migration and returns 200' do
-        post api("/bulk_imports/#{import.id}/cancel", admin, admin_mode: true)
-
-        expect(response).to have_gitlab_http_status(:ok)
-
-        expect(json_response['status']).to eq('canceled')
-      end
-
-      context 'when migration could not be found' do
-        it 'return 404' do
-          post api("/bulk_imports/#{non_existing_record_id}/cancel", admin, admin_mode: true)
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
-    end
-
-    context 'when not authenticated as admin' do
-      it 'returns an error' do
-        post api("/bulk_imports/#{import.id}/cancel", user)
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
   end
 end

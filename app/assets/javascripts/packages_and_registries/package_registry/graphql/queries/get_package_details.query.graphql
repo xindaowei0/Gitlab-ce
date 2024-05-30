@@ -10,7 +10,6 @@ query getPackageDetails($id: PackagesPackageID!) {
     createdAt
     updatedAt
     status
-    statusMessage
     publicPackage
     npmUrl
     mavenUrl
@@ -20,7 +19,6 @@ query getPackageDetails($id: PackagesPackageID!) {
     pypiSetupUrl
     composerUrl
     composerConfigRepositoryUrl
-    protectionRuleExists
     project {
       id
       path

@@ -27,10 +27,10 @@ RSpec.describe 'Projects > Members > Tabs', :js, feature_category: :groups_and_p
 
   context 'tabs' do
     where(:tab, :count) do
-      'Members'             | 3
-      'Pending invitations' | 2
-      'Groups'              | 2
-      'Access requests'     | 2
+      'Members'         | 3
+      'Invited'         | 2
+      'Groups'          | 2
+      'Access requests' | 2
     end
 
     with_them do
@@ -51,7 +51,7 @@ RSpec.describe 'Projects > Members > Tabs', :js, feature_category: :groups_and_p
       fill_in_filtered_search 'Search groups', with: 'group'
     end
 
-    it 'displays "Groups" tab', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448573' do
+    it 'displays "Groups" tab' do
       expect(page).to have_selector('.nav-link.active', text: 'Groups')
     end
 

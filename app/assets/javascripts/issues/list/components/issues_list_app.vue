@@ -36,9 +36,9 @@ import { fetchPolicies } from '~/lib/graphql';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName, joinPaths } from '~/lib/utils/url_utility';
-import { __ } from '~/locale';
 import {
   OPERATORS_IS,
+  OPERATORS_IS_NOT,
   OPERATORS_IS_NOT_OR,
   OPERATORS_AFTER_BEFORE,
   TOKEN_TITLE_ASSIGNEE,
@@ -75,7 +75,6 @@ import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/n
 import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import { WORK_ITEM_TYPE_ENUM_OBJECTIVE } from '~/work_items/constants';
-import GitlabExperiment from '~/experimentation/components/gitlab_experiment.vue';
 import {
   CREATED_DESC,
   defaultTypeTokenOptions,
@@ -154,7 +153,6 @@ export default {
     LocalStorageSync,
     WorkItemDetail,
     GlLink,
-    GitlabExperiment,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -222,12 +220,12 @@ export default {
       subscribeDropdownOptions: {
         items: [
           {
-            text: __('Subscribe to RSS feed'),
+            text: i18n.rssLabel,
             href: this.rssPath,
             extraAttrs: { 'data-testid': 'subscribe-rss' },
           },
           {
-            text: __('Subscribe to calendar'),
+            text: i18n.calendarLabel,
             href: this.calendarPath,
             extraAttrs: { 'data-testid': 'subscribe-calendar' },
           },
@@ -308,6 +306,9 @@ export default {
     typeTokenOptions() {
       return [...defaultTypeTokenOptions, ...this.eeTypeTokenOptions];
     },
+    hasOrFeature() {
+      return this.glFeatures.orIssuableQueries;
+    },
     hasSearch() {
       return Boolean(
         this.searchQuery ||
@@ -379,7 +380,7 @@ export default {
           token: UserToken,
           dataType: 'user',
           defaultUsers: [],
-          operators: OPERATORS_IS_NOT_OR,
+          operators: this.hasOrFeature ? OPERATORS_IS_NOT_OR : OPERATORS_IS_NOT,
           fullPath: this.fullPath,
           isProject: this.isProject,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-author`,
@@ -392,7 +393,7 @@ export default {
           icon: 'user',
           token: UserToken,
           dataType: 'user',
-          operators: OPERATORS_IS_NOT_OR,
+          operators: this.hasOrFeature ? OPERATORS_IS_NOT_OR : OPERATORS_IS_NOT,
           fullPath: this.fullPath,
           isProject: this.isProject,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-assignee`,
@@ -402,7 +403,7 @@ export default {
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
+          icon: 'clock',
           token: MilestoneToken,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-milestone`,
           shouldSkipSort: true,
@@ -414,7 +415,7 @@ export default {
           title: TOKEN_TITLE_LABEL,
           icon: 'labels',
           token: LabelToken,
-          operators: OPERATORS_IS_NOT_OR,
+          operators: this.hasOrFeature ? OPERATORS_IS_NOT_OR : OPERATORS_IS_NOT,
           fetchLabels: this.fetchLabels,
           fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
@@ -733,7 +734,7 @@ export default {
           });
         })
         .catch((error) => {
-          this.issuesError = __('An error occurred while reordering issues.');
+          this.issuesError = this.$options.i18n.reorderError;
           Sentry.captureException(error);
         });
     },
@@ -884,7 +885,7 @@ export default {
           this.refetchIssuables();
         })
         .catch((error) => {
-          this.issuesError = __('An error occurred while deleting an issuable.');
+          this.issuesError = this.$options.i18n.deleteError;
           Sentry.captureException(error);
         });
     },
@@ -909,7 +910,7 @@ export default {
       v-if="issuesDrawerEnabled"
       :open="isIssuableSelected"
       header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
-      class="gl-w-full gl-sm-w-40p gl-leading-reset"
+      class="gl-w-full gl-sm-w-40p gl-reset-line-height"
       @close="activeIssuable = null"
     >
       <template #title>
@@ -921,8 +922,7 @@ export default {
         <work-item-detail
           :key="activeIssuable.iid"
           :work-item-iid="activeIssuable.iid"
-          is-drawer
-          class="gl-pt-0! work-item-drawer"
+          class="gl-pt-0!"
           @work-item-updated="updateIssuablesCache"
           @work-item-emoji-updated="updateIssuableEmojis"
           @addChild="refetchIssuables"
@@ -952,12 +952,12 @@ export default {
       :show-bulk-edit-sidebar="showBulkEditSidebar"
       :show-pagination-controls="showPaginationControls"
       :default-page-size="pageSize"
-      show-filtered-search-friendly-text
       sync-filter-and-sort
       use-keyset-pagination
       :show-page-size-change-controls="showPageSizeControls"
       :has-next-page="pageInfo.hasNextPage"
       :has-previous-page="pageInfo.hasPreviousPage"
+      :show-filtered-search-friendly-text="hasOrFeature"
       :is-grid-view="isGridView"
       :active-issuable="activeIssuable"
       show-work-item-type-icon
@@ -987,14 +987,14 @@ export default {
                 data-testid="list-view-type"
                 @click="switchViewType($options.ISSUES_LIST_VIEW_KEY)"
               >
-                {{ __('List') }}
+                {{ $options.i18n.listLabel }}
               </gl-button>
               <gl-button
                 :variant="isGridView ? 'confirm' : 'default'"
                 data-testid="grid-view-type"
                 @click="switchViewType($options.ISSUES_GRID_VIEW_KEY)"
               >
-                {{ __('Grid') }}
+                {{ $options.i18n.gridLabel }}
               </gl-button>
             </gl-button-group>
           </local-storage-sync>
@@ -1005,7 +1005,7 @@ export default {
             class="gl-flex-grow-1"
             @click="handleBulkUpdateClick"
           >
-            {{ __('Bulk edit') }}
+            {{ $options.i18n.editIssues }}
           </gl-button>
           <slot name="new-issuable-button">
             <gl-button
@@ -1014,7 +1014,7 @@ export default {
               variant="confirm"
               class="gl-flex-grow-1"
             >
-              {{ __('New issue') }}
+              {{ $options.i18n.newIssueLabel }}
             </gl-button>
           </slot>
           <new-resource-dropdown
@@ -1065,10 +1065,6 @@ export default {
       <template #list-body>
         <slot name="list-body"></slot>
       </template>
-
-      <template #title-icons="{ issuable }">
-        <slot name="title-icons" v-bind="{ issuable, apiFilterParams }"></slot>
-      </template>
     </issuable-list>
 
     <empty-state-without-any-issues
@@ -1077,18 +1073,8 @@ export default {
       :export-csv-path-with-query="exportCsvPathWithQuery"
       :show-csv-buttons="showCsvButtons"
       :show-new-issue-dropdown="showNewIssueDropdown"
-      :show-issuable-by-email="showIssuableByEmail"
     />
 
-    <gitlab-experiment v-if="showIssuableByEmail" name="issues_mrs_empty_state">
-      <template #control>
-        <issuable-by-email
-          class="gl-text-center gl-pt-5 gl-pb-7"
-          data-track-action="click_email_issue_project_issues_empty_list_page"
-          data-track-label="email_issue_project_issues_empty_list"
-          data-track-experiment="issues_mrs_empty_state"
-        />
-      </template>
-    </gitlab-experiment>
+    <issuable-by-email v-if="showIssuableByEmail" class="gl-text-center gl-pt-5 gl-pb-7" />
   </div>
 </template>

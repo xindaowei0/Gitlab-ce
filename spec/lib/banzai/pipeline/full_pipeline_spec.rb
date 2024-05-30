@@ -166,7 +166,7 @@ RSpec.describe Banzai::Pipeline::FullPipeline, feature_category: :team_planning 
     end
 
     context 'with [[_TOC_]] as tag' do
-      it_behaves_like 'table of contents tag', '[[_TOC_]]', '<a href="_TOC_" data-wikilink="true">_TOC_</a>'
+      it_behaves_like 'table of contents tag', '[[_TOC_]]', '[[<em>TOC</em>]]'
     end
 
     context 'with [toc] as tag' do
@@ -180,8 +180,6 @@ RSpec.describe Banzai::Pipeline::FullPipeline, feature_category: :team_planning 
     let_it_be(:issue)   { create(:issue, project: project) }
 
     it 'does not convert an escaped reference' do
-      stub_commonmark_sourcepos_disabled
-
       markdown = "\\#{issue.to_reference}"
       output = described_class.to_html(markdown, project: project)
 

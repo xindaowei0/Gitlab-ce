@@ -1,26 +1,26 @@
 <script>
-import { GlAccordion, GlAccordionItem, GlSkeletonLoader, GlEmptyState } from '@gitlab/ui';
-import EMPTY_DISCUSSION_URL from '@gitlab/svgs/dist/illustrations/empty-state/empty-activity-md.svg';
+import { GlAccordion, GlAccordionItem, GlSkeletonLoader } from '@gitlab/ui';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 
-import { s__, n__ } from '~/locale';
+import { s__ } from '~/locale';
+import Participants from '~/sidebar/components/participants/participants.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import DesignDisclosure from '~/vue_shared/components/design_management/design_disclosure.vue';
 import { ACTIVE_DISCUSSION_SOURCE_TYPES } from '../constants';
 import updateActiveDiscussionMutation from '../graphql/mutations/update_active_discussion.mutation.graphql';
 import { extractDiscussions, extractParticipants } from '../utils/design_management_utils';
 import DesignDiscussion from './design_notes/design_discussion.vue';
 import DescriptionForm from './design_description/description_form.vue';
 import DesignNoteSignedOut from './design_notes/design_note_signed_out.vue';
+import DesignDisclosure from './design_disclosure.vue';
 
 export default {
   components: {
     DesignDiscussion,
     DesignNoteSignedOut,
+    Participants,
     GlAccordion,
     GlAccordionItem,
     GlSkeletonLoader,
-    GlEmptyState,
     DescriptionForm,
     DesignDisclosure,
   },
@@ -69,7 +69,6 @@ export default {
     return {
       discussionWithOpenForm: '',
       isLoggedIn: isLoggedIn(),
-      emptyDiscussionSvgPath: EMPTY_DISCUSSION_URL,
     };
   },
   computed: {
@@ -97,9 +96,6 @@ export default {
     unresolvedDiscussions() {
       return this.discussions.filter((discussion) => !discussion.resolved);
     },
-    unresolvedDiscussionsCount() {
-      return n__('%d Thread', '%d Threads', this.unresolvedDiscussions.length);
-    },
     isResolvedDiscussionsExpanded: {
       get() {
         return this.resolvedDiscussionsExpanded;
@@ -107,14 +103,6 @@ export default {
       set(isExpanded) {
         this.$emit('toggleResolvedComments', isExpanded);
       },
-    },
-    showDescriptionForm() {
-      // user either has permission to add or update description,
-      // or the existing description should be shown read-only.
-      return (
-        !this.isLoading &&
-        (this.design.issue?.userPermissions?.updateDesign || Boolean(this.design.descriptionHtml))
-      );
     },
   },
   mounted() {
@@ -154,30 +142,26 @@ export default {
     <template #default>
       <div class="image-notes gl-h-full gl-pt-0" @click.self="handleSidebarClick">
         <description-form
-          v-if="showDescriptionForm"
+          v-if="!isLoading"
           :design="design"
           :design-variables="designVariables"
           :markdown-preview-path="markdownPreviewPath"
-          class="gl-my-5 gl-border-b"
+          class="gl-mt-4"
         />
-        <div v-if="isLoading" class="gl-my-5">
-          <gl-skeleton-loader />
-        </div>
+        <participants
+          :participants="discussionParticipants"
+          :show-participant-label="false"
+          class="gl-mb-4"
+        />
+        <gl-skeleton-loader v-if="isLoading" />
         <template v-else>
-          <h3 data-testid="unresolved-discussion-count" class="!gl-leading-20 gl-font-lg gl-my-5">
-            {{ unresolvedDiscussionsCount }}
-          </h3>
-          <gl-empty-state
+          <h2
             v-if="isLoggedIn && unresolvedDiscussions.length === 0"
+            class="new-discussion-disclaimer gl-font-base gl-m-0 gl-mb-4"
             data-testid="new-discussion-disclaimer"
-            :svg-path="emptyDiscussionSvgPath"
           >
-            <template #description>
-              {{
-                s__(`DesignManagement|Click on the image where you'd like to add a new comment.`)
-              }}
-            </template>
-          </gl-empty-state>
+            {{ s__("DesignManagement|Click the image where you'd like to start a new discussion") }}
+          </h2>
           <design-note-signed-out
             v-if="!isLoggedIn"
             class="gl-mb-4"

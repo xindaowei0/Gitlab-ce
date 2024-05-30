@@ -27,7 +27,7 @@ The challenge is to create a CLI tool for querying the GitLab REST API.
 - Ask GitLab Duo Chat how to start a new C# project and learn how to use the dotNET CLI:
 
   ```markdown
-  How can I get started creating an empty C# console application in VS Code?
+  How can I get started creating an empty C# console application in VSCode?
   ```
 
 - Use Code Suggestions to generate a REST API client with a new code comment:
@@ -48,7 +48,7 @@ CI/CD configuration is needed.
   Please show a .gitignore and .gitlab-ci.yml configuration for a C# project.
   ```
 
-- If your CI/CD job fails, [Root Cause Analysis](ai_experiments.md#root-cause-analysis)
+- If your CI/CD job fails, [Root Cause Analysis](ai_features.md#root-cause-analysis)
   can help understand the problem. Alternatively, you can copy the error message into
   GitLab Duo Chat, and ask for help:
 
@@ -306,10 +306,10 @@ Resources:
 
 ### Answer questions about GitLab
 
-In this example, the challenge is to use GitLab Duo Chat to solve problems.
+In this example, the challenge is exploring the GitLab Duo Chat Beta to solve problems.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-Watch the recording here: [GitLab Duo Coffee Chat: Solve problems with GitLab Duo Chat Challenge](https://www.youtube.com/watch?v=Ypwx4lFnHP0)
+Watch the recording here: [GitLab Duo Coffee Chat: Solve problems with GitLab Duo Chat Beta Challenge](https://www.youtube.com/watch?v=Ypwx4lFnHP0)
 <!-- Video published on 2024-02-02 -->
 
 - You can use GitLab Duo Chat to explain CI/CD errors.
@@ -430,10 +430,6 @@ Create an observability application for Kubernetes which reads and prints the st
 // Create main package
 ```
 
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-Watch the recording here: [GitLab Duo Coffee Chat: Code Generation Challenge with Go and Kubernetes Observability](https://www.youtube.com/watch?v=ORpRqp-A9hQ)
-<!-- Video published on 2024-03-27. Maintainer: Developer Relations. -->
-
 ### Java code generation prompts
 
 Create a data analytics application, with different data sources for metrics.
@@ -510,7 +506,6 @@ The [GitLab Duo Coffee Chat](https://handbook.gitlab.com/handbook/marketing/deve
 
 ### Blog resources
 
-- [10 best practices for using AI-powered GitLab Duo Chat](https://about.gitlab.com/blog/2024/04/02/10-best-practices-for-using-ai-powered-gitlab-duo-chat/)
 - [Learning Rust with a little help from AI](https://about.gitlab.com/blog/2023/08/10/learning-rust-with-a-little-help-from-ai-code-suggestions-getting-started/)
 - [Learn advanced Rust programming with a little help from AI](https://about.gitlab.com/blog/2023/10/12/learn-advanced-rust-programming-with-a-little-help-from-ai-code-suggestions/)
 - [Learning Python with a little help from AI](https://about.gitlab.com/blog/2023/11/09/learning-python-with-a-little-help-from-ai-code-suggestions/)

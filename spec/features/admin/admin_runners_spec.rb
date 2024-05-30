@@ -258,7 +258,7 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
 
       describe 'filter by status' do
         let_it_be(:never_contacted) do
-          create(:ci_runner, :instance, :unregistered, description: 'runner-never-contacted')
+          create(:ci_runner, :instance, description: 'runner-never-contacted', contacted_at: nil)
         end
 
         before_all do
@@ -555,7 +555,15 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
   end
 
   describe "Runner show page", :js do
-    let_it_be(:runner) { create(:ci_runner, description: 'runner-foo', tag_list: ['tag1']) }
+    let_it_be(:runner) do
+      create(
+        :ci_runner,
+        description: 'runner-foo',
+        version: '14.0',
+        tag_list: ['tag1']
+      )
+    end
+
     let_it_be(:runner_job) { create(:ci_build, runner: runner) }
 
     before do
@@ -565,7 +573,9 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
     describe 'runner show page breadcrumbs' do
       it 'contains the current runner id and token' do
         within_testid('breadcrumb-links') do
-          expect(find('li:last-of-type')).to have_link("##{runner.id} (#{runner.short_sha})")
+          expect(find_by_testid('breadcrumb-current-link')).to have_link(
+            "##{runner.id} (#{runner.short_sha})"
+          )
         end
       end
     end
@@ -601,10 +611,10 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
     end
   end
 
-  describe "Runner edit page", :js do
+  describe "Runner edit page" do
     let_it_be(:project1) { create(:project) }
     let_it_be(:project2) { create(:project) }
-    let_it_be(:project_runner) { create(:ci_runner, :unregistered, :project) }
+    let_it_be(:project_runner) { create(:ci_runner, :project) }
 
     before do
       visit edit_admin_runner_path(project_runner)
@@ -621,7 +631,7 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
       it 'contains the current runner id and token' do
         within_testid('breadcrumb-links') do
           expect(page).to have_link("##{project_runner.id} (#{project_runner.short_sha})")
-          expect(find('li:last-of-type')).to have_content("Edit")
+          expect(find_by_testid('breadcrumb-current-link')).to have_content("Edit")
         end
       end
     end

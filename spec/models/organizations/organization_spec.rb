@@ -116,21 +116,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     end
   end
 
-  describe '#owner_user_ids' do
-    let_it_be(:organization_users) { create_list(:organization_user, 3, :owner, organization: organization) }
-
-    it 'returns the owner user ids' do
-      expect(organization.owner_user_ids).to contain_exactly(*organization_users.map(&:user_id))
-    end
-
-    it 'memoize results' do
-      ActiveRecord::QueryRecorder.new { organization.owner_user_ids }
-      second_query = ActiveRecord::QueryRecorder.new { organization.owner_user_ids }
-
-      expect(second_query.count).to eq(0)
-    end
-  end
-
   describe '#visibility_level_field' do
     it { expect(organization.visibility_level_field).to eq(:visibility_level) }
   end
@@ -294,18 +279,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
 
     context 'when user is not an organization user' do
       it { is_expected.to eq false }
-    end
-  end
-
-  describe '#add_owner' do
-    let_it_be(:user) { create(:user) }
-
-    before_all do
-      organization.add_owner(user)
-    end
-
-    it 'adds user as an owner' do
-      expect(organization.owner?(user)).to eq(true)
     end
   end
 

@@ -11,6 +11,7 @@ RSpec.describe 'Group or Project invitations', :aggregate_failures, feature_cate
   let(:group_invite) { group.group_members.invite.last }
 
   before do
+    stub_feature_flags(arkose_labs_signup_challenge: false)
     stub_application_setting(require_admin_approval_after_user_signup: false)
     project.add_maintainer(owner)
     group.add_owner(owner)
@@ -87,8 +88,7 @@ RSpec.describe 'Group or Project invitations', :aggregate_failures, feature_cate
             end
 
             it 'accepts invite' do
-              expect(page)
-                .to have_content('You have been granted access to the Owned group with the following role: Developer.')
+              expect(page).to have_content('You have been granted Developer access to group Owned.')
             end
           end
         end
@@ -168,8 +168,7 @@ RSpec.describe 'Group or Project invitations', :aggregate_failures, feature_cate
             fill_in_sign_up_form(new_user, invite: true)
 
             expect(page).to have_current_path(group_path(group), ignore_query: true)
-            expect(page)
-              .to have_content('You have been granted access to the Owned group with the following role: Owner.')
+            expect(page).to have_content('You have been granted Owner access to group Owned.')
           end
         end
       end
@@ -232,8 +231,7 @@ RSpec.describe 'Group or Project invitations', :aggregate_failures, feature_cate
         fill_in_sign_up_form(new_user, 'Register', invite: true)
 
         expect(page).to have_current_path(group_path(group))
-        expect(page)
-          .to have_content('You have been granted access to the Owned group with the following role: Owner.')
+        expect(page).to have_content('You have been granted Owner access to group Owned.')
       end
     end
 

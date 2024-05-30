@@ -32,16 +32,6 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     end
   end
 
-  describe '#owner_runner_namespace' do
-    it 'considers the first group' do
-      runner = create(:ci_runner, :group)
-
-      with_cross_joins_prevented do
-        expect(runner.owner_runner_namespace.namespace_id).to eq(runner.groups.first.id)
-      end
-    end
-  end
-
   describe 'projects association' do
     let(:runner) { create(:ci_runner, :project) }
 
@@ -174,6 +164,22 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
 
         expect { create(:group, runners: [project_runner]) }
           .to raise_error(ActiveRecord::RecordInvalid)
+      end
+
+      context 'when runner has config' do
+        it 'is valid' do
+          runner = build(:ci_runner, config: { gpus: "all" })
+
+          expect(runner).to be_valid
+        end
+      end
+
+      context 'when runner has an invalid config' do
+        it 'is invalid' do
+          runner = build(:ci_runner, config: { test: 1 })
+
+          expect(runner).not_to be_valid
+        end
       end
     end
 
@@ -479,7 +485,7 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     let!(:runner3) { create(:ci_runner, :instance, contacted_at: 1.month.ago, created_at: 2.months.ago) }
     let!(:runner4) { create(:ci_runner, :instance, contacted_at: 1.month.ago, created_at: 3.months.ago) }
 
-    it { is_expected.to contain_exactly(runner1, runner3, runner4) }
+    it { is_expected.to eq([runner1, runner3, runner4]) }
   end
 
   describe '.active' do
@@ -561,6 +567,10 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
 
     before do
       allow_any_instance_of(described_class).to receive(:cached_attribute).and_call_original
+      allow_any_instance_of(described_class).to receive(:cached_attribute)
+        .with(:platform).and_return("darwin")
+      allow_any_instance_of(described_class).to receive(:cached_attribute)
+        .with(:version).and_return("14.0.0")
 
       allow(Ci::Runners::ProcessRunnerVersionUpdateWorker).to receive(:perform_async).once
     end
@@ -619,6 +629,12 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
 
     before do
       allow_any_instance_of(described_class).to receive(:cached_attribute).and_call_original
+      allow_any_instance_of(described_class).to receive(:cached_attribute)
+        .with(:platform).and_return("darwin")
+      allow_any_instance_of(described_class).to receive(:cached_attribute)
+        .with(:version).and_return("14.0.0")
+
+      allow(Ci::Runners::ProcessRunnerVersionUpdateWorker).to receive(:perform_async).once
     end
 
     context 'no cache value' do
@@ -863,40 +879,55 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   end
 
   describe '#status', :freeze_time do
+    let(:runner) { build(:ci_runner, :instance, created_at: 3.months.ago) }
+
     subject { runner.status }
 
     context 'never connected' do
-      let(:runner) { build(:ci_runner, :instance, :unregistered, created_at: 3.months.ago) }
+      before do
+        runner.contacted_at = nil
+      end
 
       it { is_expected.to eq(:stale) }
 
       context 'created recently' do
-        let(:runner) { build(:ci_runner, :instance, :unregistered, created_at: 1.day.ago) }
+        before do
+          runner.created_at = 1.day.ago
+        end
 
         it { is_expected.to eq(:never_contacted) }
       end
     end
 
     context 'inactive but online' do
-      let(:runner) { build(:ci_runner, :instance, active: false, contacted_at: 1.second.ago) }
+      before do
+        runner.contacted_at = 1.second.ago
+        runner.active = false
+      end
 
       it { is_expected.to eq(:online) }
     end
 
     context 'contacted 1s ago' do
-      let(:runner) { build(:ci_runner, :instance, contacted_at: 1.second.ago) }
+      before do
+        runner.contacted_at = 1.second.ago
+      end
 
       it { is_expected.to eq(:online) }
     end
 
     context 'contacted recently' do
-      let(:runner) { build(:ci_runner, :instance, contacted_at: (3.months - 1.second).ago) }
+      before do
+        runner.contacted_at = (3.months - 1.second).ago
+      end
 
       it { is_expected.to eq(:offline) }
     end
 
     context 'contacted long time ago' do
-      let(:runner) { build(:ci_runner, :instance, created_at: 3.months.ago, contacted_at: 3.months.ago) }
+      before do
+        runner.contacted_at = 3.months.ago
+      end
 
       it { is_expected.to eq(:stale) }
     end
@@ -1008,10 +1039,12 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   end
 
   describe '#heartbeat', :freeze_time do
-    let(:runner) { create(:ci_runner, :project) }
+    let(:runner) { create(:ci_runner, :project, version: '15.0.0') }
+    let(:executor) { 'shell' }
+    let(:values) { { architecture: '18-bit', config: { gpus: "all" }, executor: executor, version: version } }
 
     subject(:heartbeat) do
-      runner.heartbeat
+      runner.heartbeat(values)
     end
 
     context 'when database was updated recently' do
@@ -1019,33 +1052,134 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
         runner.contacted_at = Time.current
       end
 
-      it 'updates cache' do
-        expect_redis_update
+      context 'when version is changed' do
+        let(:version) { '15.0.1' }
 
-        heartbeat
+        before do
+          allow(Ci::Runners::ProcessRunnerVersionUpdateWorker).to receive(:perform_async).with(version)
+        end
+
+        it 'updates cache' do
+          expect_redis_update
+
+          heartbeat
+
+          expect(runner.runner_version).to be_nil
+        end
+
+        it 'schedules version information update' do
+          heartbeat
+
+          expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).to have_received(:perform_async).with(version).once
+        end
+
+        context 'when fetching runner releases is disabled' do
+          before do
+            stub_application_setting(update_runner_versions_enabled: false)
+          end
+
+          it 'does not schedule version information update' do
+            heartbeat
+
+            expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).not_to have_received(:perform_async)
+          end
+        end
+      end
+
+      context 'with only ip_address specified', :freeze_time do
+        let(:values) do
+          { ip_address: '1.1.1.1' }
+        end
+
+        it 'updates only ip_address' do
+          expect_redis_update(values.merge(contacted_at: Time.current))
+
+          heartbeat
+        end
+
+        context 'with new version having been cached' do
+          let(:version) { '15.0.1' }
+
+          before do
+            runner.cache_attributes(version: version)
+          end
+
+          it 'does not lose cached version value' do
+            expect { heartbeat }.not_to change { runner.version }.from(version)
+          end
+        end
       end
     end
 
     context 'when database was not updated recently' do
       before do
         runner.contacted_at = 2.hours.ago
+
+        allow(Ci::Runners::ProcessRunnerVersionUpdateWorker).to receive(:perform_async).with(version)
       end
 
-      context 'with invalid runner' do
-        before do
-          runner.runner_projects.delete_all
+      context 'when version is changed' do
+        let(:version) { '15.0.1' }
+
+        context 'with invalid runner' do
+          before do
+            runner.runner_projects.delete_all
+          end
+
+          it 'still updates redis cache and database' do
+            expect(runner).to be_invalid
+
+            expect_redis_update
+            does_db_update
+
+            expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).to have_received(:perform_async).with(version).once
+          end
         end
 
-        it 'still updates contacted at in redis cache and database' do
-          expect(runner).to be_invalid
+        it 'updates redis cache and database' do
+          expect_redis_update
+          does_db_update
+          expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).to have_received(:perform_async).with(version).once
+        end
+      end
 
-          expect_redis_update(contacted_at: Time.current, creation_state: :finished)
-          expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
+      context 'with unchanged runner version' do
+        let(:version) { runner.version }
+
+        it 'does not schedule ci_runner_versions update' do
+          heartbeat
+
+          expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).not_to have_received(:perform_async)
         end
 
-        it 'only updates contacted at in redis cache and database' do
-          expect_redis_update(contacted_at: Time.current, creation_state: :finished)
-          expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
+        Ci::Runner::EXECUTOR_NAME_TO_TYPES.each_key do |executor|
+          context "with #{executor} executor" do
+            let(:executor) { executor }
+
+            it 'updates with expected executor type' do
+              expect_redis_update
+
+              heartbeat
+
+              expect(runner.reload.read_attribute(:executor_type)).to eq(expected_executor_type)
+            end
+
+            def expected_executor_type
+              executor.gsub(/[+-]/, '_')
+            end
+          end
+        end
+
+        context 'with an unknown executor type' do
+          let(:executor) { 'some-unknown-type' }
+
+          it 'updates with unknown executor type' do
+            expect_redis_update
+
+            heartbeat
+
+            expect(runner.reload.read_attribute(:executor_type)).to eq('unknown')
+          end
         end
       end
     end
@@ -1061,22 +1195,49 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
 
     def does_db_update
       expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
+        .and change { runner.reload.read_attribute(:architecture) }
+        .and change { runner.reload.read_attribute(:config) }
+        .and change { runner.reload.read_attribute(:executor_type) }
     end
   end
 
   describe '#clear_heartbeat', :freeze_time do
-    let!(:runner) { create(:ci_runner, :project) }
+    let!(:runner) { create(:ci_runner, :project, version: '15.0.0') }
+    let(:heartbeat_values) do
+      {
+        version: '15.0.1',
+        platform: 'darwin',
+        architecture: '18-bit',
+        ip_address: '1.1.1.1',
+        executor: 'shell',
+        revision: 'sha',
+        config: { 'gpus' => 'all' }
+      }
+    end
 
-    it 'clears contacted at' do
+    let(:expected_attributes) { heartbeat_values.except(:executor).merge(executor_type: 'shell') }
+    let(:expected_cleared_attributes) { expected_attributes.to_h { |key, _| [key, nil] }.merge(config: {}) }
+
+    it 'clears contacted at and other attributes' do
       expect do
-        runner.heartbeat
+        runner.heartbeat(heartbeat_values)
       end.to change { runner.reload.contacted_at }.from(nil).to(Time.current)
         .and change { runner.reload.uncached_contacted_at }.from(nil).to(Time.current)
+
+      expected_attributes.each do |key, value|
+        expect(runner.public_send(key)).to eq(value)
+        expect(runner.read_attribute(key)).to eq(value)
+      end
 
       expect do
         runner.clear_heartbeat
       end.to change { runner.reload.contacted_at }.from(Time.current).to(nil)
         .and change { runner.reload.uncached_contacted_at }.from(Time.current).to(nil)
+
+      expected_cleared_attributes.each do |key, value|
+        expect(runner.public_send(key)).to eq(value)
+        expect(runner.read_attribute(key)).to eq(value)
+      end
     end
   end
 
@@ -1305,16 +1466,15 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   end
 
   describe 'project runner without projects is destroyable' do
-    let!(:runner) { create(:ci_runner, :project, :without_projects) }
-
-    subject(:destroy!) { runner.destroy! }
+    subject { create(:ci_runner, :project, :without_projects) }
 
     it 'does not have projects' do
-      expect(runner.runner_projects).to be_empty
+      expect(subject.runner_projects).to be_empty
     end
 
     it 'can be destroyed' do
-      expect { destroy! }.to change { described_class.count }.by(-1)
+      subject
+      expect { subject.destroy! }.to change { described_class.count }.by(-1)
     end
   end
 
@@ -1982,7 +2142,7 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
   describe 'status scopes' do
     let_it_be(:online_runner) { create(:ci_runner, :instance, contacted_at: 1.second.ago) }
     let_it_be(:offline_runner) { create(:ci_runner, :instance, contacted_at: 2.hours.ago) }
-    let_it_be(:never_contacted_runner) { create(:ci_runner, :instance, :unregistered) }
+    let_it_be(:never_contacted_runner) { create(:ci_runner, :instance, contacted_at: nil) }
 
     describe '.online' do
       subject(:runners) { described_class.online }

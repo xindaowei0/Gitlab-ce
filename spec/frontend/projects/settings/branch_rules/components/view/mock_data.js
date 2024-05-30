@@ -1,4 +1,4 @@
-export const usersMock = [
+const usersMock = [
   {
     id: '123',
     username: 'usr1',
@@ -37,13 +37,24 @@ export const usersMock = [
 ];
 
 const accessLevelsMock = [
-  { accessLevelDescription: 'Maintainers' },
-  { accessLevelDescription: 'Maintainers + Developers' },
+  { accessLevelDescription: 'Administrator' },
+  { accessLevelDescription: 'Maintainer' },
 ];
 
 const approvalsRequired = 3;
 
 const groupsMock = [{ name: 'test_group_1' }, { name: 'test_group_2' }];
+
+export const approvalRulesMock = [
+  {
+    __typename: 'ApprovalProjectRule',
+    id: '123',
+    name: 'test',
+    type: 'REGULAR',
+    eligibleApprovers: { nodes: usersMock },
+    approvalsRequired,
+  },
+];
 
 export const statusChecksRulesMock = [
   { __typename: 'StatusCheckRule', id: '123', name: 'test', externalUrl: 'https://test.test' },
@@ -57,19 +68,13 @@ export const protectionPropsMock = {
   roles: accessLevelsMock,
   users: usersMock,
   groups: groupsMock,
+  approvals: approvalRulesMock,
   statusChecks: statusChecksRulesMock,
-};
-
-export const protectionEmptyStatePropsMock = {
-  header: '',
-  headerLinkTitle: 'Status checks',
-  emptyStateCopy: 'No status checks',
 };
 
 export const protectionRowPropsMock = {
   title: 'Test title',
   users: usersMock,
-  groups: groupsMock,
   accessLevels: accessLevelsMock,
   approvalsRequired,
   statusCheckUrl: statusChecksRulesMock[0].externalUrl,
@@ -94,30 +99,19 @@ export const accessLevelsMockResponse = [
   },
 ];
 
-export const mergeAccessLevelsMockResponse = {
-  __typename: 'MergeAccessLevel',
-  accessLevel: 30,
-  accessLevelDescription: 'Maintainers',
-};
-
 export const matchingBranchesCount = 3;
 
 export const branchProtectionsMockResponse = {
   data: {
     project: {
-      id: 'gid://gitlab/Project/1',
+      id: 'gid://gitlab/Project/6',
       __typename: 'Project',
-      group: {
-        id: 'gid://gitlab/Group/1',
-        __typename: 'Group',
-      },
       branchRules: {
         __typename: 'BranchRuleConnection',
         nodes: [
           {
             __typename: 'BranchRule',
             name: 'main',
-            isDefault: true,
             id: 'gid://gitlab/Projects/BranchRule/1',
             matchingBranchesCount,
             branchProtection: {
@@ -136,7 +130,6 @@ export const branchProtectionsMockResponse = {
           {
             __typename: 'BranchRule',
             name: '*',
-            isDefault: false,
             id: 'gid://gitlab/Projects/BranchRule/2',
             matchingBranchesCount,
             branchProtection: {
@@ -158,73 +151,6 @@ export const branchProtectionsMockResponse = {
   },
 };
 
-export const branchProtectionsNoPushAccessMockResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/1',
-      __typename: 'Project',
-      branchRules: {
-        __typename: 'BranchRuleConnection',
-        nodes: [
-          {
-            __typename: 'BranchRule',
-            name: '*-test',
-            isDefault: false,
-            id: 'gid://gitlab/Projects/BranchRule/2',
-            matchingBranchesCount,
-            branchProtection: {
-              __typename: 'BranchProtection',
-              allowForcePush: false,
-              mergeAccessLevels: {
-                __typename: 'MergeAccessLevelConnection',
-                edges: accessLevelsMockResponse,
-              },
-              pushAccessLevels: {
-                __typename: 'PushAccessLevelConnection',
-                edges: [],
-              },
-            },
-          },
-        ],
-      },
-    },
-  },
-};
-
-export const predefinedBranchRulesMockResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/1',
-      __typename: 'Project',
-      group: {
-        id: 'gid://gitlab/Group/1',
-        __typename: 'Group',
-      },
-      branchRules: {
-        __typename: 'BranchRuleConnection',
-        nodes: [
-          {
-            name: 'All branches',
-            id: 'gid://gitlab/Projects::AllBranchesRule/7',
-            isDefault: false,
-            matchingBranchesCount: 12,
-            branchProtection: null,
-            __typename: 'BranchRule',
-          },
-          {
-            name: 'All protected branches',
-            id: 'gid://gitlab/Projects::AllBranchesRule/6',
-            isDefault: false,
-            matchingBranchesCount: 14,
-            branchProtection: null,
-            __typename: 'BranchRule',
-          },
-        ],
-      },
-    },
-  },
-};
-
 export const deleteBranchRuleMockResponse = {
   data: {
     branchRuleDelete: {
@@ -232,51 +158,4 @@ export const deleteBranchRuleMockResponse = {
       __typename: 'BranchRuleDeletePayload',
     },
   },
-};
-
-export const editBranchRuleMockResponse = {
-  data: {
-    branchRuleUpdate: {
-      errors: [],
-      __typename: 'BranchRuleEditPayload',
-      branchRule: {
-        __typename: 'BranchRule',
-        name: 'newname',
-        isDefault: true,
-        id: 'gid://gitlab/Projects/BranchRule/1',
-        matchingBranchesCount,
-        branchProtection: {
-          __typename: 'BranchProtection',
-          allowForcePush: true,
-          mergeAccessLevels: {
-            __typename: 'MergeAccessLevelConnection',
-            nodes: [mergeAccessLevelsMockResponse],
-          },
-          pushAccessLevels: {
-            __typename: 'PushAccessLevelConnection',
-            nodes: [],
-          },
-        },
-      },
-    },
-  },
-};
-
-export const protectableBranches = ['make-release-umd-bundle', 'main', 'v2.x'];
-
-export const protectableBranchesMockResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/1',
-      protectableBranches,
-      __typename: 'Project',
-    },
-  },
-};
-
-export const allowedToMergeDrawerProps = {
-  isLoading: false,
-  isOpen: false,
-  title: 'Edit allowed to merge',
-  roles: accessLevelsMock,
 };

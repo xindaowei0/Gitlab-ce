@@ -6,14 +6,9 @@ import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { deleteProject } from '~/rest_api';
 import { createAlert } from '~/alert';
-import {
-  renderDeleteSuccessToast,
-  deleteParams,
-  formatProjects,
-  timestampType,
-} from 'ee_else_ce/organizations/shared/utils';
 import { SORT_ITEM_NAME, SORT_DIRECTION_ASC } from '../constants';
 import projectsQuery from '../graphql/queries/projects.query.graphql';
+import { formatProjects } from '../utils';
 import NewProjectButton from './new_project_button.vue';
 
 export default {
@@ -30,7 +25,8 @@ export default {
         'GroupsEmptyState|Projects are where you can store your code, access issues, wiki, and other features of GitLab.',
       ),
     },
-    project: __('Project'),
+    prev: __('Prev'),
+    next: __('Next'),
   },
   components: {
     ProjectsList,
@@ -156,9 +152,6 @@ export default {
 
       return baseProps;
     },
-    timestampType() {
-      return timestampType(this.sortName);
-    },
   },
   methods: {
     onNext(endCursor) {
@@ -181,9 +174,8 @@ export default {
 
       try {
         this.setProjectIsDeleting(nodeIndex, true);
-        await deleteProject(project.id, deleteParams(project));
+        await deleteProject(project.id);
         this.$apollo.queries.projects.refetch();
-        renderDeleteSuccessToast(project, this.$options.i18n.project);
       } catch (error) {
         createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
       } finally {
@@ -201,11 +193,16 @@ export default {
       :projects="nodes"
       show-project-icon
       :list-item-class="listItemClass"
-      :timestamp-type="timestampType"
       @delete="deleteProject"
     />
     <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-text-center gl-mt-5">
-      <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
+      <gl-keyset-pagination
+        v-bind="pageInfo"
+        :prev-text="$options.i18n.prev"
+        :next-text="$options.i18n.next"
+        @prev="onPrev"
+        @next="onNext"
+      />
     </div>
   </div>
   <gl-empty-state v-else v-bind="emptyStateProps">

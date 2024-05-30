@@ -21,7 +21,7 @@ see Cosign [documentation](https://docs.sigstore.dev/signing/quickstart/#example
 For details on the mapping between GitLab OIDC claims and Fulcio certificate extensions, see the GitLab column of
 [Mapping OIDC token claims to Fulcio OIDs](https://github.com/sigstore/fulcio/blob/main/docs/oid-info.md#mapping-oidc-token-claims-to-fulcio-oids).
 
-Prerequisites:
+**Requirements:**
 
 - You must be using GitLab.com.
 - Your project's CI/CD configuration must be located in the project.
@@ -30,13 +30,13 @@ Prerequisites:
 
 You can use Cosign to sign and verify container images and build artifacts.
 
-Prerequisites:
+**Requirements:**
 
 - You must use a version of Cosign that is `>= 2.0.1`.
 
 **Limitations**
 
-- The `id_tokens` portion of the CI/CD configuration file must be located in the project that is being built and signed. AutoDevOps, CI files included from another repository, and child pipelines are not supported. Work to remove this limitation is being tracked in [issue 411317](https://gitlab.com/gitlab-org/gitlab/-/issues/411317).
+- The `id_tokens` portion of the CI/CD config file must be located in the project that is being built and signed. AutoDevOps, CI files included from another repository, and child pipelines are not supported. Work to remove this limitation is being tracked in [issue 411317](https://gitlab.com/gitlab-org/gitlab/-/issues/411317).
 
 **Best practices**:
 
@@ -158,7 +158,7 @@ needed to make it safer to distribute and use open source software.
 **Related topics**:
 
 - [SLSA Provenance definition](https://slsa.dev/provenance/v1)
-- [npm documentation](https://docs.npmjs.com/generating-provenance-statements/)
+- [npm Docs](https://docs.npmjs.com/generating-provenance-statements/)
 - [npm Provenance RFC](https://github.com/npm/rfcs/blob/main/accepted/0049-link-packages-to-source-and-build.md#detailed-steps-to-publish)
 
 ### Generating provenance in GitLab CI/CD

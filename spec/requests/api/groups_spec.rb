@@ -11,12 +11,17 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
   let_it_be(:user2) { create(:user) }
   let_it_be(:user3) { create(:user) }
   let_it_be(:admin) { create(:admin) }
-  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path), owners: user1) }
-  let_it_be(:group2) { create(:group, :private, owners: user2) }
+  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path)) }
+  let_it_be(:group2) { create(:group, :private) }
   let_it_be(:project1) { create(:project, namespace: group1) }
   let_it_be(:project2) { create(:project, namespace: group2, name: 'testing') }
   let_it_be(:project3) { create(:project, namespace: group1, path: 'test', visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
   let_it_be(:archived_project) { create(:project, namespace: group1, archived: true) }
+
+  before_all do
+    group1.add_owner(user1)
+    group2.add_owner(user2)
+  end
 
   shared_examples 'group avatar upload' do
     context 'when valid' do
@@ -87,24 +92,6 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
         expect do
           get api("/groups", user)
         end.not_to exceed_all_query_limit(control)
-      end
-    end
-
-    it_behaves_like 'rate limited endpoint', rate_limit_key: :groups_api do
-      def request
-        get api("/groups")
-      end
-    end
-
-    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
-      before do
-        stub_feature_flags(rate_limit_groups_and_projects_api: false)
-      end
-
-      it_behaves_like 'unthrottled endpoint'
-
-      def request
-        get api("/groups")
       end
     end
 
@@ -601,24 +588,6 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
       end
     end
 
-    it_behaves_like 'rate limited endpoint', rate_limit_key: :group_api do
-      def request
-        get api("/groups/#{group2.id}")
-      end
-    end
-
-    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
-      before do
-        stub_feature_flags(rate_limit_groups_and_projects_api: false)
-      end
-
-      it_behaves_like 'unthrottled endpoint'
-
-      def request
-        get api("/groups/#{group2.id}")
-      end
-    end
-
     context 'when unauthenticated' do
       it 'returns 404 for a private group' do
         get api("/groups/#{group2.id}")
@@ -882,7 +851,7 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
       let_it_be(:group_link_1) { create(:group_group_link, shared_group: shared_group, shared_with_group: group1) }
       let_it_be(:group_link_2) { create(:group_group_link, shared_group: shared_group, shared_with_group: group2_sub) }
 
-      subject(:shared_with_groups) { json_response['shared_with_groups'].map { _1['group_id'] } }
+      subject(:shared_with_groups) { json_response['shared_with_groups'].map { _1['group_id']} }
 
       context 'when authenticated as admin' do
         it 'returns all groups that share the group', :aggregate_failures do
@@ -1020,7 +989,6 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
             project_creation_level: "noone",
             subgroup_creation_level: "maintainer",
             default_branch_protection: ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
-            default_branch_protection_defaults: ::Gitlab::Access::BranchProtection.protected_after_initial_push.stringify_keys,
             prevent_sharing_groups_outside_hierarchy: true,
             avatar: fixture_file_upload(file_path),
             math_rendering_limits_enabled: false,
@@ -1049,39 +1017,9 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
         expect(json_response['shared_projects']).to be_an Array
         expect(json_response['shared_projects'].length).to eq(0)
         expect(json_response['default_branch_protection']).to eq(::Gitlab::Access::MAINTAINER_PROJECT_ACCESS)
-        expect(json_response['default_branch_protection_defaults']).to eq(::Gitlab::Access::BranchProtection.protected_after_initial_push.stringify_keys)
         expect(json_response['avatar_url']).to end_with('dk.png')
         expect(json_response['math_rendering_limits_enabled']).to eq(false)
         expect(json_response['lock_math_rendering_limits_enabled']).to eq(true)
-      end
-
-      context 'when updating :emails_disabled' do
-        context 'when setting to true' do
-          it 'sets :emails_enabled to false' do
-            put api("/groups/#{group1.id}", user1), params: { emails_disabled: true }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['emails_enabled']).to eq(false)
-          end
-        end
-
-        context 'when setting to nil' do
-          it 'sets :emails_enabled to default true' do
-            put api("/groups/#{group1.id}", user1), params: { emails_disabled: nil }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['emails_enabled']).to eq(true)
-          end
-        end
-
-        context 'when setting to string "true"' do
-          it 'sets :emails_enabled to false' do
-            put api("/groups/#{group1.id}", user1), params: { emails_disabled: "true" }
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['emails_enabled']).to eq(false)
-          end
-        end
       end
 
       it 'removes the group avatar', :aggregate_failures do
@@ -1101,36 +1039,6 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
 
         expect(response).to have_gitlab_http_status(:bad_request)
         expect(json_response['message']['visibility_level']).to include('internal has been restricted by your GitLab administrator')
-      end
-
-      context 'updating the `default_branch` attribute' do
-        subject do
-          put api("/groups/#{group1.id}", user1), params: { default_branch: default_branch }
-        end
-
-        let(:default_branch) { 'new' }
-
-        it 'updates the attribute', :aggregate_failures do
-          subject
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['default_branch']).to eq(default_branch)
-        end
-
-        context 'when "default_branch" attribute is removed' do
-          before do
-            group1.namespace_settings.update!(default_branch_name: 'new')
-          end
-
-          let(:default_branch) { '' }
-
-          it 'removes the attribute', :aggregate_failures do
-            subject
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['default_branch']).to be_nil
-          end
-        end
       end
 
       context 'updating the `default_branch_protection` attribute' do
@@ -1266,24 +1174,6 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
   end
 
   describe "GET /groups/:id/projects" do
-    it_behaves_like 'rate limited endpoint', rate_limit_key: :group_projects_api do
-      def request
-        get api("/groups/#{group1.id}/projects")
-      end
-    end
-
-    context 'when rate_limit_groups_and_projects_api feature flag is disabled' do
-      before do
-        stub_feature_flags(rate_limit_groups_and_projects_api: false)
-      end
-
-      it_behaves_like 'unthrottled endpoint'
-
-      def request
-        get api("/groups/#{group1.id}/projects")
-      end
-    end
-
     context "when authenticated as user" do
       context 'with min access level' do
         it 'returns projects with min access level or higher' do
@@ -2208,45 +2098,28 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
     end
 
     context 'when group is within a provided organization' do
-      let_it_be(:current_organization) { create(:organization, name: "Current Organization") }
       let_it_be(:organization) { create(:organization) }
-
-      before do
-        allow(Current).to receive(:organization).and_return(current_organization)
-      end
 
       context 'when user is an organization user' do
         before_all do
-          create(:organization_user, user: user3, organization: current_organization)
           create(:organization_user, user: user3, organization: organization)
         end
 
-        context 'and organization_id is not passed' do
-          it 'uses database default value' do
-            post api('/groups', user3), params: attributes_for_group_api
+        it 'creates group within organization' do
+          post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
 
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['organization_id']).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID)
-          end
+          expect(response).to have_gitlab_http_status(:created)
+          expect(json_response['organization_id']).to eq(organization.id)
         end
 
-        context 'and organization_id is passed' do
-          it 'creates group within organization' do
-            post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
+        context 'when parent_group is not part of the organization' do
+          it 'does not create the group with not_found' do
+            post(
+              api('/groups', user3),
+              params: attributes_for_group_api(parent_id: group2.id, organization_id: organization.id)
+            )
 
-            expect(response).to have_gitlab_http_status(:created)
-            expect(json_response['organization_id']).to eq(organization.id)
-          end
-
-          context 'when parent_group is not part of the organization' do
-            it 'does not create the group with not_found' do
-              post(
-                api('/groups', user3),
-                params: attributes_for_group_api(parent_id: group2.id, organization_id: organization.id)
-              )
-
-              expect(response).to have_gitlab_http_status(:not_found)
-            end
+            expect(response).to have_gitlab_http_status(:not_found)
           end
         end
       end
@@ -2354,19 +2227,6 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
             expect(response).to have_gitlab_http_status(:created)
             expect(json_response['default_branch_protection']).not_to eq(Gitlab::Access::PROTECTION_NONE)
           end
-        end
-      end
-
-      context 'when creating a group with "default_branch" attribute' do
-        let(:params) { attributes_for_group_api default_branch: 'main' }
-
-        subject { post api("/groups", user3), params: params }
-
-        it 'creates group with the specified default branch', :aggregate_failures do
-          subject
-
-          expect(response).to have_gitlab_http_status(:created)
-          expect(json_response['default_branch']).to eq('main')
         end
       end
 

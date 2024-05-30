@@ -120,7 +120,7 @@ module MergeRequests
     end
 
     def deactivate_pages_deployments(merge_request)
-      Pages::DeactivateMrDeploymentsWorker.perform_async(merge_request.id)
+      Pages::DeactivateMrDeploymentsWorker.perform_async(merge_request)
     end
 
     private
@@ -278,23 +278,9 @@ module MergeRequests
       # Implemented in EE
     end
 
-    def remove_approval(merge_request, user)
-      MergeRequests::RemoveApprovalService.new(project: project, current_user: user)
-        .execute(merge_request, skip_system_note: true, skip_notification: true, skip_updating_state: true)
-    end
-
-    def update_reviewer_state(merge_request, user, state)
-      ::MergeRequests::UpdateReviewerStateService
-            .new(project: merge_request.project, current_user: user)
-            .execute(merge_request, state)
-    end
-
-    def abort_auto_merge_with_todo(merge_request, reason)
-      response = abort_auto_merge(merge_request, reason)
-      response = ServiceResponse.new(**response)
-      return unless response.success?
-
-      todo_service.merge_request_became_unmergeable(merge_request)
+    def remove_approval(merge_request)
+      MergeRequests::RemoveApprovalService.new(project: project, current_user: current_user)
+        .execute(merge_request)
     end
   end
 end

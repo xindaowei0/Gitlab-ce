@@ -101,7 +101,6 @@ export default {
           operators: OPERATORS_IS_NOT,
           token: LabelToken,
           unique: false,
-          recentSuggestionsStorageKey: `${this.fullPath}-board-recent-tokens-label`,
           symbol: '~',
           fetchLabels,
         },
@@ -146,7 +145,7 @@ export default {
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
+          icon: 'clock',
           symbol: '%',
           token: MilestoneToken,
           unique: true,

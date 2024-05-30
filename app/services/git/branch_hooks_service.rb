@@ -50,7 +50,7 @@ module Git
       strong_memoize(:commits_count) do
         next threshold_commits.count if
           strong_memoized?(:threshold_commits) &&
-            threshold_commits.count <= PROCESS_COMMIT_LIMIT
+          threshold_commits.count <= PROCESS_COMMIT_LIMIT
 
         if creating_default_branch?
           project.repository.commit_count_for_ref(ref)
@@ -81,6 +81,7 @@ module Git
       project.repository.after_push_commit(branch_name)
 
       branch_create_hooks if creating_branch?
+      branch_update_hooks if updating_branch?
       branch_change_hooks if creating_branch? || updating_branch?
       branch_remove_hooks if removing_branch?
 
@@ -90,6 +91,12 @@ module Git
     def branch_create_hooks
       project.repository.after_create_branch(expire_cache: false)
       project.after_create_default_branch if default_branch?
+    end
+
+    def branch_update_hooks
+      # Update the bare repositories info/attributes file using the contents of
+      # the default branch's .gitattributes file
+      project.repository.copy_gitattributes(ref) if default_branch?
     end
 
     def branch_change_hooks

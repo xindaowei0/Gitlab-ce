@@ -52,7 +52,7 @@ class Repository
   # stores its data in the `commit_count` cache key.
   CACHED_METHODS = %i[size recent_objects_size commit_count readme_path contribution_guide
                       changelog license_blob license_gitaly gitignore
-                      branch_names tag_names branch_count
+                      gitlab_ci_yml branch_names tag_names branch_count
                       tag_count avatar exists? root_ref merged_branch_names
                       has_visible_content? issue_template_names_hash merge_request_template_names_hash
                       xcode_project? has_ambiguous_refs?].freeze
@@ -66,6 +66,7 @@ class Repository
     license: %i[license_blob license_gitaly],
     contributing: :contribution_guide,
     gitignore: :gitignore,
+    gitlab_ci: :gitlab_ci_yml,
     avatar: :avatar,
     issue_template: :issue_template_names_hash,
     merge_request_template: :merge_request_template_names_hash,
@@ -449,10 +450,6 @@ class Repository
     expire_status_cache
 
     repository_event(:create_repository)
-
-    return unless project.present?
-
-    project.run_after_commit_or_now { Onboarding::ProgressWorker.perform_async(namespace_id, 'git_write') }
   end
 
   # Runs code just before a repository is deleted.
@@ -677,6 +674,12 @@ class Repository
   end
   cache_method :gitignore
 
+  # Deprecated, use `project.has_ci_config_file?` instead.
+  def gitlab_ci_yml
+    file_on_head(:gitlab_ci)
+  end
+  cache_method :gitlab_ci_yml
+
   def jenkinsfile?
     file_on_head(:jenkinsfile).present?
   end
@@ -811,34 +814,38 @@ class Repository
     commit_files(user, **options)
   end
 
-  def create_file_actions(path, content, execute_filemode: nil)
-    actions = [{ action: :create, file_path: path, content: content }]
-    actions << { action: :chmod, file_path: path, execute_filemode: execute_filemode } unless execute_filemode.nil?
-    actions
-  end
-
   def create_file(user, path, content, **options)
-    actions = create_file_actions(path, content, execute_filemode: options.delete(:execute_filemode))
-    commit_files(user, **options.merge(actions: actions))
-  end
+    options[:actions] = [{ action: :create, file_path: path, content: content }]
 
-  def update_file_actions(path, content, previous_path: nil, execute_filemode: nil)
-    action = previous_path && previous_path != path ? :move : :update
-    actions = [{ action: action, file_path: path, content: content, previous_path: previous_path }]
-    actions << { action: :chmod, file_path: path, execute_filemode: execute_filemode } unless execute_filemode.nil?
-    actions
+    execute_filemode = options.delete(:execute_filemode)
+
+    unless execute_filemode.nil?
+      options[:actions].push({ action: :chmod, file_path: path, execute_filemode: execute_filemode })
+    end
+
+    commit_files(user, **options)
   end
 
   def update_file(user, path, content, **options)
-    actions = update_file_actions(path, content, previous_path: options.delete(:previous_path), execute_filemode: options.delete(:execute_filemode))
-    commit_files(user, **options.merge(actions: actions))
+    previous_path = options.delete(:previous_path)
+    action = previous_path && previous_path != path ? :move : :update
+
+    options[:actions] = [{ action: action, file_path: path, previous_path: previous_path, content: content }]
+
+    execute_filemode = options.delete(:execute_filemode)
+
+    unless execute_filemode.nil?
+      options[:actions].push({ action: :chmod, file_path: path, execute_filemode: execute_filemode })
+    end
+
+    commit_files(user, **options)
   end
 
-  def move_dir_files_actions(path, previous_path, branch_name: nil)
+  def move_dir_files(user, path, previous_path, **options)
     regex = Regexp.new("^#{Regexp.escape(previous_path + '/')}", 'i')
-    files = ls_files(branch_name)
+    files = ls_files(options[:branch_name])
 
-    files.each_with_object([]) do |item, list|
+    options[:actions] = files.each_with_object([]) do |item, list|
       next unless regex.match?(item)
 
       list.push(
@@ -848,13 +855,10 @@ class Repository
         infer_content: true
       )
     end
-  end
 
-  def move_dir_files(user, path, previous_path, **options)
-    actions = move_dir_files_actions(path, previous_path, branch_name: options[:branch_name])
-    return if actions.blank?
+    return if options[:actions].blank?
 
-    commit_files(user, **options.merge(actions: actions))
+    commit_files(user, **options)
   end
 
   def delete_file(user, path, **options)
@@ -947,8 +951,7 @@ class Repository
 
   def cherry_pick(
     user, commit, branch_name, message,
-    start_branch_name: nil, start_project: project,
-    author_name: nil, author_email: nil, dry_run: false)
+    start_branch_name: nil, start_project: project, dry_run: false)
 
     with_cache_hooks do
       raw_repository.cherry_pick(
@@ -958,8 +961,6 @@ class Repository
         message: message,
         start_branch_name: start_branch_name,
         start_repository: start_project.repository.raw_repository,
-        author_name: author_name,
-        author_email: author_email,
         dry_run: dry_run
       )
     end
@@ -1075,6 +1076,16 @@ class Repository
     regexp_string.gsub!('\*', anything_but_not_slash)
 
     raw_repository.search_files_by_regexp("^#{regexp_string}$", ref)
+  end
+
+  def copy_gitattributes(ref)
+    actual_ref = ref || root_ref
+    begin
+      raw_repository.copy_gitattributes(actual_ref)
+      true
+    rescue Gitlab::Git::Repository::InvalidRef
+      false
+    end
   end
 
   def file_on_head(type, object_type = :blob)
@@ -1212,6 +1223,7 @@ class Repository
     if branch_exists?(branch)
       before_change_head
       raw_repository.write_ref('HEAD', "refs/heads/#{branch}")
+      copy_gitattributes(branch)
       after_change_head
     else
       container.after_change_head_branch_does_not_exist(branch)

@@ -227,7 +227,7 @@ export default {
         class="gl-w-full"
       >
         <template v-if="isBlocked">
-          <span class="gl-mt-4 gl-italic">{{ $options.I18N_USER_BLOCKED }}</span>
+          <span class="gl-mt-4 gl-font-style-italic">{{ $options.I18N_USER_BLOCKED }}</span>
         </template>
         <template v-else>
           <gl-button
@@ -255,7 +255,7 @@ export default {
         </template>
       </gl-avatar-labeled>
     </div>
-    <div class="gl-mt-2 gl-w-full gl-break-anywhere">
+    <div class="gl-mt-2 gl-w-full gl-word-break-word">
       <template v-if="userIsLoading">
         <gl-skeleton-loader
           :lines="$options.maxSkeletonLines"

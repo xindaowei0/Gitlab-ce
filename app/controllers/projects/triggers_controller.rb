@@ -4,8 +4,8 @@ class Projects::TriggersController < Projects::ApplicationController
   before_action :authorize_manage_trigger_on_project!
   before_action :authorize_manage_trigger!, except: [:index, :create]
 
-  before_action :authorize_admin_trigger!, only: [:update]
-  before_action :trigger, only: [:update, :destroy]
+  before_action :authorize_admin_trigger!, only: [:edit, :update]
+  before_action :trigger, only: [:edit, :update, :destroy]
 
   layout 'project_settings'
 
@@ -34,6 +34,9 @@ class Projects::TriggersController < Projects::ApplicationController
     redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers')
   end
 
+  def edit
+  end
+
   def update
     response = ::Ci::PipelineTriggers::UpdateService.new(user: current_user, trigger: trigger, description: trigger_params[:description]).execute
 
@@ -45,12 +48,10 @@ class Projects::TriggersController < Projects::ApplicationController
   end
 
   def destroy
-    response = ::Ci::PipelineTriggers::DestroyService.new(user: current_user, trigger: trigger).execute
-
-    if response.success?
-      flash[:notice] = _("Trigger token removed.")
+    if trigger.destroy
+      flash[:notice] = _("Trigger removed.")
     else
-      flash[:alert] = response.message
+      flash[:alert] = _("Could not remove the trigger.")
     end
 
     redirect_to project_settings_ci_cd_path(@project, anchor: 'js-pipeline-triggers'), status: :found

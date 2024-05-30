@@ -286,7 +286,7 @@ RSpec.describe 'gitlab:cleanup rake tasks', :silence_stdout do
           stub_env('LIMIT_TO_DELETE', 1)
         end
 
-        it 'deletes only one branch', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448376' do
+        it 'deletes only one branch' do
           expect(project.repository.raw.find_branch(delete_branch_name)).not_to be_nil
           expect(project.repository.raw.find_branch(keep_branch_name)).not_to be_nil
           expect(project.repository.raw.find_branch(delete_me_not)).not_to be_nil
@@ -544,82 +544,6 @@ RSpec.describe 'gitlab:cleanup rake tasks', :silence_stdout do
           .with(
             force_restart: false,
             filename: orphan_list_filename,
-            logger: anything
-          )
-          .and_call_original
-
-        expect { rake_task }.not_to raise_error
-      end
-    end
-  end
-
-  describe 'cleanup:rollback_deleted_orphan_job_artifact_final_objects' do
-    let(:deleted_list_filename) do
-      [
-        Gitlab::Cleanup::OrphanJobArtifactFinalObjects::ProcessList::DELETED_LIST_FILENAME_PREFIX,
-        Gitlab::Cleanup::OrphanJobArtifactFinalObjects::GenerateList::DEFAULT_FILENAME
-      ].join
-    end
-
-    subject(:rake_task) { run_rake_task('gitlab:cleanup:rollback_deleted_orphan_job_artifact_final_objects') }
-
-    before do
-      stub_artifacts_object_storage
-
-      allow(Gitlab.config.artifacts.object_store.connection).to receive(:provider).and_return('Google')
-
-      FileUtils.touch(deleted_list_filename)
-    end
-
-    after do
-      File.delete(deleted_list_filename) if File.file?(deleted_list_filename)
-    end
-
-    it 'runs the task without errors' do
-      expect(Gitlab::Cleanup::OrphanJobArtifactFinalObjects::RollbackDeletedObjects)
-        .to receive(:new)
-        .with(
-          force_restart: false,
-          filename: nil,
-          logger: anything
-        )
-        .and_call_original
-
-      expect { rake_task }.not_to raise_error
-    end
-
-    context 'with FORCE_RESTART defined' do
-      before do
-        stub_env('FORCE_RESTART', '1')
-      end
-
-      it 'passes force_restart correctly' do
-        expect(Gitlab::Cleanup::OrphanJobArtifactFinalObjects::RollbackDeletedObjects)
-          .to receive(:new)
-          .with(
-            force_restart: true,
-            filename: nil,
-            logger: anything
-          )
-          .and_call_original
-
-        expect { rake_task }.not_to raise_error
-      end
-    end
-
-    context 'with FILENAME defined' do
-      let(:deleted_list_filename) { 'custom_filename.csv' }
-
-      before do
-        stub_env('FILENAME', deleted_list_filename)
-      end
-
-      it 'passes filename correctly' do
-        expect(Gitlab::Cleanup::OrphanJobArtifactFinalObjects::RollbackDeletedObjects)
-          .to receive(:new)
-          .with(
-            force_restart: false,
-            filename: deleted_list_filename,
             logger: anything
           )
           .and_call_original

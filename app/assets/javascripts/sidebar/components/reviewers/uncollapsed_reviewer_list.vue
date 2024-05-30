@@ -129,14 +129,11 @@ export default {
           ],
         };
       }
-      return (
-        REVIEW_STATE_ICONS[user.mergeRequestInteraction.reviewState] ||
-        REVIEW_STATE_ICONS.UNREVIEWED
-      );
+      return REVIEW_STATE_ICONS[user.mergeRequestInteraction.reviewState];
     },
     showRequestReviewButton(user) {
       if (!user.mergeRequestInteraction.approved) {
-        return !['UNREVIEWED', 'UNAPPROVED'].includes(user.mergeRequestInteraction.reviewState);
+        return user.mergeRequestInteraction.reviewState !== 'UNREVIEWED';
       }
 
       return true;
@@ -162,10 +159,10 @@ export default {
         :user="user"
         :root-path="rootPath"
         :issuable-type="issuableType"
-        class="gl-break-anywhere gl-mr-2"
+        class="gl-word-break-word gl-mr-2"
         data-css-area="user"
       >
-        <div class="gl-ml-3 gl-leading-normal gl-display-grid gl-align-items-center">
+        <div class="gl-ml-3 gl-line-height-normal gl-display-grid gl-align-items-center">
           {{ user.name }}
         </div>
       </reviewer-avatar-link>

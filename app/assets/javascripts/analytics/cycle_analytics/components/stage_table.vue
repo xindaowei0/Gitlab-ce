@@ -23,7 +23,7 @@ import {
 import TotalTime from './total_time.vue';
 
 const DEFAULT_WORKFLOW_TITLE_PROPERTIES = {
-  thClass: 'gl-w-1/2',
+  thClass: 'gl-w-half',
   key: FIELD_KEY_TITLE,
   sortable: false,
 };
@@ -188,7 +188,7 @@ export default {
 };
 </script>
 <template>
-  <div data-testid="vsa-stage-table" :class="{ 'gl-min-h-screen': isLoading || !isEmptyStage }">
+  <div data-testid="vsa-stage-table" :class="{ 'gl-min-h-100vh': isLoading || !isEmptyStage }">
     <gl-loading-icon v-if="isLoading" class="gl-mt-4" size="lg" />
     <gl-empty-state
       v-else-if="isEmptyStage"

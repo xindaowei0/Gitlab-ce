@@ -246,31 +246,19 @@ RSpec.describe MergeRequests::MergeService, feature_category: :code_review_workf
     end
 
     context 'closes related issues' do
-      let(:issue1) { create(:issue, project: project) }
-      let(:issue2) { create(:issue, project: project) }
-      let(:commit) do
-        double('commit', safe_message: "Fixes #{issue1.to_reference}", date: Time.current, authored_date: Time.current)
-      end
-
       before do
         allow(project).to receive(:default_branch).and_return(merge_request.target_branch)
-        allow(merge_request).to receive(:commits).and_return([commit])
-        create(
-          :merge_requests_closing_issues,
-          issue: issue2,
-          merge_request: merge_request,
-          from_mr_description: false
-        )
       end
 
       it 'closes GitLab issue tracker issues', :sidekiq_inline do
+        issue  = create :issue, project: project
+        commit = double('commit', safe_message: "Fixes #{issue.to_reference}", date: Time.current, authored_date: Time.current)
+        allow(merge_request).to receive(:commits).and_return([commit])
         merge_request.cache_merge_request_closes_issues!
 
-        expect do
-          service.execute(merge_request)
-        end.to change { issue1.reload.closed? }.from(false).to(true).and(
-          change { issue2.reload.closed? }.from(false).to(true)
-        )
+        service.execute(merge_request)
+
+        expect(issue.reload.closed?).to be_truthy
       end
 
       context 'with Jira integration' do

@@ -10,6 +10,8 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/10683) in GitLab 13.2.
+
 With Load Performance Testing, you can test the impact of any pending code changes
 to your application's backend in [GitLab CI/CD](../index.md).
 
@@ -147,7 +149,7 @@ summary values from the test.
 
 If [GitLab Pages](../../user/project/pages/index.md) is enabled, you can view the report directly in your browser.
 
-### Load Performance testing in review apps
+### Load Performance testing in Review Apps
 
 The CI/CD YAML configuration example above works for testing against static environments,
 but it can be extended to work with [review apps](../review_apps/index.md) or

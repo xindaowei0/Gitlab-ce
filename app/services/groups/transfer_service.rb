@@ -73,7 +73,7 @@ module Groups
         end
       end
 
-      transfer_labels
+      transfer_labels if Feature.enabled?(:group_labels_transfer)
       remove_paid_features_for_projects(old_root_ancestor_id)
       post_update_hooks(@updated_project_ids, old_root_ancestor_id)
       propagate_integrations
@@ -147,7 +147,7 @@ module Groups
 
     def transfer_to_subgroup?
       @new_parent_group && \
-        @group.self_and_descendants.pluck_primary_key.include?(@new_parent_group.id)
+      @group.self_and_descendants.pluck_primary_key.include?(@new_parent_group.id)
     end
 
     def valid_policies?

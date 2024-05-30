@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Define custom Git attributes for your GitLab project to set options for file handling, display, locking, and storage."
 ---
 
 # Git attributes
@@ -72,11 +71,8 @@ DETAILS:
 GitLab self-managed instance administrators can define [custom merge drivers](https://git-scm.com/docs/gitattributes#_defining_a_custom_merge_driver)
 in a GitLab configuration file, then use the custom merge drivers in a Git `.gitattributes` file. Custom merge drivers are not supported on GitLab.com.
 
-Custom merge drivers are a Git feature that gives you advanced control over conflict
-resolution.
-A custom merge driver is invoked only in the case of a non-trivial
-[merge conflict](merge_requests/conflicts.md), so it is not a reliable way
-of preventing some files from being merged.
+You might configure a custom merge driver, for example, if there are certain
+files that should be ignored during a merge such as build files and configuration files.
 
 ### Configure a custom merge driver
 

@@ -35,8 +35,7 @@ module Gitlab
                 location: masked_location,
                 blob: masked_blob,
                 raw: nil,
-                extra: {},
-                component: component_attrs
+                extra: {}
               )
             end
 
@@ -95,16 +94,6 @@ module Gitlab
               component_result.payload
             end
             strong_memoize_attr :component_payload
-
-            def component_attrs
-              return {} unless component_payload
-
-              {
-                project: component_payload.fetch(:project),
-                sha: component_payload.fetch(:sha),
-                name: component_payload.fetch(:name)
-              }
-            end
           end
         end
       end

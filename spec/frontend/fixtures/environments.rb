@@ -34,8 +34,7 @@ RSpec.describe 'Environments (JavaScript fixtures)', feature_category: :environm
           {
             projectFullPath: project.full_path,
             environmentName: environment.name,
-            pageSize: 10,
-            deployment_details_enabled: true
+            pageSize: 10
           }
         )
         expect_graphql_errors_to_be_empty
@@ -69,8 +68,7 @@ RSpec.describe 'Environments (JavaScript fixtures)', feature_category: :environm
           {
             projectFullPath: project.full_path,
             environmentName: environment.name,
-            pageSize: 10,
-            deployment_details_enabled: true
+            pageSize: 10
           }
         )
         expect_graphql_errors_to_be_empty

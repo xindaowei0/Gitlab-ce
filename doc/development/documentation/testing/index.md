@@ -13,12 +13,11 @@ those used for code.
 
 Merge requests containing changes to Markdown (`.md`) files run these CI/CD jobs:
 
-- `docs-lint markdown`: Runs several types of tests, including:
-  - Documentation content: [Vale](vale.md)
-  - Markdown structure: [markdownlint](markdownlint.md)
-  - Miscellaneous tests: [`lint-docs.sh`](#tests-in-lint-docsh), including
-    [`mermaidlint`](#mermaid-chart-linting) for invalid Mermaid charts
+- `docs-lint markdown`: Tests the documentation content with [Vale](vale.md),
+  the Markdown structure with [markdownlint](markdownlint.md), and other tests
+  [in `lint-docs.sh`](#tests-in-lint-docsh).
 - `docs-lint links`: Checks the validity of internal links in the documentation suite.
+- `mermaidlint`: Checks for invalid Mermaid charts in the documentation.
 - `ui-docs-links lint`: Checks the validity of links from UI elements, such as files in `app/views` files.
 
 ## Tests in `lint-doc.sh`
@@ -37,20 +36,6 @@ The `docs-lint markdown` job fails if any of these `lint-doc.sh` tests fail:
 - Use `index.md` instead of `README.md`.
 - Directories and filenames must use underscores instead of dashes.
 - Directories and filenames must be in lower case.
-- Mermaid charts must render without errors.
-
-### Mermaid chart linting
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144328) in GitLab 16.10.
-
-[Mermaid](https://mermaid.js.org/) builds charts and diagrams from code.
-
-The script (`scripts/lint/check_mermaid.mjs`) runs during `lint-doc.sh` checks on
-all merge requests that contain changes to Markdown files. The script returns an
-error if any Markdown files return a Mermaid syntax error.
-
-To help debug your Mermaid charts, use the
-[Mermaid Live Editor](https://mermaid-js.github.io/mermaid-live-editor/edit).
 
 ## Tests in `docs-lint links`
 
@@ -81,6 +66,19 @@ For example, failures in the `internal_anchors` test follow this format:
 
 Check for multiple instances of the same broken link on each page reporting an error.
 Even if a specific broken link appears multiple times on a page, the test reports it only once.
+
+## Tests in `mermaidlint`
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144328) in GitLab 16.10.
+
+[Mermaid](https://mermaid.js.org/) builds charts and diagrams from code.
+
+The `mermaidlint` job runs on merge requests that contain changes to Markdown files.
+The script (`scripts/lint/check_mermaid.mjs`) returns an error if any Markdown
+files return a Mermaid syntax error.
+
+To help debug your Mermaid charts, use the
+[Mermaid Live Editor](https://mermaid-js.github.io/mermaid-live-editor/edit).
 
 ## Tests in `ui-docs-links lint`
 
@@ -242,7 +240,7 @@ To update the linting images:
 1. Open merge requests to update each of these configuration files to point to the new image.
    In each merge request, include a small doc update to trigger the job that uses the image.
    - <https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/docs.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85177))
-   - <https://gitlab.com/gitlab-org/gitlab-runner/-/blob/main/.gitlab/ci/docs.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3408))
+   - <https://gitlab.com/gitlab-org/gitlab-runner/-/blob/main/.gitlab/ci/test.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3408))
    - <https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/master/gitlab-ci-config/gitlab-com.yml> ([Example MR](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/6037))
    - <https://gitlab.com/gitlab-org/charts/gitlab/-/blob/master/.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/charts/gitlab/-/merge_requests/2511))
    - <https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/blob/master/.gitlab-ci.yml> ([Example MR](https://gitlab.com/gitlab-org/cloud-native/gitlab-operator/-/merge_requests/462))
@@ -279,10 +277,10 @@ Some, but not all, linting can be disabled on documentation files:
 
 ## Tool versions used in CI/CD pipelines
 
-You should use linter versions that are the same as those used in our CI/CD pipelines for maximum compatibility
+It's preferable to use linter versions that are the same as those used in our CI/CD pipelines for maximum compatibility
 with the linting rules we use.
 
-To match the versions of `markdownlint-cli2` and `vale` used in the GitLab projects, refer to:
+To match the versions of `markdownlint-cli` (or `markdownlint-cli2`) and `vale` used in the GitLab projects, refer to:
 
 - For projects managed with `asdf`, the `.tool-versions` file in the project. For example, the
   [`.tool-versions` file in the `gitlab` project](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.tool-versions).
@@ -293,7 +291,9 @@ Versions set in these two locations should be the same.
 
 | Tool                | Version  | Command                                   | Additional information |
 |---------------------|----------|-------------------------------------------|------------------------|
+| `markdownlint-cli`  | Latest   | `yarn global add markdownlint-cli`        | None.                  |
 | `markdownlint-cli2` | Latest   | `yarn global add markdownlint-cli2`       | None.                  |
+| `markdownlint-cli`  | Specific | `yarn global add markdownlint-cli@0.35.0` | The `@` indicates a specific version, and this example updates the tool to version `0.35.0`. |
 | `markdownlint-cli2` | Specific | `yarn global add markdownlint-cli2@0.8.1` | The `@` indicates a specific version, and this example updates the tool to version `0.8.1`. |
 | Vale (using `asdf`) | Specific | `asdf install`                            | Installs the version of Vale set in `.tool-versions` file in a project. |
 | Vale (other)        | Specific | Not applicable.                           | Binaries can be [directly downloaded](https://github.com/errata-ai/vale/releases). |

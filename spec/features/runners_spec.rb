@@ -10,11 +10,7 @@ RSpec.describe 'Runners', feature_category: :fleet_visibility do
   end
 
   context 'with user as project maintainer' do
-    let_it_be(:project) do
-      create(:project, :allow_runner_registration_token).tap do |project|
-        project.add_maintainer(user)
-      end
-    end
+    let_it_be(:project) { create(:project).tap { |project| project.add_maintainer(user) } }
 
     context 'when user views runners page', :js do
       before do
@@ -54,10 +50,6 @@ RSpec.describe 'Runners', feature_category: :fleet_visibility do
     context 'when a project_type runner is activated on the project' do
       let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project]) }
 
-      let_it_be(:project_runner_manager) do
-        create(:ci_runner_machine, runner: project_runner, platform: 'darwin')
-      end
-
       it 'user sees the project runner' do
         visit project_runners_path(project)
 
@@ -67,7 +59,7 @@ RSpec.describe 'Runners', feature_category: :fleet_visibility do
 
         click_on project_runner.short_sha
 
-        expect(page).to have_content(project_runner_manager.platform)
+        expect(page).to have_content(project_runner.platform)
       end
 
       it 'user can pause and resume the project runner' do

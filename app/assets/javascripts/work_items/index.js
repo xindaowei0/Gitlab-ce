@@ -1,11 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { DESIGN_MARK_APP_START, DESIGN_MEASURE_BEFORE_APP } from '~/performance/constants';
-import { performanceMarkAndMeasure } from '~/performance/utils';
 import { WORKSPACE_GROUP } from '~/issues/constants';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
-import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import App from './components/app.vue';
@@ -20,9 +15,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     return undefined;
   }
 
-  addShortcutsExtension(ShortcutsNavigation);
-  addShortcutsExtension(ShortcutsWorkItems);
-
   const {
     fullPath,
     hasIssueWeightsFeature,
@@ -33,9 +25,8 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     hasIterationsFeature,
     hasOkrsFeature,
     hasIssuableHealthStatusFeature,
-    newCommentTemplatePaths,
+    newCommentTemplatePath,
     reportAbusePath,
-    defaultBranch,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -43,7 +34,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
   return new Vue({
     el,
     name: 'WorkItemsRoot',
-    router: createRouter({ fullPath, workItemType, workspaceType, defaultBranch }),
+    router: createRouter({ fullPath, workItemType, workspaceType }),
     apolloProvider,
     provide: {
       fullPath,
@@ -55,18 +46,8 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
-      newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
+      newCommentTemplatePath,
       reportAbusePath,
-    },
-    mounted() {
-      performanceMarkAndMeasure({
-        mark: DESIGN_MARK_APP_START,
-        measures: [
-          {
-            name: DESIGN_MEASURE_BEFORE_APP,
-          },
-        ],
-      });
     },
     render(createElement) {
       return createElement(App, {

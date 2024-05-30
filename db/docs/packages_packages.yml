@@ -1,12 +1,9 @@
 ---
 table_name: packages_packages
 classes:
-- Packages::Conan::Package
-- Packages::Debian::Package
 - Packages::Go::Package
 - Packages::MlModel::Package
 - Packages::Package
-- Packages::Rpm::Package
 - Packages::Rubygems::Package
 feature_categories:
 - package_registry

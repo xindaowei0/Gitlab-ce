@@ -7,7 +7,7 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
   let(:current_user) { user }
   let(:group_params) { { path: 'group_path', visibility_level: Gitlab::VisibilityLevel::PUBLIC }.merge(extra_params) }
   let(:extra_params) { {} }
-  let(:created_group) { response[:group] }
+  let(:created_group) { response }
 
   subject(:response) { described_class.new(current_user, group_params).execute }
 
@@ -20,15 +20,14 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
   shared_examples 'creating a group' do
     specify do
       expect { response }.to change { Group.count }
-      expect(response).to be_success
-      expect(created_group.namespace_details.creator).to eq(current_user)
+      expect(created_group).to be_persisted
     end
   end
 
   shared_examples 'does not create a group' do
     specify do
       expect { response }.not_to change { Group.count }
-      expect(response).to be_error
+      expect(created_group).not_to be_persisted
     end
   end
 
@@ -128,24 +127,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
       context 'with before_commit callback' do
         it_behaves_like 'has sync-ed traversal_ids'
       end
-
-      describe 'handling of allow_runner_registration_token default' do
-        context 'when on self-managed' do
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
-
-        context 'when instance is dedicated' do
-          before do
-            Gitlab::CurrentSettings.update!(gitlab_dedicated_instance: true)
-          end
-
-          it 'does not disallow runner registration token' do
-            expect(created_group.allow_runner_registration_token?).to eq true
-          end
-        end
-      end
     end
 
     context 'when user can not create a group' do
@@ -221,6 +202,8 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     end
 
     context 'when organization is not set by params', :with_current_organization do
+      let_it_be(:default_organization) { create(:organization, :default) }
+
       context 'and the parent of the group has an organization' do
         let_it_be(:parent_group) { create(:group, organization: other_organization) }
 
@@ -230,14 +213,11 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
           expect(created_group.organization).to eq(other_organization)
         end
       end
-    end
 
-    context 'when organization_id is set to nil' do
-      let_it_be(:default_organization) { create(:organization, :default) }
-      let(:extra_params) { { organization_id: nil } }
-
-      it 'creates group in default organization' do
-        expect(created_group.organization).to eq(default_organization)
+      context 'and has no parent group' do
+        it 'creates group with the current organization' do
+          expect(created_group.organization).to eq(current_organization)
+        end
       end
     end
 

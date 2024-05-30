@@ -68,7 +68,7 @@ DETAILS:
 > - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/issues/424866) in GitLab 16.8. Feature flag `clickhouse_ci_analytics` removed.
 > - [Feature flags removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/145665/diffs) in GitLab 16.10.
 
-This feature is an [experiment](../../policy/experiment-beta-support.md).
+This feature is an [Experiment](../../policy/experiment-beta-support.md).
 To test it, we have launched an early adopters program.
 To join the list of users testing this feature, see
 [epic 11180](https://gitlab.com/groups/gitlab-org/-/epics/11180).
@@ -84,7 +84,7 @@ To help us improve the Runner Fleet Dashboard, you can provide feedback in
 [issue 421737](https://gitlab.com/gitlab-org/gitlab/-/issues/421737).
 In particular:
 
-- How easy or difficult it was to set up GitLab to make the dashboard work.
+- How easy or difficult it was to setup GitLab to make the dashboard work.
 - How useful you found the dashboard.
 - What other information you would like to see on that dashboard.
 - Any other related thoughts and ideas.

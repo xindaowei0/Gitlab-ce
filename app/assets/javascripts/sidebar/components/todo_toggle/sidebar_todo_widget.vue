@@ -195,11 +195,14 @@ export default {
       :issuable-id="issuableId"
       :is-todo="hasTodo"
       :disabled="isLoading"
-      :is-icon-button="true"
-      class="hide-collapsed"
+      class="hide-collapsed btn-icon"
       @click.stop.prevent="toggleTodo"
     >
-      <gl-icon :class="{ 'todo-undone gl-fill-blue-500': hasTodo }" :name="collapsedButtonIcon" />
+      <gl-icon
+        v-if="isNotificationsTodosButtons"
+        :class="{ 'todo-undone gl-fill-blue-500': hasTodo }"
+        :name="collapsedButtonIcon"
+      />
     </todo-button>
     <todo-button
       v-else
@@ -217,7 +220,7 @@ export default {
       :title="tootltipTitle"
       category="tertiary"
       type="reset"
-      class="sidebar-collapsed-icon sidebar-collapsed-container gl-rounded-0! !gl-shadow-none"
+      class="sidebar-collapsed-icon sidebar-collapsed-container gl-rounded-0! gl-shadow-none!"
       @click.stop.prevent="toggleTodo"
     >
       <gl-icon :class="{ 'todo-undone': hasTodo }" :name="collapsedButtonIcon" />

@@ -8,9 +8,13 @@ product_group: source_code
 value_type: number
 status: active
 time_frame: all
-data_source: internal_events
+data_source: redis
+instrumentation_class: RedisMetric
+options:
+  prefix: note
+  event: create_commit
 events:
-- name: create_commit_note
+  - name: commit_note_created
 distribution:
 - ce
 - ee

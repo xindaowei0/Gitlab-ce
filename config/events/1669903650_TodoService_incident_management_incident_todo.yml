@@ -12,7 +12,7 @@ identifiers:
 description: "Count of unique users adding incidents to the TODO list. Event migrated from Service Ping metric"
 product_section: ops
 product_stage: monitor
-product_group: respond
+product_group: monitor
 milestone: "15.7"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105223
 distributions:

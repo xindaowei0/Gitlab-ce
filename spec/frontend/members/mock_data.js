@@ -1,5 +1,5 @@
 import {
-  MEMBERS_TAB_TYPES,
+  MEMBER_TYPES,
   MEMBER_STATE_CREATED,
   MEMBER_MODEL_TYPE_GROUP_MEMBER,
 } from '~/members/constants';
@@ -52,27 +52,7 @@ export const member = {
     'Minimal access': 5,
   },
   customRoles: [],
-};
-
-export const memberWithCustomRole = {
-  ...member,
-  ...{
-    accessLevel: {
-      ...member.accessLevel,
-      memberRoleId: 1,
-      description: 'Custom role description',
-    },
-    customRoles: [
-      {
-        memberRoleId: 1,
-        baseAccessLevel: 50,
-        permissions: [
-          { name: 'Permission 0', description: 'Permission description 0' },
-          { name: 'Permission 1', description: 'Permission description 1' },
-        ],
-      },
-    ],
-  },
+  customPermissions: [],
 };
 
 export const group = {
@@ -134,6 +114,8 @@ export const accessRequest = {
 
 export const members = [member];
 
+export const membersJsonString = JSON.stringify(members);
+
 export const directMember = { ...member, isDirectMember: true };
 export const inheritedMember = { ...member, isDirectMember: false };
 
@@ -156,7 +138,7 @@ export const pagination = {
 };
 
 export const dataAttribute = JSON.stringify({
-  [MEMBERS_TAB_TYPES.user]: {
+  [MEMBER_TYPES.user]: {
     members,
     pagination: paginationData,
     member_path: '/groups/foo-bar/-/group_members/:id',

@@ -55,7 +55,7 @@ module API
 
           builds = user_project.builds.order(id: :desc)
           builds = filter_builds(builds, params[:scope])
-          builds = builds.eager_load_for_api
+          builds = builds.preload(:user, :job_artifacts_archive, :job_artifacts, :runner, :tags, pipeline: :project)
 
           present paginate_with_strategies(builds, user_project, paginator_params: { without_count: true }), with: Entities::Ci::Job
         end
@@ -132,7 +132,7 @@ module API
           present build, with: Entities::Ci::Job
         end
 
-        desc 'Retry a specific job of a project' do
+        desc 'Retry a specific build of a project' do
           success code: 201, model: Entities::Ci::Job
           failure [
             { code: 401, message: 'Unauthorized' },
@@ -141,16 +141,15 @@ module API
           ]
         end
         params do
-          requires :job_id, type: Integer, desc: 'The ID of a job', documentation: { example: 88 }
+          requires :job_id, type: Integer, desc: 'The ID of a build', documentation: { example: 88 }
         end
-        # This endpoint can be used for retrying both builds and bridges.
         post ':id/jobs/:job_id/retry', urgency: :low, feature_category: :continuous_integration do
           authorize_update_builds!
 
-          job = find_job!(params[:job_id])
-          authorize!(:update_build, job)
+          build = find_build!(params[:job_id])
+          authorize!(:update_build, build)
 
-          response = ::Ci::RetryJobService.new(@project, current_user).execute(job)
+          response = ::Ci::RetryJobService.new(@project, current_user).execute(build)
 
           if response.success?
             present response[:job], with: Entities::Ci::Job

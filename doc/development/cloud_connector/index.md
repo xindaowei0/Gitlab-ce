@@ -33,22 +33,14 @@ To connect a feature in an existing backend service to Cloud Connector:
 
 #### GitLab Rails
 
-1. Call `CloudConnector::AvailableServices.find_by_name(:feature_name).access_token(user_or_namespace)`
-and include this token in the `Authorization` HTTP header field.
-
-On GitLab.com, it will self-issue a token with scopes that depend on the provided resource:
-
-- For a user: scopes will be based on the user's seat assignment
-- For a namespace: scopes will be based on purchased add-ons for this namespace
-- If a feature is a `free_access?` (no addon purchase is required): the token will include all available scopes for that feature
-
-On self-managed, it will always return `::CloudConnector::ServiceAccessToken` instance token.
-
+1. Call `CloudConnector::AccessService.new.access_token(scopes: [...])` with the list of scopes your feature requires and include
+this token in the `Authorization` HTTP header field.
+Note that this can return `nil` if there is no valid token available. If there is no token, the call to Cloud Connector will
+not pass authorization, so it is recommended to return early.
 The backend service must validate this token and any scopes it carries when receiving the request.
 If you need to embed additional claims in the token specific to your use case, you can pass these
 in the `extra_claims` argument. **Scopes and other claims passed here will only be included in self-issued tokens on GitLab.com.**
 Refer to [CustomersDot](#customersdot) to see how custom claims are handled for self-managed instances.
-
 1. Ensure your request sends the required headers to the [backend service](#backend-service).
 
    These headers are:
@@ -56,13 +48,12 @@ Refer to [CustomersDot](#customersdot) to see how custom claims are handled for 
    - `X-Gitlab-Instance-Id`: A globally unique instance ID string.
    - `X-Gitlab-Global-User-Id`: A globally unique anonymous user ID string.
    - `X-Gitlab-Realm`: One of `saas`, `self-managed`.
-   - `X-Gitlab-Version`: Version of the GitLab instance.
    - `Authorization`: Contains the Base64-encoded JWT as a `Bearer` token obtained from the `access_token` method in step 1.
 
    Some of these headers can be injected by merging the result of the `API::Helpers::CloudConnector#cloud_connector_headers`
    method to your payload.
 
-The following example is for a request to the feature called `:new_feature`.
+The following example is for a request that includes the `new_feature_scope` scope.
 Here we assume your backend service is called `foo` and is already reachable at `https://cloud.gitlab.com/foo`.
 We also assume that the backend service exposes the feature using a `/new_feature_endpoint` endpoint.
 This allows clients to access the feature at `https://cloud.gitlab.com/foo/new_feature_endpoint`.
@@ -70,19 +61,8 @@ This allows clients to access the feature at `https://cloud.gitlab.com/foo/new_f
 ```ruby
 include API::Helpers::CloudConnector
 
-new_feature = ::CloudConnector::AvailableServices.find_by_name(:new_feature)
-
-# (Optional) Handle the free access case separately, if needed
-if new_feature.free_access?
-  # ...
-  return
-end
-
-# Check if the feature is available for the given user based on seat assignment, add-on purchases
-return unauthorized! unless new_feature.allowed_for?(current_user)
-
-# Obtain a token
-token = new_feature.access_token(current_user)
+token = ::CloudConnector::AccessService.new.access_token(scopes: [:new_feature_scope])
+return unauthorized! if token.nil?
 
 Gitlab::HTTP.post(
   "https://cloud.gitlab.com/foo/new_feature_endpoint",
@@ -91,11 +71,6 @@ Gitlab::HTTP.post(
     }.merge(cloud_connector_headers(current_user))
 )
 ```
-
-NOTE:
-Any arguments you pass to `access_token`  that configure the token returned (`user` or `namespace`, `extra_claims`) only take hold for
-tokens issued on GitLab.com. For self-managed GitLab instances the token is read as-is from
-the database and never modified.
 
 #### CustomersDot
 
@@ -111,7 +86,6 @@ To add a new feature bound to a scope:
     token as a scope.
 
     <!-- markdownlint-disable proper-names -->
-    `backend` is the targeted backend service and will become the token audience.
 
     `service_start_time` is the cut-off date after which payment for this feature is required.
 
@@ -130,8 +104,8 @@ To add a new feature bound to a scope:
       services:
         new_feature_scope:
           service_start_time: 2024-02-15 00:00:00 UTC
-          min_gitlab_version: '16.8'
-          bundled_with: 'duo_pro'
+            min_gitlab_version: '16.8'
+            bundled_with: 'duo_pro'
     ```
 
 1. **Optional:** If the backend service the token is used for requires additional claims to be embedded in the
@@ -281,4 +255,4 @@ and assign it to the Cloud Connector group.
 
 ## Testing
 
-An example for how to set up an end-to-end integration with the AI gateway as the backend service can be found [here](../ai_features/index.md#set-up).
+An example for how to set up an end-to-end integration with the AI gateway as the backend service can be found [here](../ai_features/index.md#setup).

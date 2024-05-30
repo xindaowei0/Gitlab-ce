@@ -1,50 +1,28 @@
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 import { GlEmptyState, GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
-import organizationGroupsGraphQlResponse from 'test_fixtures/graphql/organizations/groups.query.graphql.json';
 import GroupsView from '~/organizations/shared/components/groups_view.vue';
 import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
-import {
-  renderDeleteSuccessToast,
-  deleteParams,
-  formatGroups,
-} from 'ee_else_ce/organizations/shared/utils';
-import { deleteGroup } from 'ee_else_ce/api/groups_api';
+import { formatGroups } from '~/organizations/shared/utils';
 import groupsQuery from '~/organizations/shared/graphql/queries/groups.query.graphql';
 import GroupsList from '~/vue_shared/components/groups_list/groups_list.vue';
-import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import { createAlert } from '~/alert';
 import { DEFAULT_PER_PAGE } from '~/api';
+import { deleteGroup } from '~/api/groups_api';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
-  pageInfoMultiplePages,
+  organizationGroups as nodes,
+  pageInfo,
   pageInfoEmpty,
   pageInfoOnePage,
-} from 'jest/organizations/mock_data';
+} from '~/organizations/mock_data';
 
-const {
-  data: {
-    organization: {
-      groups: { nodes },
-    },
-  },
-} = organizationGroupsGraphQlResponse;
-
-const MOCK_DELETE_PARAMS = {
-  testParam: true,
-};
-
-jest.mock('ee_else_ce/organizations/shared/utils', () => ({
-  ...jest.requireActual('ee_else_ce/organizations/shared/utils'),
-  renderDeleteSuccessToast: jest.fn(),
-  deleteParams: jest.fn(() => MOCK_DELETE_PARAMS),
-}));
 jest.mock('~/alert');
-jest.mock('ee_else_ce/api/groups_api');
+jest.mock('~/api/groups_api');
 
 Vue.use(VueApollo);
 
@@ -67,7 +45,7 @@ describe('GroupsView', () => {
 
   const groups = {
     nodes,
-    pageInfo: pageInfoMultiplePages,
+    pageInfo,
   };
 
   const successHandler = jest.fn().mockResolvedValue({
@@ -177,11 +155,10 @@ describe('GroupsView', () => {
       it('renders `GroupsList` component and passes correct props', async () => {
         await waitForPromises();
 
-        expect(findGroupsList().props()).toMatchObject({
+        expect(wrapper.findComponent(GroupsList).props()).toMatchObject({
           groups: formatGroups(nodes),
           showGroupIcon: true,
           listItemClass: defaultPropsData.listItemClass,
-          timestampType: TIMESTAMP_TYPE_CREATED_AT,
         });
       });
     });
@@ -211,9 +188,24 @@ describe('GroupsView', () => {
 
     describe('when there is a next page of groups', () => {
       const mockEndCursor = 'mockEndCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            groups: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: true,
+                hasPreviousPage: false,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -242,7 +234,7 @@ describe('GroupsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: mockEndCursor,
             before: null,
             first: DEFAULT_PER_PAGE,
@@ -257,9 +249,24 @@ describe('GroupsView', () => {
 
     describe('when there is a previous page of groups', () => {
       const mockStartCursor = 'mockStartCursor';
+      const handler = jest.fn().mockResolvedValue({
+        data: {
+          organization: {
+            id: defaultProvide.organizationGid,
+            groups: {
+              nodes,
+              pageInfo: {
+                ...pageInfo,
+                hasNextPage: false,
+                hasPreviousPage: true,
+              },
+            },
+          },
+        },
+      });
 
       beforeEach(async () => {
-        createComponent();
+        createComponent({ handler });
         await waitForPromises();
       });
 
@@ -290,7 +297,7 @@ describe('GroupsView', () => {
         });
 
         it('calls query with correct variables', () => {
-          expect(successHandler).toHaveBeenCalledWith({
+          expect(handler).toHaveBeenCalledWith({
             after: null,
             before: mockStartCursor,
             first: null,
@@ -337,8 +344,7 @@ describe('GroupsView', () => {
       it('calls deleteGroup, properly sets loading state, and refetches list when promise resolves', async () => {
         findGroupsList().vm.$emit('delete', MOCK_GROUP);
 
-        expect(deleteParams).toHaveBeenCalledWith(MOCK_GROUP);
-        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id, MOCK_DELETE_PARAMS);
+        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id);
         expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
           true,
         );
@@ -350,13 +356,6 @@ describe('GroupsView', () => {
         );
         // Refetches list
         expect(successHandler).toHaveBeenCalledTimes(2);
-      });
-
-      it('does call renderDeleteSuccessToast', async () => {
-        findGroupsList().vm.$emit('delete', MOCK_GROUP);
-        await waitForPromises();
-
-        expect(renderDeleteSuccessToast).toHaveBeenCalledWith(MOCK_GROUP, 'Group');
       });
 
       it('does not call createAlert', async () => {
@@ -381,8 +380,7 @@ describe('GroupsView', () => {
       it('calls deleteGroup, properly sets loading state, and shows error alert', async () => {
         findGroupsList().vm.$emit('delete', MOCK_GROUP);
 
-        expect(deleteParams).toHaveBeenCalledWith(MOCK_GROUP);
-        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id, MOCK_DELETE_PARAMS);
+        expect(deleteGroup).toHaveBeenCalledWith(MOCK_GROUP.id);
         expect(findGroupsListByGroupId(MOCK_GROUP.id).actionLoadingStates[ACTION_DELETE]).toBe(
           true,
         );
@@ -400,13 +398,6 @@ describe('GroupsView', () => {
           error,
           captureError: true,
         });
-      });
-
-      it('does not call renderDeleteSuccessToast', async () => {
-        findGroupsList().vm.$emit('delete', MOCK_GROUP);
-        await waitForPromises();
-
-        expect(renderDeleteSuccessToast).not.toHaveBeenCalled();
       });
     });
   });

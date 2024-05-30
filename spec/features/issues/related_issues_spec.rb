@@ -7,7 +7,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
   let_it_be(:project) { create(:project_empty_repo, :public) }
   let_it_be(:project_b) { create(:project_empty_repo, :public) }
-  let_it_be(:project_unauthorized) { create(:project_empty_repo) }
+  let_it_be(:project_unauthorized) { create(:project_empty_repo, :public) }
   let_it_be(:internal_project) { create(:project_empty_repo, :internal) }
   let_it_be(:private_project) { create(:project_empty_repo, :private) }
   let_it_be(:public_project) { create(:project_empty_repo, :public) }
@@ -90,7 +90,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
         visit project_issue_path(internal_project, internal_issue)
 
         expect(page).to have_css('.related-issues-block')
-        expect(page).to have_button 'Add a related issue'
+        expect(page).not_to have_button 'Add a related issue'
       end
 
       it 'shows widget when private project' do
@@ -99,11 +99,44 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
         visit project_issue_path(private_project, private_issue)
 
         expect(page).to have_css('.related-issues-block')
-        expect(page).to have_button 'Add a related issue'
+        expect(page).not_to have_button 'Add a related issue'
       end
 
       it 'shows widget when public project' do
         public_project.add_guest(user)
+
+        visit project_issue_path(public_project, public_issue)
+
+        expect(page).to have_css('.related-issues-block')
+        expect(page).not_to have_button 'Add a related issue'
+      end
+    end
+
+    context 'when logged in and a reporter' do
+      before do
+        sign_in(user)
+      end
+
+      it 'shows widget when internal project' do
+        internal_project.add_reporter(user)
+
+        visit project_issue_path(internal_project, internal_issue)
+
+        expect(page).to have_css('.related-issues-block')
+        expect(page).to have_button 'Add a related issue'
+      end
+
+      it 'shows widget when private project' do
+        private_project.add_reporter(user)
+
+        visit project_issue_path(private_project, private_issue)
+
+        expect(page).to have_css('.related-issues-block')
+        expect(page).to have_button 'Add a related issue'
+      end
+
+      it 'shows widget when public project' do
+        public_project.add_reporter(user)
 
         visit project_issue_path(public_project, public_issue)
 
@@ -113,7 +146,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'shows widget on their own public issue' do
         issue = create :issue, project: public_project, author: user
-        public_project.add_guest(user)
+        public_project.add_reporter(user)
 
         visit project_issue_path(public_project, issue)
 
@@ -180,7 +213,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'add related issue' do
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: "#{issue_b.to_reference(project)} "
+        fill_in 'Paste issue link', with: "#{issue_b.to_reference(project)} "
         page.within('.linked-issues-card-body') do
           click_button 'Add'
         end
@@ -199,7 +232,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'add cross-project related issue' do
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: "#{issue_project_b_a.to_reference(project)} "
+        fill_in 'Paste issue link', with: "#{issue_project_b_a.to_reference(project)} "
         page.within('.linked-issues-card-body') do
           click_button 'Add'
         end
@@ -215,8 +248,8 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'pressing enter should submit the form' do
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: "#{issue_project_b_a.to_reference(project)} "
-        find_field('Enter issue URL').native.send_key(:enter)
+        fill_in 'Paste issue link', with: "#{issue_project_b_a.to_reference(project)} "
+        find_field('Paste issue link').native.send_key(:enter)
 
         wait_for_requests
 
@@ -229,7 +262,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'disallows duplicate entries' do
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: 'duplicate duplicate duplicate'
+        fill_in 'Paste issue link', with: 'duplicate duplicate duplicate'
 
         items = all('.issue-token')
         expect(items.count).to eq(1)
@@ -242,7 +275,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
       it 'allows us to remove pending issues' do
         # Tests against https://gitlab.com/gitlab-org/gitlab/issues/11625
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: 'issue1 issue2 issue3 '
+        fill_in 'Paste issue link', with: 'issue1 issue2 issue3 '
 
         items = all('.issue-token')
         expect(items.count).to eq(3)
@@ -311,7 +344,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'add related issue' do
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: "##{issue_d.iid} "
+        fill_in 'Paste issue link', with: "##{issue_d.iid} "
         page.within('.linked-issues-card-body') do
           click_button 'Add'
         end
@@ -329,7 +362,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'add invalid related issue' do
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: '#9999999 '
+        fill_in 'Paste issue link', with: '#9999999 '
         page.within('.linked-issues-card-body') do
           click_button 'Add'
         end
@@ -346,7 +379,7 @@ RSpec.describe 'Related issues', :js, feature_category: :team_planning do
 
       it 'add unauthorized related issue' do
         click_button 'Add a related issue'
-        fill_in 'Enter issue URL', with: "#{issue_project_unauthorized_a.to_reference(project)} "
+        fill_in 'Paste issue link', with: "#{issue_project_unauthorized_a.to_reference(project)} "
         page.within('.linked-issues-card-body') do
           click_button 'Add'
         end

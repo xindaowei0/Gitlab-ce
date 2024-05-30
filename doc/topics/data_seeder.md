@@ -2,88 +2,87 @@
 stage: Manage
 group: Foundations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Data Seeder test data harness created by the Test Data Working Group https://handbook.gitlab.com/handbook/company/working-groups/demo-test-data/
+description: Data Seeder test data harness created by the Test Data Working Group https://about.gitlab.com/company/team/structure/working-groups/demo-test-data/
 ---
 
 # GitLab Data Seeder
 
 GitLab Data Seeder (GDS) is a test data seeding harness, that can seed test data into a user or group namespace.
 
-The Data Seeder uses FactoryBot in the backend which makes maintenance straightforward and future-proof. When a Model changes,
+The Data Seeder uses FactoryBot in the backend which makes maintenance straightforward. When a Model changes,
 FactoryBot already reflects the change.
 
 ## Docker Setup
 
-### With GDK
+### Prerequisites
 
-1. Start a containerized GitLab instance using local files
+- Docker installation
 
-    ```shell
-    docker run \
-      -d \
-      -p 8080:80 \
-      --name gitlab \
-      -v ./scripts/data_seeder:/opt/gitlab/embedded/service/gitlab-rails/scripts/data_seeder \
-      -v ./ee/db/seeds/data_seeder:/opt/gitlab/embedded/service/gitlab-rails/ee/db/seeds/data_seeder \
-      -v ./ee/lib/tasks/gitlab/seed:/opt/gitlab/embedded/service/gitlab-rails/ee/lib/tasks/gitlab/seed \
-      -v ./spec:/opt/gitlab/embedded/service/gitlab-rails/spec \
-      -v ./ee/spec:/opt/gitlab/embedded/service/gitlab-rails/ee/spec \
-      gitlab/gitlab-ee:16.9.8-ee.0
-    ```
+### Steps
 
-1. Globalize test gems
+#### Run a GitLab container
 
-    ```shell
-    docker exec gitlab bash -c "cd /opt/gitlab/embedded/service/gitlab-rails; ruby scripts/data_seeder/globalize_gems.rb; bundle install"
-    ```
+Run and wait for the container to start. The container has started completely when you see the login page at `http://localhost:8080`.
 
-1. Seed the data
+##### With GDK
 
-    ```shell
-    docker exec -it gitlab gitlab-rake "ee:gitlab:seed:data_seeder[beautiful_data.rb]"
-    ```
+```shell
+$ docker run \
+    -d \
+    -v ./scripts/data_seeder:/opt/gitlab/embedded/service/gitlab-rails/scripts/data_seeder \
+    -v ./ee/db/seeds/data_seeder:/opt/gitlab/embedded/service/gitlab-rails/ee/db/seeds/data_seeder \
+    -v ./ee/lib/tasks/gitlab/seed:/opt/gitlab/embedded/service/gitlab-rails/ee/lib/tasks/gitlab/seed \
+    --name gitlab \
+    gitlab/gitlab-ee:16.7.0-ee.0
+```
 
-### Without GDK
+##### Without GDK
 
-1. Start a containerized GitLab instance
-
-    ```shell
-    docker run \
-      -p 8080:80 \
-      --name gitlab \
-      -d \
-      gitlab/gitlab-ee:16.9.8-ee.0
-    ```
-
-1. Import the test resources
-
-    ```ruby
-    docker exec gitlab bash -c "wget -O - https://gitlab.com/gitlab-org/gitlab/-/raw/master/scripts/data_seeder/test_resources.sh | bash"
-    ```
-
-    ```ruby
-    # OR check out a specific branch, commit, or tag
-    docker exec gitlab bash -c "wget -O - https://gitlab.com/gitlab-org/gitlab/-/raw/master/scripts/data_seeder/test_resources.sh | REF=v16.7.0-ee bash"
-    ```
+```shell
+$ docker run \
+    --name gitlab \
+    -d \
+    gitlab/gitlab-ee:16.7.0-ee.0
+```
 
 ### Get the root password
 
-To fetch the password for the GitLab instance that was created, execute the following command and use the password given by the output:
+If you need to fetch the password for the GitLab instance that was spun up, execute the following command and use the password given by the output:
 
 ```shell
-docker exec gitlab cat /etc/gitlab/initial_root_password
+$ docker exec gitlab cat /etc/gitlab/initial_root_password
+5iveL!fe
 ```
 
 _If you receive `cat: /etc/gitlab/initialize_root_password: No such file or directory`, please wait for a bit for GitLab to boot and try again._
 
 You can then sign in to `http://localhost:8080/users/sign_in` using the credentials: `root / <Password taken from initial_root_password>`
 
+### Import the test resources
+
+Because Seeding uses GitLab test resources and given that the GitLab Docker container is meant to be slim, the container does not ship with test resources by default.
+
+By default, the default GitLab branch `master` is checked out. This means that whatever is "latest" will be checked out. To change this, you can override this ref using the `REF` environment variable.
+
+Execute the following command to provide test resources (namely, FactoryBot Factories) for the Seeder to use.
+
+```ruby
+$ docker exec gitlab bash -c "wget -O - https://gitlab.com/gitlab-org/gitlab/-/raw/master/scripts/data_seeder/test_resources.sh | bash"
+# OR check out a specific ref
+$ docker exec gitlab bash -c "wget -O - https://gitlab.com/gitlab-org/gitlab/-/raw/master/scripts/data_seeder/test_resources.sh | REF=v16.7.0-ee bash"
+```
+
 ### Seed the data
 
 **IMPORTANT**: This step should not be executed until the container has started completely and you are able to see the login page at `http://localhost:8080`.
 
 ```shell
-docker exec -it gitlab gitlab-rake "ee:gitlab:seed:data_seeder[beautiful_data.rb]"
+$ docker exec -it gitlab bash -c "cd /opt/gitlab/embedded/service/gitlab-rails; wget -O - https://gitlab.com/gitlab-org/gitlab/-/raw/master/scripts/data_seeder/globalize_gems.rb | ruby; bundle install"
+Fetching gems...
+
+$ docker exec -it gitlab gitlab-rake "ee:gitlab:seed:data_seeder[beautiful_data.rb]"
+Seeding data for Administrator
+..........................
 ```
 
 ## GDK Setup
@@ -101,7 +100,7 @@ ci: migrated
 
 ### Run
 
-The [`ee:gitlab:seed:data_seeder` Rake task](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/tasks/gitlab/seed/data_seeder.rake) takes one argument. `:file`.
+The `ee:gitlab:seed:data_seeder` Rake task takes one argument. `:file`.
 
 ```shell
 $ bundle exec rake "ee:gitlab:seed:data_seeder[beautiful_data.rb]"
@@ -113,41 +112,6 @@ Seeding data for Administrator
 
 Where `:file` is the file path. (This path reflects relative `.rb`, `.yml`, or `.json` files located in `ee/db/seeds/data_seeder`, or absolute paths to seed files.)
 
-## Linux package Setup
-
-WARNING:
-While it is possible to use the Data Seeder with an Linux package installation, **use caution** if you do this when the instance is being used in a production setting.
-
-1. Change the working directory to the GitLab installation:
-
-    ```shell
-    cd /opt/gitlab/embedded/service/gitlab-rails
-    ```
-
-1. Install test resources:
-
-    ```shell
-    . scripts/data_seeder/test_resources.sh
-    ```
-
-1. Globalize gems:
-
-    ```shell
-    /opt/gitlab/embedded/bin/chpst -e /opt/gitlab/etc/gitlab-rails/env /opt/gitlab/embedded/bin/bundle exec ruby scripts/data_seeder/globalize_gems.rb
-    ```
-
-1. Install bundle:
-
-    ```shell
-    /opt/gitlab/embedded/bin/chpst -e /opt/gitlab/etc/gitlab-rails/env /opt/gitlab/embedded/bin/bundle
-    ```
-
-1. Seed the data:
-
-    ```shell
-    gitlab-rake "ee:gitlab:seed:data_seeder[beautiful_data.rb]"
-    ```
-
 ## Develop
 
 The Data Seeder uses FactoryBot definitions from `spec/factories` which ...
@@ -157,7 +121,7 @@ The Data Seeder uses FactoryBot definitions from `spec/factories` which ...
 1. Are easy to maintain
 1. Do not rely on an API that may change in the future
 1. Are always up-to-date
-1. Executes on the lowest-level possible ([ORM](https://guides.rubyonrails.org/active_record_basics.html#active-record-as-an-orm-framework)) to create data as quickly as possible
+1. Execute on the lowest-level (`ActiveRecord`) possible to create data as quickly as possible
 
 > From the [FactoryBot README](https://github.com/thoughtbot/factory_bot#readme_) : `factory_bot` is a fixtures replacement with a straightforward definition syntax, support for multiple build
 > strategies (saved instances, unsaved instances, attribute hashes, and stubbed objects), and support for multiple factories for the same class, including factory
@@ -300,12 +264,7 @@ my_iteration = create(:iteration, :with_title, :current, title: 'My Iteration', 
 
 ### Frequently encountered issues
 
-#### Username or email has already been taken
-
-If you see either of these errors:
-
-- `ActiveRecord::RecordInvalid: Validation failed: Email has already been taken`
-- `ActiveRecord::RecordInvalid: Validation failed: Username has already been taken`
+#### ActiveRecord::RecordInvalid: Validation failed: Email has already been taken, Username has already been taken
 
 This is because, by default, our factories are written to backfill any data that is missing. For instance, when a project
 is created, the project must have somebody that created it. If the owner is not specified, the factory attempts to create it.
@@ -334,7 +293,7 @@ Given that non-Ruby parsers parse IDs as Ruby Objects, the [naming conventions](
 Examples of invalid IDs:
 
 - IDs that start with a number
-- IDs that have special characters (`-`, `!`, `$`, `@`, `` ` ``, `=`, `<`, `>`, `;`, `:`)
+- IDs that have special characters (-, !, $, @, `, =, <, >, ;, :)
 
 #### ActiveRecord::AssociationTypeMismatch: Model expected, got ... which is an instance of String
 

@@ -23,13 +23,12 @@ export default {
 
 <template>
   <gl-disclosure-dropdown
-    placement="bottom-end"
+    placement="right"
     category="tertiary"
     :aria-label="__('More actions')"
     icon="ellipsis_v"
     no-caret
   >
     <gl-disclosure-dropdown-item :item="copyIdItem" :data-clipboard-text="mlflowTrackingUrl" />
-    <slot></slot>
   </gl-disclosure-dropdown>
 </template>

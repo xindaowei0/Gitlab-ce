@@ -4,11 +4,11 @@ import groupWorkItemByIidQuery from './group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 
 const getNotesWidgetFromSourceData = (draftData) =>
-  draftData?.workspace?.workItem?.widgets.find(isNotesWidget);
+  draftData?.workspace?.workItems?.nodes[0]?.widgets.find(isNotesWidget);
 
 const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
-  const noteWidgetIndex = draftData.workspace.workItem.widgets.findIndex(isNotesWidget);
-  draftData.workspace.workItem.widgets[noteWidgetIndex] = notesWidget;
+  const noteWidgetIndex = draftData.workspace.workItems.nodes[0].widgets.findIndex(isNotesWidget);
+  draftData.workspace.workItems.nodes[0].widgets[noteWidgetIndex] = notesWidget;
 };
 
 /**
@@ -139,12 +139,7 @@ export const addHierarchyChild = ({ cache, fullPath, iid, isGroup, workItem }) =
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const existingChild = findHierarchyWidgetChildren(draftState.workspace?.workItem).find(
-        (child) => child.id === workItem?.id,
-      );
-      if (!existingChild) {
-        findHierarchyWidgetChildren(draftState.workspace?.workItem).push(workItem);
-      }
+      findHierarchyWidgetChildren(draftState.workspace.workItems.nodes[0]).push(workItem);
     }),
   });
 };
@@ -163,9 +158,9 @@ export const removeHierarchyChild = ({ cache, fullPath, iid, isGroup, workItem }
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const children = findHierarchyWidgetChildren(draftState.workspace?.workItem);
+      const children = findHierarchyWidgetChildren(draftState.workspace.workItems.nodes[0]);
       const index = children.findIndex((child) => child.id === workItem.id);
-      if (index >= 0) children.splice(index, 1);
+      children.splice(index, 1);
     }),
   });
 };

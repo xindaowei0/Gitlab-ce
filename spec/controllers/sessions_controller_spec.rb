@@ -70,14 +70,6 @@ RSpec.describe SessionsController, feature_category: :system_access do
       expect(controller.stored_location_for(:redirect)).to eq(search_path)
     end
 
-    it 'redirects when in_initial_setup_state? is detected' do
-      allow(controller).to receive(:in_initial_setup_state?).and_return(true)
-
-      get(:new)
-
-      expect(response).to redirect_to(new_admin_initial_setup_path)
-    end
-
     it_behaves_like "switches to user preferred language", 'Sign in'
   end
 
@@ -95,39 +87,7 @@ RSpec.describe SessionsController, feature_category: :system_access do
         it 'does not authenticate user' do
           post(:create, params: { user: { login: 'invalid', password: 'invalid' } })
 
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(@request.env['warden']).not_to be_authenticated
           expect(controller).to set_flash.now[:alert].to(/Invalid login or password/)
-        end
-      end
-
-      context 'mass assignment' do
-        it 'does not authenticate with multiple usernames' do
-          expect do
-            post(:create, params: { user: { login: ['invalid', user.username], password: user.password } })
-          end.to raise_error(NoMethodError)
-          expect(@request.env['warden']).not_to be_authenticated
-        end
-
-        it 'does not authenticate with multiple passwords' do
-          expect do
-            post(:create, params: { user: { login: user.username, password: ['aaaaaa', user.password] } })
-          end.to raise_error(NoMethodError)
-          expect(@request.env['warden']).not_to be_authenticated
-        end
-      end
-
-      context 'when user with LDAP identity' do
-        before do
-          create(:identity, provider: 'ldapmain', user: user)
-        end
-
-        it 'does not authenticate user' do
-          post_action
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(@request.env['warden']).not_to be_authenticated
-          expect(flash[:alert]).to include(I18n.t('devise.failure.invalid'))
         end
       end
 
@@ -231,71 +191,6 @@ RSpec.describe SessionsController, feature_category: :system_access do
           expect do
             post(:create, params: { user: user_params })
           end.to change { user.reload.last_activity_on }.to(Date.today)
-        end
-      end
-
-      context 'when user has dismissed broadcast_messages' do
-        let_it_be(:user) { create(:user) }
-        let_it_be(:message_banner) { create(:broadcast_message, broadcast_type: :banner, message: 'banner') }
-        let_it_be(:message_notification) { create(:broadcast_message, broadcast_type: :notification, message: 'notification') }
-        let_it_be(:other_message) { create(:broadcast_message, broadcast_type: :banner, message: 'other') }
-
-        before_all do
-          create(:broadcast_message_dismissal, broadcast_message: message_banner, user: user)
-          create(:broadcast_message_dismissal, broadcast_message: message_notification, user: user)
-          create(:broadcast_message_dismissal, broadcast_message: other_message, user: build(:user))
-        end
-
-        context 'when new_broadcast_message_dismissal feature flag is not enabled' do
-          before do
-            stub_feature_flags(new_broadcast_message_dismissal: false)
-          end
-
-          it 'does not create dismissed cookies based on db records' do
-            expect(cookies["hide_broadcast_message_#{message_banner.id}"]).to be_nil
-            expect(cookies["hide_broadcast_message_#{message_notification.id}"]).to be_nil
-            expect(cookies["hide_broadcast_message_#{other_message.id}"]).to be_nil
-
-            post_action
-
-            expect(cookies["hide_broadcast_message_#{message_banner.id}"]).to be_nil
-            expect(cookies["hide_broadcast_message_#{message_notification.id}"]).to be_nil
-            expect(cookies["hide_broadcast_message_#{other_message.id}"]).to be_nil
-          end
-        end
-
-        context 'when new_broadcast_message_dismissal feature flag is enabled' do
-          before do
-            stub_feature_flags(new_broadcast_message_dismissal: true)
-          end
-
-          it 'creates dismissed cookies based on db records' do
-            expect(cookies["hide_broadcast_message_#{message_banner.id}"]).to be_nil
-            expect(cookies["hide_broadcast_message_#{message_notification.id}"]).to be_nil
-            expect(cookies["hide_broadcast_message_#{other_message.id}"]).to be_nil
-
-            post_action
-
-            expect(cookies["hide_broadcast_message_#{message_banner.id}"]).to be(true)
-            expect(cookies["hide_broadcast_message_#{message_notification.id}"]).to be(true)
-            expect(cookies["hide_broadcast_message_#{other_message.id}"]).to be_nil
-          end
-
-          context 'when dismissal is expired' do
-            let_it_be(:message) { create(:broadcast_message, broadcast_type: :banner, message: 'banner') }
-
-            before do
-              create(:broadcast_message_dismissal, :expired, broadcast_message: message, user: user)
-            end
-
-            it 'does not create cookie' do
-              expect(cookies["hide_broadcast_message_#{message.id}"]).to be_nil
-
-              post_action
-
-              expect(cookies["hide_broadcast_message_#{message.id}"]).to be_nil
-            end
-          end
         end
       end
 
@@ -525,16 +420,6 @@ RSpec.describe SessionsController, feature_category: :system_access do
                 authenticate_2fa(otp_attempt: code)
               end
             end
-
-            context 'when OTP is an array' do
-              let(:code) { %w[000000 000001] }
-
-              it 'does not authenticate' do
-                authenticate_2fa(otp_attempt: code)
-
-                expect(subject.current_user).not_to eq user
-              end
-            end
           end
 
           context 'when the user is on their last attempt' do
@@ -667,26 +552,6 @@ RSpec.describe SessionsController, feature_category: :system_access do
         post_action
 
         expect(subject.current_user).to eq user
-      end
-
-      context 'when the verification token is invalid' do
-        let(:user_params) { { verification_token: 'not-the-token' } }
-
-        it 'does not log the user in' do
-          post_action
-
-          expect(subject.current_user).to eq nil
-        end
-      end
-
-      context 'when the verification token is an array' do
-        let(:user_params) { { verification_token: %w[not-the-token still-not-the-token] } }
-
-        it 'does not log the user in' do
-          post_action
-
-          expect(subject.current_user).to eq nil
-        end
       end
     end
   end

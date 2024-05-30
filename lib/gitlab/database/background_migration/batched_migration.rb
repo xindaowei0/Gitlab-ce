@@ -208,11 +208,11 @@ module Gitlab
           efficiencies = jobs.map(&:time_efficiency).reject(&:nil?).each_with_index
 
           dividend = efficiencies.reduce(0) do |total, (job_eff, i)|
-            total + (job_eff * ((1 - alpha)**i))
+            total + job_eff * (1 - alpha)**i
           end
 
           divisor = efficiencies.reduce(0) do |total, (job_eff, i)|
-            total + ((1 - alpha)**i)
+            total + (1 - alpha)**i
           end
 
           return if divisor == 0
@@ -262,7 +262,7 @@ module Gitlab
         # estimated as `total_tuple_count` so the progress may not show 100%. For that reason when
         # we know migration completed successfully, we just return the 100 value
         def progress
-          return FINISHED_PROGRESS_VALUE if finished? || finalized?
+          return FINISHED_PROGRESS_VALUE if finished?
 
           return unless total_tuple_count.to_i > 0
 

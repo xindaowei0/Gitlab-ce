@@ -936,34 +936,78 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
       context 'filter by merge_user' do
         let(:params) { { scope: :all } }
 
-        context 'with merge_user_id' do
-          let(:params) { super().merge(merge_user_id: user.id) }
+        context 'when flag `mr_merge_user_filter` is disabled' do
+          before do
+            stub_feature_flags(mr_merge_user_filter: false)
+          end
 
-          it 'returns merged merge requests for the given user' do
-            get api('/merge_requests', user), params: params
+          context 'with merge_user_id' do
+            let(:params) { super().merge(merge_user_id: user.id) }
 
-            expect_response_contain_exactly(merge_request_merged.id)
+            it 'returns merged merge requests for the given user' do
+              get api('/merge_requests', user), params: params
+
+              expect_response_contain_exactly(
+                merge_request.id,
+                merge_request_closed.id,
+                merge_request_merged.id,
+                merge_request_locked.id,
+                merge_request2.id
+              )
+            end
+          end
+
+          context 'with merge_user_username' do
+            let(:params) { super().merge(merge_user_username: user.username) }
+
+            it 'returns merged merge requests for the given user' do
+              get api('/merge_requests', user), params: params
+
+              expect_response_contain_exactly(
+                merge_request.id,
+                merge_request_closed.id,
+                merge_request_merged.id,
+                merge_request_locked.id,
+                merge_request2.id
+              )
+            end
           end
         end
 
-        context 'with merge_user_username' do
-          let(:params) { super().merge(merge_user_username: user.username) }
-
-          it 'returns merged merge requests for the given user' do
-            get api('/merge_requests', user), params: params
-
-            expect_response_contain_exactly(merge_request_merged.id)
+        context 'when flag `mr_merge_user_filter` is enabled' do
+          before do
+            stub_feature_flags(mr_merge_user_filter: true)
           end
-        end
 
-        context 'with both merge_user_id and merge_user_username' do
-          let(:params) { super().merge(merge_user_id: user.id, merge_user_username: user.username) }
+          context 'with merge_user_id' do
+            let(:params) { super().merge(merge_user_id: user.id) }
 
-          it 'returns a 400' do
-            get api('/merge_requests', user), params: params
+            it 'returns merged merge requests for the given user' do
+              get api('/merge_requests', user), params: params
 
-            expect(response).to have_gitlab_http_status(:bad_request)
-            expect(json_response['error']).to eq('merge_user_id, merge_user_username are mutually exclusive')
+              expect_response_contain_exactly(merge_request_merged.id)
+            end
+          end
+
+          context 'with merge_user_username' do
+            let(:params) { super().merge(merge_user_username: user.username) }
+
+            it 'returns merged merge requests for the given user' do
+              get api('/merge_requests', user), params: params
+
+              expect_response_contain_exactly(merge_request_merged.id)
+            end
+          end
+
+          context 'with both merge_user_id and merge_user_username' do
+            let(:params) { super().merge(merge_user_id: user.id, merge_user_username: user.username) }
+
+            it 'returns a 400' do
+              get api('/merge_requests', user), params: params
+
+              expect(response).to have_gitlab_http_status(:bad_request)
+              expect(json_response['error']).to eq('merge_user_id, merge_user_username are mutually exclusive')
+            end
           end
         end
       end
@@ -3056,7 +3100,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     end
 
     it "enables merge when pipeline succeeds if the pipeline is active" do
-      allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
+      allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, actual_head_pipeline: pipeline)
       allow(pipeline).to receive(:active?).and_return(true)
 
       put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: { merge_when_pipeline_succeeds: true }
@@ -3067,7 +3111,7 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     end
 
     it "enables merge when pipeline succeeds if the pipeline is active and only_allow_merge_if_pipeline_succeeds is true" do
-      allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, diff_head_pipeline: pipeline)
+      allow_any_instance_of(MergeRequest).to receive_messages(head_pipeline: pipeline, actual_head_pipeline: pipeline)
       allow(pipeline).to receive(:active?).and_return(true)
       project.update_attribute(:only_allow_merge_if_pipeline_succeeds, true)
 
@@ -3103,24 +3147,13 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
           squash_commit_message: squash_commit_message
         }
 
-        expect(response).to have_gitlab_http_status(:ok)
         expect(squash_commit.message.chomp).to eq(squash_commit_message)
       end
 
       it "results in a default squash commit message when not set" do
         put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: { squash: true }
 
-        expect(response).to have_gitlab_http_status(:ok)
         expect(squash_commit.message.chomp).to eq(merge_request.default_squash_commit_message.chomp)
-      end
-
-      context 'when squash_commit_message is empty' do
-        it 'uses a default squash commit message' do
-          put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/merge", user), params: { squash: true, squash_commit_message: '' }
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(squash_commit.message.chomp).to eq(merge_request.default_squash_commit_message.chomp)
-        end
       end
     end
 

@@ -91,7 +91,7 @@ The default colors and limits for the badge are as follows:
 NOTE:
 *Up to* means up to, but not including, the upper bound.
 
-You can overwrite the limits by using the following additional parameters:
+You can overwrite the limits by using the following additional parameters ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/28317) in GitLab 14.4):
 
 - `min_good` (default 95, can use any value between 3 and 100)
 - `min_acceptable` (default 90, can use any value between 2 and min_good-1)
@@ -102,6 +102,8 @@ if `min_good` is set `80`, and `min_acceptable` is set to `85` (too high), GitLa
 sets `min_acceptable` to `79` (`min_good` - `1`).
 
 ## Latest release badges
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33368) in GitLab 14.8.
 
 The latest release badge indicates the latest release tag name for your project.
 If there is no release, it shows `none`.
@@ -125,7 +127,7 @@ If you set an out of range value, GitLab automatically adjusts it to the default
 
 ## Project badges
 
-Badges can be added to a project by Maintainers or Owners, and are visible on the project's **Overview** page.
+Badges can be added to a project by Maintainers or Owners, and are visible on the project's overview page.
 If you find that you have to add the same badges to several projects, you may want to add them at the [group level](#group-badges).
 
 ### Example project badge: Pipeline Status
@@ -146,10 +148,9 @@ To add this badge to a project:
 
 ## Group badges
 
-Badges can be added to a group by Owners, and are visible on the **Overview**
-page of any project that belongs to the group.
 By adding a badge to a group, you add and enforce a project-level badge
-for all projects in the group.
+for all projects in the group. The group badge is visible on the **Overview**
+page of any project that belongs to the group.
 
 NOTE:
 While these badges appear as project-level badges in the codebase, they
@@ -214,7 +215,7 @@ Pipeline badges can be rendered in different styles by adding the `style=style_n
 
   ![Badge flat style](https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=coverage&style=flat)
 
-- Flat square:
+- Flat square ([Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/30120) in GitLab 11.8):
 
   ```plaintext
   https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?style=flat-square
@@ -223,6 +224,8 @@ Pipeline badges can be rendered in different styles by adding the `style=style_n
   ![Badge flat square style](https://gitlab.com/gitlab-org/gitlab/badges/main/coverage.svg?job=coverage&style=flat-square)
 
 ### Customize badge text
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/17555) in GitLab 13.1.
 
 The text for a badge can be customized to differentiate between multiple coverage jobs that run in the same pipeline.
 Customize the badge text and width by adding the `key_text=custom_text` and `key_width=custom_key_width` parameters to the URL:
@@ -284,6 +287,7 @@ To delete a badge in a project or group:
 1. Expand **Badges**.
 1. Next to the badge you want to delete, select **Delete** (**{remove}**).
 1. On the confirmation dialog, select **Delete badge**.
+1. Select **Save changes**.
 
 NOTE:
 Badges associated with a group can be edited or deleted only at the [group level](#group-badges).

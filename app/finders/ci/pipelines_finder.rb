@@ -23,9 +23,12 @@ module Ci
     end
 
     def execute
-      return Ci::Pipeline.none unless Ability.allowed?(current_user, :read_pipeline, project)
+      unless Ability.allowed?(current_user, :read_pipeline, project)
+        return Ci::Pipeline.none
+      end
 
-      items = prefiltered_pipelines
+      items = pipelines
+      items = items.no_child unless params[:iids].present?
       items = by_iids(items)
       items = by_scope(items)
       items = by_status(items)
@@ -43,15 +46,8 @@ module Ci
     private
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def ids_for_ref(items, refs)
-      unfiltered_items =
-        if Feature.enabled?(:exclude_child_pipelines_from_tag_branch_query, project)
-          items
-        else
-          pipelines
-        end
-
-      unfiltered_items.where(ref: refs).group(:ref).select('max(id)')
+    def ids_for_ref(refs)
+      pipelines.where(ref: refs).group(:ref).select('max(id)')
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -67,13 +63,6 @@ module Ci
 
     def tags
       project.repository.tag_names
-    end
-
-    def prefiltered_pipelines
-      return pipelines if params[:iids].present?
-      return pipelines if params[:source] == 'parent_pipeline'
-
-      pipelines.no_child
     end
 
     def by_iids(items)
@@ -93,9 +82,9 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        from_ids(ids_for_ref(items, branches))
+        from_ids(ids_for_ref(branches))
       when ALLOWED_SCOPES[:TAGS]
-        from_ids(ids_for_ref(items, tags))
+        from_ids(ids_for_ref(tags))
       else
         items
       end

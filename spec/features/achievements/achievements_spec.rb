@@ -4,9 +4,13 @@ require 'spec_helper'
 
 RSpec.describe "Achievements", :js, feature_category: :user_profile do
   let_it_be(:user) { create(:user) }
-  let_it_be(:group) { create(:group, :public, maintainers: user) }
+  let_it_be(:group) { create(:group, :public) }
   let_it_be(:achievement1) { create(:achievement, namespace: group) }
   let_it_be(:achievement2) { create(:achievement, namespace: group, description: 'Achievement description') }
+
+  before_all do
+    group.add_maintainer(user)
+  end
 
   before do
     sign_in(user)
@@ -30,7 +34,6 @@ RSpec.describe "Achievements", :js, feature_category: :user_profile do
       achievement_desc = 'A legend!'
       fill_in('Name', with: achievement_name)
       fill_in('Description', with: achievement_desc)
-      attach_file('avatar_file', Rails.root.join('spec/fixtures/dk.png'), visible: false)
 
       click_button('Save changes')
 
@@ -39,9 +42,6 @@ RSpec.describe "Achievements", :js, feature_category: :user_profile do
         .and have_content(achievement_desc)
         .and have_content(achievement2.description)
         .and have_content('Achievement has been added.')
-
-      # TODO: Look for this avatar on the page once we start to show them!
-      expect(Achievements::Achievement.last.avatar_url).not_to be_nil
     end
 
     it 'validates required fields' do

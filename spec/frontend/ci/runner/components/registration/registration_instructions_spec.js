@@ -10,12 +10,9 @@ import { extendedWrapper, shallowMountExtended } from 'helpers/vue_test_utils_he
 import { TEST_HOST } from 'helpers/test_constants';
 
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-
-import PlatformsDrawer from '~/ci/runner/components/registration/platforms_drawer.vue';
 import RegistrationInstructions from '~/ci/runner/components/registration/registration_instructions.vue';
 import runnerForRegistrationQuery from '~/ci/runner/graphql/register/runner_for_registration.query.graphql';
 import CliCommand from '~/ci/runner/components/registration/cli_command.vue';
-import GoogleCloudRegistrationInstructions from '~/ci/runner/components/registration/google_cloud_registration_instructions.vue';
 import {
   DEFAULT_PLATFORM,
   EXECUTORS_HELP_URL,
@@ -23,8 +20,7 @@ import {
   STATUS_NEVER_CONTACTED,
   STATUS_ONLINE,
   RUNNER_REGISTRATION_POLLING_INTERVAL_MS,
-  WINDOWS_PLATFORM,
-  GOOGLE_CLOUD_PLATFORM,
+  I18N_REGISTRATION_SUCCESS,
 } from '~/ci/runner/constants';
 import { runnerForRegistration, mockAuthenticationToken } from '../../mock_data';
 
@@ -47,7 +43,6 @@ describe('RegistrationInstructions', () => {
 
   const findHeading = () => wrapper.find('h1');
   const findStepAt = (i) => extendedWrapper(wrapper.findAll('section').at(i));
-  const findPlatformsDrawer = () => wrapper.findComponent(PlatformsDrawer);
   const findByText = (text, container = wrapper) => container.findByText(text);
 
   const waitForPolling = async () => {
@@ -75,7 +70,7 @@ describe('RegistrationInstructions', () => {
     });
   };
 
-  const createComponent = ({ props = {}, ...options } = {}) => {
+  const createComponent = (props) => {
     wrapper = shallowMountExtended(RegistrationInstructions, {
       apolloProvider: createMockApollo([[runnerForRegistrationQuery, mockRunnerQuery]]),
       propsData: {
@@ -86,7 +81,6 @@ describe('RegistrationInstructions', () => {
       stubs: {
         GlSprintf,
       },
-      ...options,
     });
   };
 
@@ -135,18 +129,12 @@ describe('RegistrationInstructions', () => {
     });
   });
 
-  describe('platform installation drawer instructions', () => {
-    it('opens and closes the drawer', async () => {
-      createComponent();
+  it('renders legacy instructions', () => {
+    createComponent();
 
-      expect(findPlatformsDrawer().props('open')).toBe(false);
+    findByText('How do I install GitLab Runner?').vm.$emit('click');
 
-      await findByText('How do I install GitLab Runner?').vm.$emit('click');
-      expect(findPlatformsDrawer().props('open')).toBe(true);
-
-      await findPlatformsDrawer().vm.$emit('close');
-      expect(findPlatformsDrawer().props('open')).toBe(false);
-    });
+    expect(wrapper.emitted('toggleDrawer')).toHaveLength(1);
   });
 
   describe('step 1', () => {
@@ -156,7 +144,7 @@ describe('RegistrationInstructions', () => {
 
       const step1 = findStepAt(0);
 
-      expect(step1.findComponent(CliCommand).props()).toMatchObject({
+      expect(step1.findComponent(CliCommand).props()).toEqual({
         command: [
           'gitlab-runner register',
           `  --url ${TEST_HOST}`,
@@ -212,18 +200,13 @@ describe('RegistrationInstructions', () => {
         expect(mockRunnerQuery).toHaveBeenCalledTimes(3);
       });
 
-      it('when runner is online, stops polling and announces runner is registered', async () => {
-        expect(wrapper.emitted('runnerRegistered')).toBeUndefined();
-
+      it('when runner is online, stops polling', async () => {
         mockResolvedRunner({ ...mockRunner, status: STATUS_ONLINE });
         await waitForPolling();
-
-        expect(wrapper.emitted('runnerRegistered')).toHaveLength(1);
 
         expect(mockRunnerQuery).toHaveBeenCalledTimes(2);
         await waitForPolling();
 
-        expect(wrapper.emitted('runnerRegistered')).toHaveLength(1);
         expect(mockRunnerQuery).toHaveBeenCalledTimes(2);
       });
 
@@ -270,7 +253,7 @@ describe('RegistrationInstructions', () => {
     createComponent();
     const step3 = findStepAt(2);
 
-    expect(step3.findComponent(CliCommand).props()).toMatchObject({
+    expect(step3.findComponent(CliCommand).props()).toEqual({
       command: 'gitlab-runner run',
       prompt: '$',
     });
@@ -293,7 +276,7 @@ describe('RegistrationInstructions', () => {
       });
 
       it('does not show success message', () => {
-        expect(wrapper.text()).not.toContain('🎉');
+        expect(wrapper.text()).not.toContain(I18N_REGISTRATION_SUCCESS);
       });
 
       describe('when the page is closing', () => {
@@ -322,7 +305,7 @@ describe('RegistrationInstructions', () => {
 
       it('shows success message', () => {
         expect(wrapper.text()).toContain('🎉');
-        expect(wrapper.text()).toContain("You've registered a new runner!");
+        expect(wrapper.text()).toContain(I18N_REGISTRATION_SUCCESS);
       });
 
       describe('when the page is closing', () => {
@@ -338,58 +321,6 @@ describe('RegistrationInstructions', () => {
           expect(returnValueSetter).not.toHaveBeenCalled();
         });
       });
-    });
-  });
-
-  describe('when using Google Cloud registration method', () => {
-    const findGoogleCloudRegistrationInstructions = () =>
-      wrapper.findComponent(GoogleCloudRegistrationInstructions);
-
-    it('passes a group path to the google instructions', async () => {
-      createComponent({
-        props: {
-          platform: GOOGLE_CLOUD_PLATFORM,
-          groupPath: 'mock/group/path',
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findGoogleCloudRegistrationInstructions().props()).toEqual({
-        token: mockAuthenticationToken,
-        groupPath: 'mock/group/path',
-        projectPath: null,
-      });
-    });
-
-    it('passes a project path to the google instructions', async () => {
-      createComponent({
-        props: {
-          platform: GOOGLE_CLOUD_PLATFORM,
-          projectPath: 'mock/project/path',
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findGoogleCloudRegistrationInstructions().props()).toEqual({
-        token: mockAuthenticationToken,
-        projectPath: 'mock/project/path',
-        groupPath: null,
-      });
-    });
-
-    it('does not show google instructions when on another platform', async () => {
-      createComponent({
-        props: {
-          platform: WINDOWS_PLATFORM,
-          projectPath: 'mock/project/path',
-        },
-      });
-
-      await waitForPromises();
-
-      expect(findGoogleCloudRegistrationInstructions().exists()).toBe(false);
     });
   });
 });

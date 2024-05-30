@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe ProjectExportJob, feature_category: :importers, type: :model do
   describe 'associations' do
     it { is_expected.to belong_to(:project) }
-    it { is_expected.to belong_to(:user) }
     it { is_expected.to have_many(:relation_exports) }
   end
 
@@ -52,114 +51,6 @@ RSpec.describe ProjectExportJob, feature_category: :importers, type: :model do
         export_jobs_with_same_updated_at = described_class.where(updated_at: eight_days_ago).order_by_updated_at
 
         expect(export_jobs_with_same_updated_at[0].id).to be < export_jobs_with_same_updated_at[1].id
-      end
-    end
-  end
-
-  describe 'status transitions' do
-    let(:queued)   { ProjectExportJob::STATUS[:queued] }
-    let(:started)  { ProjectExportJob::STATUS[:started] }
-    let(:failed)   { ProjectExportJob::STATUS[:failed] }
-    let(:finished) { ProjectExportJob::STATUS[:finished] }
-
-    context 'when a new ProjectExportJob is created' do
-      let(:project_export_job) { create(:project_export_job) }
-
-      it 'is initialized in the queued state' do
-        expect(project_export_job).to be_queued
-      end
-    end
-
-    context 'when the ProjectExportJob is in queued state' do
-      let(:project_export_job) { create(:project_export_job) }
-
-      it 'can transition to started state' do
-        expect { project_export_job.start }.to change { project_export_job.status }.from(queued).to(started)
-      end
-
-      it 'can transition to failed state' do
-        expect { project_export_job.fail_op }.to change { project_export_job.status }.from(queued).to(failed)
-      end
-
-      it 'cannnot transition to finished state' do
-        expect { project_export_job.finish }.not_to change { project_export_job.status }
-      end
-    end
-
-    context 'when the ProjectExportJob is in started state' do
-      let(:project_export_job) { create(:project_export_job, status: started) }
-
-      it 'can transition to finished state' do
-        expect { project_export_job.finish }.to change { project_export_job.status }.from(started).to(finished)
-      end
-
-      it 'can transition to failed state' do
-        expect { project_export_job.fail_op }.to change { project_export_job.status }.from(started).to(failed)
-      end
-    end
-
-    context 'when the ProjectExportJob is in finished state' do
-      let(:project_export_job) { create(:project_export_job, status: finished) }
-
-      it 'does not transition further' do
-        expect { project_export_job.fail_op }.not_to change { project_export_job.status }
-      end
-    end
-  end
-
-  describe '#finish' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:project) { create(:project) }
-
-    let(:export_job) { build(:project_export_job, :started, user: user, project: project) }
-
-    let(:expected_audit) do
-      {
-        name: 'project_export_created',
-        author: user,
-        scope: project,
-        target: project,
-        message: 'Profile file export was created'
-      }
-    end
-
-    subject(:finish) { export_job.finish }
-
-    it 'creates an audit event' do
-      expect(Gitlab::Audit::Auditor).to receive(:audit).with(expected_audit)
-
-      finish
-    end
-
-    context 'when user is nil' do
-      let_it_be(:user) { nil }
-
-      it 'creates an audit event' do
-        expect(Gitlab::Audit::Auditor).to receive(:audit).with(expected_audit)
-
-        finish
-      end
-    end
-
-    context 'when user was admin', :enable_admin_mode do
-      let_it_be(:user) { create(:admin) }
-
-      it 'creates an audit event' do
-        expect(Gitlab::Audit::Auditor).to receive(:audit).with(expected_audit)
-
-        finish
-      end
-
-      context 'when silent exports enabled' do
-        before do
-          stub_application_setting(silent_admin_exports_enabled: true)
-        end
-
-        it 'does not create an audit event' do
-          expect(Gitlab::Audit::Auditor).not_to receive(:audit)
-
-          finish
-        end
       end
     end
   end
