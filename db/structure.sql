@@ -3780,7 +3780,7 @@ CREATE TABLE ai_self_hosted_models (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    model smallint NOT NULL,
+    prompt_type smallint NOT NULL,
     endpoint text NOT NULL,
     name text NOT NULL,
     encrypted_api_token bytea,
