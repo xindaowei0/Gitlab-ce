@@ -136,13 +136,6 @@ with the data for the current event. The template must render as valid JSON.
 You can use any field from the [payload of any event](webhook_events.md), such as `{{build_name}}` for a job event and `{{deployable_url}}`
 for a deployment event. To access properties nested in objects, specify the path segments separated with `.`. For example:
 
-#### Known issue
-
-Custom webhook templates can't access properties in arrays. Support for accessing properties in arrays is proposed in
-[issue 463332](https://gitlab.com/gitlab-org/gitlab/-/issues/463332).
-
-#### Example
-
 Given this custom payload template:
 
 ```json

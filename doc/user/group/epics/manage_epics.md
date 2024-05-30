@@ -337,39 +337,21 @@ You can always view the issues assigned to the epic if they are in the group's c
 It's possible because the visibility setting of a project must be the same as or less restrictive than
 of its parent group.
 
-### View count and weight of issues in an epic
+### View count of issues in an epic
 
-On the **Child issues and epics** section header, the number of descendant epics and issues and their total
-weight is displayed.
+On the **Child issues and epics** section, under each epic name, hover over the total counts.
 
-To see the number of open and closed epics and issues:
-
-- In the section header or under each epic name, hover over the total counts.
-
-The numbers reflect all child issues and epics associated with the epic, including those you might
-not have permission to view.
-
-### View epic progress
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/5163) in GitLab 17.1.
-
-On the **Child issues and epics** section header, the epic progress percentage is displayed.
-
-To see the completed and total weight of child issues:
-
-1. In the section header, hover over the percentage.
-
-The weights and progress reflect all issues associated with the epic, including issues you might
-not have permission to view.
+The number indicates all epics associated with the project, including issues
+you might not have permission to.
 
 ### Add an issue to an epic
 
-> - Maximum number of child issues and epics [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/452111) to 5000 in GitLab 17.1.
+> - Maximum number of child issues and epics [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/452111) to 100 in GitLab 17.0.
 
 Add an existing issue to an epic, or create a new issue that's automatically
 added to the epic.
 
-The maximum number of direct child issues and epics is 5000.
+The maximum number of direct child issues and epics is 100.
 
 #### Add an existing issue to an epic
 
