@@ -227,7 +227,14 @@ function normalizeColors(value, cleanSelector) {
   );
 }
 
-export function extractRules(css, { convertColors = false } = {}) {
+export function extractRules(
+  css,
+  {
+    convertColors = false,
+    getCleanSelectorFn = getCleanSelector,
+    getPseudoClassFn = getPseudoClass,
+  } = {},
+) {
   const definitions = {};
 
   postcss.parse(css).walkRules((rule) => {
@@ -247,7 +254,7 @@ export function extractRules(css, { convertColors = false } = {}) {
     // iterate over each class definition
     rule.selectors.forEach((selector) => {
       let styles = {};
-      const cleanSelector = getCleanSelector(selector);
+      const cleanSelector = getCleanSelectorFn(selector);
 
       // iterate over the properties of each class definition
       rule.nodes.forEach((node) => {
@@ -258,7 +265,7 @@ export function extractRules(css, { convertColors = false } = {}) {
         }
       });
 
-      const pseudoClass = getPseudoClass(selector);
+      const pseudoClass = getPseudoClassFn(selector);
       styles = pseudoClass
         ? {
             [pseudoClass]: styles,
@@ -310,6 +317,10 @@ export function normalizeCssInJSDefinition(tailwindDefinition, colorResolver = f
       // Normalize 0px and 0
       if (value === '0px') {
         return '0';
+      }
+
+      if (value === '0px !important') {
+        return '0 !important';
       }
 
       if (colorResolver) {

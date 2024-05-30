@@ -180,7 +180,10 @@ async function toMinimalUtilities() {
  * ./scripts/frontend/tailwind_all_the_way.mjs --only-used
  *
  */
-export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
+export async function convertUtilsToCSSInJS({
+  buildOnlyUsed = false,
+  additionalUtilities = [],
+} = {}) {
   console.log('# Compiling legacy styles');
 
   await compileAllStyles({
@@ -198,16 +201,17 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
   // Write out all found css classes in order to run tailwind on it.
   await writeFile(
     allUtilitiesFile,
-    Object.keys(oldUtilityDefinitions)
-      .map((clazz) => {
+    [
+      ...Object.keys(oldUtilityDefinitions).map((clazz) => {
         return (
           // Add `gl-` prefix to all classes
           `.gl-${clazz.substring(1)}`
             // replace the escaped `\!` with !
             .replace(/\\!/g, '!')
         );
-      })
-      .join('\n'),
+      }),
+      ...additionalUtilities,
+    ].join('\n'),
     'utf-8',
   );
 

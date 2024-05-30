@@ -276,7 +276,7 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="gl-hover-bg-transparent gl-rounded-6">
     <div class="gl-display-flex gl-justify-content-space-between gl-align-items-center">
       <h1 class="h3 gl-mb-5">{{ $options.i18n.pageTitle }}</h1>
       <gl-button

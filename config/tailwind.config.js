@@ -137,6 +137,9 @@ module.exports = {
     },
     // These extends probably should be moved to GitLab UI:
     extend: {
+      spacing: {
+        px: '1px',
+      },
       // TODO: Backport to GitLab UI. This should be part of the default colors config.
       colors: {
         current: 'currentColor',
