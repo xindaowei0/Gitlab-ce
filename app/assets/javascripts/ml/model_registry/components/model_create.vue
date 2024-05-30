@@ -41,7 +41,7 @@ export default {
       description: null,
       versionDescription: null,
       errorMessage: null,
-      selectedFile: { file: null, subfolder: '' },
+      selectedFile: null,
       modelData: null,
     };
   },
@@ -96,11 +96,7 @@ export default {
           } else {
             // attempt importing model artifacts
             const { importPath } = versionData.mlModelVersionCreate.modelVersion._links;
-            await uploadModel({
-              importPath,
-              file: this.selectedFile.file,
-              subfolder: this.selectedFile.subfolder,
-            });
+            await uploadModel({ importPath, file: this.selectedFile });
             const { showPath } = versionData.mlModelVersionCreate.modelVersion._links;
             visitUrl(showPath);
           }
