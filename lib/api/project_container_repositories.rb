@@ -63,6 +63,14 @@ module API
         authorize_admin_container_image!
         repository.delete_scheduled!
 
+        ::Gitlab::Audit::Auditor.audit({
+          name: 'container_repository_deletion_marked',
+          author: current_user,
+          scope: repository.project,
+          target: repository,
+          message: "Marked container repository #{repository.id} for deletion via API"
+        })
+
         track_package_event('delete_repository', :container, project: user_project, namespace: user_project.namespace)
 
         status :accepted

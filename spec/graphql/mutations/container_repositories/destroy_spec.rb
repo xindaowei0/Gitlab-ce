@@ -24,6 +24,10 @@ RSpec.describe Mutations::ContainerRepositories::Destroy, feature_category: :con
         expect(::Packages::CreateEventService)
           .to receive(:new).with(nil, user, event_name: :delete_repository, scope: :container).and_call_original
 
+        expect(::Gitlab::Audit::Auditor).to receive(:audit).with(hash_including({
+          name: 'container_repository_deletion_marked'
+        })).and_call_original
+
         subject
         expect(container_repository.reload.delete_scheduled?).to be true
       end

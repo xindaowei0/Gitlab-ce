@@ -113,6 +113,17 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
         it_behaves_like 'rejected container repository access', :anonymous, :not_found
         it_behaves_like 'a package tracking event', described_class.name, 'delete_repository'
 
+        it 'creates audit event' do
+          # Stub .audit here so that only relevant audit events are received below
+          allow(::Gitlab::Audit::Auditor).to receive(:audit)
+
+          expect(::Gitlab::Audit::Auditor).to receive(:audit).with(hash_including({
+            name: 'container_repository_deletion_marked'
+          })).and_call_original
+
+          subject
+        end
+
         context 'for maintainer' do
           let(:api_user) { maintainer }
 
