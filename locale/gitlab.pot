@@ -59,16 +59,16 @@ msgstr[1] ""
 msgid " or "
 msgstr ""
 
-msgid " or %{emphasisStart}!merge request ID%{emphasisEnd}"
+msgid " or %{emphasisStart}!merge request id%{emphasisEnd}"
 msgstr ""
 
-msgid " or %{emphasisStart}#ID%{emphasisEnd}"
+msgid " or %{emphasisStart}#id%{emphasisEnd}"
 msgstr ""
 
-msgid " or %{emphasisStart}#issue ID%{emphasisEnd}"
+msgid " or %{emphasisStart}#issue id%{emphasisEnd}"
 msgstr ""
 
-msgid " or %{emphasisStart}&epic ID%{emphasisEnd}"
+msgid " or %{emphasisStart}&epic id%{emphasisEnd}"
 msgstr ""
 
 msgid " or references"
@@ -4703,9 +4703,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
-msgid "AiImpactAnalytics|Usage rate for Code Suggestions is calculated with data starting on %{startDate}"
-msgstr ""
-
 msgid "Akismet"
 msgstr ""
 
@@ -6038,9 +6035,6 @@ msgid "Analytics|Something went wrong while loading the dashboard. Refresh the p
 msgstr ""
 
 msgid "Analytics|Something went wrong."
-msgstr ""
-
-msgid "Analytics|Start by choosing a measure"
 msgstr ""
 
 msgid "Analytics|Start by choosing a metric"
@@ -9581,6 +9575,9 @@ msgstr ""
 msgid "BulkImport|Direct transfer"
 msgstr ""
 
+msgid "BulkImport|Direct transfer history"
+msgstr ""
+
 msgid "BulkImport|Direct transfer maximum download file size (MiB)"
 msgstr ""
 
@@ -9642,12 +9639,6 @@ msgid "BulkImport|Last imported to %{link}"
 msgstr ""
 
 msgid "BulkImport|Maximum download file size when importing from source GitLab instances by direct transfer."
-msgstr ""
-
-msgid "BulkImport|Migration details"
-msgstr ""
-
-msgid "BulkImport|Migration history"
 msgstr ""
 
 msgid "BulkImport|Name already exists."
@@ -14956,6 +14947,9 @@ msgstr ""
 msgid "Cost factor for forks of projects"
 msgstr ""
 
+msgid "Could not access the Wiki Repository at this time."
+msgstr ""
+
 msgid "Could not apply %{name} command."
 msgstr ""
 
@@ -19991,9 +19985,6 @@ msgstr ""
 msgid "Enter %{weights_link_start}weights%{weights_link_end} for storages for new repositories. Configured storages appear below."
 msgstr ""
 
-msgid "Enter URL"
-msgstr ""
-
 msgid "Enter a URL for your custom emoji"
 msgstr ""
 
@@ -20024,19 +20015,7 @@ msgstr ""
 msgid "Enter at least three characters to search."
 msgstr ""
 
-msgid "Enter confidential epic URL"
-msgstr ""
-
-msgid "Enter confidential issue URL"
-msgstr ""
-
-msgid "Enter epic URL"
-msgstr ""
-
 msgid "Enter in your Bitbucket Server URL and personal access token below"
-msgstr ""
-
-msgid "Enter issue URL"
 msgstr ""
 
 msgid "Enter license key"
@@ -26944,7 +26923,7 @@ msgstr ""
 msgid "Import|Partially completed"
 msgstr ""
 
-msgid "Import|Show errors"
+msgid "Import|See failures"
 msgstr ""
 
 msgid "Import|The repository could not be imported."
@@ -31765,9 +31744,6 @@ msgstr ""
 msgid "MemberRole|Base role"
 msgstr ""
 
-msgid "MemberRole|Base role: %{role}"
-msgstr ""
-
 msgid "MemberRole|Cannot create a member role with no enabled permissions"
 msgstr ""
 
@@ -33346,9 +33322,6 @@ msgid "MlModelRegistry|This model has no candidates"
 msgstr ""
 
 msgid "MlModelRegistry|Triggered by"
-msgstr ""
-
-msgid "MlModelRegistry|Upload files under path: "
 msgstr ""
 
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
@@ -37443,7 +37416,22 @@ msgstr ""
 msgid "Paste a public key here. %{link_start}How do I generate it?%{link_end}"
 msgstr ""
 
+msgid "Paste confidential epic link"
+msgstr ""
+
+msgid "Paste confidential issue link"
+msgstr ""
+
+msgid "Paste epic link"
+msgstr ""
+
 msgid "Paste group path (i.e. gitlab-org) or project path (i.e. gitlab-org/gitlab)"
+msgstr ""
+
+msgid "Paste issue link"
+msgstr ""
+
+msgid "Paste link"
 msgstr ""
 
 msgid "Paste project path (i.e. gitlab-org/gitlab)"
@@ -39594,9 +39582,6 @@ msgstr ""
 msgid "ProductAnalytics|Manage your own analytics provider to process, store, and query analytics data."
 msgstr ""
 
-msgid "ProductAnalytics|Measure"
-msgstr ""
-
 msgid "ProductAnalytics|Measure All tracked Events"
 msgstr ""
 
@@ -39994,9 +39979,6 @@ msgid "Profiles|Display achievements on your profile"
 msgstr ""
 
 msgid "Profiles|Do not show on profile"
-msgstr ""
-
-msgid "Profiles|Don't display activity-related personal information on your profile."
 msgstr ""
 
 msgid "Profiles|Don't display activity-related personal information on your profile. %{private_profile_help_link_start}Learn more%{private_profile_help_link_end}."
@@ -49118,9 +49100,6 @@ msgstr ""
 msgid "Setting enforced"
 msgstr ""
 
-msgid "Setting locked. Profiles are required to be public in this instance."
-msgstr ""
-
 msgid "Settings"
 msgstr ""
 
@@ -52696,6 +52675,15 @@ msgstr ""
 msgid "The number of times an upload record could not find its file"
 msgstr ""
 
+msgid "The page at \"%{redirected_from}\" has been moved to \"%{redirected_to}\"."
+msgstr ""
+
+msgid "The page at \"%{redirected_from}\" redirected too many times. You are now editing the page at \"%{redirected_from}\"."
+msgstr ""
+
+msgid "The page at \"%{redirected_from}\" tried to redirect to \"%{redirected_to}\", but it does not exist. You are now editing the page at \"%{redirected_to}\"."
+msgstr ""
+
 msgid "The page could not be displayed because it timed out."
 msgstr ""
 
@@ -53374,9 +53362,6 @@ msgstr ""
 msgid "This code snippet contains everything reflected in the configuration form. Copy and paste it into %{linkStart}.gitlab-ci.yml%{linkEnd} file and save your changes. Future %{scanType} scans will use these settings."
 msgstr ""
 
-msgid "This command is used for explaining vulnerabilities and can only be invoked from a vulnerability detail page."
-msgstr ""
-
 msgid "This comment changed after you started editing it. Review the %{startTag}updated comment%{endTag} to ensure information is not lost."
 msgstr ""
 
@@ -53489,9 +53474,6 @@ msgid "This epic cannot be added. You don't have access to perform this action."
 msgstr ""
 
 msgid "This epic does not exist or you don't have sufficient permission."
-msgstr ""
-
-msgid "This feature is not enabled yet."
 msgstr ""
 
 msgid "This feature is only allowed in groups or projects that enable this feature."
@@ -56059,12 +56041,6 @@ msgstr ""
 msgid "UpdateProject|Cannot rename project, the container registry path rename validation failed: %{error}"
 msgstr ""
 
-msgid "UpdateProject|Changing the ci_pipeline_variables_minimum_override_role to the owner role is not allowed"
-msgstr ""
-
-msgid "UpdateProject|Changing the restrict_user_defined_variables or ci_pipeline_variables_minimum_override_role is not allowed"
-msgstr ""
-
 msgid "UpdateProject|Could not set the default branch"
 msgstr ""
 
@@ -57779,9 +57755,6 @@ msgstr ""
 msgid "Vulnerability Report"
 msgstr ""
 
-msgid "Vulnerability explanation currently only supports vulnerabilities reported by SAST."
-msgstr ""
-
 msgid "Vulnerability remediated. Review before resolving."
 msgstr ""
 
@@ -58877,7 +58850,13 @@ msgstr ""
 msgid "Wiki page"
 msgstr ""
 
+msgid "Wiki page was successfully created."
+msgstr ""
+
 msgid "Wiki page was successfully deleted."
+msgstr ""
+
+msgid "Wiki page was successfully updated."
 msgstr ""
 
 msgid "WikiClone|Clone Wiki repository"
@@ -59048,9 +59027,6 @@ msgstr ""
 msgid "WikiPage|Write your content or drag files here…"
 msgstr ""
 
-msgid "Wiki|Could not access the Wiki Repository at this time."
-msgstr ""
-
 msgid "Wiki|Create a new page under \"%{page_title}\""
 msgstr ""
 
@@ -59093,15 +59069,6 @@ msgstr ""
 msgid "Wiki|Templates"
 msgstr ""
 
-msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} has been moved to %{code_start}%{redirected_to}%{code_end}."
-msgstr ""
-
-msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} redirected too many times. You are now editing the page at %{code_start}%{redirected_from}%{code_end}."
-msgstr ""
-
-msgid "Wiki|The page at %{code_start}%{redirected_from}%{code_end} tried to redirect to %{code_start}%{redirected_to}%{code_end}, but it does not exist. You are now editing the page at %{code_start}%{redirected_to}%{code_end}. %{link_start}Edit page at %{code_start}%{redirected_from}%{code_end} instead.%{link_end}"
-msgstr ""
-
 msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
 msgstr ""
 
@@ -59112,12 +59079,6 @@ msgid "Wiki|Wiki Pages"
 msgstr ""
 
 msgid "Wiki|Wiki actions"
-msgstr ""
-
-msgid "Wiki|Wiki page was successfully created."
-msgstr ""
-
-msgid "Wiki|Wiki page was successfully updated."
 msgstr ""
 
 msgid "Wiki|Wiki templates"

@@ -442,7 +442,7 @@ group :development do
 
   gem 'ruby-lsp', "~> 0.16.7", require: false, feature_category: :tooling
 
-  gem 'ruby-lsp-rails', "~> 0.3.6", feature_category: :tooling
+  gem 'ruby-lsp-rails', "~> 0.3.3", feature_category: :tooling
 
   gem 'ruby-lsp-rspec', "~> 0.1.10", require: false, feature_category: :tooling
 
@@ -471,7 +471,7 @@ group :development, :test do
   gem 'spring-commands-rspec', '~> 1.0.4' # rubocop:todo Gemfile/MissingFeatureCategory
 
   gem 'gitlab-styles', '~> 12.0.1', feature_category: :tooling
-  gem 'haml_lint', '~> 0.58', feature_category: :tooling
+  gem 'haml_lint', '~> 0.57', feature_category: :tooling
 
   gem 'bundler-audit', '~> 0.9.1', require: false # rubocop:todo Gemfile/MissingFeatureCategory
 

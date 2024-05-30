@@ -34,7 +34,9 @@ export default {
     class="issues-bulk-update right-sidebar"
     aria-live="polite"
   >
-    <div class="gl-display-flex gl-justify-content-space-between gl-p-4 gl-border-b">
+    <div
+      class="gl-display-flex gl-justify-content-space-between gl-p-4 gl-border-b-1 gl-border-b-solid gl-border-gray-100"
+    >
       <slot name="bulk-edit-actions"></slot>
     </div>
     <slot name="sidebar-items"></slot>

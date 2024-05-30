@@ -8,11 +8,12 @@ module QA
 
       let(:project) { create(:project, :private, name: 'dependency-proxy-project') }
       let!(:runner) do
-        create(:project_runner,
-          name: "qa-runner-#{Time.now.to_i}",
-          tags: ["runner-for-#{project.name}"],
-          executor: :docker,
-          project: project)
+        Resource::ProjectRunner.fabricate! do |runner|
+          runner.name = "qa-runner-#{Time.now.to_i}"
+          runner.tags = ["runner-for-#{project.name}"]
+          runner.executor = :docker
+          runner.project = project
+        end
       end
 
       let(:group_deploy_token) do
