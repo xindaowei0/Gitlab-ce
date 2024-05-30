@@ -20,7 +20,8 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
           AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS
         )
       else
-        is_expected.to eq([AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS])
+        is_expected.to eq([AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS,
+AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS])
       end
     end
   end
@@ -82,12 +83,8 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
       stub_licensed_features(merge_request_approvers: true) if Gitlab.ee?
     end
 
-    it 'returns preferred strategy', if: Gitlab.ee? do
+    it 'returns preferred strategy' do
       is_expected.to eq('merge_when_checks_pass')
-    end
-
-    it 'returns preferred strategy', unless: Gitlab.ee? do
-      is_expected.to eq('merge_when_pipeline_succeeds')
     end
 
     context 'when the head pipeline succeeded' do
@@ -162,12 +159,8 @@ RSpec.describe AutoMergeService, feature_category: :code_review_workflow do
         stub_licensed_features(merge_request_approvers: true) if Gitlab.ee?
       end
 
-      it 'chooses the most preferred strategy', if: Gitlab.ee? do
+      it 'chooses the most preferred strategy' do
         is_expected.to eq(:merge_when_checks_pass)
-      end
-
-      it 'chooses the most preferred strategy', unless: Gitlab.ee? do
-        is_expected.to eq(:merge_when_pipeline_succeeds)
       end
     end
   end
