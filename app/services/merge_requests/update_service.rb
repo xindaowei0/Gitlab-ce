@@ -35,6 +35,7 @@ module MergeRequests
         todo_service.update_merge_request(merge_request, current_user, old_mentioned_users)
       end
 
+      handle_title_and_desc_edits(merge_request, changed_fields)
       handle_target_branch_change(merge_request)
       handle_draft_status_change(merge_request, changed_fields)
 
@@ -91,6 +92,20 @@ module MergeRequests
       end
 
       update_task_event(merge_request) || update(merge_request)
+    end
+
+    def handle_title_and_desc_edits(merge_request, changed_fields)
+      fields = %w[title description]
+
+      return unless changed_fields.any? { |field| fields.include?(field) }
+
+      return unless Feature.enabled?(:merge_when_checks_pass, merge_request.project)
+
+      Gitlab::EventStore.publish(
+        MergeRequests::TitleDescriptionUpdateEvent.new(
+          data: { current_user_id: current_user.id, merge_request_id: merge_request.id }
+        )
+      )
     end
 
     def track_title_and_desc_edits(changed_fields)

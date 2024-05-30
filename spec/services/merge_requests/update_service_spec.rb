@@ -850,6 +850,50 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
       end
     end
 
+    describe 'TitleDescriptionUpdateEvent' do
+      context 'when the merge_when_checks_pass feature flag is on' do
+        context 'when the description changes' do
+          it 'publishes a TitleDescriptionUpdateEvent' do
+            expected_data = {
+              current_user_id: user.id,
+              merge_request_id: merge_request.id
+            }
+
+            expect { update_merge_request(description: 'New description') }.to publish_event(MergeRequests::TitleDescriptionUpdateEvent).with(expected_data)
+          end
+        end
+
+        context 'when the title changes' do
+          it 'publishes a TitleDescriptionUpdateEvent' do
+            expected_data = {
+              current_user_id: user.id,
+              merge_request_id: merge_request.id
+            }
+
+            expect { update_merge_request(title: 'New title') }.to publish_event(MergeRequests::TitleDescriptionUpdateEvent).with(expected_data)
+          end
+        end
+      end
+
+      context 'when the merge_when_checks_pass feature flag is off' do
+        before do
+          stub_feature_flags(merge_when_checks_pass: false)
+        end
+
+        context 'when the description changes' do
+          it 'does not publish a TitleDescriptionUpdateEvent' do
+            expect { update_merge_request(description: 'New description') }.not_to publish_event(MergeRequests::TitleDescriptionUpdateEvent)
+          end
+        end
+
+        context 'when the title changes' do
+          it 'publishes a TitleDescriptionUpdateEvent' do
+            expect { update_merge_request(title: 'New title') }.not_to publish_event(MergeRequests::TitleDescriptionUpdateEvent)
+          end
+        end
+      end
+    end
+
     context 'when the draft status is changed' do
       let(:title) { 'New Title' }
       let(:draft_title) { "Draft: #{title}" }
