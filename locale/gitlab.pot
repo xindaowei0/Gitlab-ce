@@ -3077,9 +3077,6 @@ msgstr ""
 msgid "Add comment to incident timeline"
 msgstr ""
 
-msgid "Add comment to review"
-msgstr ""
-
 msgid "Add comment..."
 msgstr ""
 
@@ -3210,12 +3207,6 @@ msgid "Add suggestion to batch"
 msgstr ""
 
 msgid "Add tag"
-msgstr ""
-
-msgid "Add thread now"
-msgstr ""
-
-msgid "Add thread to review"
 msgstr ""
 
 msgid "Add time entry"
@@ -19290,9 +19281,6 @@ msgstr ""
 msgid "DuoProTrial|Purchase now"
 msgstr ""
 
-msgid "DuoProTrial|Sign in with a different account"
-msgstr ""
-
 msgid "DuoProTrial|Start your free Duo Pro trial"
 msgstr ""
 
@@ -19302,13 +19290,7 @@ msgstr ""
 msgid "DuoProTrial|Test generation"
 msgstr ""
 
-msgid "DuoProTrial|To register for a trial of GitLab Duo Pro, you must be an Owner of a top-level group that has an active paid subscription or is on an Ultimate trial."
-msgstr ""
-
 msgid "DuoProTrial|We just need some additional information to activate your trial."
-msgstr ""
-
-msgid "DuoProTrial|You do not have access to the GitLab Duo Pro trial"
 msgstr ""
 
 msgid "DuoProTrial|You have successfully created a trial subscription for GitLab Duo Pro. It will expire on %{exp_date}.%{new_line}To get started, enable the GitLab Duo Pro add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
@@ -34928,12 +34910,6 @@ msgid "NotificationLevel|Watch"
 msgstr ""
 
 msgid "Notifications"
-msgstr ""
-
-msgid "Notifications for %{project_or_group} are rate-limited due to the high volume of notifications sent."
-msgstr ""
-
-msgid "Notifications for %{project_or_group} are temporarily disabled due to excessive volume."
 msgstr ""
 
 msgid "Notifications have been disabled by the project or group owner"
@@ -54478,12 +54454,6 @@ msgstr ""
 msgid "To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
 msgstr ""
 
-msgid "To avoid future interruption to notifications for #{project_or_group}, update your notification preferences."
-msgstr ""
-
-msgid "To avoid future interruption to notifications for %{project_or_group}, update your notification preferences."
-msgstr ""
-
 msgid "To connect an SVN repository, check out %{svn_link}."
 msgstr ""
 
@@ -57903,9 +57873,6 @@ msgid "VulnerabilityExport|Vulnerability"
 msgstr ""
 
 msgid "VulnerabilityManagement|%{statusStart}Confirmed%{statusEnd} · %{timeago} by %{user}"
-msgstr ""
-
-msgid "VulnerabilityManagement|%{statusStart}Detected%{statusEnd} · %{timeago}"
 msgstr ""
 
 msgid "VulnerabilityManagement|%{statusStart}Detected%{statusEnd} · %{timeago} in pipeline %{pipelineLink}"
