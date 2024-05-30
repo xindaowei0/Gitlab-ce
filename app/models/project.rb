@@ -47,9 +47,6 @@ class Project < ApplicationRecord
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
   include Importable
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :organization_id
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
 
@@ -542,7 +539,6 @@ class Project < ApplicationRecord
     delegate :job_token_scope_enabled, :job_token_scope_enabled=, prefix: :ci_outbound
 
     with_options prefix: :ci do
-      delegate :pipeline_variables_minimum_override_role, :pipeline_variables_minimum_override_role=
       delegate :default_git_depth, :default_git_depth=
       delegate :forward_deployment_enabled, :forward_deployment_enabled=
       delegate :forward_deployment_rollback_allowed, :forward_deployment_rollback_allowed=
@@ -3100,12 +3096,6 @@ class Project < ApplicationRecord
     return false unless ci_cd_settings
 
     ci_cd_settings.restrict_user_defined_variables?
-  end
-
-  def override_pipeline_variables_allowed?(access_level)
-    return false unless ci_cd_settings
-
-    ci_cd_settings.override_pipeline_variables_allowed?(access_level)
   end
 
   def keep_latest_artifacts_available?

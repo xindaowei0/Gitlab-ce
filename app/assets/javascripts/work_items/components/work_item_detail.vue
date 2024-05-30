@@ -125,7 +125,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.workItemFullPath,
+          fullPath: this.modalWorkItemFullPath || this.fullPath,
           iid: this.workItemIid,
         };
       },
@@ -169,9 +169,6 @@ export default {
     },
   },
   computed: {
-    workItemFullPath() {
-      return this.modalWorkItemFullPath || this.fullPath;
-    },
     workItemLoading() {
       return isEmpty(this.workItem) && this.$apollo.queries.workItem.loading;
     },
@@ -442,7 +439,7 @@ export default {
       :show-work-item-current-user-todos="showWorkItemCurrentUserTodos"
       :parent-work-item-confidentiality="parentWorkItemConfidentiality"
       :update-in-progress="updateInProgress"
-      :full-path="workItemFullPath"
+      :full-path="fullPath"
       :is-modal="isModal"
       :work-item="workItem"
       :is-sticky-header-showing="isStickyHeaderShowing"
@@ -463,13 +460,6 @@ export default {
       </section>
       <section :class="workItemBodyClass">
         <work-item-loading v-if="workItemLoading" />
-        <gl-empty-state
-          v-if="error"
-          :title="$options.i18n.fetchErrorTitle"
-          :description="error"
-          :svg-path="noAccessSvgPath"
-          :svg-height="null"
-        />
         <template v-else>
           <div class="gl-sm-display-none! gl-display-flex">
             <gl-button
@@ -511,20 +501,20 @@ export default {
                 v-if="showWorkItemCurrentUserTodos"
                 :work-item-id="workItem.id"
                 :work-item-iid="workItemIid"
-                :work-item-fullpath="workItemFullPath"
+                :work-item-fullpath="fullPath"
                 :current-user-todos="currentUserTodos"
                 @error="updateError = $event"
               />
               <work-item-notifications-widget
                 v-if="newTodoAndNotificationsEnabled"
-                :full-path="workItemFullPath"
+                :full-path="fullPath"
                 :work-item-id="workItem.id"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
                 :can-update="canUpdate"
                 @error="updateError = $event"
               />
               <work-item-actions
-                :full-path="workItemFullPath"
+                :full-path="fullPath"
                 :work-item-id="workItem.id"
                 :hide-subscribe="newTodoAndNotificationsEnabled"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
@@ -570,7 +560,7 @@ export default {
             />
             <work-item-created-updated
               v-if="!editMode"
-              :full-path="workItemFullPath"
+              :full-path="fullPath"
               :work-item-iid="workItemIid"
               :update-in-progress="updateInProgress"
             />
@@ -580,7 +570,7 @@ export default {
               <work-item-description
                 v-if="hasDescriptionWidget"
                 :edit-mode="editMode"
-                :full-path="workItemFullPath"
+                :full-path="fullPath"
                 :work-item-id="workItem.id"
                 :work-item-iid="workItem.iid"
                 :update-in-progress="updateInProgress"
@@ -592,7 +582,7 @@ export default {
               <work-item-award-emoji
                 v-if="workItemAwardEmoji"
                 :work-item-id="workItem.id"
-                :work-item-fullpath="workItemFullPath"
+                :work-item-fullpath="fullPath"
                 :award-emoji="workItemAwardEmoji.awardEmoji"
                 :work-item-iid="workItemIid"
                 @error="updateError = $event"
@@ -606,7 +596,7 @@ export default {
               :class="{ 'is-modal': isModal }"
             >
               <work-item-attributes-wrapper
-                :full-path="workItemFullPath"
+                :full-path="fullPath"
                 :work-item="workItem"
                 @error="updateError = $event"
               />
@@ -614,7 +604,7 @@ export default {
 
             <work-item-tree
               v-if="showWorkItemTree"
-              :full-path="workItemFullPath"
+              :full-path="fullPath"
               :work-item-type="workItemType"
               :parent-work-item-type="workItem.workItemType.name"
               :work-item-id="workItem.id"
@@ -629,13 +619,13 @@ export default {
               v-if="workItemLinkedItems"
               :work-item-id="workItem.id"
               :work-item-iid="workItemIid"
-              :work-item-full-path="workItemFullPath"
+              :work-item-full-path="fullPath"
               :work-item-type="workItem.workItemType.name"
               @showModal="openInModal"
             />
             <work-item-notes
               v-if="workItemNotes"
-              :full-path="workItemFullPath"
+              :full-path="fullPath"
               :work-item-id="workItem.id"
               :work-item-iid="workItem.iid"
               :work-item-type="workItemType"
@@ -650,6 +640,13 @@ export default {
               @error="updateError = $event"
               @has-notes="updateHasNotes"
               @openReportAbuse="openReportAbuseDrawer"
+            />
+            <gl-empty-state
+              v-if="error"
+              :title="$options.i18n.fetchErrorTitle"
+              :description="error"
+              :svg-path="noAccessSvgPath"
+              :svg-height="null"
             />
           </div>
         </template>

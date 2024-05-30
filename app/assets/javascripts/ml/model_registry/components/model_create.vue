@@ -28,20 +28,15 @@ export default {
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
   inject: ['projectPath'],
-  props: {
-    createModelVisible: {
-      type: Boolean,
-      required: true,
-    },
-  },
   data() {
     return {
       name: null,
       version: null,
       description: null,
       versionDescription: null,
+      modalVisible: false,
       errorMessage: null,
-      selectedFile: { file: null, subfolder: '' },
+      selectedFile: null,
       modelData: null,
     };
   },
@@ -96,11 +91,7 @@ export default {
           } else {
             // attempt importing model artifacts
             const { importPath } = versionData.mlModelVersionCreate.modelVersion._links;
-            await uploadModel({
-              importPath,
-              file: this.selectedFile.file,
-              subfolder: this.selectedFile.subfolder,
-            });
+            await uploadModel({ importPath, file: this.selectedFile });
             const { showPath } = versionData.mlModelVersionCreate.modelVersion._links;
             visitUrl(showPath);
           }
@@ -116,10 +107,10 @@ export default {
       }
     },
     showCreateModal() {
-      this.$emit('show-create-model');
+      this.modalVisible = true;
     },
     cancelModal() {
-      this.$emit('hide-create-model');
+      this.modalVisible = false;
     },
     hideAlert() {
       this.errorMessage = null;
@@ -167,14 +158,13 @@ export default {
   <div>
     <gl-button @click="showCreateModal">{{ $options.modal.buttonTitle }}</gl-button>
     <gl-modal
+      v-model="modalVisible"
       modal-id="create-model-modal"
-      :visible="createModelVisible"
       :title="$options.modal.title"
       :action-primary="$options.modal.actionPrimary"
       :action-cancel="$options.modal.actionCancel"
       size="sm"
       @primary="create"
-      @hide="cancelModal"
       @cancel="cancelModal"
     >
       <gl-form>

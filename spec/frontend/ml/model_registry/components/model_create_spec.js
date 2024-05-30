@@ -40,7 +40,6 @@ describe('ModelCreate', () => {
   const createWrapper = (
     createModelResolver = jest.fn().mockResolvedValue(createModelResponses.success),
     createModelVersionResolver = jest.fn().mockResolvedValue(createModelVersionResponses.success),
-    createModelVisible = false,
   ) => {
     const requestHandlers = [
       [createModelMutation, createModelResolver],
@@ -49,9 +48,6 @@ describe('ModelCreate', () => {
     apolloProvider = createMockApollo(requestHandlers);
 
     wrapper = shallowMountExtended(ModelCreate, {
-      propsData: {
-        createModelVisible,
-      },
       provide: {
         projectPath: 'some/project',
       },
@@ -73,37 +69,17 @@ describe('ModelCreate', () => {
   };
 
   describe('Initial state', () => {
-    describe('Modal closed', () => {
-      beforeEach(() => {
-        createWrapper();
-      });
+    beforeEach(() => {
+      createWrapper();
+    });
 
-      it('does not show modal', () => {
-        expect(findGlModal().props('visible')).toBe(false);
-      });
-
-      it('renders the modal button', () => {
-        expect(findModalButton().text()).toBe('Create model');
-      });
-
-      it('clicking create button triggers show-create-model', async () => {
-        await findModalButton().vm.$emit('click');
-
-        expect(wrapper.emitted('show-create-model')).toHaveLength(1);
-      });
+    it('renders the modal button', () => {
+      expect(findModalButton().text()).toBe('Create model');
     });
 
     describe('Modal open', () => {
       beforeEach(() => {
-        createWrapper(
-          jest.fn().mockResolvedValue(createModelResponses.success),
-          jest.fn().mockResolvedValue(createModelVersionResponses.success),
-          true,
-        );
-      });
-
-      it('does not show modal', () => {
-        expect(findGlModal().props('visible')).toBe(true);
+        findModalButton().trigger('click');
       });
 
       it('renders the name input', () => {
@@ -133,7 +109,7 @@ describe('ModelCreate', () => {
         expect(findImportArtifactZone().props()).toEqual({
           path: null,
           submitOnSelect: false,
-          value: { file: null, subfolder: '' },
+          value: null,
         });
       });
 
@@ -158,18 +134,6 @@ describe('ModelCreate', () => {
 
       it('does not render the alert by default', () => {
         expect(findGlAlert().exists()).toBe(false);
-      });
-
-      it('clicking on cancel button triggers hide-create-model', async () => {
-        await findGlModal().vm.$emit('cancel');
-
-        expect(wrapper.emitted('hide-create-model')).toHaveLength(1);
-      });
-
-      it('dismissing modal triggers hide-create-model', async () => {
-        await findGlModal().vm.$emit('hide');
-
-        expect(wrapper.emitted('hide-create-model')).toHaveLength(1);
       });
     });
   });
@@ -217,7 +181,6 @@ describe('ModelCreate', () => {
       expect(uploadModel).toHaveBeenCalledWith({
         file: null,
         importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
-        subfolder: '',
       });
     });
 
