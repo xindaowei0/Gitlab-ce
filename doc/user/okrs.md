@@ -310,6 +310,7 @@ To add a new objective to an objective:
 1. In an objective, in the **Child objectives and key results** section, select **Add** and then
    select **New objective**.
 1. Enter a title for the new objective.
+1. Select a [Project](project/organize_work_with_projects.md) to associate the new objective with.
 1. Select **Create objective**.
 
 To add an existing objective to an objective:
@@ -333,6 +334,7 @@ To add a new key result to an objective:
 1. In an objective, in the **Child objectives and key results** section, select **Add** and then
    select **New key result**.
 1. Enter a title for the new key result.
+1. Select a [Project](project/organize_work_with_projects.md) to associate the new key result with.
 1. Select **Create key result**.
 
 To add an existing key result to an objective:

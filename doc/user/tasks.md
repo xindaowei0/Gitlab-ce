@@ -60,6 +60,7 @@ To create a task:
 1. In the issue description, in the **Tasks** section, select **Add**.
 1. Select **New task**.
 1. Enter the task title.
+1. Select the [Project](project/organize_work_with_projects.md) to associate the task with.
 1. Select **Create task**.
 
 ### From a task list item
