@@ -58,9 +58,13 @@ module Gitlab
           @open_sections.key?(section)
         end
 
-        def new_line!(style: nil)
+        def new_line!(timestamps: [], style: nil)
+          # Discount offset from timestamp content if we're still at the beginning of the line
+          offset_removal = @current_line&.empty? && timestamps.any? ? Converter::TIMESTAMP_PREFIX_LENGTH : 0
+
           new_line = Line.new(
-            offset: @offset,
+            offset: @offset - offset_removal,
+            timestamps: timestamps,
             style: style || @current_line.style,
             sections: @open_sections.keys
           )
