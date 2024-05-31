@@ -33917,7 +33917,8 @@ Types of add-ons.
 
 | Value | Description |
 | ----- | ----------- |
-| <a id="gitlabsubscriptionsaddontypecode_suggestions"></a>`CODE_SUGGESTIONS` | GitLab Duo Pro seat add-on. |
+| <a id="gitlabsubscriptionsaddontypecode_suggestions"></a>`CODE_SUGGESTIONS` **{warning-solid}** | **Deprecated** in GitLab 17.1. This was renamed. Use: `DUO_PRO`. |
+| <a id="gitlabsubscriptionsaddontypeduo_pro"></a>`DUO_PRO` | GitLab Duo Pro seat add-on. |
 
 ### `GitlabSubscriptionsUserRole`
 
