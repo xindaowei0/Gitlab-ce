@@ -12,9 +12,7 @@ RSpec.describe Milestones::DestroyService, feature_category: :team_planning do
     project.add_maintainer(user)
   end
 
-  def service
-    described_class.new(container, user, {})
-  end
+  subject(:service) { described_class.new(container, user, {}) }
 
   describe '#execute' do
     it 'deletes milestone' do
@@ -56,12 +54,24 @@ RSpec.describe Milestones::DestroyService, feature_category: :team_planning do
       it { expect(service.execute(group_milestone)).to eq(group_milestone) }
 
       it 'deletes milestone id from issuables' do
-        issue = create(:issue, project: project, milestone: group_milestone)
+        stub_const('Milestones::DestroyService::BATCH_SIZE', 2)
+
+        issues = create_list(:issue, described_class::BATCH_SIZE + 1, project: project, milestone: group_milestone)
         merge_request = create(:merge_request, source_project: project, milestone: group_milestone)
 
-        service.execute(group_milestone)
+        expect(group_milestone).to receive(:run_after_commit).and_yield
 
-        expect(issue.reload.milestone).to be_nil
+        expect { expect(service.execute(group_milestone)).to eq(group_milestone) }
+          .to publish_event(WorkItems::BulkUpdatedEvent)
+          .with(
+            namespace_id: group.id,
+            work_item_ids: issues.take(described_class::BATCH_SIZE).map(&:id),
+            updated_attributes: %w[milestone_id]
+          )
+
+        issues.each do |issue|
+          expect(issue.reload.milestone).to be_nil
+        end
         expect(merge_request.reload.milestone).to be_nil
       end
 
