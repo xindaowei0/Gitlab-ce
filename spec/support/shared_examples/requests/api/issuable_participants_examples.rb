@@ -26,8 +26,7 @@ RSpec.shared_examples 'issuable participants endpoint' do
   it 'returns a 404 when id is used instead of iid' do
     # Make sure other issues don't exist with a matching id or iid to avoid flakyness
     max_id = [entity.class.maximum(:iid), entity.class.maximum(:id)].max + 10
-    new_entity = entity.dup.tap { |e| e.id = max_id }
-    entity.destroy!
+    new_entity = entity.dup.tap { |e| e.assign_attributes(id: max_id, iid: max_id + 1) }
     new_entity.save!
 
     # make sure it does work with iid
