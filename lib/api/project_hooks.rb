@@ -67,20 +67,26 @@ module API
         present paginate(user_project.hooks), with: Entities::ProjectHook, with_url_variables: false
       end
 
-      desc 'Get project hook' do
-        detail 'Get a specific hook for a project'
-        success Entities::ProjectHook
-        failure [
-          { code: 404, message: 'Not found' }
-        ]
-        tags project_hooks_tags
-      end
-      params do
-        requires :hook_id, type: Integer, desc: 'The ID of a project hook'
-      end
-      get ":id/hooks/:hook_id" do
-        hook = user_project.hooks.find(params[:hook_id])
-        present hook, with: Entities::ProjectHook
+      namespace ":id/hooks/:hook_id/" do
+        desc 'Get project hook' do
+          detail 'Get a specific hook for a project'
+          success Entities::ProjectHook
+          failure [
+            { code: 404, message: 'Not found' }
+          ]
+          tags project_hooks_tags
+        end
+        params do
+          requires :hook_id, type: Integer, desc: 'The ID of a project hook'
+        end
+        get do
+          hook = user_project.hooks.find(params[:hook_id])
+          present hook, with: Entities::ProjectHook
+        end
+
+        mount ::API::Hooks::Events, with: {
+          entity: ProjectHook
+        }
       end
 
       desc 'Add project hook' do

@@ -647,3 +647,94 @@ RSpec.shared_examples 'test web-hook endpoint' do
     end
   end
 end
+
+RSpec.shared_examples 'get web-hook event endpoint' do
+  describe 'hooks events' do
+    let(:path) { "#{hook_uri}/events" }
+    let!(:log_200) { create(:web_hook_log, web_hook: hook) }
+    let!(:log_400) { create(:web_hook_log, web_hook: hook, response_status: '400') }
+    let!(:log_404) { create(:web_hook_log, web_hook: hook, response_status: '404') }
+    let!(:log_500) { create(:web_hook_log, web_hook: hook, response_status: '500') }
+    let!(:log_502) { create(:web_hook_log, web_hook: hook, response_status: '502') }
+    let(:logs) { [log_200, log_400, log_404, log_500, log_502] }
+
+    describe "authorize user" do
+      it 'returns an array of web hook logs' do
+        get api(path, user)
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(response).to include_pagination_headers
+        expect(json_response).to be_an Array
+        expect(json_response.pluck('id')).to contain_exactly(*logs.map(&:id))
+      end
+
+      it 'returns 404 when web hook not found' do
+        get api("/projects/#{project.id}/hooks/999", user)
+
+        expect(response).to have_gitlab_http_status(:not_found)
+        expect(json_response['message']).to eq('404 Not found')
+      end
+
+      describe 'filter by status' do
+        it 'can filter by response_status number' do
+          get api("#{path}?status=400", user)
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(response).to include_pagination_headers
+          expect(json_response).to be_an Array
+          expect(json_response[0]['id']).to equal(log_400.id)
+        end
+
+        describe 'filter by status string' do
+          it 'can filter by status client_failure' do
+            get api("#{path}?status=client_failure", user)
+
+            expect(json_response.pluck('id')).to contain_exactly(*[log_400, log_404].map(&:id))
+          end
+
+          it 'can filter by status server_failure' do
+            get api("#{path}?status=server_failure", user)
+
+            expect(json_response.pluck('id')).to contain_exactly(*[log_500, log_502].map(&:id))
+          end
+
+          it 'can filter by status successful' do
+            get api("#{path}?status=successful", user)
+
+            expect(json_response.pluck('id')).to contain_exactly(*[log_200].map(&:id))
+          end
+
+          it 'can filter by multiple status' do
+            get api("#{path}?status=successful,server_failure", user)
+
+            expect(json_response.pluck('id')).to contain_exactly(*[log_200, log_500, log_502].map(&:id))
+          end
+
+          it 'return 400 when invalid status' do
+            get api("#{path}?status=invalid", user)
+
+            expect(response).to have_gitlab_http_status(:bad_request)
+            expect(json_response['error']).to eq('status does not have a valid value')
+          end
+        end
+      end
+    end
+
+    describe "unauthorized user" do
+      let(:unauthorized_user) { user3 }
+
+      it 'returns 403' do
+        get api(path, unauthorized_user, admin_mode: false)
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+
+    describe "when user is no authenticated" do
+      it 'returns 401' do
+        get api(path)
+
+        expect(response).to have_gitlab_http_status(:unauthorized)
+      end
+    end
+  end
+end

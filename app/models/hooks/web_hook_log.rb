@@ -26,6 +26,8 @@ class WebHookLog < ApplicationRecord
   before_save :redact_user_emails
   before_save :set_url_hash, if: -> { interpolated_url.present? }
 
+  scope :by_status_code, ->(status_code) { where(response_status: status_code) }
+
   def self.recent
     where(created_at: 2.days.ago.beginning_of_day..Time.zone.now)
       .order(created_at: :desc)

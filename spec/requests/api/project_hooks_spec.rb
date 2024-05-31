@@ -67,6 +67,7 @@ RSpec.describe API::ProjectHooks, 'ProjectHooks', feature_category: :webhooks do
     end
 
     it_behaves_like 'test web-hook endpoint'
+    it_behaves_like 'get web-hook event endpoint'
     it_behaves_like 'web-hook API endpoints with branch-filter', '/projects/:id'
   end
 end
