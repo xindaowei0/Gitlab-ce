@@ -18,6 +18,16 @@ RSpec.describe Ci::Partitions::SetupDefaultService, feature_category: :ci_scalin
       end
     end
 
+    context 'when current ci_partition exists' do
+      let!(:current_partition) { create(:ci_partition, :current) }
+
+      it 'does not set up default values for ci_partitions' do
+        expect(service).not_to receive(:setup_default_partitions)
+
+        execute
+      end
+    end
+
     context 'when default ci_partitions do not exist' do
       it 'creates the default partitions', :aggregate_failures do
         expect { execute }.to change { Ci::Partition.count }.by(3)
@@ -34,8 +44,8 @@ RSpec.describe Ci::Partitions::SetupDefaultService, feature_category: :ci_scalin
 
       it 'returns success and update statuses for ci_partitions', :aggregate_failures do
         expect { execute }.not_to change { Ci::Partition.count }
-        expect(Ci::Partition.take(2).pluck(:status)).to contain_exactly(status_active, status_active)
-        expect(Ci::Partition.last.status).to eq(status_current)
+        expect(Ci::Partition.last(2).pluck(:status)).to contain_exactly(status_active, status_active)
+        expect(Ci::Partition.first.status).to eq(status_current)
       end
     end
   end
