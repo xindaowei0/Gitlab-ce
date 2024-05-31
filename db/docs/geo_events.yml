@@ -4,7 +4,14 @@ classes:
 - Geo::Event
 feature_categories:
 - geo_replication
-description: Geo events implemented generically, used by the SSF where all object types can generate an event to be processed by the secondary sites.
+description: Geo events implemented generically, used by the SSF where all object
+  types can generate an event to be processed by the secondary sites.
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/23447
 milestone: '12.8'
-gitlab_schema: gitlab_main
+gitlab_schema: gitlab_main_cell
+sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/464440
+# desired_sharding_key_spec.rb does not allow setting desired_sharding_key without setting backfill_via,
+# but backfill_via likely won't work for this table since it uses a polymorphic association.
+# desired_sharding_key:
+#   project_id: projects
+#   namespace_id: namespaces
