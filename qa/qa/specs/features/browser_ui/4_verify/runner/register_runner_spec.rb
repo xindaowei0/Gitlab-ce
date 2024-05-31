@@ -4,7 +4,12 @@ module QA
   RSpec.describe 'Verify', :runner, product_group: :runner do
     describe 'Runner registration' do
       let(:executor) { "qa-runner-#{Time.now.to_i}" }
-      let!(:runner) { create(:project_runner, name: executor, tags: ['e2e-test']) }
+      let!(:runner) do
+        Resource::ProjectRunner.fabricate! do |runner|
+          runner.name = executor
+          runner.tags = ['e2e-test']
+        end
+      end
 
       after do
         runner.remove_via_api!

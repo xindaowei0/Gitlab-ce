@@ -182,20 +182,26 @@ export default {
       return this.job && this.job.status ? this.job.status : {};
     },
     tooltipText() {
-      if (this.hideTooltip) {
-        return '';
-      }
+      if (!this.hideTooltip) {
+        const textBuilder = [];
+        const { tooltip: statusTooltip } = this.status;
 
-      const { tooltip: statusTooltip } = this.status;
-      const { text: statusText } = this.status;
+        if (statusTooltip) {
+          const statusText = statusTooltip.charAt(0).toUpperCase() + statusTooltip.slice(1);
 
-      if (statusTooltip) {
-        if (this.isDelayedJob) {
-          return sprintf(statusTooltip, { remainingTime: this.remainingTime });
+          if (this.isDelayedJob) {
+            textBuilder.push(sprintf(statusText, { remainingTime: this.remainingTime }));
+          } else {
+            textBuilder.push(statusText);
+          }
+        } else {
+          textBuilder.push(this.status?.text);
         }
-        return statusTooltip;
+
+        return textBuilder.join(' ');
       }
-      return statusText;
+
+      return null;
     },
     /**
      * Verifies if the provided job has an action path
@@ -308,7 +314,7 @@ export default {
   >
     <component
       :is="nameComponent"
-      v-gl-tooltip.viewport.left="{ customClass: 'ci-job-component-tooltip' }"
+      v-gl-tooltip.viewport.left
       :title="tooltipText"
       :class="jobClasses"
       :href="detailsPath"
@@ -321,7 +327,7 @@ export default {
         <ci-icon :status="job.status" :use-link="false" :show-tooltip="false" />
         <div class="gl-pl-3 gl-pr-3 gl-display-flex gl-flex-direction-column gl-pipeline-job-width">
           <div
-            class="gl-text-truncate gl-pr-9 gl-leading-normal gl-text-left gl-text-gray-700"
+            class="gl-text-truncate gl-pr-9 gl-line-height-normal gl-text-left gl-text-gray-700"
             :title="job.name"
           >
             {{ job.name }}
@@ -329,7 +335,7 @@ export default {
           <div
             v-if="showStageName"
             data-testid="stage-name-in-job"
-            class="gl-text-truncate gl-pr-9 gl-font-sm gl-text-gray-500 gl-leading-normal gl-text-left"
+            class="gl-text-truncate gl-pr-9 gl-font-sm gl-text-gray-500 gl-line-height-normal gl-text-left"
           >
             {{ stageName }}
           </div>
@@ -357,7 +363,6 @@ export default {
       @actionButtonClicked="handleConfirmationModalPreferences"
       @pipelineActionRequestComplete="pipelineActionRequestComplete"
       @showActionConfirmationModal="showActionConfirmationModal"
-      @focus.native="hideTooltips"
     />
     <action-component
       v-if="hasUnauthorizedManualAction"

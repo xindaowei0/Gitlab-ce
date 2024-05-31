@@ -22,7 +22,7 @@ describe('ProtectionToggle', () => {
         ...provided,
       },
       propsData: {
-        dataTestIdPrefix: 'force-push',
+        dataTestId: 'force-push',
         label: 'Force Push',
         iconTitle: 'icon title',
         isProtected: false,
