@@ -12,8 +12,7 @@
     "alert_status",
     "disabled_until",
     "url_variables",
-    "custom_webhook_template",
-    "custom_headers"
+    "custom_webhook_template"
   ],
   "properties": {
     "id": {
@@ -86,21 +85,6 @@
         "string",
         "null"
       ]
-    },
-    "custom_headers": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "key"
-        ],
-        "properties": {
-          "key": {
-            "type": "string"
-          }
-        }
-      }
     }
   },
   "additionalProperties": false

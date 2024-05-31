@@ -3077,9 +3077,6 @@ msgstr ""
 msgid "Add comment to incident timeline"
 msgstr ""
 
-msgid "Add comment to review"
-msgstr ""
-
 msgid "Add comment..."
 msgstr ""
 
@@ -3210,12 +3207,6 @@ msgid "Add suggestion to batch"
 msgstr ""
 
 msgid "Add tag"
-msgstr ""
-
-msgid "Add thread now"
-msgstr ""
-
-msgid "Add thread to review"
 msgstr ""
 
 msgid "Add time entry"
@@ -33246,9 +33237,6 @@ msgstr ""
 msgid "MlModelRegistry|Error creating model, version and uploading artifacts. Please try again."
 msgstr ""
 
-msgid "MlModelRegistry|Error importing artifact. Please try again."
-msgstr ""
-
 msgid "MlModelRegistry|Experiment"
 msgstr ""
 
@@ -33343,9 +33331,6 @@ msgid "MlModelRegistry|No models registered"
 msgstr ""
 
 msgid "MlModelRegistry|No registered versions"
-msgstr ""
-
-msgid "MlModelRegistry|Nothing to submit. Please try again."
 msgstr ""
 
 msgid "MlModelRegistry|Parameters"
@@ -34115,6 +34100,9 @@ msgid "New Project"
 msgstr ""
 
 msgid "New Protected Branch"
+msgstr ""
+
+msgid "New Requirement"
 msgstr ""
 
 msgid "New Security findings"
@@ -34925,12 +34913,6 @@ msgid "NotificationLevel|Watch"
 msgstr ""
 
 msgid "Notifications"
-msgstr ""
-
-msgid "Notifications for %{project_or_group} are rate-limited due to the high volume of notifications sent."
-msgstr ""
-
-msgid "Notifications for %{project_or_group} are temporarily disabled due to excessive volume."
 msgstr ""
 
 msgid "Notifications have been disabled by the project or group owner"
@@ -36707,9 +36689,6 @@ msgid "Package type must be Terraform Module"
 msgstr ""
 
 msgid "PackageRegistry|%{count} packages were not published to the registry. Remove these packages and try again."
-msgstr ""
-
-msgid "PackageRegistry|%{linkStart}Wildcards%{linkEnd} such as `@my-scope/my-package-*` are supported."
 msgstr ""
 
 msgid "PackageRegistry|%{name} version %{version} was first created %{datetime}"
@@ -39696,6 +39675,9 @@ msgstr ""
 msgid "ProductAnalytics|Set up Product Analytics to track how your product is performing. Combine analytics with your GitLab data to better understand where you can improve your product and development processes. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "ProductAnalytics|Set up to track how your product is performing and optimize your product and development processes."
+msgstr ""
+
 msgid "ProductAnalytics|Snowplow configurator connection string"
 msgstr ""
 
@@ -39751,9 +39733,6 @@ msgid "ProductAnalytics|To continue, you must agree to event storage and process
 msgstr ""
 
 msgid "ProductAnalytics|To instrument your application, select one of the options below. After an option has been instrumented and data is being collected, this page will progress to the next step."
-msgstr ""
-
-msgid "ProductAnalytics|Track the performance of your product, and optimize your product and development processes."
 msgstr ""
 
 msgid "ProductAnalytics|Track your product's performance, and optimize your product and development processes."
@@ -47748,7 +47727,7 @@ msgstr ""
 msgid "SecurityOrchestration|more than %{allowed}"
 msgstr ""
 
-msgid "SecurityOrchestration|newly_detected in scan_finding rules is replaced by %{firstLinkStart}new_needs_triage%{firstLinkEnd} and %{secondLinkStart}new_dismissed%{secondLinkEnd}"
+msgid "SecurityOrchestration|newly_detected is replaced by %{firstLinkStart}new_needs_triage%{firstLinkEnd} and %{secondLinkStart}new_dismissed%{secondLinkEnd}"
 msgstr ""
 
 msgid "SecurityOrchestration|or from:"
@@ -54476,12 +54455,6 @@ msgid "To allow the user to confirm their identity by only confirming an email a
 msgstr ""
 
 msgid "To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
-msgstr ""
-
-msgid "To avoid future interruption to notifications for #{project_or_group}, update your notification preferences."
-msgstr ""
-
-msgid "To avoid future interruption to notifications for %{project_or_group}, update your notification preferences."
 msgstr ""
 
 msgid "To connect an SVN repository, check out %{svn_link}."
