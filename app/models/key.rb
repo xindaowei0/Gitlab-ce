@@ -55,6 +55,7 @@ class Key < ApplicationRecord
   scope :order_last_used_at_desc, -> { reorder(arel_table[:last_used_at].desc.nulls_last) }
   scope :auth, -> { where(usage_type: [:auth, :auth_and_signing]) }
   scope :signing, -> { where(usage_type: [:signing, :auth_and_signing]) }
+  scope :not_deploy_keys, -> { where("type != ? or type is null", 'DeployKey') }
 
   # Date is set specifically in this scope to improve query time.
   scope :expired_today_and_not_notified, -> { where(["date(expires_at AT TIME ZONE 'UTC') = CURRENT_DATE AND expiry_notification_delivered_at IS NULL"]) }

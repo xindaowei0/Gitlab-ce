@@ -26,7 +26,7 @@ module Gitlab
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
-    # Tries to identify a user based on an SSH key identifier (e.g. "key-123").
+    # Tries to identify a user based on an SSH key identifier (e.g. "key-123"). Deploy keys are excluded.
     def identify_using_ssh_key(identifier)
       key_id = identifier.gsub("key-", "")
 

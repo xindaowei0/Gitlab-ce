@@ -46,9 +46,10 @@ class PostReceive
   private
 
   def identify_user(post_received)
-    post_received.identify.tap do |user|
-      log("Triggered hook for non-existing user \"#{post_received.identifier}\"") unless user
-    end
+    user = post_received.identify
+    user ||= post_received.identify_using_deploy_key(post_received.identifier)&.user
+    log("Triggered hook for non-existing user \"#{post_received.identifier}\"") unless user
+    user
   end
 
   def process_project_changes(post_received, project)

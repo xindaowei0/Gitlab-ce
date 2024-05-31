@@ -232,6 +232,18 @@ RSpec.describe Key, :mailer do
         expect(described_class.signing).to match_array([signing_key, auth_and_signing_key])
       end
     end
+
+    describe '.not_deploy_keys' do
+      it 'does not return keys of type DeployKey' do
+        key_1 = create(:personal_key)
+        key_2 = create(:key)
+        key_3 = create(:ldap_key)
+        key_4 = create(:deploy_key)
+
+        expect(described_class.all).to match_array([key_1, key_2, key_3, key_4])
+        expect(described_class.not_deploy_keys).to match_array([key_1, key_2, key_3])
+      end
+    end
   end
 
   context 'validation of uniqueness (based on fingerprint uniqueness)' do
