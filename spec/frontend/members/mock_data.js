@@ -1,5 +1,5 @@
 import {
-  MEMBERS_TAB_TYPES,
+  MEMBER_TYPES,
   MEMBER_STATE_CREATED,
   MEMBER_MODEL_TYPE_GROUP_MEMBER,
 } from '~/members/constants';
@@ -156,7 +156,7 @@ export const pagination = {
 };
 
 export const dataAttribute = JSON.stringify({
-  [MEMBERS_TAB_TYPES.user]: {
+  [MEMBER_TYPES.user]: {
     members,
     pagination: paginationData,
     member_path: '/groups/foo-bar/-/group_members/:id',
