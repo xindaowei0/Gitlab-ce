@@ -11,15 +11,12 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-By self-hosting the model, AI Gateway, and GitLab instance, there are no calls to external architecture, ensuring maximum levels of security.
+By self-hosting the model, AI gateway, and GitLab instance, there are no calls to external architecture, ensuring maximum levels of security.
 
 To set up your self-hosted model deployment infrastructure:
 
 1. Install the large language model (LLM) serving infrastructure.
 1. Install the GitLab AI Gateway.
-
-- [Installation video guide](https://youtu.be/UNmD9-sgUvw)
-- [Installation video guide (French version)](https://www.youtube.com/watch?v=aU5vnzO-MSM)
 
 ## Step 1: Install LLM serving infrastructure
 
@@ -40,12 +37,7 @@ For Mistral, you should use one of the following architectures:
 
 ## Step 2: Install the GitLab AI Gateway
 
-### Install by using Docker
-
-Prerequisites:
-
-- You must [install Docker](https://docs.docker.com/engine/install/#server).
-- Use a valid hostname accessible within your network. Do not use `localhost`.
+### Install using Docker
 
 The GitLab AI Gateway Docker image contains all necessary code and dependencies in a single container.
 
@@ -72,47 +64,50 @@ sudo mkdir -p /srv/gitlab-agw
 If you're running Docker with a user other than `root`, ensure appropriate
 permissions have been granted to that directory.
 
-#### Find the AI Gateway release
+#### Find the AI Gateway Release
 
-In a production environment, you should set your deployment to a specific
-GitLab AI Gateway release. Find the release to use in [GitLab AI Gateway releases](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/releases), for example:
+In a production environment, you should pin your deployment to a specific
+GitLab AI Gateway release. Find the release to use in [GitLab AI Gateway Releases](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/releases), for example: `7d5f58e1` where `7d5f58e1` is the AI Gateway released version.
 
-```shell
-docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:v1.4.0`
-```
-
-To set your deployment to the latest stable release, use the `latest` tag to run the latest stable release:
+To pin your deployment to the latest stable release, use the `latest` tag to run the latest stable release:
 
 ```shell
-docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest`
+docker run -p 5000:500 registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest`
 ```
 
 NOTE:
 We do not yet support multi-arch image, only `linux/amd64`. If you try to run this on Apple chip, adding `--platform linux/amd64` to the `docker run` command will help.
 
-### Install by using Docker Engine
+#### Prerequisites
 
-1. For the AI Gateway to access the API, it must know where the GitLab instance
-   is located. To do this, set the environment variables `AIGW_GITLAB_URL` and
-   `AIGW_GITLAB_API_URL`:
+To use the GitLab Docker images:
+
+- You must [install Docker](https://docs.docker.com/engine/install/#server).
+- You should use a valid hostname accessible within your network. Do not use `localhost`.
+
+#### Install using Docker Engine
+
+1. For the AI Gateway to know where the GitLab instance is located so it can access the API, set the environment variable `AIGW_GITLAB_API_URL`.
+
+   For example, run:
 
    ```shell
-   AIGW_GITLAB_URL=https://<your_gitlab_domain>
-   AIGW_GITLAB_API_URL=https://<your_gitlab_domain>/api/v4/
+   AIGW_GITLAB_API_URL=https://YOUR_GITLAB_DOMAIN/api/v4/
    ```
 
-1. For the GitLab instance to know where AI Gateway is located so it can access
-   the gateway, set the environment variable `AI_GATEWAY_URL` inside your GitLab
-   instance environment variables:
+1. For the GitLab instance to know where AI Gateway is located so it can access the gateway, set the environment variable `AI_GATEWAY_URL`
+   inside your GitLab instance environment variables.
+
+   For example, run:
 
    ```shell
-   AI_GATEWAY_URL=https://<your_ai_gitlab_domain>
+   AI_GATEWAY_URL=https://YOUR_AI_GATEWAY_DOMAIN
    ```
 
 1. After you've set up the environment variables, run the image. For example:
 
    ```shell
-   docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest
+   docker run -p 5000:500 registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest
    ```
 
    This command downloads and starts a AI Gateway container, and
@@ -128,7 +123,7 @@ We do not yet support multi-arch image, only `linux/amd64`. If you try to run th
 After starting the container, visit `gitlab-aigw.example.com`. It might take
 a while before the Docker container starts to respond to queries.
 
-## Upgrade the AI Gateway
+#### Upgrade
 
 To upgrade the AI Gateway, download the newest Docker image tag.
 
@@ -147,11 +142,11 @@ To upgrade the AI Gateway, download the newest Docker image tag.
 1. Pull the new image:
 
    ```shell
-   docker run -p 5000:500 -e AIGW_CUSTOM_MODELS__ENABLED=true registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest
+   docker run -p 5000:500 registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest
    ```
 
 1. Ensure that the environment variables are all set correctly
 
-## Alternative installation methods
+### Alternative installation methods
 
 For information on alternative ways to install the AI Gateway, see [issue 463773](https://gitlab.com/gitlab-org/gitlab/-/issues/463773).

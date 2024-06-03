@@ -24,7 +24,6 @@ import {
   WIDGET_TYPE_LINKED_ITEMS,
   WIDGET_TYPE_DESIGNS,
   LINKED_ITEMS_ANCHOR,
-  WORK_ITEM_REFERENCE_CHAR,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -153,7 +152,7 @@ export default {
             ? ` · ${this.workItem.namespace.fullPath}`
             : '';
 
-          document.title = `${this.workItem.title} (${WORK_ITEM_REFERENCE_CHAR}${this.workItem.iid}) · ${this.workItem?.workItemType?.name}${path}`;
+          document.title = `${this.workItem.title} · ${this.workItem?.workItemType?.name}${path}`;
         }
       },
       subscribeToMore: {
@@ -465,13 +464,13 @@ export default {
       <section :class="workItemBodyClass">
         <work-item-loading v-if="workItemLoading" />
         <gl-empty-state
-          v-else-if="error"
+          v-if="error"
           :title="$options.i18n.fetchErrorTitle"
           :description="error"
           :svg-path="noAccessSvgPath"
           :svg-height="null"
         />
-        <div v-else data-testid="detail-wrapper">
+        <template v-else>
           <div class="gl-sm-display-none! gl-display-flex">
             <gl-button
               v-if="isModal"
@@ -653,7 +652,7 @@ export default {
               @openReportAbuse="openReportAbuseDrawer"
             />
           </div>
-        </div>
+        </template>
       </section>
     </section>
     <work-item-detail-modal

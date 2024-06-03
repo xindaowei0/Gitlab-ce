@@ -333,7 +333,7 @@ export default {
       :aria-label="$options.i18n.editCommentLabel"
       icon="pencil"
       category="tertiary"
-      class="note-action-button js-note-edit"
+      class="note-action-button js-note-edit gl-block"
       data-testid="note-edit-button"
       @click="onEdit"
     />

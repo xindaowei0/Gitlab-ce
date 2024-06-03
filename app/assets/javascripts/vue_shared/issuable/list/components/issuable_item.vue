@@ -255,6 +255,7 @@ export default {
   >
     <gl-form-checkbox
       v-if="showCheckbox"
+      class="issue-check gl-mr-0"
       :checked="checked"
       :data-id="issuableId"
       :data-iid="issuableIid"
@@ -401,7 +402,7 @@ export default {
           <div
             v-gl-tooltip.top
             :title="__('Comments')"
-            class="!gl-text-inherit gl-display-flex gl-align-items-center"
+            class="gl-reset-color! gl-display-flex gl-align-items-center"
           >
             <gl-icon name="comments" class="gl-mr-2" />
             {{ notesCount }}

@@ -346,8 +346,7 @@ module Types
       null: true,
       authorize: :read_build,
       description: 'Jobs of a project. This field can only be resolved for one project in any single request.',
-      resolver: Resolvers::ProjectJobsResolver,
-      connection_extension: ::Gitlab::Graphql::Extensions::ExternallyPaginatedArrayExtension
+      resolver: Resolvers::ProjectJobsResolver
 
     field :job,
       type: Types::Ci::JobType,
