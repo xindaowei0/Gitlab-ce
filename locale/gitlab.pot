@@ -4118,6 +4118,9 @@ msgstr ""
 msgid "AdminUsers|Activate user %{username}?"
 msgstr ""
 
+msgid "AdminUsers|Active"
+msgstr ""
+
 msgid "AdminUsers|Adjust the user cap setting on your instance"
 msgstr ""
 
@@ -46737,6 +46740,9 @@ msgid "Security configuration"
 msgstr ""
 
 msgid "Security dashboard"
+msgstr ""
+
+msgid "Security policy project is already assigned."
 msgstr ""
 
 msgid "Security reports last updated"
