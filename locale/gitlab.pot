@@ -23933,6 +23933,12 @@ msgstr ""
 msgid "GlobalSearch|Commands %{link1Start}⌘%{link1End} %{link2Start}k%{link2End}"
 msgstr ""
 
+msgid "GlobalSearch|Create in %{namespace} %{kbdStart}↵%{kbdEnd}"
+msgstr ""
+
+msgid "GlobalSearch|Explore"
+msgstr ""
+
 msgid "GlobalSearch|Fetching aggregations error."
 msgstr ""
 
@@ -23999,6 +24005,9 @@ msgstr ""
 msgid "GlobalSearch|List of filtered labels."
 msgstr ""
 
+msgid "GlobalSearch|Merge Requests"
+msgstr ""
+
 msgid "GlobalSearch|Merge requests I've created"
 msgstr ""
 
@@ -24024,6 +24033,12 @@ msgid "GlobalSearch|Pages or actions"
 msgstr ""
 
 msgid "GlobalSearch|Places"
+msgstr ""
+
+msgid "GlobalSearch|Preferences"
+msgstr ""
+
+msgid "GlobalSearch|Profile"
 msgstr ""
 
 msgid "GlobalSearch|Project"
@@ -24123,6 +24138,9 @@ msgid "GlobalSearch|View syntax options."
 msgstr ""
 
 msgid "GlobalSearch|What are you searching for?"
+msgstr ""
+
+msgid "GlobalSearch|Your work"
 msgstr ""
 
 msgid "GlobalSearch|all GitLab"
@@ -34910,6 +34928,9 @@ msgid "Notifications"
 msgstr ""
 
 msgid "Notifications for %{project_or_group} are rate-limited due to the high volume of notifications sent."
+msgstr ""
+
+msgid "Notifications for %{project_or_group} are temporarily disabled due to excessive volume."
 msgstr ""
 
 msgid "Notifications have been disabled by the project or group owner"
@@ -54457,6 +54478,9 @@ msgstr ""
 msgid "To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
 msgstr ""
 
+msgid "To avoid future interruption to notifications for #{project_or_group}, update your notification preferences."
+msgstr ""
+
 msgid "To avoid future interruption to notifications for %{project_or_group}, update your notification preferences."
 msgstr ""
 
@@ -62092,6 +62116,9 @@ msgid "is not allowed for this group."
 msgstr ""
 
 msgid "is not allowed for this project."
+msgstr ""
+
+msgid "is not allowed since the group is not top-level group."
 msgstr ""
 
 msgid "is not allowed to add this type of parent"
