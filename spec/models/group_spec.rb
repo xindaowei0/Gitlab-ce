@@ -2006,6 +2006,10 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     context 'when organization owner' do
       let_it_be(:admin) { create(:admin) }
 
+      before do
+        create(:organization_owner, user: admin, organization: group.organization)
+      end
+
       it 'returns OWNER by default' do
         expect(group.max_member_access_for_user(admin)).to eq(Gitlab::Access::OWNER)
       end
