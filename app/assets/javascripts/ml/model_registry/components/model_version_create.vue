@@ -13,7 +13,6 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { uploadModel } from '../services/upload_model';
 import createModelVersionMutation from '../graphql/mutations/create_model_version.mutation.graphql';
-import { emptyArtifactFile } from '../constants';
 
 export default {
   name: 'ModelVersionCreate',
@@ -40,70 +39,50 @@ export default {
       description: null,
       modalVisible: false,
       errorMessage: null,
-      selectedFile: emptyArtifactFile,
-      versionData: null,
+      selectedFile: { file: null, subfolder: '' },
     };
   },
   methods: {
-    async createModelVersion() {
-      const { data } = await this.$apollo.mutate({
-        mutation: createModelVersionMutation,
-        variables: {
-          projectPath: this.projectPath,
-          modelId: this.modelGid,
-          version: this.version,
-          description: this.description,
-        },
-      });
-
-      return data;
-    },
-    async create($event) {
+    async createModelVersion($event) {
       $event.preventDefault();
 
       this.errorMessage = '';
       try {
-        if (!this.versionData) {
-          this.versionData = await this.createModelVersion();
-        }
-        const errors = this.versionData?.mlModelVersionCreate?.errors || [];
+        const { data } = await this.$apollo.mutate({
+          mutation: createModelVersionMutation,
+          variables: {
+            projectPath: this.projectPath,
+            modelId: this.modelGid,
+            version: this.version,
+            description: this.description,
+          },
+        });
+        const errors = data?.mlModelVersionCreate?.errors || [];
 
         if (errors.length) {
           this.errorMessage = errors.join(', ');
-          this.versionData = null;
         } else {
-          const { importPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+          const { importPath } = data.mlModelVersionCreate.modelVersion._links;
 
           await uploadModel({
             importPath,
             file: this.selectedFile.file,
             subfolder: this.selectedFile.subfolder,
           });
-          const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
-          visitUrl(showPath);
+          const versionShowPath = data.mlModelVersionCreate.modelVersion._links.showPath;
+          visitUrl(versionShowPath);
         }
       } catch (error) {
         Sentry.captureException(error);
-        this.errorMessage = error;
-        this.selectedFile = emptyArtifactFile;
-        this.showModal();
+        this.errorMessage = s__(
+          'MlModelRegistry|Error creating model version and uploading artifacts. Please try again.',
+        );
       }
     },
-    showModal() {
+    showCreateModal() {
       this.modalVisible = true;
     },
-    resetModal() {
-      this.version = null;
-      this.description = null;
-      this.errorMessage = null;
-      this.selectedFile = emptyArtifactFile;
-      this.versionData = null;
-    },
     cancelModal() {
-      this.hideModal();
-      this.resetModal();
-    },
-    hideModal() {
       this.modalVisible = false;
     },
     hideAlert() {
@@ -131,7 +110,7 @@ export default {
 
 <template>
   <div>
-    <gl-button @click="showModal">{{ $options.modal.buttonTitle }}</gl-button>
+    <gl-button @click="showCreateModal">{{ $options.modal.buttonTitle }}</gl-button>
     <gl-modal
       v-model="modalVisible"
       modal-id="create-model-version-modal"
@@ -139,7 +118,7 @@ export default {
       :action-primary="$options.modal.actionPrimary"
       :action-cancel="$options.modal.actionCancel"
       size="sm"
-      @primary="create"
+      @primary="createModelVersion"
       @cancel="cancelModal"
     >
       <gl-form>
@@ -154,7 +133,6 @@ export default {
             data-testid="versionId"
             type="text"
             :placeholder="$options.modal.versionPlaceholder"
-            autocomplete="off"
           />
         </gl-form-group>
         <gl-form-group label="Description" label-for="descriptionId">

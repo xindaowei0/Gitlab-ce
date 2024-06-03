@@ -233,4 +233,42 @@ RSpec.describe Users::CalloutsHelper, feature_category: :navigation do
       it { is_expected.to be false }
     end
   end
+
+  describe '.show_token_expiration_callout?' do
+    subject { helper.show_token_expiration_callout? }
+
+    let(:gitlab_version) { Gitlab::VersionInfo.new(16, 4) }
+
+    before do
+      allow(Gitlab).to receive(:version_info).and_return(gitlab_version)
+    end
+
+    it { is_expected.to eq(true) }
+
+    context 'when not logged in' do
+      let(:user) { nil }
+
+      it { is_expected.to eq(false) }
+    end
+
+    context 'when not in applicable version' do
+      let(:gitlab_version) { Gitlab::VersionInfo.new(17, 2) }
+
+      it { is_expected.to eq(false) }
+    end
+
+    context 'when hide callout cookie is set' do
+      before do
+        cookies[described_class::TOKEN_EXPIRATION_CALLOUT_COOKIE_KEY] = 'true'
+      end
+
+      it { is_expected.to eq(false) }
+    end
+
+    context 'when user has dismissed the callout' do
+      let!(:user_callout) { create(:callout, user: user, feature_name: :token_expiry_banner) }
+
+      it { is_expected.to eq(false) }
+    end
+  end
 end

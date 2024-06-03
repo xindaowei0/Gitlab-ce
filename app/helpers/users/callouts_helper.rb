@@ -18,6 +18,8 @@ module Users
     NEW_NAV_FOR_EVERYONE_CALLOUT = 'new_nav_for_everyone_callout'
     TRANSITION_TO_JIHU_CALLOUT = 'transition_to_jihu_callout'
     PERIOD_IN_TERRAFORM_STATE_NAME_ALERT = 'period_in_terraform_state_name_alert'
+    TOKEN_EXPIRATION_CALLOUT = 'token_expiry_banner'
+    TOKEN_EXPIRATION_CALLOUT_COOKIE_KEY = 'hide_token_expiration_banner'
 
     def show_gke_cluster_integration_callout?(project)
       active_nav_link?(controller: sidebar_operations_paths) &&
@@ -94,6 +96,14 @@ module Users
 
     def show_period_in_terraform_state_name_alert_callout?
       !user_dismissed?(PERIOD_IN_TERRAFORM_STATE_NAME_ALERT)
+    end
+
+    def show_token_expiration_callout?
+      Gitlab.version_info >= Gitlab::VersionInfo.new(16, 0) &&
+        Gitlab.version_info <= Gitlab::VersionInfo.new(17, 0) &&
+        cookies[TOKEN_EXPIRATION_CALLOUT_COOKIE_KEY].blank? &&
+        current_user.present? &&
+        !user_dismissed?(TOKEN_EXPIRATION_CALLOUT)
     end
 
     private
