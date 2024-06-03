@@ -46,13 +46,12 @@ export const mismatchAllowList = [
   '.border-l\\!',
   '.border-r\\!',
   '.border-t\\!',
-   // Tailwind's line-clamp utils don't set `white-space: normal`, while our custom utils did.
-   // We have added `gl-whitespace-normal` wherever line-clamp utils were being used, so these
-   // mismatches can be ignored.
-   '.line-clamp-1',
-   '.line-clamp-2',
-   '.line-clamp-3',
-   
+  // Tailwind's line-clamp utils don't set `white-space: normal`, while our custom utils did.
+  // We have added `gl-whitespace-normal` wherever line-clamp utils were being used, so these
+  // mismatches can be ignored.
+  '.line-clamp-1',
+  '.line-clamp-2',
+  '.line-clamp-3',
 ];
 
 export function loadCSSFromFile(filePath) {
@@ -135,7 +134,6 @@ const hardcodedColorsToCSSVarsMap = {
  * @param tokens
  */
 export function getColorTokens(tokens) {
-  // Get
   if (tokens.$type === 'color') {
     return [
       [
@@ -153,6 +151,26 @@ export function getColorTokens(tokens) {
 }
 
 /**
+ * Returns an reverse mapping of hex values to tokens, e.g.
+ *
+ * {
+ *   '#333238': [ 'color-neutral-900', 'icon-color-strong', 'gray-900' ]
+ * }
+ *
+ * @param rawTokens
+ * @returns
+ */
+function buildColorToTokenMap(rawTokens) {
+  const res = {};
+  for (const [hex, token] of getColorTokens(rawTokens)) {
+    res[hex] ||= [];
+    res[hex].push(token);
+    res[hex].sort((a, b) => b.length - a.length);
+  }
+  return res;
+}
+
+/**
  * We get all tokens, but ignore the `text` tokens,
  * because the text tokens are correct, semantic tokens, but the values are
  * from our gray scale
@@ -160,7 +178,7 @@ export function getColorTokens(tokens) {
 const { text, ...lightModeTokensRaw } = JSON.parse(
   fs.readFileSync(path.join(GITLAB_UI_DIR, 'src/tokens/build/json/tokens.json'), 'utf-8'),
 );
-const lightModeHexToToken = Object.fromEntries(getColorTokens(lightModeTokensRaw));
+const lightModeHexToToken = buildColorToTokenMap(lightModeTokensRaw);
 
 export const darkModeTokenToHex = Object.fromEntries(
   getColorTokens(
@@ -211,12 +229,13 @@ function normalizeColors(value, cleanSelector) {
         if (hexColor === '#0000' || hexColor === '#00000000') {
           return 'transparent';
         }
+
         // We only want to match a color, if the selector contains the color name
-        if (
-          lightModeHexToToken[hexColor] &&
-          cleanSelector.includes(lightModeHexToToken[hexColor])
-        ) {
-          return `var(--${lightModeHexToToken[hexColor]}, ${hexColor})`;
+        const tokenMatch = lightModeHexToToken[hexColor]?.find?.((tokenName) =>
+          cleanSelector.includes(tokenName),
+        );
+        if (tokenMatch) {
+          return `var(--${tokenMatch}, ${hexColor})`;
         }
         const utilName = selectorToBaseUtilName(cleanSelector);
         const cssVar = hardcodedColorsToCSSVarsMap[utilName]?.[hexColor];
