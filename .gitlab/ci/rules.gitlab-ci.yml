@@ -113,7 +113,7 @@
 .if-merge-request-labels-run-praefect-with-db: &if-merge-request-labels-run-praefect-with-db
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-praefect-with-db/'
 
-.if-merge-request-labels-run-run-without-gitaly-transactions: &if-merge-request-labels-run-run-without-gitaly-transactions
+.if-merge-request-labels-run-without-gitaly-transactions: &if-merge-request-labels-run-without-gitaly-transactions
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /run-without-gitaly-transactions/'
 
 .if-security-merge-request: &if-security-merge-request
@@ -121,6 +121,15 @@
 
 .if-fork-merge-request: &if-fork-merge-request
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_PROJECT_NAMESPACE !~ /^gitlab(-org)?($|\/)/ && $CI_MERGE_REQUEST_LABELS !~ /pipeline:run-all-rspec/'
+
+.if-merge-request-tier-1: &if-merge-request-tier-1
+  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-1/'
+
+.if-merge-request-tier-2: &if-merge-request-tier-2
+  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-2/'
+
+.if-merge-request-tier-3: &if-merge-request-tier-3
+  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-3/'
 
 .if-schedule-pipeline: &if-schedule-pipeline
   if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -977,9 +986,8 @@
     # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
     - <<: *if-merge-request
       changes: *gitaly-patterns
-    # Otherwise, only run tests after the MR is approved
-    - <<: *if-merge-request-not-approved
-      when: never
+    # Otherwise, only run tests in pipeline::tier-3 and above
+    - !reference [".prevent-tier-2-and-below", rules]
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
@@ -1586,8 +1594,8 @@
       changes: *qa-patterns
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
+    # Otherwise, only run tests in pipeline::tier-3 and above
+    - !reference [".prevent-tier-2-and-below", rules]
     - <<: *if-merge-request
       changes: *dependency-patterns
       variables:
@@ -1681,9 +1689,8 @@
     # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
     - <<: *if-merge-request
       changes: *gitaly-patterns
-    # Otherwise, only run tests after the MR is approved
-    - <<: *if-merge-request-not-approved
-      when: never
+    # Otherwise, only run tests in pipeline::tier-3 and above
+    - !reference [".prevent-tier-2-and-below", rules]
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
@@ -2010,7 +2017,7 @@
 .rails:rules:gitaly-without-transactions:
   rules:
     - <<: *if-schedule-maintenance
-    - <<: *if-merge-request-labels-run-run-without-gitaly-transactions
+    - <<: *if-merge-request-labels-run-without-gitaly-transactions
 
 .rails:rules:ee-and-foss-migration:
   rules:
@@ -3346,3 +3353,34 @@
         - scripts/pipeline/pre_merge_checks.rb
       when: manual
       allow_failure: true
+
+########################
+# Pipeline tiers rules #
+########################
+.prevent-tier-1:
+  rules:
+    - <<: *if-merge-request-tier-1
+      when: never
+
+.prevent-tier-2-and-below:
+  rules:
+    - !reference [".prevent-tier-1", rules]
+    - <<: *if-merge-request-tier-2
+      when: never
+
+.prevent-tier-3-and-below:
+  rules:
+    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-tier-3
+      when: never
+
+.prevent-tier-2-and-above:
+  rules:
+    - <<: *if-merge-request-tier-2
+      when: never
+    - !reference [".prevent-tier-3-and-above", rules]
+
+.prevent-tier-3-and-above:
+  rules:
+    - <<: *if-merge-request-tier-3
+      when: never
