@@ -107,6 +107,22 @@ RSpec.describe API::Pages, feature_category: :pages do
           expect(json_response['is_unique_domain_enabled']).to eq(true)
         end
       end
+
+      context 'when the service returns any kind of error' do
+        let(:service_response) { ServiceResponse.error }
+
+        before do
+          allow_next_instance_of(Pages::UpdateService) do |service|
+            allow(service).to receive(:execute).and_return(service_response)
+          end
+        end
+
+        it 'returns 403 forbidden' do
+          patch api(path, admin, admin_mode: true), params: params
+
+          expect(response).to have_gitlab_http_status(:forbidden)
+        end
+      end
     end
 
     context 'when the user is unauthorized' do
