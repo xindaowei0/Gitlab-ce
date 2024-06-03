@@ -180,7 +180,7 @@ export default {
         class="gl-hidden sm:gl-inline-flex flex-shrink-0 gl-mr-3"
       />
       <a
-        :class="{ 'gl-sm-display-flex': !group.isChildrenLoading }"
+        :class="{ 'sm:gl-flex': !group.isChildrenLoading }"
         class="gl-hidden gl-text-decoration-none! gl-mr-3"
         :href="group.relativePath"
         :aria-label="group.name"

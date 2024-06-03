@@ -132,7 +132,7 @@ export default {
     <div
       v-for="(link, index) in release.assets.links"
       :key="link.id"
-      class="gl-sm-display-flex flex-column flex-sm-row gl-gap-5 align-items-stretch align-items-sm-start no-gutters"
+      class="sm:gl-flex flex-column flex-sm-row gl-gap-5 align-items-stretch align-items-sm-start no-gutters"
     >
       <gl-form-group
         class="url-field form-group col"
