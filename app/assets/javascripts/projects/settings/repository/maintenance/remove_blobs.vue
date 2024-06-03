@@ -78,6 +78,9 @@ export default {
       this.blobIDs = null;
       this.isDrawerOpen = false;
     },
+    clearConfirmInput() {
+      this.confirmInput = null;
+    },
     removeBlobs() {
       this.showConfirmationModal = true;
     },
@@ -184,6 +187,7 @@ export default {
       modal-id="remove-blobs-confirmation-modal"
       :action-cancel="$options.modalCancel"
       :action-primary="modalPrimary"
+      @hide="clearConfirmInput"
       @primary="removeBlobsConfirm"
     >
       <p>{{ $options.i18n.modalContent }}</p>
@@ -191,7 +195,7 @@ export default {
       <p class="gl-mb-0">{{ $options.i18n.modalConfirm }}</p>
       <code>{{ projectPath }}</code>
 
-      <gl-form-input v-model="confirmInput" class="gl-mt-2 gl-max-w-34" />
+      <gl-form-input v-model="confirmInput" class="gl-mt-3 gl-max-w-34" />
     </gl-modal>
   </div>
 </template>
