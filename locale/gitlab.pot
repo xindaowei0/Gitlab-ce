@@ -21742,6 +21742,9 @@ msgstr ""
 msgid "Failed to load Roadmap"
 msgstr ""
 
+msgid "Failed to load Web IDE"
+msgstr ""
+
 msgid "Failed to load assignees. Please try again."
 msgstr ""
 
@@ -23556,6 +23559,9 @@ msgid "GitLab logo"
 msgstr ""
 
 msgid "GitLab metadata URL"
+msgstr ""
+
+msgid "GitLab now enforces expiry dates on tokens that originally had no set expiration date. Those tokens were given an expiration date of one year later. Please review your personal access tokens, project access tokens and group access tokens to ensure you are aware of upcoming expirations. Administrators of GitLab can find more information on how to identify and mitigate interruption, please take a look at our %{link_start}documentation%{link_end}."
 msgstr ""
 
 msgid "GitLab project export"
@@ -30997,7 +31003,7 @@ msgstr ""
 msgid "Loading snippet"
 msgstr ""
 
-msgid "Loading the GitLab IDE"
+msgid "Loading the Web IDE"
 msgstr ""
 
 msgid "Loading..."
@@ -43195,6 +43201,9 @@ msgstr ""
 msgid "Release|You can edit the content later by editing the release. %{linkStart}How do I edit a release?%{linkEnd}"
 msgstr ""
 
+msgid "Reload"
+msgstr ""
+
 msgid "Reload page"
 msgstr ""
 
@@ -48267,6 +48276,9 @@ msgid "See the Geo troubleshooting documentation to learn more: %{docs_url}"
 msgstr ""
 
 msgid "See the affected projects in the GitLab admin panel"
+msgstr ""
+
+msgid "See the developer console for more information. Reload the page, or sign out then in again, and try loading the Web IDE again. If the problem persists, %{reportIssue}."
 msgstr ""
 
 msgid "See vulnerability %{vulnerability_link} for any Remediation details."
@@ -63003,6 +63015,9 @@ msgid "rendered diff"
 msgstr ""
 
 msgid "reply should have same confidentiality as top-level note"
+msgstr ""
+
+msgid "report an issue"
 msgstr ""
 
 msgid "repositories"

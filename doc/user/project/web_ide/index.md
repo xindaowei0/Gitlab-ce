@@ -280,3 +280,14 @@ As a workaround:
    or modify the `"editor.fontFamily"` setting.
 
 For more information, see [VS Code issue 80170](https://github.com/microsoft/vscode/issues/80170).
+
+## Report an issue
+
+Open a new issue with the following information:
+
+1. The error message.
+1. The expanded error details.
+1. How often the problem occurs.
+1. Steps to reproduce the problem.
+
+If you need additional help and you’re on a paid tier, you can [request support](https://about.gitlab.com/support).

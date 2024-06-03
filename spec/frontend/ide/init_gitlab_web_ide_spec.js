@@ -8,6 +8,7 @@ import Tracking from '~/tracking';
 import { TEST_HOST } from 'helpers/test_constants';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import waitForPromises from 'helpers/wait_for_promises';
+import { renderWebIdeError } from '~/ide/render_web_ide_error';
 
 jest.mock('@gitlab/web-ide');
 jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_action');
@@ -17,6 +18,7 @@ jest.mock('~/lib/utils/csrf', () => ({
   headerKey: 'mock-csrf-header',
 }));
 jest.mock('~/tracking');
+jest.mock('~/ide/render_web_ide_error');
 
 const ROOT_ELEMENT_ID = 'ide';
 const TEST_NONCE = 'test123nonce';
@@ -268,6 +270,23 @@ describe('ide/init_gitlab_web_ide', () => {
           httpHeaders: undefined,
         }),
       );
+    });
+  });
+
+  describe('on start error', () => {
+    const mockError = new Error('error');
+    beforeEach(() => {
+      jest.mocked(start).mockImplementationOnce(() => {
+        throw mockError;
+      });
+
+      createSubject();
+    });
+
+    it('shows alert', () => {
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(renderWebIdeError).toHaveBeenCalledTimes(1);
+      expect(renderWebIdeError).toHaveBeenCalledWith(mockError);
     });
   });
 
