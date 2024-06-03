@@ -22,10 +22,3 @@ export const MODEL_ENTITIES = {
   model: 'model',
   modelVersion: 'modelVersion',
 };
-
-export const MLFLOW_USAGE_MODAL_ID = 'model-registry-mlflow-usage-modal';
-
-export const emptyArtifactFile = {
-  file: null,
-  subfolder: '',
-};

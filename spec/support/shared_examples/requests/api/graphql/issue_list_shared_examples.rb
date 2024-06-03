@@ -365,8 +365,7 @@ RSpec.shared_examples 'graphql issue list request spec' do
       post_query
     end
 
-    context 'when requesting `user_notes_count` and `user_discussions_count`',
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448559' do
+    context 'when requesting `user_notes_count` and `user_discussions_count`' do
       let(:requested_fields) { 'userNotesCount userDiscussionsCount' }
 
       before do
