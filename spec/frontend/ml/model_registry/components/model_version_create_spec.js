@@ -90,7 +90,7 @@ describe('ModelVersionCreate', () => {
         expect(findImportArtifactZone().props()).toEqual({
           path: null,
           submitOnSelect: false,
-          value: { file: null, subfolder: '' },
+          value: null,
         });
       });
 
@@ -147,61 +147,42 @@ describe('ModelVersionCreate', () => {
       expect(uploadModel).toHaveBeenCalledWith({
         file: null,
         importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
-        subfolder: '',
       });
-    });
-    it('Visits the model versions page upon successful create mutation', async () => {
-      createWrapper();
-
-      await submitForm();
-
-      expect(visitUrl).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1');
     });
   });
 
-  describe('Failed flow', () => {
-    it('Displays an alert upon failed create mutation', async () => {
-      const failedCreateResolver = jest.fn().mockResolvedValue(createModelVersionResponses.failure);
-      createWrapper(failedCreateResolver);
+  it('Visits the model versions page upon successful create mutation', async () => {
+    createWrapper();
+    await submitForm();
+    expect(visitUrl).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1');
+  });
 
-      await submitForm();
+  it('Displays an alert upon failed create mutation', async () => {
+    const failedCreateResolver = jest.fn().mockResolvedValue(createModelVersionResponses.failure);
+    createWrapper(failedCreateResolver);
 
-      expect(findGlAlert().text()).toBe('Version is invalid');
-    });
+    await submitForm();
 
-    it('Displays an alert upon an exception', async () => {
-      createWrapper();
-      uploadModel.mockRejectedValueOnce('Runtime error');
+    expect(findGlAlert().text()).toBe('Version is invalid');
+  });
 
-      await submitForm();
+  it('Displays an alert upon an exception', async () => {
+    createWrapper();
+    uploadModel.mockRejectedValue('Runtime error');
 
-      expect(findGlAlert().text()).toBe('Runtime error');
-    });
+    await submitForm();
 
-    it('Logs to sentry upon an exception', async () => {
-      createWrapper();
-      uploadModel.mockRejectedValueOnce('Runtime error');
+    expect(findGlAlert().text()).toBe(
+      'Error creating model version and uploading artifacts. Please try again.',
+    );
+  });
 
-      await submitForm();
+  it('Logs to sentry upon an exception', async () => {
+    createWrapper();
+    uploadModel.mockRejectedValue('Runtime error');
 
-      expect(Sentry.captureException).toHaveBeenCalledWith('Runtime error');
-    });
+    await submitForm();
 
-    describe('Failed flow with file upload retried', () => {
-      beforeEach(async () => {
-        createWrapper();
-        uploadModel.mockRejectedValueOnce('Artifact import error.');
-
-        await submitForm();
-      });
-
-      it('Visits the model versions page upon successful create mutation', async () => {
-        expect(findGlAlert().text()).toBe('Artifact import error.');
-
-        await submitForm();
-
-        expect(visitUrl).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1');
-      });
-    });
+    expect(Sentry.captureException).toHaveBeenCalledWith('Runtime error');
   });
 });

@@ -8,11 +8,7 @@ import {
   connectionStatus,
   k8sResourceType,
 } from '~/environments/graphql/resolvers/kubernetes/constants';
-import {
-  fluxKustomizationMock,
-  fluxKustomizationMapped,
-  fluxHelmReleaseMapped,
-} from '../mock_data';
+import { fluxKustomizationsMock } from '../mock_data';
 
 jest.mock('~/environments/graphql/resolvers/kubernetes/k8s_connection_status');
 
@@ -36,7 +32,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     mock.reset();
   });
 
-  describe('fluxKustomization', () => {
+  describe('fluxKustomizationStatus', () => {
     const client = { writeQuery: jest.fn() };
     const fluxResourcePath =
       'kustomize.toolkit.fluxcd.io/v1/namespaces/my-namespace/kustomizations/app';
@@ -48,7 +44,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     });
     const mockOnDataFn = jest.fn().mockImplementation((eventName, callback) => {
       if (eventName === 'data') {
-        callback([fluxKustomizationMock]);
+        callback(fluxKustomizationsMock);
       }
     });
     const resourceName = 'custom-resource';
@@ -66,11 +62,12 @@ describe('~/frontend/environments/graphql/resolvers', () => {
           .onGet(endpoint, { withCredentials: true, headers: configuration.baseOptions.headers })
           .reply(HTTP_STATUS_OK, {
             apiVersion,
-            ...fluxKustomizationMock,
+            metadata: { name: resourceName, namespace: resourceNamespace },
+            status: { conditions: fluxKustomizationsMock },
           });
       });
       it('should watch Kustomization by the metadata name from the cluster_client library when the data is present', async () => {
-        await mockResolvers.Query.fluxKustomization(
+        await mockResolvers.Query.fluxKustomizationStatus(
           null,
           {
             configuration,
@@ -95,7 +92,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
       });
 
       it('should return data when received from the library', async () => {
-        const kustomizationStatus = await mockResolvers.Query.fluxKustomization(
+        const kustomizationStatus = await mockResolvers.Query.fluxKustomizationStatus(
           null,
           {
             configuration,
@@ -104,7 +101,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
           { client },
         );
 
-        expect(kustomizationStatus).toEqual(fluxKustomizationMapped);
+        expect(kustomizationStatus).toEqual(fluxKustomizationsMock);
       });
     });
 
@@ -113,7 +110,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         .onGet(endpoint, { withCredentials: true, headers: configuration.baseOptions.headers })
         .reply(HTTP_STATUS_OK, {});
 
-      await mockResolvers.Query.fluxKustomization(
+      await mockResolvers.Query.fluxKustomizationStatus(
         null,
         {
           configuration,
@@ -131,7 +128,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         .onGet(endpoint, { withCredentials: true, headers: configuration.base })
         .reply(HTTP_STATUS_UNAUTHORIZED, { message: apiError });
 
-      const fluxKustomizationsError = mockResolvers.Query.fluxKustomization(
+      const fluxKustomizationsError = mockResolvers.Query.fluxKustomizationStatus(
         null,
         {
           configuration,
@@ -156,7 +153,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     });
     const mockOnDataFn = jest.fn().mockImplementation((eventName, callback) => {
       if (eventName === 'data') {
-        callback([fluxKustomizationMock]);
+        callback(fluxKustomizationsMock);
       }
     });
     const resourceName = 'custom-resource';
@@ -174,7 +171,8 @@ describe('~/frontend/environments/graphql/resolvers', () => {
           .onGet(endpoint, { withCredentials: true, headers: configuration.baseOptions.headers })
           .reply(HTTP_STATUS_OK, {
             apiVersion,
-            ...fluxKustomizationMock,
+            metadata: { name: resourceName, namespace: resourceNamespace },
+            status: { conditions: fluxKustomizationsMock },
           });
       });
       it('should watch HelmRelease by the metadata name from the cluster_client library when the data is present', async () => {
@@ -206,7 +204,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
           { client },
         );
 
-        expect(fluxHelmReleaseStatus).toEqual(fluxHelmReleaseMapped);
+        expect(fluxHelmReleaseStatus).toEqual(fluxKustomizationsMock);
       });
     });
 

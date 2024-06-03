@@ -164,9 +164,9 @@ module Gitlab
         nil
       end
 
-      def replicate(source_repository, partition_hint: "")
+      def replicate(source_repository)
         wrapped_gitaly_errors do
-          gitaly_repository_client.replicate(source_repository, partition_hint: partition_hint)
+          gitaly_repository_client.replicate(source_repository)
         end
       end
 

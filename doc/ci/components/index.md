@@ -134,15 +134,14 @@ for example:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/my-org/security-components/secret-detection@1.0.0
+  - component: gitlab.example.com/my-org/security-components/secret-detection@1.0.0
     inputs:
       stage: build
 ```
 
 In this example:
 
-- `$CI_SERVER_FQDN` is a [predefined variable](../variables/predefined_variables.md)
-  for the fully qualified domain name (FQDN) matching the GitLab host.
+- `gitlab.example.com` is the Fully Qualified Domain Name (FQDN) matching the GitLab host.
   You can only reference components in the same GitLab instance as your project.
 - `my-org/security-components` is the full path of the project containing the component.
 - `secret-detection` is the component name that is defined as either a single file `templates/secret-detection.yml`
@@ -611,15 +610,8 @@ Some CI/CD components are badged with an icon to show that the component was cre
 and is maintained by users verified by GitLab:
 
 - GitLab-maintained (**{tanuki-verified}**): Components that are created and maintained by GitLab.
-- GitLab Partner (**{partner-verified}**): Components that are independently created
-  and maintained by a GitLab-verified partner.
-
-  DISCLAIMER:
-  GitLab Partner-created components are provided **as-is**, without warranty of any kind.
-  An end user's use of a GitLab Partner-created component is at their own risk and
-  GitLab shall have no indemnification obligations nor any liability of any type
-  with respect to the end user's use of the component. The end user's use of such content
-  and any liability related thereto shall be between the publisher of the content and the end user.
+- GitLab Partner (**{partner-verified}**): Components that are created and maintained by
+  a GitLab-verified partner.
 
 ## Convert a CI/CD template to a component
 
