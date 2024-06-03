@@ -85,7 +85,7 @@ export default class FilteredSearchVisualTokens {
         ${hasOperator ? '<div class="operator"></div>' : ''}
         <div class="value-container">
           <div class="${capitalizeTokenValue ? 'text-capitalize' : ''} value"></div>
-          <div class="remove-token" role="button">
+          <div class="remove-token" role="button" aria-label="Remove search filter">
             ${spriteIcon('close', 's16 close-icon')}
           </div>
         </div>

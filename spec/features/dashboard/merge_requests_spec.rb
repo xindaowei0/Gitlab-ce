@@ -53,6 +53,11 @@ RSpec.describe 'Dashboard Merge Requests', :js, feature_category: :code_review_w
     expect(page).not_to have_selector('#js-dropdown-environment', visible: false)
   end
 
+  it 'passes axe automated accessibility testing' do
+    visit merge_requests_dashboard_path
+    expect(page).to be_axe_clean.within('#content-body')
+  end
+
   context 'new merge request dropdown' do
     let(:project_with_disabled_merge_requests) { create(:project, :merge_requests_disabled) }
 
@@ -74,13 +79,23 @@ RSpec.describe 'Dashboard Merge Requests', :js, feature_category: :code_review_w
         expect(page).to have_link("New merge request in #{project.name}")
       end
     end
+
+    it 'passes axe automated accessibility testing' do
+      expect(page).to be_axe_clean.within('#content-body')
+    end
   end
 
   context 'no merge requests exist' do
-    it 'shows an empty state' do
+    before do
       visit merge_requests_dashboard_path(assignee_username: current_user.username)
+    end
 
+    it 'shows an empty state' do
       expect(page).to have_selector('.gl-empty-state')
+    end
+
+    it 'passes axe automated accessibility testing' do
+      expect(page).to be_axe_clean.within('#content-body')
     end
   end
 
@@ -225,6 +240,10 @@ RSpec.describe 'Dashboard Merge Requests', :js, feature_category: :code_review_w
 
       expect(find('.issues-filters')).to have_content(s_('SortOptions|Priority'))
     end
+
+    it 'passes axe automated accessibility testing' do
+      expect(page).to be_axe_clean.within('#content-body')
+    end
   end
 
   context 'merge request review' do
@@ -246,6 +265,10 @@ RSpec.describe 'Dashboard Merge Requests', :js, feature_category: :code_review_w
       expect(page).to have_content(review_requested_merge_request.title)
 
       expect_tokens([reviewer_token(current_user.name)])
+    end
+
+    it 'passes axe automated accessibility testing' do
+      expect(page).to be_axe_clean.within('#content-body')
     end
   end
 end
