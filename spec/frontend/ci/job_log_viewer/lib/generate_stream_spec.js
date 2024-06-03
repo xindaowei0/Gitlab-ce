@@ -34,7 +34,7 @@ describe('generate stream', () => {
     expect(global.fetch).toHaveBeenCalledWith('/jobs/1/raw');
   });
 
-  it('fetches lines in chunk', async () => {
+  it('fetches lines', async () => {
     mockFetchResponse(['line 1\nline 2']);
 
     expect(await fetchLogLines()).toEqual([
@@ -51,6 +51,26 @@ describe('generate stream', () => {
       { content: [{ style: [], text: 'line 2' }], sections: [] },
       { content: [{ style: [], text: 'line 3' }], sections: [] },
       { content: [{ style: [], text: 'line 4' }], sections: [] },
+    ]);
+  });
+
+  it('fetches lines split across chunks', async () => {
+    mockFetchResponse(['line 1\nli', 'ne 2\nline 3']);
+
+    expect(await fetchLogLines()).toEqual([
+      { content: [{ style: [], text: 'line 1' }], sections: [] },
+      { content: [{ style: [], text: 'line 2' }], sections: [] },
+      { content: [{ style: [], text: 'line 3' }], sections: [] },
+    ]);
+  });
+
+  it('fetches lines split across chunks with empty chunks', async () => {
+    mockFetchResponse(['li', '', 'ne 1\nline 2\nli', '', 'ne 3', '']);
+
+    expect(await fetchLogLines()).toEqual([
+      { content: [{ style: [], text: 'line 1' }], sections: [] },
+      { content: [{ style: [], text: 'line 2' }], sections: [] },
+      { content: [{ style: [], text: 'line 3' }], sections: [] },
     ]);
   });
 
