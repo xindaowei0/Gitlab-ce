@@ -9925,10 +9925,7 @@ msgstr ""
 msgid "CICD|Add an existing project to the scope"
 msgstr ""
 
-msgid "CICD|Allow CI/CD job token access"
-msgstr ""
-
-msgid "CICD|Authorized groups and projects"
+msgid "CICD|Allow access to this project from authorized groups or projects by adding them to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "CICD|Auto DevOps"
@@ -9961,7 +9958,7 @@ msgstr ""
 msgid "CICD|Enable feature to limit job token access to the following projects."
 msgstr ""
 
-msgid "CICD|Ensure only groups and projects with members authorized to access sensitive project data are added to the allowlist."
+msgid "CICD|Groups and projects with access"
 msgstr ""
 
 msgid "CICD|Jobs"
@@ -9971,6 +9968,9 @@ msgid "CICD|Limit"
 msgstr ""
 
 msgid "CICD|Limit access %{italicStart}from%{italicEnd} this project (Deprecated)"
+msgstr ""
+
+msgid "CICD|Limit access %{italicStart}to%{italicEnd} this project"
 msgstr ""
 
 msgid "CICD|Maintainer"
@@ -9985,7 +9985,7 @@ msgstr ""
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and will be removed in the 18.0 milestone. Use the %{boldStart}Allow CI/CD job token access%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
+msgid "CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and will be removed in the 18.0 milestone. Use the %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}to%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}"
 msgstr ""
 
 msgid "CICD|The Auto DevOps pipeline runs by default in all projects with no CI/CD configuration file. %{link_start}What is Auto DevOps?%{link_end}"
@@ -10001,9 +10001,6 @@ msgid "CICD|Unprotected branches will not have access to the cache from protecte
 msgstr ""
 
 msgid "CICD|Use separate caches for protected branches"
-msgstr ""
-
-msgid "CICD|When enabled, groups and projects listed in the allowlist are authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "CICD|group enabled"
@@ -12586,12 +12583,6 @@ msgstr ""
 msgid "Code block"
 msgstr ""
 
-msgid "Code completion test failed: %{error}"
-msgstr ""
-
-msgid "Code completion test was successful"
-msgstr ""
-
 msgid "Code coverage statistics for %{ref} %{start_date} - %{end_date}"
 msgstr ""
 
@@ -14743,7 +14734,7 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
-msgid "Control whether CI/CD job tokens can be used to authenticate with this project."
+msgid "Control how the CI_JOB_TOKEN CI/CD variable is used for API access between projects."
 msgstr ""
 
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
@@ -23933,6 +23924,9 @@ msgstr ""
 msgid "GlobalSearch|Commands %{link1Start}⌘%{link1End} %{link2Start}k%{link2End}"
 msgstr ""
 
+msgid "GlobalSearch|Create in %{namespace} %{kbdStart}↵%{kbdEnd}"
+msgstr ""
+
 msgid "GlobalSearch|Explore"
 msgstr ""
 
@@ -24000,6 +23994,9 @@ msgid "GlobalSearch|Language"
 msgstr ""
 
 msgid "GlobalSearch|List of filtered labels."
+msgstr ""
+
+msgid "GlobalSearch|Merge Requests"
 msgstr ""
 
 msgid "GlobalSearch|Merge requests I've created"
@@ -29456,9 +29453,6 @@ msgstr ""
 msgid "Job logs and artifacts"
 msgstr ""
 
-msgid "Job token permissions"
-msgstr ""
-
 msgid "Job was retried"
 msgstr ""
 
@@ -31795,13 +31789,7 @@ msgstr ""
 msgid "MemberRole|Cannot create a member role with no enabled permissions"
 msgstr ""
 
-msgid "MemberRole|Change role"
-msgstr ""
-
 msgid "MemberRole|Could not fetch available permissions."
-msgstr ""
-
-msgid "MemberRole|Could not update role."
 msgstr ""
 
 msgid "MemberRole|Create a custom role with specific abilities by starting with a base role and adding custom permissions. %{linkStart}Learn more about custom roles.%{linkEnd}"
@@ -31913,9 +31901,6 @@ msgid "MemberRole|Standard roles"
 msgstr ""
 
 msgid "MemberRole|To delete custom role, remove role from all group members."
-msgstr ""
-
-msgid "MemberRole|Update role"
 msgstr ""
 
 msgid "MemberRole|View permissions"
@@ -32132,9 +32117,6 @@ msgid "Members|Role change request was sent to the administrator."
 msgstr ""
 
 msgid "Members|Role updated successfully."
-msgstr ""
-
-msgid "Members|Role was successfully updated."
 msgstr ""
 
 msgid "Members|Search groups"
@@ -33164,6 +33146,15 @@ msgstr ""
 msgid "MlExperimentTracking|Version"
 msgstr ""
 
+msgid "MlModelRegistry|# Create a model"
+msgstr ""
+
+msgid "MlModelRegistry|# Create a version"
+msgstr ""
+
+msgid "MlModelRegistry|# Log artifacts"
+msgstr ""
+
 msgid "MlModelRegistry|%d model"
 msgid_plural "MlModelRegistry|%d models"
 msgstr[0] ""
@@ -33192,6 +33183,12 @@ msgstr ""
 msgid "MlModelRegistry|Candidate not linked to a CI build"
 msgstr ""
 
+msgid "MlModelRegistry|Copied MLflow tracking URL to clipboard"
+msgstr ""
+
+msgid "MlModelRegistry|Copy MLflow tracking URL"
+msgstr ""
+
 msgid "MlModelRegistry|Create & import"
 msgstr ""
 
@@ -33207,25 +33204,10 @@ msgstr ""
 msgid "MlModelRegistry|Create model version & import artifacts"
 msgstr ""
 
-msgid "MlModelRegistry|Create model with MLflow"
-msgstr ""
-
 msgid "MlModelRegistry|Create model, version & import artifacts"
 msgstr ""
 
-msgid "MlModelRegistry|Create your machine learning using GitLab directly or using the MLflow client"
-msgstr ""
-
-msgid "MlModelRegistry|Creating a model"
-msgstr ""
-
-msgid "MlModelRegistry|Creating a model version"
-msgstr ""
-
 msgid "MlModelRegistry|Creating models is also possible through the MLflow client. %{linkStart}Follow the documentation to learn more.%{linkEnd}"
-msgstr ""
-
-msgid "MlModelRegistry|Creating models, model versions and candidates is also possible using the MLflow client:"
 msgstr ""
 
 msgid "MlModelRegistry|Delete model"
@@ -33258,6 +33240,15 @@ msgstr ""
 msgid "MlModelRegistry|Enter some model description"
 msgstr ""
 
+msgid "MlModelRegistry|Error creating model version and uploading artifacts. Please try again."
+msgstr ""
+
+msgid "MlModelRegistry|Error creating model, version and uploading artifacts. Please try again."
+msgstr ""
+
+msgid "MlModelRegistry|Error importing artifact. Please try again."
+msgstr ""
+
 msgid "MlModelRegistry|Experiment"
 msgstr ""
 
@@ -33282,7 +33273,7 @@ msgstr ""
 msgid "MlModelRegistry|ID"
 msgstr ""
 
-msgid "MlModelRegistry|Import your machine learning models"
+msgid "MlModelRegistry|Import your machine learning using GitLab directly or using the MLflow client:"
 msgstr ""
 
 msgid "MlModelRegistry|Info"
@@ -33300,10 +33291,7 @@ msgstr ""
 msgid "MlModelRegistry|Leave empty to skip version creation."
 msgstr ""
 
-msgid "MlModelRegistry|Logging artifacts"
-msgstr ""
-
-msgid "MlModelRegistry|MLflow compatibility documentation"
+msgid "MlModelRegistry|MLflow compatibility"
 msgstr ""
 
 msgid "MlModelRegistry|MLflow run ID"
@@ -33351,13 +33339,16 @@ msgstr ""
 msgid "MlModelRegistry|No logged parameters"
 msgstr ""
 
+msgid "MlModelRegistry|No models registered"
+msgstr ""
+
 msgid "MlModelRegistry|No registered versions"
 msgstr ""
 
-msgid "MlModelRegistry|Parameters"
+msgid "MlModelRegistry|Nothing to submit. Please try again."
 msgstr ""
 
-msgid "MlModelRegistry|Setting up the client"
+msgid "MlModelRegistry|Parameters"
 msgstr ""
 
 msgid "MlModelRegistry|Start tracking your machine learning models"
@@ -33379,9 +33370,6 @@ msgid "MlModelRegistry|Upload files under path: "
 msgstr ""
 
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
-msgstr ""
-
-msgid "MlModelRegistry|Using the MLflow client"
 msgstr ""
 
 msgid "MlModelRegistry|Version Description"
@@ -34127,6 +34115,9 @@ msgid "New Project"
 msgstr ""
 
 msgid "New Protected Branch"
+msgstr ""
+
+msgid "New Requirement"
 msgstr ""
 
 msgid "New Security findings"
@@ -34940,6 +34931,9 @@ msgid "Notifications"
 msgstr ""
 
 msgid "Notifications for %{project_or_group} are rate-limited due to the high volume of notifications sent."
+msgstr ""
+
+msgid "Notifications for %{project_or_group} are temporarily disabled due to excessive volume."
 msgstr ""
 
 msgid "Notifications have been disabled by the project or group owner"
@@ -39705,6 +39699,9 @@ msgstr ""
 msgid "ProductAnalytics|Set up Product Analytics to track how your product is performing. Combine analytics with your GitLab data to better understand where you can improve your product and development processes. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "ProductAnalytics|Set up to track how your product is performing and optimize your product and development processes."
+msgstr ""
+
 msgid "ProductAnalytics|Snowplow configurator connection string"
 msgstr ""
 
@@ -39760,9 +39757,6 @@ msgid "ProductAnalytics|To continue, you must agree to event storage and process
 msgstr ""
 
 msgid "ProductAnalytics|To instrument your application, select one of the options below. After an option has been instrumented and data is being collected, this page will progress to the next step."
-msgstr ""
-
-msgid "ProductAnalytics|Track the performance of your product, and optimize your product and development processes."
 msgstr ""
 
 msgid "ProductAnalytics|Track your product's performance, and optimize your product and development processes."
@@ -42026,7 +42020,7 @@ msgstr ""
 msgid "Promotions|Upgrade your plan to improve milestones with Burndown Charts."
 msgstr ""
 
-msgid "Promotions|Upgrade your plan to improve repositories"
+msgid "Promotions|Upgrade your plan to improve repositories."
 msgstr ""
 
 msgid "Promotions|Use GitLab Mobile DevOps to quickly build, sign, and release native and cross-platform mobile apps for Android and iOS using GitLab CI/CD."
@@ -46613,7 +46607,7 @@ msgstr ""
 msgid "Secrets|Delete"
 msgstr ""
 
-msgid "Secrets|Edit %{id}"
+msgid "Secrets|Edit %{key}"
 msgstr ""
 
 msgid "Secrets|Edit secret"
@@ -54487,6 +54481,9 @@ msgstr ""
 msgid "To approve this merge request, please enter your password. This project requires all approvals to be authenticated."
 msgstr ""
 
+msgid "To avoid future interruption to notifications for #{project_or_group}, update your notification preferences."
+msgstr ""
+
 msgid "To avoid future interruption to notifications for %{project_or_group}, update your notification preferences."
 msgstr ""
 
@@ -54865,6 +54862,9 @@ msgid "Toggles :%{name}: emoji reaction."
 msgstr ""
 
 msgid "Token"
+msgstr ""
+
+msgid "Token Access"
 msgstr ""
 
 msgid "Token name"
@@ -62124,6 +62124,9 @@ msgstr ""
 msgid "is not allowed for this project."
 msgstr ""
 
+msgid "is not allowed since the group is not top-level group."
+msgstr ""
+
 msgid "is not allowed to add this type of parent"
 msgstr ""
 
@@ -62515,9 +62518,6 @@ msgstr ""
 msgid "mrWidget|If the last pipeline ran in the fork project, it may be inaccurate. Before merge, we advise running a pipeline in this project."
 msgstr ""
 
-msgid "mrWidget|Information"
-msgstr ""
-
 msgid "mrWidget|Loading deployment statistics"
 msgstr ""
 
@@ -62535,9 +62535,6 @@ msgstr ""
 msgid "mrWidget|Merge failed."
 msgstr ""
 
-msgid "mrWidget|Merge request was removed from the merge train."
-msgstr ""
-
 msgid "mrWidget|Merged by"
 msgstr ""
 
@@ -62545,9 +62542,6 @@ msgid "mrWidget|Merging immediately is not recommended. The merged changes could
 msgstr ""
 
 msgid "mrWidget|Merging immediately isn't recommended as it may negatively impact the existing merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
-msgstr ""
-
-msgid "mrWidget|Migrate to GitLab CI/CD from Jenkins"
 msgstr ""
 
 msgid "mrWidget|Please restore it or use a different %{type} branch."
@@ -62590,12 +62584,6 @@ msgid "mrWidget|Set by %{merge_author} to be merged automatically when the pipel
 msgstr ""
 
 msgid "mrWidget|Set by %{merge_author} to start a merge train when the pipeline succeeds"
-msgstr ""
-
-msgid "mrWidget|Start with migration plan"
-msgstr ""
-
-msgid "mrWidget|Take advantage of simple, scalable pipelines and CI/CD enabled features. You can view integration results, security scans, tests, code coverage and more directly in merge requests!"
 msgstr ""
 
 msgid "mrWidget|The %{type} branch %{codeStart}%{name}%{codeEnd} does not exist."

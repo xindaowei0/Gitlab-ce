@@ -1326,15 +1326,15 @@
     stylelint-declaration-strict-value "1.10.4"
     stylelint-scss "6.0.0"
 
-"@gitlab/svgs@3.101.0":
-  version "3.101.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.101.0.tgz#a8769490eecd03b8cc2403f5b7faab34a4ad0d82"
-  integrity sha512-X/3oLr969A9dzVaTD2JfG6EmxadEQwCPXcfn1A6Y+AAI0PLkBgjDXUz0yo1tXJOF6nqOmYpBiUM6uOon3i5N4A==
+"@gitlab/svgs@3.100.0":
+  version "3.100.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.100.0.tgz#ae3c1c87f8fc56794c9bc5f59d29824a09849143"
+  integrity sha512-+nLSmHbaTbXyCO/I0vRqep4yQdmFOR5G5Sp10itup3JlMRyPIrc37g+xsnVYirdv79OIrVSx8ThQ4yvit0Pj9w==
 
-"@gitlab/ui@80.15.2":
-  version "80.15.2"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-80.15.2.tgz#935d6851d662c4fd14c1044408bc4a947591daab"
-  integrity sha512-+UZYcKUM5XxO7e8kgtYlPxf/AWEvWy9mrKPHrsjwmcySynlITqXO673BUBk77UXpOovCD756UNKOlejCgJiIig==
+"@gitlab/ui@80.15.1":
+  version "80.15.1"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-80.15.1.tgz#7e56fd751dfd93503b442e23a13f6ab7b4c14e77"
+  integrity sha512-VN9DSsL4p1I65bgwZhKO9fnw3+TFyAJ8uEDpOl/XCw0wlmnZyTg3DosxrLVzaeQV0+hqbfBMNIb1gpeTX/8rsg==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     bootstrap-vue "2.23.1"
@@ -1346,10 +1346,10 @@
     portal-vue "^2.1.6"
     vue-runtime-helpers "^1.1.2"
 
-"@gitlab/web-ide@^0.0.1-dev-20240531032328":
-  version "0.0.1-dev-20240531032328"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20240531032328.tgz#2c56ad6e9de4634971a5711e1f39785fe8babeb8"
-  integrity sha512-rmh3pqj3V5AtycoHzW9cI9e+ro6MA1X5HQgVxaHC2S9XubpB6ggT+dbHy6FNoEQwBTqowRnmWQTioZHglV/3RQ==
+"@gitlab/web-ide@^0.0.1-dev-20240508140740":
+  version "0.0.1-dev-20240508140740"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20240508140740.tgz#571d3bc2905bd15971ea99f67860b89c0737071d"
+  integrity sha512-rZrkICiCT58AbNQaqiI1CLOW74yURFuxN5A+O2Rx1Kd1DIygyXgYtJ6mtqaiaqPCMx+32CaXhz0wVfbxMnbGSw==
 
 "@graphql-eslint/eslint-plugin@3.20.1":
   version "3.20.1"
@@ -6131,10 +6131,10 @@ dommatrix@^1.0.3:
   resolved "https://registry.yarnpkg.com/dommatrix/-/dommatrix-1.0.3.tgz#e7c18e8d6f3abdd1fef3dd4aa74c4d2e620a0525"
   integrity sha512-l32Xp/TLgWb8ReqbVJAFIvXmY7go4nTxxlWiAFyhoQw9RKEOHBZNnyGvJWqDVSPmq3Y9HlM4npqF/T6VMOXhww==
 
-dompurify@^3.0.5, dompurify@^3.1.5:
-  version "3.1.5"
-  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.1.5.tgz#2c6a113fc728682a0f55684b1388c58ddb79dc38"
-  integrity sha512-lwG+n5h8QNpxtyrJW/gJWckL+1/DQiYMX8f7t8Z2AZTPw1esVrqjI63i7Zc2Gz0aKzLVMYC1V1PL/ky+aY/NgA==
+dompurify@^3.0.5, dompurify@^3.1.4:
+  version "3.1.4"
+  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.1.4.tgz#42121304b2b3a6bae22f80131ff8a8f3f3c56be2"
+  integrity sha512-2gnshi6OshmuKil8rMZuQCGiUF3cUxHY3NGDzUAdUx/NPEe5DVnO8BDoAQouvgwnx0R/+a6jUn36Z0FSdq8vww==
 
 dropzone@^4.2.0:
   version "4.2.0"
