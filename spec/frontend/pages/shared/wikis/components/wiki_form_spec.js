@@ -137,7 +137,6 @@ describe('WikiForm', () => {
 
     expect(markdownEditor.props('formFieldProps')).toMatchObject({
       id: 'wiki_content',
-      name: 'wiki[content]',
     });
   });
 

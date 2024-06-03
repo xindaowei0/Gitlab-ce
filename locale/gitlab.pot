@@ -18231,6 +18231,9 @@ msgstr ""
 msgid "Deprioritize label"
 msgstr ""
 
+msgid "Derive page URL from title"
+msgstr ""
+
 msgid "Describe the goal of the changes and what reviewers should be aware of."
 msgstr ""
 
@@ -59030,6 +59033,9 @@ msgstr ""
 msgid "WikiPage|Learn more."
 msgstr ""
 
+msgid "WikiPage|Page URL"
+msgstr ""
+
 msgid "WikiPage|Page title"
 msgstr ""
 
@@ -59049,6 +59055,9 @@ msgid "WikiPage|Title"
 msgstr ""
 
 msgid "WikiPage|To link to a (new) page, simply type %{linkExample}. More examples are in the %{linkStart}documentation%{linkEnd}."
+msgstr ""
+
+msgid "WikiPage|URL"
 msgstr ""
 
 msgid "WikiPage|Update %{pageTitle}"
