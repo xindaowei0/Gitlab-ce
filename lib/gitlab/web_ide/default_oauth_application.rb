@@ -16,6 +16,11 @@ module Gitlab
           Gitlab::Routing.url_helpers.ide_oauth_redirect_url
         end
 
+        def oauth_application_callback_urls
+          redirect_uris = oauth_application.redirect_uri.split(/\n+|\r+/).compact_blank.map(&:strip)
+          redirect_uris.uniq
+        end
+
         def ensure_oauth_application!
           return if oauth_application
 

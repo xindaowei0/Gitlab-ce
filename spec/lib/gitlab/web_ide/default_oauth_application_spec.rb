@@ -40,6 +40,36 @@ RSpec.describe Gitlab::WebIde::DefaultOauthApplication, feature_category: :web_i
     end
   end
 
+  describe '#oauth_application_callback_urls' do
+    mock_redirect_uri_1 = "http://example1.test/oauth-redirect"
+    mock_redirect_uri_2 = "http://example2.test/oauth-redirect"
+    it 'returns application callback URL' do
+      expected_result = [oauth_application.redirect_uri]
+
+      stub_application_setting({ web_ide_oauth_application: oauth_application })
+
+      expect(described_class.oauth_application_callback_urls).to eq(expected_result)
+    end
+
+    it 'supports multiple oauth callback URLs' do
+      oauth_application.redirect_uri = "#{mock_redirect_uri_1}\n#{mock_redirect_uri_2}"
+      expected_result = [mock_redirect_uri_1, mock_redirect_uri_2]
+
+      stub_application_setting({ web_ide_oauth_application: oauth_application })
+
+      expect(described_class.oauth_application_callback_urls).to eq(expected_result)
+    end
+
+    it 'returns unique URL origin if same multiple oauth callback URLs' do
+      oauth_application.redirect_uri = "#{mock_redirect_uri_1}\n #{mock_redirect_uri_1}"
+      expected_result = [mock_redirect_uri_1]
+
+      stub_application_setting({ web_ide_oauth_application: oauth_application })
+
+      expect(described_class.oauth_application_callback_urls).to eq(expected_result)
+    end
+  end
+
   describe '#ensure_oauth_application!' do
     it 'if web_ide_oauth_application already exists, does nothing' do
       expect(application_settings).not_to receive(:lock!)

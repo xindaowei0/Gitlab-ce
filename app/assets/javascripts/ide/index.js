@@ -11,6 +11,9 @@ import ide from './components/ide.vue';
 import { createRouter } from './ide_router';
 import { DEFAULT_THEME } from './lib/themes';
 import { createStore } from './stores';
+import { OAuthCallbackDomainMismatchErrorApp } from './oauth_callback_domain_mismatch_error';
+
+export const IDE_ELEMENT_ID = 'ide';
 
 Vue.use(Translate);
 
@@ -93,9 +96,19 @@ export const initLegacyWebIDE = (el, options = {}) => {
  * @param {Objects} options - Extra options for the IDE (Used by EE).
  */
 export async function startIde(options) {
-  const ideElement = document.getElementById('ide');
+  const ideElement = document.getElementById(IDE_ELEMENT_ID);
 
   if (!ideElement) {
+    return;
+  }
+
+  const oAuthCallbackDomainMismatchApp = new OAuthCallbackDomainMismatchErrorApp(
+    ideElement,
+    ideElement.dataset.callbackUrls,
+  );
+
+  if (oAuthCallbackDomainMismatchApp.isVisitingFromNonRegisteredOrigin()) {
+    oAuthCallbackDomainMismatchApp.renderError();
     return;
   }
 
