@@ -209,6 +209,15 @@ RSpec.describe BulkImports::Entity, type: :model, feature_category: :importers d
         expect(described_class.order_by_updated_at_and_id(:desc)).to eq([entity_2, entity_1])
       end
     end
+
+    describe '.root' do
+      it 'returns entities with no parents' do
+        root_entity = create(:bulk_import_entity)
+        create(:bulk_import_entity, parent: root_entity)
+
+        expect(described_class.root).to contain_exactly(root_entity)
+      end
+    end
   end
 
   describe '.all_human_statuses' do

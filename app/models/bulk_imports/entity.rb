@@ -61,6 +61,7 @@ class BulkImports::Entity < ApplicationRecord
   scope :order_by_created_at, ->(direction) { order(created_at: direction) }
   scope :order_by_updated_at_and_id, ->(direction) { order(updated_at: direction, id: :asc) }
   scope :with_trackers, -> { includes(:trackers) }
+  scope :root, -> { where(parent: nil) }
 
   alias_attribute :destination_slug, :destination_name
 
