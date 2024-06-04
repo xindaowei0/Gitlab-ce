@@ -34,9 +34,11 @@ After you link a group, the following GitLab data is synced to Jira for all proj
   - The last 400 branches and the last commit to each of those branches (GitLab 15.11 and later)
 - New project data (after you linked the group):
   - Merge requests
+    - Merge request author
   - Branches
   - Commits
-  - Builds
+    - Commit author
+  - Pipelines
   - Deployments
   - Feature flags
 
@@ -112,12 +114,40 @@ If the app requires additional permissions, [you must manually approve the updat
 
 The GitLab for Jira Cloud app connects GitLab and Jira. Data must be shared between the two applications, and access must be granted in both directions.
 
-### Access to Jira through access token
+### GitLab access to Jira
 
-Jira shares an access token with GitLab to authenticate and authorize data pushes to Jira.
-As part of the app installation process, Jira sends a handshake request to GitLab containing the access token.
-The handshake is signed with an [asymmetric JWT](https://developer.atlassian.com/cloud/jira/platform/understanding-jwt-for-connect-apps/),
-and the access token is stored encrypted with `AES256-GCM` on GitLab.
+When the app is [configured](#configure-the-gitlab-for-jira-cloud-app), GitLab receives a _shared secret token_ from Jira.
+The token grants GitLab `READ`, `WRITE` and `DELETE` [app scopes](https://developer.atlassian.com/cloud/jira/software/scopes-for-connect-apps/#scopes-for-atlassian-connect-apps) for the Jira project.
+These scopes are required to update information in the Jira project's development panel.
+The token does not grant GitLab access to any other Atlassian product besides the Jira project the app was installed into.
+
+The token is stored encrypted with `AES256-GCM` on GitLab.
+
+When the GitLab for Jira Cloud app is uninstalled from your Jira project, GitLab deletes the token it has stored.
+
+### Jira access to GitLab
+
+Jira does not gain any access to GitLab.
+
+### Data that is sent from GitLab to Jira
+
+See the list of [GitLab data synced to Jira](#gitlab-data-synced-to-jira).
+
+If you wish to see the specific data properties that are sent to Jira you can [view the serializer classes](https://gitlab.com/gitlab-org/gitlab/-/tree/master/lib/atlassian/jira_connect/serializers) involved in the data synchronization.
+
+### Data that is sent from Jira to GitLab
+
+GitLab receives a [lifecycle event](https://developer.atlassian.com/cloud/jira/platform/connect-app-descriptor/#lifecycle) from Jira when the GitLab for Jira app is installed or uninstalled.
+It includes a [token](#gitlab-access-to-jira) that is used to verify subsequent lifecycle events, and to authenticate when [sending data to Jira](#data-that-is-sent-from-gitlab-to-jira).
+
+Lifecycle event requests from Jira are [verified](https://developer.atlassian.com/cloud/jira/platform/security-for-connect-apps/#validating-installation-lifecycle-requests).
+
+For self-managed instances that have been configured to use the GitLab for Jira Cloud marketplace app, GitLab.com handles
+these lifecycle events and forwards them to the self-managed instance. See [GitLab.com handling of app lifecycle events](../../administration/settings/jira_cloud_app.md#gitlabcom-handling-of-app-lifecycle-events).
+
+### Jira marketplace listing Privacy & Security Details
+
+You can view the [Privacy & Security tab](https://marketplace.atlassian.com/apps/1221011/gitlab-for-jira-cloud?tab=privacy-and-security&hosting=cloud) of the app's Jira marketplace listing.
 
 ## Troubleshooting
 
