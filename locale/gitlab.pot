@@ -986,7 +986,7 @@ msgstr ""
 msgid "%{listToShow}, and %{awardsListLength} more"
 msgstr ""
 
-msgid "%{lock_path} is locked by GitLab User %{lock_user_id}"
+msgid "%{lock_path} is locked by @%{lock_user_name}"
 msgstr ""
 
 msgid "%{mergeLength}/%{usersLength} can merge"
@@ -42753,6 +42753,9 @@ msgstr ""
 msgid "Quick assign"
 msgstr ""
 
+msgid "Quick assign a reviewer"
+msgstr ""
+
 msgid "Quick help"
 msgstr ""
 
@@ -48426,6 +48429,9 @@ msgid "Select protected branches"
 msgstr ""
 
 msgid "Select report"
+msgstr ""
+
+msgid "Select reviewer"
 msgstr ""
 
 msgid "Select reviewers"
