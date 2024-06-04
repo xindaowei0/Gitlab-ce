@@ -68,3 +68,5 @@ describe('generate stream', () => {
     expect(await fetchLogLines('/raw')).toEqual([]);
   });
 });
+
+// test
