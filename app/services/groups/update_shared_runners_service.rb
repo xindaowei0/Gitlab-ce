@@ -42,11 +42,8 @@ module Groups
     def update_pending_builds_async
       return unless update_pending_builds?
 
-      group.run_after_commit_or_now do |group|
-        pending_builds_params = { instance_runners_enabled: group.shared_runners_enabled }
-
-        ::Ci::UpdatePendingBuildService.new(group, pending_builds_params).execute
-      end
+      pending_builds_params = { instance_runners_enabled: group.shared_runners_enabled }
+      ::Ci::PendingBuilds::UpdateGroupWorker.perform_async(group.id, pending_builds_params)
     end
 
     def set_shared_runners_enabled!(enabled)
