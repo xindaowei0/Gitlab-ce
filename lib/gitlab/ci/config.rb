@@ -42,7 +42,7 @@ module Gitlab
 
         @source = source
 
-        Gitlab::Ci::Config::FeatureFlags.with_actor(project) do
+        Gitlab::Ci::YamlProcessor::FeatureFlags.with_actor(project) do
           @config = self.logger.instrument(:config_expand, once: true) do
             expand_config(config)
           end
@@ -120,7 +120,7 @@ module Gitlab
       end
 
       def included_components
-        @context.includes.filter_map { |i| i[:component] if i[:type] == :component }.uniq
+        @context.includes.filter_map { |i| i[:extra] if i[:type] == :component }.uniq
       end
 
       def metadata

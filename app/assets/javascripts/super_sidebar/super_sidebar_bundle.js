@@ -33,9 +33,21 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
     } = convertObjectPropsToCamelCase(sidebarData.trial_status_widget_data_attrs);
 
-    const { daysRemaining, targetId, trialEndDate } = convertObjectPropsToCamelCase(
-      sidebarData.trial_status_popover_data_attrs,
-    );
+    const {
+      daysRemaining,
+      targetId,
+      trialEndDate,
+      namespaceId,
+      userName,
+      firstName,
+      lastName,
+      companyName,
+      glmContent,
+      createHandRaiseLeadPath,
+      trackAction,
+      trackLabel,
+      productInteraction,
+    } = convertObjectPropsToCamelCase(sidebarData.trial_status_popover_data_attrs);
 
     return {
       showTrialStatusWidget: true,
@@ -48,18 +60,27 @@ const getTrialStatusWidgetData = (sidebarData) => {
       plansHref,
       daysRemaining,
       targetId,
+      createHandRaiseLeadPath,
+      trackAction,
+      trackLabel,
       trialEndDate: new Date(trialEndDate),
       trialDiscoverPagePath,
+      user: {
+        namespaceId,
+        userName,
+        firstName,
+        lastName,
+        companyName,
+        glmContent,
+        productInteraction,
+      },
     };
   }
   return { showTrialStatusWidget: false };
 };
 
 const getDuoProdTrialStatusWidgetData = (sidebarData) => {
-  if (
-    sidebarData.duo_pro_trial_status_widget_data_attrs &&
-    sidebarData.duo_pro_trial_status_popover_data_attrs
-  ) {
+  if (sidebarData.duo_pro_trial_status_widget_data_attrs) {
     const {
       containerId,
       trialDaysUsed,
@@ -68,10 +89,6 @@ const getDuoProdTrialStatusWidgetData = (sidebarData) => {
       widgetUrl,
     } = convertObjectPropsToCamelCase(sidebarData.duo_pro_trial_status_widget_data_attrs);
 
-    const { daysRemaining, trialEndDate, purchaseNowUrl } = convertObjectPropsToCamelCase(
-      sidebarData.duo_pro_trial_status_popover_data_attrs,
-    );
-
     return {
       showDuoProTrialStatusWidget: true,
       containerId,
@@ -79,10 +96,6 @@ const getDuoProdTrialStatusWidgetData = (sidebarData) => {
       trialDuration: Number(trialDuration),
       percentageComplete: Number(percentageComplete),
       widgetUrl,
-      daysRemaining,
-      targetId: containerId,
-      trialEndDate: new Date(trialEndDate),
-      purchaseNowUrl,
     };
   }
   return { showDuoProTrialStatusWidget: false };
@@ -191,6 +204,7 @@ export function initPageBreadcrumbs() {
     render(h) {
       return h(GlBreadcrumb, {
         props: staticBreadcrumbs,
+        attrs: { 'data-testid': 'breadcrumb-links' },
       });
     },
   });

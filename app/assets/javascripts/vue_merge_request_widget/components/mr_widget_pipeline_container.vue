@@ -1,4 +1,5 @@
 <script>
+import { isNumber } from 'lodash';
 import { sanitize } from '~/lib/dompurify';
 import { n__ } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -57,6 +58,9 @@ export default {
     pipeline() {
       return this.isPostMerge ? this.mr.mergePipeline : this.mr.pipeline;
     },
+    showMergeTrainPositionIndicator() {
+      return isNumber(this.mr.mergeTrainIndex);
+    },
     showCollapsedDeployments() {
       return this.deployments.length > 3;
     },
@@ -102,6 +106,7 @@ export default {
         :has-deployment-metrics="hasDeploymentMetrics"
       />
       <merge-train-position-indicator
+        v-if="showMergeTrainPositionIndicator"
         class="mr-widget-extension"
         :merge-train-index="mr.mergeTrainIndex"
         :merge-trains-count="mr.mergeTrainsCount"

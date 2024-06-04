@@ -6,14 +6,14 @@ import {
 } from '~/environments/constants';
 import { updateConnectionStatus } from '~/environments/graphql/resolvers/kubernetes/k8s_connection_status';
 import { connectionStatus } from '~/environments/graphql/resolvers/kubernetes/constants';
-import fluxKustomizationQuery from '../queries/flux_kustomization.query.graphql';
+import fluxKustomizationStatusQuery from '../queries/flux_kustomization_status.query.graphql';
 import fluxHelmReleaseStatusQuery from '../queries/flux_helm_release_status.query.graphql';
 
 const helmReleasesApiVersion = 'helm.toolkit.fluxcd.io/v2beta1';
 const kustomizationsApiVersion = 'kustomize.toolkit.fluxcd.io/v1';
 
 const helmReleaseField = 'fluxHelmReleaseStatus';
-const kustomizationField = 'fluxKustomization';
+const kustomizationField = 'fluxKustomizationStatus';
 
 const handleClusterError = (err) => {
   const error = err?.response?.data?.message ? new Error(err.response.data.message) : err;
@@ -26,21 +26,6 @@ const buildFluxResourceUrl = ({ basePath, namespace, apiVersion, resourceType })
 
 export const buildFluxResourceWatchPath = ({ namespace, apiVersion, resourceType }) => {
   return `/apis/${apiVersion}/namespaces/${namespace}/${resourceType}`;
-};
-
-const mapFluxItems = (fluxItem, resourceType) => {
-  if (resourceType === KUSTOMIZATIONS_RESOURCE_TYPE) {
-    return {
-      kind: fluxItem?.kind || '',
-      metadata: {
-        name: fluxItem?.metadata?.name || '',
-      },
-      conditions: fluxItem?.status?.conditions || [],
-    };
-  }
-  return {
-    conditions: fluxItem?.status?.conditions || [],
-  };
 };
 
 const watchFluxResource = ({
@@ -70,7 +55,7 @@ const watchFluxResource = ({
       let result = [];
 
       watcher.on(EVENT_DATA, (data) => {
-        result = mapFluxItems(data[0], resourceType);
+        result = data[0]?.status?.conditions;
 
         client.writeQuery({
           query,
@@ -100,7 +85,7 @@ const watchFluxResource = ({
     });
 };
 
-const getFluxResource = ({ query, variables, field, resourceType, client }) => {
+const getFluxResourceStatus = ({ query, variables, field, resourceType, client }) => {
   const { headers } = variables.configuration;
   const withCredentials = true;
   const url = `${variables.configuration.basePath}/apis/${variables.fluxResourcePath}`;
@@ -113,7 +98,7 @@ const getFluxResource = ({ query, variables, field, resourceType, client }) => {
       const namespace = fluxData?.metadata?.namespace;
       const apiVersion = fluxData?.apiVersion;
 
-      if (resourceName) {
+      if (gon.features?.k8sWatchApi && resourceName) {
         const watchPath = buildFluxResourceWatchPath({ namespace, apiVersion, resourceType });
 
         watchFluxResource({
@@ -128,7 +113,7 @@ const getFluxResource = ({ query, variables, field, resourceType, client }) => {
         });
       }
 
-      return mapFluxItems(fluxData, resourceType);
+      return fluxData?.status?.conditions || [];
     })
     .catch((err) => {
       handleClusterError(err);
@@ -136,12 +121,12 @@ const getFluxResource = ({ query, variables, field, resourceType, client }) => {
 };
 
 export const watchFluxKustomization = ({ configuration, client, fluxResourcePath }) => {
-  const query = fluxKustomizationQuery;
+  const query = fluxKustomizationStatusQuery;
   const variables = { configuration, fluxResourcePath };
   const field = kustomizationField;
   const resourceType = KUSTOMIZATIONS_RESOURCE_TYPE;
 
-  getFluxResource({ query, variables, field, resourceType, client });
+  getFluxResourceStatus({ query, variables, field, resourceType, client });
 };
 
 export const watchFluxHelmRelease = ({ configuration, client, fluxResourcePath }) => {
@@ -150,7 +135,7 @@ export const watchFluxHelmRelease = ({ configuration, client, fluxResourcePath }
   const field = helmReleaseField;
   const resourceType = HELM_RELEASES_RESOURCE_TYPE;
 
-  getFluxResource({ query, variables, field, resourceType, client });
+  getFluxResourceStatus({ query, variables, field, resourceType, client });
 };
 
 const getFluxResources = (configuration, url) => {
@@ -179,9 +164,9 @@ const getFluxResources = (configuration, url) => {
 };
 
 export default {
-  fluxKustomization(_, { configuration, fluxResourcePath }, { client }) {
-    return getFluxResource({
-      query: fluxKustomizationQuery,
+  fluxKustomizationStatus(_, { configuration, fluxResourcePath }, { client }) {
+    return getFluxResourceStatus({
+      query: fluxKustomizationStatusQuery,
       variables: { configuration, fluxResourcePath },
       field: kustomizationField,
       resourceType: KUSTOMIZATIONS_RESOURCE_TYPE,
@@ -189,7 +174,7 @@ export default {
     });
   },
   fluxHelmReleaseStatus(_, { configuration, fluxResourcePath }, { client }) {
-    return getFluxResource({
+    return getFluxResourceStatus({
       query: fluxHelmReleaseStatusQuery,
       variables: { configuration, fluxResourcePath },
       field: helmReleaseField,

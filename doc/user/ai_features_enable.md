@@ -9,17 +9,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 > - [Settings to turn off AI features introduced](https://gitlab.com/groups/gitlab-org/-/epics/12404) in GitLab 16.10.
 > - [Settings to turn off AI features added to the UI](https://gitlab.com/gitlab-org/gitlab/-/issues/441489) in GitLab 16.11.
 
-GitLab Duo features that are generally available are automatically turned on for all users that have access.
+GitLab Duo features that are Generally Available are automatically turned on for all users that have access.
 In addition:
 
 - If you have self-managed GitLab, you must
   [allow connectivity](#configure-gitlab-duo-on-a-self-managed-instance).
 - If you have GitLab Dedicated, you must have [GitLab Duo Pro or Enterprise](../subscriptions/subscription-add-ons.md).
-- For some generally available features, like [Code Suggestions](project/repository/code_suggestions/index.md),
+- For some Generally Available features, like [Code Suggestions](project/repository/code_suggestions/index.md),
   [you must assign seats](../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats)
   to the users you want to have access.
 
-GitLab Duo features that are experimental or beta are turned off by default
+GitLab Duo features that are Experiment or Beta are turned off by default
 and [must be turned on](#turn-on-beta-and-experimental-features).
 
 ## Configure GitLab Duo on a self-managed instance
@@ -98,12 +98,10 @@ Prerequisites:
 
 To turn off GitLab Duo for a project:
 
-1. Use the GitLab GraphQL API
-   [`projectSettingsUpdate`](../api/graphql/reference/index.md#mutationprojectsettingsupdate)
-   mutation.
-1. Set the
-   [`duo_features_enabled`](../api/graphql/getting_started.md#update-project-settings)
-   setting to `false`. (The default is `true`.)
+1. Use the [GitLab GraphQL API](../api/graphql/getting_started.md)
+   `projectSettingsUpdate` mutation.
+1. Turn off GitLab Duo for the project by setting the `duo_features_enabled` setting to `false`.
+   (The default is `true`.)
 
 ### Turn off for an instance
 
@@ -131,39 +129,21 @@ NOTE:
 An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/441532) to allow administrators
 to override the setting for specific groups or projects.
 
-## Turn on beta and experimental features
+## Turn on Beta and Experimental features
 
-GitLab Duo features that are experimental and beta are turned off by default.
+Features listed as Experiment and Beta are turned off by default.
 These features are subject to the [Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 
 ### On GitLab.com
 
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118222) in GitLab 16.0.
-> - [Added to GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147833) in GitLab 16.11.
-
-You can turn on GitLab Duo experiment and beta features for your group on GitLab.com.
+You can turn on Experiment and Beta features for your group on GitLab.com.
 
 Prerequisites:
 
 - You must have the Owner role in the top-level group.
 
-To turn on GitLab Duo experiment and beta features for a top-level group:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > General**.
-1. Expand **Permissions and group features**.
-1. Under **Experiment and beta features**, select the **Use experiment and beta features** checkbox.
-1. Select **Save changes**.
-
-This setting [cascades to all projects](../user/project/merge_requests/approvals/settings.md#cascade-settings-from-the-instance-or-top-level-group)
-that belong to the group.
+To turn on Beta and Experimental GitLab Duo features, use the [Experiment and Beta features checkbox](group/manage.md#enable-experiment-and-beta-features).
 
 ### On self-managed
 
-To enable GitLab Duo beta and experimental features for GitLab versions
-where GitLab Duo Chat is not yet generally available, see the
-[GitLab Duo Chat documentation](gitlab_duo_chat_enable.md#for-self-managed).
+To enable Beta and Experimental GitLab Duo features for GitLab versions where GitLab Duo Chat is not yet generally available, see the [GitLab Duo Chat documentation](gitlab_duo_chat_enable.md#for-self-managed).

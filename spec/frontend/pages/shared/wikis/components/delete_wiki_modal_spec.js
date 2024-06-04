@@ -18,11 +18,10 @@ describe('DeleteWikiModal', () => {
           },
         },
       },
-      provide: {
-        wikiUrl: 'delete-wiki-url',
+      propsData: {
+        deleteWikiUrl: 'delete-wiki-url',
         pageTitle: 'Page title',
         csrfToken: 'csrf-token',
-        pagePersisted: true,
       },
     });
   };

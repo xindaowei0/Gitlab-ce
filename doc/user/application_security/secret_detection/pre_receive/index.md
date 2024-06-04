@@ -4,44 +4,23 @@ group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Secret push protection
+# Pre-receive secret detection
 
 DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab Dedicated
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11439) in GitLab 16.7 as an [experiment](../../../../policy/experiment-beta-support.md) for GitLab Dedicated customers.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11439) in GitLab 16.7 as an [Experiment](../../../../policy/experiment-beta-support.md) for GitLab Dedicated customers.
 
 NOTE:
-This feature is an [experiment](../../../../policy/experiment-beta-support.md), available only on
-GitLab Dedicated, and is subject to the
-[GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
-On GitLab.com and GitLab self-managed, use [pipeline secret detection](../index.md) instead.
+This feature is an [Experiment](../../../../policy/experiment-beta-support.md), available only on GitLab Dedicated, and is subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 
-Secret push protection blocks secrets such as keys and API tokens from being pushed to GitLab.
-The content of each commit is checked for secrets when pushed to GitLab. If any secrets are
-detected, the push is blocked. Regardless of the Git client, GitLab prompts a message when a push is
-blocked, including details of:
+Block secrets such as keys and API tokens from being pushed to your GitLab instance. Pre-receive secret detection is triggered when commits are pushed to any repository. If any secrets are detected, the push is blocked.
 
-- Commit ID containing the secret.
-- Filename and line containing the secret.
-- Type of secret.
+Pre-receive secret detection is an Experiment, and only available on GitLab Dedicated. To use secret detection in your instance, use [pipeline secret detection](../index.md) instead.
 
-For example, the following is an extract of the message returned when a push using the Git CLI is
-blocked. When using other clients, including the GitLab Web IDE, the format of the message is
-different but the content is the same.
-
-```plain
-remote: PUSH BLOCKED: Secrets detected in code changes
-remote: Secret push protection found the following secrets in commit: 37e54de5e78c31d9e3c3821fd15f7069e3d375b6
-remote:
-remote: -- test.txt:2 GitLab Personal Access Token
-remote:
-remote: To push your changes you must remove the identified secrets.
-```
-
-## Enable secret push protection
+## Enable pre-receive secret detection
 
 Prerequisites:
 
@@ -51,32 +30,16 @@ Prerequisites:
 1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Security and Compliance**.
 1. Expand **Secret Detection**.
-1. Select the **Allow secret push protection** checkbox.
+1. Select the **Enable pre-receive secret detection** checkbox.
 
-## Coverage
+## Limitations
 
-Secret push protection checks the content of each commit when it is pushed to GitLab.
-However, the following exclusions apply.
-
-Secret push protection does not check a file in a commit when:
-
-- The file is a binary file.
-- The file is larger than 1 MiB.
-- The file was renamed, deleted, or moved without changes to the content.
-- The content of the file is identical to the content of another file in the source code.
-- The file is contained in the initial push that created the repository.
+- This feature only scans non-binary blobs under 1 MiB in size. Binary blobs and blobs larger than 1 MiB are not scanned.
+- The scan does not analyze the content of a commit if it is identical to the content of another file already present in the source code.
+- The scan skips analyzing files that are renamed, deleted, or moved, unless their content is modified in the same commit.
+- The feature does not analyze files that are introduced during a repository creation.
 
 ## Resolve a blocked push
-
-When secret push protection blocks a push, you can either:
-
-- [Remove the secret](#remove-the-secret)
-- [Skip secret push protection](#skip-secret-push-protection)
-
-### Remove the secret
-
-Remove a blocked secret to allow the commit to be pushed to GitLab. The method of removing the
-secret depends on how recently it was committed.
 
 If the blocked secret was added with the most recent commit on your branch:
 
@@ -96,48 +59,29 @@ If the blocked secret appears earlier in your Git history:
 1. Continue the rebase with `git rebase --continue` until all secrets are removed.
 1. Push your changes with `git push`.
 
-### Skip secret push protection
+## Skip secret detection
 
-In some cases, it may be necessary to skip secret push protection. For example, a developer may need
-to commit a placeholder secret for testing, or a user may want to skip secret push protection due to
-a Git operation timeout.
+In some cases, it may be necessary to skip pre-receive secret detection. For example, a developer may need to commit a placeholder secret for testing, or a user may want to bypass secret detection due to a Git operation timeout.
 
-[Audit events](../../../compliance/audit_event_types.md#secret-detection) are logged when
-secret push protection is skipped. Audit event details include:
+There are two ways to skip secret detection for all commits in a push:
 
-- Skip method used.
-- GitLab account name.
-- Date and time at which secret push protection was skipped.
-- Name of project that the secret was pushed to.
+- Add `[skip secret detection]` to one of the commit messages. For example:
 
-If [pipeline secret detection](../pipeline/index.md) is enabled, the content of all commits are
-scanned after they are pushed to the repository.
+```shell
+# These commits are in the same push. Both will not be scanned.
+Add real secret by accident
+Add placeholder token to test file [skip secret detection]
+```
 
-To skip secret push protection for all commits in a push, either:
+- Use a [push option](../../../project/push_options.md#push-options-for-secret-detection). For example:
 
-- If you're using the Git CLI client, [instruct Git to skip secret push protection](#skip-when-using-the-git-cli-client).
-- If you're using any other client, [add `[skip secret detection]` to one of the commit messages](#skip-when-using-the-git-cli-client).
+```shell
+# These commits are in the same push. Both will not be scanned.
+Add real secret by accident
+Add placeholder token to test file
 
-#### Skip when using the Git CLI client
+git push -o secret_detection.skip_all
+```
 
-To skip secret push protection when using the Git CLI client:
-
-- Use the [push option](../../../project/push_options.md#push-options-for-secret-push-protection).
-
-  For example, you have several commits that are blocked from being pushed because one of them
-  contains a secret. To skip secret push protection, you append the push option to the Git command.
-
-  ```shell
-  git push -o secret_detection.skip_all
-  ```
-
-#### Skip when using any Git client
-
-To skip secret push protection when using any Git client:
-
-- Add `[skip secret detection]` to one of the commit messages, on either an existing line or a new
-  line, then push the commits.
-
-  For example, you are using the GitLab Web IDE and have several commits that are blocked from being
-  pushed because one of them contains a secret. To skip secret push protection, edit the latest
-  commit message and add `[skip secret detection]`, then push the commits.
+NOTE:
+[Pipeline secret detection](../index.md) still scans the bypassed secrets when pre-receive secret detection is skipped.

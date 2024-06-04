@@ -125,7 +125,7 @@ If you set an out of range value, GitLab automatically adjusts it to the default
 
 ## Project badges
 
-Badges can be added to a project by Maintainers or Owners, and are visible on the project's **Overview** page.
+Badges can be added to a project by Maintainers or Owners, and are visible on the project's overview page.
 If you find that you have to add the same badges to several projects, you may want to add them at the [group level](#group-badges).
 
 ### Example project badge: Pipeline Status
@@ -146,10 +146,9 @@ To add this badge to a project:
 
 ## Group badges
 
-Badges can be added to a group by Owners, and are visible on the **Overview**
-page of any project that belongs to the group.
 By adding a badge to a group, you add and enforce a project-level badge
-for all projects in the group.
+for all projects in the group. The group badge is visible on the **Overview**
+page of any project that belongs to the group.
 
 NOTE:
 While these badges appear as project-level badges in the codebase, they
@@ -284,6 +283,7 @@ To delete a badge in a project or group:
 1. Expand **Badges**.
 1. Next to the badge you want to delete, select **Delete** (**{remove}**).
 1. On the confirmation dialog, select **Delete badge**.
+1. Select **Save changes**.
 
 NOTE:
 Badges associated with a group can be edited or deleted only at the [group level](#group-badges).
@@ -301,7 +301,6 @@ The following placeholders are available:
 - `%{default_branch}`: Default branch name configured for a project's repository
 - `%{commit_sha}`: ID of the most recent commit to the default branch of a
   project's repository
-- `%{latest_tag}`: Latest tag added to the project's repository
 
 NOTE:
 Placeholders allow badges to expose otherwise-private information, such as the

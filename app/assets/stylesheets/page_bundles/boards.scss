@@ -20,14 +20,6 @@
   }
 }
 
-.board-swimlanes-headers {
-  background-color: $white;
-
-  .gl-dark & {
-    background-color: var(--gray-10);
-  }
-}
-
 .boards-list,
 .board-swimlanes {
   flex-grow: 1;
@@ -85,7 +77,7 @@
   right: -1px;
   pointer-events: none;
   opacity: 0;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
   animation-name: board-column-flash-border;
   animation-duration: 1.2s;
   animation-fill-mode: forwards;

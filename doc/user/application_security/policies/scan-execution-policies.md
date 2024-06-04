@@ -251,15 +251,15 @@ Note the following:
   SAST_EXCLUDED_PATHS: spec, test, tests, tmp
   SECRET_DETECTION_EXCLUDED_PATHS: ''
   SECRET_DETECTION_HISTORIC_SCAN: false
-  SAST_EXCLUDED_ANALYZERS: ''
-  DS_EXCLUDED_ANALYZERS: ''
+  SAST_DISABLED_ANALYZERS: ''
+  DS_DISABLED_ANALYZERS: ''
   ```
 
   In GitLab 16.9 and earlier:
 
   - If the CI/CD variables suffixed `_EXCLUDED_PATHS` were declared in a policy, their values _could_
     be overridden by group or project CI/CD variables.
-  - If the CI/CD variables suffixed `_EXCLUDED_ANALYZERS` were declared in a policy, their values were
+  - If the CI/CD variables suffixed `_DISABLED_ANALYZERS` were declared in a policy, their values were
     ignored, regardless of where they were defined: policy, group, or project.
 
 ## Security policy scopes
@@ -454,6 +454,14 @@ CI you want enforced. Scan execution policies then merge this file with the
 project's `.gitlab-ci.yml` to execute the compliance jobs for each project
 enforced by the policy.
 
+#### `ci_configuration_path` object
+
+| Field     | Type                | Required | Description |
+|-----------|---------------------|----------|-------------|
+| `project` | `string`            | true     | A project namespace path. |
+| `file`    | `string`            | true     | The filename of the CI/CD YAML file. |
+| `ref`     | `string`            | false    | The branch name, tag name, or commit SHA. If not specified, uses the default branch. |
+
 #### `scan` action type
 
 This action executes the selected `scan` with additional parameters when
@@ -464,14 +472,6 @@ conditions for at least one rule in the defined policy are met.
 | `scan`                  | `string` | `custom`        | The action's type. |
 | `ci_configuration`      | `string` |                 | GitLab CI YAML as formatted as string. |
 | `ci_configuration_path` | object   |                 | Object with project path and filename pointing to a CI configuration. |
-
-#### `ci_configuration_path` object
-
-| Field     | Type                | Required | Description |
-|-----------|---------------------|----------|-------------|
-| `project` | `string`            | true     | A project namespace path. |
-| `file`    | `string`            | true     | The filename of the CI/CD YAML file. |
-| `ref`     | `string`            | false    | The branch name, tag name, or commit SHA. If not specified, uses the default branch. |
 
 Note the following:
 

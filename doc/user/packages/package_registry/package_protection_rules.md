@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416395) in GitLab 16.5 [with a flag](../../../administration/feature_flags.md) named `packages_protected_packages`. Disabled by default. This feature is an [experiment](../../../policy/experiment-beta-support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416395) in GitLab 16.5 [with a flag](../../../administration/feature_flags.md) named `packages_protected_packages`. Disabled by default. This feature is an [Experiment](../../../policy/experiment-beta-support.md).
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -51,22 +51,6 @@ To protect a package:
 1. Select **Protect**.
 
 The package protection rule is created, and appears in the settings.
-
-### Protecting multiple packages
-
-You can use a wildcard to protect multiple packages with the same package protection rule.
-For example, you can protect all the temporary packages built during a CI/CD pipeline.
-
-The following table contains examples of package protection rules that match multiple packages:
-
-| Package name pattern with wildcard | Matching packages                                                           |
-|------------------------------------|-----------------------------------------------------------------------------|
-| `@group/package-*`                 | `@group/package-prod`, `@group/package-prod-sha123456789`                   |
-| `@group/*package`                  | `@group/package`, `@group/prod-package`, `@group/prod-sha123456789-package` |
-| `@group/*package*`                 | `@group/package`, `@group/prod-sha123456789-package-v1`                     |
-
-It's possible to apply several protection rules to the same package.
-If at least one protection rule applies to the package, the package is protected.
 
 ## Delete a package protection rule and unprotect a package
 

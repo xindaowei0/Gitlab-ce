@@ -463,7 +463,7 @@ export default {
                 :is-loading="loading"
                 :label="$options.i18n.integrationFormSteps.nameIntegration.activeToggle"
                 data-testid="active-toggle-container"
-                class="gl-mt-4 gl-font-normal"
+                class="gl-mt-4 gl-font-weight-normal"
               />
             </gl-form-group>
             <template v-if="showMappingBuilder">
@@ -491,7 +491,6 @@ export default {
                   :debounce="$options.JSON_VALIDATE_DELAY"
                   rows="6"
                   max-rows="10"
-                  no-resize
                   @input="validateJson"
                 />
               </gl-form-group>
@@ -579,7 +578,7 @@ export default {
 
           <gl-form-group id="integration-webhook">
             <div class="gl-my-4">
-              <span class="gl-font-bold">
+              <span class="gl-font-weight-bold">
                 {{ $options.i18n.integrationFormSteps.setupCredentials.webhookUrl }}
               </span>
 
@@ -595,7 +594,7 @@ export default {
             </div>
 
             <div class="gl-my-4">
-              <span class="gl-font-bold">
+              <span class="gl-font-weight-bold">
                 {{ $options.i18n.integrationFormSteps.setupCredentials.authorizationKey }}
               </span>
 
@@ -657,7 +656,6 @@ export default {
               :debounce="$options.JSON_VALIDATE_DELAY"
               rows="6"
               max-rows="10"
-              no-resize
               data-testid="test-payload-field"
               @input="validateJson(false)"
             />

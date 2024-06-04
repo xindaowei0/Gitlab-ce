@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Pajamas::BroadcastBannerComponent, :aggregate_failures, type: :component, feature_category: :notifications do
+RSpec.describe Pajamas::BroadcastBannerComponent, :aggregate_failures, type: :component, feature_category: :navigation do
   include Features::DomHelpers
 
   before do

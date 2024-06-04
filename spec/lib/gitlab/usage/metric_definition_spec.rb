@@ -7,6 +7,8 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
     {
       description: 'GitLab instance unique identifier',
       value_type: 'string',
+      product_stage: 'growth',
+      product_section: 'devops',
       status: 'active',
       milestone: '14.1',
       default_generation: 'generation_1',
@@ -316,6 +318,18 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
           'RedisHLLMetric'   | { events: [2] } | false
           'RedisHLLMetric'   | { events: 'a' } | false
           'RedisHLLMetric'   | { event: ['a'] } | false
+          'AggregatedMetric' | { aggregate: { attribute: 'user.id' }, events: ['a'] } | true
+          'AggregatedMetric' | { aggregate: { attribute: 'project.id' }, events: %w[b c] } | true
+          'AggregatedMetric' | nil | false
+          'AggregatedMetric' | {} | false
+          'AggregatedMetric' | { aggregate: { attribute: 'user.id' }, events: ['a'], event: 'a' } | false
+          'AggregatedMetric' | { aggregate: { attribute: 'user.id' } } | false
+          'AggregatedMetric' | { events: ['a'] } | false
+          'AggregatedMetric' | { aggregate: { attribute: 'user.id' }, events: 'a' } | false
+          'AggregatedMetric' | { aggregate: 'a', events: ['a'] } | false
+          'AggregatedMetric' | { aggregate: {}, events: ['a'] } | false
+          'AggregatedMetric' | { aggregate: { attribute: 'user.id', a: 'b' }, events: ['a'] } | false
+          'AggregatedMetric' | { aggregate: { attribute: ['user.id'] }, events: ['a'] } | false
         end
 
         with_them do
@@ -437,6 +451,8 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       {
         description: 'Test metric definition',
         value_type: 'string',
+        product_stage: 'growth',
+        product_section: 'devops',
         status: 'active',
         milestone: '14.1',
         default_generation: 'generation_1',

@@ -173,7 +173,7 @@ export default {
           <gl-button
             v-gl-tooltip.top
             data-testid="stats-favorites"
-            class="!gl-text-inherit"
+            class="gl-reset-color!"
             icon="star-o"
             :title="starCountText"
             :href="starsHref"
@@ -197,7 +197,7 @@ export default {
             data-testid="ci-resource-component-names"
             class="gl-font-sm gl-mt-1 gl-display-inline-flex gl-flex-wrap gl-text-gray-900"
           >
-            <span class="gl-font-bold"> &#8226; {{ $options.i18n.components }} </span>
+            <span class="gl-font-weight-bold"> &#8226; {{ $options.i18n.components }} </span>
             <gl-sprintf :message="componentNamesSprintfMessage">
               <template #component="{ content }">
                 <gl-truncate

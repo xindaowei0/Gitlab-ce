@@ -13,9 +13,6 @@
     "admin_group_member": {
       "type": "boolean"
     },
-    "admin_integrations": {
-      "type": "boolean"
-    },
     "admin_merge_request": {
       "type": "boolean"
     },
@@ -38,9 +35,6 @@
       "type": "boolean"
     },
     "manage_group_access_tokens": {
-      "type": "boolean"
-    },
-    "manage_merge_request_settings": {
       "type": "boolean"
     },
     "manage_project_access_tokens": {

@@ -115,7 +115,7 @@ importer progresses. Here's what to do:
       attr_accessor :logger
 
       def initialize
-        @logger = ::Import::Framework::Logger.build
+        @logger = Gitlab::Import::Logger.build
       end
       ```
 

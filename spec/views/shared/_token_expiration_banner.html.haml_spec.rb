@@ -6,7 +6,7 @@ RSpec.describe 'shared/_token_expiration_banner.html.haml', feature_category: :s
   context 'when GitLab version is >= 16.0' do
     before do
       allow(Gitlab).to receive(:version_info).and_return(Gitlab::VersionInfo.new(16, 0))
-      allow(view).to receive(:cookies).and_return(hide_token_expiration_banner: false)
+      allow(view).to receive(:cookies).and_return({ 'hide_broadcast_message_token_expiration_banner' => nil })
     end
 
     it 'renders banner' do
@@ -19,7 +19,7 @@ RSpec.describe 'shared/_token_expiration_banner.html.haml', feature_category: :s
   context 'when GitLab version is <= 17.0' do
     before do
       allow(Gitlab).to receive(:version_info).and_return(Gitlab::VersionInfo.new(17, 0))
-      allow(view).to receive(:cookies).and_return(hide_token_expiration_banner: false)
+      allow(view).to receive(:cookies).and_return({ 'hide_broadcast_message_token_expiration_banner' => nil })
     end
 
     it 'renders banner' do

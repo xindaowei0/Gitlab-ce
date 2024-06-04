@@ -13,7 +13,7 @@ module API
     USER_REQUIREMENTS = { user_id: NO_SLASH_URL_PART_REGEX }.freeze
     LOG_FILTERS = ::Rails.application.config.filter_parameters + [/^output$/]
     LOG_FORMATTER = Gitlab::GrapeLogging::Formatters::LogrageWithTimestamp.new
-    LOGGER = Logger.new(LOG_FILENAME, level: ::Gitlab::Utils.to_rails_log_level(ENV["GITLAB_LOG_LEVEL"], :info))
+    LOGGER = Logger.new(LOG_FILENAME)
 
     class MovedPermanentlyError < StandardError
       MSG_PREFIX = 'This resource has been moved permanently to'
@@ -48,7 +48,7 @@ module API
                   ]
 
     allow_access_with_scope :api
-    allow_access_with_scope :read_api, if: ->(request) { request.get? || request.head? }
+    allow_access_with_scope :read_api, if: -> (request) { request.get? || request.head? }
     prefix :api
 
     version 'v3', using: :path do
@@ -309,10 +309,9 @@ module API
         mount ::API::ProjectImport
         mount ::API::ProjectJobTokenScope
         mount ::API::ProjectPackages
-        mount ::API::ProjectPackagesProtectionRules
         mount ::API::ProjectRepositoryStorageMoves
-        mount ::API::ProjectSnapshots
         mount ::API::ProjectSnippets
+        mount ::API::ProjectSnapshots
         mount ::API::ProjectStatistics
         mount ::API::ProjectTemplates
         mount ::API::Projects

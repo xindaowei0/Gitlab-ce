@@ -13,8 +13,6 @@ import GlobalSearchAutocompleteItems from '~/super_sidebar/components/global_sea
 import SearchResultHoverLayover from '~/super_sidebar/components/global_search/components/global_search_hover_overlay.vue';
 import GlobalSearchNoResults from '~/super_sidebar/components/global_search/components/global_search_no_results.vue';
 
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { PROJECTS_GROUP_TITLE } from '~/super_sidebar/components/global_search/command_palette/constants';
 import {
   MOCK_GROUPED_AUTOCOMPLETE_OPTIONS,
   MOCK_SCOPED_SEARCH_OPTIONS,
@@ -51,7 +49,6 @@ describe('GlobalSearchAutocompleteItems', () => {
     });
   };
 
-  const findGlDisclosureDropdownGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
   const findItems = () => wrapper.findAllComponents(GlDisclosureDropdownItem);
   const findItemTitles = () =>
     findItems().wrappers.map((w) => w.find('[data-testid="autocomplete-item-name"]').text());
@@ -68,7 +65,6 @@ describe('GlobalSearchAutocompleteItems', () => {
   const findNoResults = () => wrapper.findComponent(GlobalSearchNoResults);
 
   describe('template', () => {
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
     describe('when loading is true', () => {
       beforeEach(() => {
         createComponent({ loading: true });
@@ -105,7 +101,7 @@ describe('GlobalSearchAutocompleteItems', () => {
 
     describe('when loading is false', () => {
       beforeEach(() => {
-        createComponent();
+        createComponent({ loading: false });
       });
 
       it('does not render GlLoadingIcon', () => {
@@ -144,22 +140,6 @@ describe('GlobalSearchAutocompleteItems', () => {
 
         it('does not render no-results-found component', () => {
           expect(findNoResults().exists()).toBe(false);
-        });
-      });
-
-      describe.each`
-        event                                        | category
-        ${'click_project_result_in_command_palette'} | ${PROJECTS_GROUP_TITLE}
-        ${'click_user_result_in_command_palette'}    | ${undefined}
-      `('event tracking', ({ event, category }) => {
-        it(`tracks click for ${category} results`, async () => {
-          const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
-          await findGlDisclosureDropdownGroup().vm.$emit('action', {
-            category,
-          });
-
-          expect(trackEventSpy).toHaveBeenCalledWith(event, {}, undefined);
         });
       });
 

@@ -93,7 +93,6 @@ describe('WorkItemDetail component', () => {
   const findRightSidebar = () => wrapper.findByTestId('work-item-overview-right-sidebar');
   const findEditButton = () => wrapper.findByTestId('work-item-edit-form-button');
   const findWorkItemDesigns = () => wrapper.findComponent(DesignWidget);
-  const findDetailWrapper = () => wrapper.findByTestId('detail-wrapper');
 
   const createComponent = ({
     isGroup = false,
@@ -137,7 +136,6 @@ describe('WorkItemDetail component', () => {
         hasIssuableHealthStatusFeature: true,
         projectNamespace: 'namespace',
         fullPath: 'group/project',
-        groupPath: 'group',
         isGroup,
         reportAbusePath: '/report/abuse/path',
       },
@@ -201,7 +199,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('updates the document title', () => {
-      expect(document.title).toEqual('Updated title (#1) · Task · test-project-path');
+      expect(document.title).toEqual('Updated title · Task · test-project-path');
     });
 
     it('renders todos widget if logged in', () => {
@@ -348,29 +346,14 @@ describe('WorkItemDetail component', () => {
     });
   });
 
-  describe('when the work item query is unsuccessful', () => {
-    beforeEach(() => {
-      const errorHandler = jest.fn().mockRejectedValue('Oops');
-      createComponent({ handler: errorHandler });
-      return waitForPromises();
-    });
+  it('shows empty state with an error message when the work item query was unsuccessful', async () => {
+    const errorHandler = jest.fn().mockRejectedValue('Oops');
+    createComponent({ handler: errorHandler });
+    await waitForPromises();
 
-    it('does not show the work item detail wrapper', () => {
-      expect(findDetailWrapper().exists()).toBe(false);
-    });
-
-    it('shows empty state with an error message', () => {
-      expect(findEmptyState().exists()).toBe(true);
-      expect(findEmptyState().props('description')).toBe(i18n.fetchError);
-    });
-
-    it('does not render work item UI elements', () => {
-      expect(findWorkItemType().exists()).toBe(false);
-      expect(findWorkItemTitle().exists()).toBe(false);
-      expect(findCreatedUpdated().exists()).toBe(false);
-      expect(findWorkItemActions().exists()).toBe(false);
-      expect(findWorkItemTwoColumnViewContainer().exists()).toBe(false);
-    });
+    expect(errorHandler).toHaveBeenCalled();
+    expect(findEmptyState().props('description')).toBe(i18n.fetchError);
+    expect(findWorkItemTitle().exists()).toBe(false);
   });
 
   it('shows an error message when WorkItemTitle emits an `error` event', async () => {

@@ -53,118 +53,179 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     const mockNamespacedPodsListFn = jest.fn().mockImplementation(mockPodsListFn);
     const mockAllPodsListFn = jest.fn().mockImplementation(mockPodsListFn);
 
-    const mockWatcher = WatchApi.prototype;
-    const mockPodsListWatcherFn = jest.fn().mockImplementation(() => {
-      return Promise.resolve(mockWatcher);
-    });
-
-    const MockWatchStream = () => {
-      const callbacks = {};
-
-      const registerCallback = (eventName, callback) => {
-        if (callbacks[eventName]) {
-          callbacks[eventName].push(callback);
-        } else {
-          callbacks[eventName] = [callback];
-        }
-      };
-
-      const triggerEvent = (eventName, data) => {
-        if (callbacks[eventName]) {
-          callbacks[eventName].forEach((callback) => callback(data));
-        }
-      };
-
-      return {
-        registerCallback,
-        triggerEvent,
-      };
-    };
-
-    describe('when the pods data is present', () => {
-      let watchStream;
+    describe('when k8sWatchApi feature is disabled', () => {
       beforeEach(() => {
-        watchStream = new MockWatchStream();
         jest
           .spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedPod')
           .mockImplementation(mockNamespacedPodsListFn);
         jest
           .spyOn(CoreV1Api.prototype, 'listCoreV1PodForAllNamespaces')
           .mockImplementation(mockAllPodsListFn);
-        jest.spyOn(mockWatcher, 'subscribeToStream').mockImplementation(mockPodsListWatcherFn);
-        jest.spyOn(mockWatcher, 'on').mockImplementation(watchStream.registerCallback);
       });
 
-      it.each([
-        [null, connectionStatus.connecting],
-        [EVENT_DATA, connectionStatus.connected],
-        [EVENT_TIMEOUT, connectionStatus.disconnected],
-        [EVENT_ERROR, connectionStatus.disconnected],
-      ])(
-        'when "%s" event is received should update k8s connection status to "%s"',
-        async (eventName, expectedStatus) => {
-          await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
-
-          if (eventName) {
-            watchStream.triggerEvent(eventName, []);
-          }
-
-          expect(updateConnectionStatus).toHaveBeenCalledWith(expect.anything(), {
+      it('should not update k8s connection status', async () => {
+        const pods = await mockResolvers.Query.k8sPods(
+          null,
+          {
             configuration,
             namespace,
-            resourceType: k8sResourceType.k8sPods,
-            status: expectedStatus,
-          });
-        },
-      );
+          },
+          { client },
+        );
+
+        expect(updateConnectionStatus).not.toHaveBeenCalled();
+        expect(pods).toEqual(k8sPodsMock);
+      });
 
       it('should request namespaced pods from the cluster_client library if namespace is specified', async () => {
-        await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
+        const pods = await mockResolvers.Query.k8sPods(
+          null,
+          {
+            configuration,
+            namespace,
+          },
+          { client },
+        );
 
-        expect(mockPodsListWatcherFn).toHaveBeenCalledWith(`/api/v1/namespaces/${namespace}/pods`, {
-          watch: true,
-        });
+        expect(mockNamespacedPodsListFn).toHaveBeenCalledWith({ namespace });
+        expect(mockAllPodsListFn).not.toHaveBeenCalled();
+
+        expect(pods).toEqual(k8sPodsMock);
       });
       it('should request all pods from the cluster_client library if namespace is not specified', async () => {
-        await mockResolvers.Query.k8sPods(null, { configuration, namespace: '' }, { client });
+        const pods = await mockResolvers.Query.k8sPods(
+          null,
+          {
+            configuration,
+            namespace: '',
+          },
+          { client },
+        );
 
-        expect(mockPodsListWatcherFn).toHaveBeenCalledWith(`/api/v1/pods`, { watch: true });
+        expect(mockAllPodsListFn).toHaveBeenCalled();
+        expect(mockNamespacedPodsListFn).not.toHaveBeenCalled();
+
+        expect(pods).toEqual(k8sPodsMock);
       });
-      it('should update cache with the new data when received from the library', async () => {
-        await mockResolvers.Query.k8sPods(null, { configuration, namespace: '' }, { client });
+      it('should throw an error if the API call fails', async () => {
+        jest
+          .spyOn(CoreV1Api.prototype, 'listCoreV1PodForAllNamespaces')
+          .mockRejectedValue(new Error('API error'));
 
-        watchStream.triggerEvent(EVENT_DATA, []);
+        await expect(
+          mockResolvers.Query.k8sPods(null, { configuration }, { client }),
+        ).rejects.toThrow('API error');
+      });
+    });
 
-        expect(client.writeQuery).toHaveBeenCalledWith({
-          query: k8sPodsQuery,
-          variables: { configuration, namespace: '' },
-          data: { k8sPods: [] },
+    describe('when k8sWatchApi feature is enabled', () => {
+      const mockWatcher = WatchApi.prototype;
+      const mockPodsListWatcherFn = jest.fn().mockImplementation(() => {
+        return Promise.resolve(mockWatcher);
+      });
+
+      const MockWatchStream = () => {
+        const callbacks = {};
+
+        const registerCallback = (eventName, callback) => {
+          if (callbacks[eventName]) {
+            callbacks[eventName].push(callback);
+          } else {
+            callbacks[eventName] = [callback];
+          }
+        };
+
+        const triggerEvent = (eventName, data) => {
+          if (callbacks[eventName]) {
+            callbacks[eventName].forEach((callback) => callback(data));
+          }
+        };
+
+        return {
+          registerCallback,
+          triggerEvent,
+        };
+      };
+
+      describe('when the pods data is present', () => {
+        let watchStream;
+        beforeEach(() => {
+          gon.features = { k8sWatchApi: true };
+          watchStream = new MockWatchStream();
+          jest
+            .spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedPod')
+            .mockImplementation(mockNamespacedPodsListFn);
+          jest
+            .spyOn(CoreV1Api.prototype, 'listCoreV1PodForAllNamespaces')
+            .mockImplementation(mockAllPodsListFn);
+          jest.spyOn(mockWatcher, 'subscribeToStream').mockImplementation(mockPodsListWatcherFn);
+          jest.spyOn(mockWatcher, 'on').mockImplementation(watchStream.registerCallback);
+        });
+
+        it.each([
+          [null, connectionStatus.connecting],
+          [EVENT_DATA, connectionStatus.connected],
+          [EVENT_TIMEOUT, connectionStatus.disconnected],
+          [EVENT_ERROR, connectionStatus.disconnected],
+        ])(
+          'when "%s" event is received should update k8s connection status to "%s"',
+          async (eventName, expectedStatus) => {
+            await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
+
+            if (eventName) {
+              watchStream.triggerEvent(eventName, []);
+            }
+
+            expect(updateConnectionStatus).toHaveBeenCalledWith(expect.anything(), {
+              configuration,
+              namespace,
+              resourceType: k8sResourceType.k8sPods,
+              status: expectedStatus,
+            });
+          },
+        );
+
+        it('should request namespaced pods from the cluster_client library if namespace is specified', async () => {
+          await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
+
+          expect(mockPodsListWatcherFn).toHaveBeenCalledWith(
+            `/api/v1/namespaces/${namespace}/pods`,
+            {
+              watch: true,
+            },
+          );
+        });
+        it('should request all pods from the cluster_client library if namespace is not specified', async () => {
+          await mockResolvers.Query.k8sPods(null, { configuration, namespace: '' }, { client });
+
+          expect(mockPodsListWatcherFn).toHaveBeenCalledWith(`/api/v1/pods`, { watch: true });
+        });
+        it('should update cache with the new data when received from the library', async () => {
+          await mockResolvers.Query.k8sPods(null, { configuration, namespace: '' }, { client });
+
+          watchStream.triggerEvent(EVENT_DATA, []);
+
+          expect(client.writeQuery).toHaveBeenCalledWith({
+            query: k8sPodsQuery,
+            variables: { configuration, namespace: '' },
+            data: { k8sPods: [] },
+          });
         });
       });
-    });
 
-    it('should not watch pods from the cluster_client library when the pods data is not present', async () => {
-      jest.spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedPod').mockImplementation(
-        jest.fn().mockImplementation(() => {
-          return Promise.resolve({
-            items: [],
-          });
-        }),
-      );
+      it('should not watch pods from the cluster_client library when the pods data is not present', async () => {
+        jest.spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedPod').mockImplementation(
+          jest.fn().mockImplementation(() => {
+            return Promise.resolve({
+              items: [],
+            });
+          }),
+        );
 
-      await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
+        await mockResolvers.Query.k8sPods(null, { configuration, namespace }, { client });
 
-      expect(mockPodsListWatcherFn).not.toHaveBeenCalled();
-    });
-
-    it('should throw an error if the API call fails', async () => {
-      jest
-        .spyOn(CoreV1Api.prototype, 'listCoreV1PodForAllNamespaces')
-        .mockRejectedValue(new Error('API error'));
-
-      await expect(
-        mockResolvers.Query.k8sPods(null, { configuration }, { client }),
-      ).rejects.toThrow('API error');
+        expect(mockPodsListWatcherFn).not.toHaveBeenCalled();
+      });
     });
   });
   describe('k8sServices', () => {
@@ -178,18 +239,7 @@ describe('~/frontend/environments/graphql/resolvers', () => {
     const mockNamespacedServicesListFn = jest.fn().mockImplementation(mockServicesListFn);
     const mockAllServicesListFn = jest.fn().mockImplementation(mockServicesListFn);
 
-    const mockWatcher = WatchApi.prototype;
-    const mockServicesListWatcherFn = jest.fn().mockImplementation(() => {
-      return Promise.resolve(mockWatcher);
-    });
-
-    const mockOnDataFn = jest.fn().mockImplementation((eventName, callback) => {
-      if (eventName === 'data') {
-        callback([]);
-      }
-    });
-
-    describe('when the services data is present', () => {
+    describe('when k8sWatchApi feature is disabled', () => {
       beforeEach(() => {
         jest
           .spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedService')
@@ -197,60 +247,115 @@ describe('~/frontend/environments/graphql/resolvers', () => {
         jest
           .spyOn(CoreV1Api.prototype, 'listCoreV1ServiceForAllNamespaces')
           .mockImplementation(mockAllServicesListFn);
-        jest.spyOn(mockWatcher, 'subscribeToStream').mockImplementation(mockServicesListWatcherFn);
-        jest.spyOn(mockWatcher, 'on').mockImplementation(mockOnDataFn);
       });
 
       it('should request namespaced services from the cluster_client library if namespace is specified', async () => {
-        await mockResolvers.Query.k8sServices(null, { configuration, namespace }, { client });
-
-        expect(mockServicesListWatcherFn).toHaveBeenCalledWith(
-          `/api/v1/namespaces/${namespace}/services`,
-          {
-            watch: true,
-          },
+        const services = await mockResolvers.Query.k8sServices(
+          null,
+          { configuration, namespace },
+          { client },
         );
+
+        expect(mockNamespacedServicesListFn).toHaveBeenCalledWith({ namespace });
+        expect(mockAllServicesListFn).not.toHaveBeenCalled();
+
+        expect(services).toEqual(k8sServicesMock);
       });
       it('should request all services from the cluster_client library if namespace is not specified', async () => {
-        await mockResolvers.Query.k8sServices(null, { configuration, namespace: '' }, { client });
+        const services = await mockResolvers.Query.k8sServices(
+          null,
+          {
+            configuration,
+            namespace: '',
+          },
+          { client },
+        );
 
-        expect(mockServicesListWatcherFn).toHaveBeenCalledWith(`/api/v1/services`, {
-          watch: true,
-        });
+        expect(mockServicesListFn).toHaveBeenCalled();
+        expect(mockNamespacedServicesListFn).not.toHaveBeenCalled();
+
+        expect(services).toEqual(k8sServicesMock);
       });
-      it('should update cache with the new data when received from the library', async () => {
-        await mockResolvers.Query.k8sServices(null, { configuration, namespace: '' }, { client });
+      it('should throw an error if the API call fails', async () => {
+        jest
+          .spyOn(CoreV1Api.prototype, 'listCoreV1ServiceForAllNamespaces')
+          .mockRejectedValue(new Error('API error'));
 
-        expect(client.writeQuery).toHaveBeenCalledWith({
-          query: k8sServicesQuery,
-          variables: { configuration, namespace: '' },
-          data: { k8sServices: [] },
-        });
+        await expect(
+          mockResolvers.Query.k8sServices(null, { configuration }, { client }),
+        ).rejects.toThrow('API error');
       });
     });
 
-    it('should not watch services from the cluster_client library when the services data is not present', async () => {
-      jest.spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedService').mockImplementation(
-        jest.fn().mockImplementation(() => {
-          return Promise.resolve({
-            items: [],
+    describe('when k8sWatchApi feature is enabled', () => {
+      const mockWatcher = WatchApi.prototype;
+      const mockServicesListWatcherFn = jest.fn().mockImplementation(() => {
+        return Promise.resolve(mockWatcher);
+      });
+
+      const mockOnDataFn = jest.fn().mockImplementation((eventName, callback) => {
+        if (eventName === 'data') {
+          callback([]);
+        }
+      });
+
+      describe('when the services data is present', () => {
+        beforeEach(() => {
+          gon.features = { k8sWatchApi: true };
+
+          jest
+            .spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedService')
+            .mockImplementation(mockNamespacedServicesListFn);
+          jest
+            .spyOn(CoreV1Api.prototype, 'listCoreV1ServiceForAllNamespaces')
+            .mockImplementation(mockAllServicesListFn);
+          jest
+            .spyOn(mockWatcher, 'subscribeToStream')
+            .mockImplementation(mockServicesListWatcherFn);
+          jest.spyOn(mockWatcher, 'on').mockImplementation(mockOnDataFn);
+        });
+
+        it('should request namespaced services from the cluster_client library if namespace is specified', async () => {
+          await mockResolvers.Query.k8sServices(null, { configuration, namespace }, { client });
+
+          expect(mockServicesListWatcherFn).toHaveBeenCalledWith(
+            `/api/v1/namespaces/${namespace}/services`,
+            {
+              watch: true,
+            },
+          );
+        });
+        it('should request all services from the cluster_client library if namespace is not specified', async () => {
+          await mockResolvers.Query.k8sServices(null, { configuration, namespace: '' }, { client });
+
+          expect(mockServicesListWatcherFn).toHaveBeenCalledWith(`/api/v1/services`, {
+            watch: true,
           });
-        }),
-      );
+        });
+        it('should update cache with the new data when received from the library', async () => {
+          await mockResolvers.Query.k8sServices(null, { configuration, namespace: '' }, { client });
 
-      await mockResolvers.Query.k8sServices(null, { configuration, namespace }, { client });
+          expect(client.writeQuery).toHaveBeenCalledWith({
+            query: k8sServicesQuery,
+            variables: { configuration, namespace: '' },
+            data: { k8sServices: [] },
+          });
+        });
+      });
 
-      expect(mockServicesListWatcherFn).not.toHaveBeenCalled();
-    });
+      it('should not watch services from the cluster_client library when the services data is not present', async () => {
+        jest.spyOn(CoreV1Api.prototype, 'listCoreV1NamespacedService').mockImplementation(
+          jest.fn().mockImplementation(() => {
+            return Promise.resolve({
+              items: [],
+            });
+          }),
+        );
 
-    it('should throw an error if the API call fails', async () => {
-      jest
-        .spyOn(CoreV1Api.prototype, 'listCoreV1ServiceForAllNamespaces')
-        .mockRejectedValue(new Error('API error'));
+        await mockResolvers.Query.k8sServices(null, { configuration, namespace }, { client });
 
-      await expect(
-        mockResolvers.Query.k8sServices(null, { configuration }, { client }),
-      ).rejects.toThrow('API error');
+        expect(mockServicesListWatcherFn).not.toHaveBeenCalled();
+      });
     });
   });
   describe('k8sNamespaces', () => {

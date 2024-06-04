@@ -259,7 +259,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :maintainer_access
     enable :read_upload
     enable :destroy_upload
-    enable :admin_push_rules
   end
 
   rule { owner }.policy do
@@ -267,7 +266,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_namespace
     enable :admin_group_member
     enable :admin_package
-    enable :admin_integrations
     enable :change_visibility_level
 
     enable :read_usage_quotas
@@ -293,7 +291,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :edit_billing
 
     enable :remove_group
-    enable :manage_merge_request_settings
   end
 
   rule { can?(:read_nested_project_resources) }.policy do
@@ -432,6 +429,10 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   end
 
   private
+
+  def user_is_user?
+    user.is_a?(User)
+  end
 
   def group
     @subject
