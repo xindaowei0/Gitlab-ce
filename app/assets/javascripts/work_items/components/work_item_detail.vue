@@ -79,7 +79,7 @@ export default {
     WorkItemLoading,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['fullPath', 'isGroup', 'reportAbusePath', 'groupPath'],
+  inject: ['fullPath', 'isGroup', 'reportAbusePath'],
   props: {
     isModal: {
       type: Boolean,
@@ -609,7 +609,6 @@ export default {
               <work-item-attributes-wrapper
                 :full-path="workItemFullPath"
                 :work-item="workItem"
-                :group-path="groupPath"
                 @error="updateError = $event"
               />
             </aside>

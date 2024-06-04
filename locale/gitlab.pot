@@ -4118,9 +4118,6 @@ msgstr ""
 msgid "AdminUsers|Activate user %{username}?"
 msgstr ""
 
-msgid "AdminUsers|Active"
-msgstr ""
-
 msgid "AdminUsers|Adjust the user cap setting on your instance"
 msgstr ""
 
@@ -8859,36 +8856,15 @@ msgstr ""
 msgid "Boards|An error occurred while updating the list. Please try again."
 msgstr ""
 
-msgid "Boards|Are you sure you want to delete this board?"
-msgstr ""
-
 msgid "Boards|Blocked by %{blockedByCount} %{issuableType}"
 msgid_plural "Boards|Blocked by %{blockedByCount} %{issuableType}s"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Boards|Board"
-msgstr ""
-
-msgid "Boards|Board configuration"
-msgstr ""
-
-msgid "Boards|Boards"
-msgstr ""
-
 msgid "Boards|Card options"
 msgstr ""
 
 msgid "Boards|Collapse"
-msgstr ""
-
-msgid "Boards|Configure board"
-msgstr ""
-
-msgid "Boards|Create board"
-msgstr ""
-
-msgid "Boards|Create new board"
 msgstr ""
 
 msgid "Boards|Create new epic"
@@ -8897,31 +8873,13 @@ msgstr ""
 msgid "Boards|Create new issue"
 msgstr ""
 
-msgid "Boards|Delete board"
-msgstr ""
-
 msgid "Boards|Edit list settings"
-msgstr ""
-
-msgid "Boards|Enter board name"
 msgstr ""
 
 msgid "Boards|Expand"
 msgstr ""
 
-msgid "Boards|Failed to delete board. Please try again."
-msgstr ""
-
 msgid "Boards|Failed to fetch blocking %{issuableType}s"
-msgstr ""
-
-msgid "Boards|Load more epics"
-msgstr ""
-
-msgid "Boards|Load more issues"
-msgstr ""
-
-msgid "Boards|Loading epics"
 msgstr ""
 
 msgid "Boards|Move to end of list"
@@ -8936,22 +8894,43 @@ msgstr ""
 msgid "Boards|No cadence matches current iteration filter"
 msgstr ""
 
-msgid "Boards|No matching boards found"
-msgstr ""
-
 msgid "Boards|Retrieving blocking %{issuableType}s"
 msgstr ""
 
-msgid "Boards|Select board"
-msgstr ""
-
-msgid "Boards|Some of your boards are hidden, add a license to see them again."
-msgstr ""
-
-msgid "Boards|Switch board"
-msgstr ""
-
 msgid "Boards|View all blocking %{issuableType}s"
+msgstr ""
+
+msgid "Board|Are you sure you want to delete this board?"
+msgstr ""
+
+msgid "Board|Board configuration"
+msgstr ""
+
+msgid "Board|Configure board"
+msgstr ""
+
+msgid "Board|Create board"
+msgstr ""
+
+msgid "Board|Create new board"
+msgstr ""
+
+msgid "Board|Delete board"
+msgstr ""
+
+msgid "Board|Enter board name"
+msgstr ""
+
+msgid "Board|Failed to delete board. Please try again."
+msgstr ""
+
+msgid "Board|Load more epics"
+msgstr ""
+
+msgid "Board|Load more issues"
+msgstr ""
+
+msgid "Board|Loading epics"
 msgstr ""
 
 msgid "Bold (%{modifierKey}B)"
@@ -11243,6 +11222,9 @@ msgid "CiVariables|A variable key can only contain letters, numbers, and '_'."
 msgstr ""
 
 msgid "CiVariables|Add variable"
+msgstr ""
+
+msgid "CiVariables|Attributes"
 msgstr ""
 
 msgid "CiVariables|CI/CD Variables"
@@ -23573,9 +23555,6 @@ msgstr ""
 msgid "GitLab metadata URL"
 msgstr ""
 
-msgid "GitLab now enforces expiry dates on tokens that originally had no set expiration date. Those tokens were given an expiration date of one year later. Please review your personal access tokens, project access tokens and group access tokens to ensure you are aware of upcoming expirations. Administrators of GitLab can find more information on how to identify and mitigate interruption, please take a look at our %{link_start}documentation%{link_end}."
-msgstr ""
-
 msgid "GitLab project export"
 msgstr ""
 
@@ -28593,6 +28572,27 @@ msgstr ""
 msgid "IssueAnalytics|Weight"
 msgstr ""
 
+msgid "IssueBoards|Board"
+msgstr ""
+
+msgid "IssueBoards|Boards"
+msgstr ""
+
+msgid "IssueBoards|Create new board"
+msgstr ""
+
+msgid "IssueBoards|No matching boards found"
+msgstr ""
+
+msgid "IssueBoards|Select board"
+msgstr ""
+
+msgid "IssueBoards|Some of your boards are hidden, add a license to see them again."
+msgstr ""
+
+msgid "IssueBoards|Switch board"
+msgstr ""
+
 msgid "IssueList|created %{timeAgoString} by %{user}"
 msgstr ""
 
@@ -32304,6 +32304,9 @@ msgstr ""
 msgid "Merge requests"
 msgstr ""
 
+msgid "Merge requests and approvals settings have moved."
+msgstr ""
+
 msgid "Merge requests are a place to propose changes you've made to a project and discuss those changes with others"
 msgstr ""
 
@@ -35641,6 +35644,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "On the left sidebar, select %{compliance_center_link} to view them."
+msgstr ""
+
+msgid "On the left sidebar, select %{merge_requests_link} to view them."
 msgstr ""
 
 msgid "On track"
@@ -39453,9 +39459,6 @@ msgstr ""
 msgid "ProductAnalytics|Add the script to the page and assign the client SDK to window:"
 msgstr ""
 
-msgid "ProductAnalytics|Additional permissions required"
-msgstr ""
-
 msgid "ProductAnalytics|After your application has been instrumented and data is being collected, you can visualize and monitor behaviors in your %{linkStart}analytics dashboards%{linkEnd}."
 msgstr ""
 
@@ -39526,9 +39529,6 @@ msgid "ProductAnalytics|Connect your own provider"
 msgstr ""
 
 msgid "ProductAnalytics|Contact our sales team"
-msgstr ""
-
-msgid "ProductAnalytics|Contact the GitLab administrator or project maintainer to onboard this project with product analytics. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ProductAnalytics|Continue set up"
@@ -46743,9 +46743,6 @@ msgid "Security configuration"
 msgstr ""
 
 msgid "Security dashboard"
-msgstr ""
-
-msgid "Security policy project is already assigned."
 msgstr ""
 
 msgid "Security reports last updated"
@@ -59099,7 +59096,7 @@ msgstr ""
 msgid "Wiki|Edit wiki sidebar"
 msgstr ""
 
-msgid "Wiki|Last edited by %{author} %{timeago}"
+msgid "Wiki|Last edited by %{link_start}%{span_start}%{name}%{span_end}%{link_end}"
 msgstr ""
 
 msgid "Wiki|New page"

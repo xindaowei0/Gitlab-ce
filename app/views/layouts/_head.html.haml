@@ -66,7 +66,9 @@
   = webpack_bundle_tag 'super_sidebar'
 
   - if vite_enabled?
-    = render 'layouts/vite_main'
+    - if Rails.env.development?
+      = vite_client_tag
+    = vite_javascript_tag "main", *vite_page_entrypoint_paths
   - else
     = webpack_controller_bundle_tags
 

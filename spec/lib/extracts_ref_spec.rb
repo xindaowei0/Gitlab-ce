@@ -58,44 +58,53 @@ RSpec.describe ExtractsRef, feature_category: :source_code_management do
   end
 
   describe '#ref_type' do
-    subject { ref_type }
+    let(:params) { ActionController::Parameters.new(ref_type: 'heads') }
 
-    let(:params) { ActionController::Parameters.new(ref_type: ref) }
+    it 'delegates to .ref_type' do
+      expect(described_class).to receive(:ref_type).with('heads')
+      ref_type
+    end
+  end
+
+  describe '.ref_type' do
+    subject { described_class.ref_type(ref_type) }
 
     context 'when ref_type is nil' do
-      let(:ref) { nil }
+      let(:ref_type) { nil }
 
       it { is_expected.to eq(nil) }
     end
 
     context 'when ref_type is heads' do
-      let(:ref) { 'heads' }
+      let(:ref_type) { 'heads' }
 
       it { is_expected.to eq('heads') }
     end
 
     context 'when ref_type is tags' do
-      let(:ref) { 'tags' }
+      let(:ref_type) { 'tags' }
 
       it { is_expected.to eq('tags') }
     end
 
     context 'when case does not match' do
-      let(:ref) { 'tAgS' }
+      let(:ref_type) { 'tAgS' }
 
       it { is_expected.to(eq('tags')) }
     end
 
     context 'when ref_type is invalid' do
-      let(:ref) { 'invalid' }
+      let(:ref_type) { 'invalid' }
 
       it { is_expected.to eq(nil) }
     end
 
     context 'when ref_type is a hash' do
-      let(:ref) { { 'just' => 'hash' } }
+      let(:ref_type) { { 'just' => 'hash' } }
 
       it { is_expected.to eq(nil) }
     end
   end
+
+  it_behaves_like 'extracts refs'
 end
