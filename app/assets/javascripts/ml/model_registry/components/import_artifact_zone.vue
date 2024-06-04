@@ -1,102 +1,67 @@
 <script>
-import {
-  GlAlert,
-  GlLoadingIcon,
-  GlFormGroup,
-  GlFormInput,
-  GlFormInputGroup,
-  GlInputGroupText,
-} from '@gitlab/ui';
+import { GlLoadingIcon } from '@gitlab/ui';
+import { createAlert } from '~/alert';
+import axios from '~/lib/utils/axios_utils';
+import { contentTypeMultipartFormData } from '~/lib/utils/headers';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
-import { uploadModel } from '../services/upload_model';
-import { emptyArtifactFile } from '../constants';
 
 export default {
   name: 'ImportArtifactZone',
   components: {
-    GlAlert,
-    GlFormGroup,
-    GlFormInput,
-    GlFormInputGroup,
     GlLoadingIcon,
-    GlInputGroupText,
     UploadDropzone,
   },
   props: {
     path: {
       type: String,
-      required: false,
-      default: null,
-    },
-    submitOnSelect: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    value: {
-      type: Object,
-      required: false,
-      default: () => emptyArtifactFile,
+      required: true,
     },
   },
   data() {
     return {
-      file: this.value.file,
-      subfolder: this.value.subfolder,
+      file: null,
       loading: false,
-      error: null,
     };
   },
   computed: {
     formattedFileSize() {
       return numberToHumanSize(this.file.size);
     },
-    fileFullpath() {
-      return joinPaths(encodeURIComponent(this.subfolder), encodeURIComponent(this.file.name));
+    importUrl() {
+      return joinPaths(this.path, encodeURIComponent(this.file.name));
     },
   },
   methods: {
     resetFile() {
+      this.file = null;
       this.loading = false;
-      this.discardFile();
     },
-    submitRequest(importPath) {
-      this.loading = true;
-      uploadModel({ importPath, file: this.file, subfolder: this.subfolder })
-        .then(() => {
-          this.resetFile();
-          this.$emit('change');
+    submitRequest() {
+      const formData = new FormData();
+      formData.append('file', this.file);
+      return axios
+        .put(this.importUrl, formData, {
+          headers: {
+            ...contentTypeMultipartFormData,
+          },
         })
-        .catch((error) => {
+        .then(() => {
+          this.$emit('change');
           this.resetFile();
-          this.error = error;
+        })
+        .catch(() => {
+          this.resetFile();
+          createAlert({ message: this.$options.i18n.errorMessage });
         });
-    },
-    emitInput(value) {
-      this.$emit('input', { ...value });
-    },
-    changeSubfolder(subfolder) {
-      this.subfolder = subfolder;
-      this.emitInput({ file: this.file, subfolder });
     },
     uploadFile(file) {
       this.file = file;
-      this.emitInput({ file, subfolder: this.subfolder });
+      this.loading = true;
 
-      if (this.submitOnSelect && this.path) {
-        this.submitRequest(this.path);
-      }
-    },
-    hideAlert() {
-      this.error = null;
-    },
-    discardFile() {
-      this.file = null;
-      this.subfolder = '';
-      this.emitInput(emptyArtifactFile);
+      return this.submitRequest();
     },
   },
   i18n: {
@@ -104,49 +69,28 @@ export default {
     uploadSingleMessage: s__(
       'MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach',
     ),
-    subfolderPrependText: s__('MlModelRegistry|Upload files under path: '),
+    errorMessage: s__('MlModelRegistry|Error importing artifact. Please try again.'),
   },
   validFileMimetypes: [],
 };
 </script>
 <template>
-  <div class="gl-p-5">
-    <upload-dropzone
-      single-file-selection
-      :valid-file-mimetypes="$options.validFileMimetypes"
-      :upload-single-message="$options.i18n.uploadSingleMessage"
-      :drop-to-start-message="$options.i18n.dropToStartMessage"
-      :is-file-valid="() => true"
-      @change="uploadFile"
+  <upload-dropzone
+    single-file-selection
+    display-as-card
+    :valid-file-mimetypes="$options.validFileMimetypes"
+    :upload-single-message="$options.i18n.uploadSingleMessage"
+    :drop-to-start-message="$options.i18n.dropToStartMessage"
+    :is-file-valid="() => true"
+    @change="uploadFile"
+  >
+    <div
+      v-if="file"
+      class="card upload-dropzone-card upload-dropzone-border gl-w-full gl-h-full align-items-center justify-content-center gl-p-3"
     >
-      <gl-alert v-if="file" variant="success" :dismissible="!loading" @dismiss="discardFile">
-        <gl-loading-icon v-if="loading" class="gl-p-5" size="sm" />
-        <div data-testid="formatted-file-size">{{ formattedFileSize }}</div>
-        <div data-testid="file-name">{{ fileFullpath }}</div>
-      </gl-alert>
-      <gl-alert v-if="error" variant="danger" :dismissible="true" @dismiss="hideAlert">
-        {{ error }}
-      </gl-alert>
-    </upload-dropzone>
-    <gl-form-group label-for="subfolderId">
-      <div>
-        <gl-form-input-group label-class="gl-m-0! gl-p-0!">
-          <gl-form-input
-            id="subfolderId"
-            v-model="subfolder"
-            data-testid="subfolderId"
-            autocomplete="off"
-            class="gl-mb-5"
-            @input="changeSubfolder"
-          />
-
-          <template #prepend>
-            <gl-input-group-text class="gl-p-5 gl-m-0!">
-              {{ $options.i18n.subfolderPrependText }}
-            </gl-input-group-text>
-          </template>
-        </gl-form-input-group>
-      </div>
-    </gl-form-group>
-  </div>
+      <gl-loading-icon class="gl-p-5" size="sm" />
+      <div data-testid="formatted-file-size">{{ formattedFileSize }}</div>
+      <div data-testid="file-name">{{ file.name }}</div>
+    </div>
+  </upload-dropzone>
 </template>

@@ -68,6 +68,7 @@ export async function mountIssuesListApp() {
     canReadCrmOrganization,
     email,
     emailsHelpPagePath,
+    emptyStateSvgPath,
     exportCsvPath,
     fullPath,
     groupPath,
@@ -88,6 +89,7 @@ export async function mountIssuesListApp() {
     isProject,
     isPublicVisibilityRestricted,
     isSignedIn,
+    jiraIntegrationPath,
     markdownHelpPath,
     maxAttachmentSize,
     newIssuePath,
@@ -102,7 +104,6 @@ export async function mountIssuesListApp() {
     groupId = '',
     reportAbusePath,
     registerPath,
-    issuesListPath,
   } = el.dataset;
 
   return new Vue({
@@ -124,6 +125,7 @@ export async function mountIssuesListApp() {
       canCreateProjects: parseBoolean(canCreateProjects),
       canReadCrmContact: parseBoolean(canReadCrmContact),
       canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
+      emptyStateSvgPath,
       fullPath,
       projectPath: fullPath,
       groupPath,
@@ -145,6 +147,7 @@ export async function mountIssuesListApp() {
       isProject: parseBoolean(isProject),
       isPublicVisibilityRestricted: parseBoolean(isPublicVisibilityRestricted),
       isSignedIn: parseBoolean(isSignedIn),
+      jiraIntegrationPath,
       newIssuePath,
       newProjectPath,
       releasesPath,
@@ -168,7 +171,6 @@ export async function mountIssuesListApp() {
       quickActionsHelpPath,
       resetPath,
       groupId,
-      issuesListPath,
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });

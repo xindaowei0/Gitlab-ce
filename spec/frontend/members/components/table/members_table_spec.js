@@ -1,4 +1,4 @@
-import { GlTable, GlButton, GlBadge } from '@gitlab/ui';
+import { GlTable, GlLink, GlBadge } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
@@ -15,7 +15,7 @@ import MembersPagination from '~/members/components/table/members_pagination.vue
 import MaxRole from '~/members/components/table/max_role.vue';
 import RoleDetailsDrawer from '~/members/components/table/role_details_drawer.vue';
 import {
-  MEMBERS_TAB_TYPES,
+  MEMBER_TYPES,
   MEMBER_STATE_CREATED,
   MEMBER_STATE_AWAITING,
   MEMBER_STATE_ACTIVE,
@@ -42,11 +42,10 @@ describe('MembersTable', () => {
   const createStore = (state = {}) => {
     return new Vuex.Store({
       modules: {
-        [MEMBERS_TAB_TYPES.invite]: {
+        [MEMBER_TYPES.invite]: {
           namespaced: true,
           state: {
             members: [],
-            memberPath: 'invite/path/:id',
             tableFields: [],
             tableAttrs: {
               tr: { 'data-testid': 'member-row' },
@@ -69,7 +68,7 @@ describe('MembersTable', () => {
         sourceId: 1,
         currentUserId: 1,
         canManageMembers: true,
-        namespace: MEMBERS_TAB_TYPES.invite,
+        namespace: MEMBER_TYPES.invite,
         namespaceReachedLimit: false,
         namespaceUserLimit: 1,
         glFeatures: { showRoleDetailsInDrawer },
@@ -79,14 +78,13 @@ describe('MembersTable', () => {
         RemoveMemberModal: true,
         MemberActions: true,
         MaxRole: true,
-        RoleDetailsDrawer: true,
       },
     });
   };
 
   const findTable = () => wrapper.findComponent(GlTable);
   const findRoleDetailsDrawer = () => wrapper.findComponent(RoleDetailsDrawer);
-  const findRoleButton = () => wrapper.findComponent(GlButton);
+  const findMaxRoleLink = () => wrapper.findByTestId('max-role').findComponent(GlLink);
   const findCustomRoleBadge = () => wrapper.findByTestId('max-role').findComponent(GlBadge);
   const findTableCellByMemberId = (tableCellLabel, memberId) =>
     wrapper
@@ -130,41 +128,25 @@ describe('MembersTable', () => {
         createComponent({ members: [member], tableFields: ['maxRole'] });
       };
 
-      it('shows the role button', () => {
+      it('shows the max role link', () => {
         createMaxRoleComponent();
 
-        expect(findRoleButton().text()).toBe('Owner');
+        expect(findMaxRoleLink().text()).toBe('Owner');
       });
 
-      describe('custom role badge', () => {
-        it('shows the badge for a custom role', () => {
-          const member = cloneDeep(memberMock);
-          member.accessLevel.memberRoleId = 1;
-          createMaxRoleComponent(member);
+      it('does not show the "Custom role" badge', () => {
+        createMaxRoleComponent();
 
-          expect(findCustomRoleBadge().props('size')).toBe('sm');
-          expect(findCustomRoleBadge().text()).toBe('Custom role');
-        });
-
-        it('does not show badge for a standard role', () => {
-          createMaxRoleComponent();
-
-          expect(findCustomRoleBadge().exists()).toBe(false);
-        });
+        expect(findCustomRoleBadge().exists()).toBe(false);
       });
 
-      describe('disabled state', () => {
-        it.each`
-          phrase        | busy
-          ${'disables'} | ${true}
-          ${'enables'}  | ${false}
-        `('$phrase the button when the drawer busy state is $busy', async ({ busy }) => {
-          createMaxRoleComponent();
-          findRoleDetailsDrawer().vm.$emit('busy', busy);
-          await nextTick();
+      it('shows the "Custom role" badge', () => {
+        const member = cloneDeep(memberMock);
+        member.accessLevel.memberRoleId = 1;
+        createMaxRoleComponent(member);
 
-          expect(findRoleButton().props('disabled')).toBe(busy);
-        });
+        expect(findCustomRoleBadge().props('size')).toBe('sm');
+        expect(findCustomRoleBadge().text()).toBe('Custom role');
       });
     });
 
@@ -312,13 +294,13 @@ describe('MembersTable', () => {
   });
 
   describe('role details drawer', () => {
-    it('creates role details drawer with no member selected', () => {
+    it('shows role details drawer', () => {
       createComponent();
-
+      // Drawer should start off with no member passed to it.
       expect(findRoleDetailsDrawer().props('member')).toBe(null);
     });
 
-    it('does not show drawer if showRoleDetailsInDrawer feature flag is off', () => {
+    it('does not show role details drawer if showRoleDetailsInDrawer feature flag is off', () => {
       createComponent(null, { showRoleDetailsInDrawer: false });
 
       expect(findRoleDetailsDrawer().exists()).toBe(false);
@@ -327,7 +309,7 @@ describe('MembersTable', () => {
     describe('with member selected', () => {
       beforeEach(() => {
         createComponent({ members: [memberMock], tableFields: ['maxRole'] });
-        return findRoleButton().trigger('click');
+        return findMaxRoleLink().trigger('click');
       });
 
       it('passes member to drawer', () => {
@@ -335,17 +317,10 @@ describe('MembersTable', () => {
       });
 
       it('clears member when drawer is closed', async () => {
-        findRoleDetailsDrawer().vm.$emit('close');
+        await findRoleDetailsDrawer().vm.$emit('close');
         await nextTick();
 
         expect(findRoleDetailsDrawer().props('member')).toBe(null);
-      });
-
-      it('disables role button when drawer is busy', async () => {
-        findRoleDetailsDrawer().vm.$emit('busy', true);
-        await nextTick();
-
-        expect(findRoleButton().props('disabled')).toBe(true);
       });
     });
   });

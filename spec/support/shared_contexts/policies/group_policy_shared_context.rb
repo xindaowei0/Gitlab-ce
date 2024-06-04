@@ -66,7 +66,6 @@ RSpec.shared_context 'GroupPolicy context' do
       admin_achievement
       award_achievement
       read_group_runners
-      admin_push_rules
     ]
   end
 
@@ -92,7 +91,6 @@ RSpec.shared_context 'GroupPolicy context' do
       remove_group
       view_edit_page
       manage_merge_request_settings
-      admin_integrations
     ]
   end
 

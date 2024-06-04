@@ -196,8 +196,8 @@ NOTE:
 Tracing is available in Development and Testing environment only.
 It's not available in Production environment.
 
-1. Access to [LangSmith](https://smith.langchain.com/) site and create an account (You can also be added to GitLab organization).
-1. Create [an API key](https://docs.smith.langchain.com/#create-an-api-key) (be careful where you create API key - they can be created in personal namespace or in GL namespace).
+1. Access to [LangSmith](https://smith.langchain.com/) site and create an account.
+1. Create [an API key](https://docs.smith.langchain.com/#create-an-api-key).
 1. Set the following environment variables in GDK. You can define it in `env.runit` or directly `export` in the terminal.
 
     ```shell
@@ -208,13 +208,7 @@ It's not available in Production environment.
     export GITLAB_RAILS_RACK_TIMEOUT=180 # Extending puma timeout for using LangSmith with Prompt Library as the evaluation tool.
     ```
 
-  Project name is the existing project in LangSmith or new one. It's enough to put new name in the environment variable -
-project will be created during request.
-
 1. Restart GDK.
-1. Ask any question to chat.
-1. Observe project in the LangSmith [page](https://smith.langchain.com/) > Projects > [Project name]. 'Runs' tab should contain
-your last requests.
 
 ## Testing GitLab Duo Chat
 
@@ -368,7 +362,7 @@ However, this is deprecated and should no longer be used. We want to remove `res
 
 ## Testing GitLab Duo Chat in production-like environments
 
-GitLab Duo Chat is enabled in the [Staging](https://staging.gitlab.com/users/sign_in) and
+GitLab Duo Chat is enabled in the [Staging](https://staging.gitlab.com) and
 [Staging Ref](https://staging-ref.gitlab.com/) GitLab environments.
 
 Because GitLab Duo Chat is currently only available to members of groups in the
@@ -519,39 +513,3 @@ flow of how we construct a Chat prompt:
    context to the request. It loops to up to 10 times until a final answer is reached.
 
 (`*`) indicates that this step is part of the actual construction of the prompt
-
-## Interpreting GitLab Duo Chat error codes
-
-GitLab Duo Chat has error codes with specified meanings to assist in debugging.
-Currently, they are only logged, but in the future, they will be displayed on the UI.
-
-When developing for GitLab Duo Chat, please include these error codes when returning an error, especially a user-facing error.
-
-### Error Code Format
-
-The error codes follow the format: `<Layer Identifier><Four-digit Series Number>`.
-
-For example:
-
-- `M1001`: A network communication error in the monolith layer.
-- `G2005`: A data formatting/processing error in the AI gateway layer.
-- `A3010`: An authentication or data access permissions error in a third-party API.
-
-### Error Code Layer Identifier
-
-| Code | Layer           |
-|------|-----------------|
-| M    | Monolith        |
-| G    | AI Gateway      |
-| A    | Third-party API |
-
-### Error Series
-
-| Series | Type                                                                         |
-|--------|------------------------------------------------------------------------------|
-| 1000   | Network communication errors                                                 |
-| 2000   | Data formatting/processing errors                                            |
-| 3000   | Authentication and/or data access permission errors                          |
-| 4000   | Code execution exceptions                                                    |
-| 5000   | Bad configuration or bad parameters errors                                   |
-| 6000   | Semantic or inference errors (the model does not understand or hallucinates) |

@@ -39,14 +39,12 @@ module Gitlab
       #
       #     retval # => 10
       def self.run
-        previous_transaction = current
-
         transaction = new
         Thread.current[THREAD_KEY] = transaction
 
         [transaction, yield]
       ensure
-        Thread.current[THREAD_KEY] = previous_transaction
+        Thread.current[THREAD_KEY] = nil
       end
 
       def initialize

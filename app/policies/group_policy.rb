@@ -259,7 +259,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :maintainer_access
     enable :read_upload
     enable :destroy_upload
-    enable :admin_push_rules
   end
 
   rule { owner }.policy do
@@ -267,7 +266,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_namespace
     enable :admin_group_member
     enable :admin_package
-    enable :admin_integrations
     enable :change_visibility_level
 
     enable :read_usage_quotas

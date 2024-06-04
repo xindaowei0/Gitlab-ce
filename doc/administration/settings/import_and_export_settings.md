@@ -39,11 +39,17 @@ To enable the export of
 
 ## Enable migration of groups and projects by direct transfer
 
+DETAILS:
+**Status:** Beta
+
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383268) in GitLab 15.8.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/461326) in GitLab 17.1.
 
 WARNING:
 In GitLab 16.1 and earlier, you should **not** use direct transfer with [scheduled scan execution policies](../../user/application_security/policies/scan-execution-policies.md). If using direct transfer, first upgrade to GitLab 16.2 and ensure security policy bots are enabled in the projects you are enforcing.
+
+WARNING:
+This feature is in [beta](../../policy/experiment-beta-support.md#beta) and subject to change without notice.
+This feature is not ready for production use.
 
 Migration of groups and projects by direct transfer is disabled by default.
 To enable migration of groups and projects by direct transfer:
@@ -63,8 +69,10 @@ The same setting
 ## Enable silent admin exports
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151278) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `export_audit_events`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153351) in GitLab 17.1. Feature flag `export_audit_events` removed.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152143) for file export downloads in GitLab 17.1.
+
+FLAG:
+The availability of this feature is controlled by a feature flag. For more information, see the history.
 
 Enable silent admin exports to prevent [audit events](../audit_event_reports.md) when
 instance administrators trigger a [project or group file export](../../user/project/settings/import_export.md) or download the export file.

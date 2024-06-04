@@ -16,7 +16,7 @@ GitLab Duo is designed to provide contextually relevant information during the l
 ## Generate a description by summarizing code changes
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
+**Tier:** Freely available for Ultimate for a limited time. In the future, will require [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Beta
 
@@ -40,7 +40,7 @@ Provide feedback on this feature in [issue 443236](https://gitlab.com/gitlab-org
 ## Generate a description from a template
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
+**Tier:** Freely available for Ultimate for a limited time. In the future, will require [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Beta
 
@@ -59,7 +59,7 @@ GitLab Duo fills in the template and replaces the contents of the description.
 To use GitLab Duo to generate a merge request description:
 
 1. [Create a new merge request](creating_merge_requests.md) and go to the **Description** field.
-1. Select **GitLab Duo** (**{tanuki-ai}**).
+1. Select **AI Actions** (**{tanuki}**).
 1. Select **Fill in merge request template**.
 
 The updated description is applied. You can edit or revise the description before you finish creating your merge request.
@@ -75,7 +75,7 @@ Provide feedback on this experimental feature in [issue 416537](https://gitlab.c
 ## Summarize a code review
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
+**Tier:** Freely available for Ultimate for a limited time. In the future, will require [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Experiment
 
@@ -99,7 +99,7 @@ Provide feedback on this experimental feature in [issue 408991](https://gitlab.c
 ## Generate a merge or squash commit message
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
+**Tier:** Freely available for Ultimate for a limited time. In the future, will require [GitLab Duo Enterprise](../../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Experiment
 

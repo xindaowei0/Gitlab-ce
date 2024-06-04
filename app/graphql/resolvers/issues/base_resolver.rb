@@ -24,10 +24,10 @@ module Resolvers
         description: 'Username of the author of the issue.'
       argument :closed_after, Types::TimeType,
         required: false,
-        description: 'Issues closed after the date.'
+        description: 'Issues closed after this date.'
       argument :closed_before, Types::TimeType,
         required: false,
-        description: 'Issues closed before the date.'
+        description: 'Issues closed before this date.'
       argument :confidential,
         GraphQL::Types::Boolean,
         required: false,
@@ -35,10 +35,10 @@ module Resolvers
                      'If "true", returns only confidential issues.'
       argument :created_after, Types::TimeType,
         required: false,
-        description: 'Issues created after the date.'
+        description: 'Issues created after this date.'
       argument :created_before, Types::TimeType,
         required: false,
-        description: 'Issues created before the date.'
+        description: 'Issues created before this date.'
       argument :crm_contact_id, GraphQL::Types::String,
         required: false,
         description: 'ID of a contact assigned to the issues.'
@@ -53,10 +53,10 @@ module Resolvers
         description: 'List of IIDs of issues. For example, `["1", "2"]`.'
       argument :label_name, [GraphQL::Types::String, { null: true }],
         required: false,
-        description: 'Labels applied to the issue.'
+        description: 'Labels applied to this issue.'
       argument :milestone_title, [GraphQL::Types::String, { null: true }],
         required: false,
-        description: 'Milestone applied to the issue.'
+        description: 'Milestone applied to this issue.'
       argument :milestone_wildcard_id, ::Types::MilestoneWildcardIdEnum,
         required: false,
         description: 'Filter issues by milestone ID wildcard.'
@@ -76,10 +76,10 @@ module Resolvers
         required: false
       argument :updated_after, Types::TimeType,
         required: false,
-        description: 'Issues updated after the date.'
+        description: 'Issues updated after this date.'
       argument :updated_before, Types::TimeType,
         required: false,
-        description: 'Issues updated before the date.'
+        description: 'Issues updated before this date.'
 
       validates mutually_exclusive: [:assignee_usernames, :assignee_username, :assignee_wildcard_id]
       validates mutually_exclusive: [:milestone_title, :milestone_wildcard_id]

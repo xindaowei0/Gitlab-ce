@@ -5,10 +5,6 @@ require 'spec_helper'
 RSpec.describe Ci::Partitions::SetupDefaultService, feature_category: :ci_scaling do
   let(:service) { described_class.new }
 
-  before do
-    FactoryBot.rewind_sequences
-  end
-
   describe '.execute' do
     subject(:execute) { service.execute }
 
@@ -19,16 +15,6 @@ RSpec.describe Ci::Partitions::SetupDefaultService, feature_category: :ci_scalin
 
       it 'does not create the default ci_partitions' do
         expect { execute }.not_to change { Ci::Partition }
-      end
-    end
-
-    context 'when current ci_partition exists' do
-      let!(:current_partition) { create(:ci_partition, :current) }
-
-      it 'does not set up default values for ci_partitions' do
-        expect(service).not_to receive(:setup_default_partitions)
-
-        execute
       end
     end
 

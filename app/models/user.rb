@@ -312,8 +312,6 @@ class User < MainClusterwide::ApplicationRecord
   has_many :requested_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'requested_by_id'
   has_many :reviewed_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'reviewed_by_id'
 
-  has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
-
   #
   # Validations
   #
@@ -587,7 +585,6 @@ class User < MainClusterwide::ApplicationRecord
   scope :confirmed, -> { where.not(confirmed_at: nil) }
   scope :active, -> { with_state(:active).non_internal }
   scope :active_without_ghosts, -> { with_state(:active).without_ghosts }
-  scope :all_without_ghosts, -> { without_ghosts }
   scope :deactivated, -> { with_state(:deactivated).non_internal }
   scope :without_projects, -> do
     joins('LEFT JOIN project_authorizations ON users.id = project_authorizations.user_id')
@@ -848,10 +845,8 @@ class User < MainClusterwide::ApplicationRecord
         deactivated
       when "trusted"
         trusted
-      when "active"
-        active_without_ghosts
       else
-        all_without_ghosts
+        active_without_ghosts
       end
     end
 
@@ -1486,8 +1481,8 @@ class User < MainClusterwide::ApplicationRecord
   def several_namespaces?
     union_sql = ::Gitlab::SQL::Union.new(
       [owned_groups,
-        maintainers_groups,
-        groups_with_developer_maintainer_project_access]).to_sql
+       maintainers_groups,
+       groups_with_developer_maintainer_project_access]).to_sql
 
     ::Group.from("(#{union_sql}) #{::Group.table_name}").any?
   end
@@ -1893,7 +1888,7 @@ class User < MainClusterwide::ApplicationRecord
     if include_groups_with_developer_maintainer_access
       union_sql = ::Gitlab::SQL::Union.new(
         [owned_and_maintainer_group_hierarchy,
-          groups_with_developer_maintainer_project_access]).to_sql
+         groups_with_developer_maintainer_project_access]).to_sql
 
       ::Group.from("(#{union_sql}) #{::Group.table_name}")
     else
@@ -1956,8 +1951,8 @@ class User < MainClusterwide::ApplicationRecord
   def ci_owned_runners
     @ci_owned_runners ||= Ci::Runner
         .from_union([ci_owned_project_runners_from_project_members,
-          ci_owned_project_runners_from_group_members,
-          ci_owned_group_runners])
+                     ci_owned_project_runners_from_group_members,
+                     ci_owned_group_runners])
   end
 
   def owns_runner?(runner)
