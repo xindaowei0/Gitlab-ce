@@ -3887,7 +3887,6 @@ Gitlab/BoundedContexts:
     - 'ee/lib/audit/base_changes_auditor.rb'
     - 'ee/lib/audit/changes.rb'
     - 'ee/lib/audit/ci/artifact_download_auditor.rb'
-    - 'ee/lib/audit/compliance_framework_changes_auditor.rb'
     - 'ee/lib/audit/details.rb'
     - 'ee/lib/audit/external_status_check_changes_auditor.rb'
     - 'ee/lib/audit/group_changes_auditor.rb'

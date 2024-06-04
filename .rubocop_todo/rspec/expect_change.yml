@@ -4,7 +4,6 @@ RSpec/ExpectChange:
   Exclude:
     - 'ee/spec/graphql/mutations/boards/update_spec.rb'
     - 'ee/spec/graphql/mutations/incident_management/issuable_resource_link/create_spec.rb'
-    - 'ee/spec/lib/audit/compliance_framework_changes_auditor_spec.rb'
     - 'ee/spec/lib/audit/group_changes_auditor_spec.rb'
     - 'ee/spec/lib/audit/project_changes_auditor_spec.rb'
     - 'ee/spec/lib/audit/project_ci_cd_setting_changes_auditor_spec.rb'

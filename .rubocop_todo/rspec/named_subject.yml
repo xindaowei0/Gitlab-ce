@@ -237,7 +237,6 @@ RSpec/NamedSubject:
     - 'ee/spec/lib/api/entities/protected_environments/approval_rule_spec.rb'
     - 'ee/spec/lib/api/entities/protected_environments/deploy_access_level_spec.rb'
     - 'ee/spec/lib/audit/base_changes_auditor_spec.rb'
-    - 'ee/spec/lib/audit/compliance_framework_changes_auditor_spec.rb'
     - 'ee/spec/lib/audit/group_merge_request_approval_setting_changes_auditor_spec.rb'
     - 'ee/spec/lib/audit/merge_request_before_destroy_auditor_spec.rb'
     - 'ee/spec/lib/audit/merge_request_destroy_auditor_spec.rb'
