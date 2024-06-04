@@ -415,7 +415,7 @@ export default {
 
       <!-- Results Table -->
       <template v-else>
-        <h4 class="gl-display-block gl-md-display-none! gl-my-5">{{ __('Open errors') }}</h4>
+        <h4 class="gl-block gl-md-display-none! gl-my-5">{{ __('Open errors') }}</h4>
 
         <gl-table
           class="error-list-table gl-mt-5"

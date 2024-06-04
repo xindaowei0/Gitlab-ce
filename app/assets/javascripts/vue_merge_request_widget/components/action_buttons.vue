@@ -140,7 +140,7 @@ export default {
         category="tertiary"
         text-sr-only
         size="small"
-        class="gl-display-block gl-md-display-none!"
+        class="gl-block gl-md-display-none!"
         @action="onClickAction"
       />
       <span v-for="(btn, index) in tertiaryButtons" :key="index">

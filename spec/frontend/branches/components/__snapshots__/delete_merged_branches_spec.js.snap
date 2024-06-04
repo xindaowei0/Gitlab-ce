@@ -29,7 +29,7 @@ exports[`Delete merged branches component Delete merged branches confirmation mo
     </ul>
   </gl-base-dropdown-stub>
   <b-button-stub
-    class="btn-danger-secondary gl-button gl-display-block gl-md-display-none!"
+    class="btn-danger-secondary gl-block gl-button gl-md-display-none!"
     data-testid="delete-merged-branches-button"
     size="md"
     tag="button"

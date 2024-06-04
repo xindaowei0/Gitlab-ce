@@ -124,7 +124,7 @@ export default {
       data-testid="delete-merged-branches-button"
       category="secondary"
       variant="danger"
-      class="gl-display-block gl-md-display-none!"
+      class="gl-block gl-md-display-none!"
       @click="openModal"
     >
       {{ $options.i18n.deleteButtonText }}

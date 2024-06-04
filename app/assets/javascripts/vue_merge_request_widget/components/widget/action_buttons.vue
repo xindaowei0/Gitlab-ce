@@ -95,7 +95,7 @@ export default {
       text-sr-only
       size="small"
       toggle-class="gl-p-2!"
-      class="gl-display-block gl-md-display-none!"
+      class="gl-block gl-md-display-none!"
     >
       <template #list-item="{ item }">
         <span class="gl-display-flex gl-align-items-center gl-justify-content-space-between">
