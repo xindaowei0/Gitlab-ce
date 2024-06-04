@@ -679,7 +679,9 @@ module API
       elsif supports_direct_download && file.class.direct_download_enabled?
         return redirect(ObjectStorage::S3.signed_head_url(file)) if request.head? && file.fog_credentials[:provider] == 'AWS'
 
-        file_url = ObjectStorage::CDN::FileUrl.new(file: file, ip_address: ip_address)
+        response_disposition = ActionDispatch::Http::ContentDisposition.format(disposition: 'attachment', filename: file.filename)
+        redirect_params = { query: { 'response-content-disposition': response_disposition, 'response-content-type': file.content_type } }
+        file_url = ObjectStorage::CDN::FileUrl.new(file: file, ip_address: ip_address, redirect_params: redirect_params)
         redirect(file_url.url)
       else
         header(*Gitlab::Workhorse.send_url(file.url))
