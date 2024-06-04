@@ -986,7 +986,7 @@ msgstr ""
 msgid "%{listToShow}, and %{awardsListLength} more"
 msgstr ""
 
-msgid "%{lock_path} is locked by GitLab User %{lock_user_id}"
+msgid "%{lock_path} is locked by @%{lock_user_name}"
 msgstr ""
 
 msgid "%{mergeLength}/%{usersLength} can merge"
@@ -37464,7 +37464,7 @@ msgstr ""
 msgid "Paste project path (i.e. gitlab-org/gitlab)"
 msgstr ""
 
-msgid "Paste this DSN into your Sentry SDK"
+msgid "Paste this Data Source Name (DSN) into your Sentry SDK."
 msgstr ""
 
 msgid "Patch to apply"
