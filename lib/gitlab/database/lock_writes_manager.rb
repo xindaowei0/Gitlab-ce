@@ -36,6 +36,11 @@ module Gitlab
       end
 
       def lock_writes
+        unless table_exist?
+          logger&.info "Skipping lock_writes, because #{table_name} does not exist"
+          return result_hash(action: 'skipped')
+        end
+
         if table_locked_for_writes?
           logger&.info "Skipping lock_writes, because #{table_name} is already locked for writes"
           return result_hash(action: 'skipped')
@@ -73,6 +78,12 @@ module Gitlab
       private
 
       attr_reader :table_name, :connection, :database_name, :logger, :dry_run, :table_name_without_schema, :with_retries
+
+      def table_exist?
+        connection.execute(
+          ApplicationRecord.sanitize_sql(["SELECT to_regclass(?) as exist", table_name])
+        ).first['exist'].present?
+      end
 
       def process_query(sql, action)
         if dry_run
