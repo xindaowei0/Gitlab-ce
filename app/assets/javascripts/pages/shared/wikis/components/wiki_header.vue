@@ -43,10 +43,13 @@ export default {
   methods: {
     onKeyUp(event) {
       if (event.key === 'e') {
-        window.location.href = this.editButtonUrl;
+        this.$emit('is-editing', true);
       }
 
       return false;
+    },
+    setEditingMode() {
+      this.$emit('is-editing', true);
     },
   },
   i18n: {
@@ -74,8 +77,8 @@ export default {
           v-if="showEditButton"
           v-gl-tooltip.html
           :title="editTooltip"
-          :href="editButtonUrl"
           data-testid="wiki-edit-button"
+          @click="setEditingMode"
         >
           {{ $options.i18n.edit }}
         </gl-button>

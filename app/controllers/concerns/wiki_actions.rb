@@ -123,6 +123,7 @@ module WikiActions
       # Assign vars expected by MarkupHelper
       @ref = params[:version_id]
       @path = page.path
+      @templates = templates_list
 
       render 'shared/wikis/show'
     elsif file_blob

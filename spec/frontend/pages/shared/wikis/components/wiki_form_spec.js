@@ -79,6 +79,7 @@ describe('WikiForm', () => {
     wrapper = extendedWrapper(
       mountFn(WikiForm, {
         provide: {
+          isEditingPath: true,
           templates,
           formatOptions,
           glFeatures,

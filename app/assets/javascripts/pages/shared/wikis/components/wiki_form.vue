@@ -8,6 +8,7 @@ import {
   GlFormGroup,
   GlFormInput,
   GlFormSelect,
+  GlSkeletonLoader,
 } from '@gitlab/ui';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import csrf from '~/lib/utils/csrf';
@@ -114,12 +115,20 @@ export default {
     GlSprintf,
     GlLink,
     GlButton,
+    GlSkeletonLoader,
     MarkdownEditor,
     WikiTemplate,
     DeleteWikiModal,
   },
   mixins: [trackingMixin],
-  inject: ['formatOptions', 'pageInfo', 'drawioUrl', 'templates'],
+  inject: ['isEditingPath', 'formatOptions', 'pageInfo', 'drawioUrl', 'templates'],
+  props: {
+    isLoadingContent: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+  },
   data() {
     const title = window.location.href.includes('random_title=true') ? '' : getTitle(this.pageInfo);
     return {
@@ -206,6 +215,13 @@ export default {
     },
     drawioEnabled() {
       return typeof this.drawioUrl === 'string' && this.drawioUrl.length > 0;
+    },
+    cancelFormHref() {
+      if (this.isEditingPath) {
+        return this.cancelFormPath;
+      }
+
+      return null;
     },
   },
   watch: {
@@ -312,12 +328,28 @@ export default {
     setTemplate(template) {
       this.$refs.markdownEditor.setTemplate(template);
     },
+    cancelFormAction() {
+      this.isFormDirty = false;
+
+      if (!this.isEditingPath) {
+        this.$emit('is-editing', false);
+      }
+    },
   },
 };
 </script>
 
 <template>
+  <div v-if="isLoadingContent" class="gl-mt-4">
+    <gl-skeleton-loader :width="830" :height="113">
+      <rect width="540" height="16" rx="4" />
+      <rect y="49" width="701" height="16" rx="4" />
+      <rect y="24" width="830" height="16" rx="4" />
+      <rect y="73" width="540" height="16" rx="4" />
+    </gl-skeleton-loader>
+  </div>
   <gl-form
+    v-else
     ref="form"
     :action="formAction"
     method="post"
@@ -336,7 +368,11 @@ export default {
 
     <div class="row">
       <div class="col-12">
-        <gl-form-group :label="$options.i18n.title.label" label-for="wiki_title">
+        <gl-form-group
+          :label="$options.i18n.title.label"
+          label-for="wiki_title"
+          label-class="gl-sr-only"
+        >
           <template v-if="!isTemplate" #description>
             <gl-icon name="bulb" />
             {{ titleHelpText }}
@@ -348,7 +384,7 @@ export default {
             id="wiki_title"
             v-model="pageTitle"
             type="text"
-            class="form-control"
+            class="form-control !gl-heading-1"
             data-testid="wiki-title-textbox"
             :required="true"
             :autofocus="!pageInfo.persisted"
@@ -456,8 +492,8 @@ export default {
         >
         <gl-button
           data-testid="wiki-cancel-button"
-          :href="cancelFormPath"
-          @click="isFormDirty = false"
+          :href="cancelFormHref"
+          @click="cancelFormAction"
         >
           {{ $options.i18n.cancel }}</gl-button
         >
