@@ -31,17 +31,13 @@ module Projects
       def update
         attributes = integration_params[:integration]
 
-        if use_inherited_settings?(attributes)
-          integration.inherit_from_id = default_integration.id
+        result = if use_inherited_settings?(attributes)
+                   ::Integrations::Propagation::InheritedSettingsService.new(integration, default_integration).execute
+                 else
+                   ::Integrations::Propagation::CustomSettingsService.new(integration, attributes).execute
+                 end
 
-          if updated = integration.save(context: :manual_change)
-            ::Integrations::Propagation::BulkUpdateService.new(default_integration, [integration]).execute
-          end
-        else
-          attributes[:inherit_from_id] = nil
-          integration.attributes = attributes
-          updated = integration.save(context: :manual_change)
-        end
+        updated = result.success?
 
         respond_to do |format|
           format.html do

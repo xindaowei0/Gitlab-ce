@@ -5,10 +5,7 @@ require "spec_helper"
 RSpec.describe API::Integrations, feature_category: :integrations do
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
-
-  let_it_be(:project, reload: true) do
-    create(:project, creator_id: user.id, namespace: user.namespace)
-  end
+  let_it_be(:project, reload: true) { create(:project, creator_id: user.id, namespace: user.namespace) }
 
   %w[integrations services].each do |endpoint|
     describe "GET /projects/:id/#{endpoint}" do
@@ -26,8 +23,10 @@ RSpec.describe API::Integrations, feature_category: :integrations do
       end
 
       context 'with integrations' do
-        let!(:active_integration) { create(:emails_on_push_integration, project: project, active: true) }
-        let!(:integration) { create(:custom_issue_tracker_integration, project: project, active: false) }
+        before do
+          create(:emails_on_push_integration, project: project, active: true)
+          create(:custom_issue_tracker_integration, project: project, active: false)
+        end
 
         it "returns a list of all active integrations" do
           get api("/projects/#{project.id}/#{endpoint}", user)
@@ -169,6 +168,7 @@ RSpec.describe API::Integrations, feature_category: :integrations do
     end
 
     describe 'Microsoft Teams integration' do
+      let_it_be(:group) { create(:group) }
       let(:integration_name) { 'microsoft-teams' }
       let(:params) do
         {
@@ -179,6 +179,8 @@ RSpec.describe API::Integrations, feature_category: :integrations do
       end
 
       before do
+        create(:microsoft_teams_integration, group: group, project: nil)
+        project.update!(namespace: group)
         project.create_microsoft_teams_integration(
           active: true,
           properties: params
@@ -199,6 +201,14 @@ RSpec.describe API::Integrations, feature_category: :integrations do
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['properties']['notify_only_broken_pipelines']).to eq(true)
+      end
+
+      it 'accepts `use_inherited_settings` for inheritance' do
+        put api("/projects/#{project.id}/#{endpoint}/#{integration_name}", user),
+          params: params.merge(use_inherited_settings: true)
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(json_response['inherited']).to eq(true)
       end
     end
 

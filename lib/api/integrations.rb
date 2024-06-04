@@ -106,7 +106,14 @@ module API
               params.delete(:active)
             end
 
-            if integration&.update(params)
+            if Gitlab::Utils.to_boolean(params[:use_inherited_settings])
+              default_integration = Integration.default_integration(integration.type, user_project)
+              service = ::Integrations::Propagation::InheritedSettingsService.new(integration, default_integration)
+            else
+              service = ::Integrations::Propagation::CustomSettingsService.new(integration, params)
+            end
+
+            if service.execute.success?
               present integration, with: Entities::ProjectIntegration
             else
               render_api_error!('400 Bad Request', 400)
