@@ -15877,9 +15877,6 @@ msgstr ""
 msgid "Custom analyzers: language support"
 msgstr ""
 
-msgid "Custom confirmation message: %{message}"
-msgstr ""
-
 msgid "Custom emoji"
 msgstr ""
 
@@ -18435,9 +18432,6 @@ msgid "DesignManagement|Write a comment or drag your files here…"
 msgstr ""
 
 msgid "DesignManagement|Your designs are being copied and are on their way… Please refresh to update."
-msgstr ""
-
-msgid "DesignManagement|of %{designs_count}"
 msgstr ""
 
 msgid "Designs"
@@ -37941,15 +37935,6 @@ msgstr ""
 msgid "PipelineGraph|Are you sure you want to retry %{jobName}?"
 msgstr ""
 
-msgid "PipelineGraph|Are you sure you want to run %{jobName}?"
-msgstr ""
-
-msgid "PipelineGraph|Are you sure you want to run %{stageName}?"
-msgstr ""
-
-msgid "PipelineGraph|Do you want to continue?"
-msgstr ""
-
 msgid "PipelineGraph|Downstream pipeline might not display in the graph while the new downstream pipeline is being created."
 msgstr ""
 
@@ -42772,9 +42757,6 @@ msgid "Quick actions can be used in description and comment boxes."
 msgstr ""
 
 msgid "Quick assign"
-msgstr ""
-
-msgid "Quick assign a reviewer"
 msgstr ""
 
 msgid "Quick help"
@@ -48450,9 +48432,6 @@ msgid "Select protected branches"
 msgstr ""
 
 msgid "Select report"
-msgstr ""
-
-msgid "Select reviewer"
 msgstr ""
 
 msgid "Select reviewers"
@@ -59892,12 +59871,6 @@ msgid "Yes, close issue"
 msgstr ""
 
 msgid "Yes, delete project"
-msgstr ""
-
-msgid "Yes, run %{jobName}"
-msgstr ""
-
-msgid "Yes, run all manual"
 msgstr ""
 
 msgid "Yesterday"

@@ -128,6 +128,7 @@ To set up embeddings locally:
 
 1. Ensure you have access to the `ai-enablement-dev-69497ba7` [Google Cloud project](#google-cloud-vertex).
 1. Login to Google Cloud: `gcloud auth application-default login`
+1. Enable the [`ai_gateway_docs_search` feature flag](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152581/diffs).
 1. Follow the instructions to [set up the AI Gateway locally](#set-up-the-ai-gateway-locally)
    using GDK
 
@@ -202,7 +203,7 @@ Here is the underlying process happening per request:
 
 1. GitLab-Rails generates a new JWT with a given scope (e.g. `duo_chat`).
 1. GitLab-Rails requets to AI Gateway with the JWT (bearer token in `Authorization` HTTP header).
-1. AI Gateway decodes the JWT with the JWKS issued by the GitLab-Rails. If it's successfuly, the request is authenticated.
+1. AI Gateway decodes the JWT with the JWKS issued by the GitLab-Rails. If it's successful, the request is authenticated.
 1. AI Gateway verifies if the `scopes` claim in the JWT satisfies the target endpoint's scope requirement.
    Required scope varies per endpoint (e.g. `/v1/chat/agent` requires `duo_chat`, `/v2/code/suggestions` requires `code_suggestions`).
 

@@ -4542,7 +4542,7 @@ No changes.
 
 ### Fixed (118 changes, 9 of them are from the community)
 
-- Include builds from child pipelines in latest sucessful build for ref/sha. !29710
+- Include builds from child pipelines in latest successful build for ref/sha. !29710
 - Fix branches_to_be_notified API param for hangouts chat service. !35599
 - Add empty dependencies value to ECS Deploy job. !36862
 - Fix issues with optional merge requests approval in CE. !42119 (Pavel Kuznetsov)
