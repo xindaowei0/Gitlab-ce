@@ -986,7 +986,7 @@ msgstr ""
 msgid "%{listToShow}, and %{awardsListLength} more"
 msgstr ""
 
-msgid "%{lock_path} is locked by @%{lock_user_name}"
+msgid "%{lock_path} is locked by GitLab User %{lock_user_id}"
 msgstr ""
 
 msgid "%{mergeLength}/%{usersLength} can merge"
@@ -1007,10 +1007,10 @@ msgstr ""
 msgid "%{mrText}, this issue will be closed automatically."
 msgstr ""
 
-msgid "%{name_with_link} namespace has %{percent} or less Shared Runner compute minutes remaining. Once it runs out, no new jobs or pipelines in its projects will run."
+msgid "%{name_with_link} namespace has %{percent} or less Shared Runner Pipeline minutes remaining. Once it runs out, no new jobs or pipelines in its projects will run."
 msgstr ""
 
-msgid "%{name_with_link} namespace has run out of Shared Runner compute minutes. No new jobs or pipelines in its projects will run."
+msgid "%{name_with_link} namespace has run out of Shared Runner Pipeline minutes. No new jobs or pipelines in its projects will run."
 msgstr ""
 
 msgid "%{name} (Busy)"
@@ -1028,10 +1028,10 @@ msgstr ""
 msgid "%{name}'s avatar"
 msgstr ""
 
-msgid "%{name}(%{url}) namespace has %{percent} or less Shared Runner compute minutes remaining. After it runs out, no new jobs or pipelines in its projects will run."
+msgid "%{name}(%{url}) namespace has %{percent} or less Shared Runner Pipeline minutes remaining. After it runs out, no new jobs or pipelines in its projects will run."
 msgstr ""
 
-msgid "%{name}(%{url}) namespace has run out of compute minutes so no new jobs or pipelines in its projects will run."
+msgid "%{name}(%{url}) namespace has run out of Shared Runner Pipeline minutes so no new jobs or pipelines in its projects will run."
 msgstr ""
 
 msgid "%{name}, confirm your email address now!"
@@ -1514,7 +1514,7 @@ msgstr ""
 msgid "(+%{count}&nbsp;rules)"
 msgstr ""
 
-msgid "(Limited to %{quota} compute minutes per month)"
+msgid "(Limited to %{quota} pipeline minutes per month)"
 msgstr ""
 
 msgid "(No changes)"
@@ -1523,7 +1523,7 @@ msgstr ""
 msgid "(UTC %{offset})"
 msgstr ""
 
-msgid "(Unlimited compute minutes)"
+msgid "(Unlimited pipeline minutes)"
 msgstr ""
 
 msgid "(banned)"
@@ -4097,7 +4097,7 @@ msgstr ""
 msgid "AdminStatistics|Snippets"
 msgstr ""
 
-msgid "AdminUsers|A user can validate themselves by inputting a credit/debit card, or an admin can manually validate a user. Validated users can use free compute minutes on instance runners."
+msgid "AdminUsers|A user can validate themselves by inputting a credit/debit card, or an admin can manually validate a user. Validated users can use free CI minutes on instance runners."
 msgstr ""
 
 msgid "AdminUsers|Access"
@@ -4560,6 +4560,9 @@ msgid "Admin|Features"
 msgstr ""
 
 msgid "Admin|Geo"
+msgstr ""
+
+msgid "Admin|GitLab Duo"
 msgstr ""
 
 msgid "Admin|GitLab Duo Pro"
@@ -5163,9 +5166,6 @@ msgid "All users with matching cards"
 msgstr ""
 
 msgid "All users with matching phone numbers"
-msgstr ""
-
-msgid "Allow"
 msgstr ""
 
 msgid "Allow %{strongOpen}%{group_name}%{strongClose} to sign you in?"
@@ -8612,9 +8612,6 @@ msgstr ""
 msgid "BlobViewer|View on %{environmentName}"
 msgstr ""
 
-msgid "Block"
-msgstr ""
-
 msgid "Block secrets such as keys and API tokens from being pushed to your repositories. Secret push protection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
 msgstr ""
 
@@ -9812,13 +9809,13 @@ msgstr ""
 msgid "Busy"
 msgstr ""
 
+msgid "Buy CI Minutes"
+msgstr ""
+
 msgid "Buy Storage"
 msgstr ""
 
-msgid "Buy compute minutes"
-msgstr ""
-
-msgid "Buy more compute minutes"
+msgid "Buy more Pipeline minutes"
 msgstr ""
 
 msgid "Buy more seats %{url}"
@@ -10695,6 +10692,9 @@ msgid "Checkout|Billing address"
 msgstr ""
 
 msgid "Checkout|Billing contact"
+msgstr ""
+
+msgid "Checkout|CI minutes"
 msgstr ""
 
 msgid "Checkout|Calculating your subscription..."
@@ -12679,7 +12679,13 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
-msgid "CodeSuggestions|A user can be assigned a GitLab Duo Pro seat only once each billable month."
+msgid "CodeSuggestions|%{title}"
+msgstr ""
+
+msgid "CodeSuggestions|%{title} seats used"
+msgstr ""
+
+msgid "CodeSuggestions|A user can be assigned a %{title} seat only once each billable month."
 msgstr ""
 
 msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat (Beta) as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
@@ -12688,22 +12694,28 @@ msgstr ""
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
+msgid "CodeSuggestions|GitLab Duo"
+msgstr ""
+
+msgid "CodeSuggestions|GitLab Duo Enterprise"
+msgstr ""
+
+msgid "CodeSuggestions|GitLab Duo Enterprise status"
+msgstr ""
+
 msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
-msgid "CodeSuggestions|GitLab Duo Pro add-on"
-msgstr ""
-
-msgid "CodeSuggestions|GitLab Duo Pro add-on status"
-msgstr ""
-
-msgid "CodeSuggestions|GitLab Duo Pro seats used"
+msgid "CodeSuggestions|GitLab Duo Pro status"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing GitLab Duo Pro"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
+msgstr ""
+
+msgid "CodeSuggestions|Manage seat assignments for GitLab Duo Enterprise across your instance."
 msgstr ""
 
 msgid "CodeSuggestions|Manage seat assignments for GitLab Duo Pro across your instance."
@@ -15841,7 +15853,7 @@ msgstr ""
 msgid "Current vulnerabilities count"
 msgstr ""
 
-msgid "CurrentUser|Buy compute minutes"
+msgid "CurrentUser|Buy Pipeline minutes"
 msgstr ""
 
 msgid "CurrentUser|Edit profile"
@@ -15881,9 +15893,6 @@ msgid "Custom Git clone URL for HTTP(S)"
 msgstr ""
 
 msgid "Custom analyzers: language support"
-msgstr ""
-
-msgid "Custom confirmation message: %{message}"
 msgstr ""
 
 msgid "Custom emoji"
@@ -18441,9 +18450,6 @@ msgid "DesignManagement|Write a comment or drag your files here…"
 msgstr ""
 
 msgid "DesignManagement|Your designs are being copied and are on their way… Please refresh to update."
-msgstr ""
-
-msgid "DesignManagement|of %{designs_count}"
 msgstr ""
 
 msgid "Designs"
@@ -24805,9 +24811,6 @@ msgstr ""
 msgid "Group comment templates"
 msgstr ""
 
-msgid "Group compute minutes were successfully reset."
-msgstr ""
-
 msgid "Group description (optional)"
 msgstr ""
 
@@ -24881,6 +24884,9 @@ msgid "Group path is already taken. We've suggested one that is available."
 msgstr ""
 
 msgid "Group path is available."
+msgstr ""
+
+msgid "Group pipeline minutes were successfully reset."
 msgstr ""
 
 msgid "Group project URLs are prefixed with the group namespace"
@@ -28557,10 +28563,10 @@ msgstr ""
 msgid "Issue was closed by %{name}"
 msgstr ""
 
-msgid "Issue was closed by %{name} with %{closed_via}"
+msgid "Issue was closed by %{name} via %{closed_via}"
 msgstr ""
 
-msgid "Issue was closed by %{name} with merge request %{link}"
+msgid "Issue was closed by %{name} via merge request %{link}"
 msgstr ""
 
 msgid "Issue weight"
@@ -30098,9 +30104,6 @@ msgstr ""
 msgid "KubernetesDashboard|You can select an agent from a project's environment page."
 msgstr ""
 
-msgid "KubernetesLogs|No logs available for pod %{podName}"
-msgstr ""
-
 msgid "LDAP"
 msgstr ""
 
@@ -31100,18 +31103,6 @@ msgid "Logo will be removed. Are you sure?"
 msgstr ""
 
 msgid "Logs"
-msgstr ""
-
-msgid "LogsViewer|Enter full screen"
-msgstr ""
-
-msgid "LogsViewer|Exit full screen"
-msgstr ""
-
-msgid "LogsViewer|Scroll to bottom"
-msgstr ""
-
-msgid "LogsViewer|Scroll to top"
 msgstr ""
 
 msgid "Low - S4"
@@ -33264,9 +33255,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Enter a semver version."
-msgstr ""
-
 msgid "MlModelRegistry|Enter some description"
 msgstr ""
 
@@ -33307,6 +33295,9 @@ msgid "MlModelRegistry|Initial version name. Must be a semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Latest version"
+msgstr ""
+
+msgid "MlModelRegistry|Leave empty to auto increment."
 msgstr ""
 
 msgid "MlModelRegistry|Leave empty to skip version creation."
@@ -33388,9 +33379,6 @@ msgid "MlModelRegistry|Triggered by"
 msgstr ""
 
 msgid "MlModelRegistry|Upload files under path: "
-msgstr ""
-
-msgid "MlModelRegistry|Uploaded files successfully"
 msgstr ""
 
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
@@ -37494,7 +37482,7 @@ msgstr ""
 msgid "Paste project path (i.e. gitlab-org/gitlab)"
 msgstr ""
 
-msgid "Paste this Data Source Name (DSN) into your Sentry SDK."
+msgid "Paste this DSN into your Sentry SDK"
 msgstr ""
 
 msgid "Patch to apply"
@@ -37965,15 +37953,6 @@ msgstr ""
 msgid "PipelineGraph|Are you sure you want to retry %{jobName}?"
 msgstr ""
 
-msgid "PipelineGraph|Are you sure you want to run %{jobName}?"
-msgstr ""
-
-msgid "PipelineGraph|Are you sure you want to run %{stageName}?"
-msgstr ""
-
-msgid "PipelineGraph|Do you want to continue?"
-msgstr ""
-
 msgid "PipelineGraph|Downstream pipeline might not display in the graph while the new downstream pipeline is being created."
 msgstr ""
 
@@ -38421,10 +38400,10 @@ msgstr ""
 msgid "Pipelines|Take advantage of simple, scalable pipelines and CI/CD-enabled features. You can view integration results, security scans, tests, code coverage and more directly in merge requests!"
 msgstr ""
 
-msgid "Pipelines|The %{namespace_name} namespace has %{percentage}%% or less Shared Runner compute minutes remaining. After it runs out, no new jobs or pipelines in its projects will run."
+msgid "Pipelines|The %{namespace_name} namespace has %{percentage}%% or less Shared Runner Pipeline minutes remaining. After it runs out, no new jobs or pipelines in its projects will run."
 msgstr ""
 
-msgid "Pipelines|The %{namespace_name} namespace has exceeded its compute minutes quota. Buy additional compute minutes, or no new jobs or pipelines in its projects will run."
+msgid "Pipelines|The %{namespace_name} namespace has exceeded its pipeline minutes quota. Buy additional pipeline minutes, or no new jobs or pipelines in its projects will run."
 msgstr ""
 
 msgid "Pipelines|The CI configuration was not loaded, please try again."
@@ -40182,9 +40161,6 @@ msgstr ""
 msgid "Profiles|Profile was successfully updated"
 msgstr ""
 
-msgid "Profiles|Profiles are required to be public in this instance."
-msgstr ""
-
 msgid "Profiles|Pronouns"
 msgstr ""
 
@@ -40222,9 +40198,6 @@ msgid "Profiles|Set new profile picture"
 msgstr ""
 
 msgid "Profiles|Set your local time zone."
-msgstr ""
-
-msgid "Profiles|Setting locked"
 msgstr ""
 
 msgid "Profiles|Some options are unavailable for LDAP accounts"
@@ -40605,12 +40578,6 @@ msgstr ""
 msgid "ProjectList|Yours"
 msgstr ""
 
-msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the file from Git history."
-msgstr ""
-
-msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the string from Git history."
-msgstr ""
-
 msgid "ProjectMaintenance|Blob IDs to remove"
 msgstr ""
 
@@ -40632,6 +40599,9 @@ msgstr ""
 msgid "ProjectMaintenance|Go to housekeeping"
 msgstr ""
 
+msgid "ProjectMaintenance|Housekeeping will need to be triggered manually afterwards to remove old versions of the file."
+msgstr ""
+
 msgid "ProjectMaintenance|How do I get a list of object IDs?"
 msgstr ""
 
@@ -40639,27 +40609,6 @@ msgid "ProjectMaintenance|Manage repository storage and cleanup."
 msgstr ""
 
 msgid "ProjectMaintenance|Provide a list of blob object IDs to be removed."
-msgstr ""
-
-msgid "ProjectMaintenance|REMOVED"
-msgstr ""
-
-msgid "ProjectMaintenance|Redact known instances of text in the repository. The provided strings will be replaced with %{code_open}***REMOVED***%{code_close}."
-msgstr ""
-
-msgid "ProjectMaintenance|Redact matching instances of text in the repository. Strings will be replaced with %{removed}."
-msgstr ""
-
-msgid "ProjectMaintenance|Redact matching strings"
-msgstr ""
-
-msgid "ProjectMaintenance|Redact text"
-msgstr ""
-
-msgid "ProjectMaintenance|Redacting strings does not produce a preview and cannot be undone. Are you sure you want to continue?"
-msgstr ""
-
-msgid "ProjectMaintenance|Regex and glob patterns supported. Enter multiple entries on separate lines."
 msgstr ""
 
 msgid "ProjectMaintenance|Remove blobs"
@@ -40671,28 +40620,10 @@ msgstr ""
 msgid "ProjectMaintenance|Run housekeeping to remove old versions from repository."
 msgstr ""
 
-msgid "ProjectMaintenance|Something went wrong while redacting text."
-msgstr ""
-
 msgid "ProjectMaintenance|Something went wrong while removing blobs."
 msgstr ""
 
-msgid "ProjectMaintenance|Strings to redact"
-msgstr ""
-
-msgid "ProjectMaintenance|Text redacted"
-msgstr ""
-
-msgid "ProjectMaintenance|To confirm, enter the following:"
-msgstr ""
-
 msgid "ProjectMaintenance|To ensure that a full backup is available in case changes need to be restored, you should make an %{docs_link_start}export of the project%{docs_link_end}."
-msgstr ""
-
-msgid "ProjectMaintenance|To remove old versions from the repository, run housekeeping."
-msgstr ""
-
-msgid "ProjectMaintenance|Yes, redact matching strings"
 msgstr ""
 
 msgid "ProjectMaintenance|Yes, remove blobs"
@@ -42838,9 +42769,6 @@ msgid "Quick actions can be used in description and comment boxes."
 msgstr ""
 
 msgid "Quick assign"
-msgstr ""
-
-msgid "Quick assign a reviewer"
 msgstr ""
 
 msgid "Quick help"
@@ -45637,7 +45565,7 @@ msgstr ""
 msgid "Runners|You can set up a project runner to be used by multiple projects but you cannot make this an instance or group runner."
 msgstr ""
 
-msgid "Runners|You have used %{quotaUsed} out of %{quotaLimit} of your instance runners compute minutes."
+msgid "Runners|You have used %{quotaUsed} out of %{quotaLimit} of your instance runners pipeline minutes."
 msgstr ""
 
 msgid "Runners|You may lose access to the runner token if you leave this page."
@@ -48518,9 +48446,6 @@ msgstr ""
 msgid "Select report"
 msgstr ""
 
-msgid "Select reviewer"
-msgstr ""
-
 msgid "Select reviewers"
 msgstr ""
 
@@ -49233,6 +49158,9 @@ msgid "Setting"
 msgstr ""
 
 msgid "Setting enforced"
+msgstr ""
+
+msgid "Setting locked. Profiles are required to be public in this instance."
 msgstr ""
 
 msgid "Settings"
@@ -56374,7 +56302,7 @@ msgstr ""
 msgid "UsageQuota|Git repository."
 msgstr ""
 
-msgid "UsageQuota|GitLab Duo Pro"
+msgid "UsageQuota|GitLab Duo"
 msgstr ""
 
 msgid "UsageQuota|Gitlab-integrated Docker Container Registry for storing Docker Images."
@@ -56820,9 +56748,6 @@ msgstr ""
 msgid "User caps is enabled for this group. You can manage members on the %{pending_members_link_start}pending members%{pending_members_link_end} page."
 msgstr ""
 
-msgid "User compute minutes were successfully reset."
-msgstr ""
-
 msgid "User created at"
 msgstr ""
 
@@ -56872,6 +56797,9 @@ msgid "User list %{name} will be removed. Are you sure?"
 msgstr ""
 
 msgid "User map"
+msgstr ""
+
+msgid "User pipeline minutes were successfully reset."
 msgstr ""
 
 msgid "User restrictions"
@@ -58436,10 +58364,10 @@ msgstr ""
 msgid "We recommend a work email address."
 msgstr ""
 
-msgid "We recommend that you buy additional compute minutes to avoid any interruption of service."
+msgid "We recommend that you buy additional Pipeline minutes to avoid any interruption of service."
 msgstr ""
 
-msgid "We recommend that you buy additional compute minutes to resume normal service."
+msgid "We recommend that you buy additional Pipeline minutes to resume normal service."
 msgstr ""
 
 msgid "We recommend using cloud-based authenticator applications that can restore access if you lose your hardware device."
@@ -58933,7 +58861,7 @@ msgstr ""
 msgid "When you open a merge request, you can visualize and collaborate on the changes before merge."
 msgstr ""
 
-msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, compute minutes, and users, and start a trial or upgrade to a paid tier."
+msgid "When you transfer your project to a group, you can easily manage multiple projects, view usage quotas for storage, pipeline minutes, and users, and start a trial or upgrade to a paid tier."
 msgstr ""
 
 msgid "When your trial ends, you'll have a maximum of %d member on the Free tier, or you can get more by upgrading to a paid tier."
@@ -59024,7 +58952,22 @@ msgstr ""
 msgid "WikiEdit|There is already a page with the same title in that path."
 msgstr ""
 
+msgid "WikiEmptyIssueMessage|You must be a group member in order to add wiki pages. If you have suggestions for how to improve the wiki for this group, consider opening an issue in the %{issues_link}."
+msgstr ""
+
+msgid "WikiEmptyIssueMessage|You must be a project member in order to add wiki pages. If you have suggestions for how to improve the wiki for this project, consider opening an issue in the %{issues_link}."
+msgstr ""
+
+msgid "WikiEmptyIssueMessage|issue tracker"
+msgstr ""
+
 msgid "WikiEmpty| Have a Confluence wiki already? Use that instead."
+msgstr ""
+
+msgid "WikiEmpty|A wiki is where you can store all the details about your group. This can include why you've created it, its principles, how to use it, and so on."
+msgstr ""
+
+msgid "WikiEmpty|A wiki is where you can store all the details about your project. This can include why you've created it, its principles, how to use it, and so on."
 msgstr ""
 
 msgid "WikiEmpty|Confluence is enabled"
@@ -59036,19 +58979,28 @@ msgstr ""
 msgid "WikiEmpty|Enable the Confluence Wiki integration"
 msgstr ""
 
-msgid "WikiEmpty|Get started with wikis"
-msgstr ""
-
 msgid "WikiEmpty|Go to Confluence"
 msgstr ""
 
-msgid "WikiEmpty|This wiki doesn't have any content yet"
+msgid "WikiEmpty|Suggest wiki improvement"
 msgstr ""
 
-msgid "WikiEmpty|Use GitLab Wiki to collaborate on documentation in a project or group. You can store wiki pages written in markup formats like Markdown or AsciiDoc in a separate Git repository, and access the wiki through Git, the GitLab web interface, or the API."
+msgid "WikiEmpty|The wiki lets you write documentation for your group"
 msgstr ""
 
-msgid "WikiEmpty|You can use GitLab Wiki to collaborate on documentation in a project or group. You can store wiki pages written in markup formats like Markdown or AsciiDoc in a separate Git repository, and access the wiki through Git, the GitLab web interface, or the API."
+msgid "WikiEmpty|The wiki lets you write documentation for your project"
+msgstr ""
+
+msgid "WikiEmpty|This group has no wiki pages"
+msgstr ""
+
+msgid "WikiEmpty|This project has no wiki pages"
+msgstr ""
+
+msgid "WikiEmpty|You must be a group member in order to add wiki pages."
+msgstr ""
+
+msgid "WikiEmpty|You must be a project member in order to add wiki pages."
 msgstr ""
 
 msgid "WikiEmpty|You've enabled the Confluence Workspace integration. Your wiki will be viewable directly within Confluence. We are hard at work integrating Confluence more seamlessly into GitLab. If you'd like to stay up to date, follow our %{wiki_confluence_epic_link_start}Confluence epic%{wiki_confluence_epic_link_end}."
@@ -59141,22 +59093,19 @@ msgstr ""
 msgid "WikiPage|Write your content or drag files here…"
 msgstr ""
 
-msgid "Wiki|Add custom sidebar"
-msgstr ""
-
 msgid "Wiki|Could not access the Wiki Repository at this time."
 msgstr ""
 
 msgid "Wiki|Create a new page under \"%{page_title}\""
 msgstr ""
 
-msgid "Wiki|Edit custom sidebar"
-msgstr ""
-
 msgid "Wiki|Edit page"
 msgstr ""
 
 msgid "Wiki|Edit template"
+msgstr ""
+
+msgid "Wiki|Edit wiki sidebar"
 msgstr ""
 
 msgid "Wiki|Last edited by %{author} %{timeago}"
@@ -59756,22 +59705,7 @@ msgstr ""
 msgid "Workspaces|All agents"
 msgstr ""
 
-msgid "Workspaces|Allow agent"
-msgstr ""
-
-msgid "Workspaces|Allow this agent for all group members?"
-msgstr ""
-
 msgid "Workspaces|Allowed Agents"
-msgstr ""
-
-msgid "Workspaces|Block agent"
-msgstr ""
-
-msgid "Workspaces|Block this agent for all group members?"
-msgstr ""
-
-msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created."
 msgstr ""
 
 msgid "Workspaces|Cancel"
@@ -59823,12 +59757,6 @@ msgid "Workspaces|GitLab Workspaces is a powerful collaborative platform that pr
 msgstr ""
 
 msgid "Workspaces|Group agents"
-msgstr ""
-
-msgid "Workspaces|Group members can use allowed agents to create workspaces."
-msgstr ""
-
-msgid "Workspaces|Group members can't create a workspace with a blocked agent. Existing workspaces using this agent will continue to run, but can't restart if they are terminated."
 msgstr ""
 
 msgid "Workspaces|If your devfile is not in the root directory of your project, specify a relative path."
@@ -59982,12 +59910,6 @@ msgid "Yes, close issue"
 msgstr ""
 
 msgid "Yes, delete project"
-msgstr ""
-
-msgid "Yes, run %{jobName}"
-msgstr ""
-
-msgid "Yes, run all manual"
 msgstr ""
 
 msgid "Yesterday"

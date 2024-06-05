@@ -327,7 +327,9 @@ module WikiActions
   def load_sidebar
     @sidebar_page = wiki.find_sidebar(params[:version_id])
 
-    @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
+    unless @sidebar_page # Fallback to default sidebar
+      @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
+    end
   rescue ::Gitlab::Git::CommandTimedOut => e
     @sidebar_error = e
   end
