@@ -7,6 +7,7 @@ FactoryBot.define do
     type { Group.sti_name }
     owner { nil }
     project_creation_level { ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS }
+    association :organization, strategy: :create
 
     transient do
       # rubocop:disable Lint/EmptyBlock -- block is required by factorybot
@@ -34,10 +35,6 @@ FactoryBot.define do
       group.add_members(Array.wrap(evaluator.maintainers), :maintainer)
       group.add_members(Array.wrap(evaluator.owners), :owner)
       group.add_creator(evaluator.creator) if evaluator.creator
-    end
-
-    trait :with_organization do
-      association :organization
     end
 
     trait :public do

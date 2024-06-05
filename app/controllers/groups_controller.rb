@@ -85,7 +85,7 @@ class GroupsController < Groups::ApplicationController
   def create
     response = Groups::CreateService.new(
       current_user,
-      group_params.merge(organization_id: Current.organization_id)
+      group_params.with_defaults(organization_id: Current.organization_id)
     ).execute
     @group = response[:group]
 

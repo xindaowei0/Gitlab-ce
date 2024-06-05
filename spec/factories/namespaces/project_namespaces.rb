@@ -9,6 +9,6 @@ FactoryBot.define do
     path { project.path }
     type { Namespaces::ProjectNamespace.sti_name }
     owner { nil }
-    association :organization
+    organization { project.organization }
   end
 end

@@ -182,7 +182,7 @@ module Groups
 
     def set_organization
       if params[:organization_id]
-        @group.organization_id = params[:organization_id]
+        @group.organization = Organizations::Organization.find_by_id(params[:organization_id])
       elsif @group.parent_id
         @group.organization = @group.parent.organization
       end

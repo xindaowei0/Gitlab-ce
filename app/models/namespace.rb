@@ -117,6 +117,7 @@ class Namespace < ApplicationRecord
   validates :name, uniqueness: { scope: [:type, :parent_id] }, if: -> { parent_id.present? }
 
   validates :description, length: { maximum: 500 }
+  validates :organization, presence: true
 
   validates :path,
     presence: true,

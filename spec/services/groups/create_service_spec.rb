@@ -4,8 +4,18 @@ require 'spec_helper'
 
 RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_projects do
   let_it_be(:user, reload: true) { create(:user) }
+  let_it_be(:organization) { create(:organization) }
+  let_it_be(:organization_owner) { create(:organization_user, :owner, user: user, organization: organization) }
+
   let(:current_user) { user }
-  let(:group_params) { { path: 'group_path', visibility_level: Gitlab::VisibilityLevel::PUBLIC }.merge(extra_params) }
+  let(:group_params) do
+    {
+      path: 'group_path',
+      visibility_level: Gitlab::VisibilityLevel::PUBLIC,
+      organization_id: organization.id
+    }.merge(extra_params)
+  end
+
   let(:extra_params) { {} }
   let(:created_group) { response[:group] }
 
@@ -223,8 +233,13 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     context 'when organization is not set by params', :with_current_organization do
       context 'and the parent of the group has an organization' do
         let_it_be(:parent_group) { create(:group, organization: other_organization) }
-
-        let(:extra_params) { { parent_id: parent_group.id } }
+        let(:group_params) do
+          {
+            path: 'group_path',
+            visibility_level: Gitlab::VisibilityLevel::PUBLIC,
+            parent_id: parent_group.id
+          }
+        end
 
         it 'creates group with the parent group organization' do
           expect(created_group.organization).to eq(other_organization)
@@ -240,18 +255,10 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
         expect(created_group.organization).to eq(default_organization)
       end
     end
-
-    context 'when organization is not set at all' do
-      it 'creates group without an organization' do
-        expect(created_group.organization).to eq(nil)
-        # let db default happen even if the organization record itself doesn't exist
-        expect(created_group.organization_id).not_to be_nil
-      end
-    end
   end
 
   context 'for a subgroup' do
-    let_it_be(:group) { create(:group) }
+    let_it_be(:group) { create(:group, organization: organization) }
     let(:extra_params) { { parent_id: group.id } }
 
     context 'as group owner' do
@@ -264,6 +271,9 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     end
 
     context 'as guest' do
+      let_it_be(:user, reload: true) { create(:user) }
+      let_it_be(:organization_owner) { create(:organization_user, user: user, organization: organization) }
+
       it_behaves_like 'does not create a group'
 
       it 'returns an error and does not set parent_id' do
@@ -339,7 +349,7 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
 
     context 'with an active group-level integration' do
       let(:extra_params) { { parent_id: group.id } }
-      let_it_be(:group) { create(:group) { |g| g.add_owner(user) } }
+      let_it_be(:group) { create(:group, organization: organization) { |g| g.add_owner(user) } }
       let_it_be(:group_integration) do
         create(:prometheus_integration, :group, group: group, api_url: 'https://prometheus.group.com/')
       end
@@ -352,7 +362,7 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
 
       context 'with an active subgroup' do
         let(:extra_params) { { parent_id: subgroup.id } }
-        let_it_be(:subgroup) { create(:group, parent: group) { |g| g.add_owner(user) } }
+        let_it_be(:subgroup) { create(:group, organization: organization, parent: group) { |g| g.add_owner(user) } }
         let_it_be(:subgroup_integration) do
           create(:prometheus_integration, :group, group: subgroup, api_url: 'https://prometheus.subgroup.com/')
         end

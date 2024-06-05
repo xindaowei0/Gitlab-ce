@@ -54,7 +54,8 @@ module Groups
         :setup_for_company,
         :jobs_to_be_done,
         :crm_enabled,
-        :enable_namespace_descendants_cache
+        :enable_namespace_descendants_cache,
+        :organization_id
       ] + [group_feature_attributes: group_feature_attributes]
     end
 

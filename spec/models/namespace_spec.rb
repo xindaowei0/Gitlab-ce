@@ -91,6 +91,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to validate_length_of(:path).is_at_most(255) }
     it { is_expected.to validate_presence_of(:owner) }
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
+    it { is_expected.to validate_presence_of(:organization) }
 
     context 'validating the parent of a namespace' do
       using RSpec::Parameterized::TableSyntax

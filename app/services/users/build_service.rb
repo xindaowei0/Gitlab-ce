@@ -39,7 +39,7 @@ module Users
         standard_build_user
       end
 
-      organization = Organizations::Organization.find_by_id(organization_id) if organization_id
+      organization = Organizations::Organization.find_by_id(organization_id)
 
       user.assign_personal_namespace(organization)
     end
