@@ -164,7 +164,7 @@ module QuickActions
         when :execute_message
           @execution_message[definition.name.to_sym] || definition.execute_message(self, arg)
         end
-      end.compact
+      end.compact.flatten
     end
 
     def command_names(commands)
