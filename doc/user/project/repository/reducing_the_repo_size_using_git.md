@@ -192,13 +192,18 @@ WARNING:
 Removing internal Git references results in associated merge request commits, pipelines, and changes details
 no longer being available.
 
+Prerequisites:
+
+- You must have obtained [a list of objects](#get-a-list-of-object-ids) to remove.
+  For example, a `commit-map` file created by `git filter-repo` located in the
+   `filter-repo` directory.
+
 To clean up a repository:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to **Settings > Repository**.
 1. Expand **Repository maintenance**.
-1. Upload a list of objects. For example, a `commit-map` file created by `git filter-repo` which is located in the
-   `filter-repo` directory.
+1. Upload a list of objects.
 
    If your `commit-map` file is larger than about 250 KB or 3000 lines, the file can be split and uploaded piece by piece:
 
@@ -235,6 +240,36 @@ When using repository cleanup, note:
   but there are still numerous gaps in coverage and some of the copies may persist indefinitely.
   [Clearing the instance cache](../../../administration/raketasks/maintenance.md#clear-redis-cache)
   may help to remove some of them, but it should not be depended on for security purposes!
+
+### Get a list of object IDs
+
+To perform [repository cleanup](#repository-cleanup), you need a list of objects to remove.
+To get these IDs, use the Git `ls-tree command`.
+
+Prerequisites:
+
+- You must have the repository cloned to your local machine.
+
+For example, to get a list of files at a given commit or branch sorted by size:
+
+1. Open a terminal and go to your repository directory.
+1. Run the following command:
+
+   ```shell
+   git ls-tree -r -t --long --full-name <COMMIT/BRANCH> | sort -nk 4
+   ```
+
+   Example output:
+
+   ```plaintext
+   100644 blob 8150ee86f923548d376459b29afecbe8495514e9  133508 doc/howto/img/remote-development-new-workspace-button.png
+   100644 blob cde4360b3d3ee4f4c04c998d43cfaaf586f09740  214231 doc/howto/img/dependency_proxy_macos_config_new.png
+   100644 blob 2ad0e839a709e73a6174e78321e87021b20be445  216452 doc/howto/img/gdk-in-gitpod.jpg
+   100644 blob 115dd03fc0828a9011f012abbc58746f7c587a05  242304 doc/howto/img/gitpod-button-repository.jpg
+   100644 blob c41ebb321a6a99f68ee6c353dd0ed29f52c1dc80  491158 doc/howto/img/dependency_proxy_macos_config.png
+   ```
+
+   The third column in the output is the object ID of the blob.
 
 ## Storage limits
 
