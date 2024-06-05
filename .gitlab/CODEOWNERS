@@ -157,6 +157,7 @@ Dangerfile
 
 ^[Distribution] @gitlab-org/distribution
 /lib/support/
+/config/upgrade_path.yml
 
 # Secure & Threat Management ownership delineation
 # https://about.gitlab.com/handbook/engineering/development/threat-management/delineate-secure-threat-management.html#technical-boundaries
