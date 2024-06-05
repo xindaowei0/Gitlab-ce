@@ -25,6 +25,7 @@ import {
   WIDGET_TYPE_DESIGNS,
   LINKED_ITEMS_ANCHOR,
   WORK_ITEM_REFERENCE_CHAR,
+  WIDGET_TYPE_DEVELOPMENT,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -244,6 +245,9 @@ export default {
     },
     workItemNotes() {
       return this.isWidgetPresent(WIDGET_TYPE_NOTES);
+    },
+    workItemDevelopment() {
+      return this.isWidgetPresent(WIDGET_TYPE_DEVELOPMENT);
     },
     children() {
       return this.workItem ? findHierarchyWidgetChildren(this.workItem) : [];
