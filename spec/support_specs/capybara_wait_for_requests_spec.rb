@@ -2,17 +2,17 @@
 
 require 'fast_spec_helper'
 require 'capybara'
-require 'support/capybara_wait_for_all_requests'
+require 'support/capybara_wait_for_requests'
 
-RSpec.describe 'capybara_wait_for_all_requests', feature_category: :tooling do # rubocop:disable RSpec/FilePath
-  context 'for Capybara::Session::WaitForAllRequestsAfterVisitPage' do
+RSpec.describe 'capybara_wait_for_requests', feature_category: :tooling do
+  context 'for Capybara::Session::WaitForRequestsAfterVisitPage' do
     let(:page_visitor) do
       Class.new do
         def visit(visit_uri)
           visit_uri
         end
 
-        prepend Capybara::Session::WaitForAllRequestsAfterVisitPage
+        prepend Capybara::Session::WaitForRequestsAfterVisitPage
       end.new
     end
 
