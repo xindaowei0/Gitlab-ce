@@ -142,6 +142,60 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
       end
     end
 
+    context 'when early_access_program_joined_by_id is updated' do
+      context 'when true' do
+        let(:settings) { { early_access_program_participant: true } }
+
+        context 'with previously unset' do
+          it 'sets early_access_program_joined_by' do
+            service.execute
+
+            expect(group.namespace_settings.early_access_program_participant).to be true
+            expect(group.namespace_settings.early_access_program_joined_by_id).to eq user.id
+          end
+        end
+
+        context 'with previously true' do
+          before do
+            group.namespace_settings.update!(early_access_program_participant: true)
+          end
+
+          it "doesn't change early_access_program_joined_by" do
+            service.execute
+
+            expect(group.namespace_settings.early_access_program_participant).to be true
+            expect(group.namespace_settings.early_access_program_joined_by_id).to be_nil
+          end
+        end
+      end
+
+      context 'when false' do
+        let(:settings) { { early_access_program_participant: false } }
+
+        context 'with previously unset' do
+          it "doesn't change early_access_program_joined_by" do
+            service.execute
+
+            expect(group.namespace_settings.early_access_program_participant).to be false
+            expect(group.namespace_settings.early_access_program_joined_by_id).to be_nil
+          end
+        end
+
+        context 'with previously true' do
+          before do
+            group.namespace_settings.update!(early_access_program_participant: true)
+          end
+
+          it "doesn't change early_access_program_joined_by" do
+            service.execute
+
+            expect(group.namespace_settings.early_access_program_participant).to be false
+            expect(group.namespace_settings.early_access_program_joined_by_id).to be_nil
+          end
+        end
+      end
+    end
+
     context "updating :resource_access_token_creation_allowed" do
       let(:settings) { { resource_access_token_creation_allowed: false } }
 
