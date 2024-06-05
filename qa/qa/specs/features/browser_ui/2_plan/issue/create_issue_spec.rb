@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Plan', :smoke, product_group: :project_management do
+  RSpec.describe 'Plan', :smoke, :healthz, product_group: :project_management do
     describe 'Issue creation' do
       let(:project) do
         Resource::Project.fabricate_via_api_unless_fips! do |project|
