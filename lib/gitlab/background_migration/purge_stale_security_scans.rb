@@ -3,7 +3,7 @@
 module Gitlab
   module BackgroundMigration
     # rubocop:disable Style/Documentation
-    class PurgeStaleSecurityScans # rubocop:disable Migration/BatchedMigrationBaseClass
+    class PurgeStaleSecurityScans # rubocop:disable Migration/BackgroundMigrationBaseClass
       class SecurityScan < ::ApplicationRecord
         include EachBatch
 

@@ -2,23 +2,11 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import IssuesListApp from 'ee_else_ce/issues/list/components/issues_list_app.vue';
-import { resolvers, config } from '~/graphql_shared/issuable_client';
-import createDefaultClient, { createApolloClientWithCaching } from '~/lib/graphql';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import JiraIssuesImportStatusApp from './components/jira_issues_import_status_app.vue';
 import { gqlClient } from './graphql';
-
-let issuesClient;
-
-export async function issuesListClient() {
-  if (issuesClient) return issuesClient;
-  issuesClient = gon.features?.frontendCaching
-    ? await createApolloClientWithCaching(resolvers, { localCacheKey: 'issues_list', ...config })
-    : createDefaultClient(resolvers, config);
-  return issuesClient;
-}
 
 export async function mountJiraIssuesListApp() {
   const el = document.querySelector('.js-jira-issues-import-status-root');
@@ -121,7 +109,7 @@ export async function mountIssuesListApp() {
     el,
     name: 'IssuesListRoot',
     apolloProvider: new VueApollo({
-      defaultClient: await issuesListClient(),
+      defaultClient: await gqlClient(),
     }),
     router: new VueRouter({
       base: window.location.pathname,
