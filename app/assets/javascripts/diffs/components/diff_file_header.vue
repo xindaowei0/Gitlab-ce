@@ -261,8 +261,13 @@ export default {
       const open = this.expanded;
       const closed = !open;
       const reviewed = newReviewedStatus;
+      const checkboxInput = this.$el.querySelector('[data-testid="fileReviewCheckbox"]');
 
       this.reviewFile({ file: this.diffFile, reviewed });
+
+      if (checkboxInput) {
+        checkboxInput.blur();
+      }
 
       if (reviewed && autoCollapsed) {
         this.setFileCollapsedByUser({
