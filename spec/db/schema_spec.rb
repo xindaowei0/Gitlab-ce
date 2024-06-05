@@ -128,6 +128,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     redirect_routes: %w[source_id],
     repository_languages: %w[programming_language_id],
     routes: %w[source_id],
+    sbom_occurrences: %w[primary_license_id], # these are external spdx_identifier
     sent_notifications: %w[project_id noteable_id recipient_id commit_id in_reply_to_discussion_id],
     slack_integrations: %w[team_id user_id bot_user_id], # these are external Slack IDs
     snippets: %w[author_id],
