@@ -205,7 +205,7 @@ module Keeps
           'maintenance::refactor',
           'test',
           'failure::flaky-test',
-          'pipeline::expedited',
+          'pipeline:expedite',
           'quarantine',
           'quarantine::flaky',
           group_label
