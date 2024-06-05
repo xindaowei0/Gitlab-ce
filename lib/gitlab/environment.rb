@@ -12,9 +12,10 @@ module Gitlab
     # @return [Boolean] Is the code going through static verification?
     def self.static_verification?
       static_verification = Gitlab::Utils.to_boolean(ENV['STATIC_VERIFICATION'], default: false)
-      env_production = ENV['RAILS_ENV'] == 'production'
 
-      warn '[WARNING] Static Verification bypass is enabled in Production.' if static_verification && env_production
+      if static_verification && Rails.env.production?
+        warn '[WARNING] Static Verification bypass is enabled in Production.'
+      end
 
       static_verification
     end
