@@ -25,20 +25,18 @@ module API
         optional :name, type: String, desc: 'Name of the hook'
         optional :description, type: String, desc: 'Description of the hook'
         optional :token, type: String,
-          desc: "Secret token to validate received payloads; this isn't returned in the response"
+                         desc: "Secret token to validate received payloads; this isn't returned in the response"
         optional :push_events, type: Boolean, desc: 'When true, the hook fires on push events'
         optional :tag_push_events, type: Boolean, desc: 'When true, the hook fires on new tags being pushed'
         optional :merge_requests_events, type: Boolean, desc: 'Trigger hook on merge requests events'
         optional :repository_update_events, type: Boolean, desc: 'Trigger hook on repository update events'
         optional :enable_ssl_verification, type: Boolean, desc: 'Do SSL verification when triggering the hook'
         use :url_variables
-        use :custom_headers
       end
     end
 
     resource :hooks do
       mount ::API::Hooks::UrlVariables
-      mount ::API::Hooks::CustomHeaders
 
       desc 'List system hooks' do
         detail 'Get a list of all system hooks'

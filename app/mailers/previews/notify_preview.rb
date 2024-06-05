@@ -357,12 +357,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.github_gists_import_errors_email(user.id, { '12345' => 'Snippet maximum file count exceeded', '67890' => 'error message 2' }).message
   end
 
-  def bulk_import_complete
-    bulk_import = BulkImport.last
-
-    Notify.bulk_import_complete(user.id, bulk_import.id)
-  end
-
   def bulk_import_csv_user_mapping_success
     Notify.bulk_import_csv_user_mapping(user.id, group.id, 94125, 0)
   end
@@ -470,9 +464,10 @@ class NotifyPreview < ActionMailer::Preview
 
   def note_email(method)
     ensure_visual_review_bot_exists
-    # NOTE: This code path is only accessible in development mode so
-    # using Gitlab::ExclusiveLease.skipping_transaction_check doesn't cause
-    # production issues.
+    # TODO: Investigate enqueue_diff_file_creation_job in app/models/diff_note.rb
+    # for preview note_merge_request_email_for_diff_discussion because
+    # it obtains an exclusive lease.
+    # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441523
     Gitlab::ExclusiveLease.skipping_transaction_check do
       cleanup do
         note = yield

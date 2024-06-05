@@ -175,7 +175,7 @@ including:
 - Snippets
 - [Group wikis](../../user/project/wiki/group.md)
 - Project-level Secure Files ([introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/121142) in GitLab 16.1)
-- External merge request diffs (GitLab Helm chart only. [Issue 438777](https://gitlab.com/gitlab-org/gitlab/-/issues/438777) proposes to backup local external MR diffs with the Linux package)
+- Merge request diffs (Helm chart installation only)
 
 Backups do not include:
 
@@ -565,9 +565,6 @@ sudo -u git -H bundle exec rake gitlab:backup:create REPOSITORIES_SERVER_SIDE=tr
 ```shell
 kubectl exec <Toolbox pod name> -it -- backup-utility --repositories-server-side
 ```
-
-When you are using [cron-based backups](https://docs.gitlab.com/charts/backup-restore/backup.html#cron-based-backup),
-add the `--repositories-server-side` flag to the extra arguments.
 
 ::EndTabs
 

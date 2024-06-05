@@ -1,25 +1,16 @@
 # frozen_string_literal: true
 
 RSpec.describe Gitlab::Cng::Kind::Cluster do
-  subject(:cluster) do
-    described_class.new(
-      ci: ci,
-      name: name,
-      docker_hostname: docker_hostname,
-      host_http_port: 32080,
-      host_ssh_port: 32022
-    )
-  end
+  subject(:cluster) { described_class.new(ci: ci, name: name, docker_hostname: docker_hostname) }
 
   let(:ci) { false }
   let(:name) { "gitlab" }
   let(:docker_hostname) { nil }
-  let(:tmp_config_path) { File.join("/tmp", "kind-config.yml") }
+  let(:tmp_config_path) { File.join(Dir.tmpdir, "kind-config.yml") }
   let(:command_status) { instance_double(Process::Status, success?: true) }
   let(:clusters) { "kind" }
 
   before do
-    allow(Gitlab::Cng::Helpers::Utils).to receive(:tmp_dir).and_return("/tmp")
     allow(Gitlab::Cng::Helpers::Spinner).to receive(:spin).and_yield
     allow(File).to receive(:write).with(tmp_config_path, kind_config_content)
 
@@ -60,11 +51,15 @@ RSpec.describe Gitlab::Cng::Kind::Cluster do
                   certSANs:
                     - "#{docker_hostname}"
             extraPortMappings:
+                # containerPort below must match the values file:
+                #   nginx-ingress.controller.service.nodePorts.http
               - containerPort: 32080
-                hostPort: 32080
+                hostPort: 80
                 listenAddress: "0.0.0.0"
+                # containerPort below must match the values file:
+                #   nginx-ingress.controller.service.nodePorts.gitlab-shell
               - containerPort: 32022
-                hostPort: 32022
+                hostPort: 22
                 listenAddress: "0.0.0.0"
       YML
     end
@@ -102,12 +97,16 @@ RSpec.describe Gitlab::Cng::Kind::Cluster do
                 kubeletExtraArgs:
                   node-labels: "ingress-ready=true"
           extraPortMappings:
-            - containerPort: 32080
-              hostPort: 32080
-              listenAddress: "0.0.0.0"
-            - containerPort: 32022
-              hostPort: 32022
-              listenAddress: "0.0.0.0"
+            # containerPort below must match the values file:
+            #   nginx-ingress.controller.service.nodePorts.http
+          - containerPort: 32080
+            hostPort: 32080
+            listenAddress: "0.0.0.0"
+            # containerPort below must match the values file:
+            #   nginx-ingress.controller.service.nodePorts.ssh
+          - containerPort: 32022
+            hostPort: 32022
+            listenAddress: "0.0.0.0"
       YML
     end
 

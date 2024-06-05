@@ -101,8 +101,8 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
   let(:event_definition) { instance_double(Gitlab::Tracking::EventDefinition) }
   let(:event_selection_rules) do
     [
-      Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: false),
-      Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: true)
+      { name: event_name, time_framed?: false, filter: {} },
+      { name: event_name, time_framed?: true, filter: {} }
     ]
   end
 
@@ -188,22 +188,10 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
       let(:time_framed) { true }
       let(:event_selection_rules) do
         [
-          Gitlab::Usage::EventSelectionRule.new(name: event_name, time_framed: time_framed),
-          Gitlab::Usage::EventSelectionRule.new(
-            name: event_name,
-            time_framed: time_framed,
-            filter: { label: 'label_name' }
-          ),
-          Gitlab::Usage::EventSelectionRule.new(
-            name: event_name,
-            time_framed: time_framed,
-            filter: { label: 'another_label_value' }
-          ),
-          Gitlab::Usage::EventSelectionRule.new(
-            name: event_name,
-            time_framed: time_framed,
-            filter: { label: 'label_name', value: 16.17 }
-          )
+          { name: event_name, time_framed?: time_framed, filter: {} },
+          { name: event_name, time_framed?: time_framed, filter: { label: 'label_name' } },
+          { name: event_name, time_framed?: time_framed, filter: { label: 'another_label_value' } },
+          { name: event_name, time_framed?: time_framed, filter: { label: 'label_name', value: 16.17 } }
         ]
       end
 
@@ -217,42 +205,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         end
 
         it 'updates the correct redis keys' do
-          described_class.track_event(
-            event_name,
-            additional_properties: additional_properties,
-            user: user,
-            project: project
-          )
-
-          expect_redis_tracking
-        end
-      end
-
-      context 'when redis key is overridden in total_counter_redis_key_overrides.yml' do
-        let(:time_framed) { false }
-        let(:redis_arguments) { %w[SOME_LEGACY_KEY ANOTHER_LEGACY_KEY A_THIRD_LEGACY_KEY] }
-
-        let(:override_yaml) do
-          <<~YAML
-            '{event_counters}_#{event_name}-filter:[label:label_name]': #{redis_arguments[0]}
-            '{event_counters}_#{event_name}-filter:[label:label_name,value:16.17]': #{redis_arguments[1]}
-            '{event_counters}_#{event_name}': #{redis_arguments[2]}
-          YAML
-        end
-
-        before do
-          described_class.clear_memoization(:key_overrides)
-          allow(File).to receive(:read).and_call_original
-          allow(File).to receive(:read)
-            .with(Gitlab::UsageDataCounters::RedisCounter::KEY_OVERRIDES_PATH)
-            .and_return(override_yaml)
-        end
-
-        after do
-          described_class.clear_memoization(:key_overrides)
-        end
-
-        it 'updates the matching redis keys' do
           described_class.track_event(
             event_name,
             additional_properties: additional_properties,
@@ -507,6 +459,34 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     end
   end
 
+  describe '#convert_event_selection_rule_to_path_part' do
+    context 'without a filter' do
+      let(:event_selection_rule) { { name: 'example_event' } }
+
+      it 'returns the event name' do
+        expect(described_class.convert_event_selection_rule_to_path_part(event_selection_rule)).to eq('example_event')
+      end
+    end
+
+    context 'with a single property filter' do
+      let(:event_selection_rule) { { name: 'example_event', filter: { label: 'npm' } } }
+
+      it 'returns the correct path with filter' do
+        expect(described_class.convert_event_selection_rule_to_path_part(event_selection_rule))
+          .to eq('example_event-filter:[label:npm]')
+      end
+    end
+
+    context 'with a multi property filter that are unordered' do
+      let(:event_selection_rule) { { name: 'example_event', filter: { property: 'deploy_token', label: 'npm' } } }
+
+      it 'returns the correct path with filter' do
+        expect(described_class.convert_event_selection_rule_to_path_part(event_selection_rule))
+          .to eq('example_event-filter:[label:npm,property:deploy_token]')
+      end
+    end
+  end
+
   describe 'Product Analytics tracking' do
     let(:app_id) { 'foobar' }
     let(:url) { 'http://localhost:4000' }
@@ -611,16 +591,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     end
 
     context 'with early access program tracking' do
-      let(:namespace_participating) { false }
-      let(:namespace) do
-        settings = create(:namespace_settings, early_access_program_participant: namespace_participating)
-        create(:namespace, namespace_settings: settings)
-      end
-
-      let(:event_kwargs) do
-        { user: user, project: project, send_snowplow_event: send_snowplow_event, namespace: namespace }
-      end
-
       shared_examples 'does not create early access program tracking event' do
         it do
           track_event
@@ -631,7 +601,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
 
       before do
         allow(sdk_client).to receive(:track)
-          .with(event_name, { project_id: project&.id, namespace_id: namespace&.id })
+          .with(event_name, { project_id: project.id, namespace_id: project.namespace.id })
       end
 
       context 'when early_access_program FF is enabled' do
@@ -645,31 +615,25 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
           it_behaves_like 'does not create early access program tracking event'
         end
 
-        context 'without namespace' do
-          let(:project) { nil }
-          let(:namespace) { nil }
-
-          it_behaves_like 'does not create early access program tracking event'
-        end
-
         context 'with user' do
-          context 'when namespace is not early access program participant' do
+          context 'when user is not early access program participant' do
             it_behaves_like 'does not create early access program tracking event'
           end
 
-          context 'when namespace is early access program participant' do
-            let(:namespace_participating) { true }
+          context 'when user is early access program participant' do
             let(:event_name) { 'g_edit_by_snippet_ide' }
             let(:additional_properties) { { label: 'label_name' } }
             let(:user) { create(:user) }
 
             before do
+              preference_stub = instance_double(UserPreference, early_access_event_tracking?: true)
+              allow(user).to receive(:user_preference).and_return(preference_stub)
               allow(sdk_client).to receive(:track)
                 .with(
                   event_name,
                   {
                     project_id: project.id,
-                    namespace_id: namespace.id,
+                    namespace_id: project.namespace.id,
                     additional_properties: additional_properties
                   }
                 )

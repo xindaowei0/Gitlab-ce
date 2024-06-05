@@ -43,10 +43,6 @@ export default {
       'PipelineGraph|Downstream pipeline might not display in the graph while the new downstream pipeline is being created.',
     ),
     unauthorizedTooltip: __('You are not authorized to run this manual job'),
-    manualConfirmationModal: {
-      title: s__('PipelineGraph|Are you sure you want to run %{jobName}?'),
-      confirmationText: s__('PipelineGraph|Do you want to continue?'),
-    },
     confirmationModal: {
       title: s__('PipelineGraph|Are you sure you want to retry %{jobName}?'),
       description: s__(
@@ -54,8 +50,8 @@ export default {
       ),
       linkText: s__('PipelineGraph|What is a downstream pipeline?'),
       footer: __("Don't show this again"),
-      actionCancel: { text: __('Cancel') },
       actionPrimary: { text: __('Retry') },
+      actionCancel: { text: __('Cancel') },
     },
     runAgainTooltipText: __('Run again'),
   },
@@ -174,25 +170,10 @@ export default {
     nameComponent() {
       return this.shouldRenderLink ? 'gl-link' : 'div';
     },
-    confirmationTitle() {
-      const modal = this.hasManualConfirmationMessage
-        ? this.$options.i18n.manualConfirmationModal
-        : this.$options.i18n.confirmationModal;
-      return sprintf(modal.title, {
+    retryTriggerJobWarningText() {
+      return sprintf(this.$options.i18n.confirmationModal.title, {
         jobName: this.job.name,
       });
-    },
-    confirmationPrimaryText() {
-      const modal = this.hasManualConfirmationMessage
-        ? {
-            actionPrimary: {
-              text: sprintf(__('Yes, run %{jobName}'), {
-                jobName: this.job.name,
-              }),
-            },
-          }
-        : this.$options.i18n.confirmationModal;
-      return modal.actionPrimary;
     },
     showStageName() {
       return Boolean(this.stageName);
@@ -201,20 +182,26 @@ export default {
       return this.job && this.job.status ? this.job.status : {};
     },
     tooltipText() {
-      if (this.hideTooltip) {
-        return '';
-      }
+      if (!this.hideTooltip) {
+        const textBuilder = [];
+        const { tooltip: statusTooltip } = this.status;
 
-      const { tooltip: statusTooltip } = this.status;
-      const { text: statusText } = this.status;
+        if (statusTooltip) {
+          const statusText = statusTooltip.charAt(0).toUpperCase() + statusTooltip.slice(1);
 
-      if (statusTooltip) {
-        if (this.isDelayedJob) {
-          return sprintf(statusTooltip, { remainingTime: this.remainingTime });
+          if (this.isDelayedJob) {
+            textBuilder.push(sprintf(statusText, { remainingTime: this.remainingTime }));
+          } else {
+            textBuilder.push(statusText);
+          }
+        } else {
+          textBuilder.push(this.status?.text);
         }
-        return statusTooltip;
+
+        return textBuilder.join(' ');
       }
-      return statusText;
+
+      return null;
     },
     /**
      * Verifies if the provided job has an action path
@@ -223,9 +210,6 @@ export default {
      */
     hasAction() {
       return this.job.status && this.job.status.action && this.job.status.action.path;
-    },
-    hasManualConfirmationMessage() {
-      return this.job.status.action.confirmationMessage !== null;
     },
     hasUnauthorizedManualAction() {
       return (
@@ -262,12 +246,7 @@ export default {
       ];
     },
     withConfirmationModal() {
-      return (this.isRetryableBridge && !this.skipRetryModal) || this.hasManualConfirmationMessage;
-    },
-    manualConfirmationMessage() {
-      return sprintf(__('Custom confirmation message: %{message}'), {
-        message: this.job.status.action.confirmationMessage,
-      });
+      return this.isRetryableBridge && !this.skipRetryModal;
     },
     jobActionTooltipText() {
       const { group } = this.status;
@@ -335,7 +314,7 @@ export default {
   >
     <component
       :is="nameComponent"
-      v-gl-tooltip.viewport.left="{ customClass: 'ci-job-component-tooltip' }"
+      v-gl-tooltip.viewport.left
       :title="tooltipText"
       :class="jobClasses"
       :href="detailsPath"
@@ -348,7 +327,7 @@ export default {
         <ci-icon :status="job.status" :use-link="false" :show-tooltip="false" />
         <div class="gl-pl-3 gl-pr-3 gl-display-flex gl-flex-direction-column gl-pipeline-job-width">
           <div
-            class="gl-text-truncate gl-pr-9 gl-leading-normal gl-text-left gl-text-gray-700"
+            class="gl-text-truncate gl-pr-9 gl-line-height-normal gl-text-left gl-text-gray-700"
             :title="job.name"
           >
             {{ job.name }}
@@ -356,7 +335,7 @@ export default {
           <div
             v-if="showStageName"
             data-testid="stage-name-in-job"
-            class="gl-text-truncate gl-pr-9 gl-font-sm gl-text-gray-500 gl-leading-normal gl-text-left"
+            class="gl-text-truncate gl-pr-9 gl-font-sm gl-text-gray-500 gl-line-height-normal gl-text-left"
           >
             {{ stageName }}
           </div>
@@ -384,7 +363,6 @@ export default {
       @actionButtonClicked="handleConfirmationModalPreferences"
       @pipelineActionRequestComplete="pipelineActionRequestComplete"
       @showActionConfirmationModal="showActionConfirmationModal"
-      @focus.native="hideTooltips"
     />
     <action-component
       v-if="hasUnauthorizedManualAction"
@@ -399,28 +377,22 @@ export default {
       ref="modal"
       v-model="showConfirmationModal"
       modal-id="action-confirmation-modal"
-      :title="confirmationTitle"
+      :title="retryTriggerJobWarningText"
       :action-cancel="$options.i18n.confirmationModal.actionCancel"
-      :action-primary="confirmationPrimaryText"
+      :action-primary="$options.i18n.confirmationModal.actionPrimary"
       @primary="executePendingAction"
       @close="handleConfirmationModalPreferences"
       @hide="handleConfirmationModalPreferences"
     >
-      <div v-if="job.status.action.confirmationMessage">
-        <p>{{ manualConfirmationMessage }}</p>
-        <p>{{ $options.i18n.manualConfirmationModal.confirmationText }}</p>
-      </div>
-      <div v-else>
-        <p class="gl-mb-1">{{ $options.i18n.confirmationModal.description }}</p>
-        <gl-link :href="$options.confirmationModalDocLink" target="_blank"
-          >{{ $options.i18n.confirmationModal.linkText }}
-        </gl-link>
-        <div class="gl-mt-4 gl-display-flex">
-          <gl-form>
-            <gl-form-checkbox class="gl-min-h-0" @input="toggleSkipRetryModalCheckbox" />
-          </gl-form>
-          <p class="gl-m-0">{{ $options.i18n.confirmationModal.footer }}</p>
-        </div>
+      <p class="gl-mb-1">{{ $options.i18n.confirmationModal.description }}</p>
+      <gl-link :href="$options.confirmationModalDocLink" target="_blank">{{
+        $options.i18n.confirmationModal.linkText
+      }}</gl-link>
+      <div class="gl-mt-4 gl-display-flex">
+        <gl-form>
+          <gl-form-checkbox class="gl-min-h-0" @input="toggleSkipRetryModalCheckbox" />
+        </gl-form>
+        <p class="gl-m-0">{{ $options.i18n.confirmationModal.footer }}</p>
       </div>
     </gl-modal>
   </div>

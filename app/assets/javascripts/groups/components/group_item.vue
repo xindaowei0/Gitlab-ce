@@ -177,11 +177,11 @@ export default {
       <gl-loading-icon
         v-if="group.isChildrenLoading"
         size="lg"
-        class="gl-hidden sm:gl-inline-flex flex-shrink-0 gl-mr-3"
+        class="d-none d-sm-inline-flex flex-shrink-0 gl-mr-3"
       />
       <a
         :class="{ 'gl-sm-display-flex': !group.isChildrenLoading }"
-        class="gl-hidden gl-text-decoration-none! gl-mr-3"
+        class="gl-display-none gl-text-decoration-none! gl-mr-3"
         :href="group.relativePath"
         :aria-label="group.name"
       >
@@ -196,7 +196,7 @@ export default {
       <div class="group-text-container d-flex flex-fill gl-align-items-center">
         <div class="group-text flex-grow-1 flex-shrink-1">
           <div
-            class="gl-display-flex gl-align-items-center gl-flex-wrap title namespace-title gl-font-bold gl-mr-3"
+            class="gl-display-flex gl-align-items-center gl-flex-wrap title namespace-title gl-font-weight-bold gl-mr-3"
           >
             <a
               v-gl-tooltip.bottom
@@ -270,7 +270,7 @@ export default {
         >
           <item-stats
             :item="group"
-            class="group-stats gl-hidden md:gl-flex gl-align-items-center"
+            class="group-stats gl-display-none gl-md-display-flex gl-align-items-center"
           />
           <item-actions
             v-if="showActionsMenu"

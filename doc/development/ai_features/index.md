@@ -74,7 +74,7 @@ the feature must proxy requests through the [AI Gateway](../../architecture/blue
 1. Verify that it is working by calling the following in the rails console:
 
    ```ruby
-   Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request(prompt: [{role: "user", content: "Hi, how are you?"}])
+   Gitlab::Llm::AiGateway::Client.new(User.first).stream(prompt: [{role: "user", content: "Hi, how are you?"}])
    ```
 
 ### Verify the setup with GraphQL
@@ -128,6 +128,7 @@ To set up embeddings locally:
 
 1. Ensure you have access to the `ai-enablement-dev-69497ba7` [Google Cloud project](#google-cloud-vertex).
 1. Login to Google Cloud: `gcloud auth application-default login`
+1. Enable the [`ai_gateway_docs_search` feature flag](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152581/diffs).
 1. Follow the instructions to [set up the AI Gateway locally](#set-up-the-ai-gateway-locally)
    using GDK
 

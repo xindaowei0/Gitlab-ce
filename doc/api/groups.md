@@ -42,7 +42,6 @@ Parameters:
 | `min_access_level`                    | integer           | no       | Limit to groups where current user has at least this [role (`access_level`)](members.md#roles) |
 | `top_level_only`                      | boolean           | no       | Limit to top level groups, excluding all subgroups |
 | `repository_storage`                  | string            | no       | Filter by repository storage used by the group _(administrators only)_. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419643) in GitLab 16.3. Premium and Ultimate only. |
-| `marked_for_deletion_on`              | date              | no       | Filter by date when group was marked for deletion. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429315) in GitLab 17.1. Premium and Ultimate only. |
 
 ```plaintext
 GET /groups
@@ -1215,7 +1214,7 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab
      --data "avatar="
 ```
 
-## Delete group
+## Remove group
 
 > - Immediately deleting subgroups was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/360008) in GitLab 15.3 [with a flag](../administration/feature_flags.md) named `immediate_delete_subgroup_api`. Disabled by default.
 > - Immediately deleting subgroups was [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368276) in GitLab 15.4.
@@ -1227,7 +1226,7 @@ Only available to group owners and administrators.
 This endpoint:
 
 - On Premium and Ultimate tiers, marks the group for deletion. The deletion happens 7 days later by default, but you can change the retention period in the [instance settings](../administration/settings/visibility_and_access_controls.md#deletion-protection).
-- On Free tier, deletes the group immediately and queues a background job to delete all projects in the group.
+- On Free tier, removes the group immediately and queues a background job to delete all projects in the group.
 - Deletes a subgroup immediately if the subgroup is marked for deletion (GitLab 15.4 and later). The endpoint does not immediately delete top-level groups.
 
 ```plaintext
@@ -1245,7 +1244,7 @@ Parameters:
 The response is `202 Accepted` if the user has authorization.
 
 NOTE:
-A GitLab.com group can't be deleted if it is linked to a subscription. To delete such a group, first [link the subscription](../subscriptions/gitlab_com/index.md#change-the-linked-namespace) with a different group.
+A GitLab.com group can't be removed if it is linked to a subscription. To remove such a group, first [link the subscription](../subscriptions/gitlab_com/index.md#change-the-linked-namespace) with a different group.
 
 ## Restore group marked for deletion
 
@@ -1616,12 +1615,7 @@ GET /groups/:id/hooks/:hook_id
   "url_variables": [ ],
   "created_at": "2012-10-12T17:04:47Z",
   "resource_access_token_events": true,
-  "custom_webhook_template": "{\"event\":\"{{object_kind}}\"}",
-  "custom_headers": [
-    {
-      "key": "Authorization"
-    }
-  ]
+  "custom_webhook_template": "{\"event\":\"{{object_kind}}\"}"
 }
 ```
 
@@ -1658,7 +1652,6 @@ POST /groups/:id/hooks
 | `token`                      | string         | no       | Secret token to validate received payloads; not returned in the response |
 | `resource_access_token_events` | boolean         | no       | Trigger hook on project access token expiry events |
 | `custom_webhook_template`    | string         | no       | Custom webhook template for the hook |
-| `custom_headers`             | array             | No       | Custom headers for the hook. |
 
 ### Edit group hook
 
@@ -1695,11 +1688,10 @@ PUT /groups/:id/hooks/:hook_id
 | `token`                      | string         | no       | Secret token to validate received payloads. Not returned in the response. When you change the webhook URL, the secret token is reset and not retained. |
 | `resource_access_token_events` | boolean      | no       | Trigger hook on project access token expiry events. |
 | `custom_webhook_template`    | string         | no       | Custom webhook template for the hook. |
-| `custom_headers`             | array             | no       | Custom headers for the hook. |
 
 ### Delete group hook
 
-Deletes a hook from a group. This is an idempotent method and can be called multiple times.
+Removes a hook from a group. This is an idempotent method and can be called multiple times.
 Either the hook is available or not.
 
 ```plaintext
@@ -1718,7 +1710,7 @@ DELETE /groups/:id/hooks/:hook_id
 
 Trigger a test hook for a specified group.
 
-This endpoint has a rate limit of five requests per minute for each group and authenticated user.
+This endpoint has a special rate limit of three requests per minute per group hook.
 To disable this limit on self-managed GitLab and GitLab Dedicated, an administrator can
 [disable the feature flag](../administration/feature_flags.md) named `web_hook_test_api_endpoint_rate_limit`.
 
@@ -1735,39 +1727,6 @@ POST /groups/:id/hooks/:hook_id/test/:trigger
 ```json
 {"message":"201 Created"}
 ```
-
-### Set a custom header
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
-
-```plaintext
-PUT /groups/:id/hooks/:hook_id/custom_headers/:key
-```
-
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding). |
-| `hook_id` | integer           | Yes      | The ID of the group hook. |
-| `key`     | string            | Yes      | The key of the custom header. |
-| `value`   | string            | Yes      | The value of the custom header. |
-
-On success, this endpoint returns the response code `204 No Content`.
-
-### Delete a custom header
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153768) in GitLab 17.1.
-
-```plaintext
-DELETE /groups/:id/hooks/:hook_id/custom_headers/:key
-```
-
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding). |
-| `hook_id` | integer           | Yes      | The ID of the group hook. |
-| `key`     | string            | Yes      | The key of the custom header. |
-
-On success, this endpoint returns the response code `204 No Content`.
 
 ## Group Audit Events
 

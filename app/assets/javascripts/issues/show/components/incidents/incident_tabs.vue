@@ -133,7 +133,7 @@ export default {
           item.classList.toggle('gl-hidden', !isSummaryTab);
         });
 
-        editButton?.classList.toggle('md:!gl-block', isSummaryTab);
+        editButton?.classList.toggle('gl-md-display-block!', isSummaryTab);
       }
     },
   },
@@ -145,7 +145,7 @@ export default {
     <gl-tabs
       v-model="currentTabIndex"
       content-class="gl-leading-reset"
-      class="-gl-mt-3"
+      class="gl-mt-n3"
       data-testid="incident-tabs"
     >
       <gl-tab :title="$options.i18n.summaryTitle" data-testid="summary-tab">

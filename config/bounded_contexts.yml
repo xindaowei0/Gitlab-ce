@@ -112,7 +112,7 @@ domains:
   DependencyProxy:
     description:
     feature_categories:
-      - virtual_registry
+      - dependency_proxy
       - package_registry
 
   DesignManagement:
@@ -137,8 +137,10 @@ domains:
     description:
     feature_categories:
       - seat_cost_management
-      - plan_provisioning
+      - saas_provisioning
+      - sm_provisioning
       - subscription_management
+      - purchase
 
   Import:
     description:
@@ -249,13 +251,14 @@ domains:
       - global_search
 
   Security:
-    description: Manage and execute security scanners and policies
+    description: Manage and execute security scanners and policies 
     feature_categories:
       - container_scanning
       - dynamic_application_security_testing
       - security_policy_management
       - software_composition_analysis
       - static_application_security_testing
+      - vulnerability_management
 
   ServiceDesk:
     description:
@@ -287,11 +290,6 @@ domains:
     description:
     feature_categories:
       - consumables_cost_management
-
-  Vulnerabilities:
-    description: Vulnerability management
-    feature_categories:
-      - vulnerability_management
 
   WebHooks:
     description: Outbound integration of GitLab with external tools and workflows

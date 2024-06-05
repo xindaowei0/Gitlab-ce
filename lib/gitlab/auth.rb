@@ -12,13 +12,7 @@ module Gitlab
     READ_API_SCOPE = :read_api
     READ_USER_SCOPE = :read_user
     CREATE_RUNNER_SCOPE = :create_runner
-    MANAGE_RUNNER_SCOPE = :manage_runner
-    API_SCOPES = [
-      API_SCOPE, READ_API_SCOPE,
-      READ_USER_SCOPE,
-      CREATE_RUNNER_SCOPE, MANAGE_RUNNER_SCOPE,
-      K8S_PROXY_SCOPE
-    ].freeze
+    API_SCOPES = [API_SCOPE, READ_API_SCOPE, READ_USER_SCOPE, CREATE_RUNNER_SCOPE, K8S_PROXY_SCOPE].freeze
 
     # Scopes for Duo
     AI_FEATURES = :ai_features
@@ -278,12 +272,11 @@ module Gitlab
         abilities_by_scope = {
           api: full_authentication_abilities,
           read_api: read_only_authentication_abilities,
-          read_registry: %i[read_container_image],
-          write_registry: %i[create_container_image],
-          read_repository: %i[download_code],
-          write_repository: %i[download_code push_code],
-          create_runner: %i[create_instance_runner create_runner],
-          manage_runner: %i[assign_runner update_runner delete_runner]
+          read_registry: [:read_container_image],
+          write_registry: [:create_container_image],
+          read_repository: [:download_code],
+          write_repository: [:download_code, :push_code],
+          create_runner: [:create_instance_runner, :create_runner]
         }
 
         scopes.flat_map do |scope|
@@ -366,7 +359,6 @@ module Gitlab
         [
           :read_project,
           :build_download_code,
-          :build_push_code,
           :build_read_container_image,
           :build_create_container_image,
           :build_destroy_container_image

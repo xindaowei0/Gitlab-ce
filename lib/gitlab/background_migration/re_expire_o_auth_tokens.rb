@@ -3,7 +3,7 @@
 module Gitlab
   module BackgroundMigration
     # rubocop: disable Style/Documentation
-    class ReExpireOAuthTokens < Gitlab::BackgroundMigration::ExpireOAuthTokens # rubocop:disable Migration/BatchedMigrationBaseClass
+    class ReExpireOAuthTokens < Gitlab::BackgroundMigration::ExpireOAuthTokens # rubocop:disable Migration/BackgroundMigrationBaseClass
     end
     # rubocop: enable Style/Documentation
   end

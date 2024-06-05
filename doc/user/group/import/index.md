@@ -43,12 +43,18 @@ Migrating groups by direct transfer copies the groups from one place to another.
   - The subgroup of any existing top-level group.
   - Another GitLab instance, including GitLab.com.
 - In the [API](../../../api/bulk_imports.md), copy top-level groups and subgroups to these locations.
-- Copy groups with projects or without projects.
+- Copy groups with projects (in [beta](../../../policy/experiment-beta-support.md#beta) and not ready for production
+  use) or without projects. Copying projects with groups is available:
+  - On GitLab.com by default.
 
 Not all group and project resources are copied. See list of copied resources below:
 
 - [Migrated group items](#migrated-group-items).
 - [Migrated project items](#migrated-project-items).
+
+WARNING:
+Importing groups with projects is in [beta](../../../policy/experiment-beta-support.md#beta). This feature is not
+ready for production use.
 
 We invite you to leave your feedback about migrating by direct transfer in
 [the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/284495).
@@ -124,62 +130,6 @@ Though it's difficult to predict migration duration, we've seen:
 - 1926 projects (22k issues, 160k merge requests, 1.1 million pipelines) migrated in 34 hours.
 
 If you are migrating large projects and encounter problems with timeouts or duration of the migration, see [Reducing migration duration](#reducing-migration-duration).
-
-## Reducing migration duration
-
-These are some strategies for reducing the duration of migrations that use direct transfer.
-
-### Add Sidekiq workers to the destination instance
-
-A single direct transfer migration runs 5 entities (groups or projects) per import at a time, independent of the number of workers available on the destination instance.
-That said, adding more Sidekiq worker processes on the destination instance speeds up migration by decreasing the time it takes to import each entity.
-
-To add more Sidekiq workers on the destination instance, you can either:
-
-1. [Use routing rules](../../../administration/sidekiq/processing_specific_job_classes.md#routing-rules). This approach creates additional Sidekiq
-   workers that are dedicated to direct transfer operations.
-1. [Start multiple Sidekiq processes](../../../administration/sidekiq/extra_sidekiq_processes.md#start-multiple-processes). This approach allows all
-   queues in GitLab to make use of the additional Sidekiq worker processes.
-
-An example of how to use the routing rules is below. This example:
-
-- Can be added to the `/etc/gitlab/gitlab.rb` file on a destination instance, with a subsequent [reconfigure](../../../administration/restart_gitlab.md#reconfigure-a-linux-package-installation)
-  to apply the changes.
-- Creates four Sidekiq worker processes. Three of the processes are used exclusively for the direct transfer importer queues, and the last process is used for all other queues.
-- Should have a number of processes set that, at most, equal (and not exceed) the number of CPU cores you want to dedicate to Sidekiq. The Sidekiq worker process uses no more than one CPU core.
-
-```ruby
-sidekiq['routing_rules'] = [
-  ['feature_category=importers', 'importers'],
-  ['*', 'default']
-]
-
-sidekiq['queue_selector'] = false
-sidekiq['queue_groups'] = [
-  # Run two processes just for importers
-  'importers',
-  'importers',
-  'importers',
-
-  # Run one 'catchall' process on the default and mailers queues
-  'default,mailers'
-]
-```
-
-Increasing the number of workers on the destination instance helps reduce the migration duration until the source instance hardware resources are saturated. Exporting and importing relations in batches, available by default from GitLab 16.8, makes having enough available workers on
-the destination instance even more useful.
-
-### Redistribute large projects or start separate migrations
-
-The number of workers on the source instance should be enough to export the 5 concurrent entities in parallel (for each running import). Otherwise, there can be
-delays and potential timeouts as the destination is waiting for exported data to become available.
-
-Distributing projects in different groups helps to avoid timeouts. If several large projects are in the same group, you can:
-
-1. Move large projects to different groups or subgroups.
-1. Start separate migrations each group and subgroup.
-
-The GitLab UI can only migrate top-level groups. Using the API, you can also migrate subgroups.
 
 ## Limits
 
@@ -302,10 +252,6 @@ To ensure GitLab maps users and their contributions correctly:
 1. If users already exist on the destination instance and you use [SAML SSO for GitLab.com groups](../../group/saml_sso/index.md), all users must
    [link their SAML identity to their GitLab.com account](../../group/saml_sso/index.md#link-saml-to-your-existing-gitlabcom-account).
 
-There is no way in the GitLab UI or API to automatically set public email addresses for users. If you need to set
-a lot of user accounts to have public email addresses, see
-[issue 284495](https://gitlab.com/gitlab-org/gitlab/-/issues/284495#note_1910159855) for a potential workaround.
-
 ## Connect the source GitLab instance
 
 Create the group you want to import to and connect the source GitLab instance:
@@ -327,14 +273,16 @@ After you have authorized access to the source GitLab instance, you are redirect
 importer page. Here you can see a list of the top-level groups on the connected source instance where you have the Owner
 role.
 
-1. By default, the proposed group namespaces match the names as they exist in source instance, but based on your permissions, you can choose to edit these names before you
-   proceed to import any of them. Group and project paths must conform to naming [limitations](../../reserved_names.md#limitations-on-usernames-project-and-group-names)
-   and are normalized if necessary to avoid import failures.
+1. By default, the proposed group namespaces match the names as they exist in source instance, but based on your permissions, you can choose to edit these names before you proceed to import any of them.
 1. Next to the groups you want to import, select either:
    - **Import with projects**. If this is not available, see [prerequisites](#prerequisites).
    - **Import without projects**.
 1. The **Status** column shows the import status of each group. If you leave the page open, it updates in real-time.
 1. After a group has been imported, select its GitLab path to open its GitLab URL.
+
+WARNING:
+Importing groups with projects is in [beta](../../../policy/experiment-beta-support.md#beta). This feature is not
+ready for production use.
 
 ## Group import history
 
@@ -354,7 +302,7 @@ To view group import history:
 1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New group**.
 1. Select **Import group**.
 1. In the upper-right corner, select **History**.
-1. If there are any errors for a particular import, select **Show errors** to see their details.
+1. If there are any errors for a particular import, select **See failures** to see their details.
 
 ## Review results of the import
 
@@ -366,8 +314,8 @@ To view group import history:
 To review the results of an import:
 
 1. Go to the [Group import history page](#group-import-history).
-1. To see the details of a failed import, select the **Show errors** link on any import with a **Failed** or **Partially completed** status.
-1. If the import has a **Partially completed** or **Complete** status, to see which items were and were not imported, select **View details**.
+1. To see the details of a failed import, select the **See failures** link on any import with a **Failed** or **Partially completed** status.
+1. If the import has a **Partially completed** or **Complete** status, to see which items were and were not imported, select **Details**.
 
 You can also see that an item was imported when you see an **Imported** badge on some items in the GitLab UI.
 
@@ -401,15 +349,6 @@ destination instance from:
 
 - Asking the source instance for more projects to be exported.
 - Making other API calls to the source instance for various checks and information.
-
-## Retry failed or partially successful migrations
-
-If your migrations fail, or partially succeed but are missing items, you can retry the migration. To retry a migration
-of a:
-
-- Top-level group and all of its subgroups and projects, use either the GitLab UI or the
-  [GitLab REST API](../../../api/bulk_imports.md).
-- Specific subgroups or projects, use the [GitLab REST API](../../../api/bulk_imports.md).
 
 ## Migrated group items
 
@@ -465,10 +404,12 @@ Some group items are excluded from migration because they either:
 
 ## Migrated project items
 
+DETAILS:
+**Status:** Beta
+
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.6.
 > - `bulk_import_projects` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.10.
 > - Project-only migrations using API [added](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
-> - Migrating projects [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/461326) in GitLab 17.1.
 
 If you choose to migrate projects when you [select groups to migrate](#select-the-groups-and-projects-to-import),
 project items are migrated with the projects.
@@ -492,6 +433,10 @@ Any other project items are **not** migrated.
 
 If you choose not to migrate projects along with groups or if you want to retry a project migration, you can
 initiate project-only migrations using the [API](../../../api/bulk_imports.md).
+
+WARNING:
+Migrating projects when migrating groups by direct transfer is in [beta](../../../policy/experiment-beta-support.md#beta)
+and is not ready for production use.
 
 Project items that are migrated to the destination GitLab instance include:
 
@@ -655,7 +600,20 @@ You can receive other `404` errors when importing a group, for example:
 This error indicates a problem transferring from the _source_ instance. To solve this, check that you have met the [prerequisites](#prerequisites) on the source
 instance.
 
-### Mismatched group or project path names
+### Reducing migration duration
 
-If a source group or project path doesn't conform to naming [limitations](../../reserved_names.md#limitations-on-usernames-project-and-group-names), the path is normalized to
-ensure it is valid. For example, `Destination-Project-Path` is normalized to `destination-project-path`.
+A single direct transfer migration runs 5 entities (groups or projects) per import at a time, independent of the number of workers available on the destination instance.
+That said, having more workers on the destination instance speeds up migration by decreasing the time it takes to import each entity.
+
+Increasing the number of workers on the destination instance helps reduce the migration duration until the source instance hardware resources are saturated. Exporting and importing relations in batches (proposed in [epic 9036](https://gitlab.com/groups/gitlab-org/-/epics/9036)) will make having enough available workers on
+the destination instance even more useful.
+
+The number of workers on the source instance should be enough to export the 5 concurrent entities in parallel (for each running import). Otherwise, there can be
+delays and potential timeouts as the destination is waiting for exported data to become available.
+
+Distributing projects in different groups helps to avoid timeouts. If several large projects are in the same group, you can:
+
+1. Move large projects to different groups or subgroups.
+1. Start separate migrations each group and subgroup.
+
+The GitLab UI can only migrate top-level groups. Using the API, you can also migrate subgroups.

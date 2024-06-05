@@ -92,9 +92,9 @@ module API
         requires :url, type: String, desc: 'The URL for a remote mirror', documentation: { example: 'https://*****:*****@example.com/gitlab/example.git' }
         optional :enabled, type: Boolean, desc: 'Determines if the mirror is enabled', documentation: { example: false }
         optional :auth_method, type: String, desc: 'Determines the mirror authentication method',
-          values: %w[ssh_public_key password]
+                               values: %w[ssh_public_key password]
         optional :keep_divergent_refs, type: Boolean, desc: 'Determines if divergent refs are kept on the target',
-          documentation: { example: false }
+                                       documentation: { example: false }
         use :mirror_branches_setting
       end
       post ':id/remote_mirrors' do
@@ -127,23 +127,39 @@ module API
         optional :enabled, type: Boolean, desc: 'Determines if the mirror is enabled', documentation: { example: true }
         optional :auth_method, type: String, desc: 'Determines the mirror authentication method'
         optional :keep_divergent_refs, type: Boolean, desc: 'Determines if divergent refs are kept on the target',
-          documentation: { example: false }
+                                       documentation: { example: false }
         use :mirror_branches_setting
       end
       put ':id/remote_mirrors/:mirror_id' do
         mirror = find_remote_mirror
 
-        service = ::RemoteMirrors::UpdateService.new(
-          user_project,
-          current_user,
-          declared_params(include_missing: false)
-        )
+        if Feature.enabled?(:use_remote_service_update_service, user_project)
+          service = ::RemoteMirrors::UpdateService.new(
+            user_project,
+            current_user,
+            declared_params(include_missing: false)
+          )
 
-        result = service.execute(mirror)
+          result = service.execute(mirror)
 
-        render_api_error!(result.message, 400) if result.error?
+          render_api_error!(result.message, 400) if result.error?
 
-        present result.payload[:remote_mirror], with: Entities::RemoteMirror
+          present result.payload[:remote_mirror], with: Entities::RemoteMirror
+        else
+          mirror_params = declared_params(include_missing: false)
+          mirror_params[:id] = mirror_params.delete(:mirror_id)
+
+          verify_mirror_branches_setting(mirror_params)
+          update_params = { remote_mirrors_attributes: mirror_params }
+
+          result = ::Projects::UpdateService
+                     .new(user_project, current_user, update_params)
+                     .execute
+
+          render_api_error!(result[:message], 400) unless result[:status] == :success
+
+          present mirror.reset, with: Entities::RemoteMirror
+        end
       end
 
       desc 'Delete a single remote mirror' do
@@ -162,24 +178,16 @@ module API
       delete ':id/remote_mirrors/:mirror_id' do
         mirror = find_remote_mirror
 
-        if Feature.enabled?(:use_remote_mirror_destroy_service, user_project)
-          destroy_conditionally!(mirror) do
-            result = ::RemoteMirrors::DestroyService.new(user_project, current_user).execute(mirror)
+        destroy_conditionally!(mirror) do
+          mirror_params = declared_params(include_missing: false).merge(_destroy: 1)
+          mirror_params[:id] = mirror_params.delete(:mirror_id)
+          update_params = { remote_mirrors_attributes: mirror_params }
 
-            render_api_error!(result.message, 400) if result.error?
-          end
-        else
-          destroy_conditionally!(mirror) do
-            mirror_params = declared_params(include_missing: false).merge(_destroy: 1)
-            mirror_params[:id] = mirror_params.delete(:mirror_id)
-            update_params = { remote_mirrors_attributes: mirror_params }
+          # Note: We are using the update service to be consistent with how the controller handles deletion
+          result = ::Projects::UpdateService.new(user_project, current_user, update_params).execute
 
-            # Note: We are using the update service to be consistent with how the controller handles deletion
-            result = ::Projects::UpdateService.new(user_project, current_user, update_params).execute
-
-            if result[:status] != :success
-              render_api_error!(result[:message], 400)
-            end
+          if result[:status] != :success
+            render_api_error!(result[:message], 400)
           end
         end
       end

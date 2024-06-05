@@ -192,7 +192,11 @@ export default {
           {{ serviceDeskReplyTo }}
         </template>
         <template #author>
-          <gl-link class="gl-font-bold js-user-link" :href="author.webUrl" :data-user-id="authorId">
+          <gl-link
+            class="gl-font-weight-bold js-user-link"
+            :href="author.webUrl"
+            :data-user-id="authorId"
+          >
             <span :class="[{ 'gl-display-none': !isAuthorExternal }, 'gl-sm-display-inline']">
               {{ author.name }}
             </span>
@@ -216,7 +220,7 @@ export default {
       />
       <span
         v-if="taskCompletionStatus && hasTasks"
-        class="gl-hidden md:gl-block gl-lg-display-inline-block"
+        class="gl-display-none gl-md-display-block gl-lg-display-inline-block"
         >{{ taskStatusString }}</span
       >
       <gl-button

@@ -151,14 +151,13 @@ Updating CA certificates...
 Runtime platform                                    arch=amd64 os=linux pid=7 revision=1b659122 version=12.8.0
 Running in system-mode.
 
-Enter the GitLab instance URL (for example, https://gitlab.com/):
+Please enter the gitlab-ci coordinator URL (for example, https://gitlab.com/):
 https://my-host.internal
-Enter the registration token:
+Please enter the gitlab-ci token for this runner:
 XXXXXXXXXXX
-Enter a description for the runner:
+Please enter the gitlab-ci description for this runner:
 [eb18856e13c0]:
-Enter tags for the runner (comma-separated):
-Enter optional maintenance note for the runner:
+Please enter the gitlab-ci tags for this runner (comma separated):
 
 Registering runner... succeeded                     runner=FSMwkvLZ
 Please enter the executor: custom, docker, virtualbox, kubernetes, docker+machine, docker-ssh+machine, docker-ssh, parallels, shell, ssh:

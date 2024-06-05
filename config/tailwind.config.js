@@ -35,9 +35,6 @@ function gitLabUIUtilities({ addUtilities }) {
       'overflow-wrap': 'anywhere',
       'word-break': 'normal',
     },
-    '.wrap-anywhere': {
-      'overflow-wrap': 'anywhere',
-    },
   });
 }
 
@@ -67,6 +64,22 @@ module.exports = {
     We could also extend the theme, so that we use background: none in tailwind
      */
     backgroundImage: false,
+    /*
+    Our lineClamp also sets white-space: normal, which tailwind doesn't do, maybe we are okay?
+     */
+    lineClamp: false,
+    /*
+    outline-none in tailwind is 2px solid transparent, we have outline: none
+
+    I assume that tailwind has it's reasons, and we probably could enable it
+    after a UX check
+     */
+    outlineStyle: false,
+    /*
+    Our outline-0 removes the complete outline, while tailwind just sets the width to 0.
+    Maybe compatible?
+     */
+    outlineWidth: false,
     /*
     Disable preflight styles so that `@tailwind base` compiles to CSS vars declarations without
     any of the resets which we don't need.
@@ -106,15 +119,6 @@ module.exports = {
     // TODO: Backport to GitLab UI.
     lineHeight: {
       reset: 'inherit',
-      0: '0',
-      1: '1',
-      normal: '1rem',
-      20: '1.25rem',
-      24: '1.5rem',
-      28: '1.75rem',
-      32: '2rem',
-      36: '2.25rem',
-      42: '2.625rem',
     },
     transitionDuration: {
       DEFAULT: '200ms',

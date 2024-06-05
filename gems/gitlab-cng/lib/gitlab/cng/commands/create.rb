@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "subcommands/deployment"
-
 module Gitlab
   module Cng
     module Commands
@@ -23,20 +21,37 @@ module Gitlab
           desc: "Custom docker hostname if remote docker instance is used, like docker-in-docker",
           type: :string,
           aliases: "-d"
-        option :host_http_port,
-          desc: "Extra port mapping for Gitlab HTTP port",
-          type: :numeric,
-          default: 80
-        option :host_ssh_port,
-          desc: "Extra port mapping for Gitlab ssh port",
-          type: :numeric,
-          default: 22
         def cluster
           Kind::Cluster.new(**symbolized_options).create
         end
 
-        desc "deployment [TYPE]", "Create specific type of deployment"
-        subcommand "deployment", Subcommands::Deployment
+        desc "deployment [NAME]", "Create CNG deployment from official GitLab Helm chart"
+        long_desc <<~LONGDESC
+          This command installs a GitLab chart archive and performs all additional pre-install and post-install setup.
+          Argument NAME is helm install name and defaults to "gitlab".
+        LONGDESC
+        option :configuration,
+          desc: "Deployment configuration",
+          default: "kind",
+          type: :string,
+          aliases: "-c",
+          enum: ["kind"]
+        option :namespace,
+          desc: "Deployment namespace",
+          default: "gitlab",
+          type: :string,
+          aliases: "-n"
+        option :set,
+          desc: "Optional helm chart values (can specify multiple or separate values with commas: key1=val1,key2=val2)",
+          type: :string,
+          repeatable: true
+        option :ci,
+          desc: "Use CI specific configuration",
+          default: false,
+          type: :boolean
+        def deployment(name = "gitlab")
+          Deployment::Installation.new(name, **symbolized_options).create
+        end
       end
     end
   end

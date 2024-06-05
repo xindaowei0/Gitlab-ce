@@ -60,7 +60,7 @@ module Users
       namespace_storage_limit_alert_alert_threshold: 57, # EE-only
       namespace_storage_limit_alert_error_threshold: 58, # EE-only
       project_quality_summary_feedback: 59, # EE-only
-      # 60 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154140
+      merge_request_settings_moved_callout: 60,
       new_top_level_group_alert: 61,
       # 62, removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131314
       # 63 and 64 were removed with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/120233
@@ -88,7 +88,7 @@ module Users
       # 86 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152619
       deployment_details_feedback: 87,
       # 88 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152999
-      # 89 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152981
+      board_add_new_column_trigger_popover: 89,
       deployment_approvals_empty_state: 90,
       period_in_terraform_state_name_alert: 91
     }
