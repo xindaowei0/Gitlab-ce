@@ -666,6 +666,8 @@ class Project < ApplicationRecord
     )
   end
 
+  scope :sorted_by_storage_size_asc, -> { order_by_storage_size(:asc) }
+  scope :sorted_by_storage_size_desc, -> { order_by_storage_size(:desc) }
   scope :sorted_by_similarity_desc, ->(search, full_path_only: false) do
     rules = if full_path_only
               [{ column: arel_table["path"], multiplier: 1 }]
@@ -994,10 +996,10 @@ class Project < ApplicationRecord
 
     def sort_by_attribute(method)
       case method.to_s
+      when 'storage_size_asc'
+        sorted_by_storage_size_asc
       when 'storage_size_desc'
-        # storage_size is a joined column so we need to
-        # pass a string to avoid AR adding the table name
-        reorder('project_statistics.storage_size DESC, projects.id DESC')
+        sorted_by_storage_size_desc
       when 'latest_activity_desc'
         sorted_by_updated_desc
       when 'latest_activity_asc'
