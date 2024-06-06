@@ -65,20 +65,16 @@ module Gitlab
             def attributes
               {
                 target_id: target_id,
-                usage_window: usage_window,
+                usage_window: usage_window.to_h,
                 last_used_by_project_id: last_used_by_project_id,
-                last_usage_count: last_usage_count
+                last_usage_count: last_usage_count,
+                max_target_id: max_target_id
               }
             end
 
-            def max_target_id
-              target_scope.maximum(:id).to_i
-            end
-            strong_memoize_attr :max_target_id
-
             def save!
               Gitlab::Redis::SharedState.with do |redis|
-                redis.set(redis_key, attributes.to_json, ex: CURSOR_REDIS_KEY_TTL)
+                redis.set(redis_key, attributes.except(:max_target_id).to_json, ex: CURSOR_REDIS_KEY_TTL)
               end
             end
 
@@ -106,6 +102,11 @@ module Gitlab
               @last_used_by_project_id = 0
               @last_usage_count = 0
             end
+
+            def max_target_id
+              target_scope.maximum(:id).to_i
+            end
+            strong_memoize_attr :max_target_id
 
             def parse_date(date_str)
               Date.parse(date_str) if date_str
