@@ -54,6 +54,7 @@ describe('ModelCreate', () => {
       },
       provide: {
         projectPath: 'some/project',
+        maxAllowedFileSize: 99999,
       },
       apolloProvider,
     });
@@ -218,6 +219,7 @@ describe('ModelCreate', () => {
         file: null,
         importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
         subfolder: '',
+        maxAllowedFileSize: 99999,
       });
     });
 

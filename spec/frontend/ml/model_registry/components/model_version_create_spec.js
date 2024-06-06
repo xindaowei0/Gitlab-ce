@@ -45,6 +45,7 @@ describe('ModelVersionCreate', () => {
     wrapper = shallowMountExtended(ModelVersionCreate, {
       provide: {
         projectPath: 'some/project',
+        maxAllowedFileSize: 99999,
       },
       propsData: {
         modelGid: 'gid://gitlab/Ml::Model/1',
@@ -152,6 +153,7 @@ describe('ModelVersionCreate', () => {
         file: null,
         importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
         subfolder: '',
+        maxAllowedFileSize: 99999,
       });
     });
     it('Visits the model versions page upon successful create mutation', async () => {

@@ -28,7 +28,7 @@ export default {
     GlFormTextarea,
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
-  inject: ['projectPath'],
+  inject: ['projectPath', 'maxAllowedFileSize'],
   props: {
     createModelVisible: {
       type: Boolean,
@@ -106,6 +106,7 @@ export default {
               importPath,
               file: this.selectedFile.file,
               subfolder: this.selectedFile.subfolder,
+              maxAllowedFileSize: this.maxAllowedFileSize,
             });
 
             const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
