@@ -23,10 +23,6 @@ FactoryBot.define do
       stage { 'test' }
     end
 
-    after(:build) do |processable, evaluator|
-      processable.stage = evaluator.stage
-    end
-
     before(:create) do |processable, evaluator|
       next if processable.ci_stage
 
