@@ -61,6 +61,8 @@ $command-palette-spacing: px-to-rem(14px);
     --super-sidebar-nav-item-active-bg: #{$t-white-a-16};
     --super-sidebar-nav-item-current-bg: #{$t-white-a-08};
     --super-sidebar-nav-item-icon-color: #{$gray-600};
+
+    --super-sidebar-hr-mix-blend-mode: screen !important;
   }
 }
 
