@@ -43,9 +43,13 @@ describe('broadcast message on dismiss', () => {
   });
 
   it('removes broadcast message', () => {
+    document.documentElement.style.removeProperty('--broadcast-message-height');
     dismiss();
 
     expect(document.querySelector(`.js-broadcast-notification-${messageId}`)).toBeNull();
+    expect(document.documentElement.style.getPropertyValue('--broadcast-message-height')).toBe(
+      '0px',
+    );
   });
 
   it('calls Cookies.set', () => {
@@ -103,5 +107,32 @@ describe('broadcast message on dismiss', () => {
     await waitForPromises();
 
     expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error));
+  });
+});
+
+describe('setBroadcastMessageHeightOffset', () => {
+  beforeEach(() => {
+    setHTMLFixture(`
+      <div class="gl-broadcast-message">
+        Here is a broadcast message
+      </div>
+    `);
+  });
+
+  afterEach(() => {
+    resetHTMLFixture();
+  });
+
+  it('sets the height offset for the broadcast message', () => {
+    document.documentElement.style.removeProperty('--broadcast-message-height');
+    initBroadcastNotifications();
+
+    const broadcastMessage = document.querySelector('.gl-broadcast-message');
+    const broadcastMessageHeight = broadcastMessage.getBoundingClientRect().height;
+    const cssVariableValue = document.documentElement.style.getPropertyValue(
+      '--broadcast-message-height',
+    );
+
+    expect(cssVariableValue).toBe(`${broadcastMessageHeight}px`);
   });
 });
