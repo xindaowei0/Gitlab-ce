@@ -24,6 +24,7 @@ CrystalballEnv.start!
 ENV["RAILS_ENV"] = 'test'
 ENV["IN_MEMORY_APPLICATION_SETTINGS"] = 'true'
 ENV["RSPEC_ALLOW_INVALID_URLS"] = 'true'
+ENV["COVERBAND_ENABLED"] = 'true'
 
 require_relative '../config/environment'
 
