@@ -68,7 +68,7 @@ function run_rspec_rails {
       "spec/support_specs/matchers/result_matchers_spec.rb"
   )
 
-  bin/rspec -r spec_helper --tag ~rd_fast "${files_for_rails[@]}"
+  bin/rspec -r spec_helper --tag ~rd_fast --format documentation "${files_for_rails[@]}"
 }
 
 function run_rspec_feature {
