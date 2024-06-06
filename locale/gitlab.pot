@@ -16189,6 +16189,9 @@ msgstr ""
 msgid "DORA4Metrics|Average (last %{days}d)"
 msgstr ""
 
+msgid "DORA4Metrics|Background aggregation not enabled"
+msgstr ""
+
 msgid "DORA4Metrics|By enabling this feature, you accept the %{url}"
 msgstr ""
 
@@ -22190,6 +22193,9 @@ msgstr ""
 msgid "File added"
 msgstr ""
 
+msgid "File creation failed"
+msgstr ""
+
 msgid "File deleted"
 msgstr ""
 
@@ -22197,6 +22203,9 @@ msgid "File hooks are similar to system hooks but are executed as files instead 
 msgstr ""
 
 msgid "File is too big (%{fileSize}MiB). Max filesize: %{maxFileSize}MiB."
+msgstr ""
+
+msgid "File is too large"
 msgstr ""
 
 msgid "File mode changed from %{a_mode} to %{b_mode}"
@@ -36680,6 +36689,9 @@ msgid "Package Registry: unauthenticated API requests"
 msgstr ""
 
 msgid "Package already exists"
+msgstr ""
+
+msgid "Package creation failed"
 msgstr ""
 
 msgid "Package deleted successfully"
