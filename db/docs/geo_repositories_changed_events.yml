@@ -1,6 +1,7 @@
 ---
 table_name: geo_repositories_changed_events
-classes: []
+classes:
+- Geo::RepositoriesChangedEvent
 feature_categories:
 - geo_replication
 description: Geo event for when the repositories for selective sync of a specific

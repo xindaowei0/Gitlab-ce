@@ -1561,7 +1561,7 @@ ee/lib/ee/api/entities/project.rb
 /ee/spec/frontend/remote_development/
 /ee/spec/frontend/**/remote_development/
 
-[Identity Verification] @gitlab-org/modelops/anti-abuse/identity-verification-approvers
+[Govern::Anti-abuse] @gitlab-org/modelops/anti-abuse
 /ee/app/controllers/users/registrations_identity_verification_controller.rb
 /ee/app/controllers/users/base_identity_verification_controller.rb
 /ee/app/controllers/users/identity_verification_controller.rb

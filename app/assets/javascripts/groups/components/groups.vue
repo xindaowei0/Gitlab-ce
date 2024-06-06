@@ -45,7 +45,7 @@ export default {
     <pagination-links
       :change="change"
       :page-info="pageInfo"
-      class="!gl-flex justify-content-center gl-mt-3"
+      class="d-flex justify-content-center gl-mt-3"
     />
   </div>
 </template>
