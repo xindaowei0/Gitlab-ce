@@ -84,8 +84,8 @@ RSpec.describe Note, feature_category: :team_planning do
     context 'when noteable is an abuse report' do
       subject { build(:note, noteable: build_stubbed(:abuse_report), project: nil, namespace: nil) }
 
-      it 'is valid without project or namespace' do
-        is_expected.to be_valid
+      it 'is not valid without project or namespace' do
+        is_expected.to be_invalid
       end
     end
 
