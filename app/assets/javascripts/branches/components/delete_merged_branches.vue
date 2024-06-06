@@ -117,14 +117,14 @@ export default {
       category="tertiary"
       no-caret
       placement="right"
-      class="gl-hidden md:!gl-block"
+      class="gl-display-none gl-md-display-block!"
       :items="dropdownItems"
     />
     <gl-button
       data-testid="delete-merged-branches-button"
       category="secondary"
       variant="danger"
-      class="gl-block md:!gl-hidden"
+      class="gl-display-block gl-md-display-none!"
       @click="openModal"
     >
       {{ $options.i18n.deleteButtonText }}

@@ -1013,11 +1013,6 @@ QA/SelectorUsage:
   Exclude:
     - 'spec/rubocop/**/*_spec.rb'
 
-QA/FeatureFlags:
-  Enabled: true
-  Include:
-    - 'qa/qa/specs/features/**/*.rb'
-
 Performance/ActiveRecordSubtransactions:
   Exclude:
     - 'spec/**/*.rb'
@@ -1028,7 +1023,7 @@ Performance/ActiveRecordSubtransactionMethods:
     - 'spec/**/*.rb'
     - 'ee/spec/**/*.rb'
 
-Migration/BatchedMigrationBaseClass:
+Migration/BackgroundMigrationBaseClass:
   Enabled: false
 
 BackgroundMigration/AvoidSilentRescueExceptions:

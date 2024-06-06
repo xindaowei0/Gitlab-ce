@@ -49,17 +49,12 @@ export const GLOBAL_COMMANDS_GROUP_TITLE = s__('CommandPalette|Global Commands')
 export const USERS_GROUP_TITLE = s__('GlobalSearch|Users');
 export const PAGES_GROUP_TITLE = s__('CommandPalette|Pages');
 export const PROJECTS_GROUP_TITLE = s__('GlobalSearch|Projects');
-export const GROUPS_GROUP_TITLE = s__('GlobalSearch|Groups');
 export const ISSUES_GROUP_TITLE = s__('GlobalSearch|Issues');
 export const PATH_GROUP_TITLE = s__('CommandPalette|Project files');
 
 export const MODAL_CLOSE_ESC = 'esc';
 export const MODAL_CLOSE_BACKGROUND = 'backdrop';
 export const MODAL_CLOSE_HEADERCLOSE = 'headerclose';
-
-export const SCOPE_SEARCH_ALL = 'scoped-in-all';
-export const SCOPE_SEARCH_GROUP = 'scoped-in-group';
-export const SCOPE_SEARCH_PROJECT = 'scoped-in-project';
 
 export const GROUP_TITLES = {
   [USER_HANDLE]: USERS_GROUP_TITLE,

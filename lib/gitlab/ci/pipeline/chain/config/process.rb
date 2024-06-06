@@ -33,7 +33,7 @@ module Gitlab
               if result.valid?
                 @command.yaml_processor_result = result
               else
-                error(result.errors.first, failure_reason: :config_error)
+                error(result.errors.first, config_error: true)
               end
 
               @pipeline.config_metadata = result.config_metadata
@@ -45,7 +45,7 @@ module Gitlab
               )
 
               error("Undefined error (#{Labkit::Correlation::CorrelationId.current_id})",
-                failure_reason: :config_error)
+                config_error: true)
             end
 
             def break?

@@ -136,11 +136,8 @@ export default {
       this.versionData = null;
     },
     cancelModal() {
-      this.hideModal();
-      this.resetModal();
-    },
-    hideModal() {
       this.$emit('hide-create-model');
+      this.resetModal();
     },
     hideAlert() {
       this.errorMessage = null;
@@ -196,7 +193,6 @@ export default {
       size="sm"
       @primary="create"
       @cancel="cancelModal"
-      @hide="hideModal"
     >
       <gl-form>
         <gl-form-group

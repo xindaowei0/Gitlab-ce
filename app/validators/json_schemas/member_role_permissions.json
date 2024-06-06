@@ -13,9 +13,6 @@
     "admin_group_member": {
       "type": "boolean"
     },
-    "admin_integrations": {
-      "type": "boolean"
-    },
     "admin_merge_request": {
       "type": "boolean"
     },

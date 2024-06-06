@@ -86,7 +86,7 @@ describe('WikiForm', () => {
             ...(persisted ? pageInfoPersisted : pageInfoNew),
             ...pageInfo,
           },
-          wikiUrl: '',
+          deleteWikiUrl: '',
           pageTitle: '',
           csrfToken: '',
           pagePersisted: false,

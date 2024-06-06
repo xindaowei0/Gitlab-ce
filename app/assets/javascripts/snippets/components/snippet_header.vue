@@ -376,7 +376,7 @@ export default {
               />
             </template>
             <template #author>
-              <a :href="snippet.author.webUrl" class="gl-font-bold">
+              <a :href="snippet.author.webUrl" class="gl-font-weight-bold">
                 {{ snippet.author.name }}
               </a>
             </template>
