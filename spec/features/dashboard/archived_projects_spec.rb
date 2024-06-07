@@ -13,6 +13,10 @@ RSpec.describe 'Dashboard Archived Project', feature_category: :groups_and_proje
 
     sign_in(user)
 
+    # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+    # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this spec.
+    stub_feature_flags(your_work_projects_vue: false)
+
     visit dashboard_projects_path
   end
 

@@ -11,6 +11,10 @@ RSpec.describe 'Dashboard > User filters projects', feature_category: :groups_an
   before do
     project.add_maintainer(user)
 
+    # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+    # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this spec.
+    stub_feature_flags(your_work_projects_vue: false)
+
     sign_in(user)
   end
 

@@ -10,6 +10,12 @@ RSpec.describe 'User sorts projects and order persists', feature_category: :grou
   let_it_be(:group_member) { create(:group_member, :maintainer, user: user, group: group) }
   let_it_be(:project) { create(:project, :public, group: group) }
 
+  before do
+    # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+    # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this spec.
+    stub_feature_flags(your_work_projects_vue: false)
+  end
+
   def find_dropdown_toggle
     find('button[data-testid=base-dropdown-toggle]')
   end
