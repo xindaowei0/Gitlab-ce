@@ -111,6 +111,7 @@ class Namespace < ApplicationRecord
   has_many :jira_connect_subscriptions, class_name: 'JiraConnectSubscription', foreign_key: :namespace_id, inverse_of: :namespace
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
+  validates :organization, presence: true, if: :require_organization?
   validates :name,
     presence: true,
     length: { maximum: 255 }
@@ -186,6 +187,7 @@ class Namespace < ApplicationRecord
   after_save :reload_namespace_details
 
   after_commit :refresh_access_of_projects_invited_groups, on: :update, if: -> { previous_changes.key?('share_with_group_lock') }
+  after_commit :reset_require_organization
 
   after_sync_traversal_ids :schedule_sync_event_worker # custom callback defined in Namespaces::Traversal::Linear
 
@@ -239,7 +241,7 @@ class Namespace < ApplicationRecord
 
   # Make sure that the name is same as strong_memoize name in root_ancestor
   # method
-  attr_writer :root_ancestor, :emails_enabled_memoized
+  attr_writer :root_ancestor, :emails_enabled_memoized, :require_organization
 
   class << self
     def sti_class_for(type_name)
@@ -703,6 +705,16 @@ class Namespace < ApplicationRecord
       :project_setting,
       :project_feature,
       :active_pages_deployments)
+  end
+
+  def require_organization?
+    return true if @require_organization.nil?
+
+    @require_organization
+  end
+
+  def reset_require_organization
+    @require_organization = nil
   end
 
   private

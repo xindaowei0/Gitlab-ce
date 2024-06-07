@@ -90,6 +90,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to validate_presence_of(:path) }
     it { is_expected.to validate_length_of(:path).is_at_most(255) }
     it { is_expected.to validate_presence_of(:owner) }
+    it { is_expected.to validate_presence_of(:organization) }
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
 
     context 'validating the parent of a namespace' do
@@ -122,6 +123,26 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
             expect(namespace).to be_valid
           end
         end
+      end
+    end
+
+    context 'when require_organization is false' do
+      it 'does not require organization' do
+        namespace.organization = nil
+        namespace.require_organization = false
+
+        namespace.valid?
+
+        expect(namespace.errors).to be_empty
+      end
+
+      it 'resets after commit' do
+        namespace.organization = nil
+        namespace.require_organization = false
+
+        namespace.valid?
+
+        expect { namespace.save! }.to change { namespace.require_organization? }.from(false).to(true)
       end
     end
 
