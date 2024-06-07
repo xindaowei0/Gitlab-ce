@@ -7,6 +7,7 @@ module ServicePingHelpers
   # Override metric timeframe from within specs
   # @param metric [Gitlab::Usage::Metric]
   def stub_metric_timeframe(metric)
+    Gitlab::Usage::EventSelectionRule.include(CurrentTimeFrame)
     metric.send(:instrumentation_object).extend(CurrentTimeFrame)
   end
 

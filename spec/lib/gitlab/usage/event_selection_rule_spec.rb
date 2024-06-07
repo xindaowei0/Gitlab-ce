@@ -3,6 +3,22 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Usage::EventSelectionRule, feature_category: :service_ping do
+  describe '.initialize' do
+    it 'sets the attributes' do
+      event_selection_rule = described_class.new(
+        name: 'an_event',
+        time_framed: true,
+        filter: { label: 'a_label' },
+        unique_property_name: :user
+      )
+
+      expect(event_selection_rule.name).to eq('an_event')
+      expect(event_selection_rule.time_framed?).to eq(true)
+      expect(event_selection_rule.filter).to eq({ label: 'a_label' })
+      expect(event_selection_rule.unique_property_name).to eq(:user)
+    end
+  end
+
   describe '#redis_key_for_date' do
     let(:date) { Date.new(2023, 10, 19) }
     let(:filter) { nil }
@@ -131,6 +147,30 @@ RSpec.describe Gitlab::Usage::EventSelectionRule, feature_category: :service_pin
     end
   end
 
+  describe '#total_counter?' do
+    subject do
+      described_class
+        .new(name: 'an_event', time_framed: true, unique_property_name: unique_property_name)
+        .total_counter?
+    end
+
+    context 'when it has unique_property_name' do
+      let(:unique_property_name) { 'user' }
+
+      it 'returns false' do
+        is_expected.to be_falsey
+      end
+    end
+
+    context 'when it has no unique_property_name' do
+      let(:unique_property_name) { nil }
+
+      it 'returns true' do
+        is_expected.to be_truthy
+      end
+    end
+  end
+
   describe 'object equality - #eql' do
     def expect_inequality(actual, other)
       expect(actual.eql?(other)).to be_falsey
@@ -143,12 +183,21 @@ RSpec.describe Gitlab::Usage::EventSelectionRule, feature_category: :service_pin
       expect(actual.hash).to eq(other.hash)
     end
 
-    def make_new(name: 'an_event', time_framed: true, filter: { label: 'a_value' })
-      described_class.new(name: name, time_framed: time_framed, filter: filter)
+    def make_new(name: 'an_event', time_framed: true, filter: { label: 'a_value' }, unique_property_name: :user)
+      described_class.new(
+        name: name,
+        time_framed: time_framed,
+        filter: filter,
+        unique_property_name: unique_property_name
+      )
     end
 
     it 'treats objects identical with identical attributes' do
       expect_equality(make_new, make_new)
+    end
+
+    it 'compared to different class leads to in-equality' do
+      expect_inequality(make_new, 'a string')
     end
 
     it 'different name leads to in-equality' do
@@ -163,6 +212,11 @@ RSpec.describe Gitlab::Usage::EventSelectionRule, feature_category: :service_pin
       expect_inequality(make_new, make_new(filter: {}))
       expect_inequality(make_new, make_new(filter: { label: 'another_value' }))
       expect_inequality(make_new, make_new(filter: { property: 'a_property' }))
+    end
+
+    it 'different unique_property_name leads to in-equality' do
+      expect_inequality(make_new, make_new(unique_property_name: nil))
+      expect_inequality(make_new, make_new(unique_property_name: :namespace))
     end
   end
 end

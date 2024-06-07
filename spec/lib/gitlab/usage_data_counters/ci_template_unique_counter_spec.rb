@@ -24,10 +24,18 @@ RSpec.describe Gitlab::UsageDataCounters::CiTemplateUniqueCounter, feature_categ
       end
 
       it 'tracks template' do
-        expect(Gitlab::UsageDataCounters::HLLRedisCounter)
-          .to receive(:track_event).with(template_name, values: project.id).once
-        expect(Gitlab::UsageDataCounters::HLLRedisCounter)
-          .to receive(:track_event).with('ci_template_included', values: project.id, property_name: :project).once
+        expect(Gitlab::Redis::HLL)
+          .to receive(:add)
+            .with(hash_including(
+              key: a_string_including(template_name),
+              value: project.id
+            ))
+        expect(Gitlab::Redis::HLL)
+          .to receive(:add)
+            .with(hash_including(
+              key: a_string_including('ci_template_included'),
+              value: project.id
+            ))
 
         subject
       end

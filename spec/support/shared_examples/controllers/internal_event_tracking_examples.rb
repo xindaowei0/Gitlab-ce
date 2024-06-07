@@ -14,11 +14,10 @@
 
 RSpec.shared_examples 'internal event tracking' do
   let(:fake_tracker) { instance_spy(Gitlab::Tracking::Destinations::Snowplow) }
-  let(:fake_counter) { class_spy(Gitlab::UsageDataCounters::HLLRedisCounter) }
 
   before do
     allow(Gitlab::Tracking).to receive(:tracker).and_return(fake_tracker)
-    stub_const('Gitlab::UsageDataCounters::HLLRedisCounter', fake_counter)
+    allow(Gitlab::Redis::HLL).to receive(:add)
 
     allow(Gitlab::Tracking::StandardContext).to receive(:new).and_call_original
     allow(Gitlab::Tracking::ServicePingContext).to receive(:new).and_call_original
@@ -67,14 +66,12 @@ RSpec.shared_examples 'internal event tracking' do
       ).at_least(:once)
 
     Gitlab::InternalEvents::EventDefinitions.unique_properties(event).each do |property|
-      expect(fake_counter).to have_received(:track_event)
-        .with(
-          event,
-          a_hash_including(
-            values: send(property)&.id,
-            property_name: property
-          )
-        )
+      expect(Gitlab::Redis::HLL)
+        .to have_received(:add)
+        .with(hash_including(
+          key: a_string_including(event),
+          value: send(property)&.id
+        ))
     end
   end
 end
