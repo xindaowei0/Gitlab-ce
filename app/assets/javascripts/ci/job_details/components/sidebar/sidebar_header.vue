@@ -171,7 +171,7 @@ export default {
       <gl-button
         :aria-label="$options.i18n.toggleSidebar"
         category="secondary"
-        class="lg:gl-hidden"
+        class="gl-lg-display-none"
         icon="chevron-double-lg-right"
         @click="toggleSidebar"
       />

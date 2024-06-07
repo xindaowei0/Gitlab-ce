@@ -7151,7 +7151,7 @@ msgstr ""
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
 msgstr ""
 
-msgid "Assigned issues"
+msgid "Assigned Issues"
 msgstr ""
 
 msgid "Assigned merge requests"
@@ -9056,12 +9056,6 @@ msgstr ""
 msgid "BranchRules|Allow force push"
 msgstr ""
 
-msgid "BranchRules|Allowed force push disabled"
-msgstr ""
-
-msgid "BranchRules|Allowed force push enabled"
-msgstr ""
-
 msgid "BranchRules|Allowed to force push"
 msgstr ""
 
@@ -9204,12 +9198,6 @@ msgid "BranchRules|Require approval from code owners."
 msgstr ""
 
 msgid "BranchRules|Require code owner approval"
-msgstr ""
-
-msgid "BranchRules|Require code owner approval disabled"
-msgstr ""
-
-msgid "BranchRules|Require code owner approval enabled"
 msgstr ""
 
 msgid "BranchRules|Requires CODEOWNERS approval"
@@ -9669,9 +9657,6 @@ msgid "BulkImport|Import with projects"
 msgstr ""
 
 msgid "BulkImport|Import without projects"
-msgstr ""
-
-msgid "BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature."
 msgstr ""
 
 msgid "BulkImport|Importing the group failed."
@@ -12676,6 +12661,21 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
+msgid "CodeSuggestionsSM|Code Suggestions free access has ended"
+msgstr ""
+
+msgid "CodeSuggestionsSM|Contact Sales"
+msgstr ""
+
+msgid "CodeSuggestionsSM|Manage user access for Code Suggestions on the %{subscription_details_link_start}subscription details page%{subscription_details_link_end}."
+msgstr ""
+
+msgid "CodeSuggestionsSM|Manage user access for Code Suggestions on the %{usage_quotas_link_start}usage quotas%{usage_quotas_link_end} page."
+msgstr ""
+
+msgid "CodeSuggestionsSM|Purchase the Duo Pro add-on to use Code Suggestions."
+msgstr ""
+
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
@@ -14090,12 +14090,6 @@ msgstr ""
 msgid "ContainerRegistry|Container Registry"
 msgstr ""
 
-msgid "ContainerRegistry|Container protection rule deleted."
-msgstr ""
-
-msgid "ContainerRegistry|Container protection rule updated."
-msgstr ""
-
 msgid "ContainerRegistry|Copy build command"
 msgstr ""
 
@@ -14220,6 +14214,9 @@ msgid "ContainerRegistry|Please try different search criteria"
 msgstr ""
 
 msgid "ContainerRegistry|Protected containers"
+msgstr ""
+
+msgid "ContainerRegistry|Protection rule deleted."
 msgstr ""
 
 msgid "ContainerRegistry|Published %{timeInfo}"
@@ -17546,9 +17543,6 @@ msgstr ""
 msgid "Dependencies|There was an error fetching the components for this group. Please try again later."
 msgstr ""
 
-msgid "Dependencies|There was an error fetching the package managers for this group. Please try again later."
-msgstr ""
-
 msgid "Dependencies|There was an error fetching the projects for this group. Please try again later."
 msgstr ""
 
@@ -19454,6 +19448,12 @@ msgstr ""
 msgid "Edit Identity"
 msgstr ""
 
+msgid "Edit Label"
+msgstr ""
+
+msgid "Edit Milestone"
+msgstr ""
+
 msgid "Edit Password"
 msgstr ""
 
@@ -19535,16 +19535,10 @@ msgstr ""
 msgid "Edit inline"
 msgstr ""
 
-msgid "Edit label"
-msgstr ""
-
 msgid "Edit link"
 msgstr ""
 
 msgid "Edit merge request"
-msgstr ""
-
-msgid "Edit milestone"
 msgstr ""
 
 msgid "Edit page"
@@ -33300,9 +33294,6 @@ msgstr ""
 msgid "MlModelRegistry|Failed to load model with error: %{message}"
 msgstr ""
 
-msgid "MlModelRegistry|File \"%{name}\" is %{size}. It is larger than max allowed size of %{maxAllowedFileSize}"
-msgstr ""
-
 msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
@@ -33427,9 +33418,6 @@ msgid "MlModelRegistry|· %d version"
 msgid_plural "MlModelRegistry|· %d versions"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Mlmodelregistry|Provide the max allowed file size"
-msgstr ""
 
 msgid "Mock an external CI integration."
 msgstr ""
@@ -37324,9 +37312,6 @@ msgid "PackageRegistry|npm"
 msgstr ""
 
 msgid "PackageRegistry|published by %{author}"
-msgstr ""
-
-msgid "Packager"
 msgstr ""
 
 msgid "Packages"
@@ -45907,6 +45892,12 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{labelStart}File path:%{labelEnd} %{filePath}"
 msgstr ""
 
+msgid "ScanExecutionPolicy|%{overrideSelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
+msgstr ""
+
+msgid "ScanExecutionPolicy|%{overrideSelector}the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{period} %{days} around %{time} %{timezoneLabel} %{timezone}"
 msgstr ""
 
@@ -45914,12 +45905,6 @@ msgid "ScanExecutionPolicy|%{rules} actions for %{scopes} %{branches} %{agents} 
 msgstr ""
 
 msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{branchExceptions} %{agents} %{namespaces}"
-msgstr ""
-
-msgid "ScanExecutionPolicy|%{strategySelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
-msgstr ""
-
-msgid "ScanExecutionPolicy|%{strategySelector}the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|A runner will be selected automatically from those available."
@@ -47252,9 +47237,6 @@ msgid "SecurityOrchestration|Empty policy name"
 msgstr ""
 
 msgid "SecurityOrchestration|Enabled"
-msgstr ""
-
-msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this group."
 msgstr ""
 
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
@@ -53215,9 +53197,6 @@ msgstr ""
 msgid "There was a problem fetching the latest pipeline status."
 msgstr ""
 
-msgid "There was a problem fetching the pipeline mini graph."
-msgstr ""
-
 msgid "There was a problem fetching the pipeline stage."
 msgstr ""
 
@@ -57021,55 +57000,10 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
-msgid "UserMapping|Kept as placeholder"
-msgstr ""
-
-msgid "UserMapping|Pending approval"
-msgstr ""
-
-msgid "UserMapping|Placeholder user"
-msgstr ""
-
-msgid "UserMapping|Placeholder user was made permanent."
-msgstr ""
-
 msgid "UserMapping|Placeholders"
 msgstr ""
 
-msgid "UserMapping|Reassign placeholder to"
-msgstr ""
-
 msgid "UserMapping|Reassigned"
-msgstr ""
-
-msgid "UserMapping|Reassigned to"
-msgstr ""
-
-msgid "UserMapping|Reassigning"
-msgstr ""
-
-msgid "UserMapping|Reassignment failed."
-msgstr ""
-
-msgid "UserMapping|Reassignment has not started."
-msgstr ""
-
-msgid "UserMapping|Reassignment in progress."
-msgstr ""
-
-msgid "UserMapping|Reassignment status"
-msgstr ""
-
-msgid "UserMapping|Reassignment succeeded."
-msgstr ""
-
-msgid "UserMapping|Reassignment waiting on user approval."
-msgstr ""
-
-msgid "UserMapping|Reassignment was rejected by user."
-msgstr ""
-
-msgid "UserMapping|Rejected"
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -60855,15 +60789,6 @@ msgstr ""
 msgid "Your CI runner usage CSV export containing the top %{exported_objects} has been added to this email as an attachment."
 msgstr ""
 
-msgid "Your CI runner usage CSV export containing the top %{exported_objects} in the \"%{full_path}\" group has been added to this email as an attachment."
-msgstr ""
-
-msgid "Your CI runner usage CSV export for the \"%{full_path}\" project has been added to this email as an attachment."
-msgstr ""
-
-msgid "Your CI runner usage CSV export of the top %{exported_objects} has been added to this email as an attachment."
-msgstr ""
-
 msgid "Your CI/CD configuration syntax is invalid. Select the Validate tab for more details."
 msgstr ""
 
@@ -60874,6 +60799,9 @@ msgid "Your CSV export of %{count} from project %{project_link} has been added t
 msgstr ""
 
 msgid "Your CSV export of %{exported_objects} from project %{project_name} (%{project_url}) has been added to this email as an attachment."
+msgstr ""
+
+msgid "Your CSV export of the top %{exported_objects} has been added to this email as an attachment."
 msgstr ""
 
 msgid "Your CSV export request has succeeded. The result will be emailed to %{email}."

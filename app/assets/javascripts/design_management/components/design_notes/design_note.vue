@@ -141,7 +141,7 @@ export default {
             this.isEditing = true;
           },
           extraAttrs: {
-            class: 'sm:!gl-hidden',
+            class: 'gl-sm-display-none!',
           },
         },
         {
@@ -321,7 +321,7 @@ export default {
         <gl-button
           v-if="isEditingAndHasPermissions"
           v-gl-tooltip
-          class="gl-hidden sm:!gl-flex"
+          class="gl-display-none gl-sm-display-inline-flex!"
           :aria-label="$options.i18n.editCommentLabel"
           :title="$options.i18n.editCommentLabel"
           category="tertiary"
