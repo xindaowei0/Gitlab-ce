@@ -3,7 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe 'User uploads avatar to profile', feature_category: :user_profile do
-  let!(:user) { create(:user) }
+  let_it_be(:email) { 'unverified@gitlab.com' }
+  let_it_be(:name) { 'test_username' }
+  let!(:user) { create(:user, email: email, name: name, public_email: email, commit_email: email) }
   let(:avatar_file_path) { Rails.root.join('spec', 'fixtures', 'dk.png') }
 
   shared_examples 'upload avatar' do

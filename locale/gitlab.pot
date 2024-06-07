@@ -40083,10 +40083,16 @@ msgstr ""
 msgid "Profiles|Edit Profile"
 msgstr ""
 
+msgid "Profiles|Email"
+msgstr ""
+
 msgid "Profiles|Email address"
 msgstr ""
 
 msgid "Profiles|Email addresses"
+msgstr ""
+
+msgid "Profiles|Email cannot be empty"
 msgstr ""
 
 msgid "Profiles|Ensure you have two-factor authentication recovery codes stored in a safe place."
@@ -40171,6 +40177,9 @@ msgid "Profiles|Main settings"
 msgstr ""
 
 msgid "Profiles|Manage two-factor authentication"
+msgstr ""
+
+msgid "Profiles|Name cannot be empty"
 msgstr ""
 
 msgid "Profiles|No \"&lt;\" or \"&gt;\" characters, please."

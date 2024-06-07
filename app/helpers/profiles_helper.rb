@@ -83,8 +83,65 @@ module ProfilesHelper
       user_path: user_path(current_user),
       timezones: timezone_data_with_unique_identifiers.to_json,
       user_timezone: user.timezone,
+      main_settings: user_profile_main_settings(user).to_json,
+      **main_settings_helper_data(user),
       **user_status_properties(user)
     }
+  end
+
+  def user_profile_main_settings(user)
+    {
+      name: user.name,
+      id: user.id,
+      pronouns: user.pronouns,
+      pronunciation: user.pronunciation,
+      email: user.email,
+      validation_password: :validation_password
+    }
+  end
+
+  def main_settings_helper_data(user)
+    {
+      username_readonly: username_readonly?(user).to_s,
+      email_readonly: email_readonly?(user).to_s,
+      password_automatically_set: user.password_automatically_set?.to_s,
+      ldap_user: user.ldap_user?.to_s,
+      email_help_text: email_help_text(user),
+      username_help_text: name_help_text(user)
+    }
+  end
+
+  def username_readonly?(user)
+    user.read_only_attribute?(:name)
+  end
+
+  def name_help_text(user)
+    if username_readonly?(user)
+      s_("Profiles|Your name was automatically set based on your %{provider_label} account, so people you know can recognize you.") % { provider_label: attribute_provider_label(:name) }
+    else
+      s_("Profiles|Enter your name, so people you know can recognize you.") + safe_format(s_("Profiles|No \"&lt;\" or \"&gt;\" characters, please."))
+    end
+  end
+
+  # This method is only used for EE::ProjectHelper#email_change_disabled? to override.
+  # Because we are renderding the page with Vue, so that we need the necessary metadata to distinguish between instances.
+  # We don't want to expose too many variables to the frontend, only exposing the necessary ones.
+  def email_change_disabled?(_user)
+    false
+  end
+
+  def email_readonly?(user)
+    email_change_disabled?(user) || user.read_only_attribute?(:email)
+  end
+
+  def email_help_text(user)
+    if email_change_disabled?(user)
+      safe_format(s_("Your account uses dedicated credentials for the \"%{group_name}\" group and can only be updated through SSO."), group_name: user.managing_group.name)
+    elsif user.read_only_attribute?(:email)
+      safe_format(s_("Profiles|Your email address was automatically set based on your %{provider_label} account"), provider_label: attribute_provider_label(:email))
+    else
+      user_email_help_text(user)
+    end
   end
 end
 

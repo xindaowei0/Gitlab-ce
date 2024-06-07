@@ -3,6 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe ProfilesHelper do
+  include SafeFormatHelper
+  include UsersHelper
+
   describe '#commit_email_select_options' do
     it 'returns an array with private commit email along with all the verified emails' do
       user = create(:user)
@@ -159,7 +162,175 @@ RSpec.describe ProfilesHelper do
       expect(data[:default_emoji]).to eq(UserStatus::DEFAULT_EMOJI)
       expect(data[:timezones]).to eq(helper.timezone_data_with_unique_identifiers.to_json)
       expect(data[:user_timezone]).to eq(timezone)
+      expect(data[:main_settings]).to eq(helper.user_profile_main_settings(user).to_json)
     end
+  end
+
+  describe '#main_settings_helper_data' do
+    let(:user) { build_stubbed(:user) }
+
+    before do
+      allow(helper).to receive(:current_user).and_return(user)
+    end
+
+    it 'returns main settings helper data' do
+      data = helper.main_settings_helper_data(user)
+
+      expect(data[:username_readonly]).to eq(helper.username_readonly?(user).to_s)
+      expect(data[:email_readonly]).to eq(helper.email_readonly?(user).to_s)
+      expect(data[:username_help_text]).to be_a(String)
+      expect(data[:email_help_text]).to be_a(String)
+      expect(data[:password_automatically_set]).to eq(user.password_automatically_set?.to_s)
+    end
+  end
+
+  describe '#user_profile_main_settings' do
+    let(:user) { build_stubbed(:user) }
+
+    before do
+      allow(helper).to receive(:current_user).and_return(user)
+    end
+
+    it 'returns user metadata for editing' do
+      settings = helper.user_profile_main_settings(user)
+
+      expect(settings).to include(
+        name: user.name,
+        id: user.id,
+        pronouns: user.pronouns,
+        pronunciation: user.pronunciation,
+        validation_password: :validation_password
+      )
+    end
+  end
+
+  describe '#name_help_text' do
+    context 'when not on ee', unless: Gitlab.ee? do
+      it 'returns content with name readonly' do
+        user = create_omniauth_user
+        allow(helper).to receive(:current_user).and_return(user)
+
+        expect(helper.name_help_text(user)).to eq(
+          s_("Profiles|Your name was automatically set based on your %{provider_label} account, so people you know can recognize you.") % { provider_label: example_omniauth_provider_label }
+        )
+      end
+
+      it 'returns content with name editable' do
+        user = create_omniauth_user(false)
+
+        allow(helper).to receive(:current_user).and_return(user)
+        expect(helper.name_help_text(user)).to eq(
+          s_("Profiles|Enter your name, so people you know can recognize you.") + safe_format(s_("Profiles|No \"&lt;\" or \"&gt;\" characters, please."))
+        )
+      end
+
+      it 'returns content with name disabled when current user cannot edit the user\'s name' do
+        user = create_omniauth_user(false)
+
+        allow(helper).to receive(:current_user).and_return(user)
+        allow(helper).to_receive(:can?).with(user, :update_name, user).and_return(false)
+        expect(helper.name_help_text(user)).to eq(
+          s_("Profiles|The ability to update your name has been disabled by your administrator.")
+        )
+      end
+    end
+
+    context 'when on ee', if: Gitlab.ee? do
+      it 'returns content with name readonly' do
+        user = create_omniauth_user
+        allow(helper).to receive(:current_user).and_return(user)
+
+        expect(helper.name_help_text(user)).to eq(
+          s_("Profiles|Your name was automatically set based on your %{provider_label} account, so people you know can recognize you.") % { provider_label: example_omniauth_provider_label }
+        )
+      end
+
+      it 'returns content with name editable' do
+        user = create_omniauth_user(false)
+
+        allow(helper).to receive(:current_user).and_return(user)
+        allow(helper).to receive(:can?).with(user, :update_name, user).and_return(true)
+        expect(helper.name_help_text(user)).to eq(
+          s_("Profiles|Enter your name, so people you know can recognize you.") + safe_format(s_("Profiles|No \"&lt;\" or \"&gt;\" characters, please."))
+        )
+      end
+
+      it 'returns content with name disabled when current user cannot edit the user\'s name' do
+        user = create_omniauth_user(false)
+
+        allow(helper).to receive(:current_user).and_return(user)
+        allow(helper).to receive(:can?).with(user, :update_name, user).and_return(false)
+        expect(helper.name_help_text(user)).to eq(
+          s_("Profiles|The ability to update your name has been disabled by your administrator.")
+        )
+      end
+    end
+  end
+
+  describe '#email_help_text' do
+    context 'when not on ee', unless: Gitlab.ee? do
+      it 'returns synced email prompt for user' do
+        user = create_omniauth_user(true)
+        allow(helper).to receive(:current_user).and_return(user)
+
+        expect(helper.email_help_text(user)).to eq(
+          s_("Profiles|Your email was automatically set based on your %{provider_label} account.") % { provider_label: example_omniauth_provider_label }
+        )
+      end
+
+      it 'returns editable email prompt for user' do
+        user = create_omniauth_user(false)
+        allow(helper).to receive(:current_user).and_return(user)
+
+        expect(helper.email_help_text(user)).to eq(
+          helper.user_email_help_text(user)
+        )
+      end
+    end
+
+    context 'when on ee', if: Gitlab.ee? do
+      it 'returns prompt for user managed by group' do
+        user = create_omniauth_user
+        group = build_stubbed(:group)
+        allow(helper).to receive(:current_user).and_return(user)
+        allow(user).to receive(:group_managed_account?).and_return(true)
+        allow(user).to receive(:managing_group).and_return(group)
+
+        expect(helper.email_help_text(user)).to eq(
+          safe_format(s_("Your account uses dedicated credentials for the \"%{group_name}\" group and can only be updated through SSO."), group_name: group.name)
+        )
+      end
+
+      it 'returns synced email prompt for user' do
+        user = create_omniauth_user
+        allow(helper).to receive(:current_user).and_return(user)
+        allow(user).to receive(:group_managed_account?).and_return(false)
+
+        expect(helper.email_help_text(user)).to eq(
+          s_("Profiles|Your email address was automatically set based on your %{provider_label} account") % { provider_label: example_omniauth_provider_label }
+        )
+      end
+
+      it 'returns editable email prompt for user' do
+        user = create_omniauth_user(false)
+        allow(helper).to receive(:current_user).and_return(user)
+        allow(user).to receive(:group_managed_account?).and_return(false)
+
+        expect(helper.email_help_text(user)).to eq(
+          user_email_help_text(user)
+        )
+      end
+    end
+  end
+
+  def create_omniauth_user(synced = true)
+    stub_omniauth_setting(sync_profile_from_provider: [example_omniauth_provider])
+    stub_omniauth_setting(sync_profile_attributes: true)
+    stub_auth0_omniauth_provider
+    user = create(:omniauth_user, provider: example_omniauth_provider)
+    user.create_user_synced_attributes_metadata(provider: example_omniauth_provider, name_synced: synced, email_synced: synced, location_synced: synced)
+
+    user
   end
 
   def stub_auth0_omniauth_provider

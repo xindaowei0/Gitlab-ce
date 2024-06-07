@@ -10,7 +10,6 @@ import { initTimezoneDropdown } from './init_timezone_dropdown';
 
 initSetStatusForm();
 // It will do nothing for now when the feature flag is turned off
-initProfileEdit();
 
 new Profile(); // eslint-disable-line no-new
 new LengthValidator(); // eslint-disable-line no-new
@@ -18,6 +17,7 @@ new LengthValidator(); // eslint-disable-line no-new
 initSearchSettings();
 initPasswordPrompt();
 initTimezoneDropdown();
+initProfileEdit();
 
 const userNameInput = document.getElementById('user_name');
 if (userNameInput) {

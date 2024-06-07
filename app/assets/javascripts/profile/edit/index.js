@@ -1,5 +1,5 @@
 import Vue from 'vue';
-import { parseBoolean } from '~/lib/utils/common_utils';
+import { parseBoolean, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import ProfileEditApp from './components/profile_edit_app.vue';
 
 export const initProfileEdit = () => {
@@ -17,6 +17,13 @@ export const initProfileEdit = () => {
     currentClearStatusAfter,
     timezones,
     userTimezone,
+    mainSettings,
+    emailReadonly,
+    emailHelpText,
+    usernameHelpText,
+    usernameReadonly,
+    passwordAutomaticallySet,
+    ldapUser,
     ...provides
   } = mountEl.dataset;
 
@@ -35,6 +42,13 @@ export const initProfileEdit = () => {
       gravatarLink: JSON.parse(provides.gravatarLink),
       timezones: JSON.parse(timezones),
       userTimezone,
+      mainSettings: convertObjectPropsToCamelCase(JSON.parse(mainSettings)),
+      emailReadonly: parseBoolean(emailReadonly),
+      usernameReadonly: parseBoolean(usernameReadonly),
+      passwordAutomaticallySet: parseBoolean(passwordAutomaticallySet),
+      ldapUser: parseBoolean(ldapUser),
+      emailHelpText,
+      usernameHelpText,
     },
     render(createElement) {
       return createElement(ProfileEditApp, {

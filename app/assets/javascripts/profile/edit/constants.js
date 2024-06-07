@@ -34,6 +34,12 @@ export const timezoneI18n = {
   setTimezoneDescription: s__('Profiles|Set your local time zone.'),
 };
 
+export const mainSettingsI18n = {
+  mainSettingsTitle: s__('Profiles|Main settings'),
+  mainSettingsDescription: s__('Profiles|This information will appear on your profile.'),
+  mainSettingsLdapDescription: s__('Profiles|Some options are unavailable for LDAP accounts'),
+};
+
 export const i18n = {
   updateProfileSettings: s__('Profiles|Update profile settings'),
   cancel: __('Cancel'),
