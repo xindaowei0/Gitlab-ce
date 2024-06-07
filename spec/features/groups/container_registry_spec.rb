@@ -17,7 +17,6 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     group.add_owner(user)
     sign_in(user)
     stub_container_registry_config(enabled: true)
-    stub_container_registry_tags(repository: :any, tags: [])
     stub_container_registry_info
     allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
   end
@@ -54,6 +53,7 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
   context 'when there are image repositories' do
     before do
       stub_container_registry_tags(repository: %r{my/image}, tags: %w[latest], with_manifest: true)
+      stub_container_registry_tags(repository: :any, tags: [])
       project.container_repositories << container_repository
     end
 
@@ -65,7 +65,11 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     end
 
     it 'navigates to repo details' do
-      visit_container_registry_details('my/image')
+      visit_container_registry
+
+      stub_container_registry_tags(repository: %r{my/image}, tags: %w[latest], with_manifest: true)
+
+      click_link 'my/image'
 
       expect(page).to have_content 'latest'
     end
@@ -82,6 +86,8 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
 
     describe 'image repo details' do
       before do
+        stub_container_registry_tags(repository: %r{my/image}, tags: %w[latest], with_manifest: true)
+        stub_container_registry_tags(repository: :any, tags: %w[latest])
         visit_container_registry_details 'my/image'
       end
 

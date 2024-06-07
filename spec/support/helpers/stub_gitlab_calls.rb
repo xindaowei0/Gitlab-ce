@@ -64,9 +64,11 @@ module StubGitlabCalls
   def stub_container_registry_tags(repository: :any, tags: [], with_manifest: false)
     repository = any_args if repository == :any
 
-    allow_any_instance_of(ContainerRegistry::Client)
-      .to receive(:repository_tags).with(repository)
-      .and_return({ 'tags' => tags })
+    allow_next_instance_of(ContainerRegistry::Client) do |client|
+      allow(client).to receive(:repository_tags)
+        .with(repository)
+        .and_return({ 'tags' => tags })
+    end
 
     if with_manifest
       tags.each do |tag|

@@ -23,7 +23,6 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     project.add_developer(user)
     stub_container_registry_config(enabled: true)
     stub_container_registry_info
-    stub_container_registry_tags(repository: :any, tags: [])
     allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
   end
 
@@ -72,6 +71,7 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
   context 'when there are image repositories' do
     before do
       stub_container_registry_tags(repository: %r{my/image}, tags: %w[latest], with_manifest: true)
+      stub_container_registry_tags(repository: :any, tags: [])
       project.container_repositories << container_repository
     end
 
@@ -94,7 +94,11 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     end
 
     it 'navigates to repo details' do
-      visit_container_registry_details('my/image')
+      visit_container_registry
+
+      stub_container_registry_tags(repository: %r{my/image}, tags: %w[latest], with_manifest: true)
+
+      click_link 'my/image'
 
       expect(page).to have_content 'latest'
     end
@@ -102,6 +106,7 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     describe 'image repo details' do
       before do
         stub_container_registry_tags(repository: %r{my/image}, tags: ('1'..'20').to_a, with_manifest: true)
+        stub_container_registry_tags(repository: :any, tags: ('1'..'20').to_a)
         visit_container_registry_details 'my/image'
       end
 
@@ -144,6 +149,7 @@ RSpec.describe 'Container Registry', :js, feature_category: :container_registry 
     describe 'with a tag missing digest' do
       before do
         stub_container_registry_tags(repository: %r{my/image}, tags: %w[latest stable])
+        stub_container_registry_tags(repository: :any, tags: %w[latest stable])
         stub_next_container_registry_tags_call(:digest, nil)
         visit_container_registry_details 'my/image'
       end
