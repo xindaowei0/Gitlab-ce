@@ -278,3 +278,14 @@ While troubleshooting CI/CD job token authentication issues, be aware that:
   - To remove project access.
 - The CI job token becomes invalid if the job is no longer running, has been erased,
   or if the project is in the process of being deleted.
+
+### Allow push to the project's repository using job token
+
+WARNING:
+Enabling pushing via job token poses a performance risk. It's crucial to thoroughly test and implement validation measures to prevent infinite loops.
+
+By default, pushing to the repository using a job token is disabled.
+
+You can enable and disable the setting with the [GraphQL](../../api/graphql/reference/index.md#mutationprojectcicdsettingsupdate) (`pushRepositoryForJobTokenAllowed`) and [REST](../../api/projects.md#edit-project) API (`ci_push_repository_for_job_token_allowed`).
+
+You are only permitted to push to the repository of the project where the job is running.
