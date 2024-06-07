@@ -9,7 +9,7 @@ module QA
         def self.included(base)
           super
 
-          base.view 'app/views/shared/wikis/_sidebar.html.haml' do
+          base.view 'app/assets/javascripts/pages/shared/wikis/components/wiki_sidebar_entries.vue' do
             element 'view-all-pages-button'
           end
 
