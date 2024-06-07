@@ -23,24 +23,22 @@ module Gitlab
       def track_event(
         event_name, category: nil, send_snowplow_event: true,
         additional_properties: DEFAULT_ADDITIONAL_PROPERTIES, **kwargs)
-
-        unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
-          raise UnknownEventError, "Unknown event: #{event_name}"
-        end
+        raise UnknownEventError, "Unknown event: #{event_name}" unless EventDefinitions.known_event?(event_name)
 
         validate_properties!(additional_properties, kwargs)
 
         project = kwargs[:project]
         kwargs[:namespace] ||= project.namespace if project
 
-        update_redis_values(event_name, additional_properties)
+        increase_total_counter(event_name)
+        increase_weekly_total_counter(event_name)
         update_unique_counters(event_name, kwargs)
 
         trigger_snowplow_event(event_name, category, additional_properties, kwargs) if send_snowplow_event
         send_application_instrumentation_event(event_name, additional_properties, kwargs) if send_snowplow_event
 
         if Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
-          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
+          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs[:user])
         end
       rescue StandardError => e
         extra = {}
@@ -89,21 +87,16 @@ module Gitlab
         end
       end
 
-      def update_redis_values(event_name, additional_properties)
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
+      def increase_total_counter(event_name)
+        redis_counter_key = Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(event_name)
 
-        return unless event_definition
+        increment(redis_counter_key)
+      end
 
-        event_definition.event_selection_rules.each do |event_selection_rule|
-          matches_filter = event_selection_rule.filter.all? do |property_name, value|
-            additional_properties[property_name] == value
-          end
+      def increase_weekly_total_counter(event_name)
+        redis_counter_key = Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric.redis_key(event_name, Date.today)
 
-          next unless matches_filter
-
-          expiry = event_selection_rule.time_framed? ? 6.weeks : nil
-          increment(event_selection_rule.redis_key_for_date, expiry: expiry)
-        end
+        increment(redis_counter_key, expiry: 6.weeks)
       end
 
       def update_unique_counters(event_name, kwargs)
@@ -167,9 +160,8 @@ module Gitlab
         gitlab_sdk_client.track(event_name, tracked_attributes)
       end
 
-      def create_early_access_program_event(event_name, category, event_label, kwargs)
-        user, namespace = kwargs.values_at(:user, :namespace)
-        return if user.nil? || !namespace&.namespace_settings&.early_access_program_participant?
+      def create_early_access_program_event(event_name, category, event_label, user)
+        return if user.nil? || !user.user_preference.early_access_event_tracking?
 
         ::EarlyAccessProgram::TrackingEvent.create(
           user: user, event_name: event_name.to_s, event_label: event_label, category: category

@@ -143,13 +143,6 @@ module Ci
     scope :eager_load_job_artifacts, -> { includes(:job_artifacts) }
     scope :eager_load_tags, -> { includes(:tags) }
     scope :eager_load_for_archiving_trace, -> { preload(:project, :pending_state) }
-    scope :eager_load_for_api, -> do
-      preload(
-        :job_artifacts_archive, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
-        pipeline: :project,
-        user: [:user_preference, :user_detail, :followees]
-      )
-    end
 
     scope :eager_load_everything, -> do
       includes(
@@ -194,11 +187,9 @@ module Ci
     scope :with_coverage, -> { where.not(coverage: nil) }
     scope :without_coverage, -> { where(coverage: nil) }
     scope :with_coverage_regex, -> { where.not(coverage_regex: nil) }
-    scope :id_before, ->(id) { where(arel_table[:id].lt(id)) }
-    scope :id_after, ->(id) { where(arel_table[:id].gt(id)) }
 
-    scope :in_merge_request, ->(merge_request_id) do
-      joins(:pipeline).where(Ci::Pipeline.arel_table[:merge_request_id].eq(merge_request_id))
+    scope :in_merge_request, ->(merge_request) do
+      joins(:pipeline).where(Ci::Pipeline.arel_table[:merge_request_id].eq(merge_request))
     end
 
     acts_as_taggable
@@ -385,8 +376,8 @@ module Ci
       end
     end
 
-    def self.ids_in_merge_request(merge_request_id)
-      in_merge_request(merge_request_id).pluck(:id)
+    def self.ids_in_merge_request(merge_request_ids)
+      in_merge_request(merge_request_ids).pluck(:id)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend

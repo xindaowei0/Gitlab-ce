@@ -14,7 +14,6 @@ import { humanizeClusterErrors } from '../../../helpers/k8s_integration_helper';
 import k8sPodsQuery from '../../queries/k8s_pods.query.graphql';
 import k8sServicesQuery from '../../queries/k8s_services.query.graphql';
 import { k8sResourceType } from './constants';
-import { k8sLogs } from './k8s_logs';
 
 const watchServices = ({ configuration, namespace, client }) => {
   const query = k8sServicesQuery;
@@ -60,7 +59,8 @@ export const kubernetesMutations = {
 export const kubernetesQueries = {
   k8sPods(_, { configuration, namespace }, { client }) {
     const query = k8sPodsQuery;
-    return getK8sPods({ client, query, configuration, namespace });
+    const enableWatch = gon.features?.k8sWatchApi;
+    return getK8sPods({ client, query, configuration, namespace, enableWatch });
   },
   k8sServices(_, { configuration, namespace }, { client }) {
     const coreV1Api = new CoreV1Api(new Configuration(configuration));
@@ -72,7 +72,9 @@ export const kubernetesQueries = {
       .then((res) => {
         const items = res?.items || [];
 
-        watchServices({ configuration, namespace, client });
+        if (gon.features?.k8sWatchApi) {
+          watchServices({ configuration, namespace, client });
+        }
 
         return items.map(mapWorkloadItem);
       })
@@ -100,5 +102,4 @@ export const kubernetesQueries = {
         }
       });
   },
-  k8sLogs,
 };

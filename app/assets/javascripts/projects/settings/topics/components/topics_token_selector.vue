@@ -60,7 +60,9 @@ export default {
       return this.selectedTokens.length ? '' : this.$options.i18n.placeholder;
     },
     topicsHelpUrl() {
-      return helpPagePath('user/project/project_topics');
+      return helpPagePath('administration/index', {
+        anchor: 'administering-topics',
+      });
     },
   },
   methods: {

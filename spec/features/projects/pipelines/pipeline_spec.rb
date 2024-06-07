@@ -298,9 +298,8 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
 
         it 'includes the failure reason' do
           page.within('#ci-badge-test') do
-            # TODO Find way to locate this link with title
-            build_link = find_by_testid('ci-job-item').find('a')
-            expect(build_link['title']).to eq('failed - (unknown failure)')
+            build_link = page.find('.js-pipeline-graph-job-link')
+            expect(build_link['title']).to eq('Failed - (unknown failure)')
           end
         end
       end
@@ -817,7 +816,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'does link to job' do
-        expect(page).to have_selector('[data-testid="ci-job-item"]')
+        expect(page).to have_selector('.js-pipeline-graph-job-link')
       end
     end
   end

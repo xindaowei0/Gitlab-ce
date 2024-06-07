@@ -6,7 +6,6 @@ module WikiActions
   include SendsBlob
   include Gitlab::Utils::StrongMemoize
   include ProductAnalyticsTracking
-  include SafeFormatHelper
   extend ActiveSupport::Concern
 
   RESCUE_GIT_TIMEOUTS_IN = %w[show raw edit history diff pages templates].freeze
@@ -60,7 +59,7 @@ module WikiActions
     end
 
     rescue_from Gitlab::Git::Repository::NoRepository do
-      @error = s_('Wiki|Could not access the Wiki Repository at this time.')
+      @error = _('Could not access the Wiki Repository at this time.')
 
       render 'shared/wikis/empty'
     end
@@ -100,7 +99,6 @@ module WikiActions
   end
 
   def templates
-    @wiki_entries_count = templates_list.total_count
     @wiki_entries = WikiDirectory.group_pages(templates_list, templates: true)
 
     render 'shared/wikis/templates'
@@ -123,64 +121,21 @@ module WikiActions
       # Assign vars expected by MarkupHelper
       @ref = params[:version_id]
       @path = page.path
-      @templates = templates_list
 
       render 'shared/wikis/show'
     elsif file_blob
       # This is needed by [GitLab JH](https://gitlab.com/gitlab-jh/gitlab/-/issues/247)
       send_wiki_file_blob(wiki, file_blob)
-    else
-      handle_redirection
-    end
-  end
-
-  def handle_redirection
-    redir = find_redirection(params[:id]) unless params[:redirect_limit_reached] || params[:no_redirect]
-    if redir.is_a?(Hash) && redir[:error]
-      redirect_to(
-        "#{wiki_page_path(wiki, params[:id])}?redirect_limit_reached=true",
-        status: :found,
-        notice: safe_format(s_('Wiki|The page at %{code_start}%{redirected_from}%{code_end} redirected too many times. You are now editing the page at %{code_start}%{redirected_from}%{code_end}.'),
-          tag_pair(helpers.content_tag(:code), :code_start, :code_end),
-          redirected_from: params[:id]
-        )
-      )
-    elsif redir
-      redirected_from = params[:redirected_from] || params[:id]
-      redirect_to(
-        "#{wiki_page_path(wiki, redir)}?redirected_from=#{redirected_from}",
-        status: :found,
-        notice: safe_format(s_('Wiki|The page at %{code_start}%{redirected_from}%{code_end} has been moved to %{code_start}%{redirected_to}%{code_end}.'),
-          tag_pair(helpers.content_tag(:code), :code_start, :code_end),
-          redirected_from: redirected_from,
-          redirected_to: redir
-        )
-      )
     elsif show_create_form?
-      handle_create_form
+      title = params[:id]
+
+      @page = build_page(title: title)
+      @templates = templates_list
+
+      render 'shared/wikis/edit'
     else
       render 'shared/wikis/empty'
     end
-  end
-
-  def handle_create_form
-    title = params[:id]
-    if params[:redirected_from] # override the notice if redirected
-      redirected_link = helpers.link_to('', "#{wiki_page_path(wiki, params[:redirected_from])}?no_redirect=true")
-      flash[:notice] = safe_format(s_('Wiki|The page at %{code_start}%{redirected_from}%{code_end} tried to redirect to %{code_start}%{redirected_to}%{code_end}, but it does not exist. You are now editing the page at %{code_start}%{redirected_to}%{code_end}. %{link_start}Edit page at %{code_start}%{redirected_from}%{code_end} instead.%{link_end}'),
-        tag_pair(helpers.content_tag(:code), :code_start, :code_end),
-        tag_pair(redirected_link, :link_start, :link_end),
-        redirected_from: params[:redirected_from],
-        redirected_to: params[:id]
-      )
-    end
-
-    @page = build_page(title: title)
-    @templates = templates_list
-
-    render 'shared/wikis/edit'
-
-    flash[:notice] = nil if params[:redirected_from]
   end
 
   def raw
@@ -205,7 +160,7 @@ module WikiActions
     @page = response.payload[:page]
 
     if response.success?
-      flash[:toast] = s_('Wiki|Wiki page was successfully updated.')
+      flash[:toast] = _('Wiki page was successfully updated.')
 
       redirect_to(
         wiki_page_path(wiki, page)
@@ -225,7 +180,7 @@ module WikiActions
     @page = response.payload[:page]
 
     if response.success?
-      flash[:toast] = s_('Wiki|Wiki page was successfully created.')
+      flash[:toast] = _('Wiki page was successfully created.')
 
       redirect_to(
         wiki_page_path(wiki, page)
@@ -328,7 +283,9 @@ module WikiActions
   def load_sidebar
     @sidebar_page = wiki.find_sidebar(params[:version_id])
 
-    @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
+    unless @sidebar_page # Fallback to default sidebar
+      @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
+    end
   rescue ::Gitlab::Git::CommandTimedOut => e
     @sidebar_error = e
   end
@@ -399,7 +356,7 @@ module WikiActions
   end
 
   def load_content?
-    skip_actions = %w[history destroy diff]
+    skip_actions = Feature.enabled?(:wiki_front_matter_title, container) ? %w[history destroy diff] : %w[history destroy diff show]
 
     return false if skip_actions.include?(params[:action])
 
@@ -416,51 +373,6 @@ module WikiActions
       container.namespace
     when Group
       container
-    end
-  end
-
-  def find_redirection(path, redirect_limit = 50)
-    return unless Feature.enabled?(:wiki_redirection, container)
-
-    seen = Set[]
-    current_path = path
-
-    redirect_limit.times do
-      seen << current_path
-      next_path = find_single_redirection(current_path)
-
-      # if no single redirect is found, then use the current path
-      # unless it is the same as the original path
-      return current_path == path ? nil : current_path if next_path.nil?
-
-      # if the file was already seen, then we have a loop
-      return { error: true, reason: :loop } if seen.include?(next_path)
-
-      current_path = next_path
-    end
-
-    { error: true, reason: :limit }
-  end
-
-  def find_single_redirection(path)
-    current = path
-    rest = []
-
-    until current == '.'
-      redirect = redirections[current]
-      return File.join(redirect, *rest) if redirect
-
-      current, basename = File.split(current)
-      rest.unshift(basename)
-    end
-
-    nil
-  end
-
-  def redirections
-    strong_memoize(:redirections) do
-      redirects_file = wiki.repository.blob_at(wiki.default_branch, Wiki::REDIRECTS_YML, limit: 0.5.megabytes)
-      redirects_file ? YAML.safe_load(redirects_file.data).to_h : {}
     end
   end
 end
