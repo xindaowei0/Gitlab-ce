@@ -19,6 +19,7 @@ RSpec.describe Enums::Sbom, feature_category: :dependency_management do
       :npm                  | 6
       :nuget                | 7
       :pypi                 | 8
+      :cargo                | 14
       :apk                  | 9
       :rpm                  | 10
       :deb                  | 11
@@ -53,6 +54,7 @@ RSpec.describe Enums::Sbom, feature_category: :dependency_management do
       'npm'      | true
       'nuget'    | true
       'pypi'     | true
+      'cargo'    | true
       'unknown'  | false
       'apk'      | false
       'rpm'      | false
@@ -78,6 +80,7 @@ RSpec.describe Enums::Sbom, feature_category: :dependency_management do
       'npm'         | false
       'nuget'       | false
       'pypi'        | false
+      'cargo'       | false
       'unknown'     | false
       :apk          | false
       'apk'         | true

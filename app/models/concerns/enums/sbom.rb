@@ -15,6 +15,7 @@ module Enums
       npm: 6,
       nuget: 7,
       pypi: 8,
+      cargo: 14,
       apk: 9,
       rpm: 10,
       deb: 11,
@@ -31,6 +32,7 @@ module Enums
       npm
       nuget
       pypi
+      cargo
     ].freeze
 
     CONTAINER_SCANNING_PURL_TYPES = %w[
