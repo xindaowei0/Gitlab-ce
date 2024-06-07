@@ -27,9 +27,11 @@ end
 
 RSpec.shared_examples 'work items toggle status button' do
   it 'successfully shows and changes the status of the work item' do
-    click_button 'Close', match: :first
+    within('.note-form-actions') do
+      click_button 'Close issue', match: :first
 
-    expect(page).to have_button 'Reopen'
+      expect(page).to have_button 'Reopen'
+    end
     expect(work_item.reload.state).to eq('closed')
   end
 end
@@ -695,8 +697,10 @@ RSpec.shared_examples 'work items time tracking' do
 
     expect(page).to be_axe_clean.within('[role="dialog"]')
 
-    click_button 'Close'
-    click_button 'time spent'
+    within '#set-time-estimate-modal' do
+      click_button 'Close'
+      click_button 'time spent'
+    end
 
     expect(page).to be_axe_clean.within('[role="dialog"]')
   end
@@ -743,7 +747,9 @@ RSpec.shared_examples 'work items time tracking' do
     expect(page).to have_text "1d #{user.name} First summary"
     expect(page).not_to have_text "2d #{user.name} Second summary"
 
-    click_button 'Close'
+    within '#time-tracking-report' do
+      click_button 'Close'
+    end
 
     expect(page).to have_text 'Spent 1d'
     expect(page).to have_button '1d'
