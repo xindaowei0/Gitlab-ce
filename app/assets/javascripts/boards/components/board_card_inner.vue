@@ -320,11 +320,7 @@ export default {
             :closed-issues-weight="descendantWeightSum.closedIssues"
           />
           <span v-if="!isEpicBoard">
-            <issue-card-weight
-              v-if="validIssueWeight(item)"
-              :weight="item.weight"
-              @click="filterByWeight(item.weight)"
-            />
+            <issue-card-weight v-if="validIssueWeight(item)" :weight="item.weight" />
             <issue-milestone
               v-if="item.milestone"
               data-testid="issue-milestone"
