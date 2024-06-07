@@ -1,6 +1,6 @@
 import { GlIcon } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import { securityFeatures } from 'jest/security_configuration/mock_data';
 import FeatureCard from '~/security_configuration/components/feature_card.vue';
@@ -54,6 +54,8 @@ describe('FeatureCard component', () => {
     findLinks({ text: 'Configuration guide', href: feature.configurationHelpPath });
 
   const findSecondarySection = () => wrapper.findByTestId('secondary-feature');
+
+  const findSlotComponent = () => wrapper.findComponent(MockComponent);
 
   const expectAction = (action) => {
     const expectEnableAction = action === 'enable';
@@ -405,6 +407,24 @@ describe('FeatureCard component', () => {
 
     it('renders the component properly', () => {
       expect(wrapper.findComponent(MockComponent).exists()).toBe(true);
+    });
+  });
+
+  describe('when the overrideStatus evens is emitted', () => {
+    beforeEach(() => {
+      feature = makeFeature({
+        slotComponent: MockComponent,
+      });
+      createComponent({ feature });
+    });
+
+    it('sets the overrideStatus', async () => {
+      expect(wrapper.vm.$data.overrideStatus).toBe(null);
+
+      findSlotComponent().vm.$emit('overrideStatus', true);
+      await nextTick();
+
+      expect(wrapper.vm.$data.overrideStatus).toBe(true);
     });
   });
 });

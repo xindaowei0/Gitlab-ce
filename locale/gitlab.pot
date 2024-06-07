@@ -10084,12 +10084,6 @@ msgstr ""
 msgid "CVE|Why Request a CVE ID?"
 msgstr ""
 
-msgid "CVS|Continuous Container Scanning"
-msgstr ""
-
-msgid "CVS|Scan for vulnerabilities when a container image or the advisory database is updated."
-msgstr ""
-
 msgid "CVS|Toggle CVS"
 msgstr ""
 
@@ -13982,6 +13976,9 @@ msgid "Container Repository"
 msgstr ""
 
 msgid "Container Scanning"
+msgstr ""
+
+msgid "Container Scanning For Registry"
 msgstr ""
 
 msgid "Container expiration policy"
@@ -45890,6 +45887,9 @@ msgid "Saving"
 msgstr ""
 
 msgid "Saving project."
+msgstr ""
+
+msgid "Scan for vulnerabilities when a container image or advisory database is updated."
 msgstr ""
 
 msgid "Scan pushed document contents for policy breaks. %{docs_link}"
