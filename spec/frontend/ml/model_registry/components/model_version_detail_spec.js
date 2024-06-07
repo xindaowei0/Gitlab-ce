@@ -35,7 +35,6 @@ const createWrapper = (modelVersion = modelVersionWithCandidate, props = {}, pro
       projectPath: 'path/to/project',
       canWriteModelRegistry: true,
       importPath: 'path/to/import',
-      maxAllowedFileSize: 99999,
       ...provide,
     },
   });
@@ -80,11 +79,6 @@ describe('ml/model_registry/components/model_version_detail.vue', () => {
     it('renders import artifact zone', () => {
       expect(findImportArtifactZone().props()).toEqual({
         path: 'path/to/import',
-        submitOnSelect: true,
-        value: {
-          file: null,
-          subfolder: '',
-        },
       });
     });
   });

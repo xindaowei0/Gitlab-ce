@@ -12,7 +12,7 @@ import {
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import csrf from '~/lib/utils/csrf';
 import { setUrlFragment } from '~/lib/utils/url_utility';
-import { __, s__, sprintf } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
@@ -79,9 +79,6 @@ export default {
     format: {
       label: s__('WikiPage|Format'),
     },
-    template: {
-      label: __('Template'),
-    },
     content: {
       label: s__('WikiPage|Content'),
       placeholder: s__('WikiPage|Write your content or drag files here…'),
@@ -119,7 +116,7 @@ export default {
     DeleteWikiModal,
   },
   mixins: [trackingMixin],
-  inject: ['isEditingPath', 'formatOptions', 'pageInfo', 'drawioUrl', 'templates', 'pageHeading'],
+  inject: ['formatOptions', 'pageInfo', 'drawioUrl', 'templates'],
   data() {
     const title = window.location.href.includes('random_title=true') ? '' : getTitle(this.pageInfo);
     return {
@@ -206,13 +203,6 @@ export default {
     },
     drawioEnabled() {
       return typeof this.drawioUrl === 'string' && this.drawioUrl.length > 0;
-    },
-    cancelFormHref() {
-      if (this.isEditingPath) {
-        return this.cancelFormPath;
-      }
-
-      return null;
     },
   },
   watch: {
@@ -319,13 +309,6 @@ export default {
     setTemplate(template) {
       this.$refs.markdownEditor.setTemplate(template);
     },
-    cancelFormAction() {
-      this.isFormDirty = false;
-
-      if (!this.isEditingPath) {
-        this.$emit('is-editing', false);
-      }
-    },
   },
 };
 </script>
@@ -335,8 +318,7 @@ export default {
     ref="form"
     :action="formAction"
     method="post"
-    class="wiki-form common-note-form js-quick-submit gl-mt-4"
-    :class="{ 'gl-mt-5': !isEditingPath }"
+    class="wiki-form common-note-form gl-mt-3 js-quick-submit"
     @submit="handleFormSubmit"
     @input="isFormDirty = true"
   >
@@ -351,13 +333,9 @@ export default {
 
     <div class="row">
       <div class="col-12">
-        <gl-form-group
-          :label="$options.i18n.title.label"
-          label-for="wiki_title"
-          label-class="gl-sr-only"
-        >
+        <gl-form-group :label="$options.i18n.title.label" label-for="wiki_title">
           <template v-if="!isTemplate" #description>
-            <gl-icon name="bulb" />
+            <gl-icon class="gl-mr-n1" name="bulb" />
             {{ titleHelpText }}
             <gl-link :href="helpPath" target="_blank">
               {{ $options.i18n.title.helpText.learnMore }}
@@ -376,16 +354,15 @@ export default {
           <input v-model="title" type="hidden" name="wiki[title]" />
         </gl-form-group>
       </div>
-    </div>
 
-    <div class="row">
-      <div class="col-sm-6">
+      <div class="col-sm-3 row-sm-10">
         <gl-form-group :label="$options.i18n.format.label" label-for="wiki_format">
           <gl-form-select
             id="wiki_format"
             v-model="format"
             name="wiki[format]"
             :disabled="isContentEditorActive"
+            class="form-control"
             :value="formatOptions.Markdown"
           >
             <option v-for="(key, label) of formatOptions" :key="key" :value="key">
@@ -394,16 +371,18 @@ export default {
           </gl-form-select>
         </gl-form-group>
       </div>
-      <div v-if="!isTemplate && templates.length" class="col-sm-6">
-        <gl-form-group :label="$options.i18n.template.label" label-for="wiki_template">
-          <wiki-template :format="format" :templates="templates" @input="setTemplate" />
-        </gl-form-group>
-      </div>
     </div>
 
     <div class="row">
       <div class="col-sm-12 row-sm-5">
         <gl-form-group :label="$options.i18n.content.label" label-for="wiki_content">
+          <wiki-template
+            v-if="!isTemplate && templates.length"
+            :format="format"
+            :templates="templates"
+            class="gl-mb-4"
+            @input="setTemplate"
+          />
           <markdown-editor
             ref="markdownEditor"
             v-model="content"
@@ -423,7 +402,7 @@ export default {
             @keydown.ctrl.enter="submitFormWithShortcut"
             @keydown.meta.enter="submitFormWithShortcut"
           />
-          <template #description>
+          <div class="form-text gl-text-gray-600">
             <gl-sprintf
               v-if="displayWikiSpecificMarkdownHelp && !isTemplate"
               :message="$options.i18n.linksHelpText"
@@ -442,7 +421,7 @@ export default {
                 ></template
               >
             </gl-sprintf>
-          </template>
+          </div>
         </gl-form-group>
       </div>
     </div>
@@ -475,8 +454,8 @@ export default {
         >
         <gl-button
           data-testid="wiki-cancel-button"
-          :href="cancelFormHref"
-          @click="cancelFormAction"
+          :href="cancelFormPath"
+          @click="isFormDirty = false"
         >
           {{ $options.i18n.cancel }}</gl-button
         >

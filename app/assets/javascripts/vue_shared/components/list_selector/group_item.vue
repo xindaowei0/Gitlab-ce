@@ -25,7 +25,7 @@ export default {
       return sprintf(__('Delete %{name}'), { name: this.name });
     },
     fullName() {
-      return this.data.fullName || this.data.name;
+      return this.data.fullName;
     },
     name() {
       return this.data.name;
@@ -52,7 +52,7 @@ export default {
         fallback-on-error
       />
       <span class="gl-display-flex gl-flex-direction-column">
-        <span class="gl-font-bold">{{ fullName }}</span>
+        <span class="gl-font-weight-bold">{{ fullName }}</span>
         <span class="gl-text-gray-600">@{{ name }}</span>
       </span>
     </div>

@@ -74,7 +74,7 @@ Example response:
       "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
       "web_url": "http://192.168.1.8:3000/root"
     },
-    "expires_at": "2012-10-22",
+    "expires_at": "2012-10-22T14:13:35Z",
     "access_level": 30,
     "group_saml_identity": null
   },
@@ -94,7 +94,7 @@ Example response:
       "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
       "web_url": "http://192.168.1.8:3000/root"
     },
-    "expires_at": "2012-10-22",
+    "expires_at": "2012-10-22T14:13:35Z",
     "access_level": 30,
     "email": "john@example.com",
     "group_saml_identity": {
@@ -172,7 +172,7 @@ Example response:
       "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
       "web_url": "http://192.168.1.8:3000/root"
     },
-    "expires_at": "2012-10-22",
+    "expires_at": "2012-10-22T14:13:35Z",
     "access_level": 30,
     "group_saml_identity": null
   },
@@ -192,7 +192,7 @@ Example response:
       "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
       "web_url": "http://192.168.1.8:3000/root"
     },
-    "expires_at": "2012-10-22",
+    "expires_at": "2012-10-22T14:13:35Z",
     "access_level": 30,
     "email": "john@example.com",
     "group_saml_identity": {
@@ -217,7 +217,7 @@ Example response:
       "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
       "web_url": "http://192.168.1.8:3000/root"
     },
-    "expires_at": "2012-11-22",
+    "expires_at": "2012-11-22T14:13:35Z",
     "access_level": 30,
     "group_saml_identity": null
   }
@@ -328,10 +328,6 @@ Example response:
 ```
 
 ## List all billable members of a group
-
-Prerequisites:
-
-- You must have the Owner role to access the API endpoint for billing permissions, as shown in [billing permissions](../user/free_user_limit.md).
 
 Gets a list of group members that count as billable. The list includes members in subgroups and projects.
 
@@ -553,7 +549,7 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86705) in GitLab 15.0.
 
-Changes the membership state of a user in a group.
+Changes the membership state of a user in a group. 
 When a user is over [the free user limit](../user/free_user_limit.md), changing their membership state for a group or project to `awaiting` or `active` can allow them to
 access that group or project. The change is applied to applied to all subgroups and projects.
 
@@ -624,7 +620,7 @@ Example response:
     "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
     "web_url": "http://192.168.1.8:3000/root"
   },
-  "expires_at": "2012-10-22",
+  "expires_at": "2012-10-22T14:13:35Z",
   "access_level": 30,
   "email": "john@example.com",
   "group_saml_identity": null
@@ -672,7 +668,7 @@ Example response:
     "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
     "web_url": "http://192.168.1.8:3000/root"
   },
-  "expires_at": "2012-10-22",
+  "expires_at": "2012-10-22T14:13:35Z",
   "access_level": 40,
   "email": "john@example.com",
   "group_saml_identity": null
@@ -716,7 +712,7 @@ Example response:
     "avatar_url": "https://www.gravatar.com/avatar/c2525a7f58ae3776070e44c106c48e15?s=80&d=identicon",
     "web_url": "http://192.168.1.8:3000/root"
   },
-  "expires_at": "2012-10-22",
+  "expires_at": "2012-10-22T14:13:35Z",
   "access_level": 40,
   "email": "john@example.com",
   "override": true

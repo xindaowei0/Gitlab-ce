@@ -96,7 +96,7 @@ spec:
       default: 1
     version:        # Mandatory string input that must match the regular expression
       type: string
-      regex: ^v\d\.\d+(\.\d+)$
+      regex: /^v\d\.\d+(\.\d+)$/
     export_results: # Optional boolean input with a default value when not provided
       type: boolean
       default: true
@@ -244,7 +244,7 @@ For example:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/the-namespace/the-project/the-component@1.0
+  - component: gitlab.com/the-namespace/the-project/the-component@1.0
     inputs:
       stage: my-stage
   - local: path/to/file.yml
@@ -317,10 +317,10 @@ For example, to reuse the same `rules` configuration with multiple components th
   - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 include:
-  - component: $CI_SERVER_FQDN/project/path/component1@main
+  - component: gitlab.com/project/path/component1@main
     inputs:
       job-rules: *my-job-rules
-  - component: $CI_SERVER_FQDN/project/path/component2@main
+  - component: gitlab.com/project/path/component2@main
     inputs:
       job-rules: *my-job-rules
 ```
@@ -328,53 +328,6 @@ include:
 You cannot use [`!reference` tags](yaml_optimization.md#reference-tags) in inputs,
 but [issue 424481](https://gitlab.com/gitlab-org/gitlab/-/issues/424481) proposes adding
 this functionality.
-
-## `inputs` examples
-
-### Use `inputs` with `needs`
-
-You can use array type inputs with [`needs`](index.md#needs) for complex job dependencies.
-
-For example, in a file named `component.yml`:
-
-```yaml
-spec:
-  inputs:
-    first_needs:
-      type: array
-    second_needs:
-      type: array
----
-
-test_job:
-  script: echo "this job has needs"
-  needs:
-    - $[[ inputs.first_needs ]]
-    - $[[ inputs.second_needs ]]
-```
-
-In this example, the inputs are `first_needs` and `second_needs`, both [array type inputs](#array-type).
-Then, in a `.gitlab-ci.yml` file, you can add this configuration and set the input values:
-
-```yaml
-include:
-  - local: 'component.yml'
-    inputs:
-      first_needs:
-        - build1
-      second_needs:
-        - build2
-```
-
-When the pipeline starts, the items in the `needs` array for `test_job` get concatenated into:
-
-```yaml
-test_job:
-  script: echo "this job has needs"
-  needs:
-  - build1
-  - build2
-```
 
 ## Specify functions to manipulate input values
 

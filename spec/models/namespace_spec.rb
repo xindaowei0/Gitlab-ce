@@ -488,19 +488,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
     end
 
-    describe '.group_namespaces' do
-      let_it_be(:user_namespace) { create(:user_namespace) }
-      let_it_be(:project) { create(:project) }
-      let_it_be(:project_namespace) { project.project_namespace }
-      let_it_be(:group_namespace) { create(:group) }
-
-      it 'only returns group namespaces' do
-        group_namespaces = described_class.group_namespaces
-        expect(group_namespaces).to include(group_namespace)
-        expect(group_namespaces).not_to include(project_namespace, user_namespace)
-      end
-    end
-
     describe '.without_project_namespaces' do
       let_it_be(:user_namespace) { create(:user_namespace) }
       let_it_be(:project) { create(:project) }
@@ -549,7 +536,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled).to(:namespace_settings) }
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
-    it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -1229,9 +1215,29 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
   describe '.with_statistics' do
     let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:project_outside_namespace) do
+
+    let(:project1) do
+      create(:project,
+        namespace: namespace,
+        statistics: build(
+          :project_statistics,
+          namespace: namespace,
+          repository_size: 101,
+          wiki_size: 505,
+          lfs_objects_size: 202,
+          build_artifacts_size: 303,
+          pipeline_artifacts_size: 707,
+          packages_size: 404,
+          snippets_size: 605,
+          uploads_size: 808
+        )
+      )
+    end
+
+    let(:project2) do
       create(
         :project,
+        namespace: namespace,
         statistics: build(
           :project_statistics,
           namespace: namespace,
@@ -1247,85 +1253,35 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       )
     end
 
-    subject(:statistics) { described_class.with_statistics.find(namespace.id) }
+    it "sums all project storage counters in the namespace" do
+      project1
+      project2
+      statistics = described_class.with_statistics.find(namespace.id)
+      expected_storage_size = project1.statistics.storage_size + project2.statistics.storage_size
 
-    context 'with projects' do
-      let_it_be(:project1) do
-        create(:project,
-          namespace: namespace,
-          statistics: build(
-            :project_statistics,
-            namespace: namespace,
-            repository_size: 101,
-            wiki_size: 505,
-            lfs_objects_size: 202,
-            build_artifacts_size: 303,
-            pipeline_artifacts_size: 707,
-            packages_size: 404,
-            snippets_size: 605,
-            uploads_size: 808
-          )
-        )
-      end
-
-      let_it_be(:project2) do
-        create(
-          :project,
-          namespace: namespace,
-          statistics: build(
-            :project_statistics,
-            namespace: namespace,
-            repository_size: 10,
-            wiki_size: 50,
-            lfs_objects_size: 20,
-            build_artifacts_size: 30,
-            pipeline_artifacts_size: 70,
-            packages_size: 40,
-            snippets_size: 60,
-            uploads_size: 80
-          )
-        )
-      end
-
-      shared_examples 'returns statistics' do
-        it "sums all project storage counters in the namespace" do
-          expected_storage_size = project1.statistics.storage_size + project2.statistics.storage_size
-
-          expect(statistics.storage_size).to eq expected_storage_size
-          expect(statistics.repository_size).to eq 111
-          expect(statistics.wiki_size).to eq 555
-          expect(statistics.lfs_objects_size).to eq 222
-          expect(statistics.build_artifacts_size).to eq 333
-          expect(statistics.pipeline_artifacts_size).to eq 777
-          expect(statistics.packages_size).to eq 444
-          expect(statistics.snippets_size).to eq 665
-          expect(statistics.uploads_size).to eq 888
-        end
-      end
-
-      it_behaves_like 'returns statistics'
-
-      context 'with relations having subquery' do
-        subject(:statistics) do
-          described_class.from(described_class.all, :namespaces).with_statistics.find(namespace.id)
-        end
-
-        it_behaves_like 'returns statistics'
-      end
+      expect(statistics.storage_size).to eq expected_storage_size
+      expect(statistics.repository_size).to eq 111
+      expect(statistics.wiki_size).to eq 555
+      expect(statistics.lfs_objects_size).to eq 222
+      expect(statistics.build_artifacts_size).to eq 333
+      expect(statistics.pipeline_artifacts_size).to eq 777
+      expect(statistics.packages_size).to eq 444
+      expect(statistics.snippets_size).to eq 665
+      expect(statistics.uploads_size).to eq 888
     end
 
-    context 'without projects' do
-      it "returns correct statistics" do
-        expect(statistics.storage_size).to eq 0
-        expect(statistics.repository_size).to eq 0
-        expect(statistics.wiki_size).to eq 0
-        expect(statistics.lfs_objects_size).to eq 0
-        expect(statistics.build_artifacts_size).to eq 0
-        expect(statistics.pipeline_artifacts_size).to eq 0
-        expect(statistics.packages_size).to eq 0
-        expect(statistics.snippets_size).to eq 0
-        expect(statistics.uploads_size).to eq 0
-      end
+    it "correctly handles namespaces without projects" do
+      statistics = described_class.with_statistics.find(namespace.id)
+
+      expect(statistics.storage_size).to eq 0
+      expect(statistics.repository_size).to eq 0
+      expect(statistics.wiki_size).to eq 0
+      expect(statistics.lfs_objects_size).to eq 0
+      expect(statistics.build_artifacts_size).to eq 0
+      expect(statistics.pipeline_artifacts_size).to eq 0
+      expect(statistics.packages_size).to eq 0
+      expect(statistics.snippets_size).to eq 0
+      expect(statistics.uploads_size).to eq 0
     end
   end
 
@@ -1953,8 +1909,13 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         end
 
         context 'then the parent is deleted' do
-          it 'throws an InvalidForeignKey exception' do
-            expect { parent.destroy! }.to raise_error(ActiveRecord::InvalidForeignKey)
+          before do
+            parent.delete
+            group.reload
+          end
+
+          it 'returns its own config with status based on the instance settings' do
+            expect(group.first_auto_devops_config).to eq({ scope: :instance, status: instance_autodevops_status })
           end
         end
       end

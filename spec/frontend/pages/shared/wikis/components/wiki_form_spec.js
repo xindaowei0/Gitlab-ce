@@ -79,7 +79,6 @@ describe('WikiForm', () => {
     wrapper = extendedWrapper(
       mountFn(WikiForm, {
         provide: {
-          isEditingPath: true,
           templates,
           formatOptions,
           glFeatures,
@@ -87,8 +86,8 @@ describe('WikiForm', () => {
             ...(persisted ? pageInfoPersisted : pageInfoNew),
             ...pageInfo,
           },
-          wikiUrl: '',
-          pageHeading: '',
+          deleteWikiUrl: '',
+          pageTitle: '',
           csrfToken: '',
           pagePersisted: false,
           ...provide,

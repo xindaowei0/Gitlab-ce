@@ -19,6 +19,8 @@ describe('ServiceDeskSetting', () => {
   const findSuffixFormGroup = () => wrapper.findByTestId('suffix-form-group');
   const findIssueTrackerInfo = () => wrapper.findComponent(GlAlert);
   const findIssueHelpLink = () => wrapper.findByTestId('issue-help-page');
+  const findTicketsConfidentialByDefaultCheckbox = () =>
+    wrapper.findByTestId('service-desk-tickets-confidential-by-default');
   const findReopenIssueOnExternalParticipantNoteCheckbox = () =>
     wrapper.findByTestId('reopen-issue-on-external-participant-note');
   const findAddExternalParticipantsFromCcCheckbox = () =>
@@ -35,6 +37,7 @@ describe('ServiceDeskSetting', () => {
         provide: {
           glFeatures: {
             issueEmailParticipants: true,
+            serviceDeskTicketsConfidentiality: true,
           },
           ...provide,
         },
@@ -215,6 +218,63 @@ describe('ServiceDeskSetting', () => {
     });
   });
 
+  describe('tickets confidential by default checkbox', () => {
+    it('is rendered', () => {
+      wrapper = createComponent();
+      expect(findTicketsConfidentialByDefaultCheckbox().exists()).toBe(true);
+    });
+
+    it('forwards false as initial value to the checkbox', () => {
+      wrapper = createComponent({ props: { initialTicketsConfidentialByDefault: false } });
+      expect(findTicketsConfidentialByDefaultCheckbox().find('input').element.checked).toBe(false);
+    });
+
+    it('displays correct help text', () => {
+      wrapper = createComponent();
+      expect(findTicketsConfidentialByDefaultCheckbox().element.parentNode.textContent).toContain(
+        ServiceDeskSetting.i18n.ticketsConfidentialByDefault.help.confidential,
+      );
+    });
+
+    describe('when project is public', () => {
+      it('displays correct help text', () => {
+        wrapper = createComponent({ props: { publicProject: true } });
+        expect(findTicketsConfidentialByDefaultCheckbox().element.parentNode.textContent).toContain(
+          ServiceDeskSetting.i18n.ticketsConfidentialByDefault.help.publicProject,
+        );
+      });
+
+      it('the checkbox is checked and disabled', () => {
+        wrapper = createComponent({
+          props: { publicProject: true, initialTicketsConfidentialByDefault: false },
+        });
+        const { element } = findTicketsConfidentialByDefaultCheckbox().find('input');
+
+        expect(element.checked).toBe(true);
+        expect(element.disabled).toBe(true);
+      });
+    });
+
+    describe('when ticketsConfidentialByDefault is false', () => {
+      it('displays correct help text', () => {
+        wrapper = createComponent({ props: { initialTicketsConfidentialByDefault: false } });
+        expect(findTicketsConfidentialByDefaultCheckbox().element.parentNode.textContent).toContain(
+          ServiceDeskSetting.i18n.ticketsConfidentialByDefault.help.nonConfidential,
+        );
+      });
+    });
+
+    describe('when feature flag service_desk_tickets_confidentiality is disabled', () => {
+      it('is not rendered', () => {
+        wrapper = createComponent({
+          provide: { glFeatures: { serviceDeskTicketsConfidentiality: false } },
+        });
+
+        expect(findTicketsConfidentialByDefaultCheckbox().exists()).toBe(false);
+      });
+    });
+  });
+
   describe('reopen issue on external participant note checkbox', () => {
     it('is rendered', () => {
       wrapper = createComponent();
@@ -273,6 +333,7 @@ describe('ServiceDeskSetting', () => {
           initialSelectedFileTemplateProjectId: 42,
           initialOutgoingName: 'GitLab Support Bot',
           initialProjectKey: 'key',
+          initialTicketsConfidentialByDefault: false,
           initialReopenIssueOnExternalParticipantNote: true,
           initialAddExternalParticipantsFromCc: true,
         },
@@ -287,6 +348,7 @@ describe('ServiceDeskSetting', () => {
         fileTemplateProjectId: 42,
         outgoingName: 'GitLab Support Bot',
         projectKey: 'key',
+        ticketsConfidentialByDefault: false,
         reopenIssueOnExternalParticipantNote: true,
         addExternalParticipantsFromCc: true,
       };

@@ -36,7 +36,7 @@ module Mutations
 
           return { errors: ['Model not found'] } unless model
 
-          result = ::Ml::CreateModelVersionService.new(model,
+          model_version = ::Ml::CreateModelVersionService.new(model,
             {
               version: args[:version],
               description: args[:description]
@@ -44,8 +44,13 @@ module Mutations
           ).execute
 
           {
-            model_version: result.payload[:model_version],
-            errors: result.message
+            model_version: model_version,
+            errors: []
+          }
+        rescue ActiveRecord::RecordInvalid, RuntimeError => e
+          {
+            model_version: nil,
+            errors: [e.message]
           }
         end
       end

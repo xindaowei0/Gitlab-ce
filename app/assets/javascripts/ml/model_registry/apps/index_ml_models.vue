@@ -1,14 +1,13 @@
 <script>
-import { GlExperimentBadge } from '@gitlab/ui';
+import { GlExperimentBadge, GlButton } from '@gitlab/ui';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import EmptyState from '../components/model_list_empty_state.vue';
+import EmptyState from '../components/empty_state.vue';
 import * as i18n from '../translations';
 import { BASE_SORT_FIELDS, MODEL_ENTITIES } from '../constants';
 import ModelRow from '../components/model_row.vue';
-import ModelCreate from '../components/model_create.vue';
 import ActionsDropdown from '../components/actions_dropdown.vue';
 import getModelsQuery from '../graphql/queries/get_models.query.graphql';
 import { makeLoadModelErrorMessage } from '../translations';
@@ -18,10 +17,10 @@ export default {
   name: 'IndexMlModels',
   components: {
     ModelRow,
-    ModelCreate,
     MetadataItem,
     TitleArea,
     GlExperimentBadge,
+    GlButton,
     EmptyState,
     ActionsDropdown,
     SearchableList,
@@ -29,12 +28,14 @@ export default {
   provide() {
     return {
       mlflowTrackingUrl: this.mlflowTrackingUrl,
-      projectPath: this.projectPath,
-      maxAllowedFileSize: this.maxAllowedFileSize,
     };
   },
   props: {
     projectPath: {
+      type: String,
+      required: true,
+    },
+    createModelPath: {
       type: String,
       required: true,
     },
@@ -47,10 +48,6 @@ export default {
       type: String,
       required: false,
       default: '',
-    },
-    maxAllowedFileSize: {
-      type: Number,
-      required: true,
     },
   },
   apollo: {
@@ -76,7 +73,6 @@ export default {
       errorMessage: '',
       skipQueries: true,
       queryVariables: {},
-      createModelVisible: false,
     };
   },
   computed: {
@@ -126,19 +122,19 @@ export default {
       <template #title>
         <div class="gl-flex-grow-1 gl-display-flex gl-align-items-center">
           <span>{{ $options.i18n.TITLE_LABEL }}</span>
-          <gl-experiment-badge :help-page-url="$options.docHref" type="beta" />
+          <gl-experiment-badge :help-page-url="$options.docHref" />
         </div>
       </template>
       <template #metadata-models-count>
         <metadata-item icon="machine-learning" :text="$options.i18n.modelsCountLabel(count)" />
       </template>
       <template #right-actions>
-        <model-create
+        <gl-button
           v-if="canWriteModelRegistry"
-          :create-model-visible="createModelVisible"
-          @show-create-model="createModelVisible = true"
-          @hide-create-model="createModelVisible = false"
-        />
+          :href="createModelPath"
+          data-testid="create-model-button"
+          >{{ $options.i18n.CREATE_MODEL_LABEL }}</gl-button
+        >
 
         <actions-dropdown />
       </template>
@@ -153,7 +149,7 @@ export default {
       @fetch-page="fetchPage"
     >
       <template #empty-state>
-        <empty-state @open-create-model="createModelVisible = true" />
+        <empty-state :entity-type="$options.modelEntity" />
       </template>
 
       <template #item="{ item }">

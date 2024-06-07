@@ -129,7 +129,7 @@ module IssuablesHelper
 
     count = issuables_count_for_state(issuable_type, state)
     if count != -1
-      html << " " << gl_badge_tag(format_count(issuable_type, count, Gitlab::IssuablesCountForState::THRESHOLD), { variant: :muted, size: :sm }, { class: "gl-tab-counter-badge gl-hidden sm:gl-inline-flex" })
+      html << " " << gl_badge_tag(format_count(issuable_type, count, Gitlab::IssuablesCountForState::THRESHOLD), { variant: :muted, size: :sm }, { class: "gl-tab-counter-badge gl-display-none gl-sm-display-inline-flex" })
     end
 
     html.html_safe
@@ -421,8 +421,8 @@ module IssuablesHelper
 
   def new_comment_template_paths(group, project = nil)
     [{
-      text: _('Your comment templates'),
-      href: profile_comment_templates_path
+      text: _('Manage your comment templates'),
+      path: profile_comment_templates_path
     }]
   end
 end
