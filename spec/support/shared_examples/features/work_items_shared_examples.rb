@@ -181,8 +181,6 @@ RSpec.shared_examples 'work items assignees' do
   end
 
   it 'updates the assignee in real-time' do
-    Capybara::Session.new(:other_session)
-
     using_session :other_session do
       visit work_items_path
       expect(work_item.reload.assignees).not_to include(user)
@@ -240,8 +238,6 @@ RSpec.shared_examples 'work items labels' do
   end
 
   it 'updates the assignee in real-time' do
-    Capybara::Session.new(:other_session)
-
     using_session :other_session do
       visit work_items_path
       expect(work_item.reload.labels).not_to include(label)
@@ -735,13 +731,13 @@ RSpec.shared_examples 'work items time tracking' do
     click_button '3d'
 
     expect(page).to have_css 'h2', text: 'Time tracking report'
-    expect(page).to have_text '1d Sidney Jones1 First summary'
-    expect(page).to have_text '2d Sidney Jones1 Second summary'
+    expect(page).to have_text "1d #{user.name} First summary"
+    expect(page).to have_text "2d #{user.name} Second summary"
 
     click_button 'Delete time spent', match: :first
 
-    expect(page).to have_text '1d Sidney Jones1 First summary'
-    expect(page).not_to have_text '2d Sidney Jones1 Second summary'
+    expect(page).to have_text "1d #{user.name} First summary"
+    expect(page).not_to have_text "2d #{user.name} Second summary"
 
     click_button 'Close'
 
