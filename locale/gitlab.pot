@@ -968,6 +968,9 @@ msgstr ""
 msgid "%{level_name} is not allowed since the fork source project has lower visibility."
 msgstr ""
 
+msgid "%{line} must contain two space-separated values"
+msgstr ""
+
 msgid "%{linkStart} Learn more%{linkEnd}."
 msgstr ""
 
@@ -48741,6 +48744,9 @@ msgid "ServiceAccount|User does not have permission to create a service account 
 msgstr ""
 
 msgid "ServiceAccount|User does not have permission to create a service account."
+msgstr ""
+
+msgid "ServiceAccount|User does not have permission to delete a service account."
 msgstr ""
 
 msgid "ServiceDesk|%{customEmail} with SMTP host %{smtpAddress} is %{badgeStart}verified%{badgeEnd}"

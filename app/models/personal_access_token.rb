@@ -16,6 +16,7 @@ class PersonalAccessToken < ApplicationRecord
   # PATs are 20 characters + optional configurable settings prefix (0..20)
   TOKEN_LENGTH_RANGE = (20..40)
   MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS = 365
+  ADVANCED_SCOPES_MAX_LINES = 10
 
   serialize :scopes, Array # rubocop:disable Cop/ActiveRecordSerialize
 
@@ -48,6 +49,7 @@ class PersonalAccessToken < ApplicationRecord
   validates :expires_at, presence: true, on: :create, unless: :allow_expires_at_to_be_empty?
 
   validate :validate_scopes
+  validate :validate_advanced_scopes
   validate :expires_at_before_instance_max_expiry_date, on: :create
 
   def revoke!
@@ -85,6 +87,56 @@ class PersonalAccessToken < ApplicationRecord
     unless revoked || scopes.all? { |scope| Gitlab::Auth.all_available_scopes.include?(scope.to_sym) }
       errors.add :scopes, "can only contain available scopes"
     end
+  end
+
+  def validate_advanced_scopes
+    return unless advanced_scopes
+
+    return if error_added_for_not_allowed?
+
+    lines = advanced_scopes.each_line
+    validate_max_lines(lines)
+
+    return if errors[:advanced_scopes].any?
+
+    lines.each_with_index do |line, index|
+      validate_advanced_scope_line(line, index + 1)
+    end
+  end
+
+  def error_added_for_not_allowed?
+    return false if Feature.enabled?(:advanced_token_scopes, user)
+
+    errors.add :advanced_scopes, _("Action not allowed.")
+    true
+  end
+
+  def validate_max_lines(lines)
+    if lines.count > ADVANCED_SCOPES_MAX_LINES
+      errors.add :advanced_scopes, format(_("is too long (%{current_value}). The maximum size is %{max_size}."), current_value: lines.count, max_size: ADVANCED_SCOPES_MAX_LINES)
+    end
+  end
+
+  def validate_advanced_scope_line(line, line_number)
+    verb, path, rest = line.split(" ")
+
+    if rest.present? || verb.blank? || path.blank?
+      errors.add :advanced_scopes, format(_("%{line} must contain two space-separated values"), line: line)
+      return
+    end
+
+    begin
+      validate_regex(verb, "verb", line_number)
+      validate_regex(path, "path", line_number)
+    rescue RegexpError => e
+      errors.add :advanced_scopes, e.message
+    end
+  end
+
+  def validate_regex(pattern, part, line_number)
+    Gitlab::UntrustedRegexp.new(pattern)
+  rescue RegexpError => e
+    raise RegexpError, "error in #{part} regex at line #{line_number}: #{e.message}"
   end
 
   def set_default_scopes

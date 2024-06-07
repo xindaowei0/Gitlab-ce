@@ -293,6 +293,69 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
   end
 
+  describe 'validation on advanced_scopes' do
+    let(:user) { create(:user) }
+    let(:personal_access_token) { build(:personal_access_token) }
+    let(:valid_scopes) { "^GET|POST$ ^/api/v4/projects/9/issues$\n" * 10 }
+
+    context 'when advanced_scopes has more lines than allowed' do
+      let(:too_long_size) { PersonalAccessToken::ADVANCED_SCOPES_MAX_LINES + 1 }
+      let(:advanced_scopes) { "line1\n" * too_long_size }
+
+      it 'adds a "is too long" error' do
+        personal_access_token.advanced_scopes = advanced_scopes
+        personal_access_token.validate
+        expect(personal_access_token.errors[:advanced_scopes]).to contain_exactly("is too long (#{too_long_size}). The maximum size is #{PersonalAccessToken::ADVANCED_SCOPES_MAX_LINES}.")
+      end
+    end
+
+    context 'when advanced_scopes does not exceed the line limit' do
+      let(:invalid_line_format) { "invalid_scope\n" }
+      let(:invalid_verb_regex_format) { "[abc ^/api/v4/projects/9/issues$" }
+      let(:invalid_path_regex_format) { "^/api/v4/projects/9/issues$ [abc" }
+
+      context 'with valid scopes' do
+        it 'does not return any errors' do
+          personal_access_token.advanced_scopes = valid_scopes
+          personal_access_token.validate
+          expect(personal_access_token.errors[:advanced_scopes]).to be_empty
+        end
+      end
+
+      it 'validates the format of each line' do
+        personal_access_token.advanced_scopes = invalid_line_format
+        personal_access_token.validate
+        expect(personal_access_token.errors[:advanced_scopes]).to include("#{invalid_line_format} must contain two space-separated values")
+      end
+
+      it 'rejects creating a token when the verb part of its regex is not valid' do
+        personal_access_token.advanced_scopes = invalid_verb_regex_format
+
+        personal_access_token.validate
+        expect(personal_access_token.errors[:advanced_scopes]).to contain_exactly(/error in verb regex at line 1: .*/)
+      end
+
+      it 'rejects creating a token when the path part of its regex is not valid' do
+        personal_access_token.advanced_scopes = invalid_path_regex_format
+
+        personal_access_token.validate
+        expect(personal_access_token.errors[:advanced_scopes]).to contain_exactly(/error in path regex at line 1: .*/)
+      end
+    end
+
+    context 'when advanced_token_scopes feature flag is turned off' do
+      before do
+        stub_feature_flags(advanced_token_scopes: false)
+      end
+
+      it 'adds an "Action not allowed" error' do
+        personal_access_token.advanced_scopes = valid_scopes
+        personal_access_token.validate
+        expect(personal_access_token.errors[:advanced_scopes]).to include('Action not allowed.')
+      end
+    end
+  end
+
   describe 'scopes' do
     describe '.active' do
       let_it_be(:revoked_token) { create(:personal_access_token, :revoked) }
