@@ -6,18 +6,12 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemProjectsListbox from '~/work_items/components/work_item_links/work_item_projects_listbox.vue';
 import groupProjectsForLinksWidgetQuery from '~/work_items/graphql/group_projects_for_links_widget.query.graphql';
-import relatedProjectsForLinksWidgetQuery from '~/work_items/graphql/related_projects_for_links_widget.query.graphql';
 import { SEARCH_DEBOUNCE } from '~/work_items/constants';
-import {
-  groupProjectsList,
-  relatedProjectsList,
-  mockFrequentlyUsedProjects,
-} from '../../mock_data';
+import { groupProjectsList, mockFrequentlyUsedProjects } from '../../mock_data';
 
 Vue.use(VueApollo);
 
-const groupProjectsData = groupProjectsList.data.group.projects.nodes;
-const relatedProjectsData = relatedProjectsList.data.project.group.projects.nodes;
+const projectData = groupProjectsList.data.group.projects.nodes;
 
 describe('WorkItemProjectsListbox', () => {
   /**
@@ -38,22 +32,20 @@ describe('WorkItemProjectsListbox', () => {
   };
 
   const groupProjectsFormLinksWidgetResolver = jest.fn().mockResolvedValue(groupProjectsList);
-  const relatedProjectsFormLinksWidgetResolver = jest.fn().mockResolvedValue(relatedProjectsList);
 
   const findDropdown = () => wrapper.findComponent(GlCollapsibleListbox);
   const findDropdownItemFor = (fullPath) => wrapper.findByTestId(`listbox-item-${fullPath}`);
   const findRecentDropdownItems = () => findDropdown().find('ul').findAll('[role=option]');
   const findRecentDropdownItemAt = (index) => findRecentDropdownItems().at(index);
 
-  const createComponent = async (isGroup = true) => {
+  const createComponent = async () => {
     wrapper = mountExtended(WorkItemProjectsListbox, {
       apolloProvider: createMockApollo([
         [groupProjectsForLinksWidgetQuery, groupProjectsFormLinksWidgetResolver],
-        [relatedProjectsForLinksWidgetQuery, relatedProjectsFormLinksWidgetResolver],
       ]),
       propsData: {
         fullPath: 'group-a',
-        isGroup,
+        isGroup: true,
       },
     });
 
@@ -61,175 +53,87 @@ describe('WorkItemProjectsListbox', () => {
     await waitForPromises();
   };
 
-  describe('group level work items', () => {
-    beforeEach(async () => {
-      await createComponent();
-      gon.current_username = 'root';
-    });
-
-    it('renders projects in projects dropdown', () => {
-      removeLocalstorageFrequentItems();
-
-      expect(findDropdown().text()).not.toContain('Recently used');
-
-      const dropdownItem = findDropdownItemFor(groupProjectsData[0].fullPath);
-
-      expect(dropdownItem.text()).toContain(groupProjectsData[0].name);
-      expect(dropdownItem.text()).toContain(groupProjectsData[0].namespace.name);
-    });
-
-    it('supports selecting a project', async () => {
-      removeLocalstorageFrequentItems();
-
-      findDropdown().vm.$emit('shown');
-
-      await nextTick();
-
-      await findDropdownItemFor(groupProjectsData[0].fullPath).trigger('click');
-
-      await nextTick();
-
-      const emitted = wrapper.emitted('selectProject');
-
-      expect(emitted[0][0]).toEqual(groupProjectsData[0]);
-    });
-
-    it('renders recent projects if present', async () => {
-      setLocalstorageFrequentItems();
-
-      findDropdown().vm.$emit('shown');
-
-      await nextTick();
-
-      expect(findDropdown().text()).toContain('Recently used');
-
-      const content = findRecentDropdownItems();
-
-      expect(content.exists()).toBe(true);
-      expect(content).toHaveLength(mockFrequentlyUsedProjects.length);
-    });
-
-    it('supports selecting a recent project', async () => {
-      setLocalstorageFrequentItems();
-
-      findDropdown().vm.$emit('shown');
-
-      await nextTick();
-
-      await findRecentDropdownItemAt(0).trigger('click');
-
-      await nextTick();
-
-      const emitted = wrapper.emitted('selectProject');
-
-      expect(emitted[0][0]).toEqual(groupProjectsData[1]);
-    });
-
-    it('supports filtering recent projects via search input', async () => {
-      setLocalstorageFrequentItems();
-
-      findDropdown().vm.$emit('shown');
-
-      await nextTick();
-
-      let content = findRecentDropdownItems();
-
-      expect(content).toHaveLength(mockFrequentlyUsedProjects.length);
-
-      findDropdown().vm.$emit('search', 'project a');
-
-      await nextTick();
-
-      content = findRecentDropdownItems();
-
-      expect(content).toHaveLength(1);
-      expect(content.at(0).text()).toContain(groupProjectsData[0].name);
-    });
+  beforeEach(async () => {
+    await createComponent();
+    gon.current_username = 'root';
   });
 
-  describe('project level work items', () => {
-    beforeEach(async () => {
-      await createComponent(false);
-      gon.current_username = 'root';
-    });
+  it('renders projects in projects dropdown', () => {
+    removeLocalstorageFrequentItems();
 
-    it('renders projects in projects dropdown', () => {
-      removeLocalstorageFrequentItems();
+    expect(findDropdown().text()).not.toContain('Recently used');
 
-      expect(findDropdown().text()).not.toContain('Recently used');
+    const dropdownItem = findDropdownItemFor(projectData[0].fullPath);
 
-      const dropdownItem = findDropdownItemFor(relatedProjectsData[0].fullPath);
+    expect(dropdownItem.text()).toContain(projectData[0].name);
+    expect(dropdownItem.text()).toContain(projectData[0].namespace.name);
+  });
 
-      expect(dropdownItem.text()).toContain(relatedProjectsData[0].name);
-      expect(dropdownItem.text()).toContain(relatedProjectsData[0].namespace.name);
-    });
+  it('supports selecting a project', async () => {
+    removeLocalstorageFrequentItems();
 
-    it('supports selecting a project', async () => {
-      removeLocalstorageFrequentItems();
+    findDropdown().vm.$emit('shown');
 
-      findDropdown().vm.$emit('shown');
+    await nextTick();
 
-      await nextTick();
+    await findDropdownItemFor(projectData[0].fullPath).trigger('click');
 
-      await findDropdownItemFor(relatedProjectsData[0].fullPath).trigger('click');
+    await nextTick();
 
-      await nextTick();
+    const emitted = wrapper.emitted('selectProject');
 
-      const emitted = wrapper.emitted('selectProject');
+    expect(emitted[0][0]).toEqual(projectData[0]);
+  });
 
-      expect(emitted[0][0]).toEqual(relatedProjectsData[0]);
-    });
+  it('renders recent projects if present', async () => {
+    setLocalstorageFrequentItems();
 
-    it('renders recent projects if present', async () => {
-      setLocalstorageFrequentItems();
+    findDropdown().vm.$emit('shown');
 
-      findDropdown().vm.$emit('shown');
+    await nextTick();
 
-      await nextTick();
+    expect(findDropdown().text()).toContain('Recently used');
 
-      expect(findDropdown().text()).toContain('Recently used');
+    const content = findRecentDropdownItems();
 
-      const content = findRecentDropdownItems();
+    expect(content.exists()).toBe(true);
+    expect(content).toHaveLength(mockFrequentlyUsedProjects.length);
+  });
 
-      expect(content.exists()).toBe(true);
-      expect(content).toHaveLength(mockFrequentlyUsedProjects.length);
-    });
+  it('supports selecting a recent project', async () => {
+    setLocalstorageFrequentItems();
 
-    it('supports selecting a recent project', async () => {
-      setLocalstorageFrequentItems();
+    findDropdown().vm.$emit('shown');
 
-      findDropdown().vm.$emit('shown');
+    await nextTick();
 
-      await nextTick();
+    await findRecentDropdownItemAt(0).trigger('click');
 
-      await findRecentDropdownItemAt(0).trigger('click');
+    await nextTick();
 
-      await nextTick();
+    const emitted = wrapper.emitted('selectProject');
 
-      const emitted = wrapper.emitted('selectProject');
+    expect(emitted[0][0]).toEqual(projectData[1]);
+  });
 
-      expect(emitted[0][0]).toEqual(relatedProjectsData[1]);
-    });
+  it('supports filtering recent projects via search input', async () => {
+    setLocalstorageFrequentItems();
 
-    it('supports filtering recent projects via search input', async () => {
-      setLocalstorageFrequentItems();
+    findDropdown().vm.$emit('shown');
 
-      findDropdown().vm.$emit('shown');
+    await nextTick();
 
-      await nextTick();
+    let content = findRecentDropdownItems();
 
-      let content = findRecentDropdownItems();
+    expect(content).toHaveLength(mockFrequentlyUsedProjects.length);
 
-      expect(content).toHaveLength(mockFrequentlyUsedProjects.length);
+    findDropdown().vm.$emit('search', 'project a');
 
-      findDropdown().vm.$emit('search', 'project a');
+    await nextTick();
 
-      await nextTick();
+    content = findRecentDropdownItems();
 
-      content = findRecentDropdownItems();
-
-      expect(content).toHaveLength(1);
-      expect(content.at(0).text()).toContain(relatedProjectsData[0].name);
-    });
+    expect(content).toHaveLength(1);
+    expect(content.at(0).text()).toContain(projectData[0].name);
   });
 });

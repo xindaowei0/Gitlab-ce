@@ -374,8 +374,6 @@
   - "{ee/,jh/}lib/gitlab/llm/**/*"
   - "{ee/,jh/}{,spec/}lib/gitlab/llm/**/*"
   - "{ee/,jh/}lib/gitlab/duo/**/*"
-  # For AI Gateway image update
-  - .gitlab/ci/global.gitlab-ci.yml
 
 # DB patterns + .ci-patterns
 .db-patterns: &db-patterns
@@ -2964,8 +2962,6 @@
 
 .preflight:rules:pipeline-tier-1:
   rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
     - <<: *if-merge-request-tier-1
       allow_failure: true
     - !reference [".prevent-tier-2-and-above", rules]

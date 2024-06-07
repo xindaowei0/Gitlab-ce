@@ -30,6 +30,7 @@ module WikiActions
     before_action :wiki
     before_action :page, only: [:show, :edit, :update, :history, :destroy, :diff]
     before_action :load_sidebar, except: [:pages]
+    before_action :set_content_class
 
     before_action do
       push_frontend_feature_flag(:preserve_unchanged_markdown, @group)
@@ -122,7 +123,6 @@ module WikiActions
       # Assign vars expected by MarkupHelper
       @ref = params[:version_id]
       @path = page.path
-      @templates = templates_list
 
       render 'shared/wikis/show'
     elsif file_blob
@@ -372,6 +372,10 @@ module WikiActions
     end
   end
 
+  def set_content_class
+    @content_class = 'limit-container-width' unless fluid_layout # rubocop:disable Gitlab/ModuleWithInstanceVariables
+  end
+
   # Override CommitsHelper#view_file_button
   def view_file_button(commit_sha, *args)
     path = wiki_page_path(wiki, page, version_id: page.version.id)
@@ -394,7 +398,7 @@ module WikiActions
   end
 
   def load_content?
-    skip_actions = %w[history destroy diff]
+    skip_actions = Feature.enabled?(:wiki_front_matter_title, container) ? %w[history destroy diff] : %w[history destroy diff show]
 
     return false if skip_actions.include?(params[:action])
 
