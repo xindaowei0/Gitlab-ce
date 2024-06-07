@@ -5165,9 +5165,6 @@ msgstr ""
 msgid "All users with matching phone numbers"
 msgstr ""
 
-msgid "Allow"
-msgstr ""
-
 msgid "Allow %{strongOpen}%{group_name}%{strongClose} to sign you in?"
 msgstr ""
 
@@ -7151,7 +7148,7 @@ msgstr ""
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
 msgstr ""
 
-msgid "Assigned issues"
+msgid "Assigned Issues"
 msgstr ""
 
 msgid "Assigned merge requests"
@@ -8612,9 +8609,6 @@ msgstr ""
 msgid "BlobViewer|View on %{environmentName}"
 msgstr ""
 
-msgid "Block"
-msgstr ""
-
 msgid "Block secrets such as keys and API tokens from being pushed to your repositories. Secret push protection is triggered when commits are pushed to a repository. If any secrets are detected, the push is blocked."
 msgstr ""
 
@@ -9056,12 +9050,6 @@ msgstr ""
 msgid "BranchRules|Allow force push"
 msgstr ""
 
-msgid "BranchRules|Allowed force push disabled"
-msgstr ""
-
-msgid "BranchRules|Allowed force push enabled"
-msgstr ""
-
 msgid "BranchRules|Allowed to force push"
 msgstr ""
 
@@ -9204,12 +9192,6 @@ msgid "BranchRules|Require approval from code owners."
 msgstr ""
 
 msgid "BranchRules|Require code owner approval"
-msgstr ""
-
-msgid "BranchRules|Require code owner approval disabled"
-msgstr ""
-
-msgid "BranchRules|Require code owner approval enabled"
 msgstr ""
 
 msgid "BranchRules|Requires CODEOWNERS approval"
@@ -9669,9 +9651,6 @@ msgid "BulkImport|Import with projects"
 msgstr ""
 
 msgid "BulkImport|Import without projects"
-msgstr ""
-
-msgid "BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature."
 msgstr ""
 
 msgid "BulkImport|Importing the group failed."
@@ -12676,6 +12655,21 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
+msgid "CodeSuggestionsSM|Code Suggestions free access has ended"
+msgstr ""
+
+msgid "CodeSuggestionsSM|Contact Sales"
+msgstr ""
+
+msgid "CodeSuggestionsSM|Manage user access for Code Suggestions on the %{subscription_details_link_start}subscription details page%{subscription_details_link_end}."
+msgstr ""
+
+msgid "CodeSuggestionsSM|Manage user access for Code Suggestions on the %{usage_quotas_link_start}usage quotas%{usage_quotas_link_end} page."
+msgstr ""
+
+msgid "CodeSuggestionsSM|Purchase the Duo Pro add-on to use Code Suggestions."
+msgstr ""
+
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
@@ -14090,12 +14084,6 @@ msgstr ""
 msgid "ContainerRegistry|Container Registry"
 msgstr ""
 
-msgid "ContainerRegistry|Container protection rule deleted."
-msgstr ""
-
-msgid "ContainerRegistry|Container protection rule updated."
-msgstr ""
-
 msgid "ContainerRegistry|Copy build command"
 msgstr ""
 
@@ -14220,6 +14208,9 @@ msgid "ContainerRegistry|Please try different search criteria"
 msgstr ""
 
 msgid "ContainerRegistry|Protected containers"
+msgstr ""
+
+msgid "ContainerRegistry|Protection rule deleted."
 msgstr ""
 
 msgid "ContainerRegistry|Published %{timeInfo}"
@@ -15886,9 +15877,6 @@ msgstr ""
 msgid "Custom analyzers: language support"
 msgstr ""
 
-msgid "Custom confirmation message: %{message}"
-msgstr ""
-
 msgid "Custom emoji"
 msgstr ""
 
@@ -16190,9 +16178,6 @@ msgid "DORA4Metrics|All topics"
 msgstr ""
 
 msgid "DORA4Metrics|Average (last %{days}d)"
-msgstr ""
-
-msgid "DORA4Metrics|Background aggregation not enabled"
 msgstr ""
 
 msgid "DORA4Metrics|By enabling this feature, you accept the %{url}"
@@ -17546,9 +17531,6 @@ msgstr ""
 msgid "Dependencies|There was an error fetching the components for this group. Please try again later."
 msgstr ""
 
-msgid "Dependencies|There was an error fetching the package managers for this group. Please try again later."
-msgstr ""
-
 msgid "Dependencies|There was an error fetching the projects for this group. Please try again later."
 msgstr ""
 
@@ -18450,9 +18432,6 @@ msgid "DesignManagement|Write a comment or drag your files here…"
 msgstr ""
 
 msgid "DesignManagement|Your designs are being copied and are on their way… Please refresh to update."
-msgstr ""
-
-msgid "DesignManagement|of %{designs_count}"
 msgstr ""
 
 msgid "Designs"
@@ -19454,6 +19433,12 @@ msgstr ""
 msgid "Edit Identity"
 msgstr ""
 
+msgid "Edit Label"
+msgstr ""
+
+msgid "Edit Milestone"
+msgstr ""
+
 msgid "Edit Password"
 msgstr ""
 
@@ -19535,16 +19520,10 @@ msgstr ""
 msgid "Edit inline"
 msgstr ""
 
-msgid "Edit label"
-msgstr ""
-
 msgid "Edit link"
 msgstr ""
 
 msgid "Edit merge request"
-msgstr ""
-
-msgid "Edit milestone"
 msgstr ""
 
 msgid "Edit page"
@@ -25645,9 +25624,6 @@ msgstr ""
 msgid "GroupsTree|Search by name"
 msgstr ""
 
-msgid "Groups|An error occurred updating this group. Please try again."
-msgstr ""
-
 msgid "Groups|Avatar will be removed. Are you sure?"
 msgstr ""
 
@@ -28569,10 +28545,10 @@ msgstr ""
 msgid "Issue was closed by %{name}"
 msgstr ""
 
-msgid "Issue was closed by %{name} with %{closed_via}"
+msgid "Issue was closed by %{name} via %{closed_via}"
 msgstr ""
 
-msgid "Issue was closed by %{name} with merge request %{link}"
+msgid "Issue was closed by %{name} via merge request %{link}"
 msgstr ""
 
 msgid "Issue weight"
@@ -30110,9 +30086,6 @@ msgstr ""
 msgid "KubernetesDashboard|You can select an agent from a project's environment page."
 msgstr ""
 
-msgid "KubernetesLogs|No logs available for pod %{podName}"
-msgstr ""
-
 msgid "LDAP"
 msgstr ""
 
@@ -31112,18 +31085,6 @@ msgid "Logo will be removed. Are you sure?"
 msgstr ""
 
 msgid "Logs"
-msgstr ""
-
-msgid "LogsViewer|Enter full screen"
-msgstr ""
-
-msgid "LogsViewer|Exit full screen"
-msgstr ""
-
-msgid "LogsViewer|Scroll to bottom"
-msgstr ""
-
-msgid "LogsViewer|Scroll to top"
 msgstr ""
 
 msgid "Low - S4"
@@ -33276,9 +33237,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Enter a semver version."
-msgstr ""
-
 msgid "MlModelRegistry|Enter some description"
 msgstr ""
 
@@ -33300,9 +33258,6 @@ msgstr ""
 msgid "MlModelRegistry|Failed to load model with error: %{message}"
 msgstr ""
 
-msgid "MlModelRegistry|File \"%{name}\" is %{size}. It is larger than max allowed size of %{maxAllowedFileSize}"
-msgstr ""
-
 msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
@@ -33322,6 +33277,9 @@ msgid "MlModelRegistry|Initial version name. Must be a semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Latest version"
+msgstr ""
+
+msgid "MlModelRegistry|Leave empty to auto increment."
 msgstr ""
 
 msgid "MlModelRegistry|Leave empty to skip version creation."
@@ -33405,9 +33363,6 @@ msgstr ""
 msgid "MlModelRegistry|Upload files under path: "
 msgstr ""
 
-msgid "MlModelRegistry|Uploaded files successfully"
-msgstr ""
-
 msgid "MlModelRegistry|Use versions to track performance, parameters, and metadata"
 msgstr ""
 
@@ -33427,9 +33382,6 @@ msgid "MlModelRegistry|· %d version"
 msgid_plural "MlModelRegistry|· %d versions"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Mlmodelregistry|Provide the max allowed file size"
-msgstr ""
 
 msgid "Mock an external CI integration."
 msgstr ""
@@ -36718,6 +36670,9 @@ msgstr ""
 msgid "Package type"
 msgstr ""
 
+msgid "Package type must be Composer"
+msgstr ""
+
 msgid "Package type must be Conan"
 msgstr ""
 
@@ -37326,9 +37281,6 @@ msgstr ""
 msgid "PackageRegistry|published by %{author}"
 msgstr ""
 
-msgid "Packager"
-msgstr ""
-
 msgid "Packages"
 msgstr ""
 
@@ -37512,7 +37464,7 @@ msgstr ""
 msgid "Paste project path (i.e. gitlab-org/gitlab)"
 msgstr ""
 
-msgid "Paste this Data Source Name (DSN) into your Sentry SDK."
+msgid "Paste this DSN into your Sentry SDK"
 msgstr ""
 
 msgid "Patch to apply"
@@ -37981,15 +37933,6 @@ msgid "PipelineEditor|Waiting for CI content to load..."
 msgstr ""
 
 msgid "PipelineGraph|Are you sure you want to retry %{jobName}?"
-msgstr ""
-
-msgid "PipelineGraph|Are you sure you want to run %{jobName}?"
-msgstr ""
-
-msgid "PipelineGraph|Are you sure you want to run %{stageName}?"
-msgstr ""
-
-msgid "PipelineGraph|Do you want to continue?"
 msgstr ""
 
 msgid "PipelineGraph|Downstream pipeline might not display in the graph while the new downstream pipeline is being created."
@@ -40623,12 +40566,6 @@ msgstr ""
 msgid "ProjectList|Yours"
 msgstr ""
 
-msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the file from Git history."
-msgstr ""
-
-msgid "ProjectMaintenance|Afterwards, run housekeeping manually to remove old versions of the string from Git history."
-msgstr ""
-
 msgid "ProjectMaintenance|Blob IDs to remove"
 msgstr ""
 
@@ -40650,6 +40587,9 @@ msgstr ""
 msgid "ProjectMaintenance|Go to housekeeping"
 msgstr ""
 
+msgid "ProjectMaintenance|Housekeeping will need to be triggered manually afterwards to remove old versions of the file."
+msgstr ""
+
 msgid "ProjectMaintenance|How do I get a list of object IDs?"
 msgstr ""
 
@@ -40657,27 +40597,6 @@ msgid "ProjectMaintenance|Manage repository storage and cleanup."
 msgstr ""
 
 msgid "ProjectMaintenance|Provide a list of blob object IDs to be removed."
-msgstr ""
-
-msgid "ProjectMaintenance|REMOVED"
-msgstr ""
-
-msgid "ProjectMaintenance|Redact known instances of text in the repository. The provided strings will be replaced with %{code_open}***REMOVED***%{code_close}."
-msgstr ""
-
-msgid "ProjectMaintenance|Redact matching instances of text in the repository. Strings will be replaced with %{removed}."
-msgstr ""
-
-msgid "ProjectMaintenance|Redact matching strings"
-msgstr ""
-
-msgid "ProjectMaintenance|Redact text"
-msgstr ""
-
-msgid "ProjectMaintenance|Redacting strings does not produce a preview and cannot be undone. Are you sure you want to continue?"
-msgstr ""
-
-msgid "ProjectMaintenance|Regex and glob patterns supported. Enter multiple entries on separate lines."
 msgstr ""
 
 msgid "ProjectMaintenance|Remove blobs"
@@ -40689,28 +40608,10 @@ msgstr ""
 msgid "ProjectMaintenance|Run housekeeping to remove old versions from repository."
 msgstr ""
 
-msgid "ProjectMaintenance|Something went wrong while redacting text."
-msgstr ""
-
 msgid "ProjectMaintenance|Something went wrong while removing blobs."
 msgstr ""
 
-msgid "ProjectMaintenance|Strings to redact"
-msgstr ""
-
-msgid "ProjectMaintenance|Text redacted"
-msgstr ""
-
-msgid "ProjectMaintenance|To confirm, enter the following:"
-msgstr ""
-
 msgid "ProjectMaintenance|To ensure that a full backup is available in case changes need to be restored, you should make an %{docs_link_start}export of the project%{docs_link_end}."
-msgstr ""
-
-msgid "ProjectMaintenance|To remove old versions from the repository, run housekeeping."
-msgstr ""
-
-msgid "ProjectMaintenance|Yes, redact matching strings"
 msgstr ""
 
 msgid "ProjectMaintenance|Yes, remove blobs"
@@ -42856,9 +42757,6 @@ msgid "Quick actions can be used in description and comment boxes."
 msgstr ""
 
 msgid "Quick assign"
-msgstr ""
-
-msgid "Quick assign a reviewer"
 msgstr ""
 
 msgid "Quick help"
@@ -45907,6 +45805,12 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{labelStart}File path:%{labelEnd} %{filePath}"
 msgstr ""
 
+msgid "ScanExecutionPolicy|%{overrideSelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
+msgstr ""
+
+msgid "ScanExecutionPolicy|%{overrideSelector}the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{period} %{days} around %{time} %{timezoneLabel} %{timezone}"
 msgstr ""
 
@@ -45914,12 +45818,6 @@ msgid "ScanExecutionPolicy|%{rules} actions for %{scopes} %{branches} %{agents} 
 msgstr ""
 
 msgid "ScanExecutionPolicy|%{rules} every time a pipeline runs for %{scopes} %{branches} %{branchExceptions} %{agents} %{namespaces}"
-msgstr ""
-
-msgid "ScanExecutionPolicy|%{strategySelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
-msgstr ""
-
-msgid "ScanExecutionPolicy|%{strategySelector}the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|A runner will be selected automatically from those available."
@@ -47254,9 +47152,6 @@ msgstr ""
 msgid "SecurityOrchestration|Enabled"
 msgstr ""
 
-msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this group."
-msgstr ""
-
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
 msgstr ""
 
@@ -48537,9 +48432,6 @@ msgid "Select protected branches"
 msgstr ""
 
 msgid "Select report"
-msgstr ""
-
-msgid "Select reviewer"
 msgstr ""
 
 msgid "Select reviewers"
@@ -53215,9 +53107,6 @@ msgstr ""
 msgid "There was a problem fetching the latest pipeline status."
 msgstr ""
 
-msgid "There was a problem fetching the pipeline mini graph."
-msgstr ""
-
 msgid "There was a problem fetching the pipeline stage."
 msgstr ""
 
@@ -57021,55 +56910,10 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
-msgid "UserMapping|Kept as placeholder"
-msgstr ""
-
-msgid "UserMapping|Pending approval"
-msgstr ""
-
-msgid "UserMapping|Placeholder user"
-msgstr ""
-
-msgid "UserMapping|Placeholder user was made permanent."
-msgstr ""
-
 msgid "UserMapping|Placeholders"
 msgstr ""
 
-msgid "UserMapping|Reassign placeholder to"
-msgstr ""
-
 msgid "UserMapping|Reassigned"
-msgstr ""
-
-msgid "UserMapping|Reassigned to"
-msgstr ""
-
-msgid "UserMapping|Reassigning"
-msgstr ""
-
-msgid "UserMapping|Reassignment failed."
-msgstr ""
-
-msgid "UserMapping|Reassignment has not started."
-msgstr ""
-
-msgid "UserMapping|Reassignment in progress."
-msgstr ""
-
-msgid "UserMapping|Reassignment status"
-msgstr ""
-
-msgid "UserMapping|Reassignment succeeded."
-msgstr ""
-
-msgid "UserMapping|Reassignment waiting on user approval."
-msgstr ""
-
-msgid "UserMapping|Reassignment was rejected by user."
-msgstr ""
-
-msgid "UserMapping|Rejected"
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -59210,22 +59054,19 @@ msgstr ""
 msgid "WikiPage|Write your content or drag files here…"
 msgstr ""
 
-msgid "Wiki|Add custom sidebar"
-msgstr ""
-
 msgid "Wiki|Could not access the Wiki Repository at this time."
 msgstr ""
 
 msgid "Wiki|Create a new page under \"%{page_title}\""
 msgstr ""
 
-msgid "Wiki|Edit custom sidebar"
-msgstr ""
-
 msgid "Wiki|Edit page"
 msgstr ""
 
 msgid "Wiki|Edit template"
+msgstr ""
+
+msgid "Wiki|Edit wiki sidebar"
 msgstr ""
 
 msgid "Wiki|Last edited by %{author} %{timeago}"
@@ -59825,22 +59666,7 @@ msgstr ""
 msgid "Workspaces|All agents"
 msgstr ""
 
-msgid "Workspaces|Allow agent"
-msgstr ""
-
-msgid "Workspaces|Allow this agent for all group members?"
-msgstr ""
-
 msgid "Workspaces|Allowed Agents"
-msgstr ""
-
-msgid "Workspaces|Block agent"
-msgstr ""
-
-msgid "Workspaces|Block this agent for all group members?"
-msgstr ""
-
-msgid "Workspaces|Blocking an agent doesn't delete it. Agents can only be deleted in the project where they were created."
 msgstr ""
 
 msgid "Workspaces|Cancel"
@@ -59892,12 +59718,6 @@ msgid "Workspaces|GitLab Workspaces is a powerful collaborative platform that pr
 msgstr ""
 
 msgid "Workspaces|Group agents"
-msgstr ""
-
-msgid "Workspaces|Group members can use allowed agents to create workspaces."
-msgstr ""
-
-msgid "Workspaces|Group members can't create a workspace with a blocked agent. Existing workspaces using this agent will continue to run, but can't restart if they are terminated."
 msgstr ""
 
 msgid "Workspaces|If your devfile is not in the root directory of your project, specify a relative path."
@@ -60051,12 +59871,6 @@ msgid "Yes, close issue"
 msgstr ""
 
 msgid "Yes, delete project"
-msgstr ""
-
-msgid "Yes, run %{jobName}"
-msgstr ""
-
-msgid "Yes, run all manual"
 msgstr ""
 
 msgid "Yesterday"
@@ -60855,15 +60669,6 @@ msgstr ""
 msgid "Your CI runner usage CSV export containing the top %{exported_objects} has been added to this email as an attachment."
 msgstr ""
 
-msgid "Your CI runner usage CSV export containing the top %{exported_objects} in the \"%{full_path}\" group has been added to this email as an attachment."
-msgstr ""
-
-msgid "Your CI runner usage CSV export for the \"%{full_path}\" project has been added to this email as an attachment."
-msgstr ""
-
-msgid "Your CI runner usage CSV export of the top %{exported_objects} has been added to this email as an attachment."
-msgstr ""
-
 msgid "Your CI/CD configuration syntax is invalid. Select the Validate tab for more details."
 msgstr ""
 
@@ -60874,6 +60679,9 @@ msgid "Your CSV export of %{count} from project %{project_link} has been added t
 msgstr ""
 
 msgid "Your CSV export of %{exported_objects} from project %{project_name} (%{project_url}) has been added to this email as an attachment."
+msgstr ""
+
+msgid "Your CSV export of the top %{exported_objects} has been added to this email as an attachment."
 msgstr ""
 
 msgid "Your CSV export request has succeeded. The result will be emailed to %{email}."

@@ -27,7 +27,7 @@ export default {
     GlFormTextarea,
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
-  inject: ['projectPath', 'maxAllowedFileSize'],
+  inject: ['projectPath'],
   props: {
     modelGid: {
       type: String,
@@ -78,7 +78,6 @@ export default {
             importPath,
             file: this.selectedFile.file,
             subfolder: this.selectedFile.subfolder,
-            maxAllowedFileSize: this.maxAllowedFileSize,
           });
           const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
           visitUrl(showPath);
@@ -86,6 +85,7 @@ export default {
       } catch (error) {
         Sentry.captureException(error);
         this.errorMessage = error;
+        this.selectedFile = emptyArtifactFile;
         this.showModal();
       }
     },
@@ -120,7 +120,7 @@ export default {
     actionCancel: {
       text: __('Cancel'),
     },
-    versionDescription: s__('MlModelRegistry|Enter a semver version.'),
+    versionDescription: s__('MlModelRegistry|Leave empty to auto increment.'),
     versionPlaceholder: s__('MlModelRegistry|For example 1.0.0'),
     descriptionPlaceholder: s__('MlModelRegistry|Enter some description'),
     buttonTitle: s__('MlModelRegistry|Create model version'),

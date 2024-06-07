@@ -123,7 +123,6 @@ module WikiActions
       # Assign vars expected by MarkupHelper
       @ref = params[:version_id]
       @path = page.path
-      @templates = templates_list
 
       render 'shared/wikis/show'
     elsif file_blob
@@ -328,7 +327,9 @@ module WikiActions
   def load_sidebar
     @sidebar_page = wiki.find_sidebar(params[:version_id])
 
-    @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
+    unless @sidebar_page # Fallback to default sidebar
+      @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
+    end
   rescue ::Gitlab::Git::CommandTimedOut => e
     @sidebar_error = e
   end
@@ -399,7 +400,7 @@ module WikiActions
   end
 
   def load_content?
-    skip_actions = %w[history destroy diff]
+    skip_actions = Feature.enabled?(:wiki_front_matter_title, container) ? %w[history destroy diff] : %w[history destroy diff show]
 
     return false if skip_actions.include?(params[:action])
 

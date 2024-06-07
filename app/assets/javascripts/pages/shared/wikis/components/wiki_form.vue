@@ -119,7 +119,7 @@ export default {
     DeleteWikiModal,
   },
   mixins: [trackingMixin],
-  inject: ['isEditingPath', 'formatOptions', 'pageInfo', 'drawioUrl', 'templates', 'pageHeading'],
+  inject: ['formatOptions', 'pageInfo', 'drawioUrl', 'templates'],
   data() {
     const title = window.location.href.includes('random_title=true') ? '' : getTitle(this.pageInfo);
     return {
@@ -206,13 +206,6 @@ export default {
     },
     drawioEnabled() {
       return typeof this.drawioUrl === 'string' && this.drawioUrl.length > 0;
-    },
-    cancelFormHref() {
-      if (this.isEditingPath) {
-        return this.cancelFormPath;
-      }
-
-      return null;
     },
   },
   watch: {
@@ -319,13 +312,6 @@ export default {
     setTemplate(template) {
       this.$refs.markdownEditor.setTemplate(template);
     },
-    cancelFormAction() {
-      this.isFormDirty = false;
-
-      if (!this.isEditingPath) {
-        this.$emit('is-editing', false);
-      }
-    },
   },
 };
 </script>
@@ -335,8 +321,7 @@ export default {
     ref="form"
     :action="formAction"
     method="post"
-    class="wiki-form common-note-form js-quick-submit gl-mt-4"
-    :class="{ 'gl-mt-5': !isEditingPath }"
+    class="wiki-form common-note-form gl-mt-3 js-quick-submit"
     @submit="handleFormSubmit"
     @input="isFormDirty = true"
   >
@@ -351,11 +336,7 @@ export default {
 
     <div class="row">
       <div class="col-12">
-        <gl-form-group
-          :label="$options.i18n.title.label"
-          label-for="wiki_title"
-          label-class="gl-sr-only"
-        >
+        <gl-form-group :label="$options.i18n.title.label" label-for="wiki_title">
           <template v-if="!isTemplate" #description>
             <gl-icon name="bulb" />
             {{ titleHelpText }}
@@ -475,8 +456,8 @@ export default {
         >
         <gl-button
           data-testid="wiki-cancel-button"
-          :href="cancelFormHref"
-          @click="cancelFormAction"
+          :href="cancelFormPath"
+          @click="isFormDirty = false"
         >
           {{ $options.i18n.cancel }}</gl-button
         >

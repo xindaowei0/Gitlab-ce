@@ -3261,15 +3261,6 @@
   :weight: 1
   :idempotent: false
   :tags: []
-- :name: integrations_propagate_integration_descendant
-  :worker_name: Integrations::PropagateIntegrationDescendantWorker
-  :feature_category: :integrations
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: integrations_slack_event
   :worker_name: Integrations::SlackEventWorker
   :feature_category: :integrations
@@ -3443,7 +3434,7 @@
   :tags: []
 - :name: merge_requests_delete_source_branch
   :worker_name: MergeRequests::DeleteSourceBranchWorker
-  :feature_category: :code_review_workflow
+  :feature_category: :source_code_management
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :unknown
