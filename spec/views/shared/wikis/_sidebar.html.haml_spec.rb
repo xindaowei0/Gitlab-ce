@@ -61,7 +61,7 @@ RSpec.describe 'shared/wikis/_sidebar.html.haml' do
       render
 
       expect(rendered).to include("A WIKI PAGE\n" * 3)
-      expect(rendered).to have_link('View all')
+      expect(rendered).to have_link('View all pages')
     end
   end
 
