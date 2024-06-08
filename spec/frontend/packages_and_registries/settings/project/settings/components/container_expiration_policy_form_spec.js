@@ -3,6 +3,7 @@ import VueApollo from 'vue-apollo';
 import Vue, { nextTick } from 'vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
+import { TEST_HOST } from 'helpers/test_constants';
 import waitForPromises from 'helpers/wait_for_promises';
 import { GlCard, GlLoadingIcon } from 'jest/packages_and_registries/shared/stubs';
 import component from '~/packages_and_registries/settings/project/components/container_expiration_policy_form.vue';
@@ -119,6 +120,10 @@ describe('Container Expiration Policy Settings Form', () => {
       },
     });
   };
+
+  beforeEach(() => {
+    gon.gitlab_url = TEST_HOST;
+  });
 
   describe.each`
     model              | finder                   | fieldName         | type          | defaultValue
