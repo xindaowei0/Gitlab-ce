@@ -466,14 +466,6 @@ class Integration < ApplicationRecord
       .count { |_type, parents| build_from_integration(parents.first, association => owner.id).save }
   end
 
-  def self.descendants_from_self_or_ancestors_from(integration)
-    scope = where(type: integration.type)
-    from_union([
-      scope.where(group: integration.group.descendants),
-      scope.where(project: Project.in_namespace(integration.group.self_and_descendants))
-    ])
-  end
-
   def self.inherited_descendants_from_self_or_ancestors_from(integration)
     inherit_from_ids =
       where(type: integration.type, group: integration.group.self_and_ancestors)
@@ -586,7 +578,7 @@ class Integration < ApplicationRecord
     fields.reject { _1[:type] == :password || _1[:name] == 'webhook' || (_1.key?(:if) && _1[:if] != true) }.pluck(:name)
   end
 
-  def self.api_arguments
+  def self.api_fields
     fields.filter_map do |field|
       next if field.if != true
 
@@ -597,10 +589,6 @@ class Integration < ApplicationRecord
         desc: field.description
       }
     end
-  end
-
-  def self.instance_specific?
-    false
   end
 
   def form_fields

@@ -19,14 +19,11 @@ export default class Wikis {
     const listToggles = document.querySelectorAll('.js-wiki-list-toggle');
 
     listToggles.forEach((listToggle) => {
-      listToggle.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', (e) => e.stopPropagation());
+      listToggle.querySelector('.js-wiki-list-expand-button')?.addEventListener('click', () => {
+        listToggle.classList.remove('collapsed');
       });
-
-      listToggle.addEventListener('click', (e) => {
-        listToggle.classList.toggle('collapsed');
-
-        e.stopImmediatePropagation();
+      listToggle.querySelector('.js-wiki-list-collapse-button')?.addEventListener('click', () => {
+        listToggle.classList.add('collapsed');
       });
     });
 

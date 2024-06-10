@@ -42,6 +42,7 @@ export default {
     return {
       accessLevelOptions,
       busy: false,
+      customPermissions: this.member.customPermissions ?? [],
       isDesktop: false,
       memberRoleId: this.member.accessLevel.memberRoleId ?? null,
       selectedRole: initialSelectedRole(accessLevelOptions.flatten, this.member),
@@ -131,13 +132,10 @@ export default {
       @select="handleSelect"
     >
       <template #list-item="{ item }">
-        <div data-testid="access-level-link" :class="{ 'gl-font-bold': item.memberRoleId }">
+        <div data-testid="access-level-link" :class="{ 'gl-font-weight-bold': item.memberRoleId }">
           {{ item.text }}
         </div>
-        <div
-          v-if="item.description"
-          class="gl-text-gray-700 gl-font-sm gl-pt-1 gl-line-clamp-2 gl-whitespace-normal"
-        >
+        <div v-if="item.description" class="gl-text-gray-700 gl-font-sm gl-pt-1 gl-line-clamp-2">
           {{ item.description }}
         </div>
       </template>

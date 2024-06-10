@@ -41,7 +41,9 @@ module Gitlab
         when TagsFinder
           true
         when ::Repositories::TreeFinder
-          true
+          Feature.enabled?(:repository_tree_gitaly_pagination, project)
+        else
+          false
         end
       end
 
@@ -54,7 +56,9 @@ module Gitlab
         when TagsFinder
           true
         when ::Repositories::TreeFinder
-          true
+          Feature.enabled?(:repository_tree_gitaly_pagination, project)
+        else
+          false
         end
       end
 

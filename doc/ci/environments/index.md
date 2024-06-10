@@ -606,7 +606,7 @@ manually.
 
 There may be times when you want to stop an environment without running the defined
 [`on_stop`](../yaml/index.md#environmenton_stop) action. For example, you want to delete many
-environments without using [compute quota](../pipelines/compute_minutes.md).
+environments without using [compute quota](../pipelines/cicd_minutes.md).
 
 To stop an environment without running the defined `on_stop` action, execute the
 [Stop an environment API](../../api/environments.md#stop-an-environment) with the parameter
@@ -784,7 +784,7 @@ problematic deployment, they can roll back to a previous stable version.
 
 GitLab Auto Rollback eases this workflow by automatically triggering a rollback when a
 [critical alert](../../operations/incident_management/alerts.md)
-is detected.
+is detected. 
 For GitLab to select the appropriate environment for the rollback, the alert should contain a `gitlab_environment_name` key with the name of the environment.
 GitLab selects and redeploys the most recent successful deployment.
 

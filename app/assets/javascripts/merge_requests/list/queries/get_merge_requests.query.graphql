@@ -7,10 +7,8 @@ query getMergeRequests(
   $fullPath: ID!
   $sort: MergeRequestSort
   $state: MergeRequestState
-  $assigneeUsername: String
   $authorUsername: String
   $draft: Boolean
-  $milestoneTitle: String
   $sourceBranches: [String!]
   $targetBranches: [String!]
   $beforeCursor: String
@@ -23,10 +21,8 @@ query getMergeRequests(
     mergeRequests(
       sort: $sort
       state: $state
-      assigneeUsername: $assigneeUsername
       authorUsername: $authorUsername
       draft: $draft
-      milestoneTitle: $milestoneTitle
       sourceBranches: $sourceBranches
       targetBranches: $targetBranches
       before: $beforeCursor

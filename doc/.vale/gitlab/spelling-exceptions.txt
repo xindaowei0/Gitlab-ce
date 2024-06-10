@@ -507,10 +507,8 @@ Karma
 KCachegrind
 Kerberos
 Keycloak
-keyless
 keyset
 keyspace
-keystore
 keytab
 keytabs
 Kibana
@@ -627,7 +625,6 @@ Nanoc
 NAT
 navigations
 negatable
-Neovim
 Netlify
 NGINX
 ngrok

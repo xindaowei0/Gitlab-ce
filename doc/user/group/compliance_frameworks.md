@@ -14,7 +14,7 @@ You can create a compliance framework that is a label to identify that your proj
 requirements or needs additional oversight. The label can optionally enforce
 [compliance pipeline configuration](compliance_pipelines.md) to the projects on which it is applied.
 
-Compliance frameworks are created on top-level groups. Users must have the Owner or Maintainer role in the top-level group or be assigned a [custom role](../../user/custom_roles) with the `admin_compliance_framework` [custom permission](../../user/custom_roles/abilities.md#compliance-management) to create, edit, and delete compliance frameworks.
+Compliance frameworks are created on top-level groups. Group owners can create, edit, and delete compliance frameworks.
 
 NOTE:
 If a project is moved outside of its existing top-level group, its framework is removed.
@@ -37,6 +37,13 @@ You can create, edit, or delete a compliance framework from a compliance project
 - [Edit a compliance framework](../../user/compliance/compliance_center/compliance_projects_report.md#edit-a-compliance-framework).
 - [Delete a compliance framework](../../user/compliance/compliance_center/compliance_projects_report.md#delete-a-compliance-framework).
 
+### From group settings
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings** > **General**.
+1. Expand the **Compliance frameworks** section.
+1. Create, edit, or delete compliance frameworks.
+
 Subgroups and projects have access to all compliance frameworks created on their top-level group. However, compliance frameworks cannot be created, edited,
 or deleted at the subgroup or project level. Project owners can choose a framework to apply to their projects.
 
@@ -53,6 +60,16 @@ Frameworks cannot be added to projects in personal namespaces.
 
 To assign a compliance framework to a project, apply the compliance framework through the
 [Compliance projects report](../../user/compliance/compliance_center/compliance_projects_report.md#apply-a-compliance-framework-to-projects-in-a-group).
+
+### From group settings
+
+To assign a compliance framework to a project:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings** > **General**.
+1. Expand **Compliance frameworks**.
+1. Select a compliance framework.
+1. Select **Save changes**.
 
 ### GraphQL API
 
@@ -97,6 +114,18 @@ To set as default (or remove the default) from [compliance framework report](../
 1. Hover over a compliance framework, select the **Edit Framework** tab.
 1. Select **Set as default**.
 1. Select **Save changes**.
+
+#### From group settings
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375038) in GitLab 15.7.
+
+To set as default (or remove the default) by using group settings:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
+1. Expand the **Compliance frameworks** section and locate the compliance framework to set (or remove) as default.
+1. Select the vertical ellipsis (**{ellipsis_v}**) for the compliance frame and then select **Set default** (or
+   **Remove default**).
 
 #### Example GraphQL mutations for setting a default compliance framework
 
@@ -149,3 +178,13 @@ Prerequisites:
 
 To remove a compliance framework from one or multiple project in a group, remove the compliance framework through the
 [Compliance projects report](../../user/compliance/compliance_center/compliance_projects_report.md#remove-a-compliance-framework-from-projects-in-a-group).
+
+### From group settings
+
+To remove a compliance framework from one project in a group:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings** > **General**.
+1. Expand **Compliance frameworks**.
+1. Select **None**.
+1. Select **Save changes**.

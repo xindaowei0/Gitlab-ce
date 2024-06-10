@@ -1,4 +1,3 @@
-- @content_class = "limit-container-width" unless fluid_layout
 - wiki_page_title @page, _('Changes')
 - add_page_specific_style 'page_bundles/wiki'
 - commit = @diffs.diffable
@@ -20,7 +19,7 @@
 .page-content-header
   .header-main-content
     %strong= markdown_field(commit, :title)
-    %span.gl-hidden.sm:gl-inline= _('authored')
+    %span.d-none.d-sm-inline= _('authored')
     #{time_ago_with_tooltip(commit.authored_date)}
     %span= s_('ByAuthor|by')
     = author_avatar(commit, size: 24, has_tooltip: false)
