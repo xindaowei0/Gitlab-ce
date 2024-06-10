@@ -24,7 +24,11 @@ export default class Wikis {
       });
 
       listToggle.addEventListener('click', (e) => {
-        listToggle.classList.toggle('collapsed');
+        if (listToggle.classList.contains('collapsed')) {
+          listToggle.classList.remove('collapsed');
+        } else {
+          listToggle.classList.add('collapsed');
+        }
 
         e.stopImmediatePropagation();
       });

@@ -1,6 +1,7 @@
 ---
 table_name: token_with_ivs
-classes: []
+classes:
+- TokenWithIv
 feature_categories:
 - system_access
 description: TODO

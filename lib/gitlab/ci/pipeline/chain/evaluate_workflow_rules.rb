@@ -29,7 +29,7 @@ module Gitlab
 
             error(
               'Pipeline filtered out by workflow rules.',
-              failure_reason: :filtered_by_workflow_rules
+              drop_reason: :filtered_by_workflow_rules
             )
           end
 
@@ -44,9 +44,10 @@ module Gitlab
           end
 
           def workflow_rules_result
-            workflow_rules.evaluate(@pipeline, global_context)
+            strong_memoize(:workflow_rules_result) do
+              workflow_rules.evaluate(@pipeline, global_context)
+            end
           end
-          strong_memoize_attr :workflow_rules_result
 
           def workflow_rules
             Gitlab::Ci::Build::Rules.new(
@@ -63,9 +64,10 @@ module Gitlab
           end
 
           def workflow_rules_config
-            @command.yaml_processor_result.workflow_rules
+            strong_memoize(:workflow_rules_config) do
+              @command.yaml_processor_result.workflow_rules
+            end
           end
-          strong_memoize_attr :workflow_rules_config
 
           # rubocop:disable Gitlab/NoCodeCoverageComment -- method is tested in EE
           # :nocov:

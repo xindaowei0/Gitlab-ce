@@ -21,11 +21,13 @@ module Gitlab
               return error(
                 'Pipeline will not run for the selected trigger. ' \
                   'The rules configuration prevented any jobs from being added to the pipeline.',
-                failure_reason: :filtered_by_rules
+                drop_reason: :filtered_by_rules
               )
             end
 
-            return error('Failed to build the pipeline!') if pipeline.invalid?
+            if pipeline.invalid?
+              return error('Failed to build the pipeline!')
+            end
 
             raise Populate::PopulateError if pipeline.persisted?
           end

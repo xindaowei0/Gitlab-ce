@@ -243,11 +243,11 @@ class ProjectPolicy < BasePolicy
   end
 
   condition(:user_defined_variables_allowed) do
-    @subject.override_pipeline_variables_allowed?(team_access_level)
-  end
-
-  condition(:push_repository_for_job_token_allowed) do
-    @user&.from_ci_job_token? && project.ci_push_repository_for_job_token_allowed? && @user.ci_job_token_scope.self_referential?(project)
+    if ::Feature.enabled?(:allow_user_variables_by_minimum_role, @subject)
+      @subject.override_pipeline_variables_allowed?(team_access_level)
+    else
+      !@subject.restrict_user_defined_variables? || can?(:maintainer_access)
+    end
   end
 
   condition(:packages_disabled, scope: :subject) { !@subject.packages_enabled }
@@ -569,7 +569,6 @@ class ProjectPolicy < BasePolicy
     enable :admin_note
     enable :admin_wiki
     enable :admin_project
-    enable :admin_integrations
     enable :admin_commit_status
     enable :admin_build
     enable :admin_container_image
@@ -615,7 +614,6 @@ class ProjectPolicy < BasePolicy
     enable :read_import_error
     enable :admin_cicd_variables
     enable :admin_push_rules
-    enable :admin_runner
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
     enable :change_restrict_user_defined_variables
@@ -709,7 +707,6 @@ class ProjectPolicy < BasePolicy
   end
 
   rule { repository_disabled }.policy do
-    prevent :build_push_code
     prevent :push_code
     prevent :download_code
     prevent :build_download_code
@@ -748,10 +745,6 @@ class ProjectPolicy < BasePolicy
 
   rule { public_project & ~project_allowed_for_job_token }.policy do
     prevent :public_user_access
-  end
-
-  rule { can?(:developer_access) & push_repository_for_job_token_allowed }.policy do
-    enable :build_push_code
   end
 
   rule { public_or_internal & job_token_container_registry }.policy do

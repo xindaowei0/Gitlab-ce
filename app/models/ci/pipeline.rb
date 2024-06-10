@@ -576,9 +576,7 @@ module Ci
 
     def self.current_partition_value(project = nil)
       Gitlab::SafeRequestStore.fetch(:ci_current_partition_value) do
-        if Feature.enabled?(:ci_partitioning_automation, project)
-          Ci::Partition.current&.id || NEXT_PARTITION_VALUE
-        elsif Feature.enabled?(:ci_current_partition_value_102, project)
+        if Feature.enabled?(:ci_current_partition_value_102, project)
           NEXT_PARTITION_VALUE
         elsif Feature.enabled?(:ci_current_partition_value_101, project)
           SECOND_PARTITION_VALUE
@@ -833,8 +831,8 @@ module Ci
 
     # Like #drop!, but does not persist the pipeline nor trigger any state
     # machine callbacks.
-    def set_failed(failure_reason)
-      self.failure_reason = failure_reason.to_s
+    def set_failed(drop_reason)
+      self.failure_reason = drop_reason.to_s
       self.status = 'failed'
     end
 

@@ -160,8 +160,9 @@ describe('Ci variable table', () => {
       it.each`
         index | text
         ${0}  | ${'Key'}
-        ${1}  | ${'Environments'}
-        ${2}  | ${'Group'}
+        ${1}  | ${'Attributes'}
+        ${2}  | ${'Environments'}
+        ${3}  | ${'Group'}
       `('renders the $text column', ({ index, text }) => {
         expect(findTableColumnText(index)).toEqual(text);
       });

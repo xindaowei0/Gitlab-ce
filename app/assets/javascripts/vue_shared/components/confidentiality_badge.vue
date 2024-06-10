@@ -31,7 +31,7 @@ export default {
     },
     confidentialTextClass() {
       return {
-        'gl-hidden sm:gl-block': this.hideTextInSmallScreens,
+        'gl-display-none gl-sm-display-block': this.hideTextInSmallScreens,
         'gl-ml-2': true,
       };
     },

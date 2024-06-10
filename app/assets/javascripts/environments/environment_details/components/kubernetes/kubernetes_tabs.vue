@@ -9,7 +9,7 @@ import KubernetesPods from './kubernetes_pods.vue';
 import KubernetesServices from './kubernetes_services.vue';
 import KubernetesSummary from './kubernetes_summary.vue';
 
-const tabs = ['summary', k8sResourceType.k8sPods, k8sResourceType.k8sServices];
+const tabs = [k8sResourceType.k8sPods, k8sResourceType.k8sServices];
 
 export default {
   components: {
@@ -75,12 +75,7 @@ export default {
 <template>
   <div>
     <gl-tabs v-model="activeTabIndex">
-      <kubernetes-summary
-        v-if="renderTreeView"
-        :flux-kustomization="fluxKustomization"
-        :namespace="namespace"
-        :configuration="configuration"
-      />
+      <kubernetes-summary v-if="renderTreeView" :flux-kustomization="fluxKustomization" />
 
       <kubernetes-pods
         :namespace="namespace"
@@ -108,7 +103,7 @@ export default {
       @close="closeDetailsDrawer"
     >
       <template #title>
-        <h4 class="gl-font-bold gl-font-size-h2 gl-m-0 gl-break-anywhere">
+        <h4 class="gl-font-weight-bold gl-font-size-h2 gl-m-0 gl-break-anywhere">
           {{ selectedItem.name }}
         </h4>
       </template>

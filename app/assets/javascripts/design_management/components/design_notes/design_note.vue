@@ -141,7 +141,7 @@ export default {
             this.isEditing = true;
           },
           extraAttrs: {
-            class: 'sm:!gl-hidden',
+            class: 'gl-sm-display-none!',
           },
         },
         {
@@ -293,7 +293,7 @@ export default {
           :data-user-id="authorId"
           :data-username="author.username"
         >
-          <span class="note-header-author-name gl-font-bold">{{ author.name }}</span>
+          <span class="note-header-author-name gl-font-weight-bold">{{ author.name }}</span>
           <span v-if="author.status_tooltip_html" v-safe-html="author.status_tooltip_html"></span>
           <span class="note-headline-light">@{{ author.username }}</span>
         </gl-link>
@@ -321,7 +321,7 @@ export default {
         <gl-button
           v-if="isEditingAndHasPermissions"
           v-gl-tooltip
-          class="gl-hidden sm:!gl-flex"
+          class="gl-display-none gl-sm-display-inline-flex!"
           :aria-label="$options.i18n.editCommentLabel"
           :title="$options.i18n.editCommentLabel"
           category="tertiary"

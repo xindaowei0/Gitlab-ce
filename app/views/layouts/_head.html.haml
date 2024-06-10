@@ -6,8 +6,6 @@
 - if Feature.disabled?(:page_specific_styles, current_user)
   - add_page_specific_style('page_bundles/commit_description')
 
-- add_page_specific_style('page_bundles/work_items')
-
 %head{ omit_og ? { } : { prefix: "og: http://ogp.me/ns#" } }
   %meta{ charset: "utf-8" }
   %meta{ 'http-equiv' => 'X-UA-Compatible', content: 'IE=edge' }
@@ -68,7 +66,9 @@
   = webpack_bundle_tag 'super_sidebar'
 
   - if vite_enabled?
-    = render 'layouts/vite_main'
+    - if Rails.env.development?
+      = vite_client_tag
+    = vite_javascript_tag "main", *vite_page_entrypoint_paths
   - else
     = webpack_controller_bundle_tags
 
