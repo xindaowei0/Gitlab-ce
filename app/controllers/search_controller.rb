@@ -40,6 +40,10 @@ class SearchController < ApplicationController
   end
   before_action :check_search_rate_limit!, only: search_rate_limited_endpoints
 
+  before_action only: [:show] do
+    push_frontend_feature_flag(:search_add_fork_filter_to_zoekt, current_user)
+  end
+
   before_action only: :show do
     update_scope_for_code_search
   end
