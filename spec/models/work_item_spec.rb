@@ -280,11 +280,13 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
       end
 
       it_behaves_like 'internal event tracking' do
+        let(:work_item) { create(:work_item) }
         let(:event) { Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_CREATED }
-        let(:project) { reusable_project }
-        let(:user) { create(:user) }
+        let(:project) { work_item.project }
+        let(:user) { work_item.author }
+        let(:namespace) { project.namespace }
 
-        subject(:service_action) { create(:work_item, project: reusable_project, author: user) }
+        subject(:service_action) { work_item }
       end
     end
 

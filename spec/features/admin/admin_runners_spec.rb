@@ -59,11 +59,11 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
         end
       end
 
-      context "with multiple runners" do
+      context "with multiple runners", :freeze_time do
         before do
-          create(:ci_runner, :instance, created_at: 1.year.ago, contacted_at: Time.zone.now)
-          create(:ci_runner, :instance, created_at: 1.year.ago, contacted_at: 1.week.ago)
-          create(:ci_runner, :instance, created_at: 1.year.ago, contacted_at: 1.year.ago)
+          create(:ci_runner, :instance, :online)
+          create(:ci_runner, :instance, :offline)
+          create(:ci_runner, :instance, :stale)
 
           visit admin_runners_path
         end
@@ -82,9 +82,7 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
 
       it 'shows a job count' do
         runner = create(:ci_runner, :project, projects: [project])
-
-        create(:ci_build, runner: runner)
-        create(:ci_build, runner: runner)
+        create_list(:ci_build, 2, runner: runner)
 
         visit admin_runners_path
 
@@ -256,15 +254,15 @@ RSpec.describe "Admin Runners", feature_category: :fleet_visibility do
         end
       end
 
-      describe 'filter by status' do
+      describe 'filter by status', :freeze_time do
         let_it_be(:never_contacted) do
           create(:ci_runner, :instance, :unregistered, description: 'runner-never-contacted')
         end
 
         before_all do
-          create(:ci_runner, :instance, description: 'runner-1', contacted_at: Time.zone.now)
-          create(:ci_runner, :instance, description: 'runner-2', contacted_at: Time.zone.now)
-          create(:ci_runner, :instance, description: 'runner-offline', contacted_at: 1.week.ago)
+          create(:ci_runner, :instance, :online, description: 'runner-1')
+          create(:ci_runner, :instance, :online, description: 'runner-2')
+          create(:ci_runner, :instance, :contacted_within_stale_deadline, description: 'runner-offline')
         end
 
         before do
