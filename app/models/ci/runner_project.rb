@@ -15,6 +15,8 @@ module Ci
       ::Ci::Runner.belonging_to_project(project_id).recent
     end
 
+    validates :runner, presence: true
     validates :runner_id, uniqueness: { scope: :project_id }
+    validates :project_id, presence: true, on: :create
   end
 end

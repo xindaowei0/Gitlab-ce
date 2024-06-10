@@ -13,6 +13,7 @@ module Ci
     belongs_to :group, class_name: '::Group', foreign_key: :namespace_id
 
     validates :runner_id, uniqueness: { scope: :namespace_id }
+    validates :namespace_id, presence: true, on: :create
     validate :group_runner_type
 
     scope :for_runner, ->(runner_id) { where(runner_id: runner_id) }
