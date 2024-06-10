@@ -58,6 +58,15 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
       it { is_expected.to be_truthy }
     end
 
+    context 'when config is a regular job with run keyword' do
+      let(:name) { :rspec }
+      let(:config) do
+        { run: [{ name: 'step1', step: 'some reference' }] }
+      end
+
+      it { is_expected.to be_truthy }
+    end
+
     context 'when config is a bridge job' do
       let(:name) { :rspec }
       let(:config) do
@@ -231,6 +240,35 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
         describe '#valid' do
           it 'is not valid' do
             expect(entry).not_to be_valid
+          end
+        end
+      end
+
+      context 'when script and run are used together' do
+        let(:config) { { script: 'rspec', run: [{ name: 'step1', step: 'some reference' }] } }
+
+        it 'returns error about using script and run' do
+          expect(entry).not_to be_valid
+          expect(entry.errors).to include "job config these keys cannot be used together: script, run"
+        end
+      end
+
+      context 'when run value is invalid' do
+        context 'when run value is not an array' do
+          let(:config) { { stage: 'build', run: 'invalid' } }
+
+          it 'returns error about invalid run' do
+            expect(entry).not_to be_valid
+            expect(entry.errors).to include "job run should be an array of hashes"
+          end
+        end
+
+        context 'when run value does not match steps schema' do
+          let(:config) { { stage: 'build', run: [{ name: 'step1' }] } }
+
+          it 'returns error about invalid run' do
+            expect(entry).not_to be_valid
+            expect(entry.errors).to include "job run '/0' must be a valid 'required'"
           end
         end
       end
@@ -804,6 +842,21 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
             scheduling_type: :stage,
             id_tokens: { TEST_ID_TOKEN: { aud: 'https://gitlab.com' } }
           )
+        end
+      end
+
+      context 'when run keyword is used' do
+        let(:run_value) do
+          [
+            { name: 'step1', step: 'some reference' },
+            { name: 'step2', script: 'echo' }
+          ]
+        end
+
+        let(:config) { { run: run_value } }
+
+        it 'returns the run value' do
+          expect(entry.value).to include({ run: run_value })
         end
       end
 

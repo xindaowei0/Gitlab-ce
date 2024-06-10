@@ -83,5 +83,66 @@ RSpec.describe JsonSchemaValidator do
         end
       end
     end
+
+    context 'when using array_hash_conversion' do
+      let(:config) do
+        {
+          run: [
+            {
+              name: 'hello_steps',
+              step: 'gitlab.com/gitlab-org/ci-cd/runner-tools/echo-step',
+              inputs: {
+                echo: 'hello steps!'
+              }
+            }
+          ]
+        }
+      end
+
+      let(:job) { Gitlab::Ci::Config::Entry::Job.new(config, name: :rspec) }
+      let(:errors) { ActiveModel::Errors.new(job) }
+
+      let(:validator) do
+        described_class.new(
+          attributes: [:run],
+          base_directory: 'lib/gitlab/ci/config/entry/schemas',
+          filename: "steps",
+          array_hash_conversion: true
+        )
+      end
+
+      before do
+        job.compose!
+        allow(job).to receive(:errors).and_return(errors)
+      end
+
+      subject { validator.validate(job) }
+
+      context 'when the value is an array of hashes' do
+        before do
+          allow(job).to receive(:read_attribute_for_validation).and_return(config[:run])
+        end
+
+        it 'returns no errors' do
+          subject
+
+          expect(job.errors).to be_empty
+        end
+      end
+
+      context 'when value is not an Array' do
+        before do
+          config[:run] = 'invalid_value'
+          allow(job).to receive(:read_attribute_for_validation).and_return(config[:run])
+        end
+
+        it 'returns an error' do
+          subject
+
+          expect(job.errors).not_to be_empty
+          expect("#{job.errors.first.attribute.to_s.capitalize} #{job.errors.first.type}").to eq("Run must be a valid json schema")
+        end
+      end
+    end
   end
 end

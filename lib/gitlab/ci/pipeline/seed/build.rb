@@ -70,6 +70,7 @@ module Gitlab
               .deep_merge(allow_failure_criteria_attributes)
               .deep_merge(@cache.cache_attributes)
               .deep_merge(runner_tags)
+              .deep_merge(build_execution_config_attribute)
           end
 
           def bridge?
@@ -102,6 +103,21 @@ module Gitlab
             else
               ::Ci::Build.new(initial_attributes)
             end
+          end
+
+          def build_execution_config_attribute
+            return {} if bridge?
+
+            run_value = @seed_attributes.dig(:options, :run)
+            return {} unless run_value.present?
+
+            execution_config = ::Ci::BuildExecutionConfig.new(
+              project: @pipeline.project,
+              pipeline: @pipeline,
+              run_steps: run_value
+            )
+
+            { execution_config: execution_config }
           end
 
           def all_of_only?

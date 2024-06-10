@@ -33,6 +33,10 @@ module API
           expose :dependencies do |job, options|
             Entities::Ci::JobRequest::Dependency.represent(job.all_dependencies, options.merge(running_job: job))
           end
+
+          expose :run do |job|
+            job.execution_config&.run_steps.to_json
+          end
         end
       end
     end
