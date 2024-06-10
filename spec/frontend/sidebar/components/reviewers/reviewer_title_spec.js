@@ -16,7 +16,6 @@ describe('ReviewerTitle component', () => {
   let wrapper;
 
   const findEditButton = () => wrapper.findByTestId('reviewers-edit-button');
-  const findDrawerToggle = () => wrapper.findByTestId('drawer-toggle');
 
   const createComponent = (props, { reviewerAssignDrawer = false } = {}) => {
     const apolloProvider = createMockApollo([
@@ -136,7 +135,7 @@ describe('ReviewerTitle component', () => {
       resetHTMLFixture();
     });
 
-    it('sets title for drawer toggle as `Add or edit reviewers`', async () => {
+    it('sets title for dropdown toggle as `Quick assign`', async () => {
       wrapper = createComponent(
         {
           editable: true,
@@ -146,7 +145,7 @@ describe('ReviewerTitle component', () => {
 
       await waitForPromises();
 
-      expect(findDrawerToggle().attributes('title')).toBe('Add or edit reviewers');
+      expect(findEditButton().attributes('title')).toBe('Quick assign');
     });
 
     it('clicking toggle opens reviewer drawer', async () => {
@@ -159,7 +158,7 @@ describe('ReviewerTitle component', () => {
 
       expect(document.querySelector('.gl-drawer')).toBe(null);
 
-      findDrawerToggle().vm.$emit('click');
+      wrapper.find('[data-testid="drawer-toggle"]').vm.$emit('click');
 
       await waitForPromises();
 

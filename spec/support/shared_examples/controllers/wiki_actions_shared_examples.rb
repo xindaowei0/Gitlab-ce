@@ -507,7 +507,7 @@ RSpec.shared_examples 'wiki controller actions' do
         request
 
         expect(response).to have_gitlab_http_status(:ok)
-        expect(response.body).to include('Edit · page title test')
+        expect(response.body).to include(s_('Wiki|Edit page'))
       end
     end
   end

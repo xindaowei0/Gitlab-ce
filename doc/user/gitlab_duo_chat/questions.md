@@ -1,15 +1,12 @@
 ---
 stage: AI-powered
-group: AI Model Validation
-description: AI-powered features and functionality.
+group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-<!-- This page is maintained by Developer Relations, author @dnsmichi. -->
+# GitLab Duo examples
 
-# GitLab Duo use cases
-
-The following use cases describe practical use cases with GitLab Duo.
+The following use cases describe practical examples with GitLab Duo.
 Learn how to start with software development and refactor existing source code.
 Dive into debugging problems with root cause analysis, solve security vulnerabilities,
 and use all stages of the DevSecOps lifecycle.
