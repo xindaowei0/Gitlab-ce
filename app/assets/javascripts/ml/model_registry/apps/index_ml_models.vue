@@ -4,10 +4,9 @@ import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { s__ } from '~/locale';
 import EmptyState from '../components/model_list_empty_state.vue';
 import * as i18n from '../translations';
-import { BASE_SORT_FIELDS, MODEL_CREATION_MODAL_ID } from '../constants';
+import { BASE_SORT_FIELDS, MODEL_ENTITIES } from '../constants';
 import ModelRow from '../components/model_row.vue';
 import ModelCreate from '../components/model_create.vue';
 import ActionsDropdown from '../components/actions_dropdown.vue';
@@ -77,6 +76,7 @@ export default {
       errorMessage: '',
       skipQueries: true,
       queryVariables: {},
+      createModelVisible: false,
     };
   },
   computed: {
@@ -116,14 +116,7 @@ export default {
   i18n,
   sortableFields: BASE_SORT_FIELDS,
   docHref: helpPagePath('user/project/ml/model_registry/index.md'),
-  emptyState: {
-    title: s__('MlModelRegistry|Import your machine learning models'),
-    description: s__(
-      'MlModelRegistry|Create your machine learning using GitLab directly or using the MLflow client',
-    ),
-    primaryText: s__('MlModelRegistry|Create model'),
-    modalId: MODEL_CREATION_MODAL_ID,
-  },
+  modelEntity: MODEL_ENTITIES.model,
 };
 </script>
 
@@ -140,7 +133,12 @@ export default {
         <metadata-item icon="machine-learning" :text="$options.i18n.modelsCountLabel(count)" />
       </template>
       <template #right-actions>
-        <model-create v-if="canWriteModelRegistry" />
+        <model-create
+          v-if="canWriteModelRegistry"
+          :create-model-visible="createModelVisible"
+          @show-create-model="createModelVisible = true"
+          @hide-create-model="createModelVisible = false"
+        />
 
         <actions-dropdown />
       </template>
@@ -155,12 +153,7 @@ export default {
       @fetch-page="fetchPage"
     >
       <template #empty-state>
-        <empty-state
-          :title="$options.emptyState.title"
-          :description="$options.emptyState.description"
-          :primary-text="$options.emptyState.primaryText"
-          :modal-id="$options.emptyState.modalId"
-        />
+        <empty-state @open-create-model="createModelVisible = true" />
       </template>
 
       <template #item="{ item }">

@@ -250,7 +250,12 @@ module Gitlab
         end
 
         def sanitize_username(username)
-          ExternalUsernameSanitizer.new(username).sanitize
+          if Feature.enabled?(:extra_slug_path_sanitization)
+            ExternalUsernameSanitizer.new(username).sanitize
+          else
+            valid_username = ::Namespace.clean_path(username)
+            Gitlab::Utils::Uniquify.new.string(valid_username) { |s| !NamespacePathValidator.valid_path?(s) }
+          end
         end
 
         def sync_profile_from_provider?

@@ -243,7 +243,7 @@ module Gitlab
 
         serialized = composed_key.map do |obj|
           if obj.is_a?(String) || obj.is_a?(Symbol)
-            obj.to_s
+            "#{obj}"
           else
             "#{obj.class.model_name.to_s.underscore}:#{obj.id}"
           end

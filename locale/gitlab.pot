@@ -598,9 +598,6 @@ msgstr[1] ""
 msgid "%{chartTitle} no data series"
 msgstr ""
 
-msgid "%{client_name} is requesting access to your account on %{title}."
-msgstr ""
-
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr ""
 
@@ -816,9 +813,6 @@ msgstr ""
 msgid "%{global_id} is not a valid ID for %{expected_types}."
 msgstr ""
 
-msgid "%{group_link} added this OAuth application "
-msgstr ""
-
 msgid "%{group_name} activity"
 msgstr ""
 
@@ -992,6 +986,9 @@ msgstr ""
 msgid "%{listToShow}, and %{awardsListLength} more"
 msgstr ""
 
+msgid "%{lock_path} is locked by @%{lock_user_name}"
+msgstr ""
+
 msgid "%{mergeLength}/%{usersLength} can merge"
 msgstr ""
 
@@ -1070,9 +1067,6 @@ msgid "%{openedIssues} open, %{closedIssues} closed"
 msgstr ""
 
 msgid "%{over_limit_message} To get more seats, %{link_start}upgrade to a paid tier%{link_end}."
-msgstr ""
-
-msgid "%{owner} %{created_date} ago."
 msgstr ""
 
 msgid "%{path} on %{ref}"
@@ -1407,9 +1401,6 @@ msgstr ""
 msgid "%{userName}'s avatar"
 msgstr ""
 
-msgid "%{user_link} added this OAuth application "
-msgstr ""
-
 msgid "%{user_name} (%{user_username}) was removed from %{rotation} in %{schedule} in %{project}. "
 msgstr ""
 
@@ -1471,12 +1462,6 @@ msgid "'%{data_pointer}' must be a valid '%{type}'"
 msgstr ""
 
 msgid "'%{level}' is not a valid visibility level"
-msgstr ""
-
-msgid "'%{lock_path}' is locked by @%{lock_user_name}"
-msgstr ""
-
-msgid "'%{lock_path}' is locked in Git LFS by @%{lock_user_name}"
 msgstr ""
 
 msgid "'%{source}' is not a import source"
@@ -5342,9 +5327,6 @@ msgstr ""
 msgid "An Administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
 msgstr ""
 
-msgid "An administrator added this OAuth application "
-msgstr ""
-
 msgid "An administrator changed the password for your GitLab account on %{link_to}."
 msgstr ""
 
@@ -5352,6 +5334,9 @@ msgid "An alert has been resolved in %{project_path}."
 msgstr ""
 
 msgid "An alert has been triggered in %{project_path}."
+msgstr ""
+
+msgid "An application called %{link_to_client} is requesting access to your GitLab account."
 msgstr ""
 
 msgid "An email notification was recently sent from the admin panel. Please wait %{wait_time_in_words} before attempting to send another message."
@@ -7166,7 +7151,7 @@ msgstr ""
 msgid "Assigned %{reviewer_users_sentence} as %{reviewer_text}."
 msgstr ""
 
-msgid "Assigned issues"
+msgid "Assigned Issues"
 msgstr ""
 
 msgid "Assigned merge requests"
@@ -7592,7 +7577,7 @@ msgstr ""
 msgid "Authorize"
 msgstr ""
 
-msgid "Authorize %{client_name}"
+msgid "Authorize %{link_to_client} to use your account?"
 msgstr ""
 
 msgid "Authorize identity provider link"
@@ -9684,9 +9669,6 @@ msgid "BulkImport|Import with projects"
 msgstr ""
 
 msgid "BulkImport|Import without projects"
-msgstr ""
-
-msgid "BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature."
 msgstr ""
 
 msgid "BulkImport|Importing the group failed."
@@ -18725,9 +18707,6 @@ msgstr ""
 msgid "Didn't receive unlock instructions?"
 msgstr ""
 
-msgid "Diff"
-msgstr ""
-
 msgid "Diff files surpassing this limit will be presented as 'too large' and won't be expandable."
 msgstr ""
 
@@ -26291,37 +26270,16 @@ msgstr ""
 msgid "IDE"
 msgstr ""
 
-msgid "IDE|Cannot open Web IDE"
-msgstr ""
-
 msgid "IDE|Commit"
 msgstr ""
 
 msgid "IDE|Commit to %{branchName} branch"
 msgstr ""
 
-msgid "IDE|Contact your administrator or try to open the Web IDE again with another domain."
-msgstr ""
-
 msgid "IDE|Edit"
 msgstr ""
 
-msgid "IDE|Error reloading page"
-msgstr ""
-
-msgid "IDE|GitLab logo"
-msgstr ""
-
 msgid "IDE|Go to project"
-msgstr ""
-
-msgid "IDE|OAuth Callback URLs"
-msgstr ""
-
-msgid "IDE|Reopen with %{domain}"
-msgstr ""
-
-msgid "IDE|Reopen with other domain"
 msgstr ""
 
 msgid "IDE|Review"
@@ -26331,9 +26289,6 @@ msgid "IDE|Start a new merge request"
 msgstr ""
 
 msgid "IDE|Successful commit"
-msgstr ""
-
-msgid "IDE|The URL you're using to access the Web IDE and the configured OAuth callback URL do not match. This issue often occurs when you're using a proxy."
 msgstr ""
 
 msgid "IDE|This option is disabled because you are not allowed to create merge requests in this project."
@@ -31249,9 +31204,6 @@ msgstr ""
 msgid "Make sure you save it - you won't be able to access it again."
 msgstr ""
 
-msgid "Make sure you trust %{client_name} before authorizing."
-msgstr ""
-
 msgid "Makes this %{type} confidential."
 msgstr ""
 
@@ -33276,10 +33228,10 @@ msgstr ""
 msgid "MlModelRegistry|Create model version & import artifacts"
 msgstr ""
 
-msgid "MlModelRegistry|Create model, version & import artifacts"
+msgid "MlModelRegistry|Create model with MLflow"
 msgstr ""
 
-msgid "MlModelRegistry|Create using MLflow"
+msgid "MlModelRegistry|Create model, version & import artifacts"
 msgstr ""
 
 msgid "MlModelRegistry|Create your machine learning using GitLab directly or using the MLflow client"
@@ -33382,9 +33334,6 @@ msgid "MlModelRegistry|MLflow run ID"
 msgstr ""
 
 msgid "MlModelRegistry|Manage versions of your machine learning model"
-msgstr ""
-
-msgid "MlModelRegistry|Manage versions of your machine learning modelManage versions of your machine learning model"
 msgstr ""
 
 msgid "MlModelRegistry|Metadata"
@@ -37096,9 +37045,6 @@ msgstr ""
 msgid "PackageRegistry|Maven XML"
 msgstr ""
 
-msgid "PackageRegistry|Minimum access level for push"
-msgstr ""
-
 msgid "PackageRegistry|Name pattern"
 msgstr ""
 
@@ -37198,6 +37144,9 @@ msgid "PackageRegistry|Published to the %{project} Package Registry %{datetime}"
 msgstr ""
 
 msgid "PackageRegistry|Published to the %{project} Terraform Module Registry %{datetime}"
+msgstr ""
+
+msgid "PackageRegistry|Push protected up to access level"
 msgstr ""
 
 msgid "PackageRegistry|PyPI"
@@ -38986,6 +38935,9 @@ msgid "Please follow the %{link_start}Let's Encrypt troubleshooting instructions
 msgstr ""
 
 msgid "Please follow the Let's Encrypt troubleshooting instructions to re-obtain your Let's Encrypt certificate: %{docs_url}."
+msgstr ""
+
+msgid "Please note that this application is not provided by GitLab and you should verify its authenticity before allowing access."
 msgstr ""
 
 msgid "Please provide a name"
@@ -48788,9 +48740,6 @@ msgstr ""
 msgid "ServiceAccount|User does not have permission to create a service account."
 msgstr ""
 
-msgid "ServiceAccount|User does not have permission to delete a service account."
-msgstr ""
-
 msgid "ServiceDesk|%{customEmail} with SMTP host %{smtpAddress} is %{badgeStart}verified%{badgeEnd}"
 msgstr ""
 
@@ -53518,6 +53467,12 @@ msgstr ""
 msgid "This also resolves this thread"
 msgstr ""
 
+msgid "This application was created by %{user_link}."
+msgstr ""
+
+msgid "This application was created for group %{group_link}."
+msgstr ""
+
 msgid "This application will be able to:"
 msgstr ""
 
@@ -57745,9 +57700,6 @@ msgstr ""
 msgid "VersionCheck|You are currently on version %{currentVersion}! We strongly recommend upgrading your GitLab installation to one of the following versions immediately: %{latestStableVersions}."
 msgstr ""
 
-msgid "Versions"
-msgstr ""
-
 msgid "View File Metadata"
 msgstr ""
 
@@ -59255,9 +59207,6 @@ msgstr ""
 msgid "WikiPage|Write your content or drag files here…"
 msgstr ""
 
-msgid "Wiki|+ %{count} more"
-msgstr ""
-
 msgid "Wiki|Add custom sidebar"
 msgstr ""
 
@@ -59291,10 +59240,16 @@ msgstr ""
 msgid "Wiki|Page history"
 msgstr ""
 
+msgid "Wiki|Page version"
+msgstr ""
+
 msgid "Wiki|Pages"
 msgstr ""
 
 msgid "Wiki|Template history"
+msgstr ""
+
+msgid "Wiki|Template version"
 msgstr ""
 
 msgid "Wiki|Templates"
@@ -59312,10 +59267,7 @@ msgstr ""
 msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
 msgstr ""
 
-msgid "Wiki|There are no pages in this wiki yet"
-msgstr ""
-
-msgid "Wiki|View all pages"
+msgid "Wiki|View all"
 msgstr ""
 
 msgid "Wiki|Wiki Pages"
@@ -60148,7 +60100,7 @@ msgstr ""
 msgid "You are already impersonating another user"
 msgstr ""
 
-msgid "You are an administrator, which means authorizing access to %{client_name} will allow it to interact with GitLab as an administrator as well."
+msgid "You are an admin, which means granting access to %{client_name} will allow them to interact with GitLab as an admin as well. Proceed with caution."
 msgstr ""
 
 msgid "You are attempting to delete a file that has been previously updated."
@@ -60754,9 +60706,6 @@ msgstr ""
 msgid "You tried to fork %{link_to_the_project} but it failed for the following reason:"
 msgstr ""
 
-msgid "You will be redirected to %{domain} after authorizing."
-msgstr ""
-
 msgid "You will be the author of all events in the activity feed that are the result of an update, like new branches being created or new commits being pushed to existing branches."
 msgstr ""
 
@@ -60903,15 +60852,6 @@ msgstr ""
 msgid "Your CI runner usage CSV export containing the top %{exported_objects} has been added to this email as an attachment."
 msgstr ""
 
-msgid "Your CI runner usage CSV export containing the top %{exported_objects} in the \"%{full_path}\" group has been added to this email as an attachment."
-msgstr ""
-
-msgid "Your CI runner usage CSV export for the \"%{full_path}\" project has been added to this email as an attachment."
-msgstr ""
-
-msgid "Your CI runner usage CSV export of the top %{exported_objects} has been added to this email as an attachment."
-msgstr ""
-
 msgid "Your CI/CD configuration syntax is invalid. Select the Validate tab for more details."
 msgstr ""
 
@@ -60922,6 +60862,9 @@ msgid "Your CSV export of %{count} from project %{project_link} has been added t
 msgstr ""
 
 msgid "Your CSV export of %{exported_objects} from project %{project_name} (%{project_url}) has been added to this email as an attachment."
+msgstr ""
+
+msgid "Your CSV export of the top %{exported_objects} has been added to this email as an attachment."
 msgstr ""
 
 msgid "Your CSV export request has succeeded. The result will be emailed to %{email}."

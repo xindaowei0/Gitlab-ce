@@ -30,10 +30,11 @@ module Mutations
             required: true,
             description: 'Package type protected by the protection rule. For example `NPM`.'
 
-          argument :minimum_access_level_for_push,
+          argument :push_protected_up_to_access_level,
             Types::Packages::Protection::RuleAccessLevelEnum,
             required: true,
-            description: copy_field_description(Types::Packages::Protection::RuleType, :minimum_access_level_for_push)
+            description:
+            'Max GitLab access level unable to push a package. For example `DEVELOPER`, `MAINTAINER`, `OWNER`.'
 
           field :package_protection_rule,
             Types::Packages::Protection::RuleType,

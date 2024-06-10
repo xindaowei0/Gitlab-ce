@@ -7,7 +7,6 @@ import {
   GlFormInput,
   GlFormTextarea,
   GlModal,
-  GlModalDirective,
 } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -15,7 +14,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { uploadModel } from '../services/upload_model';
 import createModelVersionMutation from '../graphql/mutations/create_model_version.mutation.graphql';
 import createModelMutation from '../graphql/mutations/create_model.mutation.graphql';
-import { emptyArtifactFile, MODEL_CREATION_MODAL_ID } from '../constants';
+import { emptyArtifactFile } from '../constants';
 
 export default {
   name: 'ModelCreate',
@@ -29,10 +28,13 @@ export default {
     GlFormTextarea,
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
-  directives: {
-    GlModal: GlModalDirective,
-  },
   inject: ['projectPath', 'maxAllowedFileSize'],
+  props: {
+    createModelVisible: {
+      type: Boolean,
+      required: true,
+    },
+  },
   data() {
     return {
       name: null,
@@ -117,8 +119,11 @@ export default {
       } catch (error) {
         Sentry.captureException(error);
         this.errorMessage = error;
-        this.selectedFile = emptyArtifactFile;
+        this.showModal();
       }
+    },
+    showModal() {
+      this.$emit('show-create-model');
     },
     resetModal() {
       this.name = null;
@@ -130,18 +135,25 @@ export default {
       this.selectedFile = emptyArtifactFile;
       this.versionData = null;
     },
+    cancelModal() {
+      this.hideModal();
+      this.resetModal();
+    },
+    hideModal() {
+      this.$emit('hide-create-model');
+    },
     hideAlert() {
       this.errorMessage = null;
     },
   },
   i18n: {},
   modal: {
-    id: MODEL_CREATION_MODAL_ID,
+    id: 'ml-experiments-delete-modal',
     actionPrimary: {
       text: __('Create'),
       attributes: { variant: 'confirm' },
     },
-    actionSecondary: {
+    actionCancel: {
       text: __('Cancel'),
     },
     nameDescription: s__(
@@ -174,15 +186,17 @@ export default {
 
 <template>
   <div>
-    <gl-button v-gl-modal="$options.modal.id">{{ $options.modal.buttonTitle }}</gl-button>
+    <gl-button @click="showModal">{{ $options.modal.buttonTitle }}</gl-button>
     <gl-modal
-      :modal-id="$options.modal.id"
+      modal-id="create-model-modal"
+      :visible="createModelVisible"
       :title="$options.modal.title"
       :action-primary="$options.modal.actionPrimary"
-      :action-secondary="$options.modal.actionSecondary"
+      :action-cancel="$options.modal.actionCancel"
       size="sm"
       @primary="create"
-      @secondary="resetModal"
+      @cancel="cancelModal"
+      @hide="hideModal"
     >
       <gl-form>
         <gl-form-group

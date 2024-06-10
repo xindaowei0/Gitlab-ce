@@ -30,6 +30,7 @@ module WikiActions
     before_action :wiki
     before_action :page, only: [:show, :edit, :update, :history, :destroy, :diff]
     before_action :load_sidebar, except: [:pages]
+    before_action :set_content_class
 
     before_action do
       push_frontend_feature_flag(:preserve_unchanged_markdown, @group)
@@ -240,7 +241,6 @@ module WikiActions
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def history
     if page
-      @commits_count = page.count_versions
       @commits = Kaminari.paginate_array(page.versions(page: params[:page].to_i), total_count: page.count_versions)
         .page(params[:page])
 
@@ -329,7 +329,6 @@ module WikiActions
     @sidebar_page = wiki.find_sidebar(params[:version_id])
 
     @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
-    @wiki_pages_count = pages_list.total_count
   rescue ::Gitlab::Git::CommandTimedOut => e
     @sidebar_error = e
   end
@@ -372,6 +371,10 @@ module WikiActions
 
       wiki.repository.blob_at(commit.id, params[:id])
     end
+  end
+
+  def set_content_class
+    @content_class = 'limit-container-width' unless fluid_layout # rubocop:disable Gitlab/ModuleWithInstanceVariables
   end
 
   # Override CommitsHelper#view_file_button
