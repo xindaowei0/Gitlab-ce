@@ -1,0 +1,50 @@
+- title_error = @milestone.errors.full_messages_for(:title)
+- if type == :project
+  - entity = @project
+  - if @milestone.id
+    - entity_milestone_path = project_milestone_path(@project, @milestone)
+  - entity_milestones_path = project_milestones_path(@project)
+- if type == :group
+  - entity = @group
+  - if @milestone.id
+    - entity_milestone_path = group_milestone_path(@group, @milestone)
+  - entity_milestones_path = group_milestones_path(@group)
+
+= gitlab_ui_form_for [entity, @milestone], html: { class: 'milestone-form common-note-form js-quick-submit js-requires-input' } do |f|
+  -# = form_errors(milestone)
+
+  - if @conflict
+    = render 'shared/model_version_conflict', model_name: _('milestone'), link_path: entity_milestone_path
+
+  - if @redirect_path.present?
+    = f.hidden_field(:redirect_path, name: :redirect_path, id: :redirect_path, value: @redirect_path)
+  .gl-form-group
+    = f.label :title, _('Title')
+    = f.text_field :title, maxlength: 255, class: "form-control gl-form-input#{title_error.present? ? ' is-invalid' : ''}", data: { testid: 'milestone-title-field'}, required: true, autofocus: true, aria: { invalid: title_error.present?, describedby: title_error.present? ? 'title-error' : nil }
+    - if title_error
+      #title-error.invalid-feedback
+        = title_error.to_sentence
+  = render 'shared/milestones/form_dates', f: f
+  .gl-form-group
+    = f.label :description, _('Description')
+    - @gfm_form = true
+    .js-markdown-editor{ data: { render_markdown_path: preview_markdown_path(entity),
+                               markdown_docs_path: help_page_path('user/markdown'),
+                               testid: 'milestone-description-field',
+                               form_field_placeholder: _('Write milestone description...'),
+                               supports_quick_actions: 'false',
+                               enable_autocomplete: 'true',
+                               autofocus: 'false',
+                               form_field_classes: 'note-textarea js-gfm-input markdown-area' } }
+      = f.hidden_field :description
+    .clearfix
+    .error-alert
+
+  = f.hidden_field :lock_version
+
+  - if @milestone.new_record?
+    = f.submit _('Create milestone'), data: { testid: 'create-milestone-button' }, class: 'gl-mr-2', pajamas_button: true
+    = link_button_to _('Cancel'), entity_milestones_path
+  - else
+    = f.submit _('Save changes'), class: 'gl-mr-2', pajamas_button: true
+    = link_button_to _('Cancel'), entity_milestone_path

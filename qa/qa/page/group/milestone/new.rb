@@ -5,7 +5,7 @@ module QA
     module Group
       module Milestone
         class New < Page::Milestone::New
-          view 'app/views/groups/milestones/_form.html.haml' do
+          view 'app/views/shared/milestones/_form.html.haml' do
             element 'create-milestone-button'
             element 'milestone-description-field'
             element 'milestone-title-field'
