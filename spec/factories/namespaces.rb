@@ -47,5 +47,9 @@ FactoryBot.define do
     trait :shared_runners_disabled do
       shared_runners_enabled { false }
     end
+
+    trait :with_organization do
+      association :organization
+    end
   end
 end
