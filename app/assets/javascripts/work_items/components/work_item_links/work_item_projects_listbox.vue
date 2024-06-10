@@ -114,6 +114,11 @@ export default {
       const project = this.findSelectedProject(projectFullPath);
       this.$emit('selectProject', project);
     },
+    projects() {
+      if (this.selectedProject === null) {
+        this.selectedProjectFullPath = this.fullPath;
+      }
+    },
   },
   methods: {
     handleSearch(keyword) {
@@ -156,7 +161,13 @@ export default {
 
       /* Filter for the current group */
       storedFrequentProjects = storedFrequentProjects.filter((item) => {
-        return Boolean(item.webUrl?.slice(1)?.startsWith(this.fullPath));
+        if (this.isGroup) {
+          // fullPath will be a group, so find all projects in group
+          return Boolean(item.webUrl?.slice(1)?.startsWith(this.fullPath));
+        }
+        // fullPath will be a project, so find projects in its group
+        const lastSlashIdx = this.fullPath.lastIndexOf('/');
+        return Boolean(item.webUrl?.slice(1)?.startsWith(this.fullPath.substring(0, lastSlashIdx)));
       });
 
       if (searchTerm) {
