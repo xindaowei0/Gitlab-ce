@@ -18,7 +18,8 @@ RSpec.describe 'Database schema', feature_category: :database do
     notes: %w[namespace_id], # this index is added in an async manner, hence it needs to be ignored in the first phase.
     users: [%w[accepted_term_id]],
     ci_builds: [%w[partition_id stage_id], %w[partition_id execution_config_id]], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142804#note_1745483081
-    p_ci_builds: [%w[partition_id stage_id], %w[partition_id execution_config_id]] # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142804#note_1745483081
+    p_ci_builds: [%w[partition_id stage_id], %w[partition_id execution_config_id]], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142804#note_1745483081
+    snippets: %w[organization_id] # this index is added in an async manner, hence it needs to be ignored in the first phase.
   }.with_indifferent_access.freeze
 
   TABLE_PARTITIONS = %w[ci_builds_metadata].freeze
@@ -155,7 +156,13 @@ RSpec.describe 'Database schema', feature_category: :database do
     value_stream_dashboard_counts: %w[namespace_id],
     zoekt_indices: %w[namespace_id], # needed for cells sharding key
     zoekt_repositories: %w[namespace_id project_identifier], # needed for cells sharding key
-    zoekt_tasks: %w[project_identifier partition_id zoekt_repository_id] # needed for: cells sharding key, partitioning, and performance reasons
+    zoekt_tasks: %w[project_identifier partition_id zoekt_repository_id], # needed for: cells sharding key, partitioning, and performance reasons
+    # TODO: To remove with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155256
+    approval_group_rules: %w[approval_policy_rule_id],
+    approval_project_rules: %w[approval_policy_rule_id],
+    approval_merge_request_rules: %w[approval_policy_rule_id],
+    scan_result_policy_violations: %w[approval_policy_rule_id],
+    software_license_policies: %w[approval_policy_rule_id]
   }.with_indifferent_access.freeze
 
   context 'for table' do
