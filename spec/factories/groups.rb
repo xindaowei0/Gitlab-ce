@@ -6,6 +6,7 @@ FactoryBot.define do
     path { name.downcase.gsub(/\s/, '_') }
     type { Group.sti_name }
     owner { nil }
+    organization { association(:organization, :default, strategy: :create) }
     project_creation_level { ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS }
 
     transient do

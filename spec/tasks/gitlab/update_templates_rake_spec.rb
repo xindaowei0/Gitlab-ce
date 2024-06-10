@@ -7,6 +7,7 @@ RSpec.describe 'gitlab:update_project_templates rake task', :silence_stdout, fea
   let(:template) { Gitlab::ProjectTemplate.find(:rails) }
 
   before do
+    create(:organization, :default)
     Rake.application.rake_require 'tasks/gitlab/update_templates'
     admin = create(:admin)
     create(:key, user: admin)

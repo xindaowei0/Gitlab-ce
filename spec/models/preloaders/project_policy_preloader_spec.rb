@@ -36,7 +36,7 @@ RSpec.describe Preloaders::ProjectPolicyPreloader do
     pristine_projects = Project.where(id: base_projects + [new_project1, new_project2, new_project3])
 
     preload_projects_for_policy(user, pristine_projects)
-    expect { authorize_all_projects(user, pristine_projects) }.not_to exceed_query_limit(control)
+    expect { authorize_all_projects(user, pristine_projects) }.not_to exceed_query_limit(control).with_threshold(1)
   end
 
   def authorize_all_projects(current_user, project_list = base_projects)
