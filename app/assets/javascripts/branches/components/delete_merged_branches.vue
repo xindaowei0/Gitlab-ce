@@ -58,6 +58,7 @@ export default {
     return {
       areAllBranchesVisible: false,
       enteredText: '',
+      formId: 'delete-merged-branches-form',
     };
   },
   computed: {
@@ -135,7 +136,7 @@ export default {
       modal-id="delete-merged-branches"
       :title="$options.i18n.modalTitle"
     >
-      <form ref="form" :action="formPath" method="post" @submit.prevent>
+      <form :id="formId" ref="form" :action="formPath" method="post" @submit.prevent="submitForm">
         <p>
           <gl-sprintf :message="modalMessage">
             <template #strong="{ content }">
@@ -172,7 +173,6 @@ export default {
             class="gl-mt-2"
             aria-labelledby="input-label"
             autocomplete="off"
-            @keyup.enter="submitForm"
           />
         </p>
 
@@ -190,11 +190,13 @@ export default {
           <gl-button
             ref="deleteMergedBrancesButton"
             :disabled="isDeleteButtonDisabled"
+            :form="formId"
             variant="danger"
+            type="submit"
             data-testid="delete-merged-branches-confirmation-button"
-            @click="submitForm"
-            >{{ $options.i18n.deleteButtonText }}</gl-button
           >
+            {{ $options.i18n.deleteButtonText }}
+          </gl-button>
         </div>
       </template>
     </gl-modal>

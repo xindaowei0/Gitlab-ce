@@ -82,10 +82,11 @@ describe('Delete merged branches component', () => {
       expect(findCancelButton().text()).toContain(i18n.cancelButtonText);
     });
 
-    it('renders form with correct attributes and hiden inputs', () => {
+    it('renders form with correct attributes and hidden inputs', () => {
       const form = findForm();
       expect(form.attributes()).toEqual({
         action: formPath,
+        id: 'delete-merged-branches-form',
         method: 'post',
       });
       expect(form.find('input[name="_method"]').attributes('value')).toBe('delete');
@@ -114,10 +115,10 @@ describe('Delete merged branches component', () => {
       expect(submitFormSpy()).not.toHaveBeenCalled();
     });
 
-    it('submits form when correct amount is provided and the confirm button is clicked', async () => {
+    it('submits form when correct amount is provided and the form is submitted', async () => {
       findFormInput().vm.$emit('input', 'delete');
       await waitForPromises();
-      findConfirmationButton().trigger('click');
+      findForm().trigger('submit');
       expect(submitFormSpy()).toHaveBeenCalled();
     });
 
