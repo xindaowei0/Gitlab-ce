@@ -8,7 +8,8 @@ module ProtectedRefDeployKeyAccess
 
     protected_ref_fk = "#{module_parent.model_name.singular}_id"
     validates :deploy_key_id, uniqueness: { scope: protected_ref_fk, allow_nil: true }
-    validate :validate_deploy_key_membership
+    validates :deploy_key, presence: true, if: :deploy_key_id
+    validate :validate_deploy_key_membership, if: :deploy_key
   end
 
   class_methods do
@@ -18,13 +19,13 @@ module ProtectedRefDeployKeyAccess
   end
 
   def type
-    return :deploy_key if deploy_key.present?
+    return :deploy_key if deploy_key_id.present? || deploy_key.present?
 
     super
   end
 
   def humanize
-    return deploy_key.title if deploy_key?
+    return deploy_key&.title || 'Deploy key' if deploy_key?
 
     super
   end
@@ -44,7 +45,7 @@ module ProtectedRefDeployKeyAccess
   end
 
   def validate_deploy_key_membership
-    return if deploy_key.nil? || deploy_key_has_write_access_to_project?
+    return if deploy_key_has_write_access_to_project?
 
     errors.add(:deploy_key, 'is not enabled for this project')
   end
