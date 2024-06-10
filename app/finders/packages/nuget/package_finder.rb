@@ -3,6 +3,8 @@
 module Packages
   module Nuget
     class PackageFinder < ::Packages::GroupOrProjectPackageFinder
+      extend ::Gitlab::Utils::Override
+
       MAX_PACKAGES_COUNT = 300
       FORCE_NORMALIZATION_CLIENT_VERSION = '>= 3'
 
@@ -34,6 +36,13 @@ module Packages
             @params[:package_version],
             with_normalized: client_forces_normalized_version?
           )
+      end
+
+      override :group_packages
+      def group_packages
+        return super if ::Feature.disabled?(:allow_anyone_to_pull_public_nuget_packages_on_group_level, @current_user)
+
+        packages_visible_to_user(@current_user, within_group: @project_or_group, with_public_package_registry: true)
       end
 
       def client_forces_normalized_version?

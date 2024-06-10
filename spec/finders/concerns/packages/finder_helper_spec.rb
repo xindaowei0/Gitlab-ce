@@ -146,22 +146,24 @@ RSpec.describe ::Packages::FinderHelper, feature_category: :package_registry do
     let_it_be_with_reload(:project2) { create(:project, namespace: subgroup) }
     let_it_be(:package2) { create(:package, project: project2) }
     let_it_be(:package3) { create(:package, :error, project: project2) }
+    let(:options) { {} }
 
     let(:finder_class) do
       Class.new do
         include ::Packages::FinderHelper
 
-        def initialize(user)
+        def initialize(user, **options)
           @current_user = user
+          @options = options
         end
 
         def execute(group)
-          packages_visible_to_user(@current_user, within_group: group)
+          packages_visible_to_user(@current_user, within_group: group, **@options)
         end
       end
     end
 
-    let(:finder) { finder_class.new(user) }
+    let(:finder) { finder_class.new(user, **options) }
 
     subject { finder.execute(group) }
 
@@ -171,6 +173,10 @@ RSpec.describe ::Packages::FinderHelper, feature_category: :package_registry do
 
     shared_examples 'returning package1' do
       it { is_expected.to eq [package1] }
+    end
+
+    shared_examples 'returning package2' do
+      it { is_expected.to eq [package2] }
     end
 
     shared_examples 'returning no packages' do
@@ -227,19 +233,7 @@ RSpec.describe ::Packages::FinderHelper, feature_category: :package_registry do
         it_behaves_like 'returning both packages'
 
         context 'with with_package_registry_enabled set to true' do
-          let(:finder_class) do
-            Class.new do
-              include ::Packages::FinderHelper
-
-              def initialize(user)
-                @current_user = user
-              end
-
-              def execute(group)
-                packages_visible_to_user(@current_user, within_group: group, with_package_registry_enabled: true)
-              end
-            end
-          end
+          let(:options) { { with_package_registry_enabled: true } }
 
           it_behaves_like 'returning package1'
         end
@@ -265,6 +259,34 @@ RSpec.describe ::Packages::FinderHelper, feature_category: :package_registry do
           group.update!(visibility_level: Gitlab::VisibilityLevel.const_get(group_visibility, false))
         end
 
+        it_behaves_like params[:shared_example_name]
+      end
+    end
+
+    context 'with public package registry' do
+      let(:user) { nil }
+      let(:options) { { with_public_package_registry: true } }
+
+      before do
+        [subgroup, group, project1, project2].each do |entity|
+          entity.update!(visibility_level: Gitlab::VisibilityLevel.const_get(:PRIVATE, false))
+        end
+        project1.project_feature.update!(package_registry_access_level: project1_package_registry_access_level)
+        project2.project_feature.update!(package_registry_access_level: project2_package_registry_access_level)
+      end
+
+      where(:project1_package_registry_access_level, :project2_package_registry_access_level, :shared_example_name) do
+        ::ProjectFeature::PUBLIC   | ::ProjectFeature::PUBLIC   | 'returning both packages'
+        ::ProjectFeature::PUBLIC   | ::ProjectFeature::PRIVATE  | 'returning package1'
+        ::ProjectFeature::PUBLIC   | ::ProjectFeature::DISABLED | 'returning package1'
+        ::ProjectFeature::PUBLIC   | ::ProjectFeature::ENABLED  | 'returning package1'
+        ::ProjectFeature::PRIVATE  | ::ProjectFeature::PUBLIC   | 'returning package2'
+        ::ProjectFeature::DISABLED | ::ProjectFeature::PUBLIC   | 'returning package2'
+        ::ProjectFeature::ENABLED  | ::ProjectFeature::PUBLIC   | 'returning package2'
+        ::ProjectFeature::PRIVATE  | ::ProjectFeature::PRIVATE  | 'returning no packages'
+      end
+
+      with_them do
         it_behaves_like params[:shared_example_name]
       end
     end

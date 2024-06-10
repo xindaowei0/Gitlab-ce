@@ -27,7 +27,12 @@ module API
             end
             namespace '/metadata/*package_name' do
               after_validation do
-                authorize_packages_access!(project_or_group, required_permission)
+                if project_or_group.is_a?(::Group) && ::Feature.enabled?(
+                  :allow_anyone_to_pull_public_nuget_packages_on_group_level, current_user)
+                  authorize_packages_access!(project_or_group, :read_package_in_group)
+                else
+                  authorize_packages_access!(project_or_group, required_permission)
+                end
               end
 
               desc 'The NuGet Metadata Service - Package name level' do
