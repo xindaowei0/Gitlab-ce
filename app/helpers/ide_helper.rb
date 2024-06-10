@@ -57,11 +57,11 @@ module IdeHelper
     return {} unless ::Gitlab::WebIde::DefaultOauthApplication.oauth_application
 
     client_id = ::Gitlab::WebIde::DefaultOauthApplication.oauth_application.uid
-    callback_urls = ::Gitlab::WebIde::DefaultOauthApplication.oauth_application_callback_urls
+    callback_url = ::Gitlab::WebIde::DefaultOauthApplication.oauth_callback_url
 
     {
       'client-id' => client_id,
-      'callback-urls' => callback_urls
+      'callback-url' => callback_url
     }
   end
 

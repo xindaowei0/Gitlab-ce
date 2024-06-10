@@ -60,7 +60,8 @@ class Gitlab::Seeder::TriageOps
     master-broken::pipeline-skipped-before-merge
     master-broken::test-selection-gap
     master-broken::undetermined
-    pipeline::expedited
+    pipeline:expedite
+    pipeline:expedite-master-fixing
     pipeline:mr-approved
     pipeline:run-all-jest
     pipeline:run-all-rspec

@@ -717,15 +717,7 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
 
         before do
           allow(Digest::SHA2).to receive(:hexdigest) { hash }
-
-          begin
-            raw_fake_repo.create_repository
-          rescue Gitlab::Git::Repository::RepositoryExists
-            # Likely, a previous project record with id=1 had its repository created,
-            # but the repository was not cleaned up properly.
-            #
-            # So we can do nothing for now.
-          end
+          raw_fake_repo.create_repository
         end
 
         after do
@@ -991,62 +983,6 @@ RSpec.describe Projects::CreateService, '#execute', feature_category: :groups_an
       expect(project).to respond_to(:errors)
       expect(project.errors).to have_key(:import_source_disabled)
       expect(project.saved?).to be_falsey
-    end
-  end
-
-  context 'when github import source is disabled' do
-    before do
-      stub_application_setting(import_sources: [])
-      stub_feature_flags(override_github_disabled: false)
-      opts[:import_type] = 'github'
-    end
-
-    it 'does not create the project' do
-      project = create_project(user, opts)
-
-      expect(project.errors[:import_source_disabled]).to include('github import source is disabled')
-      expect(project).not_to be_persisted
-    end
-
-    context 'when override_github_disabled ops flag is enabled for the user' do
-      before do
-        stub_feature_flags(override_github_disabled: user)
-      end
-
-      it 'creates the project' do
-        project = create_project(user, opts)
-
-        expect(project.errors).to be_blank
-        expect(project).to be_persisted
-      end
-    end
-  end
-
-  context 'when bitbucket server import source is disabled' do
-    before do
-      stub_application_setting(import_sources: [])
-      stub_feature_flags(override_bitbucket_server_disabled: false)
-      opts[:import_type] = 'bitbucket_server'
-    end
-
-    it 'does not create the project' do
-      project = create_project(user, opts)
-
-      expect(project.errors[:import_source_disabled]).to include('bitbucket_server import source is disabled')
-      expect(project).not_to be_persisted
-    end
-
-    context 'when override_bitbucket_server_disabled ops flag is enabled for the user' do
-      before do
-        stub_feature_flags(override_bitbucket_server_disabled: user)
-      end
-
-      it 'creates the project' do
-        project = create_project(user, opts)
-
-        expect(project.errors).to be_blank
-        expect(project).to be_persisted
-      end
     end
   end
 

@@ -138,7 +138,7 @@ export default {
     },
     async fetchGroupsBySearchTerm(search) {
       let groups = [];
-      if (this.groupId) {
+      if (parseBoolean(this.groupId)) {
         groups = await this.fetchSubgroupsBySearchTerm(search);
         return groups;
       }

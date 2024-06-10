@@ -2,7 +2,7 @@ import Vue from 'vue';
 import { GlBreadcrumb, GlToast } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
-import { apolloProvider } from '~/graphql_shared/issuable_client';
+import createDefaultClient from '~/lib/graphql';
 import { staticBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { JS_TOGGLE_EXPAND_CLASS, CONTEXT_NAMESPACE_GROUPS } from './constants';
 import createStore from './components/global_search/store';
@@ -15,6 +15,10 @@ import SuperSidebarToggle from './components/super_sidebar_toggle.vue';
 
 Vue.use(GlToast);
 Vue.use(VueApollo);
+
+const apolloProvider = new VueApollo({
+  defaultClient: createDefaultClient(),
+});
 
 const getTrialStatusWidgetData = (sidebarData) => {
   if (sidebarData.trial_status_widget_data_attrs && sidebarData.trial_status_popover_data_attrs) {
@@ -35,7 +39,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
 
     return {
       showTrialStatusWidget: true,
-      showDuoProTrialStatusWidget: false,
       containerId,
       trialDaysUsed: Number(trialDaysUsed),
       trialDuration: Number(trialDuration),
@@ -49,7 +52,10 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
     };
   }
+  return { showTrialStatusWidget: false };
+};
 
+const getDuoProdTrialStatusWidgetData = (sidebarData) => {
   if (
     sidebarData.duo_pro_trial_status_widget_data_attrs &&
     sidebarData.duo_pro_trial_status_popover_data_attrs
@@ -68,7 +74,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
 
     return {
       showDuoProTrialStatusWidget: true,
-      showTrialStatusWidget: false,
       containerId,
       trialDaysUsed: Number(trialDaysUsed),
       trialDuration: Number(trialDuration),
@@ -80,8 +85,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       purchaseNowUrl,
     };
   }
-
-  return { showTrialStatusWidget: false, showDuoProTrialStatusWidget: false };
+  return { showDuoProTrialStatusWidget: false };
 };
 
 export const initSuperSidebar = () => {
@@ -120,6 +124,7 @@ export const initSuperSidebar = () => {
       rootPath,
       isImpersonating,
       ...getTrialStatusWidgetData(sidebarData),
+      ...getDuoProdTrialStatusWidgetData(sidebarData),
       commandPaletteCommands,
       commandPaletteLinks,
       contextSwitcherLinks,
@@ -130,7 +135,6 @@ export const initSuperSidebar = () => {
       projectsPath,
       groupsPath,
       fullPath: sidebarData.work_items?.full_path,
-      hasIssuableHealthStatusFeature: sidebarData.work_items?.has_issuable_health_status_feature,
       isGroup,
     },
     store: createStore({

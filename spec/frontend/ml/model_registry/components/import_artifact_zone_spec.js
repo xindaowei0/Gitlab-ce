@@ -13,8 +13,6 @@ jest.mock('~/ml/model_registry/services/upload_model', () => ({
 describe('ImportArtifactZone', () => {
   let wrapper;
 
-  const provide = { maxAllowedFileSize: 99999 };
-
   const file = { name: 'file.txt', size: 1024 };
   const initialProps = {
     path: 'some/path',
@@ -34,7 +32,6 @@ describe('ImportArtifactZone', () => {
         propsData: {
           ...initialProps,
         },
-        provide,
       });
     });
 
@@ -74,7 +71,6 @@ describe('ImportArtifactZone', () => {
         },
         importPath: 'some/path',
         subfolder: '',
-        maxAllowedFileSize: 99999,
       });
     });
 
@@ -84,14 +80,6 @@ describe('ImportArtifactZone', () => {
 
       expect(wrapper.emitted('change')).toStrictEqual([[]]);
     });
-
-    it('shows and success alert', async () => {
-      await emulateFileDrop();
-      await waitForPromises();
-
-      expect(alert().text()).toBe('Uploaded files successfully');
-      expect(alert().props().variant).toBe('success');
-    });
   });
 
   describe('Subfolder path', () => {
@@ -100,7 +88,6 @@ describe('ImportArtifactZone', () => {
         propsData: {
           ...initialProps,
         },
-        provide,
         stubs: {
           GlFormInputGroup,
         },
@@ -133,7 +120,6 @@ describe('ImportArtifactZone', () => {
         },
         importPath: 'some/path',
         subfolder: 'action',
-        maxAllowedFileSize: 99999,
       });
     });
   });
@@ -144,7 +130,6 @@ describe('ImportArtifactZone', () => {
         propsData: {
           ...initialProps,
         },
-        provide,
       });
     });
 
@@ -155,7 +140,6 @@ describe('ImportArtifactZone', () => {
       await waitForPromises();
 
       expect(alert().text()).toBe('File is too big.');
-      expect(alert().props().variant).toBe('danger');
     });
 
     it('resets the state on failure', async () => {
@@ -176,7 +160,6 @@ describe('ImportArtifactZone', () => {
           ...initialProps,
           submitOnSelect: false,
         },
-        provide,
       });
     });
 
@@ -196,7 +179,6 @@ describe('ImportArtifactZone', () => {
           ...initialProps,
           path: null,
         },
-        provide,
       });
     });
 

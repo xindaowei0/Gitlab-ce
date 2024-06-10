@@ -269,27 +269,21 @@ export default {
     },
     titleClassHeader() {
       return {
-        'sm:!gl-hidden gl-mt-3': this.parentWorkItem,
-        'sm:!gl-block': !this.parentWorkItem,
+        'gl-sm-display-none! gl-mt-3': this.parentWorkItem,
+        'gl-sm-display-block!': !this.parentWorkItem,
         'gl-w-full': !this.parentWorkItem && !this.editMode,
         'editable-wi-title': this.editMode && !this.parentWorkItem,
       };
     },
     titleClassComponent() {
       return {
-        'sm:!gl-block': !this.parentWorkItem,
-        'gl-display-none sm:!gl-block gl-mt-3': this.parentWorkItem,
+        'gl-sm-display-block!': !this.parentWorkItem,
+        'gl-display-none gl-sm-display-block! gl-mt-3': this.parentWorkItem,
         'editable-wi-title': this.workItemsMvc2Enabled,
       };
     },
     shouldShowEditButton() {
       return !this.editMode && this.canUpdate;
-    },
-    modalCloseButtonClass() {
-      return {
-        'sm:gl-hidden': !this.error,
-        'gl-display-flex': true,
-      };
     },
   },
   mounted() {
@@ -370,13 +364,9 @@ export default {
         this.$emit('update-modal', event, modalWorkItem);
         return;
       }
-
       this.modalWorkItemId = modalWorkItem.id;
       this.modalWorkItemIid = modalWorkItem.iid;
-      this.modalWorkItemNamespaceFullPath = modalWorkItem?.reference?.replace(
-        `#${modalWorkItem.iid}`,
-        '',
-      );
+      this.modalWorkItemNamespaceFullPath = modalWorkItem.namespace?.fullPath;
       this.$refs.modal.show();
     },
     openReportAbuseDrawer(reply) {
@@ -473,17 +463,6 @@ export default {
         </gl-alert>
       </section>
       <section :class="workItemBodyClass">
-        <div :class="modalCloseButtonClass">
-          <gl-button
-            v-if="isModal"
-            class="gl-ml-auto"
-            category="tertiary"
-            data-testid="work-item-close"
-            icon="close"
-            :aria-label="__('Close')"
-            @click="$emit('close')"
-          />
-        </div>
         <work-item-loading v-if="workItemLoading" />
         <gl-empty-state
           v-else-if="error"
@@ -493,8 +472,19 @@ export default {
           :svg-height="null"
         />
         <div v-else data-testid="detail-wrapper">
+          <div class="gl-sm-display-none! gl-display-flex">
+            <gl-button
+              v-if="isModal"
+              class="gl-ml-auto"
+              category="tertiary"
+              data-testid="work-item-close"
+              icon="close"
+              :aria-label="__('Close')"
+              @click="$emit('close')"
+            />
+          </div>
           <div
-            class="gl-block sm:!gl-flex gl-align-items-flex-start gl-flex-direction-row gl-gap-3 gl-pt-3"
+            class="gl-display-block gl-sm-display-flex! gl-align-items-flex-start gl-flex-direction-row gl-gap-3 gl-pt-3"
           >
             <work-item-ancestors v-if="parentWorkItem" :work-item="workItem" class="gl-mb-1" />
             <div v-if="!error" :class="titleClassHeader" data-testid="work-item-type">
@@ -560,7 +550,7 @@ export default {
             </div>
             <gl-button
               v-if="isModal"
-              class="gl-display-none sm:!gl-block"
+              class="gl-display-none gl-sm-display-block!"
               category="tertiary"
               data-testid="work-item-close"
               icon="close"

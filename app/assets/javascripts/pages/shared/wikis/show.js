@@ -1,7 +1,5 @@
 import Vue from 'vue';
-import VueApollo from 'vue-apollo';
-import createApolloClient from '~/lib/graphql';
-import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import csrf from '~/lib/utils/csrf';
 import Wikis from './wikis';
 import WikiContentApp from './app.vue';
@@ -11,10 +9,9 @@ const mountWikiContentApp = () => {
 
   if (!el) return false;
   const {
-    pageHeading,
+    pageTitle,
     contentApi,
     showEditButton,
-    pageInfo,
     isPageTemplate,
     isPageHistorical,
     editButtonUrl,
@@ -30,22 +27,14 @@ const mountWikiContentApp = () => {
     cloneLinkClass,
     wikiUrl,
     pagePersisted,
-    templates,
-    formatOptions,
   } = el.dataset;
-
-  Vue.use(VueApollo);
-  const apolloProvider = new VueApollo({ defaultClient: createApolloClient() });
 
   return new Vue({
     el,
-    apolloProvider,
     provide: {
-      isEditingPath: false,
-      pageHeading,
+      pageTitle,
       contentApi,
       showEditButton: parseBoolean(showEditButton),
-      pageInfo: convertObjectPropsToCamelCase(JSON.parse(pageInfo)),
       isPageTemplate: parseBoolean(isPageTemplate),
       isPageHistorical: parseBoolean(isPageHistorical),
       editButtonUrl,
@@ -57,15 +46,11 @@ const mountWikiContentApp = () => {
       cloneHttpUrl,
       newUrl,
       historyUrl,
+      csrfToken: csrf.token,
       templatesUrl,
       cloneLinkClass,
       wikiUrl,
-      formatOptions: JSON.parse(formatOptions),
-      csrfToken: csrf.token,
-      templates: JSON.parse(templates),
-      drawioUrl: gon.diagramsnet_url,
       pagePersisted: parseBoolean(pagePersisted),
-      error: null,
     },
     render(createElement) {
       return createElement(WikiContentApp);
@@ -75,5 +60,6 @@ const mountWikiContentApp = () => {
 
 export const mountApplications = () => {
   mountWikiContentApp();
-  new Wikis(); // eslint-disable-line no-new
+  // eslint-disable-next-line no-new
+  new Wikis();
 };

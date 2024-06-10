@@ -68,6 +68,6 @@ export default {
       <approval-summary />
     </template>
     <reviewers-container :reviewers="reviewers" :loading-reviewers="loadingReviewers" />
-    <approval-rules-wrapper :reviewers="reviewers" />
+    <approval-rules-wrapper />
   </gl-drawer>
 </template>
