@@ -66,6 +66,25 @@ RSpec.shared_examples 'protected ref deploy_key access' do
     end
   end
 
+  describe '#access_level' do
+    context "when this #{described_class.model_name.singular} is tied to a deploy key" do
+      let_it_be(:deploy_key) { create(:deploy_key) }
+      let_it_be(:deploy_keys_project) do
+        create(:deploy_keys_project, :write_access, project: project, deploy_key: deploy_key)
+      end
+
+      subject do
+        described_class.new(
+          protected_ref_name => protected_ref,
+          deploy_key: deploy_key,
+          access_level: ::Gitlab::Access::DEVELOPER
+        ).access_level
+      end
+
+      it { is_expected.to be_nil }
+    end
+  end
+
   describe '#check_access' do
     let_it_be(:user) { create(:user) }
     let_it_be(:deploy_key) { create(:deploy_key, user: user) }

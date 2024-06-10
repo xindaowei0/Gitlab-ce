@@ -7,8 +7,8 @@ module Types
 
       field :access_level,
         type: GraphQL::Types::Int,
-        null: false,
-        description: 'GitLab::Access level.'
+        null: true,
+        description: 'GitLab access level.'
 
       field :access_level_description,
         type: GraphQL::Types::String,

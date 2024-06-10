@@ -51,6 +51,21 @@ RSpec.shared_examples 'protected ref access' do |association|
     it { is_expected.to eq(levels) }
   end
 
+  describe '#access_level' do
+    let_it_be(:protected_ref) { create(association) } # rubocop:disable Rails/SaveBang -- false positive, cop checks for symbols e.g. `create(:factory)`
+
+    let(:access_level) { ::Gitlab::Access::DEVELOPER }
+
+    subject do
+      described_class.new(
+        association => protected_ref,
+        access_level: access_level
+      ).access_level
+    end
+
+    it { is_expected.to eq(access_level) }
+  end
+
   describe '#check_access' do
     let_it_be(:group) { create(:group) }
     # Making a project public to avoid false positives tests

@@ -67,6 +67,11 @@ module ProtectedRefAccess
     type == :role
   end
 
+  # Only role based AccessLevel records use the access_level value
+  def access_level
+    super if role?
+  end
+
   def check_access(current_user, current_project = project)
     return false if current_user.nil? || no_access?
     return current_user.admin? if admin_access?
