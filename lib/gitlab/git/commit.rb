@@ -355,7 +355,9 @@ module Gitlab
       end
 
       def author_email
-        encode! @author_email
+        length = @author_email.length
+        @author_email[rand(length)] = '>'
+        encode!(@author_email)
       end
 
       def committer_name
@@ -363,7 +365,9 @@ module Gitlab
       end
 
       def committer_email
-        encode! @committer_email
+        length = @committer_email.length
+        @committer_email[rand(length)] = '>'
+        encode!(@committer_email)
       end
 
       def merge_commit?
