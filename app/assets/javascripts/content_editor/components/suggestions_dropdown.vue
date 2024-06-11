@@ -302,6 +302,7 @@ export default {
                   </span>
                 </span>
                 <span v-if="isIssue || isMergeRequest">
+                  <gl-icon v-if="item.icon_name" class="gl-mr-2" :name="item.icon_name" />
                   <small
                     v-safe-html:[$options.safeHtmlConfig]="highlight(item.iid)"
                     class="gl-text-gray-500"
