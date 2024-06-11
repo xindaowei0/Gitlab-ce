@@ -40,7 +40,6 @@ ignore_version_attributes:
   - id
   - issue_id
   - sha
-  - namespace_id
 
 ignore_action_attributes:
   - id

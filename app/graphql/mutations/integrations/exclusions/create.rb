@@ -6,7 +6,8 @@ module Mutations
       class Create < BaseMutation
         graphql_name 'IntegrationExclusionCreate'
         include ResolvesIds
-        MAX_PROJECT_IDS = 100
+        MAX_PROJECT_IDS = ::Integrations::Exclusions::CreateService::MAX_PROJECTS
+        MAX_GROUP_IDS = ::Integrations::Exclusions::CreateService::MAX_GROUPS
 
         field :exclusions, [::Types::Integrations::ExclusionType],
           null: true,
@@ -19,23 +20,34 @@ module Mutations
 
         argument :project_ids,
           [::Types::GlobalIDType[::Project]],
-          required: true,
+          required: false,
+          prepare: ->(ids, _ctx) {
+            ids.uniq
+          },
+          validates: { length: { maximum: MAX_PROJECT_IDS } },
           description: "IDs of projects to exclude up to a maximum of #{MAX_PROJECT_IDS}."
+
+        argument :group_ids,
+          [::Types::GlobalIDType[::Group]],
+          required: false,
+          prepare: ->(ids, _ctx) {
+            ids.uniq
+          },
+          validates: { length: { maximum: MAX_GROUP_IDS } },
+          description: "IDs of groups to exclude up to a maximum of #{MAX_GROUP_IDS}."
 
         authorize :admin_all_resources
 
-        def resolve(integration_name:, project_ids:)
+        def resolve(integration_name:, project_ids: [], group_ids: [])
           authorize!(:global)
 
-          if project_ids.length > MAX_PROJECT_IDS
-            raise Gitlab::Graphql::Errors::ArgumentError, "Count of projectIds should be less than #{MAX_PROJECT_IDS}"
-          end
-
-          projects = Project.id_in(resolve_ids(project_ids)).limit(MAX_PROJECT_IDS)
+          projects = Project.id_in(resolve_ids(project_ids))
+          groups = Group.id_in(resolve_ids(group_ids))
 
           result = ::Integrations::Exclusions::CreateService.new(
             current_user: current_user,
             projects: projects,
+            groups: groups,
             integration_name: integration_name
           ).execute
 

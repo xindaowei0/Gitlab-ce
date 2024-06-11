@@ -1377,6 +1377,37 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
+    describe '.with_expiring_and_not_notified_personal_access_tokens' do
+      let_it_be(:user1) { create(:user) }
+      let_it_be(:user2) { create(:user) }
+      let_it_be(:user3) { create(:user) }
+
+      let_it_be(:expired_token) { create(:personal_access_token, user: user1, expires_at: 2.days.ago) }
+      let_it_be(:revoked_token) { create(:personal_access_token, user: user1, revoked: true) }
+      let_it_be(:impersonation_token) { create(:personal_access_token, :impersonation, user: user1, expires_at: 2.days.from_now) }
+      let_it_be(:valid_token_and_notified) { create(:personal_access_token, user: user2, expires_at: 2.days.from_now, expire_notification_delivered: true) }
+      let_it_be(:valid_token1) { create(:personal_access_token, user: user2, expires_at: 2.days.from_now) }
+      let_it_be(:valid_token2) { create(:personal_access_token, user: user2, expires_at: 2.days.from_now) }
+
+      let(:users) { described_class.with_expiring_and_not_notified_personal_access_tokens(from) }
+
+      context 'in one day' do
+        let(:from) { 1.day.from_now }
+
+        it "doesn't include an user" do
+          expect(users).to be_empty
+        end
+      end
+
+      context 'in three days' do
+        let(:from) { 3.days.from_now }
+
+        it 'only includes user2' do
+          expect(users).to contain_exactly(user2)
+        end
+      end
+    end
+
     describe '.with_personal_access_tokens_expired_today' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:expired_today) { create(:personal_access_token, user: user1, expires_at: Date.current) }
@@ -1451,18 +1482,6 @@ RSpec.describe User, feature_category: :user_profile do
 
       it 'returns all active users but ghost users' do
         expect(described_class.active_without_ghosts).to match_array([user1, user4])
-      end
-    end
-
-    describe '.all_without_ghosts' do
-      let_it_be(:user1) { create(:user, :external) }
-      let_it_be(:user2) { create(:user, state: 'blocked') }
-      let_it_be(:user3) { create(:user, :ghost) }
-      let_it_be(:user4) { create(:user) }
-      let_it_be(:user5) { create(:user, :deactivated) }
-
-      it 'returns all users but ghost users' do
-        expect(described_class.all_without_ghosts).to match_array([user1, user2, user4, user5])
       end
     end
 
@@ -3039,8 +3058,7 @@ RSpec.describe User, feature_category: :user_profile do
     let(:user) { double }
 
     where(:scope, :filter_name) do
-      :all_without_ghosts       | nil
-      :active_without_ghosts    | 'active'
+      :active_without_ghosts    | nil
       :admins                   | 'admins'
       :blocked                  | 'blocked'
       :banned                   | 'banned'
@@ -4849,17 +4867,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.authorized_groups }
 
-    it { is_expected.to contain_exactly private_group, child_group, project_group }
-
-    context 'when include_subgroups_in_authorized_groups is disabled' do
-      before do
-        stub_feature_flags(include_subgroups_in_authorized_groups: false)
-      end
-
-      it 'omits subgroups with inherited membership' do
-        is_expected.to contain_exactly private_group, project_group
-      end
-    end
+    it { is_expected.to contain_exactly private_group, project_group }
 
     context 'with shared memberships' do
       let_it_be(:shared_group) { create(:group) }

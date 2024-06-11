@@ -151,6 +151,14 @@ RSpec.describe Integration, feature_category: :integrations do
       it 'returns the right group integration' do
         expect(described_class.for_group(group)).to contain_exactly(jira_group_integration)
       end
+
+      context 'when there is an instance specific integration' do
+        let!(:beyond_identity_integration) { create(:beyond_identity_integration, instance: false, group: group) }
+
+        it 'includes the instance specific integration' do
+          expect(described_class.for_group(group)).to include(jira_group_integration, beyond_identity_integration)
+        end
+      end
     end
 
     shared_examples 'hook scope' do |hook_type|
@@ -699,6 +707,131 @@ RSpec.describe Integration, feature_category: :integrations do
               include_examples 'correct ancestor order'
             end
           end
+        end
+      end
+
+      context 'when the integration is instance specific' do
+        let!(:instance_integration) { create(:beyond_identity_integration) }
+
+        it 'does not create an integration from the instance level instance specific integration' do
+          described_class.create_from_active_default_integrations(project, :project_id)
+
+          expect(project.reload.integrations).to be_blank
+        end
+      end
+    end
+  end
+
+  describe '.create_from_default_instance_specific_integrations' do
+    context 'with an active instance-level integration' do
+      let!(:instance_integration) { create(:beyond_identity_integration) }
+
+      it 'creates an integration from the instance-level integration' do
+        described_class.create_from_default_instance_specific_integrations(project, :project_id)
+        expect(project.reload.integrations.size).to eq(1)
+        expect(project.reload.integrations.first.inherit_from_id).to eq(instance_integration.id)
+      end
+
+      context 'when passing a group' do
+        it 'creates an integration from the instance-level integration' do
+          described_class.create_from_default_instance_specific_integrations(group, :group_id)
+
+          expect(group.reload.integrations.size).to eq(1)
+          expect(group.reload.integrations.first.inherit_from_id).to eq(instance_integration.id)
+        end
+      end
+
+      context 'with active group-level integration' do
+        let!(:group_integration) { create(:beyond_identity_integration, group: group, instance: false) }
+
+        it 'creates an integration from the group-level integration' do
+          described_class.create_from_default_instance_specific_integrations(project, :project_id)
+
+          expect(project.reload.integrations.size).to eq(1)
+          expect(project.reload.integrations.first.inherit_from_id).to eq(group_integration.id)
+        end
+
+        context 'when group level integration is not active' do
+          let!(:group_integration) do
+            create(:beyond_identity_integration, group: group, instance: false, active: false)
+          end
+
+          it 'creates an integration from the group-level integration' do
+            described_class.create_from_default_instance_specific_integrations(project, :project_id)
+
+            expect(project.reload.integrations.size).to eq(1)
+            expect(project.reload.integrations.first.inherit_from_id).to eq(group_integration.id)
+            expect(project.reload.integrations.first).not_to be_active
+          end
+        end
+
+        context 'when passing a group' do
+          let!(:subgroup) { create(:group, parent: group) }
+
+          it 'creates an integration from the group-level integration' do
+            described_class.create_from_default_instance_specific_integrations(subgroup, :group_id)
+
+            expect(subgroup.reload.integrations.size).to eq(1)
+            expect(subgroup.reload.integrations.first.inherit_from_id).to eq(group_integration.id)
+          end
+        end
+
+        context 'with an active subgroup' do
+          let!(:subgroup_integration) { create(:beyond_identity_integration, group: subgroup, instance: false) }
+          let!(:subgroup) { create(:group, parent: group) }
+          let(:project) { create(:project, group: subgroup) }
+
+          it 'creates an integration from the subgroup-level integration' do
+            described_class.create_from_default_instance_specific_integrations(project, :project_id)
+
+            expect(project.reload.integrations.size).to eq(1)
+            expect(project.reload.integrations.first.inherit_from_id).to eq(subgroup_integration.id)
+          end
+
+          context 'when passing a group' do
+            let!(:sub_subgroup) { create(:group, parent: subgroup) }
+
+            context 'with traversal queries' do
+              shared_examples 'correct ancestor order' do
+                it 'creates an integration from the subgroup-level integration' do
+                  described_class.create_from_default_instance_specific_integrations(sub_subgroup, :group_id)
+
+                  sub_subgroup.reload
+
+                  expect(sub_subgroup.integrations.size).to eq(1)
+                  expect(sub_subgroup.integrations.first.inherit_from_id).to eq(subgroup_integration.id)
+                end
+
+                context 'when having an integration inheriting settings' do
+                  let!(:subgroup_integration) do
+                    create(:beyond_identity_integration, group: subgroup, inherit_from_id: group_integration.id,
+                      instance: false)
+                  end
+
+                  it 'creates an integration from the group-level integration' do
+                    described_class.create_from_default_instance_specific_integrations(sub_subgroup, :group_id)
+
+                    sub_subgroup.reload
+
+                    expect(sub_subgroup.integrations.size).to eq(1)
+                    expect(sub_subgroup.integrations.first.inherit_from_id).to eq(group_integration.id)
+                  end
+                end
+              end
+
+              include_examples 'correct ancestor order'
+            end
+          end
+        end
+      end
+
+      context 'when the integration is instance specific' do
+        let!(:instance_integration) { create(:beyond_identity_integration) }
+
+        it 'does not create an integration from the instance level instance specific integration' do
+          described_class.create_from_active_default_integrations(project, :project_id)
+
+          expect(project.reload.integrations).to be_blank
         end
       end
     end
@@ -1553,5 +1686,11 @@ RSpec.describe Integration, feature_category: :integrations do
         async_execute
       end
     end
+  end
+
+  describe '.instance_specific_integration_types' do
+    subject { described_class.instance_specific_integration_types }
+
+    it { is_expected.to eq(['Integrations::BeyondIdentity']) }
   end
 end

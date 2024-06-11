@@ -1,31 +1,33 @@
 <script>
 import {
-  GlAlert,
+  GlLoadingIcon,
   GlFormGroup,
   GlFormInput,
   GlFormInputGroup,
   GlInputGroupText,
-  GlProgressBar,
 } from '@gitlab/ui';
+import { createAlert } from '~/alert';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { s__ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import { uploadModel } from '../services/upload_model';
-import { emptyArtifactFile } from '../constants';
+
+const emptyValue = {
+  file: null,
+  subfolder: '',
+};
 
 export default {
   name: 'ImportArtifactZone',
   components: {
-    GlAlert,
     GlFormGroup,
     GlFormInput,
     GlFormInputGroup,
+    GlLoadingIcon,
     GlInputGroupText,
-    GlProgressBar,
     UploadDropzone,
   },
-  inject: ['maxAllowedFileSize'],
   props: {
     path: {
       type: String,
@@ -40,87 +42,50 @@ export default {
     value: {
       type: Object,
       required: false,
-      default: () => emptyArtifactFile,
+      default: () => emptyValue,
     },
   },
   data() {
     return {
       file: this.value.file,
       subfolder: this.value.subfolder,
-      alert: null,
-      progressLoaded: null,
-      progressTotal: null,
+      loading: false,
     };
   },
   computed: {
     formattedFileSize() {
       return numberToHumanSize(this.file.size);
     },
-    formattedProgressLoaded() {
-      return `${numberToHumanSize(this.progressLoaded)} / ${numberToHumanSize(this.progressTotal)}`;
-    },
     fileFullpath() {
       return joinPaths(encodeURIComponent(this.subfolder), encodeURIComponent(this.file.name));
-    },
-    progressPercentage() {
-      return Math.round((this.progressLoaded * 100) / this.progressTotal);
-    },
-    loading() {
-      return this.progressLoaded !== null;
     },
   },
   methods: {
     resetFile() {
-      this.progressTotal = null;
-      this.progressLoaded = null;
-      this.discardFile();
-    },
-    onUploadProgress(progressEvent) {
-      this.progressTotal = progressEvent.total;
-      this.progressLoaded = progressEvent.loaded;
+      this.file = null;
+      this.loading = false;
+      this.$emit('input', null);
     },
     submitRequest(importPath) {
-      this.progressLoaded = 0;
-      this.progressTotal = this.file.size;
-      uploadModel({
-        importPath,
-        file: this.file,
-        subfolder: this.subfolder,
-        maxAllowedFileSize: this.maxAllowedFileSize,
-        onUploadProgress: this.onUploadProgress,
-      })
+      this.loading = true;
+      uploadModel({ importPath, file: this.file, subfolder: this.subfolder })
         .then(() => {
-          this.resetFile();
-          this.alert = { message: this.$options.i18n.successfulUpload, variant: 'success' };
           this.$emit('change');
-        })
-        .catch((error) => {
           this.resetFile();
-          this.alert = { message: error, variant: 'danger' };
+        })
+        .catch(() => {
+          this.resetFile();
+          createAlert({ message: this.$options.i18n.errorMessage });
         });
-    },
-    emitInput(value) {
-      this.$emit('input', { ...value });
-    },
-    changeSubfolder(subfolder) {
-      this.subfolder = subfolder;
-      this.emitInput({ file: this.file, subfolder });
     },
     uploadFile(file) {
       this.file = file;
-      this.emitInput({ file, subfolder: this.subfolder });
 
       if (this.submitOnSelect && this.path) {
         this.submitRequest(this.path);
       }
-    },
-    hideAlert() {
-      this.alert = null;
-    },
-    discardFile() {
-      this.file = null;
-      this.subfolder = '';
-      this.emitInput(emptyArtifactFile);
+
+      this.$emit('input', { file, subfolder: this.subfolder });
     },
   },
   i18n: {
@@ -128,33 +93,32 @@ export default {
     uploadSingleMessage: s__(
       'MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach',
     ),
+    errorMessage: s__('MlModelRegistry|Error importing artifact. Please try again.'),
+    submitErrorMessage: s__('MlModelRegistry|Nothing to submit. Please try again.'),
     subfolderPrependText: s__('MlModelRegistry|Upload files under path: '),
-    successfulUpload: s__('MlModelRegistry|Uploaded files successfully'),
   },
   validFileMimetypes: [],
 };
 </script>
 <template>
-  <div class="gl-p-5">
+  <div class="p-4">
     <upload-dropzone
       single-file-selection
+      display-as-card
       :valid-file-mimetypes="$options.validFileMimetypes"
       :upload-single-message="$options.i18n.uploadSingleMessage"
       :drop-to-start-message="$options.i18n.dropToStartMessage"
       :is-file-valid="() => true"
       @change="uploadFile"
     >
-      <gl-alert v-if="file" variant="success" :dismissible="!loading" @dismiss="discardFile">
-        <gl-progress-bar v-if="progressLoaded" :value="progressPercentage" />
-        <div v-if="progressLoaded" data-testid="formatted-progress">
-          {{ formattedProgressLoaded }}
-        </div>
-        <div v-else data-testid="formatted-file-size">{{ formattedFileSize }}</div>
+      <div
+        v-if="file"
+        class="card upload-dropzone-card upload-dropzone-border gl-w-full gl-h-full align-items-center justify-content-center gl-p-3"
+      >
+        <gl-loading-icon v-if="loading" class="gl-p-5" size="sm" />
+        <div data-testid="formatted-file-size">{{ formattedFileSize }}</div>
         <div data-testid="file-name">{{ fileFullpath }}</div>
-      </gl-alert>
-      <gl-alert v-if="alert" :variant="alert.variant" :dismissible="true" @dismiss="hideAlert">
-        {{ alert.message }}
-      </gl-alert>
+      </div>
     </upload-dropzone>
     <gl-form-group label-for="subfolderId">
       <div>
@@ -165,7 +129,6 @@ export default {
             data-testid="subfolderId"
             autocomplete="off"
             class="gl-mb-5"
-            @input="changeSubfolder"
           />
 
           <template #prepend>

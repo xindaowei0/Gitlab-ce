@@ -20,23 +20,6 @@ unless they are mirrored on the `dev.gitlab.com` instance. CI/CD components do n
 and [cause failing pipelines](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17683#note_1795756077)
 on the `dev.gitlab.com` mirror if they do not exist on that instance.
 
-## Pipeline tiers
-
-**under active development:** This section is likely to change in the next weeks.
-
-A merge request will typically run several CI/CD pipelines. Depending on where the merge request is at in the approval process, we will trigger different kinds of pipelines. We call those kinds of pipelines **pipeline tiers**.
-
-We currently have three tiers:
-
-1. `pipeline::tier-1`: The merge request has no approvals
-1. `pipeline::tier-2`: The merge request has at least one approval, but still requires more approvals
-1. `pipeline::tier-3`: The merge request has all the approvals it needs
-
-Typically, the lower the pipeline tier, the fastest the pipeline should be.
-The higher the pipeline tier, the more confidence the pipeline should give us by running more tests
-
-See the [Introduce "tiers" in MR pipelines](https://gitlab.com/groups/gitlab-org/quality/engineering-productivity/-/epics/58) epic for more information on the implementation.
-
 ## Predictive test jobs before a merge request is approved
 
 **To reduce the pipeline cost and shorten the job duration, before a merge request is approved, the pipeline will run a predictive set of RSpec & Jest tests that are likely to fail for the merge request changes.**
@@ -232,53 +215,33 @@ graph LR
     A --"artifact: list of test files"--> B & C
 ```
 
-## Merge trains
+## Merge Trains
 
-### Current usage
+### Why do we need to have a "stable" master branch to enable merge trains?
 
-[We started using merge trains in June 2024](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154540).
+If the master branch is unstable (i.e. CI/CD pipelines for the master branch are failing frequently), all of the merge requests pipelines that were added AFTER a faulty merge request pipeline would have to be **cancelled** and **added back to the train**, which would create a lot of delays if the merge train is long.
 
-At the moment, **Merge train pipelines don't run any tests**: they only enforce the
-["Merging a merge request" guidelines](../code_review.md#merging-a-merge-request)
-that already existed before the enablement of merge trains, but that we couldn't easily enforce.
+### How stable does the master branch have to be for us to enable merge trains?
 
-Merge train pipelines run a single `pre-merge-checks` job which ensures the latest pipeline before merge is:
+We don't have a specific number, but we need to have better numbers for flaky tests failures and infrastructure failures (see the [Master Broken Incidents RCA Dashboard](https://app.periscopedata.com/app/gitlab/1082465/Master-Broken-Incidents-Root-Cause-Analysis)).
 
-1. A [Merged Results pipeline](../../ci/pipelines/merged_results_pipelines.md)
-1. A [`tier-3` pipeline](#pipeline-tiers) (i.e. full pipeline, not predictive one)
-1. Created at most 8 hours ago
+### Could we gradually move to merge trains in our CI/CD configuration?
 
-We opened [a feedback issue](https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/513)
-to iterate on this solution.
-
-### Next iterations
-
-We opened [a dedicated issue to discuss the next iteration for merge trains](https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/516)
-to actually start running tests in merge train pipelines.
-
-### Challenges for enabling merge trains running "full" test pipelines
-
-#### Why do we need to have a "stable" default branch?
-
-If the default branch is unstable (i.e. CI/CD pipelines for the default branch are failing frequently), all of the merge requests pipelines that were added AFTER a faulty merge request pipeline would have to be **cancelled** and **added back to the train**, which would create a lot of delays if the merge train is long.
-
-#### How stable does the default branch have to be?
-
-We don't have a specific number, but we need to have better numbers for flaky tests failures and infrastructure failures (see the [Master Broken Incidents RCA Dashboard](https://10az.online.tableau.com/#/site/gitlab/workbooks/2296993/views)).
+There was a proposal from a contributor, but the approach is not without some downsides: [see the original proposal and discussion](https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/195#note_1117151994).
 
 ## Faster feedback for some merge requests
 
 ### Broken Master Fixes
 
-When you need to [fix a broken `master`](https://handbook.gitlab.com/handbook/engineering/workflow/#resolution-of-broken-master), you can add the `pipeline::expedited` label to expedite the pipelines that run on the merge request.
+When you need to [fix a broken `master`](https://handbook.gitlab.com/handbook/engineering/workflow/#resolution-of-broken-master), you can add the `pipeline:expedite` label to expedite the pipelines that run on the merge request.
 
 Note that the merge request also needs to have the `master:broken` or `master:foss-broken` label set.
 
 ### Revert MRs
 
-To make your Revert MRs faster, use the [revert MR template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/merge_request_templates/Revert%20To%20Resolve%20Incident.md) **before** you create your merge request. It will apply the `pipeline::expedited` label and others that will expedite the pipelines that run on the merge request.
+To make your Revert MRs faster, use the [revert MR template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/merge_request_templates/Revert%20To%20Resolve%20Incident.md) **before** you create your merge request. It will apply the `pipeline:expedite` label and others that will expedite the pipelines that run on the merge request.
 
-### The `pipeline::expedited` label
+### The `pipeline:expedite` label
 
 When this label is assigned, the following steps of the CI/CD pipeline are skipped:
 

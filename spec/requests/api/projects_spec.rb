@@ -4365,7 +4365,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         context 'and current user is maintainer' do
           let_it_be(:current_user) { user2 }
 
-          it 'successfully changes restrict_user_defined_variables' do
+          it 'sucessfully changes restrict_user_defined_variables' do
             project_param = { restrict_user_defined_variables: true }
 
             put api("/projects/#{project3.id}", current_user), params: project_param
@@ -4737,19 +4737,11 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     end
 
     context 'with repository_object_format' do
-      it 'ignores repository object format field' do
+      it 'ignores repositotory object format field' do
         put api(path, user), params: { name: 'new', repository_object_format: 'sha256' }
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['repository_object_format']).to eq 'sha1'
-      end
-    end
-
-    context 'with initialize_with_readme' do
-      it 'ignores initialize_with_readme field' do
-        put api(path, user), params: { name: 'new', initialize_with_readme: true }
-
-        expect(response).to have_gitlab_http_status(:ok)
       end
     end
 

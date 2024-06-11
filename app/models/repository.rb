@@ -787,16 +787,12 @@ class Repository
     Commit.order_by(collection: commits, order_by: order_by, sort: sort)
   end
 
-  def branch_names_contains(sha, limit: 0, exclude_refs: [])
-    refs = raw_repository.branch_names_contains_sha(sha, limit: adjust_containing_limit(limit: limit, exclude_refs: exclude_refs))
-
-    adjust_containing_refs(limit: limit, refs: refs - exclude_refs)
+  def branch_names_contains(sha, limit: 0)
+    raw_repository.branch_names_contains_sha(sha, limit: limit)
   end
 
-  def tag_names_contains(sha, limit: 0, exclude_refs: [])
-    refs = raw_repository.tag_names_contains_sha(sha, limit: adjust_containing_limit(limit: limit, exclude_refs: exclude_refs))
-
-    adjust_containing_refs(limit: limit, refs: refs - exclude_refs)
+  def tag_names_contains(sha, limit: 0)
+    raw_repository.tag_names_contains_sha(sha, limit: limit)
   end
 
   def local_branches
@@ -1309,22 +1305,6 @@ class Repository
   end
 
   private
-
-  # Increase the limit by number of excluded refs
-  # to prevent a situation when we return less refs than requested
-  def adjust_containing_limit(limit:, exclude_refs:)
-    return limit if limit == 0
-
-    limit + exclude_refs.size
-  end
-
-  # Limit number of returned refs
-  # in case the result has more refs than requested
-  def adjust_containing_refs(limit:, refs:)
-    return refs if limit == 0
-
-    refs.take(limit)
-  end
 
   def ancestor_cache_key(ancestor_id, descendant_id)
     "ancestor:#{ancestor_id}:#{descendant_id}"

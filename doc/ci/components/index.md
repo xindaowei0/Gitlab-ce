@@ -134,15 +134,14 @@ for example:
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/my-org/security-components/secret-detection@1.0.0
+  - component: gitlab.example.com/my-org/security-components/secret-detection@1.0.0
     inputs:
       stage: build
 ```
 
 In this example:
 
-- `$CI_SERVER_FQDN` is a [predefined variable](../variables/predefined_variables.md)
-  for the fully qualified domain name (FQDN) matching the GitLab host.
+- `gitlab.example.com` is the Fully Qualified Domain Name (FQDN) matching the GitLab host.
   You can only reference components in the same GitLab instance as your project.
 - `my-org/security-components` is the full path of the project containing the component.
 - `secret-detection` is the component name that is defined as either a single file `templates/secret-detection.yml`
@@ -154,12 +153,6 @@ the pipeline's configuration.
 
 To use GitLab.com components in a self-managed instance, you must
 [mirror the component project](#use-a-gitlabcom-component-in-a-self-managed-instance).
-
-WARNING:
-If a component requires the use of tokens, passwords, or other sensitive data to function,
-be sure to audit the component's source code to verify that the data is only used to
-perform actions that you expect and authorize. You should also use tokens and secrets
-with the minimum permissions, access, or scope required to complete the action.
 
 ### Component versions
 
@@ -547,10 +540,6 @@ To set the project as a catalog project:
 1. Turn on the **CI/CD Catalog project** toggle.
 
 The project only becomes findable in the catalog after you publish a new release.
-
-To use automation to enable this setting, you can use the [`mutationcatalogresourcescreate`](../../api/graphql/reference/index.md#mutationcatalogresourcescreate)
-GraphQL endpoint. [Issue 463043](https://gitlab.com/gitlab-org/gitlab/-/issues/463043)
-proposes to expose this in the REST API as well.
 
 #### Publish a new release
 

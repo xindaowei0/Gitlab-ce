@@ -96,58 +96,38 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
 
         subject(:value) { partitioning_strategy.next_partition_if.call(active_partition) }
 
-        context 'when not using ci partitioning automation' do
-          before do
-            stub_feature_flags(ci_partitioning_automation: false)
-          end
-
-          context 'without any existing partitions' do
-            it { is_expected.to eq(true) }
-          end
-
-          context 'with initial partition attached' do
-            before do
-              ci_model.connection.execute(<<~SQL)
-                CREATE TABLE IF NOT EXISTS _test_table_name_100 PARTITION OF _test_table_name FOR VALUES IN (100);
-              SQL
-            end
-
-            it { is_expected.to eq(true) }
-          end
-
-          context 'with an existing partition for partition_id = 101' do
-            before do
-              ci_model.connection.execute(<<~SQL)
-                CREATE TABLE IF NOT EXISTS _test_table_name_101 PARTITION OF _test_table_name FOR VALUES IN (101);
-              SQL
-            end
-
-            it { is_expected.to eq(false) }
-          end
-
-          context 'with an existing partition for partition_id in 100, 101' do
-            before do
-              ci_model.connection.execute(<<~SQL)
-                CREATE TABLE IF NOT EXISTS _test_table_name_101 PARTITION OF _test_table_name FOR VALUES IN (100, 101);
-              SQL
-            end
-
-            it { is_expected.to eq(false) }
-          end
+        context 'without any existing partitions' do
+          it { is_expected.to eq(true) }
         end
 
-        context 'when using ci partitioning automation' do
-          context 'when current ci_partition exists' do
-            before do
-              create_list(:ci_partition, 2)
-            end
-
-            it { is_expected.to eq(true) }
+        context 'with initial partition attached' do
+          before do
+            ci_model.connection.execute(<<~SQL)
+              CREATE TABLE IF NOT EXISTS _test_table_name_100 PARTITION OF _test_table_name FOR VALUES IN (100);
+            SQL
           end
 
-          context 'when current ci_partition does not exist' do
-            it { is_expected.to eq(false) }
+          it { is_expected.to eq(true) }
+        end
+
+        context 'with an existing partition for partition_id = 101' do
+          before do
+            ci_model.connection.execute(<<~SQL)
+              CREATE TABLE IF NOT EXISTS _test_table_name_101 PARTITION OF _test_table_name FOR VALUES IN (101);
+            SQL
           end
+
+          it { is_expected.to eq(false) }
+        end
+
+        context 'with an existing partition for partition_id in 100, 101' do
+          before do
+            ci_model.connection.execute(<<~SQL)
+              CREATE TABLE IF NOT EXISTS _test_table_name_101 PARTITION OF _test_table_name FOR VALUES IN (100, 101);
+            SQL
+          end
+
+          it { is_expected.to eq(false) }
         end
       end
     end
@@ -194,7 +174,6 @@ RSpec.describe Ci::Partitionable, feature_category: :continuous_integration do
         Ci::BuildMetadata
         Ci::BuildExecutionConfig
         Ci::BuildName
-        Ci::BuildSource
         Ci::JobAnnotation
         Ci::JobArtifact
         Ci::PipelineVariable

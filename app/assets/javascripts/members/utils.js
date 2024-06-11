@@ -1,9 +1,8 @@
-import { isUndefined } from 'lodash';
+import { isUndefined, uniqueId } from 'lodash';
 import { s__ } from '~/locale';
 import showGlobalToast from '~/vue_shared/plugins/global_toast';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { getParameterByName, setUrlParams } from '~/lib/utils/url_utility';
-import { ACCESS_LEVEL_GUEST_INTEGER } from '~/access_level/constants';
 import {
   FIELDS,
   DEFAULT_SORT,
@@ -45,13 +44,11 @@ export const generateBadges = ({ member, isCurrentUser, canManageMembers }) => [
  *   @param {Map<string, number>} member.validRoles
  */
 export const roleDropdownItems = ({ validRoles }) => {
-  const staticRoleDropdownItems = Object.entries(validRoles).map(([text, accessLevel]) => ({
-    text,
-    accessLevel,
+  const staticRoleDropdownItems = Object.entries(validRoles).map(([name, value]) => ({
+    accessLevel: value,
     memberRoleId: null, // The value `null` is need to downgrade from custom role to static role. See: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/133430#note_1595153555
-    value: `role-static-${accessLevel}`,
-    // For base roles, only Guest and Minimal Access users won't occupy a seat.
-    occupiesSeat: accessLevel > ACCESS_LEVEL_GUEST_INTEGER,
+    text: name,
+    value: uniqueId('role-static-'),
   }));
 
   return { flatten: staticRoleDropdownItems, formatted: staticRoleDropdownItems };

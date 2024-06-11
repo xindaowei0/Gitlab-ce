@@ -7,7 +7,6 @@ module IdeHelper
       'use-new-web-ide' => use_new_web_ide?.to_s,
       'new-web-ide-help-page-path' => help_page_path('user/project/web_ide/index', anchor: 'vscode-reimplementation'),
       'sign-in-path' => new_session_path(current_user),
-      'sign-out-path' => destroy_user_session_path,
       'user-preferences-path' => profile_preferences_path
     }.merge(use_new_web_ide? ? new_ide_data(project: project) : legacy_ide_data(project: project))
 
@@ -58,11 +57,11 @@ module IdeHelper
     return {} unless ::Gitlab::WebIde::DefaultOauthApplication.oauth_application
 
     client_id = ::Gitlab::WebIde::DefaultOauthApplication.oauth_application.uid
-    callback_urls = ::Gitlab::WebIde::DefaultOauthApplication.oauth_application_callback_urls
+    callback_url = ::Gitlab::WebIde::DefaultOauthApplication.oauth_callback_url
 
     {
       'client-id' => client_id,
-      'callback-urls' => callback_urls
+      'callback-url' => callback_url
     }
   end
 

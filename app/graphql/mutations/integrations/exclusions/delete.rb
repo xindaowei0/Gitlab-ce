@@ -18,19 +18,26 @@ module Mutations
 
         argument :project_ids,
           [::Types::GlobalIDType[::Project]],
-          required: true,
+          required: false,
+          description: 'IDs of excluded projects.'
+
+        argument :group_ids,
+          [::Types::GlobalIDType[::Group]],
+          required: false,
           description: 'IDs of excluded projects.'
 
         authorize :admin_all_resources
 
-        def resolve(integration_name:, project_ids:)
+        def resolve(integration_name:, project_ids: [], group_ids: [])
           authorize!(:global)
 
           projects = Project.id_in(resolve_ids(project_ids))
+          groups = Group.id_in(resolve_ids(group_ids))
 
           result = ::Integrations::Exclusions::DestroyService.new(
             current_user: current_user,
             projects: projects,
+            groups: groups,
             integration_name: integration_name
           ).execute
 

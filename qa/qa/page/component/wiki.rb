@@ -10,7 +10,8 @@ module QA
           super
 
           base.view 'app/views/shared/wikis/show.html.haml' do
-            element 'wiki-page-content-app'
+            element 'wiki-page-title'
+            element 'wiki-edit-button'
           end
 
           base.view 'app/views/shared/wikis/_wiki_content.html.haml' do
@@ -41,7 +42,7 @@ module QA
         end
 
         def has_title?(title)
-          has_element?('page-heading', title)
+          has_element?('wiki-page-title', title)
         end
 
         def has_content?(content)

@@ -335,7 +335,7 @@ export default {
   <div
     class="detail-page-header-actions gl-display-flex gl-align-self-start gl-sm-gap-3 gl-w-full gl-md-w-auto"
   >
-    <div class="md:!gl-hidden gl-w-full">
+    <div class="gl-md-display-none! gl-w-full">
       <gl-disclosure-dropdown
         v-if="hasMobileDropdown"
         ref="issuableActionsDropdownMobile"
@@ -426,7 +426,7 @@ export default {
       :title="editTooltip"
       :aria-label="$options.i18n.editTitleAndDescription"
       :aria-keyshortcuts="editShortcutKey"
-      class="js-issuable-edit !gl-hidden md:!gl-block"
+      class="js-issuable-edit !gl-hidden gl-md-display-block!"
       data-testid="edit-button"
       @click="edit"
     >
@@ -438,7 +438,7 @@ export default {
       id="new-actions-header-dropdown"
       ref="issuableActionsDropdownDesktop"
       v-gl-tooltip="showDropdownTooltip"
-      class="gl-hidden md:!gl-inline-flex"
+      class="gl-hidden gl-md-display-inline-flex!"
       icon="ellipsis_v"
       category="tertiary"
       placement="left"

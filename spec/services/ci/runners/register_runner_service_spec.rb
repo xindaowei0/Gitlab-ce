@@ -63,10 +63,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
 
       context 'when registering instance runners is disallowed' do
         before do
-          stub_application_setting(
-            allow_runner_registration_token: false,
-            runners_registration_token: nil
-          )
+          stub_application_setting(allow_runner_registration_token: false)
         end
 
         it_behaves_like 'runner registration is disallowed'
@@ -144,10 +141,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
 
       context 'with runner registration disabled at instance level' do
         before do
-          stub_application_setting(
-            allow_runner_registration_token: false,
-            runners_registration_token: nil
-          )
+          stub_application_setting(allow_runner_registration_token: false)
         end
 
         it_behaves_like 'runner registration is disallowed'
@@ -229,10 +223,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
 
       context 'with runner registration disabled at instance level' do
         before do
-          stub_application_setting(
-            allow_runner_registration_token: false,
-            runners_registration_token: nil
-          )
+          stub_application_setting(allow_runner_registration_token: false)
         end
 
         it_behaves_like 'runner registration is disallowed'
@@ -246,7 +237,7 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', feature_categor
 
       context 'when it exceeds the application limits' do
         before do
-          create(:ci_runner, :unregistered, runner_type: :group_type, groups: [group], created_at: 6.days.ago)
+          create(:ci_runner, :unregistered, runner_type: :group_type, groups: [group], created_at: 1.month.ago)
           create(:plan_limits, :default_plan, ci_registered_group_runners: 1)
         end
 

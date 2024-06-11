@@ -587,7 +587,6 @@ class User < MainClusterwide::ApplicationRecord
   scope :confirmed, -> { where.not(confirmed_at: nil) }
   scope :active, -> { with_state(:active).non_internal }
   scope :active_without_ghosts, -> { with_state(:active).without_ghosts }
-  scope :all_without_ghosts, -> { without_ghosts }
   scope :deactivated, -> { with_state(:deactivated).non_internal }
   scope :without_projects, -> do
     joins('LEFT JOIN project_authorizations ON users.id = project_authorizations.user_id')
@@ -607,6 +606,13 @@ class User < MainClusterwide::ApplicationRecord
   scope :with_emails, -> { preload(:emails) }
   scope :with_dashboard, ->(dashboard) { where(dashboard: dashboard) }
   scope :with_public_profile, -> { where(private_profile: false) }
+  scope :with_expiring_and_not_notified_personal_access_tokens, ->(at) do
+    where('EXISTS (?)', ::PersonalAccessToken
+      .where('personal_access_tokens.user_id = users.id')
+      .without_impersonation
+      .expiring_and_not_notified(at).select(1)
+    )
+  end
   scope :with_personal_access_tokens_expired_today, -> do
     where('EXISTS (?)', ::PersonalAccessToken
       .select(1)
@@ -841,10 +847,8 @@ class User < MainClusterwide::ApplicationRecord
         deactivated
       when "trusted"
         trusted
-      when "active"
-        active_without_ghosts
       else
-        all_without_ghosts
+        active_without_ghosts
       end
     end
 
@@ -1246,22 +1250,16 @@ class User < MainClusterwide::ApplicationRecord
     gpg_keys.each(&:update_invalid_gpg_signatures)
   end
 
-  # Returns the groups a user has access to, either through direct or inherited membership or a project authorization
+  # Returns the groups a user has access to, either through a membership or a project authorization
   def authorized_groups
     Group.unscoped do
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
-      groups_from_membership = if Feature.enabled?(:include_subgroups_in_authorized_groups, self)
-                                 Group.from(direct_groups_cte_alias).self_and_descendants
-                               else
-                                 Group.from(direct_groups_cte_alias)
-                               end
-
       Group
         .with(direct_groups_cte.to_arel)
         .from_union([
-          groups_from_membership,
+          Group.from(direct_groups_cte_alias),
           Group.id_in(authorized_projects.select(:namespace_id)),
           Group.joins(:shared_with_group_links)
             .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })
@@ -1485,8 +1483,8 @@ class User < MainClusterwide::ApplicationRecord
   def several_namespaces?
     union_sql = ::Gitlab::SQL::Union.new(
       [owned_groups,
-        maintainers_groups,
-        groups_with_developer_maintainer_project_access]).to_sql
+       maintainers_groups,
+       groups_with_developer_maintainer_project_access]).to_sql
 
     ::Group.from("(#{union_sql}) #{::Group.table_name}").any?
   end
@@ -1892,7 +1890,7 @@ class User < MainClusterwide::ApplicationRecord
     if include_groups_with_developer_maintainer_access
       union_sql = ::Gitlab::SQL::Union.new(
         [owned_and_maintainer_group_hierarchy,
-          groups_with_developer_maintainer_project_access]).to_sql
+         groups_with_developer_maintainer_project_access]).to_sql
 
       ::Group.from("(#{union_sql}) #{::Group.table_name}")
     else
@@ -1955,8 +1953,8 @@ class User < MainClusterwide::ApplicationRecord
   def ci_owned_runners
     @ci_owned_runners ||= Ci::Runner
         .from_union([ci_owned_project_runners_from_project_members,
-          ci_owned_project_runners_from_group_members,
-          ci_owned_group_runners])
+                     ci_owned_project_runners_from_group_members,
+                     ci_owned_group_runners])
   end
 
   def owns_runner?(runner)
@@ -2147,7 +2145,7 @@ class User < MainClusterwide::ApplicationRecord
   end
 
   def can_admin_organization?(organization)
-    can?(:admin_organization, organization)
+    owns_organization?(organization)
   end
 
   def update_two_factor_requirement

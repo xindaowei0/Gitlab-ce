@@ -132,7 +132,12 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown :items="items" class="gl-block" placement="bottom" @shown="onShown">
+  <gl-disclosure-dropdown
+    :items="items"
+    class="gl-display-block"
+    placement="bottom"
+    @shown="onShown"
+  >
     <template #toggle>
       <button
         class="organization-switcher-button gl-display-flex gl-align-items-center gl-gap-3 gl-p-3 gl-rounded-base gl-border-none gl-leading-1 gl-w-full"
@@ -167,7 +172,7 @@ export default {
 
     <template v-if="!organizationSwitchingEnabled" #footer>
       <div class="gl-border-t gl-border-t-gray-200 gl-px-4 gl-pt-3 gl-mt-2">
-        <div class="gl-font-sm gl-font-bold">
+        <div class="gl-font-sm gl-font-weight-bold">
           {{ $options.i18n.switchOrganizations }}
         </div>
         <div class="gl-py-3">

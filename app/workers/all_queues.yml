@@ -1542,15 +1542,6 @@
   :weight: 2
   :idempotent: true
   :tags: []
-- :name: jira_connect:integrations_jira_connect_remove_branch
-  :worker_name: Integrations::JiraConnect::RemoveBranchWorker
-  :feature_category: :integrations
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
 - :name: jira_connect:jira_connect_forward_event
   :worker_name: JiraConnect::ForwardEventWorker
   :feature_category: :integrations
@@ -3389,7 +3380,7 @@
   :tags: []
 - :name: merge
   :worker_name: MergeWorker
-  :feature_category: :code_review_workflow
+  :feature_category: :source_code_management
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :unknown
@@ -3452,7 +3443,7 @@
   :tags: []
 - :name: merge_requests_delete_source_branch
   :worker_name: MergeRequests::DeleteSourceBranchWorker
-  :feature_category: :code_review_workflow
+  :feature_category: :source_code_management
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :unknown

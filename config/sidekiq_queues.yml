@@ -195,8 +195,6 @@
   - 1
 - - click_house_audit_event_partition_sync
   - 1
-- - click_house_buffer_sync
-  - 1
 - - click_house_ci_finished_builds_sync
   - 1
 - - cluster_agent
@@ -832,8 +830,6 @@
 - - wikis_git_garbage_collect
   - 1
 - - work_items_import_work_items_csv
-  - 1
-- - work_items_rolledup_dates_bulk_update_handler
   - 1
 - - work_items_rolledup_dates_update_milestone_related_work_item_dates_event_handler
   - 1

@@ -53,9 +53,9 @@ export default {
     :data-username="user.username"
     :data-cannot-merge="cannotMerge"
     data-placement="left"
-    class="gl-inline-block js-user-link !gl-text-inherit gl-hover-text-blue-800!"
+    class="gl-inline-block js-user-link gl-reset-color! gl-hover-text-blue-800!"
   >
-    <!-- use gl-flex so that slot can be appropriately styled -->
+    <!-- use d-flex so that slot can be appropriately styled -->
     <span class="gl-flex">
       <reviewer-avatar :user="user" :img-size="24" :issuable-type="issuableType" />
       <slot :user="user"></slot>

@@ -729,7 +729,7 @@ class Group < Namespace
 
     unless only_concrete_membership
       return GroupMember::OWNER if user.can_admin_all_resources?
-      return GroupMember::OWNER if user.can_admin_organization?(organization)
+      return GroupMember::OWNER if user.can_admin_organization?(organization_id)
     end
 
     max_member_access(user)
@@ -767,8 +767,8 @@ class Group < Namespace
 
   def related_group_ids
     [id,
-      *ancestors.pluck(:id),
-      *shared_with_group_links.pluck(:shared_with_group_id)]
+     *ancestors.pluck(:id),
+     *shared_with_group_links.pluck(:shared_with_group_id)]
   end
 
   def hashed_storage?(_feature)

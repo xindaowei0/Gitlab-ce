@@ -89,7 +89,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
         indexModelsPath: 'index/path',
         mlflowTrackingUrl: 'path/to/tracking',
         canWriteModelRegistry,
-        maxAllowedFileSize: 99999,
       },
       stubs: { GlTab, DeleteModel, LoadOrErrorOrShow },
     });

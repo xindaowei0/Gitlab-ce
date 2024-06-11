@@ -14,7 +14,7 @@ export default {
   directives: {
     'gl-modal': GlModalDirective,
   },
-  inject: ['wikiUrl', 'pageHeading', 'csrfToken', 'pagePersisted'],
+  inject: ['deleteWikiUrl', 'pageTitle', 'csrfToken', 'pagePersisted'],
   props: {
     showAsDropdownItem: {
       type: Boolean,
@@ -25,20 +25,21 @@ export default {
   computed: {
     isTemplate,
     title() {
-      let title = this.isTemplate
-        ? this.$options.i18n.deleteTemplateTitle
-        : this.$options.i18n.deletePageTitle;
-      if (this.isCustomSidebar) {
-        title = this.$options.i18n.deleteSidebarTitle;
-      }
-      return sprintf(title, { pageTitle: escape(this.pageHeading) }, false);
+      return sprintf(
+        this.isTemplate
+          ? this.$options.i18n.deleteTemplateTitle
+          : this.$options.i18n.deletePageTitle,
+        {
+          pageTitle: escape(this.pageTitle),
+        },
+        false,
+      );
     },
     primaryProps() {
-      let deleteText = this.deleteTemplateText;
-      if (this.isCustomSidebar) deleteText = this.$options.i18n.modalFooterSidebarButtonText;
-
       return {
-        text: deleteText,
+        text: this.isTemplate
+          ? this.$options.i18n.deleteTemplateText
+          : this.$options.i18n.deletePageText,
         attributes: {
           variant: 'danger',
           'data-testid': 'confirm-deletion-button',
@@ -46,21 +47,12 @@ export default {
       };
     },
     deleteTemplateText() {
-      let buttonText = this.isTemplate
+      return this.isTemplate
         ? this.$options.i18n.deleteTemplateText
         : this.$options.i18n.deletePageText;
-
-      if (this.isCustomSidebar) buttonText = this.$options.i18n.deleteSidebarText;
-
-      return buttonText;
     },
     modalBody() {
-      let body = this.isTemplate
-        ? this.$options.i18n.modalBodyTemplate
-        : this.$options.i18n.modalBody;
-      if (this.isCustomSidebar) body = this.$options.i18n.modalBodySidebar;
-
-      return body;
+      return this.isTemplate ? this.$options.i18n.modalBodyTemplate : this.$options.i18n.modalBody;
     },
     cancelProps() {
       return {
@@ -76,9 +68,6 @@ export default {
         },
       };
     },
-    isCustomSidebar() {
-      return this.wikiUrl.endsWith('_sidebar');
-    },
   },
   methods: {
     onSubmit() {
@@ -91,12 +80,6 @@ export default {
     deleteTemplateTitle: s__('WikiPageConfirmDelete|Delete template "%{pageTitle}"?'),
     deletePageText: s__('WikiPageConfirmDelete|Delete page'),
     deleteTemplateText: s__('WikiPageConfirmDelete|Delete template'),
-    deleteSidebarText: s__('WikiPageConfirmDelete|Delete custom sidebar'),
-    modalBodySidebar: s__(
-      'WikiPageConfirmDelete|Are you sure you want to delete the custom sidebar?',
-    ),
-    modalFooterSidebarButtonText: s__('WikiPageConfirmDelete|Delete'),
-    deleteSidebarTitle: s__('WikiPageConfirmDelete|Delete custom sidebar?'),
     modalBody: s__('WikiPageConfirmDelete|Are you sure you want to delete this page?'),
     modalBodyTemplate: s__('WikiPageConfirmDelete|Are you sure you want to delete this template?'),
     cancelButtonText: __('Cancel'),
@@ -137,7 +120,7 @@ export default {
       @ok="onSubmit"
     >
       {{ modalBody }}
-      <form ref="form" :action="wikiUrl" method="post" class="js-requires-input">
+      <form ref="form" :action="deleteWikiUrl" method="post" class="js-requires-input">
         <input ref="method" type="hidden" name="_method" value="delete" />
         <input :value="csrfToken" type="hidden" name="authenticity_token" />
       </form>

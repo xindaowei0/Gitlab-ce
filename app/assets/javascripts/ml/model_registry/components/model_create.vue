@@ -7,7 +7,6 @@ import {
   GlFormInput,
   GlFormTextarea,
   GlModal,
-  GlModalDirective,
 } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -15,7 +14,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { uploadModel } from '../services/upload_model';
 import createModelVersionMutation from '../graphql/mutations/create_model_version.mutation.graphql';
 import createModelMutation from '../graphql/mutations/create_model.mutation.graphql';
-import { emptyArtifactFile, MODEL_CREATION_MODAL_ID } from '../constants';
 
 export default {
   name: 'ModelCreate',
@@ -29,10 +27,13 @@ export default {
     GlFormTextarea,
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
-  directives: {
-    GlModal: GlModalDirective,
+  inject: ['projectPath'],
+  props: {
+    createModelVisible: {
+      type: Boolean,
+      required: true,
+    },
   },
-  inject: ['projectPath', 'maxAllowedFileSize'],
   data() {
     return {
       name: null,
@@ -40,9 +41,8 @@ export default {
       description: null,
       versionDescription: null,
       errorMessage: null,
-      selectedFile: emptyArtifactFile,
+      selectedFile: { file: null, subfolder: '' },
       modelData: null,
-      versionData: null,
     };
   },
   computed: {
@@ -79,36 +79,29 @@ export default {
 
       this.errorMessage = '';
       try {
-        // Attempt creating a model if needed
+        // attempt creating a model
         if (!this.modelData) {
           this.modelData = await this.createModel();
         }
         const modelErrors = this.modelData?.mlModelCreate?.errors || [];
         if (modelErrors.length) {
           this.errorMessage = modelErrors.join(', ');
-          this.modelData = null;
         } else if (this.version) {
-          // Attempt creating a version if needed
-          if (!this.versionData) {
-            this.versionData = await this.createModelVersion(this.modelData.mlModelCreate.model.id);
-          }
-          const versionErrors = this.versionData?.mlModelVersionCreate?.errors || [];
+          // model creation is successful, attempt creating a version
+          const versionData = await this.createModelVersion(this.modelData.mlModelCreate.model.id);
+          const versionErrors = versionData?.mlModelVersionCreate?.errors || [];
 
           if (versionErrors.length) {
             this.errorMessage = versionErrors.join(', ');
-            this.versionData = null;
           } else {
-            // Attempt importing model artifacts
-            const { importPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+            // attempt importing model artifacts
+            const { importPath } = versionData.mlModelVersionCreate.modelVersion._links;
             await uploadModel({
               importPath,
               file: this.selectedFile.file,
               subfolder: this.selectedFile.subfolder,
-              maxAllowedFileSize: this.maxAllowedFileSize,
-              onUploadProgress: this.$refs.importArtifactZoneRef.onUploadProgress,
             });
-
-            const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
+            const { showPath } = versionData.mlModelVersionCreate.modelVersion._links;
             visitUrl(showPath);
           }
         } else {
@@ -117,19 +110,16 @@ export default {
         }
       } catch (error) {
         Sentry.captureException(error);
-        this.errorMessage = error;
-        this.selectedFile = emptyArtifactFile;
+        this.errorMessage = s__(
+          'MlModelRegistry|Error creating model, version and uploading artifacts. Please try again.',
+        );
       }
     },
-    resetModal() {
-      this.name = null;
-      this.modelData = null;
-      this.description = null;
-      this.version = null;
-      this.versionDescription = null;
-      this.errorMessage = null;
-      this.selectedFile = emptyArtifactFile;
-      this.versionData = null;
+    showCreateModal() {
+      this.$emit('show-create-model');
+    },
+    cancelModal() {
+      this.$emit('hide-create-model');
     },
     hideAlert() {
       this.errorMessage = null;
@@ -137,12 +127,12 @@ export default {
   },
   i18n: {},
   modal: {
-    id: MODEL_CREATION_MODAL_ID,
+    id: 'ml-experiments-delete-modal',
     actionPrimary: {
       text: __('Create'),
       attributes: { variant: 'confirm' },
     },
-    actionSecondary: {
+    actionCancel: {
       text: __('Cancel'),
     },
     nameDescription: s__(
@@ -175,15 +165,17 @@ export default {
 
 <template>
   <div>
-    <gl-button v-gl-modal="$options.modal.id">{{ $options.modal.buttonTitle }}</gl-button>
+    <gl-button @click="showCreateModal">{{ $options.modal.buttonTitle }}</gl-button>
     <gl-modal
-      :modal-id="$options.modal.id"
+      modal-id="create-model-modal"
+      :visible="createModelVisible"
       :title="$options.modal.title"
       :action-primary="$options.modal.actionPrimary"
-      :action-secondary="$options.modal.actionSecondary"
+      :action-cancel="$options.modal.actionCancel"
       size="sm"
       @primary="create"
-      @secondary="resetModal"
+      @hide="cancelModal"
+      @cancel="cancelModal"
     >
       <gl-form>
         <gl-form-group
@@ -218,7 +210,6 @@ export default {
             data-testid="versionId"
             type="text"
             :placeholder="$options.modal.versionPlaceholder"
-            autocomplete="off"
           />
         </gl-form-group>
         <gl-form-group
@@ -239,20 +230,15 @@ export default {
         >
           <import-artifact-zone
             id="versionImportArtifactZone"
-            ref="importArtifactZoneRef"
             v-model="selectedFile"
             :submit-on-select="false"
           />
         </gl-form-group>
       </gl-form>
 
-      <gl-alert
-        v-if="errorMessage"
-        data-testid="modal-create-alert"
-        variant="danger"
-        @dismiss="hideAlert"
-        >{{ errorMessage }}</gl-alert
-      >
+      <gl-alert v-if="errorMessage" variant="danger" @dismiss="hideAlert">{{
+        errorMessage
+      }}</gl-alert>
     </gl-modal>
   </div>
 </template>

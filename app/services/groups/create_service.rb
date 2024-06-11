@@ -68,6 +68,7 @@ module Groups
             @group.add_owner(current_user)
             @group.add_creator(current_user)
             Integration.create_from_active_default_integrations(@group, :group_id)
+            Integration.create_from_default_instance_specific_integrations(@group, :group_id)
           end
         end
       end

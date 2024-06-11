@@ -35,9 +35,6 @@ function gitLabUIUtilities({ addUtilities }) {
       'overflow-wrap': 'anywhere',
       'word-break': 'normal',
     },
-    '.wrap-anywhere': {
-      'overflow-wrap': 'anywhere',
-    },
   });
 }
 
@@ -67,6 +64,18 @@ module.exports = {
     We could also extend the theme, so that we use background: none in tailwind
      */
     backgroundImage: false,
+    /*
+    outline-none in tailwind is 2px solid transparent, we have outline: none
+
+    I assume that tailwind has it's reasons, and we probably could enable it
+    after a UX check
+     */
+    outlineStyle: false,
+    /*
+    Our outline-0 removes the complete outline, while tailwind just sets the width to 0.
+    Maybe compatible?
+     */
+    outlineWidth: false,
     /*
     Disable preflight styles so that `@tailwind base` compiles to CSS vars declarations without
     any of the resets which we don't need.
@@ -189,16 +198,6 @@ module.exports = {
       },
       gridTemplateRows: {
         auto: 'auto',
-      },
-      // The default preset already includes the primary font size scale (xs/sm/base/lg). The below
-      // sizes are non-standard and should probably be migrated to gl-heading-* utils at some point.
-      // In the meantime, we add them to GitLab's own Tailwind config.
-      fontSize: {
-        'size-h-display': '1.75rem',
-        'size-h1': '1.4375rem',
-        'size-h2': '1.1875rem',
-        'size-h1-xl': '2rem',
-        'size-h2-xl': '1.4375rem',
       },
     },
   },

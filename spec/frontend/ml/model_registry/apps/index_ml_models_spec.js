@@ -14,7 +14,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import getModelsQuery from '~/ml/model_registry/graphql/queries/get_models.query.graphql';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { MODEL_CREATION_MODAL_ID } from '~/ml/model_registry/constants';
 import { modelsQuery, modelWithOneVersion, modelWithoutVersion } from '../graphql_mock_data';
 
 Vue.use(VueApollo);
@@ -22,14 +21,13 @@ Vue.use(VueApollo);
 const defaultProps = {
   projectPath: 'path/to/project',
   canWriteModelRegistry: false,
-  maxAllowedFileSize: 99999,
 };
 
 describe('ml/model_registry/apps/index_ml_models', () => {
   let wrapper;
   let apolloProvider;
 
-  const createWrapper = async ({
+  const createWrapper = ({
     props = {},
     resolver = jest.fn().mockResolvedValue(modelsQuery()),
   } = {}) => {
@@ -45,8 +43,6 @@ describe('ml/model_registry/apps/index_ml_models', () => {
       apolloProvider,
       propsData,
     });
-
-    await waitForPromises();
   };
 
   beforeEach(() => {
@@ -75,10 +71,9 @@ describe('ml/model_registry/apps/index_ml_models', () => {
     });
 
     it('displays the experiment badge', () => {
-      expect(findBadge().props()).toMatchObject({
-        helpPageUrl: '/help/user/project/ml/model_registry/index.md',
-        type: 'beta',
-      });
+      expect(findBadge().props('helpPageUrl')).toBe(
+        '/help/user/project/ml/model_registry/index.md',
+      );
     });
 
     it('renders the extra actions button', () => {
@@ -88,22 +83,31 @@ describe('ml/model_registry/apps/index_ml_models', () => {
 
   describe('empty state', () => {
     it('shows empty state', async () => {
-      await createWrapper({ resolver: emptyQueryResolver() });
+      createWrapper({ resolver: emptyQueryResolver() });
 
-      expect(findEmptyState().props()).toMatchObject({
-        title: 'Import your machine learning models',
-        description:
-          'Create your machine learning using GitLab directly or using the MLflow client',
-        primaryText: 'Create model',
-        modalId: MODEL_CREATION_MODAL_ID,
+      await waitForPromises();
+
+      expect(findEmptyState().exists()).toBe(true);
+    });
+
+    it('opens model creation from empty state', async () => {
+      createWrapper({
+        props: { canWriteModelRegistry: true },
+        resolver: emptyQueryResolver(),
       });
+
+      await findEmptyState().vm.$emit('open-create-model');
+
+      expect(findModelCreate().props('createModelVisible')).toBe(true);
     });
   });
 
   describe('create button', () => {
     describe('when user has no permission to write model registry', () => {
       it('does not display create button', async () => {
-        await createWrapper({ resolver: emptyQueryResolver() });
+        createWrapper({ resolver: emptyQueryResolver() });
+
+        await waitForPromises();
 
         expect(findModelCreate().exists()).toBe(false);
       });
@@ -111,12 +115,29 @@ describe('ml/model_registry/apps/index_ml_models', () => {
 
     describe('when user has permission to write model registry', () => {
       it('displays create button', async () => {
-        await createWrapper({
+        createWrapper({
           props: { canWriteModelRegistry: true },
           resolver: emptyQueryResolver(),
         });
 
+        await waitForPromises();
+
         expect(findModelCreate().exists()).toBe(true);
+      });
+
+      it('opens and closes model creation', async () => {
+        createWrapper({
+          props: { canWriteModelRegistry: true },
+          resolver: emptyQueryResolver(),
+        });
+
+        await findModelCreate().vm.$emit('show-create-model');
+
+        expect(findModelCreate().props('createModelVisible')).toBe(true);
+
+        await findModelCreate().vm.$emit('hide-create-model');
+
+        expect(findModelCreate().props('createModelVisible')).toBe(false);
       });
     });
   });
@@ -125,7 +146,9 @@ describe('ml/model_registry/apps/index_ml_models', () => {
     beforeEach(async () => {
       const error = new Error('Failure!');
 
-      await createWrapper({ resolver: jest.fn().mockRejectedValue(error) });
+      createWrapper({ resolver: jest.fn().mockRejectedValue(error) });
+
+      await waitForPromises();
     });
 
     it('error message is displayed', () => {
@@ -141,14 +164,16 @@ describe('ml/model_registry/apps/index_ml_models', () => {
 
   describe('with data', () => {
     it('does not show empty state', async () => {
-      await createWrapper();
+      createWrapper();
+      await waitForPromises();
 
       expect(findEmptyState().exists()).toBe(false);
     });
 
     describe('header', () => {
       it('sets model metadata item to model count', async () => {
-        await createWrapper();
+        createWrapper();
+        await waitForPromises();
 
         expect(findModelCountMetadataItem().props('text')).toBe('2 models');
       });
@@ -159,7 +184,9 @@ describe('ml/model_registry/apps/index_ml_models', () => {
 
       beforeEach(async () => {
         resolver = jest.fn().mockResolvedValue(modelsQuery());
-        await createWrapper({ resolver });
+        createWrapper({ resolver });
+
+        await waitForPromises();
       });
 
       it('calls query only once on setup', () => {
@@ -191,9 +218,9 @@ describe('ml/model_registry/apps/index_ml_models', () => {
     describe('when query is updated', () => {
       let resolver;
 
-      beforeEach(async () => {
+      beforeEach(() => {
         resolver = jest.fn().mockResolvedValue(modelsQuery());
-        await createWrapper({ resolver });
+        createWrapper({ resolver });
       });
 
       it('when orderBy or sort are not present, use default value', async () => {

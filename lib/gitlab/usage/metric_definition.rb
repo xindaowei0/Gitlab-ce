@@ -28,19 +28,18 @@ module Gitlab
       def event_selection_rules
         return [] unless @attributes[:events]
 
-        @event_selection_rules ||= @attributes[:events].map do |event|
-          EventSelectionRule.new(
+        @attributes[:events].map do |event|
+          {
             name: event[:name],
-            time_framed: time_framed?,
-            filter: event[:filter],
-            unique_identifier_name: event[:unique]&.split('.')&.first&.to_sym
-          )
+            time_framed?: time_framed?,
+            filter: event[:filter] || {}
+          }
         end
       end
 
       def instrumentation_class
         if internal_events?
-          events.each_value.first.nil? ? "TotalCountMetric" : "UniqueCountMetric"
+          events.each_value.first.nil? ? "TotalCountMetric" : "RedisHLLMetric"
         else
           @attributes[:instrumentation_class]
         end

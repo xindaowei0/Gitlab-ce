@@ -43,13 +43,9 @@ describe('broadcast message on dismiss', () => {
   });
 
   it('removes broadcast message', () => {
-    document.documentElement.style.removeProperty('--broadcast-message-height');
     dismiss();
 
     expect(document.querySelector(`.js-broadcast-notification-${messageId}`)).toBeNull();
-    expect(document.documentElement.style.getPropertyValue('--broadcast-message-height')).toBe(
-      '0px',
-    );
   });
 
   it('calls Cookies.set', () => {
@@ -62,34 +58,16 @@ describe('broadcast message on dismiss', () => {
     });
   });
 
-  describe('when data-dismissal-path is set', () => {
-    it('calls broadcast_message_dismissal endpoint with message id', async () => {
-      jest.spyOn(axios, 'post');
+  it('calls broadcast_message_dismissal endpoint with message id', async () => {
+    jest.spyOn(axios, 'post');
 
-      dismiss();
-      await waitForPromises();
+    dismiss();
+    await waitForPromises();
 
-      expect(axios.post).toHaveBeenCalledTimes(1);
-      expect(axios.post).toHaveBeenCalledWith(dismissalPath, {
-        broadcast_message_id: messageId,
-        expires_at: endsAt,
-      });
-    });
-  });
-
-  describe('when data-dismissal-path is not set', () => {
-    beforeEach(() => {
-      const button = document.querySelector('button');
-      delete button.dataset.dismissalPath;
-    });
-
-    it('does not call broadcast_message_dismissal endpoint', async () => {
-      jest.spyOn(axios, 'post');
-
-      dismiss();
-      await waitForPromises();
-
-      expect(axios.post).toHaveBeenCalledTimes(0);
+    expect(axios.post).toHaveBeenCalledTimes(1);
+    expect(axios.post).toHaveBeenCalledWith(dismissalPath, {
+      broadcast_message_id: messageId,
+      expires_at: endsAt,
     });
   });
 
@@ -107,43 +85,5 @@ describe('broadcast message on dismiss', () => {
     await waitForPromises();
 
     expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(Error));
-  });
-});
-
-describe('setBroadcastMessageHeightOffset', () => {
-  beforeEach(() => {
-    setHTMLFixture(`
-        <div class="gl-broadcast-message">
-          Here is a broadcast message
-        </div>
-        <div class="gl-broadcast-message">
-          Here is another broadcast message
-        </div>
-      `);
-  });
-
-  afterEach(() => {
-    resetHTMLFixture();
-  });
-
-  it('sets the height offset for the broadcast message', () => {
-    window.HTMLDivElement.prototype.getBoundingClientRect = () => ({ height: 50 });
-    jest.spyOn(document.documentElement.style, 'setProperty');
-    jest.spyOn(window.HTMLDivElement.prototype, 'getBoundingClientRect');
-
-    initBroadcastNotifications();
-
-    expect(window.HTMLDivElement.prototype.getBoundingClientRect).toHaveBeenCalledTimes(2);
-
-    expect(document.documentElement.style.setProperty).toHaveBeenCalledWith(
-      '--broadcast-message-height',
-      '100px',
-    );
-
-    const cssVariableValue = document.documentElement.style.getPropertyValue(
-      '--broadcast-message-height',
-    );
-
-    expect(cssVariableValue).toBe('100px');
   });
 });
