@@ -675,6 +675,11 @@ msgid_plural "%{count} groups"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%{count} group has access"
+msgid_plural "%{count} groups have access"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%{count} issue"
 msgid_plural "%{count} issues"
 msgstr[0] ""
@@ -715,6 +720,11 @@ msgstr ""
 
 msgid "%{count} project"
 msgid_plural "%{count} projects"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{count} project has access"
+msgid_plural "%{count} projects have access"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2223,6 +2233,9 @@ msgid "AI|Write a summary to fill out the selected issue template"
 msgstr ""
 
 msgid "AI|Wrong"
+msgstr ""
+
+msgid "AI|Your request does not seems to contain code to %{action}. To %{human_name} select the lines of code in your editor and then type the command %{command_name} in the chat. You may add additional instructions after this comment. If you have no code to select, you can also simply add the code after the command."
 msgstr ""
 
 msgid "API"
@@ -9948,9 +9961,6 @@ msgid "CI/CD configuration file"
 msgstr ""
 
 msgid "CI/CD limits"
-msgstr ""
-
-msgid "CI/CD|No %{itemType}s have been added to the scope"
 msgstr ""
 
 msgid "CICDAnalytics|%{percent}%{percentSymbol}"
@@ -40722,9 +40732,6 @@ msgstr ""
 msgid "Project slug"
 msgstr ""
 
-msgid "Project that can be accessed"
-msgstr ""
-
 msgid "Project uploads"
 msgstr ""
 
@@ -61180,9 +61187,6 @@ msgid "Your access request to the %{source_type} has been withdrawn."
 msgstr ""
 
 msgid "Your account has been blocked. Contact %{support} for assistance."
-msgstr ""
-
-msgid "Your account has been blocked. Contact your GitLab administrator for assistance."
 msgstr ""
 
 msgid "Your account has been deactivated"
