@@ -83,13 +83,16 @@ module HasUserType
     projects&.first || groups&.first
   end
 
-  def resource_bot_owners
+  def resource_bot_owners_and_maintainers
     return [] unless project_bot?
 
     resource = resource_bot_resource
     return [] unless resource
 
-    return resource.maintainers if resource.is_a?(Project)
+    if resource.is_a?(Project)
+      return MembersFinder.new(resource, nil, params: { owners_and_maintainers: true })
+        .execute(include_relations: [:direct]).map(&:user)
+    end
 
     resource
       .owners

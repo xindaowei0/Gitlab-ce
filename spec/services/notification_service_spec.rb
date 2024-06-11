@@ -382,6 +382,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
       let_it_be(:owner1) { create(:user) }
       let_it_be(:owner2) { create(:user) }
+      let_it_be(:maintainer) { create(:user) }
+      let_it_be(:inherited_user) { create(:user, username: 'Bob', name: 'Bob') }
+      let_it_be(:parent_group) { create(:group) }
 
       subject(:notification_service) do
         notification.bot_resource_access_token_about_to_expire(project_bot, [expiring_token.name])
@@ -413,27 +416,67 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
             )
           )
         end
+
+        context 'when group has inherited members' do
+          let_it_be(:project_bot) { create(:user, :project_bot) }
+          let_it_be(:group) { create(:group, parent: parent_group) }
+          let_it_be(:group_owner) { create(:user) }
+          let_it_be(:parent_group_owner) { create(:user) }
+          let_it_be(:expiring_token_1) { create(:personal_access_token, user: group_owner, expires_at: 5.days.from_now) }
+          let_it_be(:expiring_token_2) { create(:personal_access_token, user: parent_group_owner, expires_at: 5.days.from_now) }
+
+          subject(:notification_service) do
+            notification.bot_resource_access_token_about_to_expire(project_bot, [expiring_token_1.name, expiring_token_2.name])
+          end
+
+          before do
+            parent_group.add_owner(parent_group_owner)
+            group.add_owner(group_owner)
+            group.add_reporter(project_bot)
+          end
+
+          it 'does not send email to inherited members' do
+            expect { notification_service }.not_to(
+              have_enqueued_email(
+                parent_group_owner,
+                project_bot.resource_bot_resource,
+                [expiring_token_1.name, expiring_token_2.name],
+                mail: "bot_resource_access_token_about_to_expire_email"
+              )
+            )
+          end
+
+          it 'sends email to direct members' do
+            expect { notification_service }.to(
+              have_enqueued_email(
+                group_owner,
+                project_bot.resource_bot_resource,
+                [expiring_token_1.name, expiring_token_2.name],
+                mail: "bot_resource_access_token_about_to_expire_email"
+              )
+            )
+          end
+        end
       end
 
       context 'when the resource is a project' do
         let(:project) { create(:project) }
 
         before do
-          project.add_maintainer(owner1)
-          project.add_maintainer(owner2)
+          project.add_maintainer(maintainer)
           project.add_reporter(project_bot)
         end
 
-        it 'sends emails to the group owners' do
+        it 'sends emails to the project maintainers and owners' do
           expect { notification_service }.to(
             have_enqueued_email(
-              owner1,
+              maintainer,
               project_bot.resource_bot_resource,
               [expiring_token.name],
               mail: "bot_resource_access_token_about_to_expire_email"
             ).and(
               have_enqueued_email(
-                owner2,
+                project.owner,
                 project_bot.resource_bot_resource,
                 [expiring_token.name],
                 mail: "bot_resource_access_token_about_to_expire_email"
