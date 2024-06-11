@@ -1213,8 +1213,14 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
           {
             admin_path: (admin_project_path(project) if has_admin_path),
             can_read_project: can_read_project.to_s,
+            cicd_catalog_path: nil,
+            is_project_archived: "false",
+            is_project_marked_for_deletion: "false",
+            project_avatar: nil,
             is_project_empty: is_empty_repo.to_s,
-            project_id: project.id
+            project_id: project.id,
+            project_name: "Project-1 Name",
+            project_visibility_level: "private"
           }
         end
 
@@ -1223,6 +1229,12 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         it { is_expected.to eq(expected) }
       end
     end
+  end
+
+  describe '#compliance_framework_data_attributes' do
+    subject { helper.compliance_framework_data_attributes(project) }
+
+    it { is_expected.to eq({}) }
   end
 
   shared_examples 'configure import method modal' do

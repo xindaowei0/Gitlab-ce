@@ -499,20 +499,32 @@ module ProjectsHelper
     }
   end
 
+  def compliance_framework_data_attributes(project)
+    {}
+  end
+
   def home_panel_data_attributes
     project = @project.is_a?(ProjectPresenter) ? @project.project : @project
+    compliance_framework_data_attributes = compliance_framework_data_attributes(project)
     dropdown_attributes = groups_projects_more_actions_dropdown_data(project) || {}
     fork_button_attributes = fork_button_data_attributes(project) || {}
     notification_attributes = notification_data_attributes(project) || {}
     star_count_attributes = star_count_data_attributes(project)
     admin_path = admin_project_path(project) if current_user&.can_admin_all_resources?
+    cicd_catalog_path = explore_catalog_path(project.catalog_resource) if project.catalog_resource
 
     {
       admin_path: admin_path,
       can_read_project: can?(current_user, :read_project, project).to_s,
+      cicd_catalog_path: cicd_catalog_path,
+      is_project_archived: project.archived.to_s,
       is_project_empty: project.empty_repo?.to_s,
-      project_id: project.id
+      project_avatar: project.avatar_url,
+      project_name: project.name,
+      project_id: project.id,
+      project_visibility_level: visibility_level_name(project)
     }.merge(
+      compliance_framework_data_attributes,
       dropdown_attributes,
       fork_button_attributes,
       notification_attributes,
@@ -630,6 +642,14 @@ module ProjectsHelper
     return unless @sort == 'relative_position' && !issue_repositioning_disabled?
 
     'manual-ordering'
+  end
+
+  def visibility_level_name(project)
+    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
+      'banned'
+    else
+      Gitlab::VisibilityLevel.string_level(project.visibility_level)
+    end
   end
 
   def projects_explore_filtered_search_and_sort_app_data
