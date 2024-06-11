@@ -18,7 +18,7 @@ class WorkItemPolicy < IssuePolicy
   # is prevented
   rule { ~can?(:read_issue) }.prevent :read_work_item
 
-  rule { can?(:reporter_access) }.policy do
+  rule { can?(:guest_access) & can?(:read_work_item) }.policy do
     enable :admin_parent_link
   end
 

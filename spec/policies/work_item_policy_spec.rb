@@ -151,20 +151,20 @@ RSpec.describe WorkItemPolicy, feature_category: :team_planning do
   end
 
   describe 'admin_parent_link' do
-    context 'when user is reporter' do
-      let(:current_user) { reporter }
-
-      it { is_expected.to be_allowed(:admin_parent_link) }
-    end
-
     context 'when user is guest' do
       let(:current_user) { guest }
 
-      it { is_expected.to be_disallowed(:admin_parent_link) }
+      it { is_expected.to be_allowed(:admin_parent_link) }
 
       context 'when guest authored the work item' do
         let(:work_item_subject) { authored_work_item }
         let(:current_user) { guest_author }
+
+        it { is_expected.to be_allowed(:admin_parent_link) }
+      end
+
+      context 'when work_item is confidential' do
+        let(:work_item_subject) { create(:work_item, confidential: true, project: project) }
 
         it { is_expected.to be_disallowed(:admin_parent_link) }
       end
@@ -174,7 +174,7 @@ RSpec.describe WorkItemPolicy, feature_category: :team_planning do
           work_item.assignees = [guest]
         end
 
-        it { is_expected.to be_disallowed(:admin_parent_link) }
+        it { is_expected.to be_allowed(:admin_parent_link) }
       end
     end
   end
