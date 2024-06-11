@@ -42,6 +42,7 @@ function parseDatasetToProps(data) {
     workloadIdentityFederationProjectNumber,
     workloadIdentityPoolId,
     wlifIssuer,
+    jwtClaims,
     redirectTo,
     upgradeSlackUrl,
     ...booleanAttributes
@@ -108,6 +109,7 @@ function parseDatasetToProps(data) {
     id: parseInt(id, 10),
     projectId: parseInt(projectId, 10),
     wlifIssuer,
+    jwtClaims,
     redirectTo,
     shouldUpgradeSlack,
     upgradeSlackUrl,

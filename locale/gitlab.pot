@@ -24529,22 +24529,13 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Virtual size"
 msgstr ""
 
-msgid "GoogleCloud|%{linkStart}Switch to the guided setup%{linkEnd} if you can manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
-msgstr ""
-
-msgid "GoogleCloud|%{linkStart}Switch to the manual setup%{linkEnd} if you cannot manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
-msgstr ""
-
 msgid "GoogleCloud|%{link_start}Explore Google Cloud integration with GitLab%{link_end}, for CI/CD and more."
 msgstr ""
 
 msgid "GoogleCloud|%{link_start}Where’s my project ID? %{icon}%{link_end} Can be 6 to 30 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Example: %{code_start}my-sample-project-191923%{code_end}."
 msgstr ""
 
-msgid "GoogleCloud|After Google Cloud workload identity federation has been set up, select %{strongStart}Continue%{strongEnd}."
-msgstr ""
-
-msgid "GoogleCloud|After the Google Cloud workload identity federation has been set up, complete the following fields."
+msgid "GoogleCloud|After the Google Cloud workload identity federation has been set up, complete the  fields in the integration."
 msgstr ""
 
 msgid "GoogleCloud|Before you begin, %{linkStart}install the Google Cloud CLI%{linkEnd}."
@@ -24559,13 +24550,10 @@ msgstr ""
 msgid "GoogleCloud|Configured region is linked to the selected branch or tag"
 msgstr ""
 
-msgid "GoogleCloud|Connect to Google Cloud"
-msgstr ""
-
 msgid "GoogleCloud|Connect to Google Cloud with workload identity federation for secure access without accounts or keys."
 msgstr ""
 
-msgid "GoogleCloud|Connect to Google Cloud with workload identity federation. Select %{strongStart}Guided setup%{strongEnd} if you can manage workload identity federation in Google Cloud. %{linkStart}What are the required permissions?%{linkEnd}"
+msgid "GoogleCloud|Connection"
 msgstr ""
 
 msgid "GoogleCloud|Copy instructions URL"
@@ -24578,6 +24566,12 @@ msgid "GoogleCloud|Create service account"
 msgstr ""
 
 msgid "GoogleCloud|Example: %{code_open}314053285323%{code_close}"
+msgstr ""
+
+msgid "GoogleCloud|Example: %{code_open}gitlab-pool-[GitLab Group or Project ID]%{code_close}"
+msgstr ""
+
+msgid "GoogleCloud|Example: %{code_open}gitlab-provider-[GitLab Group or Project ID]%{code_close}"
 msgstr ""
 
 msgid "GoogleCloud|Example: %{code_open}my-sample-project-191923%{code_close}"
@@ -24610,9 +24604,6 @@ msgstr ""
 msgid "GoogleCloud|Google OAuth2 token revocation requested"
 msgstr ""
 
-msgid "GoogleCloud|Guided setup"
-msgstr ""
-
 msgid "GoogleCloud|I understand the responsibilities involved with managing service account keys"
 msgstr ""
 
@@ -24625,10 +24616,7 @@ msgstr ""
 msgid "GoogleCloud|Identify the Google Cloud project with the workload identity pool and provider. %{linkStart}Where are my project ID and project number?%{linkEnd}"
 msgstr ""
 
-msgid "GoogleCloud|Instructions"
-msgstr ""
-
-msgid "GoogleCloud|Invite member to set up"
+msgid "GoogleCloud|If you cannot manage workload identity federation in Google Cloud"
 msgstr ""
 
 msgid "GoogleCloud|Manage permissions for Google Cloud resources with Identity and Access Management (IAM)."
@@ -24638,9 +24626,6 @@ msgid "GoogleCloud|Manage permissions for Google Cloud resources with Identity a
 msgstr ""
 
 msgid "GoogleCloud|Manage your artifacts in Google Artifact Registry."
-msgstr ""
-
-msgid "GoogleCloud|Manual setup"
 msgstr ""
 
 msgid "GoogleCloud|New service account is generated for the selected Google Cloud project"
@@ -24664,12 +24649,6 @@ msgstr ""
 msgid "GoogleCloud|Refs"
 msgstr ""
 
-msgid "GoogleCloud|Replace %{codeStart}your_access_token%{codeEnd} with a %{linkStart}new personal access token%{linkEnd} with the %{strongStart}api%{strongEnd} scope. This token sets up your Google Cloud IAM integration in GitLab."
-msgstr ""
-
-msgid "GoogleCloud|Replace %{codeStart}your_google_cloud_project_id%{codeEnd} with your Google Cloud project ID. To improve security, use a dedicated project for identity management, separate from resources and CI/CD projects. %{linkStart}Where’s my project ID?%{linkEnd}"
-msgstr ""
-
 msgid "GoogleCloud|Repository location"
 msgstr ""
 
@@ -24682,7 +24661,10 @@ msgstr ""
 msgid "GoogleCloud|Revoke authorizations granted to GitLab. This does not invalidate service accounts."
 msgstr ""
 
-msgid "GoogleCloud|Run the following command to set up and connect to your Google Cloud project with workload identity federation."
+msgid "GoogleCloud|Run the following commands. You might be prompted to sign in to Google"
+msgstr ""
+
+msgid "GoogleCloud|Set up workload identity federation"
 msgstr ""
 
 msgid "GoogleCloud|Setup instructions"
@@ -24700,10 +24682,13 @@ msgstr ""
 msgid "GoogleCloud|The google_cloud_support feature is not available"
 msgstr ""
 
-msgid "GoogleCloud|Workload identity federation"
+msgid "GoogleCloud|To connect to a Google Cloud project, it must have a specific configuration of workload identity federation that you can set using the commands below. To improve security, the project should be just for identity management."
 msgstr ""
 
-msgid "GoogleCloud|You might be prompted to sign in to Google."
+msgid "GoogleCloud|What if I cannot manage workload identity federation in Google Cloud?"
+msgstr ""
+
+msgid "GoogleCloud|Workload identity federation"
 msgstr ""
 
 msgid "GoogleCloud|Your identity provider issuer: %{issuer}"
