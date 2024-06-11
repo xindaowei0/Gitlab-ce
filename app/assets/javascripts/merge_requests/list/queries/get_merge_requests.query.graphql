@@ -8,6 +8,8 @@ query getMergeRequests(
   $sort: MergeRequestSort
   $state: MergeRequestState
   $assigneeUsername: String
+  $reviewerUsername: String
+  $reviewerWildcardId: ReviewerWildcardId
   $authorUsername: String
   $draft: Boolean
   $milestoneTitle: String
@@ -25,6 +27,8 @@ query getMergeRequests(
       sort: $sort
       state: $state
       assigneeUsername: $assigneeUsername
+      reviewerUsername: $reviewerUsername
+      reviewerWildcardId: $reviewerWildcardId
       authorUsername: $authorUsername
       draft: $draft
       milestoneTitle: $milestoneTitle
