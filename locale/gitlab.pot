@@ -19332,6 +19332,9 @@ msgstr ""
 msgid "DuoProTrial|Apply your GitLab Duo Pro trial to an existing group"
 msgstr ""
 
+msgid "DuoProTrial|Buy GitLab Duo Pro to regain access to powerful features like Code Suggestions and Chat."
+msgstr ""
+
 msgid "DuoProTrial|Chat"
 msgstr ""
 
@@ -19347,6 +19350,9 @@ msgstr ""
 msgid "DuoProTrial|Day %{daysUsed}/%{duration}"
 msgstr ""
 
+msgid "DuoProTrial|Don't lose out on additional GitLab Duo Pro features"
+msgstr ""
+
 msgid "DuoProTrial|GitLab Duo Pro Trial"
 msgstr ""
 
@@ -19356,7 +19362,13 @@ msgstr ""
 msgid "DuoProTrial|GitLab Duo Pro is only available for purchase for Premium and Ultimate users."
 msgstr ""
 
+msgid "DuoProTrial|Learn about GitLab Duo"
+msgstr ""
+
 msgid "DuoProTrial|Learn about features"
+msgstr ""
+
+msgid "DuoProTrial|Looking to do more with AI?"
 msgstr ""
 
 msgid "DuoProTrial|Organizational controls"
@@ -19393,6 +19405,9 @@ msgid "DuoProTrial|You've got %{daysRemaining} day remaining on your GitLab Duo 
 msgid_plural "DuoProTrial|You've got %{daysRemaining} days remaining on your GitLab Duo Pro trial!"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "DuoProTrial|Your %{duration}-day trial has ended"
+msgstr ""
 
 msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab Duo Pro. To continue using your AI-powered assistant after you trial ends, you'll need to buy an add-on subscription."
 msgstr ""
