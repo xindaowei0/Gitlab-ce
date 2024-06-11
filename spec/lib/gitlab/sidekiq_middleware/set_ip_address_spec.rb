@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::SidekiqMiddleware::SetIpAddress, feature_category: :system_access do
   let(:worker) { instance_double(ApplicationWorker) }
-  let(:job) { { 'meta.remote_ip' => ip_address } }
+  let(:job) { { 'meta.remote_ip' => ip_address, 'set_ip_address' => true } }
   let(:queue) { 'queue1' }
   let(:ip_address) { '1.1.1.1' }
 
@@ -19,6 +19,18 @@ RSpec.describe Gitlab::SidekiqMiddleware::SetIpAddress, feature_category: :syste
 
     context 'when the IP address is absent' do
       let(:job) { {} }
+
+      it 'does not set the IP address' do
+        described_class.new.call(worker, job, queue) do
+          expect(::Gitlab::IpAddressState.current).to eq(nil)
+        end
+
+        expect(::Gitlab::IpAddressState.current).to eq(nil)
+      end
+    end
+
+    context 'when set_ip_address is nil' do
+      let(:job) { { 'meta.remote_ip' => ip_address } }
 
       it 'does not set the IP address' do
         described_class.new.call(worker, job, queue) do
