@@ -24074,6 +24074,9 @@ msgstr ""
 msgid "GlobalSearch|List of filtered labels."
 msgstr ""
 
+msgid "GlobalSearch|Merge Requests"
+msgstr ""
+
 msgid "GlobalSearch|Merge requests I've created"
 msgstr ""
 
@@ -42129,6 +42132,15 @@ msgid "Promotes item to %{type}."
 msgstr ""
 
 msgid "Promotion is not supported."
+msgstr ""
+
+msgid "PromotionRequests|An error occured while loading the role promotion requests. Please refresh the page to try again."
+msgstr ""
+
+msgid "PromotionRequests|Highest role requested"
+msgstr ""
+
+msgid "PromotionRequests|No promotion requests found"
 msgstr ""
 
 msgid "Promotions"
