@@ -135,3 +135,4 @@ GraphQL/GraphqlName:
     - 'ee/app/graphql/types/vulnerability_identifier_input_type.rb'
     - 'ee/app/graphql/types/vulnerability_scanner_input_type.rb'
     - 'ee/app/graphql/types/vulnerability_scanner_vendor_input_type.rb'
+    - 'ee/app/graphql/mutations/audit_events/instance/namespace_filters/base.rb'
