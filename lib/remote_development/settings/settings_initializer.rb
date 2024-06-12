@@ -5,12 +5,12 @@ module RemoteDevelopment
     class SettingsInitializer
       include Messages
 
-      # @param [Hash] context
+      # @param [Hash] value
       # @return [Hash]
       # @raise [RuntimeError]
-      def self.init(context)
-        context[:settings] = {}
-        context[:setting_types] = {}
+      def self.init(value)
+        value[:settings] = {}
+        value[:setting_types] = {}
 
         DefaultSettings.default_settings.each do |setting_name, setting_value_and_type|
           unless setting_value_and_type.is_a?(Array) && setting_value_and_type.length == 2
@@ -32,11 +32,11 @@ module RemoteDevelopment
               "which does not match declared type of '#{setting_type}'."
           end
 
-          context[:settings][setting_name] = setting_value
-          context[:setting_types][setting_name] = setting_type
+          value[:settings][setting_name] = setting_value
+          value[:setting_types][setting_name] = setting_type
         end
 
-        context
+        value
       end
     end
   end

@@ -300,7 +300,7 @@ fieldset[disabled] .btn,
 [disabled].dropdown-menu-toggle {
   &,
   &:hover {
-    background-color: $gray-10;
+    background-color: $gray-light;
     border-color: $gray-100;
     color: $gl-text-color-disabled;
     opacity: 1;

@@ -5,10 +5,10 @@ module RemoteDevelopment
     class ReconciliationIntervalSecondsValidator
       include Messages
 
-      # @param [Hash] context
+      # @param [Hash] value
       # @return [Result]
-      def self.validate(context)
-        context => {
+      def self.validate(value)
+        value => {
           settings: {
             full_reconciliation_interval_seconds: Integer => full_reconciliation_interval_seconds,
             partial_reconciliation_interval_seconds: Integer => partial_reconciliation_interval_seconds
@@ -33,7 +33,7 @@ module RemoteDevelopment
                            )
         end
 
-        Result.ok(context)
+        Result.ok(value)
       end
     end
   end
