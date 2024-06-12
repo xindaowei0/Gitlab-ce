@@ -133,8 +133,11 @@ class Note < ApplicationRecord
   scope :inc_note_diff_file, -> { includes(:note_diff_file) }
   scope :with_api_entity_associations, -> { preload(:note_diff_file, :author) }
   scope :inc_relations_for_view, ->(noteable = nil) do
-    relations = [{ project: :group }, { author: :status }, :updated_by, :resolved_by,
-      :award_emoji, :note_metadata, { system_note_metadata: :description_version }, :suggestions]
+    relations = [
+      { project: :group }, { author: :status }, :updated_by, :resolved_by,
+      :award_emoji, :note_metadata, :suggestions,
+      { system_note_metadata: { description_version: [:epic, :issue, :merge_request] } }
+    ]
 
     if noteable.nil? || DiffNote.noteable_types.include?(noteable.class.name)
       relations += [:note_diff_file, :diff_note_positions]
@@ -557,7 +560,10 @@ class Note < ApplicationRecord
   end
 
   def banzai_render_context(field)
-    super.merge(noteable: noteable, system_note: system?, label_url_method: noteable_label_url_method)
+    additional_attributes = { noteable: noteable, system_note: system?, label_url_method: noteable_label_url_method }
+    additional_attributes[:group] = namespace if namespace.is_a?(Group)
+
+    super.merge(additional_attributes)
   end
 
   def retrieve_upload(_identifier, paths)
