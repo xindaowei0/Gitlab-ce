@@ -37216,6 +37216,12 @@ msgstr ""
 msgid "PackageRegistry|Minimum access level for push"
 msgstr ""
 
+msgid "PackageRegistry|MlModel"
+msgstr ""
+
+msgid "PackageRegistry|Ml_Model"
+msgstr ""
+
 msgid "PackageRegistry|Name pattern"
 msgstr ""
 
