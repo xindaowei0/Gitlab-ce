@@ -158,7 +158,11 @@ export default {
             :placeholder="$options.modal.descriptionPlaceholder"
           />
         </gl-form-group>
-        <gl-form-group label="Import" label-for="versionImportArtifactZone">
+        <gl-form-group
+          id="uploadArtifactsHeader"
+          label="Upload artifacts"
+          label-for="versionImportArtifactZone"
+        >
           <import-artifact-zone
             id="versionImportArtifactZone"
             ref="importArtifactZoneRef"

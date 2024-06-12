@@ -44,6 +44,7 @@ const createWrapper = (modelVersion = modelVersionWithCandidate, props = {}, pro
 const findPackageFiles = () => wrapper.findComponent(PackageFiles);
 const findCandidateDetail = () => wrapper.findComponent(CandidateDetail);
 const findImportArtifactZone = () => wrapper.findComponent(ImportArtifactZone);
+const artifactLabel = () => wrapper.find('#uploadHeader');
 
 describe('ml/model_registry/components/model_version_detail.vue', () => {
   describe('base behaviour', () => {
@@ -86,6 +87,10 @@ describe('ml/model_registry/components/model_version_detail.vue', () => {
           subfolder: '',
         },
       });
+    });
+
+    it('renders artifact label', () => {
+      expect(artifactLabel().text()).toContain('Upload artifacts');
     });
   });
 
