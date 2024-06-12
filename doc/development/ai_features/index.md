@@ -6,217 +6,175 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # AI features based on 3rd-party integrations
 
-## Local setup
+[Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117296) in GitLab 15.11.
+
+## Get started
 
 ### Access
 
-Access to both Google Cloud Vertex and Anthropic are recommended for setup.
+#### GCP Vertex
 
-#### Google Cloud Vertex
+In order to obtain a GCP service key for local development, follow the steps below:
 
-To obtain a Google Cloud service key for local development, follow the steps below:
+- Create a sandbox GCP project by visiting [this page](https://handbook.gitlab.com/handbook/infrastructure-standards/#individual-environment) and following the instructions, or by requesting access to our existing group GCP project by using [this template](https://gitlab.com/gitlab-com/it/infra/issue-tracker/-/issues/new?issuable_template=gcp_group_account_iam_update_request).
+- If you are using an individual GCP project, you may also need to enable the Vertex AI API:
+  1. Visit [welcome page](https://console.cloud.google.com/welcome), choose your project (e.g. jdoe-5d23dpe).
+  1. Go to **APIs & Services > Enabled APIs & services**.
+  1. Select **+ Enable APIs and Services**.
+  1. Search for `Vertex AI API`.
+  1. Select **Vertex AI API**, then select **Enable**.
+- Install the [`gcloud` CLI](https://cloud.google.com/sdk/docs/install)
+- Authenticate locally with GCP using the [`gcloud auth application-default login`](https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login) command.
+- Open the Rails console. Update the settings to:
 
-1. Set up a Google Cloud project
-   1. Option 1 (recommended for GitLab team members): request access to our
-      existing group Google Cloud project (`ai-enablement-dev-69497ba7`) by using
-      [this template](https://gitlab.com/gitlab-com/it/infra/issue-tracker/-/issues/new?issuable_template=gcp_group_account_iam_update_request)
-      This project has Vertex APIs and Vertex AI Search (for Duo Chat
-      documentation questions) already enabled.
-   1. Option 2: Create a sandbox Google Cloud project by following the instructions
-      in [the handbook](https://handbook.gitlab.com/handbook/infrastructure-standards/#individual-environment).
-      If you are using an individual Google Cloud project, you may also need to
-      enable the Vertex AI API:
-      1. Visit [welcome page](https://console.cloud.google.com/welcome), choose
-         your project (for example: `jdoe-5d23dpe`).
-      1. Go to **APIs & Services > Enabled APIs & services**.
-      1. Select **Enable APIs and Services**.
-      1. Search for `Vertex AI API`.
-      1. Select **Vertex AI API**, then select **Enable**.
-1. Install the [`gcloud` CLI](https://cloud.google.com/sdk/docs/install)
-   1. If you already use [`asdf`](https://asdf-vm.com/) for runtime version
-      management, you can install `gcloud` with the
-      [`asdf gcloud` plugin](https://github.com/jthegedus/asdf-gcloud)
-1. Authenticate locally with Google Cloud using the
-   [`gcloud auth application-default login`](https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login)
-   command.
-1. Open a Rails console. Update the settings to:
+```ruby
+# PROJECT_ID = "your-gcp-project-name"
 
-   ```ruby
-   # PROJECT_ID = "ai-enablement-dev-69497ba7" for GitLab team members with access
-   # to the group using the access request method described above
-
-   # PROJECT_ID = "your-google-cloud-project-name" for those with their own sandbox
-   # Google Cloud project.
-
-   Gitlab::CurrentSettings.update!(vertex_ai_project: "PROJECT_ID")
-   ```
+Gitlab::CurrentSettings.update(vertex_ai_project: PROJECT_ID)
+```
 
 #### Anthropic
 
-After filling out an
-[access request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/new?issuable_template=AI_Access_Request),
-you can sign up for an Anthropic account and [create an API key](https://docs.anthropic.com/en/docs/getting-access-to-claude).
-
-Run the following in a Rails console locally:
+[After filling out an access request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/new?issuable_template=AI_Access_Request), you can sign up for an Anthropic account and create an API key. You will then configure it:
 
 ```ruby
-Gitlab::CurrentSettings.update!(anthropic_api_key: "<insert API key>")
+Gitlab::CurrentSettings.update!(anthropic_api_key: <insert API key>)
 ```
 
-### Configure GDK
+### Local setup
 
-#### Licenses and feature flags
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11251) in GitLab 16.8.
 
-1. Follow [the process to obtain an EE license](https://handbook.gitlab.com/handbook/developer-onboarding/#working-on-gitlab-ee-developer-licenses)
-   for your local instance and [upload the license](../../administration/license_file.md).
-   1. To verify that the license is applied go to **Admin Area** > **Subscription**
-      and check the subscription plan.
-1. Enable all AI-related feature flags:
+In order to develop an AI feature that is compatible with both SaaS and Self-managed GitLab instances,
+the feature must request to the [AI Gateway](../../architecture/blueprints/ai_gateway/index.md) instead of directly requesting to the 3rd party model providers.
 
-   ```shell
-   rake gitlab:duo:enable_feature_flags
-   ```
+1. Setup GitLab Development Kit (GDK): [internal video tutorial](https://youtu.be/rudS6KeQHcA)
+   1. [Install it](https://gitlab.com/gitlab-org/gitlab-development-kit#installation) as a separate GDK instance.
+   1. Run `gdk config set license.customer_portal_url 'http://localhost:5000'`
+   1. [Set up `gdk.test` hostname](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/local_network.md#local-interface).
+   1. Follow [Instruct your local CustomersDot instance to use the GitLab application](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/doc/setup/installation_steps.md#instruct-your-local-customersdot-instance-to-use-the-gitlab-application) if you installed CustomersDot.
+   1. Activate GitLab Enterprise license
+       - To test Self Managed instances, follow [Cloud Activation steps](../../administration/license.md#activate-gitlab-ee) using the cloud activation code you received earlier.
+       - To test SaaS, follow [Activate GitLab Enterprise license](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/index.md#use-gitlab-enterprise-features) with your license file.
+   1. Export these environment variables in the same terminal session with `gdk start`:
+      - Note that you can also configure your terminal always export the environment variables (e.g. adding the exports to `~/.bash_profile` or `~/.zshrc`).
 
-1. If you are running GDK in SaaS mode (recommended), you need to enable Duo
-   features for at least one group. To do this, run:
+      ```shell
+      export AI_GATEWAY_URL=http://0.0.0.0:5052 # URL to the local AI Gateway instance
+      export LLM_DEBUG=1                        # Enable debug logging
+      ```
 
-   ```shell
-    GITLAB_SIMULATE_SAAS=1 RAILS_ENV=development bundle exec rake 'gitlab:duo:setup[<test-group-name>]'
-   ```
+      Alternatively, you can create an `env.runit` file in the root of your GDK with the above snippet.
+   1. Enable all AI feature flags:
 
-   Replace `<test-group-name>` with the name of any top-level group. If the
-   group doesn't exist, it creates a new one. You might need to
-   re-run the script multiple times; it prints error messages with links
-   on how to resolve the error.
-   Membership to a group with Duo features enabled is what enables many AI
-   features. To enable AI feature access locally, make sure that your test user is
-   a member of the group with Duo features enabled.
+     ```shell
+     rake gitlab:duo:enable_feature_flags
+     ```
 
-#### Set up the AI Gateway
-
-To develop AI features that are compatible with all GitLab instances,
-the feature must proxy requests through the [AI Gateway](../../architecture/blueprints/ai_gateway/index.md).
-
-1. [Install it with GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md).
-1. Verify that it is working by calling the following in the rails console:
-
-   ```ruby
-   Gitlab::Llm::Chain::Requests::AiGateway.new(User.first).request(prompt: [{role: "user", content: "Hi, how are you?"}])
-   ```
-
-#### Environment variables
-
-The following variables should be set in the `env.runit` file in your GDK root:
-
-```shell
-# <GDK-root>/env.runit
-
-# for running in SaaS mode so that you can skip CustomersDot local setup
-# if you need to test something specific to self-managed, unset this and follow the
-# section below on CustomersDot setup
-export GITLAB_SIMULATE_SAAS=1
-
-# point your GDK-hosed GitLab Rails to your GDK-hosted AI Gateway
-AI_GATEWAY_URL=http://0.0.0.0:5052
-```
-
-The following variables should be set in the `.env` file in your AI Gateway
-directory:
-
-```shell
-# <GDK-root>/gitlab-ai-gateway/.env
-
-# for AI Gateway requests to Anthropic
-ANTHROPIC_API_KEY=$SEKRET_KEY
-
-# for AI Gateway documentation search
-# You must have access to this Google Cloud project to perform documentation
-# search questions locally
-# Issue for documenting how to set up Vertex AI search for a different project:
-# https://gitlab.com/gitlab-org/gitlab/-/issues/461393#note_1935931455
-AIGW_VERTEX_SEARCH__PROJECT="ai-enablement-dev-69497ba7"
-
-# skip OIDC auth for AI Gateway
-AIGW_AUTH__BYPASS_EXTERNAL=true
-```
-
-### Optional: Test with OIDC authentication
-
-In the production environment, AI Gateway verifies that the JWT sent by client
-request is signed by the authentic OIDC provider. To test this authentication
-and authorization flow with scopes/unit-primitives, you can take the following
-optional step.
-
-Assuming that you are running the [AI Gateway with GDK](#set-up-the-ai-gateway),
-apply the following configuration to GDK:
-
-```shell
-# <GDK-root>/env.runit
-export AIGW_AUTH__BYPASS_EXTERNAL=false
-export AIGW_GITLAB_URL=<your-gdk-url>
-export GITLAB_SIMULATE_SAAS=1
-```
-
-and `gdk restart`.
-
-Try requests from GitLab-Rails to AI Gateway. Example:
+1. Set up AI Gateway: [internal video tutorial](https://youtu.be/ePoHqvw78oQ)
+    1. [Install it](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/README.md#how-to-run-the-server-locally).
+    1. Verify AI feature by calling the following in the rails console:
 
 ```ruby
-gdk rails console
-
-# allow the local requests since your AI Gateway is running in localhost.
-Gitlab::CurrentSettings.update(allow_local_requests_from_web_hooks_and_services: true)
-
-Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'explain_vulnerability').chat(content: "Hi, how are you?")
-Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'explain_vulnerability').messages_chat(content: [{"author": "user", "content": "Hi, how are you?"}])
-Gitlab::Llm::VertexAi::Client.new(User.first, unit_primitive: 'explain_vulnerability').code_completion(content: {"prefix": "print('Hello", "suffix": ""})
+Gitlab::Llm::AiGateway::Client.new(User.first).stream(prompt: "\n\nHuman: Hi, how are you?\n\nAssistant:")
 ```
 
-Here is the underlying process happening per request:
+**Additional setup for testing subscriptions** (***not required for DuoChat setup***)
 
-1. GitLab-Rails generates a new JWT with a given scope (e.g. `duo_chat`).
-1. GitLab-Rails sends a request to AI Gateway with the JWT (bearer token in `Authorization` HTTP header).
-1. AI Gateway decodes the JWT with the JWKS issued by the GitLab-Rails. If it's successful, the request is authenticated.
-1. AI Gateway verifies if the `scopes` claim in the JWT satisfies the target endpoint's scope requirement.
-   Required scope varies per endpoint (e.g. `/v1/chat/agent` requires `duo_chat`, `/v2/code/suggestions` requires `code_suggestions`).
+1. Setup CustomersDot:
+   1. Install CustomersDot: [internal video tutorial](https://youtu.be/_8wOMa_yGSw) (replace inactive subscription plan ID URL provided in the video caption with an active one from the link containing plan ids below)
+      - This video loosely follows [official installation steps](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/doc/setup/installation_steps.md)
+      - It also offers guidance on how to create a self-managed subscription. You will receive a *cloud activation code* in return.
+        - A list of subscription plan ids are available [here](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/doc/flows/buy_subscription.md) for creating a Self-Managed Subscription locally.
 
-If you want to test OIDC auth as a self-managed GitLab instance, you need to set
-up CustomerDot as described below.
+#### Verify the setup with GraphQL
 
-### Optional: Set up CustomersDot
+1. Visit [GraphQL explorer](../../api/graphql/index.md#interactive-graphql-explorer).
+1. Execute the `aiAction` mutation. Here is an example:
 
-CustomersDot setup is helpful when you want to test or update functionality
-related to [cloud licensing](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/)
-or if you are running GDK in non-SaaS mode.
-Otherwise, it can be skipped as long as your GDK has
-`AIGW_AUTH__BYPASS_EXTERNAL=true` set so that auth checks are skipped locally.
+   ```graphql
+   mutation {
+     aiAction(
+       input: {
+         chat: {
+           resourceId: "gid://gitlab/User/1",
+           content: "Hello"
+         }
+       }
+     ){
+       requestId
+       errors
+     }
+   }
+   ```
 
-[Internal video tutorial](https://youtu.be/rudS6KeQHcA)
+1. (GitLab Duo Chat only) Execute the following query to fetch the response:
 
-1. Follow [Instruct your local CustomersDot instance to use the GitLab application](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/doc/setup/installation_steps.md#instruct-your-local-customersdot-instance-to-use-the-gitlab-application).
-1. Activate GitLab Enterprise license
-   1. To test Self Managed instances, follow
-      [Cloud Activation steps](../../administration/license.md#activate-gitlab-ee)
-      using the cloud activation code you received earlier.
-   1. To test SaaS, follow
-      [Activate GitLab Enterprise license](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/index.md#use-gitlab-enterprise-features)
-      with your license file.
+   ```graphql
+   query {
+     aiMessages {
+       nodes {
+         requestId
+         content
+         role
+         timestamp
+         chunkId
+         errors
+       }
+     }
+   }
+   ```
+
+   If you can't fetch the response, check `graphql_json.log`, `sidekiq_json.log`, `llm.log` or `modelgateway_debug.log` if it contains error information.
+
+### SaaS-only features
+
+These features do not use the AI Gateway and instead reach out to the LLM provider directly because they are not yet following the [architecture blueprint](../../architecture/blueprints/ai_gateway/index.md). [We are planning on](https://gitlab.com/groups/gitlab-org/-/epics/13024) moving these features to our self managed offering, so any features developed under this setup will be migrated over time.
+
+**Automated setup**
+
+Replace`<test-group-name>` with the group name you want to enable GitLab Duo features.
+If the group doesn't exist, it creates a new one.
+You might need to re-run the script multiple times,
+it will print useful error messages with links to the docs on how to resolve the error.
+
+```shell
+GITLAB_SIMULATE_SAAS=1 RAILS_ENV=development bundle exec rake 'gitlab:duo:setup[<test-group-name>]'
+```
+
+[AI Gateway](#local-setup) still needs to be setup when using the automated setup.
+
+**Manual way**
+
+1. Ensure you have followed [the process to obtain an EE license](https://handbook.gitlab.com/handbook/developer-onboarding/#working-on-gitlab-ee-developer-licenses) for your local instance and you applied Ultimate license.
+   1. To verify that the license is applied go to **Admin Area** > **Subscription** and check the subscription plan.
+1. Allow use of EE features for your instance.
+   1. Go to **Admin Area > Settings > General**.
+   1. Expand the **Account and limit** section.
+   1. Enable **Allow use of licensed EE features**.
+1. Simulate the GDK to [simulate SaaS](../ee_features.md#simulate-a-saas-instance).
+1. Ensure the group you want to test has an Ultimate license.
+   1. Go to **Admin Area > Overview > Groups**.
+   1. Select **Edit** for your chosen group.
+   1. Go to **Permissions and group features**.
+   1. Choose *Ultimate* from the **Plan** list.
+1. Enable `Experiment & Beta features` for your group.
+   1. Go to the group with the Ultimate license.
+   1. Select **Settings > General**.
+   1. Expand the **Permissions and group features** section.
+   1. Enable **Experiment & Beta features**.
+1. Enable the specific feature flag for the feature you want to test.
+1. You can use Rake task `rake gitlab:duo:enable_feature_flags` to enable all feature flags that are assigned to group AI Framework.
+1. Setup [AI Gateway](#local-setup).
 
 ### Help
 
 - [Here's how to reach us!](https://handbook.gitlab.com/handbook/engineering/development/data-science/ai-powered/ai-framework/#-how-to-reach-us)
-- View [guidelines](duo_chat.md) for working with GitLab Duo Chat.
 
 ## Tips for local development
 
-1. When responses are taking too long to appear in the user interface, consider
-   restarting Sidekiq by running `gdk restart rails-background-jobs`. If that
-   doesn't work, try `gdk kill` and then `gdk start`.
-1. Alternatively, bypass Sidekiq entirely and run the service synchronously.
-   This can help with debugging errors as GraphQL errors are now available in
-   the network inspector instead of the Sidekiq logs. To do that, temporarily alter
-   the `perform_for` method in `Llm::CompletionWorker` class by changing
-   `perform_async` to `perform_inline`.
+1. When responses are taking too long to appear in the user interface, consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`.
+1. Alternatively, bypass Sidekiq entirely and run the service synchronously. This can help with debugging errors as GraphQL errors are now available in the network inspector instead of the Sidekiq logs. To do that temporary alter `perform_for` method in `Llm::CompletionWorker` class by changing `perform_async` to `perform_inline`.
 
 ## Feature development (Abstraction Layer)
 
@@ -230,18 +188,38 @@ Apply the following feature flags to any AI feature work:
 
 See the [feature flag tracker epic](https://gitlab.com/groups/gitlab-org/-/epics/10524) for the list of all feature flags and how to use them.
 
+### Experimental REST API
+
+Use the [experimental REST API endpoints](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/api/ai/experimentation) to quickly experiment and prototype AI features.
+
+The endpoints are:
+
+- `https://gitlab.example.com/api/v4/ai/experimentation/anthropic/complete`
+- `https://gitlab.example.com/api/v4/ai/experimentation/vertex/chat`
+
+These endpoints are only for prototyping, not for rolling features out to customers.
+
+In your local development environment, you can experiment with these endpoints locally with the feature flag enabled:
+
+```ruby
+Feature.enable(:ai_experimentation_api)
+```
+
+On production, the experimental endpoints are only available to GitLab team members. Use a
+[GitLab API token](../../user/profile/personal_access_tokens.md) to authenticate.
+
 ### GraphQL API
 
-To connect to the AI provider API using the Abstraction Layer, use an extendable
-GraphQL API called [`aiAction`](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/app/graphql/mutations/ai/action.rb).
-The `input` accepts key/value pairs, where the `key` is the action that needs to
-be performed. We only allow one AI action per mutation request.
+To connect to the AI provider API using the Abstraction Layer, use an extendable GraphQL API called
+[`aiAction`](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/app/graphql/mutations/ai/action.rb).
+The `input` accepts key/value pairs, where the `key` is the action that needs to be performed.
+We only allow one AI action per mutation request.
 
 Example of a mutation:
 
 ```graphql
 mutation {
-  aiAction(input: { summarizeComments: { resourceId: "gid://gitlab/Issue/52" } }) {
+  aiAction(input: {summarizeComments: {resourceId: "gid://gitlab/Issue/52"}}) {
     clientMutationId
   }
 }
@@ -252,11 +230,7 @@ As an example, assume we want to build an "explain code" action. To do this, we 
 
 ```graphql
 mutation {
-  aiAction(
-    input: {
-      explainCode: { resourceId: "gid://gitlab/MergeRequest/52", code: "foo() { console.log() }" }
-    }
-  ) {
+  aiAction(input: {explainCode: {resourceId: "gid://gitlab/MergeRequest/52", code: "foo() { console.log() }" }}) {
     clientMutationId
   }
 }
@@ -282,12 +256,7 @@ As an example mutation for summarizing comments, we provide a `randomId` as part
 
 ```graphql
 mutation {
-  aiAction(
-    input: {
-      summarizeComments: { resourceId: "gid://gitlab/Issue/52" }
-      clientSubscriptionId: "randomId"
-    }
-  ) {
+  aiAction(input: {summarizeComments: {resourceId: "gid://gitlab/Issue/52"}, clientSubscriptionId: "randomId"}) {
     clientMutationId
   }
 }
@@ -296,23 +265,15 @@ mutation {
 In our component, we then listen on the `aiCompletionResponse` using the `userId`, `resourceId` and `clientSubscriptionId` (`"randomId"`):
 
 ```graphql
-subscription aiCompletionResponse(
-  $userId: UserID
-  $resourceId: AiModelID
-  $clientSubscriptionId: String
-) {
-  aiCompletionResponse(
-    userId: $userId
-    resourceId: $resourceId
-    clientSubscriptionId: $clientSubscriptionId
-  ) {
+subscription aiCompletionResponse($userId: UserID, $resourceId: AiModelID, $clientSubscriptionId: String) {
+  aiCompletionResponse(userId: $userId, resourceId: $resourceId, clientSubscriptionId: $clientSubscriptionId) {
     content
     errors
   }
 }
 ```
 
-The [subscription for chat](duo_chat.md#graphql-subscription) behaves differently.
+Note that the [subscription for chat](duo_chat.md#graphql-subscription) behaves differently.
 
 To not have many concurrent subscriptions, you should also only subscribe to the subscription once the mutation is sent by using [`skip()`](https://apollo.vuejs.org/guide-option/subscriptions.html#skipping-the-subscription).
 
@@ -376,12 +337,12 @@ end
 
 We recommend to use [policies](../policies.md) to deal with authorization for a feature. Currently we need to make sure to cover the following checks:
 
-1. For GitLab Duo Chat feature, `ai_duo_chat_switch` is enabled.
-1. For other general AI features, `ai_global_switch` is enabled.
-1. Feature specific feature flag is enabled.
-1. The namespace has the required license for the feature.
-1. User is a member of the group/project.
-1. `experiment_features_enabled` settings are set on the `Namespace`.
+1. For GitLab Duo Chat feature, `ai_duo_chat_switch` is enabled
+1. For other general AI features, `ai_global_switch` is enabled
+1. Feature specific feature flag is enabled
+1. The namespace has the required license for the feature
+1. User is a member of the group/project
+1. `experiment_features_enabled` settings are set on the `Namespace`
 
 For our example, we need to implement the `allowed?(:amazing_new_ai_feature)` call. As an example, you can look at the [Issue Policy for the summarize comments feature](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/policies/ee/issue_policy.rb). In our example case, we want to implement the feature for Issues as well:
 
@@ -441,8 +402,8 @@ query {
 ```
 
 This cache is especially useful for chat functionality. For other services,
-caching is disabled. You can enable this for a service by using the `cache_response: true`
-option.
+caching is disabled. (It can be enabled for a service by using `cache_response: true`
+option.)
 
 Caching has following limitations:
 
@@ -545,6 +506,85 @@ Gitlab::Llm::Anthropic::Client.new(user)
 ### Add AI Action to GraphQL
 
 TODO
+
+## Embeddings database
+
+Embeddings are required to be generated for chat documentation tool to work. Documentation tool works on Saas only at this point.
+
+Embeddings are generated through the [VertexAI text embeddings API](https://cloud.google.com/vertex-ai/generative-ai/docs/embeddings/get-text-embeddings).
+
+Embeddings for GitLab documentation are updated based on the latest changes
+Monday through Friday at 05:00 UTC when the
+[embeddings cron job](https://gitlab.com/gitlab-org/gitlab/-/blob/6742f6bd3970c56a9d5bcd31e3d3dff180c97088/config/initializers/1_settings.rb#L817) runs.
+
+The sections below explain how to populate embeddings in the DB or extract
+embeddings to be used in specs.
+
+### Set up
+
+1. Enable [`pgvector`](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/pgvector.md#enable-pgvector-in-the-gdk) in GDK
+1. Enable the embedding database in GDK
+
+   ```shell
+     gdk config set gitlab.rails.databases.embedding.enabled true
+   ```
+
+1. Run `gdk reconfigure`
+1. Run database migrations to create the embedding database in the `gitlab` folder of the GDK
+
+   ```shell
+     RAILS_ENV=development bin/rails db:migrate
+   ```
+
+### Populate
+
+Seed your development database with the embeddings for GitLab Documentation
+using this Rake task:
+
+```shell
+RAILS_ENV=development bundle exec rake gitlab:llm:embeddings:vertex:seed
+```
+
+This Rake Task populates the embeddings database with a vectorized
+representation of all GitLab Documentation. The file the Rake Task uses as a
+source is a snapshot of GitLab Documentation at some point in the past and is
+not updated regularly. As a result, it is helpful to know that this seed task
+creates embeddings based on GitLab Documentation that is out of date. Slightly
+outdated documentation embeddings are sufficient for the development
+environment, which is the use-case for the seed task.
+
+When writing or updating tests related to embeddings, you may want to update the
+embeddings fixture file:
+
+```shell
+RAILS_ENV=development bundle exec rake gitlab:llm:embeddings:vertex:extract_embeddings
+```
+
+### Using in specs
+
+The `seed` Rake Task populates the development database with embeddings for all GitLab
+Documentation. The `extract_embeddings` Rake Task populates a fixture file with a subset
+of embeddings.
+
+The set of questions listed in the Rake Task itself determines
+which embeddings are pulled into the fixture file. For example, one of the
+questions is "How can I reset my password?" The `extract_embeddings` Task
+pulls the most relevant embeddings for this question from the development
+database (which has data from the `seed` Rake Task) and saves those embeddings
+in `ee/spec/fixtures/vertex_embeddings`. This fixture is used in tests related
+to embeddings.
+
+If you would like to change any of the questions supported in embeddings specs,
+update and re-run the `extract_embeddings` Rake Task.
+
+In the specs where you need to use the embeddings,
+use the RSpec `:ai_embedding_fixtures` metadata.
+
+```ruby
+context 'when asking about how to use GitLab', :ai_embedding_fixtures do
+  # ...examples
+end
+```
 
 ## Monitoring
 

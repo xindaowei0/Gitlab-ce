@@ -62,11 +62,6 @@ domains:
       - permissions
       - system_access
 
-  Backup:
-    description: Backup and restore
-    feature_categories:
-      - backup_restore
-
   Boards:
     description:
     feature_categories:
@@ -117,7 +112,7 @@ domains:
   DependencyProxy:
     description:
     feature_categories:
-      - virtual_registry
+      - dependency_proxy
       - package_registry
 
   DesignManagement:
@@ -142,8 +137,10 @@ domains:
     description:
     feature_categories:
       - seat_cost_management
-      - plan_provisioning
+      - saas_provisioning
+      - sm_provisioning
       - subscription_management
+      - purchase
 
   Import:
     description:
@@ -196,14 +193,6 @@ domains:
       for it until a better placement is found
     feature_categories:
       - navigation
-
-  Notes:
-    description: Notes, discussions on issuables and abuse reports
-    feature_categories:
-      - team_planning
-      - portfolio_management
-      - code_review_workflow
-      - insider_threat
 
   Observability:
     description:
@@ -262,13 +251,14 @@ domains:
       - global_search
 
   Security:
-    description: Manage and execute security scanners and policies
+    description: Manage and execute security scanners and policies 
     feature_categories:
       - container_scanning
       - dynamic_application_security_testing
       - security_policy_management
       - software_composition_analysis
       - static_application_security_testing
+      - vulnerability_management
 
   ServiceDesk:
     description:
@@ -301,11 +291,6 @@ domains:
     feature_categories:
       - consumables_cost_management
 
-  Vulnerabilities:
-    description: Vulnerability management
-    feature_categories:
-      - vulnerability_management
-
   WebHooks:
     description: Outbound integration of GitLab with external tools and workflows
     feature_categories:
@@ -334,9 +319,7 @@ domains:
 # This is where all shared concepts live, from Base classes to utilities.
 # Modules from the platform layer could potentially be extracted as gems.
 platform:
-  Gitlab:
-    description: Platform layer containing infrastructure and technical concerns.
-      For example observability tools, generic base classes, utilities, database helpers, etc.
-      Each functionality in this layer should be isolated and extracted into gems.
+  Gitlab::Database:
+    description: Utilities for GitLab Rails persistence layer built for Postgres database
   Banzai:
     description: Parsing and rendering for GitLab Flavored Markdown

@@ -278,10 +278,6 @@ module Gitlab
     def ml_model_file_name_regex
       maven_file_name_regex
     end
-
-    def vs_code_user_agent_regex
-      /\Avs-code-gitlab-workflow/
-    end
   end
 end
 

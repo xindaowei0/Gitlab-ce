@@ -8,7 +8,6 @@ import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
-import { shortcircuitPermalinkButton } from '~/blob/utils';
 import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
 import {
   keysFor,
@@ -134,8 +133,15 @@ export default {
   },
   methods: {
     initShortcuts() {
-      shortcircuitPermalinkButton();
-      addShortcutsExtension(ShortcutsBlob);
+      const fileBlobPermalinkUrlElement = document.querySelector(
+        '.js-data-file-blob-permalink-url',
+      );
+      const fileBlobPermalinkUrl =
+        fileBlobPermalinkUrlElement && fileBlobPermalinkUrlElement.getAttribute('href');
+      addShortcutsExtension(ShortcutsBlob, {
+        fileBlobPermalinkUrl,
+        fileBlobPermalinkUrlElement,
+      });
     },
     initLinksUpdate() {
       // eslint-disable-next-line no-new

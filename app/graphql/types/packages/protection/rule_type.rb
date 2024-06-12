@@ -27,12 +27,11 @@ module Types
           null: false,
           description: 'Package type protected by the protection rule. For example `NPM`.'
 
-        field :minimum_access_level_for_push,
+        field :push_protected_up_to_access_level,
           Types::Packages::Protection::RuleAccessLevelEnum,
           null: false,
           description:
-            'Minimum GitLab access required to push packages to the package registry. ' \
-            'For example, `MAINTAINER`, `OWNER`, or `ADMIN`.'
+            'Max GitLab access level unable to push a package. For example `DEVELOPER`, `MAINTAINER`, `OWNER`.'
       end
     end
   end

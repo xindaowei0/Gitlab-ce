@@ -44,6 +44,7 @@ const findConfirmationButton = () =>
 const findCancelButton = () => wrapper.findByTestId('delete-merged-branches-cancel-button');
 const findFormInput = () => wrapper.findComponent(GlFormInput);
 const findForm = () => wrapper.find('form');
+const submitFormSpy = () => jest.spyOn(findForm().element, 'submit');
 
 describe('Delete merged branches component', () => {
   beforeEach(() => {
@@ -81,11 +82,10 @@ describe('Delete merged branches component', () => {
       expect(findCancelButton().text()).toContain(i18n.cancelButtonText);
     });
 
-    it('renders form with correct attributes and hidden inputs', () => {
+    it('renders form with correct attributes and hiden inputs', () => {
       const form = findForm();
       expect(form.attributes()).toEqual({
         action: formPath,
-        id: 'delete-merged-branches-form',
         method: 'post',
       });
       expect(form.find('input[name="_method"]').attributes('value')).toBe('delete');
@@ -106,12 +106,19 @@ describe('Delete merged branches component', () => {
       findFormInput().vm.$emit('input', 'hello');
       await waitForPromises();
       expect(findConfirmationButton().props('disabled')).toBe(true);
+      findConfirmationButton().trigger('click');
+
+      expect(submitFormSpy()).not.toHaveBeenCalled();
+      findFormInput().trigger('keyup.enter');
+
+      expect(submitFormSpy()).not.toHaveBeenCalled();
     });
 
-    it('enables the button when correct input is provided', async () => {
+    it('submits form when correct amount is provided and the confirm button is clicked', async () => {
       findFormInput().vm.$emit('input', 'delete');
       await waitForPromises();
-      expect(findConfirmationButton().props('disabled')).toBe(false);
+      findConfirmationButton().trigger('click');
+      expect(submitFormSpy()).toHaveBeenCalled();
     });
 
     it('calls hide on the modal when cancel button is clicked', () => {

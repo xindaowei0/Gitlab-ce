@@ -1,8 +1,6 @@
 import Wikis from '~/pages/shared/wikis/wikis';
-import { mountApplications } from '~/pages/shared/wikis/edit';
-import { mountMoreActions } from '~/pages/shared/wikis/more_actions';
+import { mountApplications } from '~/pages/shared/wikis/async_edit';
 
 mountApplications();
-mountMoreActions();
 
 export default new Wikis();

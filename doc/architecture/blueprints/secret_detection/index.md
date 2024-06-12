@@ -226,7 +226,7 @@ In the case of a push detection, the commit is rejected inline and error returne
 
 #### Configuration
 
-This phase will be considered "experimental" with limited availability for customer opt-in, through instance level application settings.
+This phase will be considered "Experimental" with limited availability for customer opt-in, through instance level application settings.
 
 #### High-Level Architecture
 
@@ -320,7 +320,7 @@ In the case of a push detection, the commit is rejected inline and error returne
 
 #### Configuration
 
-This phase will be considered "generally available" and on-by-default, with disablement configuration through organization-level settings.
+This phase will be considered "Generally Available" and on-by-default, with disablement configuration through organization-level settings.
 
 #### High-Level Architecture
 
@@ -443,7 +443,7 @@ existing Vulnerability Management UI.
 
 #### Configuration
 
-This phase will be considered "generally available" and on-by-default, with disablement configuration through organization-level settings.
+This phase will be considered "Generally Available" and on-by-default, with disablement configuration through organization-level settings.
 
 #### High-Level Architecture
 
