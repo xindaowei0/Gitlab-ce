@@ -3,21 +3,19 @@
 - add_page_specific_style 'page_bundles/wiki'
 
 .wiki-page-header.has-sidebar-toggle.gl-flex.gl-items-center{ class: '!gl-mt-5' }
-  = wiki_sidebar_toggle_button
+  %h1.gl-heading-1.gl-grow.gl-mb-0
+    = _('History')
 
-  %h1.gl-heading-1.gl-grow{ class: '!gl-mb-0' }
-    = link_to_wiki_page @page
-    %span.gl-text-secondary
-      &middot;
-      = _('History')
+  .gl-flex.gl-items-center.gl-gap-3
+    = wiki_sidebar_toggle_button
 
-  #js-vue-wiki-more-actions{ data: {
-    clone_ssh_url: ssh_clone_url_to_repo(@wiki),
-    clone_http_url: http_clone_url_to_repo(@wiki),
-    wiki_url: wiki_path(@wiki),
-    new_url: wiki_path(@wiki, action: :new),
-    templates_url: wiki_page_path(@wiki, Wiki::TEMPLATES_DIR),
-  } }
+    #js-vue-wiki-more-actions{ data: {
+      clone_ssh_url: ssh_clone_url_to_repo(@wiki),
+      clone_http_url: http_clone_url_to_repo(@wiki),
+      wiki_url: wiki_path(@wiki),
+      new_url: wiki_path(@wiki, action: :new),
+      templates_url: wiki_page_path(@wiki, Wiki::TEMPLATES_DIR),
+    } }
 
 .prepend-top-default.gl-mb-3
   = render Pajamas::CardComponent.new(card_options: { class: 'gl-new-card gl-mb-5' }, header_options: { class: 'gl-new-card-header gl-border-b-0' }, body_options: { class: 'gl-new-card-body gl-px-0' }) do |c|

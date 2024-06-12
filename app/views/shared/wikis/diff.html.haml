@@ -7,11 +7,8 @@
 .wiki-page-header.has-sidebar-toggle.gl-flex.gl-items-center{ class: '!gl-mt-5' }
   = wiki_sidebar_toggle_button
 
-  %h1.gl-heading-1.gl-grow{ class: '!gl-mb-0' }
-    = link_to_wiki_page @page
-    %span.light
-      &middot;
-      = _('Changes')
+  %h1.gl-heading-1.gl-grow.gl-mb-0
+    = _('Changes')
 
   .nav-controls.gl-flex.gl-gap-3
     = link_button_to wiki_page_path(@wiki, @page, action: :history), role: 'button', data: { testid: 'page-history-button' } do
@@ -35,7 +32,7 @@
     %strong
       = commit_author_link(commit, avatar: true, size: 24)
     - if commit.description.present?
-      %pre.commit-description<
+      %pre.commit-description.gl-white-space-pre-wrap.gl-line-height-normal
         = preserve(markdown_field(commit, :description))
 
 = render 'projects/diffs/diffs', diffs: @diffs, diff_page_context: "is-wiki"

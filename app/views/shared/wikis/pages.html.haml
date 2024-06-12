@@ -4,10 +4,10 @@
 - add_page_specific_style 'page_bundles/wiki'
 
 .wiki-page-header.gl-flex.gl-items-center{ class: '!gl-mt-5' }
-  %h1.gl-heading-1.gl-grow{ class: '!gl-mb-0' }
-    = s_("Wiki|Wiki Pages")
+  %h1.gl-heading-1.gl-grow.gl-mb-0
+    = s_("Wiki|Wiki pages")
 
-  .nav-controls.gl-flex.gl-gap-3
+  .gl-flex.gl-items-center.gl-gap-3
     .dropdown.inline.wiki-sort-dropdown
       .btn-group{ role: 'group' }
         = wiki_sort_controls(@wiki, params[:direction])
@@ -20,7 +20,6 @@
       clone_ssh_url: ssh_clone_url_to_repo(@wiki),
       clone_http_url: http_clone_url_to_repo(@wiki),
       wiki_url: wiki_path(@wiki),
-      new_url: '',
       templates_url: wiki_page_path(@wiki, Wiki::TEMPLATES_DIR),
     } }
 
