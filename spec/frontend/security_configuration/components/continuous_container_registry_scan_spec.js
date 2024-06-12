@@ -3,7 +3,7 @@ import { GlToggle } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
 import SetContainerScanningForRegistry from '~/security_configuration/graphql/set_container_scanning_for_registry.graphql';
-import ContainerScanningForRegistry from '~/security_configuration/components/container_scanning_for_registry.vue';
+import ContinuousContainerRegistryScan from '~/security_configuration/components/continous_container_registry_scan.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
@@ -23,7 +23,7 @@ const defaultProvide = {
   projectFullPath: 'project/full/path',
 };
 
-describe('ContainerScanningForRegistry', () => {
+describe('ContinuousContainerRegistryScan', () => {
   let wrapper;
   let apolloProvider;
   let requestHandlers;
@@ -37,7 +37,7 @@ describe('ContainerScanningForRegistry', () => {
       [SetContainerScanningForRegistry, requestHandlers.setCVSMutationHandler],
     ]);
 
-    wrapper = shallowMount(ContainerScanningForRegistry, {
+    wrapper = shallowMount(ContinuousContainerRegistryScan, {
       propsData: {
         feature: {
           available: true,
@@ -46,7 +46,7 @@ describe('ContainerScanningForRegistry', () => {
       },
       provide: {
         glFeatures: {
-          containerScanningForRegistryFlag: true,
+          containerScanningForRegistry: true,
         },
         ...defaultProvide,
       },
@@ -69,12 +69,16 @@ describe('ContainerScanningForRegistry', () => {
     expect(wrapper.exists()).toBe(true);
   });
 
+  it('renders the correct title', () => {
+    expect(wrapper.text()).toContain('Continuous Container Scanning');
+  });
+
   it('renders the toggle component with correct values', () => {
     expect(findToggle().exists()).toBe(true);
     expect(findToggle().props('value')).toBe(defaultProvide.containerScanningForRegistryEnabled);
   });
 
-  it('should allow toggle when feature is not configured', () => {
+  it('should disable toggle when feature is not configured', () => {
     createComponent({
       propsData: {
         feature: {
@@ -83,11 +87,11 @@ describe('ContainerScanningForRegistry', () => {
         },
       },
     });
-    expect(findToggle().props('disabled')).toBe(false);
+    expect(findToggle().props('disabled')).toBe(true);
   });
 
   it.each([true, false])(
-    'calls mutation on toggle change with correct payload when %s',
+    'calls mutation on toggle change with correct payload',
     async (enabled) => {
       createComponent({ enabled });
 
@@ -95,7 +99,7 @@ describe('ContainerScanningForRegistry', () => {
 
       expect(requestHandlers.setCVSMutationHandler).toHaveBeenCalledWith({
         input: {
-          namespacePath: 'project/full/path',
+          projectPath: 'project/full/path',
           enable: enabled,
         },
       });
@@ -106,31 +110,12 @@ describe('ContainerScanningForRegistry', () => {
     },
   );
 
-  it('emits the overrideStatus event with toggle value', async () => {
-    const enabled = true;
-    createComponent({ enabled });
-
-    findToggle().vm.$emit('change', enabled);
-
-    expect(requestHandlers.setCVSMutationHandler).toHaveBeenCalledWith({
-      input: {
-        namespacePath: 'project/full/path',
-        enable: enabled,
-      },
-    });
-
-    await waitForPromises();
-
-    expect(wrapper.emitted().overrideStatus).toHaveLength(1);
-    expect(wrapper.emitted().overrideStatus[0][0]).toBe(true);
-  });
-
   describe('when feature flag is disabled', () => {
     beforeEach(() => {
       createComponent({
         provide: {
           glFeatures: {
-            containerScanningForRegistryFlag: false,
+            containerScanningForRegistry: false,
           },
           ...defaultProvide,
         },

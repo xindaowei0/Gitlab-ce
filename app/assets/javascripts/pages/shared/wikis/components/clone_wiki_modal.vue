@@ -39,11 +39,7 @@ export default {
     GlModal: GlModalDirective,
     GlTooltip: GlTooltipDirective,
   },
-  inject: {
-    wikiPath: { default: null },
-    cloneSshUrl: { default: null },
-    cloneHttpUrl: { default: null },
-  },
+  inject: ['wikiPath', 'cloneSshUrl', 'cloneHttpUrl'],
   props: {
     showAsDropdownItem: {
       type: Boolean,

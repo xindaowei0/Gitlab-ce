@@ -74,7 +74,7 @@ $white-gc-bg: #eaf2f5;
 
 @mixin match-line {
   color: $t-gray-a-24;
-  background-color: $gray-10;
+  background-color: $gray-light;
 }
 
 @mixin diff-match-line {
@@ -106,7 +106,7 @@ $white-gc-bg: #eaf2f5;
   .line-numbers,
   .diff-line-num,
   .code-search-line {
-    background-color: $gray-10;
+    background-color: $gray-light;
 
     &.conflict_marker,
     &.conflict_our {
