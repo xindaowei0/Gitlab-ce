@@ -8,12 +8,6 @@ let wrapper;
 const createWrapper = () => {
   wrapper = shallowMount(EmptyState, {
     provide: { mlflowTrackingUrl: 'path/to/mlflow' },
-    propsData: {
-      modalId: 'modal-id',
-      primaryText: 'primary-text',
-      title: 'title',
-      description: 'description',
-    },
     directives: {
       GlModal: createMockDirective('gl-modal'),
     },
@@ -31,19 +25,24 @@ describe('ml/model_registry/components/model_list_empty_state.vue', () => {
 
   it('renders empty state', () => {
     expect(findEmptyState().props()).toMatchObject({
-      title: 'title',
+      title: 'Import your machine learning models',
       svgPath: 'file-mock',
-      description: 'description',
+      description: 'Create your machine learning using GitLab directly or using the MLflow client',
     });
   });
 
   it('creates button to open model creation', () => {
-    expect(findCreateButton().text()).toBe('primary-text');
-    expect(getBinding(findCreateButton().element, 'gl-modal').value).toBe('modal-id');
+    expect(findCreateButton().text()).toBe('Create model');
+  });
+
+  it('clicking creates triggers open-create-model', async () => {
+    await findCreateButton().vm.$emit('click');
+
+    expect(wrapper.emitted('open-create-model')).toHaveLength(1);
   });
 
   it('creates button to docs', () => {
-    expect(findDocsButton().text()).toBe('Create using MLflow');
+    expect(findDocsButton().text()).toBe('Create model with MLflow');
     expect(getBinding(findDocsButton().element, 'gl-modal').value).toBe(MLFLOW_USAGE_MODAL_ID);
   });
 });

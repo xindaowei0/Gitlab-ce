@@ -69,13 +69,11 @@ RSpec.describe 'Work item linked items', :js, feature_category: :team_planning d
       end
     end
 
-    it 'links a new item with work item text', :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444980' do
+    it 'links a new item with work item text', :aggregate_failures do
       verify_linked_item_added(task.title)
     end
 
-    it 'links a new item with work item iid', :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444751' do
+    it 'links a new item with work item iid', :aggregate_failures do
       verify_linked_item_added(task.iid)
     end
 
@@ -84,13 +82,11 @@ RSpec.describe 'Work item linked items', :js, feature_category: :team_planning d
       verify_linked_item_added("##{task.iid}")
     end
 
-    it 'links a new item with work item reference', :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/445635' do
+    it 'links a new item with work item reference', :aggregate_failures do
       verify_linked_item_added(task.to_reference(full: true))
     end
 
-    it 'links a new item with work item url', :aggregate_failures,
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/438014' do
+    it 'links a new item with work item url', :aggregate_failures do
       verify_linked_item_added("#{task.project.web_url}/-/work_items/#{task.iid}")
     end
 

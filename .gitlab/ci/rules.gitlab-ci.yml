@@ -180,8 +180,8 @@
 # Changes patterns #
 ####################
 .ci-patterns: &ci-patterns
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   - "scripts/rspec_helpers.sh"
 
 .ci-build-images-patterns: &ci-build-images-patterns
@@ -340,8 +340,8 @@
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
   - "{,ee/,jh/}spec/**/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   - "*_VERSION"
   - "scripts/rspec_helpers.sh"
   # Mapped patterns (see tests.yml)
@@ -374,8 +374,6 @@
   - "{ee/,jh/}lib/gitlab/llm/**/*"
   - "{ee/,jh/}{,spec/}lib/gitlab/llm/**/*"
   - "{ee/,jh/}lib/gitlab/duo/**/*"
-  # For AI Gateway image update
-  - .gitlab/ci/global.gitlab-ci.yml
 
 # DB patterns + .ci-patterns
 .db-patterns: &db-patterns
@@ -455,8 +453,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -481,8 +479,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -514,8 +512,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -543,8 +541,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Backstage changes
   - "Dangerfile"
   - "danger/**/*"
@@ -582,8 +580,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -2964,8 +2962,6 @@
 
 .preflight:rules:pipeline-tier-1:
   rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
     - <<: *if-merge-request-tier-1
       allow_failure: true
     - !reference [".prevent-tier-2-and-above", rules]

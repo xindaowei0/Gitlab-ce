@@ -794,10 +794,6 @@ The compressed Trivy database is stored in the `/tmp` folder of the container an
 
 To resolve this, instead of binding the `/tmp` folder, bind specific files or folders in `/tmp` (for example `/tmp/myfile.txt`).
 
-### Resolving `context deadline exceeded` error
-
-This error means a timeout occurred. To resolve it, add the `TRIVY_TIMEOUT` environment variable to the `container_scanning` job with a sufficiently long duration.
-
 ## Changes
 
 Changes to the container scanning analyzer can be found in the project's

@@ -30,6 +30,7 @@ module WikiActions
     before_action :wiki
     before_action :page, only: [:show, :edit, :update, :history, :destroy, :diff]
     before_action :load_sidebar, except: [:pages]
+    before_action :set_content_class
 
     before_action do
       push_frontend_feature_flag(:preserve_unchanged_markdown, @group)
@@ -122,7 +123,6 @@ module WikiActions
       # Assign vars expected by MarkupHelper
       @ref = params[:version_id]
       @path = page.path
-      @templates = templates_list
 
       render 'shared/wikis/show'
     elsif file_blob
@@ -204,7 +204,11 @@ module WikiActions
     @page = response.payload[:page]
 
     if response.success?
-      handle_action_success :updated, @page
+      flash[:toast] = s_('Wiki|Wiki page was successfully updated.')
+
+      redirect_to(
+        wiki_page_path(wiki, page)
+      )
     else
       @error = response.message
       @templates = templates_list
@@ -220,7 +224,11 @@ module WikiActions
     @page = response.payload[:page]
 
     if response.success?
-      handle_action_success :created, @page
+      flash[:toast] = s_('Wiki|Wiki page was successfully created.')
+
+      redirect_to(
+        wiki_page_path(wiki, page)
+      )
     else
       @templates = templates_list
 
@@ -232,7 +240,6 @@ module WikiActions
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def history
     if page
-      @commits_count = page.count_versions
       @commits = Kaminari.paginate_array(page.versions(page: params[:page].to_i), total_count: page.count_versions)
         .page(params[:page])
 
@@ -284,20 +291,6 @@ module WikiActions
 
   private
 
-  def handle_action_success(action, page)
-    if page.title == Wiki::SIDEBAR
-      flash[:toast] = s_('Wiki|Sidebar was successfully created.') if action == :created
-      flash[:toast] = s_('Wiki|Sidebar was successfully updated.') if action == :updated
-
-      redirect_to wiki_path(wiki)
-    else
-      flash[:toast] = s_('Wiki|Wiki page was successfully created.') if action == :created
-      flash[:toast] = s_('Wiki|Wiki page was successfully updated.') if action == :updated
-
-      redirect_to(wiki_page_path(wiki, page))
-    end
-  end
-
   def container
     raise NotImplementedError
   end
@@ -333,7 +326,10 @@ module WikiActions
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def load_sidebar
     @sidebar_page = wiki.find_sidebar(params[:version_id])
-    @wiki_pages_count = pages_list.total_count
+
+    @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
+  rescue ::Gitlab::Git::CommandTimedOut => e
+    @sidebar_error = e
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
@@ -376,6 +372,10 @@ module WikiActions
     end
   end
 
+  def set_content_class
+    @content_class = 'limit-container-width' unless fluid_layout # rubocop:disable Gitlab/ModuleWithInstanceVariables
+  end
+
   # Override CommitsHelper#view_file_button
   def view_file_button(commit_sha, *args)
     path = wiki_page_path(wiki, page, version_id: page.version.id)
@@ -398,7 +398,7 @@ module WikiActions
   end
 
   def load_content?
-    skip_actions = %w[history destroy diff]
+    skip_actions = Feature.enabled?(:wiki_front_matter_title, container) ? %w[history destroy diff] : %w[history destroy diff show]
 
     return false if skip_actions.include?(params[:action])
 

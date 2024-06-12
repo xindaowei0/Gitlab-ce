@@ -1,4 +1,4 @@
-import { GlAlert, GlFormInputGroup, GlInputGroupText, GlProgressBar } from '@gitlab/ui';
+import { GlAlert, GlFormInputGroup, GlLoadingIcon, GlInputGroupText } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { uploadModel } from '~/ml/model_registry/services/upload_model';
@@ -13,17 +13,14 @@ jest.mock('~/ml/model_registry/services/upload_model', () => ({
 describe('ImportArtifactZone', () => {
   let wrapper;
 
-  const provide = { maxAllowedFileSize: 99999 };
-
   const file = { name: 'file.txt', size: 1024 };
   const initialProps = {
     path: 'some/path',
   };
   const formattedFileSizeDiv = () => wrapper.findByTestId('formatted-file-size');
-  const formattedProgress = () => wrapper.findByTestId('formatted-progress');
   const fileNameDiv = () => wrapper.findByTestId('file-name');
   const zone = () => wrapper.findComponent(UploadDropzone);
-  const progressBar = () => wrapper.findComponent(GlProgressBar);
+  const loadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const emulateFileDrop = () => zone().vm.$emit('change', file);
   const subfolderInput = () => wrapper.findByTestId('subfolderId');
   const subfolderInputPrependText = () => wrapper.findComponent(GlInputGroupText);
@@ -35,7 +32,6 @@ describe('ImportArtifactZone', () => {
         propsData: {
           ...initialProps,
         },
-        provide,
       });
     });
 
@@ -49,22 +45,17 @@ describe('ImportArtifactZone', () => {
       expect(fileNameDiv().text()).toBe('file.txt');
     });
 
-    it('displays the progress bar', async () => {
-      uploadModel.mockImplementation(({ onUploadProgress }) => {
-        onUploadProgress({ total: 10, loaded: 3 });
-        return Promise.resolve();
-      });
+    it('displays the loading icon', async () => {
       await emulateFileDrop();
 
-      expect(progressBar().exists()).toBe(true);
-      expect(formattedProgress().text()).toBe('3 B / 10 B');
+      expect(loadingIcon().exists()).toBe(true);
     });
 
     it('resets the file and loading state', async () => {
       await emulateFileDrop();
 
       await waitForPromises();
-      expect(progressBar().exists()).toBe(false);
+      expect(loadingIcon().exists()).toBe(false);
       expect(formattedFileSizeDiv().exists()).toBe(false);
       expect(fileNameDiv().exists()).toBe(false);
     });
@@ -80,8 +71,6 @@ describe('ImportArtifactZone', () => {
         },
         importPath: 'some/path',
         subfolder: '',
-        maxAllowedFileSize: 99999,
-        onUploadProgress: expect.any(Function),
       });
     });
 
@@ -107,7 +96,6 @@ describe('ImportArtifactZone', () => {
         propsData: {
           ...initialProps,
         },
-        provide,
         stubs: {
           GlFormInputGroup,
         },
@@ -140,8 +128,6 @@ describe('ImportArtifactZone', () => {
         },
         importPath: 'some/path',
         subfolder: 'action',
-        maxAllowedFileSize: 99999,
-        onUploadProgress: expect.any(Function),
       });
     });
   });
@@ -152,7 +138,6 @@ describe('ImportArtifactZone', () => {
         propsData: {
           ...initialProps,
         },
-        provide,
       });
     });
 
@@ -171,7 +156,7 @@ describe('ImportArtifactZone', () => {
 
       await emulateFileDrop();
       await waitForPromises();
-      expect(progressBar().exists()).toBe(false);
+      expect(loadingIcon().exists()).toBe(false);
       expect(formattedFileSizeDiv().exists()).toBe(false);
       expect(fileNameDiv().exists()).toBe(false);
     });
@@ -184,7 +169,6 @@ describe('ImportArtifactZone', () => {
           ...initialProps,
           submitOnSelect: false,
         },
-        provide,
       });
     });
 
@@ -193,7 +177,7 @@ describe('ImportArtifactZone', () => {
       await waitForPromises();
 
       expect(uploadModel).not.toHaveBeenCalled();
-      expect(progressBar().exists()).toBe(false);
+      expect(loadingIcon().exists()).toBe(false);
     });
   });
 
@@ -204,7 +188,6 @@ describe('ImportArtifactZone', () => {
           ...initialProps,
           path: null,
         },
-        provide,
       });
     });
 
@@ -213,7 +196,7 @@ describe('ImportArtifactZone', () => {
       await waitForPromises();
 
       expect(uploadModel).not.toHaveBeenCalled();
-      expect(progressBar().exists()).toBe(false);
+      expect(loadingIcon().exists()).toBe(false);
     });
   });
 });

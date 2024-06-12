@@ -607,6 +607,13 @@ class User < MainClusterwide::ApplicationRecord
   scope :with_emails, -> { preload(:emails) }
   scope :with_dashboard, ->(dashboard) { where(dashboard: dashboard) }
   scope :with_public_profile, -> { where(private_profile: false) }
+  scope :with_expiring_and_not_notified_personal_access_tokens, ->(at) do
+    where('EXISTS (?)', ::PersonalAccessToken
+      .where('personal_access_tokens.user_id = users.id')
+      .without_impersonation
+      .expiring_and_not_notified(at).select(1)
+    )
+  end
   scope :with_personal_access_tokens_expired_today, -> do
     where('EXISTS (?)', ::PersonalAccessToken
       .select(1)
@@ -655,7 +662,6 @@ class User < MainClusterwide::ApplicationRecord
     .includes(:projects)
   end
 
-  scope :left_join_user_detail, -> { left_joins(:user_detail) }
   scope :preload_user_detail, -> { preload(:user_detail) }
 
   def self.supported_keyset_orderings
@@ -1247,22 +1253,16 @@ class User < MainClusterwide::ApplicationRecord
     gpg_keys.each(&:update_invalid_gpg_signatures)
   end
 
-  # Returns the groups a user has access to, either through direct or inherited membership or a project authorization
+  # Returns the groups a user has access to, either through a membership or a project authorization
   def authorized_groups
     Group.unscoped do
       direct_groups_cte = Gitlab::SQL::CTE.new(:direct_groups, groups)
       direct_groups_cte_alias = direct_groups_cte.table.alias(Group.table_name)
 
-      groups_from_membership = if Feature.enabled?(:include_subgroups_in_authorized_groups, self)
-                                 Group.from(direct_groups_cte_alias).self_and_descendants
-                               else
-                                 Group.from(direct_groups_cte_alias)
-                               end
-
       Group
         .with(direct_groups_cte.to_arel)
         .from_union([
-          groups_from_membership,
+          Group.from(direct_groups_cte_alias),
           Group.id_in(authorized_projects.select(:namespace_id)),
           Group.joins(:shared_with_group_links)
             .where(group_group_links: { shared_with_group_id: Group.from(direct_groups_cte_alias) })

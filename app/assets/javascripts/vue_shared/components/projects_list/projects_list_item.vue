@@ -281,7 +281,7 @@ export default {
                   <gl-badge
                     v-if="shouldShowAccessLevel"
                     size="sm"
-                    class="gl-block"
+                    class="gl-display-block"
                     data-testid="access-level-badge"
                     >{{ accessLevelLabel }}</gl-badge
                   >

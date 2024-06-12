@@ -1,7 +1,7 @@
 ---
 table_name: group_audit_events
 classes:
-- AuditEvents::GroupAuditEvent
+- GroupAuditEvent
 feature_categories:
 - audit_events
 description: Stores audit events scoped to group

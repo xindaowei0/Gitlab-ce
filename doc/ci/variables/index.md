@@ -305,10 +305,6 @@ the value can contain only:
 - Characters from the Base64 alphabet (RFC4648).
 - The `@`, `:`, `.`, or `~` characters.
 
-Masking a variable automatically masks the value anywhere in a job log. If another
-variable has the same value, that value is also masked, including when a variable
-references a masked variable.
-
 Different versions of [GitLab Runner](../runners/index.md) have different masking limitations:
 
 | Version             | Limitations |
@@ -478,9 +474,9 @@ variables:
 
 ### Pass an environment variable to another job
 
-You can create a new environment variable in a job, and pass it to another job
-in a later stage. These variables cannot be used as CI/CD variables to configure a pipeline
-(for example with the [`rules` keyword](../yaml/index.md#rules)), but they can be used in job scripts.
+You can create a new environment variables in a job, and pass it to another job
+in a later stage. These variables cannot be used as CI/CD variables to configure a pipeline,
+but they can be used in job scripts.
 
 To pass a job-created environment variable to other jobs:
 
@@ -765,7 +761,7 @@ use this setting for control over the environment the pipeline runs in.
 
 #### By minimum role
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `allow_user_variables_by_minimum_role`. Disabled by default.
 
 When the `restrict_user_defined_variables` option is enabled, you can specify which
 [roles](../../user/permissions.md#roles) can override variables with the

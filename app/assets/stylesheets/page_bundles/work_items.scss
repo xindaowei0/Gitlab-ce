@@ -258,7 +258,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   border-left-style: none;
   line-height: $gl-line-height-16;
   padding-right: $grid-size;
-  background: var(--gl-background-color-default);
+  background: var(--gray-10, $white);
 
   &::before,
   &::after {
@@ -272,7 +272,7 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   }
 
   &::before {
-    background: var(--gl-background-color-default);
+    background: var(--gray-10, $white);
     left: -10px;
     z-index: 1;
   }
@@ -402,9 +402,4 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
       }
     }
   }
-}
-
-.is-ghost {
-  opacity: 0.3;
-  pointer-events: none;
 }

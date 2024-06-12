@@ -22,7 +22,7 @@ export default {
       return h(
         'span',
         {
-          class: ['gl-whitespace-pre-wrap', content.style],
+          class: ['gl-white-space-pre-wrap', content.style],
         },
         // Simple "tokenization": Split text in chunks of text
         // which alternate between text and urls.
@@ -36,9 +36,8 @@ export default {
             {
               attrs: {
                 href: chunk,
-                class: '!gl-text-inherit gl-underline',
+                class: 'gl-reset-color! gl-text-decoration-underline',
                 rel: 'nofollow noopener noreferrer', // eslint-disable-line @gitlab/require-i18n-strings
-                target: '_blank',
               },
             },
             chunk,

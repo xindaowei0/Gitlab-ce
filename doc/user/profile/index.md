@@ -103,9 +103,6 @@ You can also [use the API to delete a secondary email address](../../api/users.m
 
 You can make your user profile visible to only you and GitLab administrators.
 
-NOTE:
-A GitLab administrator can [disable](../../administration/settings/account_and_limit_settings.md#allow-users-to-make-their-profiles-private) this setting, forcing all profiles to be made public.
-
 To make your profile private:
 
 1. On the left sidebar, select your avatar.
@@ -154,8 +151,8 @@ To create a new project and add its README to your profile:
    ![Proper project path for an individual on the hosted product](img/personal_readme_setup_v14_5.png)
 1. For **Project Configuration**, ensure **Initialize repository with a README** is selected.
 1. Select **Create project**.
-1. Create a README file inside this project. The file can be any valid [README or index file](../project/repository/files/index.md#readme-and-index-files).
-1. Populate the README file with [Markdown](../markdown.md), or another [supported markup language](../project/repository/files/index.md#supported-markup-languages).
+1. Create a README file inside this project. The file can be any valid [README or index file](../project/repository/index.md#readme-and-index-files).
+1. Populate the README file with [Markdown](../markdown.md), or another [supported markup language](../project/repository/index.md#supported-markup-languages).
 
 GitLab displays the contents of your README below your contribution graph.
 

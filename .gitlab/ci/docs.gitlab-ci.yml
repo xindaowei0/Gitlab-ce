@@ -93,7 +93,7 @@ docs-lint links:
   stage: lint
   needs: []
   script:
-    - lychee --offline --include-fragments doc
+    - lychee --offline --include-fragments doc/**/*.md
 
 ui-docs-links lint:
   extends:

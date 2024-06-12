@@ -2,7 +2,6 @@
 import { GlButton, GlLink, GlSprintf, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import TimeAgo from '~/vue_shared/components/time_ago_tooltip.vue';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import WikiMoreDropdown from './wiki_more_dropdown.vue';
 
 export default {
@@ -12,45 +11,20 @@ export default {
     GlSprintf,
     WikiMoreDropdown,
     TimeAgo,
-    PageHeading,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   inject: [
-    'pageHeading',
+    'pageTitle',
     'showEditButton',
     'isPageTemplate',
     'editButtonUrl',
     'lastVersion',
     'pageVersion',
     'authorUrl',
-    'isEditingPath',
-    'wikiUrl',
-    'pagePersisted',
   ],
   computed: {
-    pageHeadingComputed() {
-      let { pageHeading } = this;
-
-      if (this.isEditingPath) {
-        if (this.wikiUrl.endsWith('_sidebar')) {
-          pageHeading = this.pagePersisted
-            ? this.$options.i18n.editSidebar
-            : this.$options.i18n.newSidebar;
-        } else if (this.isPageTemplate) {
-          pageHeading = this.pagePersisted
-            ? this.$options.i18n.editTemplate
-            : this.$options.i18n.newTemplate;
-        } else {
-          pageHeading = this.pagePersisted
-            ? this.$options.i18n.editPage
-            : this.$options.i18n.newPage;
-        }
-      }
-
-      return pageHeading;
-    },
     editTooltipText() {
       return this.isPageTemplate ? this.$options.i18n.editTemplate : this.$options.i18n.editPage;
     },
@@ -69,23 +43,16 @@ export default {
   methods: {
     onKeyUp(event) {
       if (event.key === 'e') {
-        this.$emit('is-editing', true);
+        window.location.href = this.editButtonUrl;
       }
 
       return false;
     },
-    setEditingMode() {
-      this.$emit('is-editing', true);
-    },
   },
   i18n: {
     edit: __('Edit'),
-    newPage: s__('Wiki|New page'),
-    editPage: s__('Wiki|Edit page'),
-    newTemplate: s__('Wiki|New template'),
-    editTemplate: s__('Wiki|Edit template'),
-    newSidebar: s__('Wiki|New custom sidebar'),
-    editSidebar: s__('Wiki|Edit custom sidebar'),
+    editPage: __('Edit page'),
+    editTemplate: __('Edit template'),
     lastEdited: s__('Wiki|Last edited by %{author} %{timeago}'),
   },
 };
@@ -93,16 +60,22 @@ export default {
 
 <template>
   <div
-    class="wiki-page-header has-sidebar-toggle detail-page-header border-bottom-0 !gl-pt-0 gl-flex gl-flex-wrap"
+    class="wiki-page-header has-sidebar-toggle detail-page-header border-bottom-0 gl-pt-5 gl-flex gl-flex-wrap"
   >
-    <page-heading :heading="pageHeadingComputed" class="gl-w-full">
-      <template v-if="!isEditingPath" #actions>
+    <div class="gl-flex gl-w-full">
+      <h1
+        class="gl-heading-1 !gl-my-0 gl-inline-block gl-grow gl-break-anywhere"
+        data-testid="wiki-page-title"
+      >
+        {{ pageTitle }}
+      </h1>
+      <div class="detail-page-header-actions gl-self-start gl-flex gl-gap-3">
         <gl-button
           v-if="showEditButton"
           v-gl-tooltip.html
           :title="editTooltip"
+          :href="editButtonUrl"
           data-testid="wiki-edit-button"
-          @click="setEditingMode"
         >
           {{ $options.i18n.edit }}
         </gl-button>
@@ -112,8 +85,8 @@ export default {
           class="js-sidebar-wiki-toggle md:gl-hidden"
         />
         <wiki-more-dropdown />
-      </template>
-    </page-heading>
+      </div>
+    </div>
     <div
       v-if="lastVersion"
       class="wiki-last-version gl-leading-20 gl-text-secondary gl-mt-3 gl-mb-5"

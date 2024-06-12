@@ -62,11 +62,6 @@ domains:
       - permissions
       - system_access
 
-  Backup:
-    description: Backup and restore
-    feature_categories:
-      - backup_restore
-
   Boards:
     description:
     feature_categories:
@@ -196,14 +191,6 @@ domains:
       for it until a better placement is found
     feature_categories:
       - navigation
-
-  Notes:
-    description: Notes, discussions on issuables and abuse reports
-    feature_categories:
-      - team_planning
-      - portfolio_management
-      - code_review_workflow
-      - insider_threat
 
   Observability:
     description:

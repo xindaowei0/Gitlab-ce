@@ -32,15 +32,14 @@ module Gitlab
           EventSelectionRule.new(
             name: event[:name],
             time_framed: time_framed?,
-            filter: event[:filter],
-            unique_identifier_name: event[:unique]&.split('.')&.first&.to_sym
+            filter: event[:filter]
           )
         end
       end
 
       def instrumentation_class
         if internal_events?
-          events.each_value.first.nil? ? "TotalCountMetric" : "UniqueCountMetric"
+          events.each_value.first.nil? ? "TotalCountMetric" : "RedisHLLMetric"
         else
           @attributes[:instrumentation_class]
         end

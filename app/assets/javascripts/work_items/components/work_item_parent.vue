@@ -258,7 +258,7 @@ export default {
       <gl-collapsible-listbox
         id="$options.inputId"
         ref="input"
-        class="gl-block"
+        class="gl-display-block"
         data-testid="work-item-parent-listbox"
         block
         searchable

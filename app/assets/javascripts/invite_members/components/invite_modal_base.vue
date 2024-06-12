@@ -360,7 +360,7 @@ export default {
           <gl-datepicker
             v-model="selectedDate"
             :input-id="datepickerId"
-            class="!gl-block"
+            class="gl-display-block!"
             :min-date="minDate"
             :target="null"
           />

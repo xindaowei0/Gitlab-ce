@@ -65,7 +65,6 @@ RSpec.describe 'Database schema', feature_category: :database do
     ci_pipelines: %w[partition_id],
     ci_runner_projects: %w[runner_id],
     ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
-    ci_sources_projects: %w[partition_id],
     ci_stages: %w[partition_id project_id pipeline_id],
     ci_trigger_requests: %w[commit_id],
     ci_job_artifact_states: %w[partition_id],
@@ -156,14 +155,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     value_stream_dashboard_counts: %w[namespace_id],
     zoekt_indices: %w[namespace_id], # needed for cells sharding key
     zoekt_repositories: %w[namespace_id project_identifier], # needed for cells sharding key
-    zoekt_tasks: %w[project_identifier partition_id zoekt_repository_id], # needed for: cells sharding key, partitioning, and performance reasons
-    # TODO: To remove with https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155256
-    approval_group_rules: %w[approval_policy_rule_id],
-    approval_project_rules: %w[approval_policy_rule_id],
-    approval_merge_request_rules: %w[approval_policy_rule_id],
-    scan_result_policy_violations: %w[approval_policy_rule_id],
-    software_license_policies: %w[approval_policy_rule_id],
-    namespace_settings: %w[early_access_program_joined_by_id] # isn't used inside product itself. Only through Snowflake
+    zoekt_tasks: %w[project_identifier partition_id zoekt_repository_id] # needed for: cells sharding key, partitioning, and performance reasons
   }.with_indifferent_access.freeze
 
   context 'for table' do
@@ -402,8 +394,6 @@ RSpec.describe 'Database schema', feature_category: :database do
       partitionable_models = Ci::Partitionable::Testing.partitionable_models
       (partitionable_models - skip_tables).each do |klass|
         model = klass.safe_constantize
-        next unless model
-
         table_name = model.table_name
 
         primary_key_columns = Array.wrap(model.connection.primary_key(table_name))

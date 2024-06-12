@@ -101,7 +101,6 @@ export default {
     submitButton: {
       existingPage: s__('WikiPage|Save changes'),
       newPage: s__('WikiPage|Create page'),
-      newSidebar: s__('WikiPage|Create custom sidebar'),
       newTemplate: s__('WikiPage|Create template'),
     },
     cancel: s__('WikiPage|Cancel'),
@@ -120,15 +119,7 @@ export default {
     DeleteWikiModal,
   },
   mixins: [trackingMixin],
-  inject: [
-    'isEditingPath',
-    'formatOptions',
-    'pageInfo',
-    'drawioUrl',
-    'templates',
-    'pageHeading',
-    'wikiUrl',
-  ],
+  inject: ['formatOptions', 'pageInfo', 'drawioUrl', 'templates'],
   data() {
     const title = window.location.href.includes('random_title=true') ? '' : getTitle(this.pageInfo);
     return {
@@ -185,16 +176,9 @@ export default {
       return MARKDOWN_LINK_TEXT[this.format];
     },
     submitButtonText() {
-      let buttonText = this.pageInfo.persisted
+      return this.pageInfo.persisted
         ? this.$options.i18n.submitButton.existingPage
         : this.$options.i18n.submitButton.newPage;
-
-      buttonText =
-        this.isCustomSidebar && !this.pageInfo.persisted
-          ? this.$options.i18n.submitButton.newSidebar
-          : buttonText;
-
-      return buttonText;
     },
     titleHelpText() {
       return this.pageInfo.persisted
@@ -222,16 +206,6 @@ export default {
     },
     drawioEnabled() {
       return typeof this.drawioUrl === 'string' && this.drawioUrl.length > 0;
-    },
-    cancelFormHref() {
-      if (this.isEditingPath) {
-        return this.cancelFormPath;
-      }
-
-      return null;
-    },
-    isCustomSidebar() {
-      return this.wikiUrl.endsWith('_sidebar');
     },
   },
   watch: {
@@ -296,12 +270,7 @@ export default {
       if (!this.title) return;
 
       // Replace hyphens with spaces
-      let newTitle = this.title.replace(/-+/g, ' ').replace('templates/', '');
-
-      // Replace _sidebar with sidebar
-      if (this.isCustomSidebar) {
-        newTitle = this.title.replace('_sidebar', 'sidebar');
-      }
+      const newTitle = this.title.replace(/-+/g, ' ').replace('templates/', '');
 
       const newCommitMessage = sprintf(this.commitMessageI18n, { pageTitle: newTitle }, false);
       this.commitMessage = newCommitMessage;
@@ -343,13 +312,6 @@ export default {
     setTemplate(template) {
       this.$refs.markdownEditor.setTemplate(template);
     },
-    cancelFormAction() {
-      this.isFormDirty = false;
-
-      if (!this.isEditingPath) {
-        this.$emit('is-editing', false);
-      }
-    },
   },
 };
 </script>
@@ -359,8 +321,7 @@ export default {
     ref="form"
     :action="formAction"
     method="post"
-    class="wiki-form common-note-form js-quick-submit gl-mt-4"
-    :class="{ 'gl-mt-5': !isEditingPath }"
+    class="wiki-form common-note-form gl-mt-3 js-quick-submit"
     @submit="handleFormSubmit"
     @input="isFormDirty = true"
   >
@@ -375,12 +336,7 @@ export default {
 
     <div class="row">
       <div class="col-12">
-        <gl-form-group
-          :label="$options.i18n.title.label"
-          label-for="wiki_title"
-          label-class="gl-sr-only"
-          :class="{ 'gl-hidden': isCustomSidebar }"
-        >
+        <gl-form-group :label="$options.i18n.title.label" label-for="wiki_title">
           <template v-if="!isTemplate" #description>
             <gl-icon name="bulb" />
             {{ titleHelpText }}
@@ -500,8 +456,8 @@ export default {
         >
         <gl-button
           data-testid="wiki-cancel-button"
-          :href="cancelFormHref"
-          @click="cancelFormAction"
+          :href="cancelFormPath"
+          @click="isFormDirty = false"
         >
           {{ $options.i18n.cancel }}</gl-button
         >
