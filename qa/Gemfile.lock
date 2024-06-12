@@ -248,6 +248,7 @@ GEM
       coderay
       parser
       unparser
+    progressbar (1.13.0)
     protocol (2.0.0)
       ruby_parser (~> 3.0)
     pry (0.14.1)
@@ -400,6 +401,7 @@ DEPENDENCIES
   octokit (~> 9.1.0)
   parallel (~> 1.25, >= 1.25.1)
   parallel_tests (~> 4.7, >= 4.7.1)
+  progressbar (~> 1.10)
   pry-byebug (~> 3.10.1)
   rainbow (~> 3.1.1)
   rake (~> 13, >= 13.2.1)

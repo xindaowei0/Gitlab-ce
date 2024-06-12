@@ -109,3 +109,9 @@ task :generate_direct_transfer_test_group, [:project_tar_paths, :group_path, :pr
 
   QA::Tools::GenerateImportTestGroup.new(**string_args, **numeric_args).generate
 end
+
+desc "Find unused data-testid selectors in the codebase"
+task :find_unused_selectors, [:write_file] do |_, args|
+  args.with_defaults(write_file: false)
+  QA::Tools::UnusedSelectors.new.run(args[:write_file])
+end

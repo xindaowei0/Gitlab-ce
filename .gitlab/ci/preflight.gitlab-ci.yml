@@ -89,8 +89,11 @@ qa:selectors:
   extends:
     - .qa-preflight-job
     - .qa:rules:selectors
+  variables:
+    UNUSED_SELECTOR_EXIT_CODE: "false"
   script:
     - bundle exec bin/qa Test::Sanity::Selectors
+    - cd qa && bundle exec rake find_unused_selectors
 
 .pipeline-tier-base:
   extends:
