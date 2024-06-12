@@ -157,6 +157,8 @@ module WikiActions
       )
     elsif show_create_form?
       handle_create_form
+    elsif wiki.exists?
+      render 'shared/wikis/404'
     else
       render 'shared/wikis/empty'
     end
