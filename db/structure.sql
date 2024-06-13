@@ -11859,21 +11859,8 @@ CREATE TABLE member_roles (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     base_access_level integer NOT NULL,
-    read_code boolean DEFAULT false,
-    read_vulnerability boolean DEFAULT false NOT NULL,
-    admin_vulnerability boolean DEFAULT false NOT NULL,
-    read_dependency boolean DEFAULT false NOT NULL,
     name text DEFAULT 'Custom'::text NOT NULL,
     description text,
-    admin_merge_request boolean DEFAULT false NOT NULL,
-    admin_group_member boolean DEFAULT false NOT NULL,
-    manage_project_access_tokens boolean DEFAULT false NOT NULL,
-    archive_project boolean DEFAULT false NOT NULL,
-    manage_group_access_tokens boolean DEFAULT false NOT NULL,
-    remove_project boolean DEFAULT false NOT NULL,
-    admin_terraform_state boolean DEFAULT false NOT NULL,
-    admin_cicd_variables boolean DEFAULT false NOT NULL,
-    remove_group boolean DEFAULT false NOT NULL,
     occupies_seat boolean DEFAULT false NOT NULL,
     permissions jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_4364846f58 CHECK ((char_length(description) <= 255)),
@@ -25633,8 +25620,6 @@ CREATE INDEX index_boards_epic_board_positions_on_scoped_relative_position ON bo
 CREATE INDEX index_boards_epic_board_recent_visits_on_epic_board_id ON boards_epic_board_recent_visits USING btree (epic_board_id);
 
 CREATE INDEX index_boards_epic_board_recent_visits_on_group_id ON boards_epic_board_recent_visits USING btree (group_id);
-
-CREATE INDEX index_boards_epic_board_recent_visits_on_user_id ON boards_epic_board_recent_visits USING btree (user_id);
 
 CREATE INDEX index_boards_epic_boards_on_group_id ON boards_epic_boards USING btree (group_id);
 
