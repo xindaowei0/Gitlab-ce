@@ -66,11 +66,6 @@ To avoid a broken workflow, you must:
 1. Replace the registration token in your runner registration workflow with the
    authentication token.
 
-WARNING:
-In GitLab 17.0 and later, runner registration tokens are disabled.
-To use stored runner registration tokens to register new runners,
-you must [enable the tokens](../../administration/settings/continuous_integration.md#enable-runner-registrations-tokens).
-
 ## Using registration tokens after GitLab 17.0
 
 To continue using registration tokens after GitLab 17.0:

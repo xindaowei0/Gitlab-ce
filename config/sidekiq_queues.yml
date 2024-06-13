@@ -333,10 +333,6 @@
   - 1
 - - export_csv
   - 1
-- - export_segmented_export
-  - 1
-- - export_segmented_export_finalisation
-  - 1
 - - external_service_reactive_caching
   - 1
 - - file_hook
@@ -548,8 +544,6 @@
 - - object_storage
   - 1
 - - onboarding_create_iterable_trigger
-  - 1
-- - onboarding_create_iterable_triggers
   - 1
 - - onboarding_issue_created
   - 1

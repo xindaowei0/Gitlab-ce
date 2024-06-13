@@ -23,12 +23,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: {
-    newUrl: { default: null },
-    historyUrl: { default: null },
-    templatesUrl: { default: null },
-    pagePersisted: { default: null },
-  },
+  inject: ['newUrl', 'historyUrl', 'templatesUrl', 'pagePersisted'],
   i18n: {
     wikiActions: s__('Wiki|Wiki actions'),
   },

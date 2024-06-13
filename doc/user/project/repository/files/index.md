@@ -20,12 +20,12 @@ features in your browser. You can:
 
 ## Understand how file types render in the UI
 
-When you add files of these types to your project, GitLab renders their output
-to improve readability:
+When you add files of these types to your project, GitLab renders them to improve
+their readability:
 
 - [GeoJSON](geojson.md) files display as maps.
 - [Jupyter Notebook](jupyter_notebooks/index.md) files display as rendered HTML.
-- Files in many markup languages are rendered for display.
+- Files in many markup languages are rendered for display, with
 
 ### Supported markup languages
 

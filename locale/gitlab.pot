@@ -539,7 +539,7 @@ msgstr ""
 msgid "%{argument_name} must be formatted correctly. For example: 1h 30m."
 msgstr ""
 
-msgid "%{attribute} already taken."
+msgid "%{attribute} is already taken."
 msgstr ""
 
 msgid "%{author_link} cloned %{original_issue} to %{new_issue}."
@@ -675,11 +675,6 @@ msgid_plural "%{count} groups"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{count} group has access"
-msgid_plural "%{count} groups have access"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{count} issue"
 msgid_plural "%{count} issues"
 msgstr[0] ""
@@ -720,11 +715,6 @@ msgstr ""
 
 msgid "%{count} project"
 msgid_plural "%{count} projects"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%{count} project has access"
-msgid_plural "%{count} projects have access"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -2235,9 +2225,6 @@ msgstr ""
 msgid "AI|Wrong"
 msgstr ""
 
-msgid "AI|Your request does not seems to contain code to %{action}. To %{human_name} select the lines of code in your editor and then type the command %{command_name} in the chat. You may add additional instructions after this comment. If you have no code to select, you can also simply add the code after the command."
-msgstr ""
-
 msgid "API"
 msgstr ""
 
@@ -3273,9 +3260,6 @@ msgstr ""
 msgid "Add topics to projects to help users find them."
 msgstr ""
 
-msgid "Add variable"
-msgstr ""
-
 msgid "Add vulnerability finding"
 msgstr ""
 
@@ -3501,16 +3485,10 @@ msgstr ""
 msgid "AdminArea|Components"
 msgstr ""
 
-msgid "AdminArea|Current domain doesn't match the Web IDE OAuth configuration"
-msgstr ""
-
 msgid "AdminArea|Developer"
 msgstr ""
 
 msgid "AdminArea|Documentation"
-msgstr ""
-
-msgid "AdminArea|Edit OAuth configuration"
 msgstr ""
 
 msgid "AdminArea|Features"
@@ -3577,9 +3555,6 @@ msgid "AdminArea|Sign up for the GitLab Security Newsletter to get notified for 
 msgstr ""
 
 msgid "AdminArea|Sign up for the GitLab newsletter"
-msgstr ""
-
-msgid "AdminArea|The Web IDE OAuth application doesn't have a redirect URL with the domain that you are using to visit GitLab. This issue will prevent Web IDE users from authenticating and often occurs when using a reverse proxy."
 msgstr ""
 
 msgid "AdminArea|Total Billable users"
@@ -3681,19 +3656,7 @@ msgstr ""
 msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
-msgid "AdminSelfHostedModels|By enabling Self-Hosted Models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Define your set of self-hosted models"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Enable Self-hosted models"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Self-Hosted models"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
 msgstr ""
 
 msgid "AdminSelfHostedModels|They point to the self-hosted AI models that can be used for backing up GitLab AI features."
@@ -3943,12 +3906,6 @@ msgid "AdminSettings|Maximum number of runners registered per group"
 msgstr ""
 
 msgid "AdminSettings|Maximum number of runners registered per project"
-msgstr ""
-
-msgid "AdminSettings|Maximum number of variables in a dotenv artifact"
-msgstr ""
-
-msgid "AdminSettings|Maximum size of a dotenv artifact in bytes"
 msgstr ""
 
 msgid "AdminSettings|Minimum size must be at least 0."
@@ -4681,9 +4638,6 @@ msgid "Adopted"
 msgstr ""
 
 msgid "Advanced"
-msgstr ""
-
-msgid "Advanced SAST"
 msgstr ""
 
 msgid "Advanced Search"
@@ -6194,9 +6148,6 @@ msgstr ""
 msgid "Analytics|Visualization was saved successfully"
 msgstr ""
 
-msgid "Analytics|Visualize the relation between AI usage and SDLC trends. Learn more about %{docsLinkStart}AI Impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seats usage%{subscriptionLinkEnd}."
-msgstr ""
-
 msgid "Analytics|Would you like to replace your existing selection with a new visualization generated through GitLab Duo?"
 msgstr ""
 
@@ -6209,10 +6160,7 @@ msgstr ""
 msgid "Analyze your source code and Git history for secrets by using CI/CD pipelines."
 msgstr ""
 
-msgid "Analyze your source code for vulnerabilities with the GitLab Advanced SAST analyzer."
-msgstr ""
-
-msgid "Analyze your source code for vulnerabilities."
+msgid "Analyze your source code for known vulnerabilities."
 msgstr ""
 
 msgid "Analyzing file…"
@@ -9987,6 +9935,9 @@ msgstr ""
 msgid "CI/CD limits"
 msgstr ""
 
+msgid "CI/CD|No %{itemType}s have been added to the scope"
+msgstr ""
+
 msgid "CICDAnalytics|%{percent}%{percentSymbol}"
 msgstr ""
 
@@ -10155,6 +10106,12 @@ msgid "CVE|Request CVE ID"
 msgstr ""
 
 msgid "CVE|Why Request a CVE ID?"
+msgstr ""
+
+msgid "CVS|Continuous Container Scanning"
+msgstr ""
+
+msgid "CVS|Scan for vulnerabilities when a container image or the advisory database is updated."
 msgstr ""
 
 msgid "CVS|Toggle CVS"
@@ -12749,13 +12706,7 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
-msgid "CodeSuggestions|%{title}"
-msgstr ""
-
-msgid "CodeSuggestions|%{title} seats used"
-msgstr ""
-
-msgid "CodeSuggestions|A user can be assigned a %{title} seat only once each billable month."
+msgid "CodeSuggestions|A user can be assigned a GitLab Duo Pro seat only once each billable month."
 msgstr ""
 
 msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat (Beta) as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
@@ -12764,13 +12715,16 @@ msgstr ""
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
-msgid "CodeSuggestions|GitLab Duo Enterprise"
-msgstr ""
-
 msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
+msgid "CodeSuggestions|GitLab Duo Pro add-on"
+msgstr ""
+
 msgid "CodeSuggestions|GitLab Duo Pro add-on status"
+msgstr ""
+
+msgid "CodeSuggestions|GitLab Duo Pro seats used"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing GitLab Duo Pro"
@@ -14055,9 +14009,6 @@ msgid "Container Repository"
 msgstr ""
 
 msgid "Container Scanning"
-msgstr ""
-
-msgid "Container Scanning For Registry"
 msgstr ""
 
 msgid "Container expiration policy"
@@ -21377,7 +21328,7 @@ msgstr ""
 msgid "Example"
 msgstr ""
 
-msgid "Example: (feature|hotfix)\\/.*"
+msgid "Example: (feature|hotfix)\\/*"
 msgstr ""
 
 msgid "Example: (jar|exe)$"
@@ -22874,9 +22825,6 @@ msgstr ""
 msgid "GPG signature (loading...)"
 msgstr ""
 
-msgid "GcpDestinationValidator validates only gcp external audit event destinations."
-msgstr ""
-
 msgid "General"
 msgstr ""
 
@@ -23568,9 +23516,6 @@ msgstr ""
 msgid "GitLab Account Request"
 msgstr ""
 
-msgid "GitLab Advanced SAST"
-msgstr ""
-
 msgid "GitLab Billing Team."
 msgstr ""
 
@@ -24093,9 +24038,6 @@ msgstr ""
 msgid "GlobalSearch|Help"
 msgstr ""
 
-msgid "GlobalSearch|I'm looking for"
-msgstr ""
-
 msgid "GlobalSearch|In this project"
 msgstr ""
 
@@ -24118,6 +24060,9 @@ msgid "GlobalSearch|Issues I've created"
 msgstr ""
 
 msgid "GlobalSearch|Issues assigned to me"
+msgstr ""
+
+msgid "GlobalSearch|I’m looking for"
 msgstr ""
 
 msgid "GlobalSearch|Labels"
@@ -30228,19 +30173,10 @@ msgstr ""
 msgid "KubernetesDashboard|You can select an agent from a project's environment page."
 msgstr ""
 
-msgid "KubernetesLogs|Container"
-msgstr ""
-
-msgid "KubernetesLogs|Namespace"
-msgstr ""
-
 msgid "KubernetesLogs|No logs available for container %{containerName} of pod %{podName}"
 msgstr ""
 
 msgid "KubernetesLogs|No logs available for pod %{podName}"
-msgstr ""
-
-msgid "KubernetesLogs|Pod"
 msgstr ""
 
 msgid "LDAP"
@@ -33340,12 +33276,6 @@ msgstr ""
 msgid "MlModelRegistry|Are you sure you want to delete model version %{versionName}?"
 msgstr ""
 
-msgid "MlModelRegistry|Artifact file creation failed"
-msgstr ""
-
-msgid "MlModelRegistry|Artifact file is too large"
-msgstr ""
-
 msgid "MlModelRegistry|Artifacts"
 msgstr ""
 
@@ -33521,9 +33451,6 @@ msgid "MlModelRegistry|No logged parameters"
 msgstr ""
 
 msgid "MlModelRegistry|No registered versions"
-msgstr ""
-
-msgid "MlModelRegistry|Package creation failed"
 msgstr ""
 
 msgid "MlModelRegistry|Parameters"
@@ -34820,9 +34747,6 @@ msgid "No test coverage"
 msgstr ""
 
 msgid "No user provided"
-msgstr ""
-
-msgid "No variables"
 msgstr ""
 
 msgid "No vulnerabilities present"
@@ -36773,7 +36697,7 @@ msgstr ""
 msgid "OutboundRequests|Resolve IP addresses for outbound requests to prevent DNS-rebinding attacks."
 msgstr ""
 
-msgid "OutboundRequests|Webhooks and integrations might not work properly. GitLab Duo will not work unless `cloud.gitlab.com` is in the following allowlist."
+msgid "OutboundRequests|Webhooks and integrations might not work properly."
 msgstr ""
 
 msgid "OutdatedBrowser|GitLab may not work properly, because you are using an outdated web browser."
@@ -39814,6 +39738,9 @@ msgstr ""
 msgid "ProductAnalytics|Details on how to configure product analytics to collect data."
 msgstr ""
 
+msgid "ProductAnalytics|Dimension"
+msgstr ""
+
 msgid "ProductAnalytics|Dimensions"
 msgstr ""
 
@@ -40781,6 +40708,9 @@ msgid "Project settings were successfully updated."
 msgstr ""
 
 msgid "Project slug"
+msgstr ""
+
+msgid "Project that can be accessed"
 msgstr ""
 
 msgid "Project uploads"
@@ -42205,15 +42135,6 @@ msgid "Promotes item to %{type}."
 msgstr ""
 
 msgid "Promotion is not supported."
-msgstr ""
-
-msgid "PromotionRequests|An error occured while loading the role promotion requests. Please refresh the page to try again."
-msgstr ""
-
-msgid "PromotionRequests|Highest role requested"
-msgstr ""
-
-msgid "PromotionRequests|No promotion requests found"
 msgstr ""
 
 msgid "Promotions"
@@ -43736,9 +43657,6 @@ msgstr ""
 msgid "Remove user from project"
 msgstr ""
 
-msgid "Remove variable"
-msgstr ""
-
 msgid "Remove weight"
 msgstr ""
 
@@ -44802,9 +44720,6 @@ msgid "Run again"
 msgstr ""
 
 msgid "Run all manual"
-msgstr ""
-
-msgid "Run container scanning job whenever a container image with the latest tag is pushed."
 msgstr ""
 
 msgid "Run housekeeping"
@@ -47238,6 +47153,9 @@ msgstr ""
 msgid "SecurityConfiguration|Vulnerability details and statistics in the merge request"
 msgstr ""
 
+msgid "SecurityOrchestraation|(Formerly Scan result policy)"
+msgstr ""
+
 msgid "SecurityOrchestration| and "
 msgstr ""
 
@@ -47860,6 +47778,12 @@ msgstr ""
 msgid "SecurityOrchestration|Summary of syntax changes:"
 msgstr ""
 
+msgid "SecurityOrchestration|The %{oldNameStart}Scan result policy%{oldNameEnd} is now called the %{newNameStart}Merge request approval policy%{newNameEnd} to better align with its purpose. For more details, see %{linkStart}the release notes%{linkEnd}."
+msgstr ""
+
+msgid "SecurityOrchestration|The Scan result policy is now called the Merge request approval policy to better align with its purpose. For more details, see %{linkStart}the release notes%{linkEnd}."
+msgstr ""
+
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
 msgstr ""
 
@@ -47927,6 +47851,9 @@ msgid "SecurityOrchestration|Update scan policies"
 msgstr ""
 
 msgid "SecurityOrchestration|Update via merge request"
+msgstr ""
+
+msgid "SecurityOrchestration|Updated policy name"
 msgstr ""
 
 msgid "SecurityOrchestration|Use a merge request approval policy to create rules that check for security vulnerabilities and license compliance before merging a merge request."
@@ -48844,9 +48771,6 @@ msgid "Self-Hosted Model was updated"
 msgstr ""
 
 msgid "Self-Hosted Models"
-msgstr ""
-
-msgid "Self-Hosted models"
 msgstr ""
 
 msgid "Self-hosted models dropdown"
@@ -51511,9 +51435,6 @@ msgstr ""
 msgid "Success"
 msgstr ""
 
-msgid "Successfully accepted GitLab Testing Terms"
-msgstr ""
-
 msgid "Successfully activated"
 msgstr ""
 
@@ -52195,6 +52116,9 @@ msgid "Target branch: %{target_branch}"
 msgstr ""
 
 msgid "Target branches"
+msgstr ""
+
+msgid "Target project"
 msgstr ""
 
 msgid "Target project cannot be equal to source project"
@@ -56576,6 +56500,9 @@ msgstr ""
 msgid "UsageQuotas|Namespace transfer data used"
 msgstr ""
 
+msgid "UsageQuota|%{linkStart}Instance runners%{linkEnd} are disabled, so there are no limits set on pipeline usage"
+msgstr ""
+
 msgid "UsageQuota|%{linkTitle} help link"
 msgstr ""
 
@@ -56633,7 +56560,7 @@ msgstr ""
 msgid "UsageQuota|Git repository."
 msgstr ""
 
-msgid "UsageQuota|GitLab Duo"
+msgid "UsageQuota|GitLab Duo Pro"
 msgstr ""
 
 msgid "UsageQuota|Gitlab-integrated Docker Container Registry for storing Docker Images."
@@ -56685,9 +56612,6 @@ msgid "UsageQuota|Namespace total storage represents the sum of storage consumed
 msgstr ""
 
 msgid "UsageQuota|No compute usage data available."
-msgstr ""
-
-msgid "UsageQuota|No compute usage data because %{linkStart}Instance runners%{linkEnd} are disabled, or there are no projects in this group."
 msgstr ""
 
 msgid "UsageQuota|No projects to display."
@@ -59487,9 +59411,6 @@ msgstr ""
 msgid "Wiki|Edit template"
 msgstr ""
 
-msgid "Wiki|Home"
-msgstr ""
-
 msgid "Wiki|Last edited by %{author} %{timeago}"
 msgstr ""
 
@@ -60102,7 +60023,7 @@ msgstr ""
 msgid "Workspaces|Allow this agent for all group members?"
 msgstr ""
 
-msgid "Workspaces|Allowed agents"
+msgid "Workspaces|Allowed Agents"
 msgstr ""
 
 msgid "Workspaces|Block agent"
@@ -60222,12 +60143,6 @@ msgstr ""
 msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
 msgstr ""
 
-msgid "Workspaces|This agent is already allowed."
-msgstr ""
-
-msgid "Workspaces|This agent is already blocked."
-msgstr ""
-
 msgid "Workspaces|This group has no agents. Start by creating an agent."
 msgstr ""
 
@@ -60235,9 +60150,6 @@ msgid "Workspaces|This group has no available agents. Select the %{strongStart}A
 msgstr ""
 
 msgid "Workspaces|To create a workspace, add a devfile to this project. A devfile is a configuration file for your workspace."
-msgstr ""
-
-msgid "Workspaces|Unable to complete this action"
 msgstr ""
 
 msgid "Workspaces|Unable to load current workspaces. Please try again or contact an administrator."
@@ -61114,9 +61026,6 @@ msgstr ""
 msgid "Your %{plan_name} subscription will expire on %{expires_on}"
 msgstr ""
 
-msgid "Your %{plan_name} subscription with a temporary extension will expire on %{expires_on}"
-msgstr ""
-
 msgid "Your %{plan} plan will be applied to your group."
 msgstr ""
 
@@ -61247,6 +61156,9 @@ msgid "Your access request to the %{source_type} has been withdrawn."
 msgstr ""
 
 msgid "Your account has been blocked. Contact %{support} for assistance."
+msgstr ""
+
+msgid "Your account has been blocked. Contact your GitLab administrator for assistance."
 msgstr ""
 
 msgid "Your account has been deactivated"
@@ -61456,9 +61368,6 @@ msgid "Your subscription has %{remaining_seat_count} out of %{total_seat_count} 
 msgid_plural "Your subscription has %{remaining_seat_count} out of %{total_seat_count} seats remaining."
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Your subscription with temporary extension expired!"
-msgstr ""
 
 msgid "Your top-level group %{namespace_name} has reached the %{free_limit} user limit"
 msgstr ""

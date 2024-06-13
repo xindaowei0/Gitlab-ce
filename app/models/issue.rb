@@ -560,7 +560,7 @@ class Issue < ApplicationRecord
   end
 
   def can_be_worked_on?
-    !self.closed? && !self.project.forked?
+    !self.closed?
   end
 
   # Returns `true` if the current issue can be viewed by either a logged in User
@@ -624,10 +624,7 @@ class Issue < ApplicationRecord
   end
 
   def banzai_render_context(field)
-    additional_attributes = { label_url_method: :project_issues_url }
-    additional_attributes[:group] = namespace if namespace.is_a?(Group)
-
-    super.merge(additional_attributes)
+    super.merge(label_url_method: :project_issues_url)
   end
 
   def design_collection

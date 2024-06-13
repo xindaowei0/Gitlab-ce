@@ -122,6 +122,10 @@
   color: $brand-info;
 }
 
+.bg-gray-light {
+  background-color: $gray-light;
+}
+
 .bg-white {
   background-color: $white;
 }
@@ -366,7 +370,7 @@ li.note {
     clip: auto;
     text-decoration: none;
     color: $gl-text-color;
-    background: $gray-10;
+    background: $gray-light;
     z-index: 1;
   }
 }

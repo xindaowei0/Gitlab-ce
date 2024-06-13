@@ -6,9 +6,14 @@ product_group: ide
 value_type: number
 status: active
 time_frame: all
-data_source: internal_events
+data_source: redis
+instrumentation_class: RedisMetric
+options:
+  prefix: web_ide
+  event: commits_count
+  include_usage_prefix: false
 events:
-  - name: create_commit_from_web_ide
+  - name: web_ide_commit_created
 distribution:
 - ce
 - ee
