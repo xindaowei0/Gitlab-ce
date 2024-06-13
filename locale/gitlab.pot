@@ -1617,6 +1617,9 @@ msgstr ""
 msgid "+ %{numberOfHiddenAssignees} more"
 msgstr ""
 
+msgid "+ %{n} more deployments"
+msgstr ""
+
 msgid "+%d more"
 msgid_plural "+%d more"
 msgstr[0] ""
@@ -31112,6 +31115,9 @@ msgstr ""
 msgid "List your Gitea repositories"
 msgstr ""
 
+msgid "Load More"
+msgstr ""
+
 msgid "Load more"
 msgstr ""
 
@@ -37250,9 +37256,6 @@ msgstr ""
 msgid "PackageRegistry|License information located at %{link}"
 msgstr ""
 
-msgid "PackageRegistry|Machine learning model"
-msgstr ""
-
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr ""
 
@@ -37269,9 +37272,6 @@ msgid "PackageRegistry|Maven XML"
 msgstr ""
 
 msgid "PackageRegistry|Minimum access level for push"
-msgstr ""
-
-msgid "PackageRegistry|MlModel"
 msgstr ""
 
 msgid "PackageRegistry|Name pattern"
@@ -37592,6 +37592,18 @@ msgid "Pages Domain"
 msgstr ""
 
 msgid "PagesDomain|Certificate Key is too long. (Max %d bytes)"
+msgstr ""
+
+msgid "Pages|Deployments"
+msgstr ""
+
+msgid "Pages|Environment deployments"
+msgstr ""
+
+msgid "Pages|No deployments yet"
+msgstr ""
+
+msgid "Pages|Some Pages Deployments could not be loaded. Try reloading the Page."
 msgstr ""
 
 msgid "Pagination|First"
@@ -60464,10 +60476,10 @@ msgstr ""
 msgid "You are on a read-only GitLab instance."
 msgstr ""
 
-msgid "You are receiving this email because you are an Owner of the Group."
+msgid "You are receiving this email because you are a Maintainer of the Project."
 msgstr ""
 
-msgid "You are receiving this email because you are either an Owner or Maintainer of the project."
+msgid "You are receiving this email because you are an Owner of the Group."
 msgstr ""
 
 msgid "You are receiving this message because you are a GitLab administrator for %{url}."

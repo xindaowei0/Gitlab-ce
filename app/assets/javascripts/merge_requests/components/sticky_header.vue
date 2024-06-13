@@ -184,7 +184,7 @@ export default {
                   :text="getNoteableData.source_branch"
                   size="small"
                   category="tertiary"
-                  class="gl-mx-1 js-source-branch-copy"
+                  class="gl-mx-1"
                 />
               </template>
               <template #source>
