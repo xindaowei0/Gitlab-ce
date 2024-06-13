@@ -2,17 +2,15 @@ import dateFormat, { masks } from '~/lib/dateformat';
 import {
   nDaysBefore,
   getStartOfDay,
-  dayAfter,
-  getDateInPast,
   getCurrentUtcDate,
   nWeeksBefore,
   nYearsBefore,
+  getDateInPast,
 } from '~/lib/utils/datetime_utility';
 import { s__, __, sprintf, n__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
 export const DATE_RANGE_LIMIT = 180;
-export const DEFAULT_DATE_RANGE = 29; // 30 including current date
 export const PROJECTS_PER_PAGE = 50;
 
 const { isoDate } = masks;
@@ -24,14 +22,13 @@ export const dateFormats = {
 };
 
 const TODAY = getCurrentUtcDate();
-const TOMORROW = dayAfter(TODAY, { utc: true });
-export const LAST_30_DAYS = getDateInPast(TOMORROW, 30, { utc: true });
+export const LAST_30_DAYS = getDateInPast(TODAY, 29);
 
 const startOfToday = getStartOfDay(new Date(), { utc: true });
 const lastXDays = __('Last %{days} days');
-const lastWeek = nWeeksBefore(TOMORROW, 1, { utc: true });
-const last90Days = getDateInPast(TOMORROW, 90, { utc: true });
-const last180Days = getDateInPast(TOMORROW, DATE_RANGE_LIMIT, { utc: true });
+const lastWeek = nWeeksBefore(TODAY, 1, { utc: true });
+const last90Days = getDateInPast(TODAY, 89);
+const last180Days = getDateInPast(TODAY, DATE_RANGE_LIMIT - 1);
 const mrThroughputStartDate = nDaysBefore(startOfToday, DATE_RANGE_LIMIT, { utc: true });
 const formatDateParam = (d) => dateFormat(d, dateFormats.isoDate, true);
 
