@@ -99,7 +99,7 @@ RSpec.describe Spam::SpamActionService, feature_category: :instance_resiliency d
     end
 
     it do
-      expect(::Abuse::SpamAbuseEventsWorker).to receive(:perform_async).with(params)
+      expect(::AntiAbuse::SpamAbuseEventsWorker).to receive(:perform_async).with(params)
 
       subject
     end
@@ -183,7 +183,7 @@ RSpec.describe Spam::SpamActionService, feature_category: :instance_resiliency d
         end
 
         it 'does not call SpamAbuseEventsWorker' do
-          expect(::Abuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
+          expect(::AntiAbuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
 
           subject
         end
@@ -318,7 +318,7 @@ RSpec.describe Spam::SpamActionService, feature_category: :instance_resiliency d
           it_behaves_like 'creates a spam log', target_type
 
           it 'does not call SpamAbuseEventsWorker' do
-            expect(::Abuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
+            expect(::AntiAbuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
 
             subject
           end
@@ -348,7 +348,7 @@ RSpec.describe Spam::SpamActionService, feature_category: :instance_resiliency d
           end
 
           it 'does not call SpamAbuseEventsWorker' do
-            expect(::Abuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
+            expect(::AntiAbuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
 
             subject
           end
@@ -370,7 +370,7 @@ RSpec.describe Spam::SpamActionService, feature_category: :instance_resiliency d
           end
 
           it 'does not call SpamAbuseEventsWorker' do
-            expect(::Abuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
+            expect(::AntiAbuse::SpamAbuseEventsWorker).not_to receive(:perform_async)
 
             subject
           end

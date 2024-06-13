@@ -18,7 +18,7 @@ as a first step but we didn't have a well defined strategy for doing it consiste
 The majority of the code was not properly namespaced and organized:
 
 - Ruby namespaces used didn't always represent the SSoT. We had overlapping concepts spread across multiple
-  namespaces. For example: `Abuse::` and `Spam::` or `Security::Orchestration::` and `Security::SecurityOrchestration`.
+  namespaces. For example: `AntiAbuse::` and `Spam::` or `Security::Orchestration::` and `Security::SecurityOrchestration`.
 - Domain code related to the same bounded context was scattered across multiple directories.
 - Domain code was present in `lib/` directory under namespaces that differed from the same domain under `app/`.
 - Some namespaces were very shallow, containing a few classes while other namespaces were very deep and large.
