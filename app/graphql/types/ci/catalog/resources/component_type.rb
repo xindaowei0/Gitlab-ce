@@ -9,16 +9,20 @@ module Types
           graphql_name 'CiCatalogResourceComponent'
 
           field :id, ::Types::GlobalIDType[::Ci::Catalog::Resources::Component], null: false,
-            description: 'ID of the component.'
+            description: 'ID of the component.',
+            alpha: { milestone: '16.7' }
 
           field :name, GraphQL::Types::String, null: true,
-            description: 'Name of the component.'
+            description: 'Name of the component.',
+            alpha: { milestone: '16.7' }
 
           field :include_path, GraphQL::Types::String, null: true,
-            description: 'Path used to include the component.'
+            description: 'Path used to include the component.',
+            alpha: { milestone: '16.7' }
 
           field :inputs, [Types::Ci::Catalog::Resources::Components::InputType], null: true,
-            description: 'Inputs for the component.'
+            description: 'Inputs for the component.',
+            alpha: { milestone: '16.7' }
 
           def inputs
             spec_inputs = object.spec.fetch('inputs', {})

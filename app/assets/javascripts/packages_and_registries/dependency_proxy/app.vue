@@ -194,7 +194,7 @@ export default {
         readonly
         :value="dependencyProxyImagePrefix"
         select-on-click
-        class="gl-max-w-limited"
+        class="gl-layout-w-limited"
         data-testid="proxy-url"
       >
         <template #append>

@@ -7,9 +7,6 @@ Gemfile/MissingFeatureCategory:
 Rails/Output:
   Enabled: false
 
-Rails/Pluck:
-  Enabled: false
-
 Rails/Exit:
   Enabled: false
 

@@ -1,7 +1,7 @@
 ---
 status: proposed
 creation-date: "2023-10-10"
-authors: [ "@patrickbajao", "@igor.drozdov", "@jerasmus", "@iamphill", "@slashmanov", "@psjakubowska", "@thomasrandolph" ]
+authors: [ "@thomasrandolph", "@patrickbajao", "@igor.drozdov", "@jerasmus", "@iamphill", "@slashmanov", "@psjakubowska" ]
 coach: [ "@ntepluhina" ]
 approvers: [ ]
 owning-stage: "~devops::create"
@@ -21,19 +21,6 @@ to improve all areas of diff rendering, from the backend creation of diffs to th
 the diffs.
 
 All the diffs features related to this document are [listed on a dedicated page](features.md).
-
-## Work breakdown
-
-[Rapid Diffs work](https://gitlab.com/groups/gitlab-org/-/epics/13236) is split into 3 stages and can be tracked in the following epics:
-
-1. [Stage 0 — foundation](https://gitlab.com/groups/gitlab-org/-/epics/13764):
-    - Have foundational components in place.
-    - Stream diffs on MR, commit and compare revisions pages.
-1. [Stage 1 — baseline features](https://gitlab.com/groups/gitlab-org/-/epics/13765):
-    - Most of the features are working (dicussions, navigation, review, etc.)
-1. [Stage 2 — production ready](https://gitlab.com/groups/gitlab-org/-/epics/13767):
-    - Feature specs pass against Rapid Diffs
-    - Full accessibility compliance
 
 ## Motivation
 
@@ -246,7 +233,7 @@ flowchart LR
 
 ```
 
-<sup>\*</sup>: Front end obscures many unexplored phases. It is likely that the front end will need caches, databases, API abstractions (over sub-modules like network connectivity, etc.), and more. While these have not been expanded on, "Front end" stands in for all of that complexity here.
+<sup>*</sup>: Front end obscures many unexplored phases. It is likely that the front end will need caches, databases, API abstractions (over sub-modules like network connectivity, etc.), and more. While these have not been expanded on, "Front end" stands in for all of that complexity here.
 
 ###### Gitaly
 
