@@ -648,7 +648,6 @@ project:
 - project_repository
 - users
 - maintainers
-- owners_and_maintainers
 - requesters
 - namespace_members
 - namespace_requesters
@@ -802,8 +801,8 @@ project:
 - export_jobs
 - daily_build_group_report_results
 - jira_imports
-- compliance_framework_settings
-- compliance_management_frameworks
+- compliance_framework_setting
+- compliance_management_framework
 - metrics_users_starred_dashboards
 - alert_management_alerts
 - repository_storage_moves

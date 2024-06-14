@@ -707,9 +707,6 @@ Settings.cron_jobs['namespaces_process_outdated_namespace_descendants_cron_worke
 Settings.cron_jobs['performance_bar_stats'] ||= {}
 Settings.cron_jobs['performance_bar_stats']['cron'] ||= '*/2 * * * *'
 Settings.cron_jobs['performance_bar_stats']['job_class'] = 'GitlabPerformanceBarStatsWorker'
-Settings.cron_jobs['ci_catalog_resources_aggregate_last30_day_usage_worker'] ||= {}
-Settings.cron_jobs['ci_catalog_resources_aggregate_last30_day_usage_worker']['cron'] ||= '*/4 * * * *'
-Settings.cron_jobs['ci_catalog_resources_aggregate_last30_day_usage_worker']['job_class'] = 'Ci::Catalog::Resources::AggregateLast30DayUsageWorker'
 
 Gitlab.ee do
   Settings.cron_jobs['analytics_devops_adoption_create_all_snapshots_worker'] ||= {}
@@ -969,22 +966,6 @@ ObjectStoreSettings.new(Settings).parse!
 #
 Settings['workhorse'] ||= {}
 Settings.workhorse['secret_file'] ||= Rails.root.join('.gitlab_workhorse_secret')
-
-#
-# Topology Service
-#
-Settings['topology_service'] ||= {}
-Settings.topology_service['enabled'] ||= false
-Settings.topology_service['address'] ||= 'topology-service.gitlab.example.com:443'
-Settings.topology_service['ca_file'] ||= '/home/git/gitlab/config/topology-service-ca.pem'
-Settings.topology_service['certificate_file'] ||= '/home/git/gitlab/config/topology-service-cert.pem'
-Settings.topology_service['private_key_file'] ||= '/home/git/gitlab/config/topology-service-key.pem'
-
-#
-# Cells
-#
-Settings['cell'] ||= {}
-Settings.cell['name'] ||= 'cell-1'
 
 #
 # GitLab KAS

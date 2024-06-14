@@ -382,13 +382,11 @@ export default {
           :class="{ 'gl-hidden': isCustomSidebar }"
         >
           <template v-if="!isTemplate" #description>
-            <div class="gl-mt-3">
-              <gl-icon name="bulb" />
-              {{ titleHelpText }}
-              <gl-link :href="helpPath" target="_blank">
-                {{ $options.i18n.title.helpText.learnMore }}
-              </gl-link>
-            </div>
+            <gl-icon name="bulb" />
+            {{ titleHelpText }}
+            <gl-link :href="helpPath" target="_blank">
+              {{ $options.i18n.title.helpText.learnMore }}
+            </gl-link>
           </template>
           <gl-form-input
             id="wiki_title"
@@ -451,26 +449,24 @@ export default {
             @keydown.meta.enter="submitFormWithShortcut"
           />
           <template #description>
-            <div class="gl-mt-3">
-              <gl-sprintf
-                v-if="displayWikiSpecificMarkdownHelp && !isTemplate"
-                :message="$options.i18n.linksHelpText"
+            <gl-sprintf
+              v-if="displayWikiSpecificMarkdownHelp && !isTemplate"
+              :message="$options.i18n.linksHelpText"
+            >
+              <template #linkExample>
+                <code>{{ linkExample }}</code>
+              </template>
+              <template
+                #link="// eslint-disable-next-line vue/no-template-shadow
+                { content }"
+                ><gl-link
+                  :href="wikiSpecificMarkdownHelpPath"
+                  target="_blank"
+                  data-testid="wiki-markdown-help-link"
+                  >{{ content }}</gl-link
+                ></template
               >
-                <template #linkExample>
-                  <code>{{ linkExample }}</code>
-                </template>
-                <template
-                  #link="// eslint-disable-next-line vue/no-template-shadow
-                  { content }"
-                  ><gl-link
-                    :href="wikiSpecificMarkdownHelpPath"
-                    target="_blank"
-                    data-testid="wiki-markdown-help-link"
-                    >{{ content }}</gl-link
-                  ></template
-                >
-              </gl-sprintf>
-            </div>
+            </gl-sprintf>
           </template>
         </gl-form-group>
       </div>

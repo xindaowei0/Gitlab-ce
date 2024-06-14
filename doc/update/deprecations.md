@@ -747,25 +747,6 @@ This is one small step towards moving away from CI/CD templates in preference of
 </div>
 </div>
 
-<div class="milestone-wrapper" data-milestone="17.4">
-
-## GitLab 17.4
-
-<div class="deprecation " data-milestone="17.4">
-
-### Removed Needs tab from the pipeline view
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">17.1</span>
-- Removal in GitLab <span class="milestone">17.4</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/336560).
-</div>
-
-We are removing the Needs tab from the pipeline view, as it duplicates the information displayed in the regular pipeline view with the **Job dependencies** grouping option. We will continue improving the views in the main pipeline graph in the future.
-
-</div>
-</div>
-
 <div class="milestone-wrapper" data-milestone="17.3">
 
 ## GitLab 17.3
@@ -4451,34 +4432,16 @@ Administrators who need to add runners for multiple projects can register a runn
 - Removal in GitLab <span class="milestone">15.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
 </div>
 
-All functionality related to GitLab's Container Network Security and
-Container Host Security categories is deprecated in GitLab 14.8 and
-scheduled for removal in GitLab 15.0. Users who need a replacement for this
-functionality are encouraged to evaluate the following open source projects
-as potential solutions that can be installed and managed outside of GitLab:
-[AppArmor](https://gitlab.com/apparmor/apparmor),
-[Cilium](https://github.com/cilium/cilium),
-[Falco](https://github.com/falcosecurity/falco),
-[FluentD](https://github.com/fluent/fluentd),
-[Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/).
+All functionality related to GitLab's Container Network Security and Container Host Security categories is deprecated in GitLab 14.8 and scheduled for removal in GitLab 15.0. Users who need a replacement for this functionality are encouraged to evaluate the following open source projects as potential solutions that can be installed and managed outside of GitLab: [AppArmor](https://gitlab.com/apparmor/apparmor), [Cilium](https://github.com/cilium/cilium), [Falco](https://github.com/falcosecurity/falco), [FluentD](https://github.com/fluent/fluentd), [Pod Security Admission](https://kubernetes.io/docs/concepts/security/pod-security-admission/). To integrate these technologies into GitLab, add the desired Helm charts into your copy of the [Cluster Management Project Template](https://docs.gitlab.com/ee/user/clusters/management_project_template.html). Deploy these Helm charts in production by calling commands through GitLab [CI/CD](https://docs.gitlab.com/ee/user/clusters/agent/ci_cd_workflow.html).
 
-To integrate these technologies into GitLab, add the desired Helm charts
-into your copy of the
-[Cluster Management Project Template](https://docs.gitlab.com/ee/user/clusters/management_project_template.html).
-Deploy these Helm charts in production by calling commands through GitLab
-[CI/CD](https://docs.gitlab.com/ee/user/clusters/agent/ci_cd_workflow.html).
-
-As part of this change, the following specific capabilities within GitLab
-are now deprecated, and are scheduled for removal in GitLab 15.0:
+As part of this change, the following specific capabilities within GitLab are now deprecated, and are scheduled for removal in GitLab 15.0:
 
 - The **Security & Compliance > Threat Monitoring** page.
 - The `Network Policy` security policy type, as found on the **Security & Compliance > Policies** page.
 - The ability to manage integrations with the following technologies through GitLab: AppArmor, Cilium, Falco, FluentD, and Pod Security Policies.
 - All APIs related to the above functionality.
 
-For additional context, or to provide feedback regarding this change,
-please reference our open
-[deprecation issue](https://gitlab.com/groups/gitlab-org/-/epics/7476).
+For additional context, or to provide feedback regarding this change, please reference our open [deprecation issue](https://gitlab.com/groups/gitlab-org/-/epics/7476).
 
 </div>
 
