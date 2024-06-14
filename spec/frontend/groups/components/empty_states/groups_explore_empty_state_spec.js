@@ -20,12 +20,31 @@ afterEach(() => {
 });
 
 describe('GroupsExploreEmptyState', () => {
-  it('renders empty state', () => {
-    createComponent();
+  describe('when on gitlab.com', () => {
+    beforeEach(() => {
+      window.gon = {
+        dot_com: true,
+      };
+    });
 
-    expect(wrapper.findComponent(GlEmptyState).props()).toMatchObject({
-      title: 'No public or internal groups',
-      svgPath: defaultProvide.groupsEmptyStateIllustration,
+    it('renders empty state', () => {
+      createComponent();
+
+      expect(wrapper.findComponent(GlEmptyState).props()).toMatchObject({
+        title: 'No public groups',
+        svgPath: defaultProvide.groupsEmptyStateIllustration,
+      });
+    });
+  });
+
+  describe('when on self-managed', () => {
+    it('renders empty state', () => {
+      createComponent();
+
+      expect(wrapper.findComponent(GlEmptyState).props()).toMatchObject({
+        title: 'No public or internal groups',
+        svgPath: defaultProvide.groupsEmptyStateIllustration,
+      });
     });
   });
 });
