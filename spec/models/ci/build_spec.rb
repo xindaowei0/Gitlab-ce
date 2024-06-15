@@ -479,32 +479,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
-  describe 'scopes for preloading' do
-    let_it_be(:runner) { create(:ci_runner) }
-    let_it_be(:user) { create(:user).tap { |user| create(:user_detail, user: user) } }
-
-    before_all do
-      build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: pipeline)
-      build.runner = runner
-      build.user = user
-      build.save!
-    end
-
-    describe '.eager_load_for_api' do
-      subject(:eager_load_for_api) { described_class.eager_load_for_api }
-
-      it { expect(eager_load_for_api.last.association(:user)).to be_loaded }
-      it { expect(eager_load_for_api.last.user.association(:user_detail)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:metadata)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:job_artifacts_archive)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:job_artifacts)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:runner)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:tags)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:pipeline)).to be_loaded }
-      it { expect(eager_load_for_api.last.pipeline.association(:project)).to be_loaded }
-    end
-  end
-
   describe '#stick_build_if_status_changed' do
     it 'sticks the build if the status changed' do
       job = create(:ci_build, :pending, pipeline: pipeline)
@@ -882,31 +856,31 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'when there is a runner' do
+      let(:runner) { create(:ci_runner, :project, projects: [build.project]) }
+
       before do
-        create(:ci_runner, *runner_traits, :project, projects: [build.project])
+        runner.update!(contacted_at: 1.second.ago)
       end
 
-      context 'that is online' do
-        let(:runner_traits) { [:online] }
-
-        it { is_expected.to be_truthy }
-      end
+      it { is_expected.to be_truthy }
 
       context 'that is inactive' do
-        let(:runner_traits) { [:online, :inactive] }
+        before do
+          runner.update!(active: false)
+        end
 
         it { is_expected.to be_falsey }
       end
 
-      context 'that is offline' do
-        let(:runner_traits) { [:offline] }
+      context 'that is not online' do
+        before do
+          runner.update!(contacted_at: nil)
+        end
 
         it { is_expected.to be_falsey }
       end
 
       context 'that cannot handle build' do
-        let(:runner_traits) { [:online] }
-
         before do
           expect_any_instance_of(Gitlab::Ci::Matching::RunnerMatcher).to receive(:matches?).with(build.build_matcher).and_return(false)
         end
@@ -2298,13 +2272,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       '1-foo'              | '1-foo'
       'fix/1-foo'          | 'fix-1-foo'
       'fix-1-foo'          | 'fix-1-foo'
-      ('a' * 63)             | ('a' * 63)
-      ('a' * 64)             | ('a' * 63)
-      'FOO' | 'foo'
-      ('-' + ('a' * 61) + '-') | ('a' * 61)
-      ('-' + ('a' * 62) + '-') | ('a' * 62)
-      ('-' + ('a' * 63) + '-') | ('a' * 62)
-      (('a' * 62) + ' ')       | ('a' * 62)
+      'a' * 63             | 'a' * 63
+      'a' * 64             | 'a' * 63
+      'FOO'                | 'foo'
+      '-' + 'a' * 61 + '-' | 'a' * 61
+      '-' + 'a' * 62 + '-' | 'a' * 62
+      '-' + 'a' * 63 + '-' | 'a' * 62
+      'a' * 62 + ' '       | 'a' * 62
     end
 
     with_them do

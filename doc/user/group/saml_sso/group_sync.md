@@ -55,16 +55,10 @@ To link the SAML groups:
 
 ![SAML Group Links](img/saml_group_links_v13_9.png)
 
-### How role conflicts are resolved
-
-#### Members of multiple mapped SAML groups
-
 If a user is a member of multiple SAML groups mapped to the same GitLab group,
 the user gets the highest role from the groups. For example, if one group
 is linked as Guest and another Maintainer, a user in both groups gets the Maintainer
 role.
-
-#### Parent group role is higher than child group
 
 Users granted:
 
@@ -148,7 +142,7 @@ group overage claim attribute in the SAML response. Then group memberships must 
 The [Graph API endpoint](https://learn.microsoft.com/en-us/graph/api/user-list-transitivememberof?view=graph-rest-1.0&tabs=http#http-request) supports only a
 [user object ID](https://learn.microsoft.com/en-us/partner-center/find-ids-and-domain-names#find-the-user-object-id) or
 [userPrincipalName](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/plan-connect-userprincipalname#what-is-userprincipalname)
-as the [configured](../../../user/group/saml_sso/index.md#azure) Unique User Identifier (Name identifier) attribute.
+as the [configured](../../../user/group/saml_sso/index.md#azure) Unique User Identifier (Name identifier) attribute. 
 
 When the integration processes Group Sync, only Group Links configured with
 group unique identifiers (like `12345678-9abc-def0-1234-56789abcde`) are supported.
@@ -255,11 +249,7 @@ For example, in the following diagram:
   not yet signed in.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-accTitle: Automatic member removal
-accDescr: How group membership of users is determined before sign in if group sync is set up.
-
    subgraph SAML users
       SAMLUserA[Sidney Jones]
       SAMLUserB[Zhang Wei]
@@ -284,11 +274,7 @@ accDescr: How group membership of users is determined before sign in if group sy
 ```
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-accTitle: Automatic member removal
-accDescr: User membership for Sidney when she has not signed into group C, and group B has not configured group links.
-
     subgraph GitLab users
       GitLabUserA[Sidney Jones]
       GitLabUserB[Zhang Wei]
@@ -297,9 +283,9 @@ accDescr: User membership for Sidney when she has not signed into group C, and g
     end
 
    subgraph GitLab groups
-      GitLabGroupA["Group A<br> (SAML configured)"] --> GitLabGroupB["Group B<br> (SAML Group Link not configured)"]
-      GitLabGroupA --> GitLabGroupC["Group C<br> (SAML Group Link configured)"]
-      GitLabGroupA --> GitLabGroupD["Group D<br> (SAML Group Link configured)"]
+      GitLabGroupA["Group A (SAML configured)"] --> GitLabGroupB["Group B (SAML Group Link not configured)"]
+      GitLabGroupA --> GitLabGroupC["Group C (SAML Group Link configured)"]
+      GitLabGroupA --> GitLabGroupD["Group D (SAML Group Link configured)"]
    end
 
    GitLabGroupB --> |Member|GitLabUserA
@@ -312,11 +298,7 @@ accDescr: User membership for Sidney when she has not signed into group C, and g
 ```
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TB
-accTitle: Automatic member removal
-accDescr: How membership of Alex Garcia works once she has signed into a group that has group links enabled.
-
    subgraph GitLab users
       GitLabUserA[Sidney Jones]
       GitLabUserB[Zhang Wei]
@@ -326,9 +308,9 @@ accDescr: How membership of Alex Garcia works once she has signed into a group t
 
    subgraph GitLab groups after Alex Garcia signs in
       GitLabGroupA[Group A]
-      GitLabGroupA["Group A<br> (SAML configured)"] --> GitLabGroupB["Group B<br> (SAML Group Link not configured)"]
-      GitLabGroupA --> GitLabGroupC["Group C<br> (SAML Group Link configured)"]
-      GitLabGroupA --> GitLabGroupD["Group D<br> (SAML Group Link configured)"]
+      GitLabGroupA["Group A (SAML configured)"] --> GitLabGroupB["Group B (SAML Group Link not configured)"]
+      GitLabGroupA --> GitLabGroupC["Group C (SAML Group Link configured)"]
+      GitLabGroupA --> GitLabGroupD["Group D (SAML Group Link configured)"]
    end
 
    GitLabGroupB --> |Member|GitLabUserA

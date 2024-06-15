@@ -12,7 +12,7 @@ Documentation at GitLab follows a workflow.
 
 Ensure your documentation includes:
 
-- [Product availability details](styleguide/availability_details.md).
+- [Product badges](styleguide/index.md#product-tier-badges).
 - The GitLab [version](versions.md) that introduced the feature.
 - Accurate [links](styleguide/index.md#links).
 - Accurate [user permissions](../../user/permissions.md).
@@ -79,9 +79,7 @@ and merged by the Solutions Architect team.
 
 ## AI-generated content
 
-Community members can make AI-generated contributions to GitLab documentation, provided they follow the guidelines in our [DCO or our CLA terms](https://about.gitlab.com/community/contribute/dco-cla/).
-
-GitLab team members must follow the guidelines documented in the [internal handbook](https://internal.gitlab.com/handbook/product/ai-strategy/ai-integration-effort/legal_restrictions/).
+You can make AI-generated contributions to GitLab documentation, provided you follow the guidelines in our [DCO or our CLA terms](https://about.gitlab.com/community/contribute/dco-cla/).
 
 ## Related topics
 

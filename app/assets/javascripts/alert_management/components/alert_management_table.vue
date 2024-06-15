@@ -340,7 +340,7 @@ export default {
         >
           <template #cell(severity)="{ item }">
             <div
-              class="gl-inline-flex gl-align-items-center justify-content-between"
+              class="d-inline-flex gl-align-items-center justify-content-between"
               data-testid="severityField"
             >
               <gl-icon

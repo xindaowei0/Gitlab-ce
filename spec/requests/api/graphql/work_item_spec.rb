@@ -1074,7 +1074,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     end
 
     describe 'development widget' do
-      context 'when fetching closing merge requests' do
+      context 'when fetching related feature flags' do
         let_it_be(:merge_request1) { create(:merge_request, source_project: project) }
         let_it_be(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feature2') }
         let_it_be(:private_project) { create(:project, :repository, :private) }
@@ -1085,10 +1085,9 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             widgets {
               type
               ... on WorkItemWidgetDevelopment {
-                closingMergeRequests {
+                relatedMergeRequests {
                   nodes {
-                    id
-                    fromMrDescription
+                    closesWorkItem
                     mergeRequest { id }
                   }
                 }
@@ -1097,22 +1096,15 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           GRAPHQL
         end
 
-        let_it_be(:mr_closing_issue1) do
-          create(
-            :merge_requests_closing_issues,
-            merge_request: merge_request1,
-            issue: work_item,
-            from_mr_description: false
-          )
-        end
-
-        let_it_be(:mr_closing_issue2) do
-          create(
-            :merge_requests_closing_issues,
-            merge_request: merge_request2,
-            issue: work_item,
-            from_mr_description: true
-          )
+        before_all do
+          [merge_request1, merge_request2].each do |merge_request|
+            create(
+              :merge_requests_closing_issues,
+              merge_request: merge_request,
+              issue: work_item,
+              closes_work_item: false
+            )
+          end
         end
 
         before do
@@ -1128,18 +1120,16 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               'widgets' => array_including(
                 hash_including(
                   'type' => 'DEVELOPMENT',
-                  'closingMergeRequests' => {
+                  'relatedMergeRequests' => {
                     'nodes' => containing_exactly(
-                      hash_including(
-                        'id' => mr_closing_issue1.to_gid.to_s,
+                      {
                         'mergeRequest' => { 'id' => merge_request1.to_global_id.to_s },
-                        'fromMrDescription' => false
-                      ),
-                      hash_including(
-                        'id' => mr_closing_issue2.to_gid.to_s,
+                        'closesWorkItem' => false
+                      },
+                      {
                         'mergeRequest' => { 'id' => merge_request2.to_global_id.to_s },
-                        'fromMrDescription' => true
-                      )
+                        'closesWorkItem' => false
+                      }
                     )
                   }
                 )
@@ -1154,11 +1144,15 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             end
             expect(graphql_errors).to be_blank
 
-            create(
-              :merge_requests_closing_issues,
-              merge_request: create(:merge_request, source_project: project, target_branch: 'feature3'),
-              issue: work_item
-            )
+            merge_request3 = create(:merge_request, source_project: project, target_branch: 'feature3')
+            [merge_request1, merge_request2, merge_request3].each do |merge_request|
+              create(
+                :merge_requests_closing_issues,
+                merge_request: merge_request,
+                issue: work_item,
+                closes_work_item: true
+              )
+            end
 
             expect do
               post_graphql(query, current_user: current_user)
