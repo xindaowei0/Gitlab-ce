@@ -25,7 +25,7 @@ LinkWithAnAnchor.args = {
 export const LinkWithAnchorInPath = Template.bind({});
 LinkWithAnchorInPath.args = {
   ...Default.args,
-  href: 'user/usage_quotas#namespace-storage-limit',
+  href: 'user/usage_quotas',
 };
 
 export const CustomAttributes = Template.bind({});

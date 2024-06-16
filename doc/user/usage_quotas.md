@@ -16,9 +16,6 @@ When a project's repository and LFS exceed 10 GiB, the project is set to a read-
 You cannot push changes to a read-only project. To increase storage of the project's repository and LFS to more than 10 GiB,
 you must [purchase more storage](../subscriptions/gitlab_com/index.md#purchase-more-storage-and-transfer).
 
-GitLab plans to introduce storage limits for namespaces on GitLab SaaS. After these storage limits have been applied,
-storage usage will be calculated across the entire namespace and project storage limits will no longer apply.
-
 ## View storage
 
 DETAILS:
@@ -113,69 +110,6 @@ available decreases. All projects no longer have the read-only status because 40
 | Green      | 11 GiB        | 1 GiB           | 10 GiB   | Not read-only     |
 | Yellow     | 5 GiB         | 0 GiB           | 10 GiB   | Not read-only     |
 | **Totals** | **45 GiB**    | **10 GiB**      | -       | -                 |
-
-## Namespace storage limit
-
-GitLab plans to introduce the following storage limits per top-level group:
-
-| Subscription tier     | Storage limit |
-|-----------------------|---------------|
-| Free                  | 5 GiB          |
-| Premium               | 50 GiB         |
-| Ultimate | 250 GiB <sup>1</sup>        |
-
-<html>
-<small>
-  <ol>
-    <li>Applies to GitLab Trial, GitLab for Open Source, GitLab for Education, and GitLab for Startups.</li>
-  </ol>
-</small>
-</html>
-
-If you have a multi-year contract for GitLab Premium or Ultimate, storage limits will not apply until your first renewal after GitLab introduces the namespace storage limits.
-
-Any additional storage you purchase before the introduction of namespace storage limits, including additional storage purchased due to project storage limits, will apply to the top-level group.
-
-Namespaces have a 10 GiB project limit with
-a soft limit on namespace storage. After GitLab applies namespace storage limits,
-soft limits will become hard limits and your namespace will be [read-only](../user/read_only_namespaces.md).
-
-To prevent your namespace from becoming read-only:
-
-- Manage your storage usage.
-- [Purchase more storage](../subscriptions/gitlab_com/index.md#purchase-more-storage-and-transfer).
-- If you are eligible, apply for a [community program subscription](../subscriptions/community_programs.md):
-  - GitLab for Education
-  - GitLab for Open Source
-  - GitLab for Startups
-- If you have GitLab Free, [start a trial](https://about.gitlab.com/free-trial/) or upgrade to [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/), which has higher storage limits and more features.
-- Consider a self-managed subscription, which does not have storage limits.
-- [Talk to an expert](https://page.gitlab.com/usage_limits_help.html) for more information about your options.
-
-### Storage types in namespace storage usage
-
-Storage types that count toward the total namespace storage are:
-
-- Git repository
-- Git LFS
-- Job artifacts
-- Container registry
-- Package registry
-- Dependency proxy
-- Wiki
-- Snippets
-
-### Excess storage notifications
-
-Storage limits are included in GitLab subscription terms but do not apply. At least 60 days before GitLab introduces storage limits,
-GitLab will notify you of namespaces that exceed, or are close to exceeding, the storage limit.
-
-- In the command-line interface, a notification displays after each `git push`
-  action when your namespace has reached between 95% and 100% of your namespace storage quota.
-- In the GitLab UI, a notification displays when your namespace has reached between
-  75% and 100% of your namespace storage quota.
-- GitLab sends an email to members with the Owner role to notify them when namespace
-  storage usage is at 70%, 85%, 95%, and 100%.
 
 ## Manage storage usage
 

@@ -48,6 +48,5 @@ When you try to execute a restricted action in a read-only namespace, you might 
 
 ## Related topics
 
-- [Frequently Asked Questions - GitLab SaaS Free Tier](https://about.gitlab.com/pricing/faq-efficient-free-tier/)
 - [Free user limit](free_user_limit.md)
 - [Storage usage quotas](usage_quotas.md)
