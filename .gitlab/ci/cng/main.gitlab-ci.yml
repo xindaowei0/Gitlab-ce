@@ -56,5 +56,5 @@ include:
     RUBY_VERSION: "${FULL_RUBY_VERSION}"
   trigger:
     project: ${CI_PROJECT_NAMESPACE}/build/CNG-mirror
-    branch: $TRIGGER_BRANCH
+    branch: andrey-investigate-caching
     strategy: depend
