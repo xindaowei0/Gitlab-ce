@@ -258,37 +258,25 @@ export default {
     setIteration(iteration) {
       this.board.iterationCadenceId = iteration.iterationCadenceId;
 
-      this.board = {
-        ...this.board,
-        iteration: {
-          id: iteration.id,
-        },
-      };
+      this.$set(this.board, 'iteration', {
+        id: iteration.id,
+      });
     },
     setBoardLabels(labels) {
       this.board.labels = labels;
     },
     setAssignee(assigneeId) {
-      this.board = {
-        ...this.board,
-        assignee: {
-          id: assigneeId,
-        },
-      };
+      this.$set(this.board, 'assignee', {
+        id: assigneeId,
+      });
     },
     setMilestone(milestoneId) {
-      this.board = {
-        ...this.board,
-        milestone: {
-          id: milestoneId,
-        },
-      };
+      this.$set(this.board, 'milestone', {
+        id: milestoneId,
+      });
     },
     setWeight(weight) {
-      this.board = {
-        ...this.board,
-        weight,
-      };
+      this.$set(this.board, 'weight', weight);
     },
   },
   formType,

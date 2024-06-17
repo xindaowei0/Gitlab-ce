@@ -2190,22 +2190,7 @@ msgstr ""
 msgid "AI|How was the AI content?"
 msgstr ""
 
-msgid "AI|I am sorry, I cannot access the information you are asking about. A group or project owner has turned off Duo features in this group or project."
-msgstr ""
-
-msgid "AI|I'm sorry, I can't generate a response. Please try again."
-msgstr ""
-
-msgid "AI|I'm sorry, I can't generate a response. The items you're asking about either don't exist, or you don't have access to them."
-msgstr ""
-
-msgid "AI|I'm sorry, I can't generate a response. You do not have access to GitLab Duo Chat."
-msgstr ""
-
-msgid "AI|I'm sorry, I couldn't find any documentation to answer your question."
-msgstr ""
-
-msgid "AI|I'm sorry, I couldn't respond in time. Please try a more specific request or enter /clear to start a new chat."
+msgid "AI|I'm sorry, I can't find the answer, but it's my fault, not yours. Please try something different."
 msgstr ""
 
 msgid "AI|Populate issue description"
@@ -3099,9 +3084,6 @@ msgstr ""
 msgid "Add approvers"
 msgstr ""
 
-msgid "Add branch or merge request"
-msgstr ""
-
 msgid "Add branch target"
 msgstr ""
 
@@ -3346,9 +3328,6 @@ msgid "Added %{epic_ref} as a child epic."
 msgstr ""
 
 msgid "Added %{label_references} %{label_text}."
-msgstr ""
-
-msgid "Added %{timeAgo} by"
 msgstr ""
 
 msgid "Added a to do."
@@ -9939,9 +9918,6 @@ msgstr ""
 msgid "Buy more seats %{url}"
 msgstr ""
 
-msgid "Buy now"
-msgstr ""
-
 msgid "By default, all projects and groups use the global notifications setting."
 msgstr ""
 
@@ -12955,9 +12931,6 @@ msgstr ""
 msgid "CommandPalette|Project files"
 msgstr ""
 
-msgid "CommandPalette|Settings"
-msgstr ""
-
 msgid "CommandPalette|Type %{commandHandle} for command, %{userHandle} for user, %{projectHandle} for project, %{pathHandle} for project file, or perform generic search..."
 msgstr ""
 
@@ -13637,9 +13610,6 @@ msgstr ""
 msgid "ComplianceStandardsAdherence|A rule is configured to require two approvals."
 msgstr ""
 
-msgid "ComplianceStandardsAdherence|All attached frameworks"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence|At least one non-author approval"
 msgstr ""
 
@@ -13701,9 +13671,6 @@ msgid "ComplianceStandardsAdherence|No rule is configured to require two approva
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|None"
-msgstr ""
-
-msgid "ComplianceStandardsAdherence|Other compliance frameworks applied to %{linkStart}%{projectName}%{linkEnd}"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence|Prevent authors as approvers"
@@ -16537,9 +16504,6 @@ msgstr ""
 msgid "DORA4Metrics|Total projects (%{count}) with DORA metrics"
 msgstr ""
 
-msgid "DORA4Metrics|You have insufficient permissions to view"
-msgstr ""
-
 msgid "DSN"
 msgstr ""
 
@@ -19023,9 +18987,6 @@ msgstr ""
 msgid "DiscordService|Send notifications about project events to a Discord channel."
 msgstr ""
 
-msgid "Discover Duo Pro"
-msgstr ""
-
 msgid "Discover GitLab Geo"
 msgstr ""
 
@@ -19412,9 +19373,6 @@ msgid "DuoChat|Use AI to answer questions about things like:"
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
-msgstr ""
-
-msgid "DuoProDiscover|Ship software faster and more securely with AI integrated into your entire DevSecOps lifecycle."
 msgstr ""
 
 msgid "DuoProTrial|Activate my trial"
@@ -20803,9 +20761,6 @@ msgid "Error Details"
 msgstr ""
 
 msgid "Error Tracking"
-msgstr ""
-
-msgid "Error code"
 msgstr ""
 
 msgid "Error creating epic"
@@ -23628,6 +23583,9 @@ msgstr ""
 msgid "GitLab Duo Pro seats"
 msgstr ""
 
+msgid "GitLab Duo could not connect to the AI provider."
+msgstr ""
+
 msgid "GitLab Enterprise Edition"
 msgstr ""
 
@@ -25517,16 +25475,16 @@ msgstr ""
 msgid "GroupSettings|Security policy management"
 msgstr ""
 
-msgid "GroupSettings|Select a project"
-msgstr ""
-
 msgid "GroupSettings|Select a subgroup to use as a source of custom templates for new projects in this group. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|Select parent group"
 msgstr ""
 
-msgid "GroupSettings|Select the project containing %{link_start}Analytics Dashboards%{link_end} configuration files."
+msgid "GroupSettings|Select the project containing Analytics Dashboards configuration files"
+msgstr ""
+
+msgid "GroupSettings|Select the project containing Analytics Dashboards configuration files."
 msgstr ""
 
 msgid "GroupSettings|Select the project containing the %{code_start}.gitlab/insights.yml%{code_end} file"
@@ -26364,6 +26322,9 @@ msgstr ""
 msgid "HttpDestinationValidator validates only http external audit event destinations."
 msgstr ""
 
+msgid "I am sorry, I am unable to find what you are looking for."
+msgstr ""
+
 msgid "I forgot my password"
 msgstr ""
 
@@ -26389,6 +26350,9 @@ msgid "I'm signing up for GitLab because:"
 msgstr ""
 
 msgid "I'm sorry, I couldn't respond in time. Please try again."
+msgstr ""
+
+msgid "I'm sorry, I was not able to find any documentation to answer your question."
 msgstr ""
 
 msgid "ID"
@@ -28951,6 +28915,9 @@ msgid "It seems like the Dependency Scanning job ran successfully, but no depend
 msgstr ""
 
 msgid "It seems that there is currently no available data for code coverage"
+msgstr ""
+
+msgid "It seems your question relates to GitLab documentation. Unfortunately, this feature is not yet available in this GitLab instance. Your feedback is welcome."
 msgstr ""
 
 msgid "It's you"
@@ -33448,16 +33415,13 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Enter a description for this version of the model."
-msgstr ""
-
-msgid "MlModelRegistry|Enter a model description"
-msgstr ""
-
 msgid "MlModelRegistry|Enter a semver version."
 msgstr ""
 
 msgid "MlModelRegistry|Enter some description"
+msgstr ""
+
+msgid "MlModelRegistry|Enter some model description"
 msgstr ""
 
 msgid "MlModelRegistry|Experiment"
@@ -33481,9 +33445,6 @@ msgstr ""
 msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
-msgid "MlModelRegistry|For example 1.0.0. Must be a semantic version."
-msgstr ""
-
 msgid "MlModelRegistry|For example my-model"
 msgstr ""
 
@@ -33494,6 +33455,9 @@ msgid "MlModelRegistry|Import your machine learning models"
 msgstr ""
 
 msgid "MlModelRegistry|Info"
+msgstr ""
+
+msgid "MlModelRegistry|Initial version name. Must be a semantic version."
 msgstr ""
 
 msgid "MlModelRegistry|Latest version"
@@ -33565,9 +33529,6 @@ msgstr ""
 msgid "MlModelRegistry|Parameters"
 msgstr ""
 
-msgid "MlModelRegistry|Provide a subfolder name to organize your artifacts. Entering an existing subfolder's name will place artifacts in the existing folder"
-msgstr ""
-
 msgid "MlModelRegistry|Setting up the client"
 msgstr ""
 
@@ -33580,13 +33541,13 @@ msgstr ""
 msgid "MlModelRegistry|Store and manage your machine learning models and versions"
 msgstr ""
 
-msgid "MlModelRegistry|Subfolder (optional)"
-msgstr ""
-
 msgid "MlModelRegistry|This model has no candidates"
 msgstr ""
 
 msgid "MlModelRegistry|Triggered by"
+msgstr ""
+
+msgid "MlModelRegistry|Upload files under path: "
 msgstr ""
 
 msgid "MlModelRegistry|Uploaded files successfully"
@@ -33598,16 +33559,13 @@ msgstr ""
 msgid "MlModelRegistry|Using the MLflow client"
 msgstr ""
 
+msgid "MlModelRegistry|Version Description"
+msgstr ""
+
 msgid "MlModelRegistry|Version candidates"
 msgstr ""
 
-msgid "MlModelRegistry|Version description"
-msgstr ""
-
 msgid "MlModelRegistry|Versions"
-msgstr ""
-
-msgid "MlModelRegistry|folder name"
 msgstr ""
 
 msgid "MlModelRegistry|· %d version"
@@ -37292,9 +37250,6 @@ msgstr ""
 msgid "PackageRegistry|License information located at %{link}"
 msgstr ""
 
-msgid "PackageRegistry|Machine learning model"
-msgstr ""
-
 msgid "PackageRegistry|Manage storage used by package assets"
 msgstr ""
 
@@ -37311,9 +37266,6 @@ msgid "PackageRegistry|Maven XML"
 msgstr ""
 
 msgid "PackageRegistry|Minimum access level for push"
-msgstr ""
-
-msgid "PackageRegistry|MlModel"
 msgstr ""
 
 msgid "PackageRegistry|Name pattern"
@@ -38563,13 +38515,7 @@ msgstr ""
 msgid "Pipelines|%{counterLabel} more downstream pipelines"
 msgstr ""
 
-msgid "Pipelines|Active"
-msgstr ""
-
-msgid "Pipelines|An error occurred while trying to fetch the active merge train."
-msgstr ""
-
-msgid "Pipelines|An error occurred while trying to fetch the completed merge train."
+msgid "Pipelines|Active train"
 msgstr ""
 
 msgid "Pipelines|An error occurred while updating the trigger token. Please try again."
@@ -38618,9 +38564,6 @@ msgid "Pipelines|Editor"
 msgstr ""
 
 msgid "Pipelines|Failed to update. Please reload page to update the list of artifacts."
-msgstr ""
-
-msgid "Pipelines|Filter by target branch"
 msgstr ""
 
 msgid "Pipelines|Full configuration"
@@ -41623,7 +41566,7 @@ msgstr ""
 msgid "ProjectSettings|Select the default branch for this project, and configure the template for branch names."
 msgstr ""
 
-msgid "ProjectSettings|Select the project containing %{link_start}Analytics Dashboards%{link_end} configuration files."
+msgid "ProjectSettings|Select the project containing Analytics Dashboards configuration files."
 msgstr ""
 
 msgid "ProjectSettings|Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests."
@@ -41779,7 +41722,7 @@ msgstr ""
 msgid "ProjectSettings|With GitLab Pages you can host your static websites on GitLab. GitLab Pages uses a caching mechanism for efficiency. Your changes may not take effect until that cache is invalidated, which usually takes less than a minute."
 msgstr ""
 
-msgid "ProjectSettings|Your project is set up. %{instructionsLinkStart}View instrumentation instructions%{instructionsLinkEnd} and %{dashboardsLinkStart}Analytics Dashboards%{dashboardsLinkEnd}."
+msgid "ProjectSettings|Your project is set up. %{linkStart}View instrumentation instructions%{linkEnd}."
 msgstr ""
 
 msgid "ProjectSetting|already in use"
@@ -47875,7 +47818,7 @@ msgstr ""
 msgid "SecurityOrchestration|Send bot message"
 msgstr ""
 
-msgid "SecurityOrchestration|Several merge request approval policy criteria have been deprecated. Policies using these criteria will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to replace or remove the deprecated criteria."
+msgid "SecurityOrchestration|Several merge request approval policy criteria have been deprecated. Policies using these criteria will not work after GitLab 17.0 (May 10, 2024). You must edit these policies to replace or remove the deprecated criteria."
 msgstr ""
 
 msgid "SecurityOrchestration|Severity is %{severity}."
@@ -48133,10 +48076,19 @@ msgstr ""
 msgid "SecurityOrchestration|have no fix available"
 msgstr ""
 
+msgid "SecurityOrchestration|match_on_inclusion is replaced by %{linkStart}match_on_inclusion_license%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|more than %{allowed}"
 msgstr ""
 
+msgid "SecurityOrchestration|newly_detected in scan_finding rules is replaced by %{firstLinkStart}new_needs_triage%{firstLinkEnd} and %{secondLinkStart}new_dismissed%{secondLinkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|or from:"
+msgstr ""
+
+msgid "SecurityOrchestration|project.networkpolicies will be removed (GraphQL API associated with the network policies)"
 msgstr ""
 
 msgid "SecurityOrchestration|projects with compliance frameworks"
@@ -53363,9 +53315,6 @@ msgstr ""
 msgid "There are no matching files"
 msgstr ""
 
-msgid "There are no merge trains to show."
-msgstr ""
-
 msgid "There are no open epics"
 msgstr ""
 
@@ -53907,6 +53856,9 @@ msgid "This epic does not exist or you don't have sufficient permission."
 msgstr ""
 
 msgid "This feature is not enabled yet."
+msgstr ""
+
+msgid "This feature is only allowed in groups or projects that enable this feature."
 msgstr ""
 
 msgid "This feature is only available on paid plans."
@@ -56225,6 +56177,9 @@ msgstr ""
 msgid "Unexpected error"
 msgstr ""
 
+msgid "Unexpected error: Cannot serialize resource"
+msgstr ""
+
 msgid "Unexpected scope"
 msgstr ""
 
@@ -56562,9 +56517,6 @@ msgid "Upload a private key for your certificate"
 msgstr ""
 
 msgid "Upload a text file of objects, and then GitLab removes internal Git references to these objects. Use %{git_filter_link_start}git filter-repo%{git_filter_link_end} on the repository to generate the list of objects to remove as a commit-map file."
-msgstr ""
-
-msgid "Upload artifacts"
 msgstr ""
 
 msgid "Upload commit-map file"
@@ -59559,9 +59511,6 @@ msgstr ""
 msgid "Wiki|Pages"
 msgstr ""
 
-msgid "Wiki|Search pages"
-msgstr ""
-
 msgid "Wiki|Sidebar was successfully created."
 msgstr ""
 
@@ -59592,6 +59541,9 @@ msgstr ""
 msgid "Wiki|View all pages"
 msgstr ""
 
+msgid "Wiki|Wiki Pages"
+msgstr ""
+
 msgid "Wiki|Wiki actions"
 msgstr ""
 
@@ -59599,9 +59551,6 @@ msgid "Wiki|Wiki page was successfully created."
 msgstr ""
 
 msgid "Wiki|Wiki page was successfully updated."
-msgstr ""
-
-msgid "Wiki|Wiki pages"
 msgstr ""
 
 msgid "Wiki|Wiki templates"
@@ -59779,9 +59728,6 @@ msgid "WorkItem|Delete %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed."
-msgstr ""
-
-msgid "WorkItem|Development"
 msgstr ""
 
 msgid "WorkItem|Discard changes"
@@ -60222,7 +60168,7 @@ msgstr ""
 msgid "Workspaces|Group members can use allowed agents to create workspaces."
 msgstr ""
 
-msgid "Workspaces|Group members can't create a workspace with a blocked agent. Existing workspaces using this agent will continue to run and will not be affected by this."
+msgid "Workspaces|Group members can't create a workspace with a blocked agent. Existing workspaces using this agent will continue to run, but can't restart if they are terminated."
 msgstr ""
 
 msgid "Workspaces|If your devfile is not in the root directory of your project, specify a relative path."
@@ -60512,10 +60458,10 @@ msgstr ""
 msgid "You are on a read-only GitLab instance."
 msgstr ""
 
-msgid "You are receiving this email because you are an Owner of the Group."
+msgid "You are receiving this email because you are a Maintainer of the Project."
 msgstr ""
 
-msgid "You are receiving this email because you are either an Owner or Maintainer of the project."
+msgid "You are receiving this email because you are an Owner of the Group."
 msgstr ""
 
 msgid "You are receiving this message because you are a GitLab administrator for %{url}."
@@ -60762,6 +60708,9 @@ msgid "You do not belong to any projects yet."
 msgstr ""
 
 msgid "You do not have access to any projects for creating incidents."
+msgstr ""
+
+msgid "You do not have access to chat feature."
 msgstr ""
 
 msgid "You do not have any subscriptions yet"

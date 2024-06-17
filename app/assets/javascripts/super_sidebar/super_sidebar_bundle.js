@@ -29,7 +29,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       trialDiscoverPagePath,
     } = convertObjectPropsToCamelCase(sidebarData.trial_status_widget_data_attrs);
 
-    const { daysRemaining, trialEndDate } = convertObjectPropsToCamelCase(
+    const { daysRemaining, targetId, trialEndDate } = convertObjectPropsToCamelCase(
       sidebarData.trial_status_popover_data_attrs,
     );
 
@@ -44,7 +44,7 @@ const getTrialStatusWidgetData = (sidebarData) => {
       planName,
       plansHref,
       daysRemaining,
-      targetId: containerId,
+      targetId,
       trialEndDate: new Date(trialEndDate),
       trialDiscoverPagePath,
     };
@@ -78,7 +78,6 @@ const getTrialStatusWidgetData = (sidebarData) => {
       targetId: containerId,
       trialEndDate: new Date(trialEndDate),
       purchaseNowUrl,
-      learnAboutButtonUrl: widgetUrl,
     };
   }
 
@@ -108,14 +107,7 @@ export const initSuperSidebar = () => {
   const commandPaletteLinks = convertObjectPropsToCamelCase(sidebarData.current_menu_items || []);
   const contextSwitcherLinks = sidebarData.context_switcher_links;
 
-  const {
-    searchPath,
-    issuesPath,
-    mrPath,
-    autocompletePath,
-    settingsPath,
-    searchContext,
-  } = searchData;
+  const { searchPath, issuesPath, mrPath, autocompletePath, searchContext } = searchData;
   const isImpersonating = parseBoolean(sidebarData.is_impersonating);
 
   const isGroup = Boolean(sidebarData.current_context?.namespace === CONTEXT_NAMESPACE_GROUPS);
@@ -132,7 +124,6 @@ export const initSuperSidebar = () => {
       commandPaletteLinks,
       contextSwitcherLinks,
       autocompletePath,
-      settingsPath,
       searchContext,
       projectFilesPath,
       projectBlobPath,

@@ -64,8 +64,7 @@ module Gitlab
           chart_reference = run_pre_deploy_setup
           run_deploy(chart_reference)
           run_post_deploy_setup
-        # Exit on error to not duplicate error messages and exit cleanly when kubectl or helm related errors are raised
-        rescue Kubectl::Client::Error, Helm::Client::Error
+        rescue Helpers::Shell::CommandFailure
           exit(1)
         end
 
@@ -182,7 +181,7 @@ module Gitlab
         def create_namespace
           log("Creating namespace '#{namespace}'", :info)
           puts kubeclient.create_namespace
-        rescue Kubectl::Client::Error => e
+        rescue StandardError => e
           return log("namespace already exists, skipping", :warn) if e.message.include?("already exists")
 
           raise(e)
