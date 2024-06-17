@@ -81,7 +81,7 @@ Prerequisites:
 #### Configure network and proxy settings
 
 For self-managed instances, to enable GitLab Duo features,
-you must [enable network connectivity](../user/ai_features_enable.md).
+You must [enable network connectivity](../user/ai_features_enable.md#configure-gitlab-duo-on-a-self-managed-instance).
 
 ## Assign and remove GitLab Duo Pro seats in bulk
 
@@ -147,7 +147,7 @@ DETAILS:
 
 Prerequisites:
 
-- You must be an owner of a top-level group that has an active paid subscription or Ultimate trial.
+- You must have an active paid Premium or Ultimate subscription.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Billing**.
@@ -162,7 +162,7 @@ Prerequisites:
 
 Prerequisites:
 
-- You must have an active paid Premium or Ultimate subscription. GitLab Duo Pro trials are not available to free users of self-managed at this time.
+- You must have an active paid Premium or Ultimate subscription.
 - You must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
 
 1. Go to the [GitLab Duo Pro trial page](https://about.gitlab.com/solutions/gitlab-duo-pro/self-managed-and-gitlab-dedicated-trial/).

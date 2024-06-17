@@ -25,7 +25,10 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   Perform the [workaround](#undefined-column-error-upgrading-to-162-or-later) before upgrading to 16.x.
 - Starting with 16.0, GitLab self-managed installations now have two database connections by default, instead of one. This change doubles the number of PostgreSQL connections. It makes self-managed versions of GitLab behave similarly to GitLab.com, and is a step toward enabling a separate database for CI features for self-managed versions of GitLab. Before upgrading to 16.0, determine if you need to [increase max connections for PostgreSQL](https://docs.gitlab.com/omnibus/settings/database.html#configuring-multiple-database-connections).
   - This change applies to installation methods with Linux packages (Omnibus), GitLab Helm chart, GitLab Operator, GitLab Docker images, and self-compiled installations.
-  - [The second database connection can be disabled](#disable-the-second-database-connection).
+  - The second database connection can be disabled:
+    - [Linux package and Docker installations](https://docs.gitlab.com/omnibus/settings/database.html#configuring-multiple-database-connections).
+    - [Helm chart and GitLab Operator installations](https://docs.gitlab.com/charts/charts/globals.html#configure-multiple-database-connections).
+    - [Self-compiled installations](../../install/installation.md#configure-gitlab-db-settings).
 - Most installations can skip 16.0, 16.1, and 16.2, as the first required stop on the upgrade path is 16.3.
   In all cases, you should review the notes for those intermediate versions.
 
@@ -98,23 +101,6 @@ In GitLab 16.11, PostgreSQL will automatically be upgraded to 14.x except for th
 Fault-tolerant and Geo installations support manual upgrades to PostgreSQL 14,
 see [Packaged PostgreSQL deployed in an HA/Geo Cluster](https://docs.gitlab.com/omnibus/settings/database.html#packaged-postgresql-deployed-in-an-hageo-cluster).
 
-### Geo installations
-
-- Due to a bug introduced GitLab 16.5 and fixed in 17.0, [GitLab Pages](../../administration/pages/index.md) deployment files are being orphaned on secondary Geo sites. If Pages deployments are stored locally, then this can lead to zero remaining storage and subsequently data loss in the event of a failover.
-  See details of the problem and workaround in issue [#457159](https://gitlab.com/gitlab-org/gitlab/-/issues/457159).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.5                    |  All                    | None     |
-  | 16.6                    |  All                    | None     |
-  | 16.7                    |  All                    | None     |
-  | 16.8                    |  All                    | None     |
-  | 16.9                    |  All                    | None     |
-  | 16.10                   |  All                    | None     |
-  | 16.11                   |  All                    | None     |
-
 ## 16.10.0
 
 You might encounter the following error while upgrading to GitLab 16.10 or later:
@@ -164,23 +150,6 @@ If this is your case, read [Multi-node upgrades with downtime](../../update/with
 
 For more information on the changes introduced between version 2.1.0 and version 3.0.1, see the [Patroni release notes](https://patroni.readthedocs.io/en/latest/releases.html).
 
-### Geo installations
-
-- Due to a bug introduced GitLab 16.5 and fixed in 17.0, [GitLab Pages](../../administration/pages/index.md) deployment files are being orphaned on secondary Geo sites. If Pages deployments are stored locally, then this can lead to zero remaining storage and subsequently data loss in the event of a failover.
-  See details of the problem and workaround in issue [#457159](https://gitlab.com/gitlab-org/gitlab/-/issues/457159).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.5                    |  All                    | None     |
-  | 16.6                    |  All                    | None     |
-  | 16.7                    |  All                    | None     |
-  | 16.8                    |  All                    | None     |
-  | 16.9                    |  All                    | None     |
-  | 16.10                   |  All                    | None     |
-  | 16.11                   |  All                    | None     |
-
 ## 16.9.0
 
 You might encounter the following error while upgrading to GitLab 16.9.0:
@@ -223,21 +192,6 @@ planned for release in 16.9.1.
   | ----------------------- | ----------------------- | -------- |
   | 16.8                    |  16.8.0 - 16.8.3        | 16.8.4   |
   | 16.9                    |  16.9.0 - 16.9.1        | 16.9.2   |
-
-- Due to a bug introduced GitLab 16.5 and fixed in 17.0, [GitLab Pages](../../administration/pages/index.md) deployment files are being orphaned on secondary Geo sites. If Pages deployments are stored locally, then this can lead to zero remaining storage and subsequently data loss in the event of a failover.
-  See details of the problem and workaround in issue [#457159](https://gitlab.com/gitlab-org/gitlab/-/issues/457159).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.5                    |  All                    | None     |
-  | 16.6                    |  All                    | None     |
-  | 16.7                    |  All                    | None     |
-  | 16.8                    |  All                    | None     |
-  | 16.9                    |  All                    | None     |
-  | 16.10                   |  All                    | None     |
-  | 16.11                   |  All                    | None     |
 
 ### Linux package installations
 
@@ -302,30 +256,11 @@ you must take one of the following actions based on your configuration:
   | 16.8                    |  16.8.0 - 16.8.3        | 16.8.4   |
   | 16.9                    |  16.9.0 - 16.9.1        | 16.9.2   |
 
-- Due to a bug introduced GitLab 16.5 and fixed in 17.0, [GitLab Pages](../../administration/pages/index.md) deployment files are being orphaned on secondary Geo sites. If Pages deployments are stored locally, then this can lead to zero remaining storage and subsequently data loss in the event of a failover.
-  See details of the problem and workaround in issue [#457159](https://gitlab.com/gitlab-org/gitlab/-/issues/457159).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.5                    |  All                    | None     |
-  | 16.6                    |  All                    | None     |
-  | 16.7                    |  All                    | None     |
-  | 16.8                    |  All                    | None     |
-  | 16.9                    |  All                    | None     |
-  | 16.10                   |  All                    | None     |
-  | 16.11                   |  All                    | None     |
-
 ## 16.7.0
 
 - GitLab 16.7 is a required upgrade stop. This ensures that all database changes introduced
   in GitLab 16.7 and earlier have been implemented on all self-managed instances. Dependent changes can then be released
   in GitLab 16.8 and later. [Issue 429611](https://gitlab.com/gitlab-org/gitlab/-/issues/429611) provides more details.
-
-  - If you skip 16.6 in your upgrade path, you might experience performance issues after upgrading to 16.7
-    when your instance processes a background database migration from the GitLab 16.6 release.
-    Read more about the `ci_builds` migration in the [16.6.0 upgrade notes](#1660).
 
 - Normally, backups in environments that have PgBouncer must [bypass PgBouncer by setting variables that are prefixed with `GITLAB_BACKUP_`](../../administration/backup_restore/backup_gitlab.md#bypassing-pgbouncer). However, due to an [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/422163), `gitlab-backup` uses the regular database connection through PgBouncer instead of the direct connection defined in the override, and the database backup fails. The workaround is to use `pg_dump` directly.
 
@@ -392,49 +327,7 @@ take one of the following actions based on your configuration:
   | 16.8                    |  16.8.0 - 16.8.3        | 16.8.4   |
   | 16.9                    |  16.9.0 - 16.9.1        | 16.9.2   |
 
-- Due to a bug introduced GitLab 16.5 and fixed in 17.0, [GitLab Pages](../../administration/pages/index.md) deployment files are being orphaned on secondary Geo sites. If Pages deployments are stored locally, then this can lead to zero remaining storage and subsequently data loss in the event of a failover.
-  See details of the problem and workaround in issue [#457159](https://gitlab.com/gitlab-org/gitlab/-/issues/457159).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.5                    |  All                    | None     |
-  | 16.6                    |  All                    | None     |
-  | 16.7                    |  All                    | None     |
-  | 16.8                    |  All                    | None     |
-  | 16.9                    |  All                    | None     |
-  | 16.10                   |  All                    | None     |
-  | 16.11                   |  All                    | None     |
-
 ## 16.6.0
-
-- GitLab 16.6 introduces a background migration that re-writes every row in the
-  CI jobs table (`ci_builds`) as part of upgrading the primary key to 64 bits.
-  `ci_builds` is one of the largest tables on most GitLab instances, so this
-  migration runs more aggressively than usual to ensure it takes a reasonable amount of time.
-  Background migrations usually pause between batches of rows, but this migration does not.
-
-  This might cause performance issues in self-managed environments:
-
-  - Disk I/O will be higher than usual. This will be a particular issue for instances
-    hosted by cloud providers where disk I/O is restricted.
-  - Autovacuum might run more frequently in the background to ensure the old
-    rows (dead tuples) are removed, and to perform other related housekeeping.
-  - Queries might run slowly, temporarily, because inefficient query plans get
-    selected by PostgreSQL. This might be triggered by the volume of change on the table.
-
-  Workarounds:
-
-  - Pause the running migration in the [Admin Area](../background_migrations.md#from-the-gitlab-ui).
-  - Recreate table statistics manually on the
-    [database console](../../administration/troubleshooting/postgresql.md#start-a-database-console)
-    to ensure the right query plan is selected:
-
-    ```sql
-    SET statement_timeout = 0;
-    VACUUM FREEZE VERBOSE ANALYZE public.ci_builds;
-    ```
 
 - Old [CI Environment destroy jobs may be spawned](https://gitlab.com/gitlab-org/gitlab/-/issues/433264#) after upgrading to GitLab 16.6.
 - Normally, backups in environments that have PgBouncer must [bypass PgBouncer by setting variables that are prefixed with `GITLAB_BACKUP_`](../../administration/backup_restore/backup_gitlab.md#bypassing-pgbouncer). However, due to an [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/422163), `gitlab-backup` uses the regular database connection through PgBouncer instead of the direct connection defined in the override, and the database backup fails. The workaround is to use `pg_dump` directly.
@@ -480,21 +373,6 @@ take one of the following actions based on your configuration:
   | 16.7                    |  All                    | None     |
   | 16.8                    |  16.8.0 - 16.8.3        | 16.8.4   |
   | 16.9                    |  16.9.0 - 16.9.1        | 16.9.2   |
-
-- Due to a bug introduced GitLab 16.5 and fixed in 17.0, [GitLab Pages](../../administration/pages/index.md) deployment files are being orphaned on secondary Geo sites. If Pages deployments are stored locally, then this can lead to zero remaining storage and subsequently data loss in the event of a failover.
-  See details of the problem and workaround in issue [#457159](https://gitlab.com/gitlab-org/gitlab/-/issues/457159).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.5                    |  All                    | None     |
-  | 16.6                    |  All                    | None     |
-  | 16.7                    |  All                    | None     |
-  | 16.8                    |  All                    | None     |
-  | 16.9                    |  All                    | None     |
-  | 16.10                   |  All                    | None     |
-  | 16.11                   |  All                    | None     |
 
 ## 16.5.0
 
@@ -636,21 +514,6 @@ Specific information applies to installations using Geo:
   | 16.7                    |  All                    | None     |
   | 16.8                    |  16.8.0 - 16.8.3        | 16.8.4   |
   | 16.9                    |  16.9.0 - 16.9.1        | 16.9.2   |
-
-- Due to a bug introduced GitLab 16.5 and fixed in 17.0, [GitLab Pages](../../administration/pages/index.md) deployment files are being orphaned on secondary Geo sites. If Pages deployments are stored locally, then this can lead to zero remaining storage and subsequently data loss in the event of a failover.
-  See details of the problem and workaround in issue [#457159](https://gitlab.com/gitlab-org/gitlab/-/issues/457159).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.5                    |  All                    | None     |
-  | 16.6                    |  All                    | None     |
-  | 16.7                    |  All                    | None     |
-  | 16.8                    |  All                    | None     |
-  | 16.9                    |  All                    | None     |
-  | 16.10                   |  All                    | None     |
-  | 16.11                   |  All                    | None     |
 
 ## 16.4.0
 
@@ -1571,53 +1434,6 @@ praefect['configuration'] = {
   ]
 }
 ```
-
-### Disable the second database connection
-
-In GitLab 16.0, GitLab defaults to using two database connections that point to the same PostgreSQL database.
-
-PostgreSQL might need to be configured with a larger value for `max_connections`.
-[There is a Rake task for checking if this is necessary](https://docs.gitlab.com/omnibus/settings/database.html#configuring-multiple-database-connections).
-
-If you have PgBouncer deployed:
-
-- The frontend pools (including file handle limits and `max_client_conn`) on your PgBouncer servers [might need to be larger](../../administration/postgresql/pgbouncer.md#fine-tuning).
-- PgBouncer is single threaded. The extra connections might fully saturate a single PgBouncer daemon.
-  [We recommend running three load-balanced PgBouncer servers](../../administration/reference_architectures/5k_users.md#configure-pgbouncer) for all
-  scaled GitLab deployments, in part to address this issue.
-
-Follow the instructions for your installation type to switch back to a single database connection:
-
-::Tabs
-
-:::TabTitle Linux package and Docker
-
-1. Add this setting to `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['databases']['ci']['enable'] = false
-   ```
-
-1. Run `gitlab-ctl reconfigure`.
-
-In a multi-node environment, this setting should be updated on all Rails and Sidekiq nodes.
-
-:::TabTitle Helm chart (Kubernetes)
-
-Set the `ci.enabled` key to `false`:
-
-```yaml
-global:
-  psql:
-    ci:
-      enabled: false
-```
-
-:::TabTitle Self-compiled (source)
-
-Remove the `ci:` section from `config/database.yml`.
-
-::EndTabs
 
 ## Long-running user type data change
 

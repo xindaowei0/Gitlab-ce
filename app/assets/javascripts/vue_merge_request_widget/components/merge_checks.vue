@@ -161,7 +161,7 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="gl-rounded-0!">
     <state-container
       :is-loading="isLoading"
       :status="statusIcon"

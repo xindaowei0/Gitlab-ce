@@ -6,55 +6,45 @@ require 'gitlab' unless Object.const_defined?(:Gitlab)
 
 class PreMergeChecks
   DEFAULT_API_ENDPOINT = "https://gitlab.com/api/v4"
-  MERGE_TRAIN_REF_REGEX = %r{\Arefs/merge-requests/\d+/train\z}
   TIER_IDENTIFIER_REGEX = /tier:\d/
   REQUIRED_TIER_IDENTIFIER = 'tier:3'
   PREDICTIVE_PIPELINE_IDENTIFIER = 'predictive'
-  PIPELINE_FRESHNESS_THRESHOLD_IN_HOURS = 8
-
-  PreMergeChecksFailedError = Class.new(StandardError)
-  PreMergeChecksStatus = Struct.new(:exitstatus, :message) do
-    def success?
-      exitstatus == 0
-    end
-  end
+  PIPELINE_FRESHNESS_THRESHOLD_IN_HOURS = 4
 
   def initialize(
     api_endpoint: ENV.fetch('CI_API_V4_URL', DEFAULT_API_ENDPOINT),
     project_id: ENV['CI_PROJECT_ID'],
-    merge_request_iid: ENV['CI_MERGE_REQUEST_IID'])
+    merge_request_iid: ENV['CI_MERGE_REQUEST_IID'],
+    current_pipeline_id: ENV['CI_PIPELINE_ID'])
     @api_endpoint        = api_endpoint
     @project_id          = project_id
     @merge_request_iid   = merge_request_iid.to_i
+    @current_pipeline_id = current_pipeline_id.to_i
+
+    check_required_ids!
   end
 
   def execute
-    check_required_ids!
-
-    # Find the first non merge-train pipeline
     latest_pipeline_id = api_client.merge_request_pipelines(project_id, merge_request_iid).auto_paginate do |pipeline|
-      next if pipeline.ref.match?(MERGE_TRAIN_REF_REGEX)
+      # Skip the current merge train pipeline, as we want the latest merge request pipeline
+      next if pipeline.id == current_pipeline_id
 
       break pipeline.id
     end
-    fail_check!("Expected to have a latest pipeline but got none!") unless latest_pipeline_id
+    raise "Expected to have a latest pipeline but got none!" unless latest_pipeline_id
 
     latest_pipeline = api_client.pipeline(project_id, latest_pipeline_id)
 
     check_pipeline_for_merged_results!(latest_pipeline)
-    check_pipeline_not_running!(latest_pipeline)
-    check_pipeline_success!(latest_pipeline)
-    check_pipeline_identifier!(latest_pipeline)
     check_pipeline_freshness!(latest_pipeline)
+    check_pipeline_identifier!(latest_pipeline)
 
-    PreMergeChecksStatus.new(0, "All good for merge! 🚀")
-  rescue PreMergeChecksFailedError => ex
-    PreMergeChecksStatus.new(1, ex.message)
+    puts "All good for merge! 🚀"
   end
 
   private
 
-  attr_reader :api_endpoint, :project_id, :merge_request_iid
+  attr_reader :api_endpoint, :project_id, :merge_request_iid, :current_pipeline_id
 
   def api_client
     @api_client ||= begin
@@ -67,69 +57,38 @@ class PreMergeChecks
   end
 
   def check_required_ids!
-    fail_check!("Missing project_id!") unless project_id
-    fail_check!("Missing merge_request_iid!") if merge_request_iid == 0
+    raise 'Missing project_id' unless project_id
+    raise 'Missing merge_request_iid' if merge_request_iid == 0
+    raise 'Missing current_pipeline_id' if current_pipeline_id == 0
   end
 
   def check_pipeline_for_merged_results!(pipeline)
     return if pipeline.ref == "refs/merge-requests/#{merge_request_iid}/merge"
 
-    fail_check! <<~TEXT
-      Expected to have a Merged Results pipeline but got #{pipeline.ref}!
-
-      Please start a new pipeline.
-    TEXT
-  end
-
-  def check_pipeline_not_running!(pipeline)
-    return unless pipeline.status == 'running'
-
-    fail_check! <<~TEXT
-      Expected latest pipeline (#{pipeline.web_url}) to be successful! Pipeline status was "#{pipeline.status}".
-
-      Please ensure the latest pipeline is finished and successful.
-    TEXT
-  end
-
-  def check_pipeline_success!(pipeline)
-    return if pipeline.status == 'success'
-
-    fail_check! <<~TEXT
-      Expected latest pipeline (#{pipeline.web_url}) to be successful! Pipeline status was "#{pipeline.status}".
-
-      Please start a new pipeline.
-    TEXT
+    raise "Expected to have a Merged Results pipeline but got #{pipeline.ref}!"
   end
 
   def check_pipeline_freshness!(pipeline)
     hours_ago = ((Time.now - Time.parse(pipeline.created_at)) / 3600).ceil(2)
     return if hours_ago < PIPELINE_FRESHNESS_THRESHOLD_IN_HOURS
 
-    fail_check! <<~TEXT
-      Expected latest pipeline (#{pipeline.web_url}) to be created within the last #{PIPELINE_FRESHNESS_THRESHOLD_IN_HOURS} hours (it was created #{hours_ago} hours ago)!
-
-      Please start a new pipeline.
-    TEXT
+    raise "Expected latest pipeline to be created within the last 4 hours (it was created #{hours_ago} hours ago)!"
   end
 
   def check_pipeline_identifier!(pipeline)
     if pipeline.name.match?(TIER_IDENTIFIER_REGEX)
-      fail_check! <<~MSG unless pipeline.name.include?(REQUIRED_TIER_IDENTIFIER)
-        Expected latest pipeline (#{pipeline.web_url}) to be a tier-3 pipeline! Pipeline name was "#{pipeline.name}".
+      raise <<~MSG unless pipeline.name.include?(REQUIRED_TIER_IDENTIFIER)
+        Expected latest pipeline to be a tier-3 pipeline!
 
         Please ensure the MR has all the required approvals, start a new pipeline and put the MR back on the Merge Train.
       MSG
     elsif pipeline.name.include?(PREDICTIVE_PIPELINE_IDENTIFIER)
-      fail_check! <<~MSG
-        Expected latest pipeline (#{pipeline.web_url}) not to be a predictive pipeline! Pipeline name was "#{pipeline.name}".
+      raise <<~MSG
+        Expected latest pipeline not to be a predictive pipeline!
 
         Please ensure the MR has all the required approvals, start a new pipeline and put the MR back on the Merge Train.
       MSG
     end
-  end
-
-  def fail_check!(text)
-    raise PreMergeChecksFailedError, text
   end
 end
 
@@ -146,29 +105,22 @@ if $PROGRAM_NAME == __FILE__
       options[:merge_request_iid] = value
     end
 
+    opts.on("-c", "--current_pipeline_id [string]", String, "Current pipeline ID") do |value|
+      options[:current_pipeline_id] = value
+    end
+
     opts.on("-h", "--help") do
-      puts "Usage: #{File.basename(__FILE__)} [--project_id <PROJECT_ID>] [--merge_request_iid <MERGE_REQUEST_IID>]"
+      puts "Usage: merge-train-checks.rb [--project_id <PROJECT_ID>] [--merge_request_iid <MERGE_REQUEST_IID>] " \
+           "[--current_pipeline_id <CURRENT_PIPELINE_ID>]"
       puts
       puts "Examples:"
       puts
-      puts "#{File.basename(__FILE__)} --project_id \"gitlab-org/gitlab\" --merge_request_iid \"1\""
+      puts "merge-train-checks.rb --project_id \"gitlab-org/gitlab\" --merge_request_iid \"1\" " \
+           "--current_pipeline_id \"2\""
 
       exit
     end
   end.parse!
 
-  colors_to_codes = {
-    red: 31,
-    green: 32
-  }.freeze
-
-  pre_merge_checks_status = PreMergeChecks.new(**options).execute
-
-  if pre_merge_checks_status.success?
-    puts "\e[#{colors_to_codes[:green]}m#{pre_merge_checks_status.message}\e[0m"
-  else
-    puts "\e[#{colors_to_codes[:red]}m#{pre_merge_checks_status.message}\e[0m"
-  end
-
-  exit(pre_merge_checks_status.exitstatus)
+  PreMergeChecks.new(**options).execute
 end
