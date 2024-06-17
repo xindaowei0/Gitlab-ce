@@ -9,12 +9,15 @@ module QA
         def self.included(base)
           super
 
-          base.view 'app/assets/javascripts/pages/shared/wikis/components/wiki_sidebar_entries.vue' do
+          base.view 'app/views/shared/wikis/_sidebar.html.haml' do
             element 'view-all-pages-button'
           end
 
-          base.view 'app/assets/javascripts/pages/shared/wikis/components/wiki_sidebar_entry.vue' do
+          base.view 'app/views/shared/wikis/_sidebar_wiki_page.html.haml' do
             element 'wiki-page-link'
+          end
+
+          base.view 'app/views/shared/wikis/_wiki_directory.html.haml' do
             element 'wiki-directory-content'
             element 'wiki-dir-page-link'
           end

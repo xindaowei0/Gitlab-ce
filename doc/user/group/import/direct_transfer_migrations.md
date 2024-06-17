@@ -6,10 +6,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Migrate groups and projects by using direct transfer
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
 To migrate GitLab groups and projects by using direct transfer, you:
 
 1. Fulfill the prerequisites.
@@ -37,7 +33,8 @@ Before migrating by using direct transfer, see the following prerequisites.
 
 To maximize the chance of a successful and performant migration, you should:
 
-- To take advantage of [batched exports and imports](https://gitlab.com/groups/gitlab-org/-/epics/9036) of relations, update the source and destination instances to GitLab 16.8 or later.
+- To take advantage of [batched exports and imports](https://gitlab.com/groups/gitlab-org/-/epics/9036) of relations,
+  update the source and destinations instances to GitLab 16.2 or later.
 - Migrate between versions that are as new as possible. Update the source and destination instances to as late a version
   as possible to take advantage of bug fixes and improvements added over time.
 
@@ -156,18 +153,9 @@ To review the results of an import:
 
 You can also see that an item was imported when you see an **Imported** badge on some items in the GitLab UI.
 
-## Cancel a running migration
+## Cancel a running import
 
-If required, you can cancel a running migration by using either the REST API or a Rails console.
-
-### Cancel with the REST API
-
-For information on cancelling a running migration with the REST API, see
-[Cancel a migration](../../../api/bulk_imports.md#cancel-a-migration).
-
-### Cancel with a Rails console
-
-To cancel a running migration with a Rails console:
+To cancel a running import:
 
 1. Start a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session)
    on the destination GitLab instance.

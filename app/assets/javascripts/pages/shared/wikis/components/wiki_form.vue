@@ -101,7 +101,6 @@ export default {
     submitButton: {
       existingPage: s__('WikiPage|Save changes'),
       newPage: s__('WikiPage|Create page'),
-      newSidebar: s__('WikiPage|Create custom sidebar'),
       newTemplate: s__('WikiPage|Create template'),
     },
     cancel: s__('WikiPage|Cancel'),
@@ -120,15 +119,7 @@ export default {
     DeleteWikiModal,
   },
   mixins: [trackingMixin],
-  inject: [
-    'isEditingPath',
-    'formatOptions',
-    'pageInfo',
-    'drawioUrl',
-    'templates',
-    'pageHeading',
-    'wikiUrl',
-  ],
+  inject: ['isEditingPath', 'formatOptions', 'pageInfo', 'drawioUrl', 'templates', 'pageHeading'],
   data() {
     const title = window.location.href.includes('random_title=true') ? '' : getTitle(this.pageInfo);
     return {
@@ -185,16 +176,9 @@ export default {
       return MARKDOWN_LINK_TEXT[this.format];
     },
     submitButtonText() {
-      let buttonText = this.pageInfo.persisted
+      return this.pageInfo.persisted
         ? this.$options.i18n.submitButton.existingPage
         : this.$options.i18n.submitButton.newPage;
-
-      buttonText =
-        this.isCustomSidebar && !this.pageInfo.persisted
-          ? this.$options.i18n.submitButton.newSidebar
-          : buttonText;
-
-      return buttonText;
     },
     titleHelpText() {
       return this.pageInfo.persisted
@@ -229,9 +213,6 @@ export default {
       }
 
       return null;
-    },
-    isCustomSidebar() {
-      return this.wikiUrl.endsWith('_sidebar');
     },
   },
   watch: {
@@ -296,12 +277,7 @@ export default {
       if (!this.title) return;
 
       // Replace hyphens with spaces
-      let newTitle = this.title.replace(/-+/g, ' ').replace('templates/', '');
-
-      // Replace _sidebar with sidebar
-      if (this.isCustomSidebar) {
-        newTitle = this.title.replace('_sidebar', 'sidebar');
-      }
+      const newTitle = this.title.replace(/-+/g, ' ').replace('templates/', '');
 
       const newCommitMessage = sprintf(this.commitMessageI18n, { pageTitle: newTitle }, false);
       this.commitMessage = newCommitMessage;
@@ -359,7 +335,7 @@ export default {
     ref="form"
     :action="formAction"
     method="post"
-    class="wiki-form common-note-form js-quick-submit"
+    class="wiki-form common-note-form js-quick-submit gl-mt-4"
     :class="{ 'gl-mt-5': !isEditingPath }"
     @submit="handleFormSubmit"
     @input="isFormDirty = true"
@@ -379,16 +355,13 @@ export default {
           :label="$options.i18n.title.label"
           label-for="wiki_title"
           label-class="gl-sr-only"
-          :class="{ 'gl-hidden': isCustomSidebar }"
         >
           <template v-if="!isTemplate" #description>
-            <div class="gl-mt-3">
-              <gl-icon name="bulb" />
-              {{ titleHelpText }}
-              <gl-link :href="helpPath" target="_blank">
-                {{ $options.i18n.title.helpText.learnMore }}
-              </gl-link>
-            </div>
+            <gl-icon name="bulb" />
+            {{ titleHelpText }}
+            <gl-link :href="helpPath" target="_blank">
+              {{ $options.i18n.title.helpText.learnMore }}
+            </gl-link>
           </template>
           <gl-form-input
             id="wiki_title"
@@ -451,26 +424,24 @@ export default {
             @keydown.meta.enter="submitFormWithShortcut"
           />
           <template #description>
-            <div class="gl-mt-3">
-              <gl-sprintf
-                v-if="displayWikiSpecificMarkdownHelp && !isTemplate"
-                :message="$options.i18n.linksHelpText"
+            <gl-sprintf
+              v-if="displayWikiSpecificMarkdownHelp && !isTemplate"
+              :message="$options.i18n.linksHelpText"
+            >
+              <template #linkExample>
+                <code>{{ linkExample }}</code>
+              </template>
+              <template
+                #link="// eslint-disable-next-line vue/no-template-shadow
+                { content }"
+                ><gl-link
+                  :href="wikiSpecificMarkdownHelpPath"
+                  target="_blank"
+                  data-testid="wiki-markdown-help-link"
+                  >{{ content }}</gl-link
+                ></template
               >
-                <template #linkExample>
-                  <code>{{ linkExample }}</code>
-                </template>
-                <template
-                  #link="// eslint-disable-next-line vue/no-template-shadow
-                  { content }"
-                  ><gl-link
-                    :href="wikiSpecificMarkdownHelpPath"
-                    target="_blank"
-                    data-testid="wiki-markdown-help-link"
-                    >{{ content }}</gl-link
-                  ></template
-                >
-              </gl-sprintf>
-            </div>
+            </gl-sprintf>
           </template>
         </gl-form-group>
       </div>

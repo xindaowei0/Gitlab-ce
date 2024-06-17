@@ -14,6 +14,5 @@ tier:
 - free
 - premium
 - ultimate
-performance_indicator_type:
-- devops_report
+performance_indicator_type: []
 milestone: "<13.9"

@@ -1,6 +1,6 @@
 ---
-stage: Manage
-group: Personal Productivity
+stage: Plan
+group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -20,10 +20,6 @@ You can receive updates about activity in issues, merge requests, epics, and des
 
 For the tool that GitLab administrators can use to send messages to users, read
 [Email from GitLab](../../administration/email_from_gitlab.md).
-
-In GitLab 17.1 and later, administrators can turn on a
-[rate limit for notifications](../../security/rate_limits.md#notification-emails)
-per 24 hours per project or group per user.
 
 ## Who receives notifications
 

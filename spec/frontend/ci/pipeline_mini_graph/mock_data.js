@@ -10,7 +10,7 @@ export const mockDownstreamPipelinesGraphql = () => ({
       },
       detailedStatus: {
         id: 'success-612-612',
-        detailsPath: '/root/job-log-sections/-/pipelines/612',
+        group: 'success',
         icon: 'status_success',
         label: 'passed',
         __typename: 'DetailedStatus',
@@ -27,7 +27,7 @@ export const mockDownstreamPipelinesGraphql = () => ({
       },
       detailedStatus: {
         id: 'success-611-611',
-        detailsPath: '/root/job-log-sections/-/pipelines/611',
+        group: 'success',
         icon: 'status_success',
         label: 'passed',
         __typename: 'DetailedStatus',
@@ -44,7 +44,7 @@ export const mockDownstreamPipelinesGraphql = () => ({
       },
       detailedStatus: {
         id: 'success-609-609',
-        detailsPath: '/root/job-log-sections/-/pipelines/609',
+        group: 'success',
         icon: 'status_success',
         label: 'passed',
         __typename: 'DetailedStatus',
@@ -63,12 +63,13 @@ export const pipelineStage = {
     __typename: 'DetailedStatus',
     id: 'success-409-409',
     icon: 'status_success',
-    label: 'passed',
+    group: 'success',
   },
 };
 
-export const singlePipeline = {
+const upstream = {
   id: 'gid://gitlab/Ci::Pipeline/610',
+  path: '/root/trigger-downstream/-/pipelines/610',
   project: {
     id: 'gid://gitlab/Project/21',
     name: 'trigger-downstream',
@@ -76,7 +77,7 @@ export const singlePipeline = {
   },
   detailedStatus: {
     id: 'success-610-610',
-    detailsPath: '/root/trigger-downstream/-/pipelines/610',
+    group: 'success',
     icon: 'status_success',
     label: 'passed',
     __typename: 'DetailedStatus',
@@ -89,26 +90,15 @@ export const mockPipelineMiniGraphQueryResponse = {
     project: {
       id: 'gid://gitlab/Project/20',
       pipeline: {
-        id: 'gid://gitlab/Ci::Pipeline/315',
-        path: '/a/path',
+        id: 'gid://gitlab/Ci::Pipeline/320',
         downstream: mockDownstreamPipelinesGraphql(),
-        upstream: singlePipeline,
+        upstream,
         stages: {
           nodes: [pipelineStage],
         },
       },
     },
   },
-};
-
-export const mockPMGQueryNoDownstreamResponse = {
-  ...mockPipelineMiniGraphQueryResponse,
-  downstream: { nodes: [] },
-};
-
-export const mockPMGQueryNoUpstreamResponse = {
-  ...mockPipelineMiniGraphQueryResponse,
-  upstream: null,
 };
 
 export const mockPipelineStatusResponse = {
@@ -131,66 +121,22 @@ export const mockPipelineStatusResponse = {
   },
 };
 
-export const pipelineMiniGraphFetchError = 'There was a problem fetching the pipeline mini graph.';
+export const mockUpstreamDownstreamQueryResponse = {
+  data: {
+    project: {
+      id: '1',
+      pipeline: {
+        id: 'pipeline-1',
+        path: '/root/ci-project/-/pipelines/790',
+        downstream: mockDownstreamPipelinesGraphql(),
+        upstream,
+      },
+      __typename: 'Project',
+    },
+  },
+};
 
-export const downstreamPipelines = [
-  {
-    id: 'gid://gitlab/Ci::Pipeline/612',
-    path: '/root/job-log-sections/-/pipelines/612',
-    project: {
-      id: 'gid://gitlab/Project/21',
-      name: 'job-log-sections',
-    },
-    detailedStatus: {
-      id: 'success-612-612',
-      detailsPath: '/hello',
-      icon: 'status_success',
-      label: 'passed',
-    },
-  },
-  {
-    id: 'gid://gitlab/Ci::Pipeline/611',
-    path: '/root/job-log-sections/-/pipelines/611',
-    project: {
-      id: 'gid://gitlab/Project/21',
-      name: 'job-log-sections',
-    },
-    detailedStatus: {
-      id: 'success-611-611',
-      detailsPath: '/hello',
-      icon: 'status_success',
-      label: 'passed',
-    },
-  },
-  {
-    id: 'gid://gitlab/Ci::Pipeline/609',
-    path: '/root/job-log-sections/-/pipelines/609',
-    project: {
-      id: 'gid://gitlab/Project/21',
-      name: 'job-log-sections',
-    },
-    detailedStatus: {
-      id: 'success-609-609',
-      detailsPath: '/hello',
-      icon: 'status_success',
-      label: 'passed',
-    },
-  },
-  {
-    id: 'gid://gitlab/Ci::Pipeline/610',
-    path: '/root/test-project/-/pipelines/610',
-    project: {
-      id: 'gid://gitlab/Project/22',
-      name: 'test-project',
-    },
-    detailedStatus: {
-      id: 'success-609-609',
-      detailsPath: '/hello',
-      icon: 'status_success',
-      label: 'passed',
-    },
-  },
-];
+export const pipelineMiniGraphFetchError = 'There was a problem fetching the pipeline mini graph.';
 
 export const legacyStageReply = {
   name: 'deploy',

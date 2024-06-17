@@ -105,7 +105,6 @@ export default {
               file: this.selectedFile.file,
               subfolder: this.selectedFile.subfolder,
               maxAllowedFileSize: this.maxAllowedFileSize,
-              onUploadProgress: this.$refs.importArtifactZoneRef.onUploadProgress,
             });
 
             const { showPath } = this.versionData.mlModelVersionCreate.modelVersion._links;
@@ -150,18 +149,18 @@ export default {
     ),
     namePlaceholder: s__('MlModelRegistry|For example my-model'),
     versionDescription: s__('MlModelRegistry|Leave empty to skip version creation.'),
-    versionPlaceholder: s__('MlModelRegistry|For example 1.0.0. Must be a semantic version.'),
-    descriptionPlaceholder: s__('MlModelRegistry|Enter a model description'),
-    versionDescriptionTitle: s__('MlModelRegistry|Version description'),
+    versionPlaceholder: s__('MlModelRegistry|For example 1.0.0'),
+    descriptionPlaceholder: s__('MlModelRegistry|Enter some model description'),
+    versionDescriptionTitle: s__('MlModelRegistry|Version Description'),
     versionDescriptionPlaceholder: s__(
-      'MlModelRegistry|Enter a description for this version of the model.',
+      'MlModelRegistry|Initial version name. Must be a semantic version.',
     ),
     buttonTitle: s__('MlModelRegistry|Create model'),
     title: s__('MlModelRegistry|Create model, version & import artifacts'),
     modelName: s__('MlModelRegistry|Model name'),
     modelDescription: __('Description'),
     version: __('Version'),
-    uploadLabel: __('Upload artifacts'),
+    import: __('Import'),
     modelSuccessButVersionArtifactFailAlert: {
       id: 'ml-model-success-version-artifact-failed',
       message: s__(
@@ -234,15 +233,12 @@ export default {
         </gl-form-group>
         <gl-form-group
           v-if="showImportArtifactZone"
-          data-testid="importArtifactZoneLabel"
-          :label="$options.modal.uploadLabel"
+          :label="$options.modal.Import"
           label-for="versionImportArtifactZone"
         >
           <import-artifact-zone
             id="versionImportArtifactZone"
-            ref="importArtifactZoneRef"
             v-model="selectedFile"
-            class="gl-px-3 gl-py-0"
             :submit-on-select="false"
           />
         </gl-form-group>

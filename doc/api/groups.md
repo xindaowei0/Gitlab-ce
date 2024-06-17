@@ -1451,53 +1451,6 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-### List Service Account Users
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
-
-Prerequisites:
-
-- You must be an administrator of the self-managed instance, or have the Owner role for the group.
-
-Lists all service account users that are provisioned by group.
-
-This function takes pagination parameters `page` and `per_page` to restrict the list of users.
-
-```plaintext
-GET /groups/:id/service_accounts
-```
-
-Example request:
-
-```shell
-curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/345/service_accounts"
-```
-
-Supported attributes:
-
-| Attribute    | Type     | Required   | Description                                                     |
-|:-------------|:---------|:-----------|:----------------------------------------------------------------|
-| `order_by`   | string   | no         | Orders list of users by `username` or `id`. Default is `id`.    |
-| `sort`       | string   | no         | Specifies sorting by `asc` or `desc`. Default is `desc`.        |
-
-Example response:
-
-```json
-[
-
-  {
-    "id": 57,
-    "username": "service_account_group_345_<random_hash>",
-    "name": "Service account user"
-  },
-  {
-  "id": 58,
-  "username": "service_account_group_345_<random_hash>",
-  "name": "Service account user"
-  }
-]
-```
-
 ### Create Service Account User
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407775) in GitLab 16.1.
@@ -2209,7 +2162,6 @@ GET /groups/:id/push_rule
   "commit_committer_check": true,
   "commit_committer_name_check": true,
   "reject_unsigned_commits": false,
-  "reject_non_dco_commits": false,
   "commit_message_regex": "[a-zA-Z]",
   "commit_message_negative_regex": "[x+]",
   "branch_name_regex": "[a-z]",
@@ -2240,16 +2192,15 @@ POST /groups/:id/push_rule
 | `deny_delete_tag`                             | boolean        | no       | Deny deleting a tag |
 | `member_check`                                | boolean        | no       | Allows only GitLab users to author commits |
 | `prevent_secrets`                             | boolean        | no       | [Files that are likely to contain secrets](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/gitlab/checks/files_denylist.yml) are rejected |
+| `commit_committer_name_check`                 | boolean        | no       | Users can only push commits to this repository if the commit author name is consistent with their GitLab account name |
 | `commit_message_regex`                        | string         | no       | All commit messages must match the regular expression provided in this attribute, for example, `Fixed \d+\..*` |
 | `commit_message_negative_regex`               | string         | no       | Commit messages matching the regular expression provided in this attribute aren't allowed, for example, `ssh\:\/\/` |
-| `branch_name_regex`                           | string         | no       | All branch names must match the regular expression provided in this attribute, for example, `(feature|hotfix)\/.*` |
+| `branch_name_regex`                           | string         | no       | All branch names must match the regular expression provided in this attribute, for example, `(feature|hotfix)\/*` |
 | `author_email_regex`                          | string         | no       | All commit author emails must match the regular expression provided in this attribute, for example, `@my-company.com$` |
 | `file_name_regex`                             | string         | no       | Filenames matching the regular expression provided in this attribute are **not** allowed, for example, `(jar|exe)$` |
 | `max_file_size`                               | integer        | no       | Maximum file size (MB) allowed |
-| `commit_committer_check`                      | boolean        | no       | Users can only push commits to this repository if the committer email is one of their own verified emails |
-| `commit_committer_name_check`                 | boolean        | no       | Users can only push commits to this repository if the commit author name is consistent with their GitLab account name |
-| `reject_unsigned_commits`                     | boolean        | no       | Reject commit when it’s not signed |
-| `reject_non_dco_commits`                      | boolean        | no       | Reject commit when it’s not DCO certified |
+| `commit_committer_check`                      | boolean        | no       | Only commits pushed using verified emails are allowed |
+| `reject_unsigned_commits`                     | boolean        | no       | Only signed commits are allowed |
 
 <!-- markdownlint-enable MD056 -->
 
@@ -2263,10 +2214,7 @@ Response:
 {
     "id": 19,
     "created_at": "2020-08-31T15:53:00.073Z",
-    "commit_committer_check": false,
     "commit_committer_name_check": false,
-    "reject_unsigned_commits": false,
-    "reject_non_dco_commits": false,
     "commit_message_regex": "[a-zA-Z]",
     "commit_message_negative_regex": "[x+]",
     "branch_name_regex": null,
@@ -2297,16 +2245,16 @@ PUT /groups/:id/push_rule
 | `deny_delete_tag`                             | boolean        | no       | Deny deleting a tag |
 | `member_check`                                | boolean        | no       | Restricts commits to be authored by existing GitLab users only |
 | `prevent_secrets`                             | boolean        | no       | [Files that are likely to contain secrets](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/lib/gitlab/checks/files_denylist.yml) are rejected |
+| `commit_committer_name_check`                 | boolean        | no       | Users can only push commits to this repository if the commit author name is consistent with their GitLab account name |
 | `commit_message_regex`                        | string         | no       | All commit messages must match the regular expression provided in this attribute, for example, `Fixed \d+\..*` |
 | `commit_message_negative_regex`               | string         | no       | Commit messages matching the regular expression provided in this attribute aren't allowed, for example, `ssh\:\/\/` |
-| `branch_name_regex`                           | string         | no       | All branch names must match the regular expression provided in this attribute, for example, `(feature|hotfix)\/.*` |
+| `branch_name_regex`                           | string         | no       | All branch names must match the regular expression provided in this attribute, for example, `(feature|hotfix)\/*` |
 | `author_email_regex`                          | string         | no       | All commit author emails must match the regular expression provided in this attribute, for example, `@my-company.com$` |
 | `file_name_regex`                             | string         | no       | Filenames matching the regular expression provided in this attribute are **not** allowed, for example, `(jar|exe)$` |
 | `max_file_size`                               | integer        | no       | Maximum file size (MB) allowed |
-| `commit_committer_check`                      | boolean        | no       | Users can only push commits to this repository if the committer email is one of their own verified emails |
-| `commit_committer_name_check`                 | boolean        | no       | Users can only push commits to this repository if the commit author name is consistent with their GitLab account name |
-| `reject_unsigned_commits`                     | boolean        | no       | Reject commit when it’s not signed |
-| `reject_non_dco_commits`                      | boolean        | no       | Reject commit when it’s not DCO certified |
+| `commit_committer_check`                      | boolean        | no       | Only commits pushed using verified emails are allowed |
+| `reject_unsigned_commits`                     | boolean        | no       | Only signed commits are allowed |
+
 <!-- markdownlint-enable MD056 -->
 
 ```shell
@@ -2319,10 +2267,7 @@ Response:
 {
     "id": 19,
     "created_at": "2020-08-31T15:53:00.073Z",
-     "commit_committer_check": false,
     "commit_committer_name_check": false,
-    "reject_unsigned_commits": false,
-    "reject_non_dco_commits": false,
     "commit_message_regex": "[a-zA-Z]",
     "commit_message_negative_regex": "[x+]",
     "branch_name_regex": null,

@@ -228,7 +228,7 @@ export default {
           v-for="project in projects"
           :key="project.id"
           :href="projectHref(project)"
-          class="gl-block"
+          class="gl-display-block"
           >{{ project.name_with_namespace }}</a
         >
       </template>

@@ -67,11 +67,7 @@ export default {
     <template #header>
       <approval-summary />
     </template>
-    <reviewers-container
-      :reviewers="reviewers"
-      :loading-reviewers="loadingReviewers"
-      @request-review="(params) => $emit('request-review', params)"
-    />
+    <reviewers-container :reviewers="reviewers" :loading-reviewers="loadingReviewers" />
     <approval-rules-wrapper :reviewers="reviewers" />
   </gl-drawer>
 </template>

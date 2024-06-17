@@ -122,16 +122,6 @@ module.exports = {
       medium: '200ms',
       fast: '100ms',
     },
-    // TODO: Backport to GitLab UI.
-    borderRadius: {
-      none: '0',
-      6: '1.5rem',
-      base: '.25rem',
-      full: '50%', // Tailwind gl-rounded-full is 9999px
-      small: '.125rem',
-      lg: '.5rem',
-      pill: '.75rem',
-    },
     // These extends probably should be moved to GitLab UI:
     extend: {
       // TODO: Backport to GitLab UI. This should be part of the default colors config.
@@ -142,6 +132,10 @@ module.exports = {
       borderWidth: {
         // We have a border-1 class, while tailwind was missing it
         1: '1px',
+      },
+      borderRadius: {
+        // Tailwind gl-rounded-full is 9999px
+        full: '50%',
       },
       boxShadow: {
         none: 'none',
@@ -195,16 +189,6 @@ module.exports = {
       },
       gridTemplateRows: {
         auto: 'auto',
-      },
-      // The default preset already includes the primary font size scale (xs/sm/base/lg). The below
-      // sizes are non-standard and should probably be migrated to gl-heading-* utils at some point.
-      // In the meantime, we add them to GitLab's own Tailwind config.
-      fontSize: {
-        'size-h-display': '1.75rem',
-        'size-h1': '1.4375rem',
-        'size-h2': '1.1875rem',
-        'size-h1-xl': '2rem',
-        'size-h2-xl': '1.4375rem',
       },
     },
   },

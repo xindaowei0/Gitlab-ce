@@ -76,7 +76,6 @@ describe('ModelVersionCreate', () => {
     findGlModal().vm.$emit('primary', new Event('primary'));
     await waitForPromises();
   };
-  const artifactZoneLabel = () => wrapper.findByTestId('uploadArtifactsHeader');
 
   describe('Initial state', () => {
     beforeEach(() => {
@@ -135,10 +134,6 @@ describe('ModelVersionCreate', () => {
       it('does not render the alert by default', () => {
         expect(findGlAlert().exists()).toBe(false);
       });
-
-      it('displays the title of the artifacts uploader', () => {
-        expect(artifactZoneLabel().attributes('label')).toBe('Upload artifacts');
-      });
     });
   });
 
@@ -173,7 +168,6 @@ describe('ModelVersionCreate', () => {
         importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
         subfolder: '',
         maxAllowedFileSize: 99999,
-        onUploadProgress: expect.any(Function),
       });
     });
 
@@ -248,7 +242,6 @@ describe('ModelVersionCreate', () => {
           importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
           subfolder: '',
           maxAllowedFileSize: 99999,
-          onUploadProgress: expect.any(Function),
         });
       });
     });

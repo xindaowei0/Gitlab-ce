@@ -23,12 +23,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: {
-    newUrl: { default: null },
-    historyUrl: { default: null },
-    templatesUrl: { default: null },
-    pagePersisted: { default: null },
-  },
+  inject: ['newUrl', 'historyUrl', 'templatesUrl', 'cloneLinkClass', 'pagePersisted'],
   i18n: {
     wikiActions: s__('Wiki|Wiki actions'),
   },
@@ -80,7 +75,7 @@ export default {
       return !this.isDropdownVisible ? this.$options.i18n.wikiActions : '';
     },
     showPrintItem() {
-      return !this.isTemplate && this.pagePersisted;
+      return !this.isTemplate;
     },
   },
   methods: {

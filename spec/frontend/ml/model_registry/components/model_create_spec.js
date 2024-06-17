@@ -84,7 +84,6 @@ describe('ModelCreate', () => {
     findGlModal().vm.$emit('primary', new Event('primary'));
     await waitForPromises();
   };
-  const findArtifactZoneLabel = () => wrapper.findByTestId('importArtifactZoneLabel');
 
   describe('Initial state', () => {
     describe('Modal closed', () => {
@@ -131,18 +130,6 @@ describe('ModelCreate', () => {
 
       it('renders the import artifact zone input', () => {
         expect(findImportArtifactZone().exists()).toBe(false);
-      });
-
-      it('does not displays the title of the artifacts uploader', () => {
-        expect(findArtifactZoneLabel().exists()).toBe(false);
-      });
-
-      it('displays the title of the artifacts uploader when a version is entered', async () => {
-        findNameInput().vm.$emit('input', 'gpt-alice-1');
-        findVersionInput().vm.$emit('input', '1.0.0');
-        findVersionDescriptionInput().vm.$emit('input', 'My version description');
-        await Vue.nextTick();
-        expect(findArtifactZoneLabel().attributes('label')).toBe('Upload artifacts');
       });
 
       it('renders the import artifact zone input with version entered', async () => {
@@ -240,7 +227,6 @@ describe('ModelCreate', () => {
         importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
         subfolder: '',
         maxAllowedFileSize: 99999,
-        onUploadProgress: expect.any(Function),
       });
     });
 
@@ -348,7 +334,6 @@ describe('ModelCreate', () => {
         importPath: '/api/v4/projects/1/packages/ml_models/1/files/',
         subfolder: '',
         maxAllowedFileSize: 99999,
-        onUploadProgress: expect.any(Function),
       });
     });
   });

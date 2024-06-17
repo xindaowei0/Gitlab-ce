@@ -287,7 +287,7 @@ To migrate to the Generic OpenID Connect configuration, you must change the conf
 
 ::Tabs
 
-:::TabTitle Azure OAuth 2.0
+:::Azure OAuth 2.0
 
 ```ruby
 gitlab_rails['omniauth_providers'] = [
@@ -314,7 +314,7 @@ gitlab_rails['omniauth_providers'] = [
 ]
 ```
 
-:::TabTitle Azure Active Directory v2
+:::Azure Active Directory v2
 
 ```ruby
 gitlab_rails['omniauth_providers'] = [

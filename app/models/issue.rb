@@ -242,8 +242,6 @@ class Issue < ApplicationRecord
   scope :with_non_null_relative_position, -> { where.not(relative_position: nil) }
   scope :with_projects_matching_search_data, -> { where('issue_search_data.project_id = issues.project_id') }
 
-  scope :with_work_item_type, -> { joins(:work_item_type) }
-
   before_validation :ensure_namespace_id, :ensure_work_item_type
 
   after_save :ensure_metrics!, unless: :skip_metrics?
@@ -560,7 +558,7 @@ class Issue < ApplicationRecord
   end
 
   def can_be_worked_on?
-    !self.closed? && !self.project.forked?
+    !self.closed?
   end
 
   # Returns `true` if the current issue can be viewed by either a logged in User
@@ -624,10 +622,7 @@ class Issue < ApplicationRecord
   end
 
   def banzai_render_context(field)
-    additional_attributes = { label_url_method: :project_issues_url }
-    additional_attributes[:group] = namespace if namespace.is_a?(Group)
-
-    super.merge(additional_attributes)
+    super.merge(label_url_method: :project_issues_url)
   end
 
   def design_collection

@@ -4,13 +4,7 @@ import { contentTypeMultipartFormData } from '~/lib/utils/headers';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { s__, sprintf } from '~/locale';
 
-export const uploadModel = ({
-  importPath,
-  file,
-  subfolder,
-  maxAllowedFileSize,
-  onUploadProgress,
-}) => {
+export const uploadModel = ({ importPath, file, subfolder, maxAllowedFileSize }) => {
   if (!file) {
     return Promise.resolve();
   }
@@ -40,6 +34,5 @@ export const uploadModel = ({
     headers: {
       ...contentTypeMultipartFormData,
     },
-    onUploadProgress,
   });
 };

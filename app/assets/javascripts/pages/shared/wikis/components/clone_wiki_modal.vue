@@ -39,11 +39,7 @@ export default {
     GlModal: GlModalDirective,
     GlTooltip: GlTooltipDirective,
   },
-  inject: {
-    wikiPath: { default: null },
-    cloneSshUrl: { default: null },
-    cloneHttpUrl: { default: null },
-  },
+  inject: ['wikiPath', 'cloneSshUrl', 'cloneHttpUrl', 'cloneLinkClass'],
   props: {
     showAsDropdownItem: {
       type: Boolean,
@@ -75,6 +71,7 @@ export default {
       return {
         text: __('Clone repository'),
         extraAttrs: {
+          class: this.cloneLinkClass,
           'data-testid': 'page-clone-button',
         },
       };

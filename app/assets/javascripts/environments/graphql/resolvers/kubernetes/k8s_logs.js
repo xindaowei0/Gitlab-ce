@@ -47,19 +47,16 @@ class LogsCacheWrapper {
   }
 }
 
-export const k8sLogs = (_, { configuration, namespace, podName, containerName }, { client }) => {
+export const k8sLogs = (_, { configuration, namespace, podName }, { client }) => {
   const config = new Configuration(configuration);
   const watchApi = new WatchApi(config);
   const watchPath = buildWatchPath({ resource: podName, namespace });
 
-  const variables = { configuration, namespace, podName, containerName };
+  const variables = { configuration, namespace, podName };
   const cacheWrapper = new LogsCacheWrapper(client, variables);
 
-  const watchQuery = { follow: true };
-  if (containerName) watchQuery.container = containerName;
-
   watchApi
-    .subscribeToStream(watchPath, watchQuery)
+    .subscribeToStream(watchPath, { follow: true })
     .then((watcher) => {
       watcher.on(EVENT_PLAIN_TEXT, (data) => {
         const logsData = cacheWrapper.readLogsData();

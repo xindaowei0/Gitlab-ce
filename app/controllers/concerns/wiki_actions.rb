@@ -204,7 +204,11 @@ module WikiActions
     @page = response.payload[:page]
 
     if response.success?
-      handle_action_success :updated, @page
+      flash[:toast] = s_('Wiki|Wiki page was successfully updated.')
+
+      redirect_to(
+        wiki_page_path(wiki, page)
+      )
     else
       @error = response.message
       @templates = templates_list
@@ -220,7 +224,11 @@ module WikiActions
     @page = response.payload[:page]
 
     if response.success?
-      handle_action_success :created, @page
+      flash[:toast] = s_('Wiki|Wiki page was successfully created.')
+
+      redirect_to(
+        wiki_page_path(wiki, page)
+      )
     else
       @templates = templates_list
 
@@ -284,20 +292,6 @@ module WikiActions
 
   private
 
-  def handle_action_success(action, page)
-    if page.title == Wiki::SIDEBAR
-      flash[:toast] = s_('Wiki|Sidebar was successfully created.') if action == :created
-      flash[:toast] = s_('Wiki|Sidebar was successfully updated.') if action == :updated
-
-      redirect_to wiki_path(wiki)
-    else
-      flash[:toast] = s_('Wiki|Wiki page was successfully created.') if action == :created
-      flash[:toast] = s_('Wiki|Wiki page was successfully updated.') if action == :updated
-
-      redirect_to(wiki_page_path(wiki, page))
-    end
-  end
-
   def container
     raise NotImplementedError
   end
@@ -333,7 +327,11 @@ module WikiActions
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def load_sidebar
     @sidebar_page = wiki.find_sidebar(params[:version_id])
+
+    @sidebar_wiki_entries, @sidebar_limited = wiki.sidebar_entries(load_content: Feature.enabled?(:wiki_front_matter_title, container))
     @wiki_pages_count = pages_list.total_count
+  rescue ::Gitlab::Git::CommandTimedOut => e
+    @sidebar_error = e
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 

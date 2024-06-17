@@ -2,7 +2,6 @@ include:
   - local: .gitlab/ci/qa-common/main.gitlab-ci.yml
   - local: .gitlab/ci/qa-common/rules.gitlab-ci.yml
   - local: .gitlab/ci/qa-common/variables.gitlab-ci.yml
-  - local: .gitlab/ci/qa-common/omnibus.gitlab-ci.yml
 
 workflow:
   rules:
@@ -132,7 +131,7 @@ registry-with-cdn:
 object-storage:
   extends:
     - .qa
-    - .ee
+    - ee
   variables:
     QA_SCENARIO: Test::Instance::Image
     QA_RSPEC_TAGS: --tag object_storage
