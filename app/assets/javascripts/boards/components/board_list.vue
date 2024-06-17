@@ -667,6 +667,7 @@ export default {
         :item="item"
         :data-draggable-item-type="$options.draggableItemTypes.card"
         :show-work-item-type-icon="!isEpicBoard"
+        :has-actions="showMoveToPosition"
         @setFilters="$emit('setFilters', $event)"
       >
         <board-card-move-to-position

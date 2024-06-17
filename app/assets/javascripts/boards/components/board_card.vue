@@ -35,6 +35,11 @@ export default {
       default: false,
       required: false,
     },
+    hasActions: {
+      type: Boolean,
+      default: false,
+      required: false,
+    },
     canAdmin: {
       type: Boolean,
       required: false,
@@ -152,7 +157,7 @@ export default {
     :data-item-path="item.referencePath"
     :style="cardStyle"
     data-testid="board-card"
-    class="board-card gl-p-5 gl-rounded-base gl-leading-normal gl-relative gl-mb-3"
+    class="board-card gl-p-4 gl-rounded-base gl-leading-normal gl-relative gl-mb-3"
     @click="toggleIssue($event)"
   >
     <board-card-inner
@@ -161,6 +166,7 @@ export default {
       :update-filters="true"
       :index="index"
       :show-work-item-type-icon="showWorkItemTypeIcon"
+      :has-actions="hasActions"
       @setFilters="$emit('setFilters', $event)"
     >
       <slot></slot>
