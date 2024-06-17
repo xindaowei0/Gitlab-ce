@@ -257,7 +257,7 @@ export default {
       };
     },
     showIntersectionObserver() {
-      return !this.isModal && !this.editMode;
+      return !this.isModal && !this.editMode && !this.isDrawer;
     },
     workItemLinkedItems() {
       return this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
@@ -618,6 +618,7 @@ export default {
                 :full-path="workItemFullPath"
                 :work-item="workItem"
                 :group-path="groupPath"
+                :is-drawer="isDrawer"
                 @error="updateError = $event"
               />
             </aside>

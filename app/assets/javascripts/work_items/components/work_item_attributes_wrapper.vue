@@ -60,6 +60,11 @@ export default {
       required: false,
       default: '',
     },
+    isDrawer: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     workItemType() {
@@ -137,7 +142,12 @@ export default {
 </script>
 
 <template>
-  <div class="work-item-attributes-wrapper">
+  <div
+    :class="{
+      'work-item-attributes-wrapper': true,
+      'work-item-attributes-wrapper-drawer': isDrawer,
+    }"
+  >
     <template v-if="workItemAssignees">
       <work-item-assignees
         class="gl-mb-5 js-assignee"
