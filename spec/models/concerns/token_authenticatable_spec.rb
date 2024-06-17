@@ -2,12 +2,76 @@
 
 require 'spec_helper'
 
+RSpec.describe TokenAuthenticatable, feature_category: :shared do
+  describe '.token_authenticatable_all_fields' do
+    let(:base_class) do
+      Class.new do
+        include TokenAuthenticatable
+
+        attr_accessor :name, :super_secret
+      end
+    end
+
+    let(:test_class) do
+      Class.new(base_class) do
+        add_authentication_token_field :super_secret
+      end
+    end
+
+    subject(:token_authenticatable_fields) { test_class.token_authenticatable_all_fields }
+
+    it { is_expected.to contain_exactly(:super_secret) }
+
+    context 'with encrypted: true' do
+      let(:test_class) do
+        Class.new(base_class) do
+          attr_accessor :name, :super_secret
+
+          add_authentication_token_field :super_secret, encrypted: true
+        end
+      end
+
+      it { is_expected.to contain_exactly(:super_secret, :super_secret_encrypted) }
+    end
+
+    context 'with digest: true' do
+      let(:test_class) do
+        Class.new(base_class) do
+          attr_accessor :name, :super_secret
+
+          add_authentication_token_field :super_secret, digest: true
+        end
+      end
+
+      it { is_expected.to contain_exactly(:super_secret, :super_secret_digest) }
+    end
+
+    context 'with expires_at option' do
+      let(:test_class) do
+        Class.new(base_class) do
+          attr_accessor :name, :super_secret
+
+          add_authentication_token_field :super_secret, expires_at: -> { Time.now }
+        end
+
+        it { is_expected.to contain_exactly(:super_secret, :super_secret_expires_at) }
+      end
+    end
+  end
+end
+
 RSpec.shared_examples 'TokenAuthenticatable' do
   describe 'dynamically defined methods' do
     it { expect(described_class).to respond_to("find_by_#{token_field}") }
     it { is_expected.to respond_to("ensure_#{token_field}") }
     it { is_expected.to respond_to("set_#{token_field}") }
     it { is_expected.to respond_to("reset_#{token_field}!") }
+  end
+
+  describe '.token_authenticatable_fields' do
+    it 'includes the token field' do
+      expect(described_class.token_authenticatable_fields).to include(token_field)
+    end
   end
 
   describe 'SensitiveSerializableHash' do

@@ -6,6 +6,7 @@ class ApplicationRecord < ActiveRecord::Base
   include Transactions
   include LegacyBulkInsert
   include CrossDatabaseModification
+  include SensitiveAttributes
   include SensitiveSerializableHash
   include ResetOnColumnErrors
   include HasCheckConstraints

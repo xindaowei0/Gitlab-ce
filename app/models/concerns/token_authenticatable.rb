@@ -8,8 +8,15 @@ module TokenAuthenticatable
       @encrypted_token_authenticatable_fields ||= []
     end
 
+    # Stores fields that already have been configured via add_authentication_token_field
     def token_authenticatable_fields
       @token_authenticatable_fields ||= []
+    end
+
+    # Returns all fields related to the add_authentication_token_field
+    # e.g. token, token_encrypted, token_digest, token_expires_at.
+    def token_authenticatable_all_fields
+      @token_authenticatable_all_fields ||= []
     end
 
     private
@@ -26,6 +33,9 @@ module TokenAuthenticatable
 
       strategy = TokenAuthenticatableStrategies::Base
         .fabricate(self, token_field, options)
+
+      fields_to_add = strategy.token_fields.map(&:to_sym)
+      token_authenticatable_all_fields.concat(fields_to_add)
 
       prevent_from_serialization(*strategy.token_fields) if respond_to?(:prevent_from_serialization)
 

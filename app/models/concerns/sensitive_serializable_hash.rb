@@ -25,6 +25,7 @@ module SensitiveSerializableHash
     options[:except].concat self.class.attributes_exempt_from_serializable_hash
 
     if self.class.respond_to?(:attr_encrypted_attributes)
+      # TODO extract this three fields to another concern, SensitiveAttributes
       options[:except].concat self.class.attr_encrypted_attributes.keys
 
       # Per https://github.com/attr-encrypted/attr_encrypted/blob/a96693e9a2a25f4f910bf915e29b0f364f277032/lib/attr_encrypted.rb#L413
