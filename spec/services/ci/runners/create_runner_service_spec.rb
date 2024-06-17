@@ -2,17 +2,18 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category: :runner do
+RSpec.describe ::Ci::Runners::CreateRunnerService, '#execute', feature_category: :runner do
   subject(:execute) { described_class.new(user: current_user, params: params).execute }
 
   let(:runner) { execute.payload[:runner] }
 
-  let_it_be(:admin) { create(:admin) }
-  let_it_be(:non_admin_user) { create(:user) }
-  let_it_be(:anonymous) { nil }
-  let_it_be(:group_owner) { create(:user) }
+  let_it_be(:organization) { create(:organization) }
+  let_it_be(:group) { create(:group, organization: organization) }
 
-  let_it_be(:group) { create(:group) }
+  let_it_be(:admin) { create(:admin) }
+  let_it_be(:non_admin_user) { create(:user, developer_of: group) }
+  let_it_be(:anonymous) { nil }
+  let_it_be(:group_owner) { create(:user, owner_of: group) }
 
   shared_examples 'it can create a runner' do
     it 'creates a runner of the specified type', :aggregate_failures do
@@ -127,7 +128,7 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
 
   shared_examples 'it cannot create a runner' do
     it 'runner payload is nil' do
-      expect(runner).to be nil
+      expect(runner).to be_nil
     end
 
     it { is_expected.to be_error }
@@ -174,6 +175,18 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
         it_behaves_like 'it can create a runner'
         it_behaves_like 'it can return an error'
 
+        it 'creates a runner with organization_id set to -1' do
+          expect(runner.organization_id).to eq(-1)
+        end
+
+        context 'with overridden organization_id param' do
+          let(:params) { { runner_type: 'instance_type', organization_id: organization.id } }
+
+          it "creates a runner with organization_id set to -1" do
+            expect(runner.organization_id).to eq(-1)
+          end
+        end
+
         context 'with unexpected scope param specified' do
           let(:params) { { runner_type: 'instance_type', scope: group } }
 
@@ -198,11 +211,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
     let(:expected_type) { 'group_type' }
     let(:params) { { runner_type: 'group_type', scope: group } }
 
-    before do
-      group.add_developer(non_admin_user)
-      group.add_owner(group_owner)
-    end
-
     context 'when anonymous user' do
       let(:current_user) { anonymous }
 
@@ -219,6 +227,10 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       let(:current_user) { group_owner }
 
       it_behaves_like 'it can create a runner'
+
+      it "creates a runner with organization_id set to group's organization" do
+        expect(runner.organization).to eq group.organization
+      end
 
       context 'with missing scope param' do
         let(:params) { { runner_type: 'group_type' } }
@@ -245,11 +257,6 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
     let(:expected_type) { 'project_type' }
     let(:params) { { runner_type: 'project_type', scope: project } }
 
-    before do
-      group.add_developer(non_admin_user)
-      group.add_owner(group_owner)
-    end
-
     context 'when anonymous user' do
       let(:current_user) { anonymous }
 
@@ -260,6 +267,19 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       let(:current_user) { group_owner }
 
       it_behaves_like 'it can create a runner'
+
+      it "creates a runner with organization set to group's organization" do
+        expect(runner.organization).to eq project.organization
+      end
+
+      context 'with overridden organization_id param' do
+        let(:another_organization) { create(:organization) }
+        let(:params) { { runner_type: 'project_type', scope: project, organization_id: another_organization.id } }
+
+        it "creates a runner with organization set to group's organization" do
+          expect(runner.organization).to eq project.organization
+        end
+      end
 
       context 'with missing scope param' do
         let(:params) { { runner_type: 'project_type' } }

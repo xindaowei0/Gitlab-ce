@@ -7864,6 +7864,7 @@ CREATE TABLE ci_runners (
     registration_type smallint DEFAULT 0 NOT NULL,
     creator_id bigint,
     creation_state smallint DEFAULT 0 NOT NULL,
+    organization_id bigint DEFAULT 1 NOT NULL,
     CONSTRAINT check_ce275cee06 CHECK ((char_length(maintainer_note) <= 1024))
 );
 
@@ -26071,6 +26072,8 @@ CREATE INDEX index_ci_runners_on_creator_id_where_creator_id_not_null ON ci_runn
 CREATE INDEX index_ci_runners_on_description_trigram ON ci_runners USING gin (description gin_trgm_ops);
 
 CREATE INDEX index_ci_runners_on_locked ON ci_runners USING btree (locked);
+
+CREATE UNIQUE INDEX index_ci_runners_on_organization_id_and_id_desc ON ci_runners USING btree (organization_id, id DESC);
 
 CREATE INDEX index_ci_runners_on_runner_type_and_id ON ci_runners USING btree (runner_type, id);
 

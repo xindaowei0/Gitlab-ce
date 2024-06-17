@@ -82,6 +82,8 @@ module Ci
 
     TAG_LIST_MAX_LENGTH = 50
 
+    belongs_to :organization, class_name: 'Organizations::Organization'
+
     has_many :runner_managers, inverse_of: :runner
     has_many :builds
     has_many :running_builds, inverse_of: :runner

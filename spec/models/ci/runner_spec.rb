@@ -18,6 +18,13 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     end
   end
 
+  context 'with loose foreign key on ci_runners.organization_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:organization) }
+      let_it_be(:model) { create(:ci_runner, organization: parent) }
+    end
+  end
+
   describe 'groups association' do
     # Due to other associations such as projects this whole spec is allowed to
     # generate cross-database queries. So we have this temporary spec to

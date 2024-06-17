@@ -14,6 +14,7 @@ module Ci
         def normalize_params
           params[:runner_type] = 'project_type'
           params[:projects] = [scope]
+          params[:organization] = scope&.organization
         end
 
         def validate_params
