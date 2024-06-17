@@ -106,6 +106,7 @@ describe('WorkItemDetail component', () => {
     error = undefined,
     workItemsAlphaEnabled = false,
     workItemsBeta = false,
+    namespaceLevelWorkItems = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -130,6 +131,7 @@ describe('WorkItemDetail component', () => {
         glFeatures: {
           workItemsAlpha: workItemsAlphaEnabled,
           workItemsBeta,
+          namespaceLevelWorkItems,
         },
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
@@ -315,7 +317,7 @@ describe('WorkItemDetail component', () => {
       expect(findAncestors().exists()).toBe(false);
     });
 
-    it('does not show ancestors widget if there is not a parent', async () => {
+    it('does not show ancestors widget if there is no parent', async () => {
       createComponent({ handler: jest.fn().mockResolvedValue(workItemQueryResponseWithoutParent) });
 
       await waitForPromises();
@@ -328,6 +330,24 @@ describe('WorkItemDetail component', () => {
 
       await waitForPromises();
       expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
+    });
+
+    it('does not show ancestors widget and shows title in the header if namespace_level_work_items is disabled', async () => {
+      createComponent({ namespaceLevelWorkItems: false });
+
+      await waitForPromises();
+
+      expect(findAncestors().exists()).toBe(false);
+      expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
+    });
+
+    it('show ancestors widget and does not show title in the header if namespace_level_work_items is enabled', async () => {
+      createComponent();
+
+      await waitForPromises();
+
+      expect(findAncestors().exists()).toBe(true);
+      expect(findWorkItemType().classes()).toEqual(['sm:!gl-hidden', 'gl-mt-3']);
     });
 
     describe('with parent', () => {
