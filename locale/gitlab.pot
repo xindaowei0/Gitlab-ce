@@ -60814,6 +60814,9 @@ msgstr ""
 msgid "You cannot approve your own deployment. This configuration can be adjusted in the protected environment settings."
 msgstr ""
 
+msgid "You cannot assign or unassign framework to a project which has more than 1 frameworks associated with it."
+msgstr ""
+
 msgid "You cannot combine replace_ids with add_ids or remove_ids"
 msgstr ""
 
