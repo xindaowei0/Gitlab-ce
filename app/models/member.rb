@@ -161,6 +161,7 @@ class Member < ApplicationRecord
   end
   scope :last_ten_days_excluding_today, ->(today = Date.current) { where(created_at: (today - 10).beginning_of_day..(today - 1).end_of_day) }
 
+  # this is actually > 5 since active defines
   scope :has_access, -> { active.where('access_level > 0') }
 
   scope :guests, -> { active.where(access_level: GUEST) }
