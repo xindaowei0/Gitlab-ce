@@ -81,6 +81,28 @@ module Gitlab
             ascii_only: ascii_only
           )
 
+          unless deny_all_requests_except_allowed || dns_rebind_protection || !allow_local_network || !allow_localhost
+            return Result.new(uri, nil, true)
+          end
+
+          validate_resolved_uri(uri,
+            allow_localhost: allow_localhost,
+            allow_local_network: allow_local_network,
+            extra_allowed_uris: extra_allowed_uris,
+            deny_all_requests_except_allowed: deny_all_requests_except_allowed,
+            dns_rebind_protection: dns_rebind_protection,
+            outbound_local_requests_allowlist: outbound_local_requests_allowlist)
+        end
+
+        def validate_resolved_uri(
+          uri,
+          allow_localhost:,
+          allow_local_network:,
+          extra_allowed_uris:,
+          deny_all_requests_except_allowed:,
+          dns_rebind_protection:,
+          outbound_local_requests_allowlist:
+        )
           begin
             address_info = get_address_info(uri)
           rescue SocketError
