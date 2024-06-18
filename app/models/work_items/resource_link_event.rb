@@ -10,6 +10,10 @@ module WorkItems
       add: 1,
       remove: 2
     }
+
+    def synthetic_note_class
+      false
+    end
   end
 end
 

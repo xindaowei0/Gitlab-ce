@@ -3,17 +3,18 @@
 require 'spec_helper'
 
 RSpec.describe ResourceEvent, feature_category: :team_planning, type: :model do
-  let(:dummy_resource_label_event_class) do
-    Class.new(ResourceEvent) do
-      self.table_name = 'resource_label_events'
+  context 'when inheriting from ResourceEvent' do
+    it 'must implement `synthetic_note_class` method', :aggregate_failures do
+      Dir['{ee/,}app/models/**/resource*event.rb'].each do |klass|
+        require(Rails.root.join(klass))
+      end
+
+      described_class.subclasses.each do |klass|
+        next if klass.abstract_class?
+
+        expect { klass.new.synthetic_note_class }
+          .not_to(raise_error)
+      end
     end
-  end
-
-  it 'raises error on not implemented `issuable` method' do
-    expect { dummy_resource_label_event_class.new.issuable }.to raise_error(NoMethodError)
-  end
-
-  it 'raises error on not implemented `synthetic_note_class` method' do
-    expect { dummy_resource_label_event_class.new.synthetic_note_class }.to raise_error(NoMethodError)
   end
 end
