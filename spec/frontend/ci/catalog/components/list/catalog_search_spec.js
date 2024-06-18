@@ -6,7 +6,6 @@ import {
   SORT_DESC,
   SORT_OPTION_CREATED,
   SORT_OPTION_RELEASED,
-  SORT_OPTION_STAR_COUNT,
 } from '~/ci/catalog/constants';
 
 describe('CatalogSearch', () => {
@@ -16,24 +15,22 @@ describe('CatalogSearch', () => {
   const findSorting = () => wrapper.findComponent(GlSorting);
   const findAllSortingItems = () => findSorting().props('sortOptions');
 
-  const createComponent = ({ withCatalogPopularity = false } = {}) => {
-    wrapper = shallowMountExtended(CatalogSearch, {
-      provide: { glFeatures: { ciCatalogPopularity: withCatalogPopularity } },
-    });
+  const createComponent = () => {
+    wrapper = shallowMountExtended(CatalogSearch, {});
   };
 
-  describe('default UI', () => {
-    beforeEach(() => {
-      createComponent();
-    });
+  beforeEach(() => {
+    createComponent();
+  });
 
+  describe('default UI', () => {
     it('renders the search bar', () => {
       expect(findSearchBar().exists()).toBe(true);
     });
 
-    it('adds sorting options', () => {
+    it('sets sorting options', () => {
       const sortOptionsProp = findAllSortingItems();
-      expect(sortOptionsProp).toHaveLength(3);
+      expect(sortOptionsProp).toHaveLength(2);
       expect(sortOptionsProp[0].text).toBe('Released at');
     });
 
@@ -42,23 +39,7 @@ describe('CatalogSearch', () => {
     });
   });
 
-  describe('with `ci_catalog_popularity` ff turned on', () => {
-    beforeEach(() => {
-      createComponent({ withCatalogPopularity: true });
-    });
-
-    it('adds the popularity option', () => {
-      const sortOptionsProp = findAllSortingItems();
-      expect(sortOptionsProp).toHaveLength(4);
-      expect(sortOptionsProp[3].text).toBe('Popularity');
-    });
-  });
-
   describe('search', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     it('passes down the search value to the search component', async () => {
       const newSearchTerm = 'cat';
 
@@ -103,10 +84,6 @@ describe('CatalogSearch', () => {
   });
 
   describe('sort', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
     describe('when changing sort order', () => {
       it('changes the `isAscending` prop to the sorting component', async () => {
         expect(findSorting().props().isAscending).toBe(false);
@@ -139,13 +116,6 @@ describe('CatalogSearch', () => {
 
         expect(findSorting().props().sortBy).toBe(SORT_OPTION_CREATED);
         expect(findSorting().props().text).toBe('Created at');
-      });
-
-      it('changes the sort option to `Star count`', async () => {
-        await findSorting().vm.$emit('sortByChange', SORT_OPTION_STAR_COUNT);
-
-        expect(findSorting().props('sortBy')).toBe(SORT_OPTION_STAR_COUNT);
-        expect(findSorting().props('text')).toBe('Star count');
       });
     });
   });

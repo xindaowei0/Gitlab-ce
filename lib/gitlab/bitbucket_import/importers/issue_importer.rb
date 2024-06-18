@@ -59,7 +59,7 @@ module Gitlab
         def author_line
           return '' if find_user_id
 
-          formatter.author_line(object[:author_nickname])
+          formatter.author_line(object[:author])
         end
 
         def find_user_id

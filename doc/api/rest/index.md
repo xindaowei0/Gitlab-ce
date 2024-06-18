@@ -547,7 +547,6 @@ options:
 | [Projects](../projects.md)                                                     | `order_by=id` only               | Authenticated and unauthenticated users. |
 | [Users](../users.md)                                                           | `order_by=id`, `order_by=name`, `order_by=username`               | Authenticated and unauthenticated users.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5. |
 | [Registry Repository Tags](../container_registry.md) | `order_by=name`, `sort=asc`, or `sort=desc` only. | Authenticated users only. |
-| [List repository tree](../repositories.md#list-repository-tree) |   |  Authenticated and unauthenticated users. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154897) in GitLab 17.1. |
 
 ### Pagination response headers
 
@@ -805,9 +804,6 @@ Report bugs and feature proposals to the respective projects.
 
 For questions about these integrations, use the [GitLab community forum](https://forum.gitlab.com/).
 
-Administrators can monitor usage of these API clients by
-[parsing logs](../../administration/logs/log_parsing.md#print-top-api-user-agents).
-
 ### `C#`
 
 - [`GitLabApiClient`](https://github.com/nmklotas/GitLabApiClient)
@@ -852,7 +848,7 @@ Administrators can monitor usage of these API clients by
 
 ### Rust
 
-- [`gitlab` crate](https://crates.io/crates/gitlab/)
+- [`gitlab` crate](https://crates.io/crates/gitlab)
 
 ### Swift
 

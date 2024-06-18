@@ -19,10 +19,7 @@ describe('pages/shared/wikis/components/wiki_content', () => {
 
   function buildWrapper(propsData = {}) {
     wrapper = shallowMount(WikiContent, {
-      provide: {
-        contentApi: PATH,
-      },
-      propsData: { ...propsData },
+      propsData: { getWikiContentUrl: PATH, ...propsData },
       stubs: {
         GlSkeletonLoader,
         GlAlert,

@@ -27,7 +27,7 @@ export default {
       :project-id="item.id"
       :project-name="item.title"
       :project-avatar-url="item.avatar"
-      :size="32"
+      :size="24"
       aria-hidden="true"
     />
 
