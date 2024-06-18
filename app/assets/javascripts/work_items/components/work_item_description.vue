@@ -95,11 +95,13 @@ export default {
         return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
       },
       skip() {
-        return !this.workItemIid;
+        return !this.workItemIid || (this.createFlow && !this.workItemType);
       },
       variables() {
         return {
-          fullPath: this.createFlow ? newWorkItemFullPath(this.fullPath) : this.fullPath,
+          fullPath: this.createFlow
+            ? newWorkItemFullPath(this.fullPath, this.workItemType)
+            : this.fullPath,
           iid: this.workItemIid,
         };
       },

@@ -11,6 +11,7 @@ import {
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
+  NEW_WORK_ITEM_GID,
 } from './constants';
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
@@ -107,7 +108,17 @@ export const workItemRoadmapPath = (fullPath, iid) => {
   return `${domain}/groups/${fullPath}/-/roadmap?epic_iid=${iid}`;
 };
 
-export const newWorkItemFullPath = (fullPath) => {
+export const newWorkItemFullPath = (fullPath, workItemType) => {
+  if (!workItemType) return undefined;
+
+  const workItemTypeLowercase = workItemType.split(' ').join('-').toLowerCase();
   // eslint-disable-next-line @gitlab/require-i18n-strings
-  return `${fullPath}-id`;
+  return `${fullPath}-${workItemTypeLowercase}-id`;
+};
+
+export const newWorkItemId = (workItemType) => {
+  if (!workItemType) return undefined;
+
+  const workItemTypeLowercase = workItemType.split(' ').join('-').toLowerCase();
+  return `${NEW_WORK_ITEM_GID}-${workItemTypeLowercase}`;
 };
