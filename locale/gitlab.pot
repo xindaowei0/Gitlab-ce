@@ -6050,9 +6050,6 @@ msgstr ""
 msgid "Analytics|Host"
 msgstr ""
 
-msgid "Analytics|Invalid dashboard configuration"
-msgstr ""
-
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
@@ -9022,6 +9019,9 @@ msgid "Boards|Move to end of list"
 msgstr ""
 
 msgid "Boards|Move to start of list"
+msgstr ""
+
+msgid "Boards|New board"
 msgstr ""
 
 msgid "Boards|No cadence matches current iteration filter"
@@ -14532,9 +14532,6 @@ msgid "ContainerRegistry|You can add an image to this registry with the followin
 msgstr ""
 
 msgid "Containers"
-msgstr ""
-
-msgid "Contains errors"
 msgstr ""
 
 msgid "Contains only whitespace changes."
