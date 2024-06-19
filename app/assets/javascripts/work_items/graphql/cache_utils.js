@@ -194,13 +194,7 @@ export const removeHierarchyChild = ({ cache, fullPath, iid, isGroup, workItem }
   });
 };
 
-export const setNewWorkItemCache = async (
-  isGroup,
-  fullPath,
-  widgetDefinitions,
-  workItemType,
-  workItemTypeId,
-) => {
+export const setNewWorkItemCache = async (isGroup, fullPath, widgetDefinitions, workItemType) => {
   const workItemAttributesWrapperOrder = [
     WIDGET_TYPE_ASSIGNEES,
     WIDGET_TYPE_LABELS,
@@ -435,7 +429,7 @@ export const setNewWorkItemCache = async (
             __typename: 'UserCore',
           },
           workItemType: {
-            id: workItemTypeId || 'mock-work-item-type-id',
+            id: 'mock-work-item-type-id',
             name: workItemType,
             iconName: 'issue-type-epic',
             __typename: 'WorkItemType',
