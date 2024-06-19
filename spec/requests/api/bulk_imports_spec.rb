@@ -344,7 +344,7 @@ RSpec.describe API::BulkImports, feature_category: :importers do
         request
 
         expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response['message']).to eq("URL is blocked: Only allowed schemes are http, https")
+        expect(json_response['message']).to eq("Validation failed: Url is blocked: Only allowed schemes are http, https")
       end
     end
 
@@ -366,14 +366,14 @@ RSpec.describe API::BulkImports, feature_category: :importers do
 
       it 'returns blocked url error', :aggregate_failures do
         stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/#{source_entity_identifier}/export_relations/status?page=1&per_page=30&private_token=access_token")
-          .to_return(status: 404, body: "{'error':'404 Not Found'}")
+          .to_return(status: 404, body: "Unsuccessful response 404", headers: {})
 
         request
 
         expect(response).to have_gitlab_http_status(:unprocessable_entity)
-        expect(json_response['message']).to eq(
-          "Unsuccessful response 404 from /api/v4/groups/full_path/export_relations/status. Body: {'error':'404 Not Found'}"
-        )
+
+        expect(json_response['message']).to include("Migration by direct transfer disabled on source or destination instance. " \
+                                                    "Ask an administrator to enable it on both instances and try again.")
       end
     end
 

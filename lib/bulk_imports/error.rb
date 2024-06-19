@@ -32,7 +32,7 @@ module BulkImports
     end
 
     def self.setting_not_enabled
-      self.new(s_("BulkImport|Group import disabled on source or destination instance. " \
+      self.new(s_("BulkImport|Migration by direct transfer disabled on source or destination instance. " \
                   "Ask an administrator to enable it on both instances and try again."))
     end
   end

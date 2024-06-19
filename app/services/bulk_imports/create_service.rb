@@ -118,6 +118,13 @@ module BulkImports
       end
 
       client.get("/#{entity_type}/#{source_entity_identifier}/export_relations/status")
+
+    rescue BulkImports::NetworkError => e
+      return if e.cause.is_a?(Gitlab::HTTP::BlockedUrlError)
+
+      raise BulkImports::Error.setting_not_enabled if e.message.include?('Unsuccessful response 404')
+
+      raise e
     end
 
     def track_access_level(entity_params)
