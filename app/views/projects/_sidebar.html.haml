@@ -61,6 +61,12 @@
         - else
           = render 'stat_anchor_list', anchors: statistics_buttons, project_buttons: true
 
+  -# Compliance frameworks
+  - if show_compliance_frameworks_info?(@project)
+    .project-page-sidebar-block.gl-py-4.gl-border-b.gl-border-gray-50
+      %p.gl-font-bold.gl-text-gray-900.gl-m-0.gl-mb-2= s_('ComplianceFrameworks|Compliance frameworks applied')
+      = render_if_exists 'compliance_management/compliance_framework/compliance_frameworks_info', project: @project
+
   -# Project created
   .project-page-sidebar-block.gl-py-4
     %p.gl-font-bold.gl-text-gray-900.gl-m-0.gl-mb-1= s_('ProjectPage|Created on')

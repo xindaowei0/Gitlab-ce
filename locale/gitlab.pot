@@ -1713,6 +1713,9 @@ msgstr ""
 msgid "0 B"
 msgstr ""
 
+msgid "0 cores"
+msgstr ""
+
 msgid "1 Day"
 msgid_plural "%d Days"
 msgstr[0] ""
@@ -13415,6 +13418,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Compliance framework created"
 msgstr ""
 
+msgid "ComplianceFrameworks|Compliance frameworks applied"
+msgstr ""
+
 msgid "ComplianceFrameworks|Compliance frameworks that are linked to an active policy can't be deleted"
 msgstr ""
 
@@ -13506,6 +13512,9 @@ msgid "ComplianceFrameworks|The compliance framework must be edited in top-level
 msgstr ""
 
 msgid "ComplianceFrameworks|There can be only one default framework."
+msgstr ""
+
+msgid "ComplianceFrameworks|This project is covered by the rules defined in the compliance framework. Only group owners and maintainers can view details of compliance framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|To link this policy and framework,  edit  the policy's scope."
@@ -19097,7 +19106,7 @@ msgstr ""
 msgid "Discussion unlocked."
 msgstr ""
 
-msgid "Disk Usage"
+msgid "Disk usage"
 msgstr ""
 
 msgid "Dismiss"
@@ -32401,7 +32410,7 @@ msgstr ""
 msgid "Member|Revoke invite"
 msgstr ""
 
-msgid "Memory Usage"
+msgid "Memory usage"
 msgstr ""
 
 msgid "Mentions"
@@ -52133,9 +52142,6 @@ msgstr ""
 msgid "System Hooks Help"
 msgstr ""
 
-msgid "System Info"
-msgstr ""
-
 msgid "System default (%{default})"
 msgstr ""
 
@@ -52143,6 +52149,9 @@ msgid "System header and footer"
 msgstr ""
 
 msgid "System hooks are triggered on sets of events like creating a project or adding an SSH key. You can also enable extra triggers, such as push events."
+msgstr ""
+
+msgid "System information"
 msgstr ""
 
 msgid "System metrics (Custom)"
@@ -56131,10 +56140,10 @@ msgstr ""
 msgid "Unable to build Slack link."
 msgstr ""
 
-msgid "Unable to collect CPU info"
+msgid "Unable to collect CPU information"
 msgstr ""
 
-msgid "Unable to collect memory info"
+msgid "Unable to collect memory information"
 msgstr ""
 
 msgid "Unable to connect to server: %{error}"
