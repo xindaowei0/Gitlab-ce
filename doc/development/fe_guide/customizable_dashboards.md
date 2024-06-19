@@ -125,6 +125,47 @@ NOTE:
 Your data source must respect the filters so that all panels show data for
 the same date range.
 
+#### Feedback and error handling
+
+Visualizations can provide panel specific feedback in the form of an alert, this will highlight the panel and provide a popover to
+display additional information when the user hovers over the panel. You can view online examples in the [GitLab storybook](https://gitlab-org.gitlab.io/gitlab/storybook/?path=/story/ee-vue-shared-components-panels-base--default).
+
+The supported alert variants based on our [pajamas guidelines](https://design.gitlab.com/components/alert/) are:
+
+- `danger`: unrecoverable errors encountered when loading the data or the panel
+- `warning`: for reporting errors or additional information that impact the data displayed in the panel
+- `info`: providing additional information or tips to the user about the panel
+
+Visualization panels provide some useful props for rendering alerts:
+
+- `showAlertState` - a Boolean used to show / hide an alert
+- `alertVariant` - defines the type of alert, defaults to the `danger` variant
+- `alertPopoverTitle` - title text for the alert
+
+The `alert-popover` slot can be used to customize the body content of the alert:
+
+```vue
+<!-- Displays a danger popover state with a list of failures -->
+<panels-base
+ :title="Test panel with error"
+ :show-alert-state="true"
+ :alert-variant="VARIANT_DANGER"
+ :alert-popover-title="Very bad!"
+>
+  <template #alert-popover>
+    <p>{{ "The following failures occurred:" }}</p>
+    <ul>
+      <li>{{ "Failed to load api" }}</li>
+      <li>{{ "Failed to load ui" }}</li>
+    </ul>
+  </template>
+</panels-base>
+```
+
+| Error | Warning | Info |
+|---|---|---|
+|![Panel error alert](img/panel_error_v17_1.png)|![Panel warning alert](img/panel_warning_v17_1.png)|![Panel info alert](img/panel_info_v17_1.png)|
+
 ### Dashboard configuration
 
 Here is an example dashboard configuration:
