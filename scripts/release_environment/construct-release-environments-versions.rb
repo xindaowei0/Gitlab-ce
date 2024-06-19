@@ -45,7 +45,13 @@ if $PROGRAM_NAME == __FILE__
   model = ReleaseEnvironmentsModel.new
   raise "Missing required environment variable." unless model.set_required_env_vars?
 
-  environment = ENV['CI_COMMIT_REF_SLUG'].sub("-ee", "")
+  match = ENV['CI_COMMIT_REF_SLUG'].match(/^v?([\d]+)\.([\d])+\.[\d]+[\d\w-]*-ee$/)
+  environment = if match
+                  "#{match[1]}-#{match[2]}-stable"
+                else
+                  ENV['CI_COMMIT_REF_SLUG'].sub("-ee", "")
+                end
+
   File.open(ENV['DEPLOY_ENV'], 'w') do |file|
     file.puts "ENVIRONMENT=#{environment}"
     file.puts "VERSIONS=#{model.generate_json(environment)}"
