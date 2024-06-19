@@ -4752,10 +4752,16 @@ msgstr ""
 msgid "AdvancedSearch|Select projects to index"
 msgstr ""
 
+msgid "AdvancedSearch|The following indices are read-only: %{read_only_index}. Please check your search cluster before making changes."
+msgstr ""
+
 msgid "AdvancedSearch|You are using outdated code search mappings. To improve code search quality, we recommend you use %{reindexing_link_start}zero-downtime reindexing%{link_end} or %{recreate_link_start}re-create your index%{link_end}."
 msgstr ""
 
 msgid "AdvancedSearch|You have %{count} pending %{migrations_link_start}advanced search migrations%{link_end} that are obsolete. These migrations might affect your search experience. To resolve the issue, you must %{recreate_link_start}recreate your index%{link_end}."
+msgstr ""
+
+msgid "AdvancedSearch|You have indices that are read-only or not writeable"
 msgstr ""
 
 msgid "AdvancedSearch|You have pending obsolete migrations"
@@ -49130,6 +49136,9 @@ msgstr ""
 msgid "ServiceDesk|Add external participants from the %{codeStart}Cc%{codeEnd} header"
 msgstr ""
 
+msgid "ServiceDesk|Any project member can view new tickets."
+msgstr ""
+
 msgid "ServiceDesk|CRAM-MD5"
 msgstr ""
 
@@ -49205,6 +49214,9 @@ msgstr ""
 msgid "ServiceDesk|Enable custom email address"
 msgstr ""
 
+msgid "ServiceDesk|External participants"
+msgstr ""
+
 msgid "ServiceDesk|Forward all emails to the custom email address to %{incomingEmail}."
 msgstr ""
 
@@ -49236,6 +49248,15 @@ msgid "ServiceDesk|Login"
 msgstr ""
 
 msgid "ServiceDesk|Minimum 8 characters long."
+msgstr ""
+
+msgid "ServiceDesk|New tickets are confidential by default"
+msgstr ""
+
+msgid "ServiceDesk|On public projects, tickets are always confidential by default."
+msgstr ""
+
+msgid "ServiceDesk|Only project members with at least the Reporter role can view new tickets."
 msgstr ""
 
 msgid "ServiceDesk|Or reset and connect a new custom email address to this Service Desk."
@@ -49332,6 +49353,9 @@ msgid "ServiceDesk|This issue has been converted to a Service Desk ticket. The e
 msgstr ""
 
 msgid "ServiceDesk|This issue has been reopened because it received a new comment from an external participant."
+msgstr ""
+
+msgid "ServiceDesk|Ticket visibility"
 msgstr ""
 
 msgid "ServiceDesk|To use a custom email address for this Service Desk, you'll need to configure and verify an email address again."
