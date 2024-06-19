@@ -1,5 +1,5 @@
 import { nextTick } from 'vue';
-import { GlSkeletonLoader } from '@gitlab/ui';
+import { GlSkeletonLoader, GlButton } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import DesignToolbar from '~/work_items/components/design_management/design_preview/design_toolbar.vue';
 import CloseButton from '~/work_items/components/design_management/design_preview/close_button.vue';
@@ -18,6 +18,7 @@ describe('DesignToolbar', () => {
         design,
         isSidebarOpen: true,
         designFilename: design.filename,
+        image: '/-/designs/306/7f747adcd4693afadbe968d7ba7d983349b9012d',
       },
     });
   }
@@ -39,6 +40,14 @@ describe('DesignToolbar', () => {
 
     expect(wrapper.find('h2').text()).toContain(workItemTitle);
     expect(wrapper.find('h2').text()).toContain(mockDesign.filename);
+  });
+
+  it('renders download button with correct link', () => {
+    createComponent();
+
+    expect(wrapper.findComponent(GlButton).attributes('href')).toBe(
+      '/-/designs/306/7f747adcd4693afadbe968d7ba7d983349b9012d',
+    );
   });
 
   it('renders close button', () => {

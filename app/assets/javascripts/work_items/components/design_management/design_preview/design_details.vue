@@ -172,6 +172,7 @@ export default {
         :is-loading="isLoading"
         :is-sidebar-open="isSidebarOpen"
         :all-designs="allDesigns"
+        v-bind="design"
         @toggle-sidebar="toggleSidebar"
       />
       <div
