@@ -1713,6 +1713,9 @@ msgstr ""
 msgid "0 B"
 msgstr ""
 
+msgid "0 cores"
+msgstr ""
+
 msgid "1 Day"
 msgid_plural "%d Days"
 msgstr[0] ""
@@ -3127,9 +3130,6 @@ msgid "Add comment to incident timeline"
 msgstr ""
 
 msgid "Add comment to review"
-msgstr ""
-
-msgid "Add comment..."
 msgstr ""
 
 msgid "Add commit messages as comments to Asana tasks. %{docs_link}"
@@ -18134,43 +18134,7 @@ msgstr ""
 msgid "DeploymentApprovals|Set how approval rules are applied to deployments in protected environments."
 msgstr ""
 
-msgid "DeploymentApproval| Current approvals: %{current}"
-msgstr ""
-
-msgid "DeploymentApproval|After deployment #%{deploymentIid} has the required approvals, you can run the manual job. Rejecting will fail the manual job."
-msgstr ""
-
 msgid "DeploymentApproval|Approval options"
-msgstr ""
-
-msgid "DeploymentApproval|Approve or reject deployment #%{deploymentIid}"
-msgstr ""
-
-msgid "DeploymentApproval|Approved %{time}"
-msgstr ""
-
-msgid "DeploymentApproval|Approved by you %{time}"
-msgstr ""
-
-msgid "DeploymentApproval|Deployment approved"
-msgstr ""
-
-msgid "DeploymentApproval|Deployment rejected"
-msgstr ""
-
-msgid "DeploymentApproval|Deployment tier: %{tier}"
-msgstr ""
-
-msgid "DeploymentApproval|Environment: %{environment}"
-msgstr ""
-
-msgid "DeploymentApproval|Manual job: %{jobName}"
-msgstr ""
-
-msgid "DeploymentApproval|Rejected %{time}"
-msgstr ""
-
-msgid "DeploymentApproval|Rejected by you %{time}"
 msgstr ""
 
 msgid "DeploymentTarget|Edge Computing (e.g. Cloudflare Workers)"
@@ -19097,7 +19061,7 @@ msgstr ""
 msgid "Discussion unlocked."
 msgstr ""
 
-msgid "Disk Usage"
+msgid "Disk usage"
 msgstr ""
 
 msgid "Dismiss"
@@ -32401,7 +32365,7 @@ msgstr ""
 msgid "Member|Revoke invite"
 msgstr ""
 
-msgid "Memory Usage"
+msgid "Memory usage"
 msgstr ""
 
 msgid "Mentions"
@@ -43469,9 +43433,6 @@ msgstr ""
 msgid "Reindexing Status: %{status} (Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
 msgstr ""
 
-msgid "Reject"
-msgstr ""
-
 msgid "Rejected (closed)"
 msgstr ""
 
@@ -52133,9 +52094,6 @@ msgstr ""
 msgid "System Hooks Help"
 msgstr ""
 
-msgid "System Info"
-msgstr ""
-
 msgid "System default (%{default})"
 msgstr ""
 
@@ -52143,6 +52101,9 @@ msgid "System header and footer"
 msgstr ""
 
 msgid "System hooks are triggered on sets of events like creating a project or adding an SSH key. You can also enable extra triggers, such as push events."
+msgstr ""
+
+msgid "System information"
 msgstr ""
 
 msgid "System metrics (Custom)"
@@ -56131,10 +56092,10 @@ msgstr ""
 msgid "Unable to build Slack link."
 msgstr ""
 
-msgid "Unable to collect CPU info"
+msgid "Unable to collect CPU information"
 msgstr ""
 
-msgid "Unable to collect memory info"
+msgid "Unable to collect memory information"
 msgstr ""
 
 msgid "Unable to connect to server: %{error}"
