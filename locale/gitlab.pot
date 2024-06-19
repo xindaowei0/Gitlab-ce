@@ -1617,9 +1617,6 @@ msgstr ""
 msgid "+ %{numberOfHiddenAssignees} more"
 msgstr ""
 
-msgid "+ %{n} more deployments"
-msgstr ""
-
 msgid "+%d more"
 msgid_plural "+%d more"
 msgstr[0] ""
@@ -1711,9 +1708,6 @@ msgid "/day"
 msgstr ""
 
 msgid "0 B"
-msgstr ""
-
-msgid "0 cores"
 msgstr ""
 
 msgid "1 Day"
@@ -2202,10 +2196,10 @@ msgstr ""
 msgid "AI|I'm sorry, I can't generate a response. Please try again."
 msgstr ""
 
-msgid "AI|I'm sorry, I can't generate a response. You do not have access to GitLab Duo Chat."
+msgid "AI|I'm sorry, I can't generate a response. The items you're asking about either don't exist, or you don't have access to them."
 msgstr ""
 
-msgid "AI|I'm sorry, I can't generate a response. You might want to try again. You could also be getting this error because the items you're asking about either don't exist, you don't have access to them, or your session has expired."
+msgid "AI|I'm sorry, I can't generate a response. You do not have access to GitLab Duo Chat."
 msgstr ""
 
 msgid "AI|I'm sorry, I couldn't find any documentation to answer your question."
@@ -9030,6 +9024,9 @@ msgstr ""
 msgid "Boards|Move to start of list"
 msgstr ""
 
+msgid "Boards|New board"
+msgstr ""
+
 msgid "Boards|No cadence matches current iteration filter"
 msgstr ""
 
@@ -13505,9 +13502,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Summary"
 msgstr ""
 
-msgid "ComplianceFrameworks|The compliance framework must be edited in top-level group %{linkStart}namespace%{linkEnd}"
-msgstr ""
-
 msgid "ComplianceFrameworks|There can be only one default framework."
 msgstr ""
 
@@ -13524,9 +13518,6 @@ msgid "ComplianceFrameworks|Unable to save this compliance framework. Please try
 msgstr ""
 
 msgid "ComplianceFrameworks|You are about to permanently delete the compliance framework %{framework} from all projects which currently have it applied, which may remove other functionality. This cannot be undone."
-msgstr ""
-
-msgid "ComplianceFrameworks|You can only create the compliance framework in top-level group %{linkStart}namespace%{linkEnd}"
 msgstr ""
 
 msgid "ComplianceFrameworks|Your Compliance Project Frameworks CSV export for the group \"%{group_name}\" has been attached to this email."
@@ -19100,7 +19091,7 @@ msgstr ""
 msgid "Discussion unlocked."
 msgstr ""
 
-msgid "Disk usage"
+msgid "Disk Usage"
 msgstr ""
 
 msgid "Dismiss"
@@ -20630,9 +20621,6 @@ msgstr ""
 msgid "Environments|Updating"
 msgstr ""
 
-msgid "Environments|View logs"
-msgstr ""
-
 msgid "Environments|by %{avatar}"
 msgstr ""
 
@@ -21914,9 +21902,6 @@ msgid "Failed to find issue or merge request"
 msgstr ""
 
 msgid "Failed to find users for %{missing}"
-msgstr ""
-
-msgid "Failed to format markdown."
 msgstr ""
 
 msgid "Failed to generate description"
@@ -26147,9 +26132,6 @@ msgstr ""
 msgid "Help translate to your language"
 msgstr ""
 
-msgid "Help us improve the merge train visualization by sharing your feedback with us."
-msgstr ""
-
 msgid "Helpful"
 msgstr ""
 
@@ -30203,9 +30185,6 @@ msgstr ""
 msgid "KubernetesDashboard|Completed"
 msgstr ""
 
-msgid "KubernetesDashboard|Containers"
-msgstr ""
-
 msgid "KubernetesDashboard|CronJob"
 msgstr ""
 
@@ -30246,9 +30225,6 @@ msgid "KubernetesDashboard|Labels"
 msgstr ""
 
 msgid "KubernetesDashboard|Learn more"
-msgstr ""
-
-msgid "KubernetesDashboard|Logs"
 msgstr ""
 
 msgid "KubernetesDashboard|Name"
@@ -32404,7 +32380,7 @@ msgstr ""
 msgid "Member|Revoke invite"
 msgstr ""
 
-msgid "Memory usage"
+msgid "Memory Usage"
 msgstr ""
 
 msgid "Mentions"
@@ -37476,9 +37452,6 @@ msgstr ""
 msgid "PackageRegistry|PyPI"
 msgstr ""
 
-msgid "PackageRegistry|Readme"
-msgstr ""
-
 msgid "PackageRegistry|Recipe: %{recipe}"
 msgstr ""
 
@@ -37693,21 +37666,6 @@ msgid "Pages Domain"
 msgstr ""
 
 msgid "PagesDomain|Certificate Key is too long. (Max %d bytes)"
-msgstr ""
-
-msgid "Pages|Deployments"
-msgstr ""
-
-msgid "Pages|Environment deployments"
-msgstr ""
-
-msgid "Pages|Include stopped deployments"
-msgstr ""
-
-msgid "Pages|No deployments yet"
-msgstr ""
-
-msgid "Pages|Some Pages deployments could not be loaded. Try reloading the page."
 msgstr ""
 
 msgid "Pagination|First"
@@ -39405,9 +39363,6 @@ msgstr ""
 msgid "Policy project doesn't exist"
 msgstr ""
 
-msgid "PolicyRuleMultiSelect|%{firstLabel} %{moreLabel}"
-msgstr ""
-
 msgid "PolicyRuleMultiSelect|%{firstLabel} +%{numberOfAdditionalLabels} more"
 msgstr ""
 
@@ -40434,7 +40389,7 @@ msgstr ""
 msgid "Profiles|Don't display activity-related personal information on your profile."
 msgstr ""
 
-msgid "Profiles|Don't display activity-related personal information on your profile. %{private_profile_help_link_start}What information is hidden?%{private_profile_help_link_end}"
+msgid "Profiles|Don't display activity-related personal information on your profile. %{private_profile_help_link_start}Learn more%{private_profile_help_link_end}."
 msgstr ""
 
 msgid "Profiles|Edit Profile"
@@ -40620,10 +40575,10 @@ msgstr ""
 msgid "Profiles|The maximum file size allowed is 200 KiB."
 msgstr ""
 
-msgid "Profiles|This email is used for web-based operations, such as edits and merges. %{commit_email_link_start}What is a private commit email?%{commit_email_link_end}"
+msgid "Profiles|This email will be displayed on your public profile."
 msgstr ""
 
-msgid "Profiles|This email will be displayed on your public profile."
+msgid "Profiles|This email will be used for web based operations, such as edits and merges. %{commit_email_link_start}Learn more%{commit_email_link_end}."
 msgstr ""
 
 msgid "Profiles|This emoji and message will appear on your profile and throughout the interface."
@@ -40704,7 +40659,7 @@ msgstr ""
 msgid "Profiles|You must transfer ownership or delete these groups before you can delete your account."
 msgstr ""
 
-msgid "Profiles|Your Discord user ID."
+msgid "Profiles|Your Discord user ID. %{external_accounts_link_start}Learn more%{external_accounts_link_end}."
 msgstr ""
 
 msgid "Profiles|Your LinkedIn profile name from linkedin.com/in/profilename"
@@ -46774,9 +46729,6 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-msgid "Search (3 character minimum)"
-msgstr ""
-
 msgid "Search Within"
 msgstr ""
 
@@ -47958,6 +47910,9 @@ msgstr ""
 msgid "SecurityOrchestration|Select security policy project"
 msgstr ""
 
+msgid "SecurityOrchestration|Select users"
+msgstr ""
+
 msgid "SecurityOrchestration|Send a bot message when the conditions match."
 msgstr ""
 
@@ -49130,9 +49085,6 @@ msgstr ""
 msgid "ServiceDesk|Add external participants from the %{codeStart}Cc%{codeEnd} header"
 msgstr ""
 
-msgid "ServiceDesk|Any project member can view new tickets."
-msgstr ""
-
 msgid "ServiceDesk|CRAM-MD5"
 msgstr ""
 
@@ -49208,9 +49160,6 @@ msgstr ""
 msgid "ServiceDesk|Enable custom email address"
 msgstr ""
 
-msgid "ServiceDesk|External participants"
-msgstr ""
-
 msgid "ServiceDesk|Forward all emails to the custom email address to %{incomingEmail}."
 msgstr ""
 
@@ -49242,15 +49191,6 @@ msgid "ServiceDesk|Login"
 msgstr ""
 
 msgid "ServiceDesk|Minimum 8 characters long."
-msgstr ""
-
-msgid "ServiceDesk|New tickets are confidential by default"
-msgstr ""
-
-msgid "ServiceDesk|On public projects, tickets are always confidential by default."
-msgstr ""
-
-msgid "ServiceDesk|Only project members with at least the Reporter role can view new tickets."
 msgstr ""
 
 msgid "ServiceDesk|Or reset and connect a new custom email address to this Service Desk."
@@ -49347,9 +49287,6 @@ msgid "ServiceDesk|This issue has been converted to a Service Desk ticket. The e
 msgstr ""
 
 msgid "ServiceDesk|This issue has been reopened because it received a new comment from an external participant."
-msgstr ""
-
-msgid "ServiceDesk|Ticket visibility"
 msgstr ""
 
 msgid "ServiceDesk|To use a custom email address for this Service Desk, you'll need to configure and verify an email address again."
@@ -52154,6 +52091,9 @@ msgstr ""
 msgid "System Hooks Help"
 msgstr ""
 
+msgid "System Info"
+msgstr ""
+
 msgid "System default (%{default})"
 msgstr ""
 
@@ -52161,9 +52101,6 @@ msgid "System header and footer"
 msgstr ""
 
 msgid "System hooks are triggered on sets of events like creating a project or adding an SSH key. You can also enable extra triggers, such as push events."
-msgstr ""
-
-msgid "System information"
 msgstr ""
 
 msgid "System metrics (Custom)"
@@ -52413,9 +52350,6 @@ msgid "TelegramIntegration|Unique authentication token."
 msgstr ""
 
 msgid "Telephone number"
-msgstr ""
-
-msgid "Tell us what you think"
 msgstr ""
 
 msgid "Template"
@@ -55894,7 +55828,7 @@ msgstr ""
 msgid "Trials|Your trial ends on %{boldStart}%{trialEndDate}%{boldEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
-msgid "Trial| By selecting Continue or registering through a third party, you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}."
+msgid "Trial| By clicking Continue or registering through a third party, you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}."
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
@@ -56152,10 +56086,10 @@ msgstr ""
 msgid "Unable to build Slack link."
 msgstr ""
 
-msgid "Unable to collect CPU information"
+msgid "Unable to collect CPU info"
 msgstr ""
 
-msgid "Unable to collect memory information"
+msgid "Unable to collect memory info"
 msgstr ""
 
 msgid "Unable to connect to server: %{error}"
@@ -59334,9 +59268,6 @@ msgid "What does this command do?"
 msgstr ""
 
 msgid "What happens during repository cleanup?"
-msgstr ""
-
-msgid "What information is hidden?"
 msgstr ""
 
 msgid "What is GitLab Runner?"
@@ -63902,9 +63833,6 @@ msgid "user namespace cannot be the parent of another namespace"
 msgstr ""
 
 msgid "username"
-msgstr ""
-
-msgid "users"
 msgstr ""
 
 msgid "v%{version} published %{timeAgo}"
