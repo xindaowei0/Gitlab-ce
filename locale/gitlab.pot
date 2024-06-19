@@ -4647,6 +4647,9 @@ msgstr ""
 msgid "Admin|Geo"
 msgstr ""
 
+msgid "Admin|GitLab Duo"
+msgstr ""
+
 msgid "Admin|GitLab Duo Pro"
 msgstr ""
 
@@ -12785,6 +12788,9 @@ msgstr ""
 msgid "CodeOwner|Pattern"
 msgstr ""
 
+msgid "CodeSuggestions|%{addOnName} status"
+msgstr ""
+
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
@@ -12803,13 +12809,13 @@ msgstr ""
 msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
+msgid "CodeSuggestions|GitLab Duo"
+msgstr ""
+
 msgid "CodeSuggestions|GitLab Duo Enterprise"
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo Pro"
-msgstr ""
-
-msgid "CodeSuggestions|GitLab Duo Pro add-on status"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing GitLab Duo Pro"
@@ -12818,7 +12824,7 @@ msgstr ""
 msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for GitLab Duo Pro across your instance."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
 msgstr ""
 
 msgid "CodeownersValidation|An error occurred while loading the validation errors. Please try again later."
@@ -22102,9 +22108,6 @@ msgid "False positive"
 msgstr ""
 
 msgid "Fast timeout"
-msgstr ""
-
-msgid "Faster releases. Better code. Less pain."
 msgstr ""
 
 msgid "Favicon"
@@ -39995,6 +39998,9 @@ msgstr ""
 msgid "ProductAnalytics|Go to analytics settings"
 msgstr ""
 
+msgid "ProductAnalytics|Group by"
+msgstr ""
+
 msgid "ProductAnalytics|Help us improve Product Analytics Dashboards by sharing your experience."
 msgstr ""
 
@@ -43290,6 +43296,9 @@ msgid "Read the documentation before applying changes."
 msgstr ""
 
 msgid "Read their documentation."
+msgstr ""
+
+msgid "Ready to get started with GitLab? Follow these steps to get familiar with us"
 msgstr ""
 
 msgid "Ready to merge by members who can write to the target branch."
@@ -59314,10 +59323,10 @@ msgstr ""
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
 msgstr ""
 
-msgid "Welcome to GitLab"
+msgid "Welcome to GitLab, %{first_name}!"
 msgstr ""
 
-msgid "Welcome to GitLab, %{first_name}!"
+msgid "Welcome to GitLab, %{name}!"
 msgstr ""
 
 msgid "Welcome to GitLab,%{br_tag}%{name}!"
@@ -61159,9 +61168,6 @@ msgid "You need to upload a GitLab project export archive (ending in .gz)."
 msgstr ""
 
 msgid "You need to verify your primary email first before enabling Two-Factor Authentication."
-msgstr ""
-
-msgid "You see projects here when you're added to a group or project."
 msgstr ""
 
 msgid "You successfully declined the invitation"
