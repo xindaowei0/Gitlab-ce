@@ -14,7 +14,7 @@ module Ci
 
       def execute
         unless current_user&.can?(:assign_runner, runner)
-          return ServiceResponse.error(message: 'user not allowed to assign runner', http_status: :forbidden)
+          return ServiceResponse.error(message: _('user not allowed to assign runner'), http_status: :forbidden)
         end
 
         return ServiceResponse.success if project_ids.nil?
@@ -43,16 +43,15 @@ module Ci
 
       def associate_new_projects(new_project_ids, current_project_ids)
         missing_projects = Project.id_in(new_project_ids - current_project_ids)
-
-        unless missing_projects.all? { |project| current_user.can?(:create_runner, project) }
-          return ServiceResponse.error(message: 'user is not authorized to add runners to project')
+        services = missing_projects.map do |project|
+          Ci::Runners::AssignRunnerService.new(runner, project, current_user, quiet: true)
         end
 
-        unless missing_projects.all? { |project| runner.assign_to(project, current_user) }
-          return ServiceResponse.error(message: 'failed to assign projects to runner')
-        end
+        error_response = services.map(&:validate).detect(&:error?)
+        return error_response if error_response
 
-        ServiceResponse.success
+        error_response = services.map(&:execute).detect(&:error?)
+        error_response || ServiceResponse.success
       end
 
       def disassociate_old_projects(new_project_ids, current_project_ids)
@@ -65,7 +64,7 @@ module Ci
             .all?(&:destroyed?)
         return ServiceResponse.success if all_destroyed
 
-        ServiceResponse.error(message: 'failed to destroy runner project')
+        ServiceResponse.error(message: _('failed to destroy runner project'))
       end
 
       attr_reader :runner, :current_user, :project_ids
