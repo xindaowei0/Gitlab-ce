@@ -40,6 +40,32 @@ RSpec.describe WorkItemsHelper, feature_category: :team_planning do
     end
   end
 
+  describe '#add_work_item_show_breadcrumb' do
+    subject(:add_work_item_show_breadcrumb) { helper.add_work_item_show_breadcrumb(resource_parent, work_item.iid) }
+
+    context 'on a group' do
+      let(:resource_parent) { build(:group) }
+      let(:work_item) { build(:work_item, namespace: resource_parent) }
+
+      it 'adds the correct breadcrumb' do
+        expect(helper).to receive(:add_to_breadcrumbs).with('Issues', issues_group_path(resource_parent))
+
+        add_work_item_show_breadcrumb
+      end
+    end
+
+    context 'on a project' do
+      let(:resource_parent) { build(:project) }
+      let(:work_item) { build(:work_item, namespace: resource_parent.namespace) }
+
+      it 'adds the correct breadcrumb' do
+        expect(helper).to receive(:add_to_breadcrumbs).with('Issues', project_issues_path(resource_parent))
+
+        add_work_item_show_breadcrumb
+      end
+    end
+  end
+
   describe '#work_items_list_data' do
     let_it_be(:group) { build(:group) }
 
