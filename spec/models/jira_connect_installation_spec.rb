@@ -143,4 +143,12 @@ RSpec.describe JiraConnectInstallation, feature_category: :integrations do
       it { is_expected.to eq(true) }
     end
   end
+
+  describe 'create_branch_url' do
+    let(:installation) { build(:jira_connect_installation, instance_url: 'https://example.com') }
+
+    subject(:create_branch) { installation.create_branch_url }
+
+    it { is_expected.to eq('https://example.com/-/jira_connect/branches/new') }
+  end
 end
