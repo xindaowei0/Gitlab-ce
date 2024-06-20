@@ -28,6 +28,14 @@ module Import
       end
     end
 
+    def show
+      if source_user.awaiting_approval?
+        redirect_to(root_path, notice: format(assignment_details, invite_details))
+      else
+        redirect_to(root_path, alert: _('The invitation is not valid'))
+      end
+    end
+
     private
 
     def check_current_user_matches_invite!
@@ -47,7 +55,9 @@ module Import
       {
         source_username: source_user.source_username,
         source_hostname: source_user.source_hostname,
-        destination_group: source_user.namespace.name
+        destination_group: source_user.namespace.name,
+        reassign_to_username: source_user.reassign_to_user&.username,
+        reassigned_by_username: source_user.reassigned_by_user&.username
       }
     end
 
@@ -61,6 +71,11 @@ module Import
       "You have #{decision} the reassignment of contributions from " \
         "%{source_username} on %{source_hostname} " \
         "to yourself on %{destination_group}."
+    end
+
+    def assignment_details
+      "%{reassigned_by_username} wants to reassign contributions from %{source_username} " \
+        "on %{source_hostname} to you, %{reassign_to_username}, on %{destination_group}."
     end
   end
 end
