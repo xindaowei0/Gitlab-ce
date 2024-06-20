@@ -79,6 +79,11 @@ module Gitlab
               variables.append(key: 'CI_MERGE_REQUEST_SOURCE_BRANCH_SHA', value: pipeline.source_sha.to_s)
               variables.append(key: 'CI_MERGE_REQUEST_TARGET_BRANCH_SHA', value: pipeline.target_sha.to_s)
 
+              if pipeline.source_sha.present?
+                variables.append(key: 'CI_MERGE_REQUEST_SOURCE_BRANCH_COMMIT_MESSAGE', \
+                  value: pipeline.merge_request&.source_project&.commit(pipeline.source_sha)&.message.to_s)
+              end
+
               if merge_request_diff.present?
                 variables.append(key: 'CI_MERGE_REQUEST_DIFF_ID', value: merge_request_diff.id.to_s)
                 variables.append(key: 'CI_MERGE_REQUEST_DIFF_BASE_SHA', value: merge_request_diff.base_commit_sha)
