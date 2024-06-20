@@ -8,6 +8,10 @@ module Issuable
     end
 
     def execute(issuable)
+      # preload sync object before destroy otherwise we cannot access it for
+      # deletion of label links in delete_label_links
+      issuable.try(:sync_object)
+
       before_destroy(issuable)
       after_destroy(issuable) if issuable.destroy
     end
@@ -30,13 +34,26 @@ module Issuable
 
     def delete_todos(issuable)
       issuable.run_after_commit_or_now do
-        TodosDestroyer::DestroyedIssuableWorker.perform_async(issuable.id, issuable.class.name)
+        TodosDestroyer::DestroyedIssuableWorker.perform_async(issuable.id, issuable.class.base_class.name)
+
+        if issuable.try(:sync_object).present?
+          TodosDestroyer::DestroyedIssuableWorker.perform_async(
+            issuable.sync_object.id, issuable.sync_object.class.base_class.name
+          )
+        end
       end
     end
 
     def delete_label_links(issuable)
       issuable.run_after_commit_or_now do
-        Issuable::LabelLinksDestroyWorker.perform_async(issuable.id, issuable.class.name)
+        Issuable::LabelLinksDestroyWorker.perform_async(issuable.id, issuable.class.base_class.name)
+
+        # if there is a sync object, we need to cleanup its label links as well
+        if issuable.try(:sync_object).present?
+          Issuable::LabelLinksDestroyWorker.perform_async(
+            issuable.sync_object.id, issuable.sync_object.class.base_class.name
+          )
+        end
       end
     end
   end
