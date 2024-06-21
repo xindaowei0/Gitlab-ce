@@ -62,31 +62,25 @@ You will only receive email notifications for changes made by a Switchboard tena
 
 You can use the configuration change log to track the changes made to your GitLab Dedicated instance, including:
 
-- Configuration change: Name of the configuration setting that changed.
-- User: Email address of the user that made the configuration change. For changes made by a GitLab Operator, this value will appear as `GitLab Operator`.
-- IP: IP address of the user that made the configuration change. For changes made by a GitLab Operator, this value will appear as `Unavailable`.
-- Status: Whether the configuration change is initiated, in progress, completed, or deferred.
-- Start time: Start date and time when the configuration change is initiated, in UTC.
-- End time: End date and time when the configuration change is deployed, in UTC.
+- **Configuration change:** Name of the configuration setting that changed.
+- **User:** Email address of the user that made the configuration change. For changes made by a GitLab Operator, this value will appear as `GitLab Operator`.
+- **IP:** IP address of the user that made the configuration change. For changes made by a GitLab Operator, this value will appear as `Unavailable`.
+- **Status:** Whether the configuration change is initiated, in progress, completed, or deferred.
+- **Start time:** Start date and time when the configuration change is initiated, in UTC.
+- **End time:** End date and time when the configuration change is deployed, in UTC.
 
 Each configuration change has a status:
 
-- Initiated: Configuration change is made in Switchboard, but not yet deployed to the instance.
-- In progress: Configuration change is currently being deployed to the instance.
-- Complete: Configuration change has been deployed to the instance.
-- Delayed: Initial job to deploy a change has failed and the change has not yet been assigned to a new job.
+- **Initiated:** Configuration change is made in Switchboard, but not yet deployed to the instance.
+- **In progress:** Configuration change is currently being deployed to the instance.
+- **Complete:** Configuration change has been deployed to the instance.
+- **Delayed** Initial job to deploy a change has failed and the change has not yet been assigned to a new job.
 
 To view the configuration change log:
 
 1. Sign in to [Switchboard](https://console.gitlab-dedicated.com/).
 1. Select your tenant.
 1. At the top of the page, select **Configuration change log**.
-
-### Bring your own domain
-
-You can add a [custom hostname](../../subscriptions/gitlab_dedicated/index.md#bring-your-own-domain) for your GitLab Dedicated instance. Optionally, you can also provide a custom hostname for the bundled container registry and KAS services.
-
-To add a custom hostname after your instance is created, submit a [support ticket](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=4414917877650).
 
 ### Inbound Private Link
 
@@ -336,15 +330,3 @@ You can use the [AWS CLI](https://aws.amazon.com/cli/) to verify that access to 
 The S3 bucket contains a combination of **infrastructure logs** and **application logs** from the GitLab [log system](../../administration/logs/index.md). The logs in the bucket are encrypted using an AWS KMS key that is managed by GitLab. If you choose to enable [BYOK](../../administration/dedicated/create_instance.md#encrypted-data-at-rest-byok), the application logs are not encrypted with the key you provide.
 
 The logs in the S3 bucket are organized by date in `YYYY/MM/DD/HH` format. For example, there would be a directory like `2023/10/12/13`. That directory would contain the logs from October 12, 2023 at 1300 UTC. The logs are streamed into the bucket with [Amazon Kinesis Data Firehose](https://aws.amazon.com/firehose/).
-
-## Troubleshooting
-
-### Outbound Private Link
-
-If you have trouble establishing a connection after the Outbound Private Link has been set up, there are a few things in your AWS infrastructure that could be the cause of the problem. The specific things to check will vary based on the unexpected behavior you're seeking to fix. Things to check include:
-
-- Ensure that cross-zone load balancing is turned on in your Network Load Balancer (NLB).
-- Ensure that the Inbound Rules section of the appropriate Security Groups permits traffic from the correct IP ranges.
-- Ensure that the inbound traffic is mapped to the correct port on the Endpoint Service.
-- In Switchboard, expand **Reverse Private Link Config** and confirm that the details appear as you expect.
-- Ensure that you have [allowed requests to the local network from webhooks and integrations](../../security/webhooks.md#allow-requests-to-the-local-network-from-webhooks-and-integrations).

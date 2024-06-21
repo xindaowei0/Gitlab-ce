@@ -17,8 +17,10 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
   const defaultProvide = {
     canCreateProjects: false,
+    emptyStateSvgPath: 'empty/state/svg/path',
     fullPath: 'full/path',
     isSignedIn: true,
+    jiraIntegrationPath: 'jira/integration/path',
     newIssuePath: 'new/issue/path',
     newProjectPath: 'new/project/path',
     showNewIssueLink: false,
@@ -62,9 +64,10 @@ describe('EmptyStateWithoutAnyIssues component', () => {
       it('renders empty state', () => {
         mountComponent();
 
-        expect(findGlEmptyState().props('title')).toBe(
-          'Use issues to collaborate on ideas, solve problems, and plan work',
-        );
+        expect(findGlEmptyState().props()).toMatchObject({
+          title: 'Use issues to collaborate on ideas, solve problems, and plan work',
+          svgPath: defaultProvide.emptyStateSvgPath,
+        });
       });
 
       describe('description', () => {
@@ -277,9 +280,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
       });
 
       it('renders Jira integration docs link', () => {
-        expect(findJiraDocsLink().attributes('href')).toBe(
-          '/help/integration/jira/issues#view-jira-issues',
-        );
+        expect(findJiraDocsLink().attributes('href')).toBe(defaultProvide.jiraIntegrationPath);
       });
     });
 
@@ -307,6 +308,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
     it('renders empty state', () => {
       expect(findGlEmptyState().props()).toMatchObject({
         title: 'Use issues to collaborate on ideas, solve problems, and plan work',
+        svgPath: defaultProvide.emptyStateSvgPath,
         primaryButtonText: 'Register / Sign In',
         primaryButtonLink: defaultProvide.signInPath,
       });

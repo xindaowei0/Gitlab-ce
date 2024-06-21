@@ -9,7 +9,7 @@ module API
     integration_classes = Helpers::IntegrationsHelpers.integration_classes
 
     if Gitlab.dev_or_test_env?
-      integrations['mock-ci'] = ::Integrations::MockCi.api_arguments
+      integrations['mock-ci'] = ::Integrations::MockCi.api_fields
       integrations['mock-monitoring'] = []
 
       integration_classes += Helpers::IntegrationsHelpers.development_integration_classes
@@ -30,8 +30,8 @@ module API
     end
 
     SLASH_COMMAND_INTEGRATIONS = {
-      'mattermost-slash-commands' => ::Integrations::MattermostSlashCommands.api_arguments,
-      'slack-slash-commands' => ::Integrations::SlackSlashCommands.api_arguments
+      'mattermost-slash-commands' => ::Integrations::MattermostSlashCommands.api_fields,
+      'slack-slash-commands' => ::Integrations::SlackSlashCommands.api_fields
     }.freeze
 
     helpers do
@@ -51,7 +51,7 @@ module API
       end
       resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
         before { authenticate! }
-        before { authorize_admin_integrations }
+        before { authorize_admin_project }
 
         desc 'List all active integrations' do
           detail 'Get a list of all active project integrations.'
@@ -106,19 +106,7 @@ module API
               params.delete(:active)
             end
 
-            render_api_error!('400 Bad Request', 400) if integration.nil?
-
-            if Feature.enabled?(:integration_api_inheritance, type: :gitlab_com_derisk)
-              result = ::Integrations::UpdateService.new(
-                current_user: current_user, integration: integration, attributes: params
-              ).execute
-
-              if result.success?
-                present integration, with: Entities::ProjectIntegration
-              else
-                render_api_error!(result.message, 400)
-              end
-            elsif integration&.update(params)
+            if integration&.update(params)
               present integration, with: Entities::ProjectIntegration
             else
               render_api_error!('400 Bad Request', 400)

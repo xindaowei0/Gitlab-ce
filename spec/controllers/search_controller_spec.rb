@@ -167,8 +167,8 @@ RSpec.describe SearchController, feature_category: :global_search do
               term_limit = Gitlab::Search::Params::SEARCH_TERM_LIMIT
               term_char_limit = Gitlab::Search::AbuseDetection::ABUSIVE_TERM_SIZE
               {
-                chars_under_limit: ((('a' * (term_char_limit - 1)) + ' ') * (term_limit - 1))[0, char_limit],
-                chars_over_limit: ((('a' * (term_char_limit - 1)) + ' ') * (term_limit - 1))[0, char_limit + 1],
+                chars_under_limit: (('a' * (term_char_limit - 1) + ' ') * (term_limit - 1))[0, char_limit],
+                chars_over_limit: (('a' * (term_char_limit - 1) + ' ') * (term_limit - 1))[0, char_limit + 1],
                 terms_under_limit: ('abc ' * (term_limit - 1)),
                 terms_over_limit: ('abc ' * (term_limit + 1)),
                 term_length_over_limit: ('a' * (term_char_limit + 1)),
@@ -509,36 +509,6 @@ RSpec.describe SearchController, feature_category: :global_search do
         }
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response).to eq({ 'count' => '0' })
-      end
-
-      describe 'database transaction' do
-        before do
-          allow_next_instance_of(SearchService) do |search_service|
-            allow(search_service).to receive(:search_type).and_return(search_type)
-          end
-        end
-
-        subject(:count) { get :count, params: { search: 'hello', scope: 'projects' } }
-
-        context 'for basic search' do
-          let(:search_type) { 'basic' }
-
-          it 'executes within transaction with short timeout' do
-            expect(ApplicationRecord).to receive(:with_fast_read_statement_timeout)
-
-            count
-          end
-        end
-
-        context 'for advacned search' do
-          let(:search_type) { 'advanced' }
-
-          it 'does not execute within transaction' do
-            expect(ApplicationRecord).not_to receive(:with_fast_read_statement_timeout)
-
-            count
-          end
-        end
       end
 
       it_behaves_like 'rate limited endpoint', rate_limit_key: :search_rate_limit do
