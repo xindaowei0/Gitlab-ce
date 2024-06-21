@@ -44,6 +44,7 @@ _quarantine:
   stage: test
   variables:
     QA_RSPEC_TAGS: --tag quarantine
+    GITLAB_QA_OPTS: --parallel
   after_script:
     - echo "After script overridden in _quarantine job"
   artifacts:
@@ -80,6 +81,7 @@ instance:
     - .qa
   variables:
     QA_SCENARIO: Test::Instance::Image
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:smoke-for-omnibus-mr, rules]
     - !reference [.rules:test:feature-flags-set, rules]  # always run instance to validate ff change
@@ -115,6 +117,7 @@ praefect:
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
+    GITLAB_QA_OPTS: --parallel
     QA_CAN_TEST_PRAEFECT: "true"
     QA_GITALY_TRANSACTIONS_ENABLED: "false"
     KNAPSACK_TEST_FILE_PATTERN: "qa/specs/features/**/3_create/**/*_spec.rb"
@@ -158,6 +161,7 @@ gitaly-transactions:
   parallel: 2
   variables:
     QA_SCENARIO: Test::Integration::Praefect
+    GITLAB_QA_OPTS: --parallel
     QA_CAN_TEST_PRAEFECT: "true"
     KNAPSACK_TEST_FILE_PATTERN: "qa/specs/features/**/3_create/**/*_spec.rb"
     QA_GITALY_TRANSACTIONS_ENABLED: "true"
@@ -200,6 +204,7 @@ gitaly-cluster:
   extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::GitalyCluster
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::GitalyCluster/
@@ -216,15 +221,13 @@ group-saml:
     - !reference [.rules:test:manual, rules]
 
 oauth:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Instance::Image
     QA_GITLAB_HOSTNAME: "gitlab"
     QA_GITLAB_USE_TLS: "true"
     QA_RSPEC_TAGS: --tag oauth
-    GITLAB_QA_OPTS: --omnibus-config github_oauth
+    GITLAB_QA_OPTS: --omnibus-config github_oauth --parallel
   rules:
     - !reference [.rules:test:qa-default-branch, rules]
     - if: $QA_SUITES =~ /Test::Instance::All/
@@ -240,11 +243,10 @@ instance-saml:
     - !reference [.rules:test:manual, rules]
 
 jira:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::Jira
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::Jira/
@@ -263,6 +265,7 @@ ldap-no-server:
   extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::LDAPNoServer
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::LDAPNoServer/
@@ -272,6 +275,7 @@ ldap-tls:
   extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::LDAPTLS
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::LDAPTLS/
@@ -281,6 +285,7 @@ ldap-no-tls:
   extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::LDAPNoTLS
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::LDAPNoTLS/
@@ -290,28 +295,27 @@ mtls:
   extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::MTLS
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::Mtls/
     - !reference [.rules:test:manual, rules]
 
 mattermost:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::Mattermost
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::Mattermost/
     - !reference [.rules:test:manual, rules]
 
 registry:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::Registry
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::Registry/
@@ -319,42 +323,37 @@ registry:
 
 
 repository-storage:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Instance::RepositoryStorage
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Instance::RepositoryStorage/
     - !reference [.rules:test:manual, rules]
 
 service-ping-disabled:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::ServicePingDisabled
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::ServicePingDisabled/
     - !reference [.rules:test:manual, rules]
 
 smtp:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::SMTP
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::SMTP/
     - !reference [.rules:test:manual, rules]
 
 cloud-activation:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
   variables:
     QA_SCENARIO: Test::Instance::Image
     QA_RSPEC_TAGS: --tag cloud_activation
@@ -379,6 +378,7 @@ metrics:
   extends: .qa
   variables:
     QA_SCENARIO: Test::Integration::Metrics
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Instance::Metrics/
@@ -388,6 +388,7 @@ elasticsearch:
   extends: .qa
   variables:
     QA_SCENARIO: "Test::Integration::Elasticsearch"
+    GITLAB_QA_OPTS: --parallel
   before_script:
     - !reference [.qa, before_script]
   rules:
@@ -411,15 +412,14 @@ importers:
 # ========== ai-gateway ===========
 
 .ai-gateway-base:
-  extends:
-    - .qa
-    - .failure-videos
+  extends: .qa
 
 ai-gateway:
   extends:
     - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGateway
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::AiGateway/
@@ -430,6 +430,7 @@ ai-gateway-no-seat-assigned:
     - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoSeatAssigned
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::AiGatewayNoSeatAssigned/
@@ -440,6 +441,7 @@ ai-gateway-no-add-on:
     - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoAddOn
+    GITLAB_QA_OPTS: --parallel
   before_script:
     - export QA_EE_ACTIVATION_CODE=$QA_EE_ACTIVATION_CODE_NO_ADD_ON
     - !reference [.ai-gateway-base, before_script]
@@ -453,6 +455,7 @@ ai-gateway-no-license:
     - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGatewayNoLicense
+    GITLAB_QA_OPTS: --parallel
   before_script:
     - unset QA_EE_LICENSE
     - !reference [.ai-gateway-base, before_script]
@@ -471,6 +474,7 @@ update-minor:
   variables:
     UPDATE_TYPE: minor
     QA_RSPEC_TAGS: --tag health_check
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:update, rules]
     - !reference [.rules:test:manual, rules]
@@ -482,6 +486,7 @@ update-major:
   variables:
     UPDATE_TYPE: major
     QA_RSPEC_TAGS: --tag health_check
+    GITLAB_QA_OPTS: --parallel
   rules:
     - !reference [.rules:test:update, rules]
     - !reference [.rules:test:manual, rules]
@@ -493,6 +498,7 @@ update-ee-to-ce:
   variables:
     UPDATE_TYPE: minor
     UPDATE_FROM_EDITION: ee
+    GITLAB_QA_OPTS: --parallel
     QA_RSPEC_TAGS: --tag health_check
   rules:
     - !reference [.rules:test:ce-only, rules]

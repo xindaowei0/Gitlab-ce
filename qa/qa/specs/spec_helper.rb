@@ -59,6 +59,7 @@ RSpec.configure do |config|
 
   config.before(:suite) do
     FactoryBot.find_definitions
+    puts "Starting tests in process #{Process.pid}"
   end
 
   config.after do
@@ -77,6 +78,10 @@ RSpec.configure do |config|
   config.append_after do |example|
     example.metadata[:api_fabrication] = Thread.current[:api_fabrication]
     example.metadata[:browser_ui_fabrication] = Thread.current[:browser_ui_fabrication]
+  end
+
+  config.after(:each) do
+    puts "Finished a test in process #{Process.pid}"
   end
 
   config.after(:context) do

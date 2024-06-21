@@ -19,9 +19,9 @@ module QA
           env[key] = ENV[key] if ENV[key]
         end
         env['QA_RUNTIME_SCENARIO_ATTRIBUTES'] = Runtime::Scenario.attributes.to_json
-        env['GITLAB_QA_ACCESS_TOKEN'] = Runtime::API::Client.new(:gitlab).personal_access_token unless env['GITLAB_QA_ACCESS_TOKEN']
+        # env['GITLAB_QA_ACCESS_TOKEN'] = Runtime::API::Client.new(:gitlab).personal_access_token unless env['GITLAB_QA_ACCESS_TOKEN']
 
-        cmd = "bundle exec parallel_test -t rspec --combine-stderr --serialize-stdout -- #{args.flatten.join(' ')}"
+        cmd = "bundle exec parallel_rspec -n 8 --combine-stderr --serialize-stdout -- #{args.flatten.join(' ')}"
         ::Open3.popen2e(env, cmd) do |_, out, wait|
           out.each { |line| puts line }
 
