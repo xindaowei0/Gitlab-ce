@@ -3,25 +3,34 @@
 module Gitlab
   # Extract possible GFM references from an arbitrary String for further processing.
   class ReferenceExtractor < Banzai::ReferenceExtractor
-    REFERABLES = %i[user issue label milestone mentioned_user mentioned_group mentioned_project
+    REFERABLES = %i[user issue work_item label milestone mentioned_user mentioned_group mentioned_project
                     merge_request snippet commit commit_range directly_addressed_user epic vulnerability
                     alert].freeze
-    attr_accessor :project, :current_user, :author
 
-    def initialize(project, current_user = nil)
-      @project = project
+    attr_accessor :container, :project, :current_user, :author
+
+    def initialize(container, current_user = nil)
       @current_user = current_user
       @references = {}
+      @container = container
+      @project = container.is_a?(Project) ? container : nil
 
       super()
     end
 
     def analyze(text, context = {})
-      super(text, context.merge(project: project))
+      context_with_parent =
+        if project.present?
+          context.merge(project: project)
+        else
+          context.merge(group: container, skip_project_check: true)
+        end
+
+      super(text, context_with_parent)
     end
 
     def references(type, ids_only: false)
-      refs = super(type, project, current_user, ids_only: ids_only)
+      refs = super(type, container, current_user, ids_only: ids_only)
       update_visible_nodes_set(refs[:nodes], refs[:visible_nodes])
 
       refs[:visible]
