@@ -1480,9 +1480,6 @@ msgstr ""
 msgid "'%{data_pointer}' must be a valid '%{type}'"
 msgstr ""
 
-msgid "'%{group_name}' has been scheduled for removal on %{removal_time}."
-msgstr ""
-
 msgid "'%{level}' is not a valid visibility level"
 msgstr ""
 
@@ -2037,9 +2034,6 @@ msgstr ""
 msgid "A release with a date in the future is labeled as an %{linkStart}Upcoming Release%{linkEnd}."
 msgstr ""
 
-msgid "A rule must have at least a minimum access role for push or delete."
-msgstr ""
-
 msgid "A sign-in to your account has been made from the following IP address: %{ip}"
 msgstr ""
 
@@ -2137,12 +2131,6 @@ msgid "AIPoweredSM|AI-powered features"
 msgstr ""
 
 msgid "AIPoweredSM|By enabling this feature, you agree to the %{link_start}GitLab Testing Agreement%{link_end}."
-msgstr ""
-
-msgid "AIPoweredSM|Disable %{link_start}direct connections%{link_end} for this instance."
-msgstr ""
-
-msgid "AIPoweredSM|Disable direct connections for Code Suggestions"
 msgstr ""
 
 msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this instance."
@@ -14376,7 +14364,7 @@ msgstr ""
 msgid "ContainerRegistry|Published %{timeInfo}"
 msgstr ""
 
-msgid "ContainerRegistry|Published to the %{repositoryPath} image repository on %{dateTime}"
+msgid "ContainerRegistry|Published to the %{repositoryPath} image repository at %{time} on %{date}"
 msgstr ""
 
 msgid "ContainerRegistry|Push an image"
@@ -18650,9 +18638,6 @@ msgid "DevOps adoption"
 msgstr ""
 
 msgid "Developer"
-msgstr ""
-
-msgid "Developer (default)"
 msgstr ""
 
 msgid "Development widget is not enabled for this work item type"
@@ -23929,7 +23914,7 @@ msgstr ""
 msgid "GitLabPages|Your project is configured for GitLab Pages and the pipeline is running..."
 msgstr ""
 
-msgid "Gitaly servers"
+msgid "Gitaly Servers"
 msgstr ""
 
 msgid "Gitaly timeouts"
@@ -49870,6 +49855,63 @@ msgstr ""
 msgid "Show whitespace changes"
 msgstr ""
 
+msgid "ShowcaseSecurity|Access a dedicated area for vulnerability management. This includes a security dashboard, vulnerability report, and settings."
+msgstr ""
+
+msgid "ShowcaseSecurity|Audit your Docker-based app. Scan for known vulnerabilities in the Docker images where your code is shipped."
+msgstr ""
+
+msgid "ShowcaseSecurity|Container scanning"
+msgstr ""
+
+msgid "ShowcaseSecurity|Dependency scanning"
+msgstr ""
+
+msgid "ShowcaseSecurity|Dynamic Application Security Testing (DAST)"
+msgstr ""
+
+msgid "ShowcaseSecurity|Dynamically examine your application for vulnerabilities in deployed environments."
+msgstr ""
+
+msgid "ShowcaseSecurity|Enable SAST"
+msgstr ""
+
+msgid "ShowcaseSecurity|Enable Secret Detection"
+msgstr ""
+
+msgid "ShowcaseSecurity|Enable Static Application Security Testing (SAST)"
+msgstr ""
+
+msgid "ShowcaseSecurity|Find out if your external libraries are safe. Run dependency scanning jobs that check for known vulnerabilities in your external libraries."
+msgstr ""
+
+msgid "ShowcaseSecurity|Identify vulnerabilities in your code now"
+msgstr ""
+
+msgid "ShowcaseSecurity|Scan your code to detect unintentionally committed secrets, like keys, passwords, and API tokens."
+msgstr ""
+
+msgid "ShowcaseSecurity|Scan your source code using GitLab CI/CD and uncover vulnerabilities before deploying."
+msgstr ""
+
+msgid "ShowcaseSecurity|Start a free 30-day Ultimate trial or upgrade your instance to access organization-wide security and compliance features. See the other features of the Ultimate plan."
+msgstr ""
+
+msgid "ShowcaseSecurity|Start a free trial"
+msgstr ""
+
+msgid "ShowcaseSecurity|Take your security to the next level"
+msgstr ""
+
+msgid "ShowcaseSecurity|Upgrade now"
+msgstr ""
+
+msgid "ShowcaseSecurity|Use GitLab CI/CD to analyze your source code for known vulnerabilities. Compare the found vulnerabilities between your source and target branches."
+msgstr ""
+
+msgid "ShowcaseSecurity|Vulnerability management"
+msgstr ""
+
 msgid "Showing %{conflict}"
 msgstr ""
 
@@ -57407,9 +57449,6 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
-msgid "UserMapping|Don't reassign"
-msgstr ""
-
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
@@ -57423,12 +57462,6 @@ msgid "UserMapping|Placeholder user was made permanent."
 msgstr ""
 
 msgid "UserMapping|Placeholders"
-msgstr ""
-
-msgid "UserMapping|Re-assign to"
-msgstr ""
-
-msgid "UserMapping|Reassign"
 msgstr ""
 
 msgid "UserMapping|Reassign placeholder to"
@@ -57465,9 +57498,6 @@ msgid "UserMapping|Reassignment was rejected by user."
 msgstr ""
 
 msgid "UserMapping|Rejected"
-msgstr ""
-
-msgid "UserMapping|Select user"
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
