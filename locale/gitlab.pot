@@ -7692,6 +7692,9 @@ msgstr ""
 msgid "Authorize %{client_name}"
 msgstr ""
 
+msgid "Authorize device to access to your GitLab account"
+msgstr ""
+
 msgid "Authorize identity provider link"
 msgstr ""
 
@@ -60568,6 +60571,9 @@ msgid "You are already impersonating another user"
 msgstr ""
 
 msgid "You are an administrator, which means authorizing access to %{client_name} will allow it to interact with GitLab as an administrator as well."
+msgstr ""
+
+msgid "You are an administrator, which means authorizing access will allow it to interact with GitLab as an administrator as well."
 msgstr ""
 
 msgid "You are attempting to delete a file that has been previously updated."
