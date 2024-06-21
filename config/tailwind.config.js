@@ -24,30 +24,7 @@ try {
   delete require.cache[path.resolve(__filename)];
 }
 
-function gitLabUIUtilities({ addComponents, addUtilities }) {
-  addComponents({
-    '.border': {
-      'border-style': 'solid',
-      'border-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-t': {
-      'border-top-style': 'solid',
-      'border-top-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-r': {
-      'border-right-style': 'solid',
-      'border-right-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-b': {
-      'border-bottom-style': 'solid',
-      'border-bottom-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-l': {
-      'border-left-style': 'solid',
-      'border-left-color': 'var(--gray-100, #dcdcde)',
-    },
-  });
-
+function gitLabUIUtilities({ addUtilities }) {
   addUtilities({
     '.font-monospace': {
       'font-family':
@@ -60,18 +37,6 @@ function gitLabUIUtilities({ addComponents, addUtilities }) {
     },
     '.wrap-anywhere': {
       'overflow-wrap': 'anywhere',
-    },
-    '.border-b-solid': {
-      'border-bottom-style': 'solid',
-    },
-    '.border-l-solid': {
-      'border-left-style': 'solid',
-    },
-    '.border-r-solid': {
-      'border-right-style': 'solid',
-    },
-    '.border-t-solid': {
-      'border-top-style': 'solid',
     },
   });
 }
@@ -195,7 +160,6 @@ module.exports = {
         'inner-1-gray-400': 'inset 0 0 0 1px var(--gray-400, #89888d)',
         'inner-2-blue-400': 'inset 0 0 0 2px var(--blue-400, #428fdc)',
         'inner-1-blue-500': 'inset 0 0 0 1px var(--blue-500, #1f75cb)',
-        'inner-b-2-blue-500': 'inset 0 -2px 0 0 var(--blue-500, #1f75cb)',
         'inner-1-red-500': 'inset 0 0 0 1px var(--red-500, #dd2b0e)',
         'inner-l-3-red-600': 'inset 3px 0 0 0 var(--red-600, #c91c00)',
         'inner-b-2-theme-accent':

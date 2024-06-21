@@ -106,19 +106,7 @@ module API
               params.delete(:active)
             end
 
-            render_api_error!('400 Bad Request', 400) if integration.nil?
-
-            if Feature.enabled?(:integration_api_inheritance, type: :gitlab_com_derisk)
-              result = ::Integrations::UpdateService.new(
-                current_user: current_user, integration: integration, attributes: params
-              ).execute
-
-              if result.success?
-                present integration, with: Entities::ProjectIntegration
-              else
-                render_api_error!(result.message, 400)
-              end
-            elsif integration&.update(params)
+            if integration&.update(params)
               present integration, with: Entities::ProjectIntegration
             else
               render_api_error!('400 Bad Request', 400)

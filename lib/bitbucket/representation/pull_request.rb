@@ -59,7 +59,7 @@ module Bitbucket
       end
 
       def reviewers
-        raw['reviewers']&.pluck('uuid')
+        raw['reviewers']&.pluck('username')
       end
 
       def merge_commit_sha
