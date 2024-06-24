@@ -986,6 +986,10 @@ class Group < Namespace
   end
   strong_memoize_attr :group_readme
 
+  def import_user
+    root_ancestor.provisioned_users.import_user.first
+  end
+
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)

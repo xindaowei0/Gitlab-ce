@@ -3925,4 +3925,32 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       expect(group.group_readme).to be(nil)
     end
   end
+
+  describe '#import_user' do
+    let!(:import_user) { create(:import_user, provisioned_by_group: group) }
+
+    context 'when import user is present' do
+      context 'when root group' do
+        it 'returns root group import user' do
+          expect(group.import_user).to eq(import_user)
+        end
+      end
+
+      context 'when group is a subgroup' do
+        it 'returns root group import user' do
+          subgroup = create(:group, parent: group)
+
+          expect(subgroup.import_user).to eq(import_user)
+        end
+      end
+    end
+
+    context 'when import user is not present' do
+      it 'returns nil' do
+        group = create(:group)
+
+        expect(group.import_user).to be_nil
+      end
+    end
+  end
 end
