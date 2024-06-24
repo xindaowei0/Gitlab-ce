@@ -95,6 +95,7 @@ release-environments-qa:
     GITLAB_INITIAL_ROOT_PASSWORD: "${RELEASE_ENVIRONMENTS_ROOT_PASSWORD}"
     QA_PRAEFECT_REPOSITORY_STORAGE: "default"
     SIGNUP_DISABLED: "true"
+    RUBY_VERSION: "3.1.5"
   resource_group: release-environment-${CI_COMMIT_REF_SLUG}
 
 release-environments-notification-failure:
