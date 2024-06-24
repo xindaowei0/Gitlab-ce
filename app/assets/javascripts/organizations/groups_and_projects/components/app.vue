@@ -21,11 +21,14 @@ import {
   RECENT_SEARCHES_STORAGE_KEY_GROUPS,
   RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
 } from '~/filtered_search/recent_searches_storage_keys';
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import userPreferencesUpdate from '../graphql/mutations/user_preferences_update.mutation.graphql';
 import {
   DISPLAY_LISTBOX_ITEMS,
   SORT_ITEMS,
   FILTERED_SEARCH_TERM_KEY,
   FILTERED_SEARCH_NAMESPACE,
+  SORT_ITEMS_GRAPHQL_ENUMS,
 } from '../constants';
 
 export default {
@@ -46,11 +49,33 @@ export default {
   },
   displayListboxItems: DISPLAY_LISTBOX_ITEMS,
   sortItems: SORT_ITEMS,
+  inject: ['initialSort', 'initialDisplay'],
   computed: {
+    initialSortName() {
+      if (!this.initialSort) {
+        return SORT_ITEM_NAME.value;
+      }
+
+      const initialSortNameGraphQLEnum = this.initialSort
+        .replace(`_${SORT_DIRECTION_ASC}`, '')
+        .replace(`_${SORT_DIRECTION_DESC}`, '')
+        .toUpperCase();
+
+      const sortName = Object.entries(SORT_ITEMS_GRAPHQL_ENUMS).find(
+        ([, sortNameGraphQLEnum]) => sortNameGraphQLEnum === initialSortNameGraphQLEnum,
+      )?.[0];
+
+      return sortName || SORT_ITEM_NAME.value;
+    },
+    initialSortDirection() {
+      return this.initialSort?.endsWith(SORT_DIRECTION_DESC)
+        ? SORT_DIRECTION_DESC
+        : SORT_DIRECTION_ASC;
+    },
     displayQuery() {
       const { display } = this.$route.query;
 
-      return display;
+      return display || this.initialDisplay;
     },
     routerView() {
       switch (this.displayQuery) {
@@ -83,10 +108,10 @@ export default {
       );
     },
     sortName() {
-      return this.$route.query.sort_name || SORT_ITEM_NAME.value;
+      return this.$route.query.sort_name || this.initialSortName;
     },
     sortDirection() {
-      return this.$route.query.sort_direction || SORT_DIRECTION_ASC;
+      return this.$route.query.sort_direction || this.initialSortDirection;
     },
     isAscending() {
       return this.sortDirection !== SORT_DIRECTION_DESC;
@@ -101,10 +126,8 @@ export default {
       return this.$route.query[QUERY_PARAM_END_CURSOR] || null;
     },
     displayListboxSelected() {
-      const { display } = this.$route.query;
-
-      return [RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS].includes(display)
-        ? display
+      return [RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS].includes(this.displayQuery)
+        ? this.displayQuery
         : RESOURCE_TYPE_GROUPS;
     },
     search() {
@@ -132,19 +155,24 @@ export default {
     },
     onDisplayListboxSelect(display) {
       this.pushQuery({ display });
+      this.userPreferencesUpdateMutate({
+        organizationGroupsProjectsDisplay: display.toUpperCase(),
+      });
     },
-    onSortByChange(sortValue) {
-      if (this.$route.query.sort_name === sortValue) {
+    onSortByChange(sortName) {
+      if (this.$route.query.sort_name === sortName) {
         return;
       }
 
-      this.pushQuery({ ...this.routeQueryWithoutPagination, sort_name: sortValue });
+      this.pushQuery({ ...this.routeQueryWithoutPagination, sort_name: sortName });
+      this.userPreferencesUpdateSort();
     },
     onSortDirectionChange(isAscending) {
       this.pushQuery({
         ...this.routeQueryWithoutPagination,
         sort_direction: isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC,
       });
+      this.userPreferencesUpdateSort();
     },
     onFilter(filters) {
       const { display, sort_name, sort_direction } = this.$route.query;
@@ -158,6 +186,32 @@ export default {
     },
     onPageChange(pagination) {
       this.pushQuery(onPageChange({ ...pagination, routeQuery: this.$route.query }));
+    },
+    async userPreferencesUpdateMutate(input) {
+      try {
+        await this.$apollo.mutate({
+          mutation: userPreferencesUpdate,
+          variables: {
+            input,
+          },
+        });
+      } catch (error) {
+        // Silently fail but capture exception in Sentry
+        Sentry.captureException(error);
+      }
+    },
+    userPreferencesUpdateSort() {
+      const sortGraphQLEnum = SORT_ITEMS_GRAPHQL_ENUMS[this.sortName];
+
+      if (!sortGraphQLEnum) {
+        return;
+      }
+
+      const direction = this.isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC;
+
+      this.userPreferencesUpdateMutate({
+        organizationGroupsProjectsSort: `${sortGraphQLEnum}_${direction.toUpperCase()}`,
+      });
     },
   },
 };

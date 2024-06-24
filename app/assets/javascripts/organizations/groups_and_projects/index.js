@@ -35,6 +35,8 @@ export const initOrganizationsGroupsAndProjects = () => {
     canCreateGroup,
     canCreateProject,
     hasGroups,
+    initialSort,
+    initialDisplay,
   } = convertObjectPropsToCamelCase(JSON.parse(appData));
 
   Vue.use(VueRouter);
@@ -57,6 +59,8 @@ export const initOrganizationsGroupsAndProjects = () => {
       canCreateGroup,
       canCreateProject,
       hasGroups,
+      initialSort,
+      initialDisplay,
     },
     render(createElement) {
       return createElement(App);
