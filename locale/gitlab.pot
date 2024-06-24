@@ -33455,6 +33455,9 @@ msgid_plural "MlModelRegistry|%d versions"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "MlModelRegistry|A semver version like 1.0.0"
+msgstr ""
+
 msgid "MlModelRegistry|Add a model"
 msgstr ""
 
@@ -33569,9 +33572,6 @@ msgstr ""
 msgid "MlModelRegistry|File \"%{name}\" is %{size}. It is larger than max allowed size of %{maxAllowedFileSize}"
 msgstr ""
 
-msgid "MlModelRegistry|For example 1.0.0"
-msgstr ""
-
 msgid "MlModelRegistry|For example 1.0.0. Must be a semantic version."
 msgstr ""
 
@@ -33588,6 +33588,9 @@ msgid "MlModelRegistry|Info"
 msgstr ""
 
 msgid "MlModelRegistry|Latest version"
+msgstr ""
+
+msgid "MlModelRegistry|Latest version is %{latestVersion}"
 msgstr ""
 
 msgid "MlModelRegistry|Leave empty to skip version creation."
@@ -35802,9 +35805,6 @@ msgstr ""
 msgid "ObservabilityLogs|Attributes"
 msgstr ""
 
-msgid "ObservabilityLogs|Check again"
-msgstr ""
-
 msgid "ObservabilityLogs|Count"
 msgstr ""
 
@@ -35836,9 +35836,6 @@ msgid "ObservabilityLogs|Metadata"
 msgstr ""
 
 msgid "ObservabilityLogs|Monitor log events captured from your systems. Send log data to this project using OpenTelemetry. %{docsLink}"
-msgstr ""
-
-msgid "ObservabilityLogs|No logs to display."
 msgstr ""
 
 msgid "ObservabilityLogs|Resource Attribute"
@@ -35998,6 +35995,12 @@ msgid "Observability|Last 7 days"
 msgstr ""
 
 msgid "Observability|Monitor your applications with GitLab Observability."
+msgstr ""
+
+msgid "Observability|Sorry, your filter produced no results"
+msgstr ""
+
+msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Oct"
@@ -58841,6 +58844,12 @@ msgid "Vulnerability|Vulnerable method:"
 msgstr ""
 
 msgid "Vulnerability|Warning: possible secrets detected"
+msgstr ""
+
+msgid "Vulnerability|You can also %{message}."
+msgstr ""
+
+msgid "Vulnerability|use AI by asking GitLab Duo Chat to explain this vulnerability and suggest a solution"
 msgstr ""
 
 msgid "WARNING:"
