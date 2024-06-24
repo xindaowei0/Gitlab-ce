@@ -14,6 +14,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestImporter, :clean_g
   let(:mentions_converter) { Gitlab::Import::MentionsConverter.new('bitbucket', project) }
   let(:source_branch_sha) { project.repository.commit.sha }
   let(:target_branch_sha) { project.repository.commit('refs/heads/master').sha }
+  let(:closed_by) { { "uuid" => "{3456-7849-84357}" } }
 
   let(:hash) do
     {
@@ -29,7 +30,8 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestImporter, :clean_g
       target_branch_sha: target_branch_sha,
       title: 'title',
       updated_at: Date.today,
-      reviewers: %w[user_2 user_3]
+      reviewers: %w[user_2 user_3],
+      closed_by: closed_by
     }
   end
 
@@ -65,6 +67,7 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestImporter, :clean_g
       expect(merge_request.reviewer_ids).to eq([user_2.id])
       expect(merge_request.merge_request_diffs.first.base_commit_sha).to eq(source_branch_sha)
       expect(merge_request.merge_request_diffs.first.head_commit_sha).to eq(target_branch_sha)
+      expect(merge_request.metrics.merged_by_id).not_to be_nil
     end
 
     it 'converts mentions in the description' do
@@ -78,12 +81,13 @@ RSpec.describe Gitlab::BitbucketImport::Importers::PullRequestImporter, :clean_g
         described_class.new(project, hash.merge(state: 'closed')).execute
 
         expect(project.merge_requests.first.closed?).to be_truthy
+        expect(project.merge_requests.first.metrics.latest_closed_by_id).not_to be_nil
       end
     end
 
     context 'when the state is opened' do
       it 'marks merge request as opened' do
-        described_class.new(project, hash.merge(state: 'opened')).execute
+        described_class.new(project, hash.merge(state: 'opened', closed_by: nil)).execute
 
         expect(project.merge_requests.first.opened?).to be_truthy
       end
