@@ -51,6 +51,7 @@ module API
             confidential: params[:confidential],
             snippets: snippets?,
             basic_search: params[:basic_search],
+            search_type: params[:search_type],
             page: params[:page],
             per_page: params[:per_page],
             order_by: params[:order_by],
@@ -69,6 +70,9 @@ module API
         if search_service.global_search? && !search_service.global_search_enabled_for_scope?
           forbidden!('Global Search is disabled for this scope')
         end
+
+        search_type_errors = search_service.search_type_errors
+        forbidden!(search_type_errors) if search_type_errors
 
         @search_duration_s = Benchmark.realtime do
           @results = search_service.search_objects(preload_method)
@@ -156,6 +160,9 @@ module API
       get do
         verify_search_scope!(resource: nil)
 
+        header['Content-Transfer-Encoding'] = 'binary'
+        header['X-Search-Type'] = search_type
+
         present search, with: entity, current_user: current_user
       end
     end
@@ -178,6 +185,8 @@ module API
       get ':id/(-/)search' do
         verify_search_scope!(resource: user_group)
 
+        header['X-Search-Type'] = search_type
+
         present search(group_id: user_group.id), with: entity, current_user: current_user
       end
     end
@@ -199,6 +208,8 @@ module API
         use :pagination
       end
       get ':id/(-/)search' do
+        header['X-Search-Type'] = search_type
+
         present search({ project_id: user_project.id, repository_ref: params[:ref] }), with: entity, current_user: current_user
       end
     end
