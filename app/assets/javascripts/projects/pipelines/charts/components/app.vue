@@ -115,14 +115,14 @@ export default {
         <gl-tab
           :title="s__('DORA4Metrics|Time to restore service')"
           data-testid="time-to-restore-service-tab"
-          @click="trackTabClick($options.timeToRestoreServiceTabEvent)"
+          @click="trackTabClick($options.timeToRestoreServiceTabEvent, true)"
         >
           <time-to-restore-service-charts />
         </gl-tab>
         <gl-tab
           :title="s__('DORA4Metrics|Change failure rate')"
           data-testid="change-failure-rate-tab"
-          @click="trackTabClick($options.changeFailureRateTabEvent)"
+          @click="trackTabClick($options.changeFailureRateTabEvent, true)"
         >
           <change-failure-rate-charts />
         </gl-tab>
