@@ -403,6 +403,6 @@ module GitalySetup
   end
 
   def gitaly_with_transactions?
-    Gitlab::Utils.to_boolean(ENV['GITALY_TRANSACTIONS_ENABLED'], default: false)
+    Gitlab::Utils.to_boolean(ENV['GITALY_TRANSACTIONS_ENABLED'], default: true)
   end
 end

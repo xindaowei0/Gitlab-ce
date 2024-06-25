@@ -32,6 +32,11 @@ workhorse:verify:
   script:
     - make -C workhorse test
 
+.workhorse:test no_gitaly_transactions:
+  extends:
+    - .workhorse:test
+    - .gitaly-without-transactions
+
 workhorse:test go:
   extends: .workhorse:test
   parallel:
