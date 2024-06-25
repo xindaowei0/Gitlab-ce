@@ -1805,6 +1805,30 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       end
     end
 
+    describe '#enforce_scan_execution_policy?' do
+      subject { pipeline.enforce_scan_execution_policy? }
+
+      Enums::Ci::Pipeline.ci_sources.each_key do |source|
+        context "when pipeline comes from #{source} source" do
+          before do
+            pipeline.source = source
+          end
+
+          it { is_expected.to eq(true) }
+        end
+      end
+
+      %i[parent_pipeline ondemand_dast_scan container_registry_push].each do |source|
+        context "when pipeline comes from #{source} source" do
+          before do
+            pipeline.source = source
+          end
+
+          it { is_expected.to eq(false) }
+        end
+      end
+    end
+
     describe 'auto merge' do
       context 'when auto merge is enabled' do
         let_it_be_with_reload(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }

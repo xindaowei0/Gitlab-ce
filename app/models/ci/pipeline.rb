@@ -1331,6 +1331,10 @@ module Ci
       Enums::Ci::Pipeline.dangling_sources.key?(source.to_sym)
     end
 
+    def enforce_scan_execution_policy?
+      Enums::Ci::Pipeline.enforce_scan_execution_policy_for_pipeline_source?(source.to_sym)
+    end
+
     def source_ref_path
       if branch? || merge_request?
         Gitlab::Git::BRANCH_REF_PREFIX + source_ref.to_s

@@ -68,6 +68,14 @@ module Enums
         sources.slice(:webide, :parent_pipeline, :ondemand_dast_scan, :ondemand_dast_validation, :security_orchestration_policy, :container_registry_push)
       end
 
+      def self.enforce_scan_execution_policy_for_pipeline_source?(source)
+        sources.except(
+          :parent_pipeline, # Child pipelines. Policies are enforced on the parent pipeline.
+          :ondemand_dast_scan, # DAST pipelines run with specific CI content and shouldn't inject policy jobs
+          :container_registry_push # `container_registry_push` pipelines run a fixed container_scanning template
+        ).include?(source)
+      end
+
       # CI sources are those pipeline events that affect the CI status of the ref
       # they run for. By definition it excludes dangling pipelines.
       def self.ci_sources
