@@ -5,6 +5,7 @@ require 'spec_helper'
 RSpec.describe Types::Ci::AnalyticsType do
   it 'exposes the expected fields' do
     expected_fields = %i[
+      durationStatistics
       weekPipelinesTotals
       weekPipelinesLabels
       weekPipelinesSuccessful

@@ -6,6 +6,9 @@ module Types
     class AnalyticsType < BaseObject
       graphql_name 'PipelineAnalytics'
 
+      field :duration_statistics, ::Types::Ci::DurationStatisticsType, null: true,
+        description: 'Pipeline duration statistics.',
+        alpha: { milestone: '17.2' }
       field :month_pipelines_labels, [GraphQL::Types::String], null: true,
         description: 'Labels for the monthly pipeline count.'
       field :month_pipelines_successful, [GraphQL::Types::Int], null: true,
