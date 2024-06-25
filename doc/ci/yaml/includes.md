@@ -375,6 +375,9 @@ In `include` sections in your `.gitlab-ci.yml` file, you can use:
 - The `CI_PIPELINE_SOURCE` and `CI_PIPELINE_TRIGGERED` [predefined variables](../variables/predefined_variables.md).
 - The `$CI_COMMIT_REF_NAME` [predefined variable](../variables/predefined_variables.md).
 
+  When used in `include`, the `CI_COMMIT_REF_NAME` variable returns the full
+  ref path, like `refs/heads/branch-name`.
+
 For example:
 
 ```yaml
@@ -389,10 +392,6 @@ so these variables cannot be used with `include`.
 
 For an example of how you can include predefined variables, and the variables' impact on CI/CD jobs,
 see this [CI/CD variable demo](https://youtu.be/4XR8gw3Pkos).
-
-You cannot use CI/CD variables in an `include` section in a dynamic child pipeline's configuration.
-[Issue 378717](https://gitlab.com/gitlab-org/gitlab/-/issues/378717) proposes fixing
-this issue.
 
 ## Use `rules` with `include`
 

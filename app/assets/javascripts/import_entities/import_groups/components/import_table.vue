@@ -398,10 +398,7 @@ export default {
           : {}),
       };
 
-      this.importTargets = {
-        ...this.importTargets,
-        [group.id]: newImportTarget,
-      };
+      this.$set(this.importTargets, group.id, newImportTarget);
       this.validateImportTarget(newImportTarget);
     },
 
@@ -597,14 +594,11 @@ export default {
       }
 
       const cancellationToken = axios.CancelToken.source();
-      this.importTargets = {
-        ...this.importTargets,
-        [group.id]: {
-          ...importTarget,
-          cancellationToken,
-          validationErrors: [],
-        },
-      };
+      this.$set(this.importTargets, group.id, {
+        ...importTarget,
+        cancellationToken,
+        validationErrors: [],
+      });
 
       if (!importTarget.targetNamespace) {
         return;

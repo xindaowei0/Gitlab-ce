@@ -14,7 +14,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     it { is_expected.to have_many(:users).through(:organization_users).inverse_of(:organizations) }
     it { is_expected.to have_many(:organization_users).inverse_of(:organization) }
     it { is_expected.to have_many :projects }
-    it { is_expected.to have_many :snippets }
   end
 
   describe 'validations' do
@@ -295,18 +294,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
 
     context 'when user is not an organization user' do
       it { is_expected.to eq false }
-    end
-  end
-
-  describe '#add_owner' do
-    let_it_be(:user) { create(:user) }
-
-    before_all do
-      organization.add_owner(user)
-    end
-
-    it 'adds user as an owner', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463107' do
-      expect(organization.owner?(user)).to eq(true)
     end
   end
 
