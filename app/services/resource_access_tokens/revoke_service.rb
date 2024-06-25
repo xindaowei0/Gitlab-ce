@@ -34,6 +34,8 @@ module ResourceAccessTokens
     attr_reader :current_user, :access_token, :bot_user, :resource
 
     def destroy_bot_user
+      return if Feature.enabled?(:retain_resource_access_token_user_after_revoke, resource)
+
       DeleteUserWorker.perform_async(current_user.id, bot_user.id, skip_authorization: true)
     end
 

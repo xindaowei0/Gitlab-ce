@@ -109,6 +109,8 @@ Even when creation is disabled, you can still use and revoke existing project ac
 
 ## Bot users for projects
 
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `retain_resource_access_token_user_after_revoke`. Disabled by default. When enabled, the bot user is retained. It is not deleted and its records are not moved to the Ghost User.
+
 Bot users for projects are [GitLab-created service accounts](../../../subscriptions/self_managed/index.md#billable-users).
 Each time you create a project access token, a bot user is created and added to the project.
 This user is not a billable user, so it does not count toward the license limit.
@@ -128,6 +130,9 @@ Bot users for projects:
 - Cannot be added to any other project.
 - Can have a maximum role of Owner for a project. For more information, see
   [Create a project access token](../../../api/project_access_tokens.md#create-a-project-access-token).
+
+FLAG:
+The behavior after revocation is controlled by a feature flag. For more information, see the history.
 
 When the project access token is [revoked](#revoke-a-project-access-token):
 
