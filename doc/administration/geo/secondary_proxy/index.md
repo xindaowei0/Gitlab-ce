@@ -104,8 +104,8 @@ Considering that web traffic is proxied to the primary, the behavior of the seco
 site is inaccessible:
 
 - UI and API traffic return the same errors as the primary (or fail if the primary is not accessible at all), since they are proxied.
-- For repositories that are fully up-to-date on the specific secondary site being accessed, Git read operations still work as expected,
-  including authentication through HTTP(s) or SSH. However, Git reads performed by GitLab Runners will fail.
+- For repositories that already exist on the specific secondary site being accessed, Git read operations still work as expected,
+  including authentication through HTTP(s) or SSH.
 - Git operations for repositories that are not replicated to the secondary site return the same errors
   as the primary site, since they are proxied.
 - All Git write operations return the same errors as the primary site, since they are proxied.
@@ -184,7 +184,7 @@ gitlab:
 NOTE:
 The feature flag described in this section is planned to be deprecated and removed in a future release. Support for read-only Geo secondary sites is proposed in [issue 366810](https://gitlab.com/gitlab-org/gitlab/-/issues/366810), you can upvote and share your use cases in that issue.
 
-Geo proxying for separate URLs is enabled by default from GitLab 15.1. This allows secondary sites to proxy actions to the primary site even if the URLS are different.
+Geo proxying for seperate URLs is enabled by default from GitLab 15.1. This allows secondary sites to proxy actions to the primary site even if the URLS are different.
 
 If you run into issues, disable the `geo_secondary_proxy_separate_urls` feature flag to disable the feature.
 

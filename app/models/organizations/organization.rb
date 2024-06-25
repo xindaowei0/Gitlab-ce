@@ -15,7 +15,6 @@ module Organizations
     has_many :namespaces
     has_many :groups
     has_many :projects
-    has_many :snippets
 
     has_one :settings, class_name: "OrganizationSetting"
     has_one :organization_detail, inverse_of: :organization, autosave: true
@@ -82,10 +81,6 @@ module Organizations
 
     def owner?(user)
       organization_users.owners.exists?(user: user)
-    end
-
-    def add_owner(user)
-      organization_users.owners.create(user: user)
     end
 
     def web_url(only_path: nil)

@@ -43,7 +43,10 @@ export default {
       return false;
     },
     shouldShowMergeImmediatelyDropdown() {
-      return this.isAutoMergeAvailable && this.isMergeAllowed;
+      if (window.gon?.features?.autoMergeWhenIncompletePipelineSucceeds) {
+        return this.isAutoMergeAvailable && this.isMergeAllowed;
+      }
+      return this.isPipelineActive && !this.state.onlyAllowMergeIfPipelineSucceeds;
     },
     isMergeImmediatelyDangerous() {
       return false;

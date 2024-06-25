@@ -34,13 +34,13 @@
       }
     }
 
-    &.smoke { background-color: $gray-10; }
+    &.smoke { background-color: $gray-light; }
 
     &:last-child {
       border-bottom: 0;
 
       &.bottom {
-        background: $gray-10;
+        background: $gray-light;
       }
     }
 
@@ -160,7 +160,7 @@ ul.content-list {
     }
 
     &.list-placeholder {
-      background-color: $gray-10;
+      background-color: $gray-light;
       border: dotted 1px $gray-50;
       margin: 1px 0;
       min-height: 52px;

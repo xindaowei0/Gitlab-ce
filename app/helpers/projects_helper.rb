@@ -5,8 +5,6 @@ module ProjectsHelper
   include CompareHelper
   include Gitlab::Allowable
 
-  BANNED = 'banned'
-
   def project_incident_management_setting
     @project_incident_management_setting ||= @project.incident_management_setting ||
       @project.build_incident_management_setting
@@ -244,11 +242,10 @@ module ProjectsHelper
       current_user.require_ssh_key?
   end
 
-  def show_invalid_gpg_key_message?(project)
-    return false unless project.beyond_identity_integration&.active?
-    return false if current_user.gpg_keys.externally_valid.exists?
+  def show_invalid_gpg_key_message?
+    return false unless Integrations::BeyondIdentity.activated_for_instance?
 
-    true
+    current_user.gpg_keys.externally_invalid.exists?
   end
 
   def show_no_password_message?
@@ -345,7 +342,7 @@ module ProjectsHelper
     setting = @project.error_tracking_setting
 
     return if setting.blank? || setting.project_slug.blank? ||
-      setting.organization_slug.blank?
+        setting.organization_slug.blank?
 
     {
       sentry_project_id: setting.sentry_project_id,
@@ -508,18 +505,12 @@ module ProjectsHelper
     notification_attributes = notification_data_attributes(project) || {}
     star_count_attributes = star_count_data_attributes(project)
     admin_path = admin_project_path(project) if current_user&.can_admin_all_resources?
-    cicd_catalog_path = explore_catalog_path(project.catalog_resource) if project.catalog_resource
 
     {
       admin_path: admin_path,
       can_read_project: can?(current_user, :read_project, project).to_s,
-      cicd_catalog_path: cicd_catalog_path,
-      is_project_archived: project.archived.to_s,
       is_project_empty: project.empty_repo?.to_s,
-      project_avatar: project.avatar_url,
-      project_name: project.name,
-      project_id: project.id,
-      project_visibility_level: visibility_level_name(project)
+      project_id: project.id
     }.merge(
       dropdown_attributes,
       fork_button_attributes,
@@ -650,14 +641,6 @@ module ProjectsHelper
   end
 
   private
-
-  def visibility_level_name(project)
-    if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
-      BANNED
-    else
-      Gitlab::VisibilityLevel.string_level(project.visibility_level)
-    end
-  end
 
   def can_admin_project_clusters?(project)
     project.clusters.any? && can?(current_user, :admin_cluster, project)

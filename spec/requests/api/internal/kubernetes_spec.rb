@@ -123,57 +123,56 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
         }
         users = create_list(:user, 3)
         user_ids = users.map(&:id) << users[0].id
-        unique_counters = {
+        unique_value_counters = {
           k8s_api_proxy_requests_unique_agents_via_ci_access: user_ids,
           k8s_api_proxy_requests_unique_agents_via_user_access: user_ids,
           k8s_api_proxy_requests_unique_agents_via_pat_access: user_ids,
-          flux_git_push_notified_unique_projects: user_ids,
+          flux_git_push_notified_unique_projects: user_ids
+        }
+        unique_user_counters = {
           k8s_api_proxy_requests_unique_users_via_ci_access: user_ids,
           k8s_api_proxy_requests_unique_users_via_user_access: user_ids,
           k8s_api_proxy_requests_unique_users_via_pat_access: user_ids
         }
+        expected_counters = {
+          kubernetes_agent_k8s_api_proxy_request: request_count * counters[:k8s_api_proxy_request],
+          kubernetes_agent_flux_git_push_notifications_total: request_count * counters[:flux_git_push_notifications_total],
+          kubernetes_agent_k8s_api_proxy_requests_via_ci_access: request_count * counters[:k8s_api_proxy_requests_via_ci_access],
+          kubernetes_agent_k8s_api_proxy_requests_via_user_access: request_count * counters[:k8s_api_proxy_requests_via_user_access],
+          kubernetes_agent_k8s_api_proxy_requests_via_pat_access: request_count * counters[:k8s_api_proxy_requests_via_pat_access]
+        }
 
-        internal_events = %w[
-          k8s_api_proxy_requests_unique_users_via_ci_access
-          k8s_api_proxy_requests_unique_users_via_user_access
-          k8s_api_proxy_requests_unique_users_via_pat_access
-        ]
+        request_count.times do
+          send_request(
+            params: {
+              counters: counters,
+              unique_counters: { **unique_value_counters, **unique_user_counters }
+            }
+          )
+        end
 
-        unique_user_metrics = %w[
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_ci_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_ci_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_user_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_user_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_pat_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_users_via_pat_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_user_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_user_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_ci_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_ci_access_monthly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_pat_access_weekly
-          redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_pat_access_monthly
-          redis_hll_counters.kubernetes_agent.flux_git_push_notified_unique_projects_weekly
-          redis_hll_counters.kubernetes_agent.flux_git_push_notified_unique_projects_monthly
-        ]
+        expect(Gitlab::UsageDataCounters::KubernetesAgentCounter.totals).to eq(expected_counters)
 
-        expect do
-          request_count.times do
-            send_request(params: { counters: counters, unique_counters: unique_counters })
-          end
-        end.to trigger_internal_events(internal_events).with(user: users[0], category: 'InternalEventTracking').exactly(4).times
-          .and trigger_internal_events(internal_events).with(user: users[1], category: 'InternalEventTracking').twice
-          .and trigger_internal_events(internal_events).with(user: users[2], category: 'InternalEventTracking').twice
-          .and increment_usage_metrics(unique_user_metrics).by(user_ids.uniq.count)
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_request')
-            .by(request_count * counters[:k8s_api_proxy_request])
-          .and increment_usage_metrics('counts.kubernetes_agent_flux_git_push_notifications_total')
-            .by(request_count * counters[:flux_git_push_notifications_total])
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_requests_via_ci_access')
-            .by(request_count * counters[:k8s_api_proxy_requests_via_ci_access])
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_requests_via_user_access')
-            .by(request_count * counters[:k8s_api_proxy_requests_via_user_access])
-          .and increment_usage_metrics('counts.kubernetes_agent_k8s_api_proxy_requests_via_pat_access')
-            .by(request_count * counters[:k8s_api_proxy_requests_via_pat_access])
+        unique_value_counters.each do |c, xs|
+          expect(
+            Gitlab::UsageDataCounters::HLLRedisCounter
+              .unique_events(
+                event_names: c.to_s,
+                start_date: Date.current, end_date: Date.current + 10
+              )
+          ).to eq(xs.uniq.count)
+        end
+
+        unique_user_counters.each do |c, xs|
+          expect(
+            Gitlab::UsageDataCounters::HLLRedisCounter
+              .unique_events(
+                event_names: c.to_s,
+                start_date: Date.current, end_date: Date.current + 10,
+                property_name: :user
+              )
+          ).to eq(xs.uniq.count)
+        end
       end
     end
   end
@@ -202,39 +201,16 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
           {
             k8s_api_proxy_requests_unique_users_via_ci_access: event_data,
             k8s_api_proxy_requests_unique_users_via_user_access: event_data,
-            k8s_api_proxy_requests_unique_users_via_pat_access: event_data,
-            register_agent_at_kas: [{
-              project_id: projects.each_value.first.id,
-              agent_version: "v17.1.0",
-              architecture: "arm64"
-            },
-              {
-                project_id: projects.values.last.id,
-                agent_version: "v17.0.0",
-                architecture: "amd64"
-              }]
+            k8s_api_proxy_requests_unique_users_via_pat_access: event_data
           }
         end
 
         it 'tracks events and returns no_content', :aggregate_failures do
-          events[:agent_users_using_ci_tunnel] = events.slice(
-            :k8s_api_proxy_requests_unique_users_via_ci_access,
-            :k8s_api_proxy_requests_unique_users_via_user_access,
-            :k8s_api_proxy_requests_unique_users_via_pat_access
-          ).values.flatten
-
+          events[:agent_users_using_ci_tunnel] = events.values.flatten
           events.each do |event_name, event_list|
-            additional_properties = {}
             event_list.each do |event|
-              if event_name == :register_agent_at_kas
-                additional_properties = {
-                  label: event[:agent_version],
-                  property: event[:architecture]
-                }
-              end
-
               expect(Gitlab::InternalEvents).to receive(:track_event)
-                                                  .with(event_name.to_s, additional_properties: additional_properties, user: users[event[:user_id]], project: projects[event[:project_id]])
+                                                  .with(event_name.to_s, user: users[event[:user_id]], project: projects[event[:project_id]])
                                                   .exactly(request_count).times
             end
           end
@@ -252,8 +228,7 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
           {
             k8s_api_proxy_requests_unique_users_via_ci_access: [],
             k8s_api_proxy_requests_unique_users_via_user_access: [],
-            k8s_api_proxy_requests_unique_users_via_pat_access: [],
-            register_agent_at_kas: []
+            k8s_api_proxy_requests_unique_users_via_pat_access: []
           }
         end
 

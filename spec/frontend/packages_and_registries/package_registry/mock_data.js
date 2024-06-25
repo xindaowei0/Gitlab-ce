@@ -166,7 +166,7 @@ export const packageData = (extend) => ({
     'http://__token__:<your_personal_token>@gdk.test:3000/api/v4/projects/1/packages/pypi/simple',
   publicPackage: false,
   pypiSetupUrl: 'http://gdk.test:3000/api/v4/projects/1/packages/pypi',
-  protectionRuleExists: false,
+  packageProtectionRuleExists: false,
   ...userPermissionsData,
   ...extend,
 });
@@ -274,22 +274,6 @@ export const packageDetailsQuery = ({
       },
       __typename: 'PackageDetailsType',
       ...extendPackage,
-    },
-  },
-});
-
-export const groupPackageSettingsQuery = ({
-  packageSettings = defaultPackageGroupSettings,
-} = {}) => ({
-  data: {
-    project: {
-      id: '1',
-      group: {
-        id: '1',
-        packageSettings,
-        __typename: 'Group',
-      },
-      __typename: 'Project',
     },
   },
 });
@@ -447,7 +431,7 @@ export const packagesListQuery = ({
         nodes: [
           {
             ...packageData(),
-            protectionRuleExists: false,
+            packageProtectionRuleExists: false,
             ...linksData,
             ...(type === 'group' && { project: packageProject() }),
             tags: { nodes: packageTags() },
@@ -457,7 +441,7 @@ export const packagesListQuery = ({
           },
           {
             ...packageData(),
-            protectionRuleExists: false,
+            packageProtectionRuleExists: false,
             ...(type === 'group' && { project: packageProject() }),
             tags: { nodes: [] },
             pipelines: { nodes: [] },
