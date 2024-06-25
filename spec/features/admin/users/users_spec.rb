@@ -50,17 +50,15 @@ RSpec.describe 'Admin::Users', feature_category: :user_management do
       expect(page).to have_content('Password')
     end
 
-    it 'shows the user popover on hover', :js do
+    it 'shows the user popover on hover', :js, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444684' do
       expect(has_testid?('user-popover', count: 0)).to eq(true)
 
-      within('body.page-initialised') do
-        find_link(user.email).hover
+      find_link(user.email).hover
 
-        within_testid('user-popover') do
-          expect(page).to have_content user.name
-          expect(page).to have_content user.username
-          expect(page).to have_button 'Follow'
-        end
+      within_testid('user-popover') do
+        expect(page).to have_content user.name
+        expect(page).to have_content user.username
+        expect(page).to have_button 'Follow'
       end
     end
 
