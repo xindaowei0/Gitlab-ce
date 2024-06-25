@@ -57524,6 +57524,12 @@ msgstr ""
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
+msgid "UserMapping|Notification email sent."
+msgstr ""
+
+msgid "UserMapping|Notify again"
+msgstr ""
+
 msgid "UserMapping|Pending approval"
 msgstr ""
 

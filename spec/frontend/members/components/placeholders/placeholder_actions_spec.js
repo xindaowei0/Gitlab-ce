@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlCollapsibleListbox } from '@gitlab/ui';
 import { createAlert } from '~/alert';
@@ -9,6 +9,7 @@ import waitForPromises from 'helpers/wait_for_promises';
 import PlaceholderActions from '~/members/components/placeholders/placeholder_actions.vue';
 import searchUsersQuery from '~/graphql_shared/queries/users_search_all_paginated.query.graphql';
 import {
+  mockPlaceholderUsers,
   mockUser1,
   mockUser2,
   mockUsersQueryResponse,
@@ -23,17 +24,26 @@ describe('PlaceholderActions', () => {
   let mockApollo;
 
   const usersQueryHandler = jest.fn().mockResolvedValue(mockUsersQueryResponse);
+  const $toast = {
+    show: jest.fn(),
+  };
 
-  const createComponent = ({ queryHandler = usersQueryHandler } = {}) => {
+  const createComponent = ({ queryHandler = usersQueryHandler, props = {} } = {}) => {
     mockApollo = createMockApollo([[searchUsersQuery, queryHandler]]);
 
     wrapper = shallowMountExtended(PlaceholderActions, {
       apolloProvider: mockApollo,
+      propsData: {
+        ...props,
+      },
+      mocks: { $toast },
     });
   };
 
   const findListbox = () => wrapper.findComponent(GlCollapsibleListbox);
   const findDontReassignButton = () => wrapper.findByTestId('dont-reassign-button');
+  const findNotifyButton = () => wrapper.findByTestId('notify-button');
+  const findCancelButton = () => wrapper.findByTestId('cancel-button');
   const findConfirmButton = () => wrapper.findByTestId('confirm-button');
 
   it('renders listbox with infinite scroll', () => {
@@ -74,6 +84,19 @@ describe('PlaceholderActions', () => {
       await waitForPromises();
     });
 
+    describe('when nothing is selected', () => {
+      it('does not render validation message initially', () => {
+        expect(wrapper.text()).not.toContain('This field is required.');
+      });
+
+      it('renders validation message when Confirm button is clicked', async () => {
+        findConfirmButton().vm.$emit('click');
+        await nextTick();
+
+        expect(wrapper.text()).toContain('This field is required.');
+      });
+    });
+
     describe('when "Don\'t reassign" is selected', () => {
       beforeEach(() => {
         findDontReassignButton().vm.$emit('click');
@@ -85,6 +108,12 @@ describe('PlaceholderActions', () => {
 
       it('renders confirm button as "Confirm"', () => {
         expect(findConfirmButton().text()).toBe('Confirm');
+      });
+
+      it('emits "confirm" event when Confirm button is clicked', () => {
+        findConfirmButton().vm.$emit('click');
+
+        expect(wrapper.emitted('confirm')[0]).toEqual([undefined]);
       });
     });
 
@@ -99,6 +128,12 @@ describe('PlaceholderActions', () => {
 
       it('renders confirm button as "Reassign"', () => {
         expect(findConfirmButton().text()).toBe('Reassign');
+      });
+
+      it('emits "confirm" event when Reassign button is clicked', () => {
+        findConfirmButton().vm.$emit('click');
+
+        expect(wrapper.emitted('confirm')[0]).toEqual([mockUser1.id]);
       });
     });
   });
@@ -150,6 +185,78 @@ describe('PlaceholderActions', () => {
           });
         });
       });
+    });
+  });
+
+  describe.each`
+    status                        | expectNotify | expectCancel | buttonsDisabled | expectConfirm
+    ${'pending_assignment'}       | ${false}     | ${false}     | ${false}        | ${true}
+    ${'awaiting_approval'}        | ${true}      | ${true}      | ${false}        | ${false}
+    ${'reassignment_in_progress'} | ${true}      | ${true}      | ${true}         | ${false}
+  `(
+    'when status is $status',
+    ({ status, expectNotify, expectCancel, buttonsDisabled, expectConfirm }) => {
+      const mockPlaceholder = mockPlaceholderUsers[3];
+
+      beforeEach(() => {
+        createComponent({
+          props: {
+            placeholder: {
+              ...mockPlaceholder,
+              status,
+            },
+          },
+        });
+      });
+
+      if (expectNotify || expectCancel) {
+        it('renders disabled listbox with @username toggle text', () => {
+          expect(findListbox().props()).toMatchObject({
+            toggleText: mockPlaceholder.reassignToUser.username,
+            disabled: true,
+          });
+        });
+      }
+
+      it(`${expectNotify ? 'renders' : 'does not render'} Notify button`, () => {
+        expect(findNotifyButton().exists()).toBe(expectNotify);
+        if (buttonsDisabled) {
+          expect(findNotifyButton().props('disabled')).toBe(true);
+        }
+      });
+
+      it(`${expectCancel ? 'renders' : 'does not render'} Cancel button`, () => {
+        expect(findCancelButton().exists()).toBe(expectCancel);
+        if (buttonsDisabled) {
+          expect(findCancelButton().props('disabled')).toBe(true);
+        }
+      });
+
+      it(`${expectConfirm ? 'renders' : 'does not render'} Confirm button`, () => {
+        expect(findConfirmButton().exists()).toBe(expectConfirm);
+      });
+    },
+  );
+
+  describe('when status is awaiting_approval', () => {
+    beforeEach(() => {
+      createComponent({
+        props: {
+          placeholder: { status: 'awaiting_approval' },
+        },
+      });
+    });
+
+    it('shows toast when Notify button is clicked', () => {
+      findNotifyButton().vm.$emit('click');
+
+      expect($toast.show).toHaveBeenCalledWith('Notification email sent.');
+    });
+
+    it('emits "cancel" event when Cancel button is clicked', () => {
+      findCancelButton().vm.$emit('click');
+
+      expect(wrapper.emitted('cancel')[0]).toEqual([]);
     });
   });
 });
