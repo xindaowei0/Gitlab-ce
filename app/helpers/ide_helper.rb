@@ -33,6 +33,10 @@ module IdeHelper
     ::Gitlab::WebIde::DefaultOauthApplication.oauth_application_id
   end
 
+  def reset_web_ide_oauth_application_settings
+    ::Gitlab::WebIde::DefaultOauthApplication.reset_oauth_application_settings
+  end
+
   def use_new_web_ide?
     Feature.enabled?(:vscode_web_ide, current_user)
   end
