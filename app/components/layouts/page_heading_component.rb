@@ -3,8 +3,9 @@
 module Layouts
   class PageHeadingComponent < ViewComponent::Base
     # @param [String] heading
-    def initialize(heading)
+    def initialize(heading, description: nil)
       @heading = heading
+      @description = description
     end
 
     renders_one :heading
