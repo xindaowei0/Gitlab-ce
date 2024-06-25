@@ -373,39 +373,17 @@ export function isAbsoluteOrRootRelative(url) {
 }
 
 /**
- * Returns a list of path segments of the given URL instance.
+ * Returns true if url is an external URL
  *
- * @param {URL} url - URL instance (not a string!)
- * @returns {Array<string>} List of path segments of the given URL
- */
-export function pathSegments(url) {
-  const pathname = url.pathname.endsWith(PATH_SEPARATOR) ? url.pathname.slice(0, -1) : url.pathname;
-  return pathname.split(PATH_SEPARATOR).slice(1);
-}
-
-/**
- * Returns `true` if the `url` is an external URL.
- * The query and hash of the url are ignored.
- *
- * @param {string} url
- * @returns {boolean}
+ * @param {String} url
+ * @returns {Boolean}
  */
 export function isExternal(url) {
-  const gitlabURL = new URL(gon.gitlab_url);
-  const newURL = new URL(url, window.location.href);
-
-  if (gitlabURL.origin !== newURL.origin) {
-    return true;
+  if (isRootRelative(url)) {
+    return false;
   }
 
-  const gitlabURLpathSegments = pathSegments(gitlabURL);
-  const newURLpathSegments = pathSegments(newURL);
-
-  const isInternal = gitlabURLpathSegments.every(
-    (pathSegment, i) => pathSegment === newURLpathSegments[i],
-  );
-
-  return !isInternal;
+  return !url.includes(gon.gitlab_url);
 }
 
 /**

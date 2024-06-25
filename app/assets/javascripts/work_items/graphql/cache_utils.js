@@ -5,7 +5,6 @@ import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
-import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import { findHierarchyWidgetChildren, isNotesWidget, newWorkItemFullPath } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
@@ -195,13 +194,7 @@ export const removeHierarchyChild = ({ cache, fullPath, iid, isGroup, workItem }
   });
 };
 
-export const setNewWorkItemCache = async (
-  isGroup,
-  fullPath,
-  widgetDefinitions,
-  workItemType,
-  workItemTypeId,
-) => {
+export const setNewWorkItemCache = async (isGroup, fullPath, widgetDefinitions, workItemType) => {
   const workItemAttributesWrapperOrder = [
     WIDGET_TYPE_ASSIGNEES,
     WIDGET_TYPE_LABELS,
@@ -222,7 +215,6 @@ export const setNewWorkItemCache = async (
     return;
   }
 
-  const workItemTitleCase = convertEachWordToTitleCase(workItemType.split('_').join(' '));
   const availableWidgets = widgetDefinitions?.flatMap((i) => i.type);
   const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
   const baseURL = getBaseURL();
@@ -437,8 +429,8 @@ export const setNewWorkItemCache = async (
             __typename: 'UserCore',
           },
           workItemType: {
-            id: workItemTypeId || 'mock-work-item-type-id',
-            name: workItemTitleCase,
+            id: 'mock-work-item-type-id',
+            name: workItemType,
             iconName: 'issue-type-epic',
             __typename: 'WorkItemType',
           },

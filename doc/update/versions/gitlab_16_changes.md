@@ -112,8 +112,8 @@ see [Packaged PostgreSQL deployed in an HA/Geo Cluster](https://docs.gitlab.com/
   | 16.7                    |  All                    | None     |
   | 16.8                    |  All                    | None     |
   | 16.9                    |  All                    | None     |
-  | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
-  | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
+  | 16.10                   |  All                    | None     |
+  | 16.11                   |  All                    | None     |
 
 ## 16.10.0
 
@@ -178,8 +178,8 @@ For more information on the changes introduced between version 2.1.0 and version
   | 16.7                    |  All                    | None     |
   | 16.8                    |  All                    | None     |
   | 16.9                    |  All                    | None     |
-  | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
-  | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
+  | 16.10                   |  All                    | None     |
+  | 16.11                   |  All                    | None     |
 
 ## 16.9.0
 
@@ -236,8 +236,8 @@ planned for release in 16.9.1.
   | 16.7                    |  All                    | None     |
   | 16.8                    |  All                    | None     |
   | 16.9                    |  All                    | None     |
-  | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
-  | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
+  | 16.10                   |  All                    | None     |
+  | 16.11                   |  All                    | None     |
 
 ### Linux package installations
 
@@ -269,12 +269,12 @@ planned for release in 16.9.1.
 ### Geo installations
 
 - PostgreSQL version 14 is the default for fresh installations of GitLab 16.7 and later. Due to a known issue, existing Geo secondary
-  sites cannot be upgraded to PostgreSQL version 14. For more information, see [issue 7768](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7768#note_1652076255).
-  All Geo sites must run the same version of PostgreSQL. To add a new Geo secondary site on GitLab 16.7 to 16.8.1,
-  you must take one of the following actions based on your configuration:
+sites cannot be upgraded to PostgreSQL version 14. For more information, see [issue 7768](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7768#note_1652076255).
+All Geo sites must run the same version of PostgreSQL. To add a new Geo secondary site on GitLab 16.7 to 16.8.1,
+you must take one of the following actions based on your configuration:
 
   - To add your first Geo secondary site: [Upgrade the Primary site to PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server)
-    before you set up the new Geo secondary site. No special action is required if your primary site is already running PostgreSQL 14.
+  before you set up the new Geo secondary site. No special action is required if your primary site is already running PostgreSQL 14.
   - To add a new Geo secondary site to a deployment that already has one or more Geo secondaries:
     - If all existing sites are running PostgreSQL 13, install the new Geo secondary site with [pinned PostgreSQL version 13](https://docs.gitlab.com/omnibus/settings/database.html#pin-the-packaged-postgresql-version-fresh-installs-only).
     - If all existing sites are running PostgreSQL 14: No special action is required.
@@ -314,8 +314,8 @@ planned for release in 16.9.1.
   | 16.7                    |  All                    | None     |
   | 16.8                    |  All                    | None     |
   | 16.9                    |  All                    | None     |
-  | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
-  | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
+  | 16.10                   |  All                    | None     |
+  | 16.11                   |  All                    | None     |
 
 ## 16.7.0
 
@@ -357,9 +357,9 @@ Specific information applies to Linux package installations:
 ### Geo installations
 
 - PostgreSQL version 14 is the default for fresh installations of GitLab 16.7 and later. Due to a known issue, existing Geo secondary
-  sites cannot be upgraded to PostgreSQL version 14. For more information, see [issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7768#note_1652076255).
-  All Geo sites must run the same version of PostgreSQL. To add a new Geo secondary site based on GitLab 16.7 to 16.8.1, you must
-  take one of the following actions based on your configuration:
+sites cannot be upgraded to PostgreSQL version 14. For more information, see [issue](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/7768#note_1652076255).
+All Geo sites must run the same version of PostgreSQL. To add a new Geo secondary site based on GitLab 16.7 to 16.8.1, you must
+take one of the following actions based on your configuration:
 
   - You are adding your first Geo secondary site: [Upgrade the Primary site to PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server) before setting up the new Geo secondary site. No special action is required if your primary site is already running PostgreSQL 14.
   - You are adding a new Geo secondary site to a deployment that already has one or more Geo secondaries:
@@ -404,8 +404,8 @@ Specific information applies to Linux package installations:
   | 16.7                    |  All                    | None     |
   | 16.8                    |  All                    | None     |
   | 16.9                    |  All                    | None     |
-  | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
-  | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
+  | 16.10                   |  All                    | None     |
+  | 16.11                   |  All                    | None     |
 
 ## 16.6.0
 
@@ -493,8 +493,8 @@ Specific information applies to Linux package installations:
   | 16.7                    |  All                    | None     |
   | 16.8                    |  All                    | None     |
   | 16.9                    |  All                    | None     |
-  | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
-  | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
+  | 16.10                   |  All                    | None     |
+  | 16.11                   |  All                    | None     |
 
 ## 16.5.0
 
@@ -649,8 +649,8 @@ Specific information applies to installations using Geo:
   | 16.7                    |  All                    | None     |
   | 16.8                    |  All                    | None     |
   | 16.9                    |  All                    | None     |
-  | 16.10                   |  16.10.0 - 16.10.6      | 16.10.7  |
-  | 16.11                   |  16.11.0 - 16.11.3      | 16.11.4  |
+  | 16.10                   |  All                    | None     |
+  | 16.11                   |  All                    | None     |
 
 ## 16.4.0
 
@@ -1051,7 +1051,7 @@ Specific information applies to installations using Geo:
     Affected artifacts are automatically resynced upon upgrade to 16.1.5, 16.2.5, 16.3.1, 16.4.0, or later.
     You can [manually resync affected job artifacts](https://gitlab.com/gitlab-org/gitlab/-/issues/419742#to-fix-data) if needed.
 
-#### Cloning LFS objects from secondary site downloads from the primary site
+#### Cloning LFS objects from secondary site downloads from the primary site even when secondary is fully synced
 
 A [bug](https://gitlab.com/gitlab-org/gitlab/-/issues/410413) in the Geo proxying logic for LFS objects meant that all LFS clone requests against a secondary site are proxied to the primary even if the secondary site is up-to-date. This can result in increased load on the primary site and longer access times for LFS objects for users cloning from the secondary site.
 
@@ -1136,7 +1136,7 @@ Specific information applies to installations using Geo:
   - While running an affected version, artifacts which appeared to become synced may actually be missing on the secondary site.
     Affected artifacts are automatically resynced upon upgrade to 16.1.5, 16.2.5, 16.3.1, 16.4.0, or later.
     You can [manually resync affected job artifacts](https://gitlab.com/gitlab-org/gitlab/-/issues/419742#to-fix-data) if needed.
-  - Cloning LFS objects from secondary site downloads from the primary site even when secondary is fully synced. See [the details and workaround](#cloning-lfs-objects-from-secondary-site-downloads-from-the-primary-site).
+  - Cloning LFS objects from secondary site downloads from the primary site even when secondary is fully synced. See [the details and workaround](#cloning-lfs-objects-from-secondary-site-downloads-from-the-primary-site-even-when-secondary-is-fully-synced).
 
 #### Wiki repositories not initialized on project creation
 
@@ -1207,27 +1207,6 @@ Specific information applies to Linux package installations:
 - [Migrate your Gitaly configuration to the new structure](#gitaly-configuration-structure-change)
   to ensure all your `gitaly['..']` settings continue to work in GitLab 16.0 and later.
 
-### Non-expiring access tokens
-
-Access tokens that have no expiration date are valid indefinitely, which is a
-security risk if the access token is divulged.
-
-When you upgrade to GitLab 16.0 and later, any [personal](../../user/profile/personal_access_tokens.md),
-[project](../../user/project/settings/project_access_tokens.md), or
-[group](../../user/group/settings/group_access_tokens.md) access
-token that does not have an expiration date automatically has an expiration
-date set at one year from the date of upgrade.
-
-Before this automatic expiry date is applied, you should do the following to minimize disruption:
-
-1. [Identify any access tokens without an expiration date](../../security/token_overview.md#identify-personal-project-and-group-access-tokens-expiring-on-a-certain-date-using-the-rails-console).
-1. [Give those tokens an expiration date](../../security/token_overview.md#extend-token-lifetime).
-
-For more information, see the:
-
-- [Deprecations and removals documentation](../../update/deprecations.md#non-expiring-access-tokens).
-- [Deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/369122).
-
 ### Geo installations
 
 DETAILS:
@@ -1238,7 +1217,7 @@ Specific information applies to installations using Geo:
 
 - Some project imports do not initialize wiki repositories on project creation. See
   [the details and workaround](#wiki-repositories-not-initialized-on-project-creation).
-- Cloning LFS objects from secondary site downloads from the primary site even when secondary is fully synced. See [the details and workaround](#cloning-lfs-objects-from-secondary-site-downloads-from-the-primary-site).
+- Cloning LFS objects from secondary site downloads from the primary site even when secondary is fully synced. See [the details and workaround](#cloning-lfs-objects-from-secondary-site-downloads-from-the-primary-site-even-when-secondary-is-fully-synced).
 
 ### Gitaly configuration structure change
 

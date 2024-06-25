@@ -491,14 +491,14 @@ It is risky to reuse a secondary site without resetting it because the secondary
 
 If these kinds of risks do not apply, for example in a test environment, or if you know that the main Postgres database still contains all Geo events since the Geo site was added, then you can bypass this health check:
 
-1. Get the last processed event time. In Rails console in the **secondary** site, run:
+1. Get the last processed event time. In Rails console in the secondary site, run:
 
    ```ruby
    Geo::EventLogState.last.created_at.utc
    ```
 
 1. Copy the output, for example `2024-02-21 23:50:50.676918 UTC`.
-1. Update the created time of the secondary site to make it appear older. In Rails console in the **primary** site, run:
+1. Update the created time of the secondary site to make it appear older. In Rails console in the primary site, run:
 
    ```ruby
    GeoNode.secondary_nodes.last.update_column(:created_at, DateTime.parse('2024-02-21 23:50:50.676918 UTC') - 1.second)
@@ -506,7 +506,7 @@ If these kinds of risks do not apply, for example in a test environment, or if y
 
    This command assumes that the affected secondary site is the one that was created last.
 
-1. Update the secondary site's status in **Admin > Geo > Sites**. In Rails console in the **secondary** site, run:
+1. Update the secondary site's status in **Admin > Geo > Sites**. In Rails console in the secondary site, run:
 
    ```ruby
    Geo::MetricsUpdateWorker.new.perform
@@ -567,7 +567,7 @@ If you are using the Linux package installation, something might have failed dur
 This can be caused by orphaned records in the project registry. They are being cleaned
 periodically using a registry worker, so give it some time to fix it itself.
 
-### Secondary site shows "Unhealthy" in UI
+### Secondary site shows "Unhealthy" in UI after changing the value of `external_url` for the primary site
 
 If you have updated the value of `external_url` in `/etc/gitlab/gitlab.rb` for the primary site or changed the protocol from `http` to `https`, you may see that secondary sites are shown as `Unhealthy`. You may also find the following error in `geo.log`:
 

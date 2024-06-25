@@ -12,7 +12,7 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** GA
 
-Pipeline secret detection scans files after they are committed to a Git repository and pushed to GitLab.
+Pipeline secret detection scans committed files after they has been pushed to GitLab.
 
 After you [enable Pipeline Secret Detection](#enabling-the-analyzer), scans run in a CI/CD job named `secret_detection`.
 You can run scans and view [Pipeline Secret Detection JSON report artifacts](../../../../ci/yaml/artifacts_reports.md#artifactsreportssecret_detection) in any GitLab tier.
@@ -42,12 +42,6 @@ Many services add prefixes or other structural details to their secrets so they 
 For example, GitLab [adds a `glpat-` prefix](../../../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix) to project, group, and personal access tokens by default.
 
 To provide more reliable, high-confidence results, Pipeline Secret Detection only looks for passwords or other unstructured secrets in specific contexts like URLs.
-
-A detected secret remains in the vulnerability report as "Still
-detected" even after the secret is removed from the scanned file. This
-is because the secret remains in the Git repository's history. To
-address a detected secret, remediate the leak, then triage the
-vulnerability.
 
 ## Coverage
 

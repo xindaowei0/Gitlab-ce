@@ -191,7 +191,7 @@ export default {
       required: false,
       default: false,
     },
-    showPageSizeSelector: {
+    showPageSizeChangeControls: {
       type: Boolean,
       required: false,
       default: false,
@@ -438,7 +438,7 @@ export default {
       />
 
       <local-storage-sync
-        v-if="showPageSizeSelector"
+        v-if="showPageSizeChangeControls"
         :value="defaultPageSize"
         :storage-key="$options.PAGE_SIZE_STORAGE_KEY"
         @input="handlePageSizeChange"

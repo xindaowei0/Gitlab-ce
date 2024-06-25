@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"compress/gzip"
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -42,7 +41,7 @@ func TestMain(m *testing.M) {
 		log.WithError(err).Fatal()
 	}
 
-	testhelper.VerifyNoGoroutines(m)
+	os.Exit(m.Run())
 }
 
 func testArtifactsUploadServer(t *testing.T, authResponse *api.Response, bodyProcessor func(w http.ResponseWriter, r *http.Request)) *httptest.Server {
@@ -156,10 +155,7 @@ func setupWithTmpPath(t *testing.T, filename string, includeFormat bool, format 
 }
 
 func testUploadArtifacts(t *testing.T, contentType, url string, body io.Reader) *httptest.ResponseRecorder {
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	httpRequest, err := http.NewRequestWithContext(ctx, "POST", url, body)
+	httpRequest, err := http.NewRequest("POST", url, body)
 	require.NoError(t, err)
 
 	httpRequest.Header.Set("Content-Type", contentType)

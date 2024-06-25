@@ -18,9 +18,7 @@ describe('Work items router', () => {
 
   Vue.use(VueApollo);
 
-  const workItemQueryHandler = jest
-    .fn()
-    .mockResolvedValue(workItemByIidResponseFactory({ hierarchyWidgetPresent: false }));
+  const workItemQueryHandler = jest.fn().mockResolvedValue(workItemByIidResponseFactory());
   const currentUserQueryHandler = jest.fn().mockResolvedValue(currentUserResponse);
   const workItemUpdatedSubscriptionHandler = jest
     .fn()
@@ -42,7 +40,6 @@ describe('Work items router', () => {
       apolloProvider: createMockApollo(handlers),
       router,
       provide: {
-        canAdminLabel: true,
         fullPath: 'full-path',
         groupPath: '',
         isGroup: false,
@@ -51,7 +48,6 @@ describe('Work items router', () => {
         hasIterationsFeature: false,
         hasOkrsFeature: false,
         hasIssuableHealthStatusFeature: false,
-        labelsManagePath: 'test-project-path/labels',
         reportAbusePath: '/report/abuse/path',
       },
       stubs: {
@@ -61,7 +57,6 @@ describe('Work items router', () => {
         WorkItemNotes: true,
         WorkItemAwardEmoji: true,
         WorkItemTimeTracking: true,
-        WorkItemAncestors: true,
       },
     });
   };

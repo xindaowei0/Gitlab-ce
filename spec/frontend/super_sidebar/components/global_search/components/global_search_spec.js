@@ -77,8 +77,6 @@ const triggerKeydownEvent = (target, code, metaKey = false) => {
 describe('GlobalSearchModal', () => {
   let wrapper;
   let store;
-  let handleClosingSpy;
-  let onKeyComboDownSpy;
 
   const actionSpies = {
     setSearch: jest.fn(),
@@ -131,16 +129,6 @@ describe('GlobalSearchModal', () => {
       ...mountOptions,
     });
   };
-
-  beforeEach(() => {
-    handleClosingSpy = jest.spyOn(GlobalSearchModal.methods, 'handleClosing');
-    onKeyComboDownSpy = jest.spyOn(GlobalSearchModal.methods, 'onKeyComboDown');
-  });
-
-  afterEach(() => {
-    handleClosingSpy.mockRestore();
-    onKeyComboDownSpy.mockRestore();
-  });
 
   const findGlobalSearchModal = () => wrapper.findComponent(GlModal);
 
@@ -245,9 +233,9 @@ describe('GlobalSearchModal', () => {
     );
 
     describe('Command palette', () => {
-      const possibleHandles = [...COMMON_HANDLES];
+      const possibleHandles = ['', ...COMMON_HANDLES];
 
-      describe.each(possibleHandles)('when search handle is "%s"', (handle) => {
+      describe.each(possibleHandles)('when search handle is %s', (handle) => {
         beforeEach(() => {
           createComponent({
             initialState: { search: handle, commandChar: handle },
@@ -270,7 +258,7 @@ describe('GlobalSearchModal', () => {
         });
       });
 
-      describe.each(possibleHandles)('when search handle is "%s"', (handle) => {
+      describe.each(possibleHandles)('when search handle is %s', (handle) => {
         beforeEach(() => {
           createComponent({
             initialState: { search: '', commandChar: handle },
@@ -287,10 +275,10 @@ describe('GlobalSearchModal', () => {
           findGlobalSearchInput().vm.$emit('click');
         });
 
-        it('should handle command selection', async () => {
-          await findCommandPaletteDropdown().vm.$emit('selected', handle);
+        it.each(possibleHandles)('should handle command selection', async (selected) => {
+          await findCommandPaletteDropdown().vm.$emit('selected', selected);
 
-          expect(actionSpies.setCommand).toHaveBeenCalledWith(expect.any(Object), handle);
+          expect(actionSpies.setCommand).toHaveBeenCalledWith(expect.any(Object), selected);
         });
       });
     });
@@ -394,20 +382,6 @@ describe('GlobalSearchModal', () => {
         );
 
         describe('in search mode', () => {
-          let getFocusableOptionsSpy;
-
-          beforeEach(() => {
-            getFocusableOptionsSpy = jest.spyOn(GlobalSearchModal.methods, 'getFocusableOptions');
-            getFocusableOptionsSpy.mockReturnValue([
-              document.createElement('li'),
-              document.createElement('li'),
-            ]);
-          });
-
-          afterEach(() => {
-            getFocusableOptionsSpy.mockRestore();
-          });
-
           it('will NOT submit a search with less than min characters', () => {
             createComponent({ initialState: { search: 'x' } });
             submitSearch();
@@ -426,6 +400,15 @@ describe('GlobalSearchModal', () => {
     });
 
     describe('Modal events', () => {
+      const openSpy = jest.fn();
+      const closeSpy = jest.fn();
+
+      CommandsOverviewDropdown.methods = {
+        open: openSpy,
+        close: closeSpy,
+        emitSelected: jest.fn(),
+      };
+
       beforeEach(() => {
         createComponent({
           initialState: { search: '', commandChar: '' },
@@ -438,48 +421,27 @@ describe('GlobalSearchModal', () => {
             GlSearchBoxByType,
           },
         });
+
+        wrapper.vm.$refs.commandDropdown.open = openSpy;
+        wrapper.vm.$refs.commandDropdown.close = closeSpy;
+
+        findGlobalSearchModal().vm.$emit('shown');
       });
 
       describe('when combination shortcut is pressed', () => {
-        it('calls handleClosing when hidden event is emitted', () => {
-          findCommandPaletteDropdown().vm.$emit('hidden');
-          expect(handleClosingSpy).toHaveBeenCalled();
-        });
-
-        it('key combination triggers correctly', async () => {
-          const openSpy = jest.fn();
-          const closeSpy = jest.fn();
-
-          wrapper.vm.$refs.commandDropdown.open = openSpy;
-          wrapper.vm.$refs.commandDropdown.close = closeSpy;
-
-          await findGlobalSearchModal().vm.$emit('shown');
+        it('Command+k opens commands dropdown', async () => {
           await triggerKeydownEvent(window, KEY_K, true);
+
+          expect(openSpy).toHaveBeenCalledTimes(1);
+          expect(closeSpy).toHaveBeenCalledTimes(0);
           await triggerKeydownEvent(window, KEY_K, true);
 
           expect(openSpy).toHaveBeenCalledTimes(1);
           expect(closeSpy).toHaveBeenCalledTimes(1);
         });
-
-        it('opens correctly after esc dismiss of open dropdown', async () => {
-          const openSpy = jest.fn();
-          const closeSpy = jest.fn();
-
-          wrapper.vm.$refs.commandDropdown.open = openSpy;
-          wrapper.vm.$refs.commandDropdown.close = closeSpy;
-
-          await findGlobalSearchModal().vm.$emit('shown');
-          await triggerKeydownEvent(window, KEY_K, true);
-          findCommandPaletteDropdown().vm.$emit('hidden');
-          await triggerKeydownEvent(window, KEY_K, true);
-
-          expect(openSpy).toHaveBeenCalledTimes(2);
-          expect(closeSpy).toHaveBeenCalledTimes(0);
-        });
       });
 
       it('should emit `shown` event when modal shown`', () => {
-        findGlobalSearchModal().vm.$emit('shown');
         expect(wrapper.emitted('shown')).toHaveLength(1);
       });
 
@@ -492,15 +454,7 @@ describe('GlobalSearchModal', () => {
   });
 
   describe('Track events', () => {
-    let getFocusableOptionsSpy;
-
     beforeEach(() => {
-      getFocusableOptionsSpy = jest.spyOn(GlobalSearchModal.methods, 'getFocusableOptions');
-      getFocusableOptionsSpy.mockReturnValue([
-        document.createElement('li'),
-        document.createElement('li'),
-      ]);
-
       createComponent({
         initialState: { search: '', commandChar: '' },
         mockGetters: {
@@ -512,10 +466,6 @@ describe('GlobalSearchModal', () => {
           GlSearchBoxByType,
         },
       });
-    });
-
-    afterEach(() => {
-      getFocusableOptionsSpy.mockRestore();
     });
 
     const { bindInternalEventDocument } = useMockInternalEventsTracking();
@@ -624,28 +574,8 @@ describe('GlobalSearchModal', () => {
     });
 
     describe('when search result item has focus', () => {
-      let getFocusableOptionsSpy;
-      let submitSearchSpy;
-      let dispatchEventSpy;
-
       beforeEach(() => {
-        getFocusableOptionsSpy = jest.spyOn(GlobalSearchModal.methods, 'getFocusableOptions');
-        submitSearchSpy = jest.spyOn(GlobalSearchModal.methods, 'submitSearch');
-        dispatchEventSpy = jest.spyOn(
-          wrapper.findByTestId('test-result-2').element,
-          'dispatchEvent',
-        );
-
-        getFocusableOptionsSpy.mockReturnValue([
-          document.createElement('li'),
-          document.createElement('li'),
-        ]);
-
         wrapper.findByTestId('test-result-2').element.focus();
-      });
-
-      afterEach(() => {
-        getFocusableOptionsSpy.mockRestore();
       });
 
       it('Home key focuses first item', () => {
@@ -677,9 +607,15 @@ describe('GlobalSearchModal', () => {
       });
 
       it('NumpadEnter clicks the current item child', () => {
-        triggerKeydownEvent(document.activeElement, NUMPAD_ENTER_KEY);
-        expect(submitSearchSpy).not.toHaveBeenCalled();
-        expect(dispatchEventSpy).toHaveBeenCalled();
+        const focusedElement = document.activeElement;
+        const focusedElementChild = focusedElement.firstChild;
+
+        const clickMock = jest.fn();
+        focusedElementChild.click = clickMock;
+
+        const event = triggerKeydownEvent(focusedElement, NUMPAD_ENTER_KEY);
+        expect(clickMock).toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(true);
       });
     });
   });

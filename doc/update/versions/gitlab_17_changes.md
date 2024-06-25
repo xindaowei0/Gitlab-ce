@@ -24,8 +24,6 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   For more information, see [issue 452426](https://gitlab.com/gitlab-org/gitlab/-/issues/452426).
 - The default [changelog](../../user/project/changelogs.md) template generates links as full URLs instead of GitLab specific references.
   For more information, see [merge request 155806](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155806).
-- Git 2.44.0 and later is required by Gitaly. For self-compiled installations,
-  you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 
 ## 17.0.0
 
@@ -72,24 +70,3 @@ Specific information applies to Linux package installations:
 
   Prior to upgrading, you must ensure your installation is using
   [PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).
-
-### Non-expiring access tokens
-
-Access tokens that have no expiration date are valid indefinitely, which is a
-security risk if the access token is divulged.
-
-When you upgrade to GitLab 16.0 and later, any [personal](../../user/profile/personal_access_tokens.md),
-[project](../../user/project/settings/project_access_tokens.md), or
-[group](../../user/group/settings/group_access_tokens.md) access
-token that does not have an expiration date automatically has an expiration
-date set at one year from the date of upgrade.
-
-Before this automatic expiry date is applied, you should do the following to minimize disruption:
-
-1. [Identify any access tokens without an expiration date](../../security/token_overview.md#identify-personal-project-and-group-access-tokens-expiring-on-a-certain-date-using-the-rails-console).
-1. [Give those tokens an expiration date](../../security/token_overview.md#extend-token-lifetime).
-
-For more information, see the:
-
-- [Deprecations and removals documentation](../../update/deprecations.md#non-expiring-access-tokens).
-- [Deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/369122).
