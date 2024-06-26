@@ -12,6 +12,7 @@ module Ci
     include Ci::HasRef
     include Ci::TrackEnvironmentUsage
     include EachBatch
+    include Ai::Model
 
     extend ::Gitlab::Utils::Override
 

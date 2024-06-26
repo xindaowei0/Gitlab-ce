@@ -280,5 +280,6 @@ class Projects::JobsController < Projects::ApplicationController
 
   def push_ai_build_failure_cause
     push_frontend_feature_flag(:ai_build_failure_cause, @project)
+    push_frontend_feature_flag(:root_cause_analysis_duo, @current_user)
   end
 end
