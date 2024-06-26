@@ -167,7 +167,7 @@ In order of highest priority first, the component version can be:
 
 - A commit SHA, for example `e3262fdd0914fa823210cdb79a8c421e2cef79d8`.
 - A tag, for example: `1.0.0`. If a tag and commit SHA exist with the same name,
-  the commit SHA takes precedence over the tag. Components released to the CI/CD Catalog
+  the commit SHA takes precedence over the tag. Components released to the CI/CD
   should be tagged with a [semantic version](#semantic-versioning).
 - A branch name, for example `main`. If a branch and tag exist with the same name,
   the tag takes precedence over the branch.
@@ -446,38 +446,6 @@ For example, to create a component with `stage` configuration that can be define
       inputs:
         stage: verify
   ```
-
-#### Define job names with inputs
-
-Similar to the values for the `stage` keyword, you should avoid hard-coding job names
-in CI/CD components. When your component's users can customize job names, they can prevent conflicts
-with the existing names in their pipelines. Users could also include a component
-multiple times with different input options by using different names.
-
-Use `inputs` to allow your component's users to define a specific job name, or a prefix for the
-job name. For example:
-
-```yaml
-spec:
-  inputs:
-    job-prefix:
-      description: "Define a prefix for the job name"
-    job-name:
-      description: "Alternatively, define the job's name"
-    job-stage:
-      default: test
----
-
-"$[[ inputs.job-prefix ]]-scan-website":
-  stage: $[[ inputs.job-stage ]]
-  script:
-    - scan-website-1
-
-"$[[ inputs.job-name ]]":
-  stage: $[[ inputs.job-stage ]]
-  script:
-    - scan-website-2
-```
 
 ### Replace custom CI/CD variables with inputs
 

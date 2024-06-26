@@ -45,8 +45,6 @@ module Gitlab
             merge_request.reviewer_ids = reviewers
             merge_request.save!
 
-            create_merge_request_metrics(merge_request)
-
             metrics.merge_requests_counter.increment
           end
 
@@ -87,26 +85,7 @@ module Gitlab
         end
 
         def author_id
-          @author_id ||= user_finder.gitlab_user_id(project, object[:author])
-        end
-
-        def create_merge_request_metrics(merge_request)
-          return if object[:closed_by].nil?
-
-          case object[:state]
-          when 'merged'
-            merge_request.metrics.merged_by_id = closed_by_id
-          when 'closed'
-            merge_request.metrics.latest_closed_by_id = closed_by_id
-          else
-            return
-          end
-
-          merge_request.metrics.save!
-        end
-
-        def closed_by_id
-          user_finder.gitlab_user_id(project, object[:closed_by])
+          user_finder.gitlab_user_id(project, object[:author])
         end
 
         def reviewers

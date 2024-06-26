@@ -138,7 +138,7 @@ export default {
         v-if="hasChanges"
         v-gl-tooltip.html="toggleFileBrowserTooltip"
         variant="default"
-        icon="sidebar"
+        icon="file-tree"
         class="gl-mr-3 js-toggle-tree-list btn-icon"
         data-testid="file-tree-button"
         :aria-label="toggleFileBrowserTitle"

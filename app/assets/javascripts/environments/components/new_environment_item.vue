@@ -257,7 +257,7 @@ export default {
             no-caret
             icon="ellipsis_v"
             category="secondary"
-            placement="bottom-end"
+            placement="right"
             :toggle-text="__('More actions')"
           >
             <rollback
@@ -320,8 +320,9 @@ export default {
           >
             <template #approval>
               <environment-approval
-                :required-approval-count="environment.requiredApprovalCount"
-                :deployment-web-path="upcomingDeployment.webPath"
+                :deployment-iid="upcomingDeploymentIid"
+                :environment="environment"
+                @change="$emit('change')"
               />
             </template>
           </deployment>

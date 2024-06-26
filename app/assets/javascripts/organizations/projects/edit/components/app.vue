@@ -68,9 +68,7 @@ export default {
       }
     },
     onInputField({ name }) {
-      const copy = { ...this.serverValidations };
-      delete copy[name];
-      this.serverValidations = copy;
+      this.$delete(this.serverValidations, name);
     },
   },
 };
