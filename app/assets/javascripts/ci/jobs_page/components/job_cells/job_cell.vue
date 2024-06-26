@@ -68,7 +68,7 @@ export default {
 
 <template>
   <div>
-    <div class="gl-text-truncate gl-p-3 -gl-mt-3 -gl-mx-3 -gl-mb-2">
+    <div class="gl-text-truncate gl-p-3 -gl-mt-3 gl-mx-n3 -gl-mb-2">
       <gl-icon
         v-if="jobStuck"
         v-gl-tooltip="$options.i18n.stuckText"
@@ -111,7 +111,7 @@ export default {
         >
       </div>
       <span v-else>{{ __('none') }}</span>
-      <div class="gl-flex gl-items-center gl-ml-2 gl-p-2 gl-rounded-base gl-bg-gray-50">
+      <div class="gl-ml-2 gl-p-2 gl-rounded-base gl-bg-gray-50">
         <gl-icon class="gl-mx-2" name="commit" :size="$options.iconSize" />
         <gl-link
           class="gl-font-sm gl-font-monospace gl-text-gray-700 gl-hover-text-gray-900"

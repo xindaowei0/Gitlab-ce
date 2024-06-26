@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+require 'spec_helper'
 
 # NOTE:
 #       This spec is intended to serve as documentation examples of idiomatic usage for the `Result` type.
@@ -8,7 +8,7 @@ require 'fast_spec_helper'
 #
 #       To support this, we have intentionally used some `rubocop:disable` comments to allow for more
 #       explicit and readable examples.
-# rubocop:disable RSpec/DescribedClass, Lint/ConstantDefinitionInBlock, RSpec/LeakyConstantDeclaration -- intentionally disabled per comment above
+# rubocop:disable RSpec/DescribedClass, Lint/ConstantDefinitionInBlock, RSpec/LeakyConstantDeclaration
 RSpec.describe Result, feature_category: :remote_development do
   describe 'usage of Result.ok and Result.err' do
     context 'when checked with .ok? and .err?' do
@@ -160,7 +160,7 @@ RSpec.describe Result, feature_category: :remote_development do
         it 'raises TypeError if passed anything other than a lambda or singleton method object' do
           ex = TypeError
           msg = /expects a lambda or singleton method object/
-          # noinspection RubyMismatchedArgumentType -- intentionally passing invalid types
+          # noinspection RubyMismatchedArgumentType
           expect { Result.ok(1).and_then('string') }.to raise_error(ex, msg)
           expect { Result.ok(1).and_then(proc { Result.ok(1) }) }.to raise_error(ex, msg)
           expect { Result.ok(1).and_then(1.method(:to_s)) }.to raise_error(ex, msg)

@@ -1,6 +1,6 @@
 <script>
 import { GlButton, GlCard, GlIcon, GlPagination } from '@gitlab/ui';
-import { visitUrl } from '~/lib/utils/url_utility';
+import { redirectTo } from '~/lib/utils/url_utility'; // eslint-disable-line import/no-deprecated
 import { buildUrlWithCurrentLocation } from '~/lib/utils/common_utils';
 import { createAlert, VARIANT_DANGER } from '~/alert';
 import { s__ } from '~/locale';
@@ -74,7 +74,7 @@ export default {
       // stranded on page 2 when deleting the last message.
       // Force a page reload to avoid this edge case.
       if (newVal === PER_PAGE && oldVal === PER_PAGE + 1) {
-        visitUrl(this.buildPageUrl(1));
+        redirectTo(this.buildPageUrl(1)); // eslint-disable-line import/no-deprecated
       }
     },
   },
@@ -89,22 +89,17 @@ export default {
     closeAddForm() {
       this.showAddForm = false;
     },
-    setVisibleMessages({ index, message, value }) {
-      const copy = [...this.visibleMessages];
-      copy[index] = { ...message, disable_delete: value };
-      this.visibleMessages = copy;
-    },
     async deleteMessage(messageId) {
       const index = this.visibleMessages.findIndex((m) => m.id === messageId);
       if (!index === -1) return;
 
       const message = this.visibleMessages[index];
-      this.setVisibleMessages({ index, message, value: true });
+      this.$set(this.visibleMessages, index, { ...message, disable_delete: true });
 
       try {
         await axios.delete(message.delete_path);
       } catch (e) {
-        this.setVisibleMessages({ index, message, value: false });
+        this.$set(this.visibleMessages, index, { ...message, disable_delete: false });
         createAlert({ message: this.$options.i18n.deleteError, variant: VARIANT_DANGER });
         return;
       }
@@ -122,7 +117,7 @@ export default {
     <gl-card
       class="gl-new-card"
       header-class="gl-new-card-header"
-      body-class="gl-new-card-body gl-px-0"
+      body-class="gl-new-card-body gl-overflow-hidden gl-px-0"
     >
       <template #header>
         <div class="gl-new-card-title-wrapper">

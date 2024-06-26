@@ -85,7 +85,7 @@ Expose the following HTTP/1.1 endpoint in AI Gateway:
 POST /v1/proxy/vertex-ai/(*path)
 ```
 
-`path` can be forwarded to the following endpoints:
+`path` can be forwarded to the folloinwg endpoints:
 
 - [`/v1/{endpoint}:predict`](https://cloud.google.com/vertex-ai/docs/reference/rest/v1/projects.locations.publishers.models/predict)
   - `endpoint` must be one of: `chat-bison`, `code-bison`, `codechat-bison`, `text-bison`, `textembedding-gecko@003`.
@@ -97,18 +97,18 @@ POST /v1/proxy/vertex-ai/(*path)
 - Response body is returned to clients as-is.
 - Response headers are filtered/replaced by AI Gateway accordingly e.g. Allow only `date`, `content-type`, `transfer-encoding` and filter out the rest.
 - Response status is returned to clients as-is.
-- HTTP Streaming is supported.
+- HTTP Streaming is supoprted.
 - if unsupported `path` is specified, AI Gateway responds with a 404 Not Found error.
 
 #### Access control
 
 - Clients must send JWT issued by GitLab.com or Customer Dot.
   - This JWT contains `scopes` that indicates the permissions given to the GitLab-instance. This `scopes` will vary per Duo subscription tier.
-  - To access these proxy endpoints, `scopes` must **include** one of: `explain_vulnerability`, `resolve_vulnerability`, `generate_description`, `summarize_all_open_notes`, `generate_commit_message`, `summarize_review`, `fill_in_merge_request_template`, `analyze_ci_job_failure`.
+  - To access these proxy endpoints, `scopes` must **include** one of: `explain_vulnerability`, `resolve_vulnerability`, `generate_description`, `summarize_all_open_notes`, `summarize_submitted_review`, `generate_commit_message`, `summarize_review`, `fill_in_merge_request_template`, `analyze_ci_job_failure`.
   - Requests that do not meet the specified criteria will result in a 401 Unauthorized Access error.
 - Clients must send `X-Gitlab-Feature-Usage` headers in HTTP requests.
   - This `X-Gitlab-Feature-Usage` header indicates the purpose of the API request.
-  - To access these proxy endpoints, `X-Gitlab-Feature-Usage` must **be** one of: `explain_vulnerability`, `resolve_vulnerability`, `generate_description`, `summarize_all_open_notes`, `generate_commit_message`, `summarize_review`, `fill_in_merge_request_template`, `analyze_ci_job_failure`.
+  - To access these proxy endpoints, `X-Gitlab-Feature-Usage` must **be** one of: `explain_vulnerability`, `resolve_vulnerability`, `generate_description`, `summarize_all_open_notes`, `summarize_submitted_review`, `generate_commit_message`, `summarize_review`, `fill_in_merge_request_template`, `analyze_ci_job_failure`.
   - Requests that do not meet the specified criteria will result in a 401 Unauthorized Access error.
 - For logging, we add the value of `X-Gitlab-Feature-Usage` header in access logs in AI Gateway.
 - For metrics, we instrument the concurrent requests with `ModelRequestInstrumentator` and input/output tokens with `TextGenModelInstrumentator` in AI Gateway. It should be labled with `X-Gitlab-Instance-Id`, `X-Gitlab-Global-User-Id` and `X-Gitlab-Feature-Usage`.

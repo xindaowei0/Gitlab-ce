@@ -93,7 +93,6 @@ describe('WorkItemDetail component', () => {
   const findRightSidebar = () => wrapper.findByTestId('work-item-overview-right-sidebar');
   const findEditButton = () => wrapper.findByTestId('work-item-edit-form-button');
   const findWorkItemDesigns = () => wrapper.findComponent(DesignWidget);
-  const findDetailWrapper = () => wrapper.findByTestId('detail-wrapper');
 
   const createComponent = ({
     isGroup = false,
@@ -104,9 +103,8 @@ describe('WorkItemDetail component', () => {
     handler = successHandler,
     mutationHandler,
     error = undefined,
-    workItemsAlphaEnabled = false,
+    workItemsMvc2Enabled = false,
     workItemsBeta = false,
-    namespaceLevelWorkItems = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -129,9 +127,8 @@ describe('WorkItemDetail component', () => {
       },
       provide: {
         glFeatures: {
-          workItemsAlpha: workItemsAlphaEnabled,
+          workItemsMvc2: workItemsMvc2Enabled,
           workItemsBeta,
-          namespaceLevelWorkItems,
         },
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
@@ -139,7 +136,6 @@ describe('WorkItemDetail component', () => {
         hasIssuableHealthStatusFeature: true,
         projectNamespace: 'namespace',
         fullPath: 'group/project',
-        groupPath: 'group',
         isGroup,
         reportAbusePath: '/report/abuse/path',
       },
@@ -203,7 +199,7 @@ describe('WorkItemDetail component', () => {
     });
 
     it('updates the document title', () => {
-      expect(document.title).toEqual('Updated title (#1) · Task · test-project-path');
+      expect(document.title).toEqual('Updated title · Task · test-project-path');
     });
 
     it('renders todos widget if logged in', () => {
@@ -317,7 +313,7 @@ describe('WorkItemDetail component', () => {
       expect(findAncestors().exists()).toBe(false);
     });
 
-    it('does not show ancestors widget if there is no parent', async () => {
+    it('does not show ancestors widget if there is not a parent', async () => {
       createComponent({ handler: jest.fn().mockResolvedValue(workItemQueryResponseWithoutParent) });
 
       await waitForPromises();
@@ -329,18 +325,7 @@ describe('WorkItemDetail component', () => {
       createComponent({ handler: jest.fn().mockResolvedValue(workItemQueryResponseWithoutParent) });
 
       await waitForPromises();
-      expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
-    });
-
-    describe('`namespace_level_work_items` is disabled', () => {
-      it('does not show ancestors widget and shows title in the header', async () => {
-        createComponent({ namespaceLevelWorkItems: false });
-
-        await waitForPromises();
-
-        expect(findAncestors().exists()).toBe(false);
-        expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
-      });
+      expect(findWorkItemType().classes()).toEqual(['gl-sm-display-block!', 'gl-w-full']);
     });
 
     describe('with parent', () => {
@@ -356,52 +341,19 @@ describe('WorkItemDetail component', () => {
       });
 
       it('does not show title in the header when parent exists', () => {
-        expect(findWorkItemType().classes()).toEqual(['sm:!gl-hidden', 'gl-mt-3']);
+        expect(findWorkItemType().classes()).toEqual(['gl-sm-display-none!', 'gl-mt-3']);
       });
     });
   });
 
-  describe('when the work item query is unsuccessful', () => {
-    describe('full view', () => {
-      beforeEach(() => {
-        const errorHandler = jest.fn().mockRejectedValue('Oops');
-        createComponent({ handler: errorHandler });
-        return waitForPromises();
-      });
+  it('shows empty state with an error message when the work item query was unsuccessful', async () => {
+    const errorHandler = jest.fn().mockRejectedValue('Oops');
+    createComponent({ handler: errorHandler });
+    await waitForPromises();
 
-      it('does not show the work item detail wrapper', () => {
-        expect(findDetailWrapper().exists()).toBe(false);
-      });
-
-      it('shows empty state with an error message', () => {
-        expect(findEmptyState().exists()).toBe(true);
-        expect(findEmptyState().props('description')).toBe(i18n.fetchError);
-      });
-
-      it('does not render work item UI elements', () => {
-        expect(findWorkItemType().exists()).toBe(false);
-        expect(findWorkItemTitle().exists()).toBe(false);
-        expect(findCreatedUpdated().exists()).toBe(false);
-        expect(findWorkItemActions().exists()).toBe(false);
-        expect(findWorkItemTwoColumnViewContainer().exists()).toBe(false);
-      });
-    });
-
-    describe('modal view', () => {
-      it('shows the modal close button', async () => {
-        createComponent({
-          isModal: true,
-          handler: jest.fn().mockRejectedValue('Oops, problemo'),
-          workItemsAlphaEnabled: true,
-        });
-
-        await waitForPromises();
-
-        expect(findCloseButton().exists()).toBe(true);
-        expect(findEmptyState().exists()).toBe(true);
-        expect(findEmptyState().props('description')).toBe(i18n.fetchError);
-      });
-    });
+    expect(errorHandler).toHaveBeenCalled();
+    expect(findEmptyState().props('description')).toBe(i18n.fetchError);
+    expect(findWorkItemTitle().exists()).toBe(false);
   });
 
   it('shows an error message when WorkItemTitle emits an `error` event', async () => {
@@ -476,13 +428,8 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('hierarchy widget', () => {
-    it('does not render children tree by when widget is not present', async () => {
-      const workItemWithoutHierarchy = workItemByIidResponseFactory({
-        hierarchyWidgetPresent: false,
-      });
-      const handler = jest.fn().mockResolvedValue(workItemWithoutHierarchy);
-      createComponent({ handler });
-
+    it('does not render children tree by default', async () => {
+      createComponent();
       await waitForPromises();
 
       expect(findHierarchyTree().exists()).toBe(false);
@@ -519,7 +466,7 @@ describe('WorkItemDetail component', () => {
       });
 
       it('opens the modal with the child when `show-modal` is emitted', async () => {
-        createComponent({ handler: objectiveHandler, workItemsAlphaEnabled: true });
+        createComponent({ handler: objectiveHandler, workItemsMvc2Enabled: true });
         await waitForPromises();
 
         const event = {
@@ -543,7 +490,7 @@ describe('WorkItemDetail component', () => {
           createComponent({
             isModal: true,
             handler: objectiveHandler,
-            workItemsAlphaEnabled: true,
+            workItemsMvc2Enabled: true,
           });
 
           await waitForPromises();
@@ -599,7 +546,7 @@ describe('WorkItemDetail component', () => {
       it('opens the modal with the linked item when `showModal` is emitted', async () => {
         createComponent({
           handler,
-          workItemsAlphaEnabled: true,
+          workItemsMvc2Enabled: true,
         });
         await waitForPromises();
 
@@ -622,7 +569,7 @@ describe('WorkItemDetail component', () => {
           createComponent({
             isModal: true,
             handler,
-            workItemsAlphaEnabled: true,
+            workItemsMvc2Enabled: true,
           });
 
           await waitForPromises();
@@ -772,17 +719,6 @@ describe('WorkItemDetail component', () => {
       await nextTick();
 
       expect(findWorkItemDescription().props('editMode')).toBe(true);
-    });
-
-    it('sticky header is visible by default', () => {
-      expect(findStickyHeader().exists()).toBe(true);
-    });
-
-    it('sticky header is not visible if is drawer view', async () => {
-      createComponent({ isDrawer: true });
-      await waitForPromises();
-
-      expect(findStickyHeader().exists()).toBe(false);
     });
   });
 

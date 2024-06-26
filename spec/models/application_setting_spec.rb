@@ -36,14 +36,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.concurrent_bitbucket_server_import_jobs_limit).to eq(100) }
     it { expect(setting.nuget_skip_metadata_url_validation).to eq(false) }
     it { expect(setting.silent_admin_exports_enabled).to eq(false) }
-    it { expect(setting.group_api_limit).to eq(400) }
-    it { expect(setting.group_projects_api_limit).to eq(600) }
-    it { expect(setting.groups_api_limit).to eq(200) }
-    it { expect(setting.project_api_limit).to eq(400) }
-    it { expect(setting.projects_api_limit).to eq(2000) }
-    it { expect(setting.user_contributed_projects_api_limit).to eq(100) }
-    it { expect(setting.user_projects_api_limit).to eq(300) }
-    it { expect(setting.user_starred_projects_api_limit).to eq(100) }
   end
 
   describe 'USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS' do
@@ -258,14 +250,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           terminal_max_session_time
           users_get_by_id_limit
           downstream_pipeline_trigger_limit_per_project_user_sha
-          group_api_limit
-          group_projects_api_limit
-          groups_api_limit
-          project_api_limit
-          projects_api_limit
-          user_contributed_projects_api_limit
-          user_projects_api_limit
-          user_starred_projects_api_limit
         ]
       end
 
@@ -1687,40 +1671,5 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   context 'ascii max includes' do
     it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_greater_than_or_equal_to(0) }
     it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_less_than_or_equal_to(64) }
-  end
-
-  describe 'after_commit callback' do
-    before do
-      allow(setting).to receive(:reset_deletion_warning_redis_key)
-    end
-
-    context 'when inactive_projects_delete_after_months changes' do
-      it 'calls reset_deletion_warning_redis_key' do
-        setting.update!(inactive_projects_delete_after_months: 6)
-        expect(setting).to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
-
-    context 'when delete_inactive_projects changes from true to false' do
-      it 'calls reset_deletion_warning_redis_key' do
-        setting.update!(delete_inactive_projects: true)
-        setting.update!(delete_inactive_projects: false)
-        expect(setting).to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
-
-    context 'when delete_inactive_projects changes from false to true' do
-      it 'does not call reset_deletion_warning_redis_key' do
-        setting.update!(delete_inactive_projects: true)
-        expect(setting).not_to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
-
-    context 'when there are no relevant changes' do
-      it 'does not call reset_deletion_warning_redis_key' do
-        setting.update!(default_artifacts_expire_in: 30)
-        expect(setting).not_to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
   end
 end

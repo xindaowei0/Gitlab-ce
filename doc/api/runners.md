@@ -18,6 +18,7 @@ This page describes endpoints for runners registered to an instance. To create a
 GET /runners
 GET /runners/all
 GET /runners/:id/jobs
+GET /runners/:id/managers/:system_id/jobs
 GET /projects/:id/runners
 GET /groups/:id/runners
 ```
@@ -29,7 +30,7 @@ There are two tokens to take into account when connecting a runner with GitLab.
 | Token | Description |
 | ----- | ----------- |
 | Registration token | Token used to [register the runner](https://docs.gitlab.com/runner/register/). It can be [obtained through GitLab](../ci/runners/index.md). |
-| Authentication token | Token used to authenticate the runner with the GitLab instance. The token is obtained automatically when you [register a runner](https://docs.gitlab.com/runner/register/) or by the Runners API when you manually [register a runner](#create-a-runner) or [reset the authentication token](#reset-runners-authentication-token-by-using-the-runner-id). You can also obtain the token by using the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint. |
+| Authentication token | Token used to authenticate the runner with the GitLab instance. It is obtained automatically when you [register a runner](https://docs.gitlab.com/runner/register/) or by the Runner API when you manually [register a runner](#create-an-instance-runner) or [reset the authentication token](#reset-runners-authentication-token-by-using-the-runner-id). You can also obtain the authentication token using [Create a runner](users.md#create-a-runner-linked-to-a-user) API method. |
 
 Here's an example of how the two tokens are used in runner registration:
 
@@ -48,11 +49,6 @@ GitLab and the runner are then connected.
 ## List owned runners
 
 Get a list of runners available to the user.
-
-Prerequisites:
-
-- You must be an administrator of or have the Owner role in the target namespace or project.
-- For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
 GET /runners
@@ -132,11 +128,6 @@ DETAILS:
 Get a list of all runners in the GitLab instance (project and shared). Access
 is restricted to users with administrator access.
 
-Prerequisites:
-
-- You must be an administrator of or have the Owner role in the target namespace or project.
-- For `instance_type`, you must be an administrator of the GitLab instance.
-
 ```plaintext
 GET /runners/all
 GET /runners/all?scope=online
@@ -160,11 +151,11 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ```
 
 NOTE:
-The `active` and `paused` values in the `status` query parameter were deprecated
+The `active` and `paused` values in the `status` query parameter were deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). They are replaced by the `paused` query parameter.
 
 NOTE:
-The `active` attribute in the response was deprecated
+The `active` attribute in the response was deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
 NOTE:
@@ -236,12 +227,10 @@ To view more than the first 20 runners, use [pagination](rest/index.md#paginatio
 
 Get details of a runner.
 
+At least the Maintainer role is required to get runner details at the
+project and group level.
+
 Instance-level runner details via this endpoint are available to all authenticated users.
-
-Prerequisites:
-
-- You must at least the Developer role in the target namespace or project.
-- An access token with the `manage_runner` scope and the appropriate role.
 
 ```plaintext
 GET /runners/:id
@@ -260,7 +249,7 @@ The `token` attribute in the response was deprecated [in GitLab 12.10](https://g
 and removed in [GitLab 13.0](https://gitlab.com/gitlab-org/gitlab/-/issues/214322).
 
 NOTE:
-The `active` attribute in the response was deprecated
+The `active` attribute in the response was deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
 NOTE:
@@ -325,13 +314,6 @@ Update details of a runner.
 PUT /runners/:id
 ```
 
-Prerequisites:
-
-- For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role in the target namespace.
-- For `project_type`, you must have at least the Maintainer role in the target project.
-- An access token with the `manage_runner` scope and the appropriate role.
-
 | Attribute          | Type    | Required | Description                                                                                     |
 |--------------------|---------|----------|-------------------------------------------------------------------------------------------------|
 | `id`               | integer | yes      | The ID of a runner                                                                              |
@@ -355,7 +337,7 @@ The `token` attribute in the response was [deprecated](https://gitlab.com/gitlab
 and [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/214322) in GitLab 13.0.
 
 NOTE:
-The `active` query parameter was deprecated
+The `active` query parameter was deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
 NOTE:
@@ -409,13 +391,6 @@ Example response:
 
 Pause a runner.
 
-Prerequisites:
-
-- For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role in the target namespace.
-- For `project_type`, you must have at least the Maintainer role in the target project.
-- An access token with the `manage_runner` scope and the appropriate role.
-
 ```plaintext
 PUT --form "paused=true" /runners/:runner_id
 
@@ -441,7 +416,7 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
 ```
 
 NOTE:
-The `active` form attribute was deprecated
+The `active` form attribute was deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
 ## List jobs processed by a runner
@@ -541,10 +516,6 @@ Example response:
 
 List all runners available in the project, including from ancestor groups and [any allowed shared runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-project).
 
-Prerequisites:
-
-- You must be an administrator of or have at least the Maintainer role in the target project.
-
 ```plaintext
 GET /projects/:id/runners
 GET /projects/:id/runners?scope=active
@@ -569,11 +540,11 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ```
 
 NOTE:
-The `active` and `paused` values in the `status` query parameter were deprecated
+The `active` and `paused` values in the `status` query parameter were deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). They are replaced by the `paused` query parameter.
 
 NOTE:
-The `active` attribute in the response was deprecated
+The `active` attribute in the response was deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
 NOTE:
@@ -619,12 +590,6 @@ Example response:
 
 Enable an available project runner in the project.
 
-Prerequisites:
-
-- For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role in the target namespace.
-- For `project_type`, you must have at least the Maintainer role in the target project.
-
 ```plaintext
 POST /projects/:id/runners
 ```
@@ -669,12 +634,6 @@ Disable a project runner from the project. It works only if the project isn't
 the only project associated with the specified runner. If so, an error is
 returned. Use the call to [delete a runner](#delete-a-runner) instead.
 
-Prerequisites:
-
-- For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role in the target namespace.
-- For `project_type`, you must have at least the Maintainer role in the target project.
-
 ```plaintext
 DELETE /projects/:id/runners/:runner_id
 ```
@@ -691,10 +650,6 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 ## List group's runners
 
 List all runners available in the group as well as its ancestor groups, including [any allowed shared runners](../ci/runners/runners_scope.md#enable-instance-runners-for-a-group).
-
-Prerequisites:
-
-- You must be an administrator or have the Maintainer role of the target namespace.
 
 ```plaintext
 GET /groups/:id/runners
@@ -718,11 +673,11 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 ```
 
 NOTE:
-The `active` and `paused` values in the `status` query parameter were deprecated
+The `active` and `paused` values in the `status` query parameter were deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). They are replaced by the `paused` query parameter.
 
 NOTE:
-The `active` attribute in the response was deprecated
+The `active` attribute in the response was deprecated 
 and will be removed in [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109). It is replaced by the `paused` attribute.
 
 NOTE:
@@ -776,15 +731,9 @@ Example response:
 ]
 ```
 
-## Create a runner
+## Create an instance runner
 
-WARNING:
-This endpoint returns an `HTTP 410 Gone` status code if registration with runner registration tokens
-is disabled in the project or group settings. If registration with runner registration tokens
-is disabled, use the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint
-to create and register runners instead.
-
-Create a runner with a runner registration token.
+Create a runner for the instance.
 
 ```plaintext
 POST /runners
@@ -840,13 +789,6 @@ There are two ways to delete a runner:
 
 To delete the runner by ID, use your access token with the runner's ID:
 
-Prerequisites:
-
-- For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role in the target namespace.
-- For `project_type`, you must have at least the Maintainer role in the target project.
-- An access token with the `manage_runner` scope and the appropriate role.
-
 ```plaintext
 DELETE /runners/:id
 ```
@@ -862,11 +804,6 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 ### Delete a runner by authentication token
 
 To delete the runner by using its authentication token:
-
-Prerequisites:
-
-- You must be an administrator of or have the Owner role in the target namespace or project.
-- For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
 DELETE /runners
@@ -974,13 +911,6 @@ curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
 
 Reset the runner's authentication token by using its runner ID.
 
-Prerequisites:
-
-- For `instance_type`, you must be an administrator of the GitLab instance.
-- For `group_type`, you must have the Owner role in the target namespace.
-- For `project_type`, you must have at least the Maintainer role in the target project.
-- An access token with the `manage_runner` scope and the appropriate role.
-
 ```plaintext
 POST /runners/:id/reset_authentication_token
 ```
@@ -1006,11 +936,6 @@ Example response:
 ## Reset runner's authentication token by using the current token
 
 Reset the runner's authentication token by using the current token's value as an input.
-
-Prerequisites:
-
-- You must be an administrator of or have the Owner role in the target namespace or project.
-- For `instance_type`, you must be an administrator of the GitLab instance.
 
 ```plaintext
 POST /runners/reset_authentication_token

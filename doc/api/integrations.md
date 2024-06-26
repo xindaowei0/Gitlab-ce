@@ -49,7 +49,6 @@ Example response:
     "wiki_page_events": true,
     "job_events": true,
     "comment_on_event_enabled": true,
-    "inherited": false,
     "vulnerability_events": true
   },
   {
@@ -73,7 +72,6 @@ Example response:
     "wiki_page_events": true,
     "job_events": true,
     "comment_on_event_enabled": true,
-    "inherited": false,
     "vulnerability_events": true
   }
 ]
@@ -897,14 +895,13 @@ GET /projects/:id/integrations/hangouts-chat
 ## Google Artifact Management
 
 DETAILS:
-**Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425066) in GitLab 16.9 as a [beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/425066) in GitLab 16.9 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
 
-This feature is in [beta](../policy/experiment-beta-support.md).
+FLAG:
+On GitLab.com, this feature is not available. This feature is not ready for production use.
 
 ### Set up Google Artifact Management
 
@@ -940,15 +937,11 @@ GET /projects/:id/integrations/google-cloud-platform-artifact-registry
 
 ## Google Cloud Identity and Access Management (IAM)
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
-**Status:** Beta
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [Beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/439200) in GitLab 16.10 as a [beta](../policy/experiment-beta-support.md) feature [with a flag](../administration/feature_flags.md) named `google_cloud_support_feature_flag`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
-
-This feature is in [beta](../policy/experiment-beta-support.md).
+FLAG:
+On GitLab.com, this feature is not available.
+This feature is not ready for production use.
 
 ### Set up Google Cloud Identity and Access Management
 
@@ -1331,7 +1324,6 @@ Parameters:
 | `confidential_note_events` | boolean | false | Enable notifications for confidential note events. |
 | `pipeline_events` | boolean | false | Enable notifications for pipeline events. |
 | `wiki_page_events` | boolean | false | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | false | Indicates whether to inherit defaults or not. |
 
 ### Disable Microsoft Teams notifications
 
@@ -1810,7 +1802,6 @@ Parameters:
 
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `hostname`   | string | false | Custom hostname of the Telegram API ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461313) in GitLab 17.1). The default value is `https://api.telegram.org`. |
 | `token`   | string | true | The Telegram bot token (for example, `123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11`). |
 | `room` | string | true | Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`). |
 | `thread` | integer | false | Unique identifier for the target message thread (topic in a forum supergroup). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/441097) in GitLab 16.11. |
