@@ -235,7 +235,7 @@ export default {
           break;
 
         case ESC_KEY:
-          this.$refs.modal.close();
+          this.$refs.searchModal.close();
           break;
 
         default:

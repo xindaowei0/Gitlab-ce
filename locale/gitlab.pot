@@ -987,6 +987,9 @@ msgstr ""
 msgid "%{linkStart} Learn more%{linkEnd}."
 msgstr ""
 
+msgid "%{linkStart}%{linkEnd} review summary"
+msgstr ""
+
 msgid "%{linkStart}Advanced search%{linkEnd} is disabled since %{ref_elem} is not the default branch. %{docs_link}"
 msgstr ""
 
@@ -3264,9 +3267,6 @@ msgstr ""
 msgid "Add request manually"
 msgstr ""
 
-msgid "Add search filter"
-msgstr ""
-
 msgid "Add suggestion to batch"
 msgstr ""
 
@@ -3717,43 +3717,16 @@ msgstr ""
 msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
-msgid "AdminSelfHostedModels|An error occurred while loading self-hosted models. Please try again."
-msgstr ""
-
 msgid "AdminSelfHostedModels|By enabling Self-Hosted Models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Define your set of self-hosted models"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Delete model"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Enable Self-hosted models"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Endpoint"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model does not have API key"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model has API key"
-msgstr ""
-
-msgid "AdminSelfHostedModels|New model"
-msgstr ""
-
-msgid "AdminSelfHostedModels|New self-hosted model"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Self-Hosted models"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Self-hosted AI models can be used to power GitLab AI features."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
@@ -9783,6 +9756,9 @@ msgstr ""
 msgid "BulkImport|Group import disabled on source or destination instance. Ask an administrator to enable it on both instances and try again."
 msgstr ""
 
+msgid "BulkImport|History"
+msgstr ""
+
 msgid "BulkImport|Import completed"
 msgstr ""
 
@@ -9919,9 +9895,6 @@ msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{ve
 msgstr ""
 
 msgid "BulkImport|Update of import statuses with realtime changes failed"
-msgstr ""
-
-msgid "BulkImport|View import history"
 msgstr ""
 
 msgid "BulkImport|View import results"
@@ -25074,6 +25047,9 @@ msgstr ""
 msgid "Group information"
 msgstr ""
 
+msgid "Group inheritance"
+msgstr ""
+
 msgid "Group invite"
 msgstr ""
 
@@ -32588,6 +32564,9 @@ msgstr ""
 msgid "Merge request branch workflow"
 msgstr ""
 
+msgid "Merge request change summary"
+msgstr ""
+
 msgid "Merge request commits"
 msgstr ""
 
@@ -33767,9 +33746,6 @@ msgid "Modal updated"
 msgstr ""
 
 msgid "Modal|Close"
-msgstr ""
-
-msgid "Model"
 msgstr ""
 
 msgid "Model experiments"
@@ -37784,64 +37760,19 @@ msgstr ""
 msgid "PagesDomain|Certificate Key is too long. (Max %d bytes)"
 msgstr ""
 
-msgid "Pages|Active"
-msgstr ""
-
-msgid "Pages|An error occurred while deleting the deployment. Check your connection and try again."
-msgstr ""
-
-msgid "Pages|Created"
-msgstr ""
-
-msgid "Pages|Delete"
-msgstr ""
-
-msgid "Pages|Deploy job"
-msgstr ""
-
 msgid "Pages|Deployments"
 msgstr ""
 
 msgid "Pages|Environment deployments"
 msgstr ""
 
-msgid "Pages|Files"
-msgstr ""
-
 msgid "Pages|Include stopped deployments"
-msgstr ""
-
-msgid "Pages|Last updated"
 msgstr ""
 
 msgid "Pages|No deployments yet"
 msgstr ""
 
-msgid "Pages|Path prefix"
-msgstr ""
-
-msgid "Pages|Primary deployment"
-msgstr ""
-
-msgid "Pages|Restore"
-msgstr ""
-
-msgid "Pages|Restoring the deployment failed. The deployment might be permanently deleted."
-msgstr ""
-
-msgid "Pages|Root directory"
-msgstr ""
-
-msgid "Pages|Scheduled for deletion at"
-msgstr ""
-
-msgid "Pages|Size"
-msgstr ""
-
 msgid "Pages|Some Pages deployments could not be loaded. Try reloading the page."
-msgstr ""
-
-msgid "Pages|Stopped"
 msgstr ""
 
 msgid "Pagination|First"
@@ -39846,6 +39777,9 @@ msgid "Preferences|When you type in a description or comment box, pressing %{kbd
 msgstr ""
 
 msgid "Preferences|When you type in a description or comment box, selected text is surrounded by the corresponding character after typing one of the following characters: %{supported_characters}."
+msgstr ""
+
+msgid "Premium"
 msgstr ""
 
 msgid "Preparing the report for the scan."
@@ -42890,7 +42824,7 @@ msgstr ""
 msgid "ProtectedEnvironments|Enable group inheritance"
 msgstr ""
 
-msgid "ProtectedEnvironments|If a group is invited to the current project, its parent and members inherit the permissions of the invited group."
+msgid "ProtectedEnvironments|Group inheritance"
 msgstr ""
 
 msgid "ProtectedEnvironments|Number of approvals must be between 1 and 5"
@@ -43987,9 +43921,6 @@ msgid "Remove reviewer"
 msgstr ""
 
 msgid "Remove runner"
-msgstr ""
-
-msgid "Remove search filter"
 msgstr ""
 
 msgid "Remove secondary email"
@@ -48089,6 +48020,9 @@ msgstr ""
 msgid "SecurityOrchestration|Select frameworks"
 msgstr ""
 
+msgid "SecurityOrchestration|Select groups"
+msgstr ""
+
 msgid "SecurityOrchestration|Select policy"
 msgstr ""
 
@@ -51617,6 +51551,27 @@ msgstr ""
 msgid "SubscriptionBanner|Upload new license"
 msgstr ""
 
+msgid "SubscriptionGroupsNew|Select a group for your %{planName} subscription"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|Select a group for your subscription"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|The group is a top-level group on a Free tier"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|Why can't I find my group?"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|You're assigned the Owner role of the group"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|Your group will only be displayed in the list above if:"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|Your subscription will be applied to this group"
+msgstr ""
+
 msgid "SubscriptionMangement|If you'd like to add more seats, upgrade your plan, or purchase additional products, contact your GitLab sales representative."
 msgstr ""
 
@@ -51948,6 +51903,9 @@ msgid "Summary comment (optional)"
 msgstr ""
 
 msgid "Summary generated by AI"
+msgstr ""
+
+msgid "Summary generated by AI (Experiment)"
 msgstr ""
 
 msgid "Sun"
@@ -56232,6 +56190,9 @@ msgstr ""
 msgid "UTC"
 msgstr ""
 
+msgid "Ultimate"
+msgstr ""
+
 msgid "Unable to apply suggestions to a deleted line."
 msgstr ""
 
@@ -56947,9 +56908,6 @@ msgid "UsageQuota|No compute usage data because %{linkStart}Instance runners%{li
 msgstr ""
 
 msgid "UsageQuota|No projects to display."
-msgstr ""
-
-msgid "UsageQuota|Observability"
 msgstr ""
 
 msgid "UsageQuota|Pending Members"
@@ -62867,6 +62825,9 @@ msgstr ""
 msgid "is not allowed for this project."
 msgstr ""
 
+msgid "is not allowed to add this type of parent"
+msgstr ""
+
 msgid "is not allowed to point to itself"
 msgstr ""
 
@@ -62942,9 +62903,6 @@ msgid "it is too large"
 msgstr ""
 
 msgid "it's already present in this item's hierarchy"
-msgstr ""
-
-msgid "it's not allowed to add this type of parent item"
 msgstr ""
 
 msgid "item"
