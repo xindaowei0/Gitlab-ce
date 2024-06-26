@@ -896,10 +896,6 @@ Returns [`RunnerSetup`](#runnersetup).
 
 Runner usage by runner.
 
-DETAILS:
-**Introduced** in GitLab 16.9.
-**Status**: Experiment.
-
 Returns [`[CiRunnerUsage!]`](#cirunnerusage).
 
 #### Arguments
@@ -915,10 +911,6 @@ Returns [`[CiRunnerUsage!]`](#cirunnerusage).
 ### `Query.runnerUsageByProject`
 
 Runner usage by project.
-
-DETAILS:
-**Introduced** in GitLab 16.9.
-**Status**: Experiment.
 
 Returns [`[CiRunnerUsageByProject!]`](#cirunnerusagebyproject).
 
@@ -8124,10 +8116,6 @@ Input type: `RunnerUpdateInput`
 | <a id="mutationrunnerupdaterunner"></a>`runner` | [`CiRunner`](#cirunner) | Runner after mutation. |
 
 ### `Mutation.runnersExportUsage`
-
-DETAILS:
-**Introduced** in GitLab 16.7.
-**Status**: Experiment.
 
 Input type: `RunnersExportUsageInput`
 
@@ -30915,6 +30903,92 @@ Completion status of tasks.
 | <a id="taskcompletionstatuscompletedcount"></a>`completedCount` | [`Int!`](#int) | Number of completed tasks. |
 | <a id="taskcompletionstatuscount"></a>`count` | [`Int!`](#int) | Number of total tasks. |
 
+### `TerraformModuleMetadata`
+
+Terraform module metadata.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="terraformmodulemetadatacreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the metadatum was created. |
+| <a id="terraformmodulemetadatafields"></a>`fields` | [`TerraformModuleMetadataFields!`](#terraformmodulemetadatafields) | Fields of the metadatum. |
+| <a id="terraformmodulemetadataid"></a>`id` | [`PackagesTerraformModuleMetadatumID!`](#packagesterraformmodulemetadatumid) | ID of the metadatum. |
+| <a id="terraformmodulemetadataupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the metadatum was last updated. |
+
+### `TerraformModuleMetadataDependencies`
+
+Terraform module metadata dependencies.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="terraformmodulemetadatadependenciesmodules"></a>`modules` | [`[TerraformModuleMetadataDependency!]`](#terraformmodulemetadatadependency) | Modules of the module. |
+| <a id="terraformmodulemetadatadependenciesproviders"></a>`providers` | [`[TerraformModuleMetadataDependency!]`](#terraformmodulemetadatadependency) | Providers of the module. |
+
+### `TerraformModuleMetadataDependency`
+
+Terraform module metadata dependency.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="terraformmodulemetadatadependencyname"></a>`name` | [`String!`](#string) | Name of the dependency. |
+| <a id="terraformmodulemetadatadependencysource"></a>`source` | [`String`](#string) | Source of the dependency. |
+| <a id="terraformmodulemetadatadependencyversion"></a>`version` | [`String`](#string) | Version of the dependency. |
+
+### `TerraformModuleMetadataFields`
+
+Terraform module metadata fields type.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="terraformmodulemetadatafieldsexamples"></a>`examples` | [`JSON`](#json) | Examples of the module. |
+| <a id="terraformmodulemetadatafieldsroot"></a>`root` | [`TerraformModuleMetadataRoot!`](#terraformmodulemetadataroot) | Root module. |
+| <a id="terraformmodulemetadatafieldssubmodules"></a>`submodules` | [`JSON`](#json) | Submodules of the module. |
+
+### `TerraformModuleMetadataInput`
+
+Terraform module metadata input type.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="terraformmodulemetadatainputdefault"></a>`default` | [`String`](#string) | Default value of the input field. |
+| <a id="terraformmodulemetadatainputdescription"></a>`description` | [`String`](#string) | Description of the input field. |
+| <a id="terraformmodulemetadatainputname"></a>`name` | [`String!`](#string) | Name of the input field. |
+| <a id="terraformmodulemetadatainputtype"></a>`type` | [`String!`](#string) | Type of the input field. |
+
+### `TerraformModuleMetadataOutput`
+
+Terraform module metadata output.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="terraformmodulemetadataoutputdescription"></a>`description` | [`String`](#string) | Description of the output field. |
+| <a id="terraformmodulemetadataoutputname"></a>`name` | [`String!`](#string) | Name of the output field. |
+
+### `TerraformModuleMetadataRoot`
+
+Metadata for Terraform root module.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="terraformmodulemetadatarootdependencies"></a>`dependencies` | [`TerraformModuleMetadataDependencies`](#terraformmodulemetadatadependencies) | Dependencies of the submodule. |
+| <a id="terraformmodulemetadatarootinputs"></a>`inputs` | [`[TerraformModuleMetadataInput!]`](#terraformmodulemetadatainput) | Inputs of the submodule. |
+| <a id="terraformmodulemetadatarootoutputs"></a>`outputs` | [`[TerraformModuleMetadataOutput!]`](#terraformmodulemetadataoutput) | Outputs of the submodule. |
+| <a id="terraformmodulemetadatarootreadme"></a>`readme` | [`String`](#string) | Readme of the module. |
+| <a id="terraformmodulemetadatarootresources"></a>`resources` | [`[String!]`](#string) | Resources of the submodule. |
+
 ### `TerraformState`
 
 #### Fields
@@ -37053,6 +37127,12 @@ A `PackagesPypiMetadatumID` is a global ID. It is encoded as a string.
 
 An example `PackagesPypiMetadatumID` is: `"gid://gitlab/Packages::Pypi::Metadatum/1"`.
 
+### `PackagesTerraformModuleMetadatumID`
+
+A `PackagesTerraformModuleMetadatumID` is a global ID. It is encoded as a string.
+
+An example `PackagesTerraformModuleMetadatumID` is: `"gid://gitlab/Packages::TerraformModule::Metadatum/1"`.
+
 ### `PagesDeploymentID`
 
 A `PagesDeploymentID` is a global ID. It is encoded as a string.
@@ -37322,6 +37402,7 @@ One of:
 - [`MavenMetadata`](#mavenmetadata)
 - [`NugetMetadata`](#nugetmetadata)
 - [`PypiMetadata`](#pypimetadata)
+- [`TerraformModuleMetadata`](#terraformmodulemetadata)
 
 #### `Registrable`
 
