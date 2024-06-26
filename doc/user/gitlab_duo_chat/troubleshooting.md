@@ -61,6 +61,15 @@ This error occurs when you try to access GitLab Duo Chat but do not have the acc
 
 Ensure you have [access to use GitLab Duo Chat](../gitlab_duo/turn_on_off.md).
 
+## `Error M3005`
+
+You might get an error that states
+`Unfortunatelly, you don't have access to the selected tool <tool-name> in GitLab Duo Chat. . Error code: M3005`.
+
+This error occurs when you try to access a tool of GitLab Duo Chat but do not have the access because it's not bundled in your subscription tier.
+
+Ensure your [add-on subscription tier](https://about.gitlab.com/gitlab-duo/) includes the selected tool.
+
 ## `Error M4000`
 
 You might get an error that states

@@ -21,7 +21,7 @@ export default {
   data() {
     return {
       showInactive: false,
-      requestBatchSize: 10,
+      requestBatchSize: 2,
       hasError: false,
       alerts: {},
       primaryDeployments: null,

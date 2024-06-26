@@ -630,6 +630,27 @@ Gitlab::Llm::Anthropic::Client.new(user, unit_primitive: 'your_feature')
 
 TODO
 
+## AI clients in GitLab-Rails
+
+In GitLab Rails, we have the following client classes to execute AI related tasks:
+
+| Client                              | Description                                 | Usage example |
+| ------                              | -----------                                 | ------------- |
+| `AiGateway::DocsClient`             | GitLab documentations specific operations   | performing semantic search on gitlab documentations |
+| `AiGateway::CodeSuggestionsClient`  | Code suggestion specific operations         | generating a user-level JWT for direct access |
+| `Llm::Anthropic::Client`            | Anthropic specific operations               | getting a completion from an anthropic model |
+| `Llm::VertexAi::Client`             | VertexAI specific operations                | generating an embedding for an issue |
+| `Llm::Litellm::Client`              | Custom model specific operations            | getting a completion from an self-hosted model |
+
+These clients depends on the `Gitlab::AiGateway` module as the SSoT facility to create a basic configuration
+to communicate with AI Gateway.
+
+You can add a new AI client whenever you add a new feature in AI Gateway.
+There is no specific format or namespace requirements when defining a client class, however,
+it's generally advised to follow our [software design guideline](https://docs.gitlab.com/ee/development/software_design.html#use-ubiquitous-language-instead-of-crud-terminology).
+For example, introducing `AiGateway::Client` would likely result in [an omniscient class](https://docs.gitlab.com/ee/development/software_design.html#taming-omniscient-classes)
+that is overloaded with responsibilities.
+
 ## Monitoring
 
 - Error ratio and response latency apdex for each Ai action can be found on [Sidekiq Service dashboard](https://dashboards.gitlab.net/d/sidekiq-main/sidekiq-overview?orgId=1) under **SLI Detail: `llm_completion`**.
