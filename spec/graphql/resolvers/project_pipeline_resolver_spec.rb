@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::Ci::ProjectPipelineResolver, feature_category: :continuous_integration do
+RSpec.describe Resolvers::ProjectPipelineResolver do
   include GraphqlHelpers
 
   let_it_be(:project) { create(:project) }
@@ -10,7 +10,11 @@ RSpec.describe Resolvers::Ci::ProjectPipelineResolver, feature_category: :contin
   let_it_be(:other_project_pipeline) { create(:ci_pipeline, project: project, iid: '1235', sha: 'sha2') }
   let_it_be(:other_pipeline) { create(:ci_pipeline) }
 
-  let(:current_user) { create(:user, developer_of: project) }
+  let(:current_user) { create(:user) }
+
+  before do
+    project.add_developer(current_user)
+  end
 
   specify do
     expect(described_class).to have_nullable_graphql_type(::Types::Ci::PipelineType)
