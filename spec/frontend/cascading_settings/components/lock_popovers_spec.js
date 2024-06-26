@@ -8,9 +8,6 @@ describe('LockPopovers', () => {
     path: '/gitlab-org/gitlab/-/edit',
   };
 
-  const applicationSettingMessage =
-    'An administrator selected this setting for the instance and you cannot change it.';
-
   const createPopoverMountEl = ({
     lockedByApplicationSetting = false,
     lockedByAncestor = false,
@@ -66,7 +63,7 @@ describe('LockPopovers', () => {
     });
 
     it('displays correct popover message', () => {
-      expectPopoverMessageExists(applicationSettingMessage);
+      expectPopoverMessageExists('This setting has been enforced by an instance admin.');
     });
 
     it('sets `target` prop correctly', () => {
@@ -113,7 +110,7 @@ describe('LockPopovers', () => {
     });
 
     it('application setting takes precedence and correct message is shown', () => {
-      expectPopoverMessageExists(applicationSettingMessage);
+      expectPopoverMessageExists('This setting has been enforced by an instance admin.');
     });
 
     it('sets `target` prop correctly', () => {

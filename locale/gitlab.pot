@@ -3264,9 +3264,6 @@ msgstr ""
 msgid "Add request manually"
 msgstr ""
 
-msgid "Add search filter"
-msgstr ""
-
 msgid "Add suggestion to batch"
 msgstr ""
 
@@ -9783,6 +9780,9 @@ msgstr ""
 msgid "BulkImport|Group import disabled on source or destination instance. Ask an administrator to enable it on both instances and try again."
 msgstr ""
 
+msgid "BulkImport|History"
+msgstr ""
+
 msgid "BulkImport|Import completed"
 msgstr ""
 
@@ -9919,9 +9919,6 @@ msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{ve
 msgstr ""
 
 msgid "BulkImport|Update of import statuses with realtime changes failed"
-msgstr ""
-
-msgid "BulkImport|View import history"
 msgstr ""
 
 msgid "BulkImport|View import results"
@@ -10463,16 +10460,16 @@ msgstr ""
 msgid "Capacity threshold"
 msgstr ""
 
-msgid "CascadingSettings|An administrator selected this setting for the instance and you cannot change it."
-msgstr ""
-
 msgid "CascadingSettings|Enforce for all subgroups"
 msgstr ""
 
-msgid "CascadingSettings|Setting cannot be changed"
+msgid "CascadingSettings|Setting enforced"
 msgstr ""
 
 msgid "CascadingSettings|Subgroups cannot change this setting."
+msgstr ""
+
+msgid "CascadingSettings|This setting has been enforced by an instance admin."
 msgstr ""
 
 msgid "CascadingSettings|This setting has been enforced by an owner of %{link}."
@@ -24708,7 +24705,10 @@ msgstr ""
 msgid "GoogleArtifactRegistry|Virtual size"
 msgstr ""
 
-msgid "GoogleCloud|%{linkStart}Install the Google Cloud CLI%{linkEnd}."
+msgid "GoogleCloud|%{linkStart}Switch to the guided setup%{linkEnd} if you can manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
+msgstr ""
+
+msgid "GoogleCloud|%{linkStart}Switch to the manual setup%{linkEnd} if you cannot manage workload identity federation in Google Cloud. %{link2Start}What are the required permissions?%{link2End}"
 msgstr ""
 
 msgid "GoogleCloud|%{link_start}Explore Google Cloud integration with GitLab%{link_end}, for CI/CD and more."
@@ -24717,22 +24717,13 @@ msgstr ""
 msgid "GoogleCloud|%{link_start}Where’s my project ID? %{icon}%{link_end} Can be 6 to 30 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Example: %{code_start}my-sample-project-191923%{code_end}."
 msgstr ""
 
-msgid "GoogleCloud|1. Connection"
+msgid "GoogleCloud|After Google Cloud workload identity federation has been set up, select %{strongStart}Continue%{strongEnd}."
 msgstr ""
 
-msgid "GoogleCloud|2. Set up workload identity federation"
+msgid "GoogleCloud|After the Google Cloud workload identity federation has been set up, complete the following fields."
 msgstr ""
 
-msgid "GoogleCloud|After the Google Cloud workload identity federation has been set up, complete the fields in the integration."
-msgstr ""
-
-msgid "GoogleCloud|After the setup is complete, select %{strongStart}Save changes%{strongEnd} to continue."
-msgstr ""
-
-msgid "GoogleCloud|Can be 4 to 32 lowercase letters, numbers, or hyphens."
-msgstr ""
-
-msgid "GoogleCloud|Can be 6 to 30 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Example: %{code_open}my-sample-project-191923%{code_close}"
+msgid "GoogleCloud|Before you begin, %{linkStart}install the Google Cloud CLI%{linkEnd}."
 msgstr ""
 
 msgid "GoogleCloud|Can be up to 63 lowercase letters, numbers, or hyphens. Must start with a letter and end with a letter or number. Repository must be Docker format and Standard mode."
@@ -24744,7 +24735,13 @@ msgstr ""
 msgid "GoogleCloud|Configured region is linked to the selected branch or tag"
 msgstr ""
 
-msgid "GoogleCloud|Copy ID"
+msgid "GoogleCloud|Connect to Google Cloud"
+msgstr ""
+
+msgid "GoogleCloud|Connect to Google Cloud with workload identity federation for secure access without accounts or keys."
+msgstr ""
+
+msgid "GoogleCloud|Connect to Google Cloud with workload identity federation. Select %{strongStart}Guided setup%{strongEnd} if you can manage workload identity federation in Google Cloud. %{linkStart}What are the required permissions?%{linkEnd}"
 msgstr ""
 
 msgid "GoogleCloud|Copy instructions URL"
@@ -24759,13 +24756,10 @@ msgstr ""
 msgid "GoogleCloud|Example: %{code_open}314053285323%{code_close}"
 msgstr ""
 
+msgid "GoogleCloud|Example: %{code_open}my-sample-project-191923%{code_close}"
+msgstr ""
+
 msgid "GoogleCloud|Generated service account is linked to the selected branch or tag"
-msgstr ""
-
-msgid "GoogleCloud|GitLab group ID"
-msgstr ""
-
-msgid "GoogleCloud|GitLab project ID"
 msgstr ""
 
 msgid "GoogleCloud|Google Artifact Management"
@@ -24792,6 +24786,9 @@ msgstr ""
 msgid "GoogleCloud|Google OAuth2 token revocation requested"
 msgstr ""
 
+msgid "GoogleCloud|Guided setup"
+msgstr ""
+
 msgid "GoogleCloud|I understand the responsibilities involved with managing service account keys"
 msgstr ""
 
@@ -24801,13 +24798,13 @@ msgstr ""
 msgid "GoogleCloud|ID of the Workload Identity Pool."
 msgstr ""
 
-msgid "GoogleCloud|If workload identity federation is already set up with the %{linkStart}required configuration%{linkEnd}, skip this step and select %{strongStart}Save changes%{strongEnd} to continue."
+msgid "GoogleCloud|Identify the Google Cloud project with the workload identity pool and provider. %{linkStart}Where are my project ID and project number?%{linkEnd}"
 msgstr ""
 
-msgid "GoogleCloud|If you cannot manage workload identity federation in Google Cloud"
+msgid "GoogleCloud|Instructions"
 msgstr ""
 
-msgid "GoogleCloud|If you don't have the %{linkStart}permissions%{linkEnd} to create workload identity pools and providers in Google Cloud:"
+msgid "GoogleCloud|Invite member to set up"
 msgstr ""
 
 msgid "GoogleCloud|Manage permissions for Google Cloud resources with Identity and Access Management (IAM)."
@@ -24819,6 +24816,9 @@ msgstr ""
 msgid "GoogleCloud|Manage your artifacts in Google Artifact Registry."
 msgstr ""
 
+msgid "GoogleCloud|Manual setup"
+msgstr ""
+
 msgid "GoogleCloud|New service account is generated for the selected Google Cloud project"
 msgstr ""
 
@@ -24826,9 +24826,6 @@ msgid "GoogleCloud|Pool ID"
 msgstr ""
 
 msgid "GoogleCloud|Project ID"
-msgstr ""
-
-msgid "GoogleCloud|Project for the workload identity pool and provider. %{linkStart}Where are my project ID and project number?%{linkEnd}"
 msgstr ""
 
 msgid "GoogleCloud|Project number"
@@ -24840,10 +24837,13 @@ msgstr ""
 msgid "GoogleCloud|Provider ID"
 msgstr ""
 
-msgid "GoogleCloud|Recommended pool and provider id: %{providerId}"
+msgid "GoogleCloud|Refs"
 msgstr ""
 
-msgid "GoogleCloud|Refs"
+msgid "GoogleCloud|Replace %{codeStart}your_access_token%{codeEnd} with a %{linkStart}new personal access token%{linkEnd} with the %{strongStart}api%{strongEnd} scope. This token sets up your Google Cloud IAM integration in GitLab."
+msgstr ""
+
+msgid "GoogleCloud|Replace %{codeStart}your_google_cloud_project_id%{codeEnd} with your Google Cloud project ID. To improve security, use a dedicated project for identity management, separate from resources and CI/CD projects. %{linkStart}Where’s my project ID?%{linkEnd}"
 msgstr ""
 
 msgid "GoogleCloud|Repository location"
@@ -24858,13 +24858,13 @@ msgstr ""
 msgid "GoogleCloud|Revoke authorizations granted to GitLab. This does not invalidate service accounts."
 msgstr ""
 
-msgid "GoogleCloud|Run the following commands. You might be prompted to sign in to Google."
+msgid "GoogleCloud|Run the following command to set up and connect to your Google Cloud project with workload identity federation."
 msgstr ""
 
 msgid "GoogleCloud|Setup instructions"
 msgstr ""
 
-msgid "GoogleCloud|Share the following information with someone that can manage workload identity federation or %{linkStart}invite them%{linkEnd} to set up this integration."
+msgid "GoogleCloud|Share the following information with someone that can manage Google Cloud workload identity federation. Or %{linkStart}invite them%{linkEnd} to set up."
 msgstr ""
 
 msgid "GoogleCloud|The Google Cloud Identity and Access Management integration is not configured for this project"
@@ -24876,22 +24876,10 @@ msgstr ""
 msgid "GoogleCloud|The google_cloud_support feature is not available"
 msgstr ""
 
-msgid "GoogleCloud|To avoid collisions, use unique IDs like this GitLab group ID: %{suggested}"
-msgstr ""
-
-msgid "GoogleCloud|To avoid collisions, use unique IDs like this GitLab project ID: %{suggested}"
-msgstr ""
-
-msgid "GoogleCloud|To connect to a Google Cloud project, it must have a specific configuration of workload identity federation that you can set up in the next step. To improve security, the project should be just for identity management."
-msgstr ""
-
-msgid "GoogleCloud|To create the workload identity pool and provider in your Google Cloud project, with the required configuration:"
-msgstr ""
-
-msgid "GoogleCloud|What if I cannot manage workload identity federation in Google Cloud?"
-msgstr ""
-
 msgid "GoogleCloud|Workload identity federation"
+msgstr ""
+
+msgid "GoogleCloud|You might be prompted to sign in to Google."
 msgstr ""
 
 msgid "GoogleCloud|Your identity provider issuer: %{issuer}"
@@ -25081,6 +25069,9 @@ msgid "Group info:"
 msgstr ""
 
 msgid "Group information"
+msgstr ""
+
+msgid "Group inheritance"
 msgstr ""
 
 msgid "Group invite"
@@ -42899,7 +42890,7 @@ msgstr ""
 msgid "ProtectedEnvironments|Enable group inheritance"
 msgstr ""
 
-msgid "ProtectedEnvironments|If a group is invited to the current project, its parent and members inherit the permissions of the invited group."
+msgid "ProtectedEnvironments|Group inheritance"
 msgstr ""
 
 msgid "ProtectedEnvironments|Number of approvals must be between 1 and 5"
@@ -43996,9 +43987,6 @@ msgid "Remove reviewer"
 msgstr ""
 
 msgid "Remove runner"
-msgstr ""
-
-msgid "Remove search filter"
 msgstr ""
 
 msgid "Remove secondary email"
@@ -46512,9 +46500,6 @@ msgstr ""
 msgid "ScanExecutionPolicy|Override"
 msgstr ""
 
-msgid "ScanExecutionPolicy|Run %{scan} with the following options:"
-msgstr ""
-
 msgid "ScanExecutionPolicy|Run CI/CD code"
 msgstr ""
 
@@ -46966,9 +46951,6 @@ msgid "Search by Git revision"
 msgstr ""
 
 msgid "Search by author"
-msgstr ""
-
-msgid "Search by full path"
 msgstr ""
 
 msgid "Search by message"
@@ -47703,6 +47685,12 @@ msgstr ""
 msgid "SecurityOrchestration|Branch: %{boldStart}%{branchName}%{boldEnd} was not found in project: %{boldStart}%{projectName}%{boldEnd}. Edit or remove this entry."
 msgstr ""
 
+msgid "SecurityOrchestration|CI/CD template edition to be enforced. The default template is stable, but may not have all the features of the latest template."
+msgstr ""
+
+msgid "SecurityOrchestration|CI/CD template edition to be enforced. The latest edition may introduce breaking changes."
+msgstr ""
+
 msgid "SecurityOrchestration|Cadence is invalid"
 msgstr ""
 
@@ -48083,6 +48071,9 @@ msgstr ""
 msgid "SecurityOrchestration|Security Scan"
 msgstr ""
 
+msgid "SecurityOrchestration|Security job template"
+msgstr ""
+
 msgid "SecurityOrchestration|Security policy overwrites this setting"
 msgstr ""
 
@@ -48134,7 +48125,7 @@ msgstr ""
 msgid "SecurityOrchestration|Show more projects"
 msgstr ""
 
-msgid "SecurityOrchestration|Show only linked security policy projects"
+msgid "SecurityOrchestration|Show only security policies projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Something went wrong, unable to fetch policies"
@@ -48368,6 +48359,9 @@ msgstr ""
 msgid "SecurityOrchestration|compliance frameworks"
 msgstr ""
 
+msgid "SecurityOrchestration|default"
+msgstr ""
+
 msgid "SecurityOrchestration|except projects"
 msgstr ""
 
@@ -48381,6 +48375,9 @@ msgid "SecurityOrchestration|have a fix available"
 msgstr ""
 
 msgid "SecurityOrchestration|have no fix available"
+msgstr ""
+
+msgid "SecurityOrchestration|latest"
 msgstr ""
 
 msgid "SecurityOrchestration|more than %{allowed}"
@@ -62882,6 +62879,9 @@ msgstr ""
 msgid "is not allowed for this project."
 msgstr ""
 
+msgid "is not allowed to add this type of parent"
+msgstr ""
+
 msgid "is not allowed to point to itself"
 msgstr ""
 
@@ -62957,9 +62957,6 @@ msgid "it is too large"
 msgstr ""
 
 msgid "it's already present in this item's hierarchy"
-msgstr ""
-
-msgid "it's not allowed to add this type of parent item"
 msgstr ""
 
 msgid "item"
