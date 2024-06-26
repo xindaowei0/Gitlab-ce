@@ -19765,6 +19765,9 @@ msgstr ""
 msgid "Edit wiki page"
 msgstr ""
 
+msgid "Edit your criteria and try again."
+msgstr ""
+
 msgid "Edit your most recent comment in a thread (from an empty textarea)"
 msgstr ""
 
@@ -42156,6 +42159,9 @@ msgid "Projects help you organize your work. They contain your file repository, 
 msgstr ""
 
 msgid "Projects in this group can use Git LFS"
+msgstr ""
+
+msgid "Projects list"
 msgstr ""
 
 msgid "Projects shared with %{group_name}"
