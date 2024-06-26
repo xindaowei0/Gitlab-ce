@@ -23,6 +23,7 @@ export const mountWorkItemsListApp = () => {
     showNewIssueLink,
     workItemType,
     canCreateEpic,
+    issuesListPath,
   } = el.dataset;
 
   return new Vue({
@@ -40,6 +41,7 @@ export const mountWorkItemsListApp = () => {
       showNewIssueLink: parseBoolean(showNewIssueLink),
       workItemType,
       canCreateEpic: parseBoolean(canCreateEpic),
+      issuesListPath,
     },
     render: (createComponent) => createComponent(WorkItemsListApp),
   });
