@@ -89,22 +89,17 @@ export default {
     closeAddForm() {
       this.showAddForm = false;
     },
-    setVisibleMessages({ index, message, value }) {
-      const copy = [...this.visibleMessages];
-      copy[index] = { ...message, disable_delete: value };
-      this.visibleMessages = copy;
-    },
     async deleteMessage(messageId) {
       const index = this.visibleMessages.findIndex((m) => m.id === messageId);
       if (!index === -1) return;
 
       const message = this.visibleMessages[index];
-      this.setVisibleMessages({ index, message, value: true });
+      this.$set(this.visibleMessages, index, { ...message, disable_delete: true });
 
       try {
         await axios.delete(message.delete_path);
       } catch (e) {
-        this.setVisibleMessages({ index, message, value: false });
+        this.$set(this.visibleMessages, index, { ...message, disable_delete: false });
         createAlert({ message: this.$options.i18n.deleteError, variant: VARIANT_DANGER });
         return;
       }
@@ -122,7 +117,7 @@ export default {
     <gl-card
       class="gl-new-card"
       header-class="gl-new-card-header"
-      body-class="gl-new-card-body gl-px-0"
+      body-class="gl-new-card-body gl-overflow-hidden gl-px-0"
     >
       <template #header>
         <div class="gl-new-card-title-wrapper">

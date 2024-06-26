@@ -106,7 +106,6 @@ describe('WorkItemDetail component', () => {
     error = undefined,
     workItemsAlphaEnabled = false,
     workItemsBeta = false,
-    namespaceLevelWorkItems = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -131,7 +130,6 @@ describe('WorkItemDetail component', () => {
         glFeatures: {
           workItemsAlpha: workItemsAlphaEnabled,
           workItemsBeta,
-          namespaceLevelWorkItems,
         },
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
@@ -317,7 +315,7 @@ describe('WorkItemDetail component', () => {
       expect(findAncestors().exists()).toBe(false);
     });
 
-    it('does not show ancestors widget if there is no parent', async () => {
+    it('does not show ancestors widget if there is not a parent', async () => {
       createComponent({ handler: jest.fn().mockResolvedValue(workItemQueryResponseWithoutParent) });
 
       await waitForPromises();
@@ -330,17 +328,6 @@ describe('WorkItemDetail component', () => {
 
       await waitForPromises();
       expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
-    });
-
-    describe('`namespace_level_work_items` is disabled', () => {
-      it('does not show ancestors widget and shows title in the header', async () => {
-        createComponent({ namespaceLevelWorkItems: false });
-
-        await waitForPromises();
-
-        expect(findAncestors().exists()).toBe(false);
-        expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
-      });
     });
 
     describe('with parent', () => {
@@ -476,13 +463,8 @@ describe('WorkItemDetail component', () => {
   });
 
   describe('hierarchy widget', () => {
-    it('does not render children tree by when widget is not present', async () => {
-      const workItemWithoutHierarchy = workItemByIidResponseFactory({
-        hierarchyWidgetPresent: false,
-      });
-      const handler = jest.fn().mockResolvedValue(workItemWithoutHierarchy);
-      createComponent({ handler });
-
+    it('does not render children tree by default', async () => {
+      createComponent();
       await waitForPromises();
 
       expect(findHierarchyTree().exists()).toBe(false);
@@ -772,17 +754,6 @@ describe('WorkItemDetail component', () => {
       await nextTick();
 
       expect(findWorkItemDescription().props('editMode')).toBe(true);
-    });
-
-    it('sticky header is visible by default', () => {
-      expect(findStickyHeader().exists()).toBe(true);
-    });
-
-    it('sticky header is not visible if is drawer view', async () => {
-      createComponent({ isDrawer: true });
-      await waitForPromises();
-
-      expect(findStickyHeader().exists()).toBe(false);
     });
   });
 
