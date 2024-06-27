@@ -6341,6 +6341,12 @@ msgstr ""
 msgid "Appearance was successfully updated."
 msgstr ""
 
+msgid "AppearanceSettings|Last edit"
+msgstr ""
+
+msgid "AppearanceSettings|Preview last save:"
+msgstr ""
+
 msgid "Append the comment with %{shrug}"
 msgstr ""
 
@@ -6454,6 +6460,9 @@ msgid_plural "ApplicationSettings|Approve %d users"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "ApplicationSettings|Approve role promotions"
+msgstr ""
+
 msgid "ApplicationSettings|Approve users"
 msgstr ""
 
@@ -6519,6 +6528,9 @@ msgstr ""
 msgid "ApplicationSettings|Require admin approval for new sign-ups"
 msgstr ""
 
+msgid "ApplicationSettings|Require admin approval when a non-billable user is moving into a billable role"
+msgstr ""
+
 msgid "ApplicationSettings|Require lowercase letters"
 msgstr ""
 
@@ -6535,6 +6547,9 @@ msgid "ApplicationSettings|Restricts sign-ups for email addresses that match the
 msgstr ""
 
 msgid "ApplicationSettings|Save changes"
+msgstr ""
+
+msgid "ApplicationSettings|Seat controls"
 msgstr ""
 
 msgid "ApplicationSettings|See %{linkStart}password policy guidelines%{linkEnd}."
@@ -13989,6 +14004,9 @@ msgid "Configure repository mirroring."
 msgstr ""
 
 msgid "Configure repository storage."
+msgstr ""
+
+msgid "Configure runner version management and registration settings."
 msgstr ""
 
 msgid "Configure settings for Advanced Search with Elasticsearch."

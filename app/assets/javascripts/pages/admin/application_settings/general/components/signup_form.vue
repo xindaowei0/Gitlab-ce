@@ -13,6 +13,7 @@ import { toSafeInteger } from 'lodash';
 import csrf from '~/lib/utils/csrf';
 import { __, n__, s__, sprintf } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import SeatControlsSection from 'ee_else_ce/pages/admin/application_settings/general/components/seat_controls_section.vue';
 import SignupCheckbox from './signup_checkbox.vue';
 
 const DENYLIST_TYPE_RAW = 'raw';
@@ -32,6 +33,7 @@ export default {
     GlLink,
     SignupCheckbox,
     GlModal,
+    SeatControlsSection,
     PasswordComplexityCheckboxGroup: () =>
       import(
         'ee_component/pages/admin/application_settings/general/components/password_complexity_checkbox_group.vue'
@@ -184,7 +186,7 @@ export default {
 
       this.submitForm();
     },
-    setPasswordComplexity({ name, value }) {
+    setFormValue({ name, value }) {
       this.$set(this.form, name, value);
     },
     submitForm() {
@@ -305,6 +307,8 @@ export default {
         </gl-form-radio-group>
       </gl-form-group>
 
+      <seat-controls-section @form-value-change="setFormValue" />
+
       <gl-form-group
         :label="$options.i18n.userCapLabel"
         :description="$options.i18n.userCapDescription"
@@ -343,7 +347,7 @@ export default {
 
       <password-complexity-checkbox-group
         v-if="glFeatures.passwordComplexity"
-        @set-password-complexity="setPasswordComplexity"
+        @set-password-complexity="setFormValue"
       />
       <gl-form-group
         :description="$options.i18n.domainAllowListDescription"
