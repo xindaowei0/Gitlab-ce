@@ -36,7 +36,7 @@ To enable the Beyond Identity integration for your instance:
 
 The Beyond Identity integration for your instance is now enabled.
 
-## GPG key verification
+## GPG key verificatioon
 
 When a user adds a GPG key to their profile, the key is verified:
 

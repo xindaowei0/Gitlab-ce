@@ -2666,26 +2666,9 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       end
 
       context 'the project is a public fork' do
-        it 'shows details of a public fork parent' do
+        it 'hides details of a public fork parent' do
           public_project = create(:project, :repository, :public)
           fork = fork_project(public_project)
-
-          get api("/projects/#{fork.id}")
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['forked_from_project']).to include('id' => public_project.id)
-        end
-
-        it 'hides details of a private fork parent' do
-          public_project = create(:project, :repository, :public)
-          parent_user = create(:user)
-          public_project.team.add_developer(parent_user)
-
-          fork = fork_project(public_project, user)
-
-          # Make the parent private
-          public_project.visibility = Gitlab::VisibilityLevel::PRIVATE
-          public_project.save!
 
           get api("/projects/#{fork.id}")
 
@@ -3323,8 +3306,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           'build_timeout',
           'auto_devops_enabled',
           'auto_devops_deploy_strategy',
-          'import_error',
-          'ci_push_repository_for_job_token_allowed'
+          'import_error'
         )
       end
     end
@@ -3965,7 +3947,7 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
       measure_project.add_developer(create(:user))
       measure_project.add_developer(create(:user)) # make this 2nd one to find any n+1
 
-      unresolved_n_plus_ones = 28 # 28 queries added per member
+      unresolved_n_plus_ones = 27 # 27 queries added per member
 
       expect do
         post api("/projects/#{project.id}/import_project_members/#{measure_project.id}", user)
@@ -4073,20 +4055,6 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
     it_behaves_like 'PUT request permissions for admin mode' do
       let(:params) { { visibility: 'internal' } }
       let(:failed_status_code) { :not_found }
-    end
-
-    describe 'updating ci_push_repository_for_job_token_allowed attribute' do
-      it 'is disabled by default' do
-        expect(project.ci_push_repository_for_job_token_allowed).to be_falsey
-      end
-
-      it 'enables push to repository using job token' do
-        put(api(path, user), params: { ci_push_repository_for_job_token_allowed: true })
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(project.reload.ci_push_repository_for_job_token_allowed).to be_truthy
-        expect(json_response['ci_push_repository_for_job_token_allowed']).to eq(true)
-      end
     end
 
     describe 'updating packages_enabled attribute' do

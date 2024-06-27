@@ -466,11 +466,10 @@ job_name:
 
 [Service containers](../docker/using_docker_images.md) can use CI/CD variables, but
 by default can only access [variables saved in the `.gitlab-ci.yml` file](#define-a-cicd-variable-in-the-gitlab-ciyml-file).
-Variables [set in the GitLab UI](#define-a-cicd-variable-in-the-ui) are not available to
-service containers, because service containers are not trusted by default.
 
-To make a UI-defined variable available in a service container, you can re-assign
-it to another variable in your `.gitlab-ci.yml`:
+Variables [set in the GitLab UI](#define-a-cicd-variable-in-the-ui) by default are not available to
+service containers. To make a UI-defined variable available in a service container,
+re-assign it in your `.gitlab-ci.yml`:
 
 ```yaml
 variables:
@@ -744,7 +743,7 @@ You can override the value of a variable, including [predefined variables](prede
 
 - [Run a pipeline manually](../pipelines/index.md#run-a-pipeline-manually) in the UI.
 - Create a pipeline by using [the `pipelines` API endpoint](../../api/pipelines.md#create-a-new-pipeline).
-- Use [push options](../../gitlab-basics/add-file.md#push-options-for-gitlab-cicd).
+- Use [push options](../../user/project/push_options.md#push-options-for-gitlab-cicd).
 - Trigger a pipeline by using [the `triggers` API endpoint](../triggers/index.md#pass-cicd-variables-in-the-api-call).
 - Pass variables to a downstream pipeline [by using the `variable` keyword](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline)
   or [by using `dotenv` variables](../pipelines/downstream_pipelines.md#pass-dotenv-variables-created-in-a-job).

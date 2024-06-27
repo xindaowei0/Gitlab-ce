@@ -1,19 +1,9 @@
 <script>
 import { GlPopover, GlSprintf, GlLink } from '@gitlab/ui';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
-import { s__ } from '~/locale';
 
 export default {
   name: 'LockPopovers',
-  i18n: {
-    popoverTitle: s__('CascadingSettings|Setting cannot be changed'),
-    applicationSettingMessage: s__(
-      'CascadingSettings|An administrator selected this setting for the instance and you cannot change it.',
-    ),
-    ancestorSettingMessage: s__(
-      'CascadingSettings|This setting has been enforced by an owner of %{link}.',
-    ),
-  },
   components: {
     GlPopover,
     GlSprintf,
@@ -62,14 +52,17 @@ export default {
         :target="el"
         placement="top"
       >
-        <template #title>{{ $options.i18n.popoverTitle }}</template>
-        <span data-testid="cascading-settings-lock-popover">
+        <template #title>{{ s__('CascadingSettings|Setting enforced') }}</template>
+        <p data-testid="cascading-settings-lock-popover">
           <template v-if="lockedByApplicationSetting">{{
-            $options.i18n.applicationSettingMessage
+            s__('CascadingSettings|This setting has been enforced by an instance admin.')
           }}</template>
+
           <gl-sprintf
             v-else-if="lockedByAncestor && ancestorNamespace"
-            :message="$options.i18n.ancestorSettingMessage"
+            :message="
+              s__('CascadingSettings|This setting has been enforced by an owner of %{link}.')
+            "
           >
             <template #link>
               <gl-link :href="ancestorNamespace.path" class="gl-font-sm">{{
@@ -77,7 +70,7 @@ export default {
               }}</gl-link>
             </template>
           </gl-sprintf>
-        </span>
+        </p>
       </gl-popover>
     </template>
   </div>
