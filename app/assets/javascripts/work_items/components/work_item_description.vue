@@ -166,8 +166,7 @@ export default {
       return autocompleteDataSources({
         fullPath: this.fullPath,
         isGroup: this.isGroup,
-        iid: this.workItemIid,
-        workItemTypeId: this.workItem?.workItemType?.id,
+        iid: this.workItem?.iid,
       });
     },
     saveButtonText() {

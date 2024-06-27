@@ -1,5 +1,5 @@
 <script>
-import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
+import { GlLoadingIcon, GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { s__, __ } from '~/locale';
 import GroupsList from '~/vue_shared/components/groups_list/groups_list.vue';
@@ -15,7 +15,6 @@ import {
 import groupsQuery from '../graphql/queries/groups.query.graphql';
 import { SORT_ITEM_NAME, SORT_DIRECTION_ASC } from '../constants';
 import NewGroupButton from './new_group_button.vue';
-import GroupsAndProjectsEmptyState from './groups_and_projects_empty_state.vue';
 
 export default {
   i18n: {
@@ -33,13 +32,7 @@ export default {
     },
     group: __('Group'),
   },
-  components: {
-    GlLoadingIcon,
-    GlKeysetPagination,
-    GroupsList,
-    NewGroupButton,
-    GroupsAndProjectsEmptyState,
-  },
+  components: { GlLoadingIcon, GlEmptyState, GlKeysetPagination, GroupsList, NewGroupButton },
   inject: {
     organizationGid: {},
     groupsEmptyStateSvgPath: {},
@@ -147,6 +140,16 @@ export default {
     isLoading() {
       return this.$apollo.queries.groups.loading;
     },
+    emptyStateProps() {
+      const baseProps = {
+        svgHeight: 144,
+        svgPath: this.groupsEmptyStateSvgPath,
+        title: this.$options.i18n.emptyState.title,
+        description: this.$options.i18n.emptyState.description,
+      };
+
+      return baseProps;
+    },
     timestampType() {
       return timestampType(this.sortName);
     },
@@ -200,15 +203,9 @@ export default {
       <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
     </div>
   </div>
-  <groups-and-projects-empty-state
-    v-else
-    :svg-path="groupsEmptyStateSvgPath"
-    :title="$options.i18n.emptyState.title"
-    :description="$options.i18n.emptyState.description"
-    :search="search"
-  >
+  <gl-empty-state v-else v-bind="emptyStateProps">
     <template v-if="shouldShowEmptyStateButtons" #actions>
       <new-group-button />
     </template>
-  </groups-and-projects-empty-state>
+  </gl-empty-state>
 </template>

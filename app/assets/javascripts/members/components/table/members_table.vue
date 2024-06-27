@@ -299,7 +299,7 @@ export default {
             >
               {{ member.accessLevel.stringValue }}
             </gl-button>
-            <gl-badge v-if="member.accessLevel.memberRoleId" class="gl-mt-3">
+            <gl-badge v-if="member.accessLevel.memberRoleId" class="gl-mt-3" size="sm">
               {{ s__('MemberRole|Custom role') }}
             </gl-badge>
           </div>
