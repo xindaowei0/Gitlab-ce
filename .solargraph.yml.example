@@ -23,5 +23,11 @@ reporters:
 formatter:
   rubocop: # formatting
 require_paths: []
-plugins: []
+plugins: 
+  - solargraph-rspec
 max_files: 20000
+rspec:
+  let_methods:
+    - let_it_be
+    - let_it_be_with_reload
+    - let_it_be_with_refind
