@@ -27,6 +27,8 @@ module Banzai
         end
 
         def exceeded_pipeline_max?
+          return false if Gitlab::Utils.to_boolean(ENV['DISABLE_BANZAI_TIMEOUT'], default: false)
+
           result[:pipeline_timing] && result[:pipeline_timing] > MAX_PIPELINE_SECONDS
         end
       end

@@ -24,6 +24,8 @@ module Banzai
           HTML
 
         def call
+          return call_with_timeout if Gitlab::Utils.to_boolean(ENV['DISABLE_BANZAI_TIMEOUT'], default: false)
+
           Gitlab::RenderTimeout.timeout(foreground: render_timeout, background: render_timeout) { call_with_timeout }
         rescue Timeout::Error => e
           class_name = self.class.name.demodulize
