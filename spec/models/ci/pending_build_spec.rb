@@ -101,7 +101,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
     context 'when project does not have shared runners enabled' do
       before do
-        project.shared_runners_enabled = false
+        allow(build.project).to receive(:shared_runners_enabled?).and_return(false)
       end
 
       it 'sets instance_runners_enabled to false' do
@@ -115,7 +115,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
       let_it_be(:runner) { create(:ci_runner, :instance) }
 
       before do
-        project.shared_runners_enabled = true
+        allow(build.project).to receive(:shared_runners_enabled?).and_return(true)
       end
 
       it 'sets instance_runners_enabled to true' do
@@ -126,7 +126,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
       context 'when project is about to be deleted' do
         before do
-          build.project.update!(pending_delete: true)
+          allow(build.project).to receive(:pending_delete?).and_return true
         end
 
         it 'sets instance_runners_enabled to false' do
@@ -138,7 +138,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
       context 'when builds are disabled' do
         before do
-          build.project.project_feature.update!(builds_access_level: false)
+          allow(build.project).to receive(:builds_enabled?).and_return false
         end
 
         it 'sets instance_runners_enabled to false' do
@@ -171,7 +171,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
       context 'when build can be picked by a group runner' do
         before do
-          project.group_runners_enabled = true
+          allow(build.project).to receive(:group_runners_enabled).and_return(true)
         end
 
         it 'denormalizes namespace traversal ids' do
@@ -184,7 +184,7 @@ RSpec.describe Ci::PendingBuild, feature_category: :continuous_integration do
 
       context 'when build can not be picked by a group runner' do
         before do
-          project.group_runners_enabled = false
+          allow(build.project).to receive(:group_runners_enabled?).and_return(false)
         end
 
         it 'creates an empty namespace traversal ids array' do
