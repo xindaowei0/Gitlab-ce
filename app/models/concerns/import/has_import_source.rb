@@ -4,6 +4,7 @@ module Import
   SOURCE_DIRECT_TRANSFER = :gitlab_migration # aka BulkImports
   SOURCE_PROJECT_EXPORT_IMPORT = :gitlab_project
   SOURCE_GROUP_EXPORT_IMPORT = :gitlab_group
+  SOURCE_BITBUCKET = :bitbucket
 
   module HasImportSource
     extend ActiveSupport::Concern
@@ -14,7 +15,7 @@ module Import
       SOURCE_PROJECT_EXPORT_IMPORT => 2,
       SOURCE_GROUP_EXPORT_IMPORT => 3,
       github: 4,
-      bitbucket: 5, # aka bitbucket cloud
+      SOURCE_BITBUCKET => 5, # aka bitbucket cloud
       bitbucket_server: 6,
       fogbugz: 7,
       gitea: 8,

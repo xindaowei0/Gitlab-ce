@@ -6,12 +6,14 @@ RSpec.describe Import::HasImportSource, feature_category: :importers do
   let_it_be(:snippet_not_imported) { create(:snippet, :repository) }
   let_it_be(:snippet_imported) { create(:snippet, imported_from: :bitbucket) }
   let_it_be(:merge_request_imported) { create(:snippet, imported_from: :fogbugz) }
+  let_it_be(:merge_request_imported_bb_cloud) { create(:snippet, imported_from: :bitbucket) }
 
   describe '#imported?' do
     it 'returns the correct imported state' do
       expect(snippet_not_imported.imported?).to eq(false)
       expect(snippet_imported.imported?).to eq(true)
       expect(merge_request_imported.imported?).to eq(true)
+      expect(merge_request_imported_bb_cloud.imported?).to eq(true)
     end
   end
 
@@ -20,6 +22,7 @@ RSpec.describe Import::HasImportSource, feature_category: :importers do
       expect(snippet_not_imported.imported_from).to eq('none')
       expect(snippet_imported.imported_from).to eq('bitbucket')
       expect(merge_request_imported.imported_from).to eq('fogbugz')
+      expect(merge_request_imported_bb_cloud.imported_from).to eq('bitbucket')
     end
   end
 
