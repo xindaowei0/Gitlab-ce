@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Pipeline::Chain::EvaluateWorkflowRules do
+RSpec.describe Gitlab::Ci::Pipeline::Chain::EvaluateWorkflowRules, feature_category: :pipeline_composition do
   let(:project)  { create(:project) }
   let(:user)     { create(:user) }
   let(:pipeline) { build(:ci_pipeline, project: project) }
@@ -18,7 +18,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::EvaluateWorkflowRules do
       before do
         allow(step).to receive(:workflow_rules_result)
           .and_return(
-            double(pass?: false, variables: {})
+            instance_double(::Gitlab::Ci::Build::Rules::Result, pass?: false, variables: {})
           )
 
         step.perform!
@@ -41,7 +41,7 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::EvaluateWorkflowRules do
       end
 
       it 'sets the failure reason', :aggregate_failures do
-        expect(pipeline).to be_failed
+        expect(command.creation_exit_status).to be_failed
         expect(pipeline).to be_filtered_by_workflow_rules
       end
     end
@@ -50,7 +50,8 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::EvaluateWorkflowRules do
       before do
         allow(step).to receive(:workflow_rules_result)
           .and_return(
-            double(pass?: true, variables: { 'VAR1' => 'val2', 'VAR2' => 3 })
+            instance_double(Gitlab::Ci::Build::Rules::Result,
+              pass?: true, variables: { 'VAR1' => 'val2', 'VAR2' => 3 })
           )
 
         step.perform!

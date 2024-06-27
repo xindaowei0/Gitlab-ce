@@ -8,6 +8,8 @@ module Gitlab
           def error(message, failure_reason: nil)
             sanitized_message = ActionController::Base.helpers.sanitize(message, tags: [])
 
+            command.creation_exit_status.failed!
+            pipeline.failure_reason = failure_reason
             pipeline.yaml_errors = sanitized_message if failure_reason == :config_error
 
             pipeline.add_error_message(sanitized_message)
@@ -30,6 +32,8 @@ module Gitlab
           private
 
           def drop_pipeline!(failure_reason)
+            return if Feature.enabled?(:persist_pipeline_errors_outside_sequence, command.project)
+
             if pipeline.readonly?
               # Only set the status and reason without tracking failures
               pipeline.set_failed(failure_reason)

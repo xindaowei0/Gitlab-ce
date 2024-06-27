@@ -407,7 +407,6 @@ Style/GuardClause:
     - 'lib/gitlab/ci/parsers/security/common.rb'
     - 'lib/gitlab/ci/pipeline/chain/command.rb'
     - 'lib/gitlab/ci/pipeline/chain/limit/rate_limit.rb'
-    - 'lib/gitlab/ci/pipeline/chain/skip.rb'
     - 'lib/gitlab/ci/pipeline/chain/validate/abilities.rb'
     - 'lib/gitlab/ci/pipeline/chain/validate/repository.rb'
     - 'lib/gitlab/ci/pipeline/expression/lexeme/base.rb'

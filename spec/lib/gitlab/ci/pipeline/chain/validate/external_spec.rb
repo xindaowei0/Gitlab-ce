@@ -46,11 +46,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Validate::External, feature_category
     ).execute
   end
 
-  let(:save_incompleted) { true }
   let(:command) do
     Gitlab::Ci::Pipeline::Chain::Command.new(
-      project: project, current_user: user, yaml_processor_result: yaml_processor_result, save_incompleted: save_incompleted
-    )
+      project: project, current_user: user, yaml_processor_result: yaml_processor_result)
   end
 
   describe '#perform!' do
@@ -313,11 +311,11 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Validate::External, feature_category
         stub_request(:post, validation_service_url).to_return(status: 406, body: "{}")
       end
 
-      it 'drops the pipeline' do
-        perform!
+      it 'fails the pipeline' do
+        expect { perform! }.not_to change { pipeline.status }
 
-        expect(pipeline.status).to eq('failed')
-        expect(pipeline).to be_persisted
+        expect(command.creation_exit_status).to be_failed
+        expect(pipeline.failure_reason).to eq('external_validation_failure')
         expect(pipeline.errors.to_a).to include('External validation failed')
       end
 
@@ -335,28 +333,57 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Validate::External, feature_category
         perform!
       end
 
-      context 'when save_incompleted is false' do
-        let(:save_incompleted) { false }
-
-        it 'adds errors to the pipeline without persisting it', :aggregate_failures do
-          perform!
-
-          expect(pipeline).not_to be_persisted
-          expect(pipeline.status).to eq('failed')
-          expect(pipeline).to be_external_validation_failure
-          expect(pipeline.errors.to_a).to include('External validation failed')
+      context 'when persist_pipeline_errors_outside_sequence feature flag is disabled' do
+        before do
+          stub_feature_flags(persist_pipeline_errors_outside_sequence: false)
         end
 
-        it 'breaks the chain' do
-          perform!
+        context 'when save_incompleted is true' do
+          before do
+            allow(command).to receive(:save_incompleted).and_return(true)
+          end
 
-          expect(step.break?).to be true
+          it 'drops the pipeline', :aggregate_failures do
+            perform!
+
+            expect(pipeline).to be_persisted
+            expect(pipeline.status).to eq('failed')
+            expect(pipeline).to be_external_validation_failure
+            expect(pipeline.errors.to_a).to include('External validation failed')
+          end
+
+          it 'breaks the chain' do
+            perform!
+
+            expect(step.break?).to be true
+          end
         end
 
-        it 'logs the authorization' do
-          expect(Gitlab::AppLogger).to receive(:info).with(message: 'Pipeline not authorized', project_id: project.id, user_id: user.id)
+        context 'when save_incompleted is false' do
+          before do
+            allow(command).to receive(:save_incompleted).and_return(false)
+          end
 
-          perform!
+          it 'adds errors to the pipeline without persisting it', :aggregate_failures do
+            perform!
+
+            expect(pipeline).not_to be_persisted
+            expect(pipeline.status).to eq('failed')
+            expect(pipeline).to be_external_validation_failure
+            expect(pipeline.errors.to_a).to include('External validation failed')
+          end
+
+          it 'breaks the chain' do
+            perform!
+
+            expect(step.break?).to be true
+          end
+
+          it 'logs the authorization' do
+            expect(Gitlab::AppLogger).to receive(:info).with(message: 'Pipeline not authorized', project_id: project.id, user_id: user.id)
+
+            perform!
+          end
         end
       end
     end

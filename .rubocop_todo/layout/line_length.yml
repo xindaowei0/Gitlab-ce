@@ -3420,7 +3420,6 @@ Layout/LineLength:
     - 'spec/lib/gitlab/ci/parsers/security/validators/schema_validator_spec.rb'
     - 'spec/lib/gitlab/ci/parsers/test/junit_spec.rb'
     - 'spec/lib/gitlab/ci/pipeline/chain/ensure_resource_groups_spec.rb'
-    - 'spec/lib/gitlab/ci/pipeline/chain/limit/deployments_spec.rb'
     - 'spec/lib/gitlab/ci/pipeline/chain/validate/external_spec.rb'
     - 'spec/lib/gitlab/ci/pipeline/expression/lexeme/and_spec.rb'
     - 'spec/lib/gitlab/ci/pipeline/expression/lexeme/or_spec.rb'

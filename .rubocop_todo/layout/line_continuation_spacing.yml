@@ -65,7 +65,6 @@ Layout/LineContinuationSpacing:
     - 'ee/spec/lib/audit/group_merge_request_approval_setting_changes_auditor_spec.rb'
     - 'ee/spec/lib/ee/gitlab/ci/parsers/security/validators/schema_validator_spec.rb'
     - 'ee/spec/lib/ee/gitlab/ci/pipeline/quota/size_spec.rb'
-    - 'ee/spec/lib/gitlab/ci/pipeline/chain/limit/size_spec.rb'
     - 'ee/spec/lib/gitlab/git_access_spec.rb'
     - 'ee/spec/mailers/ee/emails/identity_verification_spec.rb'
     - 'ee/spec/requests/api/graphql/mutations/epics/create_spec.rb'

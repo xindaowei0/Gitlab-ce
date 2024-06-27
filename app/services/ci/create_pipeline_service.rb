@@ -77,8 +77,10 @@ module Ci
         merge_request: merge_request,
         external_pull_request: external_pull_request,
         ignore_skip_ci: ignore_skip_ci,
-        save_incompleted: save_on_errors,
         seeds_block: block,
+        # TODO: remove `Command#save_incompleted` param with FF `persist_pipeline_errors_outside_sequence`
+        # https://gitlab.com/gitlab-org/gitlab/-/issues/465381
+        save_incompleted: save_on_errors,
         variables_attributes: params[:variables_attributes],
         project: project,
         current_user: current_user,
@@ -95,16 +97,8 @@ module Ci
         .new(pipeline, command, SEQUENCE)
         .build!
 
-      if pipeline.persisted?
-        Gitlab::EventStore.publish(
-          Ci::PipelineCreatedEvent.new(data: { pipeline_id: pipeline.id })
-        )
-
-        create_namespace_onboarding_action
-      else
-        # If pipeline is not persisted, try to recover IID
-        pipeline.reset_project_iid
-      end
+      set_pipeline_status!(pipeline, command, save_on_errors)
+      after_create_callbacks(pipeline)
 
       if error_message = pipeline.full_error_messages.presence || pipeline.failure_reason.presence
         ServiceResponse.error(message: error_message, payload: pipeline)
@@ -119,8 +113,64 @@ module Ci
 
     private
 
-    def create_namespace_onboarding_action
-      Onboarding::PipelineCreatedWorker.perform_async(project.namespace_id)
+    def set_pipeline_status!(pipeline, command, save_on_errors)
+      return if Feature.disabled?(:persist_pipeline_errors_outside_sequence, project)
+      return if pipeline.persisted?
+      return if command.creation_exit_status.draft?
+
+      if command.creation_exit_status.failed?
+        set_pipeline_failed(pipeline, command, save_on_errors)
+      elsif command.creation_exit_status.skipped?
+        set_pipeline_skipped(pipeline, save_on_errors)
+      end
+    end
+
+    def set_pipeline_failed(pipeline, command, save_on_errors)
+      if pipeline.readonly?
+        # Only set the status without tracking failures
+        pipeline.status = :failed
+      elsif Enums::Ci::Pipeline.persistable_failure_reason?(pipeline.failure_reason) && save_on_errors
+        existing_errors = pipeline.errors.dup
+        # Project iid must be called outside a transaction, so we ensure it is set here
+        # otherwise it may be set within the state transition transaction of the drop! call
+        # which it will lock the InternalId row for the whole transaction
+        pipeline.ensure_project_iid!
+        pipeline.drop!
+
+        # TODO: move away from relying on ActiveRecord::Errors
+        # Collect and re-add error messages because, after persisting the pipeline,
+        # any errors added outside ActiveRecord validations are gone.
+        existing_errors.each { |e| pipeline.errors.add(e.attribute, e.message) }
+      else
+        # We track failure reasons in the state machine when a pipeline moves to "failed" state.
+        # In this case, since we are not doing any state transitions we track it explicitly.
+        command.increment_pipeline_failure_reason_counter(pipeline.failure_reason)
+        pipeline.status = :failed
+      end
+    end
+
+    def set_pipeline_skipped(pipeline, save_on_errors)
+      if save_on_errors
+        pipeline.ensure_project_iid!
+        pipeline.skip
+      else
+        # Set the status without running state machine transitions and callbacks.
+        pipeline.status = :skipped
+      end
+    end
+
+    def after_create_callbacks(pipeline)
+      if pipeline.persisted?
+        Gitlab::EventStore.publish(
+          Ci::PipelineCreatedEvent.new(data: { pipeline_id: pipeline.id })
+        )
+
+        # TODO: transform into EventStore::Subscriber
+        Onboarding::PipelineCreatedWorker.perform_async(project.namespace_id)
+      else
+        # If pipeline is not persisted, try to recover IID
+        pipeline.reset_project_iid
+      end
     end
 
     def extra_options(content: nil, dry_run: false)

@@ -2,15 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs do
+RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs, feature_category: :pipeline_composition do
   let_it_be(:namespace) { create(:namespace) }
   let_it_be(:project) { create(:project, namespace: namespace) }
   let_it_be(:user) { create(:user) }
   let_it_be(:default_plan) { create(:default_plan) }
 
   let(:command) do
-    instance_double(
-      ::Gitlab::Ci::Pipeline::Chain::Command,
+    ::Gitlab::Ci::Pipeline::Chain::Command.new(
       project: project,
       current_user: user,
       save_incompleted: true,
@@ -30,7 +29,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs do
   let(:step) { described_class.new(pipeline, command) }
   let(:limit) { 10 }
 
-  subject { step.perform! }
+  subject(:perform) { step.perform! }
 
   before do
     create(:plan_limits, plan: default_plan, ci_active_jobs: limit)
@@ -39,7 +38,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs do
 
   shared_examples 'successful step' do
     it 'doest not fail the pipeline and does not interrupt the chain' do
-      subject
+      perform
 
       expect(pipeline).not_to be_failed
       expect(step).not_to be_break
@@ -53,9 +52,9 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs do
     end
 
     it 'fails the pipeline with an error', :aggregate_failures do
-      subject
+      perform
 
-      expect(pipeline).to be_failed
+      expect(command.creation_exit_status).to be_failed
       expect(pipeline).to be_job_activity_limit_exceeded
       expect(pipeline.errors.full_messages).to include(described_class::MESSAGE)
     end
@@ -63,7 +62,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs do
     it 'logs the failure' do
       allow(Gitlab::AppLogger).to receive(:info)
 
-      subject
+      perform
 
       expect(Gitlab::AppLogger).to have_received(:info).with(
         class: described_class.name,
@@ -76,7 +75,7 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs do
     end
 
     it 'breaks the chain' do
-      subject
+      perform
 
       expect(step).to be_break
     end

@@ -26,7 +26,7 @@ module Enums
       end
 
       def self.persistable_failure_reason?(reason)
-        persistable_failure_reasons.include?(reason)
+        persistable_failure_reasons.include?(reason&.to_sym)
       end
 
       # Returns the `Hash` to use for creating the `sources` enum for

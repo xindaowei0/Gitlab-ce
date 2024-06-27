@@ -40,6 +40,10 @@ module Gitlab
           # :nocov:
           # rubocop:enable Gitlab/NoCodeCoverageComment
 
+          def creation_exit_status
+            @creation_exit_status ||= ::Ci::PipelineCreation::ExitStatus.new
+          end
+
           def branch_exists?
             strong_memoize(:is_branch) do
               branch_ref? && project.repository.branch_exists?(ref)

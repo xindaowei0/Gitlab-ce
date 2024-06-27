@@ -832,6 +832,7 @@ module Ci
       add_message(:warning, content)
     end
 
+    # TODO: Remove with FF `persist_pipeline_errors_outside_sequence`
     # Like #drop!, but does not persist the pipeline nor trigger any state
     # machine callbacks.
     def set_failed(failure_reason)
