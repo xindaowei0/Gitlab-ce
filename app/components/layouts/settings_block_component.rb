@@ -5,16 +5,12 @@ module Layouts
     # @param [String] heading
     # @param [String] description
     # @param [String] id
-    # @param [String] testid
     # @param [Boolean] expanded
-    # @param [Hash] button_options
-    def initialize(heading, description: nil, id: nil, testid: nil, expanded: nil, button_options: {})
+    def initialize(heading, description: nil, id: nil, expanded: nil)
       @heading = heading
       @description = description
       @id = id
-      @testid = testid
       @expanded = expanded
-      @button_options = button_options
     end
 
     renders_one :heading
@@ -35,6 +31,10 @@ module Layouts
 
     def button_text
       @expanded ? _('Collapse') : _('Expand')
+    end
+
+    def js_id
+      @id ? "js-#{@id}" : nil
     end
   end
 end

@@ -6,8 +6,6 @@ module Banzai
   module Filter
     # HTML filter that converts relative urls into absolute ones.
     class AbsoluteLinkFilter < HTML::Pipeline::Filter
-      prepend Concerns::PipelineTimingCheck
-
       CSS = 'a.gfm'
       XPATH = Gitlab::Utils::Nokogiri.css_to_xpath(CSS).freeze
 

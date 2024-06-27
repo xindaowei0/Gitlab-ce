@@ -1,4 +1,3 @@
-$super-sidebar-transition-delay: 0.4s;
 $super-sidebar-transition-duration: $gl-transition-duration-medium;
 $super-sidebar-transition-hint-duration: $super-sidebar-transition-duration / 4;
 $command-palette-spacing: px-to-rem(14px);
@@ -664,13 +663,13 @@ $command-palette-spacing: px-to-rem(14px);
     transition: opacity $gl-transition-duration-fast linear;
 
     &:hover {
-      transition-delay: $super-sidebar-transition-delay;
+      transition-delay: $gl-transition-duration-slow;
     }
   }
 
   &:hover {
     .transition-opacity-on-hover--target {
-      transition-delay: $super-sidebar-transition-delay;
+      transition-delay: $gl-transition-duration-slow;
     }
   }
 }

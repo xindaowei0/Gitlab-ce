@@ -50,11 +50,11 @@ module SearchHelper
 
   def scope_specific_results(term, scope)
     case scope&.to_sym
-    when :projects
+    when :project
       projects_autocomplete(term)
-    when :users
+    when :user
       users_autocomplete(term)
-    when :issues
+    when :issue
       recent_issues_autocomplete(term)
     else
       []
@@ -481,7 +481,6 @@ module SearchHelper
     opts =
       {
         id: "filtered-search-#{type}",
-        'aria-label': _('Add search filter'),
         placeholder: placeholder,
         data: {
           'username-params' => UserSerializer.new.represent(@users)

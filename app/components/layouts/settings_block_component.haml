@@ -1,4 +1,4 @@
-%section{ class: section_classes, id: @id, data: (@testid ? { testid: @testid } : {}) }
+%section{ class: section_classes, id: js_id, data: (@id ? { testid: @id } : {}) }
   .gl-flex.gl-justify-between.gl-items-start.gl-pt-5
     .gl-grow
       %h2{ class: title_classes }
@@ -6,7 +6,7 @@
       %p.gl-text-secondary.gl-m-0
         = description || @description
     .gl-shrink-0.gl-px-2
-      = render Pajamas::ButtonComponent.new(button_options: @button_options.merge(class: 'gl-min-w-12 js-settings-toggle')) do
+      = render Pajamas::ButtonComponent.new(button_options: { class: 'gl-min-w-12 js-settings-toggle' }) do
         = button_text
   .settings-content
     .gl-pt-5

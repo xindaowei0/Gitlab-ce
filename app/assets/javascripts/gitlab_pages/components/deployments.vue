@@ -21,7 +21,7 @@ export default {
   data() {
     return {
       showInactive: false,
-      requestBatchSize: 10,
+      requestBatchSize: 2,
       hasError: false,
       alerts: {},
       primaryDeployments: null,
@@ -131,15 +131,10 @@ export default {
       };
     },
     onChildError({ id, message }) {
-      this.alerts = {
-        ...this.alerts,
-        [id]: message,
-      };
+      this.$set(this.alerts, id, message);
     },
     dismissAlert(id) {
-      const copy = { ...this.alerts };
-      delete copy[id];
-      this.alerts = copy;
+      this.$delete(this.alerts, id);
     },
   },
 };
