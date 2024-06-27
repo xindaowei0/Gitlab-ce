@@ -40,7 +40,6 @@ export default {
 
 <template>
   <ul class="groups-list group-list-tree gl-display-flex gl-flex-direction-column gl-m-0">
-    <!-- eslint-disable-next-line vue/no-undef-components -->
     <group-item
       v-for="(group, index) in groups"
       :key="index"

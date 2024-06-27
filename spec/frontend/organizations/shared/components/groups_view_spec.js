@@ -1,11 +1,9 @@
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
-import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
-import organizationGroupsGraphQlResponse from 'test_fixtures/graphql/organizations/groups.query.graphql.json';
+import { GlEmptyState, GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
 import GroupsView from '~/organizations/shared/components/groups_view.vue';
 import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
-import GroupsAndProjectsEmptyState from '~/organizations/shared/components/groups_and_projects_empty_state.vue';
 import {
   renderDeleteSuccessToast,
   deleteParams,
@@ -21,19 +19,12 @@ import { DEFAULT_PER_PAGE } from '~/api';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
+import { organizationGroups as nodes } from '~/organizations/mock_data';
 import {
   pageInfoMultiplePages,
   pageInfoEmpty,
   pageInfoOnePage,
 } from 'jest/organizations/mock_data';
-
-const {
-  data: {
-    organization: {
-      groups: { nodes },
-    },
-  },
-} = organizationGroupsGraphQlResponse;
 
 const MOCK_DELETE_PARAMS = {
   testParam: true,
@@ -143,12 +134,12 @@ describe('GroupsView', () => {
 
           await waitForPromises();
 
-          expect(wrapper.findComponent(GroupsAndProjectsEmptyState).props()).toMatchObject({
+          expect(wrapper.findComponent(GlEmptyState).props()).toMatchObject({
             title: "You don't have any groups yet.",
             description:
               'A group is a collection of several projects. If you organize your projects under a group, it works like a folder.',
+            svgHeight: 144,
             svgPath: defaultProvide.groupsEmptyStateSvgPath,
-            search: 'foo',
           });
 
           expect(findNewGroupButton().exists()).toBe(shouldShowEmptyStateButtons);

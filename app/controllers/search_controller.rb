@@ -106,13 +106,9 @@ class SearchController < ApplicationController
 
     count = 0
     @global_search_duration_s = Benchmark.realtime do
-      count = if @search_type == 'basic'
-                ApplicationRecord.with_fast_read_statement_timeout do
-                  search_service.search_results.formatted_count(scope)
-                end
-              else
-                search_service.search_results.formatted_count(scope)
-              end
+      ApplicationRecord.with_fast_read_statement_timeout do
+        count = search_service.search_results.formatted_count(scope)
+      end
 
       # Users switching tabs will keep fetching the same tab counts so it's a
       # good idea to cache in their browser just for a short time. They can still
@@ -121,19 +117,6 @@ class SearchController < ApplicationController
       expires_in 1.minute
 
       render json: { count: count }
-    end
-  end
-
-  def settings
-    return render(json: []) unless current_user
-
-    project_id = params.require(:project_id)
-    project = Project.find_by(id: project_id) # rubocop: disable CodeReuse/ActiveRecord -- Using `find_by` as `find` would raise 404s
-
-    if project && current_user.can?(:admin_project, project)
-      render json: Search::Settings.new.for_project(project)
-    else
-      render json: []
     end
   end
 
