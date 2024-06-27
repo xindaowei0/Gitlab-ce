@@ -30,7 +30,7 @@ export default {
     ),
     hoverFadeClasses: [
       'gl-cursor-pointer',
-      'gl-duration-slow',
+      'gl-transition-duration-slow',
       'gl-transition-timing-function-ease',
     ].join(' '),
   },

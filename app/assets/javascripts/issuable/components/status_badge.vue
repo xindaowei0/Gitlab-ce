@@ -93,6 +93,6 @@ export default {
 <template>
   <gl-badge :variant="badgeProperties.variant" :aria-label="badgeProperties.text">
     <gl-icon :name="badgeProperties.icon" />
-    {{ badgeProperties.text }}
+    <span class="gl-hidden sm:gl-block gl-ml-2">{{ badgeProperties.text }}</span>
   </gl-badge>
 </template>

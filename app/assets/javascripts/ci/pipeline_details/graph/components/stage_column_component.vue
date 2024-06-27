@@ -79,9 +79,9 @@ export default {
   jobClasses: [
     'gl-p-3',
     'gl-border-0',
-    'gl-rounded',
-    'hover:gl-bg-strong',
-    'focus:gl-bg-strong',
+    'gl-rounded-base',
+    'gl-hover-bg-gray-50',
+    'gl-focus-bg-gray-50',
     'gl-hover-text-gray-900',
     'gl-focus-text-gray-900',
   ],
@@ -220,7 +220,7 @@ export default {
           :css-class-job-name="$options.jobClasses"
           :class="[
             { 'gl-opacity-3': isFadedOut(group.name) },
-            'gl-duration-slow gl-transition-timing-function-ease',
+            'gl-transition-duration-slow gl-transition-timing-function-ease',
           ]"
           @pipelineActionRequestComplete="$emit('refreshPipelineGraph')"
           @setSkipRetryModal="$emit('setSkipRetryModal')"

@@ -52,7 +52,7 @@ RSpec.describe Projects::Ml::ModelRegistryHelper, feature_category: :mlops do
         'mlflowTrackingUrl' => "http://localhost/api/v4/projects/#{project.id}/ml/mlflow/",
         'modelId' => model.id,
         'modelName' => 'cool_model',
-        'latestVersion' => model.latest_version.version
+        'latestVersion' => '1.0.1-alpha+test'
       })
     end
 
