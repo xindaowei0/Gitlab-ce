@@ -24196,7 +24196,7 @@ msgstr ""
 msgid "GlobalSearch|Command palette"
 msgstr ""
 
-msgid "GlobalSearch|Commands %{link1Start}⌘%{link1End} %{link2Start}k%{link2End}"
+msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
 msgstr ""
 
 msgid "GlobalSearch|Explore"
@@ -57623,16 +57623,22 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
-msgid "UserMapping|Contribution details:"
-msgstr ""
-
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
-msgid "UserMapping|Imported to: %{destination_group}"
+msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
-msgid "UserMapping|Kept as placeholder"
+msgid "UserMapping|Migrated from: %{source_hostname}"
+msgstr ""
+
+msgid "UserMapping|Migrated to: %{destination_group}"
+msgstr ""
+
+msgid "UserMapping|Migration details:"
+msgstr ""
+
+msgid "UserMapping|Migration to: %{destination_group}"
 msgstr ""
 
 msgid "UserMapping|Notification email sent."
@@ -57704,16 +57710,28 @@ msgstr ""
 msgid "UserMapping|Reassignment was rejected by user."
 msgstr ""
 
+msgid "UserMapping|Reassignments on %{group} waiting for review."
+msgstr ""
+
 msgid "UserMapping|Reject"
 msgstr ""
 
 msgid "UserMapping|Rejected"
 msgstr ""
 
+msgid "UserMapping|Review reassignment details"
+msgstr ""
+
 msgid "UserMapping|Select user"
 msgstr ""
 
-msgid "UserMapping|Source: %{source_hostname}"
+msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. If you don't recognize this request, you can safely ignore this email or %{report_link_start}report as spam%{report_link_end}."
+msgstr ""
+
+msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, you can safely ignore this email or report as spam (%{report_link})."
+msgstr ""
+
+msgid "UserMapping|You have reassignments from a GitLab migration waiting for review."
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
