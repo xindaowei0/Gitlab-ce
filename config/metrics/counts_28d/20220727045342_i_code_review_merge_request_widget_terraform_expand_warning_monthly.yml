@@ -13,10 +13,3 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - i_code_review_merge_request_widget_terraform_expand_warning
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

@@ -9,18 +9,11 @@ time_frame: 7d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 events:
-- name: i_search_total
-  unique: user.id
-- name: i_search_advanced
-  unique: user.id
-- name: i_search_paid
-  unique: user.id
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
+  - name: i_search_total
+    unique: user.id
+  - name: i_search_advanced
+    unique: user.id
+  - name: i_search_paid
+    unique: user.id
 performance_indicator_type: []
 milestone: "<13.9"

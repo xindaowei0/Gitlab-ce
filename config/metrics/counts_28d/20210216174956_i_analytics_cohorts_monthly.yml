@@ -10,13 +10,6 @@ data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
   events:
-  - i_analytics_cohorts
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+    - i_analytics_cohorts
 performance_indicator_type: []
 milestone: "<13.9"

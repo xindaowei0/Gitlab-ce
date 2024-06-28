@@ -1,8 +1,7 @@
 ---
 data_category: optional
 key_path: redis_hll_counters.user_packages.i_package_container_user_weekly
-description: A weekly count of users that have published a container image to the
-  registry
+description: A weekly count of users that have published a container image to the registry
 product_group: container_registry
 value_type: number
 status: removed
@@ -11,14 +10,7 @@ data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
   events:
-  - i_package_container_user
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
+    - i_package_container_user
 milestone: "<13.9"
 removed_by_url:
 milestone_removed: "<16.4"

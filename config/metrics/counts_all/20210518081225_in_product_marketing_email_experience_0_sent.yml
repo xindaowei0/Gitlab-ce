@@ -11,10 +11,3 @@ removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/92280
 milestone_removed: "15.2"
 time_frame: all
 data_source: database
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

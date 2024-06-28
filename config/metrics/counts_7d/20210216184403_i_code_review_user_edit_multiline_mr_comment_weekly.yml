@@ -1,8 +1,7 @@
 ---
 data_category: optional
 key_path: redis_hll_counters.code_review.i_code_review_user_edit_multiline_mr_comment_weekly
-description: Count of unique users per week who edit a multiline comment in a merge
-  request
+description: Count of unique users per week who edit a multiline comment in a merge request
 product_group: code_review
 value_type: number
 status: active
@@ -11,13 +10,6 @@ data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
   events:
-  - i_code_review_user_edit_multiline_mr_comment
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+    - i_code_review_user_edit_multiline_mr_comment
 performance_indicator_type: []
 milestone: "<13.9"

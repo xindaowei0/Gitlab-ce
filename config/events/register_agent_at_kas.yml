@@ -3,8 +3,8 @@ description: Agents send the register request to KAS periodically (default every
 internal_events: true
 action: register_agent_at_kas
 identifiers:
-- project
-- namespace
+  - project
+  - namespace
 additional_properties:
   label:
     description: GitLab Agent version
@@ -13,10 +13,3 @@ additional_properties:
 product_group: environments
 milestone: '17.1'
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154883
-distributions:
-- ce
-- ee
-tiers:
-- free
-- premium
-- ultimate

@@ -11,11 +11,4 @@ data_source: database
 data_category: operational
 instrumentation_class: CountAllCiBuildsMetric
 performance_indicator_type:
-- customer_health_score
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+  - customer_health_score

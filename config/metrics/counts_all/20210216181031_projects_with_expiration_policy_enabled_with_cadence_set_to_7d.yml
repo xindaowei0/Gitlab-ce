@@ -11,12 +11,5 @@ instrumentation_class: DistinctCountProjectsWithExpirationPolicyMetric
 options:
   enabled: true
   cadence: 7d
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

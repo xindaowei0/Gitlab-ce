@@ -12,12 +12,5 @@ data_category: optional
 instrumentation_class: RedisHLLMetric
 options:
   events:
-  - i_editor_extensions_user_jetbrains_bundled_api_request
+    - i_editor_extensions_user_jetbrains_bundled_api_request
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

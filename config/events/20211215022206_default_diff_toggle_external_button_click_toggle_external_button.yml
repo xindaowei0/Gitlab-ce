@@ -9,10 +9,3 @@ identifiers:
 product_group: ""
 milestone:
 introduced_by_url:
-distributions:
-- ce
-- ee
-tiers:
-- free
-- premium
-- ultimate

@@ -14,10 +14,3 @@ performance_indicator_type: []
 options:
   event: expand_failed
   widget: security_reports
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

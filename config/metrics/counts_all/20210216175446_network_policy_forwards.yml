@@ -1,8 +1,7 @@
 ---
 data_category: operational
 key_path: counts.network_policy_forwards
-description: Cumulative count of packets forwarded by Cilium (Container Network Security)
-  since Usage Ping was last reported
+description: Cumulative count of packets forwarded by Cilium (Container Network Security) since Usage Ping was last reported
 product_group: security_policies
 value_type: number
 status: removed
@@ -10,13 +9,6 @@ removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86351
 milestone_removed: "15.0"
 time_frame: all
 data_source: redis
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- customer_health_score
+  - customer_health_score
 milestone: "<13.9"

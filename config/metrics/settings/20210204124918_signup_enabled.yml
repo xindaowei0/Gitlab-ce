@@ -10,12 +10,5 @@ data_source: system
 instrumentation_class: GitlabSettingsMetric
 options:
   setting_method: allow_signup?
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

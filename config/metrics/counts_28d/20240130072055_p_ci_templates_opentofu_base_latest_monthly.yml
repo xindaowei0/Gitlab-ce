@@ -10,13 +10,6 @@ time_frame: 28d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 options:
   events:
     - p_ci_templates_opentofu_base_latest

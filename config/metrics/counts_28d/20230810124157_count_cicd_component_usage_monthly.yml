@@ -11,11 +11,6 @@ data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
 performance_indicator_type: []
-distribution:
-- ce
-tier:
-- premium
-- ultimate
 options:
   events:
     - cicd_component_usage

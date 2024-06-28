@@ -15,10 +15,3 @@ instrumentation_class: InProductMarketingEmailCtaClickedMetric
 options:
   track: verify
   series: 1
-distribution:
-  - ce
-  - ee
-tier:
-  - free
-  - premium
-  - ultimate

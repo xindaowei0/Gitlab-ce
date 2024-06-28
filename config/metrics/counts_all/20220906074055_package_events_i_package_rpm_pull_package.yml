@@ -13,10 +13,3 @@ instrumentation_class: RedisMetric
 options:
   prefix: package_events
   event: i_package_rpm_pull_package
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

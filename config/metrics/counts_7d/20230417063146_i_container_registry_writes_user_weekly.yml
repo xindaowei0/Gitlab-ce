@@ -11,21 +11,14 @@ data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
 events:
-- name: i_container_registry_push_tag_user
-  unique: user.id
-- name: i_container_registry_delete_tag_user
-  unique: user.id
-- name: i_container_registry_delete_repository_user
-  unique: user.id
-- name: i_container_registry_create_repository_user
-  unique: user.id
-- name: i_container_registry_push_repository_user
-  unique: user.id
+  - name: i_container_registry_push_tag_user
+    unique: user.id
+  - name: i_container_registry_delete_tag_user
+    unique: user.id
+  - name: i_container_registry_delete_repository_user
+    unique: user.id
+  - name: i_container_registry_create_repository_user
+    unique: user.id
+  - name: i_container_registry_push_repository_user
+    unique: user.id
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

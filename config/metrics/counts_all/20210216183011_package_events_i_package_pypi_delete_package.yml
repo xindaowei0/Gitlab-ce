@@ -11,11 +11,4 @@ instrumentation_class: RedisMetric
 options:
   prefix: package_events
   event: i_package_pypi_delete_package
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 milestone: "<13.9"

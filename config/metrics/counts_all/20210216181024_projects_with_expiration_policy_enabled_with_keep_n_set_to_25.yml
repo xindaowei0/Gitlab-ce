@@ -11,12 +11,5 @@ instrumentation_class: DistinctCountProjectsWithExpirationPolicyMetric
 options:
   enabled: true
   keep_n: 25
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

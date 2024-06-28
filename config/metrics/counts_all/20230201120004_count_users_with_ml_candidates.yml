@@ -11,10 +11,3 @@ data_source: database
 data_category: optional
 instrumentation_class: CountUsersWithMlCandidatesMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

@@ -13,12 +13,5 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - unique_active_user
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- customer_health_score
+  - customer_health_score

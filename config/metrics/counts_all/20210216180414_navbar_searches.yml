@@ -1,8 +1,7 @@
 ---
 data_category: optional
 key_path: counts.navbar_searches
-description: Total Searches using the navbar for All Basic Search and Advanced Search
-  in self-managed and SaaS
+description: Total Searches using the navbar for All Basic Search and Advanced Search in self-managed and SaaS
 product_group: global_search
 value_type: number
 status: active
@@ -10,12 +9,5 @@ time_frame: all
 data_source: internal_events
 events:
   - name: perform_navbar_search
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

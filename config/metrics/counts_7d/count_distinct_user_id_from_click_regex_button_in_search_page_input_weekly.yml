@@ -10,13 +10,6 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147919
 time_frame: 7d
 data_source: internal_events
 data_category: optional
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 events:
-- name: click_regex_button_in_search_page_input
-  unique: user.id
+  - name: click_regex_button_in_search_page_input
+    unique: user.id

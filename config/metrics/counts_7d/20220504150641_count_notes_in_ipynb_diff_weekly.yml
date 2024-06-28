@@ -14,10 +14,3 @@ options:
     - i_code_review_create_note_in_ipynb_diff
 data_category: optional
 performance_indicator_type: []
-distribution:
-  - ce
-  - ee
-tier:
-  - free
-  - premium
-  - ultimate

@@ -14,11 +14,4 @@ instrumentation_class: RedisMetric
 options:
   prefix: kubernetes_agent
   event: k8s_api_proxy_request
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []

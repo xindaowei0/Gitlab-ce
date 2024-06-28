@@ -11,11 +11,4 @@ data_source: database
 data_category: optional
 instrumentation_class: BatchedBackgroundMigrationFailedJobsMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 value_json_schema: "config/metrics/objects_schemas/batched_background_migration_failed_jobs_metric.json"

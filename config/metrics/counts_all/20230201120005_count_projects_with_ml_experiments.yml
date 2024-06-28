@@ -11,10 +11,3 @@ data_source: database
 data_category: optional
 instrumentation_class: CountProjectsWithMlExperimentsMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

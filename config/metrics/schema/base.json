@@ -8,8 +8,6 @@
     "product_group",
     "time_frame",
     "data_source",
-    "distribution",
-    "tier",
     "data_category",
     "milestone"
   ],
@@ -112,16 +110,6 @@
       "type": "string",
       "pattern": "^(([A-Z][a-z]+)+::)*(([A-Z]+[a-z]+)+)$"
     },
-    "distribution": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "ee",
-          "ce"
-        ]
-      }
-    },
     "performance_indicator_type": {
       "type": "array",
       "items": {
@@ -133,21 +121,6 @@
           "umau",
           "customer_health_score",
           "devops_report"
-        ]
-      }
-    },
-    "tier": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": [
-          "free",
-          "starter",
-          "premium",
-          "ultimate",
-          "bronze",
-          "silver",
-          "gold"
         ]
       }
     },

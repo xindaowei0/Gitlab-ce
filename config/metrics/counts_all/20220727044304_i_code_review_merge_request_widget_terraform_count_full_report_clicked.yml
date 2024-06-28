@@ -13,10 +13,3 @@ instrumentation_class: MergeRequestWidgetExtensionMetric
 options:
   event: full_report_clicked
   widget: terraform
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

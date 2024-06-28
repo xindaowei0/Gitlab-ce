@@ -12,11 +12,4 @@ data_source: system
 data_category: optional
 instrumentation_class: SchemaInconsistenciesMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 value_json_schema: "config/metrics/objects_schemas/schema_inconsistencies_metric.json"

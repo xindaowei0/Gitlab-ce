@@ -11,12 +11,5 @@ instrumentation_class: RedisMetric
 options:
   prefix: package_events
   event: i_package_maven_pull_package
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

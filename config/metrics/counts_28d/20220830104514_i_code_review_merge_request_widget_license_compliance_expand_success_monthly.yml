@@ -15,10 +15,3 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - i_code_review_merge_request_widget_license_compliance_expand_success
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

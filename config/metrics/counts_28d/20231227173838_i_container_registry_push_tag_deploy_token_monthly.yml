@@ -12,12 +12,5 @@ data_category: optional
 instrumentation_class: RedisHLLMetric
 options:
   events:
-  - i_container_registry_push_tag_deploy_token
+    - i_container_registry_push_tag_deploy_token
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

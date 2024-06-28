@@ -11,11 +11,4 @@ time_frame: 28d
 data_source: database
 data_category: optional
 instrumentation_class: UniqueActiveUsersMetric
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 milestone_removed: "<16.4"

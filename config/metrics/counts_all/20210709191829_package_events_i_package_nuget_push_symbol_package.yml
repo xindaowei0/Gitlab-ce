@@ -13,10 +13,3 @@ options:
   prefix: package_events
   event: i_package_nuget_push_symbol_package
 data_category: optional
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

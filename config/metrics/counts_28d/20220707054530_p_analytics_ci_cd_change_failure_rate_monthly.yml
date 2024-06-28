@@ -11,12 +11,6 @@ data_source: redis_hll
 data_category: operational
 instrumentation_class: RedisHLLMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- premium
-- ultimate
 options:
   events:
     - p_analytics_ci_cd_change_failure_rate

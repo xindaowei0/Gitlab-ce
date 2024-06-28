@@ -11,11 +11,4 @@ instrumentation_class: RedisMetric
 options:
   prefix: package_events
   event: i_package_delete_package_by_deploy_token
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 milestone: "<13.9"

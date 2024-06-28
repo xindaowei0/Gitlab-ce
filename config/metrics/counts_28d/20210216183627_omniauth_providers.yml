@@ -7,12 +7,6 @@ value_type: object
 status: active
 time_frame: 28d
 data_source: system
-distribution:
-- ce
-tier:
-- free
-- premium
-- ultimate
 value_json_schema: 'config/metrics/objects_schemas/omniauth_providers_schema.json'
 performance_indicator_type: []
 milestone: "<13.9"

@@ -14,7 +14,3 @@ options:
   events:
     - g_runner_fleet_read_jobs_statistics
 performance_indicator_type: []
-distribution:
-- ee
-tier:
-- ultimate

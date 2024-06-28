@@ -12,10 +12,3 @@ data_category: operational
 performance_indicator_type: []
 events:
   - name: i_code_review_user_create_mr
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

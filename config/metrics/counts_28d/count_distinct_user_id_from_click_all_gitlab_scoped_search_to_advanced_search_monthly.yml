@@ -10,13 +10,6 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154395
 time_frame: 28d
 data_source: internal_events
 data_category: optional
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 events:
-- name: click_all_gitlab_scoped_search_to_advanced_search
-  unique: user.id
+  - name: click_all_gitlab_scoped_search_to_advanced_search
+    unique: user.id

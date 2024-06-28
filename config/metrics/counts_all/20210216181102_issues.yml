@@ -8,14 +8,7 @@ status: active
 time_frame: all
 data_source: database
 instrumentation_class: CountIssuesMetric
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- customer_health_score
-- devops_report
+  - customer_health_score
+  - devops_report
 milestone: "<13.9"

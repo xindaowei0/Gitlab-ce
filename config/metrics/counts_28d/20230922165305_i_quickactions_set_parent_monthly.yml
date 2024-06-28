@@ -15,10 +15,3 @@ options:
   events:
     - i_quickactions_set_parent
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

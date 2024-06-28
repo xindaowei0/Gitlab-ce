@@ -14,10 +14,3 @@ performance_indicator_type: []
 options:
   events:
     - i_code_review_merge_request_widget_security_reports_expand
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

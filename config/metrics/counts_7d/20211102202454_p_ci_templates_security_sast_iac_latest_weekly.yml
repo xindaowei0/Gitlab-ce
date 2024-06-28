@@ -11,13 +11,6 @@ time_frame: 7d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 options:
   events:
-  - p_ci_templates_security_sast_iac_latest
+    - p_ci_templates_security_sast_iac_latest

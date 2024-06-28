@@ -12,13 +12,6 @@ time_frame: 7d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 options:
   events:
-  - p_ci_templates_implicit_security_cluster_image_scanning
+    - p_ci_templates_implicit_security_cluster_image_scanning

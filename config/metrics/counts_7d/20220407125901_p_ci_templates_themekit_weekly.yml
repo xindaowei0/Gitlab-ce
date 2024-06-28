@@ -13,10 +13,3 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - p_ci_templates_themekit
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

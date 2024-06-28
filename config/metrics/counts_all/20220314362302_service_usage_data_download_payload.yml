@@ -9,12 +9,5 @@ time_frame: all
 data_source: internal_events
 events:
   - name: usage_data_download_payload_clicked
-distribution:
-  - ce
-  - ee
-tier:
-  - free
-  - premium
-  - ultimate
 performance_indicator_type: []
 milestone: "14.9"

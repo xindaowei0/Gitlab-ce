@@ -11,10 +11,3 @@ data_source: database
 data_category: operational
 instrumentation_class: ContainerRegistryDbEnabledMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

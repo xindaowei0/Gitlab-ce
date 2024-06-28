@@ -7,14 +7,7 @@ value_type: number
 status: active
 time_frame: 28d
 data_source: database
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- customer_health_score
+  - customer_health_score
 milestone: "12.9"
 introduced_by_url: "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/26441"

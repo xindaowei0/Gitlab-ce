@@ -6,18 +6,10 @@ property_description:
 value_description:
 extra_properties:
 identifiers:
-- project
-- user
-- namespace
+  - project
+  - user
+  - namespace
 description: "Count of users closing incidents. Migrated from Service Ping metric."
 product_group: respond
 milestone: "15.7"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105223
-distributions:
-- ce
-- ee
-tiers:
-- free
-- premium
-- ultimate
-

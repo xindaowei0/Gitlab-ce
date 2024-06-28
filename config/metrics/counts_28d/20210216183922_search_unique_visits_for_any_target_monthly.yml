@@ -9,19 +9,12 @@ time_frame: 28d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 events:
-- name: i_search_total
-  unique: user.id
-- name: i_search_advanced
-  unique: user.id
-- name: i_search_paid
-  unique: user.id
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+  - name: i_search_total
+    unique: user.id
+  - name: i_search_advanced
+    unique: user.id
+  - name: i_search_paid
+    unique: user.id
 milestone: "<13.9"
 milestone_removed: "17.0"
 removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150302

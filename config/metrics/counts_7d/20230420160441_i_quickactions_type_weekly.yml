@@ -14,10 +14,3 @@ options:
   events:
     - i_quickactions_type
 performance_indicator_type: []
-distribution:
-  - ce
-  - ee
-tier:
-  - free
-  - premium
-  - ultimate

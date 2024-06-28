@@ -11,11 +11,4 @@ time_frame: all
 data_source: internal_events
 events:
   - name: view_wiki_page
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []

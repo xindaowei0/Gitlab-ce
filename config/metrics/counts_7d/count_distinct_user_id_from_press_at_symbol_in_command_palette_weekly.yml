@@ -10,13 +10,6 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151681
 time_frame: 7d
 data_source: internal_events
 data_category: optional
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 events:
-- name: press_at_symbol_in_command_palette
-  unique: user.id
+  - name: press_at_symbol_in_command_palette
+    unique: user.id

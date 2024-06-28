@@ -1,8 +1,7 @@
 ---
 data_category: operational
 key_path: counts.package_events_i_package_pull_package_by_guest
-description: A count of packages that have been downloaded from the package registry
-  by a guest
+description: A count of packages that have been downloaded from the package registry by a guest
 product_group: package_registry
 value_type: number
 status: active
@@ -14,13 +13,6 @@ options:
   event: i_package_pull_package_by_guest
 events:
   - name: package_pulled_by_guest
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- customer_health_score
+  - customer_health_score
 milestone: "<13.9"

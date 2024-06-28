@@ -14,10 +14,3 @@ options:
   events:
     - i_editor_extensions_user_neovim_plugin_api_request
 performance_indicator_type: []
-distribution:
-  - ce
-  - ee
-tier:
-  - free
-  - premium
-  - ultimate

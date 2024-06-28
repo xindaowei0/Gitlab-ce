@@ -14,10 +14,3 @@ performance_indicator_type: []
 options:
   prefix: kubernetes_agent
   event: flux_git_push_notifications_total
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

@@ -10,9 +10,5 @@ data_source: system
 instrumentation_class: GitlabSettingsMetric
 options:
   setting_method: grafana_enabled?
-distribution:
-- ce
-tier:
-- free
 performance_indicator_type: []
 milestone: "<13.9"

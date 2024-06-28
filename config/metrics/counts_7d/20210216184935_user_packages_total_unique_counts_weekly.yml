@@ -9,32 +9,25 @@ time_frame: 7d
 data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 events:
-- name: i_package_composer_user
-  unique: user.id
-- name: i_package_conan_user
-  unique: user.id
-- name: i_package_generic_user
-  unique: user.id
-- name: i_package_helm_user
-  unique: user.id
-- name: i_package_maven_user
-  unique: user.id
-- name: i_package_npm_user
-  unique: user.id
-- name: i_package_nuget_user
-  unique: user.id
-- name: i_package_pypi_user
-  unique: user.id
-- name: i_package_rubygems_user
-  unique: user.id
-- name: i_package_terraform_module_user
-  unique: user.id
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
+  - name: i_package_composer_user
+    unique: user.id
+  - name: i_package_conan_user
+    unique: user.id
+  - name: i_package_generic_user
+    unique: user.id
+  - name: i_package_helm_user
+    unique: user.id
+  - name: i_package_maven_user
+    unique: user.id
+  - name: i_package_npm_user
+    unique: user.id
+  - name: i_package_nuget_user
+    unique: user.id
+  - name: i_package_pypi_user
+    unique: user.id
+  - name: i_package_rubygems_user
+    unique: user.id
+  - name: i_package_terraform_module_user
+    unique: user.id
 performance_indicator_type: []
 milestone: "<13.9"

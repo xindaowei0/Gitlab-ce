@@ -14,7 +14,3 @@ options:
   events:
     - i_quickactions_blocked_by
 performance_indicator_type: []
-distribution:
-- ee
-tier:
-- starter

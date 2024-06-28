@@ -9,33 +9,26 @@ time_frame: 7d
 instrumentation_class: RedisHLLMetric
 data_source: redis_hll
 events:
-- name: incident_management_incident_created
-  unique: user.id
-- name: incident_management_incident_reopened
-  unique: user.id
-- name: incident_management_incident_closed
-  unique: user.id
-- name: incident_management_incident_assigned
-  unique: user.id
-- name: incident_management_incident_todo
-  unique: user.id
-- name: incident_management_incident_comment
-  unique: user.id
-- name: incident_management_incident_zoom_meeting
-  unique: user.id
-- name: incident_management_incident_published
-  unique: user.id
-- name: incident_management_incident_relate
-  unique: user.id
-- name: incident_management_incident_unrelate
-  unique: user.id
-- name: incident_management_incident_change_confidential
-  unique: user.id
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+  - name: incident_management_incident_created
+    unique: user.id
+  - name: incident_management_incident_reopened
+    unique: user.id
+  - name: incident_management_incident_closed
+    unique: user.id
+  - name: incident_management_incident_assigned
+    unique: user.id
+  - name: incident_management_incident_todo
+    unique: user.id
+  - name: incident_management_incident_comment
+    unique: user.id
+  - name: incident_management_incident_zoom_meeting
+    unique: user.id
+  - name: incident_management_incident_published
+    unique: user.id
+  - name: incident_management_incident_relate
+    unique: user.id
+  - name: incident_management_incident_unrelate
+    unique: user.id
+  - name: incident_management_incident_change_confidential
+    unique: user.id
 milestone: "<13.9"

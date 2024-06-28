@@ -14,10 +14,3 @@ options:
   events:
     - github_import_project_start
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

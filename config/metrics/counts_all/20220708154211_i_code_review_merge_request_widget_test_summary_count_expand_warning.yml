@@ -13,10 +13,3 @@ instrumentation_class: MergeRequestWidgetExtensionMetric
 options:
   event: expand_warning
   widget: test_summary
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

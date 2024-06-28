@@ -13,8 +13,6 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
       value_description: 'ID of the issue',
       extra_properties: { confidential: false },
       product_group: 'group::product analytics',
-      distributions: %w[ee ce],
-      tiers: %w[free premium ultimate],
       introduced_by_url: "https://gitlab.com/example/-/merge_requests/123",
       milestone: '1.6'
     }
@@ -88,8 +86,6 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
       :value_description    | 1
       :extra_properties     | 'smth'
       :product_group        | nil
-      :distributions        | %(be eb)
-      :tiers                | %(pro)
     end
 
     with_them do

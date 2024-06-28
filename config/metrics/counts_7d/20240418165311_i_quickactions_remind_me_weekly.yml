@@ -13,11 +13,4 @@ instrumentation_class: RedisHLLMetric
 performance_indicator_type: []
 options:
   events:
-  - i_quickactions_remind_me
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+    - i_quickactions_remind_me

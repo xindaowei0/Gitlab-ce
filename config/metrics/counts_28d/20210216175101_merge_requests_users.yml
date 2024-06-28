@@ -7,13 +7,6 @@ value_type: number
 status: removed
 time_frame: 28d
 data_source: redis_hll
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"
 milestone_removed: "15.10"

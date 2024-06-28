@@ -10,13 +10,6 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154576
 time_frame: 28d
 data_source: internal_events
 data_category: optional
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 events:
-- name: click_recent_merge_request_result_in_command_palette
-  unique: user.id
+  - name: click_recent_merge_request_result_in_command_palette
+    unique: user.id

@@ -7,14 +7,7 @@ value_type: number
 status: active
 time_frame: 28d
 data_source: database
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- umau
-- customer_health_score
+  - umau
+  - customer_health_score
 milestone: "<13.9"

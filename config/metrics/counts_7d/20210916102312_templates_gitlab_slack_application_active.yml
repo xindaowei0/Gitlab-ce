@@ -11,11 +11,4 @@ time_frame: 7d
 data_source: database
 data_category: optional
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 removed_by_url:

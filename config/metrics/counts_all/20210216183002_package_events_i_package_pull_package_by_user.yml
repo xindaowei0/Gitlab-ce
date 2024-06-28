@@ -1,8 +1,7 @@
 ---
 data_category: optional
 key_path: counts.package_events_i_package_pull_package_by_user
-description: A count of packages that have been downloaded from the package registry
-  by a user
+description: A count of packages that have been downloaded from the package registry by a user
 product_group: package_registry
 value_type: number
 status: active
@@ -12,12 +11,5 @@ instrumentation_class: RedisMetric
 options:
   prefix: package_events
   event: i_package_pull_package_by_user
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

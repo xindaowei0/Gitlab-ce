@@ -8,13 +8,6 @@ status: removed
 milestone_removed: '14.0'
 time_frame: 28d
 data_source: database
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"
 removed_by_url:

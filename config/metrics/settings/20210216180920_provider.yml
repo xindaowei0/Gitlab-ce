@@ -7,12 +7,5 @@ value_type: string
 status: active
 time_frame: none
 data_source: system
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

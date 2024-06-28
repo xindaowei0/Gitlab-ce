@@ -10,11 +10,4 @@ time_frame: 28d
 data_source: database
 data_category: operational
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 value_json_schema: "config/metrics/objects_schemas/user_auth_by_provider.json"

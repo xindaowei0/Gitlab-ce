@@ -8,12 +8,5 @@ value_type: number
 status: active
 time_frame: all
 data_source: database
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "14.4"

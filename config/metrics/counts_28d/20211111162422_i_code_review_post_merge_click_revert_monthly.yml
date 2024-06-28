@@ -13,10 +13,3 @@ options:
   events:
     - i_code_review_post_merge_click_revert
 data_category: optional
-distribution:
-  - ce
-  - ee
-tier:
-  - free
-  - premium
-  - ultimate

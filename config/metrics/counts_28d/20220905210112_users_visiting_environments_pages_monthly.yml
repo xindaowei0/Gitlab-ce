@@ -14,10 +14,3 @@ performance_indicator_type: []
 options:
   events:
     - users_visiting_environments_pages
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

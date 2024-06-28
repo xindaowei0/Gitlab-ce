@@ -11,12 +11,5 @@ instrumentation_class: GitlabConfigMetric
 options:
   config:
     dependency_proxy: enabled
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

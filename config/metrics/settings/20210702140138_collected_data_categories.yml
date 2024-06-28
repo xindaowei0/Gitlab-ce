@@ -11,12 +11,5 @@ time_frame: none
 data_source: system
 data_category: standard
 instrumentation_class: CollectedDataCategoriesMetric
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 value_json_schema: 'config/metrics/objects_schemas/collected_data_categories_schema.json'
 performance_indicator_type: []

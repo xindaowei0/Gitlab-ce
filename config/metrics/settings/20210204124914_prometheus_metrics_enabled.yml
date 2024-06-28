@@ -8,13 +8,6 @@ status: active
 time_frame: none
 data_source: system
 instrumentation_class: PrometheusMetricsEnabledMetric
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- customer_health_score
+  - customer_health_score
 milestone: "<13.9"

@@ -10,11 +10,4 @@ data_source: database
 instrumentation_class: CountImportedProjectsMetric
 options:
   import_type: bitbucket
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 milestone: "<13.9"

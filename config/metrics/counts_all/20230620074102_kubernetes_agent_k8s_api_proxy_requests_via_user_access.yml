@@ -14,10 +14,3 @@ performance_indicator_type: []
 options:
   prefix: kubernetes_agent
   event: k8s_api_proxy_requests_via_user_access
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

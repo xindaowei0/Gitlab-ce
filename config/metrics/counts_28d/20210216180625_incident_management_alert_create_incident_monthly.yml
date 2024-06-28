@@ -1,8 +1,7 @@
 ---
 data_category: optional
 key_path: redis_hll_counters.incident_management_alerts.incident_management_alert_create_incident_monthly
-description: Count of unique users per month to create an incident corresponding to
-  an alert
+description: Count of unique users per month to create an incident corresponding to an alert
 product_group: respond
 value_type: number
 status: active
@@ -11,13 +10,6 @@ data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
   events:
-  - incident_management_alert_create_incident
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+    - incident_management_alert_create_incident
 performance_indicator_type: []
 milestone: "<13.9"

@@ -11,13 +11,6 @@ instrumentation_class: GitlabConfigMetric
 options:
   config:
     registry: enabled
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- customer_health_score
+  - customer_health_score
 milestone: "<13.9"

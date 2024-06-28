@@ -1,8 +1,7 @@
 ---
 data_category: optional
 key_path: counts.package_events_i_package_push_package_by_guest
-description: A count of packages that have been published to the package registry
-  by a Guest
+description: A count of packages that have been published to the package registry by a Guest
 product_group: package_registry
 value_type: number
 status: active
@@ -12,11 +11,4 @@ instrumentation_class: RedisMetric
 options:
   prefix: package_events
   event: i_package_push_package_by_guest
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 milestone: "<13.9"

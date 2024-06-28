@@ -13,10 +13,3 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - i_integrations_gitlab_for_slack_app_confidential_issue_notification
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

@@ -13,10 +13,3 @@ instrumentation_class: MergeRequestWidgetExtensionMetric
 options:
   event: view
   widget: terraform
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

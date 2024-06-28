@@ -11,16 +11,9 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - project_action
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type:
-- smau
-- gmau
-- paid_gmau
-- customer_health_score
+  - smau
+  - gmau
+  - paid_gmau
+  - customer_health_score
 milestone: "<13.9"

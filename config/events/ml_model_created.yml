@@ -7,16 +7,9 @@ property_description:
 value_description:
 extra_properties:
 identifiers:
-- project
-- user
-- namespace
+  - project
+  - user
+  - namespace
 product_group: mlops
 milestone: "16.8"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139798
-distributions:
-- ce
-- ee
-tiers:
-- free
-- premium
-- ultimate

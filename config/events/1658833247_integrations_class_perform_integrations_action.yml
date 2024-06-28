@@ -4,16 +4,9 @@ category: integrations class
 action: perform_integrations_action
 property_description: the name of the performed action
 identifiers:
-- project
-- user
-- namespace
+  - project
+  - user
+  - namespace
 product_group: import_and_integrate
 milestone: "15.3"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/93468
-distributions:
-- ce
-- ee
-tiers:
-- free
-- premium
-- ultimate

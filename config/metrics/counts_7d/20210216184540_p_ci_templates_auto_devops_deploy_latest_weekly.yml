@@ -11,14 +11,7 @@ data_source: redis_hll
 instrumentation_class: RedisHLLMetric
 options:
   events:
-  - p_ci_templates_auto_devops_deploy_latest
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+    - p_ci_templates_auto_devops_deploy_latest
 performance_indicator_type: []
 milestone: "<13.9"
 removed_by_url:

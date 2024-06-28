@@ -13,10 +13,3 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - users_updating_work_item_todo
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

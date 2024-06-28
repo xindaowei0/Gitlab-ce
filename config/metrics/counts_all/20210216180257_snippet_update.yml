@@ -8,13 +8,6 @@ status: active
 time_frame: all
 data_source: internal_events
 events:
-- name: update_snippet
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+  - name: update_snippet
 performance_indicator_type: []
 milestone: "<13.9"

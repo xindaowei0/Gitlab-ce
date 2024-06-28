@@ -13,10 +13,3 @@ instrumentation_class: MergeRequestWidgetExtensionMetric
 options:
   event: view
   widget: accessibility
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

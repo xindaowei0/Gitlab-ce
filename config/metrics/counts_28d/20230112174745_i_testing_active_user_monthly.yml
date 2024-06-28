@@ -11,14 +11,7 @@ time_frame: 28d
 instrumentation_class: RedisHLLMetric
 data_source: redis_hll
 events:
-- name: i_testing_test_report_uploaded
-  unique: user.id
-- name: i_testing_coverage_report_uploaded
-  unique: user.id
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
+  - name: i_testing_test_report_uploaded
+    unique: user.id
+  - name: i_testing_coverage_report_uploaded
+    unique: user.id

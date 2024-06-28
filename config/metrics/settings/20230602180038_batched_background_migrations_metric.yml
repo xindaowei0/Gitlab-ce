@@ -12,11 +12,4 @@ data_source: database
 data_category: optional
 instrumentation_class: BatchedBackgroundMigrationsMetric
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
 value_json_schema: "config/metrics/objects_schemas/batched_background_migrations_metric.json"

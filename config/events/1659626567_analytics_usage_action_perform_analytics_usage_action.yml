@@ -7,16 +7,8 @@ property_description: the name of the performed action, corresponding to migrate
 value_description:
 extra_properties:
 identifiers:
-- user
-- namespace
+  - user
+  - namespace
 product_group: optimize
 milestone: "15.3"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/94369
-distributions:
-- ce
-- ee
-tiers:
-- free
-- premium
-- ultimate
-

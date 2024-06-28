@@ -13,9 +13,3 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - i_code_review_diff_show_whitespace
-distribution:
-  - ce
-tier:
-  - free
-  - premium
-  - ultimate

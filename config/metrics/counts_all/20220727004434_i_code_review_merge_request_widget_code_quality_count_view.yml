@@ -13,10 +13,3 @@ instrumentation_class: MergeRequestWidgetExtensionMetric
 options:
   event: view
   widget: code_quality
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

@@ -13,15 +13,7 @@ extra_properties:
     type: string
     description: Import state
 identifiers:
-- project
+  - project
 product_group: import_and_integrate
 milestone: "15.10"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112062
-distributions:
-- ce
-- ee
-tiers: 
-- free
-- premium
-- ultimate
-

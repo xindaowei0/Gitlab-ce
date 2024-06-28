@@ -1,8 +1,7 @@
 ---
 data_category: optional
 key_path: counts.package_events_i_package_pull_package_by_deploy_token
-description: A count of packages that have been downloaded from the package registry
-  using a Deploy Token
+description: A count of packages that have been downloaded from the package registry using a Deploy Token
 product_group: package_registry
 value_type: number
 status: active
@@ -12,12 +11,5 @@ instrumentation_class: RedisMetric
 options:
   prefix: package_events
   event: i_package_pull_package_by_deploy_token
-distribution:
-- ee
-- ce
-tier:
-- free
-- premium
-- ultimate
 performance_indicator_type: []
 milestone: "<13.9"

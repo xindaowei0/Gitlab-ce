@@ -9,10 +9,3 @@ identifiers:
 product_group: acquisition
 milestone: "15.0"
 introduced_by_url:
-distributions:
-- ce
-- ee
-tiers:
-- free
-- premium
-- ultimate

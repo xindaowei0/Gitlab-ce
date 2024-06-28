@@ -15,10 +15,3 @@ instrumentation_class: MergeRequestWidgetExtensionMetric
 options:
   event: full_report_clicked
   widget: license_compliance
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate

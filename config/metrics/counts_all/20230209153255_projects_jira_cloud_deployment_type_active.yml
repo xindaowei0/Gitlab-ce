@@ -13,10 +13,3 @@ instrumentation_class: JiraActiveIntegrationsMetric
 options:
   deployment_type: cloud
 performance_indicator_type: []
-distribution:
-- ce
-- ee
-tier:
-- free
-- premium
-- ultimate
