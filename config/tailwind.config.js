@@ -54,17 +54,6 @@ function gitLabUIUtilities({ addComponents, addUtilities }) {
       'white-space': 'nowrap',
       'max-width': '82%',
     },
-    '.no-spin[type="number"]': {
-      '&::-webkit-outer-spin-button': {
-        '-webkit-appearance': 'none',
-        margin: '0',
-      },
-      '&::-webkit-inner-spin-button': {
-        '-webkit-appearance': 'none',
-        margin: '0',
-      },
-      '-moz-appearance': 'textfield',
-    },
   });
 
   addUtilities({
@@ -105,9 +94,6 @@ function gitLabUIUtilities({ addComponents, addUtilities }) {
     '.focus': {
       'box-shadow': '0 0 0 1px var(--white, #fff), 0 0 0 3px var(--blue-400, #428fdc)',
       outline: 'none',
-    },
-    '.text-align-inherit': {
-      'text-align': 'inherit',
     },
   });
 }

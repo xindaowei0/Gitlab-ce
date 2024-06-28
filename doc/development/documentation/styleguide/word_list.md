@@ -35,7 +35,7 @@ When possible, use the full phrase: **the `.gitlab-ci.yml` file**
 Although users can specify another name for their CI/CD configuration file,
 in most cases, use **the `.gitlab-ci.yml` file** instead.
 
-## `&` (ampersand)
+## `&`
 
 Do not use Latin abbreviations. Use **and** instead, unless you are documenting a UI element that uses an `&`.
 
@@ -1156,19 +1156,17 @@ Instead of:
 
 ## level
 
-If you can, avoid using `level` in the context of an instance, project, or group.
+If you can, avoid using `level` in the context of an instance or group.
 
 Use:
 
 - This setting is turned on for the instance.
 - This setting is turned on for the group and its subgroups.
-- This setting is turned on for projects.
 
 Instead of:
 
 - This setting is turned on at the instance level.
 - This setting is turned on at the group level.
-- This is a project-level setting.
 
 ## list
 

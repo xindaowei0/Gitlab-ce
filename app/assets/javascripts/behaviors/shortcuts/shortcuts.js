@@ -278,9 +278,7 @@ export default class Shortcuts {
     const searchInput = await waitForElement('#super-sidebar-search-modal #search');
     if (!searchInput) return;
 
-    const currentPath = document.querySelector('.js-repo-breadcrumbs')?.dataset.currentPath;
-
-    searchInput.value = `~${currentPath ? `${currentPath}/` : ''}`;
+    searchInput.value = '~';
     searchInput.dispatchEvent(new Event('input'));
   }
 

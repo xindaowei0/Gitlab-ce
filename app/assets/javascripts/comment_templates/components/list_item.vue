@@ -84,7 +84,7 @@ export default {
           icon="ellipsis_v"
           no-caret
           text-sr-only
-          placement="bottom-end"
+          placement="right"
           :toggle-text="__('Comment template actions')"
           :loading="isDeleting"
           category="tertiary"
