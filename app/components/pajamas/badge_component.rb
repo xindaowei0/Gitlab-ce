@@ -8,7 +8,6 @@ module Pajamas
       icon_classes: [],
       icon_only: false,
       href: nil,
-      size: :md,
       variant: :muted,
       **html_options
     )
@@ -17,12 +16,10 @@ module Pajamas
       @icon_classes = Array.wrap(icon_classes)
       @icon_only = @icon && icon_only
       @href = href.presence
-      @size = filter_attribute(size.to_sym, SIZE_OPTIONS, default: :md)
       @variant = filter_attribute(variant.to_sym, VARIANT_OPTIONS, default: :muted)
       @html_options = html_options
     end
 
-    SIZE_OPTIONS = [:sm, :md, :lg].freeze
     VARIANT_OPTIONS = [:muted, :neutral, :info, :success, :warning, :danger, :tier].freeze
 
     private
@@ -30,7 +27,7 @@ module Pajamas
     delegate :sprite_icon, to: :helpers
 
     def badge_classes
-      ["gl-badge", "badge", "badge-pill", "badge-#{@variant}", @size.to_s]
+      ["gl-badge", "badge", "badge-pill", "badge-#{@variant}"]
     end
 
     def icon_classes

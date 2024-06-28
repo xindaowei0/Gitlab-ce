@@ -84,26 +84,6 @@ RSpec.describe Pajamas::BadgeComponent, type: :component do
       end
     end
 
-    describe "size" do
-      where(:size) { [:sm, :md, :lg] }
-
-      with_them do
-        let(:options) { { size: size } }
-
-        it "adds size class" do
-          expect(page).to have_css ".gl-badge.#{size}"
-        end
-      end
-
-      context "with unknown size" do
-        let(:options) { { size: :xxl } }
-
-        it "adds the default size class" do
-          expect(page).to have_css ".gl-badge.md"
-        end
-      end
-    end
-
     describe "variant" do
       where(:variant) { [:muted, :neutral, :info, :success, :warning, :danger] }
 
@@ -133,7 +113,7 @@ RSpec.describe Pajamas::BadgeComponent, type: :component do
     end
 
     it "can be combined with component options in no particular order" do
-      render_inline(described_class.new(text, id: "badge-34", variant: :success, data: { foo: "baz" }, size: :sm))
+      render_inline(described_class.new(text, id: "badge-34", variant: :success, data: { foo: "baz" }))
       expect(page).to have_css ".gl-badge.badge-success.sm#badge-34[data-foo='baz']"
     end
 
