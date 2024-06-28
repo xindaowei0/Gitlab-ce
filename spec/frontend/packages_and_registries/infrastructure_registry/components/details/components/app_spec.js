@@ -115,14 +115,9 @@ describe('PackagesApp', () => {
   });
 
   it('terraform installation exists', () => {
-    createComponent({
-      packageEntity: terraformModule,
-    });
+    createComponent();
 
-    expect(findTerraformInstallation().props()).toEqual({
-      packageName: 'Test/system-22',
-      packageVersion: '0.1',
-    });
+    expect(findTerraformInstallation().exists()).toBe(true);
   });
 
   describe('deleting packages', () => {

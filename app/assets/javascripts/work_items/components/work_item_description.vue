@@ -70,11 +70,6 @@ export default {
       required: false,
       default: false,
     },
-    workItemTypeName: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -104,7 +99,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.workItemFullPath,
+          fullPath: this.createFlow ? newWorkItemFullPath(this.fullPath) : this.fullPath,
           iid: this.workItemIid,
         };
       },
@@ -122,11 +117,6 @@ export default {
     },
   },
   computed: {
-    workItemFullPath() {
-      return this.createFlow
-        ? newWorkItemFullPath(this.fullPath, this.workItemTypeName)
-        : this.fullPath;
-    },
     autosaveKey() {
       return this.workItemId || `new-${this.workItemType}-description-draft`;
     },
