@@ -8,7 +8,7 @@ module Resolvers
       argument :iid, GraphQL::Types::String, required: true, description: 'IID of the work item.'
 
       def ready?(**args)
-        return false if Feature.disabled?(:namespace_level_work_items, resource_parent) && resource_parent.is_a?(Group)
+        return false if resource_parent.is_a?(Group) && !resource_parent.enable_namespace_work_items?
 
         super
       end

@@ -986,6 +986,10 @@ class Group < Namespace
   end
   strong_memoize_attr :group_readme
 
+  def enable_namespace_work_items?
+    ::Feature.enabled?(:namespace_level_work_items, self)
+  end
+
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)

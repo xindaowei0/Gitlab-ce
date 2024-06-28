@@ -15,9 +15,7 @@ module Resolvers
         description: 'Include work items from descendant groups and projects.'
 
       def ready?(**args)
-        return false if Feature.disabled?(:namespace_level_work_items, resource_parent)
-
-        super
+        super && resource_parent.enable_namespace_work_items?
       end
 
       private
