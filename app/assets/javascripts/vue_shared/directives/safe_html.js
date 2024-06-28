@@ -19,7 +19,9 @@ const transform = (el, binding) => {
   }
 };
 
-const clear = (el) => {
+const clear = (el, binding) => {
+  // eslint-disable-next-line no-param-reassign
+  delete binding.oldValue;
   el.textContent = '';
 };
 
