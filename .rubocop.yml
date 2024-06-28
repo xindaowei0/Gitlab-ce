@@ -445,6 +445,7 @@ Gitlab/DocUrl:
     - danger/**/*
     - ee/spec/**/*
     - haml_lint/**/*
+    - keeps/**/*
     - qa/**/*
     - rubocop/**/*
     - scripts/**/*
