@@ -22906,7 +22906,16 @@ msgstr ""
 msgid "ForksDivergence|View merge request"
 msgstr ""
 
+msgid "Framework '%{framework_name}' is not assigned to the project."
+msgstr ""
+
+msgid "Framework '%{framework_name}' to a parent namespace of the project."
+msgstr ""
+
 msgid "Framework successfully deleted"
+msgstr ""
+
+msgid "Framework(s) list should not be empty."
 msgstr ""
 
 msgid "Frameworks"
@@ -24196,7 +24205,7 @@ msgstr ""
 msgid "GlobalSearch|Command palette"
 msgstr ""
 
-msgid "GlobalSearch|Commands %{link1Start}⌘%{link1End} %{link2Start}k%{link2End}"
+msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
 msgstr ""
 
 msgid "GlobalSearch|Explore"
