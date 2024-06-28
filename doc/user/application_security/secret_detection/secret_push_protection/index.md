@@ -50,9 +50,10 @@ If secret push protection does not detect any secrets in your commits, no messag
 
 ## Enable secret push protection
 
-On GitLab Dedicated and GitLab.com, secret push protection must be enabled at the instance level and then you must enable it per project.
+On GitLab Dedicated, you must allow the use of secret push protection in your instance and then enable it per project.
+On GitLab.com, you only need to enable it per project.
 
-### Allow the use of secret push protection in your GitLab instance
+### Allow the use of secret push protection in your GitLab Dedicated instance
 
 NOTE:
 Setting this option gives permission for projects in your GitLab instance to turn on secret push protection.
@@ -61,12 +62,13 @@ see [enable secret push protection in a project](#enable-secret-push-protection-
 
 Prerequisites:
 
-- You must be an administrator for your GitLab instance.
+- You must be an administrator for your GitLab Dedicated instance.
 
-1. Sign in to your GitLab instance as an administrator.
+1. Sign in to your GitLab Dedicated instance as an administrator.
 1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Security and Compliance**.
-1. Under **Secret Detection**, select or clear **Allow secret push protection**.
+1. Expand **Secret Detection**.
+1. Select the **Allow secret push protection** checkbox.
 
 ### Enable secret push protection in a project
 
@@ -103,8 +105,7 @@ When secret push protection blocks a push, you can either:
 ### Remove the secret
 
 Remove a blocked secret to allow the commit to be pushed to GitLab. The method of removing the
-secret depends on how recently it was committed. The instructions below use the Git CLI client,
-but you can achieve the same result by using another Git client.
+secret depends on how recently it was committed.
 
 If the blocked secret was added with the most recent commit on your branch:
 
@@ -150,7 +151,7 @@ To skip secret push protection for all commits in a push, either:
 
 To skip secret push protection when using the Git CLI client:
 
-- Use the [push option](../../../../gitlab-basics/add-file.md#push-options-for-secret-push-protection).
+- Use the [push option](../../../project/push_options.md#push-options-for-secret-push-protection).
 
   For example, you have several commits that are blocked from being pushed because one of them
   contains a secret. To skip secret push protection, you append the push option to the Git command.

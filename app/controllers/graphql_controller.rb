@@ -237,6 +237,7 @@ class GraphqlController < ApplicationController
   def execute_query
     variables = build_variables(permitted_params[:variables])
     operation_name = permitted_params[:operationName]
+
     GitlabSchema.execute(query, variables: variables, context: context, operation_name: operation_name)
   end
 

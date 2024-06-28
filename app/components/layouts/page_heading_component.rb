@@ -3,10 +3,8 @@
 module Layouts
   class PageHeadingComponent < ViewComponent::Base
     # @param [String] heading
-    # @param [Hash] options
-    def initialize(heading, options: {})
+    def initialize(heading)
       @heading = heading
-      @options = options
     end
 
     renders_one :heading

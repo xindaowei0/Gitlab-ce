@@ -27,8 +27,7 @@ module Projects
           mlflow_tracking_url: mlflow_tracking_url(project),
           model_id: model.id,
           model_name: model.name,
-          max_allowed_file_size: max_allowed_file_size(project),
-          latest_version: model.latest_version&.version
+          max_allowed_file_size: max_allowed_file_size(project)
         }
 
         to_json(data)

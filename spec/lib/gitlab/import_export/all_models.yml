@@ -2,7 +2,6 @@
 issues:
 - subscriptions
 - award_emoji
-- own_award_emoji
 - author
 - assignees
 - updated_by
@@ -166,7 +165,6 @@ snippets:
 - snippet_repository
 - statistics
 - repository_storage_moves
-- organization
 releases:
 - author
 - project
@@ -1013,7 +1011,6 @@ design_versions: *version
 epic:
 - subscriptions
 - award_emoji
-- own_award_emoji
 - description_versions
 - author
 - assignee
