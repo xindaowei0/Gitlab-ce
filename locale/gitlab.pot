@@ -2280,9 +2280,6 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
-msgid "API token (if needed)"
-msgstr ""
-
 msgid "API?"
 msgstr ""
 
@@ -3471,13 +3468,13 @@ msgstr ""
 msgid "Admin notes"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|AI-Powered Features"
+msgid "AdminAIPoweredFeatures|AI-powered features"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|AI-Powered Features that can be enabled, disabled or linked to a cloud-based or self-hosted model."
+msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled or linked to a cloud-based or self-hosted model."
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|AI-Powered Features"
+msgid "AdminAiPoweredFeatures|AI-powered features"
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|Choose the AI model for %{feature_name} feature"
@@ -3714,10 +3711,22 @@ msgstr ""
 msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
+msgid "AdminSelfHostedModels|API token (if needed)"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Add self-hosted language models to use as backups for GitLab Duo features."
+msgstr ""
+
+msgid "AdminSelfHostedModels|An API key is set"
+msgstr ""
+
 msgid "AdminSelfHostedModels|An error occurred while loading self-hosted models. Please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|By enabling Self-Hosted Models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
+msgid "AdminSelfHostedModels|By enabling self-hosted models, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
+msgstr ""
+
+msgid "AdminSelfHostedModels|Create model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Define your set of self-hosted models"
@@ -3726,7 +3735,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|Delete model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Enable Self-hosted models"
+msgid "AdminSelfHostedModels|Edit self-hosted model"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Enable self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Endpoint"
@@ -3738,13 +3750,13 @@ msgstr ""
 msgid "AdminSelfHostedModels|Model has API key"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Name the deployment (must be unique)"
+msgstr ""
+
 msgid "AdminSelfHostedModels|New model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|New self-hosted model"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Self-Hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted AI models can be used to power GitLab AI features."
@@ -3754,9 +3766,6 @@ msgid "AdminSelfHostedModels|Self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
-msgstr ""
-
-msgid "AdminSelfHostedModels|They point to the self-hosted AI models that can be used for backing up GitLab AI features."
 msgstr ""
 
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
@@ -4644,7 +4653,7 @@ msgstr ""
 msgid "Administrators are not permitted to connect applications with these scopes: %{code_open}api%{code_close}, %{code_open}read_api%{code_close}, %{code_open}read_repository%{code_close}, %{code_open}write_repository%{code_close}, %{code_open}write_registry%{code_close}, %{code_open}read_registry%{code_close}, and %{code_open}sudo%{code_close}. To permit this, change the %{code_open}disable_admin_oauth_scopes%{code_close} setting using the API."
 msgstr ""
 
-msgid "Admin|AI-Powered Features"
+msgid "Admin|AI-powered features"
 msgstr ""
 
 msgid "Admin|Abuse Reports"
@@ -5443,9 +5452,6 @@ msgid "AmbiguousRef|Which reference would you like to view?"
 msgstr ""
 
 msgid "An %{link_start}alert%{link_end} with the same fingerprint is already open. To change the status of this alert, resolve the linked alert."
-msgstr ""
-
-msgid "An API key is set"
 msgstr ""
 
 msgid "An Administrator has set the maximum expiration date to %{maxDate}. %{helpLinkStart}Learn more%{helpLinkEnd}."
@@ -15395,9 +15401,6 @@ msgstr ""
 msgid "Create New Directory"
 msgstr ""
 
-msgid "Create Self-Hosted Model"
-msgstr ""
-
 msgid "Create a GitLab account first, and then connect it to your %{label} account."
 msgstr ""
 
@@ -19636,9 +19639,6 @@ msgstr ""
 msgid "Edit Deploy Key"
 msgstr ""
 
-msgid "Edit Edit Self-Hosted Model"
-msgstr ""
-
 msgid "Edit Geo Site"
 msgstr ""
 
@@ -19655,9 +19655,6 @@ msgid "Edit Pipeline Schedule"
 msgstr ""
 
 msgid "Edit Release"
-msgstr ""
-
-msgid "Edit Self-Hosted Model"
 msgstr ""
 
 msgid "Edit Slack integration"
@@ -34048,9 +34045,6 @@ msgstr ""
 msgid "Name must start with a letter, digit, emoji, or underscore."
 msgstr ""
 
-msgid "Name the deployment (must be unique)"
-msgstr ""
-
 msgid "Name to be used as the sender for emails from Service Desk."
 msgstr ""
 
@@ -34540,9 +34534,6 @@ msgid "New Protected Branch"
 msgstr ""
 
 msgid "New Security findings"
-msgstr ""
-
-msgid "New Self-Hosted Model"
 msgstr ""
 
 msgid "New Snippet"
@@ -49214,12 +49205,6 @@ msgid "Self-Hosted Model was deleted"
 msgstr ""
 
 msgid "Self-Hosted Model was updated"
-msgstr ""
-
-msgid "Self-Hosted Models"
-msgstr ""
-
-msgid "Self-Hosted models"
 msgstr ""
 
 msgid "Self-hosted models dropdown"
