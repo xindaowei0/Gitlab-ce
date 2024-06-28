@@ -32969,9 +32969,6 @@ msgstr ""
 msgid "Merges this merge request immediately."
 msgstr ""
 
-msgid "Merging immediately isn't recommended as it may negatively impact the existing merge train. Read the %{docsLinkStart}documentation%{docsLinkEnd} for more information."
-msgstr ""
-
 msgid "Mermaid diagram"
 msgstr ""
 
@@ -48359,7 +48356,13 @@ msgstr ""
 msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
+msgid "SecurityOrchestration|With the default security job template"
+msgstr ""
+
 msgid "SecurityOrchestration|With the following customized CI variables:"
+msgstr ""
+
+msgid "SecurityOrchestration|With the latest security job template"
 msgstr ""
 
 msgid "SecurityOrchestration|YAML"
@@ -59671,6 +59674,9 @@ msgstr ""
 msgid "When merge requests and commits in the default branch close, any issues they reference also close."
 msgstr ""
 
+msgid "When merging immediately, your changes won't be validated by the merge train, and any running merge train will be restarted. Read the %{docsLinkStart}documentation%{docsLinkEnd} for more information."
+msgstr ""
+
 msgid "When the pipeline for this merge request succeeds, it will %{linkStart}automatically merge%{linkEnd}."
 msgstr ""
 
@@ -63464,9 +63470,6 @@ msgstr ""
 msgid "mrWidget|Merging immediately is not recommended. The merged changes could cause pipeline failures on the target branch, and the changes will not be validated against the commits being added by the merge requests currently in the merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
 msgstr ""
 
-msgid "mrWidget|Merging immediately isn't recommended as it may negatively impact the existing merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
-msgstr ""
-
 msgid "mrWidget|Migrate to GitLab CI/CD from Jenkins"
 msgstr ""
 
@@ -63543,6 +63546,9 @@ msgid "mrWidget|To change this default message, edit the template for squash com
 msgstr ""
 
 msgid "mrWidget|View merge train details."
+msgstr ""
+
+msgid "mrWidget|When merging immediately, your changes won't be validated by the merge train, and any running merge train will be restarted. Read the %{linkStart}documentation%{linkEnd} for more information."
 msgstr ""
 
 msgid "mrWidget|Your merge request is almost ready!"
