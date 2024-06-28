@@ -172,6 +172,7 @@ export default {
       this.$emit('searching', false);
     },
     focusInputText() {
+      this.$emit('update', this.workItemsToAdd);
       this.$nextTick(() => {
         if (this.areWorkItemsToAddValid) {
           this.$refs.tokenSelector.focusTextInput();

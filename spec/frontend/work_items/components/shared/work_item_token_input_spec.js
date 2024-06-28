@@ -107,6 +107,9 @@ describe('WorkItemTokenInput', () => {
         parentConfidential,
         areWorkItemsToAddValid,
       },
+      stubs: {
+        GlTokenSelector,
+      },
     });
 
     await waitForPromises();
@@ -138,6 +141,14 @@ describe('WorkItemTokenInput', () => {
     });
 
     expect(findTokenSelector().props('containerClass')).toBe('!gl-shadow-inner-1-red-500');
+  });
+
+  it('emits "update" event on component on token add/remove event in token-selector', async () => {
+    createComponent();
+    findTokenSelector().vm.$emit('token-add');
+    await nextTick();
+
+    expect(wrapper.emitted('update')).toHaveLength(1);
   });
 
   describe('when input data is provided', () => {
