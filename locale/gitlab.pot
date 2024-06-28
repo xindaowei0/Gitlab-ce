@@ -32244,9 +32244,6 @@ msgstr ""
 msgid "MemberRole|No description"
 msgstr ""
 
-msgid "MemberRole|Overridden"
-msgstr ""
-
 msgid "MemberRole|Permission"
 msgstr ""
 
@@ -32275,9 +32272,6 @@ msgid "MemberRole|Select at least one permission."
 msgstr ""
 
 msgid "MemberRole|Standard roles"
-msgstr ""
-
-msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
 msgstr ""
 
 msgid "MemberRole|To delete custom role, remove role from all group members."
@@ -57635,12 +57629,6 @@ msgstr ""
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
-msgid "UserMapping|Notification email sent."
-msgstr ""
-
-msgid "UserMapping|Notify again"
-msgstr ""
-
 msgid "UserMapping|Original user: %{source_name} (%{source_username})"
 msgstr ""
 
@@ -61078,9 +61066,6 @@ msgid "You cannot add any more issues. This epic already has maximum number of c
 msgstr ""
 
 msgid "You cannot approve your own deployment. This configuration can be adjusted in the protected environment settings."
-msgstr ""
-
-msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
 msgstr ""
 
 msgid "You cannot combine replace_ids with add_ids or remove_ids"
