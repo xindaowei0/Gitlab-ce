@@ -4377,9 +4377,9 @@ export const mockFrequentlyUsedProjects = [
 export const createWorkItemQueryResponse = {
   data: {
     workspace: {
-      id: 'full-path-epic-id',
+      id: 'new-workspace-workitem-id',
       workItem: {
-        id: 'gid://gitlab/WorkItem/new-epic',
+        id: 'gid://gitlab/WorkItem/new',
         iid: NEW_WORK_ITEM_IID,
         archived: false,
         title: '',
@@ -4393,7 +4393,7 @@ export const createWorkItemQueryResponse = {
         reference: 'gitlab-org#56',
         createNoteEmail: null,
         namespace: {
-          id: 'full-path-epic-id',
+          id: 'gid://gitlab/Group/24',
           fullPath: 'full-path',
           name: 'Gitlab Org',
           __typename: 'Namespace',

@@ -7057,15 +7057,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '.with_public_package_registry' do
-    let_it_be(:project) { create(:project, package_registry_access_level: ::ProjectFeature::PUBLIC) }
-    let_it_be(:other_project) { create(:project, package_registry_access_level: ::ProjectFeature::ENABLED) }
-
-    subject { described_class.with_public_package_registry }
-
-    it { is_expected.to contain_exactly(project) }
-  end
-
   describe '.not_a_fork' do
     let_it_be(:project) { create(:project, :public) }
 
@@ -9504,11 +9495,5 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:project) { create(:project) }
 
     it { expect(project.supports_saved_replies?).to eq(false) }
-  end
-
-  describe '#merge_trains_enabled?' do
-    let_it_be(:project) { create(:project) }
-
-    it { expect(project.merge_trains_enabled?).to eq(false) }
   end
 end

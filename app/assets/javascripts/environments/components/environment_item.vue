@@ -824,7 +824,7 @@ export default {
           no-caret
           icon="ellipsis_v"
           category="secondary"
-          placement="bottom-end"
+          placement="right"
           :toggle-text="__('More actions')"
         >
           <rollback-component
