@@ -25,7 +25,10 @@ resource :dashboard, controller: 'dashboard', only: [] do
 
     resources :projects, only: [:index] do
       collection do
-        get :starred
+        get :starred ## TODO: Migrate this over to to: 'projects#index' as part of `:your_work_projects_vue` FF rollout
+        get :contributed, to: 'projects#index'
+        get :personal, to: 'projects#index'
+        get :member, to: 'projects#index'
       end
     end
   end

@@ -2982,6 +2982,9 @@ msgstr ""
 msgid "Active project access tokens"
 msgstr ""
 
+msgid "Active tab: %{tab}"
+msgstr ""
+
 msgid "Activity"
 msgstr ""
 
@@ -7785,16 +7788,16 @@ msgstr ""
 msgid "AutoDevOps|Auto DevOps documentation"
 msgstr ""
 
+msgid "AutoDevOps|Automatically build, test, and deploy your application based on a predefined CI/CD configuration."
+msgstr ""
+
 msgid "AutoDevOps|Dismiss Auto DevOps box"
 msgstr ""
 
 msgid "AutoDevOps|Enable in settings"
 msgstr ""
 
-msgid "AutoDevOps|It will automatically build, test, and deploy your application based on a predefined CI/CD configuration."
-msgstr ""
-
-msgid "AutoDevOps|Learn more in the %{link_to_documentation}"
+msgid "AutoDevOps|Learn more in the %{link_to_documentation}."
 msgstr ""
 
 msgid "AutoDevOps|The Auto DevOps pipeline has been enabled and will be used if no alternative CI configuration file is found."
@@ -14679,6 +14682,9 @@ msgid "Continuous Integration and Deployment"
 msgstr ""
 
 msgid "Contribute to GitLab"
+msgstr ""
+
+msgid "Contributed"
 msgstr ""
 
 msgid "Contribution"
@@ -38261,6 +38267,9 @@ msgstr ""
 msgid "Permissions and project features"
 msgstr ""
 
+msgid "Personal"
+msgstr ""
+
 msgid "Personal Access Token"
 msgstr ""
 
@@ -42222,9 +42231,6 @@ msgid "Projects help you organize your work. They contain your file repository, 
 msgstr ""
 
 msgid "Projects in this group can use Git LFS"
-msgstr ""
-
-msgid "Projects list"
 msgstr ""
 
 msgid "Projects shared with %{group_name}"
@@ -48359,7 +48365,13 @@ msgstr ""
 msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
+msgid "SecurityOrchestration|With the default security job template"
+msgstr ""
+
 msgid "SecurityOrchestration|With the following customized CI variables:"
+msgstr ""
+
+msgid "SecurityOrchestration|With the latest security job template"
 msgstr ""
 
 msgid "SecurityOrchestration|YAML"
@@ -51234,6 +51246,9 @@ msgid "Star count"
 msgstr ""
 
 msgid "Star labels to start sorting by priority."
+msgstr ""
+
+msgid "Starred"
 msgstr ""
 
 msgid "Starred Projects"
@@ -55835,6 +55850,9 @@ msgid "Tracing|Traces"
 msgstr ""
 
 msgid "Tracing|Tracing"
+msgstr ""
+
+msgid "Tracing|View Logs"
 msgstr ""
 
 msgid "Tracing|You must select a Service and Operation first."
