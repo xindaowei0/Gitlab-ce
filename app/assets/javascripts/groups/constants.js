@@ -49,13 +49,15 @@ export const SORTING_ITEM_STARS = {
   desc: 'stars_desc',
 };
 
-export const EXPLORE_FILTERED_SEARCH_TERM_KEY = 'filter';
-export const EXPLORE_FILTERED_SEARCH_NAMESPACE = 'explore';
-export const EXPLORE_SORTING_ITEMS = [
+export const GROUPS_LIST_FILTERED_SEARCH_TERM_KEY = 'filter';
+export const GROUPS_LIST_SORTING_ITEMS = [
   SORTING_ITEM_NAME,
   SORTING_ITEM_CREATED,
   SORTING_ITEM_UPDATED,
 ];
+
+export const EXPLORE_FILTERED_SEARCH_NAMESPACE = 'explore';
+export const DASHBOARD_FILTERED_SEARCH_NAMESPACE = 'dashboard';
 
 export const OVERVIEW_TABS_FILTERED_SEARCH_TERM_KEY = 'filter';
 export const OVERVIEW_TABS_FILTERED_SEARCH_NAMESPACE = 'overview';
