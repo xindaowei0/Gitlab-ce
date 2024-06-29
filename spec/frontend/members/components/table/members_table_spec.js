@@ -12,7 +12,7 @@ import MemberActivity from '~/members/components/table/member_activity.vue';
 import MembersTable from '~/members/components/table/members_table.vue';
 import MembersPagination from '~/members/components/table/members_pagination.vue';
 import MaxRole from '~/members/components/table/max_role.vue';
-import RoleDetailsDrawer from '~/members/components/table/drawer/role_details_drawer.vue';
+import RoleDetails from 'ee_else_ce/members/components/table/drawer/role_details.vue';
 import {
   MEMBERS_TAB_TYPES,
   MEMBER_STATE_CREATED,
@@ -71,6 +71,7 @@ describe('MembersTable', () => {
         namespace: MEMBERS_TAB_TYPES.invite,
         namespaceReachedLimit: false,
         namespaceUserLimit: 1,
+        group: {},
         glFeatures: { showRoleDetailsInDrawer },
       },
       stubs: {
@@ -84,7 +85,7 @@ describe('MembersTable', () => {
   };
 
   const findTable = () => wrapper.findComponent(GlTable);
-  const findRoleDetailsDrawer = () => wrapper.findComponent(RoleDetailsDrawer);
+  const findRoleDetails = () => wrapper.findComponent(RoleDetails);
   const findRoleButton = () => wrapper.findComponent(GlButton);
   const findTableCellByMemberId = (tableCellLabel, memberId) =>
     wrapper
@@ -132,20 +133,6 @@ describe('MembersTable', () => {
         createMaxRoleComponent();
 
         expect(findRoleButton().text()).toBe('Owner');
-      });
-
-      describe('disabled state', () => {
-        it.each`
-          phrase        | busy
-          ${'disables'} | ${true}
-          ${'enables'}  | ${false}
-        `('$phrase the button when the drawer busy state is $busy', async ({ busy }) => {
-          createMaxRoleComponent();
-          findRoleDetailsDrawer().vm.$emit('busy', busy);
-          await nextTick();
-
-          expect(findRoleButton().props('disabled')).toBe(busy);
-        });
       });
     });
 
@@ -296,13 +283,13 @@ describe('MembersTable', () => {
     it('creates role details drawer with no member selected', () => {
       createComponent();
 
-      expect(findRoleDetailsDrawer().props('member')).toBe(null);
+      expect(findRoleDetails().props('member')).toBe(null);
     });
 
     it('does not show drawer if showRoleDetailsInDrawer feature flag is off', () => {
       createComponent(null, { showRoleDetailsInDrawer: false });
 
-      expect(findRoleDetailsDrawer().exists()).toBe(false);
+      expect(findRoleDetails().exists()).toBe(false);
     });
 
     describe('with member selected', () => {
@@ -312,22 +299,25 @@ describe('MembersTable', () => {
       });
 
       it('passes member to drawer', () => {
-        expect(findRoleDetailsDrawer().props('member')).toBe(memberMock);
+        expect(findRoleDetails().props('member')).toBe(memberMock);
       });
 
       it('clears member when drawer is closed', async () => {
-        findRoleDetailsDrawer().vm.$emit('close');
+        findRoleDetails().vm.$emit('close');
         await nextTick();
 
-        expect(findRoleDetailsDrawer().props('member')).toBe(null);
+        expect(findRoleDetails().props('member')).toBe(null);
       });
 
-      it('disables role button when drawer is busy', async () => {
-        findRoleDetailsDrawer().vm.$emit('busy', true);
-        await nextTick();
+      it.each([true, false])(
+        'enables/disables role button when drawer busy state is %s',
+        async (busy) => {
+          findRoleDetails().vm.$emit('update:busy', busy);
+          await nextTick();
 
-        expect(findRoleButton().props('disabled')).toBe(true);
-      });
+          expect(findRoleButton().props('disabled')).toBe(busy);
+        },
+      );
     });
   });
 

@@ -91,11 +91,7 @@ export default {
 </script>
 
 <template>
-  <gl-badge
-    :variant="badgeProperties.variant"
-    :aria-label="badgeProperties.text"
-    class="gl-shrink-0"
-  >
+  <gl-badge :variant="badgeProperties.variant" :aria-label="badgeProperties.text">
     <gl-icon :name="badgeProperties.icon" />
     {{ badgeProperties.text }}
   </gl-badge>

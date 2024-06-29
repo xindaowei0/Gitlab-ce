@@ -30,10 +30,7 @@ module Organizations
     end
 
     def organization_groups_and_projects_app_data(organization)
-      {
-        user_preference_sort: current_user&.user_preference&.organization_groups_projects_sort,
-        user_preference_display: current_user&.user_preference&.organization_groups_projects_display
-      }.merge(shared_groups_and_projects_app_data(organization)).to_json
+      shared_groups_and_projects_app_data(organization).to_json
     end
 
     def organization_index_app_data
@@ -93,7 +90,6 @@ module Organizations
         projects_empty_state_svg_path: image_path('illustrations/empty-state/empty-projects-md.svg'),
         groups_empty_state_svg_path: image_path('illustrations/empty-state/empty-groups-md.svg'),
         new_group_path: new_groups_organization_path(organization),
-        groups_path: groups_organization_path(organization),
         new_project_path: new_project_path,
         can_create_group: can?(current_user, :create_group, organization),
         can_create_project: current_user&.can_create_project?,

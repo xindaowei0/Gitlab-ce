@@ -13,6 +13,7 @@ import {
   canUpdate,
 } from 'ee_else_ce/members/utils';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import RoleDetails from 'ee_else_ce/members/components/table/drawer/role_details.vue';
 import {
   FIELD_KEY_ACTIONS,
   FIELDS,
@@ -33,7 +34,6 @@ import MemberSource from './member_source.vue';
 import MemberActivity from './member_activity.vue';
 import MaxRole from './max_role.vue';
 import MembersPagination from './members_pagination.vue';
-import RoleDetailsDrawer from './drawer/role_details_drawer.vue';
 
 export default {
   components: {
@@ -51,7 +51,7 @@ export default {
     ExpirationDatepicker,
     MemberActivity,
     MembersPagination,
-    RoleDetailsDrawer,
+    RoleDetails,
     DisableTwoFactorModal: () =>
       import('ee_component/members/components/modals/disable_two_factor_modal.vue'),
     LdapOverrideConfirmationModal: () =>
@@ -337,11 +337,11 @@ export default {
     <remove-member-modal />
     <ldap-override-confirmation-modal />
 
-    <role-details-drawer
+    <role-details
       v-if="glFeatures.showRoleDetailsInDrawer"
       :member="selectedMember"
+      :busy.sync="isRoleDrawerBusy"
       :member-path="memberPath"
-      @busy="isRoleDrawerBusy = $event"
       @close="selectedMember = null"
     />
   </div>

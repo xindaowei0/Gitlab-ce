@@ -157,7 +157,7 @@ export default {
           text-sr-only
           icon="ellipsis_v"
           category="tertiary"
-          placement="bottom-end"
+          placement="right"
           class="note-action-button more-actions-toggle"
           no-caret
         >

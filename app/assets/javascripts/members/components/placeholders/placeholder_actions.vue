@@ -7,10 +7,6 @@ import { createAlert } from '~/alert';
 
 import searchUsersQuery from '~/graphql_shared/queries/users_search_all_paginated.query.graphql';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
-import {
-  PLACEHOLDER_STATUS_AWAITING_APPROVAL,
-  PLACEHOLDER_STATUS_REASSIGNING,
-} from '~/import_entities/import_groups/constants';
 
 const USERS_PER_PAGE = 20;
 
@@ -40,7 +36,6 @@ export default {
     return {
       isLoadingInitial: true,
       isLoadingMore: false,
-      isValidated: false,
       search: '',
       selectedUser: null,
     };
@@ -79,10 +74,6 @@ export default {
       return this.$apollo.queries.users.loading && !this.isLoadingMore;
     },
 
-    userSelectInvalid() {
-      return this.isValidated && !this.selectedUser;
-    },
-
     userItems() {
       return this.users?.nodes?.map((user) => createUserObject(user));
     },
@@ -110,20 +101,9 @@ export default {
     confirmText() {
       return this.dontReassignSelected ? __('Confirm') : s__('UserMapping|Reassign');
     },
-
-    statusIsAwaitingApproval() {
-      return this.placeholder.status === PLACEHOLDER_STATUS_AWAITING_APPROVAL;
-    },
-    statusIsReassigning() {
-      return this.placeholder.status === PLACEHOLDER_STATUS_REASSIGNING;
-    },
   },
 
   created() {
-    if (this.statusIsAwaitingApproval || this.statusIsReassigning) {
-      this.selectedUser = this.placeholder.reassignToUser;
-    }
-
     this.debouncedSetSearch = debounce(this.setSearch, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
 
@@ -174,87 +154,56 @@ export default {
         this.selectedUser = this.userItems.find((user) => user.value === value);
       }
     },
-
-    onNotify() {
-      this.$toast.show(s__('UserMapping|Notification email sent.'));
-    },
-    onCancel() {
-      this.$emit('cancel');
-    },
-    onConfirm() {
-      this.isValidated = true;
-      if (!this.userSelectInvalid) {
-        this.$emit('confirm', this.selectedUserValue);
-      }
-    },
   },
 };
 </script>
 
 <template>
-  <div class="gl-flex gl-items-start gl-gap-3">
-    <div>
-      <gl-collapsible-listbox
-        ref="userSelect"
-        block
-        is-check-centered
-        toggle-class="gl-w-28"
-        :class="{ 'is-invalid': userSelectInvalid }"
-        :header-text="s__('UserMapping|Re-assign to')"
-        :toggle-text="toggleText"
-        :disabled="statusIsAwaitingApproval || statusIsReassigning"
-        :loading="isLoadingInitial"
-        :items="userItems"
-        :selected="selectedUserValue"
-        searchable
-        :searching="isLoading"
-        infinite-scroll
-        :infinite-scroll-loading="isLoadingMore"
-        @search="debouncedSetSearch"
-        @select="onSelect"
-        @bottom-reached="loadMoreUsers"
-      >
-        <template #list-item="{ item }">
-          <gl-avatar-labeled
-            shape="circle"
-            :size="32"
-            :src="item.avatarUrl"
-            :label="item.text"
-            :sub-label="item.username"
-          />
-        </template>
+  <div class="gl-flex gl-gap-3">
+    <gl-collapsible-listbox
+      ref="userSelect"
+      block
+      is-check-centered
+      toggle-class="gl-w-28"
+      :header-text="s__('UserMapping|Re-assign to')"
+      :toggle-text="toggleText"
+      :loading="isLoadingInitial"
+      :items="userItems"
+      :selected="selectedUserValue"
+      searchable
+      :searching="isLoading"
+      infinite-scroll
+      :infinite-scroll-loading="isLoadingMore"
+      @search="debouncedSetSearch"
+      @select="onSelect"
+      @bottom-reached="loadMoreUsers"
+    >
+      <template #list-item="{ item }">
+        <gl-avatar-labeled
+          shape="circle"
+          :size="32"
+          :src="item.avatarUrl"
+          :label="item.text"
+          :sub-label="item.username"
+        />
+      </template>
 
-        <template #footer>
-          <div
-            class="gl-border-t-solid gl-border-t-1 gl-border-t-gray-200 gl-flex gl-flex-col !gl-p-2 !gl-pt-0"
+      <template #footer>
+        <div
+          class="gl-border-t-solid gl-border-t-1 gl-border-t-gray-200 gl-flex gl-flex-col !gl-p-2 !gl-pt-0"
+        >
+          <gl-button
+            category="tertiary"
+            class="!gl-justify-start gl-mt-2"
+            data-testid="dont-reassign-button"
+            @click="onSelect('')"
           >
-            <gl-button
-              category="tertiary"
-              class="!gl-justify-start gl-mt-2"
-              data-testid="dont-reassign-button"
-              @click="onSelect('')"
-            >
-              {{ s__("UserMapping|Don't reassign") }}
-            </gl-button>
-          </div>
-        </template>
-      </gl-collapsible-listbox>
+            {{ s__("UserMapping|Don't reassign") }}
+          </gl-button>
+        </div>
+      </template>
+    </gl-collapsible-listbox>
 
-      <span v-if="userSelectInvalid" class="invalid-feedback">
-        {{ __('This field is required.') }}
-      </span>
-    </div>
-
-    <template v-if="statusIsAwaitingApproval || statusIsReassigning">
-      <gl-button :disabled="statusIsReassigning" data-testid="notify-button" @click="onNotify">{{
-        s__('UserMapping|Notify again')
-      }}</gl-button>
-      <gl-button :disabled="statusIsReassigning" data-testid="cancel-button" @click="onCancel">{{
-        __('Cancel')
-      }}</gl-button>
-    </template>
-    <gl-button v-else variant="confirm" data-testid="confirm-button" @click="onConfirm">{{
-      confirmText
-    }}</gl-button>
+    <gl-button variant="confirm" data-testid="confirm-button">{{ confirmText }}</gl-button>
   </div>
 </template>
