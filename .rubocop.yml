@@ -1114,6 +1114,7 @@ Search/NamespacedClass:
     - 'ee/db/**/*.rb'
     - 'ee/bin/**/*'
     - 'ee/elastic/**/*.rb' # Advanced Search migrations issue: <>
+    - 'ee/lib/gitlab/search/**/*.rb'
     - 'scripts/**/*'
     - 'spec/migrations/**/*.rb'
     - 'app/experiments/**/*_experiment.rb'
