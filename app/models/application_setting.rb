@@ -531,9 +531,7 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
   end
 
   with_options(numericality: { only_integer: true, greater_than: 0 }) do
-    validates :ai_action_api_rate_limit,
-      :bulk_import_concurrent_pipeline_batch_limit,
-      :code_suggestions_api_rate_limit,
+    validates :bulk_import_concurrent_pipeline_batch_limit,
       :concurrent_github_import_jobs_limit,
       :concurrent_bitbucket_import_jobs_limit,
       :concurrent_bitbucket_server_import_jobs_limit,
@@ -589,7 +587,6 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
       :gitlab_shell_operation_limit,
       :group_api_limit,
       :group_projects_api_limit,
-      :group_shared_groups_api_limit,
       :groups_api_limit,
       :inactive_projects_min_size_mb,
       :issues_create_limit,
@@ -628,7 +625,6 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
     downstream_pipeline_trigger_limit_per_project_user_sha: [:integer, { default: 0 }],
     group_api_limit: [:integer, { default: 400 }],
     group_projects_api_limit: [:integer, { default: 600 }],
-    group_shared_groups_api_limit: [:integer, { default: 60 }],
     groups_api_limit: [:integer, { default: 200 }],
     members_delete_limit: [:integer, { default: 60 }],
     project_api_limit: [:integer, { default: 400 }],

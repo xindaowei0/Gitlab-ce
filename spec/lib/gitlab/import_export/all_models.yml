@@ -2,7 +2,6 @@
 issues:
 - subscriptions
 - award_emoji
-- own_award_emoji
 - author
 - assignees
 - updated_by
@@ -23,7 +22,6 @@ issues:
 - own_label_links
 - labels
 - own_labels
-- own_description_versions
 - sync_object
 - last_edited_by
 - todos
@@ -1014,7 +1012,6 @@ design_versions: *version
 epic:
 - subscriptions
 - award_emoji
-- own_award_emoji
 - description_versions
 - author
 - assignee
@@ -1026,7 +1023,6 @@ epic:
 - own_label_links
 - labels
 - own_labels
-- own_description_versions
 - sync_object
 - todos
 - metrics

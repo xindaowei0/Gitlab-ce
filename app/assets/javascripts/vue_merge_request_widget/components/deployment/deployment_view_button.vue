@@ -62,7 +62,7 @@ export default {
       <gl-collapsible-listbox
         :items="filteredChanges"
         size="small"
-        placement="bottom-end"
+        placement="right"
         searchable
         @search="search"
       >

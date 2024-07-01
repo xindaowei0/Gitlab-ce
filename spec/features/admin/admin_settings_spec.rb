@@ -462,7 +462,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes CI/CD settings' do
         visit ci_cd_admin_application_settings_path
 
-        within_testid('ci-cd-settings') do
+        page.within('.as-ci-cd') do
           check 'Default to Auto DevOps pipeline for all projects'
           fill_in 'application_setting_auto_devops_domain', with: 'domain.com'
           uncheck 'Keep the latest artifacts for all jobs in the latest successful pipelines'
@@ -484,7 +484,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes CI/CD limits', :aggregate_failures do
         visit ci_cd_admin_application_settings_path
 
-        within_testid('ci-cd-settings') do
+        page.within('.as-ci-cd') do
           fill_in 'plan_limits_ci_instance_level_variables', with: 5
           fill_in 'plan_limits_dotenv_size', with: 6
           fill_in 'plan_limits_dotenv_variables', with: 7
@@ -534,7 +534,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
           expect(current_settings.valid_runner_registrars).to eq(ApplicationSetting::VALID_RUNNER_REGISTRAR_TYPES)
 
-          within_testid('runner-settings') do
+          page.within('.as-runner') do
             find_all('input[type="checkbox"]').each(&:click)
 
             click_button 'Save changes'
@@ -566,7 +566,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
             it 'changes the setting' do
               visit ci_cd_admin_application_settings_path
 
-              within_testid('registry-settings') do
+              page.within('.as-registry') do
                 fill_in "application_setting_#{setting}", with: 400
                 click_button 'Save changes'
               end
@@ -583,7 +583,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
             visit ci_cd_admin_application_settings_path
 
-            within_testid('registry-settings') do
+            page.within('.as-registry') do
               find('#application_setting_container_registry_expiration_policies_caching').click
               click_button 'Save changes'
             end
@@ -599,7 +599,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'change Repository storage settings' do
         visit repository_admin_application_settings_path
 
-        within_testid('repository-storage-settings') do
+        page.within('.as-repository-storage') do
           fill_in 'application_setting_repository_storages_weighted_default', with: 50
           click_button 'Save changes'
         end
@@ -612,7 +612,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
         visit repository_admin_application_settings_path
 
-        within_testid('repository-storage-settings') do
+        page.within('.as-repository-storage') do
           fill_in 'application_setting_repository_storages_weighted_default', with: 50
           click_button 'Save changes'
         end
@@ -627,7 +627,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
           visit repository_admin_application_settings_path
 
-          within_testid('repository-static-objects-settings') do
+          page.within('.as-repository-static-objects') do
             fill_in 'application_setting_static_objects_external_storage_url', with: 'http://example.com'
             fill_in 'application_setting_static_objects_external_storage_auth_token', with: 'Token'
             click_button 'Save changes'
@@ -643,7 +643,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'change Spam settings' do
         visit reporting_admin_application_settings_path
 
-        within_testid('spam-settings') do
+        page.within('.as-spam') do
           fill_in 'reCAPTCHA site key', with: 'key'
           fill_in 'reCAPTCHA private key', with: 'key'
           find('#application_setting_recaptcha_enabled').set(true)
@@ -670,7 +670,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       end
 
       it 'change Prometheus settings' do
-        within_testid('prometheus-settings') do
+        page.within('.as-prometheus') do
           check 'Enable GitLab Prometheus metrics endpoint'
           click_button 'Save changes'
         end
@@ -682,7 +682,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'change Performance bar settings' do
         group = create(:group)
 
-        within_testid('performance-bar-settings-content') do
+        page.within('.as-performance-bar') do
           check 'Allow non-administrators access to the performance bar'
           fill_in 'Allow access to members of the following group', with: group.path
           click_on 'Save changes'
@@ -692,7 +692,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         expect(find_field('Allow non-administrators access to the performance bar')).to be_checked
         expect(find_field('Allow access to members of the following group').value).to eq group.path
 
-        within_testid('performance-bar-settings-content') do
+        page.within('.as-performance-bar') do
           uncheck 'Allow non-administrators access to the performance bar'
           click_on 'Save changes'
         end
@@ -751,7 +751,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes Outbound requests settings' do
         visit network_admin_application_settings_path
 
-        within_testid('outbound-requests-content') do
+        page.within('.as-outbound') do
           check 'Allow requests to the local network from webhooks and integrations'
           # Enabled by default
           uncheck 'Allow requests to the local network from system hooks'
@@ -769,7 +769,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes User and IP rate limits settings' do
         visit network_admin_application_settings_path
 
-        within_testid('ip-limits-content') do
+        page.within('.as-ip-limits') do
           check 'Enable unauthenticated API request rate limit'
           fill_in 'Maximum unauthenticated API requests per rate limit period per IP', with: 100
           fill_in 'Unauthenticated API rate limit period in seconds', with: 200
@@ -816,7 +816,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes Issues rate limits settings' do
         visit network_admin_application_settings_path
 
-        within_testid('issue-limits-settings') do
+        page.within('.as-issue-limits') do
           fill_in 'Maximum number of requests per minute', with: 0
           click_button 'Save changes'
         end
@@ -828,7 +828,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes Pipelines rate limits settings' do
         visit network_admin_application_settings_path
 
-        within_testid('pipeline-limits-settings') do
+        page.within('.as-pipeline-limits') do
           fill_in 'Maximum number of requests per minute', with: 10
           click_button 'Save changes'
         end
@@ -840,7 +840,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes Users API rate limits settings' do
         visit network_admin_application_settings_path
 
-        within_testid('users-api-limits-settings') do
+        page.within('.as-users-api-limits') do
           fill_in 'Maximum requests per 10 minutes per user', with: 0
           fill_in 'Users to exclude from the rate limit', with: 'someone, someone_else'
           click_button 'Save changes'
@@ -868,7 +868,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
           visit network_admin_application_settings_path
 
           new_rate_limit = 1234
-          within_testid(network_settings_section) do
+          page.within(network_settings_section) do
             fill_in rate_limit_field, with: new_rate_limit
             click_button 'Save changes'
           end
@@ -879,7 +879,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       end
 
       describe 'groups API rate limits' do
-        let_it_be(:network_settings_section) { 'groups-api-limits-settings' }
+        let_it_be(:network_settings_section) { '.as-groups-api-limits' }
 
         context 'for unauthenticated GET /groups API requests' do
           let_it_be(:rate_limit_field) do
@@ -910,20 +910,10 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
           it_behaves_like 'API rate limit setting'
         end
-
-        context 'for GET /groups/:id/groups/shared API requests' do
-          let(:rate_limit_field) do
-            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /groups/:id/groups/shared', timeframe: 'minute')
-          end
-
-          let(:application_setting_key) { :group_shared_groups_api_limit }
-
-          it_behaves_like 'API rate limit setting'
-        end
       end
 
       describe 'projects API rate limits' do
-        let_it_be(:network_settings_section) { 'projects-api-limits-settings' }
+        let_it_be(:network_settings_section) { '.as-projects-api-limits' }
 
         context 'for unauthenticated GET /projects API requests' do
           let_it_be(:rate_limit_field) do
@@ -990,7 +980,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         it 'changes rate limit settings' do
           visit network_admin_application_settings_path
 
-          within_testid(selector) do
+          page.within(".#{selector}") do
             check 'Enable unauthenticated API request rate limit'
             fill_in 'Maximum unauthenticated API requests per rate limit period per IP', with: 12
             fill_in 'Unauthenticated API rate limit period in seconds', with: 34
@@ -1016,21 +1006,21 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       end
 
       context 'Package Registry API rate limits' do
-        let(:selector) { 'packages-limits-settings' }
+        let(:selector) { 'as-packages-limits' }
         let(:fragment) { :packages_api }
 
         include_examples 'regular throttle rate limit settings'
       end
 
       context 'Files API rate limits' do
-        let(:selector) { 'files-limits-settings' }
+        let(:selector) { 'as-files-limits' }
         let(:fragment) { :files_api }
 
         include_examples 'regular throttle rate limit settings'
       end
 
       context 'Deprecated API rate limits' do
-        let(:selector) { 'deprecated-api-rate-limits-settings' }
+        let(:selector) { 'as-deprecated-limits' }
         let(:fragment) { :deprecated_api }
 
         include_examples 'regular throttle rate limit settings'
@@ -1039,7 +1029,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       it 'changes search rate limits' do
         visit network_admin_application_settings_path
 
-        within_testid('search-limits-settings') do
+        page.within('.as-search-limits') do
           fill_in 'Maximum number of requests per minute for an authenticated user', with: 98
           fill_in 'Maximum number of requests per minute for an unauthenticated IP address', with: 76
           click_button 'Save changes'
@@ -1061,7 +1051,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
           it 'shows deactivation email additional text field' do
             expect(page).to have_field 'Additional text for deactivation email'
 
-            within_testid('email-content') do
+            page.within('.as-email') do
               fill_in 'Additional text for deactivation email', with: 'So long and thanks for all the fish!'
               click_button 'Save changes'
             end
@@ -1076,7 +1066,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         new_support_url = 'http://example.com/help'
         new_documentation_url = 'https://docs.gitlab.com'
 
-        within_testid('help-page-content') do
+        page.within('.as-help-page') do
           fill_in 'Additional text to show on the Help page', with: 'Example text'
           check 'Hide marketing-related entries from the Help page'
           fill_in 'Support page URL', with: new_support_url
@@ -1092,7 +1082,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       end
 
       it 'change Pages settings' do
-        within_testid('pages-content') do
+        page.within('.as-pages') do
           fill_in 'Maximum size of pages (MiB)', with: 15
           check 'Require users to prove ownership of custom domains'
           click_button 'Save changes'
@@ -1104,7 +1094,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       end
 
       it 'change Real-time features settings' do
-        within_testid('realtime-content') do
+        page.within('.as-realtime') do
           fill_in 'Polling interval multiplier', with: 5.0
           click_button 'Save changes'
         end
@@ -1114,7 +1104,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
       end
 
       it 'shows an error when validation fails' do
-        within_testid('realtime-content') do
+        page.within('.as-realtime') do
           fill_in 'Polling interval multiplier', with: -1.0
           click_button 'Save changes'
         end
@@ -1126,7 +1116,7 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
 
       it "change Pages Let's Encrypt settings" do
         visit preferences_admin_application_settings_path
-        within_testid('pages-content') do
+        page.within('.as-pages') do
           fill_in "Let's Encrypt email", with: 'my@test.example.com'
           check "I have read and agree to the Let's Encrypt Terms of Service"
           click_button 'Save changes'

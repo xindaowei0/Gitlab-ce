@@ -13,8 +13,7 @@ module Banzai
       #   :only_path          - Generate path-only links.
       class ReferenceFilter < HTML::Pipeline::Filter
         include RequestStoreReferenceCache
-        include Concerns::OutputSafety
-        prepend Concerns::PipelineTimingCheck
+        include OutputSafety
 
         REFERENCE_TYPE_DATA_ATTRIBUTE = 'data-reference-type='
 

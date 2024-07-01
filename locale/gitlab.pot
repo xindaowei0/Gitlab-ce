@@ -832,10 +832,16 @@ msgstr ""
 msgid "%{group_name} activity"
 msgstr ""
 
+msgid "%{group_name} group members"
+msgstr ""
+
 msgid "%{group_name} is approaching the limit of available seats"
 msgstr ""
 
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
+msgstr ""
+
+msgid "%{group} is a top level group and cannot be immediately deleted from here.  Please visit the %{linkStart}Group Settings%{linkEnd} to immediately delete this group."
 msgstr ""
 
 msgid "%{host} sign-in from new location"
@@ -2050,12 +2056,6 @@ msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt c
 msgstr ""
 
 msgid "AI Agent was successfully deleted"
-msgstr ""
-
-msgid "AI Gateway URL:"
-msgstr ""
-
-msgid "AI gateway URL"
 msgstr ""
 
 msgid "AI-generated summary"
@@ -6344,12 +6344,6 @@ msgstr ""
 msgid "Appearance was successfully updated."
 msgstr ""
 
-msgid "AppearanceSettings|Last edit"
-msgstr ""
-
-msgid "AppearanceSettings|Preview last save:"
-msgstr ""
-
 msgid "Append the comment with %{shrug}"
 msgstr ""
 
@@ -7782,16 +7776,16 @@ msgstr ""
 msgid "AutoDevOps|Auto DevOps documentation"
 msgstr ""
 
-msgid "AutoDevOps|Automatically build, test, and deploy your application based on a predefined CI/CD configuration."
-msgstr ""
-
 msgid "AutoDevOps|Dismiss Auto DevOps box"
 msgstr ""
 
 msgid "AutoDevOps|Enable in settings"
 msgstr ""
 
-msgid "AutoDevOps|Learn more in the %{link_to_documentation}."
+msgid "AutoDevOps|It will automatically build, test, and deploy your application based on a predefined CI/CD configuration."
+msgstr ""
+
+msgid "AutoDevOps|Learn more in the %{link_to_documentation}"
 msgstr ""
 
 msgid "AutoDevOps|The Auto DevOps pipeline has been enabled and will be used if no alternative CI configuration file is found."
@@ -14000,9 +13994,6 @@ msgstr ""
 msgid "Configure repository storage."
 msgstr ""
 
-msgid "Configure runner version management and registration settings."
-msgstr ""
-
 msgid "Configure settings for Advanced Search with Elasticsearch."
 msgstr ""
 
@@ -14289,19 +14280,10 @@ msgstr ""
 msgid "ContainerRegistry|Container Registry"
 msgstr ""
 
-msgid "ContainerRegistry|Container Scanning for Registry: Off"
-msgstr ""
-
-msgid "ContainerRegistry|Container Scanning for Registry: On"
-msgstr ""
-
 msgid "ContainerRegistry|Container protection rule deleted."
 msgstr ""
 
 msgid "ContainerRegistry|Container protection rule updated."
-msgstr ""
-
-msgid "ContainerRegistry|Continuous container scanning runs in the registry when any image or database is updated."
 msgstr ""
 
 msgid "ContainerRegistry|Copy build command"
@@ -16095,9 +16077,6 @@ msgid "Custom Git clone URL for HTTP(S)"
 msgstr ""
 
 msgid "Custom analyzers: language support"
-msgstr ""
-
-msgid "Custom attributes"
 msgstr ""
 
 msgid "Custom confirmation message: %{message}"
@@ -19786,9 +19765,6 @@ msgstr ""
 msgid "Edit wiki page"
 msgstr ""
 
-msgid "Edit your criteria and try again."
-msgstr ""
-
 msgid "Edit your most recent comment in a thread (from an empty textarea)"
 msgstr ""
 
@@ -19982,9 +19958,6 @@ msgid "Embed"
 msgstr ""
 
 msgid "Emoji"
-msgstr ""
-
-msgid "Emoji already assigned"
 msgstr ""
 
 msgid "Empty file"
@@ -24199,7 +24172,7 @@ msgstr ""
 msgid "GlobalSearch|Command palette"
 msgstr ""
 
-msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
+msgid "GlobalSearch|Commands %{link1Start}⌘%{link1End} %{link2Start}k%{link2End}"
 msgstr ""
 
 msgid "GlobalSearch|Explore"
@@ -25102,6 +25075,9 @@ msgid "Group import could not be scheduled"
 msgstr ""
 
 msgid "Group import requests"
+msgstr ""
+
+msgid "Group info:"
 msgstr ""
 
 msgid "Group information"
@@ -27243,9 +27219,6 @@ msgstr ""
 msgid "Import|GitHub import details"
 msgstr ""
 
-msgid "Import|Import source user has an invalid status for this operation"
-msgstr ""
-
 msgid "Import|Maximum decompressed file size for archives from imports (MiB)"
 msgstr ""
 
@@ -27273,9 +27246,6 @@ msgstr ""
 msgid "Import|No import details"
 msgstr ""
 
-msgid "Import|Only active regular, auditor, or administrator users can be assigned"
-msgstr ""
-
 msgid "Import|Partially completed"
 msgstr ""
 
@@ -27298,9 +27268,6 @@ msgid "Import|Timeout for decompressing archived files."
 msgstr ""
 
 msgid "Import|You can import a Subversion repository by using third-party tools. %{svn_link}."
-msgstr ""
-
-msgid "Import|You have insufficient permissions to update the import source user"
 msgstr ""
 
 msgid "Improve customer support with Service Desk"
@@ -31596,6 +31563,9 @@ msgstr ""
 msgid "Manage rules"
 msgstr ""
 
+msgid "Manage secret detection behavior for all projects in your GitLab instance"
+msgstr ""
+
 msgid "Manage two-factor authentication"
 msgstr ""
 
@@ -32247,9 +32217,6 @@ msgstr ""
 msgid "MemberRole|No description"
 msgstr ""
 
-msgid "MemberRole|Overridden"
-msgstr ""
-
 msgid "MemberRole|Permission"
 msgstr ""
 
@@ -32278,9 +32245,6 @@ msgid "MemberRole|Select at least one permission."
 msgstr ""
 
 msgid "MemberRole|Standard roles"
-msgstr ""
-
-msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
 msgstr ""
 
 msgid "MemberRole|To delete custom role, remove role from all group members."
@@ -33635,9 +33599,6 @@ msgstr ""
 msgid "MlModelRegistry|Enter a semantic version. Latest version is %{latestVersion}"
 msgstr ""
 
-msgid "MlModelRegistry|Enter a subfolder name to organize your artifacts."
-msgstr ""
-
 msgid "MlModelRegistry|Enter some description"
 msgstr ""
 
@@ -33762,9 +33723,6 @@ msgid "MlModelRegistry|Store and manage your machine learning models and version
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder (optional)"
-msgstr ""
-
-msgid "MlModelRegistry|Subfolder cannot contain spaces"
 msgstr ""
 
 msgid "MlModelRegistry|This model has no candidates"
@@ -34742,9 +34700,6 @@ msgstr ""
 msgid "No %{title} have been added."
 msgstr ""
 
-msgid "No AI gateway available."
-msgstr ""
-
 msgid "No Epic"
 msgstr ""
 
@@ -34986,9 +34941,6 @@ msgid "No project selected"
 msgstr ""
 
 msgid "No project subscribes to the pipelines in this project."
-msgstr ""
-
-msgid "No projects"
 msgstr ""
 
 msgid "No projects available."
@@ -36060,9 +36012,6 @@ msgstr ""
 msgid "Observability|Enable"
 msgstr ""
 
-msgid "Observability|Enable tracing, metrics, or logs on your project."
-msgstr ""
-
 msgid "Observability|Error: Failed to enable GitLab Observability. Please retry later."
 msgstr ""
 
@@ -36109,15 +36058,6 @@ msgid "Observability|Sorry, your filter produced no results"
 msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
-msgstr ""
-
-msgid "Observability|Tracing, Metrics & Logs"
-msgstr ""
-
-msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
-msgstr ""
-
-msgid "Observability|documentation"
 msgstr ""
 
 msgid "Oct"
@@ -42221,9 +42161,6 @@ msgstr ""
 msgid "Projects in this group can use Git LFS"
 msgstr ""
 
-msgid "Projects list"
-msgstr ""
-
 msgid "Projects shared with %{group_name}"
 msgstr ""
 
@@ -45174,9 +45111,6 @@ msgstr ""
 msgid "Run manual or delayed jobs"
 msgstr ""
 
-msgid "Run pipeline"
-msgstr ""
-
 msgid "Run tests against your code live using the Web Terminal"
 msgstr ""
 
@@ -46515,10 +46449,10 @@ msgstr ""
 msgid "ScanExecutionPolicy|A runner will be selected automatically from those available."
 msgstr ""
 
-msgid "ScanExecutionPolicy|Add new CI variable"
+msgid "ScanExecutionPolicy|Add condition"
 msgstr ""
 
-msgid "ScanExecutionPolicy|Add new condition"
+msgid "ScanExecutionPolicy|Add new CI variable"
 msgstr ""
 
 msgid "ScanExecutionPolicy|Choose a method to execute code"
@@ -46576,9 +46510,6 @@ msgid "ScanExecutionPolicy|Only one variable can be added at a time."
 msgstr ""
 
 msgid "ScanExecutionPolicy|Override"
-msgstr ""
-
-msgid "ScanExecutionPolicy|Run %{scan} with the following options:"
 msgstr ""
 
 msgid "ScanExecutionPolicy|Run CI/CD code"
@@ -47694,9 +47625,6 @@ msgstr ""
 msgid "SecurityOrchestration|Add new approver"
 msgstr ""
 
-msgid "SecurityOrchestration|Add new rule"
-msgstr ""
-
 msgid "SecurityOrchestration|Add project full path after @ to following branches: %{branches}"
 msgstr ""
 
@@ -47704,6 +47632,9 @@ msgid "SecurityOrchestration|Add protected branches"
 msgstr ""
 
 msgid "SecurityOrchestration|Add regular branches"
+msgstr ""
+
+msgid "SecurityOrchestration|Add rule"
 msgstr ""
 
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
@@ -47767,12 +47698,6 @@ msgid "SecurityOrchestration|Branch types don't match any existing branches."
 msgstr ""
 
 msgid "SecurityOrchestration|Branch: %{boldStart}%{branchName}%{boldEnd} was not found in project: %{boldStart}%{projectName}%{boldEnd}. Edit or remove this entry."
-msgstr ""
-
-msgid "SecurityOrchestration|CI/CD template edition to be enforced. The default template is stable, but may not have all the features of the latest template."
-msgstr ""
-
-msgid "SecurityOrchestration|CI/CD template edition to be enforced. The latest edition may introduce breaking changes."
 msgstr ""
 
 msgid "SecurityOrchestration|Cadence is invalid"
@@ -48047,7 +47972,7 @@ msgstr ""
 msgid "SecurityOrchestration|Only owners can update Security Policy Project"
 msgstr ""
 
-msgid "SecurityOrchestration|Override the following project settings"
+msgid "SecurityOrchestration|Override the following project settings:"
 msgstr ""
 
 msgid "SecurityOrchestration|Overwrite the current CI/CD code with the new file's content?"
@@ -48153,9 +48078,6 @@ msgid "SecurityOrchestration|Security Approvals"
 msgstr ""
 
 msgid "SecurityOrchestration|Security Scan"
-msgstr ""
-
-msgid "SecurityOrchestration|Security job template"
 msgstr ""
 
 msgid "SecurityOrchestration|Security policy overwrites this setting"
@@ -48356,9 +48278,6 @@ msgstr ""
 msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
-msgid "SecurityOrchestration|With the %{template} security job template"
-msgstr ""
-
 msgid "SecurityOrchestration|With the following customized CI variables:"
 msgstr ""
 
@@ -48446,9 +48365,6 @@ msgstr ""
 msgid "SecurityOrchestration|compliance frameworks"
 msgstr ""
 
-msgid "SecurityOrchestration|default"
-msgstr ""
-
 msgid "SecurityOrchestration|except projects"
 msgstr ""
 
@@ -48462,9 +48378,6 @@ msgid "SecurityOrchestration|have a fix available"
 msgstr ""
 
 msgid "SecurityOrchestration|have no fix available"
-msgstr ""
-
-msgid "SecurityOrchestration|latest"
 msgstr ""
 
 msgid "SecurityOrchestration|more than %{allowed}"
@@ -49886,6 +49799,9 @@ msgid "Setting enforced"
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Settings for the License Compliance feature"
 msgstr ""
 
 msgid "Settings saved successfully."
@@ -51689,16 +51605,10 @@ msgstr ""
 msgid "Subscription deletion failed."
 msgstr ""
 
-msgid "Subscription end date"
-msgstr ""
-
 msgid "Subscription for %{subscription} will be removed. Do you want to continue?"
 msgstr ""
 
 msgid "Subscription service outage"
-msgstr ""
-
-msgid "Subscription start date"
 msgstr ""
 
 msgid "Subscription successfully applied to \"%{group_name}\""
@@ -51717,24 +51627,6 @@ msgid "SubscriptionBanner|Export license usage file"
 msgstr ""
 
 msgid "SubscriptionBanner|Upload new license"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|Select a group for your %{planName} subscription"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|Select a group for your subscription"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|The group is a top-level group on a Free tier"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|Why can't I find my group?"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|You're assigned the Owner role of the group"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|Your group will only be displayed in the list above if:"
 msgstr ""
 
 msgid "SubscriptionMangement|If you'd like to add more seats, upgrade your plan, or purchase additional products, contact your GitLab sales representative."
@@ -53334,9 +53226,6 @@ msgstr ""
 msgid "The invitation has already been accepted."
 msgstr ""
 
-msgid "The invitation is not valid"
-msgstr ""
-
 msgid "The invitation was successfully resent."
 msgstr ""
 
@@ -53347,6 +53236,9 @@ msgid "The last owner cannot be set to awaiting"
 msgstr ""
 
 msgid "The latest artifacts created by jobs in the most recent successful pipeline will be stored."
+msgstr ""
+
+msgid "The latest pipeline for this merge request did not succeed. The latest changes are unverified."
 msgstr ""
 
 msgid "The latest pipeline for this merge request has failed."
@@ -53395,9 +53287,6 @@ msgid "The maximum file size is %{size}."
 msgstr ""
 
 msgid "The maximum number of tags that a single worker accepts for cleanup. If the number of tags goes above this limit, the list of tags to delete is truncated to this number. To remove this limit, set it to 0."
-msgstr ""
-
-msgid "The merge checks are incomplete because the latest pipeline failed, the pipeline status cannot be verified, or the merge request target branch was changed. You should run a new pipeline before merging."
 msgstr ""
 
 msgid "The merge conflicts for this merge request cannot be resolved through GitLab. Please try to resolve them locally."
@@ -53826,7 +53715,7 @@ msgstr ""
 msgid "There was a problem fetching the pipeline mini graph."
 msgstr ""
 
-msgid "There was a problem fetching the pipeline stage jobs."
+msgid "There was a problem fetching the pipeline stage."
 msgstr ""
 
 msgid "There was a problem fetching the pipeline stages."
@@ -55837,9 +55726,6 @@ msgstr ""
 msgid "Tracing|Tracing"
 msgstr ""
 
-msgid "Tracing|View Logs"
-msgstr ""
-
 msgid "Tracing|You must select a Service and Operation first."
 msgstr ""
 
@@ -56059,7 +55945,13 @@ msgstr ""
 msgid "TrialDiscoverPage|Your software, deployed your way"
 msgstr ""
 
+msgid "TrialRegistration|Start GitLab Ultimate free trial"
+msgstr ""
+
 msgid "TrialRegistration|To complete registration, we need additional details from you."
+msgstr ""
+
+msgid "TrialRegistration|Your GitLab Ultimate free trial lasts for 30 days. After this period, you can maintain a GitLab Free account forever or upgrade to a paid plan."
 msgstr ""
 
 msgid "Trials|%{planName} Trial"
@@ -56104,9 +55996,6 @@ msgid "Trial| By selecting Continue or registering through a third party, you ac
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
-msgstr ""
-
-msgid "Trial|Continue"
 msgstr ""
 
 msgid "Trial|Cookie Policy"
@@ -57638,40 +57527,13 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
-msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions made by %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}. Review details to approve or reject the reassignment. Learn more about reassignments"
-msgstr ""
-
-msgid "UserMapping|Approve Contributions Reassignment"
-msgstr ""
-
-msgid "UserMapping|Approve reassignment"
-msgstr ""
-
-msgid "UserMapping|Approve reassignment of contributions from %{source_username} on %{source_hostname} to you on %{destination_group}"
-msgstr ""
-
 msgid "UserMapping|Awaiting reassignment"
-msgstr ""
-
-msgid "UserMapping|Contribution details:"
 msgstr ""
 
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
-msgid "UserMapping|Imported to: %{destination_group}"
-msgstr ""
-
 msgid "UserMapping|Kept as placeholder"
-msgstr ""
-
-msgid "UserMapping|Notification email sent."
-msgstr ""
-
-msgid "UserMapping|Notify again"
-msgstr ""
-
-msgid "UserMapping|Original user: %{source_name} (%{source_username})"
 msgstr ""
 
 msgid "UserMapping|Pending approval"
@@ -57698,19 +57560,10 @@ msgstr ""
 msgid "UserMapping|Reassigned"
 msgstr ""
 
-msgid "UserMapping|Reassigned by: %{reassigned_by_name} (%{reassigned_by_username})"
-msgstr ""
-
 msgid "UserMapping|Reassigned to"
 msgstr ""
 
-msgid "UserMapping|Reassigned to user: %{reassign_to_username}"
-msgstr ""
-
 msgid "UserMapping|Reassigning"
-msgstr ""
-
-msgid "UserMapping|Reassignment details:"
 msgstr ""
 
 msgid "UserMapping|Reassignment failed."
@@ -57734,16 +57587,10 @@ msgstr ""
 msgid "UserMapping|Reassignment was rejected by user."
 msgstr ""
 
-msgid "UserMapping|Reject"
-msgstr ""
-
 msgid "UserMapping|Rejected"
 msgstr ""
 
 msgid "UserMapping|Select user"
-msgstr ""
-
-msgid "UserMapping|Source: %{source_hostname}"
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -59620,9 +59467,6 @@ msgstr ""
 msgid "What is a compute quota?"
 msgstr ""
 
-msgid "What is continuous container scanning?"
-msgstr ""
-
 msgid "What is listed here?"
 msgstr ""
 
@@ -61110,9 +60954,6 @@ msgstr ""
 msgid "You cannot approve your own deployment. This configuration can be adjusted in the protected environment settings."
 msgstr ""
 
-msgid "You cannot assign or unassign frameworks to a project that has more than one associated framework."
-msgstr ""
-
 msgid "You cannot combine replace_ids with add_ids or remove_ids"
 msgstr ""
 
@@ -61438,9 +61279,6 @@ msgid "You need to verify your primary email first before enabling Two-Factor Au
 msgstr ""
 
 msgid "You see projects here when you're added to a group or project."
-msgstr ""
-
-msgid "You should run a new pipeline, because the target branch has changed for this merge request."
 msgstr ""
 
 msgid "You successfully declined the invitation"
@@ -62835,12 +62673,6 @@ msgstr ""
 msgid "failed"
 msgstr ""
 
-msgid "failed to assign runner to project"
-msgstr ""
-
-msgid "failed to destroy runner project"
-msgstr ""
-
 msgid "failed to dismiss associated finding(id=%{finding_id}): %{message}"
 msgstr ""
 
@@ -63947,9 +63779,6 @@ msgid_plural "rules"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "runner can only be assigned to projects in the same organization"
-msgstr ""
-
 msgid "running"
 msgstr ""
 
@@ -64191,13 +64020,7 @@ msgstr[1] ""
 msgid "user avatar"
 msgstr ""
 
-msgid "user is not authorized to add runners to project"
-msgstr ""
-
 msgid "user namespace cannot be the parent of another namespace"
-msgstr ""
-
-msgid "user not allowed to assign runner"
 msgstr ""
 
 msgid "username"

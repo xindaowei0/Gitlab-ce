@@ -778,13 +778,6 @@ class Project < ApplicationRecord
   scope :with_builds_enabled, -> { with_feature_enabled(:builds) }
   scope :with_issues_enabled, -> { with_feature_enabled(:issues) }
   scope :with_package_registry_enabled, -> { with_feature_enabled(:package_registry) }
-  scope :with_public_package_registry, -> do
-    where_exists(
-      ::ProjectFeature
-        .where(::ProjectFeature.arel_table[:project_id].eq(arel_table[:id]))
-        .with_feature_access_level(:package_registry, ::ProjectFeature::PUBLIC)
-    )
-  end
   scope :with_issues_available_for_user, ->(current_user) { with_feature_available_for_user(:issues, current_user) }
   scope :with_merge_requests_available_for_user, ->(current_user) { with_feature_available_for_user(:merge_requests, current_user) }
   scope :with_issues_or_mrs_available_for_user, ->(user) do
@@ -931,28 +924,11 @@ class Project < ApplicationRecord
   end
 
   def self.projects_user_can(projects, user, action)
+    projects = where(id: projects)
+
     DeclarativePolicy.user_scope do
       projects.select { |project| Ability.allowed?(user, action, project) }
     end
-  end
-
-  def self.filter_out_public_projects_with_unauthorized_private_repos(projects, user)
-    public_projects_with_private_repos = projects.with_project_feature.where(
-      visibility_level: Gitlab::VisibilityLevel::PUBLIC,
-      project_features: { repository_access_level: ProjectFeature::PRIVATE }
-    ).pluck(:id)
-
-    return projects unless public_projects_with_private_repos.present?
-
-    authorized_public_projects_with_private_repos = projects.filter_by_feature_visibility(
-      :repository, user
-    )
-
-    rejected_projects_with_private_repos = (
-      public_projects_with_private_repos - authorized_public_projects_with_private_repos.pluck(:id)
-    )
-
-    projects.where.not(id: rejected_projects_with_private_repos)
   end
 
   # This scope returns projects where user has access to both the project and the feature.
@@ -3351,11 +3327,6 @@ class Project < ApplicationRecord
 
   # Overridden in EE
   def supports_saved_replies?
-    false
-  end
-
-  # Overridden in EE
-  def merge_trains_enabled?
     false
   end
 
