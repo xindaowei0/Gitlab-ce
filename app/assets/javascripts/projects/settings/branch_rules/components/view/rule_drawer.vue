@@ -166,7 +166,7 @@ export default {
         <items-selector
           type="users"
           :items="formatItemsIds(users)"
-          disable-namespace-dropdown
+          is-project-only-namespace
           :users-options="$options.projectUsersOptions"
           data-testid="users-selector"
           @change="handleRuleDataUpdate('updatedUsers', $event)"
@@ -176,7 +176,7 @@ export default {
           :items="formatItemsIds(groups)"
           :group-id="groupId"
           data-testid="groups-selector"
-          disable-namespace-dropdown
+          is-project-only-namespace
           @change="handleRuleDataUpdate('updatedGroups', $event)"
         />
       </gl-form-group>
