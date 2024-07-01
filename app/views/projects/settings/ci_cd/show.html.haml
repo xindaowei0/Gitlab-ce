@@ -109,7 +109,7 @@
       = render Pajamas::ButtonComponent.new(button_options: { class: 'js-settings-toggle' }) do
         = expanded ? _('Collapse') : _('Expand')
       %p.gl-text-secondary
-        = _("Control how the CI_JOB_TOKEN CI/CD variable is used for API access between projects.")
+        = _("Control API permissions for CI_JOB_TOKEN CI/CD variable.")
     .settings-content
       = render 'ci/token_access/index'
 

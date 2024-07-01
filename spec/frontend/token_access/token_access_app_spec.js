@@ -1,16 +1,24 @@
 import { shallowMount } from '@vue/test-utils';
-import OutboundTokenAccess from '~/token_access/components/outbound_token_access.vue';
 import InboundTokenAccess from '~/token_access/components/inbound_token_access.vue';
+import OutboundTokenAccess from '~/token_access/components/outbound_token_access.vue';
 import TokenAccessApp from '~/token_access/components/token_access_app.vue';
+import TokenPermissions from '~/token_access/components/token_permissions.vue';
 
 describe('TokenAccessApp component', () => {
   let wrapper;
 
-  const findOutboundTokenAccess = () => wrapper.findComponent(OutboundTokenAccess);
   const findInboundTokenAccess = () => wrapper.findComponent(InboundTokenAccess);
+  const findOutboundTokenAccess = () => wrapper.findComponent(OutboundTokenAccess);
+  const findTokenPermissions = () => wrapper.findComponent(TokenPermissions);
 
-  const createComponent = () => {
-    wrapper = shallowMount(TokenAccessApp);
+  const createComponent = ({ allowPushRepositoryForJobToken = false } = {}) => {
+    wrapper = shallowMount(TokenAccessApp, {
+      provide: {
+        glFeatures: {
+          allowPushRepositoryForJobToken,
+        },
+      },
+    });
   };
 
   describe('default', () => {
@@ -23,9 +31,21 @@ describe('TokenAccessApp component', () => {
     });
 
     it('renders the inbound token access component', () => {
-      createComponent(true);
-
       expect(findInboundTokenAccess().exists()).toBe(true);
+    });
+
+    it('does not render the token permissons component', () => {
+      expect(findTokenPermissions().exists()).toBe(false);
+    });
+  });
+
+  describe('when allowPushRepositoryForJobToken feature flag is enabled', () => {
+    beforeEach(() => {
+      createComponent({ allowPushRepositoryForJobToken: true });
+    });
+
+    it('renders the token permissons component', () => {
+      expect(findTokenPermissions().exists()).toBe(true);
     });
   });
 });

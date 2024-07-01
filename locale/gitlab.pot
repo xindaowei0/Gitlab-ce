@@ -10059,6 +10059,9 @@ msgstr ""
 msgid "CI/CD configuration file"
 msgstr ""
 
+msgid "CI/CD job token permissions for '%{projectName}' were successfully updated."
+msgstr ""
+
 msgid "CI/CD limits"
 msgstr ""
 
@@ -10118,6 +10121,9 @@ msgstr ""
 msgid "CICD|Add an existing project to the scope"
 msgstr ""
 
+msgid "CICD|Allow Git push requests to the repository"
+msgstr ""
+
 msgid "CICD|Allow access to this project from authorized groups or projects by adding them to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -10125,6 +10131,9 @@ msgid "CICD|Auto DevOps"
 msgstr ""
 
 msgid "CICD|Automatic deployment to staging, manual deployment to production"
+msgstr ""
+
+msgid "CICD|CI/CD job token can be used to authenticate a Git push to this repository, using the permissions of the user that started the job."
 msgstr ""
 
 msgid "CICD|Continuous deployment to production"
@@ -10151,6 +10160,9 @@ msgstr ""
 msgid "CICD|Enable feature to limit job token access to the following projects."
 msgstr ""
 
+msgid "CICD|Grant additional access permissions to this project's CI/CD job tokens."
+msgstr ""
+
 msgid "CICD|Groups and projects with access"
 msgstr ""
 
@@ -10167,6 +10179,9 @@ msgid "CICD|Limit access %{italicStart}to%{italicEnd} this project"
 msgstr ""
 
 msgid "CICD|Maintainer"
+msgstr ""
+
+msgid "CICD|Permissions"
 msgstr ""
 
 msgid "CICD|Pipelines and jobs cannot be cancelled"
@@ -14978,7 +14993,7 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
-msgid "Control how the CI_JOB_TOKEN CI/CD variable is used for API access between projects."
+msgid "Control API permissions for CI_JOB_TOKEN CI/CD variable."
 msgstr ""
 
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
@@ -53812,6 +53827,9 @@ msgid "There was a problem fetching recent projects."
 msgstr ""
 
 msgid "There was a problem fetching releases."
+msgstr ""
+
+msgid "There was a problem fetching the CI/CD job token permissions."
 msgstr ""
 
 msgid "There was a problem fetching the job token scope value"
