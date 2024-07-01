@@ -22,9 +22,6 @@ class WorkItem < Issue
   has_many :child_links, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_parent_id
   has_many :work_item_children, through: :child_links, class_name: 'WorkItem',
     foreign_key: :work_item_id, source: :work_item
-  has_many :work_item_children_by_relative_position, -> { work_item_children_keyset_order },
-    through: :child_links, class_name: 'WorkItem',
-    foreign_key: :work_item_id, source: :work_item
 
   scope :inc_relations_for_permission_check, -> { includes(:author, :work_item_type, project: :project_feature) }
 
@@ -65,26 +62,6 @@ class WorkItem < Issue
       )
     end
 
-    def work_item_children_keyset_order
-      keyset_order = Gitlab::Pagination::Keyset::Order.build(
-        [
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: 'parent_link_relative_position',
-            column_expression: WorkItems::ParentLink.arel_table[:relative_position],
-            order_expression: WorkItems::ParentLink.arel_table[:relative_position].asc.nulls_last,
-            add_to_projections: true,
-            nullable: :nulls_last
-          ),
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: 'work_item_id',
-            order_expression: WorkItems::ParentLink.arel_table['work_item_id'].asc
-          )
-        ]
-      )
-
-      keyset_order.apply_cursor_conditions(includes(:parent_link)).reorder(keyset_order)
-    end
-
     def linked_items_keyset_order
       ::Gitlab::Pagination::Keyset::Order.build(
         [
@@ -101,6 +78,30 @@ class WorkItem < Issue
     def related_link_class
       WorkItems::RelatedWorkItemLink
     end
+
+    def work_item_children_key_set_order
+      Gitlab::Pagination::Keyset::Order.build(
+        [
+          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+            attribute_name: 'parent_link_relative_position',
+            column_expression: WorkItems::ParentLink.arel_table[:relative_position],
+            order_expression: WorkItems::ParentLink.arel_table[:relative_position].asc.nulls_last,
+            add_to_projections: true,
+            nullable: :nulls_last
+          ),
+          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+            attribute_name: 'work_item_id',
+            order_expression: WorkItems::ParentLink.arel_table['work_item_id'].asc
+          )
+        ]
+      )
+    end
+  end
+
+  def work_item_children_by_relative_position
+    keyset_order = WorkItem.work_item_children_key_set_order
+
+    keyset_order.apply_cursor_conditions(work_item_children.includes(:parent_link)).reorder(keyset_order)
   end
 
   def noteable_target_type_name
