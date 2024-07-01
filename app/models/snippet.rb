@@ -28,6 +28,10 @@ class Snippet < ApplicationRecord
 
   DESCRIPTION_LENGTH_MAX = 1.megabyte
 
+  # Default is set in database
+  # db/migrate/20240606124806_add_organization_id_to_snippets.rb
+  DEFAULT_ORGANIZATION_ID = 1
+
   cache_markdown_field :title, pipeline: :single_line
   cache_markdown_field :description
   cache_markdown_field :content

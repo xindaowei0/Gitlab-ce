@@ -42,10 +42,18 @@ module Snippets
 
     def build_from_params
       if project
-        project.snippets.build(create_params)
+        project.snippets.build(
+          create_params.merge(organization_id: nil)
+        )
       else
-        PersonalSnippet.new(create_params)
+        PersonalSnippet.new(
+          create_params.merge(organization_id: organization_id)
+        )
       end
+    end
+
+    def organization_id
+      Current.organization_id || Organizations::Organization::DEFAULT_ORGANIZATION_ID
     end
 
     # If the snippet_actions param is present
