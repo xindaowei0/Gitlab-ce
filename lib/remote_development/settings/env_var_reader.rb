@@ -4,6 +4,7 @@ require 'oj'
 
 module RemoteDevelopment
   module Settings
+    # NOTE: This class duplicates WebIde::Settings::EnvVarReader, but it may be premature to DRY it up
     class EnvVarReader
       include Messages
 
