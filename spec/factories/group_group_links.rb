@@ -5,6 +5,7 @@ FactoryBot.define do
     shared_group { association(:group) }
     shared_with_group { association(:group) }
     group_access { Gitlab::Access::DEVELOPER }
+    member_role { nil }
 
     trait(:guest) { group_access { Gitlab::Access::GUEST } }
     trait(:reporter) { group_access { Gitlab::Access::REPORTER } }

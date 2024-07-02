@@ -2,6 +2,10 @@
 
 class GroupGroupLink < ApplicationRecord
   include Expirable
+  include MemberRoles::MemberRoleRelation
+
+  base_access_level_attr :group_access
+  alias_attribute :group, :shared_group
 
   belongs_to :shared_group, class_name: 'Group', foreign_key: :shared_group_id
   belongs_to :shared_with_group, class_name: 'Group', foreign_key: :shared_with_group_id
@@ -13,6 +17,7 @@ class GroupGroupLink < ApplicationRecord
   validates :group_access, inclusion: { in: Gitlab::Access.all_values }, presence: true
 
   scope :non_guests, -> { where('group_access > ?', Gitlab::Access::GUEST) }
+
   scope :for_shared_groups, ->(group_ids) { where(shared_group_id: group_ids) }
 
   scope :with_owner_or_maintainer_access, -> do
