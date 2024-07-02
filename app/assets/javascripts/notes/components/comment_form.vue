@@ -245,11 +245,9 @@ export default {
           noteData.data.note.type = constants.DISCUSSION_NOTE;
         }
 
-        if (containsSensitiveToken(this.note)) {
-          const confirmed = await confirmSensitiveAction();
-          if (!confirmed) {
-            return;
-          }
+        const sensitiveTokens = containsSensitiveToken(this.note);
+        if (sensitiveTokens && !(await confirmSensitiveAction(sensitiveTokens, 'comment'))) {
+          return;
         }
 
         this.note = ''; // Empty textarea while being requested. Repopulate in catch

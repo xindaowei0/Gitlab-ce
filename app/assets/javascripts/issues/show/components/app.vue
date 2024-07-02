@@ -427,12 +427,10 @@ export default {
 
       this.alert?.dismiss();
 
-      if (containsSensitiveToken(issuablePayload.description)) {
-        const confirmed = await confirmSensitiveAction(i18n.descriptionPrompt);
-        if (!confirmed) {
-          this.setFormState({ updateLoading: false });
-          return false;
-        }
+      const sensitiveTokens = containsSensitiveToken(issuablePayload.description);
+      if (sensitiveTokens && !(await confirmSensitiveAction(sensitiveTokens, 'description'))) {
+        this.setFormState({ updateLoading: false });
+        return false;
       }
 
       return this.service

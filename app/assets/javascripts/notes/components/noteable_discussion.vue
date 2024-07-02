@@ -243,12 +243,10 @@ export default {
         return;
       }
 
-      if (containsSensitiveToken(noteText)) {
-        const confirmed = await confirmSensitiveAction();
-        if (!confirmed) {
-          callback();
-          return;
-        }
+      const sensitiveTokens = containsSensitiveToken(noteText);
+      if (sensitiveTokens && !(await confirmSensitiveAction(sensitiveTokens, 'comment'))) {
+        callback();
+        return;
       }
 
       const postData = {

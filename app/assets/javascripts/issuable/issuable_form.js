@@ -162,13 +162,11 @@ export default class IssuableForm {
     const form = event.target;
     const descriptionText = this.descriptionField().val();
 
-    if (containsSensitiveToken(descriptionText)) {
-      const confirmed = await confirmSensitiveAction(i18n.descriptionPrompt);
-      if (!confirmed) {
-        this.submitButton.removeAttr('disabled');
-        this.submitButton.removeClass('disabled');
-        return false;
-      }
+    const sensitiveTokens = containsSensitiveToken(descriptionText);
+    if (sensitiveTokens && !(await confirmSensitiveAction(sensitiveTokens, 'description'))) {
+      this.submitButton.removeAttr('disabled');
+      this.submitButton.removeClass('disabled');
+      return false;
     }
     form.submit();
     return this.resetAutosave();

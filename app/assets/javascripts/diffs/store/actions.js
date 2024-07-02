@@ -614,11 +614,9 @@ export const saveDiffDiscussion = async ({ state, dispatch }, { note, formData }
     ...formData,
   });
 
-  if (containsSensitiveToken(note)) {
-    const confirmed = await confirmSensitiveAction();
-    if (!confirmed) {
-      return null;
-    }
+  const sensitiveTokens = containsSensitiveToken(note);
+  if (sensitiveTokens && !(await confirmSensitiveAction(sensitiveTokens, 'comment'))) {
+    return null;
   }
 
   return dispatch('saveNote', postData, { root: true })

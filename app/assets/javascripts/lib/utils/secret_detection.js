@@ -1,79 +1,90 @@
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
-import { s__, __ } from '~/locale';
+import { helpPagePath } from '~/helpers/help_page_helper';
+import { __, n__, sprintf } from '~/locale';
+import { spriteIcon } from '~/lib/utils/common_utils';
+import sensitiveDataPatterns from './secret_detection_patterns';
+
+const defaultContentType = 'content';
+
+const documentationHref = helpPagePath(
+  'user/application_security/secret_detection/pipeline/index',
+  {
+    anchor: 'warnings-for-potential-leaks-in-text-content',
+  },
+);
 
 export const i18n = {
-  defaultPrompt: s__(
-    'SecretDetection|This comment appears to have a token in it. Are you sure you want to add it?',
-  ),
-  descriptionPrompt: s__(
-    'SecretDetection|This description appears to have a token in it. Are you sure you want to add it?',
-  ),
-  primaryBtnText: __('Proceed'),
+  title: (count) =>
+    n__(
+      'SecretDetection|Warning: Potential secret detected',
+      'SecretDetection|Warning: Potential secrets detected',
+      count,
+    ),
+  promptMessage: (count) =>
+    n__(
+      'SecretDetection|This %{contentType} appears to have the following secret in it. Are you sure you want to add this %{contentType}?',
+      'SecretDetection|This %{contentType} appears to have the following secrets in it. Are you sure you want to add this %{contentType}?',
+      count,
+    ),
+  primaryBtnText: __('Add %{contentType}'),
+  secondaryBtnText: __('Edit %{contentType}'),
 };
 
 export const containsSensitiveToken = (message) => {
-  const patPrefix = window.gon?.pat_prefix || 'glpat-';
-
-  const sensitiveDataPatterns = [
-    {
-      name: 'GitLab Personal Access Token',
-      regex: `${patPrefix}[0-9a-zA-Z_-]{20}`,
-    },
-    {
-      // eslint-disable-next-line @gitlab/require-i18n-strings
-      name: 'Feed Token',
-      regex: 'feed_token=[0-9a-zA-Z_-]{20}|glft-[0-9a-zA-Z_-]{20}|glft-[a-h0-9]+-[0-9]+_',
-    },
-    {
-      name: 'GitLab OAuth Application Secret',
-      regex: `gloas-[0-9a-zA-Z_-]{64}`,
-    },
-    {
-      name: 'GitLab Deploy Token',
-      regex: `gldt-[0-9a-zA-Z_-]{20}`,
-    },
-    {
-      name: 'GitLab SCIM OAuth Access Token',
-      regex: `glsoat-[0-9a-zA-Z_-]{20}`,
-    },
-    {
-      name: 'GitLab CI Build (Job) Token',
-      regex: `glcbt-[0-9a-zA-Z]{1,5}_[0-9a-zA-Z_-]{20}`,
-    },
-    {
-      name: 'GitLab Feature Flags Client Token',
-      regex: `glffct-[0-9a-zA-Z_-]{20}`,
-    },
-    {
-      name: 'GitLab Runner Token',
-      regex: 'glrt-[0-9a-zA-Z_-]{20}',
-    },
-    {
-      name: 'GitLab Incoming Mail Token',
-      regex: 'glimt-[0-9a-zA-Z_-]{25}',
-    },
-    {
-      name: 'GitLab Agent for Kubernetes Token',
-      regex: 'glagent-[0-9a-zA-Z_-]{50}',
-    },
-    {
-      name: 'GitLab Pipeline Trigger Token',
-      regex: 'glptt-[0-9a-zA-Z_-]{40}',
-    },
-  ];
+  const findings = [];
 
   for (const rule of sensitiveDataPatterns) {
     const regex = new RegExp(rule.regex, 'gi');
-    if (regex.test(message)) {
-      return true;
-    }
+    const matches = message.match(regex);
+
+    // eslint-disable-next-line no-continue
+    if (!matches) continue;
+
+    matches.forEach((match) => {
+      findings.push({
+        patternName: rule.name,
+        matchedString: match,
+      });
+    });
   }
-  return false;
+
+  return findings.length > 0 ? findings : null;
 };
 
-export async function confirmSensitiveAction(prompt = i18n.defaultPrompt) {
-  return confirmAction(prompt, {
+const redactString = (inputString) => {
+  if (inputString.length <= 9) return inputString;
+
+  const prefix = inputString.substring(0, 5); // Keep the first 5 characters
+  const suffix = inputString.substring(inputString.length - 4); // Keep the last 4 characters
+  const redactLength = inputString.length - prefix.length - suffix.length;
+
+  return prefix + '*'.repeat(redactLength) + suffix;
+};
+
+const formatMessage = (findings, contentType) => {
+  const defaultMessage = sprintf(i18n.promptMessage(findings.length), { contentType });
+
+  const matchedTokens = findings.map(({ patternName, matchedString }) => {
+    return `<li>${patternName}: ${redactString(matchedString)}</li>`;
+  });
+
+  let message = `${defaultMessage}<p><ul>${matchedTokens.join('')}</ul>`;
+
+  message += `<a href="${documentationHref}" target="_blank" rel="noopener noreferrer">Learn more ${spriteIcon(
+    'external-link',
+    's16',
+  )}</a>.`;
+
+  return message;
+};
+
+export async function confirmSensitiveAction(findings = [], contentType = defaultContentType) {
+  return confirmAction('', {
+    title: i18n.title(findings.length),
+    modalHtmlMessage: formatMessage(findings, contentType),
     primaryBtnVariant: 'danger',
-    primaryBtnText: i18n.primaryBtnText,
+    primaryBtnText: sprintf(i18n.primaryBtnText, { contentType }),
+    secondaryBtnText: sprintf(i18n.secondaryBtnText, { contentType }),
+    hideCancel: true,
   });
 }
