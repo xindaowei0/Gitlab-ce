@@ -32,6 +32,7 @@ AllCops:
   TargetRailsVersion: 7.0
   Exclude:
     - 'gems/**/*'
+    - 'qa/gems/**/*'
     - 'vendor/**/*'
     - 'node_modules/**/*'
     - 'db/fixtures/**/*'
@@ -535,7 +536,6 @@ Gitlab/RSpec/AvoidSetup:
   Include:
     - 'ee/spec/features/registrations/saas/**/*'
     - 'ee/spec/features/trials/saas/**/*'
-    - 'ee/spec/features/gitlab_subscriptions/trials/duo_pro/**/*'
 
 RSpec/DuplicateSpecLocation:
   Enabled: true
