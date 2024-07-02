@@ -838,6 +838,9 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
+msgid "%{group} is a top level group and cannot be immediately deleted from here.  Please visit the %{linkStart}Group Settings%{linkEnd} to immediately delete this group."
+msgstr ""
+
 msgid "%{host} sign-in from new location"
 msgstr ""
 
@@ -13628,9 +13631,6 @@ msgstr ""
 msgid "ComplianceReport|Approved by committer"
 msgstr ""
 
-msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline execution policy actions instead. %{linkStart}Pipeline execution policy%{linkEnd} actions provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance."
-msgstr ""
-
 msgid "ComplianceReport|Choose one bulk action"
 msgstr ""
 
@@ -13640,7 +13640,7 @@ msgstr ""
 msgid "ComplianceReport|Compliance framework"
 msgstr ""
 
-msgid "ComplianceReport|Compliance pipelines are deprecated"
+msgid "ComplianceReport|Compliance pipelines are now in maintenance mode"
 msgstr ""
 
 msgid "ComplianceReport|Create a new framework"
@@ -13710,6 +13710,9 @@ msgid "ComplianceReport|Update filtered results?"
 msgstr ""
 
 msgid "ComplianceReport|Update result"
+msgstr ""
+
+msgid "ComplianceReport|You can still edit existing compliance pipelines, but cannot create new compliance pipelines. %{linkStart}Pipeline execution policy%{linkEnd} actions provide the ability to enforce CI/CD jobs, execute security scans, and better manage compliance. You should migrate as soon as possible."
 msgstr ""
 
 msgid "ComplianceStandardsAdherence| Standards adherence export"
@@ -22478,6 +22481,9 @@ msgid "Files with large changes are collapsed by default."
 msgstr ""
 
 msgid "Files, directories, and submodules in the path %{path} for commit reference %{ref}"
+msgstr ""
+
+msgid "Fill in merge request template"
 msgstr ""
 
 msgid "Fill in the fields below, turn on %{strong_open}Enable SAML authentication for this group%{strong_close}, and press %{strong_open}Save changes%{strong_close}"
@@ -44253,6 +44259,9 @@ msgstr ""
 msgid "Replace audio"
 msgstr ""
 
+msgid "Replace current template with filled in placeholders"
+msgstr ""
+
 msgid "Replace file"
 msgstr ""
 
@@ -48350,10 +48359,13 @@ msgstr ""
 msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
-msgid "SecurityOrchestration|With the %{template} security job template"
+msgid "SecurityOrchestration|With the default security job template"
 msgstr ""
 
 msgid "SecurityOrchestration|With the following customized CI variables:"
+msgstr ""
+
+msgid "SecurityOrchestration|With the latest security job template"
 msgstr ""
 
 msgid "SecurityOrchestration|YAML"
