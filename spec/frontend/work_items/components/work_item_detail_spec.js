@@ -714,11 +714,11 @@ describe('WorkItemDetail component', () => {
       expect(findWorkItemDesigns().exists()).toBe(true);
     });
 
-    it('renders if within a drawer', async () => {
+    it('does not render if within a drawer', async () => {
       createComponent({ isDrawer: true });
       await waitForPromises();
 
-      expect(findWorkItemDesigns().exists()).toBe(true);
+      expect(findWorkItemDesigns().exists()).toBe(false);
     });
   });
 
