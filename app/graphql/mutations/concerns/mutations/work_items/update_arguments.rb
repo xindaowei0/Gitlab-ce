@@ -29,7 +29,11 @@ module Mutations
           description: 'Input for hierarchy widget.'
         argument :start_and_due_date_widget, ::Types::WorkItems::Widgets::StartAndDueDateUpdateInputType,
           required: false,
-          description: 'Input for start and due date widget.'
+          description: 'Input for start and due date widget.',
+          deprecated: {
+            reason: 'Please use rolledup_dates_widget instead',
+            milestone: '17.2'
+          }
         argument :labels_widget, ::Types::WorkItems::Widgets::LabelsUpdateInputType,
           required: false,
           description: 'Input for labels widget.'
