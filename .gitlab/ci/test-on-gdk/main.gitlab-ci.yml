@@ -57,6 +57,8 @@ include:
       # CI setup will tail each component in to separate file
       # Override default command so we don't tail all of the logs to stdout unnecessarily
       command: [gdk, tail, rails-web]
+      variables:
+        COVERBAND_ENABLED: $COVERBAND_ENABLED
   tags:
     - e2e
   variables:
