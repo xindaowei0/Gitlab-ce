@@ -5,6 +5,7 @@ import { validateQueryString } from '~/ci/common/private/jobs_filtered_search/ut
 import JobsTable from '~/ci/jobs_page/components/jobs_table.vue';
 import JobsTableTabs from '~/ci/jobs_page/components/jobs_table_tabs.vue';
 import JobsFilteredSearch from '~/ci/common/private/jobs_filtered_search/app.vue';
+import JobsEmptyState from '~/ci/jobs_page/components/jobs_empty_state.vue';
 import JobsTableEmptyState from '~/ci/jobs_page/components/jobs_table_empty_state.vue';
 import { createAlert } from '~/alert';
 import { InternalEvents } from '~/tracking';
@@ -39,6 +40,7 @@ export default {
   components: {
     JobsSkeletonLoader,
     JobsTableEmptyState,
+    JobsEmptyState,
     GlAlert,
     JobsFilteredSearch,
     JobsTable,
@@ -113,6 +115,7 @@ export default {
       DEFAULT_FIELDS_ADMIN,
       isCancelable: false,
       jobsCount: null,
+      allJobsCount: GetAllJobsCount,
     };
   },
   computed: {
@@ -123,9 +126,10 @@ export default {
     // Show only when not loading and filtered search has not been triggered
     // So we don't show empty state when results are empty on a filtered search
     showEmptyState() {
-      return (
-        this.jobs.list.length === 0 && !this.scope && !this.loading && !this.filterSearchTriggered
-      );
+      return this.$apollo.queries.jobsCount === 0 && !this.loading;
+    },
+    showEmptySearch() {
+      return this.jobs.list.length === 0 && !this.scope && !this.loading;
     },
     hasNextPage() {
       return this.jobs?.pageInfo?.hasNextPage;
@@ -231,7 +235,8 @@ export default {
 </script>
 
 <template>
-  <div>
+  <jobs-empty-state v-if="showEmptyState" />
+  <div v-else>
     <gl-alert v-if="error" class="gl-mt-2" variant="danger" dismissible @dismiss="error = ''">
       {{ error }}
     </gl-alert>
@@ -252,7 +257,7 @@ export default {
 
     <jobs-skeleton-loader v-if="showSkeletonLoader" class="gl-mt-5" />
 
-    <jobs-table-empty-state v-else-if="showEmptyState" />
+    <jobs-table-empty-state v-else-if="showEmptySearch" />
 
     <jobs-table
       v-else

@@ -3,5 +3,6 @@
 - breadcrumb_title _("Jobs")
 - page_title _("Jobs")
 
+= render ::Layouts::PageHeadingComponent.new(_('Jobs'))
 
 #admin-jobs-app{ data: { job_statuses: job_statuses.to_json, empty_state_svg_path: image_path('illustrations/empty-state/empty-pipeline-md.svg'), url: cancel_all_admin_jobs_path } }

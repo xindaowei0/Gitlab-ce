@@ -5,7 +5,6 @@ import JobsTableEmptyState from '~/ci/jobs_page/components/jobs_table_empty_stat
 describe('Jobs table empty state', () => {
   let wrapper;
 
-  const pipelineEditorPath = '/root/project/-/ci/editor';
   const emptyStateSvgPath = 'illustrations/empty-state/empty-pipeline-md.svg';
 
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
@@ -13,7 +12,6 @@ describe('Jobs table empty state', () => {
   const createComponent = () => {
     wrapper = shallowMount(JobsTableEmptyState, {
       provide: {
-        pipelineEditorPath,
         emptyStateSvgPath,
       },
     });
@@ -25,10 +23,6 @@ describe('Jobs table empty state', () => {
 
   it('displays empty state', () => {
     expect(findEmptyState().exists()).toBe(true);
-  });
-
-  it('links to the pipeline editor', () => {
-    expect(findEmptyState().props('primaryButtonLink')).toBe(pipelineEditorPath);
   });
 
   it('shows an empty state image', () => {

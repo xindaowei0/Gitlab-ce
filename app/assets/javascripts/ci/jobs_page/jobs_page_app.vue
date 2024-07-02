@@ -9,6 +9,7 @@ import { validateQueryString } from '~/ci/common/private/jobs_filtered_search/ut
 import GetJobs from './graphql/queries/get_jobs.query.graphql';
 import GetJobsCount from './graphql/queries/get_jobs_count.query.graphql';
 import JobsTable from './components/jobs_table.vue';
+import JobsEmptyState from './components/jobs_empty_state.vue';
 import JobsTableEmptyState from './components/jobs_table_empty_state.vue';
 import JobsTableTabs from './components/jobs_table_tabs.vue';
 import { RAW_TEXT_WARNING } from './constants';
@@ -24,6 +25,7 @@ export default {
   components: {
     GlAlert,
     JobsFilteredSearch,
+    JobsEmptyState,
     JobsTable,
     JobsTableEmptyState,
     JobsTableTabs,
@@ -93,9 +95,10 @@ export default {
     // Show only when not loading and filtered search has not been triggered
     // So we don't show empty state when results are empty on a filtered search
     showEmptyState() {
-      return (
-        this.jobs.list.length === 0 && !this.scope && !this.loading && !this.filterSearchTriggered
-      );
+      return this.$apollo.queries.jobsCount === 0 && !this.loading;
+    },
+    showEmptySearch() {
+      return this.jobs.list.length === 0 && !this.scope && !this.loading;
     },
     hasNextPage() {
       return this.jobs?.pageInfo?.hasNextPage;
@@ -194,7 +197,8 @@ export default {
 </script>
 
 <template>
-  <div>
+  <jobs-empty-state v-if="showEmptyState" />
+  <div v-else>
     <gl-alert
       v-if="error"
       class="gl-mt-2"
@@ -220,7 +224,7 @@ export default {
 
     <jobs-skeleton-loader v-if="showSkeletonLoader" class="gl-mt-5" />
 
-    <jobs-table-empty-state v-else-if="showEmptyState" />
+    <jobs-table-empty-state v-else-if="showEmptySearch" />
 
     <jobs-table v-else :jobs="jobs.list" class="gl-table-no-top-border" />
 
