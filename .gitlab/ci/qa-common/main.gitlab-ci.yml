@@ -146,6 +146,7 @@ stages:
   when: always
   variables:
     QA_RSPEC_JSON_FILE_PATTERN: "${CI_PROJECT_DIR}/gitlab-qa-run-*/**/rspec-*.json"
+  allow_failure: true
   script:
     - |
       bundle exec generate-test-session \
