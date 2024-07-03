@@ -9,7 +9,8 @@ module ProtectedRefDeployKeyAccess
     protected_ref_fk = "#{module_parent.model_name.singular}_id"
     validates :deploy_key_id, uniqueness: { scope: protected_ref_fk, allow_nil: true }
     validates :deploy_key, presence: true, if: :deploy_key_id
-    validate :validate_deploy_key_membership, if: :deploy_key
+    validate :validate_deploy_key_owner_project_membership, if: :deploy_key
+    validate :validate_deploy_key_project_access, if: :deploy_key
   end
 
   class_methods do
@@ -50,26 +51,32 @@ module ProtectedRefDeployKeyAccess
     type == :deploy_key
   end
 
-  def validate_deploy_key_membership
+  def validate_deploy_key_owner_project_membership
+    return if deploy_key_owner_project_member?
+
+    errors.add(:deploy_key, 'owner is not a project member')
+  end
+
+  def validate_deploy_key_project_access
     return if deploy_key_has_write_access_to_project?
 
     errors.add(:deploy_key, 'is not enabled for this project')
   end
 
   def enabled_deploy_key_for_user?(current_user)
-    current_user.can?(:read_project, project) &&
-      deploy_key.user_id == current_user.id &&
-      active_project_member?(current_user) &&
+    deploy_key.user_id == current_user.id &&
+      current_user.can?(:read_project, project) &&
+      deploy_key_owner_project_member? &&
       deploy_key_has_write_access_to_project?
+  end
+
+  def deploy_key_owner_project_member?
+    return true if Feature.disabled?(:check_membership_in_protected_ref_access) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- This flag already exists, I don't want to add an actor and break it.
+
+    project.member?(deploy_key.user)
   end
 
   def deploy_key_has_write_access_to_project?
     DeployKey.with_write_access_for_project(project, deploy_key: deploy_key).exists?
-  end
-
-  def active_project_member?(current_user)
-    return true if Feature.disabled?(:check_membership_in_protected_ref_access) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- This flag already exists, I don't want to add an actor and break it.
-
-    project.member?(current_user)
   end
 end

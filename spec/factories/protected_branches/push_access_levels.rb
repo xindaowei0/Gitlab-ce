@@ -5,5 +5,9 @@ FactoryBot.define do
     protected_branch
     deploy_key { nil }
     access_level { Gitlab::Access::DEVELOPER }
+
+    trait :unvalidated do
+      to_create { |object| object.save!(validate: false) }
+    end
   end
 end
