@@ -84,7 +84,6 @@ export async function mountIssuesListApp() {
     emailsHelpPagePath,
     exportCsvPath,
     fullPath,
-    groupId,
     groupPath,
     hasAnyIssues,
     hasAnyProjects,
@@ -114,10 +113,10 @@ export async function mountIssuesListApp() {
     rssPath,
     showNewIssueLink,
     signInPath,
-    wiCanAdminLabel,
-    wiIssuesListPath,
-    wiLabelsManagePath,
-    wiReportAbusePath,
+    groupId = '',
+    reportAbusePath,
+    registerPath,
+    issuesListPath,
   } = el.dataset;
 
   return new Vue({
@@ -156,8 +155,10 @@ export async function mountIssuesListApp() {
       canReadCrmContact: parseBoolean(canReadCrmContact),
       canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
       fullPath,
-      groupId,
+      projectPath: fullPath,
       groupPath,
+      reportAbusePath,
+      registerPath,
       hasAnyIssues: parseBoolean(hasAnyIssues),
       hasAnyProjects: parseBoolean(hasAnyProjects),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
@@ -196,11 +197,8 @@ export async function mountIssuesListApp() {
       markdownHelpPath,
       quickActionsHelpPath,
       resetPath,
-      // For work item modal
-      canAdminLabel: wiCanAdminLabel,
-      issuesListPath: wiIssuesListPath,
-      labelsManagePath: wiLabelsManagePath,
-      reportAbusePath: wiReportAbusePath,
+      groupId,
+      issuesListPath,
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });

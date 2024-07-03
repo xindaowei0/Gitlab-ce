@@ -4467,6 +4467,9 @@ msgstr ""
 msgid "AdminUsers|Skype"
 msgstr ""
 
+msgid "AdminUsers|Sort by"
+msgstr ""
+
 msgid "AdminUsers|Stop monitoring %{username} for possible spam?"
 msgstr ""
 
@@ -5509,9 +5512,6 @@ msgid "An error occurred while adding formatted title for epic"
 msgstr ""
 
 msgid "An error occurred while checking group path. Please refresh and try again."
-msgstr ""
-
-msgid "An error occurred while creating the group. Please try again."
 msgstr ""
 
 msgid "An error occurred while creating the issue. Please try again."
@@ -10484,9 +10484,6 @@ msgstr ""
 msgid "CascadingSettings|Subgroups cannot change this setting."
 msgstr ""
 
-msgid "CascadingSettings|This setting has been enforced by an owner and cannot be changed."
-msgstr ""
-
 msgid "CascadingSettings|This setting has been enforced by an owner of %{link}."
 msgstr ""
 
@@ -12914,9 +12911,6 @@ msgid "CodeownersValidation|Unparsable sections"
 msgstr ""
 
 msgid "CodeownersValidation|Zero owners"
-msgstr ""
-
-msgid "Cohorts"
 msgstr ""
 
 msgid "Cohorts|Active users"
@@ -20306,9 +20300,6 @@ msgid "Enter confidential issue URL"
 msgstr ""
 
 msgid "Enter epic URL"
-msgstr ""
-
-msgid "Enter group name"
 msgstr ""
 
 msgid "Enter in your Bitbucket Server URL and personal access token below"
@@ -42571,28 +42562,13 @@ msgstr ""
 msgid "Promotion is not supported."
 msgstr ""
 
-msgid "PromotionRequests|An error occured while loading the role promotion requests. Refresh the page to try again"
-msgstr ""
-
-msgid "PromotionRequests|An error occurred while processing the request"
+msgid "PromotionRequests|An error occured while loading the role promotion requests. Please refresh the page to try again."
 msgstr ""
 
 msgid "PromotionRequests|Highest role requested"
 msgstr ""
 
 msgid "PromotionRequests|No promotion requests found"
-msgstr ""
-
-msgid "PromotionRequests|User has been promoted to a billable role"
-msgstr ""
-
-msgid "PromotionRequests|User has been promoted to a billable role. Some errors occurred"
-msgstr ""
-
-msgid "PromotionRequests|User promotion has been rejected"
-msgstr ""
-
-msgid "PromotionRequests|User promotion has been rejected. Some errors occurred"
 msgstr ""
 
 msgid "Promotions"
@@ -43709,9 +43685,6 @@ msgid "Registry setup"
 msgstr ""
 
 msgid "Reindexing Status: %{status} (Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
-msgstr ""
-
-msgid "Reject"
 msgstr ""
 
 msgid "Rejected (closed)"
@@ -51746,13 +51719,10 @@ msgstr ""
 msgid "SubscriptionBanner|Upload new license"
 msgstr ""
 
-msgid "SubscriptionGroupsNew|Group name %{error}"
-msgstr ""
-
 msgid "SubscriptionGroupsNew|Select a group for your %{planName} subscription"
 msgstr ""
 
-msgid "SubscriptionGroupsNew|Select a group for your subscription."
+msgid "SubscriptionGroupsNew|Select a group for your subscription"
 msgstr ""
 
 msgid "SubscriptionGroupsNew|The group is a top-level group on a Free tier"
@@ -51762,9 +51732,6 @@ msgid "SubscriptionGroupsNew|Why can't I find my group?"
 msgstr ""
 
 msgid "SubscriptionGroupsNew|You're assigned the Owner role of the group"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|Your group will be created at:"
 msgstr ""
 
 msgid "SubscriptionGroupsNew|Your group will only be displayed in the list above if:"

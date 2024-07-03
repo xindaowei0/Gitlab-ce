@@ -6,7 +6,7 @@ property_description: ""
 value_description: ""
 extra_properties:
 identifiers:
-product_group: ""
+product_group: analytics_instrumentation
 milestone:
 introduced_by_url:
 distributions:
