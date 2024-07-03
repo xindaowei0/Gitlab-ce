@@ -1,13 +1,16 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlToggle } from '@gitlab/ui';
+import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import waitForPromises from 'helpers/wait_for_promises';
 import WidgetWrapper from '~/work_items/components/widget_wrapper.vue';
 import WorkItemTree from '~/work_items/components/work_item_links/work_item_tree.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemLinksForm from '~/work_items/components/work_item_links/work_item_links_form.vue';
 import WorkItemActionsSplitButton from '~/work_items/components/work_item_links/work_item_actions_split_button.vue';
 import WorkItemTreeActions from '~/work_items/components/work_item_links/work_item_tree_actions.vue';
+import getAllowedWorkItemChildTypes from '~/work_items//graphql/work_item_allowed_children.query.graphql';
 import {
   FORM_TYPES,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
@@ -15,7 +18,7 @@ import {
   WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
 } from '~/work_items/constants';
-import { childrenWorkItems } from '../../mock_data';
+import { childrenWorkItems, allowedChildrenTypesResponse } from '../../mock_data';
 
 Vue.use(VueApollo);
 
@@ -30,6 +33,8 @@ describe('WorkItemTree', () => {
   const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
   const findTreeActions = () => wrapper.findComponent(WorkItemTreeActions);
 
+  const allowedChildrenTypesHandler = jest.fn().mockResolvedValue(allowedChildrenTypesResponse);
+
   const createComponent = ({
     workItemType = 'Objective',
     workItemIid = '2',
@@ -37,9 +42,11 @@ describe('WorkItemTree', () => {
     confidential = false,
     children = childrenWorkItems,
     canUpdate = true,
-    canUpdateChildren = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
+      apolloProvider: createMockApollo([
+        [getAllowedWorkItemChildTypes, allowedChildrenTypesHandler],
+      ]),
       propsData: {
         fullPath: 'test/project',
         workItemType,
@@ -49,7 +56,6 @@ describe('WorkItemTree', () => {
         confidential,
         children,
         canUpdate,
-        canUpdateChildren,
       },
       stubs: { WidgetWrapper },
     });
@@ -90,6 +96,13 @@ describe('WorkItemTree', () => {
     expect(findWidgetWrapper().props('error')).toBe(errorMessage);
   });
 
+  it('fetches allowed children types for current work item', async () => {
+    createComponent();
+    await waitForPromises();
+
+    expect(allowedChildrenTypesHandler).toHaveBeenCalled();
+  });
+
   it.each`
     option                   | formType             | childType
     ${'New objective'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_OBJECTIVE}
@@ -118,7 +131,6 @@ describe('WorkItemTree', () => {
     beforeEach(() => {
       createComponent({
         canUpdate: false,
-        canUpdateChildren: false,
       });
     });
 

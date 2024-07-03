@@ -67,7 +67,7 @@ export default {
   <gl-disclosure-dropdown
     category="primary"
     variant="confirm"
-    placement="bottom-end"
+    placement="right"
     block
     :toggle-text="$options.labels.defaultLabel"
   >
