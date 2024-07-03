@@ -16938,9 +16938,7 @@ CREATE TABLE sbom_components (
     component_type smallint NOT NULL,
     name text NOT NULL,
     purl_type smallint,
-    source_package_name text,
-    CONSTRAINT check_91a8f6ad53 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_e2dcb53709 CHECK ((char_length(source_package_name) <= 255))
+    CONSTRAINT check_91a8f6ad53 CHECK ((char_length(name) <= 255))
 );
 
 CREATE SEQUENCE sbom_components_id_seq
@@ -28869,6 +28867,8 @@ CREATE INDEX index_sbom_occurrences_on_project_id_and_id ON sbom_occurrences USI
 CREATE INDEX index_sbom_occurrences_on_project_id_and_package_manager ON sbom_occurrences USING btree (project_id, package_manager);
 
 CREATE INDEX index_sbom_occurrences_on_source_id ON sbom_occurrences USING btree (source_id);
+
+CREATE INDEX index_sbom_occurrences_on_traversal_ids_and_id ON sbom_occurrences USING btree (traversal_ids, id) WHERE (archived = false);
 
 CREATE UNIQUE INDEX index_sbom_occurrences_on_uuid ON sbom_occurrences USING btree (uuid);
 
