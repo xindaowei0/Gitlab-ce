@@ -8574,13 +8574,13 @@ msgstr ""
 msgid "Billing|An error occurred while loading billable members list."
 msgstr ""
 
-msgid "Billing|An error occurred while loading details for the GitLab Duo Pro add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|An error occurred while loading details for the GitLab Duo add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
 msgid "Billing|An error occurred while loading pending members list"
 msgstr ""
 
-msgid "Billing|An error occurred while loading users of the GitLab Duo Pro add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|An error occurred while loading users of the GitLab Duo add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
 msgid "Billing|An error occurred while removing a billable member."
@@ -8613,10 +8613,10 @@ msgstr ""
 msgid "Billing|Enter at least three characters to search."
 msgstr ""
 
-msgid "Billing|Error assigning GitLab Duo Pro add-on"
+msgid "Billing|Error assigning GitLab Duo add-on"
 msgstr ""
 
-msgid "Billing|Error un-assigning GitLab Duo Pro add-on"
+msgid "Billing|Error un-assigning GitLab Duo add-on"
 msgstr ""
 
 msgid "Billing|Explore paid plans"
@@ -8675,16 +8675,16 @@ msgstr ""
 msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
-msgid "Billing|There are not enough seats to assign the GitLab Duo Pro add-on to all selected members."
+msgid "Billing|There are not enough seats to assign the GitLab Duo add-on to all selected members."
 msgstr ""
 
-msgid "Billing|This action will assign a GitLab Duo Pro seat to 1 user"
-msgid_plural "Billing|This action will assign a GitLab Duo Pro seat to %d users"
+msgid "Billing|This action will assign a GitLab Duo seat to 1 user"
+msgid_plural "Billing|This action will assign a GitLab Duo seat to %d users"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Billing|This action will remove GitLab Duo Pro seat from 1 user"
-msgid_plural "Billing|This action will remove GitLab Duo Pro seats from %d users"
+msgid "Billing|This action will remove GitLab Duo seat from 1 user"
+msgid_plural "Billing|This action will remove GitLab Duo seats from %d users"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -8709,7 +8709,7 @@ msgstr ""
 msgid "Billing|You can upgrade to a paid tier to get access to more features."
 msgstr ""
 
-msgid "Billing|You have assigned all available GitLab Duo Pro add-on seats."
+msgid "Billing|You have assigned all available GitLab Duo add-on seats."
 msgstr ""
 
 msgid "Billing|Your group recently changed to use the Free plan. %{over_limit_message} You can free up space for new members by removing those who no longer need access or toggling them to over-limit. To get an unlimited number of members, you can %{link_start}upgrade%{link_end} to a paid tier."
@@ -12854,7 +12854,7 @@ msgstr ""
 msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
 msgstr ""
 
-msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
+msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo"
@@ -12866,7 +12866,7 @@ msgstr ""
 msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
-msgid "CodeSuggestions|Introducing GitLab Duo Pro"
+msgid "CodeSuggestions|Introducing GitLab Duo"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
@@ -15083,9 +15083,6 @@ msgstr ""
 msgid "Copy environment"
 msgstr ""
 
-msgid "Copy epic URL"
-msgstr ""
-
 msgid "Copy evidence SHA"
 msgstr ""
 
@@ -15099,9 +15096,6 @@ msgid "Copy file path"
 msgstr ""
 
 msgid "Copy image URL"
-msgstr ""
-
-msgid "Copy issue URL"
 msgstr ""
 
 msgid "Copy issue URL to clipboard"
@@ -15120,9 +15114,6 @@ msgid "Copy link"
 msgstr ""
 
 msgid "Copy link URL"
-msgstr ""
-
-msgid "Copy merge request URL"
 msgstr ""
 
 msgid "Copy reference"
@@ -20794,9 +20785,6 @@ msgstr ""
 msgid "Epic Boards"
 msgstr ""
 
-msgid "Epic ID"
-msgstr ""
-
 msgid "Epic actions"
 msgstr ""
 
@@ -20818,13 +20806,7 @@ msgstr ""
 msgid "Epic not found for given params"
 msgstr ""
 
-msgid "Epic summary"
-msgstr ""
-
 msgid "Epic swimlanes"
-msgstr ""
-
-msgid "Epic title"
 msgstr ""
 
 msgid "Epics"
@@ -28793,9 +28775,6 @@ msgstr ""
 msgid "Issue Boards"
 msgstr ""
 
-msgid "Issue ID"
-msgstr ""
-
 msgid "Issue Type"
 msgstr ""
 
@@ -28842,12 +28821,6 @@ msgid "Issue or merge request ID is required"
 msgstr ""
 
 msgid "Issue published on status page."
-msgstr ""
-
-msgid "Issue summary"
-msgstr ""
-
-msgid "Issue title"
 msgstr ""
 
 msgid "Issue type"
@@ -32624,9 +32597,6 @@ msgstr ""
 msgid "Merge request %{mr_link} was reviewed by %{mr_author}"
 msgstr ""
 
-msgid "Merge request ID"
-msgstr ""
-
 msgid "Merge request actions"
 msgstr ""
 
@@ -32670,12 +32640,6 @@ msgid "Merge request reports"
 msgstr ""
 
 msgid "Merge request status"
-msgstr ""
-
-msgid "Merge request summary"
-msgstr ""
-
-msgid "Merge request title"
 msgstr ""
 
 msgid "Merge request was set to auto-merge"
@@ -34594,6 +34558,9 @@ msgid "New environment"
 msgstr ""
 
 msgid "New epic"
+msgstr ""
+
+msgid "New epic look"
 msgstr ""
 
 msgid "New epic title"
@@ -43154,6 +43121,9 @@ msgstr ""
 msgid "Provide feedback"
 msgstr ""
 
+msgid "Provide feedback on the experience"
+msgstr ""
+
 msgid "Provider"
 msgstr ""
 
@@ -44010,9 +43980,6 @@ msgstr ""
 msgid "Remove email participants"
 msgstr ""
 
-msgid "Remove epic reference"
-msgstr ""
-
 msgid "Remove exclusion for %{name}"
 msgstr ""
 
@@ -44038,9 +44005,6 @@ msgid "Remove icon"
 msgstr ""
 
 msgid "Remove identity verification exemption"
-msgstr ""
-
-msgid "Remove issue reference"
 msgstr ""
 
 msgid "Remove iteration"
@@ -44070,9 +44034,6 @@ msgstr ""
 msgid "Remove member"
 msgstr ""
 
-msgid "Remove merge request reference"
-msgstr ""
-
 msgid "Remove milestone"
 msgstr ""
 
@@ -44083,6 +44044,9 @@ msgid "Remove parent epic from an epic"
 msgstr ""
 
 msgid "Remove priority"
+msgstr ""
+
+msgid "Remove reference"
 msgstr ""
 
 msgid "Remove reviewer"
@@ -55313,9 +55277,6 @@ msgstr ""
 msgid "To personalize your GitLab experience, we'd like to know a bit more about you. We won't share this information with anyone."
 msgstr ""
 
-msgid "To proceed with the transfer, type %{phrase_code}:"
-msgstr ""
-
 msgid "To protect this issue's confidentiality, %{linkStart}fork this project%{linkEnd} and set the fork's visibility to private."
 msgstr ""
 
@@ -59630,6 +59591,9 @@ msgid "Welcome to GitLab,%{br_tag}%{name}!"
 msgstr ""
 
 msgid "Welcome, %{name}!"
+msgstr ""
+
+msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
 msgstr ""
 
 msgid "What are some examples?"
