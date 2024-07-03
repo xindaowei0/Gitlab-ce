@@ -1,6 +1,7 @@
 ---
 category: Notes::CreateService
 action: incident_management_incident_comment
+label_description: "Mirrored Service Ping total metric key_path: redis_hll_counters.incident_management.incident_management_total_unique_counts_monthly"
 property_description:
 value_description:
 extra_properties:
@@ -9,6 +10,8 @@ identifiers:
 - user
 - namespace
 description: "Count of unique users adding comments on incidents. Event migrated from Service Ping metric"
+product_section: ops
+product_stage: monitor
 product_group: respond
 milestone: "15.7"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105223
@@ -19,7 +22,4 @@ tiers:
 - free
 - premium
 - ultimate
-additional_properties:
-  label:
-    description: "Mirrored Service Ping total metric key_path: redis_hll_counters.incident_management.incident_management_total_unique_counts_monthly"
 

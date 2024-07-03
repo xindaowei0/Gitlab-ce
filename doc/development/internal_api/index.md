@@ -845,51 +845,7 @@ Example response:
 }
 ```
 
-### Retrieve a subscription (internal API)
-
-Use a GET command to view an existing subscription. Requests from CustomersDot are being migrated to this endpoint.
-
-```plaintext
-GET /internal/gitlab_subscriptions/namespaces/:id/gitlab_subscription
-```
-
-Example request:
-
-```shell
-curl --header "TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/gitlab_subscription"
-```
-
-Example response:
-
-```json
-{
-  "plan": {
-    "code": "premium",
-    "name": "premium",
-    "trial": false,
-    "auto_renew": null,
-    "upgradable": false,
-    "exclude_guests": false
-  },
-  "usage": {
-    "seats_in_subscription": 80,
-    "seats_in_use": 82,
-    "max_seats_used": 82,
-    "seats_owed": 2
-  },
-  "billing": {
-    "subscription_start_date": "2020-07-15",
-    "subscription_end_date": "2021-07-15",
-    "trial_ends_on": null
-  }
-}
-```
-
-#### Known consumers
-
-- CustomersDot
-
-### Retrieve a subscription (namespaces API)
+### Retrieve a subscription
 
 Use a GET command to view an existing subscription.
 
@@ -929,9 +885,9 @@ Example response:
 }
 ```
 
-#### Known consumers
+### Known consumers
 
-- CustomersDot (deprecated - [being removed](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/9773))
+- CustomersDot
 
 ## Subscription add-on purchases (excluding storage and compute packs)
 
@@ -948,7 +904,6 @@ POST /namespaces/:id/subscription_add_on_purchase/:add_on_name
 | Attribute   | Type    | Required | Description |
 |:------------|:--------|:---------|:------------|
 | `quantity` | integer | yes | Amount of units in the subscription add-on purchase (Example: Number of seats for a Code Suggestions add-on) |
-| `started_on` | date | yes | Date the subscription add-on purchase became available |
 | `expires_on` | date | yes | Expiration date of the subscription add-on purchase |
 | `purchase_xid` | string | yes | Identifier for the subscription add-on purchase (Example: Subscription name for a Code Suggestions add-on) |
 | `trial` | boolean | no | Whether the add-on is a trial |
@@ -956,7 +911,7 @@ POST /namespaces/:id/subscription_add_on_purchase/:add_on_name
 Example request:
 
 ```shell
-curl --request POST --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=10&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
+curl --request POST --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=10&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
 ```
 
 Example response:
@@ -967,7 +922,6 @@ Example response:
   "namespace_name":"A Namespace Name",
   "add_on":"Code Suggestions",
   "quantity":10,
-  "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
   "purchase_xid":"A-S12345678",
   "trial":true
@@ -985,7 +939,6 @@ PUT /namespaces/:id/subscription_add_on_purchase/:add_on_name
 | Attribute   | Type    | Required | Description |
 |:------------|:--------|:---------|:------------|
 | `quantity` | integer | no | Amount of units in the subscription add-on purchase (Example: Number of seats for a Code Suggestions add-on) |
-| `started_on` | date | yes | Date the subscription add-on purchase became available |
 | `expires_on` | date | yes | Expiration date of the subscription add-on purchase |
 | `purchase_xid` | string | no | Identifier for the subscription add-on purchase (Example: Subscription name for a Code Suggestions add-on) |
 | `trial` | boolean | no | Whether the add-on is a trial |
@@ -993,7 +946,7 @@ PUT /namespaces/:id/subscription_add_on_purchase/:add_on_name
 Example request:
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=15&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
+curl --request PUT --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=15&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
 ```
 
 Example response:
@@ -1004,7 +957,6 @@ Example response:
   "namespace_name":"A Namespace Name",
   "add_on":"Code Suggestions",
   "quantity":15,
-  "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
   "purchase_xid":"A-S12345678",
   "trial":true
@@ -1033,7 +985,6 @@ Example response:
   "namespace_name":"A Namespace Name",
   "add_on":"Code Suggestions",
   "quantity":15,
-  "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
   "purchase_xid":"A-S12345678",
   "trial":true
@@ -1041,37 +992,6 @@ Example response:
 ```
 
 ### Known consumers
-
-- CustomersDot
-
-## Users
-
-### Retrieve a user (internal API)
-
-Use a GET command to get the User object based on user ID.
-
-```plaintext
-GET /internal/gitlab_subscriptions/users/:id
-```
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/users/:id"
-```
-
-Example response:
-
-```json
-{
-  "id": 1,
-  "username": "john_smith",
-  "name": "John Smith",
-  "web_url": "http://localhost:3000/john_smith"
-}
-```
-
-#### Known consumers
 
 - CustomersDot
 

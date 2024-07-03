@@ -73,10 +73,10 @@ module WorkItems
       namespaces = if relations.one?
                      relations.first
                    else
-                     Namespace.from_union(relations, remove_duplicates: false)
+                     Namespace.from_union(relations)
                    end
 
-      items.in_namespaces_with_cte(namespaces)
+      items.in_namespaces(namespaces)
     end
 
     def group_namespaces

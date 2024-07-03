@@ -63,7 +63,6 @@ InitializerConnections.raise_if_new_database_connection do
     # Search
     get 'search' => 'search#show', as: :search
     get 'search/autocomplete' => 'search#autocomplete', as: :search_autocomplete
-    get 'search/settings' => 'search#settings'
     get 'search/count' => 'search#count', as: :search_count
     get 'search/opensearch' => 'search#opensearch', as: :search_opensearch
 
@@ -103,14 +102,6 @@ InitializerConnections.raise_if_new_database_connection do
       # sandbox
       get '/sandbox/mermaid' => 'sandbox#mermaid'
       get '/sandbox/swagger' => 'sandbox#swagger'
-
-      get '/:model/:model_id/uploads/:secret/:filename',
-        to: 'banzai/uploads#show',
-        constraints: {
-          model: /project|group/,
-          filename: %r{[^/]+}
-        },
-        as: 'banzai_upload'
 
       get '/whats_new' => 'whats_new#index'
 
@@ -173,7 +164,6 @@ InitializerConnections.raise_if_new_database_connection do
         draw :country
         draw :country_state
         draw :subscription
-        draw :gitlab_subscriptions
         draw :phone_verification
 
         scope '/push_from_secondary/:geo_node_id' do
@@ -271,9 +261,7 @@ InitializerConnections.raise_if_new_database_connection do
       # of subgroups, permitting both regular and encoded slashes (%2F).
       # Deprecated in favor of /groups/*group_id/-/preview_markdown
       # https://gitlab.com/gitlab-org/gitlab/-/issues/442218
-      post :preview_markdown,
-        as: :preview_markdown_deprecated,
-        constraints: { group_id: %r{#{Gitlab::PathRegex.full_namespace_route_regex.source}(%2F#{Gitlab::PathRegex.full_namespace_route_regex.source})*} }
+      post :preview_markdown, constraints: { group_id: %r{#{Gitlab::PathRegex.full_namespace_route_regex.source}(%2F#{Gitlab::PathRegex.full_namespace_route_regex.source})*} }
     end
 
     draw :group
