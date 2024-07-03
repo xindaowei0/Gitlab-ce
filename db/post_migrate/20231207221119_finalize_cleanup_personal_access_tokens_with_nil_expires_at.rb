@@ -7,15 +7,7 @@ class FinalizeCleanupPersonalAccessTokensWithNilExpiresAt < Gitlab::Database::Mi
 
   restrict_gitlab_migration gitlab_schema: :gitlab_main
 
-  def up
-    ensure_batched_background_migration_is_finished(
-      job_class_name: 'CleanupPersonalAccessTokensWithNilExpiresAt',
-      table_name: :personal_access_tokens,
-      column_name: :id,
-      job_arguments: [],
-      finalize: true
-    )
-  end
+  def up; end
 
   def down; end
 end

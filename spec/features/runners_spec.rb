@@ -190,8 +190,12 @@ RSpec.describe 'Runners', feature_category: :fleet_visibility do
     end
 
     context 'when a project runner exists in another project' do
-      let_it_be(:another_project) { create(:project, maintainers: user, organization: project.organization) }
-      let_it_be(:project_runner) { create(:ci_runner, :project, projects: [another_project]) }
+      let(:another_project) { create(:project) }
+      let!(:project_runner) { create(:ci_runner, :project, projects: [another_project]) }
+
+      before do
+        another_project.add_maintainer(user)
+      end
 
       it 'user enables and disables a project runner' do
         visit project_runners_path(project)
