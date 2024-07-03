@@ -47,18 +47,8 @@ time.
       management, you can install `gcloud` with the
       [`asdf gcloud` plugin](https://github.com/jthegedus/asdf-gcloud)
 1. Authenticate locally with Google Cloud using the
-   [`gcloud auth application-default login`](https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login) command.
-
-    NOTE:
-    This command tries to find a quota project from gcloud's context
-    and write it to ADC(Application Default Credentials)
-    so that Google client libraries can use it for billing and quota.
-    To be able to use a project as the quota project, the account in
-    ADC must have the `serviceusage.services.use` permission on the project.
-    If you don't have a project with this permission and you always want to
-    bill the project owning the resources,
-    you can disable the quota project and authenticate using
-    `gcloud auth application-default login --disable-quota-project` command.
+   [`gcloud auth application-default login`](https://cloud.google.com/sdk/gcloud/reference/auth/application-default/login)
+   command.
 1. Update the [application settings file](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/application_settings.md) in AI Gateway:
 
    ```shell
@@ -117,9 +107,6 @@ You can also change it to a different URL by updating the [application settings 
 AIGW_FASTAPI__API_HOST=0.0.0.0
 AIGW_FASTAPI__API_PORT=5052
 ```
-
-To check if your monolith is using correct AI Gateway, please visit `http://<your-gdk-url>/help/instance_configuration#ai_gateway_url`
-page.
 
 ### Required: Setup Licenses in GitLab-Rails
 
@@ -189,8 +176,6 @@ A manual cache-clearing ensures that you can use Duo features immediately:
 ```shell
 bundle exec rake cache:clear
 ```
-
-**Troubleshooting:** If you have problems with your setup at this point, double-check your admin settings. When GDK is running, go to admin settings (Navigation -> Admin), then go to general settings (Settings -> General), and expand the "Account and limit" section. Scroll to the bottom of this section to make sure the setting "Allow use of licensed EE features" is toggled on.
 
 ### Recommended: Test clients in Rails console
 

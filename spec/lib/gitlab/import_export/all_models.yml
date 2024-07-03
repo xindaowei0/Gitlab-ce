@@ -23,10 +23,6 @@ issues:
 - own_label_links
 - labels
 - own_labels
-- own_notes
-- own_resource_state_events
-- own_resource_label_events
-- own_description_versions
 - sync_object
 - last_edited_by
 - todos
@@ -648,7 +644,6 @@ project:
 - notes
 - snippets
 - hooks
-- all_protected_branches
 - protected_branches
 - protected_tags
 - project_members
@@ -1030,10 +1025,6 @@ epic:
 - own_label_links
 - labels
 - own_labels
-- own_notes
-- own_resource_state_events
-- own_resource_label_events
-- own_description_versions
 - sync_object
 - todos
 - metrics
@@ -1056,7 +1047,6 @@ epic:
 - boards_epic_user_preferences
 - epic_board_positions
 - work_item
-- own_subscriptions
 epic_issue:
 - epic
 - issue

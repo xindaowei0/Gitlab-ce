@@ -34,9 +34,7 @@ export default {
   },
   computed: {
     completedCount() {
-      // The new Work Item GraphQL endpoint returns `completedCount` instead, so added a fallback
-      // to it for the work item view
-      return this.taskCompletionStatus.completed_count ?? this.taskCompletionStatus.completedCount;
+      return this.taskCompletionStatus.completed_count;
     },
     count() {
       return this.taskCompletionStatus.count;

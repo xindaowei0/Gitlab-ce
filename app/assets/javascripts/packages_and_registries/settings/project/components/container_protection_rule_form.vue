@@ -45,7 +45,7 @@ export default {
         minimumAccessLevelForDelete: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
       },
       updateInProgress: false,
-      alertErrorMessages: [],
+      alertErrorMessage: '',
     };
   },
   computed: {
@@ -80,7 +80,7 @@ export default {
   },
   methods: {
     submit() {
-      this.clearAlertErrorMessages();
+      this.clearAlertErrorMessage();
 
       this.updateInProgress = true;
       return this.$apollo
@@ -91,11 +91,9 @@ export default {
           },
         })
         .then(({ data }) => {
-          const errorMessages = data?.createContainerRegistryProtectionRule?.errors ?? [];
-          if (errorMessages?.length) {
-            this.alertErrorMessages = Array.isArray(errorMessages)
-              ? errorMessages
-              : [errorMessages];
+          const [errorMessage] = data?.createContainerRegistryProtectionRule?.errors ?? [];
+          if (errorMessage) {
+            this.alertErrorMessage = errorMessage;
             return;
           }
 
@@ -105,17 +103,17 @@ export default {
           );
         })
         .catch(() => {
-          this.alertErrorMessages = [this.$options.i18n.protectionRuleSavedErrorMessage];
+          this.alertErrorMessage = this.$options.i18n.protectionRuleSavedErrorMessage;
         })
         .finally(() => {
           this.updateInProgress = false;
         });
     },
-    clearAlertErrorMessages() {
-      this.alertErrorMessages = [];
+    clearAlertErrorMessage() {
+      this.alertErrorMessage = null;
     },
     cancelForm() {
-      this.clearAlertErrorMessages();
+      this.clearAlertErrorMessage();
       this.$emit('cancel');
     },
   },
@@ -126,12 +124,12 @@ export default {
   <div class="gl-new-card-add-form gl-m-3">
     <gl-form @submit.prevent="submit" @reset="cancelForm">
       <gl-alert
-        v-if="alertErrorMessages.length"
+        v-if="alertErrorMessage"
         class="gl-mb-5"
         variant="danger"
-        @dismiss="clearAlertErrorMessages"
+        @dismiss="clearAlertErrorMessage"
       >
-        <div v-for="error in alertErrorMessages" :key="error">{{ error }}</div>
+        {{ alertErrorMessage }}
       </gl-alert>
 
       <gl-form-group
