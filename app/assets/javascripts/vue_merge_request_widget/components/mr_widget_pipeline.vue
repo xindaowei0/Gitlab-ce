@@ -170,7 +170,7 @@ export default {
       );
     },
     isMergeTrain() {
-      return this.mergeStrategy === MT_MERGE_STRATEGY;
+      return Boolean(this.pipeline.flags?.merge_train_pipeline);
     },
   },
   errorText: s__(
