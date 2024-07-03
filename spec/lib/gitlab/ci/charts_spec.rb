@@ -2,18 +2,19 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Charts, feature_category: :fleet_visibility do
-  let_it_be(:project) { create(:project) }
-
+RSpec.describe Gitlab::Ci::Charts do
   context 'yearchart' do
+    let(:project) { create(:project) }
     let(:chart) { Gitlab::Ci::Charts::YearChart.new(project) }
 
-    before_all do
+    subject { chart.to }
+
+    before do
       create(:ci_empty_pipeline, project: project, duration: 120)
     end
 
     it 'goes until the end of the current month (including the whole last day of the month)' do
-      expect(chart.to).to eq(Date.today.end_of_month.end_of_day)
+      is_expected.to eq(Date.today.end_of_month.end_of_day)
     end
 
     it 'starts at the beginning of the current year' do
@@ -30,14 +31,17 @@ RSpec.describe Gitlab::Ci::Charts, feature_category: :fleet_visibility do
   end
 
   context 'monthchart' do
+    let(:project) { create(:project) }
     let(:chart) { Gitlab::Ci::Charts::MonthChart.new(project) }
 
-    before_all do
+    subject { chart.to }
+
+    before do
       create(:ci_empty_pipeline, project: project, duration: 120)
     end
 
     it 'includes the whole current day' do
-      expect(chart.to).to eq(Date.today.end_of_day)
+      is_expected.to eq(Date.today.end_of_day)
     end
 
     it 'starts one month ago' do
@@ -54,14 +58,17 @@ RSpec.describe Gitlab::Ci::Charts, feature_category: :fleet_visibility do
   end
 
   context 'weekchart' do
+    let(:project) { create(:project) }
     let(:chart) { Gitlab::Ci::Charts::WeekChart.new(project) }
 
-    before_all do
+    subject { chart.to }
+
+    before do
       create(:ci_empty_pipeline, project: project, duration: 120)
     end
 
     it 'includes the whole current day' do
-      expect(chart.to).to eq(Date.today.end_of_day)
+      is_expected.to eq(Date.today.end_of_day)
     end
 
     it 'starts one week ago' do
@@ -78,25 +85,25 @@ RSpec.describe Gitlab::Ci::Charts, feature_category: :fleet_visibility do
   end
 
   context 'weekchart_utc' do
-    let_it_be(:today) { Date.today }
-    let_it_be(:end_of_today) do
-      Time.use_zone(Time.find_zone('UTC')) { today.end_of_day }
+    today = Date.today
+    end_of_today = Time.use_zone(Time.find_zone('UTC')) { today.end_of_day }
+
+    let(:project) { create(:project) }
+    let(:chart) do
+      allow(Date).to receive(:today).and_return(today)
+      allow(today).to receive(:end_of_day).and_return(end_of_today)
+      Gitlab::Ci::Charts::WeekChart.new(project)
     end
 
-    let(:chart) { Gitlab::Ci::Charts::WeekChart.new(project) }
+    subject { chart.total }
 
-    before_all do
+    before do
       # The created_at time used by the following execution
       # can end up being after the creation of the 'today' time
       # objects created above, and cause the queried counts to
       # go to zero when the test executes close to midnight on the
       # CI system, so we explicitly set it to a day earlier
-      create(:ci_empty_pipeline, project: project, duration: 120, created_at: 1.day.before(today))
-    end
-
-    before do
-      allow(Date).to receive(:today).and_return(today)
-      allow(today).to receive(:end_of_day).and_return(end_of_today)
+      create(:ci_empty_pipeline, project: project, duration: 120, created_at: today - 1.day)
     end
 
     it 'uses a utc time zone for range times' do
@@ -110,26 +117,24 @@ RSpec.describe Gitlab::Ci::Charts, feature_category: :fleet_visibility do
   end
 
   context 'weekchart_non_utc' do
-    let_it_be(:today) { Date.today }
-    let_it_be(:end_of_today) do
-      Time.use_zone(Time.find_zone('Asia/Dubai')) { today.end_of_day }
-    end
+    today = Date.today
+    end_of_today = Time.use_zone(Time.find_zone('Asia/Dubai')) { today.end_of_day }
 
-    let(:chart) { Gitlab::Ci::Charts::WeekChart.new(project) }
+    let(:project) { create(:project) }
+    let(:chart) do
+      allow(Date).to receive(:today).and_return(today)
+      allow(today).to receive(:end_of_day).and_return(end_of_today)
+      Gitlab::Ci::Charts::WeekChart.new(project)
+    end
 
     subject { chart.total }
 
-    before_all do
+    before do
       # The DB uses UTC always, so our use of a Time Zone in the application
       # can cause the creation date of the pipeline to go unmatched depending
       # on the offset. We can work around this by requesting the pipeline be
       # created a with the `created_at` field set to a day ago in the same week.
-      create(:ci_empty_pipeline, project: project, duration: 120, created_at: 1.day.before(today))
-    end
-
-    before do
-      allow(Date).to receive(:today).and_return(today)
-      allow(today).to receive(:end_of_day).and_return(end_of_today)
+      create(:ci_empty_pipeline, project: project, duration: 120, created_at: today - 1.day)
     end
 
     it 'uses a non-utc time zone for range times' do
@@ -143,11 +148,12 @@ RSpec.describe Gitlab::Ci::Charts, feature_category: :fleet_visibility do
   end
 
   context 'pipeline_times' do
+    let(:project) { create(:project) }
     let(:chart) { Gitlab::Ci::Charts::PipelineTime.new(project) }
 
     subject { chart.pipeline_times }
 
-    before_all do
+    before do
       create(:ci_empty_pipeline, project: project, duration: 120)
     end
 
@@ -155,14 +161,10 @@ RSpec.describe Gitlab::Ci::Charts, feature_category: :fleet_visibility do
       is_expected.to contain_exactly(2)
     end
 
-    context 'when a pipeline has nil duration' do
-      before_all do
-        create(:ci_empty_pipeline, project: project, duration: nil)
-      end
+    it 'handles nil pipeline times' do
+      create(:ci_empty_pipeline, project: project, duration: nil)
 
-      it 'handles nil pipeline times' do
-        is_expected.to contain_exactly(2, 0)
-      end
+      is_expected.to contain_exactly(2, 0)
     end
   end
 end

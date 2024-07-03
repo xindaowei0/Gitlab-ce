@@ -237,6 +237,7 @@ class GraphqlController < ApplicationController
   def execute_query
     variables = build_variables(permitted_params[:variables])
     operation_name = permitted_params[:operationName]
+
     GitlabSchema.execute(query, variables: variables, context: context, operation_name: operation_name)
   end
 
@@ -285,7 +286,7 @@ class GraphqlController < ApplicationController
   def authorize_access_api!
     if current_user.nil? &&
         request_authenticator.authentication_token_present?
-      return render_error('Invalid token', status: :unauthorized)
+      render_error('Invalid token', status: :unauthorized)
     end
 
     return if can?(current_user, :access_api)

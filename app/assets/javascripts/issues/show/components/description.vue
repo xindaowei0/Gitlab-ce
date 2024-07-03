@@ -34,6 +34,10 @@ import TaskListItemActions from './task_list_item_actions.vue';
 
 Vue.use(GlToast);
 
+const workItemTypes = {
+  TASK: 'task',
+};
+
 export default {
   directives: {
     SafeHtml,
@@ -142,14 +146,19 @@ export default {
         this.initialUpdate = false;
       }
 
-      this.renderGFM();
+      this.$nextTick(() => {
+        this.renderGFM();
+      });
     },
   },
   mounted() {
     eventHub.$on('convert-task-list-item', this.convertTaskListItem);
     eventHub.$on('delete-task-list-item', this.deleteTaskListItem);
 
-    this.renderGFM();
+    // this.renderGFM();
+    this.$nextTick(() => {
+      this.renderGFM();
+    });
   },
   beforeDestroy() {
     eventHub.$off('convert-task-list-item', this.convertTaskListItem);
@@ -158,9 +167,7 @@ export default {
     this.removeAllPointerEventListeners();
   },
   methods: {
-    async renderGFM() {
-      await this.$nextTick();
-
+    renderGFM() {
       renderGFM(this.$refs['gfm-content']);
 
       if (this.canUpdate) {
@@ -170,13 +177,15 @@ export default {
           fieldName: 'description',
           lockVersion: this.lockVersion,
           selector: '.detail-page-description',
-          onUpdate: () => this.$emit('taskListUpdateStarted'),
-          onSuccess: () => this.$emit('taskListUpdateSucceeded'),
+          onUpdate: this.taskListUpdateStarted.bind(this),
+          onSuccess: this.taskListUpdateSuccess.bind(this),
           onError: this.taskListUpdateError.bind(this),
         });
 
         this.removeAllPointerEventListeners();
+
         this.renderSortableLists();
+
         this.renderTaskListItemActions();
       }
     },
@@ -254,18 +263,30 @@ export default {
         this.pointerEventListeners.delete(listItem);
       });
     },
+    taskListUpdateStarted() {
+      this.$emit('taskListUpdateStarted');
+    },
+    taskListUpdateSuccess() {
+      this.$emit('taskListUpdateSucceeded');
+    },
     taskListUpdateError() {
-      const message = __(
-        'Someone edited this %{issueType} at the same time you did. The description has been updated and you will need to make your changes again.',
-      );
-      createAlert({ message: sprintf(message, { issueType: this.issuableType }) });
+      createAlert({
+        message: sprintf(
+          __(
+            'Someone edited this %{issueType} at the same time you did. The description has been updated and you will need to make your changes again.',
+          ),
+          {
+            issueType: this.issuableType,
+          },
+        ),
+      });
 
       this.$emit('taskListUpdateFailed');
     },
-    createTaskListItemActions() {
+    createTaskListItemActions(provide) {
       const app = new Vue({
         el: document.createElement('div'),
-        provide: { issuableType: this.issuableType },
+        provide,
         render: (createElement) => createElement(TaskListItemActions),
       });
       return app.$el;
@@ -289,7 +310,8 @@ export default {
       );
 
       taskListItems?.forEach((item) => {
-        const dropdown = this.createTaskListItemActions();
+        const provide = { canUpdate: this.canUpdate, issuableType: this.issuableType };
+        const dropdown = this.createTaskListItemActions(provide);
         this.insertNextToTaskListItemText(dropdown, item);
         this.addPointerEventListeners(item, '.task-list-item-actions');
         this.hasTaskListItemActions = true;
@@ -397,7 +419,7 @@ export default {
     },
     showAlert(message, error) {
       createAlert({
-        message: sprintfWorkItem(message, WORK_ITEM_TYPE_VALUE_TASK),
+        message: sprintfWorkItem(message, workItemTypes.TASK),
         error,
         captureError: true,
       });

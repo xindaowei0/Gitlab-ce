@@ -517,10 +517,10 @@ export default {
       return tokens;
     },
     showPaginationControls() {
-      return !this.isLoading && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
+      return this.issues.length > 0 && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
     },
-    showPageSizeSelector() {
-      return this.issues.length > 0;
+    showPageSizeControls() {
+      return this.currentTabCount > DEFAULT_PAGE_SIZE;
     },
     sortOptions() {
       return getSortOptions({
@@ -777,9 +777,10 @@ export default {
     toggleBulkEditSidebar(showBulkEditSidebar) {
       this.showBulkEditSidebar = showBulkEditSidebar;
     },
-    handlePageSizeChange(pageSize) {
-      this.pageSize = pageSize;
-      this.pageParams = getInitialPageParams(pageSize);
+    handlePageSizeChange(newPageSize) {
+      const pageParam = getParameterByName(PARAM_LAST_PAGE_SIZE) ? 'lastPageSize' : 'firstPageSize';
+      this.pageParams[pageParam] = newPageSize;
+      this.pageSize = newPageSize;
       scrollUp();
 
       this.$router.push({ query: this.urlParams });
@@ -936,7 +937,7 @@ export default {
       show-filtered-search-friendly-text
       sync-filter-and-sort
       use-keyset-pagination
-      :show-page-size-selector="showPageSizeSelector"
+      :show-page-size-change-controls="showPageSizeControls"
       :has-next-page="pageInfo.hasNextPage"
       :has-previous-page="pageInfo.hasPreviousPage"
       :is-grid-view="isGridView"
@@ -1013,8 +1014,6 @@ export default {
             :toggle-text="$options.i18n.actionsLabel"
             text-sr-only
             data-testid="issues-list-more-actions-dropdown"
-            toggle-class="!gl-m-0 gl-h-full"
-            class="!gl-w-7"
           >
             <csv-import-export-buttons
               v-if="showCsvButtons"
