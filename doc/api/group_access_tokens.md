@@ -18,11 +18,13 @@ Get a list of [group access tokens](../user/group/settings/group_access_tokens.m
 
 ```plaintext
 GET /groups/:id/access_tokens
+GET /groups/:id/access_tokens?state=inactive
 ```
 
 | Attribute | Type    | required | Description         |
 |-----------|---------|----------|---------------------|
 | `id` | integer or string | yes | ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
+| `state` | string | No | Limit results to tokens with specified state. Valid values are `active` and `inactive`. By default both states are returned. |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/<group_id>/access_tokens"
@@ -41,6 +43,19 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
       "active" : true,
       "created_at" : "2021-01-20T22:11:48.151Z",
       "revoked" : false,
+      "access_level": 40
+   },
+   {
+      "user_id" : 141,
+      "scopes" : [
+         "read_api"
+      ],
+      "name" : "token-2",
+      "expires_at" : "2021-01-31",
+      "id" : 43,
+      "active" : false,
+      "created_at" : "2021-01-21T12:12:38.123Z",
+      "revoked" : true,
       "access_level": 40
    }
 ]
