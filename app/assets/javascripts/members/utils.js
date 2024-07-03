@@ -1,4 +1,5 @@
 import { isUndefined } from 'lodash';
+import axios from 'axios';
 import { s__ } from '~/locale';
 import showGlobalToast from '~/vue_shared/plugins/global_toast';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
@@ -13,6 +14,8 @@ import {
   I18N_USER_BLOCKED,
   I18N_USER_BOT,
   I188N_USER_2FA,
+  MEMBERS_TAB_TYPES,
+  MEMBER_ACCESS_LEVEL_PROPERTY_NAME,
 } from './constants';
 
 export const generateBadges = ({ member, isCurrentUser, canManageMembers }) => [
@@ -57,6 +60,9 @@ export const roleDropdownItems = ({ validRoles }) => {
   return { flatten: staticRoleDropdownItems, formatted: staticRoleDropdownItems };
 };
 
+export const getMemberRole = (roles, member) =>
+  roles.find(({ accessLevel }) => accessLevel === member.accessLevel.integerValue);
+
 /**
  * Finds and returns unique value
  *
@@ -64,11 +70,8 @@ export const roleDropdownItems = ({ validRoles }) => {
  * @param {object} member
  *   @param {{integerValue: number}} member.accessLevel
  */
-export const initialSelectedRole = (flattenDropdownItems, member) => {
-  return flattenDropdownItems.find(
-    ({ accessLevel }) => accessLevel === member.accessLevel.integerValue,
-  )?.value;
-};
+export const initialSelectedRole = (flattenDropdownItems, member) =>
+  getMemberRole(flattenDropdownItems, member)?.value;
 
 export const isGroup = (member) => {
   return Boolean(member.sharedWithGroup);
@@ -194,4 +197,30 @@ export const groupLinkRequestFormatter = baseRequestFormatter(
 export const handleMemberRoleUpdate = ({ requestedRole }) => {
   showGlobalToast(s__('Members|Role updated successfully.'));
   return requestedRole;
+};
+
+// The API to update members uses different property names for the access level, depending on if it's a user or a group.
+// Users use 'access_level', groups use 'group_access'.
+const ACCESS_LEVEL_PROPERTY_NAME = {
+  [MEMBERS_TAB_TYPES.user]: MEMBER_ACCESS_LEVEL_PROPERTY_NAME,
+  [MEMBERS_TAB_TYPES.group]: GROUP_LINK_ACCESS_LEVEL_PROPERTY_NAME,
+};
+
+export const callRoleUpdateApi = async (member, role) => {
+  const accessLevelProp = ACCESS_LEVEL_PROPERTY_NAME[member.namespace];
+
+  return axios.put(member.memberPath, {
+    [accessLevelProp]: role.accessLevel,
+    member_role_id: role.memberRoleId,
+  });
+};
+
+export const setMemberRole = (member, role) => {
+  // eslint-disable-next-line no-param-reassign
+  member.accessLevel = {
+    stringValue: role.text,
+    integerValue: role.accessLevel,
+    description: role.description,
+    memberRoleId: role.memberRoleId,
+  };
 };
