@@ -85,12 +85,7 @@ will also be used in the future to provide a uniform way to migrate data
 between Cells.
 
 The actual name of the foreign key can be anything but it must reference a row
-in `projects` or `groups`. The chosen `sharding_key` column must be non-nullable.
-
-Setting multiple `sharding_key`, with nullable columns are also allowed, provided that
-the table has a check constraint that correctly ensures at least one of the keys must be non-nullable for a row in the table.
-See [`NOT NULL` constraints for multiple columns](not_null_constraints.md#not-null-constraints-for-multiple-columns)
-for instructions on creating these constraints.
+in `projects` or `groups`.
 
 The following are examples of valid sharding keys:
 
@@ -129,6 +124,34 @@ The following are examples of valid sharding keys:
      project_id: projects
      namespace_id: namespaces
    ```
+
+#### The sharding key must be non-nullable
+
+The chosen `sharding_key` column must be non-nullable.
+
+Setting multiple `sharding_key`, with nullable columns are also allowed, provided that
+the table has a `CHECK` constraint that correctly ensures at least one of the keys must be non-nullable for a row in the table.
+See [`NOT NULL` constraints for multiple columns](not_null_constraints.md#not-null-constraints-for-multiple-columns)
+for instructions on creating these constraints.
+
+In exceptional cases where the table contains a mixture of cell-local, and
+organization data, the `sharding_key` can be nullable for the cell-local rows.
+However, the table must have `CHECK` constraint that ensures that the key is not
+non-nullable for organization data.
+
+For example, in `ci_runners`, we have the following three types of runners:
+
+- Instance runners (cell-local)
+- Group runners
+- Project runners
+
+The `ci_runners` table will have `organization_id` has the sharding key.
+As there is no sensible value for `organization_id` for the cell-local instance
+runners, we add `CHECK` constraint:
+
+```sql
+CHECK CONSTRAINT (runner_type = 1 OR organization_id IS NOT NULL)
+```
 
 #### The sharding key must be immutable
 

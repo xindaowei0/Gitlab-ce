@@ -205,6 +205,27 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     end
   end
 
+  it 'does not allow tables with FK references to be permanently exempted', :aggregate_failures do
+    tables_exempted_from_sharding_table_names = tables_exempted_from_sharding.map(&:table_name)
+
+    tables_exempted_from_sharding.each do |entry|
+      fks = referenced_foreign_keys(entry.table_name).to_a
+
+      fks.reject! { |fk| fk.constrained_table_name.in?(tables_exempted_from_sharding_table_names) }
+
+      expect(fks).to be_empty,
+        "#{entry.table_name} is exempted from sharding, but has FK references to it\n" \
+        "#{fks.map(&:constrained_table_name).join("\n")}"
+
+      lfks = referenced_loose_foreign_keys(entry.table_name)
+      lfks.reject! { |lfk| lfk.from_table.in?(tables_exempted_from_sharding_table_names) }
+
+      expect(lfks).to be_empty,
+        "#{entry.table_name} is exempted from sharding, but has LFK references to it\n" \
+        "#{lfks.map(&:from_table).join("\n")}"
+    end
+  end
+
   it 'allows tables that have a sharding key to only have a cell-local schema' do
     expect(tables_with_sharding_keys_not_in_cell_local_schema).to be_empty,
       "Tables: #{tables_with_sharding_keys_not_in_cell_local_schema.join(',')} have a sharding key defined, " \
