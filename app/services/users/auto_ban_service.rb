@@ -17,6 +17,11 @@ module Users
       end
     end
 
+    def execute!
+      user.ban!
+      record_custom_attribute
+    end
+
     private
 
     attr_reader :user, :reason
