@@ -60,6 +60,9 @@ module MergeRequests
         # as the worker only supports finding an Issue. We are also only experiencing
         # SQL timeouts when closing an Issue.
         if issue.is_a?(Issue)
+          issue_project = issue.project
+          next if issue_project.present? && !issue_project.autoclose_referenced_issues
+
           MergeRequests::CloseIssueWorker.perform_async(
             project.id,
             current_user.id,
