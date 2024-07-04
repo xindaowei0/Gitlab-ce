@@ -1285,7 +1285,7 @@
 .frontend:rules:default-frontend-jobs:
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
+      when: always
     - if: '$ENABLE_JEST_INTEGRATION == "true"'
     - if: '$ENABLE_RSPEC_FRONTEND_FIXTURE == "true"'
     - if: '$ENABLE_ESLINT == "true"'
@@ -1302,7 +1302,7 @@
   rules:
     # From .frontend:rules:default-frontend-jobs
     - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
+      when: always
     - <<: *if-fork-merge-request
       changes: *code-backstage-patterns
     - if: '$ENABLE_RSPEC_FRONTEND_FIXTURE == "true"'
@@ -1356,7 +1356,7 @@
     - <<: *if-not-ee
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
+      when: always
     - <<: *if-dot-com-gitlab-org-default-branch
       changes: *code-backstage-patterns
     - <<: *if-merge-request-not-approved

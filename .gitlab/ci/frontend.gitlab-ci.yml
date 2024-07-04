@@ -192,6 +192,7 @@ upload-frontend-fixtures:
   extends:
     - .default-retry
     - .default-before_script
+    - .use-pg14
     - .repo-from-artifacts
     - .frontend:rules:upload-frontend-fixtures
   stage: fixtures
