@@ -41,7 +41,7 @@ describe('content_editor', () => {
   };
 
   const mockRenderMarkdownResponse = (response) => {
-    renderMarkdown.mockImplementation((markdown) => (markdown ? response : null));
+    renderMarkdown.mockImplementation((markdown) => ({ body: markdown ? response : null }));
   };
 
   beforeEach(() => {
@@ -120,7 +120,8 @@ This reference tag is a mix of letters and numbers [^footnote].
   });
 
   it('renders table of contents', async () => {
-    renderMarkdown.mockResolvedValueOnce(`
+    renderMarkdown.mockResolvedValueOnce({
+      body: `
 <ul class="section-nav">
 </ul>
 <h1 dir="auto" data-sourcepos="3:1-3:11">
@@ -129,7 +130,8 @@ This reference tag is a mix of letters and numbers [^footnote].
 <h2 dir="auto" data-sourcepos="5:1-5:12">
   Heading 2
 </h2>
-    `);
+    `,
+    });
 
     buildWrapper({
       markdown: `

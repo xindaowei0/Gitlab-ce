@@ -76,6 +76,10 @@ export class ContentEditor {
     return this._assetResolver.renderDiagram(code, language);
   }
 
+  explainQuickAction(text) {
+    return this._assetResolver.explainQuickAction(text);
+  }
+
   setEditable(editable = true) {
     this._tiptapEditor.setOptions({
       editable,
