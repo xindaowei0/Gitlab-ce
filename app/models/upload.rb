@@ -97,7 +97,7 @@ class Upload < ApplicationRecord
   # @return [GitlabUploader] one of the subclasses, defined at the model's uploader attribute
   def retrieve_uploader(mounted_as = nil)
     build_uploader(mounted_as).tap do |uploader|
-      uploader.retrieve_from_store!(identifier)
+      uploader.retrieve_from_store!(filename)
     end
   end
 
@@ -123,7 +123,7 @@ class Upload < ApplicationRecord
 
   def uploader_context
     {
-      identifier: identifier,
+      identifier: filename,
       secret: secret
     }.compact
   end
@@ -140,6 +140,10 @@ class Upload < ApplicationRecord
   # @return [Boolean] whether generating a checksum is needed
   def needs_checksum?
     checksum.nil? && local? && exist?
+  end
+
+  def filename
+    File.basename(path)
   end
 
   private
@@ -162,10 +166,6 @@ class Upload < ApplicationRecord
 
   def uploader_class
     Object.const_get(uploader, false)
-  end
-
-  def identifier
-    File.basename(path)
   end
 
   def mount_point
