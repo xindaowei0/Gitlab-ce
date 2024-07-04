@@ -20,11 +20,12 @@ exports[`Repository table row component renders a symlink table row 1`] = `
         filename="test"
         size="16"
       />
-      <span
-        class="position-relative"
-      >
-        test
-      </span>
+      <gl-truncate-stub
+        class="gl-pr-7"
+        position="end"
+        text="test"
+        withtooltip="true"
+      />
     </a>
     <gl-icon-stub
       class="ml-1"
@@ -77,11 +78,12 @@ exports[`Repository table row component renders table row 1`] = `
         filename="test"
         size="16"
       />
-      <span
-        class="position-relative"
-      >
-        test
-      </span>
+      <gl-truncate-stub
+        class="gl-pr-7"
+        position="end"
+        text="test"
+        withtooltip="true"
+      />
     </a>
     <gl-icon-stub
       class="ml-1"
@@ -134,11 +136,12 @@ exports[`Repository table row component renders table row for path with special 
         filename="test"
         size="16"
       />
-      <span
-        class="position-relative"
-      >
-        test
-      </span>
+      <gl-truncate-stub
+        class="gl-pr-7"
+        position="end"
+        text="test"
+        withtooltip="true"
+      />
     </a>
     <gl-icon-stub
       class="ml-1"

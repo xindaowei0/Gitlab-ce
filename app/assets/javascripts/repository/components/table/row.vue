@@ -5,6 +5,7 @@ import {
   GlLink,
   GlSkeletonLoader,
   GlTooltipDirective,
+  GlTruncate,
   GlLoadingIcon,
   GlIcon,
   GlHoverLoadDirective,
@@ -27,6 +28,7 @@ export default {
     GlSkeletonLoader,
     GlLoadingIcon,
     GlIcon,
+    GlTruncate,
     TimeagoTooltip,
     FileIcon,
     GlIntersectionObserver,
@@ -211,7 +213,6 @@ export default {
         :is="linkComponent"
         ref="link"
         v-gl-hover-load="handlePreload"
-        v-gl-tooltip="{ placement: 'left', boundary: 'viewport' }"
         :title="fullPath"
         :to="routerLinkTo"
         :href="url"
@@ -229,7 +230,12 @@ export default {
           :loading="path === loadingPath"
           css-classes="position-relative file-icon"
           class="mr-1 position-relative text-secondary"
-        /><span class="position-relative">{{ fullPath }}</span>
+        /><gl-truncate
+          :text="fullPath"
+          position="end"
+          class="gl-relative hover:gl-underline gl-pr-7"
+          with-tooltip
+        />
       </component>
       <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
       <gl-badge v-if="lfsOid" variant="muted" class="ml-1" data-testid="label-lfs">LFS</gl-badge>
