@@ -107,7 +107,7 @@ export default {
       }
     },
     onInputValidationStateChange(inputId, value) {
-      this.$set(this.inputValidStates, inputId, value);
+      this.inputValidStates = this.inputValidStates.with(inputId, value);
     },
     onHighlight(path) {
       this.$emit('update:highlight', path);
