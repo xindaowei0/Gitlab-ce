@@ -374,6 +374,10 @@ sbom_occurrences:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
+sbom_occurrences_vulnerabilities:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 security_scans:
   - table: ci_builds
     column: build_id
