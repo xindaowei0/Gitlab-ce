@@ -1,46 +1,34 @@
-import $ from 'jquery';
-import { isEmpty } from 'lodash';
-import '../commons/bootstrap';
+/**
+ * When called on a form with input fields with the `required` attribute, the
+ * form's submit button will be disabled until all required fields have values.
+ *
+ * @example
+ * <form class="js-requires-input">
+ *   <input type="text" required="required">
+ *   <button type="submit" value="Submit">
+ * </form>
+ */
+export const initRequiresInput = () => {
+  Array.from(document.querySelectorAll('form.js-requires-input')).forEach((form) => {
+    const fields = form.querySelectorAll(
+      'input[required=required], select[required=required], textarea[required=required]',
+    );
+    const button = form.querySelector('button[type=submit], input[type=submit]');
 
-// Requires Input behavior
-//
-// When called on a form with input fields with the `required` attribute, the
-// form's submit button will be disabled until all required fields have values.
-//
-// ### Example Markup
-//
-//   <form class="js-requires-input">
-//     <input type="text" required="required">
-//     <input type="submit" value="Submit">
-//   </form>
-//
+    const requireInput = () => {
+      const hasEmptyFields = Array.from(fields).some((field) => !field.value);
 
-$.fn.requiresInput = function requiresInput() {
-  const $form = $(this);
-  const $button = $('button[type=submit], input[type=submit]', $form);
-  const fieldSelector =
-    'input[required=required], select[required=required], textarea[required=required]';
+      if (hasEmptyFields) {
+        button.setAttribute('disabled', 'disabled');
+        button.classList.add('disabled');
+      } else {
+        button.removeAttribute('disabled');
+        button.classList.remove('disabled');
+      }
+    };
 
-  function requireInput() {
-    // Collect the input values of *all* required fields
-    const values = Array.from($(fieldSelector, $form)).map((field) => field.value);
-
-    // Disable the button if any required fields are empty
-    if (values.length && values.some(isEmpty)) {
-      $button.disable();
-    } else {
-      $button.enable();
-    }
-  }
-
-  // Set initial button state
-  requireInput();
-  $form.on('change input', fieldSelector, requireInput);
-};
-
-$(() => {
-  $('form.js-requires-input').each((i, el) => {
-    const $form = $(el);
-    $form.requiresInput();
+    form.addEventListener('change', requireInput);
+    form.addEventListener('input', requireInput);
+    requireInput();
   });
-});
+};

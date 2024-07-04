@@ -1,55 +1,77 @@
-import $ from 'jquery';
-import htmlNewBranch from 'test_fixtures/branches/new_branch.html';
 import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
-import '~/behaviors/requires_input';
+import { initRequiresInput } from '~/behaviors/requires_input';
 
-describe('requiresInput', () => {
-  let submitButton;
-
-  beforeEach(() => {
-    setHTMLFixture(htmlNewBranch);
-    submitButton = $('button[type="submit"]');
-  });
-
+describe('initRequiresInput', () => {
   afterEach(() => {
     resetHTMLFixture();
   });
 
-  it('disables submit when any field is required', () => {
-    $('.js-requires-input').requiresInput();
+  const findButton = () => document.querySelector('button');
+  const findForm = () => document.querySelector('form');
+  const findInput = (className) => document.querySelector(className);
 
-    expect(submitButton).toBeDisabled();
+  it('disables button when any field is required', () => {
+    setHTMLFixture(`
+      <form class="js-requires-input">
+        <input required="required">
+        <button type="submit" value="Submit">
+      </form>
+    `);
+    initRequiresInput();
+
+    expect(findButton().disabled).toBe(true);
+    expect(findButton().classList).toContain('disabled');
   });
 
-  it('enables submit when no field is required', () => {
-    $('*[required=required]').prop('required', false);
-    $('.js-requires-input').requiresInput();
+  it('enables button when no field is required', () => {
+    setHTMLFixture(`
+      <form class="js-requires-input">
+        <input type="text">
+        <button type="submit" value="Submit">
+      </form>
+    `);
+    initRequiresInput();
 
-    expect(submitButton).not.toBeDisabled();
+    expect(findButton().disabled).toBe(false);
+    expect(findButton().classList).not.toContain('disabled');
   });
 
-  it('enables submit when all required fields are pre-filled', () => {
-    $('*[required=required]').remove();
-    $('.js-requires-input').requiresInput();
+  it('enables button when all required fields are pre-filled', () => {
+    setHTMLFixture(`
+      <form class="js-requires-input">
+        <input required="required" value="I have value">
+        <button type="submit" value="Submit">
+      </form>
+    `);
+    initRequiresInput();
 
-    expect($('.submit')).not.toBeDisabled();
+    expect(findButton().disabled).toBe(false);
+    expect(findButton().classList).not.toContain('disabled');
   });
 
-  it('enables submit when all required fields receive input', () => {
-    $('.js-requires-input').requiresInput();
-    $('#required1').val('input1').change();
+  it('enables button when all required fields receive input', () => {
+    setHTMLFixture(`
+      <form class="js-requires-input">
+        <input class="one" required="required">
+        <input class="two" required="required">
+        <button type="submit" value="Submit">
+      </form>
+    `);
+    initRequiresInput();
 
-    expect(submitButton).toBeDisabled();
+    expect(findButton().disabled).toBe(true);
+    expect(findButton().classList).toContain('disabled');
 
-    $('#optional1').val('input1').change();
+    findInput('.one').value = 'one';
+    findForm().dispatchEvent(new Event('input'));
 
-    expect(submitButton).toBeDisabled();
+    expect(findButton().disabled).toBe(true);
+    expect(findButton().classList).toContain('disabled');
 
-    $('#required2').val('input2').change();
-    $('#required3').val('input3').change();
-    $('#required4').val('input4').change();
-    $('#required5').val('1').change();
+    findInput('.two').value = 'two';
+    findForm().dispatchEvent(new Event('input'));
 
-    expect($('.submit')).not.toBeDisabled();
+    expect(findButton().disabled).toBe(false);
+    expect(findButton().classList).not.toContain('disabled');
   });
 });
