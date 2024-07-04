@@ -90,8 +90,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::Populate, feature_category: :continu
 
     it 'appends an error about missing stages' do
       expect(pipeline.errors.to_a)
-        .to include 'Pipeline will not run for the selected trigger. ' \
-          'The rules configuration prevented any jobs from being added to the pipeline.'
+        .to include "the resulting pipeline would have been empty. Review the " \
+          "[rules](#{Rails.application.routes.url_helpers.help_page_url('ci/yaml/index', anchor: 'rules')}) " \
+          "configuration for the relevant jobs."
     end
 
     it 'wastes pipeline iid' do

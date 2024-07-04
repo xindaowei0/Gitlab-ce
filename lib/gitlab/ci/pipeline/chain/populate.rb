@@ -19,8 +19,9 @@ module Gitlab
 
             if no_pipeline_to_create?
               return error(
-                'Pipeline will not run for the selected trigger. ' \
-                  'The rules configuration prevented any jobs from being added to the pipeline.',
+                "the resulting pipeline would have been empty. Review the " \
+                  "[rules](#{Rails.application.routes.url_helpers.help_page_url('ci/yaml/index', anchor: 'rules')}) " \
+                  "configuration for the relevant jobs.",
                 failure_reason: :filtered_by_rules
               )
             end
