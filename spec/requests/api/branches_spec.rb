@@ -3,10 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe API::Branches, feature_category: :source_code_management do
-  let_it_be(:user) { create(:user) }
-
-  let(:project) { create(:project, :in_group, :repository, creator: user, path: 'my.project', create_branch: 'ends-with.txt') }
-  let(:guest) { create(:user, guest_of: project) }
+  let_it_be_with_reload(:project) { create(:project, :in_group, :repository, path: 'my.project', create_branch: 'ends-with.txt') }
+  let(:user) { maintainer }
+  let_it_be(:maintainer) { create(:user, maintainer_of: project) }
+  let_it_be(:guest) { create(:user, guest_of: project) }
   let(:branch_name) { 'feature' }
   let(:branch_sha) { '0b4bc9a49b562e85de7cc9e834518ea6828729b9' }
   let(:branch_with_dot) { 'ends-with.json' }
@@ -16,7 +16,6 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
   let(:current_user) { nil }
 
   before do
-    project.add_maintainer(user)
     stub_feature_flags(branch_list_keyset_pagination: false)
   end
 
@@ -524,12 +523,9 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
     end
 
     context 'when authenticated', 'as a developer and branch is protected' do
-      let(:current_user) { create(:user) }
+      let_it_be(:developer) { create(:user, developer_of: project) }
+      let(:current_user) { developer }
       let!(:protected_branch) { create(:protected_branch, project: project, name: branch_name) }
-
-      before do
-        project.add_developer(current_user)
-      end
 
       it_behaves_like 'repository branch'
 
@@ -836,11 +832,12 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
 
     shared_examples_for 'repository new branch' do
       it 'creates a new branch' do
-        post api(route, current_user), params: { branch: 'feature1', ref: branch_sha }
+        branch_name = generate(:branch)
+        post api(route, current_user), params: { branch: branch_name, ref: branch_sha }
 
         expect(response).to have_gitlab_http_status(:created)
         expect(response).to match_response_schema('public_api/v4/branch')
-        expect(json_response['name']).to eq('feature1')
+        expect(json_response['name']).to eq(branch_name)
         expect(json_response['commit']['id']).to eq(branch_sha)
       end
 
@@ -867,7 +864,7 @@ RSpec.describe API::Branches, feature_category: :source_code_management do
     end
 
     context 'when authenticated', 'as a maintainer' do
-      let(:current_user) { user }
+      let(:current_user) { maintainer }
 
       context "when a protected branch doesn't already exist" do
         it_behaves_like 'repository new branch'
