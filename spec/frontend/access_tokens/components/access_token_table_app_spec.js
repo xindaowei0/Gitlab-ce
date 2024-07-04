@@ -13,7 +13,10 @@ describe('~/access_tokens/components/access_token_table_app', () => {
   const accessTokenTypePlural = 'personal access tokens';
   const information = undefined;
   const noActiveTokensMessage = 'This user has no active personal access tokens.';
+  const testId = undefined;
   const showRole = false;
+  const hideExpires = false;
+  const hideAction = false;
 
   const defaultActiveAccessTokens = [
     {
@@ -50,7 +53,10 @@ describe('~/access_tokens/components/access_token_table_app', () => {
         information,
         initialActiveAccessTokens: defaultActiveAccessTokens,
         noActiveTokensMessage,
+        testId,
         showRole,
+        hideExpires,
+        hideAction,
         ...props,
       },
     });
@@ -119,6 +125,36 @@ describe('~/access_tokens/components/access_token_table_app', () => {
         __('Role'),
         __('Action'),
       ]);
+    });
+
+    describe('when hideExpires is true', () => {
+      it('should hide Expires column', () => {
+        createComponent({ hideExpires: true });
+
+        const headers = findHeaders();
+        expect(headers.wrappers.map((header) => header.text())).toStrictEqual([
+          __('Token name'),
+          __('Scopes'),
+          s__('AccessTokens|Created'),
+          'Last Used',
+          __('Action'),
+        ]);
+      });
+    });
+
+    describe('when hideActions is true', () => {
+      it('should hide Actions column', () => {
+        createComponent({ hideAction: true });
+
+        const headers = findHeaders();
+        expect(headers.wrappers.map((header) => header.text())).toStrictEqual([
+          __('Token name'),
+          __('Scopes'),
+          s__('AccessTokens|Created'),
+          'Last Used',
+          __('Expires'),
+        ]);
+      });
     });
   });
 

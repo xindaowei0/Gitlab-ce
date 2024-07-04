@@ -12,9 +12,7 @@ import { FEED_TOKEN, INCOMING_EMAIL_TOKEN, STATIC_OBJECT_TOKEN } from './constan
 
 Vue.use(Translate);
 
-export const initAccessTokenTableApp = () => {
-  const el = document.querySelector('#js-access-token-table-app');
-
+const initGenericAccessTokenTableApp = (el) => {
   if (!el) {
     return null;
   }
@@ -24,13 +22,17 @@ export const initAccessTokenTableApp = () => {
     accessTokenTypePlural,
     initialActiveAccessTokens: initialActiveAccessTokensJson,
     noActiveTokensMessage: noTokensMessage,
+    testId: providedTestId,
   } = el.dataset;
 
   // Default values
   const noActiveTokensMessage =
     noTokensMessage ||
     sprintf(__('This user has no active %{accessTokenTypePlural}.'), { accessTokenTypePlural });
+  const testId = providedTestId || 'active-tokens';
   const showRole = 'showRole' in el.dataset;
+  const hideExpires = 'hideExpires' in el.dataset;
+  const hideAction = 'hideAction' in el.dataset;
 
   const initialActiveAccessTokens = JSON.parse(initialActiveAccessTokensJson);
 
@@ -42,12 +44,25 @@ export const initAccessTokenTableApp = () => {
       accessTokenTypePlural,
       initialActiveAccessTokens,
       noActiveTokensMessage,
+      testId,
       showRole,
+      hideExpires,
+      hideAction,
     },
     render(h) {
       return h(AccessTokenTableApp);
     },
   });
+};
+
+export const initAccessTokenTableApp = () => {
+  const el = document.querySelector('#js-access-token-table-app');
+  return initGenericAccessTokenTableApp(el);
+};
+
+export const initInactiveAccessTokenTableApp = () => {
+  const el = document.querySelector('#js-inactive-access-token-table-app');
+  return initGenericAccessTokenTableApp(el);
 };
 
 export const initExpiresAtField = () => {

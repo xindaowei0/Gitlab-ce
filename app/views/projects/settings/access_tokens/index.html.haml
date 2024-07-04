@@ -42,3 +42,15 @@
           = render_if_exists 'projects/settings/access_tokens/form', type: type
 
   #js-access-token-table-app{ data: { access_token_type: type, access_token_type_plural: type_plural, initial_active_access_tokens: @active_access_tokens.to_json, no_active_tokens_message: _('This project has no active access tokens.'), show_role: true } }
+
+  - if Feature.enabled?(:retain_resource_access_token_user_after_revoke, @project)
+    = render Pajamas::CardComponent.new(card_options: { class: 'gl-new-card gl-border-b-0 gl-rounded-bottom-left-none gl-rounded-bottom-right-none js-toggle-container js-token-card' }, header_options: { class: 'gl-new-card-header' }, body_options: { class: 'gl-new-card-body' }) do |c|
+      - c.with_header do
+        .gl-new-card-title-wrapper
+          %h3.gl-new-card-title
+            = _('Inactive project access tokens')
+          .gl-new-card-count
+            = sprite_icon('token', css_class: 'gl-mr-2')
+            %span.js-token-count= @inactive_access_tokens.size
+
+    #js-inactive-access-token-table-app{ data: { test_id: 'inactive-tokens', access_token_type: type, access_token_type_plural: type_plural, initial_active_access_tokens: @inactive_access_tokens.to_json, no_active_tokens_message: _('This project has no inactive access tokens.'), hide_action: true, hide_expires: true, show_role: true} }

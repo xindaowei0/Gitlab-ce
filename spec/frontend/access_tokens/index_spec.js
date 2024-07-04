@@ -54,6 +54,8 @@ describe('access tokens', () => {
           accessTokenTypePlural,
         }),
         showRole: false,
+        hideExpires: false,
+        hideAction: false,
       });
     });
 
@@ -66,6 +68,7 @@ describe('access tokens', () => {
           data-initial-active-access-tokens=${JSON.stringify(initialActiveAccessTokens)}
           data-no-active-tokens-message="${noActiveTokensMessage}"
           data-show-role
+          data-hide-expires
           >
         </div>`,
       );
@@ -81,6 +84,8 @@ describe('access tokens', () => {
         initialActiveAccessTokens,
         noActiveTokensMessage,
         showRole: true,
+        hideExpires: true,
+        hideAction: false,
       });
     });
 

@@ -27366,6 +27366,12 @@ msgstr ""
 msgid "Inactive"
 msgstr ""
 
+msgid "Inactive group access tokens"
+msgstr ""
+
+msgid "Inactive project access tokens"
+msgstr ""
+
 msgid "Incident"
 msgstr ""
 
@@ -54091,6 +54097,9 @@ msgstr ""
 msgid "This group has no active access tokens."
 msgstr ""
 
+msgid "This group has no inactive access tokens."
+msgstr ""
+
 msgid "This group has no projects yet"
 msgstr ""
 
@@ -54382,6 +54391,9 @@ msgid "This project does not include diff previews in email notifications."
 msgstr ""
 
 msgid "This project has no active access tokens."
+msgstr ""
+
+msgid "This project has no inactive access tokens."
 msgstr ""
 
 msgid "This project is %{strongStart}NOT%{strongEnd} a fork, and has the following:"

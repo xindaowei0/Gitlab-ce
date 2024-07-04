@@ -42,8 +42,11 @@ export default {
     'accessTokenType',
     'accessTokenTypePlural',
     'initialActiveAccessTokens',
+    'testId',
     'noActiveTokensMessage',
     'showRole',
+    'hideExpires',
+    'hideAction',
   ],
   data() {
     return {
@@ -59,11 +62,16 @@ export default {
 
       // Show 'action' column only when there are no active tokens or when some of them have a revokePath
       const showAction =
-        this.activeAccessTokens.length === 0 ||
-        this.activeAccessTokens.some((token) => token.revokePath);
+        !this.hideAction &&
+        (this.activeAccessTokens.length === 0 ||
+          this.activeAccessTokens.some((token) => token.revokePath));
 
       if (!showAction) {
         ignoredFields.push('action');
+      }
+
+      if (this.hideExpires) {
+        ignoredFields.push('expiresAt');
       }
 
       if (!this.showRole) {
@@ -112,7 +120,7 @@ export default {
         class="gl-new-card-body gl-px-0 gl-overflow-x-auto gl-bg-gray-10 gl-border-l gl-border-r gl-border-b gl-rounded-bottom-base gl-mb-5 gl-md-mb-0"
       >
         <gl-table
-          data-testid="active-tokens"
+          :data-testid="testId"
           :empty-text="noActiveTokensMessage"
           :fields="filteredFields"
           :items="activeAccessTokens"
