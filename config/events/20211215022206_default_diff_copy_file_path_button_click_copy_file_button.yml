@@ -3,7 +3,7 @@ category: default
 action: click_copy_file_button
 extra_properties:
 identifiers:
-product_group: code_review
+product_group: ""
 milestone:
 introduced_by_url:
 distributions:
