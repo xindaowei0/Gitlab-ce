@@ -8,6 +8,19 @@ const SECTION_SEPARATOR = ':';
 const ANSI_CSI = '\u001b[';
 const CR_LINE_ENDING = '\r';
 
+// Runner timestamped log lines have a header in the format of:
+// - RFC3339Nano UTC timestamp
+// - 2-digit hex encoded stream ID
+// - A flag (O and E) representing stdout and stderr
+// - Append flag '+' (plus) if the line was a continuation of the last and ' ' (blank space) if not.
+const RUNNER_LOG_LINE_HEADER_REGEX = /(\d{4}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]\.[0-9]{6}Z) [0-9a-f]{2}[EO][+ ]/;
+const RFC3339_DATETIME_LENGTH = 27;
+const RUNNER_LOG_LINE_METADATA_LENGTH = 5;
+const RUNNER_LOG_LINE_HEADER_LENGTH = RFC3339_DATETIME_LENGTH + RUNNER_LOG_LINE_METADATA_LENGTH;
+
+const DATE_PLUS_T_LENGTH = 11; // 2024-05-30T
+const TIME_WITH_DECIMALS_LENGTH = 11; // 00:00:00.00
+
 const parseSection = (input, offset) => {
   const from = offset;
   let to = offset;
@@ -77,11 +90,23 @@ export default class {
     this.ansi = new AnsiEvaluator();
     this.content = [];
     this.sections = [];
+    this.timestamped = null;
   }
 
-  scan(input) {
+  scan(line) {
     let start = 0;
     let offset = 0;
+    let time;
+    let input = line;
+
+    if (this.timestamped === null) {
+      this.timestamped = Boolean(input.match(RUNNER_LOG_LINE_HEADER_REGEX));
+    }
+
+    if (this.timestamped) {
+      time = input.slice(DATE_PLUS_T_LENGTH, DATE_PLUS_T_LENGTH + TIME_WITH_DECIMALS_LENGTH);
+      input = input.slice(RUNNER_LOG_LINE_HEADER_LENGTH);
+    }
 
     while (offset < input.length) {
       if (input.startsWith(ANSI_CSI, offset)) {
@@ -116,20 +141,29 @@ export default class {
 
     const section = this.sections[this.sections.length - 1];
 
-    if (section?.start) {
-      section.start = false;
-      // returns a header line, which can toggle other lines
+    // end of section emits immediately
+    if (!section?.start) {
       return {
-        header: section.name,
-        options: section.options,
-        sections: this.sections.map(({ name }) => name).slice(0, -1),
+        sections: this.sections.map(({ name }) => name),
         content,
+        time,
       };
     }
 
+    // start of section is followed by the header, if there's no more
+    // data in this line we'll parse it on the next
+    if (content.length === 0) {
+      return null;
+    }
+
+    section.start = false;
+
     return {
-      sections: this.sections.map(({ name }) => name),
+      header: section.name,
+      options: section.options,
+      sections: this.sections.map(({ name }) => name).slice(0, -1),
       content,
+      time,
     };
   }
 

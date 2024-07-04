@@ -81,6 +81,9 @@ export default {
           index + 1
         }}</a>
       </div>
+      <div v-if="line.time" class="time">
+        {{ line.time }}
+      </div>
       <div>
         <span v-for="(c, j) in line.content" :key="j" :class="c.style">{{ c.text }}</span>
       </div>

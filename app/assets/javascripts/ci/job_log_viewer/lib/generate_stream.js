@@ -69,7 +69,9 @@ export async function fetchLogLines(path) {
 
   for await (const line of lines) {
     const scanned = scanner.scan(line.text);
-    res.push(scanned);
+    if (scanned !== null) {
+      res.push(scanned);
+    }
   }
 
   return res;

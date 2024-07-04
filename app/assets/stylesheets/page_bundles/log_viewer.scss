@@ -10,6 +10,7 @@
 
   .log-line {
     display: flex;
+    gap: $gl-spacing-scale-5;
     position: relative;
   }
 
@@ -27,8 +28,6 @@
     flex-basis: $gl-spacing-scale-9;
     text-align: right;
     user-select: none;
-    margin-right: $gl-spacing-scale-3;
-    margin-left: $gl-spacing-scale-3;
 
     .gl-icon {
       position: absolute;
@@ -45,6 +44,12 @@
         color: $gray-500;
       }
     }
+  }
+
+  .log-line .time {
+    flex-shrink: 0;
+    color: $gray-500;
+    user-select: none;
   }
 
   // line text
