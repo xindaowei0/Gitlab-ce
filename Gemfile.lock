@@ -868,8 +868,6 @@ GEM
     grape_logging (1.8.4)
       grape
       rack
-    graphiql-rails (1.10.0)
-      railties
     graphlient (0.6.0)
       faraday (>= 1.0)
       faraday_middleware
@@ -2050,7 +2048,6 @@ DEPENDENCIES
   grape-swagger (~> 2.1.0)
   grape-swagger-entity (~> 0.5.1)
   grape_logging (~> 1.8, >= 1.8.4)
-  graphiql-rails (~> 1.10)
   graphlient (~> 0.6.0)
   graphlyte (~> 1.0.0)
   graphql (~> 2.3.5)

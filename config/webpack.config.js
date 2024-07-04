@@ -278,6 +278,7 @@ module.exports = {
       super_sidebar: './entrypoints/super_sidebar.js',
       tracker: './entrypoints/tracker.js',
       analytics: './entrypoints/analytics.js',
+      graphql_explorer: './entrypoints/graphql_explorer.js',
       ...incrementalCompiler.filterEntryPoints(generateEntries({ defaultEntries, entriesState })),
     };
   },
@@ -346,6 +347,16 @@ module.exports = {
       },
       {
         test: /marked\/.*\.js?$/,
+        include: /node_modules/,
+        loader: 'babel-loader',
+      },
+      {
+        test: /@graphiql\/.*\.m?js$/,
+        include: /node_modules/,
+        loader: 'babel-loader',
+      },
+      {
+        test: /@radix-ui\/.*\.js$/,
         include: /node_modules/,
         loader: 'babel-loader',
       },
