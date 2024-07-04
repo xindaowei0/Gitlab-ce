@@ -54,13 +54,28 @@ module DiffHelper
 
     html = []
 
+    expand_data = {}
+    if bottom
+      expand_data[:expand_next_line] = true
+    else
+      expand_data[:expand_prev_line] = true
+    end
+
+    expand_button = content_tag(:div, '...', data: { visible_when_loading: false, **expand_data })
+    expand_html = expand_button
+
+    if Feature.enabled?(:rapid_diffs, current_user, type: :wip)
+      spinner = render(Pajamas::SpinnerComponent.new(size: :sm, class: 'gl-display-none gl-text-align-right', data: { visible_when_loading: true }))
+      expand_html = content_tag(:div, [expand_button, spinner].join.html_safe, data: { expand_wrapper: true })
+    end
+
     if old_pos
-      html << content_tag(:td, '...', class: [*line_num_class, 'old_line'], data: { linenumber: old_pos })
+      html << content_tag(:td, expand_html, class: [*line_num_class, 'old_line'], data: { linenumber: old_pos })
       html << content_tag(:td, text, class: [*content_line_class, 'left-side']) if view == :parallel
     end
 
     if new_pos
-      html << content_tag(:td, '...', class: [*line_num_class, 'new_line'], data: { linenumber: new_pos })
+      html << content_tag(:td, expand_html, class: [*line_num_class, 'new_line'], data: { linenumber: new_pos })
       html << content_tag(:td, text, class: [*content_line_class, ('right-side' if view == :parallel)])
     end
 
