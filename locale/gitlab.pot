@@ -46502,6 +46502,9 @@ msgstr ""
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
+msgid "ScanResultPolicy|All versions of selected components will be included or excluded based on the rule."
+msgstr ""
+
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
 msgstr ""
 
@@ -46670,7 +46673,7 @@ msgstr ""
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
 msgstr ""
 
-msgid "ScanResultPolicy|When %{scanType} in an open merge request targeting %{branches} %{branchExceptions} and the licenses match all of the following criteria:"
+msgid "ScanResultPolicy|When %{scanType} finds %{component} in an open merge request targeting %{branches} %{branchExceptions} and the licenses match all of the following criteria:"
 msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} that targets %{branches} %{branchExceptions} with %{commitType}"
@@ -46709,7 +46712,16 @@ msgstr ""
 msgid "ScanResultPolicy|any commits"
 msgstr ""
 
+msgid "ScanResultPolicy|any component"
+msgstr ""
+
+msgid "ScanResultPolicy|any component except"
+msgstr ""
+
 msgid "ScanResultPolicy|any unsigned commits"
+msgstr ""
+
+msgid "ScanResultPolicy|comma delimited component names"
 msgstr ""
 
 msgid "ScanResultPolicy|license status"
@@ -46722,6 +46734,9 @@ msgid "ScanResultPolicy|scanners"
 msgstr ""
 
 msgid "ScanResultPolicy|severity levels"
+msgstr ""
+
+msgid "ScanResultPolicy|specific component"
 msgstr ""
 
 msgid "ScanResultPolicy|vulnerabilities allowed"
@@ -48166,10 +48181,10 @@ msgstr ""
 msgid "SecurityOrchestration|When %{scanners} %{vulnerabilitiesAllowed} %{vulnerability} in an open merge request %{targeting}%{branches}%{branchExceptionsString}%{criteriaApply}"
 msgstr ""
 
-msgid "SecurityOrchestration|When license scanner finds any license except %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
+msgid "SecurityOrchestration|When license scanner finds any license except %{licenses} %{licenseComponents}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
-msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
+msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses} %{licenseComponents}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
 msgstr ""
 
 msgid "SecurityOrchestration|With the %{template} security job template"
@@ -48278,6 +48293,15 @@ msgid "SecurityOrchestration|have a fix available"
 msgstr ""
 
 msgid "SecurityOrchestration|have no fix available"
+msgstr ""
+
+msgid "SecurityOrchestration|in %{licenseList}"
+msgstr ""
+
+msgid "SecurityOrchestration|in any component"
+msgstr ""
+
+msgid "SecurityOrchestration|in any component except %{licenseExceptions}"
 msgstr ""
 
 msgid "SecurityOrchestration|latest"
