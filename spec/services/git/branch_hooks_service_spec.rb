@@ -564,25 +564,11 @@ RSpec.describe Git::BranchHooksService, :clean_gitlab_redis_shared_state, featur
   describe '#enqueue_jira_connect_remove_branches' do
     let(:newrev) { Gitlab::Git::SHA1_BLANK_SHA }
 
-    context 'when the feature flag is not enabled' do
+    context 'when there is no jira subscription' do
       it 'does not call JiraConnect' do
         expect(Integrations::JiraConnect::RemoveBranchWorker).not_to receive(:perform_async)
 
         service.execute
-      end
-    end
-
-    context 'when the feature flag is enabled' do
-      before do
-        stub_feature_flags(jira_connect_remove_branches: true)
-      end
-
-      context 'when there is no jira subscription' do
-        it 'does not call JiraConnect' do
-          expect(Integrations::JiraConnect::RemoveBranchWorker).not_to receive(:perform_async)
-
-          service.execute
-        end
       end
 
       context 'when there is a jira subscription' do
