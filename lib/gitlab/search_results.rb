@@ -122,7 +122,7 @@ module Gitlab
       []
     end
 
-    def failed?(_scope)
+    def failed?
       false
     end
 

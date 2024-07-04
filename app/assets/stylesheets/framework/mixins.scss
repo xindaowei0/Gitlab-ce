@@ -42,7 +42,7 @@
     @include clearfix;
 
     padding: 10px 0;
-    border-bottom: 1px solid $gray-100;
+    border-bottom: 1px solid $gray-50;
     display: block;
     margin: 0;
 
@@ -435,7 +435,7 @@
 }
 
 @mixin side-panel-toggle {
-  @apply gl-transition-width;
+  transition: width $gl-transition-duration-medium;
   height: $toggle-sidebar-height;
   padding: 0 $gl-padding;
   background-color: $gray-10;
