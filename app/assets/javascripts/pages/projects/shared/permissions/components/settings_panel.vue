@@ -73,6 +73,8 @@ export default {
     releasesHelpText: s__(
       'ProjectSettings|Combine git tags with release notes, release evidence, and assets to create a release.',
     ),
+    duoLabel: s__('ProjectSettings|GitLab Duo'),
+    duoHelpText: s__('ProjectSettings|Use AI-powered features in this project.'),
     securityAndComplianceLabel: s__('ProjectSettings|Security and Compliance'),
     snippetsLabel: s__('ProjectSettings|Snippets'),
     wikiLabel: s__('ProjectSettings|Wiki'),
@@ -169,6 +171,16 @@ export default {
       required: false,
       default: false,
     },
+    licensedAiFeaturesAvailable: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    duoFeaturesLocked: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     visibilityHelpPath: {
       type: String,
       required: false,
@@ -195,6 +207,11 @@ export default {
       default: '',
     },
     releasesHelpPath: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    duoHelpPath: {
       type: String,
       required: false,
       default: '',
@@ -293,6 +310,7 @@ export default {
       emailsEnabled: true,
       showDiffPreviewInEmail: true,
       cveIdRequestEnabled: true,
+      duoFeaturesEnabled: false,
       featureAccessLevelEveryone,
       featureAccessLevelMembers,
       featureAccessLevel,
@@ -582,7 +600,7 @@ export default {
           s__('ProjectSettings|Manage who can see the project in the public access directory.')
         "
       >
-        <div class="project-feature-controls gl-display-flex gl-align-items-center gl-my-3 gl-mx-0">
+        <div class="project-feature-controls gl-flex gl-align-items-center gl-my-3 gl-mx-0">
           <div class="select-wrapper gl-flex-grow-1">
             <select
               v-model="visibilityLevel"
@@ -1031,6 +1049,33 @@ export default {
           name="project[project_feature_attributes][releases_access_level]"
         />
       </project-setting-row>
+      <div v-if="licensedAiFeaturesAvailable" ref="duo-settings" class="project-feature-row">
+        <label
+          v-if="$options.i18n.duoLabel"
+          class="label-bold gl-flex"
+          :class="{ 'text-muted': duoFeaturesLocked }"
+        >
+          {{ $options.i18n.duoLabel }}
+        </label>
+        <div>
+          <span v-if="$options.i18n.duoHelpText" class="text-muted">
+            {{ $options.i18n.duoHelpText }}
+          </span>
+          <span v-if="duoHelpPath"
+            ><a :href="duoHelpPath" target="_blank">{{ __('Learn more') }}</a
+            >.</span
+          >
+        </div>
+        <gl-toggle
+          v-model="duoFeaturesEnabled"
+          class="gl-mt-2 gl-mb-4"
+          :disabled="duoFeaturesLocked"
+          :label="$options.i18n.duoLabel"
+          label-position="hidden"
+          name="project[project_setting_attributes][duo_features_enabled]"
+          data-testid="duo_features_enabled_toggle"
+        />
+      </div>
     </div>
 
     <project-setting-row v-if="canDisableEmails" ref="email-settings" class="mb-3">

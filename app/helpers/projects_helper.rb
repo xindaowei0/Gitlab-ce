@@ -423,7 +423,8 @@ module ProjectsHelper
       environmentsHelpPath: help_page_path('ci/environments/index'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags'),
       releasesHelpPath: help_page_path('user/project/releases/index'),
-      infrastructureHelpPath: help_page_path('user/infrastructure/index')
+      infrastructureHelpPath: help_page_path('user/infrastructure/index'),
+      duoHelpPath: help_page_path('user/ai_features')
     }
   end
 
