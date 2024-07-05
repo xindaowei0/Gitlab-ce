@@ -30,7 +30,7 @@ export default {
   },
   data() {
     return {
-      isCollapsed: false,
+      isCollapsed: true,
     };
   },
   computed: {
@@ -46,9 +46,16 @@ export default {
       if (this.page.title === 'home') return s__('Wiki|Home');
       return this.page.title;
     },
+    shouldShowCollapsed() {
+      if (this.searchTerm) return false;
+
+      return this.isCollapsed && this.page.children.length > 0;
+    },
   },
   methods: {
     toggleCollapsed() {
+      if (this.searchTerm) return;
+
       this.isCollapsed = !this.isCollapsed;
     },
     highlight(text) {
@@ -68,9 +75,9 @@ export default {
     <local-storage-sync v-model="isCollapsed" :storage-key="`wiki:${page.path}:collapsed`" />
     <span
       ref="entry"
-      class="gl-relative gl-flex gl-items-center wiki-list gl-px-3 gl-rounded-base gl-cursor-pointer"
+      class="gl-relative gl-flex gl-items-center wiki-list gl-px-3 gl-rounded-base"
       data-testid="wiki-list"
-      :class="{ active: page.path === currentPath }"
+      :class="{ active: page.path === currentPath, 'gl-cursor-pointer': !searchTerm }"
       @click="toggleCollapsed"
     >
       <gl-link
@@ -95,11 +102,11 @@ export default {
       />
       <gl-icon
         v-if="page.children.length"
-        :name="isCollapsed ? 'chevron-right' : 'chevron-down'"
+        :name="shouldShowCollapsed ? 'chevron-right' : 'chevron-down'"
         class="gl-ml-2 gl-absolute gl-right-2 gl-text-secondary"
       />
     </span>
-    <ul v-if="page.children.length && !isCollapsed" dir="auto" class="!gl-pl-5">
+    <ul v-if="!shouldShowCollapsed" dir="auto" class="!gl-pl-5">
       <wiki-sidebar-entry
         v-for="child in page.children"
         :key="child.slug"

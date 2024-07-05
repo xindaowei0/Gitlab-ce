@@ -74,8 +74,31 @@ describe('pages/shared/wikis/components/wiki_sidebar_entry', () => {
 
     beforeEach(buildWrapperWithChildren);
 
-    it('renders a link to all the pages', () => {
+    it('renders a link to to the root page, but not child pages', () => {
       const links = wrapper.findAllComponents(GlLink);
+
+      expect(links).toHaveLength(1);
+      expect(links.at(0).text()).toBe('Foo');
+      expect(links.at(0).attributes('href')).toBe('/foo');
+    });
+
+    it('renders a collapsed chevron icon', () => {
+      const chevron = wrapper.findComponent(GlIcon);
+
+      expect(chevron.props('name')).toBe('chevron-right');
+    });
+
+    it('expands the children when the node is clicked', async () => {
+      const chevron = wrapper.findComponent(GlIcon);
+
+      await wrapper.findByTestId('wiki-list').trigger('click');
+
+      expect(chevron.props('name')).toBe('chevron-down');
+      expect(wrapper.findAllComponents(GlLink)).toHaveLength(3);
+
+      const links = wrapper.findAllComponents(GlLink);
+      expect(links).toHaveLength(3);
+
       const expected = [
         { text: 'Foo', href: '/foo' },
         { text: 'Bar', href: '/foo/bar' },
@@ -88,29 +111,14 @@ describe('pages/shared/wikis/components/wiki_sidebar_entry', () => {
       });
     });
 
-    it('renders a chevron icon', () => {
-      const chevron = wrapper.findComponent(GlIcon);
-
-      expect(chevron.props('name')).toBe('chevron-down');
-    });
-
-    it('collapses the children when the node is clicked', async () => {
-      const chevron = wrapper.findComponent(GlIcon);
-
-      await wrapper.findByTestId('wiki-list').trigger('click');
-
-      expect(chevron.props('name')).toBe('chevron-right');
-      expect(wrapper.findAllComponents(GlLink)).toHaveLength(1);
-    });
-
     it('stores the value of the collapsed state in local storage', async () => {
       await wrapper.findByTestId('wiki-list').trigger('click');
 
-      expect(localStorage.setItem).toHaveBeenCalledWith('wiki:/foo:collapsed', 'true');
+      expect(localStorage.setItem).toHaveBeenCalledWith('wiki:/foo:collapsed', 'false');
 
       await wrapper.findByTestId('wiki-list').trigger('click');
 
-      expect(localStorage.setItem).toHaveBeenCalledWith('wiki:/foo:collapsed', 'false');
+      expect(localStorage.setItem).toHaveBeenCalledWith('wiki:/foo:collapsed', 'true');
     });
   });
 });
