@@ -19510,12 +19510,12 @@ msgstr ""
 msgid "DuoProTrial|You have successfully created a trial subscription for GitLab Duo Pro. It will expire on %{exp_date}.%{new_line}To get started, enable the GitLab Duo Pro add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
 msgstr ""
 
-msgid "DuoProTrial|You've got %{daysRemaining} day remaining on your GitLab Duo Pro trial!"
-msgid_plural "DuoProTrial|You've got %{daysRemaining} days remaining on your GitLab Duo Pro trial!"
+msgid "DuoProTrial|You've got %{daysRemaining} day left in your GitLab Duo Pro trial"
+msgid_plural "DuoProTrial|You've got %{daysRemaining} days left in your GitLab Duo Pro trial"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab Duo Pro. To continue using your AI-powered assistant after you trial ends, you'll need to buy an add-on subscription."
+msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. To continue using features in GitLab Duo Pro, purchase a subscription add-on."
 msgstr ""
 
 msgid "Duplicate page: A page with that title already exists in the file %{file}"
@@ -22980,9 +22980,6 @@ msgid "Generate group access tokens scoped to this group for your applications t
 msgstr ""
 
 msgid "Generate new export"
-msgstr ""
-
-msgid "Generate page path from title"
 msgstr ""
 
 msgid "Generate project access tokens scoped to this project for your applications that need access to the GitLab API."
@@ -29257,27 +29254,6 @@ msgid "Jira users have been imported from the configured Jira instance. They can
 msgstr ""
 
 msgid "Jira-GitLab user mapping template"
-msgstr ""
-
-msgid "JiraCloudApp|Copy and paste your JSM Service ID here. Use comma (,) to separate multiple IDs."
-msgstr ""
-
-msgid "JiraCloudApp|GitLab For Jira Cloud app"
-msgstr ""
-
-msgid "JiraCloudApp|Jira Service Management"
-msgstr ""
-
-msgid "JiraCloudApp|Service ID"
-msgstr ""
-
-msgid "JiraCloudApp|Sync development information to Jira in real time."
-msgstr ""
-
-msgid "JiraCloudApp|You must configure GitLab For Jira before enabling this integration. %{jira_doc_link_start}Learn more.%{link_end}"
-msgstr ""
-
-msgid "JiraCloudApp|cannot have more than %{limit} service IDs"
 msgstr ""
 
 msgid "JiraConnect|Are you a GitLab administrator?"
@@ -46832,9 +46808,6 @@ msgstr ""
 msgid "Scroll up"
 msgstr ""
 
-msgid "Seamlessly create change requests when your team initiates deployments."
-msgstr ""
-
 msgid "Search"
 msgstr ""
 
@@ -59691,13 +59664,7 @@ msgstr ""
 msgid "WikiPage|Learn more."
 msgstr ""
 
-msgid "WikiPage|Page path"
-msgstr ""
-
 msgid "WikiPage|Page title"
-msgstr ""
-
-msgid "WikiPage|Path"
 msgstr ""
 
 msgid "WikiPage|Save changes"

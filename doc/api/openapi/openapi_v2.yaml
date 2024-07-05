@@ -13412,7 +13412,6 @@ paths:
         - irker
         - jenkins
         - jira
-        - jira-cloud-app
         - mattermost-slash-commands
         - slack-slash-commands
         - packagist
@@ -13492,7 +13491,6 @@ paths:
         - irker
         - jenkins
         - jira
-        - jira-cloud-app
         - mattermost-slash-commands
         - slack-slash-commands
         - packagist
@@ -15307,7 +15305,6 @@ paths:
         - irker
         - jenkins
         - jira
-        - jira-cloud-app
         - mattermost-slash-commands
         - slack-slash-commands
         - packagist
@@ -15387,7 +15384,6 @@ paths:
         - irker
         - jenkins
         - jira
-        - jira-cloud-app
         - mattermost-slash-commands
         - slack-slash-commands
         - packagist

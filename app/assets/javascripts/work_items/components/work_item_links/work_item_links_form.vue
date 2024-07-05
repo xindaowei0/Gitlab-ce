@@ -124,7 +124,7 @@ export default {
         confidential: this.parentConfidential || this.confidential,
       };
 
-      if (this.selectedProject && !this.workItemChildIsEpic) {
+      if (this.selectedProject) {
         workItemInput = {
           ...workItemInput,
           namespacePath: this.selectedProject.fullPath,
