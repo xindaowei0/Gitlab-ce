@@ -19,3 +19,5 @@ module WorkItems
     end
   end
 end
+
+WorkItems::Callbacks::StartAndDueDate.prepend_mod

@@ -23,3 +23,5 @@ module Types
     end
   end
 end
+
+Types::WorkItems::Widgets::StartAndDueDateType.prepend_mod

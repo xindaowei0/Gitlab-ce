@@ -3,7 +3,9 @@
 module WorkItems
   module Widgets
     class StartAndDueDate < Base
-      delegate :start_date, :due_date, to: :work_item
+      delegate :due_date,
+        :start_date,
+        to: :work_item
 
       def self.quick_action_commands
         [:due, :remove_due_date]
@@ -15,3 +17,5 @@ module WorkItems
     end
   end
 end
+
+WorkItems::Widgets::StartAndDueDate.prepend_mod
