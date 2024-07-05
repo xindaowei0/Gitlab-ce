@@ -13376,10 +13376,10 @@ msgstr ""
 msgid "Compliance center"
 msgstr ""
 
-msgid "Compliance framework"
+msgid "Compliance framework settings have moved."
 msgstr ""
 
-msgid "Compliance framework settings have moved."
+msgid "Compliance frameworks"
 msgstr ""
 
 msgid "ComplianceChainOfCustody| Chain of custody export"
@@ -13582,10 +13582,10 @@ msgstr ""
 msgid "ComplianceFramework|No compliance frameworks are set up yet"
 msgstr ""
 
-msgid "ComplianceReport|Add framework"
+msgid "ComplianceReport|Add frameworks"
 msgstr ""
 
-msgid "ComplianceReport|Apply framework to selected projects"
+msgid "ComplianceReport|Apply frameworks to selected projects"
 msgstr ""
 
 msgid "ComplianceReport|Approved by author"
@@ -13598,9 +13598,6 @@ msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline
 msgstr ""
 
 msgid "ComplianceReport|Choose one bulk action"
-msgstr ""
-
-msgid "ComplianceReport|Choose one framework"
 msgstr ""
 
 msgid "ComplianceReport|Compliance framework"
@@ -13624,12 +13621,6 @@ msgstr ""
 msgid "ComplianceReport|For more information, see %{linkStart}how to migrate from compliance pipelines to pipeline execution policy actions%{linkEnd}."
 msgstr ""
 
-msgid "ComplianceReport|Framework successfully applied"
-msgstr ""
-
-msgid "ComplianceReport|Framework successfully removed"
-msgstr ""
-
 msgid "ComplianceReport|Full target branch name"
 msgstr ""
 
@@ -13637,6 +13628,9 @@ msgid "ComplianceReport|Less than 2 approvers"
 msgstr ""
 
 msgid "ComplianceReport|Migrate pipeline to a policy"
+msgstr ""
+
+msgid "ComplianceReport|No frameworks"
 msgstr ""
 
 msgid "ComplianceReport|No frameworks found"
@@ -13654,13 +13648,19 @@ msgstr ""
 msgid "ComplianceReport|No violations found. Change search options and try again"
 msgstr ""
 
-msgid "ComplianceReport|Remove framework from selected projects"
+msgid "ComplianceReport|Remove frameworks from selected projects"
 msgstr ""
 
 msgid "ComplianceReport|Search target branch"
 msgstr ""
 
 msgid "ComplianceReport|Select at least one project to apply the bulk action"
+msgstr ""
+
+msgid "ComplianceReport|Select frameworks"
+msgstr ""
+
+msgid "ComplianceReport|The frameworks have been successfully updated."
 msgstr ""
 
 msgid "ComplianceReport|Unable to load the compliance framework projects report. Refresh the page and try again."
@@ -22980,6 +22980,9 @@ msgid "Generate group access tokens scoped to this group for your applications t
 msgstr ""
 
 msgid "Generate new export"
+msgstr ""
+
+msgid "Generate page path from title"
 msgstr ""
 
 msgid "Generate project access tokens scoped to this project for your applications that need access to the GitLab API."
@@ -59664,7 +59667,13 @@ msgstr ""
 msgid "WikiPage|Learn more."
 msgstr ""
 
+msgid "WikiPage|Page path"
+msgstr ""
+
 msgid "WikiPage|Page title"
+msgstr ""
+
+msgid "WikiPage|Path"
 msgstr ""
 
 msgid "WikiPage|Save changes"
