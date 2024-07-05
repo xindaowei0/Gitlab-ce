@@ -1,6 +1,8 @@
 description: Update SAST
 category: Security::CiConfiguration::SastCreateService
 action: update
+property_description:
+value_description:
 extra_properties:
 identifiers:
 product_group: static_analysis
