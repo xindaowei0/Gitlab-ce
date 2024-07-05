@@ -1,0 +1,8 @@
+---
+name: gitlab_duo_enterprise_add_on
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.2'
+type: development
+group: group::provision
+default_enabled: false
