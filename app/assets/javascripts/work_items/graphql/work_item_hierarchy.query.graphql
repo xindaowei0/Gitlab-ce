@@ -1,0 +1,56 @@
+#import "~/graphql_shared/fragments/page_info.fragment.graphql"
+#import "ee_else_ce/work_items/graphql/work_item_metadata_widgets.fragment.graphql"
+
+query workItemWidgetHierarchyItems(
+  $fullPath: ID!
+  $iid: String!
+  $endCursor: String
+  $pageSize: Int
+) {
+  workspace: namespace(fullPath: $fullPath) {
+    id
+    workItem(iid: $iid) {
+      id
+      iid
+      widgets {
+        ... on WorkItemWidgetHierarchy {
+          type
+          hasChildren
+          children: children(first: $pageSize, after: $endCursor) {
+            pageInfo {
+              ...PageInfo
+            }
+            count
+            nodes {
+              id
+              iid
+              confidential
+              workItemType {
+                id
+                name
+                iconName
+              }
+              title
+              state
+              createdAt
+              closedAt
+              webUrl
+              reference(full: true)
+              namespace {
+                id
+                fullPath
+              }
+              widgets {
+                ... on WorkItemWidgetHierarchy {
+                  type
+                  hasChildren
+                }
+                ...WorkItemMetadataWidgets
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

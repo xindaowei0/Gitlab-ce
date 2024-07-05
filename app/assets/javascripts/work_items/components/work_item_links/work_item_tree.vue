@@ -1,6 +1,7 @@
 <script>
 import { GlToggle } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
+import { fetchPolicies } from '~/lib/graphql';
 import {
   FORM_TYPES,
   WIDGET_TYPE_HIERARCHY,
@@ -14,6 +15,7 @@ import {
   CHILD_ITEMS_ANCHOR,
 } from '../../constants';
 import WidgetWrapper from '../widget_wrapper.vue';
+import workItemWidgetHierarchyItems from '../../graphql/work_item_hierarchy.query.graphql';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
@@ -92,10 +94,27 @@ export default {
       showLabels: true,
     };
   },
-  computed: {
-    childrenIds() {
-      return this.children.map((c) => c.id);
+  apollo: {
+    childrenIds: {
+      query: workItemWidgetHierarchyItems,
+      fetchPolicy: fetchPolicies.NO_CACHE,
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.workItemIid,
+        };
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      update({ workspace = {} }) {
+        const { children } =
+          workspace.workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY) || {};
+        return children.nodes.map((child) => child.id);
+      },
     },
+  },
+  computed: {
     hasIndirectChildren() {
       return this.children
         .map(
@@ -206,11 +225,6 @@ export default {
     </template>
     <template #body>
       <div class="gl-new-card-content gl-px-0">
-        <div v-if="!isShownAddForm && children.length === 0" data-testid="tree-empty">
-          <p class="gl-new-card-empty">
-            {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].empty }}
-          </p>
-        </div>
         <work-item-links-form
           v-if="isShownAddForm"
           ref="wiLinksForm"
@@ -221,19 +235,20 @@ export default {
           :form-type="formType"
           :parent-work-item-type="parentWorkItemType"
           :children-type="childType"
-          :children-ids="childrenIds"
           :parent-confidential="confidential"
+          :children-ids="childrenIds"
           @cancel="hideAddForm"
           @addChild="$emit('addChild')"
         />
         <work-item-children-wrapper
-          :children="children"
+          :add-form-shown="isShownAddForm"
           :can-update="canUpdateChildren"
           :full-path="fullPath"
           :work-item-id="workItemId"
           :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
+          :empty-message="$options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].empty"
           @error="error = $event"
           @show-modal="showModal"
         />

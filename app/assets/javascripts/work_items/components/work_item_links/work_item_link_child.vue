@@ -11,8 +11,9 @@ import {
   WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORK_ITEM_TYPE_VALUE_TASK,
+  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from '../../constants';
-import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
+import workItemWidgetHierarchyItems from '../../graphql/work_item_hierarchy.query.graphql';
 import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 import WorkItemTreeChildren from './work_item_tree_children.vue';
 
@@ -44,6 +45,11 @@ export default {
       required: false,
       default: true,
     },
+    workItemIid: {
+      type: String,
+      required: false,
+      default: null,
+    },
     workItemType: {
       type: String,
       required: false,
@@ -68,14 +74,68 @@ export default {
   data() {
     return {
       isExpanded: false,
-      children: [],
       isLoadingChildren: false,
+      fetchNextPageInProgress: false,
       activeToast: null,
       childrenBeforeRemoval: [],
       hasChildren: false,
+      hierarchyWidget: {},
+      childItemIid: '',
     };
   },
+  apollo: {
+    hierarchyWidget: {
+      query: workItemWidgetHierarchyItems,
+      variables() {
+        return {
+          fullPath: this.workItemFullPath,
+          iid: this.childItemIid,
+          pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+          endCursor: '',
+        };
+      },
+      skip() {
+        return !this.childItemIid;
+      },
+      update({ workspace = {} }) {
+        if (workspace) {
+          this.isLoadingChildren = false;
+          const { hasChildren, children } =
+            workspace.workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY) ||
+            {};
+          return {
+            pageInfo: children.pageInfo,
+            count: children.count,
+            nodes: children.nodes,
+            hasChildren,
+          };
+        }
+        this.childItemIid = '';
+        return {};
+      },
+      error(error) {
+        this.isExpanded = !this.isExpanded;
+        createAlert({
+          message: s__('Hierarchy|Something went wrong while fetching children.'),
+          captureError: true,
+          error,
+        });
+      },
+    },
+  },
   computed: {
+    children() {
+      return this.hierarchyWidget.nodes || [];
+    },
+    pageInfo() {
+      return this.hierarchyWidget.pageInfo || {};
+    },
+    hasNextPage() {
+      return Boolean(this.pageInfo?.hasNextPage);
+    },
+    endCursor() {
+      return this.pageInfo?.endCursor || '';
+    },
     canHaveChildren() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_OBJECTIVE;
     },
@@ -117,43 +177,35 @@ export default {
       },
       immediate: true,
     },
-    children(val) {
-      this.hasChildren = val?.length > 0;
-    },
   },
   methods: {
     toggleItem() {
       this.isExpanded = !this.isExpanded;
       if (this.children.length === 0 && this.hasChildren) {
-        this.fetchChildren();
+        this.isLoadingChildren = true;
+        this.childItemIid = this.childItem.iid;
       }
     },
     getWidgetByType(workItem, widgetType) {
       return workItem?.widgets?.find((widget) => widget.type === widgetType);
     },
-    async fetchChildren() {
-      this.isLoadingChildren = true;
-      try {
-        const { data } = await this.$apollo.query({
-          query: getWorkItemTreeQuery,
-          variables: {
-            id: this.childItem.id,
-          },
-        });
-        this.children = this.getWidgetByType(data?.workItem, WIDGET_TYPE_HIERARCHY).children.nodes;
-      } catch (error) {
-        this.isExpanded = !this.isExpanded;
-        createAlert({
-          message: s__('Hierarchy|Something went wrong while fetching children.'),
-          captureError: true,
-          error,
-        });
-      } finally {
-        this.isLoadingChildren = false;
-      }
-    },
     showScopedLabel(label) {
       return isScopedLabel(label) && this.allowsScopedLabels;
+    },
+    async fetchNextPage() {
+      if (this.hasNextPage && !this.fetchNextPageInProgress) {
+        this.fetchNextPageInProgress = true;
+
+        try {
+          await this.$apollo.queries.hierarchyWidget.fetchMore({
+            variables: {
+              endCursor: this.endCursor,
+            },
+          });
+        } finally {
+          this.fetchNextPageInProgress = false;
+        }
+      }
     },
     async removeChild({ id }) {
       this.cloneChildren();
@@ -206,10 +258,10 @@ export default {
       this.childrenBeforeRemoval = cloneDeep(this.children);
     },
     filterRemovedChild(childId) {
-      this.children = this.children.filter(({ id }) => id !== childId);
+      this.hierarchyWidget.nodes = this.hierarchyWidget.nodes.filter(({ id }) => id !== childId);
     },
     restoreChildren() {
-      this.children = [...this.childrenBeforeRemoval];
+      this.hierarchyWidget.nodes = [...this.childrenBeforeRemoval];
     },
     showAlert(message, error) {
       createAlert({
@@ -254,10 +306,14 @@ export default {
       v-if="isExpanded"
       :can-update="canUpdate"
       :work-item-id="issuableGid"
+      :work-item-iid="workItemIid"
       :work-item-type="workItemType"
       :children="children"
       :show-labels="showLabels"
       :work-item-full-path="workItemFullPath"
+      :has-next-page="pageInfo.hasNextPage"
+      :fetch-next-page-in-progress="fetchNextPageInProgress"
+      @fetchNextPage="fetchNextPage"
       @removeChild="removeChild"
       @click="$emit('click', $event)"
     />
