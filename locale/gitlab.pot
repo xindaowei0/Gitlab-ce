@@ -20718,7 +20718,13 @@ msgstr ""
 msgid "Environment|Unauthorized to access %{resourceType} from this environment."
 msgstr ""
 
+msgid "Environment|Unavailable"
+msgstr ""
+
 msgid "Environment|Unhealthy"
+msgstr ""
+
+msgid "Environment|Unknown"
 msgstr ""
 
 msgid "Environment|You don't have permission to view all the namespaces in the cluster. If a namespace is not shown, you can still enter its name to select it."
@@ -28143,6 +28149,9 @@ msgid "Integrations|Projects using custom settings will not be impacted unless t
 msgstr ""
 
 msgid "Integrations|Remove exclusion"
+msgstr ""
+
+msgid "Integrations|Remove exclusion for %{name}"
 msgstr ""
 
 msgid "Integrations|Reset integration?"
@@ -43827,9 +43836,6 @@ msgid "Remove due date"
 msgstr ""
 
 msgid "Remove email participants"
-msgstr ""
-
-msgid "Remove exclusion for %{name}"
 msgstr ""
 
 msgid "Remove favicon"
