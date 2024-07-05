@@ -196,7 +196,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:alert_hooks_integrations).class_name('Integration') }
     it { is_expected.to have_many(:incident_hooks_integrations).class_name('Integration') }
     it { is_expected.to have_many(:relation_import_trackers).class_name('Projects::ImportExport::RelationImportTracker') }
-    it { is_expected.to have_many(:all_protected_branches).class_name('ProtectedBranch') }
 
     # GitLab Pages
     it { is_expected.to have_many(:pages_domains) }
@@ -9505,11 +9504,5 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:project) { create(:project) }
 
     it { expect(project.supports_saved_replies?).to eq(false) }
-  end
-
-  describe '#merge_trains_enabled?' do
-    let_it_be(:project) { create(:project) }
-
-    it { expect(project.merge_trains_enabled?).to eq(false) }
   end
 end

@@ -13,6 +13,7 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Validate::Repository,
       Gitlab::Ci::Pipeline::Chain::Limit::RateLimit,
       Gitlab::Ci::Pipeline::Chain::Validate::SecurityOrchestrationPolicy,
+      Gitlab::Ci::Pipeline::Chain::AssignPartition,
       Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::FindConfigs,
       Gitlab::Ci::Pipeline::Chain::Skip,
       Gitlab::Ci::Pipeline::Chain::Config::Content,
@@ -21,7 +22,6 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::RemoveUnwantedChatJobs,
       Gitlab::Ci::Pipeline::Chain::SeedBlock,
       Gitlab::Ci::Pipeline::Chain::EvaluateWorkflowRules,
-      Gitlab::Ci::Pipeline::Chain::AssignPartition,
       Gitlab::Ci::Pipeline::Chain::Seed,
       Gitlab::Ci::Pipeline::Chain::Limit::Size,
       Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs,
@@ -64,14 +64,11 @@ module Ci
       @logger = build_logger
       @pipeline = Ci::Pipeline.new
 
+      validate_options!(options)
+
       command = Gitlab::Ci::Pipeline::Chain::Command.new(
         source: source,
         origin_ref: params[:ref],
-        checkout_sha: params[:checkout_sha],
-        after_sha: params[:after],
-        before_sha: params[:before],          # The base SHA of the source branch (i.e merge_request.diff_base_sha).
-        source_sha: params[:source_sha],      # The HEAD SHA of the source branch (i.e merge_request.diff_head_sha).
-        target_sha: params[:target_sha],      # The HEAD SHA of the target branch.
         trigger_request: trigger_request,
         schedule: schedule,
         merge_request: merge_request,
@@ -86,6 +83,8 @@ module Ci
         chat_data: params[:chat_data],
         bridge: bridge,
         logger: @logger,
+        partition_id: params[:partition_id],
+        **sha_options,
         **extra_options(**options))
 
       # Ensure we never persist the pipeline when dry_run: true
@@ -119,8 +118,24 @@ module Ci
 
     private
 
+    def validate_options!(options)
+      return unless params[:partition_id] && !options[:execution_policy_dry_run]
+
+      raise ArgumentError, "Param `partition_id` is only allowed with `execution_policy_dry_run: true`"
+    end
+
     def create_namespace_onboarding_action
       Onboarding::PipelineCreatedWorker.perform_async(project.namespace_id)
+    end
+
+    def sha_options
+      {
+        checkout_sha: params[:checkout_sha],
+        after_sha: params[:after],
+        before_sha: params[:before],     # The base SHA of the source branch (i.e merge_request.diff_base_sha).
+        source_sha: params[:source_sha], # The HEAD SHA of the source branch (i.e merge_request.diff_head_sha).
+        target_sha: params[:target_sha]  # The HEAD SHA of the target branch.
+      }
     end
 
     def extra_options(content: nil, dry_run: false)

@@ -28,20 +28,24 @@ RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, :
       push_options: nil,
       source_sha: nil,
       target_sha: nil,
-      save_on_errors: true)
+      save_on_errors: true,
+      partition_id: nil,
+      execution_policy_dry_run: nil)
       params = { ref: ref,
                  before: before,
                  after: after,
                  variables_attributes: variables_attributes,
                  push_options: push_options,
                  source_sha: source_sha,
-                 target_sha: target_sha }
+                 target_sha: target_sha,
+                 partition_id: partition_id }
 
       described_class.new(project, user, params).execute(source,
         save_on_errors: save_on_errors,
         trigger_request: trigger_request,
         merge_request: merge_request,
-        external_pull_request: external_pull_request) do |pipeline|
+        external_pull_request: external_pull_request,
+        execution_policy_dry_run: execution_policy_dry_run) do |pipeline|
         yield(pipeline) if block_given?
       end
     end
@@ -51,29 +55,29 @@ RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, :
       it_behaves_like 'pipelines are created without N+1 SQL queries' do
         let(:config1) do
           <<~YAML
-          job1:
-            stage: build
-            script: exit 0
+            job1:
+              stage: build
+              script: exit 0
 
-          job2:
-            stage: test
-            script: exit 0
+            job2:
+              stage: test
+              script: exit 0
           YAML
         end
 
         let(:config2) do
           <<~YAML
-          job1:
-            stage: build
-            script: exit 0
+            job1:
+              stage: build
+              script: exit 0
 
-          job2:
-            stage: test
-            script: exit 0
+            job2:
+              stage: test
+              script: exit 0
 
-          job3:
-            stage: deploy
-            script: exit 0
+            job3:
+              stage: deploy
+              script: exit 0
           YAML
         end
 
@@ -2034,6 +2038,20 @@ RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, :
             expect(pipeline.yaml_errors)
               .to include 'mapping values are not allowed'
           end
+        end
+      end
+    end
+
+    context 'with partition_id param' do
+      it 'raises error' do
+        expect { execute_service(partition_id: ci_testing_partition_id) }
+          .to raise_error(ArgumentError, "Param `partition_id` is only allowed with `execution_policy_dry_run: true`")
+      end
+
+      context 'when used with execution_policy_dry_run param' do
+        it 'does not raise an error' do
+          expect(execute_service(partition_id: ci_testing_partition_id, execution_policy_dry_run: true))
+            .to be_success
         end
       end
     end

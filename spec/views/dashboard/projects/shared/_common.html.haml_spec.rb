@@ -40,11 +40,11 @@ RSpec.describe 'dashboard/projects/shared/_common.html.haml', feature_category: 
         render
       end
 
-      it 'renders #js-your-work-projects-app and does not render HAML empty state' do
+      it 'does not render #js-your-work-projects-app and renders empty state' do
         render
 
-        expect(rendered).to have_selector('#js-your-work-projects-app')
-        expect(rendered).not_to render_template('dashboard/projects/_zero_authorized_projects')
+        expect(rendered).not_to have_selector('#js-your-work-projects-app')
+        expect(rendered).to render_template('dashboard/projects/_starred_empty_state')
       end
     end
   end

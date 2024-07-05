@@ -344,15 +344,6 @@ These [predefined variables](../variables/predefined_variables.md)
 ensure that your component also works when used on another instance, for example when using
 [a GitLab.com component in a self-managed instance](#use-a-gitlabcom-component-in-a-self-managed-instance).
 
-### Do not assume API resources are always public
-
-Ensure that the component and its testing pipeline work also [in a self-managed instance](#use-a-gitlabcom-component-in-a-self-managed-instance).
-While some API resources of public projects on GitLab.com could be accessed via unauthenticated requests
-on self-managed a component project could be mirrored as private or internal project.
-
-It's important that an access token can optionally be provided via inputs or variables to
-authenticate requests on self-managed instances.
-
 ### Avoid using global keywords
 
 Avoid using [global keywords](../yaml/index.md#global-keywords) in a component.
@@ -664,12 +655,6 @@ and is maintained by users verified by GitLab:
 - GitLab-maintained (**{tanuki-verified}**): Components that are created and maintained by GitLab.
 - GitLab Partner (**{partner-verified}**): Components that are independently created
   and maintained by a GitLab-verified partner.
-
-  GitLab partners can contact a member of the GitLab Partner Alliance to have their
-  namespace flagged as GitLab-verified. Then any CI/CD components located in the
-  namespace are badged as GitLab Parner components. The Partner Alliance member
-  creates an internal request issue on behalf of the verified partner:
-  `https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request`.
 
   DISCLAIMER:
   GitLab Partner-created components are provided **as-is**, without warranty of any kind.

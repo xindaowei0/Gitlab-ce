@@ -8,13 +8,6 @@ import { stubComponent } from 'helpers/stub_component';
 import Reference from '~/content_editor/extensions/reference';
 import { createTestEditor, emitEditorEvent, createDocBuilder } from '../../test_utils';
 
-const mockWorkItem = {
-  href: 'https://gitlab.com/gitlab-org/gitlab/-/work_items/12',
-  text: '#12',
-  expandedText: 'Et fuga quos omnis enim dolores amet impedit. (#12)',
-  fullyExpandedText:
-    'Et fuga quos omnis enim dolores amet impedit. (#12) • Fernanda Adams • Sprint - Eligendi quas non inventore eum quaerat sit.',
-};
 const mockIssue = {
   href: 'https://gitlab.com/gitlab-org/gitlab-test/-/issues/24',
   text: '#24',
@@ -33,6 +26,16 @@ const mockEpic = {
   text: '&5',
   expandedText: 'Temporibus delectus distinctio quas sed non per... (&5)',
 };
+
+const supportedIssueDisplayFormats = ['Issue ID', 'Issue title', 'Issue summary'];
+
+const supportedMergeRequestDisplayFormats = [
+  'Merge request ID',
+  'Merge request title',
+  'Merge request summary',
+];
+
+const supportedEpicDisplayFormats = ['Epic ID', 'Epic title'];
 
 describe('content_editor/components/bubble_menus/reference_bubble_menu', () => {
   let wrapper;
@@ -83,29 +86,6 @@ describe('content_editor/components/bubble_menus/reference_bubble_menu', () => {
           '#24+s',
           'issue',
           'Et fuga quos omnis enim dolores amet impedit. (#24) • Fernanda Adams • Sprint - Eligendi quas non inventore eum quaerat sit.',
-        ),
-    ],
-    work_item: [
-      () =>
-        buildExpectedDoc(
-          'https://gitlab.com/gitlab-org/gitlab/-/work_items/12',
-          '#12',
-          'work_item',
-          '#12',
-        ),
-      () =>
-        buildExpectedDoc(
-          'https://gitlab.com/gitlab-org/gitlab/-/work_items/12',
-          '#12+',
-          'work_item',
-          'Et fuga quos omnis enim dolores amet impedit. (#12)',
-        ),
-      () =>
-        buildExpectedDoc(
-          'https://gitlab.com/gitlab-org/gitlab/-/work_items/12',
-          '#12+s',
-          'work_item',
-          'Et fuga quos omnis enim dolores amet impedit. (#12) • Fernanda Adams • Sprint - Eligendi quas non inventore eum quaerat sit.',
         ),
     ],
     merge_request: [
@@ -188,10 +168,9 @@ describe('content_editor/components/bubble_menus/reference_bubble_menu', () => {
 
   describe.each`
     referenceType      | mockReference       | supportedDisplayFormats
-    ${'work_item'}     | ${mockWorkItem}     | ${['ID', 'Title', 'Summary']}
-    ${'issue'}         | ${mockIssue}        | ${['ID', 'Title', 'Summary']}
-    ${'merge_request'} | ${mockMergeRequest} | ${['ID', 'Title', 'Summary']}
-    ${'epic'}          | ${mockEpic}         | ${['ID', 'Title']}
+    ${'issue'}         | ${mockIssue}        | ${supportedIssueDisplayFormats}
+    ${'merge_request'} | ${mockMergeRequest} | ${supportedMergeRequestDisplayFormats}
+    ${'epic'}          | ${mockEpic}         | ${supportedEpicDisplayFormats}
   `(
     'for reference type $referenceType',
     ({ referenceType, mockReference, supportedDisplayFormats }) => {

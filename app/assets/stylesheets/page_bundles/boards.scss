@@ -11,7 +11,7 @@
   flex-direction: column;
 
   @include media-breakpoint-up(sm) {
-    @apply gl-transition-width;
+    transition: width $gl-transition-duration-medium;
     width: 100%;
 
     &.is-compact {
