@@ -18,6 +18,7 @@ import LegacyPipelineMiniGraph from '~/ci/pipeline_mini_graph/legacy_pipeline_mi
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import runPipelineMixin from '../mixins/run_pipeline';
+import { MT_MERGE_STRATEGY } from '../constants';
 
 export default {
   name: 'MRWidgetPipeline',
@@ -169,7 +170,7 @@ export default {
       );
     },
     isMergeTrain() {
-      return Boolean(this.pipeline.flags?.merge_train_pipeline);
+      return this.mergeStrategy === MT_MERGE_STRATEGY;
     },
   },
   errorText: s__(
@@ -248,7 +249,7 @@ export default {
                 {{ pipeline.details.status.label }}
               </p>
               <div
-                class="gl-align-items-center gl-inline-flex gl-flex-grow-1 gl-justify-content-space-between"
+                class="gl-align-items-center gl-display-inline-flex gl-flex-grow-1 gl-justify-content-space-between"
               >
                 <legacy-pipeline-mini-graph
                   v-if="pipeline.details.stages"

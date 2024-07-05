@@ -8,7 +8,7 @@ import {
   GlBadge,
   GlLink,
 } from '@gitlab/ui';
-import { localeDateFormat } from '~/lib/utils/datetime_utility';
+import { formatDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { n__ } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
@@ -116,11 +116,14 @@ export default {
       // remove sha256: from the string, and show only the first 7 char
       return this.tag.digest?.substring(7, 14) ?? NOT_AVAILABLE_TEXT;
     },
-    publishDateTime() {
+    publishDate() {
       return this.tag.publishedAt || this.tag.createdAt;
     },
-    publishedDateTime() {
-      return localeDateFormat.asDateTimeFull.format(this.publishDateTime);
+    publishedDate() {
+      return formatDate(this.publishDate, 'isoDate');
+    },
+    publishedTime() {
+      return formatDate(this.publishDate, 'HH:MM:ss Z');
     },
     formattedRevision() {
       // to be removed when API response is adjusted
@@ -207,7 +210,7 @@ export default {
       <span data-testid="time">
         <gl-sprintf :message="$options.i18n.CREATED_AT_LABEL">
           <template #timeInfo>
-            <time-ago-tooltip :time="publishDateTime" />
+            <time-ago-tooltip :time="publishDate" />
           </template>
         </gl-sprintf>
       </span>
@@ -227,7 +230,7 @@ export default {
         :text-sr-only="true"
         category="tertiary"
         no-caret
-        placement="bottom-end"
+        placement="right"
         :class="{ 'gl-opacity-0 gl-pointer-events-none': disabled }"
         data-testid="additional-actions"
         :items="items"
@@ -240,8 +243,11 @@ export default {
           <template #repositoryPath>
             <i>{{ tagLocation }}</i>
           </template>
-          <template #dateTime>
-            {{ publishedDateTime }}
+          <template #time>
+            {{ publishedTime }}
+          </template>
+          <template #date>
+            {{ publishedDate }}
           </template>
         </gl-sprintf>
       </details-row>

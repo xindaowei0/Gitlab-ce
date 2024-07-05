@@ -54,7 +54,10 @@ class BulkImport < ApplicationRecord
     # rubocop:disable Style/SymbolProc
     after_transition any => [:finished, :failed, :timeout] do |bulk_import|
       bulk_import.update_has_failures
-      bulk_import.notify_owners_of_completion
+
+      if Feature.enabled?(:notify_owners_of_finished_direct_transfer, bulk_import.user)
+        bulk_import.notify_owners_of_completion
+      end
     end
     # rubocop:enable Style/SymbolProc
 

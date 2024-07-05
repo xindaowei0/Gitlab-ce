@@ -380,7 +380,6 @@ module API
               desc: 'Enable comments inside Jira issues on each GitLab event (commit / merge request)'
             }
           ],
-          'jira-cloud-app' => ::Integrations::JiraCloudApp.api_arguments,
           'mattermost-slash-commands' => ::Integrations::MattermostSlashCommands.api_arguments,
           'slack-slash-commands' => [
             {
@@ -538,12 +537,6 @@ module API
               type: String,
               desc: 'Branches for which notifications are to be sent'
             },
-            {
-              required: false,
-              name: :use_inherited_settings,
-              type: ::Grape::API::Boolean,
-              desc: 'Indicates whether to inherit defaults or not.'
-            },
             chat_notification_flags
           ].flatten,
           'mattermost' => [
@@ -648,7 +641,6 @@ module API
           ::Integrations::Irker,
           ::Integrations::Jenkins,
           ::Integrations::Jira,
-          ::Integrations::JiraCloudApp,
           ::Integrations::Mattermost,
           ::Integrations::MattermostSlashCommands,
           ::Integrations::MicrosoftTeams,
