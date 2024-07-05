@@ -42,7 +42,7 @@ RSpec.configure do |config|
   config.example_status_persistence_file_path = ENV.fetch('RSPEC_LAST_RUN_RESULTS_FILE', 'tmp/examples.txt')
 
   config.prepend_before do |example|
-    QA::Runtime::Logger.info("Starting test: #{Rainbow(example.full_description).bright}")
+    QA::Runtime::Logger.info("Starting test at process #{Process.pid}: #{Rainbow(example.full_description).bright}")
     QA::Runtime::Example.current = example
 
     visit(QA::Runtime::Scenario.gitlab_address) if QA::Runtime::Env.mobile_layout?
@@ -50,6 +50,10 @@ RSpec.configure do |config|
     # Reset fabrication counters tracked in resource base
     Thread.current[:api_fabrication] = 0
     Thread.current[:browser_ui_fabrication] = 0
+  end
+
+  config.after(:each) do
+    QA::Runtime::Logger.info("Finishing test at process #{Process.pid}")
   end
 
   config.prepend_before(:suite) do

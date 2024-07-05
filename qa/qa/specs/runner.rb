@@ -53,7 +53,9 @@ module QA
         end
 
         if Runtime::Env.knapsack?
-          KnapsackRunner.run(args.flatten) { |status| abort if status.nonzero? }
+          KnapsackRunner.run(args.flatten, parallel: Runtime::Scenario.attributes[:parallel]) do |status|
+            abort if status.nonzero?
+          end
         elsif Runtime::Scenario.attributes[:parallel]
           ParallelRunner.run(args.flatten)
         elsif Runtime::Scenario.attributes[:loop]

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'etc'
+
 RSpec.describe QA::Specs::ParallelRunner do
   include QA::Support::Helpers::StubEnv
 
@@ -50,7 +52,8 @@ RSpec.describe QA::Specs::ParallelRunner do
   end
 
   def expect_cli_arguments(arguments, env = { 'QA_RUNTIME_SCENARIO_ATTRIBUTES' => '{"parallel":true}' })
-    cmd = "bundle exec parallel_test -t rspec --combine-stderr --serialize-stdout -- #{arguments.join(' ')}"
+    cmd = "bundle exec parallel_rspec -n 6 " \
+      "--combine-stderr --serialize-stdout -- #{arguments.join(' ')}"
     expect(Open3).to receive(:popen2e)
       .with(hash_including(env), cmd)
       .and_return(0)
