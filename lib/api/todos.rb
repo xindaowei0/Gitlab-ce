@@ -68,7 +68,7 @@ module API
           # This should be paginated and will cause Rails to SELECT for all the Todos
           todos_by_type = todos.group_by(&:target_type)
 
-          todos_by_type.keys.each do |type|
+          todos_by_type.each_key do |type|
             next unless issuable_and_awardable?(type)
 
             collection = todos_by_type[type]

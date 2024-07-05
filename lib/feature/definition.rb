@@ -15,7 +15,7 @@ module Feature
       end
     end
 
-    TYPES.each do |type, _|
+    TYPES.each_key do |type|
       define_method("#{type}?") do
         attributes[:type].to_sym == type
       end

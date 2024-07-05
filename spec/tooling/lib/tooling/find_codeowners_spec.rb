@@ -81,7 +81,7 @@ RSpec.describe Tooling::FindCodeowners do
     it 'expands the allow and deny list with keywords and patterns' do
       group_defintions = subject.load_definitions[:'[Authentication and Authorization]']
 
-      group_defintions.each do |group, definitions|
+      group_defintions.each_value do |definitions|
         expect(definitions[:allow]).to be_an(Array)
         expect(definitions[:deny]).to be_an(Array)
       end

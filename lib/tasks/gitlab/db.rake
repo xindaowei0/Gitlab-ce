@@ -527,7 +527,7 @@ namespace :gitlab do
 
         classes = {}
 
-        Gitlab::Database.database_base_models.each do |_, model_class|
+        Gitlab::Database.database_base_models.each_value do |model_class|
           tables = model_class.connection.tables
 
           views = model_class.connection.views

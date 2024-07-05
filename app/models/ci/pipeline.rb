@@ -726,7 +726,7 @@ module Ci
         next unless project.repository_exists?
 
         project.repository.list_commits_by_ref_name(refs).then do |commits|
-          commits.each { |key, commit| loader.call(key, commits[key]) }
+          commits.each_key { |key| loader.call(key, commits[key]) }
         end
       end
     end

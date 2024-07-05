@@ -221,7 +221,7 @@ RSpec.describe QA::Specs::Runner do
     context 'testable features' do
       shared_examples 'one supported feature' do |feature|
         before do
-          QA::Runtime::Env.supported_features.each do |tag, _|
+          QA::Runtime::Env.supported_features.each_key do |tag|
             allow(QA::Runtime::Env).to receive(:can_test?).with(tag).and_return(false)
           end
 
@@ -252,7 +252,7 @@ RSpec.describe QA::Specs::Runner do
 
       context 'when all features are supported' do
         before do
-          QA::Runtime::Env.supported_features.each do |tag, _|
+          QA::Runtime::Env.supported_features.each_key do |tag|
             allow(QA::Runtime::Env).to receive(:can_test?).with(tag).and_return(true)
           end
         end

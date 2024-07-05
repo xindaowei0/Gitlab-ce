@@ -74,7 +74,7 @@ module Routing
 
         query_string_hash = Rack::Utils.parse_nested_query(@request.query_string)
 
-        query_string_hash.keys.each do |key|
+        query_string_hash.each_key do |key|
           next if QUERY_PARAMS_TO_NOT_MASK.include?(key)
 
           query_string_hash[key] = "masked_#{key}"
@@ -127,7 +127,7 @@ module Routing
 
       return if query_params.empty?
 
-      query_params.each do |key, _|
+      query_params.each_key do |key|
         query_params[key] = ["masked_#{key}"] unless MaskHelper::QUERY_PARAMS_TO_NOT_MASK.include?(key)
       end
 

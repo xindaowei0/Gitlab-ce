@@ -234,7 +234,7 @@ module Sidekiq # :nodoc:
     end
 
     def symbolize_keys_deep!(hash)
-      hash.keys.each do |k|
+      hash.each_key do |k|
         symkey = k.respond_to?(:to_sym) ? k.to_sym : k
         hash[symkey] = hash.delete k
         symbolize_keys_deep! hash[symkey] if hash[symkey].is_a? Hash

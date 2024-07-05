@@ -40,7 +40,7 @@ module MultipartHelpers
     if mode == :remote
       # For remote uploads, workhorse still submits rewritten_fields,
       # but all the values are empty strings.
-      hash.keys.each { |k| hash[k] = '' }
+      hash.each_key { |k| hash[k] = '' }
     end
 
     hash

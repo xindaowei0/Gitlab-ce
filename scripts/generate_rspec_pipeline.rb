@@ -151,7 +151,7 @@ class GenerateRspecPipeline
         TEST_LEVELS.each_with_object({}) do |test_level, memo|
           matching_data_per_test_level = remaining_knapsack_report
             .select { |test_file, _| test_file.match?(test_level_service.regexp(test_level, true)) }
-            .tap { |test_data| test_data.each { |file, _| remaining_knapsack_report.delete(file) } }
+            .tap { |test_data| test_data.each_key { |file| remaining_knapsack_report.delete(file) } }
 
           memo[test_level] =
             if matching_data_per_test_level.empty?

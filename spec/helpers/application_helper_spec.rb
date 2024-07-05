@@ -440,7 +440,7 @@ RSpec.describe ApplicationHelper do
       it 'returns paths for autocomplete_sources_controller' do
         sources = helper.autocomplete_data_sources(group, noteable_type)
         expect(sources.keys).to include(:members, :issues, :mergeRequests, :labels, :milestones, :commands)
-        sources.keys.each do |key|
+        sources.each_key do |key|
           expect(sources[key]).not_to be_nil
         end
       end
@@ -453,7 +453,7 @@ RSpec.describe ApplicationHelper do
       it 'returns paths for autocomplete_sources_controller' do
         sources = helper.autocomplete_data_sources(project, noteable_type)
         expect(sources.keys).to match_array([:members, :issues, :mergeRequests, :labels, :milestones, :commands, :snippets, :contacts, :wikis])
-        sources.keys.each do |key|
+        sources.each_key do |key|
           expect(sources[key]).not_to be_nil
         end
       end

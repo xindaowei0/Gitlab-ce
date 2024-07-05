@@ -58,7 +58,7 @@ module BulkInsertableAssociations
   end
 
   def bulk_insert_associations!
-    self.class.reflections.each do |_, reflection|
+    self.class.reflections.each_value do |reflection|
       _bulk_insert_association!(reflection)
     end
   end

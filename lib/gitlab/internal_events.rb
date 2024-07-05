@@ -82,7 +82,7 @@ module Gitlab
           raise InvalidPropertyError, info
         end
 
-        additional_properties.each do |key, _value|
+        additional_properties.each_key do |key|
           allowed_classes = ALLOWED_ADDITIONAL_PROPERTIES[key]
           validate_property!(additional_properties, key, *allowed_classes)
         end

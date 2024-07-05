@@ -295,7 +295,7 @@ module QA
       # @return [Hash]
       def stable_test_runs
         @top_stable ||= begin
-          stable_specs = test_runs(blocking: false).each do |stage, stage_specs|
+          stable_specs = test_runs(blocking: false).each_value do |stage_specs|
             stage_specs.transform_values! do |group_specs|
               group_specs.reject { |k, v| v[:failure_rate] != 0 }
                          .sort_by { |k, v| -v[:runs] }
@@ -311,7 +311,7 @@ module QA
       # @return [Hash]
       def unstable_blocking_test_runs
         @top_unstable_blocking ||= begin
-          unstable = test_runs(blocking: true).each do |_stage, stage_specs|
+          unstable = test_runs(blocking: true).each_value do |stage_specs|
             stage_specs.transform_values! do |group_specs|
               group_specs.reject { |_, v| v[:failure_rate] == 0 }
                          .sort_by { |_, v| -v[:failure_rate] }
@@ -323,7 +323,7 @@ module QA
       end
 
       def print_results(results)
-        results.each do |_stage, stage_results|
+        results.each_value do |stage_results|
           stage_results.each_value { |group_results_table| puts "#{group_results_table}\n\n" }
         end
       end

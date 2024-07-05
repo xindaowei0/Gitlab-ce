@@ -4494,7 +4494,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         it 'parses blobs and add the results to the terraform report' do
           expect { build.collect_terraform_reports!(terraform_reports) }.not_to raise_error
 
-          terraform_reports.plans.each do |key, hash_value|
+          terraform_reports.plans.each_value do |hash_value|
             expect(hash_value.keys).to match_array(%w[create delete job_id job_name job_path update])
           end
 
@@ -4519,7 +4519,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         it 'adds invalid plan report' do
           expect { build.collect_terraform_reports!(terraform_reports) }.not_to raise_error
 
-          terraform_reports.plans.each do |key, hash_value|
+          terraform_reports.plans.each_value do |hash_value|
             expect(hash_value.keys).to match_array(%w[job_id job_name job_path tf_report_error])
           end
 
@@ -5929,7 +5929,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe 'job artifact associations' do
-    Ci::JobArtifact.file_types.each do |type, _|
+    Ci::JobArtifact.file_types.each_key do |type|
       method = "job_artifacts_#{type}"
 
       describe "##{method}" do

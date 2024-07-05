@@ -51,7 +51,7 @@ module ImportExport
         failures << failure_message("Hash keys mismatch", location_stack, left_keys, right_keys)
       end
 
-      left_node.keys.each do |key|
+      left_node.each_key do |key|
         location_stack << key
         match_recursively(left_node[key], right_node[key], stats, location_stack, failures)
         location_stack.pop

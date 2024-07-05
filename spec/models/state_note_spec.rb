@@ -10,7 +10,7 @@ RSpec.describe StateNote, feature_category: :team_planning do
 
     let(:event) { create(:resource_state_event, **event_args) }
 
-    ResourceStateEvent.states.each do |state, _value|
+    ResourceStateEvent.states.each_key do |state|
       context "with event state #{state}" do
         let(:event_args) { { issue: noteable, state: state, created_at: '2020-02-05' } }
 

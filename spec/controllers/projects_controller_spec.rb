@@ -223,7 +223,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         sign_in(user)
       end
 
-      User.project_views.keys.each do |project_view|
+      User.project_views.each_key do |project_view|
         context "with #{project_view} view set" do
           before do
             user.update!(project_view: project_view)
@@ -245,7 +245,7 @@ RSpec.describe ProjectsController, feature_category: :groups_and_projects do
         sign_in(user)
       end
 
-      User.project_views.keys.each do |project_view|
+      User.project_views.each_key do |project_view|
         context "with #{project_view} view set" do
           before do
             user.update!(project_view: project_view)

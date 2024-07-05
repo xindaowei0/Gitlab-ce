@@ -401,7 +401,7 @@ Packages::PackageFile.find_each do |package_file|
 end
 
 # Count how many of each value we get
-status.keys.each {|key| puts "#{key} count: #{status[key].count}"}
+status.each_key {|key| puts "#{key} count: #{status[key].count}"}
 
 # See the output in its entirety
 status

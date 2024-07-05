@@ -73,16 +73,16 @@ module Gitlab
           return {} unless Gitlab::SafeRequestStore.active?
 
           {}.tap do |payload|
-            db_counter_keys.each do |key|
+            db_counter_each_key do |key|
               payload[key] = Gitlab::SafeRequestStore[key].to_i
             end
 
             if ::Gitlab::SafeRequestStore.active?
-              load_balancing_metric_counter_keys.each do |counter|
+              load_balancing_metric_counter_each_key do |counter|
                 payload[counter] = ::Gitlab::SafeRequestStore[counter].to_i
               end
 
-              load_balancing_metric_duration_keys.each do |duration|
+              load_balancing_metric_duration_each_key do |duration|
                 payload[duration] = ::Gitlab::SafeRequestStore[duration].to_f.round(3)
               end
             end
@@ -194,11 +194,11 @@ module Gitlab
               counters << compose_metric_key(metric, role)
             end
 
-            ::Gitlab::Database.database_base_models.keys.each do |config_name|
+            ::Gitlab::Database.database_base_models.each_key do |config_name|
               counters << compose_metric_key(metric, nil, config_name) # main / ci / geo
             end
 
-            ::Gitlab::Database.database_base_models_using_load_balancing.keys.each do |config_name|
+            ::Gitlab::Database.database_base_models_using_load_balancing.each_key do |config_name|
               counters << compose_metric_key(metric, nil, config_name + ::Gitlab::Database::LoadBalancing::LoadBalancer::REPLICA_SUFFIX) # main_replica / ci_replica
             end
           end

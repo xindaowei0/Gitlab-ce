@@ -16,7 +16,7 @@ module Gitlab
 
       # Detect the repo type based on the path, the first one tried is the project
       # type, which does not have a suffix.
-      Gitlab::GlRepository.types.each do |_name, type|
+      Gitlab::GlRepository.types.each_value do |type|
         # If the project path does not end with the defined suffix, try the next
         # type.
         # We'll always try to find a project with an empty suffix (for the
@@ -29,7 +29,7 @@ module Gitlab
         next unless container
 
         redirected_path = repo_path if redirected?(container, repo_path)
-        return [container, project, type, redirected_path]
+        return [container, project, type, redirected_path] # rubocop:disable Cop/AvoidReturnFromBlocks -- need to return from method
       end
 
       # When a project did not exist, the parsed repo_type would be empty.

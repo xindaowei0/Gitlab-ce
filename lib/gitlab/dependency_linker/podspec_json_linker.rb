@@ -25,7 +25,7 @@ module Gitlab
         dependencies = root[key]
         return unless dependencies
 
-        dependencies.each do |name, _|
+        dependencies.each_key do |name|
           link_regex(/"(?<name>#{Regexp.escape(name)})":\s*\[/, &url_proc)
         end
       end

@@ -22,8 +22,8 @@ module Gitlab
         end
 
         def each_test_case
-          @test_cases.each do |status, test_cases|
-            test_cases.values.each do |test_case|
+          @test_cases.each_value do |test_cases|
+            test_cases.each_value do |test_case|
               yield test_case
             end
           end

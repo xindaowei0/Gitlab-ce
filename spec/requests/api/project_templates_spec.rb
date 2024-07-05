@@ -234,7 +234,7 @@ RSpec.describe API::ProjectTemplates, feature_category: :source_code_management 
       end
     end
 
-    TemplateFinder::VENDORED_TEMPLATES.each do |template_type, _|
+    TemplateFinder::VENDORED_TEMPLATES.each_key do |template_type|
       it_behaves_like 'path traversal attempt', template_type
     end
   end

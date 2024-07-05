@@ -23,7 +23,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
       expect(response).to match_response_schema('public_api/v4/packages/npm_package')
       expect(json_response['name']).to eq(package.name)
       expect(json_response['versions'][package.version]).to match_schema('public_api/v4/packages/npm_package_version')
-      ::Packages::DependencyLink.dependency_types.keys.each do |dependency_type|
+      ::Packages::DependencyLink.dependency_types.each_key do |dependency_type|
         expect(json_response.dig('versions', package.version, dependency_type.to_s)).to be_any
       end
       expect(json_response['dist-tags']).to match_schema('public_api/v4/packages/npm_package_tags')
@@ -33,7 +33,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
       control = ActiveRecord::QueryRecorder.new { get(url, headers: headers) }
 
       create_list(:npm_package, 5, project: project, name: package_name).each do |npm_package|
-        ::Packages::DependencyLink.dependency_types.keys.each do |dependency_type|
+        ::Packages::DependencyLink.dependency_types.each_key do |dependency_type|
           create(:packages_dependency_link, package: package, dependency_type: dependency_type)
         end
       end

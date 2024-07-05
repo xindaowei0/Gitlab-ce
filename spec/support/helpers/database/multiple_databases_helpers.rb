@@ -62,7 +62,7 @@ module Database
 
     def ensure_schema_and_empty_tables
       # Ensure all schemas for both databases are migrated back
-      Gitlab::Database.database_base_models.each do |_, base_model|
+      Gitlab::Database.database_base_models.each_value do |base_model|
         with_reestablished_active_record_base do
           reconfigure_db_connection(
             model: ActiveRecord::Base,

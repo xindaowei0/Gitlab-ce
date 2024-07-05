@@ -913,7 +913,7 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
     recaptcha_enabled || login_recaptcha_protection_enabled
   end
 
-  kroki_formats_attributes.keys.each do |key|
+  kroki_formats_attributes.each_key do |key|
     define_method :"kroki_formats_#{key}=" do |value|
       super(::Gitlab::Utils.to_boolean(value))
     end

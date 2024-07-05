@@ -20,8 +20,8 @@ module Tooling
     def load_definitions
       result = load_config
 
-      result.each do |section, group_defintions|
-        group_defintions.each do |group, definitions|
+      result.each_value do |group_defintions|
+        group_defintions.each_value do |definitions|
           definitions.transform_values! do |rules|
             case rules
             when Hash

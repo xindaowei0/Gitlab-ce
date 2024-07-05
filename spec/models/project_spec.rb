@@ -89,6 +89,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_one(:bamboo_integration) }
     it { is_expected.to have_one(:teamcity_integration) }
     it { is_expected.to have_one(:jira_integration) }
+    it { is_expected.to have_one(:jira_cloud_app_integration) }
     it { is_expected.to have_one(:harbor_integration) }
     it { is_expected.to have_one(:redmine_integration) }
     it { is_expected.to have_one(:youtrack_integration) }
@@ -8054,7 +8055,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
 
     context 'when packages_enabled is disabled' do
-      Gitlab::VisibilityLevel.options.values.each do |project_visibility|
+      Gitlab::VisibilityLevel.options.each_value do |project_visibility|
         it 'set package_registry_access_level to DISABLED' do
           project = create(:project,
             visibility_level: project_visibility,

@@ -84,7 +84,7 @@ module Tooling
           metric_removed = false
           has_removed_url = false
           has_removed_milestone = false
-          helper.changed_lines(filename).each do |mod_line, _i|
+          helper.changed_lines(filename).each_key do |mod_line|
             metric_removed = true if mod_line == '+status: removed'
             has_removed_url = true if /^\+removed_by_url:\s.+/.match?(mod_line)
             has_removed_milestone = true if /^\+milestone_removed:\s.+/.match?(mod_line)
@@ -141,7 +141,7 @@ module Tooling
 
       def metric_scope_affected
         select_models(helper.modified_files).each_with_object(Hash.new { |h, k| h[k] = [] }) do |file_name, matched_files|
-          helper.changed_lines(file_name).each do |mod_line, _i|
+          helper.changed_lines(file_name).each_key do |mod_line|
             next unless /^\+\s+scope :\w+/.match?(mod_line)
 
             affected_scope = mod_line.match(/:\w+/)

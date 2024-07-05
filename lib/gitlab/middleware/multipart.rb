@@ -41,7 +41,7 @@ module Gitlab
         end
 
         def with_open_files
-          @rewritten_fields.keys.each do |field|
+          @rewritten_fields.each_key do |field|
             raise "invalid field: #{field.inspect}" unless valid_field_name?(field)
 
             parsed_field = Rack::Utils.parse_nested_query(field)

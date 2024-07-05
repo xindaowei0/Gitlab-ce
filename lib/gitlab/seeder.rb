@@ -141,7 +141,7 @@ module Gitlab
         model.logger
       end
 
-      Gitlab::Database.database_base_models.each do |_, model|
+      Gitlab::Database.database_base_models.each_value do |model|
         model.logger = nil
       end
 

@@ -153,7 +153,7 @@ RSpec.describe Packages::GroupPackagesFinder, feature_category: :package_registr
             count = ActiveRecord::QueryRecorder.new { subject }
                                                .count
 
-            Packages::Package.package_types.keys.each do |package_type|
+            Packages::Package.package_types.each_key do |package_type|
               create("#{package_type}_package", project: create(:project, namespace: subgroup))
             end
 

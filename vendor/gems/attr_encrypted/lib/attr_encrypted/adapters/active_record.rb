@@ -11,7 +11,7 @@ if defined?(ActiveRecord::Base)
             alias_method :reload_without_attr_encrypted, :reload
             def reload(*args, &block)
               result = reload_without_attr_encrypted(*args, &block)
-              self.class.attr_encrypted_attributes.keys.each do |attribute_name|
+              self.class.attr_encrypted_attributes.each_key do |attribute_name|
                 instance_variable_set("@#{attribute_name}", nil)
               end
               result

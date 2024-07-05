@@ -20,7 +20,7 @@ class SyncIndexForCiSourcesPipelinesPipelineIdBigint < Gitlab::Database::Migrati
   end
 
   def down
-    INDEXES.each do |index_name, (_columns, _options)|
+    INDEXES.each_key do |index_name|
       remove_concurrent_index_by_name TABLE_NAME, index_name
     end
   end

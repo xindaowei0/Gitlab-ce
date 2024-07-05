@@ -691,7 +691,7 @@ RSpec.describe User, feature_category: :user_profile do
         end
       end
 
-      Mime::EXTENSION_LOOKUP.keys.each do |type|
+      Mime::EXTENSION_LOOKUP.each_key do |type|
         context 'with extension format' do
           let(:username) { "test.#{type}" }
 

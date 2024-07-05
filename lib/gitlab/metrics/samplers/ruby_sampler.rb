@@ -45,7 +45,7 @@ module Gitlab
             heap_fragmentation: ::Gitlab::Metrics.gauge(metric_name(:gc_stat_ext, :heap_fragmentation), 'Ruby heap fragmentation', labels)
           }
 
-          GC.stat.keys.each do |key|
+          GC.stat.each_key do |key|
             metrics[key] = ::Gitlab::Metrics.gauge(metric_name(:gc_stat, key), to_doc_string(key), labels)
           end
 

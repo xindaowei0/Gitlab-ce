@@ -426,7 +426,7 @@ module Tooling
                   end
                 end
               elsif type.kind.enum?
-                type.values.each do |member_name, enum|
+                type.each_value do |member_name, enum|
                   mapping["#{type_name}.#{member_name}"] = enum.try(:deprecation)
                 end
               end

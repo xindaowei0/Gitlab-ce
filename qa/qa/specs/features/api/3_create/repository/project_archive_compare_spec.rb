@@ -20,7 +20,7 @@ module QA
       end
 
       before do
-        users.each do |_, user_info|
+        users.each_value do |user_info|
           user_info[:user] = Resource::User.fabricate_or_use(user_info[:username], user_info[:password])
           user_info[:api_client] = Runtime::API::Client.new(:gitlab, user: user_info[:user])
           user_info[:api_client].personal_access_token

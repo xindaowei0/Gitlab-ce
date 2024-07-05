@@ -37,7 +37,7 @@ RSpec.describe CommitStatusPresenter do
   describe 'covers all failure reasons' do
     let(:message) { presenter.callout_failure_message }
 
-    CommitStatus.failure_reasons.keys.each do |failure_reason|
+    CommitStatus.failure_reasons.each_key do |failure_reason|
       context failure_reason do
         before do
           build.failure_reason = failure_reason

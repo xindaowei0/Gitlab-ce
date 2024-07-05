@@ -219,7 +219,7 @@ class SwapCiPipelinesPkWithBigintPCiBuildsPCiStages < Gitlab::Database::Migratio
   def remove_integer_foreign_keys_and_rename_bigint
     (FOREIGN_KEYS + partitioned(P_FOREIGN_KEYS))
       .group_by { |fk_metadata| fk_metadata[:source_table] }
-      .each do |_, fk_metadatas|
+      .each_value do |fk_metadatas|
         with_lock_retries(raise_on_exhaustion: true) do
           fk_metadatas.each do |fk_metadata| # rubocop:disable Migration/WithLockRetriesDisallowedMethod -- it's variable
             # If migration is re-run for a couple of times, the integer FK might have been removed in previous attempts

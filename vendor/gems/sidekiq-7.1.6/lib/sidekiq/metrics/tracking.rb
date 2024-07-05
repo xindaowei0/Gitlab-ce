@@ -70,7 +70,7 @@ module Sidekiq
           # persist fine-grained histogram data
           if grams.size > 0
             conn.pipelined do |pipe|
-              grams.each do |_, gram|
+              grams.each_value do |gram|
                 gram.persist(pipe, now)
               end
             end
