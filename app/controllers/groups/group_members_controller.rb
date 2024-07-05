@@ -44,6 +44,7 @@ class Groups::GroupMembersController < Groups::ApplicationController
     end
 
     @members = present_group_members(non_invited_members)
+    @import_source_users_pagination = import_source_users_pagination
 
     @requesters = present_members(
       AccessRequestsFinder.new(@group).execute(current_user)
@@ -103,6 +104,19 @@ class Groups::GroupMembersController < Groups::ApplicationController
 
   def root_params_key
     :group_member
+  end
+
+  def import_source_users_pagination
+    {
+      pagination: {
+        per_page: MEMBER_PER_PAGE_LIMIT,
+        total_count: import_source_users.count
+      }
+    }
+  end
+
+  def import_source_users
+    Import::SourceUsersFinder.new(@group, current_user).execute
   end
 end
 
