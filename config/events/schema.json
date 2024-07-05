@@ -3,6 +3,8 @@
   "required": [
     "description",
     "action",
+    "product_section",
+    "product_stage",
     "product_group",
     "introduced_by_url",
     "milestone",
@@ -24,6 +26,24 @@
     "action": {
       "type": "string",
       "pattern": "^[a-z0-9_]+$"
+    },
+    "label_description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "property_description": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "value_description": {
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "extra_properties": {
       "type": [
@@ -88,6 +108,15 @@
       "additionalProperties": false
     },
     "iglu_schema_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "product_section": {
+      "type": "string"
+    },
+    "product_stage": {
       "type": [
         "string",
         "null"

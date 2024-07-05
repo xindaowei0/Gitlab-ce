@@ -15,7 +15,7 @@ RSpec.describe Groups::AutocompleteService, feature_category: :groups_and_projec
   end
 
   def expect_labels_to_equal(labels, expected_labels)
-    extract_title = ->(label) { label['title'] }
+    extract_title = lambda { |label| label['title'] }
     expect(labels.map(&extract_title)).to match_array(expected_labels.map(&extract_title))
   end
 
@@ -46,7 +46,6 @@ RSpec.describe Groups::AutocompleteService, feature_category: :groups_and_projec
 
       expect(issues.map(&:iid)).to contain_exactly(project_issue.iid, sub_group_project_issue.iid)
       expect(issues.map(&:title)).to contain_exactly(project_issue.title, sub_group_project_issue.title)
-      expect(issues.map(&:icon_name)).to contain_exactly('issue-type-issue', 'issue-type-issue')
     end
 
     it 'returns only confidential issues if confidential_only is true' do

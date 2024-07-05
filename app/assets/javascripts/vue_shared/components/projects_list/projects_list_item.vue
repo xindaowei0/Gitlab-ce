@@ -250,7 +250,7 @@ export default {
 
 <template>
   <li class="projects-list-item gl-py-5 gl-border-b gl-display-flex">
-    <div class="md:gl-flex gl-flex-grow-1">
+    <div class="gl-md-display-flex gl-flex-grow-1">
       <div class="gl-flex gl-grow gl-items-start">
         <div
           v-if="showProjectIcon"
@@ -268,7 +268,7 @@ export default {
         >
           <template #meta>
             <div class="gl-px-2">
-              <div class="-gl-mx-2 gl-display-flex gl-align-items-center gl-flex-wrap">
+              <div class="gl-mx-n2 gl-display-flex gl-align-items-center gl-flex-wrap">
                 <div class="gl-px-2">
                   <gl-icon
                     v-if="visibility"
@@ -280,7 +280,8 @@ export default {
                 <div class="gl-px-2">
                   <gl-badge
                     v-if="shouldShowAccessLevel"
-                    class="gl-block"
+                    size="sm"
+                    class="gl-display-block"
                     data-testid="access-level-badge"
                     >{{ accessLevelLabel }}</gl-badge
                   >
@@ -305,11 +306,15 @@ export default {
           </gl-truncate-text>
           <div v-if="hasTopics" class="gl-mt-3" data-testid="project-topics">
             <div
-              class="gl-w-full gl-inline-flex gl-flex-wrap gl-font-base gl-font-normal gl-align-items-center -gl-mx-2 -gl-my-2"
+              class="gl-w-full gl-display-inline-flex gl-flex-wrap gl-font-base gl-font-weight-normal gl-align-items-center gl-mx-n2 gl-my-n2"
             >
               <span class="gl-p-2 gl-font-sm gl-text-secondary">{{ $options.i18n.topics }}:</span>
               <div v-for="topic in visibleTopics" :key="topic" class="gl-p-2">
-                <gl-badge v-gl-tooltip="topicTooltipTitle(topic)" :href="topicPath(topic)">
+                <gl-badge
+                  v-gl-tooltip="topicTooltipTitle(topic)"
+                  size="sm"
+                  :href="topicPath(topic)"
+                >
                   {{ topicTitle(topic) }}
                 </gl-badge>
               </div>
@@ -325,13 +330,17 @@ export default {
                   </gl-sprintf>
                 </div>
                 <gl-popover :target="topicsPopoverTarget" :title="$options.i18n.moreTopics">
-                  <div class="gl-font-base gl-font-normal -gl-mx-2 -gl-my-2">
+                  <div class="gl-font-base gl-font-weight-normal gl-mx-n2 gl-my-n2">
                     <div
                       v-for="topic in popoverTopics"
                       :key="topic"
                       class="gl-p-2 gl-display-inline-block"
                     >
-                      <gl-badge v-gl-tooltip="topicTooltipTitle(topic)" :href="topicPath(topic)">
+                      <gl-badge
+                        v-gl-tooltip="topicTooltipTitle(topic)"
+                        size="sm"
+                        :href="topicPath(topic)"
+                      >
                         {{ topicTitle(topic) }}
                       </gl-badge>
                     </div>

@@ -42,10 +42,7 @@ module API
         optional :token, type: String, desc: "Secret token to validate received payloads; this will not be returned in the response"
         optional :push_events_branch_filter, type: String, desc: "Trigger hook on specified branch only"
         optional :custom_webhook_template, type: String, desc: "Custom template for the request payload"
-        optional :branch_filter_strategy, type: String, values: WebHook.branch_filter_strategies.keys,
-          desc: "Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`"
         use :url_variables
-        use :custom_headers
       end
     end
 
@@ -55,7 +52,6 @@ module API
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
       namespace ':id/hooks' do
         mount ::API::Hooks::UrlVariables
-        mount ::API::Hooks::CustomHeaders
       end
 
       desc 'List project hooks' do
@@ -68,7 +64,7 @@ module API
         use :pagination
       end
       get ":id/hooks" do
-        present paginate(user_project.hooks), with: Entities::ProjectHook, with_url_variables: false, with_custom_headers: false
+        present paginate(user_project.hooks), with: Entities::ProjectHook, with_url_variables: false
       end
 
       desc 'Get project hook' do
@@ -103,14 +99,9 @@ module API
       end
       post ":id/hooks" do
         hook_params = create_hook_params
+        hook = user_project.hooks.new(hook_params)
 
-        result = WebHooks::CreateService.new(current_user).execute(hook_params, hook_scope)
-
-        if result[:status] == :success
-          present result[:hook], with: Entities::ProjectHook
-        else
-          error!(result.message, result.http_status || 422)
-        end
+        save_hook(hook, Entities::ProjectHook)
       end
 
       desc 'Edit project hook' do
@@ -151,10 +142,36 @@ module API
         end
       end
 
-      namespace ':id/hooks/' do
-        mount ::API::Hooks::TriggerTest, with: {
-          entity: ProjectHook
-        }
+      desc 'Triggers a project hook test' do
+        detail 'Triggers a project hook test'
+        success code: 201
+        failure [
+          { code: 400, message: 'Bad request' },
+          { code: 404, message: 'Not found' },
+          { code: 422, message: 'Unprocessable entity' },
+          { code: 429, message: 'Too many requests' }
+        ]
+      end
+      params do
+        requires :trigger,
+          type: String,
+          desc: 'The type of trigger hook',
+          values: ProjectHook.triggers.values.map(&:to_s)
+      end
+      post ":id/hooks/:hook_id/test/:trigger", urgency: :low do
+        hook = find_hook
+
+        if Feature.enabled?(:web_hook_test_api_endpoint_rate_limit)
+          check_rate_limit!(:web_hook_test_api_endpoint, scope: hook)
+        end
+
+        result = TestHooks::ProjectService.new(hook, current_user, params[:trigger]).execute
+        success = (200..299).cover?(result.payload[:http_status])
+        if success
+          created!
+        else
+          render_api_error!(result.message, 422)
+        end
       end
     end
   end

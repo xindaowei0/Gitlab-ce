@@ -1,5 +1,5 @@
-import { GlTable, GlButton } from '@gitlab/ui';
-import Vue, { nextTick } from 'vue';
+import { GlTable } from '@gitlab/ui';
+import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
@@ -12,9 +12,8 @@ import MemberActivity from '~/members/components/table/member_activity.vue';
 import MembersTable from '~/members/components/table/members_table.vue';
 import MembersPagination from '~/members/components/table/members_pagination.vue';
 import MaxRole from '~/members/components/table/max_role.vue';
-import RoleDetailsDrawer from '~/members/components/table/drawer/role_details_drawer.vue';
 import {
-  MEMBERS_TAB_TYPES,
+  MEMBER_TYPES,
   MEMBER_STATE_CREATED,
   MEMBER_STATE_AWAITING,
   MEMBER_STATE_ACTIVE,
@@ -41,11 +40,10 @@ describe('MembersTable', () => {
   const createStore = (state = {}) => {
     return new Vuex.Store({
       modules: {
-        [MEMBERS_TAB_TYPES.invite]: {
+        [MEMBER_TYPES.invite]: {
           namespaced: true,
           state: {
             members: [],
-            memberPath: 'invite/path/:id',
             tableFields: [],
             tableAttrs: {
               tr: { 'data-testid': 'member-row' },
@@ -58,7 +56,7 @@ describe('MembersTable', () => {
     });
   };
 
-  const createComponent = (state, { showRoleDetailsInDrawer = true } = {}) => {
+  const createComponent = (state, provide = {}) => {
     wrapper = mountExtended(MembersTable, {
       propsData: {
         tabQueryParamValue: TAB_QUERY_PARAM_VALUES.invite,
@@ -68,24 +66,23 @@ describe('MembersTable', () => {
         sourceId: 1,
         currentUserId: 1,
         canManageMembers: true,
-        namespace: MEMBERS_TAB_TYPES.invite,
-        namespaceReachedLimit: false,
-        namespaceUserLimit: 1,
-        glFeatures: { showRoleDetailsInDrawer },
+        namespace: MEMBER_TYPES.invite,
+        ...provide,
       },
-      stubs: {
-        RemoveGroupLinkModal: true,
-        RemoveMemberModal: true,
-        MemberActions: true,
-        MaxRole: true,
-        RoleDetailsDrawer: true,
-      },
+      stubs: [
+        'member-avatar',
+        'member-source',
+        'created-at',
+        'member-actions',
+        'max-role',
+        'remove-group-link-modal',
+        'remove-member-modal',
+        'expiration-datepicker',
+      ],
     });
   };
 
   const findTable = () => wrapper.findComponent(GlTable);
-  const findRoleDetailsDrawer = () => wrapper.findComponent(RoleDetailsDrawer);
-  const findRoleButton = () => wrapper.findComponent(GlButton);
   const findTableCellByMemberId = (tableCellLabel, memberId) =>
     wrapper
       .findByTestId(`members-table-row-${memberId}`)
@@ -97,7 +94,7 @@ describe('MembersTable', () => {
       canUpdate: true,
     };
 
-    describe.each`
+    it.each`
       field           | label           | member             | expectedComponent
       ${'account'}    | ${'Account'}    | ${memberMock}      | ${MemberAvatar}
       ${'source'}     | ${'Source'}     | ${memberMock}      | ${MemberSource}
@@ -106,47 +103,24 @@ describe('MembersTable', () => {
       ${'maxRole'}    | ${'Max role'}   | ${memberCanUpdate} | ${MaxRole}
       ${'expiration'} | ${'Expiration'} | ${memberMock}      | ${ExpirationDatepicker}
       ${'activity'}   | ${'Activity'}   | ${memberMock}      | ${MemberActivity}
-    `('$label field', ({ field, label, member, expectedComponent }) => {
-      beforeEach(() => {
-        createComponent(
-          { members: [member], tableFields: [field] },
-          { showRoleDetailsInDrawer: false },
-        );
+    `('renders the $label field', ({ field, label, member, expectedComponent }) => {
+      createComponent({
+        members: [member],
+        tableFields: [field],
       });
 
-      it('shows the table header', () => {
-        expect(wrapper.findByText(label, { selector: 'th span' }).exists()).toBe(true);
-      });
+      expect(wrapper.findByText(label, { selector: '[role="columnheader"] > div' }).exists()).toBe(
+        true,
+      );
 
-      it('shows the expected component', () => {
-        expect(wrapper.findComponent(expectedComponent).exists()).toBe(true);
-      });
-    });
-
-    describe('Max role column', () => {
-      const createMaxRoleComponent = (member = memberMock) => {
-        createComponent({ members: [member], tableFields: ['maxRole'] });
-      };
-
-      it('shows the role button', () => {
-        createMaxRoleComponent();
-
-        expect(findRoleButton().text()).toBe('Owner');
-      });
-
-      describe('disabled state', () => {
-        it.each`
-          phrase        | busy
-          ${'disables'} | ${true}
-          ${'enables'}  | ${false}
-        `('$phrase the button when the drawer busy state is $busy', async ({ busy }) => {
-          createMaxRoleComponent();
-          findRoleDetailsDrawer().vm.$emit('busy', busy);
-          await nextTick();
-
-          expect(findRoleButton().props('disabled')).toBe(busy);
-        });
-      });
+      if (expectedComponent) {
+        expect(
+          wrapper
+            .find(`[data-label="${label}"][role="cell"]`)
+            .findComponent(expectedComponent)
+            .exists(),
+        ).toBe(true);
+      }
     });
 
     describe('Invited column', () => {
@@ -239,8 +213,8 @@ describe('MembersTable', () => {
 
           expect(findTableCellByMemberId('Actions', members[0].id).classes()).toStrictEqual([
             'col-actions',
-            '!gl-hidden',
-            'lg:!gl-table-cell',
+            'gl-display-none!',
+            'gl-lg-display-table-cell!',
             '!gl-align-middle',
           ]);
           expect(findTableCellByMemberId('Actions', members[1].id).classes()).toStrictEqual([
@@ -289,45 +263,6 @@ describe('MembersTable', () => {
       createComponent();
 
       expect(wrapper.findByText('No members found').exists()).toBe(true);
-    });
-  });
-
-  describe('role details drawer', () => {
-    it('creates role details drawer with no member selected', () => {
-      createComponent();
-
-      expect(findRoleDetailsDrawer().props('member')).toBe(null);
-    });
-
-    it('does not show drawer if showRoleDetailsInDrawer feature flag is off', () => {
-      createComponent(null, { showRoleDetailsInDrawer: false });
-
-      expect(findRoleDetailsDrawer().exists()).toBe(false);
-    });
-
-    describe('with member selected', () => {
-      beforeEach(() => {
-        createComponent({ members: [memberMock], tableFields: ['maxRole'] });
-        return findRoleButton().trigger('click');
-      });
-
-      it('passes member to drawer', () => {
-        expect(findRoleDetailsDrawer().props('member')).toBe(memberMock);
-      });
-
-      it('clears member when drawer is closed', async () => {
-        findRoleDetailsDrawer().vm.$emit('close');
-        await nextTick();
-
-        expect(findRoleDetailsDrawer().props('member')).toBe(null);
-      });
-
-      it('disables role button when drawer is busy', async () => {
-        findRoleDetailsDrawer().vm.$emit('busy', true);
-        await nextTick();
-
-        expect(findRoleButton().props('disabled')).toBe(true);
-      });
     });
   });
 

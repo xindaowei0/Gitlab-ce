@@ -3,11 +3,10 @@ query groupWorkItems(
   $fullPath: ID!
   $types: [IssueType!]
   $in: [IssuableSearchableField!]
-  $includeAncestors: Boolean = false
 ) {
   workspace: group(fullPath: $fullPath) {
     id
-    workItems(search: $searchTerm, types: $types, in: $in, includeAncestors: $includeAncestors) {
+    workItems(search: $searchTerm, types: $types, in: $in) {
       nodes {
         id
         iid

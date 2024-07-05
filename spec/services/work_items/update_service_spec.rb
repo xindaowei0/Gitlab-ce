@@ -428,8 +428,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         end
 
         it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
-          let(:trigger_call_counter) { 2 }
-
           subject(:execute_service) { update_work_item }
         end
 
@@ -438,9 +436,8 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
           it 'returns error status' do
             expect(subject[:status]).to be(:error)
-            expect(subject[:message]).to match(
-              "#{child_work_item.to_reference} cannot be added: it's not allowed to add this type of parent item"
-            )
+            expect(subject[:message])
+              .to match("#{child_work_item.to_reference} cannot be added: is not allowed to add this type of parent")
           end
 
           it 'does not update work item attributes' do

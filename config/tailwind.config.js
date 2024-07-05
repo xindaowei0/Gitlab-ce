@@ -24,108 +24,17 @@ try {
   delete require.cache[path.resolve(__filename)];
 }
 
-function gitLabUIUtilities({ addComponents, addUtilities }) {
-  addComponents({
-    '.border': {
-      'border-style': 'solid',
-      'border-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-t': {
-      'border-top-style': 'solid',
-      'border-top-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-r': {
-      'border-right-style': 'solid',
-      'border-right-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-b': {
-      'border-bottom-style': 'solid',
-      'border-bottom-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.border-l': {
-      'border-left-style': 'solid',
-      'border-left-color': 'var(--gray-100, #dcdcde)',
-    },
-    '.str-truncated': {
-      display: 'inline-block',
-      overflow: 'hidden',
-      'text-overflow': 'ellipsis',
-      'vertical-align': 'top',
-      'white-space': 'nowrap',
-      'max-width': '82%',
-    },
-    '.no-spin[type="number"]': {
-      '&::-webkit-outer-spin-button': {
-        '-webkit-appearance': 'none',
-        margin: '0',
-      },
-      '&::-webkit-inner-spin-button': {
-        '-webkit-appearance': 'none',
-        margin: '0',
-      },
-      '-moz-appearance': 'textfield',
-    },
-  });
-
+function gitLabUIUtilities({ addUtilities }) {
   addUtilities({
     '.font-monospace': {
       'font-family':
         'var(--default-mono-font, "GitLab Mono"), "JetBrains Mono", "Menlo", "DejaVu Sans Mono", "Liberation Mono", "Consolas", "Ubuntu Mono", "Courier New", "andale mono", "lucida console", monospace',
       'font-variant-ligatures': 'none',
     },
-    '.break-anywhere': {
-      'overflow-wrap': 'anywhere',
-      'word-break': 'normal',
-    },
-    '.wrap-anywhere': {
-      'overflow-wrap': 'anywhere',
-    },
-    '.border-b-solid': {
-      'border-bottom-style': 'solid',
-    },
-    '.border-b-initial': {
-      'border-bottom-style': 'initial',
-    },
-    '.border-l-solid': {
-      'border-left-style': 'solid',
-    },
-    '.border-r-solid': {
-      'border-right-style': 'solid',
-    },
-    '.border-t-solid': {
-      'border-top-style': 'solid',
-    },
-    '.clearfix': {
-      '&::after': {
-        display: 'block',
-        clear: 'both',
-        content: '""',
-      },
-    },
-    '.focus': {
-      'box-shadow': '0 0 0 1px var(--white, #fff), 0 0 0 3px var(--blue-400, #428fdc)',
-      outline: 'none',
-    },
-    '.text-align-inherit': {
-      'text-align': 'inherit',
-    },
   });
 }
 
 const widthPercentageScales = [8, 10, 20];
-const widthPercentageScale = widthPercentageScales.reduce((accumulator1, denominator) => {
-  return {
-    ...accumulator1,
-    ...range(1, denominator).reduce((accumulator2, numerator) => {
-      const width = (numerator / denominator) * 100;
-
-      return {
-        ...accumulator2,
-        [`${numerator}/${denominator}`]: `${round(width, 6)}%`,
-      };
-    }, {}),
-  };
-}, {});
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
@@ -151,6 +60,22 @@ module.exports = {
     We could also extend the theme, so that we use background: none in tailwind
      */
     backgroundImage: false,
+    /*
+    Our lineClamp also sets white-space: normal, which tailwind doesn't do, maybe we are okay?
+     */
+    lineClamp: false,
+    /*
+    outline-none in tailwind is 2px solid transparent, we have outline: none
+
+    I assume that tailwind has it's reasons, and we probably could enable it
+    after a UX check
+     */
+    outlineStyle: false,
+    /*
+    Our outline-0 removes the complete outline, while tailwind just sets the width to 0.
+    Maybe compatible?
+     */
+    outlineWidth: false,
     /*
     Disable preflight styles so that `@tailwind base` compiles to CSS vars declarations without
     any of the resets which we don't need.
@@ -178,61 +103,15 @@ module.exports = {
       9: '.9',
       10: '1',
     },
-    // TODO: Backport to GitLab UI
-    zIndex: {
-      0: '0',
-      1: '1',
-      2: '2',
-      3: '3',
-      200: '200',
-      9999: '9999',
-    },
-    // TODO: Backport to GitLab UI.
-    lineHeight: {
-      reset: 'inherit',
-      0: '0',
-      1: '1',
-      normal: '1rem',
-      20: '1.25rem',
-      24: '1.5rem',
-      28: '1.75rem',
-      32: '2rem',
-      36: '2.25rem',
-      42: '2.625rem',
-    },
-    transitionDuration: {
-      DEFAULT: '200ms',
-      slow: '400ms',
-      medium: '200ms',
-      fast: '100ms',
-    },
-    transitionTimingFunction: {
-      ease: 'ease',
-      linear: 'linear',
-    },
-    // TODO: Backport to GitLab UI.
-    borderRadius: {
-      none: '0',
-      6: '1.5rem',
-      base: '.25rem',
-      full: '50%', // Tailwind gl-rounded-full is 9999px
-      small: '.125rem',
-      lg: '.5rem',
-      pill: '.75rem',
-    },
-    animation: {
-      spin: 'spin 2s infinite linear',
-    },
     // These extends probably should be moved to GitLab UI:
     extend: {
-      // TODO: Backport to GitLab UI. This should be part of the default colors config.
-      colors: {
-        current: 'currentColor',
-        inherit: 'inherit',
-      },
       borderWidth: {
         // We have a border-1 class, while tailwind was missing it
         1: '1px',
+      },
+      borderRadius: {
+        // Tailwind gl-rounded-full is 9999px
+        full: '50%',
       },
       boxShadow: {
         none: 'none',
@@ -244,14 +123,11 @@ module.exports = {
 
         // TODO: backport these inset box shadows to GitLab UI
         'inner-1-gray-100': 'inset 0 0 0 1px var(--gray-100, #dcdcde)',
-        'inner-b-1-gray-100': 'inset 0 -1px 0 0 var(--gray-100, #dcdcde)',
         'inner-1-gray-200': 'inset 0 0 0 1px var(--gray-200, #bfbfc3)',
         'inner-l-4-gray-100': 'inset 4px 0 0 0 var(--gray-100, #dcdcde)',
         'inner-1-red-400': 'inset 0 0 0 1px var(--red-400, #ec5941)',
         'inner-1-gray-400': 'inset 0 0 0 1px var(--gray-400, #89888d)',
-        'inner-2-blue-400': 'inset 0 0 0 2px var(--blue-400, #428fdc)',
         'inner-1-blue-500': 'inset 0 0 0 1px var(--blue-500, #1f75cb)',
-        'inner-b-2-blue-500': 'inset 0 -2px 0 0 var(--blue-500, #1f75cb)',
         'inner-1-red-500': 'inset 0 0 0 1px var(--red-500, #dd2b0e)',
         'inner-l-3-red-600': 'inset 3px 0 0 0 var(--red-600, #c91c00)',
         'inner-b-2-theme-accent':
@@ -260,47 +136,29 @@ module.exports = {
         'x0-y0-b3-s1-blue-500': 'inset 0 0 3px 1px var(--blue-500, #1f75cb)',
       },
       // TODO: backport these width percentage classes to GitLab UI
-      width: widthPercentageScale,
-      maxWidth: {
-        ...widthPercentageScale,
-        screen: '100vw',
-        limited: '1006px',
-        '1/2': '50%',
+      width: widthPercentageScales.reduce((accumulator1, denominator) => {
+        return {
+          ...accumulator1,
+          ...range(1, denominator).reduce((accumulator2, numerator) => {
+            const width = (numerator / denominator) * 100;
+
+            return {
+              ...accumulator2,
+              [`${numerator}/${denominator}`]: `${round(width, 6)}%`,
+            };
+          }, {}),
+        };
+      }, {}),
+      zIndex: {
+        1: '1',
+        2: '2',
+        3: '3',
+        200: '200',
+        9999: '9999',
       },
       transitionProperty: {
-        transform: 'transform',
-        background: 'background',
-        opacity: 'opacity',
-        left: 'left',
-        right: 'right',
-        width: 'width',
         stroke: 'stroke',
-        padding: 'padding',
         'stroke-opacity': 'stroke-opacity',
-        'box-shadow': 'box-shadow',
-      },
-      transitionTimingFunction: {
-        DEFAULT: 'ease',
-      },
-      gridTemplateRows: {
-        auto: 'auto',
-      },
-      // The default preset already includes the primary font size scale (xs/sm/base/lg). The below
-      // sizes are non-standard and should probably be migrated to gl-heading-* utils at some point.
-      // In the meantime, we add them to GitLab's own Tailwind config.
-      fontSize: {
-        'size-h-display': '1.75rem',
-        'size-h1': '1.4375rem',
-        'size-h2': '1.1875rem',
-        'size-h1-xl': '2rem',
-        'size-h2-xl': '1.4375rem',
-        'size-reset': 'inherit',
-      },
-      spacing: {
-        px: '1px',
-      },
-      flexGrow: {
-        2: '2',
       },
     },
   },
