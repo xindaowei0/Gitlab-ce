@@ -102,7 +102,7 @@ RSpec.describe Gitlab::Cleanup::OrphanJobArtifactFinalObjects::RollbackDeletedOb
 
           expect_rolled_back_deleted_object_log_message(deleted_object_1)
 
-          saved_cursor_position = fetch_saved_cursor_position
+          saved_cursor_position = fetch_saved_cursor_position(deleted_list_filename)
 
           new_processor = described_class.new(
             force_restart: false,

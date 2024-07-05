@@ -176,7 +176,7 @@ RSpec.describe Gitlab::Cleanup::OrphanJobArtifactFinalObjects::ProcessList, :orp
             orphan_final_object_2
           ])
 
-          saved_cursor_position = fetch_saved_cursor_position
+          saved_cursor_position = fetch_saved_cursor_position(orphan_list_filename)
 
           new_processor = described_class.new(
             force_restart: false,

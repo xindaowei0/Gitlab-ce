@@ -176,9 +176,9 @@ module OrphanFinalArtifactsCleanupHelpers
     end
   end
 
-  def fetch_saved_cursor_position
+  def fetch_saved_cursor_position(filename)
     Gitlab::Redis::SharedState.with do |redis|
-      redis.get(described_class::CURSOR_TRACKER_REDIS_KEY)
+      redis.get("#{described_class::CURSOR_TRACKER_REDIS_KEY_PREFIX}#{File.basename(filename)}")
     end
   end
 end
