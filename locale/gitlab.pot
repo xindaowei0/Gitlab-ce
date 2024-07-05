@@ -3995,9 +3995,6 @@ msgstr ""
 msgid "AdminSettings|Maximum includes"
 msgstr ""
 
-msgid "AdminSettings|Maximum number of DAG dependencies that a job can have"
-msgstr ""
-
 msgid "AdminSettings|Maximum number of Instance-level CI/CD variables that can be defined"
 msgstr ""
 
@@ -4008,6 +4005,9 @@ msgid "AdminSettings|Maximum number of downstream pipelines in a pipeline's hier
 msgstr ""
 
 msgid "AdminSettings|Maximum number of jobs in a single pipeline"
+msgstr ""
+
+msgid "AdminSettings|Maximum number of needs dependencies that a job can have"
 msgstr ""
 
 msgid "AdminSettings|Maximum number of pipeline schedules"
