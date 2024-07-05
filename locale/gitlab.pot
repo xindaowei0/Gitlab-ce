@@ -147,6 +147,11 @@ msgid_plural "%d additional committers"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d additional reviewer"
+msgid_plural "%d additional reviewers"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d additional user"
 msgid_plural "%d additional users"
 msgstr[0] ""
@@ -1032,6 +1037,12 @@ msgid "%{name} is reserved for %{type} report type"
 msgstr ""
 
 msgid "%{name} is scheduled for %{action}"
+msgstr ""
+
+msgid "%{name} left feedback"
+msgstr ""
+
+msgid "%{name} requested changes"
 msgstr ""
 
 msgid "%{name}'s avatar"
@@ -5231,6 +5242,9 @@ msgstr ""
 msgid "All branches"
 msgstr ""
 
+msgid "All caught up!"
+msgstr ""
+
 msgid "All changes are committed"
 msgstr ""
 
@@ -6850,6 +6864,9 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
+msgid "Approved by %{name}"
+msgstr ""
+
 msgid "Approved members will use an additional seat in your subscription, which may override your user cap."
 msgid_plural "Approved members will use an additional %d seats in your subscription, which may override your user cap."
 msgstr[0] ""
@@ -7247,7 +7264,7 @@ msgstr ""
 msgid "Assigned to %{assignee_name}"
 msgstr ""
 
-msgid "Assigned to %{assignee}"
+msgid "Assigned to %{name}"
 msgstr ""
 
 msgid "Assigned to me"
@@ -12895,9 +12912,6 @@ msgid "Cohorts|Returning users"
 msgstr ""
 
 msgid "Collapse"
-msgstr ""
-
-msgid "Collapse %{section} merge requests"
 msgstr ""
 
 msgid "Collapse eligible approvers"
@@ -21503,9 +21517,6 @@ msgid "Existing projects will be able to use cleanup policies. Avoid enabling th
 msgstr ""
 
 msgid "Expand"
-msgstr ""
-
-msgid "Expand %{section} merge requests"
 msgstr ""
 
 msgid "Expand Readme"
@@ -38287,6 +38298,9 @@ msgstr ""
 msgid "Pipeline schedules"
 msgstr ""
 
+msgid "Pipeline status"
+msgstr ""
+
 msgid "Pipeline status emails"
 msgstr ""
 
@@ -44838,7 +44852,7 @@ msgstr ""
 msgid "Review changes"
 msgstr ""
 
-msgid "Review requested %{reviewer}"
+msgid "Review requested from %{name}"
 msgstr ""
 
 msgid "Review requests"
@@ -53637,6 +53651,9 @@ msgstr ""
 msgid "There was an error fetching median data for stages"
 msgstr ""
 
+msgid "There was an error fetching merge requests. Please try again."
+msgstr ""
+
 msgid "There was an error fetching projects"
 msgstr ""
 
@@ -56619,13 +56636,13 @@ msgstr ""
 msgid "Updated %{timeAgo}"
 msgstr ""
 
+msgid "Updated %{updatedAt}"
+msgstr ""
+
 msgid "Updated %{updated_at} by %{updated_by}"
 msgstr ""
 
 msgid "Updated Date"
-msgstr ""
-
-msgid "Updated at %{updatedAt}"
 msgstr ""
 
 msgid "Updated date"
