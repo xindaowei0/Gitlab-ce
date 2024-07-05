@@ -11,6 +11,8 @@ if [[ "${WITH_LOAD_BALANCER}" == "true" ]]; then
   gdk reconfigure
 fi
 
+echo "COVERBAND_ENABLED=$COVERBAND_ENABLED" > ${CI_BUILDS_DIR}/coverband.log
+
 gdk start
 
 # Split logs in to multiple files when running in CI
