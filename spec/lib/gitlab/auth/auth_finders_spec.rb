@@ -971,6 +971,7 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
 
       before do
         allow_any_instance_of(described_class).to receive(:access_token).and_return(personal_access_token)
+        allow_any_instance_of(AccessTokenValidationService).to receive(:request).and_return(double('request', request_method: 'GET', path: '/some_path'))
       end
 
       it 'saves the token info in the environment' do
@@ -1004,6 +1005,12 @@ RSpec.describe Gitlab::Auth::AuthFinders, feature_category: :system_access do
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_reason']).to eq('insufficient_scope')
           expect(Gitlab::ApplicationContext.current['meta.auth_fail_token_id']).to eq("PersonalAccessToken/#{personal_access_token.id}")
         end
+      end
+
+      it 'returns Gitlab::Auth::InsufficientScopeError if invalid advanced token scopes' do
+        personal_access_token.update!(advanced_scopes: "INVALID_VERB /INVALID_PATH")
+
+        expect { validate_and_save_access_token! }.to raise_error(Gitlab::Auth::InsufficientScopeError)
       end
     end
 
