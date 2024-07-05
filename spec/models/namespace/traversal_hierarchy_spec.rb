@@ -68,12 +68,58 @@ RSpec.describe Namespace::TraversalHierarchy, type: :model, feature_category: :g
       end
     end
 
-    it_behaves_like 'locked row' do
+    it_behaves_like 'locked row', nowait: true do
       let(:recorded_queries) { ActiveRecord::QueryRecorder.new }
       let(:row) { root }
 
       before do
         recorded_queries.record { subject }
+      end
+    end
+
+    context 'when record is already locked' do
+      let(:lock_fiber) do
+        Fiber.new do
+          # Initiating a separate DB connection for the lock
+          conn = ApplicationRecord.connection_pool.checkout
+          conn.transaction do
+            puts conn.object_id
+            root.lock!("FOR NO KEY UPDATE")
+
+            Fiber.yield
+          end
+          # Releasing the connection we requested
+          ApplicationRecord.connection_pool.checkin(conn)
+        end
+      end
+
+      let(:subject_fiber) do
+        Fiber.new do
+          # Initiating a separate DB connection for the lock
+          conn = ApplicationRecord.connection_pool.checkout
+          conn.transaction do
+            puts conn.object_id
+            subject
+
+            Fiber.yield
+          end
+          # Releasing the connection we requested
+          ApplicationRecord.connection_pool.checkin(conn)
+        end
+      end
+
+      it { expect { subject }.to raise_error(PG::LockNotAvailable) }
+
+      it 'increment db_nowait counter' do
+        expect do
+          lock_fiber.resume
+          subject_fiber.resume
+        rescue StandardError
+          nil
+        ensure
+          lock_fiber.resume if lock_fiber.alive?
+          subject_fiber.resume if subject_fiber.alive?
+        end.to change { db_nowait_total('Namespace#sync_traversal_ids!') }.by(1)
       end
     end
 
@@ -92,6 +138,12 @@ RSpec.describe Namespace::TraversalHierarchy, type: :model, feature_category: :g
         end.to change { db_deadlock_total('Namespace#sync_traversal_ids!') }.by(1)
       end
     end
+  end
+
+  def db_nowait_total(source)
+    Gitlab::Metrics
+      .counter(:db_nowait, 'Counts the times we triggered NOWAIT on a database lock operation')
+      .get(source: source)
   end
 
   def db_deadlock_total(source)
