@@ -22,7 +22,8 @@ const apolloProvider = new VueApollo({
 });
 
 function mountBoardApp(el) {
-  const { boardId, groupId, fullPath, rootPath, hasScopedLabelsFeature } = el.dataset;
+  const { boardId, groupId, fullPath, rootPath, hasScopedLabelsFeature, groupPath, canAdminLabel } =
+    el.dataset;
 
   const rawFilterParams = queryToObject(window.location.search, { gatherArrays: true });
 
@@ -43,9 +44,11 @@ function mountBoardApp(el) {
       groupId: Number(groupId),
       rootPath,
       fullPath,
+      groupPath,
       initialFilterParams,
       boardBaseUrl: el.dataset.boardBaseUrl,
       boardType,
+      isGroup: boardType === WORKSPACE_GROUP,
       isGroupBoard: boardType === WORKSPACE_GROUP,
       isProjectBoard: boardType === WORKSPACE_PROJECT,
       currentUserId: gon.current_user_id || null,
@@ -60,6 +63,8 @@ function mountBoardApp(el) {
       weights: el.dataset.weights ? JSON.parse(el.dataset.weights) : [],
       isIssueBoard: true,
       isEpicBoard: false,
+      reportAbusePath: el.dataset.reportAbusePath,
+      issuesListPath: el.dataset.issuesListPath,
       // Permissions
       canUpdate: parseBoolean(el.dataset.canUpdate),
       canAdminList: parseBoolean(el.dataset.canAdminList),
@@ -67,6 +72,7 @@ function mountBoardApp(el) {
       allowLabelCreate: parseBoolean(el.dataset.canUpdate),
       allowLabelEdit: parseBoolean(el.dataset.canUpdate),
       isSignedIn: isLoggedIn(),
+      canAdminLabel: parseBoolean(canAdminLabel),
       // Features
       multipleAssigneesFeatureAvailable: parseBoolean(el.dataset.multipleAssigneesFeatureAvailable),
       epicFeatureAvailable: parseBoolean(el.dataset.epicFeatureAvailable),
@@ -83,6 +89,10 @@ function mountBoardApp(el) {
       scopedIssueBoardFeatureEnabled: parseBoolean(el.dataset.scopedIssueBoardFeatureEnabled),
       allowSubEpics: false,
       hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
+      hasIterationsFeature: parseBoolean(el.dataset.iterationFeatureAvailable),
+      hasIssueWeightsFeature: parseBoolean(el.dataset.weightFeatureAvailable),
+      hasIssuableHealthStatusFeature: parseBoolean(el.dataset.healthStatusFeatureAvailable),
+      hasSubepicsFeature: parseBoolean(el.dataset.subEpicsFeatureAvailable),
     },
     render: (createComponent) => createComponent(BoardApp),
   });

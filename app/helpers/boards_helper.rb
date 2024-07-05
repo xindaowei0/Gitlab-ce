@@ -24,7 +24,11 @@ module BoardsHelper
       board_type: board.to_type,
       has_missing_boards: has_missing_boards?.to_s,
       multiple_boards_available: multiple_boards_available?.to_s,
-      board_base_url: board_base_url
+      board_base_url: board_base_url,
+      report_abuse_path: add_category_abuse_reports_path,
+      issues_list_path: issues_list_path,
+      group_path: group_full_path,
+      can_admin_label: can_admin_label?.to_s
     }
   end
 
@@ -39,6 +43,24 @@ module BoardsHelper
       @group.full_path
     else
       @project.full_path
+    end
+  end
+
+  def group_full_path
+    if board.group_board?
+      @group.full_path
+    elsif @project.group
+      @project.group.full_path
+    else
+      ''
+    end
+  end
+
+  def issues_list_path
+    if board.group_board?
+      issues_group_path(@group)
+    else
+      project_issues_path(@project)
     end
   end
 
@@ -109,6 +131,10 @@ module BoardsHelper
 
   def can_admin_board?
     can?(current_user, :admin_issue_board, current_board_parent)
+  end
+
+  def can_admin_label?
+    can?(current_user, :admin_label, current_board_parent)
   end
 end
 

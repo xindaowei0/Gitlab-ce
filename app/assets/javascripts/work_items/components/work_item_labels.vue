@@ -248,6 +248,7 @@ export default {
         this.$emit('error', i18n.updateError);
       } finally {
         this.searchTerm = '';
+        this.$emit('labelsUpdated', [...this.addLabelIds, ...this.removeLabelIds]);
         this.addLabelIds = [];
         this.removeLabelIds = [];
         this.updateInProgress = false;

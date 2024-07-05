@@ -171,6 +171,7 @@ export default {
           Sentry.captureException(error);
         })
         .finally(() => {
+          this.$emit('milestoneUpdated', selectedMilestoneId);
           this.updateInProgress = false;
           this.searchTerm = '';
           this.shouldFetch = false;

@@ -280,6 +280,7 @@ export default {
         this.updateInProgress = false;
         this.searchKey = '';
         this.searchStarted = false;
+        this.$emit('assigneesUpdated', localAssigneeIds);
       }
     },
     setLocalAssigneeIdsOnEvent(assignees) {

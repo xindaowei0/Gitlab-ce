@@ -27,14 +27,17 @@ RSpec.describe 'Project issue boards sidebar labels', :js, feature_category: :po
 
   before do
     project.add_maintainer(user)
-
-    sign_in(user)
-
-    visit project_board_path(project, board)
-    wait_for_requests
   end
 
-  context 'labels' do
+  context 'when issues drawer is disabled' do
+    before do
+      stub_feature_flags(issues_list_drawer: false)
+      sign_in(user)
+
+      visit project_board_path(project, board)
+      wait_for_requests
+    end
+
     it 'shows current labels when editing' do
       click_card(card)
 

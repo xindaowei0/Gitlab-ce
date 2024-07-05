@@ -256,7 +256,7 @@ export default {
       return this.isWidgetPresent(WIDGET_TYPE_DESCRIPTION);
     },
     hasDesignWidget() {
-      return this.isWidgetPresent(WIDGET_TYPE_DESIGNS);
+      return this.isWidgetPresent(WIDGET_TYPE_DESIGNS) && this.$router;
     },
     workItemNotificationsSubscribed() {
       return Boolean(this.isWidgetPresent(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
@@ -654,6 +654,7 @@ export default {
                 :work-item="workItem"
                 :group-path="groupPath"
                 @error="updateError = $event"
+                @attributesUpdated="$emit('attributesUpdated', $event)"
               />
             </aside>
 
