@@ -6,6 +6,7 @@ RSpec.describe Gitlab::Audit::Auditor, feature_category: :audit_events do
   let(:name) { 'audit_operation' }
   let(:author) { create(:user, :with_sign_ins) }
   let(:group) { create(:group) }
+  let(:project) { create(:project) }
   let(:provider) { 'standard' }
   let(:context) do
     { name: name,
