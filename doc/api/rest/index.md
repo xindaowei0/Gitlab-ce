@@ -37,13 +37,6 @@ All deprecations and changes between versions are in the documentation.
 
 Only API version v4 is available.
 
-### Breaking change exemptions
-
-Elements labeled as [experimental or beta](../../policy/experiment-beta-support.md) in the [REST API resources](../api_resources.md) are exempt from the deprecation process.
-These parts can be removed or changed at any time without notice.
-
-Fields behind a feature flag and disabled by default do not follow the deprecation and removal process. These fields can be removed at any time without notice.
-
 ## How to use the API
 
 API requests must include both `api` and the API version. The API
@@ -554,7 +547,6 @@ options:
 | [Projects](../projects.md)                                                     | `order_by=id` only               | Authenticated and unauthenticated users. |
 | [Users](../users.md)                                                           | `order_by=id`, `order_by=name`, `order_by=username`               | Authenticated and unauthenticated users.  [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419556) in GitLab 16.5. |
 | [Registry Repository Tags](../container_registry.md) | `order_by=name`, `sort=asc`, or `sort=desc` only. | Authenticated users only. |
-| [List repository tree](../repositories.md#list-repository-tree) |   |  Authenticated and unauthenticated users. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154897) in GitLab 17.1. |
 
 ### Pagination response headers
 
@@ -812,9 +804,6 @@ Report bugs and feature proposals to the respective projects.
 
 For questions about these integrations, use the [GitLab community forum](https://forum.gitlab.com/).
 
-Administrators can monitor usage of these API clients by
-[parsing logs](../../administration/logs/log_parsing.md#print-top-api-user-agents).
-
 ### `C#`
 
 - [`GitLabApiClient`](https://github.com/nmklotas/GitLabApiClient)
@@ -859,7 +848,7 @@ Administrators can monitor usage of these API clients by
 
 ### Rust
 
-- [`gitlab` crate](https://crates.io/crates/gitlab/)
+- [`gitlab` crate](https://crates.io/crates/gitlab)
 
 ### Swift
 

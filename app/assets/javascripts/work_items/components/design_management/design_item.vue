@@ -50,11 +50,6 @@ export default {
       required: false,
       default: null,
     },
-    workItemIid: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -130,7 +125,7 @@ export default {
   <router-link
     :to="{
       name: $options.DESIGN_ROUTE_NAME,
-      params: { iid: workItemIid, id: filename },
+      params: { id: filename },
       query: $route.query,
     }"
     class="card gl-cursor-pointer text-plain js-design-list-item design-list-item gl-mb-0"
@@ -170,7 +165,7 @@ export default {
           v-show="showImage"
           :src="imageLink"
           :alt="filename"
-          class="gl-block gl-mx-auto gl-max-w-full gl-max-h-full gl-w-auto design-img"
+          class="gl-display-block gl-mx-auto gl-max-w-full gl-max-h-full gl-w-auto design-img"
           :data-testid="`design-img-${id}`"
           @load="onImageLoad"
           @error="onImageError"

@@ -226,7 +226,7 @@ module Atlassian
           'properties' => {
             'associationType' => {
               'type' => 'string',
-              'pattern' => '(issueKeys|issueIdOrKeys|serviceIdOrKeys)'
+              'pattern' => '(issueKeys|issueIdOrKeys)'
             },
             'values' => issue_keys_type
           }

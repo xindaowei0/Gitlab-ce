@@ -190,11 +190,6 @@ export default {
 
       return null;
     },
-    commentNowButtonTitle() {
-      return this.noteType === constants.COMMENT
-        ? this.$options.i18n.addCommentNow
-        : this.$options.i18n.addThreadNow;
-    },
   },
   watch: {
     noteIsInternal(val) {
@@ -306,9 +301,7 @@ export default {
       toggleState()
         .then(() => {
           fetchUserCounts();
-          // badgeState is only initialized for MR type
-          // To avoid undefined error added an optional chaining to function
-          return badgeState?.updateStatus?.();
+          return badgeState?.updateStatus();
         })
         .catch(() =>
           createAlert({
@@ -405,31 +398,29 @@ export default {
                 />
               </gl-form-checkbox>
               <template v-if="hasDrafts">
-                <comment-type-dropdown
-                  v-model="noteType"
-                  class="gl-mr-3"
-                  data-testid="add-to-review-dropdown"
+                <gl-button
                   :disabled="disableSubmitButton"
-                  :tracking-label="trackingLabel"
-                  is-review-dropdown
-                  :noteable-display-name="noteableDisplayName"
-                  :discussions-require-resolution="discussionsRequireResolution"
-                  @click="handleSaveDraft()"
-                />
+                  data-testid="add-to-review-button"
+                  type="submit"
+                  category="primary"
+                  variant="confirm"
+                  class="gl-mr-3"
+                  @click.prevent="handleSaveDraft()"
+                  >{{ __('Add to review') }}</gl-button
+                >
                 <gl-button
                   :disabled="disableSubmitButton"
                   data-testid="add-comment-now-button"
                   category="secondary"
                   class="gl-mr-3"
                   @click.prevent="handleSave()"
-                  >{{ commentNowButtonTitle }}</gl-button
+                  >{{ __('Add comment now') }}</gl-button
                 >
               </template>
               <template v-else>
                 <comment-type-dropdown
                   v-model="noteType"
                   class="gl-mr-3"
-                  data-testid="comment-button"
                   :disabled="disableSubmitButton"
                   :tracking-label="trackingLabel"
                   :is-internal-note="noteIsInternal"
