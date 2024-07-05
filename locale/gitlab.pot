@@ -28145,6 +28145,9 @@ msgstr ""
 msgid "Integrations|Remove exclusion"
 msgstr ""
 
+msgid "Integrations|Remove exclusion for %{name}"
+msgstr ""
+
 msgid "Integrations|Reset integration?"
 msgstr ""
 
@@ -43829,9 +43832,6 @@ msgstr ""
 msgid "Remove email participants"
 msgstr ""
 
-msgid "Remove exclusion for %{name}"
-msgstr ""
-
 msgid "Remove favicon"
 msgstr ""
 
@@ -56503,6 +56503,9 @@ msgid "Unsubscribes from notifications."
 msgstr ""
 
 msgid "Unsupported forecast type."
+msgstr ""
+
+msgid "Unsupported signature"
 msgstr ""
 
 msgid "Unsupported sort value."
