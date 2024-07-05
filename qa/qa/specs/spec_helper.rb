@@ -11,11 +11,11 @@ Knapsack::Adapters::RSpecAdapter.bind if QA::Runtime::Env.knapsack?
 
 # TODO: move all classes that perform rspec configuration under spec/helpers
 QA::Support::GitlabAddress.define_gitlab_address_attribute!
-QA::Runtime::Browser.configure!
 QA::Specs::Helpers::FeatureSetup.configure!
 QA::Specs::Helpers::FastQuarantine.configure!
 QA::Runtime::AllureReport.configure!
 QA::Service::DockerRun::Video.configure!
+QA::Runtime::Browser.configure!
 
 QA::Runtime::Scenario.from_env(QA::Runtime::Env.runtime_scenario_attributes)
 
@@ -42,7 +42,7 @@ RSpec.configure do |config|
   config.example_status_persistence_file_path = ENV.fetch('RSPEC_LAST_RUN_RESULTS_FILE', 'tmp/examples.txt')
 
   config.prepend_before do |example|
-    QA::Runtime::Logger.info("Starting test: #{Rainbow(example.full_description).bright}")
+    QA::Runtime::Logger.info("Starting test at process #{Process.pid}: #{Rainbow(example.full_description).bright}")
     QA::Runtime::Example.current = example
 
     visit(QA::Runtime::Scenario.gitlab_address) if QA::Runtime::Env.mobile_layout?
@@ -53,8 +53,12 @@ RSpec.configure do |config|
   end
 
   config.prepend_before(:suite) do
-    # Perform before hooks at the very start of the test run
-    QA::Runtime::Release.perform_before_hooks unless QA::Runtime::Env.dry_run
+    if RSpec.world.filtered_examples.values.flatten.any?
+      # Perform before hooks at the very start of the test run
+      QA::Runtime::Release.perform_before_hooks unless QA::Runtime::Env.dry_run
+    else
+      QA::Runtime::Logger.info("No examples to run in this process, skipping before hooks.")
+    end
   end
 
   config.before(:suite) do
@@ -77,6 +81,10 @@ RSpec.configure do |config|
   config.append_after do |example|
     example.metadata[:api_fabrication] = Thread.current[:api_fabrication]
     example.metadata[:browser_ui_fabrication] = Thread.current[:browser_ui_fabrication]
+  end
+
+  config.after(:each) do
+    QA::Runtime::Logger.info("Finishing test at process #{Process.pid}")
   end
 
   config.after(:context) do
