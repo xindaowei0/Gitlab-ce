@@ -921,12 +921,16 @@ RSpec.describe ApplicationController, feature_category: :shared do
     end
 
     it 'sets the caller_id as controller#action' do
+      stub_feature_flags(controller_static_context: false)
+
       get :index, format: :json
 
       expect(json_response['meta.caller_id']).to eq('AnonymousController#index')
     end
 
     it 'sets the feature_category as defined in the controller' do
+      stub_feature_flags(controller_static_context: false)
+
       get :index, format: :json
 
       expect(json_response['meta.feature_category']).to eq('team_planning')

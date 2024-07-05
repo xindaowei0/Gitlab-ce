@@ -59,4 +59,87 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
       expect(response.body.encoding.name).to eq('UTF-8')
     end
   end
+
+  describe 'static context middleware', feature_category: :error_budgets do
+    # to check the middleware tests, go to spec/lib/gitlab/middleware/static_context_middleware_spec.rb
+
+    let(:expected_context) do
+      { 'meta.feature_category' => 'groups_and_projects',
+        'meta.caller_id' => 'Dashboard::GroupsController#index' }
+    end
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(controller_static_context: false)
+      end
+
+      context 'and action is successfully called' do
+        it 'pushes static context to current context' do
+          controller = nil
+          allow_next_instance_of(Dashboard::GroupsController) do |instance|
+            controller = instance
+          end
+
+          get '/dashboard/groups' # randomly picked route
+
+          expect(response).to have_gitlab_http_status(:found)
+          expect(controller.instance_variable_get(:@current_context)).to include expected_context
+        end
+      end
+
+      context 'and an exception is thrown before action' do
+        it 'does not pushes static context to current context before controller callbacks' do
+          context = {}
+          unexpected_error = 'boom 💣💥'
+
+          allow_next_instance_of(Dashboard::GroupsController) do |controller|
+            # picking up a random before_action method to raise an "unexpected" exception
+            allow(controller).to receive(:authenticate_user!).and_raise(unexpected_error)
+
+            context.merge!(Gitlab::ApplicationContext.current.to_h)
+          end
+
+          expect { get '/dashboard/groups' }.to raise_error(unexpected_error)
+          expect(context.keys).not_to include(['meta.feature_category', 'meta.caller_id'])
+        end
+      end
+    end
+
+    context 'when feature flag is enabled' do
+      before do
+        stub_feature_flags(controller_static_context: true)
+      end
+
+      context 'when action is successfully called' do
+        it 'pushes static context to current context' do
+          context = {}
+          allow_next_instance_of(Dashboard::GroupsController) do |_controller|
+            context.merge!(Gitlab::ApplicationContext.current.to_h)
+          end
+
+          get '/dashboard/groups' # randomly picked route
+
+          expect(response).to have_gitlab_http_status(:found)
+          expect(context).to include expected_context
+        end
+      end
+
+      context 'when an exception is thrown before action' do
+        it 'pushes static context to current context before controller callbacks' do
+          context = {}
+          unexpected_error = 'boom 💣💥'
+
+          allow_next_instance_of(Dashboard::GroupsController) do |controller|
+            # picking up a random before_action method to raise an "unexpected" exception
+            allow(controller).to receive(:authenticate_user!).and_raise(unexpected_error)
+
+            context.merge!(Gitlab::ApplicationContext.current.to_h)
+          end
+
+          expect { get '/dashboard/groups' }.to raise_error(unexpected_error)
+          expect(context).to include expected_context
+        end
+      end
+    end
+  end
 end

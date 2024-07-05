@@ -4,6 +4,8 @@ require 'gon'
 require 'fogbugz'
 
 class ApplicationController < BaseActionController
+  use Gitlab::Middleware::ActionControllerStaticContext
+
   include Gitlab::GonHelper
   include Gitlab::NoCacheHeaders
   include GitlabRoutingHelper
@@ -433,13 +435,21 @@ class ApplicationController < BaseActionController
   end
 
   def set_current_context(&block)
+    static_context =
+      if Feature.enabled?(:controller_static_context, Feature.current_request)
+        {} # middleware should've included caller_id and feature_category
+      else
+        { caller_id: self.class.endpoint_id_for_action(action_name),
+          feature_category: feature_category }
+      end
+
     Gitlab::ApplicationContext.push(
-      user: -> { context_user },
-      project: -> { @project if @project&.persisted? },
-      namespace: -> { @group if @group&.persisted? },
-      caller_id: self.class.endpoint_id_for_action(action_name),
-      remote_ip: request.ip,
-      feature_category: feature_category
+      static_context.merge({
+        user: -> { context_user },
+        project: -> { @project if @project&.persisted? },
+        namespace: -> { @group if @group&.persisted? },
+        remote_ip: request.ip
+      })
     )
     yield
   ensure
