@@ -239,6 +239,8 @@
   - 1
 - - compliance_management_violation_export_mailer
   - 1
+- - compliance_pipl_user_paid_status_check
+  - 1
 - - container_repository
   - 1
 - - container_repository_delete
