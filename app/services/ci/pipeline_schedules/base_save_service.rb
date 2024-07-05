@@ -18,7 +18,9 @@ module Ci
 
         unless valid_ref_format?
           schedule.expand_short_ref
-          return ServiceResponse.error(payload: schedule, message: INVALID_REF_MESSAGE) unless valid_ref_format?
+
+          # Only return an error if the ref fails to expand
+          return invalid_ref_format unless valid_ref_format?
         end
 
         if schedule.save
@@ -66,6 +68,12 @@ module Ci
         schedule.errors.add(:base, message)
 
         ServiceResponse.error(payload: schedule, message: [message], reason: :forbidden)
+      end
+
+      def invalid_ref_format
+        schedule.errors.add(:ref, INVALID_REF_MESSAGE)
+
+        ServiceResponse.error(payload: schedule, message: INVALID_REF_MESSAGE)
       end
     end
   end
