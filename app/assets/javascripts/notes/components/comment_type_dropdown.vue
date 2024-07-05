@@ -125,7 +125,8 @@ export default {
     },
   },
   methods: {
-    handleClick() {
+    handleClick(e) {
+      e.preventDefault();
       this.$emit('click');
     },
     setNoteType(value) {
