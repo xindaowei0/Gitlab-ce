@@ -17,11 +17,15 @@ describe('WorkItemDrawer', () => {
         activeItem: {
           iid: '1',
           webUrl: 'test',
+          fullPath: 'test/test',
         },
         open,
       },
       listeners: {
         customEvent: mockListener,
+      },
+      stubs: {
+        WorkItemDetail: true,
       },
     });
   };

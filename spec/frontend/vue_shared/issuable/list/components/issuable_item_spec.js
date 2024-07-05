@@ -8,7 +8,7 @@ import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import IssuableAssignees from '~/issuable/components/issue_assignees.vue';
 
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
-import { mockIssuable, mockRegularLabel } from '../mock_data';
+import { mockIssuable, mockRegularLabel, mockIssuableWithGroup } from '../mock_data';
 
 const createComponent = ({
   hasScopedLabelsFeature = false,
@@ -623,16 +623,33 @@ describe('IssuableItem', () => {
   });
 
   describe('when preventing redirect on clicking the link', () => {
-    it('emits an event on item click', () => {
-      const { iid, webUrl } = mockIssuable;
+    describe('emits an event on item click', () => {
+      it('when the item is project level', () => {
+        const { iid, webUrl } = mockIssuable;
 
-      wrapper = createComponent({
-        preventRedirect: true,
+        wrapper = createComponent({
+          preventRedirect: true,
+        });
+
+        findIssuableTitleLink().vm.$emit('click', new MouseEvent('click'));
+
+        expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl }]]);
       });
 
-      findIssuableTitleLink().vm.$emit('click', new MouseEvent('click'));
+      it('when the item is group level', () => {
+        const { iid, webUrl, group } = mockIssuableWithGroup;
 
-      expect(wrapper.emitted('select-issuable')).toEqual([[{ iid, webUrl }]]);
+        wrapper = createComponent({
+          preventRedirect: true,
+          issuable: mockIssuableWithGroup,
+        });
+
+        findIssuableTitleLink().vm.$emit('click', new MouseEvent('click'));
+
+        expect(wrapper.emitted('select-issuable')).toEqual([
+          [{ iid, webUrl, fullPath: group.fullPath }],
+        ]);
+      });
     });
 
     it('does not apply highlighted class when item is not active', () => {

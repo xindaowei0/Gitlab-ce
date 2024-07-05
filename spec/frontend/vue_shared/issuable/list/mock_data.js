@@ -65,6 +65,13 @@ export const mockIssuable = {
   type: 'issue',
 };
 
+export const mockIssuableWithGroup = {
+  ...mockIssuable,
+  group: {
+    fullPath: 'gitlab-org',
+  },
+};
+
 export const mockIssuableItems = (n) =>
   [...Array(n).keys()].map((i) => ({
     id: i,

@@ -1,13 +1,12 @@
 <script>
 import { GlLink, GlDrawer } from '@gitlab/ui';
-import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
 
 export default {
   name: 'WorkItemDrawer',
   components: {
     GlLink,
     GlDrawer,
-    WorkItemDetail,
+    WorkItemDetail: () => import('~/work_items/components/work_item_detail.vue'),
   },
   inheritAttrs: false,
   props: {
@@ -19,6 +18,11 @@ export default {
       type: Object,
       required: false,
       default: () => ({}),
+    },
+  },
+  computed: {
+    fullPath() {
+      return this.activeItem.fullPath;
     },
   },
 };
@@ -40,6 +44,7 @@ export default {
       <work-item-detail
         :key="activeItem.iid"
         :work-item-iid="activeItem.iid"
+        :modal-work-item-full-path="fullPath"
         is-drawer
         class="gl-pt-0! work-item-drawer"
         v-on="$listeners"

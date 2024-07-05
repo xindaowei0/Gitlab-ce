@@ -85,6 +85,9 @@ export default {
     issuableIid() {
       return this.issuable.iid;
     },
+    issuableFullPath() {
+      return this.issuable.group?.fullPath;
+    },
     author() {
       return this.issuable.author || {};
     },
@@ -238,7 +241,11 @@ export default {
         return;
       }
       e.preventDefault();
-      this.$emit('select-issuable', { iid: this.issuableIid, webUrl: this.issuableLinkHref });
+      this.$emit('select-issuable', {
+        iid: this.issuableIid,
+        webUrl: this.issuableLinkHref,
+        fullPath: this.issuableFullPath,
+      });
     },
   },
 };

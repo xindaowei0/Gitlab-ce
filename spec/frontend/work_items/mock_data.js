@@ -925,11 +925,14 @@ export const workItemResponseFactory = ({
   author = mockAssignees[0],
   createdAt = '2022-08-03T12:41:54Z',
   updatedAt = '2022-08-08T12:32:54Z',
+  startDate = '2022-08-03',
+  dueDate = '2022-08-08',
   awardEmoji = mockAwardsWidget,
   state = 'OPEN',
   linkedItems = mockEmptyLinkedItems,
   developmentItems = workItemDevelopmentFragmentResponse(),
   color = '#1068bf',
+  fullPath = 'test-project-path',
 } = {}) => ({
   data: {
     workItem: {
@@ -949,7 +952,7 @@ export const workItemResponseFactory = ({
       namespace: {
         __typename: 'Project',
         id: '1',
-        fullPath: 'test-project-path',
+        fullPath,
         name: 'Project name',
       },
       workItemType,
@@ -1010,10 +1013,10 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetRolledupDates',
               type: 'ROLLEDUP_DATES',
-              dueDate: null,
+              dueDate,
               dueDateFixed: null,
               dueDateIsFixed: false,
-              startDate: null,
+              startDate,
               startDateFixed: null,
               startDateIsFixed: false,
             }
