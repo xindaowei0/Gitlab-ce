@@ -1,5 +1,4 @@
 <script>
-import produce from 'immer';
 import Draggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
@@ -8,7 +7,7 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 
-import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '../../constants';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE, WORK_ITEM_TYPE_VALUE_EPIC } from '../../constants';
 import { findHierarchyWidgets } from '../../utils';
 import { addHierarchyChild, removeHierarchyChild } from '../../graphql/cache_utils';
 import reorderWorkItem from '../../graphql/reorder_work_item.mutation.graphql';
@@ -55,6 +54,21 @@ export default {
       required: false,
       default: true,
     },
+    allowedChildTypes: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    isTopLevel: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
+    rootWorkItemId: {
+      type: String,
+      required: false,
+      default: undefined,
+    },
   },
   data() {
     return {
@@ -62,6 +76,9 @@ export default {
     };
   },
   computed: {
+    topLevelWorkItemId() {
+      return this.rootWorkItemId || this.workItemId;
+    },
     canReorder() {
       return isLoggedIn() && this.canUpdate;
     },
@@ -97,9 +114,7 @@ export default {
           update: (cache) =>
             removeHierarchyChild({
               cache,
-              fullPath: this.fullPath,
-              iid: this.workItemIid,
-              isGroup: this.isGroup,
+              id: this.workItemId,
               workItem: child,
             }),
         });
@@ -130,9 +145,7 @@ export default {
           update: (cache) =>
             addHierarchyChild({
               cache,
-              fullPath: this.fullPath,
-              iid: this.workItemIid,
-              isGroup: this.isGroup,
+              id: this.workItemId,
               workItem: child,
             }),
         });
@@ -206,15 +219,30 @@ export default {
       };
     },
     handleDragOnEnd(params) {
-      const { oldIndex, newIndex } = params;
-
-      if (oldIndex === newIndex) return;
-
+      const { oldIndex, newIndex, from, to } = params;
+      const fromParentId = from.dataset.parentId;
+      const toParentId = to.dataset.parentId;
       const targetItem = this.children[oldIndex];
-
+      let hierarchyWidgetParams;
       const updatedChildren = this.children.slice();
-      updatedChildren.splice(oldIndex, 1);
-      updatedChildren.splice(newIndex, 0, targetItem);
+
+      if (fromParentId === toParentId) {
+        if (oldIndex === newIndex) return;
+
+        if (fromParentId === this.topLevelWorkItemId) {
+          updatedChildren.splice(oldIndex, 1);
+          updatedChildren.splice(newIndex, 0, targetItem);
+        } else {
+          // updatedWorkItemId = fromParentId;
+        }
+
+        hierarchyWidgetParams = this.getReorderParams({ oldIndex, newIndex });
+      } else {
+        updatedChildren.splice(oldIndex, 1);
+        hierarchyWidgetParams = {
+          parentId: toParentId,
+        };
+      }
 
       this.$apollo
         .mutate({
@@ -222,22 +250,21 @@ export default {
           variables: {
             input: {
               id: targetItem.id,
-              hierarchyWidget: this.getReorderParams({ oldIndex, newIndex }),
+              hierarchyWidget: hierarchyWidgetParams,
             },
           },
-          update: (store) => {
-            store.updateQuery(
-              {
-                query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
-                variables: { fullPath: this.fullPath, iid: this.workItemIid },
-              },
-              (sourceData) =>
-                produce(sourceData, (draftData) => {
-                  const { widgets } = draftData.workspace.workItem;
-                  const hierarchyWidget = findHierarchyWidgets(widgets);
-                  hierarchyWidget.children.nodes = updatedChildren;
-                }),
-            );
+          update: (cache) => {
+            removeHierarchyChild({
+              cache,
+              id: fromParentId,
+              workItem: targetItem,
+            });
+            addHierarchyChild({
+              cache,
+              id: toParentId,
+              workItem: targetItem,
+              atIndex: newIndex,
+            });
           },
           optimisticResponse: {
             workItemUpdate: {
@@ -262,6 +289,48 @@ export default {
           Sentry.captureException(error);
         });
     },
+    onMove(e, originalEvent) {
+      const item = e.relatedContext.element;
+      const { clientX, clientY } = originalEvent;
+
+      // Cache current cursor position
+      this.currentClientX = clientX;
+      this.currentClientY = clientY;
+
+      // Check if current item is an Epic, and has any children.
+      if (
+        item?.workItemType.name === WORK_ITEM_TYPE_VALUE_EPIC &&
+        findHierarchyWidgets(item.widgets).hasChildren
+      ) {
+        const { top, left } = originalEvent.target.getBoundingClientRect();
+
+        // Check if user has paused cursor on top of current item's boundary
+        if (clientY >= top && clientX >= left) {
+          // Wait for moment before expanding the epic
+          this.toggleTimer = setTimeout(() => {
+            // Ensure that current cursor position is still within item's boundary
+            if (this.currentClientX === clientX && this.currentClientY === clientY) {
+              const itemId = item.id;
+              this.$refs[`child-${itemId}`][0].toggleItem();
+            }
+          }, 1000);
+        } else {
+          clearTimeout(this.toggleTimer);
+        }
+      }
+    },
+    onClick(event, child) {
+      if (this.isTopLevel) {
+        this.$emit('show-modal', { event, child: event.childItem || child });
+      } else {
+        // To avoid incorrect work item to be bubbled up
+        // Assign the correct child item
+        if (!event.childItem) {
+          Object.assign(event, { childItem: child });
+        }
+        this.$emit('click', event);
+      }
+    },
   },
 };
 </script>
@@ -271,25 +340,29 @@ export default {
     :is="treeRootWrapper"
     v-bind="treeRootOptions"
     class="content-list"
+    :move="onMove"
     :class="{ 'gl-cursor-grab sortable-container': canReorder }"
     @end="handleDragOnEnd"
   >
     <work-item-link-child
       v-for="child in children"
       :key="child.id"
+      :ref="`child-${child.id}`"
       :can-update="canUpdate"
-      :issuable-gid="workItemId"
+      :issuable-gid="child.id"
       :child-item="child"
       :confidential="child.confidential"
-      :work-item-type="workItemType"
+      :work-item-type="child.workItemType.name"
       :has-indirect-children="hasIndirectChildren"
       :show-labels="showLabels"
       :work-item-full-path="fullPath"
-      is-top-level
+      :allowed-child-types="allowedChildTypes"
+      :root-work-item-id="topLevelWorkItemId"
+      :is-top-level="isTopLevel"
       @mouseover="prefetchWorkItem(child)"
       @mouseout="clearPrefetching"
       @removeChild="removeChild"
-      @click="$emit('show-modal', { event: $event, child: $event.childItem || child })"
+      @click="onClick($event, child)"
     />
   </component>
 </template>

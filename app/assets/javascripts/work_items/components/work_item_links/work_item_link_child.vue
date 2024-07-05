@@ -1,7 +1,7 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { cloneDeep } from 'lodash';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
+// import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { __, s__ } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import { createAlert } from '~/alert';
@@ -14,13 +14,12 @@ import {
 } from '../../constants';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
-import WorkItemTreeChildren from './work_item_tree_children.vue';
 
 export default {
   name: 'WorkItemLinkChild',
   components: {
     GlButton,
-    WorkItemTreeChildren,
+    WorkItemChildrenWrapper: () => import('./work_item_children_wrapper.vue'),
     WorkItemLinkChildContents,
   },
   directives: {
@@ -63,6 +62,15 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    allowedChildTypes: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    rootWorkItemId: {
+      type: String,
+      required: true,
     },
   },
   data() {
@@ -109,6 +117,9 @@ export default {
         'gl-ml-0!': this.hasChildren || (!this.hasIndirectChildren && this.isTopLevel),
       };
     },
+    showChildrenDropzone() {
+      return !this.hasChildren && this.allowedChildTypes.length > 0;
+    },
   },
   watch: {
     childItem: {
@@ -133,69 +144,70 @@ export default {
     },
     async fetchChildren() {
       this.isLoadingChildren = true;
-      try {
-        const { data } = await this.$apollo.query({
-          query: getWorkItemTreeQuery,
-          variables: {
-            id: this.childItem.id,
-          },
-        });
-        this.children = this.getWidgetByType(data?.workItem, WIDGET_TYPE_HIERARCHY).children.nodes;
-      } catch (error) {
-        this.isExpanded = !this.isExpanded;
-        createAlert({
-          message: s__('Hierarchy|Something went wrong while fetching children.'),
-          captureError: true,
-          error,
-        });
-      } finally {
-        this.isLoadingChildren = false;
-      }
+      this.$apollo.addSmartQuery('children', {
+        query: getWorkItemTreeQuery,
+        variables: {
+          id: this.childItem.id,
+        },
+        update: (data) =>
+          this.getWidgetByType(data?.workItem, WIDGET_TYPE_HIERARCHY).children.nodes,
+        error(error) {
+          this.isExpanded = !this.isExpanded;
+          createAlert({
+            message: s__('Hierarchy|Something went wrong while fetching children.'),
+            captureError: true,
+            error,
+          });
+        },
+        result() {
+          this.isLoadingChildren = false;
+        },
+      });
     },
     showScopedLabel(label) {
       return isScopedLabel(label) && this.allowsScopedLabels;
     },
-    async removeChild({ id }) {
-      this.cloneChildren();
-      this.isLoadingChildren = true;
+    // async removeChild({ id }) {
+    //   this.cloneChildren();
+    //   this.isLoadingChildren = true;
 
-      try {
-        const { data } = await this.updateWorkItem(id, null);
-        if (!data?.workItemUpdate?.errors?.length) {
-          this.filterRemovedChild(id);
+    //   try {
+    //     const { data } = await this.updateWorkItem(id, null);
+    //     if (!data?.workItemUpdate?.errors?.length) {
+    //       this.filterRemovedChild(id);
 
-          this.activeToast = this.$toast.show(s__('WorkItem|Child removed'), {
-            action: {
-              text: s__('WorkItem|Undo'),
-              onClick: this.undoChildRemoval.bind(this, id),
-            },
-          });
-        }
-      } catch (error) {
-        this.showAlert(s__('WorkItem|Something went wrong while removing child.'), error);
-        Sentry.captureException(error);
-        this.restoreChildren();
-      } finally {
-        this.isLoadingChildren = false;
-      }
-    },
-    async undoChildRemoval(childId) {
-      this.isLoadingChildren = true;
-      try {
-        const { data } = await this.updateWorkItem(childId, this.childItem.id);
-        if (!data?.workItemUpdate?.errors?.length) {
-          this.activeToast?.hide();
-          this.restoreChildren();
-        }
-      } catch (error) {
-        this.showAlert(s__('WorkItem|Something went wrong while undoing child removal.'), error);
-        Sentry.captureException(error);
-      } finally {
-        this.activeToast?.hide();
-        this.childrenBeforeRemoval = [];
-        this.isLoadingChildren = false;
-      }
-    },
+    //       this.activeToast = this.$toast.show(s__('WorkItem|Child removed'), {
+    //         action: {
+    //           text: s__('WorkItem|Undo'),
+    //           onClick: this.undoChildRemoval.bind(this, id),
+    //         },
+    //       });
+    //     }
+    //   } catch (error) {
+    //     this.showAlert(s__('WorkItem|Something went wrong while removing child.'), error);
+    //     Sentry.captureException(error);
+    //     this.restoreChildren();
+    //   } finally {
+    //     this.isLoadingChildren = false;
+    //   }
+    // },
+    // async undoChildRemoval(childId) {
+    //   this.isLoadingChildren = true;
+    //   try {
+    //     const { data } = await this.updateWorkItem(childId, this.childItem.id);
+    //     if (!data?.workItemUpdate?.errors?.length) {
+    //       this.activeToast?.hide();
+    //       this.restoreChildren();
+    //     }
+    //   } catch (error) {
+    //     this.showAlert(s__('WorkItem|Something went wrong while undoing child removal.'), error);
+    //     Sentry.captureException(error);
+    //   } finally {
+    //     this.activeToast?.hide();
+    //     this.childrenBeforeRemoval = [];
+    //     this.isLoadingChildren = false;
+    //   }
+    // },
     async updateWorkItem(childId, parentId) {
       return this.$apollo.mutate({
         mutation: updateWorkItemMutation,
@@ -249,16 +261,25 @@ export default {
         @click="$emit('click', $event)"
         @removeChild="$emit('removeChild', childItem)"
       />
+      <div>
+        <span>{{ childItem.id }}</span>
+        <span>{{ childItem.iid }}</span>
+      </div>
     </div>
-    <work-item-tree-children
-      v-if="isExpanded"
+    <work-item-children-wrapper
+      v-if="isExpanded || showChildrenDropzone"
+      class="!gl-ml-6"
+      data-testid="tree-children"
       :can-update="canUpdate"
       :work-item-id="issuableGid"
+      :work-item-iid="childItem.iid"
       :work-item-type="workItemType"
       :children="children"
       :show-labels="showLabels"
-      :work-item-full-path="workItemFullPath"
-      @removeChild="removeChild"
+      :full-path="workItemFullPath"
+      :is-top-level="false"
+      :root-work-item-id="rootWorkItemId"
+      @removeChild="$emit('removeChild', childItem)"
       @click="$emit('click', $event)"
     />
   </li>

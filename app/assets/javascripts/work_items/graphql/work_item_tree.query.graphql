@@ -14,6 +14,10 @@ query workItemTreeQuery($id: WorkItemID!) {
     userPermissions {
       deleteWorkItem
       updateWorkItem
+      adminParentLink
+      setWorkItemMetadata
+      createNote
+      adminWorkItemLink
     }
     confidential
     widgets {

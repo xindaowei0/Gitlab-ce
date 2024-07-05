@@ -13,6 +13,8 @@ import {
   I18N_WORK_ITEM_SHOW_LABELS,
   CHILD_ITEMS_ANCHOR,
 } from '../../constants';
+import { findHierarchyWidgetChildren } from '../../utils';
+import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
@@ -61,11 +63,6 @@ export default {
       required: false,
       default: false,
     },
-    children: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     canUpdate: {
       type: Boolean,
       required: false,
@@ -91,6 +88,22 @@ export default {
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
     };
+  },
+  apollo: {
+    children: {
+      query: getWorkItemTreeQuery,
+      variables() {
+        return {
+          id: this.workItemId,
+        };
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      update(data) {
+        return findHierarchyWidgetChildren(data?.workItem);
+      },
+    },
   },
   computed: {
     childrenIds() {
@@ -234,6 +247,7 @@ export default {
           :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
+          :allowed-child-types="allowedChildTypes"
           @error="error = $event"
           @show-modal="showModal"
         />
