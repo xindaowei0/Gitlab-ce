@@ -886,6 +886,9 @@ Gitlab.ee do
   Settings.cron_jobs['package_metadata_advisories_sync_worker'] ||= {}
   Settings.cron_jobs['package_metadata_advisories_sync_worker']['cron'] ||= "*/5 * * * *"
   Settings.cron_jobs['package_metadata_advisories_sync_worker']['job_class'] = 'PackageMetadata::AdvisoriesSyncWorker'
+  Settings.cron_jobs['package_metadata_epss_sync_worker'] ||= {}
+  Settings.cron_jobs['package_metadata_epss_sync_worker']['cron'] ||= "*/5 * * * *"
+  Settings.cron_jobs['package_metadata_epss_sync_worker']['job_class'] = 'PackageMetadata::EpssSyncWorker'
   Settings.cron_jobs['okr_checkin_reminder_emails'] ||= {}
   Settings.cron_jobs['okr_checkin_reminder_emails']['cron'] ||= "0 1 * * *"
   Settings.cron_jobs['okr_checkin_reminder_emails']['job_class'] = 'Okrs::CheckinReminderEmailsCronWorker'
