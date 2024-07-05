@@ -40,7 +40,11 @@ module Gitlab
           WHERE sbom_occurrences.id = new_values.id
         SQL
 
-        connection.execute(sql)
+        ::Gitlab::Database.allow_cross_joins_across_databases(
+          url: 'https://gitlab.com/groups/gitlab-org/-/epics/14116#identified-cross-joins'
+        ) do
+          connection.execute(sql)
+        end
       end
     end
   end

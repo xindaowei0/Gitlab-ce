@@ -14,12 +14,12 @@ RSpec.describe QueueBackfillSbomOccurrencesVulnerabilitiesProjectId, feature_cat
 
       migration.after -> {
         expect(batched_migration).to have_scheduled_batched_migration(
+          gitlab_schema: :gitlab_main,
           table_name: :sbom_occurrences_vulnerabilities,
           column_name: :id,
           interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
           sub_batch_size: described_class::SUB_BATCH_SIZE,
-          gitlab_schema: :gitlab_main_cell,
           job_arguments: [
             :project_id,
             :sbom_occurrences,
