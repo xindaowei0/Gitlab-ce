@@ -256,10 +256,8 @@ include: '.gitlab-ci-production.yml'
 
 - The `.gitlab-ci.yml` file and the local file must be on the same branch.
 - You can't include local files through Git submodules paths.
-- `include` configuration is always evaluated based on the location of the file
-  containing the `include` keyword, not the project running the pipeline. If a
-  [nested `include`](includes.md#use-nested-includes) is in a configuration file
-  in a different project, `include: local` checks that other project for the file.
+- All [nested includes](includes.md#use-nested-includes) are executed in the scope of the project containing the configuration file with the `include` keyword, not the project running the pipeline.
+  You can use local, project, remote, or template includes.
 
 #### `include:project`
 
@@ -306,10 +304,8 @@ include:
 
 **Additional details**:
 
-- `include` configuration is always evaluated based on the location of the file
-  containing the `include` keyword, not the project running the pipeline. If a
-  [nested `include`](includes.md#use-nested-includes) is in a configuration file
-  in a different project, `include: local` checks that other project for the file.
+- All [nested includes](includes.md#use-nested-includes) are executed in the scope of the project containing the configuration file with the nested `include` keyword.
+  You can use `local` (relative to the project containing the configuration file with the `include` keyword), `project`, `remote`, or `template` includes.
 - When the pipeline starts, the `.gitlab-ci.yml` file configuration included by all methods is evaluated.
   The configuration is a snapshot in time and persists in the database. GitLab does not reflect any changes to
   the referenced `.gitlab-ci.yml` file configuration until the next pipeline starts.
@@ -1046,8 +1042,6 @@ Use `after_script` to define an array of commands to run last, after a job's `be
 - Single line commands.
 - Long commands [split over multiple lines](script.md#split-long-commands).
 - [YAML anchors](yaml_optimization.md#yaml-anchors-for-scripts).
-
-CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
 
 **Example of `after_script`**:
 
@@ -3193,9 +3187,7 @@ can use that variable in `needs:pipeline` to download artifacts from the parent 
 
 - The `pipeline` attribute does not accept the current pipeline ID (`$CI_PIPELINE_ID`).
   To download artifacts from a job in the current pipeline, use [`needs:artifacts`](#needsartifacts).
-- You cannot use `needs:pipeline:job` in a [trigger job](#trigger), or to fetch artifacts
-  from a [multi-project pipeline](../pipelines/downstream_pipelines.md#multi-project-pipelines).
-  To fetch artifacts from a multi-project pipeline use [`needs:project`](#needsproject).
+- You cannot use `needs:pipeline:job` in a [trigger job](#trigger).
 
 #### `needs:optional`
 
@@ -4042,7 +4034,7 @@ Use `rules:if` clauses to specify when to add a job to a pipeline:
 
 - If an `if` statement is true, add the job to the pipeline.
 - If an `if` statement is true, but it's combined with `when: never`, do not add the job to the pipeline.
-- If an `if` statement is false, do not add the job to the pipeline, then check the next `rules` item (if any more exist).
+- If no `if` statements are true, do not add the job to the pipeline.
 
 `if` clauses are evaluated based on the values of [CI/CD variables](../variables/index.md)
 or [predefined CI/CD variables](../variables/predefined_variables.md), with
@@ -4207,7 +4199,7 @@ In this example, both jobs have the same behavior.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/293645) in GitLab 15.3 [with a flag](../../administration/feature_flags.md) named `ci_rules_changes_compare`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/366412) in GitLab 15.5. Feature flag `ci_rules_changes_compare` removed.
-> - Support for CI/CD variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369916) in GitLab 17.2.
+> - Support for CI/CD variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369916) in GitLab 17.2 [with a flag](../../administration/feature_flags.md) named `ci_expand_variables_in_compare_to`. Disabled by default.
 
 Use `rules:changes:compare_to` to specify which ref to compare against for changes to the files
 listed under [`rules:changes:paths`](#ruleschangespaths).

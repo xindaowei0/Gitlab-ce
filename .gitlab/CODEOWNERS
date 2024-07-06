@@ -145,6 +145,7 @@ Dangerfile
 
 ^[End-to-end] @gl-quality
 /qa/
+/gems/gitlab-cng/
 
 ^[LDAP] @dblessing @mkozono
 /ee/lib/ee/gitlab/auth/ldap/
@@ -1306,11 +1307,11 @@ lib/gitlab/checks/**
 # opportunity to refine specific rules defined in this section.
 # Note that frontend, CI templates and other concerns should be kept within
 # the same section.
-/app/**/ci/*.rb
-/ee/app/**/ci/*.rb
+/app/**/ci/
+/ee/app/**/ci/
 /lib/**/ci/
 /ee/lib/**/ci/
-/ee/app/**/merge_trains/*.rb
+/ee/app/**/merge_trains/
 /app/controllers/admin/jobs_controller.rb
 /app/controllers/admin/runner_projects_controller.rb
 /app/controllers/admin/runners_controller.rb
@@ -1336,6 +1337,12 @@ lib/gitlab/checks/**
 /app/services/projects/refresh_build_artifacts_size_statistics_service.rb
 /app/uploaders/job_artifact_uploader.rb
 /app/validators/json_schemas/build_metadata_id_tokens.json
+/app/views/projects/artifacts/
+/app/views/projects/generic_commit_statuses/
+/app/views/projects/jobs/
+/app/views/projects/pipeline_schedules/
+/app/views/projects/pipelines/
+/app/views/projects/triggers/
 /app/workers/build_queue_worker.rb
 /app/workers/ci_platform_metrics_update_cron_worker.rb
 /app/workers/create_pipeline_worker.rb
@@ -1376,6 +1383,13 @@ lib/gitlab/checks/**
 /ee/lib/gitlab/ci/reports/license_scanning/ @gitlab-org/secure/composition-analysis-be
 /ee/lib/gitlab/ci/reports/security/ @gitlab-org/govern/threat-insights-backend-team
 
+# Verify frontend
+/**/javascripts/ci/ @gitlab-org/ci-cd/verify/frontend
+/**/javascripts/token_access/ @gitlab-org/ci-cd/verify/frontend
+/**/javascripts/admin/application_settings/runner_token_expiration/ @gitlab-org/ci-cd/verify/frontend
+/**/javascripts/usage_quotas/pipelines/ @gitlab-org/ci-cd/verify/frontend @sheldonled @aalakkad @kpalchyk
+/**/javascripts/editor/schema/ci.json @gitlab-org/ci-cd/verify/frontend
+
 # CI/CD templates require approval from specific owners.
 /lib/gitlab/ci/templates/ @gitlab-org/maintainers/cicd-templates
 /lib/gitlab/ci/templates/Security/ @gonzoyumo @twoodham @amarpatel @theoretick @thiagocsf @agroleau
@@ -1394,22 +1408,6 @@ lib/gitlab/checks/**
 /lib/gitlab/ci/templates/Jobs/License-Scanning.*.yml @gitlab-org/secure/composition-analysis-be
 /lib/gitlab/ci/templates/Jobs/SAST.*.yml @gitlab-org/secure/static-analysis
 /lib/gitlab/ci/templates/Jobs/Secret-Detection.*.yml @gitlab-org/secure/static-analysis
-
-# Verify Frontend, optional approvals
-^[Verify frontend] @gitlab-org/ci-cd/verify/frontend
-/**/javascripts/ci/
-/**/javascripts/token_access/ 
-/**/javascripts/admin/application_settings/runner_token_expiration/ 
-/**/javascripts/editor/schema/ci.json
-/app/**/ci/*.haml
-/app/views/projects/artifacts/
-/app/views/projects/generic_commit_statuses/
-/app/views/projects/jobs/
-/app/views/projects/pipeline_schedules/
-/app/views/projects/pipelines/
-/app/views/projects/triggers/
-/ee/app/**/ci/*.haml
-/ee/app/**/merge_trains/*.haml
 
 ## Verify:Runner Fleet Backend
 ^[Runner Fleet Backend] @gitlab-org/ci-cd/runner-fleet-team/backend-approvers
@@ -1487,7 +1485,6 @@ ee/lib/ee/api/entities/project.rb
 /ee/app/assets/javascripts/usage_quotas/components/
 /ee/app/assets/javascripts/usage_quotas/seats/
 /ee/app/assets/javascripts/usage_quotas/storage/
-/**/javascripts/usage_quotas/pipelines/
 
 ^[Manage::Foundations] @gitlab-org/manage/foundations/engineering
 /lib/sidebars/

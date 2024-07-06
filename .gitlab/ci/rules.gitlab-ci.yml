@@ -684,7 +684,7 @@
   - "ee/{lib/,spec/}tasks/gitlab/custom_roles/*"
 
 .cng-orchestrator-patterns: &cng-orchestrator-patterns
-  - qa/gems/gitlab-cng/**/*.rb
+  - gems/gitlab-cng/**/*.rb
 
 ##################
 # Conditions set #
@@ -1522,18 +1522,6 @@
       when: never
     - !reference [.qa:rules:update-gem-cache, rules]
 
-.qa:rules:metadata-lint:
-  rules:
-    - <<: *if-default-refs
-      changes: *qa-patterns
-    - <<: *if-default-refs
-      changes: *ci-qa-patterns
-
-.qa:rules:gitlab-cng:
-  rules:
-    - <<: *if-default-refs
-      changes: *cng-orchestrator-patterns
-
 .qa:rules:code-merge-request:
   rules:
     - <<: *if-merge-request
@@ -1748,7 +1736,8 @@
         KNAPSACK_GENERATE_REPORT: "true"
         QA_SAVE_TEST_METRICS: "true"
         QA_EXPORT_TEST_METRICS: "false"
-        COVERBAND_ENABLED: "true"
+        COVERBAND_ENABLED: "true" # Record Coverage in scheduled master pipelines
+
 
 .qa:rules:e2e:test-on-cng:
   rules:
@@ -2455,6 +2444,13 @@
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
 
+.static-analysis:rules:qa:metadata-lint:
+  rules:
+    - <<: *if-default-refs
+      changes: *qa-patterns
+    - <<: *if-default-refs
+      changes: [".gitlab/ci/static-analysis.gitlab-ci.yml"]
+
 .static-analysis:rules:haml-lint:
   rules:
     - <<: *if-default-refs
@@ -3035,6 +3031,8 @@
       changes: *code-backstage-qa-patterns
     - <<: *if-security-merge-request
       changes: *db-patterns
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
     - <<: *if-merge-request
       changes: *code-backstage-qa-patterns
@@ -3113,6 +3111,8 @@
       changes: *db-patterns
       allow_failure: true
       when: manual
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       allow_failure: true
       when: manual
@@ -3195,6 +3195,8 @@
     - <<: *if-security-merge-request
       changes: *db-patterns
       allow_failure: true
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       allow_failure: true
     - <<: *if-merge-request

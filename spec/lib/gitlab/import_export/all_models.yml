@@ -23,9 +23,6 @@ issues:
 - own_label_links
 - labels
 - own_labels
-- own_notes
-- own_resource_state_events
-- own_resource_label_events
 - own_description_versions
 - sync_object
 - last_edited_by
@@ -619,7 +616,6 @@ project:
 - teamcity_integration
 - pushover_integration
 - jira_integration
-- jira_cloud_app_integration
 - zentao_integration
 # dingtalk_integration JiHu-specific, see https://jihulab.com/gitlab-cn/gitlab/-/merge_requests/417
 - dingtalk_integration
@@ -649,7 +645,6 @@ project:
 - notes
 - snippets
 - hooks
-- all_protected_branches
 - protected_branches
 - protected_tags
 - project_members
@@ -1031,9 +1026,6 @@ epic:
 - own_label_links
 - labels
 - own_labels
-- own_notes
-- own_resource_state_events
-- own_resource_label_events
 - own_description_versions
 - sync_object
 - todos
