@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 module API
   class NpmProjectPackages < ::API::Base
+    include Gitlab::Utils::StrongMemoize
+
     ERROR_REASON_TO_HTTP_STATUS_MAPPTING = {
       ::Packages::Npm::CreatePackageService::ERROR_REASON_INVALID_PARAMETER => 400,
       ::Packages::Npm::CreatePackageService::ERROR_REASON_PACKAGE_LEASE_TAKEN => 400,
@@ -26,6 +28,22 @@ module API
       def error_reason_to_http_status(reason)
         ERROR_REASON_TO_HTTP_STATUS_MAPPTING.fetch(reason, 400)
       end
+
+      def finder_for_endpoint_scope(package_name)
+        ::Packages::Npm::PackageFinder.new(package_name, project: project_or_nil)
+      end
+
+      def project
+        user_project(action: :read_package)
+      end
+
+      # rubocop:disable Gitlab/StrongMemoizeAttr -- helper method
+      def project_id_or_nil
+        strong_memoize(:project_id_or_nil) do
+          params[:id]
+        end
+      end
+      # rubocop:enable Gitlab/StrongMemoizeAttr
     end
 
     params do

@@ -10,6 +10,23 @@ module API
         extend ActiveSupport::Concern
 
         included do
+          helpers do
+            # rubocop:disable Gitlab/StrongMemoizeAttr -- module method
+            def project
+              strong_memoize(:project) do
+                # Simulate the same behavior as #user_project by re-using #find_project!
+                # but take care if the project_id is nil as #find_project! is not designed
+                # to handle it.
+                project_id = project_id_or_nil
+
+                not_found!('Project') unless project_id
+
+                find_project!(project_id)
+              end
+            end
+            # rubocop:enable Gitlab/StrongMemoizeAttr
+          end
+
           desc 'NPM registry metadata endpoint' do
             detail 'This feature was introduced in GitLab 11.8'
             success [
