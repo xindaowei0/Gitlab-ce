@@ -21,7 +21,7 @@ class PersonalAccessToken < ApplicationRecord
 
   belongs_to :user
   belongs_to :previous_personal_access_token, class_name: 'PersonalAccessToken'
-
+  has_many :personal_access_token_advanced_scopes, class_name: 'Authz::PersonalAccessTokenAdvancedScopes'
   after_initialize :set_default_scopes, if: :persisted?
   before_save :ensure_token
 
