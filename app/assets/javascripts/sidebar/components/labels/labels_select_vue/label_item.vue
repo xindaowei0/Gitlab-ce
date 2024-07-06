@@ -97,7 +97,7 @@ export default {
       'li',
       {
         class: {
-          'gl-block': true,
+          'gl-display-block': true,
           'gl-text-left': true,
           'is-focused': highlight,
         },

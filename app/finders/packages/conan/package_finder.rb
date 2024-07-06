@@ -4,35 +4,42 @@ module Packages
   module Conan
     class PackageFinder
       MAX_PACKAGES_COUNT = 500
-      QUERY_SEPARATOR = '/'
 
       def initialize(current_user, params, project: nil)
         @current_user = current_user
-        @name, @version = params[:query].to_s.split(QUERY_SEPARATOR)
+        @query = params[:query]
         @project = project
       end
 
       def execute
-        return ::Packages::Conan::Package.none unless name.present?
+        return ::Packages::Package.none unless query
 
         packages
       end
 
       private
 
-      attr_reader :current_user, :name, :project, :version
+      attr_reader :current_user, :query, :project
 
       def packages
-        matching_packages = base
-        .installable
-        .preload_conan_metadatum
-        .with_name_like(name)
-        matching_packages = matching_packages.with_version(version) if version
-        matching_packages.limit_recent(MAX_PACKAGES_COUNT)
+        base
+          .conan
+          .installable
+          .preload_conan_metadatum
+          .with_name_like(query)
+          .limit_recent(MAX_PACKAGES_COUNT)
       end
 
       def base
-        ::Packages::Conan::Package.for_projects(project || projects_visible_to_current_user)
+        project ? packages_of_project : packages_for_current_user
+      end
+
+      def packages_of_project
+        project.packages
+      end
+
+      def packages_for_current_user
+        Packages::Package.for_projects(projects_visible_to_current_user)
       end
 
       def projects_visible_to_current_user

@@ -155,8 +155,6 @@ semgrep-sast:
         - '**/*.c++'
         - '**/*.cp'
         - '**/*.cxx'
-        - '**/*.h'
-        - '**/*.hpp'
         - '**/*.go'
         - '**/*.java'
         - '**/*.html'
@@ -204,3 +202,5 @@ spotbugs-sast:
     - if: $CI_COMMIT_BRANCH
       exists:
         - '**/*.groovy'
+        - '**/*.scala'
+        - '**/*.kt'

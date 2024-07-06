@@ -14,10 +14,6 @@ fragment WorkItemWidgets on WorkItemWidget {
       name
       webPath
     }
-    taskCompletionStatus {
-      completedCount
-      count
-    }
   }
   ... on WorkItemWidgetAssignees {
     allowsMultipleAssignees
@@ -138,37 +134,6 @@ fragment WorkItemWidgets on WorkItemWidget {
           reference(full: true)
           widgets {
             ...WorkItemMetadataWidgets
-          }
-        }
-      }
-    }
-  }
-  ... on WorkItemWidgetDevelopment {
-    type
-    closingMergeRequests {
-      nodes {
-        fromMrDescription
-        mergeRequest {
-          iid
-          id
-          title
-          webUrl
-          state
-          project {
-            id
-            name
-            namespace {
-              path
-            }
-          }
-          assignees {
-            nodes {
-              webUrl
-              id
-              name
-              webPath
-              avatarUrl
-            }
           }
         }
       }

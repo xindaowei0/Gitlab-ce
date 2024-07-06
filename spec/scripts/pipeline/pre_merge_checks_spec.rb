@@ -192,7 +192,7 @@ RSpec.describe PreMergeChecks, time_travel_to: Time.parse('2024-05-29T10:00:00 U
             expect(instance.execute.message)
               .to include(
                 "Expected latest pipeline (#{latest_mr_pipeline_web_url}) to be created within the last 8 hours " \
-                  "(it was created 8.5 hours ago)!"
+                "(it was created 8.5 hours ago)!"
               )
           end
         end

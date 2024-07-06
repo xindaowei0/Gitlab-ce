@@ -70,7 +70,7 @@ export default {
       }));
     },
     placement() {
-      return this.right ? 'bottom-end' : 'bottom-start';
+      return this.right ? 'right' : 'left';
     },
     newCustomEmoji() {
       return {

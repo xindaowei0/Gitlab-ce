@@ -1,4 +1,4 @@
-import { GlButton, GlDisclosureDropdown } from '@gitlab/ui';
+import { GlButton, GlDisclosureDropdown, GlDrawer } from '@gitlab/ui';
 import { mount, shallowMount } from '@vue/test-utils';
 import AxiosMockAdapter from 'axios-mock-adapter';
 import { cloneDeep } from 'lodash';
@@ -40,7 +40,6 @@ import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_wit
 import IssuesListApp from '~/issues/list/components/issues_list_app.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
-import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import {
   CREATED_DESC,
   RELATIVE_POSITION,
@@ -76,6 +75,7 @@ import {
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
+import WorkItemDetail from '~/work_items/components/work_item_detail.vue';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import {
   workItemResponseFactory,
@@ -86,6 +86,9 @@ import {
   mockLabels,
   mockMilestone,
 } from 'jest/work_items/mock_data';
+
+import { stubExperiments } from 'helpers/experimentation_helper';
+import GitlabExperiment from '~/experimentation/components/gitlab_experiment.vue';
 
 import('~/issuable');
 import('~/users_select');
@@ -109,6 +112,7 @@ describe('CE IssuesListApp component', () => {
     canCreateProjects: false,
     canReadCrmContact: false,
     canReadCrmOrganization: false,
+    emptyStateSvgPath: 'empty-state.svg',
     exportCsvPath: 'export/csv/path',
     fullPath: 'path/to/project',
     hasAnyIssues: true,
@@ -125,6 +129,7 @@ describe('CE IssuesListApp component', () => {
     isProject: true,
     isPublicVisibilityRestricted: false,
     isSignedIn: true,
+    jiraIntegrationPath: 'jira/integration/path',
     newIssuePath: 'new/issue/path',
     newProjectPath: 'new/project/path',
     releasesPath: 'releases/path',
@@ -165,7 +170,8 @@ describe('CE IssuesListApp component', () => {
   const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
   const findCalendarButton = () => wrapper.findByTestId('subscribe-calendar');
   const findRssButton = () => wrapper.findByTestId('subscribe-rss');
-  const findWorkItemDrawer = () => wrapper.findComponent(WorkItemDrawer);
+  const findIssuableDrawer = () => wrapper.findComponent(GlDrawer);
+  const findDrawerWorkItem = () => wrapper.findComponent(WorkItemDetail);
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
 
@@ -570,6 +576,22 @@ describe('CE IssuesListApp component', () => {
       expect(findIssuableByEmail().attributes()).toMatchObject({
         'data-track-action': 'click_email_issue_project_issues_empty_list_page',
         'data-track-label': 'email_issue_project_issues_empty_list',
+        'data-track-experiment': 'issues_mrs_empty_state',
+      });
+    });
+
+    describe('when issues_mrs_empty_state candidate experiment', () => {
+      beforeEach(() => {
+        stubExperiments({ issues_mrs_empty_state: 'candidate' });
+      });
+
+      it('does not render IssuableByEmail', () => {
+        wrapper = mountComponent({
+          provide: { initialEmail: true, canCreateIssue: true },
+          stubs: { GitlabExperiment },
+        });
+
+        expect(findIssuableByEmail().exists()).toBe(false);
       });
     });
   });
@@ -581,7 +603,7 @@ describe('CE IssuesListApp component', () => {
           wrapper = mountComponent({
             provide: { hasAnyIssues: true },
             mountFn: mount,
-            issuesQueryResponse: jest.fn().mockResolvedValue(getIssuesQueryEmptyResponse),
+            issuesQueryResponse: getIssuesQueryEmptyResponse,
           });
           return waitForPromises();
         });
@@ -589,7 +611,6 @@ describe('CE IssuesListApp component', () => {
         it('shows EmptyStateWithAnyIssues empty state', () => {
           expect(wrapper.findComponent(EmptyStateWithAnyIssues).props()).toEqual({
             hasSearch: false,
-            isEpic: false,
             isOpenTab: true,
           });
         });
@@ -608,21 +629,6 @@ describe('CE IssuesListApp component', () => {
             showIssuableByEmail: false,
             showNewIssueDropdown: false,
           });
-        });
-      });
-
-      describe('when there are errors', () => {
-        beforeEach(() => {
-          wrapper = mountComponent({
-            provide: { hasAnyIssues: true },
-            mountFn: mount,
-            issuesQueryResponse: jest.fn().mockRejectedValue(getIssuesQueryEmptyResponse),
-          });
-          return waitForPromises();
-        });
-
-        it('does not show empty state', () => {
-          expect(wrapper.findComponent(EmptyStateWithAnyIssues).exists()).toBe(false);
         });
       });
     });
@@ -1100,15 +1106,18 @@ describe('CE IssuesListApp component', () => {
             issuesListDrawer: true,
           },
         },
+        stubs: {
+          GlDrawer,
+        },
       });
     });
 
     it('renders issuable drawer component', () => {
-      expect(findWorkItemDrawer().exists()).toBe(true);
+      expect(findIssuableDrawer().exists()).toBe(true);
     });
 
     it('renders issuable drawer closed by default', () => {
-      expect(findWorkItemDrawer().props('open')).toBe(false);
+      expect(findIssuableDrawer().props('open')).toBe(false);
     });
 
     describe('on selecting an issuable', () => {
@@ -1121,7 +1130,7 @@ describe('CE IssuesListApp component', () => {
       });
 
       it('opens issuable drawer', () => {
-        expect(findWorkItemDrawer().props('open')).toBe(true);
+        expect(findIssuableDrawer().props('open')).toBe(true);
       });
 
       it('selects active issuable', () => {
@@ -1132,14 +1141,14 @@ describe('CE IssuesListApp component', () => {
 
       describe('when closing the drawer', () => {
         it('closes the drawer on drawer `close` event', async () => {
-          findWorkItemDrawer().vm.$emit('close');
+          findIssuableDrawer().vm.$emit('close');
           await nextTick();
 
-          expect(findWorkItemDrawer().props('open')).toBe(false);
+          expect(findIssuableDrawer().props('open')).toBe(false);
         });
 
         it('removes active issuable', async () => {
-          findWorkItemDrawer().vm.$emit('close');
+          findIssuableDrawer().vm.$emit('close');
           await nextTick();
 
           expect(findIssuableList().props('activeIssuable')).toBe(null);
@@ -1151,7 +1160,7 @@ describe('CE IssuesListApp component', () => {
           const {
             data: { workItem },
           } = workItemResponseFactory({ iid: '789', state: 'CLOSED' });
-          findWorkItemDrawer().vm.$emit('work-item-updated', workItem);
+          findDrawerWorkItem().vm.$emit('work-item-updated', workItem);
 
           await waitForPromises();
 
@@ -1163,7 +1172,7 @@ describe('CE IssuesListApp component', () => {
           const {
             data: { workItem },
           } = workItemResponseFactory({ iid: '789' });
-          findWorkItemDrawer().vm.$emit('work-item-updated', workItem);
+          findDrawerWorkItem().vm.$emit('work-item-updated', workItem);
 
           await waitForPromises();
 
@@ -1179,7 +1188,7 @@ describe('CE IssuesListApp component', () => {
           const {
             data: { workItem },
           } = workItemResponseFactory({ iid: '789' });
-          findWorkItemDrawer().vm.$emit('work-item-updated', workItem);
+          findDrawerWorkItem().vm.$emit('work-item-updated', workItem);
 
           await waitForPromises();
 
@@ -1201,7 +1210,7 @@ describe('CE IssuesListApp component', () => {
             },
           }).data.workspace;
 
-          findWorkItemDrawer().vm.$emit('work-item-emoji-updated', workItem);
+          findDrawerWorkItem().vm.$emit('work-item-emoji-updated', workItem);
 
           await waitForPromises();
 
@@ -1212,7 +1221,7 @@ describe('CE IssuesListApp component', () => {
           const {
             data: { workItem },
           } = workItemResponseFactory({ iid: '789' });
-          findWorkItemDrawer().vm.$emit('work-item-updated', workItem);
+          findDrawerWorkItem().vm.$emit('work-item-updated', workItem);
 
           await waitForPromises();
 
@@ -1228,7 +1237,7 @@ describe('CE IssuesListApp component', () => {
           const {
             data: { workItem },
           } = workItemResponseFactory({ iid: '789', confidential: true });
-          findWorkItemDrawer().vm.$emit('work-item-updated', workItem);
+          findDrawerWorkItem().vm.$emit('work-item-updated', workItem);
 
           await waitForPromises();
 
@@ -1237,7 +1246,7 @@ describe('CE IssuesListApp component', () => {
         });
 
         it('refetches the list if new child was added to active issuable', async () => {
-          findWorkItemDrawer().vm.$emit('addChild');
+          findDrawerWorkItem().vm.$emit('addChild');
 
           await waitForPromises();
 
@@ -1246,7 +1255,7 @@ describe('CE IssuesListApp component', () => {
         });
 
         it('updates issuable type to objective if promoted to objective', async () => {
-          findWorkItemDrawer().vm.$emit('promotedToObjective', '789');
+          findDrawerWorkItem().vm.$emit('promotedToObjective', '789');
 
           await waitForPromises();
           // required for cache updates
@@ -1262,7 +1271,7 @@ describe('CE IssuesListApp component', () => {
           const {
             data: { workItem },
           } = workItemResponseFactory({ iid: '789' });
-          findWorkItemDrawer().vm.$emit('deleteWorkItem', workItem);
+          findDrawerWorkItem().vm.$emit('deleteWorkItem', workItem);
 
           await waitForPromises();
         });
@@ -1273,7 +1282,7 @@ describe('CE IssuesListApp component', () => {
         });
 
         it('should close the issue drawer', () => {
-          expect(findWorkItemDrawer().props('open')).toBe(false);
+          expect(findIssuableDrawer().props('open')).toBe(false);
         });
       });
     });
@@ -1291,6 +1300,9 @@ describe('CE IssuesListApp component', () => {
           issuesListDrawer: true,
         },
       },
+      stubs: {
+        GlDrawer,
+      },
       deleteMutationHandler: errorHandler,
     });
 
@@ -1300,7 +1312,7 @@ describe('CE IssuesListApp component', () => {
     );
     await nextTick();
 
-    findWorkItemDrawer().vm.$emit('deleteWorkItem', workItem);
+    findDrawerWorkItem().vm.$emit('deleteWorkItem', workItem);
     await waitForPromises();
 
     expect(Sentry.captureException).toHaveBeenCalled();

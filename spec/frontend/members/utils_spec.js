@@ -1,7 +1,7 @@
 import setWindowLocation from 'helpers/set_window_location_helper';
 import {
   DEFAULT_SORT,
-  MEMBERS_TAB_TYPES,
+  MEMBER_TYPES,
   I18N_USER_YOU,
   I18N_USER_BLOCKED,
   I18N_USER_BOT,
@@ -39,6 +39,7 @@ import {
   dataAttribute,
 } from './mock_data';
 
+jest.mock('lodash/uniqueId', () => (prefix) => `${prefix}0`);
 jest.mock('~/vue_shared/plugins/global_toast');
 
 const IS_CURRENT_USER_ID = 123;
@@ -305,7 +306,7 @@ describe('Members Utils', () => {
 
     it('correctly parses the data attribute', () => {
       expect(parseDataAttributes(el)).toMatchObject({
-        [MEMBERS_TAB_TYPES.user]: {
+        [MEMBER_TYPES.user]: {
           members,
           pagination,
           memberPath: '/groups/foo-bar/-/group_members/:id',
@@ -346,7 +347,7 @@ describe('Members Utils', () => {
       expect(flatten).toEqual(formatted);
       expect(flatten[0]).toMatchObject({
         text: 'Guest',
-        value: 'role-static-10',
+        value: 'role-static-0',
         accessLevel: 10,
         memberRoleId: null,
       });
