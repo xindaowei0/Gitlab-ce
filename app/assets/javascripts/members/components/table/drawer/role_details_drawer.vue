@@ -195,14 +195,13 @@ export default {
             <role-badges :member="member" :role="selectedRole" />
           </dd>
 
-          <template v-if="selectedRole.description">
-            <dt class="gl-mt-6 gl-mb-3" data-testid="description-header">
-              {{ s__('MemberRole|Description') }}
-            </dt>
-            <dd data-testid="description-value">
-              {{ selectedRole.description }}
-            </dd>
-          </template>
+          <dt class="gl-mt-6 gl-mb-3" data-testid="description-header">
+            {{ s__('MemberRole|Description') }}
+          </dt>
+          <dd data-testid="description-value">
+            <template v-if="selectedRole.description">{{ selectedRole.description }}</template>
+            <span v-else class="gl-text-gray-400">{{ s__('MemberRole|No description') }}</span>
+          </dd>
 
           <dt class="gl-mt-6 gl-mb-3" data-testid="permissions-header">
             {{ s__('MemberRole|Permissions') }}
