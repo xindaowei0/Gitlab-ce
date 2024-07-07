@@ -38,11 +38,10 @@ Most of the tooling and APIs are considered unstable.
 1. Copy the example file and configure the credentials:
 
    ```shell
-   cp config/click_house.yml.example
-   config/click_house.yml
+   cp config/click_house.yml.example config/click_house.yml
    ```
 
-1. Create the database using the `clickhouse-client` CLI tool:
+1. Create the databases using the `clickhouse-client` CLI tool:
 
    ```shell
    clickhouse client --port 9001
@@ -50,6 +49,7 @@ Most of the tooling and APIs are considered unstable.
 
    ```sql
    create database gitlab_clickhouse_development;
+   create database gitlab_clickhouse_test;
    ```
 
 ### Validate your setup
