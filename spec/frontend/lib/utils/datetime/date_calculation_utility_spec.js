@@ -7,6 +7,7 @@ import {
   isToday,
   isInTimePeriod,
   differenceInMinutes,
+  getMonthsBetweenDates,
 } from '~/lib/utils/datetime/date_calculation_utility';
 import { useFakeDate } from 'helpers/fake_date';
 
@@ -123,5 +124,43 @@ describe('differenceInMinutes', () => {
     ${'2024-06-07'} | ${'2024-06-07T00:00:10.000Z'} | ${1}
   `('returns difference in minuts for range: $start -> $end', ({ start, end, expected }) => {
     expect(differenceInMinutes(new Date(start), new Date(end))).toBe(expected);
+  });
+});
+
+describe('getMonthsBetweenDates', () => {
+  it('returns an empty array when start date is after end date', () => {
+    const startDate = '2024-03-01';
+    const endDate = '2024-01-01';
+    const result = getMonthsBetweenDates(startDate, endDate);
+    expect(result).toEqual([]);
+  });
+
+  it('returns an array with a single month when start and end dates are in the same month', () => {
+    const startDate = '2024-03-01';
+    const endDate = '2024-03-15';
+    const result = getMonthsBetweenDates(startDate, endDate);
+    expect(result).toEqual([{ month: 3, year: 2024, value: 'March 2024' }]);
+  });
+
+  it('returns an array with multiple months when start and end dates span multiple months', () => {
+    const startDate = '2024-01-01';
+    const endDate = '2024-03-31';
+    const result = getMonthsBetweenDates(startDate, endDate);
+    expect(result).toEqual([
+      { month: 1, year: 2024, value: 'January 2024' },
+      { month: 2, year: 2024, value: 'February 2024' },
+      { month: 3, year: 2024, value: 'March 2024' },
+    ]);
+  });
+
+  it('handles start and end dates in different years', () => {
+    const startDate = '2023-12-01';
+    const endDate = '2024-02-28';
+    const result = getMonthsBetweenDates(startDate, endDate);
+    expect(result).toEqual([
+      { month: 12, year: 2023, value: 'December 2023' },
+      { month: 1, year: 2024, value: 'January 2024' },
+      { month: 2, year: 2024, value: 'February 2024' },
+    ]);
   });
 });
