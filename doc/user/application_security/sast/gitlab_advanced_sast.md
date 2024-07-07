@@ -83,9 +83,15 @@ To enable the Advanced SAST analyzer:
        - if: $CI_PIPELINE_SOURCE == "merge_request_event"  # Add the job to merge request pipelines if there's an open merge request.
          exists:
            - '**/*.py'
+           - '**/*.go'
+           - '**/*.java'
+       - if: $CI_OPEN_MERGE_REQUESTS  # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
+         when: never
        - if: $CI_COMMIT_BRANCH        # If there's no open merge request, add it to a *branch* pipeline instead.
          exists:
            - '**/*.py'
+           - '**/*.go'
+           - '**/*.java'
    ```
 
 1. Select the **Validate** tab, then select **Validate pipeline**.
