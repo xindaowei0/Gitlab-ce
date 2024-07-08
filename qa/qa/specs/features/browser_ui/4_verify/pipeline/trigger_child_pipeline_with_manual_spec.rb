@@ -2,7 +2,7 @@
 
 module QA
   RSpec.describe 'Verify', :runner, product_group: :pipeline_execution do
-    describe "Trigger child pipeline with 'when:manual'" do
+    describe "Trigger child pipeline with 'when:manual'", :blocking do
       let(:executor) { "qa-runner-#{Faker::Alphanumeric.alphanumeric(number: 8)}" }
       let(:project) { create(:project, name: 'project-with-pipeline') }
       let!(:runner) { create(:project_runner, project: project, name: executor, tags: [executor]) }
