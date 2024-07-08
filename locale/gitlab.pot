@@ -57517,6 +57517,12 @@ msgstr ""
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
+msgid "UserMapping|Donwload the pre-filled CSV template."
+msgstr ""
+
+msgid "UserMapping|Drop your file to start the upload."
+msgstr ""
+
 msgid "UserMapping|Imported to: %{destination_group}"
 msgstr ""
 
@@ -57527,6 +57533,9 @@ msgid "UserMapping|Notification email sent."
 msgstr ""
 
 msgid "UserMapping|Notify again"
+msgstr ""
+
+msgid "UserMapping|Once you select \"Reassign\", the processing will start and users will receive and email to accept the contribution reassignment. Once a users has accepted the reassignment, it cannot be undone. Check all data is correct before continuing."
 msgstr ""
 
 msgid "UserMapping|Original user: %{source_name} (%{source_username})"
@@ -57551,6 +57560,9 @@ msgid "UserMapping|Reassign"
 msgstr ""
 
 msgid "UserMapping|Reassign placeholder to"
+msgstr ""
+
+msgid "UserMapping|Reassign with CSV file"
 msgstr ""
 
 msgid "UserMapping|Reassigned"
@@ -57598,6 +57610,9 @@ msgstr ""
 msgid "UserMapping|Rejected"
 msgstr ""
 
+msgid "UserMapping|Review and complete filling out the CSV file."
+msgstr ""
+
 msgid "UserMapping|Select user"
 msgstr ""
 
@@ -57605,6 +57620,12 @@ msgid "UserMapping|Source: %{source_hostname}"
 msgstr ""
 
 msgid "UserMapping|There was a problem fetching placeholder users."
+msgstr ""
+
+msgid "UserMapping|Upload reviewed and completed CSV file."
+msgstr ""
+
+msgid "UserMapping|Use a CSV file to reassign contributions from placeholder users to existing group members. This can be done in a few steps. %{linkStart}Learn more about matching users by CSV.%{linkEnd}"
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
