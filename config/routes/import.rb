@@ -90,6 +90,10 @@ namespace :import do
   end
 
   resources :source_users, only: [] do
+    collection do
+      get :bulk_reassignment_file
+    end
+
     member do
       get :show
       post :accept

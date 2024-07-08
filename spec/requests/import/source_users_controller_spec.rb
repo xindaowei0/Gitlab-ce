@@ -141,4 +141,40 @@ RSpec.describe Import::SourceUsersController, feature_category: :importers do
     it_behaves_like 'it requires feature flag'
     it_behaves_like 'it requires the user to be signed in'
   end
+
+  describe 'GET /import/source_users/bulk_reassignment_file' do
+    let(:path) { "#{bulk_reassignment_file_import_source_users_path}?namespace_id=#{source_user.namespace.id}" }
+
+    subject(:download_csv) { get path }
+
+    context 'when signed in' do
+      before do
+        sign_in(source_user.reassign_to_user)
+      end
+
+      context 'and the user is an owner on the namespace' do
+        before do
+          source_user.namespace.update!(owner: source_user.reassign_to_user)
+        end
+
+        it 'returns a 200 response' do
+          download_csv
+
+          expect(response).to have_gitlab_http_status(:success)
+        end
+      end
+
+      context 'and the user is not an owner on the namespace' do
+        it 'redirects the user with an error' do
+          download_csv
+
+          expect(response).to be_redirect
+          expect(flash[:alert]).to match(/You do not have permission/)
+        end
+      end
+    end
+
+    it_behaves_like 'it requires feature flag'
+    it_behaves_like 'it requires the user to be signed in'
+  end
 end
