@@ -119,6 +119,7 @@ export default {
       isStickyHeaderShowing: false,
       editMode: false,
       draftData: {},
+      isShowingClosedItems: true,
     };
   },
   apollo: {
@@ -474,6 +475,9 @@ export default {
       this.draftData = {};
       this.editMode = false;
     },
+    toggleClosedItems() {
+      this.isShowingClosedItems = !this.isShowingClosedItems;
+    },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -585,10 +589,12 @@ export default {
                 :is-modal="isModal"
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
+                :is-showing-closed-items="isShowingClosedItems"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
                 @promotedToObjective="$emit('promotedToObjective', workItemIid)"
+                @toggle-closed-items="$emit('toggle-closed-items')"
               />
             </div>
             <gl-button
@@ -676,8 +682,10 @@ export default {
               :can-update-children="canUpdateChildren"
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
+              :is-showing-closed-items="isShowingClosedItems"
               @show-modal="openInModal"
               @addChild="$emit('addChild')"
+              @toggle-closed-items="toggleClosedItems"
             />
             <work-item-relationships
               v-if="workItemLinkedItems"

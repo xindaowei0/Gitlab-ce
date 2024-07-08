@@ -55,6 +55,10 @@ export default {
       required: false,
       default: true,
     },
+    isShowingClosedItems: {
+      type: Boolean,
+      required: true,
+    },
   },
   data() {
     return {
@@ -86,6 +90,9 @@ export default {
       return this.children
         .map((child) => findHierarchyWidgets(child.widgets) || {})
         .some((hierarchy) => hierarchy.hasChildren);
+    },
+    displayableChildren() {
+      return this.children.filter(this.shouldShowItem);
     },
   },
   methods: {
@@ -262,6 +269,9 @@ export default {
           Sentry.captureException(error);
         });
     },
+    shouldShowItem(item) {
+      return item.state != 'CLOSED' || item.state == 'CLOSED' && this.isShowingClosedItems
+    }
   },
 };
 </script>
@@ -275,7 +285,7 @@ export default {
     @end="handleDragOnEnd"
   >
     <work-item-link-child
-      v-for="child in children"
+      v-for="child in displayableChildren"
       :key="child.id"
       :can-update="canUpdate"
       :issuable-gid="workItemId"

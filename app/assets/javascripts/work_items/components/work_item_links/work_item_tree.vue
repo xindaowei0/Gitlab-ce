@@ -11,6 +11,7 @@ import {
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_EPIC,
   I18N_WORK_ITEM_SHOW_LABELS,
+  I18N_WORK_ITEM_SHOW_CLOSED_ITEMS,
   CHILD_ITEMS_ANCHOR,
 } from '../../constants';
 import WidgetWrapper from '../widget_wrapper.vue';
@@ -18,6 +19,7 @@ import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
 import WorkItemTreeActions from './work_item_tree_actions.vue';
+import ToggleClosedItems from '~/vue_shared/components/toggle_closed_items.vue';
 
 export default {
   FORM_TYPES,
@@ -31,6 +33,7 @@ export default {
     WorkItemChildrenWrapper,
     WorkItemTreeActions,
     GlToggle,
+    ToggleClosedItems
   },
   inject: ['hasSubepicsFeature'],
   props: {
@@ -80,6 +83,10 @@ export default {
       type: Array,
       required: false,
       default: () => [],
+    },
+    isShowingClosedItems: {
+      type: Boolean,
+      required: true,
     },
   },
   data() {
@@ -169,6 +176,7 @@ export default {
   },
   i18n: {
     showLabelsLabel: I18N_WORK_ITEM_SHOW_LABELS,
+    toggleClosedItemsLabel: I18N_WORK_ITEM_SHOW_CLOSED_ITEMS,
   },
 };
 </script>
@@ -193,6 +201,12 @@ export default {
         label-id="relationship-toggle-labels"
         @change="showLabels = $event"
       />
+      <toggle-closed-items
+        class="gl-sm-ml-3! gl-ml-0!"
+        :label="$options.i18n.toggleClosedItemsLabel"
+        :is-showing-closed-items="isShowingClosedItems"
+        @toggle-closed-items="$emit('toggle-closed-items')"
+      />
       <work-item-actions-split-button
         v-if="canUpdateChildren"
         :actions="addItemsActions"
@@ -202,6 +216,8 @@ export default {
         v-if="canShowActionsMenu"
         :work-item-iid="workItemIid"
         :full-path="fullPath"
+        :is-showing-closed-items="isShowingClosedItems"
+        @toggle-closed-items="$emit('toggle-closed-items')"
       />
     </template>
     <template #body>
@@ -234,6 +250,7 @@ export default {
           :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
+          :is-showing-closed-items="isShowingClosedItems"
           @error="error = $event"
           @show-modal="showModal"
         />

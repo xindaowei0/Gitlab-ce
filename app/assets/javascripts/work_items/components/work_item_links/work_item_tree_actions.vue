@@ -22,6 +22,10 @@ export default {
       type: String,
       required: true,
     },
+    isShowingClosedItems: {
+      type: Boolean,
+      required: true,
+    },
   },
   data() {
     return {
@@ -64,8 +68,10 @@ export default {
       category="tertiary"
       no-caret
       placement="bottom-end"
+      :is-showing-closed-items="isShowingClosedItems"
       @shown="showDropdown"
       @hidden="hideDropdown"
+      @toggle-closed-items="$emit('toggle-closed-items')"
     />
   </div>
 </template>

@@ -145,6 +145,7 @@ export const I18N_MAX_WORK_ITEMS_NOTE_LABEL = sprintf(
   { MAX_WORK_ITEMS },
 );
 export const I18N_WORK_ITEM_SHOW_LABELS = s__('WorkItem|Show labels');
+export const I18N_WORK_ITEM_SHOW_CLOSED_ITEMS = s__('WorkItem|Show closed items');
 
 export const sprintfWorkItem = (msg, workItemTypeArg, parentWorkItemType = '') => {
   const workItemType = workItemTypeArg || s__('WorkItem|item');
