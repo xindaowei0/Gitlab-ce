@@ -62,6 +62,14 @@ and add the following public key to the `allowed_signers` file:
 noreply@gitlab.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIADOCCUoN3Q1UPQqUvp845fKy7haJH17qsSkVXzWXilW
 ```
 
+### Using mailmap with verified commits
+
+The [Git mailmap](https://git-scm.com/docs/gitmailmap) feature allows users to map author names and email addresses.
+GitLab uses these email address to provide links to the user who made the commit. Using a mailmap author mapping
+it is possible to have a verified commit which has an unverified author email.
+
+In this case GitLab will display an orange verified label which includes a warning sign.
+
 ## Troubleshooting
 
 ### Fix verification problems with signed commits

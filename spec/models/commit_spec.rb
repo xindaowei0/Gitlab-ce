@@ -997,4 +997,40 @@ EOS
       it_behaves_like 'containing ref names'
     end
   end
+
+  describe '#verified_signature_and_mapped_author?' do
+    subject(:gpg_signed_commit) { project.commit_by(oid: '0b4bc9a49b562e85de7cc9e834518ea6828729b9') }
+
+    let(:signature) { create(:gpg_signature) }
+
+    before do
+      allow(gpg_signed_commit).to receive(:signature).and_return(signature)
+    end
+
+    context 'when verification_status is verified' do
+      context 'and the author email belongs to the signed by user' do
+        before do
+          signature.user.emails.create!(email: gpg_signed_commit.author_email, confirmed_at: Time.current)
+        end
+
+        it 'returns false' do
+          expect(gpg_signed_commit.verified_signature_and_mapped_author?).to be_falsey
+        end
+      end
+
+      context 'and the author email does not belong to the signed by user' do
+        it 'returns true' do
+          expect(gpg_signed_commit.verified_signature_and_mapped_author?).to be_truthy
+        end
+      end
+    end
+
+    context 'when verification_status not verified' do
+      let(:signature) { create(:gpg_signature, verification_status: 'unverified') }
+
+      it 'returns false' do
+        expect(gpg_signed_commit.verified_signature_and_mapped_author?).to be_falsey
+      end
+    end
+  end
 end

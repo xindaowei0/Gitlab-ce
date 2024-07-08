@@ -53997,6 +53997,9 @@ msgstr ""
 msgid "This commit was signed with a verified signature and the committer email was verified to belong to the same user."
 msgstr ""
 
+msgid "This commit was signed with a verified signature and verified committer email. However the commit email and mapped email are not linked to the user."
+msgstr ""
+
 msgid "This commit was signed with a verified signature, but the committer email is not associated with the GPG Key."
 msgstr ""
 
@@ -56473,6 +56476,9 @@ msgid "UnlimitedMembersDuringTrialAlert|Invite more members"
 msgstr ""
 
 msgid "Unlink"
+msgstr ""
+
+msgid "Unlinked mapped email commit"
 msgstr ""
 
 msgid "Unlock"
@@ -64169,6 +64175,9 @@ msgid "{group}"
 msgstr ""
 
 msgid "{project}"
+msgstr ""
+
+msgid "⚠ Verified"
 msgstr ""
 
 msgid "✔"
