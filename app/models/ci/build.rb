@@ -63,6 +63,8 @@ module Ci
     has_many :report_results, class_name: 'Ci::BuildReportResult', foreign_key: :build_id, inverse_of: :build
     has_one :namespace, through: :project
 
+    has_one :build_source, class_name: 'Ci::BuildSource', foreign_key: :build_id, inverse_of: :build
+
     # Projects::DestroyService destroys Ci::Pipelines, which use_fast_destroy on :job_artifacts
     # before we delete builds. By doing this, the relation should be empty and not fire any
     # DELETE queries when the Ci::Build is destroyed. The next step is to remove `dependent: :destroy`.
@@ -128,6 +130,8 @@ module Ci
     serialize :yaml_variables, Gitlab::Serializer::Ci::Variables # rubocop:disable Cop/ActiveRecordSerialize
 
     delegate :name, to: :project, prefix: true
+
+    delegate :source, to: :build_source, allow_nil: true
 
     validates :coverage, numericality: true, allow_blank: true
     validates :ref, presence: true
@@ -1130,6 +1134,10 @@ module Ci
       (::Time.current - queued_at).seconds.to_i
     end
     strong_memoize_attr :time_in_queue_seconds
+
+    def source
+      build_source&.source || pipeline.source
+    end
 
     protected
 
