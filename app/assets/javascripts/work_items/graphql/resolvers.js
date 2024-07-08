@@ -5,7 +5,7 @@ import { newWorkItemFullPath } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
-  WIDGET_TYPE_ROLLEDUP_DATES,
+  WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_DESCRIPTION,
@@ -26,7 +26,7 @@ export const updateNewWorkItemCache = (input, cache) => {
     description,
     confidential,
     labels,
-    rolledUpDates,
+    startAndDueDate,
   } = input;
 
   const query = isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
@@ -74,33 +74,33 @@ export const updateNewWorkItemCache = (input, cache) => {
         draftData.workspace.workItem.widgets[labelsWidgetIndex] = labelsWidget;
       }
 
-      if (rolledUpDates) {
-        let rolledUpDatesWidget = findWidget(
-          WIDGET_TYPE_ROLLEDUP_DATES,
+      if (startAndDueDate) {
+        let startAndDueDateWidget = findWidget(
+          WIDGET_TYPE_START_AND_DUE_DATE,
           draftData?.workspace?.workItem,
         );
 
-        const dueDate = rolledUpDates.dueDateFixed || null;
-        const dueDateFixed = dueDate ? pikadayToString(rolledUpDates.dueDateFixed) : null;
-        const startDate = rolledUpDates.startDateFixed || null;
-        const startDateFixed = startDate ? pikadayToString(rolledUpDates.startDateFixed) : null;
+        const dueDate = startAndDueDate.dueDateFixed || null;
+        const dueDateFixed = dueDate ? pikadayToString(startAndDueDate.dueDateFixed) : null;
+        const startDate = startAndDueDate.startDateFixed || null;
+        const startDateFixed = startDate ? pikadayToString(startAndDueDate.startDateFixed) : null;
 
-        rolledUpDatesWidget = {
+        startAndDueDateWidget = {
           type: 'ROLLEDUP_DATES',
           dueDate: dueDateFixed,
           dueDateFixed,
-          dueDateIsFixed: rolledUpDates.dueDateIsFixed,
+          dueDateIsFixed: startAndDueDate.dueDateIsFixed,
           startDate: startDateFixed,
           startDateFixed,
-          startDateIsFixed: rolledUpDates.startDateIsFixed,
+          startDateIsFixed: startAndDueDate.startDateIsFixed,
           __typename: 'WorkItemWidgetRolledupDates',
         };
 
-        const rolledUpDatesWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
-          (widget) => widget.type === WIDGET_TYPE_ROLLEDUP_DATES,
+        const startAndDueDateWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_START_AND_DUE_DATE,
         );
 
-        draftData.workspace.workItem.widgets[rolledUpDatesWidgetIndex] = rolledUpDatesWidget;
+        draftData.workspace.workItem.widgets[startAndDueDateWidgetIndex] = startAndDueDateWidget;
       }
 
       if (color) {

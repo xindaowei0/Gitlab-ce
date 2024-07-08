@@ -12,14 +12,13 @@ import {
   WIDGET_TYPE_PROGRESS,
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_TIME_TRACKING,
-  WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_COLOR,
   WIDGET_TYPE_DEVELOPMENT,
   WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../constants';
 import WorkItemAssignees from './work_item_assignees.vue';
-import WorkItemDueDate from './work_item_due_date.vue';
+import WorkItemStartAndDueDate from './work_item_start_and_due_date.vue';
 import WorkItemLabels from './work_item_labels.vue';
 import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemParent from './work_item_parent.vue';
@@ -32,7 +31,7 @@ export default {
     WorkItemLabels,
     WorkItemMilestone,
     WorkItemAssignees,
-    WorkItemDueDate,
+    WorkItemStartAndDueDate,
     WorkItemParent,
     WorkItemTimeTracking,
     WorkItemDevelopment,
@@ -42,8 +41,6 @@ export default {
     WorkItemHealthStatus: () =>
       import('ee_component/work_items/components/work_item_health_status.vue'),
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
-    WorkItemRolledupDates: () =>
-      import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['hasSubepicsFeature'],
@@ -78,11 +75,8 @@ export default {
     workItemLabels() {
       return this.isWidgetPresent(WIDGET_TYPE_LABELS);
     },
-    workItemDueDate() {
+    workItemStartAndDueDate() {
       return this.isWidgetPresent(WIDGET_TYPE_START_AND_DUE_DATE);
-    },
-    workItemRolledupDates() {
-      return this.isWidgetPresent(WIDGET_TYPE_ROLLEDUP_DATES);
     },
     workItemWeight() {
       return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
@@ -104,11 +98,6 @@ export default {
     },
     workItemMilestone() {
       return this.isWidgetPresent(WIDGET_TYPE_MILESTONE);
-    },
-    showRolledupDates() {
-      return (
-        this.glFeatures.workItemsRolledupDates && this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
-      );
     },
     showParent() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC ? this.hasSubepicsFeature : true;
@@ -179,21 +168,6 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemRolledupDates && showRolledupDates">
-      <work-item-rolledup-dates
-        :can-update="canUpdate"
-        :full-path="fullPath"
-        :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
-        :due-date-fixed="workItemRolledupDates.dueDateFixed"
-        :due-date-inherited="workItemRolledupDates.dueDate"
-        :start-date-is-fixed="workItemRolledupDates.startDateIsFixed"
-        :start-date-fixed="workItemRolledupDates.startDateFixed"
-        :start-date-inherited="workItemRolledupDates.startDate"
-        :work-item-type="workItemType"
-        :work-item="workItem"
-        @error="$emit('error', $event)"
-      />
-    </template>
     <template v-if="workItemMilestone">
       <work-item-milestone
         class="gl-mb-5 js-milestone"
@@ -217,14 +191,18 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemDueDate && !showRolledupDates">
-      <work-item-due-date
+    <template v-if="workItemStartAndDueDate">
+      <work-item-start-and-due-date
         :can-update="canUpdate"
-        :due-date="workItemDueDate.dueDate"
-        :start-date="workItemDueDate.startDate"
-        :work-item-type="workItemType"
         :full-path="fullPath"
         :work-item="workItem"
+        :work-item-type="workItemType"
+        :due-date-is-fixed="workItemStartAndDueDate.dueDateIsFixed"
+        :due-date-fixed="workItemStartAndDueDate.dueDateFixed"
+        :due-date-inherited="workItemStartAndDueDate.dueDate"
+        :start-date-is-fixed="workItemStartAndDueDate.startDateIsFixed"
+        :start-date-fixed="workItemStartAndDueDate.startDateFixed"
+        :start-date-inherited="workItemStartAndDueDate.startDate"
         @error="$emit('error', $event)"
       />
     </template>

@@ -43,8 +43,13 @@ fragment WorkItemWidgets on WorkItemWidget {
     }
   }
   ... on WorkItemWidgetStartAndDueDate {
+    type
     dueDate
+    dueDateFixed
+    dueDateIsFixed
     startDate
+    startDateFixed
+    startDateIsFixed
   }
   ... on WorkItemWidgetTimeTracking {
     timeEstimate

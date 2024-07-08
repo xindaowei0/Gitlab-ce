@@ -29,7 +29,7 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   NEW_WORK_ITEM_GID,
   WIDGET_TYPE_LABELS,
-  WIDGET_TYPE_ROLLEDUP_DATES,
+  WIDGET_TYPE_START_AND_DUE_DATE,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
 import groupWorkItemTypesQuery from '../graphql/group_work_item_types.query.graphql';
@@ -60,8 +60,8 @@ export default {
     WorkItemHealthStatus: () =>
       import('ee_component/work_items/components/work_item_health_status.vue'),
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
-    WorkItemRolledupDates: () =>
-      import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
+    WorkItemStartAndDueDate: () =>
+      import('ee_component/work_items/components/work_item_start_and_due_dates.vue'),
   },
   inject: ['fullPath', 'isGroup'],
   props: {
@@ -242,20 +242,20 @@ export default {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
       return descriptionWidget?.description;
     },
-    workItemRolledupDates() {
-      return findWidget(WIDGET_TYPE_ROLLEDUP_DATES, this.workItem);
+    workItemStartAndDueDate() {
+      return findWidget(WIDGET_TYPE_START_AND_DUE_DATE, this.workItem);
     },
     workItemDueDateFixed() {
-      return this.workItemRolledupDates?.dueDateFixed;
+      return this.workItemStartAndDueDate?.dueDateFixed;
     },
     workItemStartDateFixed() {
-      return this.workItemRolledupDates?.startDateFixed;
+      return this.workItemStartAndDueDate?.startDateFixed;
     },
     workItemDueDateIsFixed() {
-      return this.workItemRolledupDates?.dueDateIsFixed;
+      return this.workItemStartAndDueDate?.dueDateIsFixed;
     },
     workItemStartDateIsFixed() {
-      return this.workItemRolledupDates?.startDateIsFixed;
+      return this.workItemStartAndDueDate?.startDateIsFixed;
     },
   },
   methods: {
@@ -335,8 +335,8 @@ export default {
         };
       }
 
-      if (this.isWidgetSupported(WIDGET_TYPE_ROLLEDUP_DATES)) {
-        workItemCreateInput.rolledupDatesWidget = {
+      if (this.isWidgetSupported(WIDGET_TYPE_START_AND_DUE_DATE)) {
+        workItemCreateInput.startAndDueDateWidget = {
           dueDateIsFixed: this.workItemDueDateIsFixed,
           startDateIsFixed: this.workItemStartDateIsFixed,
           startDateFixed: this.workItemStartDateFixed,
@@ -483,16 +483,16 @@ export default {
                 @error="$emit('error', $event)"
               />
             </template>
-            <template v-if="workItemRolledupDates">
-              <work-item-rolledup-dates
+            <template v-if="workItemStartAndDueDate">
+              <work-item-start-and-due-date
                 :can-update="canUpdate"
                 :full-path="fullPath"
-                :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
-                :due-date-fixed="workItemRolledupDates.dueDateFixed"
-                :due-date-inherited="workItemRolledupDates.dueDate"
-                :start-date-is-fixed="workItemRolledupDates.startDateIsFixed"
-                :start-date-fixed="workItemRolledupDates.startDateFixed"
-                :start-date-inherited="workItemRolledupDates.startDate"
+                :due-date-is-fixed="workItemStartAndDueDate.dueDateIsFixed"
+                :due-date-fixed="workItemStartAndDueDate.dueDateFixed"
+                :due-date-inherited="workItemStartAndDueDate.dueDate"
+                :start-date-is-fixed="workItemStartAndDueDate.startDateIsFixed"
+                :start-date-fixed="workItemStartAndDueDate.startDateFixed"
+                :start-date-inherited="workItemStartAndDueDate.startDate"
                 :work-item-type="selectedWorkItemTypeName"
                 :work-item="workItem"
                 @error="$emit('error', $event)"

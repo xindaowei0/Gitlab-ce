@@ -31,14 +31,14 @@ $work-item-overview-gap-width: 2rem;
   }
 }
 
-.work-item-due-date {
+.work-item-start-and-due-date {
   .gl-datepicker-input.gl-form-input.form-control {
     width: 10rem;
 
     &:not(:focus, :hover) {
       box-shadow: none;
 
-      ~ .gl-datepicker-actions {
+      ~.gl-datepicker-actions {
         display: none;
       }
     }
@@ -47,7 +47,7 @@ $work-item-overview-gap-width: 2rem;
       background-color: var(--white, $white);
       box-shadow: none;
 
-      ~ .gl-datepicker-actions {
+      ~.gl-datepicker-actions {
         display: none;
       }
     }
@@ -173,6 +173,7 @@ $work-item-overview-gap-width: 2rem;
   }
 
   &.gl-form-select {
+
     &:hover,
     &:focus {
       box-shadow: $work-item-field-inset-shadow;
@@ -205,10 +206,12 @@ $work-item-overview-gap-width: 2rem;
 
 .editable-wi-title {
   width: 100%;
+
   @include media-breakpoint-up(md) {
     width: calc(100% - #{$work-item-overview-right-sidebar-width} - #{$work-item-overview-gap-width});
   }
 }
+
 // Disclosure hierarchy component, used for Ancestors widget
 
 $disclosure-hierarchy-chevron-dimension: 1.2rem;
@@ -339,15 +342,16 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
     z-index: 2;
     border-radius: $gl-border-radius-small;
 
-    &::before, &::after {
+    &::before,
+    &::after {
       box-shadow: 2px -2px 0 1px $blue-400;
     }
   }
 }
 
 .work-item-sidebar-dropdown .gl-new-dropdown-panel {
-    width: 100% !important;
-    max-width: 19rem !important;
+  width: 100% !important;
+  max-width: 19rem !important;
 }
 
 .container-limited {
@@ -356,12 +360,12 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   }
 }
 
-.work-item-description .truncated{
+.work-item-description .truncated {
   max-height: clamp(16rem, 40vh, 32rem);
   overflow: hidden;
 }
 
-.description-more{
+.description-more {
   position: absolute;
   bottom: 0;
   pointer-events: none;
@@ -386,7 +390,8 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
       background-color: $gray-950;
     }
 
-    &::before, &::after {
+    &::before,
+    &::after {
       content: '';
       height: 1px;
       flex: 1;

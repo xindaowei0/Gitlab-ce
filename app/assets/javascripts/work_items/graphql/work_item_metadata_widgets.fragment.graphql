@@ -5,8 +5,13 @@
 fragment WorkItemMetadataWidgets on WorkItemWidget {
   type
   ... on WorkItemWidgetStartAndDueDate {
+    type
     dueDate
+    dueDateFixed
+    dueDateIsFixed
     startDate
+    startDateFixed
+    startDateIsFixed
   }
   ... on WorkItemWidgetMilestone {
     milestone {

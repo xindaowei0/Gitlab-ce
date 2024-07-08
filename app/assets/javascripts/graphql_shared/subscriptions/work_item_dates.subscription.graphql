@@ -6,7 +6,11 @@ subscription issuableDatesUpdated($issuableId: IssuableID!) {
         ... on WorkItemWidgetStartAndDueDate {
           type
           dueDate
+          dueDateFixed
+          dueDateIsFixed
           startDate
+          startDateFixed
+          startDateIsFixed
         }
       }
     }
