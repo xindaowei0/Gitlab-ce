@@ -493,4 +493,14 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
       end
     end
   end
+
+  describe 'duo code review bot create_note ability' do
+    let(:project) { create(:project, :private) }
+    let(:merge_request) { create(:merge_request, source_project: project) }
+    let(:user) { create(:user, :duo_code_review_bot) }
+
+    subject { permissions(user, merge_request) }
+
+    it { is_expected.to be_allowed(:create_note) }
+  end
 end

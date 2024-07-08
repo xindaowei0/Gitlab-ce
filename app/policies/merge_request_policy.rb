@@ -11,8 +11,19 @@ class MergeRequestPolicy < IssuablePolicy
   # Although :read_merge_request is computed in the policy context,
   # it would not be safe to prevent :create_note there, since
   # note permissions are shared, and this would apply too broadly.
-  rule { ~can?(:read_merge_request) }.policy do
+  #
+  # We do want to allow duo code review bot to create a note regardless
+  # if it can't read a merge request so we can publish review on its
+  # behalf.
+  rule { ~duo_code_review_bot & ~can?(:read_merge_request) }.policy do
     prevent :create_note
+  end
+
+  rule { duo_code_review_bot }.policy do
+    enable :create_note
+  end
+
+  rule { ~can?(:read_merge_request) }.policy do
     prevent :accept_merge_request
     prevent :mark_note_as_internal
   end

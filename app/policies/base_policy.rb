@@ -51,6 +51,10 @@ class BasePolicy < DeclarativePolicy::Base
   with_options scope: :user, score: 0
   condition(:placeholder_user) { @user.try(:placeholder?) || false }
 
+  desc "User is duo code review bot"
+  with_options scope: :user, score: 0
+  condition(:duo_code_review_bot) { @user&.duo_code_review_bot? }
+
   desc "User email is unconfirmed or user account is locked"
   with_options scope: :user, score: 0
   condition(:inactive) { @user&.confirmation_required_on_sign_in? || @user&.access_locked? }
