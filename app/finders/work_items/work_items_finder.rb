@@ -19,9 +19,9 @@ module WorkItems
     private
 
     def filter_items(items)
-      items = super(items)
-
-      by_widgets(items)
+      super(items)
+        .then { |items| by_widgets(items) }
+        .then { |items| items.exclude_children_of(params[:exclude_children_of]) }
     end
 
     def by_widgets(items)

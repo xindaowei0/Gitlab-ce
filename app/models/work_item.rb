@@ -105,6 +105,12 @@ class WorkItem < Issue
     def related_link_class
       WorkItems::RelatedWorkItemLink
     end
+
+    def exclude_children_of(work_item_id)
+      return self if work_item_id.blank?
+
+      where.not(id: WorkItems::ParentLink.where(work_item_parent: work_item_id).select(:work_item_id))
+    end
   end
 
   def noteable_target_type_name

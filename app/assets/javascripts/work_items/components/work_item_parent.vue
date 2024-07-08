@@ -128,6 +128,7 @@ export default {
           iid: null,
           isNumber: false,
           includeAncestors: true,
+          excludeChildrenOf: this.workItemId,
         };
       },
       skip() {

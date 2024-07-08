@@ -16,6 +16,11 @@ module Resolvers
       required: false,
       default_value: :created_desc
 
+    argument :exclude_children_of,
+      Types::WorkItemIdType,
+      description: 'Exclude given work item children.',
+      required: false
+
     type Types::WorkItemType.connection_type, null: true
 
     def resolve_with_lookahead(**args)
@@ -36,6 +41,7 @@ module Resolvers
     def prepare_finder_params(args)
       params = super(args)
       params[:iids] ||= [params.delete(:iid)].compact if params[:iid]
+      params[:exclude_children_of] = find_parent_to_exclude_children(params)
 
       params
     end
@@ -47,6 +53,14 @@ module Resolvers
       strong_memoize(:resource_parent) do
         object.respond_to?(:sync) ? object.sync : object
       end
+    end
+
+    def find_parent_to_exclude_children(params)
+      return if params[:exclude_children_of].blank?
+
+      params[:exclude_children_of].find(only: ::WorkItem)
+    rescue ActiveRecord::RecordNotFound
+      # noop
     end
   end
 end

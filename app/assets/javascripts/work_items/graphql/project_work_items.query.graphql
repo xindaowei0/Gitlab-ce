@@ -6,10 +6,11 @@ query projectWorkItems(
   $iid: String = null
   $searchByIid: Boolean = false
   $searchByText: Boolean = true
+  $excludeChildrenOf: WorkItemID
 ) {
   workspace: project(fullPath: $fullPath) {
     id
-    workItems(search: $searchTerm, types: $types, in: $in) @include(if: $searchByText) {
+    workItems(search: $searchTerm, types: $types, in: $in, excludeChildrenOf: $excludeChildrenOf) @include(if: $searchByText) {
       nodes {
         id
         iid
