@@ -176,16 +176,17 @@ export default {
         <items-selector
           type="users"
           :items="formatItemsIds(users)"
+          disable-namespace-dropdown
           :users-options="$options.projectUsersOptions"
           data-testid="users-selector"
           @change="handleRuleDataUpdate('updatedUsers', $event)"
         />
         <items-selector
           type="groups"
-          disable-namespace-dropdown
-          is-project-scoped
           :items="formatItemsIds(groups)"
+          :group-id="groupId"
           data-testid="groups-selector"
+          disable-namespace-dropdown
           @change="handleRuleDataUpdate('updatedGroups', $event)"
         />
       </gl-form-group>

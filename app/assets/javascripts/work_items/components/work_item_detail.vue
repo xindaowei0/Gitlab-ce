@@ -238,7 +238,7 @@ export default {
       }
 
       if (workItemType === WORK_ITEM_TYPE_VALUE_EPIC) {
-        return hasSubepicsFeature && parentWorkItem;
+        return hasSubepicsFeature;
       }
 
       return parentWorkItem;
