@@ -33222,9 +33222,6 @@ msgstr ""
 msgid "Milestones|Failed to delete milestone %{milestoneTitle}"
 msgstr ""
 
-msgid "Milestones|Group Milestone"
-msgstr ""
-
 msgid "Milestones|Labels from issues in this milestone will appear here."
 msgstr ""
 
@@ -33238,9 +33235,6 @@ msgid "Milestones|Ongoing Issues (open and assigned)"
 msgstr ""
 
 msgid "Milestones|Organize issues and merge requests into a cohesive group, and set optional start and due dates. %{learn_more_link}"
-msgstr ""
-
-msgid "Milestones|Project Milestone"
 msgstr ""
 
 msgid "Milestones|Promote %{milestoneTitle} to group milestone?"
@@ -33267,7 +33261,7 @@ msgstr ""
 msgid "Milestones|Use milestones to track issues and merge requests over a fixed period of time"
 msgstr ""
 
-msgid "Milestone|%{percentage}%{percent} complete"
+msgid "Milestone|%{percentage}%{percent}"
 msgstr ""
 
 msgid "Milestone|Copy milestone ID: %{id}"
