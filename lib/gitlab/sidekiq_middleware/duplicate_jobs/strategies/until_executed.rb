@@ -16,9 +16,13 @@ module Gitlab
 
             yield
 
-            should_reschedule = duplicate_job.should_reschedule?
-            # Deleting before rescheduling to make sure we don't deduplicate again.
-            duplicate_job.delete!
+            should_reschedule = with_dedup_lock do
+              should_reschd = duplicate_job.should_reschedule?
+              # Deleting before rescheduling to make sure we don't deduplicate again.
+              duplicate_job.delete!
+              should_reschd
+            end
+
             job_deleted = true
             duplicate_job.reschedule if should_reschedule
           ensure
