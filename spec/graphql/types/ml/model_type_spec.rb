@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
-  let_it_be(:model) { create(:ml_models, :with_latest_version_and_package, description: 'A description') }
+  let_it_be(:model) { create(:ml_models, :with_latest_version_and_package, description: 'A **description**') }
   let_it_be(:project) { model.project }
   let_it_be(:candidates) { Array.new(2) { create(:ml_candidates, experiment: model.default_experiment) } }
 
@@ -16,6 +16,7 @@ RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
           mlModel(id: "#{model_id}") {
             id
             description
+            descriptionHtml
             name
             versionCount
             candidateCount
@@ -39,7 +40,7 @@ RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
 
   it 'includes all the fields' do
     expected_fields = %w[id name versions candidates version_count _links created_at latest_version description
-      candidate_count description version]
+      candidate_count description version description_html]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
   end
@@ -50,7 +51,9 @@ RSpec.describe GitlabSchema.types['MlModel'], feature_category: :mlops do
     expect(model_data).to eq({
       'id' => model_id,
       'name' => model.name,
-      'description' => 'A description',
+      'description' => 'A **description**',
+      'descriptionHtml' =>
+       '<p data-sourcepos="1:1-1:17" dir="auto">A <strong data-sourcepos="1:3-1:17">description</strong></p>',
       'latestVersion' => {
         'id' => model_version_id
       },
