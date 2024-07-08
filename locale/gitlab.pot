@@ -34732,6 +34732,9 @@ msgstr ""
 msgid "No activities found"
 msgstr ""
 
+msgid "No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
+msgstr ""
+
 msgid "No approvers"
 msgstr ""
 
@@ -55175,9 +55178,6 @@ msgstr ""
 msgid "To set up SAML authentication for your group through an identity provider like Azure, Okta, Onelogin, Ping Identity, or your custom SAML 2.0 provider:"
 msgstr ""
 
-msgid "To set up this feature, contact your administrator."
-msgstr ""
-
 msgid "To set up this integration:"
 msgstr ""
 
@@ -60504,6 +60504,9 @@ msgstr ""
 msgid "Workspaces|New workspace"
 msgstr ""
 
+msgid "Workspaces|No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
+msgstr ""
+
 msgid "Workspaces|Path to devfile"
 msgstr ""
 
@@ -60583,9 +60586,6 @@ msgid "Workspaces|Workspaces Settings"
 msgstr ""
 
 msgid "Workspaces|You can't create a workspace for this project"
-msgstr ""
-
-msgid "Workspaces|You must have access to a cluster agent. An administrator can configure an agent for the project or group."
 msgstr ""
 
 msgid "Workspaces|Your workspaces"
