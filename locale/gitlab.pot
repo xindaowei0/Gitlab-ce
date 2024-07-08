@@ -56565,6 +56565,9 @@ msgstr ""
 msgid "Unsupported forecast type."
 msgstr ""
 
+msgid "Unsupported signature"
+msgstr ""
+
 msgid "Unsupported sort value."
 msgstr ""
 
@@ -58031,9 +58034,6 @@ msgstr ""
 msgid "ValueStreamAnalytics|Average number of deployments to production per day. This metric measures how often value is delivered to end users."
 msgstr ""
 
-msgid "ValueStreamAnalytics|Critical vulnerabilities over time."
-msgstr ""
-
 msgid "ValueStreamAnalytics|Dashboard"
 msgstr ""
 
@@ -58076,7 +58076,13 @@ msgstr ""
 msgid "ValueStreamAnalytics|Number of commits pushed to the default branch"
 msgstr ""
 
+msgid "ValueStreamAnalytics|Number of critical vulnerabilities identified per month."
+msgstr ""
+
 msgid "ValueStreamAnalytics|Number of issues closed by month."
+msgstr ""
+
+msgid "ValueStreamAnalytics|Number of merge requests merged by month."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Number of monthly unique users with contributions in the group."
@@ -58101,9 +58107,6 @@ msgid "ValueStreamAnalytics|Shows %{selectedSubjectFilterText} for group '%{grou
 msgstr ""
 
 msgid "ValueStreamAnalytics|Tasks by type"
-msgstr ""
-
-msgid "ValueStreamAnalytics|The number of merge requests merged by month."
 msgstr ""
 
 msgid "ValueStreamAnalytics|The time it takes an organization to recover from a failure in production."
@@ -58788,6 +58791,9 @@ msgstr ""
 msgid "Vulnerability|Code Review"
 msgstr ""
 
+msgid "Vulnerability|Code flow"
+msgstr ""
+
 msgid "Vulnerability|Comments"
 msgstr ""
 
@@ -58965,6 +58971,9 @@ msgstr ""
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
+msgid "Vulnerability|View code flow"
+msgstr ""
+
 msgid "Vulnerability|View training"
 msgstr ""
 
@@ -58978,6 +58987,9 @@ msgid "Vulnerability|Warning: possible secrets detected"
 msgstr ""
 
 msgid "Vulnerability|You can also %{message}."
+msgstr ""
+
+msgid "Vulnerability|code_flow"
 msgstr ""
 
 msgid "Vulnerability|use AI by asking GitLab Duo Chat to explain this vulnerability and suggest a solution"
