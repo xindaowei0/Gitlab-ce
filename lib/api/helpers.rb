@@ -104,7 +104,12 @@ module API
     end
 
     def user_group
-      @group ||= find_group!(params[:id])
+      @group ||= find_group!(params[:id]).tap do |group|
+        # We need to ensure the namespace is in the context since
+        # it's possible a method such as bypass_session might log
+        # a message before the namespace is set.
+        push_application_context_group(group)
+      end
     end
 
     def user_project
@@ -220,6 +225,10 @@ module API
     def find_group!(id, organization: nil)
       group = find_group(id, organization: organization)
       check_group_access(group)
+    end
+
+    def push_application_context_group(group)
+      ::Gitlab::ApplicationContext.push(namespace: group)
     end
 
     # rubocop: disable CodeReuse/ActiveRecord

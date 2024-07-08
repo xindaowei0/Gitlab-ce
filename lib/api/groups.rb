@@ -39,7 +39,9 @@ module API
         find_params[:parent] = if params[:top_level_only]
                                  [nil]
                                elsif parent_id
-                                 find_group!(parent_id)
+                                 find_group!(parent_id).tap do |group|
+                                   push_application_context_group(group)
+                                 end
                                end
 
         find_params[:all_available] =
@@ -96,7 +98,7 @@ module API
       end
 
       def find_group_projects(params, finder_options)
-        group = find_group!(params[:id])
+        group = user_group
 
         projects = GroupProjectsFinder.new(
           group: group,
@@ -297,7 +299,7 @@ module API
         use :optional_update_params_ee
       end
       put ':id', feature_category: :groups_and_projects, urgency: :low do
-        group = find_group!(params[:id])
+        group = user_group
         group.preload_shared_group_links
 
         mark_throttle! :update_namespace_name, scope: group if params.key?(:name) && params[:name].present?
@@ -326,7 +328,7 @@ module API
           check_rate_limit_by_user_or_ip!(:group_api)
         end
 
-        group = find_group!(params[:id])
+        group = user_group
         group.preload_shared_group_links
 
         present_group_details(params, group, with_projects: params[:with_projects])
@@ -336,7 +338,7 @@ module API
         tags %w[groups]
       end
       delete ":id", feature_category: :groups_and_projects, urgency: :low do
-        group = find_group!(params[:id])
+        group = user_group
         authorize! :remove_group, group
         check_subscription! group
 
@@ -362,8 +364,7 @@ module API
           check_rate_limit_by_user_or_ip!(:group_shared_groups_api)
         end
 
-        group = find_group!(params[:id])
-        groups = ::Namespaces::Groups::SharedGroupsFinder.new(group, current_user, declared(params)).execute
+        groups = ::Namespaces::Groups::SharedGroupsFinder.new(user_group, current_user, declared(params)).execute
         groups = order_groups(groups).with_api_scopes
         present_groups params, groups
       end
@@ -523,7 +524,7 @@ module API
                 'If not provided, the source group will be promoted to a root group.'
       end
       post ':id/transfer', feature_category: :groups_and_projects do
-        group = find_group!(params[:id])
+        group = user_group
         authorize! :admin_group, group
 
         new_parent_group = find_group!(params[:group_id]) if params[:group_id].present?
@@ -605,7 +606,7 @@ This feature is gated by the :group_agnostic_token_revocation feature flag.
         requires :token, type: String, desc: 'The token to revoke'
       end
       post ":id/tokens/revoke", urgency: :low, feature_category: :groups_and_projects do
-        group = find_group!(params[:id])
+        group = user_group
         not_found! unless Feature.enabled?(:group_agnostic_token_revocation, group)
         bad_request!('Must be a top-level group') if group.subgroup?
         authorize! :admin_group, group
