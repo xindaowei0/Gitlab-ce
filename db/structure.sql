@@ -10724,6 +10724,7 @@ CREATE TABLE gitlab_subscription_histories (
     trial_starts_on date,
     auto_renew boolean,
     trial_extension_type smallint,
+    seats_in_use integer,
     CONSTRAINT check_6d5f27a106 CHECK ((namespace_id IS NOT NULL))
 );
 
@@ -28544,8 +28545,6 @@ CREATE INDEX index_project_statistics_on_namespace_id ON project_statistics USIN
 CREATE INDEX index_project_statistics_on_packages_size_and_project_id ON project_statistics USING btree (packages_size, project_id);
 
 CREATE UNIQUE INDEX index_project_statistics_on_project_id ON project_statistics USING btree (project_id);
-
-CREATE INDEX index_project_statistics_on_repository_size_and_project_id ON project_statistics USING btree (repository_size, project_id);
 
 CREATE INDEX index_project_statistics_on_root_namespace_id ON project_statistics USING btree (root_namespace_id);
 
