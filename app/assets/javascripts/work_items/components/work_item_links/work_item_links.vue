@@ -276,11 +276,6 @@ export default {
       <div class="gl-new-card-content gl-px-0">
         <gl-loading-icon v-if="isLoading" color="dark" class="gl-my-2" />
         <template v-else>
-          <div v-if="isChildrenEmpty && !isShownAddForm && !error" data-testid="links-empty">
-            <p class="gl-new-card-empty">
-              {{ $options.i18n.emptyStateMessage }}
-            </p>
-          </div>
           <work-item-links-form
             v-if="isShownAddForm"
             ref="wiLinksForm"
@@ -297,12 +292,13 @@ export default {
             @cancel="hideAddForm"
           />
           <work-item-children-wrapper
-            :children="children"
             :can-update="canUpdate"
             :full-path="fullPath"
             :work-item-id="issuableGid"
             :work-item-iid="iid"
             :show-labels="showLabels"
+            :add-form-shown="isShownAddForm"
+            :empty-message="$options.i18n.emptyStateMessage"
             @error="error = $event"
             @show-modal="openChild"
           />

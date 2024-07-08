@@ -1,0 +1,15 @@
+#import "./work_item_hierarchy.fragment.graphql"
+
+query workItemWidgetHierarchyItems(
+  $fullPath: ID!
+  $iid: String!
+  $endCursor: String
+  $pageSize: Int
+) {
+  workspace: namespace(fullPath: $fullPath) {
+    id
+    workItem(iid: $iid) {
+      ...WorkItemHierarchy
+    }
+  }
+}

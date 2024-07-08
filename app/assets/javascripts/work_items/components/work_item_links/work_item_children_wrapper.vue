@@ -1,24 +1,31 @@
 <script>
+import { GlLoadingIcon, GlButton } from '@gitlab/ui';
 import produce from 'immer';
 import Draggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 
-import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '../../constants';
-import { findHierarchyWidgets } from '../../utils';
-import { addHierarchyChild, removeHierarchyChild } from '../../graphql/cache_utils';
+import {
+  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+  WORK_ITEMS_TREE_TEXT_MAP,
+  WIDGET_TYPE_HIERARCHY,
+} from '../../constants';
+import { findHierarchyWidgets, findHierarchyWidgetChildren } from '../../utils';
+import workItemWidgetHierarchyItems from '../../graphql/work_item_hierarchy.query.graphql';
 import reorderWorkItem from '../../graphql/reorder_work_item.mutation.graphql';
 import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
-import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
-import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
+import workItemHierarchyUpdated from '../../graphql/work_item_hierarchy_updated.subscription.graphql';
+
 import WorkItemLinkChild from './work_item_link_child.vue';
 
 export default {
+  WORK_ITEMS_TREE_TEXT_MAP,
   components: {
+    GlLoadingIcon,
+    GlButton,
     WorkItemLinkChild,
   },
   inject: ['isGroup'],
@@ -41,8 +48,8 @@ export default {
       required: false,
       default: null,
     },
-    children: {
-      type: Array,
+    addFormShown: {
+      type: Boolean,
       required: true,
     },
     canUpdate: {
@@ -55,11 +62,58 @@ export default {
       required: false,
       default: true,
     },
+    emptyMessage: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   data() {
     return {
       prefetchedWorkItem: null,
+      fetchNextPageInProgress: false,
+      hierarchyWidget: {},
+      previousEndCursor: '',
     };
+  },
+  apollo: {
+    hierarchyWidget: {
+      query: workItemWidgetHierarchyItems,
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.workItemIid,
+          pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+          endCursor: '',
+        };
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      update({ workspace = {} }) {
+        const { hasChildren, children } =
+          workspace.workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY) || {};
+        return {
+          pageInfo: children.pageInfo,
+          count: children.count,
+          nodes: children.nodes,
+          hasChildren,
+        };
+      },
+      subscribeToMore: {
+        document: workItemHierarchyUpdated,
+        variables() {
+          return {
+            id: this.workItemId,
+            pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+            endCursor: this.previousEndCursor,
+          };
+        },
+        skip() {
+          return !this.workItemId;
+        },
+      },
+    },
   },
   computed: {
     canReorder() {
@@ -87,6 +141,21 @@ export default {
         .map((child) => findHierarchyWidgets(child.widgets) || {})
         .some((hierarchy) => hierarchy.hasChildren);
     },
+    widgetContentsLoading() {
+      return this.$apollo.queries.hierarchyWidget.loading;
+    },
+    children() {
+      return this.hierarchyWidget.nodes || [];
+    },
+    hasNextPage() {
+      return Boolean(this.hierarchyWidget.pageInfo?.hasNextPage);
+    },
+    endCursor() {
+      return this.hierarchyWidget.pageInfo?.endCursor || '';
+    },
+    showEmptyState() {
+      return !this.widgetContentsLoading && this.children.length === 0 && !this.addFormShown;
+    },
   },
   methods: {
     async removeChild(child) {
@@ -94,14 +163,29 @@ export default {
         const { data } = await this.$apollo.mutate({
           mutation: updateWorkItemMutation,
           variables: { input: { id: child.id, hierarchyWidget: { parentId: null } } },
-          update: (cache) =>
-            removeHierarchyChild({
-              cache,
-              fullPath: this.fullPath,
-              iid: this.workItemIid,
-              isGroup: this.isGroup,
-              workItem: child,
-            }),
+          update: (cache) => {
+            const queryArgs = {
+              query: workItemWidgetHierarchyItems,
+              variables: {
+                fullPath: this.fullPath,
+                iid: this.workItemIid,
+              },
+            };
+            const sourceData = cache.readQuery(queryArgs);
+
+            if (!sourceData) {
+              return;
+            }
+
+            cache.writeQuery({
+              ...queryArgs,
+              data: produce(sourceData, (draftState) => {
+                const children = findHierarchyWidgetChildren(draftState.workspace?.workItem);
+                const index = children.findIndex((c) => c.id === child.id);
+                if (index >= 0) children.splice(index, 1);
+              }),
+            });
+          },
         });
 
         if (data.workItemUpdate.errors.length) {
@@ -127,14 +211,29 @@ export default {
         const { data } = await this.$apollo.mutate({
           mutation: updateWorkItemMutation,
           variables: { input: { id: child.id, hierarchyWidget: { parentId: this.workItemId } } },
-          update: (cache) =>
-            addHierarchyChild({
-              cache,
-              fullPath: this.fullPath,
-              iid: this.workItemIid,
-              isGroup: this.isGroup,
-              workItem: child,
-            }),
+          update: (cache) => {
+            const queryArgs = {
+              query: workItemWidgetHierarchyItems,
+              variables: { fullPath: this.fullPath, iid: this.workItemIid },
+            };
+            const sourceData = cache.readQuery(queryArgs);
+
+            if (!sourceData) {
+              return;
+            }
+
+            cache.writeQuery({
+              ...queryArgs,
+              data: produce(sourceData, (draftState) => {
+                const existingChild = findHierarchyWidgetChildren(
+                  draftState.workspace?.workItem,
+                ).find((c) => c.id === child?.id);
+                if (!existingChild) {
+                  findHierarchyWidgetChildren(draftState.workspace?.workItem).push(child);
+                }
+              }),
+            });
+          },
         });
 
         if (data.workItemUpdate.errors.length) {
@@ -147,29 +246,19 @@ export default {
         Sentry.captureException(error);
       }
     },
-    addWorkItemQuery({ iid }) {
-      this.$apollo.addSmartQuery('prefetchedWorkItem', {
-        query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
-        variables: {
-          fullPath: this.fullPath,
-          iid,
-        },
-        update(data) {
-          return data.workspace.workItem;
-        },
-      });
-    },
-    prefetchWorkItem({ iid }) {
-      if (this.workItemType !== WORK_ITEM_TYPE_VALUE_OBJECTIVE) {
-        this.prefetch = setTimeout(
-          () => this.addWorkItemQuery({ iid }),
-          DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
-        );
-      }
-    },
-    clearPrefetching() {
-      if (this.prefetch) {
-        clearTimeout(this.prefetch);
+    async fetchNextPage() {
+      if (this.hasNextPage && !this.fetchNextPageInProgress) {
+        this.fetchNextPageInProgress = true;
+        try {
+          this.previousEndCursor = this.pageInfo?.endCursor;
+          await this.$apollo.queries.hierarchyWidget.fetchMore({
+            variables: {
+              endCursor: this.endCursor,
+            },
+          });
+        } finally {
+          this.fetchNextPageInProgress = false;
+        }
       }
     },
     getReorderParams({ oldIndex, newIndex }) {
@@ -228,8 +317,11 @@ export default {
           update: (store) => {
             store.updateQuery(
               {
-                query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
-                variables: { fullPath: this.fullPath, iid: this.workItemIid },
+                query: workItemWidgetHierarchyItems,
+                variables: {
+                  fullPath: this.fullPath,
+                  iid: this.workItemIid,
+                },
               },
               (sourceData) =>
                 produce(sourceData, (draftData) => {
@@ -281,15 +373,30 @@ export default {
       :issuable-gid="workItemId"
       :child-item="child"
       :confidential="child.confidential"
+      :work-item-iid="workItemIid"
       :work-item-type="workItemType"
       :has-indirect-children="hasIndirectChildren"
       :show-labels="showLabels"
       :work-item-full-path="fullPath"
       is-top-level
-      @mouseover="prefetchWorkItem(child)"
-      @mouseout="clearPrefetching"
       @removeChild="removeChild"
       @click="$emit('show-modal', { event: $event, child: $event.childItem || child })"
     />
+    <div v-if="showEmptyState" data-testid="tree-empty">
+      <p class="gl-new-card-empty">
+        {{ emptyMessage }}
+      </p>
+    </div>
+    <gl-loading-icon v-if="widgetContentsLoading && !fetchNextPageInProgress" size="md" />
+    <div v-if="hasNextPage" class="!gl-pt-0 !gl-pb-0 gl-flex gl-justify-center">
+      <gl-button
+        v-if="!fetchNextPageInProgress"
+        category="tertiary"
+        variant="confirm"
+        @click="fetchNextPage"
+        >{{ s__('WorkItem|Load more') }}</gl-button
+      >
+      <gl-loading-icon v-else size="md" />
+    </div>
   </component>
 </template>

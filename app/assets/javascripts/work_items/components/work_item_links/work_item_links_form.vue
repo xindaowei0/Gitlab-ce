@@ -1,12 +1,15 @@
 <script>
 import { GlFormGroup, GlForm, GlButton, GlFormInput, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
+import produce from 'immer';
 import { __, s__, sprintf } from '~/locale';
 import WorkItemTokenInput from '../shared/work_item_token_input.vue';
-import { addHierarchyChild } from '../../graphql/cache_utils';
+import { findHierarchyWidgetChildren } from '../../utils';
 import groupWorkItemTypesQuery from '../../graphql/group_work_item_types.query.graphql';
 import projectWorkItemTypesQuery from '../../graphql/project_work_item_types.query.graphql';
-import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
+import updateWorkItemHierarchyMutation from '../../graphql/update_work_item_hierarchy.mutation.graphql';
 import createWorkItemMutation from '../../graphql/create_work_item.mutation.graphql';
+import workItemWidgetHierarchyItems from '../../graphql/work_item_hierarchy.query.graphql';
+
 import {
   FORM_TYPES,
   WORK_ITEMS_TYPE_MAP,
@@ -253,7 +256,8 @@ export default {
       this.submitInProgress = true;
       this.$apollo
         .mutate({
-          mutation: updateWorkItemMutation,
+          mutation: updateWorkItemHierarchyMutation,
+          fetchPolicy: 'no-cache',
           variables: {
             input: {
               id: this.issuableGid,
@@ -261,6 +265,48 @@ export default {
                 childrenIds: this.workItemsToAdd.map((wi) => wi.id),
               },
             },
+          },
+          update: (
+            cache,
+            {
+              data: {
+                workItemUpdate: { workItem },
+              },
+            },
+          ) => {
+            const queryArgs = {
+              query: workItemWidgetHierarchyItems,
+              variables: {
+                fullPath: this.fullPath,
+                iid: this.workItemIid,
+              },
+            };
+            const sourceData = cache.readQuery(queryArgs);
+
+            if (!sourceData) {
+              return;
+            }
+
+            cache.writeQuery({
+              ...queryArgs,
+              data: produce(sourceData, (draftState) => {
+                const newChildren = findHierarchyWidgetChildren(workItem);
+
+                const existingChildren = findHierarchyWidgetChildren(
+                  draftState.workspace?.workItem,
+                );
+
+                const newChild = newChildren.filter((child) =>
+                  this.childrenIds.every((id) => id !== child.id),
+                );
+
+                for (const item of newChild) {
+                  if (item) {
+                    existingChildren.unshift(item);
+                  }
+                }
+              }),
+            });
           },
         })
         .then(({ data }) => {
@@ -290,14 +336,36 @@ export default {
           variables: {
             input: this.workItemInput,
           },
-          update: (cache, { data }) =>
-            addHierarchyChild({
-              cache,
-              fullPath: this.fullPath,
-              iid: this.workItemIid,
-              isGroup: this.isGroup,
-              workItem: data.workItemCreate.workItem,
-            }),
+          update: (
+            cache,
+            {
+              data: {
+                workItemCreate: { workItem },
+              },
+            },
+          ) => {
+            const queryArgs = {
+              query: workItemWidgetHierarchyItems,
+              variables: { fullPath: this.fullPath, iid: this.workItemIid },
+            };
+            const sourceData = cache.readQuery(queryArgs);
+
+            if (!sourceData) {
+              return;
+            }
+
+            cache.writeQuery({
+              ...queryArgs,
+              data: produce(sourceData, (draftState) => {
+                const existingChild = findHierarchyWidgetChildren(
+                  draftState.workspace?.workItem,
+                ).find((child) => child.id === workItem?.id);
+                if (!existingChild) {
+                  findHierarchyWidgetChildren(draftState.workspace?.workItem).unshift(workItem);
+                }
+              }),
+            });
+          },
         })
         .then(({ data }) => {
           if (data.workItemCreate?.errors?.length) {

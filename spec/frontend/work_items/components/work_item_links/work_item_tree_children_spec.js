@@ -11,6 +11,7 @@ describe('WorkItemTreeChildren', () => {
       propsData: {
         workItemType: 'Objective',
         workItemId: 'gid:://gitlab/WorkItem/1',
+        workItemIid: '1',
         children,
         canUpdate: true,
         showLabels: true,

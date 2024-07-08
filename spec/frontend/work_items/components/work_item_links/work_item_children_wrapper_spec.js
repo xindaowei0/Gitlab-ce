@@ -1,4 +1,4 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -7,15 +7,14 @@ import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemLinkChild from '~/work_items/components/work_item_links/work_item_link_child.vue';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
-import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-
-import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+import workItemWidgetHierarchyItems from '~/work_items/graphql/work_item_hierarchy.query.graphql';
 
 import {
   changeWorkItemParentMutationResponse,
   childrenWorkItems,
   updateWorkItemMutationErrorResponse,
   workItemByIidResponseFactory,
+  childrenData,
 } from '../../mock_data';
 
 describe('WorkItemChildrenWrapper', () => {
@@ -24,7 +23,9 @@ describe('WorkItemChildrenWrapper', () => {
   const $toast = {
     show: jest.fn(),
   };
-  const getWorkItemQueryHandler = jest.fn().mockResolvedValue(workItemByIidResponseFactory());
+  const getWorkItemQueryHandler = jest
+    .fn()
+    .mockResolvedValue(workItemByIidResponseFactory(childrenData));
   const updateWorkItemMutationHandler = jest
     .fn()
     .mockResolvedValue(changeWorkItemParentMutationResponse);
@@ -38,14 +39,15 @@ describe('WorkItemChildrenWrapper', () => {
     confidential = false,
     children = childrenWorkItems,
     mutationHandler = updateWorkItemMutationHandler,
+    addFormShown = false,
   } = {}) => {
     const mockApollo = createMockApollo([
-      [workItemByIidQuery, getWorkItemQueryHandler],
       [updateWorkItemMutation, mutationHandler],
+      [workItemWidgetHierarchyItems, getWorkItemQueryHandler],
     ]);
 
     mockApollo.clients.defaultClient.cache.writeQuery({
-      query: workItemByIidQuery,
+      query: workItemWidgetHierarchyItems,
       variables: { fullPath: 'test/project', iid: '1' },
       data: workItemByIidResponseFactory().data,
     });
@@ -62,6 +64,7 @@ describe('WorkItemChildrenWrapper', () => {
         workItemIid: '1',
         confidential,
         children,
+        addFormShown,
       },
       mocks: {
         $toast,
@@ -90,29 +93,6 @@ describe('WorkItemChildrenWrapper', () => {
 
     expect(wrapper.emitted('show-modal')).toEqual([[{ event, child: event.childItem }]]);
   });
-
-  it.each`
-    description            | workItemType   | prefetch
-    ${'prefetches'}        | ${'Issue'}     | ${true}
-    ${'does not prefetch'} | ${'Objective'} | ${false}
-  `(
-    '$description work-item-link-child on mouseover when workItemType is "$workItemType"',
-    async ({ workItemType, prefetch }) => {
-      createComponent({ workItemType });
-      const firstChild = findWorkItemLinkChildItems().at(0);
-      firstChild.vm.$emit('mouseover', childrenWorkItems[0]);
-      await nextTick();
-      await waitForPromises();
-
-      jest.advanceTimersByTime(DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
-
-      if (prefetch) {
-        expect(getWorkItemQueryHandler).toHaveBeenCalled();
-      } else {
-        expect(getWorkItemQueryHandler).not.toHaveBeenCalled();
-      }
-    },
-  );
 
   describe('when removing child work item', () => {
     const workItem = { id: 'gid://gitlab/WorkItem/2' };

@@ -1,6 +1,10 @@
 <script>
+import { GlButton, GlLoadingIcon } from '@gitlab/ui';
+
 export default {
   components: {
+    GlButton,
+    GlLoadingIcon,
     WorkItemLinkChild: () => import('./work_item_link_child.vue'),
   },
   props: {
@@ -9,6 +13,10 @@ export default {
       required: true,
     },
     workItemId: {
+      type: String,
+      required: true,
+    },
+    workItemIid: {
       type: String,
       required: true,
     },
@@ -26,6 +34,21 @@ export default {
       type: Boolean,
       required: false,
       default: true,
+    },
+    hasNextPage: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    fetchNextPageInProgress: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    workItemFullPath: {
+      type: String,
+      required: false,
+      default: '',
     },
   },
   methods: {
@@ -51,8 +74,20 @@ export default {
       :child-item="child"
       :work-item-type="workItemType"
       :show-labels="showLabels"
+      :work-item-iid="workItemIid"
+      :work-item-full-path="workItemFullPath"
       @removeChild="$emit('removeChild', $event)"
       @click="onClick($event, child)"
     />
+    <div v-if="hasNextPage" class="!gl-pt-0 !gl-pb-0 gl-flex gl-justify-center">
+      <gl-button
+        v-if="!fetchNextPageInProgress"
+        category="tertiary"
+        variant="confirm"
+        @click="$emit('fetchNextPage', workItemIid)"
+        >{{ s__('WorkItem|Load more') }}</gl-button
+      >
+      <gl-loading-icon v-else size="md" />
+    </div>
   </div>
 </template>

@@ -882,6 +882,44 @@ export const workItemDevelopmentFragmentResponse = (nodes = workItemDevelopmentN
   };
 };
 
+export const childrenData = {
+  pageInfo: {
+    hasNextPage: true,
+    hasPreviousPage: false,
+    startCursor: null,
+    endCursor:
+      'eyJjcmVhdGVkX2F0IjoiMjAyMi0xMS0xNCAwNDoxOTowMC4wOTkxMTcwMDAgKzAwMDAiLCJpZCI6IjQyNyIsIl9rZCI6Im4ifQ==',
+    __typename: 'PageInfo',
+  },
+  nodes: [
+    {
+      id: 'gid://gitlab/WorkItem/444',
+      iid: '5',
+      createdAt: '2022-08-03T12:41:54Z',
+      closedAt: null,
+      confidential: false,
+      title: '123',
+      state: 'OPEN',
+      webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
+      reference: 'test-project-path#5',
+      namespace: {
+        fullPath: 'test-project-path',
+      },
+      workItemType: {
+        id: '1',
+        name: 'Task',
+        iconName: 'issue-type-task',
+      },
+      widgets: [
+        {
+          type: 'HIERARCHY',
+          hasChildren: false,
+        },
+      ],
+    },
+  ],
+};
+
 export const workItemResponseFactory = ({
   iid = '1',
   canUpdate = false,
@@ -930,6 +968,7 @@ export const workItemResponseFactory = ({
   linkedItems = mockEmptyLinkedItems,
   developmentItems = workItemDevelopmentFragmentResponse(),
   color = '#1068bf',
+  children = {},
 } = {}) => ({
   data: {
     workItem: {
@@ -1144,36 +1183,8 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
               hasChildren: true,
-              children: {
-                nodes: [
-                  {
-                    id: 'gid://gitlab/WorkItem/444',
-                    iid: '5',
-                    createdAt: '2022-08-03T12:41:54Z',
-                    closedAt: null,
-                    confidential: false,
-                    title: '123',
-                    state: 'OPEN',
-                    webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
-                    reference: 'test-project-path#5',
-                    namespace: {
-                      fullPath: 'test-project-path',
-                    },
-                    workItemType: {
-                      id: '1',
-                      name: 'Task',
-                      iconName: 'issue-type-task',
-                    },
-                    widgets: [
-                      {
-                        type: 'HIERARCHY',
-                        hasChildren: false,
-                      },
-                    ],
-                  },
-                ],
-              },
               parent,
+              children,
             }
           : { type: 'MOCK TYPE' },
         notesWidgetPresent

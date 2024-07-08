@@ -1,0 +1,10 @@
+#import "./work_item_hierarchy.fragment.graphql"
+
+mutation workItemHierarchyUpdate($input: WorkItemUpdateInput!, $endCursor: String, $pageSize: Int) {
+  workItemUpdate(input: $input) {
+    workItem {
+      ...WorkItemHierarchy
+    }
+    errors
+  }
+}

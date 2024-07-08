@@ -1,0 +1,7 @@
+#import "./work_item_hierarchy.fragment.graphql"
+
+subscription workItemHierarchyUpdated($id: WorkItemID!, $endCursor: String, $pageSize: Int) {
+  workItemUpdated(workItemId: $id) {
+    ...WorkItemHierarchy
+  }
+}
