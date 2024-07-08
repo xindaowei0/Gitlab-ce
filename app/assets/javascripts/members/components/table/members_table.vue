@@ -79,11 +79,7 @@ export default {
   computed: {
     ...mapState({
       members(state) {
-        return state[this.namespace].members.map((member) => ({
-          ...member,
-          memberPath: state[this.namespace].memberPath.replace(':id', member.id),
-          namespace: this.namespace,
-        }));
+        return state[this.namespace].members;
       },
       tableFields(state) {
         return state[this.namespace].tableFields;
@@ -93,6 +89,9 @@ export default {
       },
       pagination(state) {
         return state[this.namespace].pagination;
+      },
+      memberPath(state) {
+        return state[this.namespace].memberPath;
       },
     }),
     filteredAndModifiedFields() {
@@ -341,6 +340,7 @@ export default {
     <role-details-drawer
       v-if="glFeatures.showRoleDetailsInDrawer"
       :member="selectedMember"
+      :member-path="memberPath"
       @busy="isRoleDrawerBusy = $event"
       @close="selectedMember = null"
     />
