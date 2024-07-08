@@ -217,7 +217,11 @@ RSpec.describe Packages::PackageFile, type: :model, feature_category: :package_r
   end
 
   describe '.most_recent!' do
-    it { expect(described_class.most_recent!).to eq(debian_package.package_files.last) }
+    it 'returns the most recent package file by id' do
+      package_file = create(:package_file)
+
+      expect(described_class.most_recent!).to eq(package_file)
+    end
   end
 
   describe '.most_recent_for' do
