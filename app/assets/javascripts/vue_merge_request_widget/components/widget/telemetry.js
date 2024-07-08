@@ -4,7 +4,7 @@ import { InternalEvents } from '~/tracking';
 
 import {
   VIEW_MERGE_REQUEST_WIDGET,
-  TELEMETRY_WIDGET_EXPANDED,
+  EXPAND_MERGE_REQUEST_WIDGET,
   TELEMETRY_WIDGET_FULL_REPORT_CLICKED,
 } from '../../constants';
 
@@ -42,39 +42,11 @@ function whenable(bus) {
 
 function defaultBehaviorEvents({ bus, config }) {
   const when = whenable(bus);
-  const isExpanded = when(TELEMETRY_WIDGET_EXPANDED);
   const fullReportIsClicked = when(TELEMETRY_WIDGET_FULL_REPORT_CLICKED);
   const toHll = config?.uniqueUser || {};
   const toCounts = config?.counter || {};
   const user = api.trackRedisHllUserEvent.bind(api);
   const count = api.trackRedisCounterEvent.bind(api);
-
-  if (toHll.expand) {
-    isExpanded({
-      execute: user,
-      track: toHll.expand,
-      special: ({ execute, track, busEvent }) => {
-        if (busEvent.type) {
-          track.forEach((event) => {
-            execute(`${event}_${busEvent.type}`);
-          });
-        }
-      },
-    });
-  }
-  if (toCounts.expand) {
-    isExpanded({
-      execute: count,
-      track: toCounts.expand,
-      special: ({ execute, track, busEvent }) => {
-        if (busEvent.type) {
-          track.forEach((event) => {
-            execute(`${event}_${busEvent.type}`);
-          });
-        }
-      },
-    });
-  }
 
   if (toHll.clickFullReport) {
     fullReportIsClicked({ execute: user, track: toHll.clickFullReport });
@@ -100,11 +72,9 @@ function baseTelemetry(componentName) {
    */
   return {
     uniqueUser: {
-      expand: [`${baseRedisEventName(simpleExtensionName)}_expand`],
       clickFullReport: [`${baseRedisEventName(simpleExtensionName)}_click_full_report`],
     },
     counter: {
-      expand: [`${baseRedisEventName(simpleExtensionName)}_count_expand`],
       clickFullReport: [`${baseRedisEventName(simpleExtensionName)}_count_click_full_report`],
     },
   };
@@ -123,7 +93,14 @@ export function createTelemetryHub(componentName) {
       });
     },
     expanded({ type }) {
-      bus.$emit(TELEMETRY_WIDGET_EXPANDED, { type });
+      InternalEvents.trackEvent(EXPAND_MERGE_REQUEST_WIDGET, {
+        label: baseWidgetName(simplifyWidgetName(componentName)),
+      });
+
+      InternalEvents.trackEvent(EXPAND_MERGE_REQUEST_WIDGET, {
+        label: baseWidgetName(simplifyWidgetName(componentName)),
+        property: type,
+      });
     },
     fullReportClicked() {
       bus.$emit(TELEMETRY_WIDGET_FULL_REPORT_CLICKED);
