@@ -5,7 +5,7 @@ module Deployments
   class CreateForJobService
     DeploymentCreationError = Class.new(StandardError)
 
-    def execute(job)
+    def execute(job, save: true)
       return unless job.is_a?(::Ci::Processable) && job.persisted_environment.present?
 
       environment = job.actual_persisted_environment
@@ -14,7 +14,7 @@ module Deployments
 
       return unless deployment
 
-      deployment.save!
+      deployment.save! if save
       job.association(:deployment).target = deployment
       job.association(:deployment).loaded!
 

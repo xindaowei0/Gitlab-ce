@@ -114,7 +114,7 @@ module Ci
         # We do not continue to process the job if the previous status is not completed
         return unless Ci::HasStatus::COMPLETED_STATUSES.include?(previous_status)
 
-        ::Deployments::CreateForJobService.new.execute(job)
+        deployment = ::Deployments::CreateForJobService.new.execute(job, save: false)
 
         Gitlab::OptimisticLocking.retry_lock(job, name: 'atomic_processing_update_job') do |subject|
           Ci::ProcessBuildService.new(project, subject.user)
@@ -124,6 +124,8 @@ module Ci
           # to make the status change of job to be taken into account during further processing
           @collection.set_job_status(job.id, job.status, job.lock_version)
         end
+
+        deployment&.sync_status_with(job)
       end
 
       def status_of_previous_jobs(job)

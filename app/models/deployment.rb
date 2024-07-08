@@ -402,6 +402,7 @@ class Deployment < ApplicationRecord
   def sync_status_with(job)
     job_status = job.status
     job_status = 'blocked' if job_status == 'manual'
+    job_status = 'running' if job_status == 'pending'
 
     return false unless ::Deployment.statuses.include?(job_status)
     return false if job_status == status
