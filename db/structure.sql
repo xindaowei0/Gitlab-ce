@@ -27382,11 +27382,17 @@ CREATE INDEX index_import_source_user_placeholder_references_on_source_user_ ON 
 
 CREATE INDEX index_import_source_users_on_namespace_id ON import_source_users USING btree (namespace_id);
 
+CREATE INDEX index_import_source_users_on_namespace_id_and_status ON import_source_users USING btree (namespace_id, status, id);
+
 CREATE INDEX index_import_source_users_on_placeholder_user_id ON import_source_users USING btree (placeholder_user_id);
 
 CREATE INDEX index_import_source_users_on_reassign_to_user_id ON import_source_users USING btree (reassign_to_user_id);
 
 CREATE INDEX index_import_source_users_on_reassigned_by_user_id ON import_source_users USING btree (reassigned_by_user_id);
+
+CREATE INDEX index_import_source_users_source_name_trgm ON import_source_users USING gin (source_name gin_trgm_ops);
+
+CREATE INDEX index_import_source_users_source_username_trgm ON import_source_users USING gin (source_username gin_trgm_ops);
 
 CREATE INDEX index_imported_projects_on_import_type_creator_id_created_at ON projects USING btree (import_type, creator_id, created_at) WHERE (import_type IS NOT NULL);
 

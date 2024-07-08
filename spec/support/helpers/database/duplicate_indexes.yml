@@ -20,6 +20,9 @@ error_tracking_errors:
 geo_node_namespace_links:
   index_geo_node_namespace_links_on_geo_node_id_and_namespace_id:
   - index_geo_node_namespace_links_on_geo_node_id
+import_source_users:
+  index_import_source_users_on_namespace_id_and_status:
+    - index_import_source_users_on_namespace_id
 incident_management_oncall_participants:
   index_inc_mgmnt_oncall_participants_on_user_id_and_rotation_id:
   - index_inc_mgmnt_oncall_participants_on_oncall_user_id
