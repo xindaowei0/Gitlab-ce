@@ -2168,6 +2168,9 @@ msgstr ""
 msgid "AI|An error occurred while explaining the code."
 msgstr ""
 
+msgid "AI|An error occurred while troubleshooting the failed job."
+msgstr ""
+
 msgid "AI|Apply AI-generated description"
 msgstr ""
 
@@ -13410,6 +13413,9 @@ msgid "ComplianceFrameworks| Frameworks export"
 msgstr ""
 
 msgid "ComplianceFrameworks| Project frameworks export"
+msgstr ""
+
+msgid "ComplianceFrameworks|\"%{name}\" is a reserved word and cannot be used as a compliance framework name."
 msgstr ""
 
 msgid "ComplianceFrameworks|%{count} linked policy."
@@ -55531,9 +55537,6 @@ msgstr ""
 msgid "Total memory (GB)"
 msgstr ""
 
-msgid "Total spans"
-msgstr ""
-
 msgid "Total test time for all commits/merges"
 msgstr ""
 
@@ -55559,9 +55562,6 @@ msgid "TotalRefCountIndicator|1000+"
 msgstr ""
 
 msgid "Trace Details"
-msgstr ""
-
-msgid "Trace start"
 msgstr ""
 
 msgid "Tracing"
@@ -55675,6 +55675,9 @@ msgstr ""
 msgid "Tracing|Status"
 msgstr ""
 
+msgid "Tracing|This trace has more than %{spansNumber} spans. For performance reasons, we only show the first %{spansLimit} spans."
+msgstr ""
+
 msgid "Tracing|Time range"
 msgstr ""
 
@@ -55690,7 +55693,13 @@ msgstr ""
 msgid "Tracing|Toggle child spans"
 msgstr ""
 
+msgid "Tracing|Total spans"
+msgstr ""
+
 msgid "Tracing|Trace ID"
+msgstr ""
+
+msgid "Tracing|Trace start"
 msgstr ""
 
 msgid "Tracing|Traces"
