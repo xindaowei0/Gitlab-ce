@@ -23537,7 +23537,8 @@ IDE settings and feature flags.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="idecodesuggestionsenabled"></a>`codeSuggestionsEnabled` | [`Boolean!`](#boolean) | Indicates whether AI assisted code suggestions are enabled. |
+| <a id="idecodesuggestionsenabled"></a>`codeSuggestionsEnabled` | [`Boolean!`](#boolean) | Indicates whether AI assisted Duo Pro is enabled. |
+| <a id="ideduoenterpriseenabled"></a>`duoEnterpriseEnabled` | [`Boolean!`](#boolean) | Indicates whether AI assisted Duo Enterprise is enabled. |
 
 ### `ImportSourceUser`
 

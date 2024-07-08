@@ -383,5 +383,33 @@ RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
         expect(code_suggestions_enabled).to be true
       end
     end
+
+    context 'duo enterprise enabled' do
+      let(:current_user) { create(:user) }
+      let(:query) do
+        <<~GQL
+        query {
+          currentUser {
+            ide {
+              duoEnterpriseEnabled
+            }
+          }
+        }
+        GQL
+      end
+
+      subject(:duo_enterprise_enabled) do
+        GitlabSchema.execute(query, context: { current_user: current_user })
+          .as_json
+          .dig('data', 'currentUser', 'ide', 'duoEnterpriseEnabled')
+      end
+
+      it 'returns code suggestions enabled' do
+        allow(current_user).to receive(:can?).with(:access_duo_enterprise).and_return(true)
+
+        expect(current_user).to receive(:can?).with(:access_duo_enterprise).and_return(true)
+        expect(duo_enterprise_enabled).to be true
+      end
+    end
   end
 end

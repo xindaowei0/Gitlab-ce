@@ -8,6 +8,7 @@ RSpec.describe GitlabSchema.types['Ide'], feature_category: :web_ide do
   it 'has the expected fields' do
     expected_fields = %w[
       codeSuggestionsEnabled
+      duoEnterpriseEnabled
     ]
 
     expect(described_class).to have_graphql_fields(*expected_fields)
