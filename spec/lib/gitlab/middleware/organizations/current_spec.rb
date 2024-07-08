@@ -4,10 +4,10 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::Middleware::Organizations::Current, feature_category: :cell do
   let(:headers) { {} }
+  let(:path) { '/' }
   let_it_be(:organization) { create(:organization) }
 
   subject(:perform_request) do
-    path = '/'
     app = ->(env) { [200, env, 'app'] }
     middleware = described_class.new(app)
     Rack::MockRequest.new(middleware).get(path, headers)
@@ -27,33 +27,19 @@ RSpec.describe Gitlab::Middleware::Organizations::Current, feature_category: :ce
     expect(Current.organization).to be_nil
   end
 
-  context 'when the organization header is set' do
-    let(:headers) { { ::Organizations::ORGANIZATION_HTTP_HEADER => organization.id } }
+  context 'when a path is routable' do
+    let_it_be(:group) { create(:group, organization: create(:organization)) }
+    let_it_be(:sub_group) { create(:group, parent: group, organization: create(:organization)) }
+    let_it_be(:sub_sub_group) { create(:group, parent: sub_group, organization: create(:organization)) }
+    let(:path) { "/#{sub_group.full_path}/some/more/specific/url" }
 
     it 'sets the organization' do
       perform_request
 
-      expect(Current.organization).to eq(organization)
-    end
+      expect(Current.organization).not_to eq(group.organization)
+      expect(Current.organization).not_to eq(sub_sub_group.organization)
 
-    context 'when organization does not exist' do
-      let(:headers) { { ::Organizations::ORGANIZATION_HTTP_HEADER => non_existing_record_id } }
-
-      it 'does not set the organization' do
-        perform_request
-
-        expect(Current.organization).to be_nil
-      end
-    end
-
-    context 'when organization has non-integer value' do
-      let(:headers) { { ::Organizations::ORGANIZATION_HTTP_HEADER => "#{organization.id}_some_words" } }
-
-      it 'does not set the organization' do
-        perform_request
-
-        expect(Current.organization).to be_nil
-      end
+      expect(Current.organization).to eq(sub_group.organization)
     end
   end
 end

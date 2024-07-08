@@ -25,15 +25,17 @@ module Gitlab
         POSITIVE_INTEGER_REGEX = %r{\A[1-9]\d*\z}
 
         def calculated_organization
-          find_from_header
+          find_from_path
         end
 
-        def find_from_header
-          header_organization_id = @request.get_header(::Organizations::ORGANIZATION_HTTP_HEADER)
+        def find_from_path(path = nil)
+          path ||= @request.path.split('/').compact_blank
+          return if path.empty?
 
-          return unless header_organization_id.to_s.match?(POSITIVE_INTEGER_REGEX) # don't do unnecessary query
+          routable = Routable.find_by_full_path(path.join('/'))
+          return routable.organization if routable
 
-          ::Organizations::Organization.find_by_id(header_organization_id)
+          find_from_path(path[0...-1])
         end
       end
     end
