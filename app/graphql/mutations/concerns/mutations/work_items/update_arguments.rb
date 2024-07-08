@@ -56,6 +56,10 @@ module Mutations
           ::Types::WorkItems::Widgets::TimeTracking::TimeTrackingInputType,
           required: false,
           description: 'Input for time tracking widget.'
+        argument :crm_contacts_widget,
+          ::Types::WorkItems::Widgets::CrmContactsInputType,
+          required: false,
+          description: 'Input for CRM contacts widget.'
       end
     end
   end
