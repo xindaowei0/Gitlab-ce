@@ -17,8 +17,8 @@ import {
   getMemberRole,
 } from 'ee_else_ce/members/components/table/drawer/utils';
 import * as Sentry from '~/ci/runner/sentry_utils';
+import RoleSelector from '~/members/components/role_selector.vue';
 import MemberAvatar from '../member_avatar.vue';
-import RoleSelector from './role_selector.vue';
 
 // The API to update members uses different property names for the access level, depending on if it's a user or a group.
 // Users use 'access_level', groups use 'group_access'.
@@ -87,20 +87,19 @@ export default {
         this.$emit('close');
       }
     },
-    checkGuestOverage() {
-      this.saveError = null;
-      this.isSavingRole = true;
-      const checkOverageFn = this.$refs.guestOverageConfirmation?.checkOverage;
-      // If guestOverageConfirmation is real instead of the CE dummy, check the guest overage. Otherwise, just update
-      // the role.
-      if (checkOverageFn) {
-        checkOverageFn();
-      } else {
-        this.updateRole();
-      }
-    },
     async updateRole() {
       try {
+        this.saveError = null;
+        this.isSavingRole = true;
+
+        const isOverageConfirmed = await this.$refs.guestOverageConfirmation?.checkOverage();
+        // If the guest overage component doesn't exist, the value will be undefined. We treat this as confirmed because
+        // it doesn't stop the role from getting updated.
+        if (isOverageConfirmed === false) {
+          this.resetRole();
+          return;
+        }
+
         const accessLevelProp = ACCESS_LEVEL_PROPERTY_NAME[this.member.namespace];
 
         const { data } = await axios.put(this.member.memberPath, {
@@ -195,14 +194,13 @@ export default {
             <role-badges :member="member" :role="selectedRole" />
           </dd>
 
-          <template v-if="selectedRole.description">
-            <dt class="gl-mt-6 gl-mb-3" data-testid="description-header">
-              {{ s__('MemberRole|Description') }}
-            </dt>
-            <dd data-testid="description-value">
-              {{ selectedRole.description }}
-            </dd>
-          </template>
+          <dt class="gl-mt-6 gl-mb-3" data-testid="description-header">
+            {{ s__('MemberRole|Description') }}
+          </dt>
+          <dd data-testid="description-value">
+            <template v-if="selectedRole.description">{{ selectedRole.description }}</template>
+            <span v-else class="gl-text-gray-400">{{ s__('MemberRole|No description') }}</span>
+          </dd>
 
           <dt class="gl-mt-6 gl-mb-3" data-testid="permissions-header">
             {{ s__('MemberRole|Permissions') }}
@@ -254,7 +252,7 @@ export default {
             variant="confirm"
             :loading="isSavingRole"
             data-testid="save-button"
-            @click="checkGuestOverage"
+            @click="updateRole"
           >
             {{ s__('MemberRole|Update role') }}
           </gl-button>
@@ -271,9 +269,6 @@ export default {
             :group-path="group.path"
             :member="member"
             :role="selectedRole"
-            @confirm="updateRole"
-            @cancel="resetRole"
-            @error="showCheckOverageError"
           />
         </div>
       </template>
