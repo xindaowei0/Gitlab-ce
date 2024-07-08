@@ -10432,6 +10432,29 @@ The edge type for [`AddOnUser`](#addonuser).
 | <a id="addonuseredgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="addonuseredgenode"></a>`node` | [`AddOnUser`](#addonuser) | The item at the end of the edge. |
 
+#### `AgentConfigConnection`
+
+The connection type for [`AgentConfig`](#agentconfig).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="agentconfigconnectionedges"></a>`edges` | [`[AgentConfigEdge]`](#agentconfigedge) | A list of edges. |
+| <a id="agentconfigconnectionnodes"></a>`nodes` | [`[AgentConfig]`](#agentconfig) | A list of nodes. |
+| <a id="agentconfigconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `AgentConfigEdge`
+
+The edge type for [`AgentConfig`](#agentconfig).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="agentconfigedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="agentconfigedgenode"></a>`node` | [`AgentConfig`](#agentconfig) | The item at the end of the edge. |
+
 #### `AgentConfigurationConnection`
 
 The connection type for [`AgentConfiguration`](#agentconfiguration).
@@ -16506,6 +16529,28 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="addonuserworkspacesincludeactualstates"></a>`includeActualStates` **{warning-solid}** | [`[String!]`](#string) | **Deprecated** in GitLab 16.7. Use actual_states instead. |
 | <a id="addonuserworkspacesprojectids"></a>`projectIds` | [`[ProjectID!]`](#projectid) | Filter workspaces by project GlobalIDs. |
 
+### `AgentConfig`
+
+Represents a remote development agent configuration.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="agentconfigclusteragent"></a>`clusterAgent` | [`ClusterAgent!`](#clusteragent) | Cluster agent that the agent config belongs to. |
+| <a id="agentconfigcreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the agent config was created. |
+| <a id="agentconfigdefaultmaxhoursbeforetermination"></a>`defaultMaxHoursBeforeTermination` | [`Int!`](#int) | Default max hours before termination of the agent config. |
+| <a id="agentconfigdnszone"></a>`dnsZone` | [`String!`](#string) | DNS zone of the agent config. |
+| <a id="agentconfigenabled"></a>`enabled` | [`Boolean!`](#boolean) | Whether the agent config is enabled. |
+| <a id="agentconfiggitlabworkspacesproxynamespace"></a>`gitlabWorkspacesProxyNamespace` | [`String!`](#string) | Namespace of the GitLab Workspaces proxy. |
+| <a id="agentconfigid"></a>`id` | [`RemoteDevelopmentRemoteDevelopmentAgentConfigID!`](#remotedevelopmentremotedevelopmentagentconfigid) | Global ID of the agent config. |
+| <a id="agentconfigmaxhoursbeforeterminationlimit"></a>`maxHoursBeforeTerminationLimit` | [`Int!`](#int) | Max hours before termination limit of the agent config. |
+| <a id="agentconfignetworkpolicyenabled"></a>`networkPolicyEnabled` | [`Boolean!`](#boolean) | Whether the network policy of the agent config is enabled. |
+| <a id="agentconfigprojectid"></a>`projectId` | [`ID`](#id) | ID of the project that the agent config belongs to. |
+| <a id="agentconfigupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of the last update to any mutable agent config property. |
+| <a id="agentconfigworkspacesperuserquota"></a>`workspacesPerUserQuota` | [`Int!`](#int) | Workspaces per user quota of the agent config. |
+| <a id="agentconfigworkspacesquota"></a>`workspacesQuota` | [`Int!`](#int) | Workspaces quota of the agent config. |
+
 ### `AgentConfiguration`
 
 Configuration details for an Agent.
@@ -18467,6 +18512,7 @@ GitLab CI/CD configuration template.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="clusteragentactivityevents"></a>`activityEvents` | [`ClusterAgentActivityEventConnection`](#clusteragentactivityeventconnection) | Recent activity for the cluster agent. (see [Connections](#connections)) |
+| <a id="clusteragentagentconfig"></a>`agentConfig` | [`AgentConfigConnection`](#agentconfigconnection) | Agent config for the cluster agent. (see [Connections](#connections)) |
 | <a id="clusteragentconnections"></a>`connections` | [`ConnectedAgentConnection`](#connectedagentconnection) | Active connections for the cluster agent. (see [Connections](#connections)) |
 | <a id="clusteragentcreatedat"></a>`createdAt` | [`Time`](#time) | Timestamp the cluster agent was created. |
 | <a id="clusteragentcreatedbyuser"></a>`createdByUser` | [`UserCore`](#usercore) | User object, containing information about the person who created the agent. |
@@ -37369,6 +37415,12 @@ An example `ReleaseID` is: `"gid://gitlab/Release/1"`.
 A `ReleasesLinkID` is a global ID. It is encoded as a string.
 
 An example `ReleasesLinkID` is: `"gid://gitlab/Releases::Link/1"`.
+
+### `RemoteDevelopmentRemoteDevelopmentAgentConfigID`
+
+A `RemoteDevelopmentRemoteDevelopmentAgentConfigID` is a global ID. It is encoded as a string.
+
+An example `RemoteDevelopmentRemoteDevelopmentAgentConfigID` is: `"gid://gitlab/RemoteDevelopment::RemoteDevelopmentAgentConfig/1"`.
 
 ### `RemoteDevelopmentWorkspaceID`
 

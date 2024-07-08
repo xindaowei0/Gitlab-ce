@@ -61,6 +61,12 @@ module Types
         description: 'Recent activity for the cluster agent.',
         resolver: Resolvers::Clusters::AgentActivityEventsResolver
 
+      field :agent_config,
+        Types::RemoteDevelopment::AgentConfigType.connection_type,
+        null: true,
+        description: 'Agent config for the cluster agent.',
+        resolver: Resolvers::RemoteDevelopment::AgentConfigForClusterAgentResolver
+
       def project
         Gitlab::Graphql::Loaders::BatchModelLoader.new(Project, object.project_id).find
       end
