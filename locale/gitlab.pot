@@ -36035,7 +36035,13 @@ msgstr ""
 msgid "Observability|Error: Failed to load page. Try reloading the page."
 msgstr ""
 
+msgid "Observability|Events"
+msgstr ""
+
 msgid "Observability|Failed to load observability usage data."
+msgstr ""
+
+msgid "Observability|Filter data by month:"
 msgstr ""
 
 msgid "Observability|Get started with GitLab Observability"
@@ -36077,7 +36083,13 @@ msgstr ""
 msgid "Observability|Monitor your applications with GitLab Observability."
 msgstr ""
 
+msgid "Observability|Sorry, there is no usage data for the selected period"
+msgstr ""
+
 msgid "Observability|Sorry, your filter produced no results"
+msgstr ""
+
+msgid "Observability|Storage"
 msgstr ""
 
 msgid "Observability|To widen your search, change or remove filters above"
@@ -36086,7 +36098,10 @@ msgstr ""
 msgid "Observability|Tracing, Metrics & Logs"
 msgstr ""
 
-msgid "Observability|Usage breakdown"
+msgid "Observability|Try selecting a different period."
+msgstr ""
+
+msgid "Observability|Usage by day"
 msgstr ""
 
 msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
@@ -56565,9 +56580,6 @@ msgstr ""
 msgid "Unsupported forecast type."
 msgstr ""
 
-msgid "Unsupported signature"
-msgstr ""
-
 msgid "Unsupported sort value."
 msgstr ""
 
@@ -56794,6 +56806,9 @@ msgid "Usage"
 msgstr ""
 
 msgid "Usage Trends"
+msgstr ""
+
+msgid "Usage breakdown"
 msgstr ""
 
 msgid "Usage statistics"
@@ -58791,9 +58806,6 @@ msgstr ""
 msgid "Vulnerability|Code Review"
 msgstr ""
 
-msgid "Vulnerability|Code flow"
-msgstr ""
-
 msgid "Vulnerability|Comments"
 msgstr ""
 
@@ -58971,9 +58983,6 @@ msgstr ""
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
-msgid "Vulnerability|View code flow"
-msgstr ""
-
 msgid "Vulnerability|View training"
 msgstr ""
 
@@ -58987,9 +58996,6 @@ msgid "Vulnerability|Warning: possible secrets detected"
 msgstr ""
 
 msgid "Vulnerability|You can also %{message}."
-msgstr ""
-
-msgid "Vulnerability|code_flow"
 msgstr ""
 
 msgid "Vulnerability|use AI by asking GitLab Duo Chat to explain this vulnerability and suggest a solution"

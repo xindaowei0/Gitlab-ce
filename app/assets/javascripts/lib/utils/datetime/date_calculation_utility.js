@@ -782,3 +782,48 @@ export const getCurrentUtcDate = () => {
 
   return new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 };
+
+/**
+ * Returns an array of months between startDate and endDate.
+ *
+ * @returns {Array<Object>} An array of objects representing months, each containing:
+ *   - month {number} - The month number (1-12)
+ *   - year {number} - The year
+ *   - value {string} - A formatted string representation of the month and year (e.g., "January 2024")
+ *
+ * @example
+ * getMonthsBetweenDates('2024-01-01', '2024-03-05')
+ *    returns [
+      {
+          "month": 1,
+          "year": 2024,
+          "value": "January 2024"
+      },
+      {
+          "month": 2,
+          "year": 2024,
+          "value": "February 2024"
+      },
+      {
+          "month": 3,
+          "year": 2024,
+          "value": "March 2024"
+      }
+  ]
+ */
+
+export function getMonthsBetweenDates(startDate, endDate) {
+  const months = [];
+  const currentDate = new Date(startDate);
+  const targetDate = new Date(endDate);
+
+  while (currentDate <= targetDate) {
+    const monthName = currentDate.toLocaleString('default', { month: 'long' });
+    const month = currentDate.getMonth() + 1;
+    const year = currentDate.getFullYear();
+    months.push({ month, year, value: `${monthName} ${year}` });
+    currentDate.setMonth(currentDate.getMonth() + 1);
+  }
+
+  return months;
+}
