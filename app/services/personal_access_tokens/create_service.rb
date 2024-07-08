@@ -41,7 +41,13 @@ module PersonalAccessTokens
     end
 
     def pat_expiration
-      params[:expires_at].presence || max_expiry_date
+      return params[:expires_at] if params[:expires_at].present?
+
+      if Gitlab::CurrentSettings.current_application_settings.require_personal_access_token_expiry?
+        return max_expiry_date
+      end
+
+      nil
     end
 
     def max_expiry_date
