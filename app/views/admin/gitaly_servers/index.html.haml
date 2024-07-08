@@ -34,6 +34,5 @@
               %td{ data: { label: _('Up to date') } }
                 = boolean_to_icon(server.up_to_date?)
     - else
-      .empty-state
-        .text-center
-          %h4= _("No connection could be made to a Gitaly Server, please check your logs!")
+      %p.gl-new-card-empty.gl-text-center
+        = _("No connection could be made to a Gitaly Server, please check your logs!")
