@@ -43,6 +43,10 @@ RSpec.describe ReleaseEnvironmentsModel, feature_category: :delivery do
 
   describe '#environment' do
     context 'when CI_PROJECT_PATH is not gitlab-org/security/gitlab' do
+      before do
+        stub_env('CI_PROJECT_PATH', 'gitlab-org/gitlab')
+      end
+
       context 'for stable branch' do
         it 'returns the correct environment' do
           stub_env('CI_COMMIT_REF_SLUG', '15-10-stable-ee')
