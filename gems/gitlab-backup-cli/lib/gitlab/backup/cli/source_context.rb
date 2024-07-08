@@ -9,8 +9,7 @@ module Gitlab
       # automatically discovered from the current machine
       class SourceContext
         def gitlab_version
-          # TODO: decouple from Rails codebase
-          Gitlab::VERSION
+          File.read(gitlab_basepath.join("VERSION")).strip.freeze
         end
 
         def backup_basedir
@@ -75,6 +74,14 @@ module Gitlab
         def env
           @env ||= ActiveSupport::EnvironmentInquirer.new(
             ENV["RAILS_ENV"].presence || ENV["RACK_ENV"].presence || "development")
+        end
+
+        private
+
+        def gitlab_basepath
+          return GITLAB_PATH if GITLAB_PATH
+
+          raise ::Gitlab::Backup::Cli::Error, 'GITLAB_PATH is missing'
         end
       end
     end
