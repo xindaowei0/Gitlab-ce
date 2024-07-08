@@ -85,6 +85,10 @@ module Types
       description: 'Find a work item by IID directly associated with the namespace(project or group).  Returns ' \
                    '`null` for group level work items if the `namespace_level_work_items` feature flag is disabled.'
 
+    field :work_item_types, Types::WorkItems::TypeType.connection_type,
+      resolver: Resolvers::WorkItems::TypesResolver,
+      description: 'Work item types available to the namespace.'
+
     field :pages_deployments, Types::PagesDeploymentType.connection_type, null: true,
       resolver: Resolvers::PagesDeploymentsResolver,
       connection: true,

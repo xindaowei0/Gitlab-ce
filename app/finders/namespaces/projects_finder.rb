@@ -27,10 +27,12 @@ module Namespaces
     def execute
       return Project.none if namespace.nil?
 
+      context = namespace.is_a?(ProjectNamespace) ? namespace.group : namespace
+
       collection = if params[:include_subgroups].present?
-                     namespace.all_projects.with_route
+                     context.all_projects.with_route
                    else
-                     namespace.projects.with_route
+                     context.projects.with_route
                    end
 
       collection = collection.not_aimed_for_deletion if params[:not_aimed_for_deletion].present?

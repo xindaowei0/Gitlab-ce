@@ -30,8 +30,18 @@ RSpec.describe Namespaces::ProjectsFinder, feature_category: :groups_and_project
     end
 
     context 'with a namespace' do
-      it 'returns the project for the namespace' do
-        expect(projects).to contain_exactly(project_1, project_2, project_4, project_6, project_7)
+      context 'when namespace is group' do
+        it 'returns the project for the namespace' do
+          expect(projects).to contain_exactly(project_1, project_2, project_4, project_6, project_7)
+        end
+      end
+
+      context 'when namespace is project' do
+        let(:namesapce) { project_1 }
+
+        it 'returns the project for the parent group namespace' do
+          expect(projects).to contain_exactly(project_1, project_2, project_4, project_6, project_7)
+        end
       end
 
       context 'when not_aimed_for_deletion is provided' do
