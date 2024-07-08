@@ -1,15 +1,16 @@
 id: gitlab/pages
 title: Get started with GitLab Pages
-description: "Use GitLab Pages to deploy your static website. Follow these steps to create the configuration file, .gitlab-ci.yml, and start a pipeline to deploy the site."
+description: 'Use GitLab Pages to deploy your static website. Follow these steps to create the configuration file, .gitlab-ci.yml, and start a pipeline to deploy the site.'
 steps:
   - inputs:
       - label: Select your build image
+        monospace: true
         description: A Docker image, used to create an instance where your job runs.
         placeholder: node:lts
         widget: text
         target: $BUILD_IMAGE
         required: true
-        pattern: "(?:[a-z]+/)?([a-z]+)(?::[0-9]+)?"
+        pattern: '(?:[a-z]+/)?([a-z]+)(?::[0-9]+)?'
         invalid-feedback: Please enter a valid docker image
       - widget: checklist
         items:
@@ -20,7 +21,8 @@ steps:
       image: $BUILD_IMAGE
   - inputs:
       - label: Installation Steps
-        description: "Enter steps to set up a local build environment, like installing dependencies."
+        monospace: true
+        description: 'Enter steps to set up a local build environment, like installing dependencies.'
         placeholder: npm ci
         widget: list
         target: $INSTALLATION_STEPS
@@ -29,11 +31,11 @@ steps:
       before_script: $INSTALLATION_STEPS
   - inputs:
       - label: Build Steps
-        description: "Enter steps to build a production version of your application."
+        monospace: true
+        description: 'Enter steps to build a production version of your application.'
         widget: list
         target: $BUILD_STEPS
     template:
-
       pages:
         script: $BUILD_STEPS
 
