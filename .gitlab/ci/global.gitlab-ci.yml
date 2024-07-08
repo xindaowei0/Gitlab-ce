@@ -364,7 +364,7 @@
 .es7-services:
   services:
     - !reference [.zoekt-services, services]
-    - name: elasticsearch:7.17.6
+    - name: elasticsearch:7.7.0
       command: ["elasticsearch", "-E", "discovery.type=single-node", "-E", "xpack.security.enabled=false", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
 
 .use-pg13-es7-ee:
