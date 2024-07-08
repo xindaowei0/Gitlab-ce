@@ -55,6 +55,7 @@ export const initGitlabWebIDE = async (el) => {
     forkInfo: forkInfoJSON,
     editorFont: editorFontJSON,
     codeSuggestionsEnabled,
+    duoEnterpriseEnabled,
     extensionsGallerySettings: extensionsGallerySettingsJSON,
     signOutPath,
   } = el.dataset;
@@ -103,6 +104,7 @@ export const initGitlabWebIDE = async (el) => {
       editorFont,
       extensionsGallerySettings,
       codeSuggestionsEnabled,
+      duoEnterpriseEnabled,
       handleTracking,
       // See https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/packages/web-ide-types/src/config.ts#L86
       telemetryEnabled: Tracking.enabled(),

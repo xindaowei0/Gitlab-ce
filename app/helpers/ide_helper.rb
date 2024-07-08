@@ -61,7 +61,7 @@ module IdeHelper
     }
   end
 
-  def new_ide_code_suggestions_data
+  def new_ide_duo_data
     {}
   end
 
@@ -86,7 +86,7 @@ module IdeHelper
       'ide-remote-path' => ide_remote_path(remote_host: ':remote_host', remote_path: ':remote_path'),
       'editor-font' => new_ide_fonts.to_json,
       'extensions-gallery-settings' => extensions_gallery_settings
-    }.merge(new_ide_code_suggestions_data).merge(new_ide_oauth_data)
+    }.merge(new_ide_duo_data).merge(new_ide_oauth_data)
   end
 
   def legacy_ide_data(project:)
