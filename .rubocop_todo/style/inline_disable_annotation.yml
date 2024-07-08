@@ -1347,7 +1347,6 @@ Style/InlineDisableAnnotation:
     - 'ee/app/models/ai/ai_resource/issue.rb'
     - 'ee/app/models/ai/job_failure_analysis.rb'
     - 'ee/app/models/approval_project_rules_user.rb'
-    - 'ee/app/models/approver.rb'
     - 'ee/app/models/approver_group.rb'
     - 'ee/app/models/ci/finished_build_ch_sync_event.rb'
     - 'ee/app/models/ci/minutes/namespace_monthly_usage.rb'

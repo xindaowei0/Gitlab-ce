@@ -143,7 +143,6 @@ Lint/RedundantCopDisableDirective:
     - 'ee/app/helpers/projects/on_demand_scans_helper.rb'
     - 'ee/app/models/ai/ai_resource/concerns/noteable.rb'
     - 'ee/app/models/ai/job_failure_analysis.rb'
-    - 'ee/app/models/approver.rb'
     - 'ee/app/models/approver_group.rb'
     - 'ee/app/models/dast/branch.rb'
     - 'ee/app/models/ee/epic.rb'

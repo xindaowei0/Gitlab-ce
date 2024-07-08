@@ -243,8 +243,6 @@ merge_requests:
 - approval_merge_request_rule_sources
 - approval_project_rules
 - approvals
-- approvers
-- approver_users
 - approver_groups
 - approved_by_users
 - draft_notes
@@ -743,8 +741,6 @@ project:
 - approval_merge_request_rules
 - approval_merge_request_rule_sources
 - approval_project_rules
-- approvers
-- approver_users
 - audit_events
 - path_locks
 - approver_groups
