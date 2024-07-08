@@ -52,6 +52,7 @@ module API
             snippets: snippets?,
             basic_search: params[:basic_search],
             num_context_lines: params[:num_context_lines],
+            noteable_id: params[:noteable_id],
             search_type: params[:search_type],
             page: params[:page],
             per_page: params[:per_page],
