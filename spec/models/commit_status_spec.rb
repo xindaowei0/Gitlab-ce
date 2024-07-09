@@ -628,7 +628,7 @@ RSpec.describe CommitStatus, feature_category: :continuous_integration do
     using RSpec::Parameterized::TableSyntax
 
     let(:commit_status) do
-      build(:commit_status, pipeline: pipeline, stage: 'test')
+      build(:commit_status, pipeline: pipeline)
     end
 
     subject { commit_status.group_name }
