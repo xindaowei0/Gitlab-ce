@@ -153,6 +153,7 @@ class GroupsController < Groups::ApplicationController
   end
 
   def update
+    # Form submission goes here
     if Groups::UpdateService.new(@group, current_user, group_params).execute
       notice = "Group '#{@group.name}' was successfully updated."
 

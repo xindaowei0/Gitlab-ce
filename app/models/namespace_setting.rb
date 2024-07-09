@@ -47,6 +47,7 @@ class NamespaceSetting < ApplicationRecord
     resource_access_token_creation_allowed
     prevent_sharing_groups_outside_hierarchy
     new_user_signups_cap
+    seat_control
     setup_for_company
     jobs_to_be_done
     runner_token_expiration_interval
