@@ -12,6 +12,10 @@ module Gitlab
             @authors = authors
             @properties = properties
           end
+
+          def tools_component_names
+            @tools&.fetch('components', []).to_a.pluck('name')
+          end
         end
       end
     end

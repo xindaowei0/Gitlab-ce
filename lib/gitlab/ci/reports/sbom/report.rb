@@ -14,6 +14,8 @@ module Gitlab
           attr_reader :source, :errors
           attr_accessor :sbom_attributes, :metadata, :components
 
+          delegate :tools_component_names, to: :metadata
+
           def initialize
             @sbom_attributes = {
               bom_format: BOM_FORMAT,
