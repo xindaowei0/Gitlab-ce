@@ -3356,7 +3356,26 @@ class Project < ApplicationRecord
     false
   end
 
+  def lfs_file_locks_changed_epoch
+    with_redis { |redis| redis.get(lfs_file_locks_changed_epoch_cache_key) }&.to_i ||
+      reset_lfs_file_locks_changed_epoch
+  end
+
+  def reset_lfs_file_locks_changed_epoch
+    Time.current.to_i.tap do |epoch|
+      with_redis { |redis| redis.set(lfs_file_locks_changed_epoch_cache_key, epoch) }
+    end
+  end
+
   private
+
+  def with_redis(&block)
+    Gitlab::Redis::Cache.with(&block)
+  end
+
+  def lfs_file_locks_changed_epoch_cache_key
+    "project:#{id}:lfs_file_locks_changed_epoch"
+  end
 
   # overridden in EE
   def project_group_links_with_preload
