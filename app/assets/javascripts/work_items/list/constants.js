@@ -43,3 +43,5 @@ export const urlSortParams = {
   [UPDATED_ASC]: 'updated_asc',
   [UPDATED_DESC]: 'updated_desc',
 };
+
+export const MAX_LIST_SIZE = 10;

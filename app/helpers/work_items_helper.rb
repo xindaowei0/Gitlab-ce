@@ -35,6 +35,8 @@ module WorkItemsHelper
       show_new_issue_link: can?(current_user, :create_work_item, group).to_s,
       issues_list_path: issues_group_path(group),
       labels_manage_path: group_labels_path(group),
+      has_scoped_labels_feature: License.feature_available?(:scoped_labels).to_s,
+      autocomplete_award_emojis_path: autocomplete_award_emojis_path,
       can_admin_label: can?(current_user, :admin_label, group).to_s
     }
   end

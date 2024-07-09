@@ -7,7 +7,14 @@ query getWorkItems(
   $sort: WorkItemSort
   $state: IssuableState
   $authorUsername: String
+  $assigneeUsernames: [String!]
+  $confidential: Boolean
+  $labelName: [String!]
+  $milestoneTitle: [String!]
+  $myReactionEmoji: String
   $in: [IssuableSearchableField!]
+  $not: NegatedWorkItemFilterInput
+  $or: UnionedWorkItemFilterInput
   $afterCursor: String
   $beforeCursor: String
   $firstPageSize: Int
@@ -27,7 +34,14 @@ query getWorkItems(
       sort: $sort
       state: $state
       authorUsername: $authorUsername
+      assigneeUsernames: $assigneeUsernames
+      confidential: $confidential
+      labelName: $labelName
+      milestoneTitle: $milestoneTitle
+      myReactionEmoji: $myReactionEmoji
       in: $in
+      not: $not
+      or: $or
       after: $afterCursor
       before: $beforeCursor
       first: $firstPageSize

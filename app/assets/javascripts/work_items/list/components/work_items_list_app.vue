@@ -1,12 +1,15 @@
 <script>
 import { GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
+import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import axios from '~/lib/utils/axios_utils';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
+import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import {
   convertToApiParams,
   convertToSearchQuery,
@@ -14,21 +17,40 @@ import {
   getInitialPageParams,
 } from '~/issues/list/utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
+import { fetchPolicies } from '~/lib/graphql';
 import { __, s__ } from '~/locale';
 import {
   OPERATORS_IS,
+  OPERATORS_IS_NOT_OR,
   TOKEN_TITLE_AUTHOR,
   TOKEN_TITLE_SEARCH_WITHIN,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_SEARCH_WITHIN,
+  TOKEN_TYPE_ASSIGNEE,
+  TOKEN_TITLE_ASSIGNEE,
+  TOKEN_TYPE_CONFIDENTIAL,
+  TOKEN_TITLE_CONFIDENTIAL,
+  TOKEN_TYPE_LABEL,
+  TOKEN_TITLE_LABEL,
+  TOKEN_TYPE_MILESTONE,
+  TOKEN_TITLE_MILESTONE,
+  TOKEN_TYPE_MY_REACTION,
+  TOKEN_TITLE_MY_REACTION,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { STATE_CLOSED } from '../../constants';
-import { sortOptions, urlSortParams } from '../constants';
+import { sortOptions, urlSortParams, MAX_LIST_SIZE } from '../constants';
 import getWorkItemsQuery from '../queries/get_work_items.query.graphql';
 
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
+const LabelToken = () =>
+  import('~/vue_shared/components/filtered_search_bar/tokens/label_token.vue');
+const MilestoneToken = () =>
+  import('~/vue_shared/components/filtered_search_bar/tokens/milestone_token.vue');
+const EmojiToken = () =>
+  import('~/vue_shared/components/filtered_search_bar/tokens/emoji_token.vue');
 
 export default {
   issuableListTabs,
@@ -39,7 +61,8 @@ export default {
     IssueCardStatistics,
     IssueCardTimeInfo,
   },
-  inject: ['fullPath', 'initialSort', 'isSignedIn', 'workItemType'],
+  mixins: [glFeatureFlagMixin()],
+  inject: ['fullPath', 'initialSort', 'isSignedIn', 'workItemType', 'autocompleteAwardEmojisPath'],
   props: {
     eeCreatedWorkItemsCount: {
       type: Number,
@@ -130,7 +153,7 @@ export default {
         });
       }
 
-      return [
+      const tokens = [
         {
           type: TOKEN_TYPE_AUTHOR,
           title: TOKEN_TITLE_AUTHOR,
@@ -143,6 +166,41 @@ export default {
           isProject: false,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-author`,
           preloadedUsers,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
+        },
+        {
+          type: TOKEN_TYPE_ASSIGNEE,
+          title: TOKEN_TITLE_ASSIGNEE,
+          icon: 'user',
+          token: UserToken,
+          dataType: 'user',
+          operators: OPERATORS_IS_NOT_OR,
+          fullPath: this.fullPath,
+          isProject: false,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-assignee`,
+          preloadedUsers,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
+        },
+        {
+          type: TOKEN_TYPE_LABEL,
+          title: TOKEN_TITLE_LABEL,
+          icon: 'labels',
+          token: LabelToken,
+          operators: OPERATORS_IS_NOT_OR,
+          fetchLabels: this.fetchLabels,
+          fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
+          multiSelect: this.glFeatures.groupMultiSelectTokens,
+        },
+        {
+          type: TOKEN_TYPE_MILESTONE,
+          title: TOKEN_TITLE_MILESTONE,
+          icon: 'milestone',
+          token: MilestoneToken,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-milestone`,
+          shouldSkipSort: true,
+          fullPath: this.fullPath,
+          isProject: false,
         },
         {
           type: TOKEN_TYPE_SEARCH_WITHIN,
@@ -157,6 +215,34 @@ export default {
           ],
         },
       ];
+
+      if (this.isSignedIn) {
+        tokens.push({
+          type: TOKEN_TYPE_MY_REACTION,
+          title: TOKEN_TITLE_MY_REACTION,
+          icon: 'thumb-up',
+          token: EmojiToken,
+          unique: true,
+          fetchEmojis: this.fetchEmojis,
+          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-my_reaction`,
+        });
+        tokens.push({
+          type: TOKEN_TYPE_CONFIDENTIAL,
+          title: TOKEN_TITLE_CONFIDENTIAL,
+          icon: 'eye-slash',
+          token: GlFilteredSearchToken,
+          unique: true,
+          operators: OPERATORS_IS,
+          options: [
+            { icon: 'eye-slash', value: 'yes', title: __('Yes') },
+            { icon: 'eye', value: 'no', title: __('No') },
+          ],
+        });
+      }
+
+      tokens.sort((a, b) => a.title.localeCompare(b.title));
+
+      return tokens;
     },
     showPaginationControls() {
       return !this.isLoading && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
@@ -173,6 +259,9 @@ export default {
       }
       this.$apollo.queries.workItems.refetch();
     },
+  },
+  created() {
+    this.emojiCache = [];
   },
   methods: {
     getStatus(issue) {
@@ -235,6 +324,35 @@ export default {
         .catch((error) => {
           Sentry.captureException(error);
         });
+    },
+    async fetchLabelsWithFetchPolicy(search, fetchPolicy = fetchPolicies.CACHE_FIRST) {
+      const { data } = await this.$apollo.query({
+        query: searchLabelsQuery,
+        variables: { fullPath: this.fullPath, search, isProject: false },
+        fetchPolicy,
+      });
+      const labels = data.group.labels.nodes;
+      // TODO remove once we can search by title-only on the backend
+      // https://gitlab.com/gitlab-org/gitlab/-/issues/346353
+      return labels.filter((label) => label.title.toLowerCase().includes(search.toLowerCase()));
+    },
+    fetchLabels(search) {
+      return this.fetchLabelsWithFetchPolicy(search);
+    },
+    fetchLatestLabels(search) {
+      return this.fetchLabelsWithFetchPolicy(search, fetchPolicies.NETWORK_ONLY);
+    },
+    async fetchEmojis(search) {
+      if (this.emojiCache.length > 0) {
+        const cachedData = search
+          ? fuzzaldrinPlus.filter(this.emojiCache, search, { key: 'name' })
+          : this.emojiCache.slice(0, MAX_LIST_SIZE);
+        return Promise.resolve(cachedData);
+      }
+
+      const { data } = await axios.get(this.autocompleteAwardEmojisPath);
+      this.emojiCache = data;
+      return data.slice(0, MAX_LIST_SIZE);
     },
   },
 };
