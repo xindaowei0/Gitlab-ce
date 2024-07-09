@@ -18,9 +18,6 @@ module Ci
     include EachBatch
     include FastDestroyAll::Helpers
 
-    include IgnorableColumns
-    ignore_column :id_convert_to_bigint, remove_with: '17.2', remove_after: '2024-06-15'
-
     MAX_OPEN_MERGE_REQUESTS_REFS = 4
 
     PROJECT_ROUTE_AND_NAMESPACE_ROUTE = {
@@ -283,6 +280,7 @@ module Ci
 
       after_transition any => UNLOCKABLE_STATUSES do |pipeline|
         pipeline.run_after_commit do
+          Ci::PipelineFinishedWorker.perform_async(pipeline.id)
           Ci::Refs::UnlockPreviousPipelinesWorker.perform_async(pipeline.ci_ref_id)
         end
       end
