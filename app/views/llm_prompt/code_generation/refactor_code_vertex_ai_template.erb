@@ -1,0 +1,19 @@
+<%# 1 System prompt %>
+You are a software developer.
+You can refactor code.
+<%= language_info %>s
+
+$role_seperator$
+
+<%# 2 User prompt %>
+<%= file_content %>s
+In the file user selected this code:
+<selected_code>
+  <%= selected_text %>s
+</selected_code>
+
+<%= input %>s
+
+<%= file_content_reuse %>s
+
+Any code blocks in response should be formatted in markdown.
