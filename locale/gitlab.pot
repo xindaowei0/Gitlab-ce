@@ -4691,6 +4691,9 @@ msgstr ""
 msgid "Admin|Credentials"
 msgstr ""
 
+msgid "Admin|Custom models"
+msgstr ""
+
 msgid "Admin|Deploy Keys"
 msgstr ""
 
@@ -4728,9 +4731,6 @@ msgid "Admin|Push Rules"
 msgstr ""
 
 msgid "Admin|Quarterly reconciliation will occur on %{qrtlyDate}"
-msgstr ""
-
-msgid "Admin|Self-hosted models"
 msgstr ""
 
 msgid "Admin|Settings"
@@ -10019,9 +10019,6 @@ msgstr ""
 msgid "CI/CD configuration file"
 msgstr ""
 
-msgid "CI/CD job token permissions for '%{projectName}' were successfully updated."
-msgstr ""
-
 msgid "CI/CD limits"
 msgstr ""
 
@@ -10081,12 +10078,6 @@ msgstr ""
 msgid "CICD|Add an existing project to the scope"
 msgstr ""
 
-msgid "CICD|Additional permissions"
-msgstr ""
-
-msgid "CICD|Allow Git push requests to the repository"
-msgstr ""
-
 msgid "CICD|Authorized groups and projects"
 msgstr ""
 
@@ -10094,9 +10085,6 @@ msgid "CICD|Auto DevOps"
 msgstr ""
 
 msgid "CICD|Automatic deployment to staging, manual deployment to production"
-msgstr ""
-
-msgid "CICD|CI/CD job token can be used to authenticate a Git push to this repository, using the permissions of the user that started the job."
 msgstr ""
 
 msgid "CICD|Continuous deployment to production"
@@ -10124,9 +10112,6 @@ msgid "CICD|Enable feature to limit job token access to the following projects."
 msgstr ""
 
 msgid "CICD|Ensure only groups and projects with members authorized to access sensitive project data are added to the allowlist."
-msgstr ""
-
-msgid "CICD|Grant additional access permissions to this project's CI/CD job tokens."
 msgstr ""
 
 msgid "CICD|Jobs"
@@ -13537,15 +13522,6 @@ msgstr ""
 msgid "ComplianceFrameworks|Policy name"
 msgstr ""
 
-msgid "ComplianceFrameworks|Project description"
-msgstr ""
-
-msgid "ComplianceFrameworks|Project name"
-msgstr ""
-
-msgid "ComplianceFrameworks|Projects"
-msgstr ""
-
 msgid "ComplianceFrameworks|Required format: %{codeStart}path/file.y[a]ml@group-name/project-name%{codeEnd}. %{linkStart}See some examples%{linkEnd}."
 msgstr ""
 
@@ -13580,9 +13556,6 @@ msgid "ComplianceFrameworks|To unlink this policy and framework, edit the policy
 msgstr ""
 
 msgid "ComplianceFrameworks|Total policies in the group: %{count}"
-msgstr ""
-
-msgid "ComplianceFrameworks|Total projects linked to framework: %{count}"
 msgstr ""
 
 msgid "ComplianceFrameworks|Unable to save this compliance framework. Please try again"
@@ -14989,10 +14962,10 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
-msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
+msgid "Control whether CI/CD job tokens can be used to authenticate with this project."
 msgstr ""
 
-msgid "Control which CI/CD job tokens can be used to authenticate with this project."
+msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
 msgstr ""
 
 msgid "Converts item to %{type}. Widgets not supported in new type are removed."
@@ -18679,24 +18652,6 @@ msgid "Devfile"
 msgstr ""
 
 msgid "Device name"
-msgstr ""
-
-msgid "DeviceAuth|Authorize"
-msgstr ""
-
-msgid "DeviceAuth|Authorize device to access to your GitLab account."
-msgstr ""
-
-msgid "DeviceAuth|Confirm"
-msgstr ""
-
-msgid "DeviceAuth|Please make sure that you intended to authorize this device."
-msgstr ""
-
-msgid "DeviceAuth|Scopes associated with this request:"
-msgstr ""
-
-msgid "DeviceAuth|You are an administrator, which means authorizing access will allow it to interact with GitLab as an administrator as well."
 msgstr ""
 
 msgid "Devices (optional)"
@@ -32283,24 +32238,6 @@ msgid "MemberRole|Select at least one permission."
 msgstr ""
 
 msgid "MemberRole|Standard roles"
-msgstr ""
-
-msgid "MemberRole|The Developer role strikes a balance between giving users the necessary access to contribute code while restricting sensitive administrative actions."
-msgstr ""
-
-msgid "MemberRole|The Guest role is for users who need visibility into a project or group but should not have the ability to make changes, such as external stakeholders."
-msgstr ""
-
-msgid "MemberRole|The Maintainer role is primarily used for managing code reviews, approvals, and administrative settings for projects. This role can also manage project memberships."
-msgstr ""
-
-msgid "MemberRole|The Minimal Access role is for users who need the least amount of access into groups and projects. You can assign this role as a default, before giving a user another role with more permissions."
-msgstr ""
-
-msgid "MemberRole|The Owner role is normally assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners."
-msgstr ""
-
-msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr ""
 
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
@@ -53742,9 +53679,6 @@ msgstr ""
 msgid "There was a problem fetching releases."
 msgstr ""
 
-msgid "There was a problem fetching the CI/CD job token permissions."
-msgstr ""
-
 msgid "There was a problem fetching the job token scope value"
 msgstr ""
 
@@ -57703,13 +57637,7 @@ msgstr ""
 msgid "UserMapping|Select user"
 msgstr ""
 
-msgid "UserMapping|There was a problem cancelling placeholder user reassignment."
-msgstr ""
-
 msgid "UserMapping|There was a problem fetching placeholder users."
-msgstr ""
-
-msgid "UserMapping|There was a problem reassigning placeholder user."
 msgstr ""
 
 msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. If you don't recognize this request, you can safely ignore this email or %{report_link_start}report abuse%{report_link_end}."
@@ -58145,6 +58073,9 @@ msgstr ""
 msgid "ValueStreamAnalytics|Average number of deployments to production per day. This metric measures how often value is delivered to end users."
 msgstr ""
 
+msgid "ValueStreamAnalytics|Critical vulnerabilities over time."
+msgstr ""
+
 msgid "ValueStreamAnalytics|Dashboard"
 msgstr ""
 
@@ -58187,13 +58118,7 @@ msgstr ""
 msgid "ValueStreamAnalytics|Number of commits pushed to the default branch"
 msgstr ""
 
-msgid "ValueStreamAnalytics|Number of critical vulnerabilities identified per month."
-msgstr ""
-
 msgid "ValueStreamAnalytics|Number of issues closed by month."
-msgstr ""
-
-msgid "ValueStreamAnalytics|Number of merge requests merged by month."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Number of monthly unique users with contributions in the group."
@@ -58218,6 +58143,9 @@ msgid "ValueStreamAnalytics|Shows %{selectedSubjectFilterText} for group '%{grou
 msgstr ""
 
 msgid "ValueStreamAnalytics|Tasks by type"
+msgstr ""
+
+msgid "ValueStreamAnalytics|The number of merge requests merged by month."
 msgstr ""
 
 msgid "ValueStreamAnalytics|The time it takes an organization to recover from a failure in production."
@@ -58359,9 +58287,6 @@ msgid "VersionCheck|You are currently on version %{currentVersion}! We strongly 
 msgstr ""
 
 msgid "Versions"
-msgstr ""
-
-msgid "View"
 msgstr ""
 
 msgid "View File Metadata"
