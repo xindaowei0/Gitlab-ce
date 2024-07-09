@@ -47,7 +47,7 @@ node "Customer Infrastructure" {
 
 OT --> SM : "send"
 SAAS -[#blue]-> CC : " access GOB via CC"
-CC -[#blue]-> GOB: " access GOB"
+CC -[#blue]-> GOB: " access GOB" 
 GOB --> SAAS : "fetch JWKS"
 GOB --> CDOT : "fetch JWKS"
 
@@ -91,7 +91,7 @@ The following two diagrams highlight the request flow for GitLab.com customers a
 A couple small differences exist between the two:
 
 1. The JWT sent to GOB in GitLab.com requests is created in Rails, whereas the JWT or otherwise referred to as IJWT in
-   the self-managed flow originates from CustomersDot.
+the self-managed flow originates from CustomersDot.
 1. There is no CustomersDot JWT sync in the GitLab.com flow.
 
 ### Observability offered in GitLab.com
@@ -112,7 +112,7 @@ sequenceDiagram
     U->>SDK: configure with PAT & Project endpoint
 
     Note over U,GOB: Sending OpenTelemetry Data
-    loop Requests issued by SDK/Collector
+    loop Requests issued by SDK/Collector 
         SDK->>.comW: send opentelemetry data with PAT
         .comW->>.comR: preAuthHandler without body
         .comR->>.comR: auth with PAT
@@ -164,7 +164,7 @@ sequenceDiagram
     Note over U,GOB: instance-to-instance auth
     loop chron job
         SMR->>CD: sync Cloud Connector access data
-        Note over CD,SMR: Includes IJWT scoped to eligible services
+        Note over CD,SMR: Includes instance JWT (IJWT) scoped to eligible services
         CD-->>SMR: access data + IJWT
         SMR->>SMR: store access data + IJWT
     end
@@ -174,7 +174,7 @@ sequenceDiagram
     U->>SDK: configure with PAT & Project endpoint
 
     Note over U,GOB: Sending OpenTelemetry Data
-    loop Requests issued by SDK/Collector
+    loop Requests issued by SDK/Collector 
         SDK->>SMW: send opentelemetry data with PAT
         SMW->>SMR: preAuthHandler without body
         SMR->>SMR: auth with PAT

@@ -14,7 +14,7 @@ import CommitMessageDropdown from '~/vue_merge_request_widget/components/states/
 import ReadyToMerge from '~/vue_merge_request_widget/components/states/ready_to_merge.vue';
 import SquashBeforeMerge from '~/vue_merge_request_widget/components/states/squash_before_merge.vue';
 import MergeFailedPipelineConfirmationDialog from '~/vue_merge_request_widget/components/states/merge_failed_pipeline_confirmation_dialog.vue';
-import { MWPS_MERGE_STRATEGY, MWCP_MERGE_STRATEGY } from '~/vue_merge_request_widget/constants';
+import { MWPS_MERGE_STRATEGY } from '~/vue_merge_request_widget/constants';
 import eventHub from '~/vue_merge_request_widget/event_hub';
 import readyToMergeSubscription from '~/vue_merge_request_widget/queries/states/ready_to_merge.subscription.graphql';
 
@@ -157,6 +157,10 @@ const triggerEditCommitInput = () =>
 const findMergeHelperText = () => wrapper.find('[data-testid="auto-merge-helper-text"]');
 const findTextareas = () => wrapper.findAllComponents(GlFormTextarea);
 
+beforeEach(() => {
+  gon.features = { autoMergeWhenIncompletePipelineSucceeds: true };
+});
+
 describe('ReadyToMerge', () => {
   beforeEach(() => {
     service = createTestService();
@@ -215,13 +219,6 @@ describe('ReadyToMerge', () => {
       expect(findMergeHelperText().text()).toBe('Merge when pipeline succeeds');
     });
 
-    it('should return Set to auto-merge in the button and Merge when checks pass in the helper text', () => {
-      createComponent({ mr: { preferredAutoMergeStrategy: MWCP_MERGE_STRATEGY } });
-
-      expect(findMergeButton().text()).toBe('Set to auto-merge');
-      expect(findMergeHelperText().text()).toBe('Merge when pipeline succeeds');
-    });
-
     it('should show merge help text when pipeline has failed and has an auto merge strategy', () => {
       createComponent({
         mr: {
@@ -274,6 +271,48 @@ describe('ReadyToMerge', () => {
       });
 
       expect(findMergeImmediatelyDropdown().exists()).toBe(false);
+    });
+
+    describe('when ff auto_merge_when_incomplete_pipeline_succeeds is disabled', () => {
+      beforeEach(() => {
+        gon.features = {};
+      });
+
+      it('dropdown should be visible if pipeline is active', () => {
+        createComponent({
+          mr: {
+            availableAutoMergeStrategies: [],
+            headPipeline: { active: true },
+            onlyAllowMergeIfPipelineSucceeds: false,
+          },
+        });
+
+        expect(findMergeImmediatelyDropdown().exists()).toBe(true);
+      });
+
+      it('dropdown should be hidden if no pipeline is active', () => {
+        createComponent({
+          mr: {
+            availableAutoMergeStrategies: [MWPS_MERGE_STRATEGY],
+            headPipeline: { active: false },
+            onlyAllowMergeIfPipelineSucceeds: false,
+          },
+        });
+
+        expect(findMergeImmediatelyDropdown().exists()).toBe(false);
+      });
+
+      it('dropdown should be hidden if "Pipelines must succeed" is enabled', () => {
+        createComponent({
+          mr: {
+            availableAutoMergeStrategies: [MWPS_MERGE_STRATEGY],
+            headPipeline: { active: true },
+            onlyAllowMergeIfPipelineSucceeds: true,
+          },
+        });
+
+        expect(findMergeImmediatelyDropdown().exists()).toBe(false);
+      });
     });
   });
 
@@ -817,22 +856,6 @@ describe('ReadyToMerge', () => {
 
     it('should display the correct merge text', () => {
       expect(findMergeButton().text()).toBe('Merge...');
-    });
-
-    it('should display confirmation modal when merge button is clicked', async () => {
-      expect(findPipelineFailedConfirmModal().props()).toEqual({ visible: false });
-
-      await findMergeButton().vm.$emit('click');
-
-      expect(findPipelineFailedConfirmModal().props()).toEqual({ visible: true });
-    });
-  });
-
-  describe('Merge button when merge request has been retargeted', () => {
-    beforeEach(() => {
-      createComponent({
-        mr: { retargeted: true },
-      });
     });
 
     it('should display confirmation modal when merge button is clicked', async () => {

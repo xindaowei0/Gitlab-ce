@@ -90,21 +90,24 @@ export default {
           class="issue-sticky-header gl-fixed gl-z-3 gl-bg-white gl-border-1 gl-border-b-solid gl-border-b-gray-100 gl-py-3"
           data-testid="header"
         >
-          <div class="issue-sticky-header-text gl-flex gl-items-baseline gl-mx-auto gl-gap-3">
-            <gl-badge class="gl-whitespace-nowrap gl-self-center" :variant="badgeVariant">
-              <gl-icon v-if="statusIcon" class="sm:gl-hidden" :name="statusIcon" />
-              <span class="gl-sr-only sm:gl-not-sr-only">
+          <div class="issue-sticky-header-text gl-display-flex gl-align-items-baseline gl-mx-auto">
+            <gl-badge
+              class="gl-whitespace-nowrap gl-mr-3 gl-align-self-center"
+              :variant="badgeVariant"
+            >
+              <gl-icon v-if="statusIcon" class="gl-sm-display-none" :name="statusIcon" />
+              <span class="gl-display-none gl-sm-display-block">
                 <slot name="status-badge"></slot>
               </span>
             </gl-badge>
             <confidentiality-badge
               v-if="issuable.confidential"
-              class="gl-self-center"
+              class="gl-whitespace-nowrap gl-mr-3 gl-align-self-center"
               :issuable-type="issuable.type"
               :workspace-type="workspaceType"
             />
             <p
-              class="gl-font-bold gl-overflow-hidden gl-whitespace-nowrap gl-text-overflow-ellipsis gl-my-0"
+              class="gl-font-weight-bold gl-overflow-hidden gl-whitespace-nowrap gl-text-overflow-ellipsis gl-my-0"
               :title="issuable.title"
             >
               {{ issuable.title }}

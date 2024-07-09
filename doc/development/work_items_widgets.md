@@ -66,18 +66,18 @@ Mutation example:
 
 ```plaintext
 mutation {
-  workItemUpdate(input: {
-    id: "gid://gitlab/AnyWorkItem/499"
-    descriptionWidget: {
-      description: "New description"
-    }
+  updateWorkItem(input: {
+    workItemId: "gid://gitlab/AnyWorkItem/2207",
+    widgetIdentifier: "description",
+    value: "the updated description"
   }) {
-    errors
     workItem {
+      id
       description
     }
   }
 }
+
 ```
 
 ### Widget responsibility and structure

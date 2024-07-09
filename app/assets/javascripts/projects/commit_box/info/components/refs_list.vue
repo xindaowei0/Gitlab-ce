@@ -78,7 +78,7 @@ export default {
 </script>
 
 <template>
-  <div class="well-segment">
+  <div class="ref-list gl-p-5 gl-border-b-solid gl-border-b-1">
     <gl-icon :name="refIcon" :size="14" class="gl-ml-2 gl-mr-3" />
     <span data-testid="title" class="gl-mr-2">{{ namespace }}</span>
     <gl-badge
@@ -86,6 +86,7 @@ export default {
       :key="ref"
       :href="getRefUrl(ref)"
       class="gl-mt-2 gl-mr-2"
+      size="sm"
       >{{ ref }}</gl-badge
     >
     <gl-button
@@ -106,6 +107,7 @@ export default {
           :key="ref"
           :href="getRefUrl(ref)"
           class="gl-mt-3 gl-mr-2"
+          size="sm"
           >{{ ref }}</gl-badge
         >
       </template>

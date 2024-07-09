@@ -106,9 +106,9 @@ Sidekiq.redis do |redis|
 end
 
 puts "Remaining unprocessed: #{jobs_lost}"
-puts "Duplicates found: #{duplicates}. Max allowed: #{NUMBER_OF_DUPLICATE_JOBS_ALLOWED}"
+puts "Duplicates found: #{duplicates}"
 
-if jobs_lost.zero? && duplicates <= NUMBER_OF_DUPLICATE_JOBS_ALLOWED
+if jobs_lost.zero? && duplicates.zero?
   exit 0
 else
   exit 1
