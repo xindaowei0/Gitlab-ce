@@ -18,9 +18,9 @@ module Tooling
       VALIDATION_PASSED_OUTPUT = ':white_check_mark: No warnings found in ci job dependencies.'
 
       Job = Struct.new(:name, :rules, :needs, keyword_init: true) do
-        def self.parse_rules_from_yaml(name, jobs_yaml)
+        def self.parse_rules_from_yaml(name, jobs_yaml, exclude_negative_rules = true)
           attribute_values(jobs_yaml, name, 'rules').filter_map do |rule|
-            next if rule['when'] == 'manual' || rule['when'] == 'never'
+            next if exclude_negative_rules && (rule['when'] == 'manual' || rule['when'] == 'never')
 
             rule.is_a?(Hash) ? rule.slice('if', 'changes', 'when') : rule
           end
@@ -42,7 +42,7 @@ module Tooling
         end
 
         def dependent_jobs(jobs)
-          jobs.select do |job|
+          @dependent_jobs ||= jobs.select do |job|
             !Job.ignore?(job.name) && job.needs.include?(name)
           end
         end
@@ -101,7 +101,7 @@ module Tooling
         {}
       end
 
-      def build_jobs_from_yaml(jobs_yaml, ref)
+      def build_jobs_from_yaml(jobs_yaml, ref, exclude_negative_rules: true)
         puts "Initializing #{jobs_yaml.keys.count} jobs from #{ref} ci config..."
 
         jobs_yaml.filter_map do |job_name, _job_data|
@@ -109,7 +109,7 @@ module Tooling
 
           Job.new(
             name: job_name,
-            rules: Job.parse_rules_from_yaml(job_name, jobs_yaml),
+            rules: Job.parse_rules_from_yaml(job_name, jobs_yaml, exclude_negative_rules),
             needs: Job.parse_needs_from_yaml(job_name, jobs_yaml)
           )
         end
