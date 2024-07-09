@@ -5,6 +5,9 @@ require 'uri'
 module ApplicationHelper
   include ViteHelper
 
+  GENERIC_BROWSER = 'generic'
+  OTHER_PLATFORM = 'other'
+
   # See https://docs.gitlab.com/ee/development/ee_features.html#code-in-appviews
   # rubocop: disable CodeReuse/ActiveRecord
   # We allow partial to be nil so that collection views can be passed in
@@ -510,11 +513,15 @@ module ApplicationHelper
   private
 
   def browser_id
-    browser.unknown? ? 'generic' : browser.id.to_s
+    browser.unknown? ? GENERIC_BROWSER : browser.id.to_s
+  rescue Browser::Error
+    GENERIC_BROWSER
   end
 
   def platform_id
-    browser.platform.unknown? ? 'other' : browser.platform.id.to_s
+    browser.platform.unknown? ? OTHER_PLATFORM : browser.platform.id.to_s
+  rescue Browser::Error
+    OTHER_PLATFORM
   end
 
   def appearance

@@ -398,6 +398,17 @@ RSpec.describe ApplicationHelper do
         expect(class_list).to eq('gl-browser-chrome gl-platform-linux')
       end
     end
+
+    context 'when browser returns an error' do
+      before do
+        allow(helper.controller).to receive(:browser).and_raise(::Browser::Error)
+      end
+
+      it 'returns string containing CSS classes representing fallbacks' do
+        class_list = helper.client_class_list
+        expect(class_list).to eq('gl-browser-generic gl-platform-other')
+      end
+    end
   end
 
   describe '#client_js_flags' do
