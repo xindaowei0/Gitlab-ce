@@ -468,17 +468,12 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
   describe '#subgroup_creation_data' do
     let_it_be(:name) { 'parent group' }
-    let_it_be(:user) { build(:user) }
     let_it_be(:group) { build(:group, name: name) }
     let_it_be(:subgroup) { build(:group, parent: group) }
 
-    before do
-      allow(helper).to receive(:current_user) { user }
-    end
-
     context 'when group has a parent' do
       it 'returns expected hash' do
-        expect(helper.subgroup_creation_data(subgroup)).to include({
+        expect(subgroup_creation_data(subgroup)).to include({
           import_existing_group_path: '/groups/new#import-group-pane',
           parent_group_name: name,
           parent_group_url: group_url(group),
@@ -489,7 +484,7 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
 
     context 'when group does not have a parent' do
       it 'returns expected hash' do
-        expect(helper.subgroup_creation_data(group)).to include({
+        expect(subgroup_creation_data(group)).to include({
           import_existing_group_path: '/groups/new#import-group-pane',
           parent_group_name: nil,
           parent_group_url: nil,
@@ -651,7 +646,7 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
   end
 
   describe '#access_level_roles_user_can_assign' do
-    subject { helper.access_level_roles_user_can_assign(group, group.access_level_roles) }
+    subject { helper.access_level_roles_user_can_assign(group) }
 
     let_it_be(:group) { create(:group) }
     let_it_be_with_reload(:user) { create(:user) }
@@ -714,14 +709,14 @@ RSpec.describe GroupsHelper, feature_category: :groups_and_projects do
         end
 
         it 'returns the access levels that are peers or lower' do
-          expect(helper.access_level_roles_user_can_assign(grand_parent, group.access_level_roles)).to be_empty
-          expect(helper.access_level_roles_user_can_assign(parent, group.access_level_roles)).to eq({
+          expect(helper.access_level_roles_user_can_assign(grand_parent)).to be_empty
+          expect(helper.access_level_roles_user_can_assign(parent)).to eq({
             'Guest' => ::Gitlab::Access::GUEST,
             'Reporter' => ::Gitlab::Access::REPORTER,
             'Developer' => ::Gitlab::Access::DEVELOPER
           })
-          expect(helper.access_level_roles_user_can_assign(child, group.access_level_roles)).to eq(::Gitlab::Access.options)
-          expect(helper.access_level_roles_user_can_assign(grand_child, group.access_level_roles)).to eq(::Gitlab::Access.options_with_owner)
+          expect(helper.access_level_roles_user_can_assign(child)).to eq(::Gitlab::Access.options)
+          expect(helper.access_level_roles_user_can_assign(grand_child)).to eq(::Gitlab::Access.options_with_owner)
         end
       end
 

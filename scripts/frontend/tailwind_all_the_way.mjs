@@ -2,13 +2,13 @@
 
 /* eslint-disable import/extensions */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 import _ from 'lodash';
 import postcss from 'postcss';
-import * as prettier from 'prettier';
+import prettier from 'prettier';
 
 import tailwindcss from 'tailwindcss/lib/plugin.js';
 import {
@@ -25,7 +25,6 @@ const PATH_TO_FILE = path.resolve(fileURLToPath(import.meta.url));
 const ROOT_PATH = path.resolve(path.dirname(PATH_TO_FILE), '../../');
 const tempDir = path.join(ROOT_PATH, 'config', 'helpers', 'tailwind');
 const allUtilitiesFile = path.join(tempDir, './all_utilities.haml');
-const tailwindSource = path.join(ROOT_PATH, 'app/assets/stylesheets/tailwind.css');
 
 async function writeCssInJs(data) {
   const formatted = await prettier.format(data, {
@@ -136,7 +135,7 @@ const hardCodedColors = ${JSON.stringify(hardcodedColors, null, 2)};
 /**
  * Writes only the style definitions we actually need.
  */
-export async function toMinimalUtilities() {
+async function toMinimalUtilities() {
   // We re-import the config with a `?minimal` query in order to cache-bust
   // the previously loaded config, which doesn't have the latest css_in_js
   const { default: tailwindConfig } = await import('../../config/tailwind.config.js?minimal');
@@ -166,7 +165,7 @@ export async function toMinimalUtilities() {
        */
       module.exports = ${JSON.stringify(rules)}`);
 
-  return { minimalUtils, rules };
+  return { minimalUtils };
 }
 
 /**
@@ -228,7 +227,7 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
         (plugin) => plugin.handler.name === 'gitLabUIUtilities',
       ),
     }),
-  ]).process(await readFile(tailwindSource, 'utf-8'), { map: false, from: undefined });
+  ]).process('@tailwind utilities;', { map: false, from: undefined });
 
   const stats = await toCompatibilityUtils(tailwindClasses, oldUtilityDefinitions);
 

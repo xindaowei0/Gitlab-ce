@@ -53,8 +53,6 @@ If you have a license, you can also import it when you install GitLab.
     gitlab_rails['initial_license_file'] = "/path/to/license/file"
     ```
 
-- For Helm Charts installations, use [the `global.gitlab.license` configuration keys](https://docs.gitlab.com/charts/installation/command-line-options.html#basic-configuration).
-
 WARNING:
 These methods only add a license at the time of installation. To renew or upgrade
 a license, add the license in the **Admin Area** in the web user interface.
@@ -82,13 +80,6 @@ When your license expires, GitLab locks features, like Git pushes
 and issue creation. Your instance becomes read-only and
 an expiration message displays to all administrators. You have a 14-day grace period
 before this occurs.
-
-For example, if a license has a start date of January 1, 2024 and an end date of January 1, 2025:
-
-- It expires at 11:59:59 PM UTC December 31, 2024.
-- It is considered expired from 12:00:00 AM UTC January 1, 2025.
-- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
-- Your instance becomes read-only at 12:00:00 AM UTC January 15, 2025.
 
 To resume functionality, [renew your subscription](../subscriptions/self_managed/index.md#renew-subscription-manually).
 

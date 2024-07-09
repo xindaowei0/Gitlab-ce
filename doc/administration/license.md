@@ -16,10 +16,14 @@ your instance with an activation code.
 
 ## Activate GitLab EE
 
+In GitLab Enterprise Edition 14.1 and later, you need an activation code to activate
+your instance.
+
 Prerequisites:
 
 - You must [purchase a subscription](https://about.gitlab.com/pricing/).
 - You must be running GitLab Enterprise Edition (EE).
+- You must have GitLab 14.1 or later.
 - Your instance must be connected to the internet.
 
 To activate your instance with an activation code:
@@ -102,9 +106,9 @@ You may have connectivity issues due to the following reasons:
 - **Firewall settings**:
   - Confirm that GitLab instance can establish an encrypted connection to `https://customers.gitlab.com` on port 443.
 
-    ```shell
-    curl --verbose "https://customers.gitlab.com/"
-    ```
+  ```shell
+  curl --verbose "https://customers.gitlab.com/"
+  ```
 
   - If the curl command returns an error, either:
     - Check your firewall or proxy. The domain `https://customers.gitlab.com` is

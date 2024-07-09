@@ -2,25 +2,11 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import VueRouter from 'vue-router';
 import IssuesListApp from 'ee_else_ce/issues/list/components/issues_list_app.vue';
-import { resolvers, config } from '~/graphql_shared/issuable_client';
-import createDefaultClient, { createApolloClientWithCaching } from '~/lib/graphql';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import { parseBoolean } from '~/lib/utils/common_utils';
-import DesignDetail from '~/work_items/components/design_management/design_preview/design_details.vue';
-import { DESIGN_ROUTE_NAME } from '~/work_items/constants';
 import JiraIssuesImportStatusApp from './components/jira_issues_import_status_app.vue';
 import { gqlClient } from './graphql';
-
-let issuesClient;
-
-export async function issuesListClient() {
-  if (issuesClient) return issuesClient;
-  issuesClient = gon.features?.frontendCaching
-    ? await createApolloClientWithCaching(resolvers, { localCacheKey: 'issues_list', ...config })
-    : createDefaultClient(resolvers, config);
-  return issuesClient;
-}
 
 export async function mountJiraIssuesListApp() {
   const el = document.querySelector('.js-jira-issues-import-status-root');
@@ -82,9 +68,9 @@ export async function mountIssuesListApp() {
     canReadCrmOrganization,
     email,
     emailsHelpPagePath,
+    emptyStateSvgPath,
     exportCsvPath,
     fullPath,
-    groupId,
     groupPath,
     hasAnyIssues,
     hasAnyProjects,
@@ -103,6 +89,7 @@ export async function mountIssuesListApp() {
     isProject,
     isPublicVisibilityRestricted,
     isSignedIn,
+    jiraIntegrationPath,
     markdownHelpPath,
     maxAttachmentSize,
     newIssuePath,
@@ -114,38 +101,21 @@ export async function mountIssuesListApp() {
     rssPath,
     showNewIssueLink,
     signInPath,
-    wiCanAdminLabel,
-    wiIssuesListPath,
-    wiLabelsManagePath,
-    wiReportAbusePath,
+    groupId = '',
+    reportAbusePath,
+    registerPath,
   } = el.dataset;
 
   return new Vue({
     el,
     name: 'IssuesListRoot',
     apolloProvider: new VueApollo({
-      defaultClient: await issuesListClient(),
+      defaultClient: await gqlClient(),
     }),
     router: new VueRouter({
       base: window.location.pathname,
       mode: 'history',
-      routes: [
-        {
-          name: 'root',
-          path: '/',
-        },
-        {
-          name: DESIGN_ROUTE_NAME,
-          path: '/:iid/designs/:id',
-          component: DesignDetail,
-          beforeEnter({ params: { id } }, _, next) {
-            if (typeof id === 'string') {
-              next();
-            }
-          },
-          props: ({ params: { id, iid } }) => ({ id, iid }),
-        },
-      ],
+      routes: [{ path: '/' }],
     }),
     provide: {
       autocompleteAwardEmojisPath,
@@ -155,9 +125,12 @@ export async function mountIssuesListApp() {
       canCreateProjects: parseBoolean(canCreateProjects),
       canReadCrmContact: parseBoolean(canReadCrmContact),
       canReadCrmOrganization: parseBoolean(canReadCrmOrganization),
+      emptyStateSvgPath,
       fullPath,
-      groupId,
+      projectPath: fullPath,
       groupPath,
+      reportAbusePath,
+      registerPath,
       hasAnyIssues: parseBoolean(hasAnyIssues),
       hasAnyProjects: parseBoolean(hasAnyProjects),
       hasBlockedIssuesFeature: parseBoolean(hasBlockedIssuesFeature),
@@ -174,6 +147,7 @@ export async function mountIssuesListApp() {
       isProject: parseBoolean(isProject),
       isPublicVisibilityRestricted: parseBoolean(isPublicVisibilityRestricted),
       isSignedIn: parseBoolean(isSignedIn),
+      jiraIntegrationPath,
       newIssuePath,
       newProjectPath,
       releasesPath,
@@ -196,11 +170,7 @@ export async function mountIssuesListApp() {
       markdownHelpPath,
       quickActionsHelpPath,
       resetPath,
-      // For work item modal
-      canAdminLabel: wiCanAdminLabel,
-      issuesListPath: wiIssuesListPath,
-      labelsManagePath: wiLabelsManagePath,
-      reportAbusePath: wiReportAbusePath,
+      groupId,
     },
     render: (createComponent) => createComponent(IssuesListApp),
   });

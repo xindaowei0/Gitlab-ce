@@ -1,5 +1,5 @@
 <script>
-import { GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
+import { GlFilteredSearchToken } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
@@ -34,28 +34,17 @@ export default {
   issuableListTabs,
   sortOptions,
   components: {
-    GlLoadingIcon,
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
   },
   inject: ['fullPath', 'initialSort', 'isSignedIn', 'workItemType'],
-  props: {
-    eeCreatedWorkItemsCount: {
-      type: Number,
-      required: false,
-      default: 0,
-    },
-  },
   data() {
     return {
       error: undefined,
       filterTokens: [],
-      hasAnyIssues: false,
-      isInitialAllCountSet: false,
       pageInfo: {},
       pageParams: getInitialPageParams(),
-      pageSize: DEFAULT_PAGE_SIZE,
       sortKey: deriveSortKey({ sort: this.initialSort, sortMap: urlSortParams }),
       state: STATUS_OPEN,
       tabCounts: {},
@@ -88,11 +77,6 @@ export default {
           [STATUS_CLOSED]: closed,
           [STATUS_ALL]: all,
         };
-
-        if (!this.isInitialAllCountSet) {
-          this.hasAnyIssues = Boolean(all);
-          this.isInitialAllCountSet = true;
-        }
       },
       error(error) {
         this.error = s__(
@@ -105,15 +89,6 @@ export default {
   computed: {
     apiFilterParams() {
       return convertToApiParams(this.filterTokens);
-    },
-    hasSearch() {
-      return Boolean(this.searchQuery);
-    },
-    isLoading() {
-      return this.$apollo.queries.workItems.loading;
-    },
-    isOpenTab() {
-      return this.state === STATUS_OPEN;
     },
     searchQuery() {
       return convertToSearchQuery(this.filterTokens);
@@ -159,19 +134,7 @@ export default {
       ];
     },
     showPaginationControls() {
-      return !this.isLoading && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
-    },
-    showPageSizeSelector() {
-      return this.workItems.length > 0;
-    },
-  },
-  watch: {
-    eeCreatedWorkItemsCount() {
-      // Only reset isInitialAllCountSet when there's no issues to minimize unmounting IssuableList
-      if (!this.hasAnyIssues) {
-        this.isInitialAllCountSet = false;
-      }
-      this.$apollo.queries.workItems.refetch();
+      return this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage;
     },
   },
   methods: {
@@ -184,28 +147,23 @@ export default {
       }
 
       this.state = state;
-      this.pageParams = getInitialPageParams(this.pageSize);
+      this.pageParams = getInitialPageParams();
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      this.pageParams = getInitialPageParams(this.pageSize);
+      this.pageParams = getInitialPageParams();
     },
     handleNextPage() {
       this.pageParams = {
         afterCursor: this.pageInfo.endCursor,
-        firstPageSize: this.pageSize,
+        firstPageSize: DEFAULT_PAGE_SIZE,
       };
-      scrollUp();
-    },
-    handlePageSizeChange(pageSize) {
-      this.pageSize = pageSize;
-      this.pageParams = getInitialPageParams(pageSize);
       scrollUp();
     },
     handlePreviousPage() {
       this.pageParams = {
         beforeCursor: this.pageInfo.startCursor,
-        lastPageSize: this.pageSize,
+        lastPageSize: DEFAULT_PAGE_SIZE,
       };
       scrollUp();
     },
@@ -215,7 +173,7 @@ export default {
       }
 
       this.sortKey = sortKey;
-      this.pageParams = getInitialPageParams(this.pageSize);
+      this.pageParams = getInitialPageParams();
 
       if (this.isSignedIn) {
         this.saveSortPreference(sortKey);
@@ -241,22 +199,17 @@ export default {
 </script>
 
 <template>
-  <gl-loading-icon v-if="!isInitialAllCountSet && !error" class="gl-mt-5" size="lg" />
-
   <issuable-list
-    v-else-if="hasAnyIssues || error"
     :current-tab="state"
-    :default-page-size="pageSize"
     :error="error"
     :has-next-page="pageInfo.hasNextPage"
     :has-previous-page="pageInfo.hasPreviousPage"
     :initial-sort-by="sortKey"
     :issuables="workItems"
-    :issuables-loading="isLoading"
+    :issuables-loading="$apollo.queries.workItems.loading"
     namespace="work-items"
     recent-searches-storage-key="issues"
     :search-tokens="searchTokens"
-    :show-page-size-selector="showPageSizeSelector"
     :show-pagination-controls="showPaginationControls"
     show-work-item-type-icon
     :sort-options="$options.sortOptions"
@@ -267,7 +220,6 @@ export default {
     @dismiss-alert="error = undefined"
     @filter="handleFilter"
     @next-page="handleNextPage"
-    @page-size-change="handlePageSizeChange"
     @previous-page="handlePreviousPage"
     @sort="handleSort"
   >
@@ -287,16 +239,8 @@ export default {
       <issue-card-statistics :issue="issuable" />
     </template>
 
-    <template #empty-state>
-      <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
-    </template>
-
     <template #list-body>
       <slot name="list-body"></slot>
     </template>
   </issuable-list>
-
-  <div v-else>
-    <slot name="page-empty-state"></slot>
-  </div>
 </template>

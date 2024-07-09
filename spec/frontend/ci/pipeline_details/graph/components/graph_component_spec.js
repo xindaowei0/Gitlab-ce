@@ -204,10 +204,10 @@ describe('graph component', () => {
 
     it(`has correct titleClasses on stageColumnTitle`, () => {
       const titleClasses = [
-        'gl-font-bold',
+        'gl-font-weight-bold',
         'gl-pipeline-job-width',
         'gl-text-truncate',
-        'gl-leading-36',
+        'gl-line-height-36',
         'gl-pl-4',
         '-gl-mb-2',
       ];
@@ -219,9 +219,9 @@ describe('graph component', () => {
       const jobClasses = [
         'gl-p-3',
         'gl-border-0',
-        'gl-rounded',
-        'hover:gl-bg-strong',
-        'focus:gl-bg-strong',
+        'gl-rounded-base',
+        'gl-hover-bg-gray-50',
+        'gl-focus-bg-gray-50',
         'gl-hover-text-gray-900',
         'gl-focus-text-gray-900',
       ];
