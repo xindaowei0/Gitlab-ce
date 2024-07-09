@@ -1756,6 +1756,12 @@
       when: never
     - <<: *if-security-schedule
       when: never
+    # skip jh until epic https://gitlab.com/groups/gitlab-org/quality/quality-engineering/-/epics/89 is complete
+    - <<: *if-jh
+      when: never
+    # skip stable branches due to: https://gitlab.com/gitlab-org/quality/quality-engineering/team-tasks/-/issues/2787#note_1984866631
+    - <<: *if-merge-request-targeting-stable-branch
+      when: never
     - !reference [".qa:rules:e2e-blocking-base-before", rules]
     - !reference [".prevent-tier-2-and-below", rules]
     - !reference [".qa:rules:e2e-blocking-base-after", rules]
