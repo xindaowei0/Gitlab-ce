@@ -46,7 +46,7 @@ If there are new details that belong in the blueprint, edit the blueprint. Once
 a feature has become "implemented", major changes should get new blueprints.
 
 The canonical place for the latest set of instructions (and the likely source
-of this file) is [here](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/architecture/blueprints/_template.md).
+of this file) is [here](/doc/architecture/blueprints/_template.md).
 
 Blueprint statuses you can use:
 
@@ -74,8 +74,6 @@ as part of any review.
 For long pages, consider creating a table of contents.
 The `[_TOC_]` function is not supported on docs.gitlab.com.
 -->
-
-For important terms, see [glossary](#glossary).
 
 ## Summary
 
@@ -261,15 +259,3 @@ each alternative solution/path.
 
 "Do nothing" and its pros and cons could be included in the list too.
 -->
-
-## Glossary
-
-- **PMDB** (Package metadata database, also known as License DB): PMDB is a standalone service (and not solely a database), outside of the Rails application, that gathers, stores and exports packages metadata for GitLab instances to consume. See [complete documentation](https://gitlab.com/gitlab-org/security-products/license-db/deployment/-/blob/main/docs/DESIGN.md?ref_type=heads). PMDB components include:
-  - **Feeder**: a scheduled job called by the PMDB deployment to publish data from the relevant sources to pub/sub messages consumed by PMDB processors.
-  - **Advisory processor**: Runs as a Cloud Run instance and consumes messages published by the advisory feeder containing advisory related data and stores them to the PMDB database.
-  - **PMDB database**: a PostgreSQL instance storing license and advisory data.
-  - **Exporter**: exports license/advisory data from the PMDB database to public GCP buckets. 
-- **GitLab database**: the database used by GitLab instances.
-- **CVE** (Common Vulnerabilities and Exposures): a list of publicly known information-security vulnerabilities. "A CVE" usually refers to a specific vulnerability and its CVE ID.
-- **EPSS** (Exploit prediction scoring system) **score**: a score ranging from 0 to 1 representing the probability of exploitation in the wild in the next 30 days of a given vulnerability. 
-- **EPSS score percentile**: for a given EPSS score (of some vulnerability), the proportion of all scored vulnerabilities with the same or a lower EPSS score.

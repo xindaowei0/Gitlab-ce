@@ -54,7 +54,7 @@ job:
 ### With an expiry
 
 The [`expire_in`](../yaml/index.md#artifactsexpire_in) keyword determines how long
-GitLab keeps the artifacts defined in `artifacts:paths`. For example:
+GitLab keeps the job artifacts. For example:
 
 ```yaml
 pdf:
@@ -283,9 +283,8 @@ from:
 - A job's detail page. On the right of the page, select **Browse**.
 - The **Artifacts** page. On the right of the job, select **Browse** (**{folder-open}**).
 
-If [GitLab Pages](../../administration/pages/index.md) is enabled globally, even if it is disabled in the project settings,
-you can preview some artifacts file extensions directly in your browser. If the project is internal or private,
-you must enable [GitLab Pages access control](../../administration/pages/index.md#access-control) to enable the preview.
+If [GitLab Pages](../../administration/pages/index.md) is enabled by the administrator, you can preview
+some artifacts file extensions directly in your browser. If the project is internal or private, you must enable [GitLab Pages access control](../../administration/pages/index.md#access-control) to enable the preview.
 
 The following extensions are supported:
 

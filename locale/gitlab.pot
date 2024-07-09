@@ -2168,9 +2168,6 @@ msgstr ""
 msgid "AI|An error occurred while explaining the code."
 msgstr ""
 
-msgid "AI|An error occurred while troubleshooting the failed job."
-msgstr ""
-
 msgid "AI|Apply AI-generated description"
 msgstr ""
 
@@ -3294,9 +3291,6 @@ msgid "Add to epic"
 msgstr ""
 
 msgid "Add to merge train"
-msgstr ""
-
-msgid "Add to merge train when all merge checks pass"
 msgstr ""
 
 msgid "Add to merge train when pipeline succeeds"
@@ -5630,13 +5624,13 @@ msgstr ""
 msgid "An error occurred while fetching the health status."
 msgstr ""
 
-msgid "An error occurred while fetching the job log. The information presented below may not be accurate. Refresh the page to retrieve the latest job log."
+msgid "An error occurred while fetching the job log."
 msgstr ""
 
 msgid "An error occurred while fetching the job logs."
 msgstr ""
 
-msgid "An error occurred while fetching the job. The information presented below may not be accurate. Refresh the page to retrieve the latest job log."
+msgid "An error occurred while fetching the job."
 msgstr ""
 
 msgid "An error occurred while fetching the jobs."
@@ -6155,9 +6149,6 @@ msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count
 msgstr ""
 
 msgid "Analytics|Tables"
-msgstr ""
-
-msgid "Analytics|The visualization preview displays only the last 7 days. Dashboard visualizations can display the entire date range."
 msgstr ""
 
 msgid "Analytics|There was a problem generating your query. Please try again."
@@ -7856,19 +7847,19 @@ msgstr ""
 msgid "BackgroundMigrations|Background Migrations"
 msgstr ""
 
-msgid "BackgroundMigrations|Background migrations are used to perform data migrations when a migration exceeds the time limits set by GitLab. %{linkStart}Learn more%{linkEnd}"
+msgid "BackgroundMigrations|Background migrations are used to perform data migrations whenever a migration exceeds the time limits in our guidelines. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
 msgid "BackgroundMigrations|Batch size"
+msgstr ""
+
+msgid "BackgroundMigrations|Database"
 msgstr ""
 
 msgid "BackgroundMigrations|Failed jobs:"
 msgstr ""
 
 msgid "BackgroundMigrations|Finished at"
-msgstr ""
-
-msgid "BackgroundMigrations|No background migrations"
 msgstr ""
 
 msgid "BackgroundMigrations|Started at"
@@ -8531,13 +8522,13 @@ msgstr ""
 msgid "Billing|An error occurred while loading billable members list."
 msgstr ""
 
-msgid "Billing|An error occurred while loading details for the GitLab Duo add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|An error occurred while loading details for the GitLab Duo Pro add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
 msgid "Billing|An error occurred while loading pending members list"
 msgstr ""
 
-msgid "Billing|An error occurred while loading users of the GitLab Duo add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
+msgid "Billing|An error occurred while loading users of the GitLab Duo Pro add-on. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
 msgid "Billing|An error occurred while removing a billable member."
@@ -8570,10 +8561,10 @@ msgstr ""
 msgid "Billing|Enter at least three characters to search."
 msgstr ""
 
-msgid "Billing|Error assigning GitLab Duo add-on"
+msgid "Billing|Error assigning GitLab Duo Pro add-on"
 msgstr ""
 
-msgid "Billing|Error un-assigning GitLab Duo add-on"
+msgid "Billing|Error un-assigning GitLab Duo Pro add-on"
 msgstr ""
 
 msgid "Billing|Explore paid plans"
@@ -8632,16 +8623,16 @@ msgstr ""
 msgid "Billing|Something went wrong when un-assigning the add-on to this member. If the problem persists, please %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
-msgid "Billing|There are not enough seats to assign the GitLab Duo add-on to all selected members."
+msgid "Billing|There are not enough seats to assign the GitLab Duo Pro add-on to all selected members."
 msgstr ""
 
-msgid "Billing|This action will assign a GitLab Duo seat to 1 user"
-msgid_plural "Billing|This action will assign a GitLab Duo seat to %d users"
+msgid "Billing|This action will assign a GitLab Duo Pro seat to 1 user"
+msgid_plural "Billing|This action will assign a GitLab Duo Pro seat to %d users"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Billing|This action will remove GitLab Duo seat from 1 user"
-msgid_plural "Billing|This action will remove GitLab Duo seats from %d users"
+msgid "Billing|This action will remove GitLab Duo Pro seat from 1 user"
+msgid_plural "Billing|This action will remove GitLab Duo Pro seats from %d users"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -8666,7 +8657,7 @@ msgstr ""
 msgid "Billing|You can upgrade to a paid tier to get access to more features."
 msgstr ""
 
-msgid "Billing|You have assigned all available GitLab Duo add-on seats."
+msgid "Billing|You have assigned all available GitLab Duo Pro add-on seats."
 msgstr ""
 
 msgid "Billing|Your group recently changed to use the Free plan. %{over_limit_message} You can free up space for new members by removing those who no longer need access or toggling them to over-limit. To get an unlimited number of members, you can %{link_start}upgrade%{link_end} to a paid tier."
@@ -10078,7 +10069,7 @@ msgstr ""
 msgid "CICD|Add an existing project to the scope"
 msgstr ""
 
-msgid "CICD|Authorized groups and projects"
+msgid "CICD|Allow access to this project from authorized groups or projects by adding them to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "CICD|Auto DevOps"
@@ -10111,7 +10102,7 @@ msgstr ""
 msgid "CICD|Enable feature to limit job token access to the following projects."
 msgstr ""
 
-msgid "CICD|Ensure only groups and projects with members authorized to access sensitive project data are added to the allowlist."
+msgid "CICD|Groups and projects with access"
 msgstr ""
 
 msgid "CICD|Jobs"
@@ -10154,9 +10145,6 @@ msgid "CICD|Unprotected branches will not have access to the cache from protecte
 msgstr ""
 
 msgid "CICD|Use separate caches for protected branches"
-msgstr ""
-
-msgid "CICD|When enabled, only groups and projects in the allowlist are authorized to use a CI/CD job token to authenticate requests to this project. When disabled, any group or project can do so. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "CICD|group enabled"
@@ -10205,9 +10193,6 @@ msgid "Cadence is not automated"
 msgstr ""
 
 msgid "Calculate the number of slices during reindexing. The multiplier is applied to the number of shards per index. Learn more about %{slice_multiplier_link_start}slice multiplier configuration%{slice_multiplier_link_end}."
-msgstr ""
-
-msgid "Calculations are made based on projects in the current group. Projects in subgroups are not included."
 msgstr ""
 
 msgid "Callback URL"
@@ -12820,7 +12805,7 @@ msgstr ""
 msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
 msgstr ""
 
-msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo%{linkEnd} offers features that use generative AI to suggest code."
+msgid "CodeSuggestions|Enhance your coding experience with intelligent recommendations. %{linkStart}GitLab Duo Pro%{linkEnd} offers features that use generative AI to suggest code."
 msgstr ""
 
 msgid "CodeSuggestions|GitLab Duo"
@@ -12832,7 +12817,7 @@ msgstr ""
 msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
-msgid "CodeSuggestions|Introducing GitLab Duo"
+msgid "CodeSuggestions|Introducing GitLab Duo Pro"
 msgstr ""
 
 msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
@@ -13413,9 +13398,6 @@ msgid "ComplianceFrameworks| Frameworks export"
 msgstr ""
 
 msgid "ComplianceFrameworks| Project frameworks export"
-msgstr ""
-
-msgid "ComplianceFrameworks|\"%{name}\" is a reserved word and cannot be used as a compliance framework name."
 msgstr ""
 
 msgid "ComplianceFrameworks|%{count} linked policy."
@@ -14207,9 +14189,6 @@ msgstr ""
 msgid "ContainerRegistry|Add rule"
 msgstr ""
 
-msgid "ContainerRegistry|Both keep and remove regex patterns are automatically surrounded with %{codeStart}\\A%{codeEnd} and %{codeStart}\\Z%{codeEnd} anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns."
-msgstr ""
-
 msgid "ContainerRegistry|Build an image"
 msgstr ""
 
@@ -14962,7 +14941,7 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
-msgid "Control whether CI/CD job tokens can be used to authenticate with this project."
+msgid "Control how the CI_JOB_TOKEN CI/CD variable is used for API access between projects."
 msgstr ""
 
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
@@ -19083,7 +19062,7 @@ msgstr ""
 msgid "Discover|Security capabilities, integrated into your development lifecycle"
 msgstr ""
 
-msgid "Discover|See the other features of the %{linkStart}Ultimate plan%{linkEnd}."
+msgid "Discover|See the other features of the %{linkStart}ultimate plan%{linkEnd}"
 msgstr ""
 
 msgid "Discover|Start a free trial"
@@ -19522,12 +19501,12 @@ msgstr ""
 msgid "DuoProTrial|You have successfully created a trial subscription for GitLab Duo Pro. It will expire on %{exp_date}.%{new_line}To get started, enable the GitLab Duo Pro add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
 msgstr ""
 
-msgid "DuoProTrial|You've got %{daysRemaining} day left in your GitLab Duo Pro trial"
-msgid_plural "DuoProTrial|You've got %{daysRemaining} days left in your GitLab Duo Pro trial"
+msgid "DuoProTrial|You've got %{daysRemaining} day remaining on your GitLab Duo Pro trial!"
+msgid_plural "DuoProTrial|You've got %{daysRemaining} days remaining on your GitLab Duo Pro trial!"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. To continue using features in GitLab Duo Pro, purchase a subscription add-on."
+msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab Duo Pro. To continue using your AI-powered assistant after you trial ends, you'll need to buy an add-on subscription."
 msgstr ""
 
 msgid "Duplicate page: A page with that title already exists in the file %{file}"
@@ -21965,10 +21944,10 @@ msgstr ""
 msgid "Failed to load group activity metrics. Please try again."
 msgstr ""
 
-msgid "Failed to load groups and users."
+msgid "Failed to load groups, users and deploy keys."
 msgstr ""
 
-msgid "Failed to load groups, users and deploy keys."
+msgid "Failed to load groups."
 msgstr ""
 
 msgid "Failed to load labels. Please try again."
@@ -22992,9 +22971,6 @@ msgid "Generate group access tokens scoped to this group for your applications t
 msgstr ""
 
 msgid "Generate new export"
-msgstr ""
-
-msgid "Generate page path from title"
 msgstr ""
 
 msgid "Generate project access tokens scoped to this project for your applications that need access to the GitLab API."
@@ -28157,9 +28133,6 @@ msgstr ""
 msgid "Integrations|Remove exclusion"
 msgstr ""
 
-msgid "Integrations|Remove exclusion for %{name}"
-msgstr ""
-
 msgid "Integrations|Reset integration?"
 msgstr ""
 
@@ -29274,27 +29247,6 @@ msgstr ""
 msgid "Jira-GitLab user mapping template"
 msgstr ""
 
-msgid "JiraCloudApp|Copy and paste your JSM Service ID here. Use comma (,) to separate multiple IDs."
-msgstr ""
-
-msgid "JiraCloudApp|GitLab For Jira Cloud app"
-msgstr ""
-
-msgid "JiraCloudApp|Jira Service Management"
-msgstr ""
-
-msgid "JiraCloudApp|Service ID"
-msgstr ""
-
-msgid "JiraCloudApp|Sync development information to Jira in real time."
-msgstr ""
-
-msgid "JiraCloudApp|You must configure GitLab For Jira before enabling this integration. %{jira_doc_link_start}Learn more.%{link_end}"
-msgstr ""
-
-msgid "JiraCloudApp|cannot have more than %{limit} service IDs"
-msgstr ""
-
 msgid "JiraConnect|Are you a GitLab administrator?"
 msgstr ""
 
@@ -29707,9 +29659,6 @@ msgid "Job is stuck. Check runners."
 msgstr ""
 
 msgid "Job logs and artifacts"
-msgstr ""
-
-msgid "Job token permissions"
 msgstr ""
 
 msgid "Job was retried"
@@ -33514,9 +33463,6 @@ msgstr ""
 msgid "MlModelRegistry|Candidate not linked to a CI build"
 msgstr ""
 
-msgid "MlModelRegistry|Create"
-msgstr ""
-
 msgid "MlModelRegistry|Create & import"
 msgstr ""
 
@@ -33577,13 +33523,10 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
+msgid "MlModelRegistry|Enter a description for this version of the model."
+msgstr ""
+
 msgid "MlModelRegistry|Enter a model description"
-msgstr ""
-
-msgid "MlModelRegistry|Enter a model name"
-msgstr ""
-
-msgid "MlModelRegistry|Enter a semantic version"
 msgstr ""
 
 msgid "MlModelRegistry|Enter a semantic version."
@@ -33595,16 +33538,7 @@ msgstr ""
 msgid "MlModelRegistry|Enter a subfolder name to organize your artifacts."
 msgstr ""
 
-msgid "MlModelRegistry|Enter a version description"
-msgstr ""
-
 msgid "MlModelRegistry|Enter some description"
-msgstr ""
-
-msgid "MlModelRegistry|Example: 1.0.0"
-msgstr ""
-
-msgid "MlModelRegistry|Example: my-model"
 msgstr ""
 
 msgid "MlModelRegistry|Experiment"
@@ -33628,6 +33562,12 @@ msgstr ""
 msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
+msgid "MlModelRegistry|For example 1.0.0. Must be a semantic version."
+msgstr ""
+
+msgid "MlModelRegistry|For example my-model"
+msgstr ""
+
 msgid "MlModelRegistry|ID"
 msgstr ""
 
@@ -33638,6 +33578,9 @@ msgid "MlModelRegistry|Info"
 msgstr ""
 
 msgid "MlModelRegistry|Latest version"
+msgstr ""
+
+msgid "MlModelRegistry|Leave empty to skip version creation."
 msgstr ""
 
 msgid "MlModelRegistry|Logging artifacts"
@@ -33655,9 +33598,6 @@ msgstr ""
 msgid "MlModelRegistry|Manage versions of your machine learning modelManage versions of your machine learning model"
 msgstr ""
 
-msgid "MlModelRegistry|May not contain spaces."
-msgstr ""
-
 msgid "MlModelRegistry|Metadata"
 msgstr ""
 
@@ -33670,6 +33610,9 @@ msgstr ""
 msgid "MlModelRegistry|Model name"
 msgstr ""
 
+msgid "MlModelRegistry|Model name must not contain spaces or upper case letter."
+msgstr ""
+
 msgid "MlModelRegistry|Model performance"
 msgstr ""
 
@@ -33677,15 +33620,6 @@ msgid "MlModelRegistry|Model registry"
 msgstr ""
 
 msgid "MlModelRegistry|Model version %{versionName} deleted successfully"
-msgstr ""
-
-msgid "MlModelRegistry|Must be a semantic version. Example: 1.0.0"
-msgstr ""
-
-msgid "MlModelRegistry|Must be a semantic version. Leave blank to skip version creation."
-msgstr ""
-
-msgid "MlModelRegistry|Must be unique. May not contain spaces."
 msgstr ""
 
 msgid "MlModelRegistry|New model"
@@ -33704,9 +33638,6 @@ msgid "MlModelRegistry|No logged parameters"
 msgstr ""
 
 msgid "MlModelRegistry|No registered versions"
-msgstr ""
-
-msgid "MlModelRegistry|Optional"
 msgstr ""
 
 msgid "MlModelRegistry|Package creation failed"
@@ -33757,9 +33688,6 @@ msgstr ""
 msgid "MlModelRegistry|Version description"
 msgstr ""
 
-msgid "MlModelRegistry|Version is a valid semantic version."
-msgstr ""
-
 msgid "MlModelRegistry|Version is not a valid semantic version."
 msgstr ""
 
@@ -33793,9 +33721,6 @@ msgid "Modal|Close"
 msgstr ""
 
 msgid "Model"
-msgstr ""
-
-msgid "Model description"
 msgstr ""
 
 msgid "Model experiments"
@@ -34760,9 +34685,6 @@ msgid "No branch selected"
 msgstr ""
 
 msgid "No branches found"
-msgstr ""
-
-msgid "No change"
 msgstr ""
 
 msgid "No change to this %{noun}'s draft status."
@@ -36032,9 +35954,6 @@ msgstr ""
 msgid "ObservabilityMetrics|is not like"
 msgstr ""
 
-msgid "Observability|%{events} events"
-msgstr ""
-
 msgid "Observability|Enable"
 msgstr ""
 
@@ -36047,13 +35966,7 @@ msgstr ""
 msgid "Observability|Error: Failed to load page. Try reloading the page."
 msgstr ""
 
-msgid "Observability|Failed to load observability usage data."
-msgstr ""
-
 msgid "Observability|Get started with GitLab Observability"
-msgstr ""
-
-msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
 msgstr ""
 
 msgid "Observability|Last 1 hour"
@@ -36096,9 +36009,6 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
-msgstr ""
-
-msgid "Observability|Usage breakdown"
 msgstr ""
 
 msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
@@ -42883,13 +42793,7 @@ msgstr ""
 msgid "ProtectedEnvironments|Select users"
 msgstr ""
 
-msgid "ProtectedEnvironments|Set which groups, access levels, or users are required to approve in this environment tier."
-msgstr ""
-
 msgid "ProtectedEnvironments|Set which groups, access levels, or users are required to approve. Groups and users must be members of the project."
-msgstr ""
-
-msgid "ProtectedEnvironments|Set which groups, access levels, or users can deploy in this environment tier."
 msgstr ""
 
 msgid "ProtectedEnvironments|Set which groups, access levels, or users can deploy to this environment. Groups and users must be members of the project."
@@ -42937,9 +42841,6 @@ msgstr ""
 msgid "ProtectedEnvironment|Failed to protect the environment."
 msgstr ""
 
-msgid "ProtectedEnvironment|No environments in this group are protected."
-msgstr ""
-
 msgid "ProtectedEnvironment|No environments in this project are protected."
 msgstr ""
 
@@ -42961,9 +42862,6 @@ msgstr ""
 msgid "ProtectedEnvironment|Protect an environment"
 msgstr ""
 
-msgid "ProtectedEnvironment|Protect environment tier"
-msgstr ""
-
 msgid "ProtectedEnvironment|Protected Environment (%{protected_environments_count})"
 msgstr ""
 
@@ -42977,9 +42875,6 @@ msgid "ProtectedEnvironment|Select an environment"
 msgstr ""
 
 msgid "ProtectedEnvironment|Select environment"
-msgstr ""
-
-msgid "ProtectedEnvironment|Select environment tier"
 msgstr ""
 
 msgid "ProtectedEnvironment|Select groups"
@@ -43896,6 +43791,9 @@ msgid "Remove due date"
 msgstr ""
 
 msgid "Remove email participants"
+msgstr ""
+
+msgid "Remove exclusion for %{name}"
 msgstr ""
 
 msgid "Remove favicon"
@@ -46896,9 +46794,6 @@ msgid "Scroll to top"
 msgstr ""
 
 msgid "Scroll up"
-msgstr ""
-
-msgid "Seamlessly create change requests when your team initiates deployments."
 msgstr ""
 
 msgid "Search"
@@ -50099,13 +49994,31 @@ msgstr ""
 msgid "SignUp|By signing in you accept the %{link_start}Terms of Use and acknowledge the Privacy Statement and Cookie Policy%{link_end}."
 msgstr ""
 
+msgid "SignUp|Contribute to a public project on GitLab"
+msgstr ""
+
 msgid "SignUp|First name is too long (maximum is %{max_length} characters)."
+msgstr ""
+
+msgid "SignUp|I want to..."
+msgstr ""
+
+msgid "SignUp|Join an existing team"
 msgstr ""
 
 msgid "SignUp|Last name is too long (maximum is %{max_length} characters)."
 msgstr ""
 
 msgid "SignUp|Minimum length is %{minimum_password_length} characters."
+msgstr ""
+
+msgid "SignUp|Please select an option..."
+msgstr ""
+
+msgid "SignUp|Set up a new personal account"
+msgstr ""
+
+msgid "SignUp|Set up a new team"
 msgstr ""
 
 msgid "SignUp|Username is too long (maximum is %{max_length} characters)."
@@ -53295,9 +53208,6 @@ msgstr ""
 msgid "The number of changes to fetch from GitLab when cloning a repository. Lower values can speed up pipeline execution. Set to %{code_open}0%{code_close} or blank to fetch all branches and tags for each job"
 msgstr ""
 
-msgid "The number of direct members in the current group. Members in subgroups are not included. %{link_start}What is a direct member%{link_end}?"
-msgstr ""
-
 msgid "The number of merge requests merged by month."
 msgstr ""
 
@@ -53577,7 +53487,7 @@ msgstr ""
 msgid "There are no secure files yet."
 msgstr ""
 
-msgid "There are no topics to show"
+msgid "There are no topics to show."
 msgstr ""
 
 msgid "There are no variables yet."
@@ -53943,9 +53853,6 @@ msgstr ""
 msgid "This also resolves this thread"
 msgstr ""
 
-msgid "This application is provided by GitLab."
-msgstr ""
-
 msgid "This application will be able to:"
 msgstr ""
 
@@ -53983,12 +53890,6 @@ msgid "This code snippet contains everything reflected in the configuration form
 msgstr ""
 
 msgid "This command is used for explaining vulnerabilities and can only be invoked from a vulnerability detail page."
-msgstr ""
-
-msgid "This command is used for troubleshooting jobs and can only be invoked from a failed job log page."
-msgstr ""
-
-msgid "This command is used for troubleshooting jobs and can only be invoked from a job log page."
 msgstr ""
 
 msgid "This comment changed after you started editing it. Review the %{startTag}updated comment%{endTag} to ensure information is not lost."
@@ -55445,6 +55346,9 @@ msgstr ""
 msgid "Token"
 msgstr ""
 
+msgid "Token Access"
+msgstr ""
+
 msgid "Token name"
 msgstr ""
 
@@ -56583,9 +56487,6 @@ msgstr ""
 msgid "Unsupported forecast type."
 msgstr ""
 
-msgid "Unsupported signature"
-msgstr ""
-
 msgid "Unsupported sort value."
 msgstr ""
 
@@ -57532,22 +57433,16 @@ msgstr ""
 msgid "UserMapping|Awaiting reassignment"
 msgstr ""
 
+msgid "UserMapping|Contribution details:"
+msgstr ""
+
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
+msgid "UserMapping|Imported to: %{destination_group}"
+msgstr ""
+
 msgid "UserMapping|Kept as placeholder"
-msgstr ""
-
-msgid "UserMapping|Migrated from: %{source_hostname}"
-msgstr ""
-
-msgid "UserMapping|Migrated to: %{destination_group}"
-msgstr ""
-
-msgid "UserMapping|Migration details:"
-msgstr ""
-
-msgid "UserMapping|Migration to: %{destination_group}"
 msgstr ""
 
 msgid "UserMapping|Notification email sent."
@@ -57589,9 +57484,6 @@ msgstr ""
 msgid "UserMapping|Reassigned to"
 msgstr ""
 
-msgid "UserMapping|Reassigned to user: %{reassign_to_name} (%{reassign_to_username})"
-msgstr ""
-
 msgid "UserMapping|Reassigned to user: %{reassign_to_username}"
 msgstr ""
 
@@ -57622,31 +57514,19 @@ msgstr ""
 msgid "UserMapping|Reassignment was rejected by user."
 msgstr ""
 
-msgid "UserMapping|Reassignments on %{group} waiting for review."
-msgstr ""
-
 msgid "UserMapping|Reject"
 msgstr ""
 
 msgid "UserMapping|Rejected"
 msgstr ""
 
-msgid "UserMapping|Review reassignment details"
-msgstr ""
-
 msgid "UserMapping|Select user"
 msgstr ""
 
+msgid "UserMapping|Source: %{source_hostname}"
+msgstr ""
+
 msgid "UserMapping|There was a problem fetching placeholder users."
-msgstr ""
-
-msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. If you don't recognize this request, you can safely ignore this email or %{report_link_start}report abuse%{report_link_end}."
-msgstr ""
-
-msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, you can safely ignore this email or report abuse (%{report_link})."
-msgstr ""
-
-msgid "UserMapping|You have reassignments from a GitLab migration waiting for review."
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -58830,9 +58710,6 @@ msgstr ""
 msgid "Vulnerability|Code Review"
 msgstr ""
 
-msgid "Vulnerability|Code flow"
-msgstr ""
-
 msgid "Vulnerability|Comments"
 msgstr ""
 
@@ -59010,9 +58887,6 @@ msgstr ""
 msgid "Vulnerability|Unmodified response:"
 msgstr ""
 
-msgid "Vulnerability|View code flow"
-msgstr ""
-
 msgid "Vulnerability|View training"
 msgstr ""
 
@@ -59026,9 +58900,6 @@ msgid "Vulnerability|Warning: possible secrets detected"
 msgstr ""
 
 msgid "Vulnerability|You can also %{message}."
-msgstr ""
-
-msgid "Vulnerability|code_flow"
 msgstr ""
 
 msgid "Vulnerability|use AI by asking GitLab Duo Chat to explain this vulnerability and suggest a solution"
@@ -59802,13 +59673,7 @@ msgstr ""
 msgid "WikiPage|Learn more."
 msgstr ""
 
-msgid "WikiPage|Page path"
-msgstr ""
-
 msgid "WikiPage|Page title"
-msgstr ""
-
-msgid "WikiPage|Path"
 msgstr ""
 
 msgid "WikiPage|Save changes"
@@ -63418,9 +63283,6 @@ msgstr ""
 msgid "mrWidget|Revoke approval"
 msgstr ""
 
-msgid "mrWidget|Set by %{merge_author} to be added to the merge train when all merge checks pass"
-msgstr ""
-
 msgid "mrWidget|Set by %{merge_author} to be added to the merge train when the pipeline succeeds"
 msgstr ""
 
@@ -63428,9 +63290,6 @@ msgid "mrWidget|Set by %{merge_author} to be merged automatically when all merge
 msgstr ""
 
 msgid "mrWidget|Set by %{merge_author} to be merged automatically when the pipeline succeeds"
-msgstr ""
-
-msgid "mrWidget|Set by %{merge_author} to start a merge train when all merge checks pass"
 msgstr ""
 
 msgid "mrWidget|Set by %{merge_author} to start a merge train when the pipeline succeeds"
@@ -63617,9 +63476,6 @@ msgid "my-channel"
 msgstr ""
 
 msgid "my-topic"
-msgstr ""
-
-msgid "n/a"
 msgstr ""
 
 msgid "needs to be between 10 minutes and 1 month"

@@ -94,7 +94,7 @@
       ]
     },
     "product_group": {
-      "$ref": "../metrics/schema/product_groups.json"
+      "type": "string"
     },
     "introduced_by_url": {
       "type": [
