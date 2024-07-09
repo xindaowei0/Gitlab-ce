@@ -110,6 +110,7 @@ describe('Work Item State toggle button component', () => {
       findStateToggleButton().vm.$emit('click');
 
       expect(mutationSuccessHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id,
           stateEvent: STATE_EVENT_CLOSE,
@@ -125,6 +126,7 @@ describe('Work Item State toggle button component', () => {
       findStateToggleButton().vm.$emit('click');
 
       expect(mutationSuccessHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id,
           stateEvent: STATE_EVENT_REOPEN,
@@ -192,6 +194,7 @@ describe('Work Item State toggle button component', () => {
       findModal().vm.$emit('primary');
 
       expect(mutationSuccessHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id,
           stateEvent: STATE_EVENT_CLOSE,

@@ -46,7 +46,6 @@ export default {
       import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['hasSubepicsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -87,6 +86,9 @@ export default {
     workItemWeight() {
       return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
     },
+    isWorkItemWeightEditable() {
+      return this.workItemWeight?.editable;
+    },
     workItemParticipants() {
       return this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS);
     },
@@ -109,9 +111,6 @@ export default {
       return (
         this.glFeatures.workItemsRolledupDates && this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
       );
-    },
-    showParent() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC ? this.hasSubepicsFeature : true;
     },
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
@@ -168,7 +167,7 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemWeight">
+    <template v-if="isWorkItemWeightEditable">
       <work-item-weight
         class="gl-mb-5"
         :can-update="canUpdate"
@@ -259,7 +258,7 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemHierarchy && showParent">
+    <template v-if="workItemHierarchy">
       <work-item-parent
         class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
         :can-update="canUpdate"

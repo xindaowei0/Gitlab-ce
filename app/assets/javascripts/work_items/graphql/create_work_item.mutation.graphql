@@ -1,6 +1,6 @@
 #import "./work_item.fragment.graphql"
 
-mutation createWorkItem($input: WorkItemCreateInput!) {
+mutation createWorkItem($input: WorkItemCreateInput!, $workItemsAlphaEnabled: Boolean = false) {
   workItemCreate(input: $input) {
     workItem {
       ...WorkItem

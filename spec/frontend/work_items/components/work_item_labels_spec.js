@@ -123,6 +123,7 @@ describe('WorkItemLabels component', () => {
 
   const getMutationInput = (addLabelIds, removeLabelIds) => {
     return {
+      workItemsAlphaEnabled: false,
       input: {
         id: workItemId,
         labelsWidget: {

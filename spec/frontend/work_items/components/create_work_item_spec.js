@@ -252,6 +252,7 @@ describe('Create work item component', () => {
       await waitForPromises();
 
       expect(createWorkItemSuccessHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: expect.objectContaining({
           title: 'Test title',
           confidential: true,

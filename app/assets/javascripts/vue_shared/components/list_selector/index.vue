@@ -65,16 +65,11 @@ export default {
       required: false,
       default: false,
     },
-    isProjectScoped: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       searchValue: '',
-      isProjectNamespace: this.isProjectScoped ? 'true' : 'false',
+      isProjectNamespace: this.disableNamespaceDropdown ? 'false' : 'true',
       selected: [],
       items: [],
       isLoading: false,

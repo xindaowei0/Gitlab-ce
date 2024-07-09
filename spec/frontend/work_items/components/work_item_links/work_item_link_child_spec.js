@@ -215,6 +215,7 @@ describe('WorkItemLinkChild', () => {
       findTreeChildren().vm.$emit('removeChild', firstItem);
 
       expect(mutationChangeParentHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: firstItem.id,
           hierarchyWidget: {

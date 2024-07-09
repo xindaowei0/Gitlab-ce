@@ -930,6 +930,7 @@ export const workItemResponseFactory = ({
   linkedItems = mockEmptyLinkedItems,
   developmentItems = workItemDevelopmentFragmentResponse(),
   color = '#1068bf',
+  editableWeightWidget = true,
 } = {}) => ({
   data: {
     workItem: {
@@ -1023,6 +1024,9 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetWeight',
               type: 'WEIGHT',
               weight: 0,
+              rollupWeight: 0,
+              editable: editableWeightWidget,
+              rollup: !editableWeightWidget,
             }
           : { type: 'MOCK TYPE' },
         iterationWidgetPresent

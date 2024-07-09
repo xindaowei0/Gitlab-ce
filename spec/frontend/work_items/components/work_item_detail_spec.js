@@ -111,7 +111,6 @@ describe('WorkItemDetail component', () => {
     workItemsAlphaEnabled = false,
     workItemsBeta = false,
     namespaceLevelWorkItems = true,
-    hasSubepicsFeature = true,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
@@ -142,7 +141,6 @@ describe('WorkItemDetail component', () => {
         hasIssueWeightsFeature: true,
         hasIterationsFeature: true,
         hasOkrsFeature: true,
-        hasSubepicsFeature,
         hasIssuableHealthStatusFeature: true,
         projectNamespace: 'namespace',
         fullPath: 'group/project',
@@ -222,7 +220,10 @@ describe('WorkItemDetail component', () => {
     });
 
     it('calls the work item updated subscription', () => {
-      expect(workItemUpdatedSubscriptionHandler).toHaveBeenCalledWith({ id });
+      expect(workItemUpdatedSubscriptionHandler).toHaveBeenCalledWith({
+        id,
+        workItemsAlphaEnabled: false,
+      });
     });
 
     it('fetches allowed children types for current work item', async () => {
@@ -294,6 +295,7 @@ describe('WorkItemDetail component', () => {
 
       expect(wrapper.emitted('workItemUpdated')).toEqual([[{ confidential: true }]]);
       expect(mutationHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: 'gid://gitlab/WorkItem/1',
           confidential: true,
@@ -353,22 +355,6 @@ describe('WorkItemDetail component', () => {
     describe('`namespace_level_work_items` is disabled', () => {
       it('does not show ancestors widget and shows title in the header', async () => {
         createComponent({ namespaceLevelWorkItems: false });
-
-        await waitForPromises();
-
-        expect(findAncestors().exists()).toBe(false);
-        expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
-      });
-    });
-
-    describe('`subepics` is unavailable', () => {
-      it('does not show ancestors widget and shows title in the header', async () => {
-        const epicWorkItem = workItemByIidResponseFactory({
-          workItemType: epicType,
-        });
-        const epicHandler = jest.fn().mockResolvedValue(epicWorkItem);
-
-        createComponent({ hasSubepicsFeature: false, handler: epicHandler });
 
         await waitForPromises();
 
@@ -454,7 +440,11 @@ describe('WorkItemDetail component', () => {
       createComponent();
       await waitForPromises();
 
-      expect(successHandler).toHaveBeenCalledWith({ fullPath: 'group/project', iid: '1' });
+      expect(successHandler).toHaveBeenCalledWith({
+        fullPath: 'group/project',
+        iid: '1',
+        workItemsAlphaEnabled: false,
+      });
     });
 
     it('skips calling the group work item query', async () => {
@@ -475,7 +465,11 @@ describe('WorkItemDetail component', () => {
       createComponent({ isModal: true });
       await waitForPromises();
 
-      expect(successHandler).toHaveBeenCalledWith({ fullPath: 'group/project', iid: '1' });
+      expect(successHandler).toHaveBeenCalledWith({
+        fullPath: 'group/project',
+        iid: '1',
+        workItemsAlphaEnabled: false,
+      });
     });
   });
 
@@ -491,7 +485,11 @@ describe('WorkItemDetail component', () => {
       createComponent({ isGroup: true });
       await waitForPromises();
 
-      expect(groupSuccessHandler).toHaveBeenCalledWith({ fullPath: 'group/project', iid: '1' });
+      expect(groupSuccessHandler).toHaveBeenCalledWith({
+        fullPath: 'group/project',
+        iid: '1',
+        workItemsAlphaEnabled: false,
+      });
     });
 
     it('skips calling the group work item query when there is no workItemIid', async () => {
@@ -505,7 +503,11 @@ describe('WorkItemDetail component', () => {
       createComponent({ isGroup: true, isModal: true });
       await waitForPromises();
 
-      expect(groupSuccessHandler).toHaveBeenCalledWith({ fullPath: 'group/project', iid: '1' });
+      expect(groupSuccessHandler).toHaveBeenCalledWith({
+        fullPath: 'group/project',
+        iid: '1',
+        workItemsAlphaEnabled: false,
+      });
     });
   });
 

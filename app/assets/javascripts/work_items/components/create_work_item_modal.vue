@@ -1,6 +1,7 @@
 <script>
 import { GlButton, GlModal, GlDisclosureDropdownItem } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __ } from '~/locale';
 import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { isWorkItemItemValidEnum } from '~/work_items/utils';
@@ -21,6 +22,7 @@ export default {
     GlModal,
     GlDisclosureDropdownItem,
   },
+  mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'isGroup'],
   props: {
     workItemTypeName: {
@@ -49,6 +51,7 @@ export default {
         return {
           fullPath: this.fullPath,
           name: this.workItemTypeName,
+          workItemsAlphaEnabled: this.glFeatures.workItemsAlpha,
         };
       },
       update(data) {

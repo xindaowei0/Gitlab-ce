@@ -126,6 +126,7 @@ describe('WorkItemChildrenWrapper', () => {
 
       it('calls a mutation to update the work item', () => {
         expect(updateWorkItemMutationHandler).toHaveBeenCalledWith({
+          workItemsAlphaEnabled: false,
           input: {
             id: workItem.id,
             hierarchyWidget: {

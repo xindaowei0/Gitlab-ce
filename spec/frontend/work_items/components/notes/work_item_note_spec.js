@@ -316,6 +316,7 @@ describe('Work Item Note', () => {
         await waitForPromises();
 
         expect(updateWorkItemMutationSuccessHandler).toHaveBeenCalledWith({
+          workItemsAlphaEnabled: false,
           input: {
             id: mockWorkItemId,
             assigneesWidget: {

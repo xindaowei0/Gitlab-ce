@@ -1,9 +1,10 @@
 description: "Click edit reviewer button on right sidebar"
 category: default
 action: click_edit_button
+value_description: ""
 extra_properties:
 identifiers:
-product_group: code_review
+product_group: ""
 milestone:
 introduced_by_url:
 distributions:

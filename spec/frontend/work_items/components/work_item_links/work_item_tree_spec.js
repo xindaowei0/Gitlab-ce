@@ -12,8 +12,6 @@ import {
   FORM_TYPES,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
 } from '~/work_items/constants';
@@ -31,6 +29,7 @@ describe('WorkItemTree', () => {
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
   const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
   const findTreeActions = () => wrapper.findComponent(WorkItemTreeActions);
+  const findRollupWeight = () => wrapper.findByTestId('rollup-weight');
 
   const createComponent = ({
     workItemType = 'Objective',
@@ -40,7 +39,8 @@ describe('WorkItemTree', () => {
     children = childrenWorkItems,
     canUpdate = true,
     canUpdateChildren = true,
-    hasSubepicsFeature = true,
+    showRollUpWeight = false,
+    rollUpWeight = 0,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -53,9 +53,8 @@ describe('WorkItemTree', () => {
         children,
         canUpdate,
         canUpdateChildren,
-      },
-      provide: {
-        hasSubepicsFeature,
+        showRollUpWeight,
+        rollUpWeight,
       },
       stubs: { WidgetWrapper },
     });
@@ -120,52 +119,6 @@ describe('WorkItemTree', () => {
     },
   );
 
-  describe('when subepics are not available', () => {
-    it.each`
-      option              | formType             | childType
-      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-    `(
-      'when triggering action $option, renders the form passing $formType and $childType',
-      async ({ formType, childType }) => {
-        createComponent({ hasSubepicsFeature: false, workItemType: 'Epic' });
-
-        wrapper.vm.showAddForm(formType, childType);
-        await nextTick();
-
-        expect(findForm().exists()).toBe(true);
-        expect(findForm().props()).toMatchObject({
-          formType,
-          childrenType: childType,
-        });
-      },
-    );
-  });
-
-  describe('when subepics are available', () => {
-    it.each`
-      option              | formType             | childType
-      ${'New issue'}      | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-      ${'Existing issue'} | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_ISSUE}
-      ${'New epic'}       | ${FORM_TYPES.create} | ${WORK_ITEM_TYPE_ENUM_EPIC}
-      ${'Existing epic'}  | ${FORM_TYPES.add}    | ${WORK_ITEM_TYPE_ENUM_EPIC}
-    `(
-      'when triggering action $option, renders the form passing $formType and $childType',
-      async ({ formType, childType }) => {
-        createComponent({ hasSubepicsFeature: true, workItemType: 'Epic' });
-
-        wrapper.vm.showAddForm(formType, childType);
-        await nextTick();
-
-        expect(findForm().exists()).toBe(true);
-        expect(findForm().props()).toMatchObject({
-          formType,
-          childrenType: childType,
-        });
-      },
-    );
-  });
-
   describe('when no permission to update', () => {
     beforeEach(() => {
       createComponent({
@@ -223,5 +176,24 @@ describe('WorkItemTree', () => {
         expect(findTreeActions().exists()).toBe(visible);
       },
     );
+  });
+
+  describe('rollup data', () => {
+    describe('rollup weight', () => {
+      it.each`
+        showRollUpWeight | rollUpWeight | expected
+        ${false}         | ${0}         | ${'rollup weight is not displayed'}
+        ${false}         | ${10}        | ${'rollup weight is not displayed'}
+        ${true}          | ${0}         | ${'rollup weight is displayed'}
+        ${true}          | ${10}        | ${'rollup weight is displayed'}
+      `(
+        'When showRollUpWeight is $showRollUpWeight and rollUpWeight is $rollUpWeight, $expected',
+        ({ showRollUpWeight, rollUpWeight }) => {
+          createComponent({ showRollUpWeight, rollUpWeight });
+
+          expect(findRollupWeight().exists()).toBe(showRollUpWeight);
+        },
+      );
+    });
   });
 });

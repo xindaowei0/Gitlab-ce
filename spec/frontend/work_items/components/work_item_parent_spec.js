@@ -329,6 +329,7 @@ describe('WorkItemParent component', () => {
       await waitForPromises();
 
       expect(successUpdateWorkItemMutationHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: 'gid://gitlab/WorkItem/1',
           hierarchyWidget: {
@@ -366,6 +367,7 @@ describe('WorkItemParent component', () => {
       await waitForPromises();
 
       expect(unAssignParentWorkItemMutationHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: 'gid://gitlab/WorkItem/1',
           hierarchyWidget: {

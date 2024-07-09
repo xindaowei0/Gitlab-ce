@@ -126,6 +126,7 @@ describe('WorkItemAddRelationshipForm', () => {
       await waitForPromises();
 
       expect(linkedWorkItemsSuccessMutationHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: 'gid://gitlab/WorkItem/1',
           linkType: linkTypeInput,

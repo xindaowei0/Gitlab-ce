@@ -447,6 +447,7 @@ describe('Set Time Estimate Form', () => {
       await waitForPromises();
 
       expect(updateWorkItemMutationHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: 'gid://gitlab/WorkItem/1',
           timeTrackingWidget: {

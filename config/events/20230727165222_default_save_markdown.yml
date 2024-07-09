@@ -2,6 +2,7 @@
 description: Save markdown
 category: default
 action: save_markdown
+value_description:
 extra_properties:
 identifiers:
 product_group: knowledge

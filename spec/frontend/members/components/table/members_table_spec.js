@@ -26,7 +26,6 @@ import {
 import {
   member as memberMock,
   directMember,
-  updateableMember,
   invite,
   accessRequest,
   privateGroup,
@@ -42,11 +41,11 @@ describe('MembersTable', () => {
   const createStore = (state = {}) => {
     return new Vuex.Store({
       modules: {
-        [MEMBERS_TAB_TYPES.user]: {
+        [MEMBERS_TAB_TYPES.invite]: {
           namespaced: true,
           state: {
             members: [],
-            memberPath: 'user/path/:id',
+            memberPath: 'invite/path/:id',
             tableFields: [],
             tableAttrs: {
               tr: { 'data-testid': 'member-row' },
@@ -69,7 +68,7 @@ describe('MembersTable', () => {
         sourceId: 1,
         currentUserId: 1,
         canManageMembers: true,
-        namespace: MEMBERS_TAB_TYPES.user,
+        namespace: MEMBERS_TAB_TYPES.invite,
         namespaceReachedLimit: false,
         namespaceUserLimit: 1,
         glFeatures: { showRoleDetailsInDrawer },
@@ -133,6 +132,20 @@ describe('MembersTable', () => {
         createMaxRoleComponent();
 
         expect(findRoleButton().text()).toBe('Owner');
+      });
+
+      describe('disabled state', () => {
+        it.each`
+          phrase        | busy
+          ${'disables'} | ${true}
+          ${'enables'}  | ${false}
+        `('$phrase the button when the drawer busy state is $busy', async ({ busy }) => {
+          createMaxRoleComponent();
+          findRoleDetailsDrawer().vm.$emit('busy', busy);
+          await nextTick();
+
+          expect(findRoleButton().props('disabled')).toBe(busy);
+        });
       });
     });
 
@@ -294,12 +307,12 @@ describe('MembersTable', () => {
 
     describe('with member selected', () => {
       beforeEach(() => {
-        createComponent({ members: [updateableMember], tableFields: ['maxRole'] });
+        createComponent({ members: [memberMock], tableFields: ['maxRole'] });
         return findRoleButton().trigger('click');
       });
 
       it('passes member to drawer', () => {
-        expect(findRoleDetailsDrawer().props('member')).toEqual(updateableMember);
+        expect(findRoleDetailsDrawer().props('member')).toBe(memberMock);
       });
 
       it('clears member when drawer is closed', async () => {

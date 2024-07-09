@@ -154,10 +154,9 @@ To change the location of a group's dashboards:
 
 ### Project dashboards
 
-By default custom dashboards are saved to the current project, because
-dashboards are usually defined in the project where the analytics data is retrieved from.
+Dashboards are usually defined in the project where the analytics data is being retrieved from.
 However, you can also have a separate project for dashboards.
-This setup is recommended if you want to enforce specific access rules to the dashboard definitions or share dashboards across multiple projects.
+This is recommended if you want to enforce specific access rules to the dashboard definitions or share dashboards across multiple projects.
 
 NOTE:
 You can share dashboards only between projects that are located in the same group.
@@ -302,8 +301,11 @@ After you save a visualization, you can add it to a new or existing custom dashb
 
 ### Visualization query builder
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14098) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `analytics_visualization_designer_filtering`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/469461) in GitLab 17.2. Feature flag `analytics_visualization_designer_filtering` removed.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14098) in GitLab 17.2 [with a flag](../../administration/feature_flags.md) named `analytics_visualization_designer_filtering`. Disabled by default.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 You can use measures and dimensions to filter and refine the results of a custom visualization:
 

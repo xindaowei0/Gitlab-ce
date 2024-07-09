@@ -258,6 +258,7 @@ describe('WorkItemActions component', () => {
       await waitForPromises();
 
       expect(lockDiscussionMutationResolver).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: 'gid://gitlab/WorkItem/1',
           notesWidget: {

@@ -1,5 +1,5 @@
 <script>
-import { GlToggle } from '@gitlab/ui';
+import { GlToggle, GlIcon, GlTooltip } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import {
   FORM_TYPES,
@@ -31,8 +31,9 @@ export default {
     WorkItemChildrenWrapper,
     WorkItemTreeActions,
     GlToggle,
+    GlIcon,
+    GlTooltip,
   },
-  inject: ['hasSubepicsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -81,6 +82,16 @@ export default {
       required: false,
       default: () => [],
     },
+    showRollUpWeight: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    rollUpWeight: {
+      type: Number,
+      required: false,
+      default: 0,
+    },
   },
   data() {
     return {
@@ -104,18 +115,9 @@ export default {
         .some((hierarchy) => hierarchy.hasChildren);
     },
     addItemsActions() {
-      let childTypes = this.allowedChildTypes;
-      // To remove EPICS actions when subepics are not available
-      if (
-        this.workItemType.toUpperCase() === WORK_ITEM_TYPE_ENUM_EPIC &&
-        !this.hasSubepicsFeature
-      ) {
-        childTypes = childTypes.filter((type) => {
-          return type.name.toUpperCase() !== WORK_ITEM_TYPE_ENUM_EPIC;
-        });
-      }
-
-      const reorderedChildTypes = childTypes.slice().sort((a, b) => a.id.localeCompare(b.id));
+      const reorderedChildTypes = this.allowedChildTypes
+        .slice()
+        .sort((a, b) => a.id.localeCompare(b.id));
       return reorderedChildTypes.map((type) => {
         const enumType = WORK_ITEM_TYPE_VALUE_MAP[type.name];
         return {
@@ -183,6 +185,20 @@ export default {
   >
     <template #header>
       {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].title }}
+      <span
+        v-if="showRollUpWeight"
+        ref="weightData"
+        data-testid="rollup-weight"
+        class="gl-align-items-center gl-cursor-help gl-ml-2"
+      >
+        <gl-icon name="weight" />
+        <span data-testid="weight-value" class="gl-font-sm">{{ rollUpWeight }}</span>
+        <gl-tooltip :target="() => $refs.weightData">
+          <span class="gl-font-bold">
+            {{ __('Weight') }}
+          </span>
+        </gl-tooltip>
+      </span>
     </template>
     <template #header-right>
       <gl-toggle

@@ -192,6 +192,7 @@ describe('WorkItemAssignees component', () => {
       await nextTick();
 
       expect(successUpdateWorkItemMutationHandler).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           id: workItemId,
           assigneesWidget: {

@@ -33,11 +33,12 @@ module WorkItems
         self.class.type
       end
 
-      def initialize(work_item)
+      def initialize(work_item, **options)
         @work_item = work_item
+        @options = options
       end
 
-      attr_reader :work_item
+      attr_reader :work_item, :options
     end
   end
 end

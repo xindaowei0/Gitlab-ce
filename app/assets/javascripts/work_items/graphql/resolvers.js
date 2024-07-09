@@ -1,4 +1,5 @@
 import { produce } from 'immer';
+import { logError } from '~/lib/logger';
 import { findWidget } from '~/issues/list/utils';
 import { pikadayToString } from '~/lib/utils/datetime_utility';
 import { newWorkItemFullPath } from '../utils';
@@ -29,110 +30,114 @@ export const updateNewWorkItemCache = (input, cache) => {
     rolledUpDates,
   } = input;
 
-  const query = isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+  try {
+    const query = isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
 
-  const variables = {
-    fullPath: newWorkItemFullPath(fullPath, workItemType),
-    iid: NEW_WORK_ITEM_IID,
-  };
+    const variables = {
+      fullPath: newWorkItemFullPath(fullPath, workItemType),
+      iid: NEW_WORK_ITEM_IID,
+    };
 
-  cache.updateQuery({ query, variables }, (sourceData) =>
-    produce(sourceData, (draftData) => {
-      if (healthStatus) {
-        const healthStatusWidget = findWidget(
-          WIDGET_TYPE_HEALTH_STATUS,
-          draftData?.workspace?.workItem,
-        );
+    cache.updateQuery({ query, variables }, (sourceData) =>
+      produce(sourceData, (draftData) => {
+        if (healthStatus) {
+          const healthStatusWidget = findWidget(
+            WIDGET_TYPE_HEALTH_STATUS,
+            draftData?.workspace?.workItem,
+          );
 
-        healthStatusWidget.healthStatus = healthStatus;
+          healthStatusWidget.healthStatus = healthStatus;
 
-        const healthStatusWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
-          (widget) => widget.type === WIDGET_TYPE_HEALTH_STATUS,
-        );
-        draftData.workspace.workItem.widgets[healthStatusWidgetIndex] = healthStatusWidget;
-      }
+          const healthStatusWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+            (widget) => widget.type === WIDGET_TYPE_HEALTH_STATUS,
+          );
+          draftData.workspace.workItem.widgets[healthStatusWidgetIndex] = healthStatusWidget;
+        }
 
-      if (assignees) {
-        const assigneesWidget = findWidget(WIDGET_TYPE_ASSIGNEES, draftData?.workspace?.workItem);
-        assigneesWidget.assignees.nodes = assignees;
+        if (assignees) {
+          const assigneesWidget = findWidget(WIDGET_TYPE_ASSIGNEES, draftData?.workspace?.workItem);
+          assigneesWidget.assignees.nodes = assignees;
 
-        const assigneesWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
-          (widget) => widget.type === WIDGET_TYPE_ASSIGNEES,
-        );
-        draftData.workspace.workItem.widgets[assigneesWidgetIndex] = assigneesWidget;
-      }
+          const assigneesWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+            (widget) => widget.type === WIDGET_TYPE_ASSIGNEES,
+          );
+          draftData.workspace.workItem.widgets[assigneesWidgetIndex] = assigneesWidget;
+        }
 
-      if (labels) {
-        const labelsWidget = findWidget(WIDGET_TYPE_LABELS, draftData?.workspace?.workItem);
+        if (labels) {
+          const labelsWidget = findWidget(WIDGET_TYPE_LABELS, draftData?.workspace?.workItem);
 
-        labelsWidget.labels.nodes = labels;
+          labelsWidget.labels.nodes = labels;
 
-        const labelsWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
-          (widget) => widget.type === WIDGET_TYPE_LABELS,
-        );
+          const labelsWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+            (widget) => widget.type === WIDGET_TYPE_LABELS,
+          );
 
-        draftData.workspace.workItem.widgets[labelsWidgetIndex] = labelsWidget;
-      }
+          draftData.workspace.workItem.widgets[labelsWidgetIndex] = labelsWidget;
+        }
 
-      if (rolledUpDates) {
-        let rolledUpDatesWidget = findWidget(
-          WIDGET_TYPE_ROLLEDUP_DATES,
-          draftData?.workspace?.workItem,
-        );
+        if (rolledUpDates) {
+          let rolledUpDatesWidget = findWidget(
+            WIDGET_TYPE_ROLLEDUP_DATES,
+            draftData?.workspace?.workItem,
+          );
 
-        const dueDate = rolledUpDates.dueDateFixed || null;
-        const dueDateFixed = dueDate ? pikadayToString(rolledUpDates.dueDateFixed) : null;
-        const startDate = rolledUpDates.startDateFixed || null;
-        const startDateFixed = startDate ? pikadayToString(rolledUpDates.startDateFixed) : null;
+          const dueDate = rolledUpDates.dueDateFixed || null;
+          const dueDateFixed = dueDate ? pikadayToString(rolledUpDates.dueDateFixed) : null;
+          const startDate = rolledUpDates.startDateFixed || null;
+          const startDateFixed = startDate ? pikadayToString(rolledUpDates.startDateFixed) : null;
 
-        rolledUpDatesWidget = {
-          type: 'ROLLEDUP_DATES',
-          dueDate: dueDateFixed,
-          dueDateFixed,
-          dueDateIsFixed: rolledUpDates.dueDateIsFixed,
-          startDate: startDateFixed,
-          startDateFixed,
-          startDateIsFixed: rolledUpDates.startDateIsFixed,
-          __typename: 'WorkItemWidgetRolledupDates',
-        };
+          rolledUpDatesWidget = {
+            type: 'ROLLEDUP_DATES',
+            dueDate: dueDateFixed,
+            dueDateFixed,
+            dueDateIsFixed: rolledUpDates.dueDateIsFixed,
+            startDate: startDateFixed,
+            startDateFixed,
+            startDateIsFixed: rolledUpDates.startDateIsFixed,
+            __typename: 'WorkItemWidgetRolledupDates',
+          };
 
-        const rolledUpDatesWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
-          (widget) => widget.type === WIDGET_TYPE_ROLLEDUP_DATES,
-        );
+          const rolledUpDatesWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+            (widget) => widget.type === WIDGET_TYPE_ROLLEDUP_DATES,
+          );
 
-        draftData.workspace.workItem.widgets[rolledUpDatesWidgetIndex] = rolledUpDatesWidget;
-      }
+          draftData.workspace.workItem.widgets[rolledUpDatesWidgetIndex] = rolledUpDatesWidget;
+        }
 
-      if (color) {
-        const colorWidget = findWidget(WIDGET_TYPE_COLOR, draftData?.workspace?.workItem);
-        colorWidget.color = color;
+        if (color) {
+          const colorWidget = findWidget(WIDGET_TYPE_COLOR, draftData?.workspace?.workItem);
+          colorWidget.color = color;
 
-        const colorWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
-          (widget) => widget.type === WIDGET_TYPE_COLOR,
-        );
-        draftData.workspace.workItem.widgets[colorWidgetIndex] = colorWidget;
-      }
+          const colorWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+            (widget) => widget.type === WIDGET_TYPE_COLOR,
+          );
+          draftData.workspace.workItem.widgets[colorWidgetIndex] = colorWidget;
+        }
 
-      if (title) {
-        draftData.workspace.workItem.title = title;
-      }
+        if (title) {
+          draftData.workspace.workItem.title = title;
+        }
 
-      if (description) {
-        const descriptionWidget = findWidget(
-          WIDGET_TYPE_DESCRIPTION,
-          draftData?.workspace?.workItem,
-        );
-        descriptionWidget.description = description;
+        if (description) {
+          const descriptionWidget = findWidget(
+            WIDGET_TYPE_DESCRIPTION,
+            draftData?.workspace?.workItem,
+          );
+          descriptionWidget.description = description;
 
-        const descriptionWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
-          (widget) => widget.type === WIDGET_TYPE_DESCRIPTION,
-        );
-        draftData.workspace.workItem.widgets[descriptionWidgetIndex] = descriptionWidget;
-      }
+          const descriptionWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+            (widget) => widget.type === WIDGET_TYPE_DESCRIPTION,
+          );
+          draftData.workspace.workItem.widgets[descriptionWidgetIndex] = descriptionWidget;
+        }
 
-      if (confidential !== undefined) {
-        draftData.workspace.workItem.confidential = confidential;
-      }
-    }),
-  );
+        if (confidential !== undefined) {
+          draftData.workspace.workItem.confidential = confidential;
+        }
+      }),
+    );
+  } catch (e) {
+    logError(e);
+  }
 };

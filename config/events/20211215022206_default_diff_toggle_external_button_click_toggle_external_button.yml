@@ -1,9 +1,10 @@
 description: "Click toggle external button on diff"
 category: default
 action: click_toggle_external_button
+value_description: ""
 extra_properties:
 identifiers:
-product_group: code_review
+product_group: ""
 milestone:
 introduced_by_url:
 distributions:

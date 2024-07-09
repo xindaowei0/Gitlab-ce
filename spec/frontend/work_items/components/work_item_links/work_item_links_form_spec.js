@@ -19,7 +19,6 @@ import {
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL,
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP,
   SEARCH_DEBOUNCE,
-  WORK_ITEM_TYPE_ENUM_EPIC,
 } from '~/work_items/constants';
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import groupWorkItemTypesQuery from '~/work_items/graphql/group_work_item_types.query.graphql';
@@ -49,7 +48,6 @@ const findWorkItemTypeId = (typeName) => {
 
 const workItemTypeIdForTask = findWorkItemTypeId('Task');
 const workItemTypeIdForIssue = findWorkItemTypeId('Issue');
-const workItemTypeIdForEpic = findWorkItemTypeId('Epic');
 
 describe('WorkItemLinksForm', () => {
   /**
@@ -58,7 +56,6 @@ describe('WorkItemLinksForm', () => {
   let wrapper;
 
   const updateMutationResolver = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
-  const updateMutationRejection = jest.fn().mockRejectedValue(new Error('error'));
   const createMutationResolver = jest.fn().mockResolvedValue(createWorkItemMutationResponse);
   const availableWorkItemsResolver = jest.fn().mockResolvedValue(availableWorkItemsResponse);
   const projectWorkItemTypesResolver = jest
@@ -77,7 +74,6 @@ describe('WorkItemLinksForm', () => {
     formType = FORM_TYPES.create,
     parentWorkItemType = WORK_ITEM_TYPE_VALUE_ISSUE,
     childrenType = WORK_ITEM_TYPE_ENUM_TASK,
-    updateMutation = updateMutationResolver,
     isGroup = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinksForm, {
@@ -87,7 +83,7 @@ describe('WorkItemLinksForm', () => {
         [groupWorkItemTypesQuery, groupWorkItemTypesResolver],
         [groupProjectsForLinksWidgetQuery, groupProjectsFormLinksWidgetResolver],
         [relatedProjectsForLinksWidgetQuery, relatedProjectsForLinksWidgetResolver],
-        [updateWorkItemMutation, updateMutation],
+        [updateWorkItemMutation, updateMutationResolver],
         [createWorkItemMutation, createMutationResolver],
       ]),
       propsData: {
@@ -116,7 +112,6 @@ describe('WorkItemLinksForm', () => {
   const findTooltip = () => wrapper.findComponent(GlTooltip);
   const findAddChildButton = () => wrapper.findByTestId('add-child-button');
   const findValidationElement = () => wrapper.findByTestId('work-items-invalid');
-  const findErrorMessageElement = () => wrapper.findByTestId('work-items-error');
   const findProjectSelector = () => wrapper.findComponent(WorkItemProjectsListbox);
 
   beforeEach(() => {
@@ -158,6 +153,7 @@ describe('WorkItemLinksForm', () => {
         await waitForPromises();
 
         expect(createMutationResolver).toHaveBeenCalledWith({
+          workItemsAlphaEnabled: false,
           input: {
             title: 'Create task test',
             projectPath: 'group-a',
@@ -182,6 +178,7 @@ describe('WorkItemLinksForm', () => {
         await waitForPromises();
         expect(wrapper.vm.childWorkItemType).toEqual(workItemTypeIdForTask);
         expect(createMutationResolver).toHaveBeenCalledWith({
+          workItemsAlphaEnabled: false,
           input: {
             title: 'Create confidential task',
             projectPath: 'group-a',
@@ -224,6 +221,7 @@ describe('WorkItemLinksForm', () => {
         await waitForPromises();
 
         expect(createMutationResolver).toHaveBeenCalledWith({
+          workItemsAlphaEnabled: false,
           input: {
             title: 'Create issue test',
             namespacePath: 'group-a/example-project-a',
@@ -256,6 +254,7 @@ describe('WorkItemLinksForm', () => {
         await waitForPromises();
 
         expect(createMutationResolver).toHaveBeenCalledWith({
+          workItemsAlphaEnabled: false,
           input: {
             title: 'Create confidential issue',
             namespacePath: 'group-a/example-project-a',
@@ -302,50 +301,14 @@ describe('WorkItemLinksForm', () => {
         );
       });
     });
-
-    it('doesnt include selected project when switching from project to group level child', async () => {
-      await createComponent({
-        parentConfidential: false,
-        isGroup: true,
-        parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
-        childrenType: WORK_ITEM_TYPE_ENUM_ISSUE,
-      });
-
-      findInput().vm.$emit('input', 'Pretending to add an issue');
-
-      findProjectSelector().vm.$emit('selectProject', projectData[0]);
-
-      await wrapper.setProps({
-        childrenType: WORK_ITEM_TYPE_ENUM_EPIC,
-      });
-
-      findInput().vm.$emit('input', 'Actually adding an epic');
-
-      findForm().vm.$emit('submit', {
-        preventDefault: jest.fn(),
-      });
-
-      await waitForPromises();
-
-      expect(createMutationResolver).toHaveBeenCalledWith({
-        input: {
-          title: 'Actually adding an epic',
-          projectPath: 'group-a',
-          workItemTypeId: workItemTypeIdForEpic,
-          hierarchyWidget: {
-            parentId: 'gid://gitlab/WorkItem/1',
-          },
-          confidential: false,
-        },
-      });
-    });
   });
 
   describe('adding an existing work item', () => {
-    const selectAvailableWorkItemTokens = (
-      tokens = availableWorkItemsResponse.data.workspace.workItems.nodes,
-    ) => {
-      findWorkItemTokenInput().vm.$emit('input', tokens);
+    const selectAvailableWorkItemTokens = () => {
+      findWorkItemTokenInput().vm.$emit(
+        'input',
+        availableWorkItemsResponse.data.workspace.workItems.nodes,
+      );
     };
 
     beforeEach(async () => {
@@ -410,28 +373,6 @@ describe('WorkItemLinksForm', () => {
         ),
       );
     });
-
-    it('clears form error when token input is updated', async () => {
-      await createComponent({ formType: FORM_TYPES.add, updateMutation: updateMutationRejection });
-      await selectAvailableWorkItemTokens();
-
-      // Trigger form submission
-      findForm().vm.$emit('submit', {
-        preventDefault: jest.fn(),
-      });
-      await waitForPromises();
-
-      // Assert if error was shown
-      expect(findErrorMessageElement().exists()).toBe(true);
-
-      // Trigger Token input update, causing error to clear
-      await selectAvailableWorkItemTokens(
-        availableWorkItemsResponse.data.workspace.workItems.nodes.slice(0, 2),
-      );
-
-      // Assert if error was cleared
-      expect(findErrorMessageElement().exists()).toBe(false);
-    });
   });
 
   describe('associate iteration with task', () => {
@@ -447,6 +388,7 @@ describe('WorkItemLinksForm', () => {
       });
       await waitForPromises();
       expect(createMutationResolver).toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           title: 'Create task test',
           projectPath: 'group-a',
@@ -472,6 +414,7 @@ describe('WorkItemLinksForm', () => {
       });
       await waitForPromises();
       expect(createMutationResolver).not.toHaveBeenCalledWith({
+        workItemsAlphaEnabled: false,
         input: {
           title: 'Create task test',
           projectPath: 'group-a',

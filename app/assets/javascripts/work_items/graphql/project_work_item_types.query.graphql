@@ -1,6 +1,10 @@
 #import "ee_else_ce/work_items/graphql/work_item_type.fragment.graphql"
 
-query projectWorkItemTypes($fullPath: ID!, $name: IssueType) {
+query projectWorkItemTypes(
+  $fullPath: ID!
+  $name: IssueType
+  $workItemsAlphaEnabled: Boolean = false
+) {
   workspace: project(fullPath: $fullPath) {
     id
     workItemTypes(name: $name) {

@@ -235,6 +235,7 @@ describe('WorkItemDueDate component', () => {
 
         it('mutation is called to update dates', () => {
           expect(updateWorkItemMutationHandler).toHaveBeenCalledWith({
+            workItemsAlphaEnabled: false,
             input: {
               id: workItemId,
               startAndDueDateWidget: {

@@ -1,6 +1,10 @@
 #import "./work_item.fragment.graphql"
 
-mutation addLinkedItems($input: WorkItemAddLinkedItemsInput!) {
+mutation addLinkedItems(
+  $input: WorkItemAddLinkedItemsInput!
+  # eslint-disable-next-line @graphql-eslint/no-unused-variables
+  $workItemsAlphaEnabled: Boolean = false
+) {
   workItemAddLinkedItems(input: $input) {
     workItem {
       ...WorkItem

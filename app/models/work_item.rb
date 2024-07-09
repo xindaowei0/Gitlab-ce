@@ -22,7 +22,7 @@ class WorkItem < Issue
   has_many :child_links, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_parent_id
   has_many :work_item_children, through: :child_links, class_name: 'WorkItem',
     foreign_key: :work_item_id, source: :work_item
-  has_many :work_item_children_by_relative_position, ->(work_item) { work_item_children_keyset_order(work_item) },
+  has_many :work_item_children_by_relative_position, -> { work_item_children_keyset_order },
     through: :child_links, class_name: 'WorkItem',
     foreign_key: :work_item_id, source: :work_item
 
@@ -65,8 +65,8 @@ class WorkItem < Issue
       )
     end
 
-    def work_item_children_keyset_order_config
-      Gitlab::Pagination::Keyset::Order.build(
+    def work_item_children_keyset_order
+      keyset_order = Gitlab::Pagination::Keyset::Order.build(
         [
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'parent_link_relative_position',
@@ -81,10 +81,6 @@ class WorkItem < Issue
           )
         ]
       )
-    end
-
-    def work_item_children_keyset_order(_work_item)
-      keyset_order = work_item_children_keyset_order_config
 
       keyset_order.apply_cursor_conditions(includes(:parent_link)).reorder(keyset_order)
     end
@@ -119,8 +115,8 @@ class WorkItem < Issue
 
   def widgets
     strong_memoize(:widgets) do
-      work_item_type.widgets(resource_parent).map do |widget_class|
-        widget_class.new(self)
+      work_item_type.widgets(resource_parent).map do |widget_definition|
+        widget_definition.widget_class.new(self, **(widget_definition.widget_options || {}))
       end
     end
   end
@@ -148,7 +144,7 @@ class WorkItem < Issue
   end
 
   def supported_quick_action_commands
-    commands_for_widgets = work_item_type.widgets(resource_parent).flat_map(&:quick_action_commands).uniq
+    commands_for_widgets = work_item_type.widget_classes(resource_parent).flat_map(&:quick_action_commands).uniq
 
     COMMON_QUICK_ACTIONS_COMMANDS + commands_for_widgets
   end
@@ -159,7 +155,7 @@ class WorkItem < Issue
     common_params = command_params.dup
     widget_params = {}
 
-    work_item_type.widgets(resource_parent)
+    work_item_type.widget_classes(resource_parent)
           .filter { |widget| widget.respond_to?(:quick_action_params) }
           .each do |widget|
             widget.quick_action_params
