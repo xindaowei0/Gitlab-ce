@@ -489,10 +489,8 @@ end
 RSpec.shared_examples 'allows anyone to pull public nuget packages on group level' do
   let_it_be(:package_name) { 'dummy.package' }
   let_it_be(:package) { create(:nuget_package, project: project, name: package_name) }
-  let_it_be(:external_user) { create(:user, external: true) }
-  let_it_be(:personal_access_token) { create(:personal_access_token, user: external_user) }
 
-  subject { get api(url), headers: basic_auth_header(external_user.username, personal_access_token.token) }
+  subject { get api(url) }
 
   before do
     [subgroup, group, project].each do |entity|
@@ -504,12 +502,40 @@ RSpec.shared_examples 'allows anyone to pull public nuget packages on group leve
 
   it_behaves_like 'returning response status', :ok
 
-  context 'when allow_anyone_to_pull_public_nuget_packages_on_group_level FF is disabled' do
+  context 'when target package is in a private registry and group has another public registry' do
+    let_it_be(:other_project) { create(:project, group: group) }
+
+    before do
+      project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PRIVATE)
+      other_project.project_feature.update!(package_registry_access_level: ::ProjectFeature::PUBLIC)
+    end
+
+    context 'with anonymous user' do
+      it_behaves_like 'returning response status', :unauthorized
+    end
+
+    context 'with a reporter user' do
+      let_it_be(:user) { create(:user, reporter_of: group) }
+      let_it_be(:personal_access_token) { create(:personal_access_token, user: user) }
+
+      subject { get api(url), headers: basic_auth_header(user.username, personal_access_token.token) }
+
+      it_behaves_like 'returning response status', :ok
+
+      context 'with non existing package' do
+        let(:package_name) { 'non-existing-package' }
+
+        it_behaves_like 'returning response status', :not_found
+      end
+    end
+  end
+
+  context 'when the FF is disabled' do
     before do
       stub_feature_flags(allow_anyone_to_pull_public_nuget_packages_on_group_level: false)
     end
 
-    it_behaves_like 'returning response status', :not_found
+    it_behaves_like 'returning response status', :unauthorized
   end
 end
 

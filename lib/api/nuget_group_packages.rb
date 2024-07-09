@@ -66,6 +66,20 @@ module API
         options[:path].first.in?(%w[index *package_version]) &&
           ::Feature.enabled?(:allow_anyone_to_pull_public_nuget_packages_on_group_level, project_or_group_without_auth)
       end
+
+      def find_packages
+        packages = package_finder(params[:package_name]).execute
+        return packages if packages.exists?
+
+        allow_anyone_to_pull_public_packages? && !current_user ? unauthorized! : not_found!('Packages')
+      end
+
+      def find_package
+        package = package_finder(params[:package_name], params[:package_version]).execute.first
+        return package if package
+
+        allow_anyone_to_pull_public_packages? && !current_user ? unauthorized! : not_found!('Package')
+      end
     end
 
     params do
