@@ -1,0 +1,40 @@
+{
+  "description": "CI Header",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "type": "object",
+          "patternProperties": {
+            ".*": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "patternProperties": {
+                "default": {
+                  "type": [
+                    "array",
+                    "boolean",
+                    "integer",
+                    "string"
+                  ]
+                },
+                "regex": {
+                  "type": "string"
+                },
+                "^type$": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

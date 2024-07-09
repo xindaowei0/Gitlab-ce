@@ -67,11 +67,7 @@ module Gitlab
           end
 
           def header
-            @entry ||= Header::Root.new(config.header).tap do |header|
-              header.key = 'header'
-
-              header.compose!
-            end
+            @entry ||= Header.new(config.header)
           end
 
           def content
