@@ -1,5 +1,7 @@
 - page_title _("Groups")
 
+= render 'groups/import/reject_invite' if params[:user_invite_alert] == 'rejected'
+= render 'groups/import/cancel_invite' if params[:user_invite_alert] == 'cancelled'
 = render_dashboard_ultimate_trial(current_user)
 = render 'dashboard/groups_head'
 

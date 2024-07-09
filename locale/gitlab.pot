@@ -18666,6 +18666,24 @@ msgstr ""
 msgid "Device name"
 msgstr ""
 
+msgid "DeviceAuth|Authorize"
+msgstr ""
+
+msgid "DeviceAuth|Authorize device to access to your GitLab account."
+msgstr ""
+
+msgid "DeviceAuth|Confirm"
+msgstr ""
+
+msgid "DeviceAuth|Please make sure that you intended to authorize this device."
+msgstr ""
+
+msgid "DeviceAuth|Scopes associated with this request:"
+msgstr ""
+
+msgid "DeviceAuth|You are an administrator, which means authorizing access will allow it to interact with GitLab as an administrator as well."
+msgstr ""
+
 msgid "Devices (optional)"
 msgstr ""
 
@@ -57568,6 +57586,9 @@ msgstr ""
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
+msgid "UserMapping|Learn more"
+msgstr ""
+
 msgid "UserMapping|Migrated from: %{source_hostname}"
 msgstr ""
 
@@ -57628,6 +57649,12 @@ msgstr ""
 msgid "UserMapping|Reassigning"
 msgstr ""
 
+msgid "UserMapping|Reassignment approved"
+msgstr ""
+
+msgid "UserMapping|Reassignment cancelled"
+msgstr ""
+
 msgid "UserMapping|Reassignment details:"
 msgstr ""
 
@@ -57638,6 +57665,9 @@ msgid "UserMapping|Reassignment has not started."
 msgstr ""
 
 msgid "UserMapping|Reassignment in progress."
+msgstr ""
+
+msgid "UserMapping|Reassignment rejected"
 msgstr ""
 
 msgid "UserMapping|Reassignment status"
@@ -57667,6 +57697,9 @@ msgstr ""
 msgid "UserMapping|Select user"
 msgstr ""
 
+msgid "UserMapping|The reassignment from {Name} {{username on source}} on {source hostname} to yourself on {imported top level group} has been cancelled by the group owner."
+msgstr ""
+
 msgid "UserMapping|There was a problem fetching placeholder users."
 msgstr ""
 
@@ -57676,7 +57709,13 @@ msgstr ""
 msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, you can safely ignore this email or report abuse (%{report_link})."
 msgstr ""
 
+msgid "UserMapping|You have approved the reassignment of contributions from %{source_user_name} %{source_username} on %{source_hostname} to yourself on %{destination_group}"
+msgstr ""
+
 msgid "UserMapping|You have reassignments from a GitLab migration waiting for review."
+msgstr ""
+
+msgid "UserMapping|You have rejected the reassignment of contributions from {Name} {{username on source}} on {source hostname} to yourself on {imported top level group}"
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"

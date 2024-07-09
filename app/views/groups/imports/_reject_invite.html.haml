@@ -1,0 +1,8 @@
+= render Pajamas::AlertComponent.new(variant: :info,
+    title: s_('UserMapping|Reassignment rejected'),
+    alert_options: { class: 'gl-mt-4' })
+  - c.with_body do
+    = s_('UserMapping|You have rejected the reassignment of contributions from {Name} {{username on source}} on {source hostname} to yourself on {imported top level group}')
+  - c.with_actions do
+    = render Pajamas::ButtonComponent.new(variant: :default, href: edit_admin_application_path(web_ide_oauth_application_id), button_options: { class: 'deferred-link gl-alert-action', rel: 'noreferrer noopener' }) do
+      = s_('UserMapping|Learn more')

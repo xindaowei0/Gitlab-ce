@@ -1,0 +1,13 @@
+- return unless params[:user_invite_accept] == 'accepted'
+
+- source_username = @source_user.source_username
+- source_user_name = @source_user.source_name
+- source_hostname = @source_user.source_hostname
+- destination_group = @source_user.namespace.name
+
+= render Pajamas::AlertComponent.new(variant: :success, title: s_('UserMapping|Reassignment approved'), alert_options: { class: 'gl-mt-4' }) do |c|
+  - c.with_body do
+    = s_('UserMapping|You have approved the reassignment of contributions from %{source_user_name} %{source_username} on %{source_hostname} to yourself on %{destination_group}') % { source_user_name: source_user_name, source_username: source_username, source_hostname: source_hostname, destination_group: destination_group }
+  - c.with_actions do
+    = render Pajamas::ButtonComponent.new(variant: :default, href: edit_admin_application_path(web_ide_oauth_application_id), button_options: { class: 'deferred-link gl-alert-action', rel: 'noreferrer noopener' }) do
+      = s_('UserMapping|Learn more')

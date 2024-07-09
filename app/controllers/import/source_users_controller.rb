@@ -13,8 +13,7 @@ module Import
     def accept
       if source_user.accept
         # TODO: This is where we enqueue the job to assign the contributions.
-
-        redirect_to(root_path, notice: format(mapping_decision_notice('approved'), invite_details))
+        redirect_to(group_path(source_user.namespace, user_invite_alert: 'accepted'))
       else
         redirect_to(root_path, alert: _('The invitation could not be accepted.'))
       end
@@ -22,7 +21,7 @@ module Import
 
     def decline
       if source_user.reject
-        redirect_to(root_path, notice: format(mapping_decision_notice('rejected'), invite_details))
+        redirect_to(groups_path, user_invite_alert: 'rejected')
       else
         redirect_to(root_path, alert: _('The invitation could not be declined.'))
       end
