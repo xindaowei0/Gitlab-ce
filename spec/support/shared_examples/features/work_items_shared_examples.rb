@@ -197,54 +197,63 @@ RSpec.shared_examples 'work items assignees' do
 end
 
 RSpec.shared_examples 'work items labels' do
-  it 'adds and removes a label' do
-    within_testid 'work-item-labels' do
-      expect(page).not_to have_css '.gl-label', text: label.title
+  let(:label_title_selector) { '[data-testid="labels-title"]' }
+  let(:labels_input_selector) { '[data-testid="work-item-labels-input"]' }
+  let(:work_item_labels_selector) { '[data-testid="work-item-labels"]' }
 
-      click_button 'Edit'
-      select_listbox_item(label.title)
-      click_button 'Apply'
+  it 'successfully applies the label by searching' do
+    expect(work_item.reload.labels).not_to include(label)
 
-      expect(page).to have_css '.gl-label', text: label.title
+    find_and_click_edit(work_item_labels_selector)
 
-      click_button 'Edit'
-      click_button 'Clear'
+    select_listbox_item(label.title)
 
-      expect(page).not_to have_css '.gl-label', text: label.title
+    find("body").click
+    wait_for_all_requests
+
+    expect(work_item.reload.labels).to include(label)
+    within(work_item_labels_selector) do
+      expect(page).to have_link(label.title)
     end
   end
 
-  it 'updates the assigned labels in real-time when another user updates the label' do
+  it 'successfully removes all users on clear all button click' do
+    expect(work_item.reload.labels).not_to include(label)
+
+    find_and_click_edit(work_item_labels_selector)
+
+    select_listbox_item(label.title)
+
+    find("body").click
+    wait_for_requests
+
+    expect(work_item.reload.labels).to include(label)
+
+    find_and_click_edit(work_item_labels_selector)
+
+    find_and_click_clear(work_item_labels_selector)
+    wait_for_all_requests
+
+    expect(work_item.reload.labels).not_to include(label)
+  end
+
+  it 'updates the assignee in real-time' do
     using_session :other_session do
       visit work_items_path
-
-      expect(page).not_to have_css '.gl-label', text: label.title
+      expect(work_item.reload.labels).not_to include(label)
     end
 
-    within_testid 'work-item-labels' do
-      click_button 'Edit'
-      select_listbox_item(label.title)
-      click_button 'Apply'
+    find_and_click_edit(work_item_labels_selector)
 
-      expect(page).to have_css '.gl-label', text: label.title
-    end
+    select_listbox_item(label.title)
 
-    expect(page).to have_css '.gl-label', text: label.title
+    find("body").click
+    wait_for_all_requests
+
+    expect(work_item.reload.labels).to include(label)
 
     using_session :other_session do
-      expect(page).to have_css '.gl-label', text: label.title
-    end
-  end
-
-  it 'creates, auto-selects, and adds new label' do
-    within_testid 'work-item-labels' do
-      click_button 'Edit'
-      click_button 'Create project label'
-      send_keys 'Quintessence'
-      click_button 'Create'
-      click_button 'Apply'
-
-      expect(page).to have_css '.gl-label', text: 'Quintessence'
+      expect(work_item.reload.labels).to include(label)
     end
   end
 end

@@ -5,13 +5,7 @@ import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
-import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
-import {
-  findHierarchyWidgetChildren,
-  isNotesWidget,
-  newWorkItemFullPath,
-  newWorkItemId,
-} from '../utils';
+import { findHierarchyWidgetChildren, isNotesWidget, newWorkItemFullPath } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_COLOR,
@@ -28,6 +22,7 @@ import {
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_DESCRIPTION,
   NEW_WORK_ITEM_IID,
+  NEW_WORK_ITEM_GID,
 } from '../constants';
 import groupWorkItemByIidQuery from './group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
@@ -199,13 +194,7 @@ export const removeHierarchyChild = ({ cache, fullPath, iid, isGroup, workItem }
   });
 };
 
-export const setNewWorkItemCache = async (
-  isGroup,
-  fullPath,
-  widgetDefinitions,
-  workItemType,
-  workItemTypeId,
-) => {
+export const setNewWorkItemCache = async (isGroup, fullPath, widgetDefinitions, workItemType) => {
   const workItemAttributesWrapperOrder = [
     WIDGET_TYPE_ASSIGNEES,
     WIDGET_TYPE_LABELS,
@@ -226,7 +215,6 @@ export const setNewWorkItemCache = async (
     return;
   }
 
-  const workItemTitleCase = convertEachWordToTitleCase(workItemType.split('_').join(' '));
   const availableWidgets = widgetDefinitions?.flatMap((i) => i.type);
   const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
   const baseURL = getBaseURL();
@@ -239,7 +227,6 @@ export const setNewWorkItemCache = async (
     descriptionHtml: '',
     lastEditedAt: null,
     lastEditedBy: null,
-    taskCompletionStatus: null,
     __typename: 'WorkItemWidgetDescription',
   });
 
@@ -270,8 +257,8 @@ export const setNewWorkItemCache = async (
         );
         widgets.push({
           type: 'ASSIGNEES',
-          allowsMultipleAssignees: assigneesWidgetData.allowsMultipleAssignees || false,
-          canInviteMembers: assigneesWidgetData.canInviteMembers || false,
+          allowsMultipleAssignees: assigneesWidgetData.allowsMultipleAssignees,
+          canInviteMembers: assigneesWidgetData.canInviteMembers,
           assignees: {
             nodes: [],
             __typename: 'UserCoreConnection',
@@ -403,19 +390,17 @@ export const setNewWorkItemCache = async (
     ? issuesListApolloProvider
     : apolloProvider;
 
-  const newWorkItemPath = newWorkItemFullPath(fullPath, workItemType);
-
   cacheProvider.clients.defaultClient.cache.writeQuery({
     query: isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
     variables: {
-      fullPath: newWorkItemPath,
+      fullPath: newWorkItemFullPath(fullPath),
       iid: NEW_WORK_ITEM_IID,
     },
     data: {
       workspace: {
-        id: newWorkItemPath,
+        id: newWorkItemFullPath(fullPath),
         workItem: {
-          id: newWorkItemId(workItemType),
+          id: NEW_WORK_ITEM_GID,
           iid: NEW_WORK_ITEM_IID,
           archived: false,
           title: '',
@@ -429,9 +414,9 @@ export const setNewWorkItemCache = async (
           reference: '',
           createNoteEmail: null,
           namespace: {
-            id: newWorkItemPath,
+            id: newWorkItemFullPath(fullPath),
             fullPath,
-            name: newWorkItemPath,
+            name: newWorkItemFullPath(fullPath),
             __typename: 'Namespace', // eslint-disable-line @gitlab/require-i18n-strings
           },
           author: {
@@ -444,8 +429,8 @@ export const setNewWorkItemCache = async (
             __typename: 'UserCore',
           },
           workItemType: {
-            id: workItemTypeId || 'mock-work-item-type-id',
-            name: workItemTitleCase,
+            id: 'mock-work-item-type-id',
+            name: workItemType,
             iconName: 'issue-type-epic',
             __typename: 'WorkItemType',
           },

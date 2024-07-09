@@ -115,7 +115,7 @@ Simplicity is the opposite of complexity. This uses a definition of simple and c
 
 ### Done
 
-GitLab has an existing [definition of done](../../../development/contributing/merge_request_workflow.md#definition-of-done) which is geared primarily toward identifying when an MR is ready to be merged.
+GitLab has an existing [definition of done](/ee/development/contributing/merge_request_workflow.md#definition-of-done) which is geared primarily toward identifying when an MR is ready to be merged.
 
 In addition to the items in the GitLab definition of done, work on RRD should also adhere to the following requirements:
 
@@ -509,7 +509,7 @@ more generic elements together with ARIA support can be used.
 #### Visual indicators
 
 It is important that each visual indicator should have a screen reader text
-denoting the meaning of that indicator. When needed, use `gl-sr-only` (in conjunction with `focus:gl-not-sr-only` if needed)
+denoting the meaning of that indicator. When needed, use `gl-sr-only` or `gl-sr-only-focusable`
 class to make the element accessible by screen readers, but not by sighted users.
 
 Some of the visual indicators that require alternatives for assistive technology are:

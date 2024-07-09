@@ -22,7 +22,7 @@ class WorkItem < Issue
   has_many :child_links, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_parent_id
   has_many :work_item_children, through: :child_links, class_name: 'WorkItem',
     foreign_key: :work_item_id, source: :work_item
-  has_many :work_item_children_by_relative_position, ->(work_item) { work_item_children_keyset_order(work_item) },
+  has_many :work_item_children_by_relative_position, -> { work_item_children_keyset_order },
     through: :child_links, class_name: 'WorkItem',
     foreign_key: :work_item_id, source: :work_item
 
@@ -65,28 +65,22 @@ class WorkItem < Issue
       )
     end
 
-    def work_item_children_keyset_order_config
-      Gitlab::Pagination::Keyset::Order.build(
-        [
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: 'parent_link_relative_position',
-            column_expression: WorkItems::ParentLink.arel_table[:relative_position],
-            order_expression: WorkItems::ParentLink.arel_table[:relative_position].asc.nulls_last,
-            add_to_projections: true,
-            nullable: :nulls_last
-          ),
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: 'work_item_id',
-            order_expression: WorkItems::ParentLink.arel_table['work_item_id'].asc
-          )
-        ]
-      )
-    end
+    def work_item_children_keyset_order
+      keyset_order = Gitlab::Pagination::Keyset::Order.build([
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: :relative_position,
+          column_expression: WorkItems::ParentLink.arel_table[:relative_position],
+          order_expression: WorkItems::ParentLink.arel_table[:relative_position].asc.nulls_last,
+          nullable: :nulls_last
+        ),
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: :created_at,
+          order_expression: WorkItem.arel_table[:created_at].asc,
+          nullable: :not_nullable
+        )
+      ])
 
-    def work_item_children_keyset_order(_work_item)
-      keyset_order = work_item_children_keyset_order_config
-
-      keyset_order.apply_cursor_conditions(includes(:parent_link)).reorder(keyset_order)
+      includes(:parent_link).order(keyset_order)
     end
 
     def linked_items_keyset_order
