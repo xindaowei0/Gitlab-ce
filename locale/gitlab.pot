@@ -46655,6 +46655,9 @@ msgstr ""
 msgid "ScanResultPolicy|Age is:"
 msgstr ""
 
+msgid "ScanResultPolicy|All versions of selected components will be included or excluded based on the rule."
+msgstr ""
+
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
 msgstr ""
 
@@ -46823,7 +46826,7 @@ msgstr ""
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
 msgstr ""
 
-msgid "ScanResultPolicy|When %{scanType} in an open merge request targeting %{branches} %{branchExceptions} and the licenses match all of the following criteria:"
+msgid "ScanResultPolicy|When %{scanType} finds %{component} in an open merge request targeting %{branches} %{branchExceptions} and the licenses match all of the following criteria:"
 msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} that targets %{branches} %{branchExceptions} with %{commitType}"
@@ -46862,7 +46865,16 @@ msgstr ""
 msgid "ScanResultPolicy|any commits"
 msgstr ""
 
+msgid "ScanResultPolicy|any component"
+msgstr ""
+
+msgid "ScanResultPolicy|any component except"
+msgstr ""
+
 msgid "ScanResultPolicy|any unsigned commits"
+msgstr ""
+
+msgid "ScanResultPolicy|comma delimited component names"
 msgstr ""
 
 msgid "ScanResultPolicy|license status"
@@ -46875,6 +46887,9 @@ msgid "ScanResultPolicy|scanners"
 msgstr ""
 
 msgid "ScanResultPolicy|severity levels"
+msgstr ""
+
+msgid "ScanResultPolicy|specific component"
 msgstr ""
 
 msgid "ScanResultPolicy|vulnerabilities allowed"
@@ -56037,7 +56052,7 @@ msgstr ""
 msgid "Trials|Your trial ends on %{boldStart}%{trialEndDate}%{boldEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
-msgid "Trial| By selecting Continue or registering through a third party, you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}."
+msgid "Trial| By selecting Continue or registering through a third party, you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
@@ -56046,7 +56061,7 @@ msgstr ""
 msgid "Trial|Continue"
 msgstr ""
 
-msgid "Trial|Cookie Policy"
+msgid "Trial|Cookie Policy."
 msgstr ""
 
 msgid "Trial|GitLab Subscription Agreement"
