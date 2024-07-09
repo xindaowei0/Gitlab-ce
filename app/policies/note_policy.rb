@@ -13,6 +13,7 @@ class NotePolicy < BasePolicy
 
   condition(:can_read_noteable) { can?(:"read_#{@subject.noteable_ability_name}") }
   condition(:commit_is_deleted) { @subject.for_commit? && @subject.noteable.blank? }
+  condition(:for_personal_snippet) { @subject.for_personal_snippet? }
 
   condition(:for_design) { @subject.for_design? }
 
@@ -49,6 +50,10 @@ class NotePolicy < BasePolicy
     enable :read_note
     enable :admin_note
     enable :resolve_note
+  end
+
+  rule { is_noteable_author & for_personal_snippet }.policy do
+    enable :admin_note
   end
 
   rule { ~is_visible }.policy do
