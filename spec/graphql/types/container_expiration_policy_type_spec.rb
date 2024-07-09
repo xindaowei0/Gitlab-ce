@@ -2,12 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe GitlabSchema.types['ContainerExpirationPolicy'] do
+RSpec.describe GitlabSchema.types['ContainerExpirationPolicy'], feature_category: :container_registry do
   specify { expect(described_class.graphql_name).to eq('ContainerExpirationPolicy') }
 
   specify { expect(described_class.description).to eq('A tag expiration policy designed to keep only the images that matter most') }
 
-  specify { expect(described_class).to require_graphql_authorizations(:admin_container_image) }
+  specify { expect(described_class).to require_graphql_authorizations(:read_container_image) }
 
   describe 'older_than field' do
     subject { described_class.fields['olderThan'] }
