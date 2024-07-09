@@ -32,13 +32,7 @@ export default {
 </script>
 
 <template>
-  <gl-badge
-    v-gl-tooltip
-    :title="title"
-    variant="warning"
-    data-testid="locked-badge"
-    class="gl-shrink-0"
-  >
+  <gl-badge v-gl-tooltip :title="title" variant="warning" data-testid="locked-badge">
     <gl-icon name="lock" />
     <span class="gl-sr-only">{{ __('Locked') }}</span>
   </gl-badge>

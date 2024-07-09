@@ -49,7 +49,7 @@ variables.
 
 Prerequisites:
 
-- GitLab version 17.1 or later, if you are running a self-managed instance. (GitLab.com is ready to use.)
+- GitLab version 16.0 or later.
 - The `.gitlab-ci.yml` file must include:
   - The `test` stage.
 
@@ -80,10 +80,7 @@ To enable the Advanced SAST analyzer:
          when: never
        - if: $SAST_EXCLUDED_ANALYZERS =~ /gitlab-advanced-sast/
          when: never
-       - if: $CI_PIPELINE_SOURCE == "merge_request_event"  # Add the job to merge request pipelines if there's an open merge request.
-         exists:
-           - '**/*.py'
-       - if: $CI_COMMIT_BRANCH        # If there's no open merge request, add it to a *branch* pipeline instead.
+       - if: $CI_COMMIT_BRANCH
          exists:
            - '**/*.py'
    ```

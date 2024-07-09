@@ -249,7 +249,7 @@ export default {
       />
       <gl-disclosure-dropdown
         v-if="canUpdate && canAddTask"
-        placement="bottom-end"
+        placement="right"
         size="small"
         :toggle-text="$options.i18n.addChildButtonLabel"
         data-testid="toggle-form"

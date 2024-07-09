@@ -81,22 +81,6 @@ The Pipeline Execution Policy MVC will allow the transition from compliance pipe
 - Jobs coming from the policies should be marked as such in the database so that they can be distinguished, for example by using build metadata. This allows for different handling of jobs and the corresponding variables by the runner.
 - Users should be able to define the stage in which their job will run, and Pipeline Execution Policies will have a method to handle precedence. For example, a security/compliance team may want to enforce jobs that run commonly after a build stage. The stages and jobs must not interfere with those defined by development teams once enforced by a Pipeline Execution Policy.
 - Pipeline Execution Policies should allow for jobs to be enforced in projects that do not contain an existing CI configuration.
-- To reduce complexity, the `content` of a Pipeline Execution Policy can only be an inclusion of a single [CI file from a project](../../../ci/yaml/index.md#includeproject).
-
-MVC syntax example:
-
-```yaml
-type: pipeline_execution_policy
-name: PEP example
-description: 'PEP example'
-enabled: true
-pipeline_config_strategy: inject_ci
-content:
-  include:
-    - project: namespace-path/project-path
-      file: policy_ci.yml
-      ref: main
-```
 
 ### Stages management strategy
 
@@ -151,47 +135,6 @@ This will provide flexibility and allows users to define the behavior for differ
 
 Jobs defined in a pipeline execution policy will run in the `pipeline-policy` stage. This stage will be injected after the `test` stage.
 If the `test` stage doesn't exist, it will be injected after the `build` stage. If the `build` stage doesn't exist, it will be injected at the beginning of the pipeline.
-
-### Pipeline config strategies
-
-There will be two strategies to handle the pipeline configuration with pipeline execution policies:
-
-1. `inject_ci`: This strategy allows for the addition of custom CI configurations into the existing project pipeline
-without completely replacing the project's original CI configuration. It is suitable when the goal is to enhance
-or extend the current pipeline with additional steps, such as adding new security scans, compliance checks, or custom scripts.
-1. `override_project_ci`: This strategy completely replaces the project's existing CI configuration
-with a new one defined by the pipeline execution policy. Ideal when the entire pipeline needs to be standardized
-or replaced, such as enforcing organization-wide CI/CD standards or compliance requirements.
-When multiple policies are applied to a project, if one policy uses the `override_project_ci` strategy, this strategy will take precedence over all other policy strategies.
-
-### Context of the policy pipeline
-
-For each policy pipeline attached to a project, we use the same context as the main pipeline when building jobs.
-This includes the pipeline source, commit SHA, merge request / pipeline scheduler context, etc.
-We do this to ensure that the policy pipeline behaves the same way as the main pipeline. The policy authors
-will know that a policy pipeline is not a separate pipeline, but a set of jobs that are merged into the project pipeline
-and use the same rules as in the main pipeline.
-
-For example, the source of the main pipeline is passed to the policies when building them and their jobs
-because policy pipelines need to know this information to be able to have these configs;
-
-```yaml
-# run policy on scheduled, push, and MR pipelines
-workflow:
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'schedule'
-    - if: $CI_PIPELINE_SOURCE == 'push'
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-```
-
-#### Pipelines excluded from policy enforcement
-
-Some pipeline sources are excluded from policy enforcement and pipeline execution policies are not injected into pipelines with these sources.
-These pipeline sources are called ["dangling"](https://gitlab.com/gitlab-org/gitlab/-/blob/fa7bb30a04dd2eab582ff209e119ebfa1fcb9228/app/models/concerns/enums/ci/pipeline.rb#L56-69);
-`webide`, `parent_pipeline`, `ondemand_dast_scan`, `ondemand_dast_validation`, `security_orchestration_policy`, `container_registry_push`.
-
-They are safe to skip from policy enforcement because they are either considered safe from the point of view of the content (on-demand DAST scans, SEP pipelines, etc.)
-or because we enforce the policy upstream (e.g. in parent pipelines instead of child pipelines).
 
 ## Links
 
