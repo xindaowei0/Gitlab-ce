@@ -51,7 +51,7 @@ RSpec.describe Resolvers::ContainerRepositoryTagsResolver, feature_category: :co
       stub_container_registry_config(enabled: true)
     end
 
-    context 'when Gitlab API is supported', :saas do
+    context 'when Gitlab API is supported' do
       before do
         allow(repository).to receive(:tags_page).and_return({
           tags: [],

@@ -498,7 +498,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     end
 
     before do
-      allow(repository).to receive(:migrated?).and_return(true)
+      allow(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(true)
     end
 
     it 'calls GitlabApiClient#tags and passes parameters' do
@@ -593,13 +593,13 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       end
     end
 
-    context 'calling on a non migrated repository' do
+    context 'when the Gitlab API is is not supported' do
       before do
-        allow(repository).to receive(:migrated?).and_return(false)
+        allow(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(false)
       end
 
       it 'raises an Argument error' do
-        expect { repository.tags_page }.to raise_error(ArgumentError, 'not a migrated repository')
+        expect { repository.tags_page }.to raise_error(ArgumentError, 'API not supported')
       end
     end
   end
