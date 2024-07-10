@@ -156,6 +156,11 @@ pre-commit:
       tags: secrets
       files: git diff --name-only --diff-filter=d --staged
       run: 'if command -v gitleaks > /dev/null 2>&1; then gitleaks protect --no-banner --staged --redact --verbose; else echo "WARNING: gitleaks is not installed. Please install it. See https://github.com/zricethezav/gitleaks#installing."; fi'
+    validate-ci-config-slow-please-wait:
+      tags: ci config
+      files: git diff --name-only --diff-filter=d --staged
+      glob: '{.gitlab-ci.yml,.gitlab/**/*.yml}'
+      run: bundle exec rspec spec/dot_gitlab_ci/job_dependency_spec.rb -t quarantine
 
 auto-fix:
   parallel: true
