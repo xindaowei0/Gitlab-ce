@@ -5,6 +5,7 @@ import { ASC } from '~/notes/constants';
 import { __ } from '~/locale';
 import { clearDraft } from '~/lib/utils/autosave';
 import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
+import ResolveDiscussionButton from '~/notes/components/discussion_resolve_button.vue';
 import createNoteMutation from '../../graphql/notes/create_work_item_note.mutation.graphql';
 import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
@@ -22,6 +23,7 @@ export default {
     WorkItemNoteSignedOut,
     WorkItemCommentLocked,
     WorkItemCommentForm,
+    ResolveDiscussionButton,
   },
   mixins: [Tracking.mixin()],
   inject: ['isGroup'],
@@ -298,6 +300,18 @@ export default {
             data-testid="note-reply-textarea"
             @focus="showReplyForm"
           />
+
+          <div v-if="!this.isNewDiscussion" class="btn-group discussion-actions" role="group">
+            <div class="btn-group">
+              <resolve-discussion-button
+                v-if="true"
+                data-testid="resolve-discussion-button"
+                :is-resolving="false"
+                :button-title="'Resolve thread'"
+                @onClick="$emit('resolve')"
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

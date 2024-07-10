@@ -128,6 +128,9 @@ export default {
     showReply() {
       return this.note.userPermissions.createNote && this.isFirstNote;
     },
+    canResolve() {
+      return this.note.userPermissions.resolveNote && this.isFirstNote;
+    },
     noteHeaderClass() {
       return {
         'note-header': true,
@@ -363,6 +366,13 @@ export default {
               :is-author-contributor="note.authorIsContributor"
               :max-access-level-of-author="note.maxAccessLevelOfAuthor"
               :project-name="projectName"
+              :can-resolve="canResolve"
+              :resolvable="true"
+              :is-resolved="false"
+              :is-resolving="false"
+              :resolved-by="note.resolved_by"
+              :is-draft="note.isDraft"
+              :resolve-discussion="true"
               @startReplying="showReplyForm"
               @startEditing="startEditing"
               @error="($event) => $emit('error', $event)"
