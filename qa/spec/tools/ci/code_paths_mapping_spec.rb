@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe QA::Tools::Ci::ExportCodePathsMapping do
+RSpec.describe QA::Tools::Ci::CodePathsMapping do
   include QA::Support::Helpers::StubEnv
 
   let(:glob) { "test_code_paths/*.json" }

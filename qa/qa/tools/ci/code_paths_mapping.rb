@@ -5,11 +5,12 @@ require "fog/google"
 module QA
   module Tools
     module Ci
-      class ExportCodePathsMapping
+      class CodePathsMapping
         include Helpers
 
         PROJECT = "gitlab-qa-resources"
         BUCKET = "code-path-mappings"
+        MAPPING_FILE_PATTERN = /test-code-paths-mapping-.*.json/
 
         def self.export(mapping_files_glob)
           new(mapping_files_glob).export
@@ -37,6 +38,14 @@ module QA
           code-paths-mapping-merged-pipeline-#{ENV['CI_PIPELINE_ID'] || 'local'}.json"
           File.write(file, mapping_data.to_json) && logger.debug("Saved test code paths mapping to #{file}")
           upload_to_gcs(file, mapping_data)
+        end
+
+        # Import code path mappings from GCP
+        #
+        # @return [Hash]
+        def import
+          file = client.get_object(BUCKET, code_paths_mapping_file)
+          JSON.parse(file[:body])
         end
 
         private
@@ -68,6 +77,18 @@ module QA
           return { google_json_key_location: json_key } if File.exist?(json_key)
 
           { google_json_key_string: json_key }
+        end
+
+        # Report name
+        #
+        # Infer report name from ci job name
+        # Remove characters incompatible with gcs bucket naming from job names like ee:instance-parallel
+        #
+        # @return [String]
+        def code_paths_mapping_file
+          client.list_objects(BUCKET).items.each do |mapping|
+            return mapping.name if mapping.name.match? MAPPING_FILE_PATTERN
+          end
         end
       end
     end
