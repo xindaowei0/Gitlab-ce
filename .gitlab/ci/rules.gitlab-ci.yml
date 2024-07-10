@@ -1758,18 +1758,12 @@
 
 .qa:rules:e2e:test-on-cng:
   rules:
-    - <<: *if-merge-request-targeting-stable-branch
-      when: never
-    - <<: *if-security-merge-request
-      when: never
-    - <<: *if-security-schedule
-      when: never
-    - !reference [".qa:rules:e2e-blocking-base-before", rules]
-    - !reference [".prevent-tier-2-and-below", rules]
-    - !reference [".qa:rules:e2e-blocking-base-after", rules]
-    - !reference [".qa:rules:e2e-schedule-blocking", rules]
-    - <<: *if-merge-request
-      changes: *cng-orchestrator-patterns
+    - <<: *if-dot-com-gitlab-org-schedule
+      variables:
+        KNAPSACK_GENERATE_REPORT: "true"
+        QA_SAVE_TEST_METRICS: "true"
+        QA_EXPORT_TEST_METRICS: "false"
+      allow_failure: true
 
 .qa:rules:package-and-test-nightly:
   rules:
@@ -1865,6 +1859,125 @@
     - <<: *if-default-refs
       changes: *setup-test-env-patterns
     - <<: *if-merge-request-labels-run-all-rspec
+    - <<: *if-default-refs
+      changes: *db-backup-patterns
+    - <<: *if-merge-request
+      changes: *db-patterns
+    - <<: *if-merge-request-labels-skip-undercoverage
+    - <<: *if-default-refs
+      changes: *backend-patterns
+    - <<: *if-default-refs
+      changes: *search-backend-patterns
+    - <<: *if-merge-request-tier-3
+      changes: *ai-patterns
+    - <<: *if-default-refs
+      changes: *backstage-patterns
+    - <<: *if-default-refs
+      changes: *code-patterns
+    - <<: *if-default-refs
+      changes: *rubocop-patterns
+    - <<: *if-default-refs
+      changes: *danger-patterns
+    - <<: *if-default-refs
+      changes: *gdk-component-patterns
+    - <<: *if-default-refs
+      changes: *audit-events-patterns
+    - <<: *if-default-refs
+      changes: *code-backstage-qa-patterns
+    - <<: *if-dot-com-gitlab-org-default-branch
+    - <<: *if-dot-com-gitlab-org-ee-tag
+    - <<: *if-ruby-branch-schedule-nightly
+    - <<: *if-merge-request-labels-run-without-gitaly-transactions
+    - !reference [".qa:rules:package-and-test-never-run", rules]
+    - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
+      when: never
+    - <<: *if-default-branch-refs
+    - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-merge-request-labels-run-cs-evaluation
+    - <<: *if-force-ci
+      when: manual
+    # The rest is included to be consistent with .qa:rules:e2e:test-on-gdk
+    # Run tests automatically for MRs that touch QA files
+    - <<: *if-merge-request
+      changes: *qa-patterns
+    # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
+    - <<: *if-merge-request
+      changes: *gitaly-patterns
+    # Otherwise, only run in pipeline::tier-2 and above
+    - !reference [".prevent-tier-1", rules]
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+    - <<: *if-ruby-branch
+    # We include the job under the matching conditions below, but unlike in .qa:rules:e2e:test-on-gdk we don't need to
+    # set OMNIBUS_GITLAB_BUILD_ON_ALL_OS when testing against GDK
+    - <<: *if-merge-request
+      changes: *gdk-component-patterns
+    - <<: *if-merge-request
+      changes: *dependency-patterns
+    - <<: *if-merge-request
+      changes: *feature-flag-development-config-patterns
+    - <<: *if-merge-request
+      changes: *initializers-patterns
+    - <<: *if-merge-request
+      changes: *nodejs-patterns
+    - <<: *if-merge-request
+      changes: *ci-qa-patterns
+    - <<: *if-merge-request
+      changes: *code-qa-patterns
+    - if: '$CACHE_ASSETS_AS_PACKAGE != "true"'
+      when: never
+    - <<: *if-not-dot-com-gitlab-org-and-not-jihulab
+      when: never
+    # That would run for any project that has a "maintenance" pipeline schedule
+    # but in fact, the cache package is only uploaded for gitlab.com/gitlab-org/gitlab and jihulab.com/gitlab-cn/gitlab
+    - <<: *if-schedule-maintenance
+    - <<: *if-dot-com-gitlab-org-default-branch
+      changes: *assets-compilation-patterns
+    - <<: *if-dot-com-gitlab-org-merge-request
+      changes:
+        - ".gitlab/ci/caching.gitlab-ci.yml"
+        - "scripts/gitlab_component_helpers.sh"
+        - "lib/tasks/gitlab/assets.rake"
+      when: manual
+      allow_failure: true
+    - if: '$ENABLE_CACHE_ASSETS == "true"'
+      when: manual
+      allow_failure: true
+    - <<: *if-default-refs
+      changes: *ci-templates-patterns
+    - <<: *if-default-refs
+      changes:
+        - scripts/lint_templates_bash.rb
+    - <<: *if-merge-request-not-approved
+      changes: *frontend-predictive-patterns
+    - <<: *if-fork-merge-request
+      when: never
+    - if: '$ENABLE_JEST == "true"'
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+    - <<: *if-security-merge-request
+      changes: *code-backstage-patterns
+    - <<: *if-merge-request-labels-run-all-jest
+    - <<: *if-merge-request-labels-frontend-and-feature-flag
+    - <<: *if-merge-request
+      changes: *frontend-dependency-patterns
+    - <<: *if-merge-request
+      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]
+    - !reference [".qa:rules:e2e-blocking-base-before", rules]
+    - !reference [".prevent-tier-2-and-below", rules]
+    - !reference [".qa:rules:e2e-blocking-base-after", rules]
+    # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
+    - <<: *if-merge-request
+      changes: *gdk-component-patterns
+    - <<: *if-dot-com-gitlab-org-schedule
+      variables:
+        CREATE_TEST_FAILURE_ISSUES: "true"
+        PROCESS_TEST_RESULTS: "true"
+        KNAPSACK_GENERATE_REPORT: "true"
+        QA_SAVE_TEST_METRICS: "true"
+        QA_EXPORT_TEST_METRICS: "false"
+        COVERBAND_ENABLED: "true"
+
 
 .rails:rules:clusterwide-db:
   rules:
