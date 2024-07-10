@@ -214,9 +214,10 @@ RSpec.describe SearchController, type: :request, feature_category: :global_searc
         login_as(user)
       end
 
-      context 'when project_id param is missing' do
-        it 'raises an error' do
-          expect { request }.to raise_error(ActionController::ParameterMissing)
+      context 'when project_id param is missing' do # TODO: move up and combine with group_id missing
+        it 'responds with Bad Request' do
+          request
+          expect(response).to have_gitlab_http_status(:bad_request)
         end
       end
 
