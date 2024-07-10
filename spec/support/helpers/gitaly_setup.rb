@@ -147,7 +147,19 @@ module GitalySetup
     # Context: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/58776#note_547613780
     env = self.env.merge('HOME' => nil, 'XDG_CONFIG_HOME' => nil)
 
-    pid = spawn(env, *args, [:out, :err] => "log/#{service}-test.log")
+    begin
+      pid = spawn(env, *args, [:out, :err] => "log/#{service}-test.log")
+    rescue Errno::ENOENT => e
+      LOGGER.debug "Executable not found: #{e.message}"
+    rescue Errno::EACCES => e
+      LOGGER.debug "Permission denied: #{e.message}"
+    rescue ArgumentError => e
+      LOGGER.debug "Argument error: #{e.message}"
+    rescue TypeError => e
+      LOGGER.debug "Type error: #{e.message}"
+    rescue IOError => e
+      LOGGER.debug "IO error: #{e.message}"
+    end
 
     begin
       try_connect!(service, toml)
