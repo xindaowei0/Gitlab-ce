@@ -5,11 +5,10 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 description: "Developer documentation for extending the merge request report widget with additional features."
 ---
 
-# Merge request widget extensions
+# Merge request widgets
 
-Extensions in the merge request widget enable you to add new features
-into the merge request widget that match the design framework.
-With extensions we get a lot of benefits out of the box without much effort required, like:
+Merge request widgets enable you to add new features that match the design framework.
+With these widgets we get a lot of benefits out of the box without much effort required, like:
 
 - A consistent look and feel.
 - Tracking when the extension is opened.
@@ -17,96 +16,101 @@ With extensions we get a lot of benefits out of the box without much effort requ
 
 ## Usage
 
-To use extensions you must first create a new extension object to fetch the
-data to render in the extension. For a working example, refer to the example file in
-`app/assets/javascripts/vue_merge_request_widget/extensions/issues.js`.
+The widgets are regular Vue components that make use of the 
+`~/vue_merge_request_widget/components/widget/widget.vue` component.
+Depending on the complexity of the use case, it is possible to pass down
+configuration objects, or extend the component through `slot`s. 
 
-The basic object structure:
+For an example that uses slots, refer to the following file:
+`ee/app/assets/javascripts/vue_merge_request_widget/extensions/security_reports/mr_widget_security_reports.vue`
 
-```javascript
+For an example that uses data objects, refer to the following file:
+`ee/app/assets/javascripts/vue_merge_request_widget/extensions/metrics/index.vue`
+
+Here is a minimal example that renders a Hello World widget:
+
+```vue
+<script>
+import MrWidget from '~/vue_merge_request_widget/components/widget/widget.vue';
+import { __ } from '~/locale';
+
 export default {
-  name: '',       // Required: This helps identify the widget
-  props: [],      // Required: Props passed from the widget state
-  i18n: {         // Required: Object to hold i18n text
-    label: '',    // Required: Used for tooltips and aria-labels
-    loading: '',  // Required: Loading text for when data is loading
+  name: 'WidgetHelloWorld',
+  components: {
+    MrWidget,
   },
-  expandEvent: '',      // Optional: RedisHLL event name to track expanding content
-  enablePolling: false, // Optional: Tells extension to poll for data
-  modalComponent: null, // Optional: The component to use for the modal
-  telemetry: true,      // Optional: Reports basic telemetry for the extension. Set to false to disable telemetry
   computed: {
-    summary(data) {},     // Required: Level 1 summary text
-    statusIcon(data) {},  // Required: Level 1 status icon
-    tertiaryButtons() {}, // Optional: Level 1 action buttons
-    shouldCollapse(data) {}, // Optional: Add logic to determine if the widget can expand or not
-  },
-  methods: {
-    fetchCollapsedData(props) {}, // Required: Fetches data required for collapsed state
-    fetchFullData(props) {},      // Required: Fetches data for the full expanded content
-    fetchMultiData() {},          // Optional: Works in conjunction with `enablePolling` and allows polling multiple endpoints
+    summary() {
+      return { title: __('Hello World') };
+    },
   },
 };
+</script>
+<template>
+  <mr-widget :summary="summary" :is-collapsible="false" :widget-name="$options.name" />
+</template>
 ```
 
-By following the same data structure, each extension can follow the same registering structure,
-but each extension can manage its data sources.
+### Registering widgets
 
-After creating this structure, you must register it. You can register the extension at any
-point _after_ the widget has been created. To register a extension:
+The example above won't be rendered anywhere in the page. In order to mount it in the Merge Request
+Widget section, we have register the widget in one of these two locations:
 
-```javascript
-// Import the register method
-import { registerExtension } from '~/vue_merge_request_widget/components/extensions';
+- `app/assets/javascripts/vue_merge_request_widget/components/widget/app.vue` (CE)
+- `ee/app/assets/javascripts/vue_merge_request_widget/components/widget/app.vue` (EE)
 
-// Import the new extension
-import issueExtension from '~/vue_merge_request_widget/extensions/issues';
+Defining the component in the components list and adding the name to the `widgets` computed property
+will mount the widget:
 
-// Register the imported extension
-registerExtension(issueExtension);
+```vue
+<script>
+export default {
+  components: {
+    MrHelloWorldWidget: () =>
+      import('ee/vue_merge_request_widget/extensions/hello_world/index.vue'),
+  },
+  computed: {
+    widgets() {
+      return ['MrHelloWorldWidget']
+    }
+  }
+}
+</script>
 ```
 
 ## Data fetching
 
-Each extension must fetch data. Fetching is handled when registering the extension,
-not by the core component itself. This approach allows for various different
-data fetching methods to be used, such as GraphQL or REST API calls.
+To fetch data when the widget is mounted, pass the `:fetch-collapsed-data` property a function
+that performs an API call.
 
-### API calls
+**Note** It's important that the promise returns the `response` object because the `widget` component
+makes use of it to determine the loading state and perform additional logic.
 
-For performance reasons, it is best if the collapsed state fetches only the data required to
-render the collapsed state. This fetching happens in the `fetchCollapsedData` method.
-This method is called with the props as an argument, so you can easily access
-any paths set in the state.
-
-To allow the extension to set the data, this method **must** return the data. No
-special formatting is required. When the extension receives this data,
-it is set to `collapsedData`. You can access `collapsedData` in any computed property or
-method.
-
-When the user selects **Expand**, the `fetchFullData` method is called. This method
-also gets called with the props as an argument. This method **must** also return
-the full data. However, this data must be correctly formatted to match the format
-mentioned in the data structure section.
-
-#### Technical debt
-
-For some of the current extensions, there is no split in data fetching. All the data
-is fetched through the `fetchCollapsedData` method. While less performant,
-it allows for faster iteration.
-
-To handle this the `fetchFullData` returns the data set through
-the `fetchCollapsedData` method call. In these cases, the `fetchFullData` must
-return a promise:
-
-```javascript
-fetchCollapsedData() {
-  return ['Some data'];
-},
-fetchFullData() {
-  return Promise.resolve(this.collapsedData)
-},
+```vue
+<script>
+export default {
+  // ...
+  data() {
+    return {
+      collapsedData: []
+    }
+  },
+  methods: {
+    fetchCollapsedData() {
+      return axios.get("/my/path").then((response) => {
+        this.collapsedData = response.data;
+        return response;
+      });
+    }
+  }
+}
+</script>
+<template>
+  <mr-widget :fetch-collapsed-data="fetchCollapsedData" />
+</template>
 ```
+
+`:fetch-expanded-data` works the same way, but it will be called only when the user expands the widget. 
 
 ### Data structure
 
