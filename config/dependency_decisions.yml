@@ -389,3 +389,9 @@
     :why: Used by nio4r gem. MIT license.
     :versions: []
     :when: 2024-01-08 09:05:34.528980000 Z
+- - :permit
+  - MIT-0
+  - :who: Lukas Eipert
+    :why: https://gitlab.com/gitlab-com/legal-and-compliance/-/issues/2212
+    :versions: []
+    :when: 2024-07-10 09:44:40.477216000 Z
