@@ -5,7 +5,7 @@ RSpec.shared_examples 'migration that adds widget to work items definitions' do 
   let(:work_item_definitions) { table(:work_item_widget_definitions) }
   let(:work_item_type_count) { work_item_types.size }
 
-  describe '#up', :migration_with_transaction do
+  describe '#up' do
     it "creates widget definition in all types" do
       work_item_definitions.where(name: widget_name).delete_all
 
@@ -46,7 +46,7 @@ RSpec.shared_examples 'migration that adds widget to work items definitions' do 
     end
   end
 
-  describe '#down', :migration_with_transaction do
+  describe '#down' do
     it "removes definitions for widget" do
       migrate!
 
@@ -82,7 +82,7 @@ RSpec.shared_examples 'migration that adds a widget to a work item type' do
     }.merge!(additional_base_types)
   end
 
-  describe '#up', :migration_with_transaction do
+  describe '#up' do
     it "adds widget to work item type", :aggregate_failures do
       expect do
         migrate!
@@ -109,7 +109,7 @@ RSpec.shared_examples 'migration that adds a widget to a work item type' do
     end
   end
 
-  describe '#down', :migration_with_transaction do
+  describe '#down' do
     it "removes widget from work item type" do
       migrate!
 

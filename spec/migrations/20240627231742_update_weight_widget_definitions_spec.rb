@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe UpdateWeightWidgetDefinitions, :migration_with_transaction, feature_category: :team_planning do
+RSpec.describe UpdateWeightWidgetDefinitions, feature_category: :team_planning do
   let(:work_item_types) { table(:work_item_types) }
   let(:widget_definitions) { table(:work_item_widget_definitions) }
 

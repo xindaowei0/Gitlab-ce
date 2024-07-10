@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe CleanupGroupLevelWorkItems, :migration_with_transaction, feature_category: :team_planning do
+RSpec.describe CleanupGroupLevelWorkItems, feature_category: :team_planning do
   let(:users) { table(:users) }
   let(:projects) { table(:projects) }
   let(:namespaces) { table(:namespaces) }

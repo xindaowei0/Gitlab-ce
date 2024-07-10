@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe AddEpicWorkItemType, :migration_with_transaction, feature_category: :team_planning do
+RSpec.describe AddEpicWorkItemType, feature_category: :team_planning do
   let(:work_item_types) { table(:work_item_types) }
   let(:work_item_widget_definitions) { table(:work_item_widget_definitions) }
   let(:work_item_hierarchy_restrictions) { table(:work_item_hierarchy_restrictions) }
