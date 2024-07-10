@@ -84,19 +84,17 @@ export default {
 
     isReassignedItem(item) {
       return (
-        item.status === PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER ||
-        item.status === PLACEHOLDER_STATUS_COMPLETED
+        (item.status === PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER ||
+          item.status === PLACEHOLDER_STATUS_COMPLETED) &&
+        item.reassignToUser
       );
     },
-    reassginedUser(item) {
-      if (item.status === PLACEHOLDER_STATUS_KEPT_AS_PLACEHOLDER) {
-        return item.placeholderUser;
-      }
-      if (item.status === PLACEHOLDER_STATUS_COMPLETED) {
-        return item.reassignToUser;
-      }
 
-      return {};
+    onCancel(item) {
+      this.$emit('cancel', item);
+    },
+    onConfirm(item, selectedUserId) {
+      this.$emit('confirm', item, selectedUserId);
     },
   },
 };
@@ -136,13 +134,18 @@ export default {
 
       <template #cell(actions)="{ item }">
         <gl-avatar-labeled
-          v-if="isReassignedItem(item)"
+          v-if="isReassignedItem(item) && item.reassignToUser"
           :size="32"
-          :src="reassginedUser(item).avatarUrl"
-          :label="reassginedUser(item).name"
-          :sub-label="`@${reassginedUser(item).username}`"
+          :src="item.reassignToUser.avatarUrl"
+          :label="item.reassignToUser.name"
+          :sub-label="`@${item.reassignToUser.username}`"
         />
-        <placeholder-actions v-else :source-user="item" />
+        <placeholder-actions
+          v-else
+          :placeholder="item"
+          @confirm="onConfirm(item, $event)"
+          @cancel="onCancel(item)"
+        />
       </template>
     </gl-table>
 
