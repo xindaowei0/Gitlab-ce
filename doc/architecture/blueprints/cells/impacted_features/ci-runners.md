@@ -93,7 +93,7 @@ We can pick a design where all runners are always registered and local to a give
 - In this model the `ci_runners` table is local to the Cell.
 - In this model we would require the above endpoints to be scoped to a Cell in some way, or be made routable. It might be via prefixing them, adding additional Cell parameters, or providing much more robust ways to decode runner tokens and match it to a Cell.
 - If a routable token is used, we could move away from cryptographic random stored in database to rather prefer to use JWT tokens.
-- The Admin Area showing registered runners would have to be scoped to a Cell.
+- The Admin area showing registered runners would have to be scoped to a Cell.
 
 This model might be desired because it provides strong isolation guarantees.
 This model does significantly increase maintenance overhead because each Cell is managed separately.

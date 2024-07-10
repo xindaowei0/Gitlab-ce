@@ -192,10 +192,10 @@ load any global pages like `/dashboard` and will end up being redirected to
 for legacy APIs and such users may only ever be able to use APIs scoped to a
 organization.
 
-## Detailed explanation of Admin Area settings
+## Detailed explanation of Admin area settings
 
-We believe that maintaining and synchronizing Admin Area settings will be
-frustrating and painful so to avoid this we will decompose and share all Admin Area
+We believe that maintaining and synchronizing Admin area settings will be
+frustrating and painful so to avoid this we will decompose and share all Admin area
 settings in the `gitlab_admin` schema. This should be safe (similar to other
 shared schemas) because these receive very little write traffic.
 
@@ -594,11 +594,11 @@ TODO
 
 1. Router picks a random cell `Cell US0`
 1. Cell US0 redirects user to `/admin/cells/cellus0`
-1. Cell US0 renders an Admin Area page and also returns a cache header to cache `/admin/cellss/cellus0/* => Cell US0`. The Admin Area page contains a dropdown list showing other cells they could select and it changes the query parameter.
+1. Cell US0 renders an Admin area page and also returns a cache header to cache `/admin/cellss/cellus0/* => Cell US0`. The Admin area page contains a dropdown list showing other cells they could select and it changes the query parameter.
 
-Admin Area settings in Postgres are all shared across all cells to avoid
+Admin area settings in Postgres are all shared across all cells to avoid
 divergence but we still make it clear in the URL and UI which cell is serving
-the Admin Area page as there is dynamic data being generated from these pages and
+the Admin area page as there is dynamic data being generated from these pages and
 the operator may want to view a specific cell.
 
 ## More Technical Problems To Solve

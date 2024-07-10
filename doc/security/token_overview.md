@@ -92,7 +92,7 @@ Deploy tokens can be managed by project maintainers and owners.
 
 This is useful, for example, for cloning repositories to your Continuous Integration (CI) server. By using deploy keys, you don't have to set up a fake user account.
 
-Project maintainers and owners can add or enable a deploy key for a project repository
+Project maintainers and owners can add or enable a deploy key for a project repository.
 
 ## Runner authentication tokens
 
@@ -205,7 +205,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. On the left sidebar, at the bottom, select **Admin Area**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Under **Feed token**, select the **Disable feed token** checkbox, then select **Save changes**.

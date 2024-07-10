@@ -96,7 +96,7 @@ The first 2-3 quarters are required to define a general split of data, and build
 
 1. **Instance-wide settings are shared across cluster.**
 
-    The Admin Area section for the most part is shared across a cluster.
+    The Admin area section for the most part is shared across a cluster.
 
 1. **User accounts are shared across cluster.** ✓
 
@@ -267,7 +267,7 @@ This section links all different technical proposals that are being evaluated.
 The Cells architecture will impact many features requiring some of them to be rewritten, or changed significantly.
 Below is a list of known affected features with preliminary proposed solutions.
 
-- [Cells: Admin Area](impacted_features/admin-area.md)
+- [Cells: Admin area](impacted_features/admin-area.md)
 - [Cells: Backups](impacted_features/backups.md)
 - [Cells: CI/CD Catalog](impacted_features/ci-cd-catalog.md)
 - [Cells: CI Runners](impacted_features/ci-runners.md)

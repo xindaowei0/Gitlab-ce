@@ -1,7 +1,7 @@
 ---
 stage: enablement
 group: Tenant Scale
-description: 'Cells: Admin Area'
+description: 'Cells: Admin area'
 ---
 
 <!-- vale gitlab.FutureTense = NO -->
@@ -13,18 +13,18 @@ contrast this with alternatives before deciding which approach to implement.
 This documentation will be kept even if we decide not to implement this so that
 we can document the reasons for not choosing this approach.
 
-# Cells: Admin Area
+# Cells: Admin area
 
 In our Cells architecture proposal we plan to share all admin related tables in GitLab.
 This allows for simpler management of all Cells in one interface and reduces the risk of settings diverging in different Cells.
-This introduces challenges with Admin Area pages that allow you to manage data that will be spread across all Cells.
+This introduces challenges with Admin area pages that allow you to manage data that will be spread across all Cells.
 
 ## 1. Definition
 
-There are consequences for Admin Area pages that contain data that span "the whole instance" as the Admin Area pages may be served by any Cell or possibly just one Cell.
-There are already many parts of the Admin Area that will have data that span many Cells.
+There are consequences for Admin area pages that contain data that span "the whole instance" as the Admin area pages may be served by any Cell or possibly just one Cell.
+There are already many parts of the Admin area that will have data that span many Cells.
 For example lists of all Groups, Projects, Topics, Jobs, Analytics, Applications and more.
-There are also administrative monitoring capabilities in the Admin Area that will span many Cells such as the "Background Jobs" and "Background Migrations" pages.
+There are also administrative monitoring capabilities in the Admin area that will span many Cells such as the "Background Jobs" and "Background Migrations" pages.
 
 ## 2. Data flow
 
@@ -36,7 +36,7 @@ options:
 1. Move all these pages out into a dedicated per-Cell admin section. Probably
    the URL will need to be routable to a single Cell like `/cells/<cell_id>/admin`,
    then we can display these data per Cell. These pages will be distinct from
-   other Admin Area pages which control settings that are shared across all Cells. We
+   other Admin area pages which control settings that are shared across all Cells. We
    will also need to consider how this impacts self-managed customers and
    whether, or not, this should be visible for single-Cell instances of GitLab.
 1. Build some aggregation interfaces for this data so that it can be fetched
@@ -47,7 +47,7 @@ options:
    designed to be totally independent, and it does also enforce stricter
    requirements on compatibility between Cells.
 
-The following overview describes at what level each feature contained in the current Admin Area will be managed:
+The following overview describes at what level each feature contained in the current Admin area will be managed:
 
 | Feature | Cluster | Cell | Organization |
 | --- | --- | --- | --- |

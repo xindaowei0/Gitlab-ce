@@ -216,10 +216,10 @@ load any global pages like `/dashboard` and will end up being redirected to
 for legacy APIs and such users may only ever be able to use APIs scoped to a
 organization.
 
-## Detailed explanation of Admin Area settings
+## Detailed explanation of Admin area settings
 
-We believe that maintaining and synchronizing Admin Area settings will be
-frustrating and painful so to avoid this we will decompose and share all Admin Area
+We believe that maintaining and synchronizing Admin area settings will be
+frustrating and painful so to avoid this we will decompose and share all Admin area
 settings in the `gitlab_admin` schema. This should be safe (similar to other
 shared schemas) because these receive very little write traffic.
 
@@ -618,9 +618,9 @@ TODO
    and users needs to choose the correct one in a dropdown, which results in endpoint
    like `/admin/cells/cell_0/projects`.
 
-Admin Area settings in Postgres are all shared across all cells to avoid
+Admin area settings in Postgres are all shared across all cells to avoid
 divergence but we still make it clear in the URL and UI which cell is serving
-the Admin Area page as there is dynamic data being generated from these pages and
+the Admin area page as there is dynamic data being generated from these pages and
 the operator may want to view a specific cell.
 
 ## More Technical Problems To Solve

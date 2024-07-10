@@ -17,7 +17,7 @@ Usage Trends data refreshes daily.
 
 To view Usage Trends:
 
-1. On the left sidebar, at the bottom, select **Admin Area**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Analytics > Usage Trends**.
 
 ## Total counts
