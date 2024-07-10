@@ -6,6 +6,7 @@ query workItemAncestorsQuery($id: WorkItemID!) {
       type
       ... on WorkItemWidgetHierarchy {
         type
+        hasParent
         parent {
           id
         }
@@ -25,6 +26,21 @@ query workItemAncestorsQuery($id: WorkItemID!) {
             createdAt
             closedAt
             webUrl
+            widgets {
+              type
+              ... on WorkItemWidgetHierarchy {
+                type
+                hasParent
+                parent {
+                  id
+                }
+                ancestors {
+                  nodes {
+                    id
+                  }
+                }
+              }
+            }
           }
         }
       }

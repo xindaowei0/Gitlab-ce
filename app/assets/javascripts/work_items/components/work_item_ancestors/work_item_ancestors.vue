@@ -5,7 +5,7 @@ import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 
-import { formatAncestors } from '../../utils';
+import { findHierarchyWidgets, formatAncestors } from '../../utils';
 import workItemAncestorsQuery from '../../graphql/work_item_ancestors.query.graphql';
 import workItemAncestorsUpdatedSubscription from '../../graphql/work_item_ancestors.subscription.graphql';
 import WorkItemStateBadge from '../work_item_state_badge.vue';
@@ -45,7 +45,23 @@ export default {
         };
       },
       update(data) {
-        return formatAncestors(data.workItem);
+        const formattedAncestors = formatAncestors(data.workItem);
+        const finalAncestors = [];
+        for (const ancestor of formattedAncestors) {
+          const ancestorHierarchyWidget = findHierarchyWidgets(ancestor.widgets);
+          if (ancestorHierarchyWidget?.hasParent && !ancestorHierarchyWidget?.parent) {
+            finalAncestors.push({
+              title: s__('WorkItems|Ancestry items not available'),
+              ancestorNotAvailable: true,
+              icon: 'eye-slash',
+            });
+            finalAncestors.push(ancestor);
+            break;
+          } else {
+            finalAncestors.push(ancestor);
+          }
+        }
+        return finalAncestors;
       },
       skip() {
         return !this.workItem.id;
@@ -81,7 +97,12 @@ export default {
     :ellipsis-tooltip-label="$options.i18n.ancestorsTooltipLabel"
   >
     <template #default="{ item, itemId }">
-      <gl-popover triggers="hover focus" placement="bottom" :target="itemId">
+      <gl-popover
+        v-if="!item.ancestorNotAvailable"
+        triggers="hover focus"
+        placement="bottom"
+        :target="itemId"
+      >
         <template #title>
           <div>
             <gl-badge variant="muted">{{ $options.i18n.ancestorLabel }}</gl-badge>
