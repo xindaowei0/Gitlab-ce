@@ -86,11 +86,11 @@ export default {
         <assignee-avatar-link
           :user="user"
           :issuable-type="issuableType"
-          class="gl-break-anywhere"
+          class="gl-word-break-word"
           data-css-area="user"
         >
           <div
-            class="gl-ml-3 gl-leading-normal gl-display-grid gl-align-items-center"
+            class="gl-ml-3 gl-line-height-normal gl-display-grid gl-align-items-center"
             data-testid="username"
           >
             <user-name-with-status :name="user.name" :availability="userAvailability(user)" />

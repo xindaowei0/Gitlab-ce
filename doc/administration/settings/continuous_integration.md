@@ -62,7 +62,7 @@ you can enable runner registration tokens. This setting and support for runner r
 ## Instance runners compute quota
 
 As an administrator you can set either a global or namespace-specific
-limit on the number of [compute minutes](../../ci/pipelines/compute_minutes.md) you can use.
+limit on the number of [compute minutes](../../ci/pipelines/cicd_minutes.md) you can use.
 
 ## Enable a project runner for multiple projects
 
@@ -375,7 +375,6 @@ To set the maximum file size:
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368008) in GitLab 15.5.
 
 GitLab administrators can adjust who is allowed to register runners, by showing and hiding areas of the UI.
-This setting does not affect the ability to create a runner from the UI or through an authenticated API call.
 
 When the registration sections are hidden in the UI, members of the project or group must contact administrators to enable runner registration in the group or project. If you plan to prevent registration, ensure users have access to the runners they need to run jobs.
 

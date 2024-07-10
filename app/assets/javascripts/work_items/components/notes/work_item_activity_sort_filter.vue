@@ -97,7 +97,7 @@ export default {
       :disabled="loading"
       :items="items"
       :selected="sortFilterProp"
-      placement="bottom-end"
+      placement="right"
       size="small"
       @select="fetchFilteredDiscussions"
     />

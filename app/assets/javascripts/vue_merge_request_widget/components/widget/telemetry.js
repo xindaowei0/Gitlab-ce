@@ -1,11 +1,9 @@
 import api from '~/api';
 import createEventHub from '~/helpers/event_hub_factory';
-import { InternalEvents } from '~/tracking';
-
 import {
-  VIEW_MERGE_REQUEST_WIDGET,
+  TELEMETRY_WIDGET_VIEWED,
   TELEMETRY_WIDGET_EXPANDED,
-  CLICK_FULL_REPORT_ON_MERGE_REQUEST_WIDGET,
+  TELEMETRY_WIDGET_FULL_REPORT_CLICKED,
 } from '../../constants';
 
 function simplifyWidgetName(componentName) {
@@ -14,10 +12,6 @@ function simplifyWidgetName(componentName) {
   const tierlessName = camelName.replace(/(CE|EE)$/, '');
 
   return tierlessName;
-}
-
-function baseWidgetName(extensionName) {
-  return extensionName.replace(/([A-Z])/g, '_$1').toLowerCase();
 }
 
 function baseRedisEventName(extensionName) {
@@ -42,11 +36,20 @@ function whenable(bus) {
 
 function defaultBehaviorEvents({ bus, config }) {
   const when = whenable(bus);
+  const isViewed = when(TELEMETRY_WIDGET_VIEWED);
   const isExpanded = when(TELEMETRY_WIDGET_EXPANDED);
+  const fullReportIsClicked = when(TELEMETRY_WIDGET_FULL_REPORT_CLICKED);
   const toHll = config?.uniqueUser || {};
   const toCounts = config?.counter || {};
   const user = api.trackRedisHllUserEvent.bind(api);
   const count = api.trackRedisCounterEvent.bind(api);
+
+  if (toHll.view) {
+    isViewed({ execute: user, track: toHll.view });
+  }
+  if (toCounts.view) {
+    isViewed({ execute: count, track: toCounts.view });
+  }
 
   if (toHll.expand) {
     isExpanded({
@@ -74,6 +77,13 @@ function defaultBehaviorEvents({ bus, config }) {
       },
     });
   }
+
+  if (toHll.clickFullReport) {
+    fullReportIsClicked({ execute: user, track: toHll.clickFullReport });
+  }
+  if (toCounts.clickFullReport) {
+    fullReportIsClicked({ execute: count, track: toCounts.clickFullReport });
+  }
 }
 
 function baseTelemetry(componentName) {
@@ -92,10 +102,14 @@ function baseTelemetry(componentName) {
    */
   return {
     uniqueUser: {
+      view: [`${baseRedisEventName(simpleExtensionName)}_view`],
       expand: [`${baseRedisEventName(simpleExtensionName)}_expand`],
+      clickFullReport: [`${baseRedisEventName(simpleExtensionName)}_click_full_report`],
     },
     counter: {
+      view: [`${baseRedisEventName(simpleExtensionName)}_count_view`],
       expand: [`${baseRedisEventName(simpleExtensionName)}_count_expand`],
+      clickFullReport: [`${baseRedisEventName(simpleExtensionName)}_count_click_full_report`],
     },
   };
 }
@@ -108,17 +122,13 @@ export function createTelemetryHub(componentName) {
 
   return {
     viewed() {
-      InternalEvents.trackEvent(VIEW_MERGE_REQUEST_WIDGET, {
-        label: baseWidgetName(simplifyWidgetName(componentName)),
-      });
+      bus.$emit(TELEMETRY_WIDGET_VIEWED);
     },
     expanded({ type }) {
       bus.$emit(TELEMETRY_WIDGET_EXPANDED, { type });
     },
     fullReportClicked() {
-      InternalEvents.trackEvent(CLICK_FULL_REPORT_ON_MERGE_REQUEST_WIDGET, {
-        label: baseWidgetName(simplifyWidgetName(componentName)),
-      });
+      bus.$emit(TELEMETRY_WIDGET_FULL_REPORT_CLICKED);
     },
     /* I want a Record here: #{ ...config } // and then the comment would be: This is for debugging only, changing your reference to it does nothing. 😘 */
     config: Object.freeze({ ...config }), // This is *intended* to be for debugging only, but it's pretty mutable, and it has references to live data in child props

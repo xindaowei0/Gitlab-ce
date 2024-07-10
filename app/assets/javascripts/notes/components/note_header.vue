@@ -129,7 +129,7 @@ export default {
         'author-name-link': true,
         'js-user-link': true,
         'gl-overflow-hidden': true,
-        'gl-break-words': true,
+        'gl-overflow-wrap-break': true,
       };
     },
     authorName() {
@@ -189,7 +189,7 @@ export default {
     <template v-if="hasAuthor">
       <span
         v-if="emailParticipant"
-        class="note-header-author-name gl-font-bold"
+        class="note-header-author-name gl-font-weight-bold"
         data-testid="author-name"
         v-text="authorName"
       ></span>
@@ -202,7 +202,7 @@ export default {
         :data-username="author.username"
       >
         <span
-          class="note-header-author-name gl-font-bold"
+          class="note-header-author-name gl-font-weight-bold"
           data-testid="author-name"
           v-text="authorName"
         ></span>
@@ -217,7 +217,7 @@ export default {
           :href="authorHref"
           @mouseenter="handleUsernameMouseEnter"
           @mouseleave="handleUsernameMouseLeave"
-          ><span class="note-headline-light gl-hidden md:gl-inline">@{{ author.username }}</span>
+          ><span class="note-headline-light">@{{ author.username }}</span>
         </a>
         <slot name="note-header-info"></slot>
       </span>
@@ -248,7 +248,7 @@ export default {
 
       <template v-if="isImported">
         <span v-if="isSystemNote">&middot;</span>
-        <imported-badge :text-only="isSystemNote" :importable-type="importableType" />
+        <imported-badge :text-only="isSystemNote" :importable-type="importableType" size="sm" />
       </template>
 
       <gl-badge
@@ -256,6 +256,7 @@ export default {
         v-gl-tooltip:tooltipcontainer.bottom
         data-testid="internal-note-indicator"
         variant="warning"
+        size="sm"
         class="gl-ml-2"
         :title="internalNoteTooltip"
       >

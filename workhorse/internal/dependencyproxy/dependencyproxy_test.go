@@ -13,7 +13,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/api"
@@ -99,7 +98,7 @@ func TestInject(t *testing.T) {
 	testhelper.ConfigureSecret()
 
 	for _, tc := range testCases {
-		originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Length", strconv.Itoa(tc.contentLength))
 			w.Write([]byte(content))
 		}))
@@ -108,7 +107,7 @@ func TestInject(t *testing.T) {
 		// RequestBody expects http.Handler as its second param, we can create a stub function and verify that
 		// it's only called for successful requests
 		handlerIsCalled := false
-		handlerFunc := http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) { handlerIsCalled = true })
+		handlerFunc := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handlerIsCalled = true })
 
 		bodyUploader := upload.RequestBody(&fakePreAuthHandler{}, handlerFunc, &upload.DefaultPreparer{})
 
@@ -130,7 +129,7 @@ func TestSuccessfullRequest(t *testing.T) {
 	contentType := "foo"
 	dockerContentDigest := "sha256:asdf1234"
 	overriddenHeader := "originResourceServer"
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", contentLength)
 		w.Header().Set("Content-Type", contentType)
 		w.Header().Set("Docker-Content-Digest", dockerContentDigest)
@@ -140,7 +139,7 @@ func TestSuccessfullRequest(t *testing.T) {
 	defer originResourceServer.Close()
 
 	uploadHandler := &fakeUploadHandler{
-		handler: func(w http.ResponseWriter, _ *http.Request) {
+		handler: func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(200)
 		},
 	}
@@ -223,12 +222,12 @@ func TestValidUploadConfiguration(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			uploadHandler := &fakeUploadHandler{
 				handler: func(w http.ResponseWriter, r *http.Request) {
-					assert.Equal(t, tc.expectedConfig.URL, r.URL.String())
-					assert.Equal(t, tc.expectedConfig.Method, r.Method)
+					require.Equal(t, tc.expectedConfig.URL, r.URL.String())
+					require.Equal(t, tc.expectedConfig.Method, r.Method)
 
 					if tc.expectedConfig.Headers != nil {
 						for k, v := range tc.expectedConfig.Headers {
-							assert.Equal(t, v, r.Header[k])
+							require.Equal(t, v, r.Header[k])
 						}
 					}
 
@@ -311,7 +310,7 @@ func TestInvalidUploadConfiguration(t *testing.T) {
 }
 
 func TestTimeoutConfiguration(t *testing.T) {
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
+	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(20 * time.Millisecond)
 	}))
 	defer originResourceServer.Close()
@@ -362,14 +361,14 @@ func TestIncorrectSendDataUrl(t *testing.T) {
 }
 
 func TestFailedOriginServer(t *testing.T) {
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 		w.Write([]byte("Not found"))
 	}))
 
 	uploadHandler := &fakeUploadHandler{
-		handler: func(_ http.ResponseWriter, _ *http.Request) {
-			assert.FailNow(t, "the error response must not be uploaded")
+		handler: func(w http.ResponseWriter, r *http.Request) {
+			require.FailNow(t, "the error response must not be uploaded")
 		},
 	}
 
@@ -389,7 +388,7 @@ func TestLongUploadRequest(t *testing.T) {
 	contentLength := strconv.Itoa(len(content))
 
 	// the server holding the upstream resource
-	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	originResourceServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", contentLength)
 		w.Write(content)
 	}))
@@ -397,7 +396,7 @@ func TestLongUploadRequest(t *testing.T) {
 
 	// the server receiving the upload request
 	// it makes the upload request artifically long with a sleep
-	uploadServer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
+	uploadServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(40 * time.Millisecond)
 	}))
 	defer uploadServer.Close()
@@ -410,8 +409,8 @@ func TestLongUploadRequest(t *testing.T) {
 		rt := badgateway.NewRoundTripper(false, http.DefaultTransport)
 		res, err := rt.RoundTrip(r)
 
-		assert.NoError(t, err, "RoundTripper should not receive an error")
-		assert.Equal(t, http.StatusOK, res.StatusCode, "RoundTripper should receive a 200 status code")
+		require.NoError(t, err, "RoundTripper should not receive an error")
+		require.Equal(t, http.StatusOK, res.StatusCode, "RoundTripper should receive a 200 status code")
 		w.WriteHeader(res.StatusCode)
 	}
 

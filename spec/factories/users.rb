@@ -125,10 +125,6 @@ FactoryBot.define do
       user_type { :llm_bot }
     end
 
-    trait :duo_code_review_bot do
-      user_type { :duo_code_review_bot }
-    end
-
     trait :placeholder do
       user_type { :placeholder }
     end
@@ -152,6 +148,10 @@ FactoryBot.define do
 
     trait :with_avatar do
       avatar { fixture_file_upload('spec/fixtures/dk.png') }
+    end
+
+    trait :with_last_activity_on_today do
+      last_activity_on { Date.today }
     end
 
     trait :with_sign_ins do

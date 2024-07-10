@@ -43,7 +43,8 @@ After you purchase GitLab Duo Pro, you can assign seats to billable users to gra
 ### For GitLab.com
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > GitLab Duo**.
+1. Select **Settings > Usage Quotas**.
+1. Select the **GitLab Duo Pro** tab.
 1. To the right of the user, turn on the toggle to assign GitLab Duo Pro.
 
 To use Code Suggestions in any project or group, a user must be assigned a seat in at least one top-level group.
@@ -69,18 +70,18 @@ Prerequisites:
 - You must be an administrator.
 
 1. On the left sidebar, at the bottom, select **Admin Area**.
-1. Select **GitLab Duo**.
-   - If the **GitLab Duo** menu item is not available, synchronize your subscription
-     after purchase:
+1. Select **GitLab Duo Pro**.
+   - If the **GitLab Duo Pro** menu item is not available, synchronize your subscription
+   after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
-        synchronize subscription (**{retry}**).
+     synchronize subscription (**{retry}**).
 1. To the right of the user, turn on the toggle to assign GitLab Duo Pro.
 
 #### Configure network and proxy settings
 
 For self-managed instances, to enable GitLab Duo features,
-you must [enable network connectivity](../user/ai_features_enable.md).
+You must [enable network connectivity](../user/ai_features_enable.md#configure-gitlab-duo-on-a-self-managed-instance).
 
 ## Assign and remove GitLab Duo Pro seats in bulk
 
@@ -90,7 +91,7 @@ You can assign or remove seats in bulk for multiple users.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Usage Quotas**.
-1. Select the **GitLab Duo** tab.
+1. Select the **GitLab Duo Pro** tab.
 1. Select the users to assign or remove seats for:
    - To select multiple users, to the left of each user, select the checkbox.
    - To select all, select the checkbox at the top of the table.
@@ -114,7 +115,7 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Usage Quotas**.
-1. Select the **GitLab Duo** tab.
+1. Select the **GitLab Duo Pro** tab.
 1. Select **Add seats**.
 1. In the Customers Portal, in the **Add additional seats** field, enter the number of seats. The amount
    cannot be higher than the number of seats in the subscription associated with your group namespace.
@@ -146,7 +147,7 @@ DETAILS:
 
 Prerequisites:
 
-- You must be an owner of a top-level group that has an active paid subscription or Ultimate trial.
+- You must have an active paid Premium or Ultimate subscription.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Billing**.
@@ -161,7 +162,7 @@ Prerequisites:
 
 Prerequisites:
 
-- You must have an active paid Premium or Ultimate subscription. GitLab Duo Pro trials are not available to free users of self-managed at this time.
+- You must have an active paid Premium or Ultimate subscription.
 - You must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
 
 1. Go to the [GitLab Duo Pro trial page](https://about.gitlab.com/solutions/gitlab-duo-pro/self-managed-and-gitlab-dedicated-trial/).
