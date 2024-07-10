@@ -26,6 +26,22 @@ RSpec.describe Repositories::GitHttpController, feature_category: :source_code_m
     end
   end
 
+  shared_examples 'handles member activity' do
+    it 'publishes activity events accordingly' do
+      if container.is_a?(Project)
+        expect { get :info_refs, params: params }
+          .to publish_event(Users::ActivityEvent)
+          .with({
+            user_id: user.id,
+            namespace_id: project.namespace_id
+          })
+      else
+        expect { get :info_refs, params: params }
+          .not_to publish_event(Users::ActivityEvent)
+      end
+    end
+  end
+
   context 'when repository container is a project' do
     it_behaves_like described_class do
       let(:container) { project }
@@ -33,6 +49,7 @@ RSpec.describe Repositories::GitHttpController, feature_category: :source_code_m
       let(:access_checker_class) { Gitlab::GitAccess }
 
       it_behaves_like 'handles unavailable Gitaly'
+      it_behaves_like 'handles member activity'
 
       describe 'POST #ssh_upload_pack' do
         it 'returns not found error' do
@@ -110,6 +127,8 @@ RSpec.describe Repositories::GitHttpController, feature_category: :source_code_m
         let(:container) { project }
         let(:user) { create(:deploy_token, :project, projects: [project]) }
         let(:access_checker_class) { Gitlab::GitAccess }
+
+        it_behaves_like 'handles member activity'
       end
     end
   end
@@ -119,6 +138,8 @@ RSpec.describe Repositories::GitHttpController, feature_category: :source_code_m
       let(:container) { create(:project_wiki, :empty_repo, project: project) }
       let(:user) { project.first_owner }
       let(:access_checker_class) { Gitlab::GitAccessWiki }
+
+      it_behaves_like 'handles member activity'
     end
   end
 
@@ -129,6 +150,7 @@ RSpec.describe Repositories::GitHttpController, feature_category: :source_code_m
       let(:access_checker_class) { Gitlab::GitAccessSnippet }
 
       it_behaves_like 'handles unavailable Gitaly'
+      it_behaves_like 'handles member activity'
     end
   end
 
@@ -139,6 +161,7 @@ RSpec.describe Repositories::GitHttpController, feature_category: :source_code_m
       let(:access_checker_class) { Gitlab::GitAccessSnippet }
 
       it_behaves_like 'handles unavailable Gitaly'
+      it_behaves_like 'handles member activity'
     end
   end
 
