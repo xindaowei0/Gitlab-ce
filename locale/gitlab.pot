@@ -24183,6 +24183,9 @@ msgstr ""
 msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
 msgstr ""
 
+msgid "GlobalSearch|Could not load search results. Please refresh the page to try again."
+msgstr ""
+
 msgid "GlobalSearch|Explore"
 msgstr ""
 
@@ -24349,6 +24352,12 @@ msgid "GlobalSearch|Search results are loading"
 msgstr ""
 
 msgid "GlobalSearch|Settings"
+msgstr ""
+
+msgid "GlobalSearch|Show %{matches} more matches"
+msgstr ""
+
+msgid "GlobalSearch|Show less"
 msgstr ""
 
 msgid "GlobalSearch|Show more"
@@ -51662,6 +51671,9 @@ msgid "SubscriptionBanner|Export license usage file"
 msgstr ""
 
 msgid "SubscriptionBanner|Upload new license"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|Group URL %{error}"
 msgstr ""
 
 msgid "SubscriptionGroupsNew|Group name %{error}"

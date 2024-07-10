@@ -5,6 +5,10 @@ $search-avatar-size: 16px;
 $search-sidebar-min-width: 240px;
 $search-sidebar-max-width: 300px;
 $language-filter-max-height: 20rem;
+$white-highlight: #fafe3d;
+$white-pre-hll-bg: #f8eec7;
+$dark-highlight-bg: #ffe792;
+$dark-pre-hll-bg: #373b41;
 
 .search-results {
   .search-result-row {
@@ -388,6 +392,26 @@ $language-filter-max-height: 20rem;
       .diff-line-num:first-of-type {
         border-bottom-left-radius: $gl-border-radius-base-inner;
       }
+    }
+
+    .code {
+      b {
+        font-weight: $gl-font-weight-normal;
+        background-color: $white-pre-hll-bg !important;
+      }
+    }
+  }
+}
+
+.gl-dark {
+  #search-blob-content {
+    .line_holder {
+      .code {
+      b {
+        background-color: $dark-pre-hll-bg !important;
+        // $orange-100
+      }
+    }
     }
   }
 }

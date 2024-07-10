@@ -12,6 +12,8 @@
     - if @scope == 'commits'
       %ul.content-list.commit-list
         = render partial: "search/results/commit", collection: @search_objects
+    - elsif @scope == 'blobs' && @search_type == 'zoekt'
+      %ul#js-search-zoekt-blob-results
     - else
       .search-results.js-search-results
         - if @scope == 'projects'

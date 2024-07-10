@@ -1,0 +1,25 @@
+query getBlobSearchQuery($search: String!, $groupId: GroupID, $projectId: ProjectID) {
+  blobSearch(search: $search, groupId: $groupId, projectId: $projectId) {
+    fileCount
+    files {
+      blameUrl
+      chunks {
+        lines {
+          lineNumber
+          richText
+          text
+        }
+        matchCountInChunk
+      }
+      fileUrl
+      matchCount
+      matchCountTotal
+      path
+      projectPath
+    }
+    matchCount
+    perPage
+    searchLevel
+    searchType
+  }
+}
