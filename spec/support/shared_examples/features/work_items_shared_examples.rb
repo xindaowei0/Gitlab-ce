@@ -617,19 +617,8 @@ RSpec.shared_examples 'work items iteration' do
   end
 end
 
-RSpec.shared_context 'with work_items_rolledup_dates' do |flag|
-  before do
-    stub_feature_flags(work_items_rolledup_dates: flag)
-
-    page.refresh
-    wait_for_all_requests
-  end
-end
-
 RSpec.shared_examples 'work items rolled up dates' do
   let(:work_item_rolledup_dates_selector) { '[data-testid="work-item-rolledup-dates"]' }
-
-  include_context 'with work_items_rolledup_dates', true
 
   it 'passes axe automated accessibility testing in closed state' do
     expect(page).to have_selector(work_item_rolledup_dates_selector)
@@ -664,14 +653,6 @@ RSpec.shared_examples 'work items rolled up dates' do
         expect(page).to have_text('Start: Jan 1, 2021')
         expect(page).to have_text('Due: Jan 2, 2021')
       end
-    end
-  end
-
-  context 'when feature flag is disabled' do
-    include_context 'with work_items_rolledup_dates', false
-
-    it 'does not show rolled up dates' do
-      expect(page).not_to have_selector(work_item_rolledup_dates_selector)
     end
   end
 end
