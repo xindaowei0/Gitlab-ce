@@ -60,7 +60,7 @@ export default {
 <template>
   <div>
     <h2>
-      {{ __('Usage Trends') }}
+      {{ __('Usage trends') }}
     </h2>
     <div
       class="gl-display-flex gl-flex-direction-column gl-md-flex-direction-row gl-my-6 gl-align-items-flex-start"
