@@ -1,7 +1,6 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapState } from 'vuex';
-import { __ } from '~/locale';
 import { getParameterByName, setUrlParams, queryToObject, visitUrl } from '~/lib/utils/url_utility';
 import {
   SORT_QUERY_PARAM_NAME,
@@ -21,6 +20,7 @@ export default {
     sourceId: {},
     canManageMembers: {},
     canFilterByEnterprise: { default: false },
+    availableRoles: {},
   },
   data() {
     return {
@@ -35,6 +35,12 @@ export default {
     }),
     tokens() {
       return this.$options.availableTokens.filter((token) => {
+        if (token.type === 'max_role') {
+          const maxRoleToken = token;
+          maxRoleToken.options = this.availableRoles;
+          return maxRoleToken;
+        }
+
         if (
           Object.prototype.hasOwnProperty.call(token, 'requiredPermissions') &&
           !this[token.requiredPermissions]
@@ -93,19 +99,6 @@ export default {
               [searchParam]: searchParamValue ? `${searchParamValue} ${value.data}` : value.data,
             };
           }
-        } else {
-          // Remove this block after this issue is closed: https://gitlab.com/gitlab-org/gitlab-ui/-/issues/2159
-          if (value.data === __('Service account')) {
-            return {
-              ...accumulator,
-              [type]: 'service_account',
-            };
-          }
-
-          return {
-            ...accumulator,
-            [type]: value.data,
-          };
         }
 
         return accumulator;
@@ -133,6 +126,7 @@ export default {
 <template>
   <filtered-search-bar
     :namespace="sourceId.toString()"
+    terms-as-tokens
     :tokens="tokens"
     :recent-searches-storage-key="filteredSearchBar.recentSearchesStorageKey"
     :search-input-placeholder="filteredSearchBar.placeholder"

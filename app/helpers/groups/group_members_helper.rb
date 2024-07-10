@@ -16,7 +16,8 @@ module Groups::GroupMembersHelper
       can_manage_access_requests: can?(current_user, :admin_member_access_request, group),
       group_name: group.name,
       group_path: group.full_path,
-      can_approve_access_requests: true # true for CE, overridden in EE
+      can_approve_access_requests: true, # true for CE, overridden in EE
+      available_roles: available_roles(group)
     }
   end
 
@@ -69,6 +70,13 @@ module Groups::GroupMembersHelper
       pagination: members_pagination_data(group_links),
       member_path: group_group_link_path(group, ':id')
     }
+  end
+
+  # Overridden in `ee/app/helpers/ee/groups/group_members_helper.rb`
+  def available_roles(_)
+    GroupMember.access_level_roles.map do |name, access_level|
+      { title: name, value: "static-#{access_level}" }
+    end
   end
 end
 
