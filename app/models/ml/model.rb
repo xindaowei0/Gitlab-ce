@@ -4,6 +4,7 @@ module Ml
   class Model < ApplicationRecord
     include Presentable
     include Sortable
+    include CacheMarkdownField
 
     EXPERIMENT_NAME_PREFIX = '[model]'
 
@@ -15,6 +16,8 @@ module Ml
       length: { maximum: 255 }
 
     validate :valid_default_experiment?
+
+    cache_markdown_field :description
 
     has_one :default_experiment, class_name: 'Ml::Experiment'
     belongs_to :project

@@ -3,6 +3,8 @@
 module Projects
   module Ml
     class ModelsController < ::Projects::ApplicationController
+      include PreviewMarkdown
+
       before_action :authorize_read_model_registry!
       before_action :authorize_write_model_registry!, only: [:destroy, :new]
       before_action :set_model, only: [:show, :destroy]
