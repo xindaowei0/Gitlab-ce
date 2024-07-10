@@ -38,7 +38,8 @@ module InternalEventsCli
 
       return unless @metrics.any?
 
-      prompt_for_description
+      prompt_for_event_filters
+      prompt_for_descriptions_and_metric_names
       defaults = prompt_for_copying_event_properties
       prompt_for_product_group(defaults)
       prompt_for_url(defaults)
@@ -104,6 +105,8 @@ module InternalEventsCli
     def prompt_for_metrics
       eligible_metrics = get_metric_options(selected_events)
 
+      new_page!(3, 9, STEPS)
+
       if eligible_metrics.all? { |metric| metric[:disabled] }
         cli.error Text::ALL_METRICS_EXIST_NOTICE
         cli.say Text::FEEDBACK_NOTICE
@@ -111,9 +114,9 @@ module InternalEventsCli
         return
       end
 
-      new_page!(3, 9, STEPS)
+      print_selected_events_detail
 
-      @metrics = cli.select('Which metrics do you want to add?', eligible_metrics, **select_opts)
+      @metrics = cli.select('Which metrics do you want to add?', eligible_metrics, **select_opts, per_page: 20)
 
       assign_shared_attrs(:actions, :milestone) do
         {
@@ -123,51 +126,179 @@ module InternalEventsCli
       end
     end
 
-    def prompt_for_description
-      new_page!(4, 9, STEPS)
+    def prompt_for_event_filters
+      return unless @metrics.any?(&:filters_expected?)
 
-      cli.say Text::METRIC_DESCRIPTION_INTRO
-      cli.say selected_event_descriptions.join('')
+      previous_inputs = {
+        'label' => nil,
+        'property' => nil,
+        'value' => nil
+      }
 
-      base_description = nil
+      event_filters = selected_events.flat_map.with_index do |event, idx|
+        default_filter = [[event.action, {}]]
+        next default_filter unless event.additional_properties&.any?
 
-      @metrics.each_with_index do |metric, idx|
-        multiline_prompt = [
-          counter(idx, @metrics.length),
-          format_prompt("Complete the text:"),
-          "How would you describe this metric to a non-technical person?",
-          input_required_text,
-          "\n\n   Technical description:  #{metric.technical_description}"
-        ].compact.join(' ')
+        print_event_filter_options(event, idx)
 
-        last_line_of_prompt = "\n  Finish the description:  #{format_info("#{metric.description_prefix}...")}"
+        filter_values = prompt_for_filter_values(event, previous_inputs)
+        next default_filter if filter_values.none?
 
-        cli.say("\n")
-        cli.say(multiline_prompt)
+        get_filters_for_values(event.action, filter_values)
+      end
 
-        description_help_message = [
-          Text::METRIC_DESCRIPTION_HELP,
-          multiline_prompt,
-          "\n\n"
-        ].join("\n")
+      @metrics.each { |metric| metric.filters = event_filters }
+    end
 
-        # Reassign base_description so the next metric's default value is their own input
-        base_description = cli.ask(last_line_of_prompt, value: base_description.to_s) do |q|
-          q.required true
-          q.modify :trim
-          q.messages[:required?] = description_help_message
-        end
+    def print_event_filter_options(event, idx)
+      counter_text = counter(idx, selected_events.length) if selected_events.length > 1
+      cli.say format_prompt("\nSETTING EVENT FILTERS#{counter_text}: #{event.action}")
 
-        cli.say("\n") # looks like multiline input, but isn't. Spacer improves clarity.
+      event.additional_properties.each do |property, attrs|
+        cli.say "  #{property}: #{attrs['description']}"
+      end
 
-        metric.description = "#{metric.description_prefix} #{base_description}"
+      cli.say "\n"
+    end
+
+    def prompt_for_filter_values(event, previous_inputs)
+      event.additional_properties.filter_map do |property, _|
+        description = format_info(property)
+
+        inputs = if property == 'value'
+                   prompt_for_numeric_filter_value(description, previous_inputs[property])
+                 else
+                   prompt_for_string_filter_value(description, previous_inputs[property])
+                 end
+
+        next unless inputs&.any?
+
+        previous_inputs[property] = inputs.join(', ')
+
+        inputs.map { |input| { property => input } }.uniq
       end
     end
 
+    # Gets all the permutations of the provided property values.
+    # @param filters ex) [{ 'label' => 'red' }, { 'label' => 'blue' }, { value => 16 }]
+    # @return ex) [{ 'label' => 'red', value => 16 }, { 'label' => 'blue', value => 16 }]
+    def get_filters_for_values(action, filters)
+      # Uses proc syntax to avoid spliting & type-checking `filters`
+      :product.to_proc.call(*filters).map { |filter| [action, filter.reduce(&:merge)] }
+    end
+
+    def prompt_for_numeric_filter_value(description, default)
+      prompt_for_text(
+        "Count where #{description} equals any of (comma-sep):",
+        default,
+        prefix: format_prompt('Input text: '),
+        convert: ->(input) { input.split(',').map(&:to_i).uniq },
+        validate: /^(\d|\s|,)*$/
+      ) { |menu| menu.messages[:valid?] = "Inputs for #{description} must be numeric" }
+    end
+
+    def prompt_for_string_filter_value(description, default)
+      prompt_for_text(
+        "Count where #{description} equals any of (comma-sep):",
+        default,
+        prefix: format_prompt('Input text: '),
+        convert: ->(input) { input.split(',').map(&:strip).uniq }
+      )
+    end
+
+    def print_selected_events_detail
+      cli.say format_info("SELECTED EVENT(S)")
+
+      selected_events.each do |event|
+        filters = event.additional_properties&.keys
+        filter_phrase = " -- [filterable by #{filters&.join(', ')}]"
+
+        cli.say "- #{event.action}#{filter_phrase if filters}"
+      end
+
+      cli.say("\n")
+    end
+
+    def prompt_for_descriptions_and_metric_names
+      base_description = nil
+      base_key = nil
+
+      @metrics.each_with_index do |metric, idx|
+        new_page!(4, 9, STEPS)
+
+        cli.say Text::METRIC_DESCRIPTION_INTRO
+        cli.say selected_event_descriptions.join('')
+
+        cli.say format_prompt("\nDESCRIBING METRIC #{counter(idx, @metrics.length)}: #{metric.technical_description}")
+
+        base_description = prompt_for_description(metric, base_description)
+        metric.description = "#{metric.description_prefix} #{base_description}"
+
+        next unless metric_name_required?(metric)
+
+        help_message = metric.filters_defined? ? Text::METRIC_NAME_FILTER_HELP : Text::METRIC_NAME_CONFLICT_HELP
+        base_key = prompt_for_metric_name(metric, help_message, base_key)
+        metric.key = base_key
+      end
+    end
+
+    def prompt_for_description(metric, default)
+      prompt = [
+        format_prompt("Input text:"),
+        "How would you describe this metric to a non-technical person?",
+        input_required_text,
+        "\n\n  Finish the description: #{format_info("#{metric.description_prefix}...")}"
+      ].compact.join(' ')
+
+      multiline_prompt(
+        prompt,
+        value: default.to_s,
+        required: true,
+        modify: :trim,
+        messages: { required?: Text::METRIC_DESCRIPTION_HELP }
+      )
+    end
+
+    def prompt_for_metric_name(metric, error_message, default)
+      key_path = format_info(metric.key.value("\e[0m[REPLACE ME]\e[36m"))
+      prompt = [
+        format_prompt("Input text:"),
+        "How should we refererence this metric? ",
+        input_required_text,
+        "\n\n            ID:  #{key_path}",
+        "\n      Filename:  #{key_path}#{format_info('.yml')}",
+        "\n\n  Replace with: "
+      ].compact.join(' ')
+
+      multiline_prompt(
+        prompt,
+        value: default.to_s,
+        required: true,
+        validate: ->(input) { input =~ /\A[a-z0-9_]+\z/ && !conflicting_key_path?(metric.key.value(input)) },
+        modify: :trim,
+        messages: {
+          required?: format(error_message, name: metric.key.value),
+          valid?: Text::METRIC_NAME_ERROR
+        }
+      )
+    end
+
     def selected_event_descriptions
-      @selected_event_descriptions ||= selected_events.map do |event|
+      selected_events.map do |event|
         "  #{event.action} - #{format_selection(event.description)}\n"
       end
+    end
+
+    def metrics_requiring_name
+      @metrics.select { |metric| metric_name_required?(metric) }
+    end
+
+    def metric_name_required?(metric)
+      metric.filters_defined? || conflicting_key_path?(metric.key_path)
+    end
+
+    def conflicting_key_path?(key_path)
+      cli.global.metrics.any? { |existing_metric| existing_metric.key_path == key_path }
     end
 
     # Check existing event files for attributes to copy over

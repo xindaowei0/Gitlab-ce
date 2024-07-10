@@ -48,12 +48,25 @@ module InternalEventsCli
       events&.map { |event| event['name'] } # rubocop:disable Rails/Pluck -- not rails
     end
 
+    def filters
+      events&.map do |event|
+        [
+          event['name'],
+          event['filter'] || {}
+        ]
+      end
+    end
+
+    def filtered?
+      !!filters&.any? { |(_action, filter)| filter.any? }
+    end
+
     def time_frame
       self[:time_frame] || 'all'
     end
   end
 
-  NewMetric = Struct.new(*NEW_METRIC_FIELDS, :identifier, :actions, :key, keyword_init: true) do
+  NewMetric = Struct.new(*NEW_METRIC_FIELDS, :identifier, :actions, :key, :filters, keyword_init: true) do
     def formatted_output
       METRIC_DEFAULTS
         .merge(to_h.compact)
@@ -105,11 +118,32 @@ module InternalEventsCli
       self[:events] || actions.map { |action| event_params(action) }
     end
 
-    def event_params(action)
+    def event_params(action, filter = nil)
       params = { 'name' => action }
       params['unique'] = "#{identifier.value}.id" if identifier.value
+      params['filter'] = filter if filter&.any?
 
       params
+    end
+
+    def filters=(filters)
+      self[:filters] = filters
+      self[:events] = filters.map do |(action, filter)|
+        event_params(action, filter)
+      end
+    end
+
+    def filtered?
+      filters_defined? || filters_expected?
+    end
+
+    def filters_expected?
+      # filters have not yet been defined, but have been initialized
+      self[:filters] == []
+    end
+
+    def filters_defined?
+      !!filters&.any? { |(_action, filter)| filter.any? }
     end
 
     def actions
@@ -121,16 +155,26 @@ module InternalEventsCli
     end
 
     def technical_description
-      simple_event_list = actions.join(' or ')
+      event_list = filters_defined? ? filters_description : actions.join(' or ')
 
       case identifier
       when 'user'
-        "#{description_prefix} who triggered #{simple_event_list}"
+        "#{description_prefix} who triggered #{event_list}"
       when 'project', 'namespace'
-        "#{description_prefix} where #{simple_event_list} occurred"
+        "#{description_prefix} where #{event_list} occurred"
       else
-        "#{description_prefix} #{simple_event_list} occurrences"
+        "#{description_prefix} with #{event_list} occurrences"
       end
+    end
+
+    def filters_description
+      filters.filter_map do |(action, filter)|
+        simple_filter = filter.map { |k, v| "#{k}=#{v}" }.join(',')
+
+        next action unless filter.any?
+
+        "#{action}(#{simple_filter})"
+      end.sort_by(&:length).join(' or ')
     end
 
     def bulk_assign(key_value_pairs)
@@ -181,11 +225,11 @@ module InternalEventsCli
     end
 
     Key = Struct.new(:events, :time_frame, :identifier) do
-      def value
+      def value(name_to_display = nil)
         [
           'count',
           identifier&.key_path,
-          name_for_events,
+          name_to_display || name_for_events,
           time_frame&.key_path
         ].compact.join('_')
       end
@@ -195,7 +239,7 @@ module InternalEventsCli
       end
 
       def name_for_events
-        events.join('_and_')
+        events.respond_to?(:join) ? events.join('_and_') : events
       end
 
       def prefix

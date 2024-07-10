@@ -4,6 +4,22 @@
 module InternalEventsCli
   module Helpers
     module CliInputs
+      def multiline_prompt(message, **args)
+        cli_prompt = message.lines.last
+        printed_details = message.chomp(cli_prompt)
+
+        cli.say("\n")
+        cli.say(printed_details)
+
+        cli.ask(cli_prompt, **args) do |q|
+          args[:messages].each do |type, help_message|
+            closing_text = "\n#{format_error('<<|')}" if help_message.lines.length > 1
+
+            q.messages[type] = [help_message, closing_text, "\n\n\n"].join('')
+          end
+        end
+      end
+
       def prompt_for_array_selection(message, choices, default = nil, &formatter)
         formatter ||= ->(choice) { choice.sort.join(", ") }
 
@@ -17,13 +33,15 @@ module InternalEventsCli
         end
       end
 
-      def prompt_for_text(message, value = nil)
+      def prompt_for_text(message, value = nil, **opts, &blk)
         help_message = "(enter to #{value ? 'submit' : 'skip'})"
 
         cli.ask(
           "#{message} #{format_help(help_message)}",
           value: value || '',
-          **input_opts
+          **input_opts,
+          **opts,
+          &blk
         )
       end
 
@@ -36,11 +54,16 @@ module InternalEventsCli
       end
 
       def select_opts
-        { prefix: format_prompt('Select one: '), cycle: true, show_help: :always }
+        {
+          prefix: format_prompt('Select one: '),
+          cycle: true,
+          show_help: :always,
+          active_color: ->(choice) { format_selection(clear_format(choice)) }
+        }
       end
 
       def multiselect_opts
-        { prefix: format_prompt('Select multiple: '), cycle: true, show_help: :always, min: 1 }
+        { **select_opts, prefix: format_prompt('Select multiple: '), min: 1 }
       end
 
       # Accepts a number of lines occupied by text, so remaining

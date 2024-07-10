@@ -31,6 +31,10 @@ module InternalEventsCli
         pastel.red(string)
       end
 
+      def clear_format(string)
+        pastel.strip(string)
+      end
+
       def format_heading(string)
         [divider, pastel.cyan(string), divider].join("\n")
       end

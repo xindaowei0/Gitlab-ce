@@ -218,7 +218,7 @@ module InternalEventsCli
       #{format_info('SELECTED EVENT(S):')}
     TEXT
 
-    METRIC_DESCRIPTION_HELP = <<~TEXT.freeze
+    METRIC_DESCRIPTION_HELP = <<~TEXT.chomp.freeze
       #{format_warning('Required. 10+ words likely, but length may vary.')}
 
          An event description can often be rearranged to work as a metric description.
@@ -229,5 +229,21 @@ module InternalEventsCli
 
          Look at the event descriptions above to get ideas!
     TEXT
+
+    METRIC_NAME_FILTER_HELP = <<~TEXT.freeze
+      #{format_warning('Required. Only lowercase/numbers/underscores allowed.')}
+
+      Metrics with filters must manually define this portion of their key path.
+
+      Auto-generated key paths for metrics filters results in long & confusing naming. By defining them manually, clarity and discoverability should be better.
+    TEXT
+
+    METRIC_NAME_CONFLICT_HELP = <<~TEXT.freeze
+      #{format_warning('Required. Only lowercase/numbers/underscores allowed.')}
+
+      Conflict! A metric with the same name already exists: %{name}
+    TEXT
+
+    METRIC_NAME_ERROR = format_warning("Invalid replacement. Only lowercase/numbers/underscores allowed.").freeze
   end
 end
