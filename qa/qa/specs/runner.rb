@@ -52,9 +52,11 @@ module QA
           args.push(DEFAULT_TEST_PATH_ARGS)
         end
 
+        parallel = Runtime::Scenario.attributes[:parallel]
+
         if Runtime::Env.knapsack?
-          KnapsackRunner.run(args.flatten) { |status| abort if status.nonzero? }
-        elsif Runtime::Scenario.attributes[:parallel]
+          KnapsackRunner.run(args.flatten, parallel: parallel) { |status| abort if status.nonzero? }
+        elsif parallel
           ParallelRunner.run(args.flatten)
         elsif Runtime::Scenario.attributes[:loop]
           LoopRunner.run(args.flatten)

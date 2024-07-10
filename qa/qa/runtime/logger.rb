@@ -10,7 +10,7 @@ module QA
         def logger
           @logger ||= Gitlab::QA::TestLogger.logger(
             level: Gitlab::QA::Runtime::Env.log_level,
-            source: 'QA Tests',
+            source: "QA Tests PID-#{Process.pid}",
             path: File.expand_path('../../tmp', __dir__)
           )
         end
