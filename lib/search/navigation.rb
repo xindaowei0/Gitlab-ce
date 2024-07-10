@@ -94,7 +94,8 @@ module Search
         merge_requests: :read_merge_request,
         notes: [:read_merge_request, :read_code, :read_issue, :read_snippet],
         users: :read_project_member,
-        wiki_blobs: :read_wiki
+        wiki_blobs: :read_wiki,
+        vulnerabilities: :read_vulnerability
       }
     end
 

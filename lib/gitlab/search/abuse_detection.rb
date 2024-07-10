@@ -23,6 +23,7 @@ module Gitlab
         snippet_titles
         users
         wiki_blobs
+        vulnerabilities
       ].freeze
 
       READABLE_PARAMS = %i[
@@ -73,6 +74,10 @@ module Gitlab
       end
 
       private
+
+      def allowed_scopes
+        ALLOWED_SCOPES
+      end
 
       def skip_tiny_search_validation?
         wildcard_search? || stop_word_search?

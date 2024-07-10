@@ -127,6 +127,8 @@ class SearchService
       Feature.enabled?(:global_search_wiki_tab, current_user, type: :ops)
     when 'users'
       Feature.enabled?(:global_search_users_tab, current_user, type: :ops)
+    when 'vulnerabilities'
+      Feature.enabled?(:global_search_vulnerabilities_tab, current_user, type: :ops)
     else
       true
     end
