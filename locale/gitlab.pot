@@ -20997,9 +20997,6 @@ msgstr ""
 msgid "Error occurred when fetching sidebar data"
 msgstr ""
 
-msgid "Error occurred when saving assignees"
-msgstr ""
-
 msgid "Error occurred when saving reviewers"
 msgstr ""
 
@@ -51662,6 +51659,9 @@ msgid "SubscriptionBanner|Export license usage file"
 msgstr ""
 
 msgid "SubscriptionBanner|Upload new license"
+msgstr ""
+
+msgid "SubscriptionGroupsNew|Group URL %{error}"
 msgstr ""
 
 msgid "SubscriptionGroupsNew|Group name %{error}"
