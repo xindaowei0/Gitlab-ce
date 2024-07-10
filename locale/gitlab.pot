@@ -4865,6 +4865,12 @@ msgstr ""
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
 msgstr ""
 
+msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo features"
+msgstr ""
+
 msgid "Akismet"
 msgstr ""
 
@@ -7844,13 +7850,13 @@ msgstr ""
 msgid "Background Color"
 msgstr ""
 
-msgid "Background Jobs"
-msgstr ""
-
 msgid "Background Migrations"
 msgstr ""
 
 msgid "Background color"
+msgstr ""
+
+msgid "Background jobs"
 msgstr ""
 
 msgid "BackgroundMigrations|Background Migrations"
@@ -23802,7 +23808,7 @@ msgstr ""
 msgid "GitLab username"
 msgstr ""
 
-msgid "GitLab uses %{linkStart}Sidekiq%{linkEnd} to process background jobs"
+msgid "GitLab uses %{linkStart}Sidekiq%{linkEnd} to process background jobs."
 msgstr ""
 
 msgid "GitLab version"
@@ -38449,7 +38455,7 @@ msgstr ""
 msgid "PipelineCharts|There was an error parsing the data for the charts."
 msgstr ""
 
-msgid "PipelineCharts|Total pipelines"
+msgid "PipelineCharts|Total pipeline runs"
 msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
