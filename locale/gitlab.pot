@@ -4865,6 +4865,12 @@ msgstr ""
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
 msgstr ""
 
+msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
+msgstr ""
+
+msgid "AiPowered|GitLab Duo features"
+msgstr ""
+
 msgid "Akismet"
 msgstr ""
 
@@ -7847,13 +7853,13 @@ msgstr ""
 msgid "Background Jobs"
 msgstr ""
 
-msgid "Background Migrations"
-msgstr ""
-
 msgid "Background color"
 msgstr ""
 
-msgid "BackgroundMigrations|Background Migrations"
+msgid "Background migrations"
+msgstr ""
+
+msgid "BackgroundMigrations|Background migrations"
 msgstr ""
 
 msgid "BackgroundMigrations|Background migrations are used to perform data migrations when a migration exceeds the time limits set by GitLab. %{linkStart}Learn more%{linkEnd}"
@@ -8006,7 +8012,7 @@ msgstr ""
 msgid "Batch size"
 msgstr ""
 
-msgid "Batched Job|Background Migrations"
+msgid "Batched Job|Background migrations"
 msgstr ""
 
 msgid "Batched Job|Batched Job (Id: %{id})"
