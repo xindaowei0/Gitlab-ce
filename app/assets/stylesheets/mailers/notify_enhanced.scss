@@ -14,6 +14,7 @@
 // @gitlab/ui variables, mixins, functions
 @import '@gitlab/ui/src/scss/variables';
 @import '@gitlab/ui/src/scss/utility-mixins/index';
+@import '@gitlab/ui/src/components/base/label/label';
 
 // @gitlab/ui styles
 @import '@gitlab/ui/src/components/base/icon/icon';
@@ -22,10 +23,10 @@
 // gitlab styles
 @import 'bootstrap_migration_variables';
 @import 'bootstrap_migration_reset';
-@import 'framework/gfm';
-@import 'framework/kbd';
-@import 'framework/tables';
-@import 'framework/typography';
+@import '../framework/gfm';
+@import '../framework/kbd';
+@import '../framework/tables';
+@import '../framework/typography';
 
 body {
   font-family: $regular-font;
