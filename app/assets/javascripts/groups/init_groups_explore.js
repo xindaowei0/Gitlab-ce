@@ -3,7 +3,7 @@ import VueRouter from 'vue-router';
 import GroupItem from 'jh_else_ce/groups/components/group_item.vue';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import GroupFolder from './components/group_folder.vue';
-import GroupsListWithFilteredSearchApp from './components/groups_list_with_filtered_search_app.vue';
+import GroupsExploreApp from './components/groups_explore_app.vue';
 
 export const createRouter = () => {
   const routes = [{ path: '/', name: 'root' }];
@@ -17,8 +17,8 @@ export const createRouter = () => {
   return router;
 };
 
-export const initGroupsListWithFilteredSearch = ({ filteredSearchNamespace, EmptyState }) => {
-  const el = document.getElementById('js-groups-list-with-filtered-search');
+export const initGroupsExplore = () => {
+  const el = document.getElementById('js-groups-explore');
 
   if (!el) return false;
 
@@ -30,7 +30,8 @@ export const initGroupsListWithFilteredSearch = ({ filteredSearchNamespace, Empt
   const {
     dataset: { appData },
   } = el;
-  const { endpoint, initialSort } = convertObjectPropsToCamelCase(JSON.parse(appData));
+  const { groupsEmptyStateIllustration, emptySearchIllustration, endpoint, initialSort } =
+    convertObjectPropsToCamelCase(JSON.parse(appData));
 
   Vue.use(VueRouter);
   const router = createRouter();
@@ -38,18 +39,10 @@ export const initGroupsListWithFilteredSearch = ({ filteredSearchNamespace, Empt
   return new Vue({
     el,
     name: 'GroupsExploreRoot',
+    provide: { groupsEmptyStateIllustration, emptySearchIllustration, endpoint, initialSort },
     router,
     render(createElement) {
-      return createElement(GroupsListWithFilteredSearchApp, {
-        props: {
-          filteredSearchNamespace,
-          endpoint,
-          initialSort,
-        },
-        scopedSlots: {
-          'empty-state': () => createElement(EmptyState),
-        },
-      });
+      return createElement(GroupsExploreApp);
     },
   });
 };
