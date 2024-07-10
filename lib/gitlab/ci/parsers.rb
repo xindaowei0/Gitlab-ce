@@ -9,6 +9,7 @@ module Gitlab
         {
           junit: ::Gitlab::Ci::Parsers::Test::Junit,
           cobertura: ::Gitlab::Ci::Parsers::Coverage::Cobertura,
+          jacoco: ::Gitlab::Ci::Parsers::Coverage::Jacoco,
           terraform: ::Gitlab::Ci::Parsers::Terraform::Tfplan,
           accessibility: ::Gitlab::Ci::Parsers::Accessibility::Pa11y,
           codequality: ::Gitlab::Ci::Parsers::Codequality::CodeClimate,
