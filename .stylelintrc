@@ -1,5 +1,5 @@
 {
-   "extends": ["@gitlab/stylelint-config"],
+   "extends": ["@gitlab/stylelint-config", "./config/tailwind.stylelint.config.js"],
    "ignoreFiles": [
      "app/assets/stylesheets/pages/emojis.scss",
      "app/assets/stylesheets/startup/startup-*.scss",
