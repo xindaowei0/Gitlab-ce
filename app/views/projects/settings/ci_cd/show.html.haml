@@ -61,6 +61,16 @@
       .settings-content
         #js-artifacts-settings-app{ data: { full_path: @project.full_path, help_page_path: help_page_path('ci/jobs/job_artifacts', anchor: 'keep-artifacts-from-most-recent-successful-jobs') } }
 
+- if Feature.enabled?(:ci_tanukey_ui, @project) && can?(current_user, :developer_access, @project)
+  %section.settings.no-animate#js-secrets-settings{ class: ('expanded' if expanded) }
+    .settings-header
+      %h4.settings-title.js-settings-toggle.js-settings-toggle-trigger-only
+        = _("Secrets")
+      = render Pajamas::ButtonComponent.new(button_options: { class: 'js-settings-toggle' }) do
+        = expanded ? _('Collapse') : _('Expand')
+    .settings-content
+      #js-project-secrets-manager{ data: project_secrets_app_data(@project) }
+
 - if can?(current_user, :admin_cicd_variables, @project)
   %section.settings.no-animate#js-cicd-variables-settings{ class: ('expanded' if expanded), data: { testid: 'variables-settings-content' } }
     .settings-header
