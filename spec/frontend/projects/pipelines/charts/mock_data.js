@@ -3,6 +3,7 @@ export const counts = {
   success: 20000,
   total: 40000,
   successRatio: 50,
+  failureRatio: 50,
   totalDuration: 116158,
 };
 

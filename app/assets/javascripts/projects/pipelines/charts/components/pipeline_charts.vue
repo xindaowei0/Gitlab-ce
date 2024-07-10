@@ -165,6 +165,14 @@ export default {
 
       return failedCount === 0 ? 100 : ratio;
     },
+    failureRatio() {
+      const { successfulPipelines, failedPipelines } = this.counts;
+      const successfulCount = successfulPipelines?.count;
+      const failedCount = failedPipelines?.count;
+      const ratio = (failedCount / (successfulCount + failedCount)) * 100;
+
+      return successfulCount === 0 ? 0 : ratio;
+    },
     formattedCounts() {
       const { totalPipelines, successfulPipelines, failedPipelines } = this.counts;
 
@@ -173,6 +181,7 @@ export default {
         success: successfulPipelines?.count,
         failed: failedPipelines?.count,
         successRatio: this.successRatio,
+        failureRatio: this.failureRatio,
       };
     },
     areaCharts() {
