@@ -1,5 +1,11 @@
 <script>
-import { GlButtonGroup, GlButton, GlCollapsibleListbox } from '@gitlab/ui';
+import {
+  GlButtonGroup,
+  GlButton,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownGroup,
+  GlDisclosureDropdownItem,
+} from '@gitlab/ui';
 
 import { sprintf, __ } from '~/locale';
 import { COMMENT_FORM } from '~/notes/i18n';
@@ -14,11 +20,9 @@ export default {
   components: {
     GlButtonGroup,
     GlButton,
-    GlCollapsibleListbox,
-  },
-  model: {
-    prop: 'noteType',
-    event: 'change',
+    GlDisclosureDropdown,
+    GlDisclosureDropdownGroup,
+    GlDisclosureDropdownItem,
   },
   props: {
     disabled: {
@@ -45,10 +49,6 @@ export default {
       type: String,
       required: true,
     },
-    noteType: {
-      type: String,
-      required: true,
-    },
     isReviewDropdown: {
       type: Boolean,
       required: false,
@@ -56,12 +56,6 @@ export default {
     },
   },
   computed: {
-    isNoteTypeComment() {
-      return this.noteType === constants.COMMENT;
-    },
-    isNoteTypeDiscussion() {
-      return this.noteType === constants.DISCUSSION;
-    },
     dropdownCommentButtonTitle() {
       const { comment, internalComment } = this.$options.i18n.submitButton;
 
@@ -73,18 +67,18 @@ export default {
       return this.isInternalNote ? startInternalThread : startThread;
     },
     commentButtonTitle() {
-      const { comment, internalComment, startThread, startInternalThread } = this.$options.i18n;
-      const { saveThread, saveComment } = this.$options.i18n.addToReviewButton;
+      const { comment, internalComment } = this.$options.i18n;
+      const { saveComment } = this.$options.i18n.addToReviewButton;
 
       if (this.isInternalNote) {
-        return this.noteType === constants.COMMENT ? internalComment : startInternalThread;
+        return internalComment;
       }
 
       if (this.isReviewDropdown) {
-        return this.noteType === constants.COMMENT ? saveComment : saveThread;
+        return saveComment;
       }
 
-      return this.noteType === constants.COMMENT ? comment : startThread;
+      return comment;
     },
     startDiscussionDescription() {
       const {
@@ -126,10 +120,10 @@ export default {
   },
   methods: {
     handleClick() {
-      this.$emit('click');
+      this.$emit('click', constants.COMMENT);
     },
-    setNoteType(value) {
-      this.$emit('change', value);
+    handleDropdownClick(value) {
+      this.$emit('click', value);
     },
   },
 };
@@ -145,21 +139,30 @@ export default {
     <gl-button type="submit" variant="confirm" :disabled="disabled" @click="handleClick">
       {{ commentButtonTitle }}
     </gl-button>
-    <gl-collapsible-listbox
+    <gl-disclosure-dropdown
       variant="confirm"
+      category="primary"
       text-sr-only
-      :toggle-text="$options.i18n.toggleSrText"
       :disabled="disabled"
-      :items="dropdownItems"
-      :selected="noteType"
-      @select="setNoteType"
+      :toggle-text="$options.i18n.toggleSrText"
+      data-testid="comment-type-dropdown"
     >
-      <template #list-item="{ item }">
-        <div :data-testid="item.testid">
-          <strong>{{ item.text }}</strong>
-          <p class="gl-m-0">{{ item.description }}</p>
-        </div>
-      </template>
-    </gl-collapsible-listbox>
+      <gl-disclosure-dropdown-group>
+        <gl-disclosure-dropdown-item
+          v-for="item in dropdownItems"
+          :key="item.value"
+          :item="item"
+          :data-testid="`${item.value}-menu-item`"
+          @action="handleDropdownClick(item.value)"
+        >
+          <template #list-item>
+            <div :data-testid="item.testid">
+              <strong>{{ item.text }}</strong>
+              <p class="gl-m-0">{{ item.description }}</p>
+            </div>
+          </template>
+        </gl-disclosure-dropdown-item>
+      </gl-disclosure-dropdown-group>
+    </gl-disclosure-dropdown>
   </gl-button-group>
 </template>

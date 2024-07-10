@@ -59,7 +59,6 @@ export default {
   data() {
     return {
       note: '',
-      noteType: constants.COMMENT,
       errors: [],
       noteIsInternal: false,
       isSubmitting: false,
@@ -102,11 +101,11 @@ export default {
       return this.getUserData.id;
     },
     commentButtonTitle() {
-      const { comment, internalComment, startThread, startInternalThread } = this.$options.i18n;
+      const { comment, internalComment } = this.$options.i18n;
       if (this.noteIsInternal) {
-        return this.noteType === constants.COMMENT ? internalComment : startInternalThread;
+        return internalComment;
       }
-      return this.noteType === constants.COMMENT ? comment : startThread;
+      return comment;
     },
     discussionsRequireResolution() {
       return this.getNoteableData.noteableType === constants.MERGE_REQUEST_NOTEABLE_TYPE;
@@ -190,11 +189,6 @@ export default {
 
       return null;
     },
-    commentNowButtonTitle() {
-      return this.noteType === constants.COMMENT
-        ? this.$options.i18n.addCommentNow
-        : this.$options.i18n.addThreadNow;
-    },
   },
   watch: {
     noteIsInternal(val) {
@@ -220,10 +214,13 @@ export default {
     handleSaveError({ data, status }) {
       this.errors = createNoteErrorMessages(data, status);
     },
-    handleSaveDraft() {
-      this.handleSave({ isDraft: true });
+    handleSaveDraft(type) {
+      this.handleSave({ isDraft: true, type });
     },
-    async handleSave({ withIssueAction = false, isDraft = false } = {}) {
+    handleDropdownSave(type) {
+      this.handleSave({ type });
+    },
+    async handleSave({ type = constants.COMMENT, withIssueAction = false, isDraft = false } = {}) {
       this.errors = [];
 
       if (this.note.length) {
@@ -241,7 +238,7 @@ export default {
           isDraft,
         };
 
-        if (this.noteType === constants.DISCUSSION) {
+        if (type === constants.DISCUSSION) {
           noteData.data.note.type = constants.DISCUSSION_NOTE;
         }
 
@@ -262,7 +259,7 @@ export default {
 
         trackSavedUsingEditor(
           this.$refs.markdownEditor.isContentEditorActive,
-          `${this.noteableType}_${this.noteType}`,
+          `${this.noteableType}_${type}`,
         );
 
         this.saveNote(noteData)
@@ -411,7 +408,6 @@ export default {
               </gl-form-checkbox>
               <template v-if="hasDrafts">
                 <comment-type-dropdown
-                  v-model="noteType"
                   class="gl-mr-3"
                   data-testid="add-to-review-dropdown"
                   :disabled="disableSubmitButton"
@@ -419,7 +415,7 @@ export default {
                   is-review-dropdown
                   :noteable-display-name="noteableDisplayName"
                   :discussions-require-resolution="discussionsRequireResolution"
-                  @click="handleSaveDraft()"
+                  @click="handleSaveDraft"
                 />
                 <gl-button
                   :disabled="disableSubmitButton"
@@ -427,12 +423,19 @@ export default {
                   category="secondary"
                   class="gl-mr-3"
                   @click.prevent="handleSave()"
-                  >{{ commentNowButtonTitle }}</gl-button
+                  >{{ $options.i18n.addCommentNow }}</gl-button
+                >
+                <gl-button
+                  :disabled="disableSubmitButton"
+                  data-testid="add-thread-now-button"
+                  category="secondary"
+                  class="gl-mr-3"
+                  @click.prevent="handleSave({ type: 'discussion' })"
+                  >{{ $options.i18n.addThreadNow }}</gl-button
                 >
               </template>
               <template v-else>
                 <comment-type-dropdown
-                  v-model="noteType"
                   class="gl-mr-3"
                   data-testid="comment-button"
                   :disabled="disableSubmitButton"
@@ -440,7 +443,7 @@ export default {
                   :is-internal-note="noteIsInternal"
                   :noteable-display-name="noteableDisplayName"
                   :discussions-require-resolution="discussionsRequireResolution"
-                  @click="handleSave"
+                  @click="handleDropdownSave"
                 />
               </template>
               <gl-button
