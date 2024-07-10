@@ -90,7 +90,10 @@ class SessionsController < Devise::SessionsController
   end
 
   def destroy
-    headers['Clear-Site-Data'] = '"*"'
+    headers['Clear-Site-Data'] = '"cache", "storage", "executionContexts", "clientHints"'
+    cookies.each do |cookie|
+      cookies.delete(cookie[0])
+    end
 
     Gitlab::AppLogger.info("User Logout: username=#{current_user.username} ip=#{request.remote_ip}")
     super
