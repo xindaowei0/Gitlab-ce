@@ -53,35 +53,45 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
   describe '#last_published_at' do
     subject { repository.last_published_at }
 
-    context 'when the GitLab API is supported' do
-      before do
-        stub_container_registry_gitlab_api_support(supported: true)
-        expect(repository.gitlab_api_client).to receive(:repository_details).with(repository.path, sizing: :self).and_return(response)
+    context 'on GitLab.com', :saas do
+      context 'supports gitlab api' do
+        before do
+          stub_container_registry_gitlab_api_support(supported: true)
+          expect(repository.gitlab_api_client).to receive(:repository_details).with(repository.path, sizing: :self).and_return(response)
+        end
+
+        context 'with a size_bytes field' do
+          let(:timestamp_string) { '2024-04-30T06:07:36.225Z' }
+          let(:response) { { 'last_published_at' => timestamp_string } }
+
+          it { is_expected.to eq(DateTime.iso8601(timestamp_string)) }
+        end
+
+        context 'without a last_published_at field' do
+          let(:response) { { 'foo' => 'bar' } }
+
+          it { is_expected.to eq(nil) }
+        end
+
+        context 'with an invalid value for the last_published_at field' do
+          let(:response) { { 'last_published_at' => 'foobar' } }
+
+          it { is_expected.to eq(nil) }
+        end
       end
 
-      context 'with a size_bytes field' do
-        let(:timestamp_string) { '2024-04-30T06:07:36.225Z' }
-        let(:response) { { 'last_published_at' => timestamp_string } }
-
-        it { is_expected.to eq(DateTime.iso8601(timestamp_string)) }
-      end
-
-      context 'without a last_published_at field' do
-        let(:response) { { 'foo' => 'bar' } }
-
-        it { is_expected.to eq(nil) }
-      end
-
-      context 'with an invalid value for the last_published_at field' do
-        let(:response) { { 'last_published_at' => 'foobar' } }
+      context 'does not support gitlab api' do
+        before do
+          stub_container_registry_gitlab_api_support(supported: false)
+          expect(repository.gitlab_api_client).not_to receive(:repository_details)
+        end
 
         it { is_expected.to eq(nil) }
       end
     end
 
-    context 'when the GitLab API is not supported' do
+    context 'not on GitLab.com' do
       before do
-        stub_container_registry_gitlab_api_support(supported: false)
         expect(repository.gitlab_api_client).not_to receive(:repository_details)
       end
 
