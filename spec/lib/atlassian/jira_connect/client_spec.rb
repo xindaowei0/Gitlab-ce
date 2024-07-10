@@ -411,8 +411,6 @@ RSpec.describe Atlassian::JiraConnect::Client, feature_category: :integrations d
     end
 
     it 'avoids N+1 database queries' do
-      pending 'https://gitlab.com/gitlab-org/gitlab/-/issues/292818'
-
       baseline = ActiveRecord::QueryRecorder.new do
         subject.send(:store_build_info, project: project, pipelines: pipelines)
       end
