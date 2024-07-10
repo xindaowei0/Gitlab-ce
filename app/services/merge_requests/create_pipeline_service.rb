@@ -44,8 +44,8 @@ module MergeRequests
     def pipeline_ref_for_detached_merge_request_pipeline(merge_request)
       if can_create_pipeline_in_target_project?(merge_request)
         merge_request.ref_path
-      else
-        merge_request.source_branch
+      elsif merge_request.source_branch.present?
+        merge_request.source_branch_ref
       end
     end
 
