@@ -29916,6 +29916,8 @@ CREATE INDEX tmp_index_for_succeeded_security_scans ON security_scans USING btre
 
 CREATE UNIQUE INDEX tmp_index_issues_on_tmp_epic_id ON issues USING btree (tmp_epic_id);
 
+CREATE INDEX tmp_index_on_job_artifact_id_partition_id_verification_state_2 ON ci_job_artifact_states USING btree (job_artifact_id, partition_id) WHERE (verification_state = 2);
+
 CREATE INDEX tmp_index_on_vulnerabilities_non_dismissed ON vulnerabilities USING btree (id) WHERE (state <> 2);
 
 CREATE INDEX tmp_index_project_statistics_cont_registry_size ON project_statistics USING btree (project_id) WHERE (container_registry_size = 0);
