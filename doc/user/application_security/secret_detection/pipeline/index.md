@@ -10,8 +10,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** GA
 
-Pipeline secret detection scans files after they are committed to a Git repository and pushed to GitLab.
+Pipeline secret detection scans committed files after they has been pushed to GitLab.
 
 After you [enable Pipeline Secret Detection](#enabling-the-analyzer), scans run in a CI/CD job named `secret_detection`.
 You can run scans and view [Pipeline Secret Detection JSON report artifacts](../../../../ci/yaml/artifacts_reports.md#artifactsreportssecret_detection) in any GitLab tier.
@@ -132,6 +133,9 @@ Prerequisites:
   shared runners on GitLab.com, this is enabled by default.
   - Windows Runners are not supported.
   - CPU architectures other than amd64 are not supported.
+- If you use your own runners, make sure the Docker version installed is **not** `19.03.0`. See
+  [Docker error](../../sast/troubleshooting.md#docker-error)
+  for details.
 - GitLab CI/CD configuration (`.gitlab-ci.yml`) must include the `test` stage.
 
 Different features are available in different [GitLab tiers](https://about.gitlab.com/pricing/).
