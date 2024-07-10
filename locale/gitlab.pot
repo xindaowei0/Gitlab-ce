@@ -19483,6 +19483,9 @@ msgstr ""
 msgid "DuoProDiscover|Ship software faster and more securely with AI integrated into your entire DevSecOps lifecycle."
 msgstr ""
 
+msgid "Why GitLab Duo?"
+msgstr ""
+
 msgid "DuoProTrial|Activate my trial"
 msgstr ""
 
