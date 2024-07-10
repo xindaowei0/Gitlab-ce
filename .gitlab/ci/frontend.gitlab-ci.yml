@@ -171,10 +171,9 @@ retrieve-frontend-fixtures:
     expire_in: 31d
     when: always
     paths:
-      - crystalball/
-      - knapsack/
-      - log/*.log
       - tmp/tests/frontend/
+      - knapsack/
+      - crystalball/
 
 # Builds FOSS, and EE fixtures in the EE project.
 # Builds FOSS fixtures in the FOSS project.

@@ -38,10 +38,13 @@ Prorated charges are not possible without a quarterly usage report.
 
 ## View user totals
 
-View the lists of users in your instance:
+View the amount of users in your instance to determine if they exceed the amount
+paid for in your subscription.
 
 1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Users**.
+
+The lists of users are displayed.
 
 ### Billable users
 
@@ -133,7 +136,7 @@ GitLab has several features which can help you manage the number of users:
 Subscription data can be automatically synchronized between your self-managed instance and GitLab.
 To enable subscription data synchronization you must have:
 
-- GitLab Enterprise Edition (EE).
+- GitLab Enterprise Edition (EE), version 14.1 or later.
 - Connection to the internet, and must not have an offline environment.
 - [Activated](../../administration/license.md) your instance with an activation code.
 
@@ -496,14 +499,6 @@ If your credit card is declined when purchasing a GitLab subscription, possible 
 
 Check with your financial institution to confirm if any of these reasons apply. If they don't
 apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
-
-### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
-
-You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing a GitLab subscription.
-
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
-
-To resolve this issue, wait a few minutes and try the purchase process again.
 
 ### Check daily and historical billable users
 

@@ -228,10 +228,7 @@ FactoryBot.define do
       discussion = discussion.to_discussion if discussion.is_a?(Note)
       next unless discussion
 
-      parent_attributes = { project: discussion.project, namespace: discussion.namespace }.compact
-      note.assign_attributes(
-        discussion.reply_attributes.merge(parent_attributes)
-      )
+      note.assign_attributes(discussion.reply_attributes.merge(project: discussion.project))
     end
   end
 end

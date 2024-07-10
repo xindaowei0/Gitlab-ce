@@ -761,7 +761,20 @@ RSpec.shared_examples 'process nuget delete request' do |user_type, status|
 
     it_behaves_like 'returning response status', status
 
-    it_behaves_like 'a package tracking event', 'API::NugetPackages', 'delete_package'
+    it 'triggers an internal event' do
+      args = { project: project, label: 'nuget', category: 'InternalEventTracking' }
+
+      if user_type
+        args[:user] = user
+        args[:property] = 'user'
+      else
+        args[:property] = anything
+      end
+
+      expect { subject }
+        .to trigger_internal_events('delete_package_from_registry')
+          .with(**args)
+    end
 
     it 'marks package for deletion' do
       expect { subject }.to change { package.reset.status }.from('default').to('pending_destruction')

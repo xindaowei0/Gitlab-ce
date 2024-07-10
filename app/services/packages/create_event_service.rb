@@ -3,7 +3,9 @@
 module Packages
   class CreateEventService < BaseService
     INTERNAL_EVENTS_NAMES = {
-      'pull_package' => 'pull_package_from_registry'
+      'delete_package' => 'delete_package_from_registry',
+      'pull_package' => 'pull_package_from_registry',
+      'push_package' => 'push_package_to_registry'
     }.freeze
 
     def execute

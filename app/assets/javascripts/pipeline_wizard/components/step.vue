@@ -107,9 +107,7 @@ export default {
       }
     },
     onInputValidationStateChange(inputId, value) {
-      const copy = [...this.inputValidStates];
-      copy[inputId] = value;
-      this.inputValidStates = copy;
+      this.$set(this.inputValidStates, inputId, value);
     },
     onHighlight(path) {
       this.$emit('update:highlight', path);
