@@ -12,8 +12,6 @@ module Import
 
     def accept
       if source_user.accept
-        # TODO: This is where we enqueue the job to assign the contributions.
-
         redirect_to(root_path, notice: format(mapping_decision_notice('approved'), invite_details))
       else
         redirect_to(root_path, alert: _('The invitation could not be accepted.'))

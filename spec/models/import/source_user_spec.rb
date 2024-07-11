@@ -12,6 +12,12 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
   describe 'validations' do
     it { is_expected.to validate_presence_of(:namespace_id) }
     it { is_expected.to validate_presence_of(:import_type) }
+
+    it 'validates reassign_to_user_id if status is reassignment_in_progress' do
+      import_source_user = build(:import_source_user, :reassignment_in_progress, reassign_to_user: nil)
+
+      expect(import_source_user).to be_invalid
+    end
   end
 
   describe 'scopes' do
@@ -33,9 +39,15 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     it 'begins in pending state' do
       expect(described_class.new.pending_assignment?).to eq(true)
     end
+
+    it 'does not transition to reassignment_in_progress without a reassign_to_user' do
+      import_source_user = create(:import_source_user, :awaiting_approval, reassign_to_user: nil)
+
+      expect { import_source_user.accept! }.to raise_error(StateMachines::InvalidTransition)
+    end
   end
 
-  describe 'after_transition callback' do
+  describe 'after_transition callbacks' do
     subject(:source_user) { create(:import_source_user, :awaiting_approval, :with_reassign_to_user) }
 
     it 'does not unset reassign_to_user on other transitions' do
@@ -61,6 +73,12 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
       expect { source_user.keep_as_placeholder! }
         .to change { source_user.reload.reassign_to_user }
         .from(an_instance_of(User)).to(nil)
+    end
+
+    it 'enqueues the job to reassign contributions on accept' do
+      expect(Users::ReassignPlaceholderUserRecordsWorker).to receive(:perform_async).with(source_user.id)
+
+      source_user.accept!
     end
   end
 

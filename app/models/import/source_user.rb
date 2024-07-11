@@ -2,6 +2,8 @@
 
 module Import
   class SourceUser < ApplicationRecord
+    include AfterCommitQueue
+
     self.table_name = 'import_source_users'
 
     belongs_to :placeholder_user, class_name: 'User', optional: true
@@ -10,6 +12,7 @@ module Import
     belongs_to :namespace
 
     validates :namespace_id, :import_type, :source_hostname, :source_user_identifier, :status, presence: true
+    validates :reassign_to_user, presence: true, if: :reassignment_in_progress?
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
 
@@ -52,6 +55,12 @@ module Import
 
       after_transition any => [:pending_assignment, :rejected, :keep_as_placeholder] do |status|
         status.update!(reassign_to_user: nil)
+      end
+
+      after_transition awaiting_approval: :reassignment_in_progress do |source_user|
+        source_user.run_after_commit do
+          Users::ReassignPlaceholderUserRecordsWorker.perform_async(source_user.id)
+        end
       end
     end
 

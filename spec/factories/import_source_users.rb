@@ -25,6 +25,11 @@ FactoryBot.define do
       status { 1 }
     end
 
+    trait :reassignment_in_progress do
+      reassign_to_user(factory: :user)
+      status { 2 }
+    end
+
     trait :completed do
       status { 5 }
     end
