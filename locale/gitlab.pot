@@ -21655,6 +21655,9 @@ msgstr ""
 msgid "Expires %{preposition} %{expires_at}"
 msgstr ""
 
+msgid "Expiring soon"
+msgstr ""
+
 msgid "Explain why you're reporting the user."
 msgstr ""
 
@@ -47341,6 +47344,9 @@ msgid "Secrets|Select environment"
 msgstr ""
 
 msgid "Secrets|Set expiration"
+msgstr ""
+
+msgid "Secrets|Status"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
