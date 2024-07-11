@@ -250,7 +250,7 @@ describe('vue_shared/components/web_ide_link', () => {
       createComponent(props);
     });
 
-    it('renders the appropiate actions', () => {
+    it('renders the appropriate actions', () => {
       // omit tracking property because it is not included in the dropdown item
       expect(getDropdownItemsAsData()).toEqual(omitTrackingParams(expectedActions));
     });
@@ -373,6 +373,22 @@ describe('vue_shared/components/web_ide_link', () => {
         visible: true,
         forkPath,
         modalId: props.forkModalId,
+      });
+    });
+
+    describe('no edit action', () => {
+      it('renders disabled edit button when no edit action is possible', () => {
+        const props = {
+          showWebIdeButton: true,
+          showEditButton: true,
+          showPipelineEditorButton: false,
+          forkPath: '',
+          needsToFork: true,
+          disableForkModal: true,
+        };
+
+        createComponent({ ...props }, { mountFn: mountExtended });
+        expect(findDisclosureDropdown().props('disabled')).toBe(true);
       });
     });
   });

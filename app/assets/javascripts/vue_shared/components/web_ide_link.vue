@@ -6,6 +6,7 @@ import {
   GlDisclosureDropdown,
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
+  GlTooltipDirective,
 } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -29,6 +30,9 @@ export const i18n = {
     'WebIDE|Quickly and easily edit multiple files in your project. Press . to open',
   ),
   toggleText: __('Edit'),
+  forkTooltip: __(
+    'You can’t edit files directly in this project. Fork this project and submit a merge request with your changes.',
+  ),
 };
 
 const TRACKING_ACTION_NAME = 'click_consolidated_edit';
@@ -43,6 +47,9 @@ export default {
     GlDisclosureDropdownGroup,
     GlDisclosureDropdownItem,
     ConfirmForkModal,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   i18n,
   mixins: [Tracking.mixin()],
@@ -329,6 +336,9 @@ export default {
 
       return showWebIdeButton || showEditButton;
     },
+    showForkTooltip() {
+      return this.needsToFork && this.disableForkModal && !this.forkPath.length;
+    },
   },
   methods: {
     showModal(dataKey) {
@@ -345,9 +355,11 @@ export default {
 <template>
   <div v-if="hasActions" :class="cssClasses">
     <gl-disclosure-dropdown
+      v-gl-tooltip="showForkTooltip ? $options.i18n.forkTooltip : ''"
       :variant="isBlob ? 'confirm' : 'default'"
       :category="isBlob ? 'primary' : 'secondary'"
       :toggle-text="$options.i18n.toggleText"
+      :disabled="showForkTooltip"
       data-testid="action-dropdown"
       fluid-width
       block
