@@ -10495,6 +10495,9 @@ msgstr ""
 msgid "Change (%%)"
 msgstr ""
 
+msgid "Change Type"
+msgstr ""
+
 msgid "Change action"
 msgstr ""
 
@@ -19983,6 +19986,9 @@ msgstr ""
 msgid "Emoji already assigned"
 msgstr ""
 
+msgid "Empty"
+msgstr ""
+
 msgid "Empty file"
 msgstr ""
 
@@ -20206,6 +20212,9 @@ msgid "Enabled OAuth authentication sources"
 msgstr ""
 
 msgid "End Time"
+msgstr ""
+
+msgid "End date"
 msgstr ""
 
 msgid "End time"
@@ -26356,6 +26365,9 @@ msgid "Historical release"
 msgstr ""
 
 msgid "History"
+msgstr ""
+
+msgid "History entry date"
 msgstr ""
 
 msgid "History of authentications"
@@ -47217,7 +47229,13 @@ msgstr ""
 msgid "Seats"
 msgstr ""
 
+msgid "Seats in use"
+msgstr ""
+
 msgid "Seats owed"
+msgstr ""
+
+msgid "Seats purchased"
 msgstr ""
 
 msgid "Secondary email:"
@@ -51652,7 +51670,16 @@ msgstr ""
 msgid "Subscription History"
 msgstr ""
 
+msgid "Subscription created"
+msgstr ""
+
 msgid "Subscription deletion failed."
+msgstr ""
+
+msgid "Subscription destroyed"
+msgstr ""
+
+msgid "Subscription details"
 msgstr ""
 
 msgid "Subscription end date"
@@ -51674,6 +51701,9 @@ msgid "Subscription successfully created."
 msgstr ""
 
 msgid "Subscription successfully deleted."
+msgstr ""
+
+msgid "Subscription updated"
 msgstr ""
 
 msgid "SubscriptionBanner|Add new license"
