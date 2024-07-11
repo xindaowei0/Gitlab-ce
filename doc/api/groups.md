@@ -1321,7 +1321,7 @@ Parameters:
 The response is `202 Accepted` if the user has authorization.
 
 NOTE:
-A GitLab.com group can't be deleted if it is linked to a subscription. To delete such a group, first [link the subscription](../subscriptions/gitlab_com/index.md#change-the-linked-namespace) with a different group.
+A GitLab.com group can't be deleted if it is linked to a subscription. To delete such a group, first [link the subscription](../subscriptions/gitlab_com/index.md#change-the-linked-group) with a different group.
 
 ## Restore group marked for deletion
 
@@ -2433,11 +2433,11 @@ DELETE /groups/:id/push_rule
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371117) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `group_agnostic_token_revocation`. Disabled by default.
 
 FLAG:
-The availability of this feature is controlled by a feature flag. 
+The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
 Revoke a token, if it has access to the group or any of its subgroups
-and projects. If the token is revoked, or was already revoked, its 
+and projects. If the token is revoked, or was already revoked, its
 details are returned in the response.
 
 The following criteria must be met:
@@ -2471,7 +2471,7 @@ Example request:
 curl --request POST \
   --header "PRIVATE-TOKEN: <your_access_token>" \
   --header "Content-Type: application/json" \
-  --data '{"token":"glpat-1234567890abcdefghij"}' \
+  --data '{"token":"glpat-token"}' \
   --url "https://gitlab.example.com/api/v4/groups/63/tokens/revoke"
 ```
 
