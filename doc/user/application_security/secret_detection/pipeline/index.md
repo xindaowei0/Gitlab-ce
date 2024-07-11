@@ -704,26 +704,4 @@ automatically revoked, you must do so manually.
 does not fully address the leak. The original secret remains in any existing forks or
 clones of the repository.
 
-### Warnings for potential leaks in text content
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368434) in GitLab 15.11.
-> - Detection of personal access tokens with a custom prefix was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/411146) in GitLab 16.1. GitLab self-managed only.
-
-When you create an issue, propose a merge request, or write a comment, you might accidentally post a sensitive value.
-For example, you might paste in the details of an API request or an environment variable that contains an authentication token.
-
-GitLab checks if the text of your issue description, merge request description, comment, or reply contains a sensitive token.
-If a token is found, a warning message is displayed. You can then edit your message before posting it.
-This check happens in your browser before the message is sent to the server.
-The check is always on; you don't have to set it up.
-
-Your text is checked for the following secret types:
-
-- GitLab [personal access tokens](../../../../security/token_overview.md#personal-access-tokens)
-  - If a [personal access token prefix](../../../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix) has been configured, a token using this prefix is checked.
-- GitLab [feed tokens](../../../../security/token_overview.md#feed-token)
-
-This feature is separate from Pipeline Secret Detection scanning, which checks your Git repository for leaked secrets.
-[Issue 405147](https://gitlab.com/gitlab-org/gitlab/-/issues/405147) tracks efforts to align these two types of protection.
-
 <!-- markdownlint-enable MD025 -->
