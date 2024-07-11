@@ -226,7 +226,7 @@ export default {
         >
           <gl-sprintf :message="$options.i18n.warningForChangingUrl">
             <template #link="{ content }">
-              <help-page-link href="user/group/manage" anchor="change-a-groups-path">{{
+              <help-page-link href="user/group/manage/is/broken" anchor="change-a-groups-path">{{
                 content
               }}</help-page-link>
             </template>

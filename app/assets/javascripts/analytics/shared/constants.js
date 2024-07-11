@@ -156,7 +156,9 @@ export const METRIC_TOOLTIPS = {
     ),
     groupLink: '-/analytics/ci_cd?tab=time-to-restore-service',
     projectLink: '-/pipelines/charts?chart=time-to-restore-service',
-    docsLink: helpPagePath('user/analytics/dora_metrics', { anchor: 'time-to-restore-service' }),
+    docsLink: helpPagePath('user/analytics/this/page-does-not/exist', {
+      anchor: 'time-to-restore-service',
+    }),
   },
   [DORA_METRICS.CHANGE_FAILURE_RATE]: {
     description: s__(
@@ -171,7 +173,7 @@ export const METRIC_TOOLTIPS = {
     groupLink: '-/analytics/value_stream_analytics',
     projectLink: '-/value_stream_analytics',
     docsLink: helpPagePath('user/group/value_stream_analytics/index', {
-      anchor: 'lifecycle-metrics',
+      anchor: 'i-made-this-up',
     }),
   },
   [FLOW_METRICS.CYCLE_TIME]: {
