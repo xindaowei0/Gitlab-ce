@@ -19,14 +19,14 @@ module RepoHelpers
     OpenStruct.new(
       oid: '5f53439ca4b009096571d3c8bc3d09d30e7431b3',
       path: "files/js/commit.js.coffee",
-      data: <<EOS
+      data: <<eos
 class Commit
   constructor: ->
     $('.files .diff-file').each ->
       new CommitFile(this)
 
 @Commit = Commit
-EOS
+eos
     )
   end
 
@@ -42,10 +42,10 @@ EOS
       line_code_path: 'files/ruby/popen.rb',
       del_line_code: '2f6fcd96b88b36ce98c38da085c795a27d92a3dd_13_13',
       referenced_by: [],
-      message: <<EOS
+      message: <<eos
 Change some files
 Signed-off-by: Dmitriy Zaporozhets <dmitriy.zaporozhets@gmail.com>
-EOS
+eos
     )
   end
 
@@ -58,7 +58,7 @@ EOS
       author_email: "sytse@gitlab.com",
       files_changed_count: 1,
       referenced_by: [],
-      message: <<EOS
+      message: <<eos
 Add directory structure for tree_helper spec
 
 This directory structure is needed for a testing the method flatten_tree(tree) in the TreeHelper module
@@ -66,7 +66,7 @@ This directory structure is needed for a testing the method flatten_tree(tree) i
 See [merge request #275](https://gitlab.com/gitlab-org/gitlab-foss/merge_requests/275#note_732774)
 
 See merge request !2
-EOS
+eos
     )
   end
 
@@ -77,10 +77,10 @@ EOS
       author_full_name: "Dmitriy Zaporozhets",
       author_email: "dmitriy.zaporozhets@gmail.com",
       referenced_by: [],
-      message: <<EOS
+      message: <<eos
 Files, encoding and much more
 Signed-off-by: Dmitriy Zaporozhets <dmitriy.zaporozhets@gmail.com>
-EOS
+eos
     )
   end
 
@@ -93,10 +93,10 @@ EOS
       old_blob_id: '33f3729a45c02fc67d00adb1b8bca394b0e761d9',
       new_blob_id: '2f63565e7aac07bcdadb654e253078b727143ec4',
       referenced_by: [],
-      message: <<EOS
+      message: <<eos
 Modified image
 Signed-off-by: Dmitriy Zaporozhets <dmitriy.zaporozhets@gmail.com>
-EOS
+eos
     )
   end
 
@@ -184,52 +184,5 @@ EOS
         branch_name: project.default_branch_or_main
       )
     end
-  end
-
-  def sync_local_files_to_project(project, user, branch_name, files:)
-    actions = []
-
-    entries = project.repository.tree(branch_name, recursive: true).entries
-    entries.map! { |e| e.dir? ? project.repository.tree(branch_name, e.path, recursive: true).entries : e }
-    current_files = entries.flatten.select(&:file?).map(&:path).uniq
-
-    # Delete old
-    actions.concat (current_files - files).map { |file| { action: :delete, file_path: file } }
-    # Add new
-    actions.concat (files - current_files).map { |file|
-                     { action: :create, file_path: file, content: read_file(file) }
-                   }
-
-    # Update changed
-    (current_files & files).each do |file|
-      content = read_file(file)
-      if content != project.repository.blob_data_at(branch_name, file)
-        actions << { action: :update, file_path: file, content: content }
-      end
-    end
-
-    if actions.any?
-      puts "Syncing files to #{branch_name} branch"
-      # changes = actions.group_by { |a| a[:action] }.transform_values { |values| values.pluck(:file_path) }
-      # changes.each do |action, paths|
-      #   puts "#{action}: #{paths}"
-      # end
-      project.repository.commit_files(user, branch_name: branch_name, message: 'syncing', actions: actions)
-    else
-      puts "No file syncing needed"
-    end
-  end
-
-  def read_file(file, ignore_ci_component: true)
-    content = File.read(file)
-
-    return content unless ignore_ci_component
-
-    fake_job = <<~YAML
-    .ignore:
-      script: echo ok
-    YAML
-
-    file.end_with?('.yml') && %r{^\s*- component:.*CI_SERVER_}.match?(content) ? fake_job : content
   end
 end

@@ -14,21 +14,15 @@ You can read more about [group access tokens](../user/group/settings/group_acces
 
 ## List group access tokens
 
-> - `state` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.2.
-
 Get a list of [group access tokens](../user/group/settings/group_access_tokens.md).
 
-In GitLab 17.2 and later, you can use the `state` attribute to limit the response to group access tokens with a specified state.
-
 ```plaintext
-GET /groups/:id/access_tokens
-GET /groups/:id/access_tokens?state=inactive
+GET groups/:id/access_tokens
 ```
 
 | Attribute | Type    | required | Description         |
 |-----------|---------|----------|---------------------|
 | `id` | integer or string | yes | ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
-| `state` | string | No | Limit results to tokens with specified state. Valid values are `active` and `inactive`. By default both states are returned. |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/<group_id>/access_tokens"
@@ -48,19 +42,6 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
       "created_at" : "2021-01-20T22:11:48.151Z",
       "revoked" : false,
       "access_level": 40
-   },
-   {
-      "user_id" : 141,
-      "scopes" : [
-         "read_api"
-      ],
-      "name" : "token-2",
-      "expires_at" : "2021-01-31",
-      "id" : 43,
-      "active" : false,
-      "created_at" : "2021-01-21T12:12:38.123Z",
-      "revoked" : true,
-      "access_level": 40
    }
 ]
 ```
@@ -70,7 +51,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 Get a [group access token](../user/group/settings/group_access_tokens.md) by ID.
 
 ```plaintext
-GET /groups/:id/access_tokens/:token_id
+GET groups/:id/access_tokens/:token_id
 ```
 
 | Attribute | Type    | required | Description         |
@@ -106,7 +87,7 @@ Create a [group access token](../user/group/settings/group_access_tokens.md). Yo
 group to create group access tokens.
 
 ```plaintext
-POST /groups/:id/access_tokens
+POST groups/:id/access_tokens
 ```
 
 | Attribute | Type    | required | Description         |
@@ -205,7 +186,7 @@ for more information.
 Revoke a [group access token](../user/group/settings/group_access_tokens.md).
 
 ```plaintext
-DELETE /groups/:id/access_tokens/:token_id
+DELETE groups/:id/access_tokens/:token_id
 ```
 
 | Attribute | Type    | required | Description         |

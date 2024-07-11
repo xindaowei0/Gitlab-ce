@@ -15,7 +15,6 @@ import {
   WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_COLOR,
-  WIDGET_TYPE_DEVELOPMENT,
   WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../constants';
 import WorkItemAssignees from './work_item_assignees.vue';
@@ -24,7 +23,6 @@ import WorkItemLabels from './work_item_labels.vue';
 import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemParent from './work_item_parent.vue';
 import WorkItemTimeTracking from './work_item_time_tracking.vue';
-import WorkItemDevelopment from './work_item_development/work_item_development.vue';
 
 export default {
   components: {
@@ -35,7 +33,6 @@ export default {
     WorkItemDueDate,
     WorkItemParent,
     WorkItemTimeTracking,
-    WorkItemDevelopment,
     WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
     WorkItemProgress: () => import('ee_component/work_items/components/work_item_progress.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
@@ -46,7 +43,6 @@ export default {
       import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['hasSubepicsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -55,11 +51,6 @@ export default {
     workItem: {
       type: Object,
       required: true,
-    },
-    groupPath: {
-      type: String,
-      required: false,
-      default: '',
     },
   },
   computed: {
@@ -85,10 +76,7 @@ export default {
       return this.isWidgetPresent(WIDGET_TYPE_ROLLEDUP_DATES);
     },
     workItemWeight() {
-      /** TODO remove this check after https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158021 is merged */
-      return (
-        this.isWidgetPresent(WIDGET_TYPE_WEIGHT) && this.workItemType !== WORK_ITEM_TYPE_VALUE_EPIC
-      );
+      return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
     },
     workItemParticipants() {
       return this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS);
@@ -113,9 +101,6 @@ export default {
         this.glFeatures.workItemsRolledupDates && this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
       );
     },
-    showParent() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC ? this.hasSubepicsFeature : true;
-    },
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
@@ -130,9 +115,6 @@ export default {
     },
     workItemAuthor() {
       return this.workItem?.author;
-    },
-    workItemDevelopment() {
-      return this.isWidgetPresent(WIDGET_TYPE_DEVELOPMENT) && this.glFeatures.workItemsAlpha;
     },
   },
   methods: {
@@ -185,7 +167,6 @@ export default {
     <template v-if="workItemRolledupDates && showRolledupDates">
       <work-item-rolledup-dates
         :can-update="canUpdate"
-        :full-path="fullPath"
         :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
         :due-date-fixed="workItemRolledupDates.dueDateFixed"
         :due-date-inherited="workItemRolledupDates.dueDate"
@@ -226,7 +207,6 @@ export default {
         :due-date="workItemDueDate.dueDate"
         :start-date="workItemDueDate.startDate"
         :work-item-type="workItemType"
-        :full-path="fullPath"
         :work-item="workItem"
         @error="$emit('error', $event)"
       />
@@ -249,7 +229,6 @@ export default {
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
-        :full-path="fullPath"
         @error="$emit('error', $event)"
       />
     </template>
@@ -257,30 +236,20 @@ export default {
       <work-item-color
         class="gl-mb-5"
         :work-item="workItem"
-        :full-path="fullPath"
         :can-update="canUpdate"
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemHierarchy && showParent">
+    <template v-if="workItemHierarchy">
       <work-item-parent
         class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
         :can-update="canUpdate"
         :work-item-id="workItem.id"
         :work-item-type="workItemType"
         :parent="workItemParent"
-        :group-path="groupPath"
         @error="$emit('error', $event)"
       />
     </template>
-    <work-item-development
-      v-if="workItemDevelopment"
-      class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
-      :can-update="canUpdate"
-      :work-item-iid="workItem.iid"
-      :work-item-full-path="fullPath"
-      @error="$emit('error', $event)"
-    />
     <work-item-time-tracking
       v-if="workItemTimeTracking"
       class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"

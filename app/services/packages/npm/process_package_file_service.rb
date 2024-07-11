@@ -41,8 +41,14 @@ module Packages
       def with_package_json_entry
         package_file.file.use_open_file(unlink_early: false) do |open_file|
           Zlib::GzipReader.open(open_file.file_path) do |gz|
-            entry = Gem::Package::TarReader.new(gz).find { |e| File.fnmatch(PACKAGE_JSON_ENTRY_PATH, e.full_name) }
-            yield entry
+            found = false
+
+            Gem::Package::TarReader.new(gz).seek(PACKAGE_JSON_ENTRY_PATH) do |entry|
+              found = true
+              yield entry
+            end
+
+            yield unless found
           end
         end
       end

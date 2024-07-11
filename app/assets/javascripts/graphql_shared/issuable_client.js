@@ -9,7 +9,6 @@ import createDefaultClient from '~/lib/graphql';
 import typeDefs from '~/work_items/graphql/typedefs.graphql';
 import { WIDGET_TYPE_NOTES, WIDGET_TYPE_AWARD_EMOJI } from '~/work_items/constants';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
-import { updateNewWorkItemCache } from '~/work_items/graphql/resolvers';
 
 export const config = {
   typeDefs,
@@ -208,9 +207,6 @@ export const config = {
           };
         },
       },
-      MergeRequestApprovalState: {
-        merge: true,
-      },
     },
   },
 };
@@ -275,9 +271,6 @@ export const resolvers = {
         data: { isShowingLabels },
       });
       return isShowingLabels;
-    },
-    updateNewWorkItem(_, { input }, { cache }) {
-      updateNewWorkItemCache(input, cache);
     },
   },
 };
