@@ -14,27 +14,36 @@ module Types
         description: 'Pipeline analytics for the last year.', alpha: { milestone: '17.2' }
 
       field :month_pipelines_labels, [GraphQL::Types::String], null: true,
-        description: 'Labels for the monthly pipeline count.'
+        description: 'Labels for the monthly pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.monthlyPipelines', milestone: '17.2' }
       field :month_pipelines_successful, [GraphQL::Types::Int], null: true,
-        description: 'Total monthly successful pipeline count.'
+        description: 'Total monthly successful pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.monthlyPipelines', milestone: '17.2' }
       field :month_pipelines_totals, [GraphQL::Types::Int], null: true,
-        description: 'Total monthly pipeline count.'
+        description: 'Total monthly pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.monthlyPipelines', milestone: '17.2' }
       field :pipeline_times_labels, [GraphQL::Types::String], null: true,
         description: 'Pipeline times labels.'
       field :pipeline_times_values, [GraphQL::Types::Int], null: true,
         description: 'Pipeline times.'
       field :week_pipelines_labels, [GraphQL::Types::String], null: true,
-        description: 'Labels for the weekly pipeline count.'
+        description: 'Labels for the weekly pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.weeklyPipelines', milestone: '17.2' }
       field :week_pipelines_successful, [GraphQL::Types::Int], null: true,
-        description: 'Total weekly successful pipeline count.'
+        description: 'Total weekly successful pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.weeklyPipelines', milestone: '17.2' }
       field :week_pipelines_totals, [GraphQL::Types::Int], null: true,
-        description: 'Total weekly pipeline count.'
+        description: 'Total weekly pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.weeklyPipelines', milestone: '17.2' }
       field :year_pipelines_labels, [GraphQL::Types::String], null: true,
-        description: 'Labels for the yearly pipeline count.'
+        description: 'Labels for the yearly pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.yearlyPipelines', milestone: '17.2' }
       field :year_pipelines_successful, [GraphQL::Types::Int], null: true,
-        description: 'Total yearly successful pipeline count.'
+        description: 'Total yearly successful pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.yearlyPipelines', milestone: '17.2' }
       field :year_pipelines_totals, [GraphQL::Types::Int], null: true,
-        description: 'Total yearly pipeline count.'
+        description: 'Total yearly pipeline count.',
+        deprecated: { reason: :renamed, replacement: 'PipelineAnalytics.yearlyPipelines', milestone: '17.2' }
     end
     # rubocop: enable Graphql/AuthorizeTypes
   end
