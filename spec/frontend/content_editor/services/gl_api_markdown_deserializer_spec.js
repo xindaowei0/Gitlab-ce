@@ -1,6 +1,5 @@
 import createMarkdownDeserializer from '~/content_editor/services/gl_api_markdown_deserializer';
 import Bold from '~/content_editor/extensions/bold';
-import HTMLComment from '~/content_editor/extensions/html_comment';
 import { createTestEditor, createDocBuilder } from '../test_utils';
 
 describe('content_editor/services/gl_api_markdown_deserializer', () => {
@@ -8,21 +7,19 @@ describe('content_editor/services/gl_api_markdown_deserializer', () => {
   let doc;
   let p;
   let bold;
-  let htmlComment;
   let tiptapEditor;
 
   beforeEach(() => {
     tiptapEditor = createTestEditor({
-      extensions: [Bold, HTMLComment],
+      extensions: [Bold],
     });
 
     ({
-      builders: { doc, p, bold, htmlComment },
+      builders: { doc, p, bold },
     } = createDocBuilder({
       tiptapEditor,
       names: {
         bold: { markType: Bold.name },
-        htmlComment: { nodeType: HTMLComment.name },
       },
     }));
     renderMarkdown = jest.fn();
@@ -35,18 +32,16 @@ describe('content_editor/services/gl_api_markdown_deserializer', () => {
     beforeEach(async () => {
       const deserializer = createMarkdownDeserializer({ render: renderMarkdown });
 
-      renderMarkdown.mockResolvedValueOnce({
-        body: `<p><strong>${text}</strong></p><!-- some comment -->`,
-      });
+      renderMarkdown.mockResolvedValueOnce(`<p><strong>${text}</strong></p>`);
 
       result = await deserializer.deserialize({
-        markdown: '**Bold text**\n<!-- some comment -->',
+        markdown: '**Bold text**',
         schema: tiptapEditor.schema,
       });
     });
 
     it('transforms HTML returned by render function to a ProseMirror document', () => {
-      const document = doc(p(bold(text)), htmlComment({ description: 'some comment' }));
+      const document = doc(p(bold(text)));
 
       expect(result.document.toJSON()).toEqual(document.toJSON());
     });
@@ -59,7 +54,7 @@ describe('content_editor/services/gl_api_markdown_deserializer', () => {
         schema: tiptapEditor.schema,
       });
 
-      renderMarkdown.mockResolvedValueOnce({ body: null });
+      renderMarkdown.mockResolvedValueOnce(null);
 
       const result = await deserializer.deserialize({
         markdown: '',

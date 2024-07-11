@@ -31,7 +31,6 @@ domains:
       - ai_abstraction_layer
       - code_suggestions # Also in CodeSuggestions
       - cloud_connector  # Also in CloudConnector
-      - duo_workflow
 
   Analytics:
     description:
@@ -318,7 +317,7 @@ domains:
     feature_categories:
       - webhooks
 
-  WebIde:
+  WebIDE:
     description:
     feature_categories:
       - web_ide

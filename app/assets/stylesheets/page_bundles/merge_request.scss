@@ -297,8 +297,7 @@ $comparison-empty-state-height: 62px;
 }
 
 .survey-slide-up-enter-active {
-  @apply gl-transition-all;
-  @apply gl-duration-slow;
+  transition: all $gl-transition-duration-slow ease;
 }
 
 .mr-compare-dropdown {

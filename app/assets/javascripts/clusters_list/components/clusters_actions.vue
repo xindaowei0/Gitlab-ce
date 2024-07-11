@@ -106,7 +106,7 @@ export default {
         v-if="actionItems.length"
         category="primary"
         variant="confirm"
-        placement="bottom-end"
+        placement="right"
         :toggle-text="defaultActionText"
         :items="actionItems"
         :disabled="!canAddCluster"

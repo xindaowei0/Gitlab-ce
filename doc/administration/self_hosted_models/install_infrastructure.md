@@ -1,7 +1,7 @@
 ---
 stage: AI-Powered
 group: Custom Models
-description: Setup your self-hosted model deployment infrastructure
+description: Setup your Self-Hosted Model Deployment infrastructure
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -46,8 +46,7 @@ Install one of the following GitLab-approved LLM models:
 - [Mixtral-8x7B-instruct](https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1).
 - [Mixtral 8x22B](https://huggingface.co/mistral-community/Mixtral-8x22B-v0.1).
 - [CodeGemma 7B IT](https://huggingface.co/google/codegemma-7b-it).
-- [CodeGemma 2B](https://huggingface.co/google/codegemma-2b) or [7B](https://huggingface.co/google/codegemma-7b).
-- [Codestral 22B](https://huggingface.co/mistralai/Codestral-22B-v0.1) (see [setup instructions](litellm_proxy_setup.md#example-setup-for-codestral-with-ollama)).
+- [CodeGemma 2B](https://huggingface.co/google/codegemma-2b).
 
 ### Recommended serving architectures
 
@@ -55,7 +54,6 @@ For Mistral, you should use one of the following architectures:
 
 - [vLLM](https://docs.vllm.ai/en/stable/)
 - [TensorRT-LLM](https://docs.mistral.ai/deployment/self-deployment/overview/)
-- [Ollama and litellm](litellm_proxy_setup.md)
 
 ## Step 2: Install the GitLab AI Gateway
 
@@ -126,7 +124,6 @@ We do not yet support multi-arch image, only `linux/amd64`. If you try to run th
 
    ```shell
    AI_GATEWAY_URL=https://<your_ai_gitlab_domain>
-   CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1
    ```
 
 1. After you've set up the environment variables, run the image. For example:
