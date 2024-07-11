@@ -393,13 +393,7 @@ The replication process is complete.
 
 ## Configure a new secondary site
 
-After the initial replication process is complete, proceed with the configuration of the following items on the secondary site.
-
-### Fast lookup of authorized SSH keys
-
-Follow the documentation to [configure fast lookup of authorized SSH keys](../../operations/fast_ssh_key_lookup.md).
-
-Fast lookup is [required for Geo](../../operations/fast_ssh_key_lookup.md#fast-lookup-is-required-for-geo).
+After the replication process is complete, you need to [configure fast lookup of authorized SSH keys](../../operations/fast_ssh_key_lookup.md).
 
 NOTE:
 Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
@@ -580,7 +574,7 @@ You must manually replicate the secret file across all of your secondary sites, 
       match exactly.
    1. Optional. In **Internal URL (optional)**, enter an internal URL for the primary site.
    1. Optional. Select which groups or storage shards should be replicated by the
-      secondary site. To replicate all, leave the field blank. See [selective synchronization](../replication/selective_synchronization.md).
+      secondary site. To replicate all, leave the field blank. See [selective synchronization](../replication/configuration.md#selective-synchronization).
    1. Select **Save changes**.
 1. SSH into each Rails and Sidekiq node on your secondary site and restart the services:
 

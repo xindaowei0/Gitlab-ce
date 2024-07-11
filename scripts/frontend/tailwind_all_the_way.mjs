@@ -2,12 +2,13 @@
 
 /* eslint-disable import/extensions */
 
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+
 import _ from 'lodash';
 import postcss from 'postcss';
-import * as prettier from 'prettier';
+import prettier from 'prettier';
 
 import tailwindcss from 'tailwindcss/lib/plugin.js';
 import {
@@ -24,7 +25,6 @@ const PATH_TO_FILE = path.resolve(fileURLToPath(import.meta.url));
 const ROOT_PATH = path.resolve(path.dirname(PATH_TO_FILE), '../../');
 const tempDir = path.join(ROOT_PATH, 'config', 'helpers', 'tailwind');
 const allUtilitiesFile = path.join(tempDir, './all_utilities.haml');
-const tailwindSource = path.join(ROOT_PATH, 'app/assets/stylesheets/tailwind.css');
 
 async function writeCssInJs(data) {
   const formatted = await prettier.format(data, {
@@ -135,7 +135,7 @@ const hardCodedColors = ${JSON.stringify(hardcodedColors, null, 2)};
 /**
  * Writes only the style definitions we actually need.
  */
-export async function toMinimalUtilities() {
+async function toMinimalUtilities() {
   // We re-import the config with a `?minimal` query in order to cache-bust
   // the previously loaded config, which doesn't have the latest css_in_js
   const { default: tailwindConfig } = await import('../../config/tailwind.config.js?minimal');
@@ -143,17 +143,14 @@ export async function toMinimalUtilities() {
   const { css: tailwindClasses } = await postcss([
     tailwindcss({
       ...tailwindConfig,
-      // We must ensure the GitLab UI plugin is disabled during this run so that whatever it defines
-      // is purged out of the CSS-in-Js.
-      presets: [
-        {
-          ...tailwindConfig.presets[0],
-          plugins: [],
-        },
-      ],
       // Disable all core plugins, all we care about are the legacy utils
       // that are provided via addUtilities.
       corePlugins: [],
+      // We must ensure the GitLab UI plugin is disabled during this run so that whatever it defines
+      // is purged out of the CSS-in-Js.
+      plugins: tailwindConfig.plugins.filter(
+        (plugin) => plugin.handler.name !== 'gitLabUIUtilities',
+      ),
     }),
   ]).process('@tailwind utilities;', { map: false, from: undefined });
 
@@ -168,7 +165,7 @@ export async function toMinimalUtilities() {
        */
       module.exports = ${JSON.stringify(rules)}`);
 
-  return { minimalUtils, rules };
+  return { minimalUtils };
 }
 
 /**
@@ -223,12 +220,14 @@ export async function convertUtilsToCSSInJS({ buildOnlyUsed = false } = {}) {
       // We only want to generate the utils based on the fresh
       // allUtilitiesFile
       content: [allUtilitiesFile],
-      // We are disabling all plugins to prevent the CSS-in-Js import from causing trouble.
-      // The GitLab UI preset still registers its own plugin, which we need to define legitimate
-      // custom utils.
-      plugins: [],
+      // We are disabling all plugins but the GitLab UI one which contains legitimate utils that
+      // will need to be backported to GitLab UI.
+      // This prevents the css-to-js import from causing trouble.
+      plugins: tailwindConfig.plugins.filter(
+        (plugin) => plugin.handler.name === 'gitLabUIUtilities',
+      ),
     }),
-  ]).process(await readFile(tailwindSource, 'utf-8'), { map: false, from: undefined });
+  ]).process('@tailwind utilities;', { map: false, from: undefined });
 
   const stats = await toCompatibilityUtils(tailwindClasses, oldUtilityDefinitions);
 

@@ -90,7 +90,7 @@ export default {
         : ['gl-border-l-0!', ...this.$options.styles.flatLeftBorder];
     },
     buttonShadowClass() {
-      return this.isExpandBtnFocus ? '' : '!gl-shadow-none';
+      return this.isExpandBtnFocus ? '' : 'gl-shadow-none!';
     },
     buttonId() {
       return `js-linked-pipeline-${this.pipeline.id}`;
@@ -228,7 +228,7 @@ export default {
 <template>
   <div
     ref="linkedPipeline"
-    class="linked-pipeline-container gl-h-full !gl-flex gl-w-full sm:gl-w-auto"
+    class="linked-pipeline-container gl-h-full gl-display-flex! gl-w-full gl-sm-w-auto"
     :class="{
       'gl-flex-direction-row-reverse': isUpstream,
       'gl-flex-direction-row': !isUpstream,
@@ -242,7 +242,7 @@ export default {
       {{ cardTooltipText }}
     </gl-tooltip>
     <div class="gl-bg-white gl-border gl-p-3 gl-rounded-lg gl-w-full" :class="cardClasses">
-      <div class="gl-flex gl-gap-x-3">
+      <div class="gl-display-flex gl-gap-x-3">
         <ci-icon
           v-if="!pipelineIsLoading"
           :status="pipelineStatus"
@@ -250,11 +250,13 @@ export default {
           class="gl-align-self-start"
         />
         <div v-else class="gl-pr-3"><gl-loading-icon size="sm" inline /></div>
-        <div class="gl-flex gl-flex-col gl-leading-normal gl-downstream-pipeline-job-width">
-          <span class="gl-truncate" data-testid="downstream-title-content">
+        <div
+          class="gl-display-flex gl-flex-direction-column gl-line-height-normal gl-downstream-pipeline-job-width"
+        >
+          <span class="gl-text-truncate" data-testid="downstream-title-content">
             {{ downstreamTitle }}
           </span>
-          <div class="gl-truncate gl-p-2 -gl-m-2">
+          <div class="gl-text-truncate">
             <gl-link
               class="gl-text-blue-500! gl-font-sm"
               :href="pipeline.path"
@@ -279,12 +281,12 @@ export default {
         <div v-else :class="$options.styles.actionSizeClasses"></div>
       </div>
       <div class="gl-pt-2 gl-ml-7">
-        <gl-badge variant="info" data-testid="downstream-pipeline-label">
+        <gl-badge size="sm" variant="info" data-testid="downstream-pipeline-label">
           {{ label }}
         </gl-badge>
       </div>
     </div>
-    <div class="gl-flex">
+    <div class="gl-display-flex">
       <gl-button
         :id="buttonId"
         v-gl-tooltip

@@ -1,4 +1,3 @@
-import fs from 'fs';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import Attachment from '~/content_editor/extensions/attachment';
@@ -20,9 +19,6 @@ import {
   PROJECT_WIKI_ATTACHMENT_DRAWIO_DIAGRAM_HTML,
 } from '../test_constants';
 
-const retinaImage = fs.readFileSync('spec/fixtures/retina_image.png');
-const retinaImageSize = { width: 663, height: 325 };
-
 describe('content_editor/extensions/attachment', () => {
   let tiptapEditor;
   let doc;
@@ -38,7 +34,6 @@ describe('content_editor/extensions/attachment', () => {
 
   const uploadsPath = '/uploads/';
   const imageFile = new File(['foo'], 'test-file.png', { type: 'image/png' });
-  const imageFileRetina = new File([retinaImage], 'test-file.png', { type: 'image/png' });
   const imageFileSvg = new File(['foo'], 'test-file.svg', { type: 'image/svg+xml' });
   const audioFile = new File(['foo'], 'test-file.mp3', { type: 'audio/mpeg' });
   const videoFile = new File(['foo'], 'test-file.mp4', { type: 'video/mp4' });
@@ -112,7 +107,7 @@ describe('content_editor/extensions/attachment', () => {
       },
     });
 
-    renderMarkdown.mockResolvedValue({ body: PROJECT_WIKI_ATTACHMENT_IMAGE_HTML });
+    renderMarkdown.mockResolvedValue(PROJECT_WIKI_ATTACHMENT_IMAGE_HTML);
 
     const event = Object.assign(new Event(eventType), eventData);
     const handled = tiptapEditor.view.someProp(propName, (eventHandler) => {
@@ -138,7 +133,7 @@ describe('content_editor/extensions/attachment', () => {
       ${'drawioDiagram'} | ${PROJECT_WIKI_ATTACHMENT_DRAWIO_DIAGRAM_HTML} | ${drawioDiagramFile} | ${(attrs) => drawioDiagram(attrs)}
     `('when the file is $nodeType', ({ nodeType, html, file, mediaType }) => {
       beforeEach(() => {
-        renderMarkdown.mockResolvedValue({ body: html });
+        renderMarkdown.mockResolvedValue(html);
       });
 
       describe('when uploading succeeds', () => {
@@ -241,48 +236,9 @@ describe('content_editor/extensions/attachment', () => {
       });
     });
 
-    describe('when the file is a retina image', () => {
-      beforeEach(() => {
-        renderMarkdown.mockResolvedValue({ body: PROJECT_WIKI_ATTACHMENT_IMAGE_HTML });
-      });
-
-      describe('when uploading succeeds', () => {
-        const successResponse = {
-          link: {
-            markdown: `![test-file](${imageFileRetina.name})`,
-          },
-        };
-
-        beforeEach(() => {
-          mock.onPost().reply(HTTP_STATUS_OK, successResponse);
-        });
-
-        it('updates the image with width and height if available', async () => {
-          const expectedDoc = doc(
-            p(
-              image({
-                uploading: false,
-                src: blobUrl,
-                alt: imageFileRetina.name,
-                canonicalSrc: imageFileRetina.name,
-                ...retinaImageSize,
-              }),
-            ),
-          );
-
-          await expectDocumentAfterTransaction({
-            tiptapEditor,
-            number: 3,
-            expectedDoc,
-            action: () => tiptapEditor.commands.uploadAttachment({ file: imageFileRetina }),
-          });
-        });
-      });
-    });
-
     describe('when the file has a zip (or any other attachment) mime type', () => {
       beforeEach(() => {
-        renderMarkdown.mockResolvedValue({ body: markdownApiResult[attachmentFile.name] });
+        renderMarkdown.mockResolvedValue(markdownApiResult[attachmentFile.name]);
       });
 
       describe('when uploading succeeds', () => {
@@ -377,7 +333,7 @@ describe('content_editor/extensions/attachment', () => {
 
         for (const file of files) {
           renderMarkdown.mockImplementation((markdown) =>
-            Promise.resolve({ body: markdownApiResult[markdown.match(/\((.+?)\)$/)[1]] }),
+            Promise.resolve(markdownApiResult[markdown.match(/\((.+?)\)$/)[1]]),
           );
 
           mock

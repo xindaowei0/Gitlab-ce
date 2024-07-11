@@ -7,11 +7,7 @@ import { __, s__ } from '~/locale';
 import EditedAt from '~/issues/show/components/edited.vue';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
-import {
-  newWorkItemFullPath,
-  autocompleteDataSources,
-  markdownPreviewPath,
-} from '~/work_items/utils';
+import { autocompleteDataSources, markdownPreviewPath } from '../utils';
 import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import { i18n, TRACKING_CATEGORY_SHOW, WIDGET_TYPE_DESCRIPTION } from '../constants';
@@ -65,16 +61,6 @@ export default {
       required: false,
       default: true,
     },
-    createFlow: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    workItemTypeName: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -104,12 +90,12 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.workItemFullPath,
+          fullPath: this.fullPath,
           iid: this.workItemIid,
         };
       },
       update(data) {
-        return data?.workspace?.workItem || {};
+        return data.workspace.workItem || {};
       },
       result() {
         if (this.isEditing) {
@@ -122,11 +108,6 @@ export default {
     },
   },
   computed: {
-    workItemFullPath() {
-      return this.createFlow
-        ? newWorkItemFullPath(this.fullPath, this.workItemTypeName)
-        : this.fullPath;
-    },
     autosaveKey() {
       return this.workItemId || `new-${this.workItemType}-description-draft`;
     },
@@ -155,9 +136,6 @@ export default {
     workItemType() {
       return this.workItem?.workItemType?.name;
     },
-    taskCompletionStatus() {
-      return this.workItemDescription?.taskCompletionStatus;
-    },
     lastEditedAt() {
       return this.workItemDescription?.lastEditedAt;
     },
@@ -179,8 +157,7 @@ export default {
       return autocompleteDataSources({
         fullPath: this.fullPath,
         isGroup: this.isGroup,
-        iid: this.workItemIid,
-        workItemTypeId: this.workItem?.workItemType?.id,
+        iid: this.workItem?.iid,
       });
     },
     saveButtonText() {
@@ -190,9 +167,6 @@ export default {
       return {
         'gl-mb-5 common-note-form': true,
       };
-    },
-    showEditedAt() {
-      return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
   },
   watch: {
@@ -264,7 +238,6 @@ export default {
       updateDraft(this.autosaveKey, this.descriptionText);
     },
     handleDescriptionTextUpdated(newText) {
-      this.disableTruncation = true;
       this.descriptionText = newText;
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
@@ -312,7 +285,6 @@ export default {
                 class="js-gfm-input js-autosize markdown-area !gl-font-monospace"
                 data-testid="conflicted-description"
                 readonly
-                no-resize
                 :value="conflictedDescription"
               />
             </details>
@@ -353,17 +325,13 @@ export default {
     <work-item-description-rendered
       v-else
       :work-item-description="workItemDescription"
-      :work-item-id="workItemId"
-      :work-item-type="workItemType"
       :can-edit="canEdit"
       :disable-truncation="disableTruncation"
-      :is-updating="isSubmitting"
       @startEditing="startEditing"
       @descriptionUpdated="handleDescriptionTextUpdated"
     />
     <edited-at
-      v-if="showEditedAt"
-      :task-completion-status="taskCompletionStatus"
+      v-if="lastEditedAt && !editMode"
       :updated-at="lastEditedAt"
       :updated-by-name="lastEditedByName"
       :updated-by-path="lastEditedByPath"
