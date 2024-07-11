@@ -40,8 +40,8 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
 
   let(:query) do
     {
-      content_ref: 'feature_branch',
-      dry_run_ref: 'feature_branch',
+      content_ref: 'feature_branch_commit_sha',
+      dry_run_ref: 'feature_branch_commit_sha',
       include_jobs: true,
       dry_run: true
     }
@@ -50,6 +50,7 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
   subject(:ci_jobs_dependency_validation) { fake_danger.new(helper: fake_helper) }
 
   before do
+    stub_const('ENV', { 'CI_COMMIT_SHA' => 'feature_branch_commit_sha' })
     allow(ci_jobs_dependency_validation).to receive_message_chain(:gitlab, :api, :get).with("/projects/1/ci/lint",
       query: {}) do
       { 'merged_yaml' => master_merged_yaml }
@@ -62,7 +63,6 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
 
     allow(ci_jobs_dependency_validation.helper).to receive(:ci?).and_return(ci)
     allow(ci_jobs_dependency_validation.helper).to receive(:has_ci_changes?).and_return(true)
-    allow(ci_jobs_dependency_validation.helper).to receive(:mr_source_branch).and_return('feature_branch')
     allow(ci_jobs_dependency_validation.helper).to receive(:mr_target_branch).and_return('master')
     allow(ci_jobs_dependency_validation.helper).to receive(:mr_source_project_id).and_return('1')
     allow(ci_jobs_dependency_validation.helper).to receive(:mr_target_project_id).and_return('1')
@@ -116,7 +116,7 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
           expect { expect(ci_jobs_dependency_validation.output_message).to eq('') }.tap do |expectation|
             expectation
               .to output(<<~MSG).to_stdout
-                Initializing 0 jobs from master ci config...
+                Initializing 0 jobs from ref master...
               MSG
           end
         end
@@ -139,8 +139,8 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
           expect { expect(ci_jobs_dependency_validation.output_message).to eq('') }.tap do |expectation|
             expectation
               .to output(<<~MSG).to_stdout
-                Initializing 1 jobs from master ci config...
-                Initializing 0 jobs from feature_branch ci config...
+                Initializing 1 jobs from ref master...
+                Initializing 0 jobs from ref feature_branch_commit_sha...
               MSG
           end
         end
@@ -184,7 +184,15 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
         end
 
         let(:expected_message) do
-          <<~MARKDOWN
+          warning_details = described_class::VALIDATED_JOB_NAMES.map do |job_name|
+            <<~MARKDOWN
+              - :warning: Unable to find job `#{job_name}` in ref `feature_branch_commit_sha`.
+                If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
+                Validation skipped.
+            MARKDOWN
+          end.join("\n")
+
+          <<~MARKDOWN.chomp
            ### CI Jobs Dependency Validation
 
            | name | validation status |
@@ -195,30 +203,9 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
            | `build-gdk-image` | :warning: Skipped |
            | `build-assets-image` | :warning: Skipped |
            | `build-qa-image` | :warning: Skipped |
+           | `e2e-test-pipeline-generate` | :warning: Skipped |
 
-           - :warning: Unable to find job `setup-test-env` in branch `feature_branch`.
-             If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
-             Validation skipped.
-
-           - :warning: Unable to find job `compile-test-assets` in branch `feature_branch`.
-             If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
-             Validation skipped.
-
-           - :warning: Unable to find job `retrieve-tests-metadata` in branch `feature_branch`.
-             If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
-             Validation skipped.
-
-           - :warning: Unable to find job `build-gdk-image` in branch `feature_branch`.
-             If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
-             Validation skipped.
-
-           - :warning: Unable to find job `build-assets-image` in branch `feature_branch`.
-             If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
-             Validation skipped.
-
-           - :warning: Unable to find job `build-qa-image` in branch `feature_branch`.
-             If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
-             Validation skipped.
+           #{warning_details}
           MARKDOWN
         end
 
@@ -298,6 +285,7 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
               | `build-gdk-image` | :white_check_mark: Passed |
               | `build-assets-image` | :white_check_mark: Passed |
               | `build-qa-image` | :white_check_mark: Passed |
+              | `e2e-test-pipeline-generate` | :white_check_mark: Passed |
 
               - 🚨 **New rules were detected in the following jobs but missing in `setup-test-env`:**
 
@@ -405,6 +393,7 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
             | `build-gdk-image` | :white_check_mark: Passed |
             | `build-assets-image` | :white_check_mark: Passed |
             | `build-qa-image` | :white_check_mark: Passed |
+            | `e2e-test-pipeline-generate` | :white_check_mark: Passed |
 
           MARKDOWN
         end

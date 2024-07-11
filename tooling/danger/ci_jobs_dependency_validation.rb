@@ -10,6 +10,7 @@ module Tooling
         build-gdk-image
         build-assets-image
         build-qa-image
+        e2e-test-pipeline-generate
       ].freeze
       GLOBAL_KEYWORDS = %w[workflow variables stages default].freeze
       DEFAULT_BRANCH_NAME = 'master'
@@ -81,7 +82,7 @@ module Tooling
       end
 
       def source_branch_jobs
-        @source_branch_jobs ||= build_jobs_from_yaml(source_branch_jobs_yaml, source_branch)
+        @source_branch_jobs ||= build_jobs_from_yaml(source_branch_jobs_yaml, source_branch_commit_sha)
       end
 
       def target_branch_jobs_yaml
@@ -89,7 +90,7 @@ module Tooling
       end
 
       def source_branch_jobs_yaml
-        @source_branch_jobs_yaml ||= fetch_jobs_yaml(source_project_id, source_branch)
+        @source_branch_jobs_yaml ||= fetch_jobs_yaml(source_project_id, source_branch_commit_sha)
       end
 
       def fetch_jobs_yaml(project_id, ref)
@@ -102,7 +103,7 @@ module Tooling
       end
 
       def build_jobs_from_yaml(jobs_yaml, ref)
-        puts "Initializing #{jobs_yaml.keys.count} jobs from #{ref} ci config..."
+        puts "Initializing #{jobs_yaml.keys.count} jobs from ref #{ref}..."
 
         jobs_yaml.filter_map do |job_name, _job_data|
           next if Job.ignore?(job_name)
@@ -134,7 +135,7 @@ module Tooling
           validation_statuses[needed_job_name][:skipped] = true
 
           return <<~MARKDOWN
-          - :warning: Unable to find job `#{needed_job_name}` in branch `#{source_branch}`.
+          - :warning: Unable to find job `#{needed_job_name}` in ref `#{source_branch_commit_sha}`.
             If this job has been removed, please delete it from `Tooling::Danger::CiJobsDependencyValidation::VALIDATED_JOB_NAMES`.
             Validation skipped.
           MARKDOWN
@@ -251,8 +252,8 @@ module Tooling
         helper.mr_target_project_id
       end
 
-      def source_branch
-        helper.mr_source_branch
+      def source_branch_commit_sha
+        ENV['CI_COMMIT_SHA'] # so we validate the merged results commit
       end
 
       def target_branch
