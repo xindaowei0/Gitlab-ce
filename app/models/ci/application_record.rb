@@ -15,5 +15,9 @@ module Ci
     def self.model_name
       @model_name ||= ActiveModel::Name.new(self, nil, name.demodulize)
     end
+
+    def self.acts_as_taggable
+      include ::Ci::Taggable
+    end
   end
 end
