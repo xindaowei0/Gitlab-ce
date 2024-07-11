@@ -22887,6 +22887,9 @@ msgstr ""
 msgid "ForksDivergence|View merge request"
 msgstr ""
 
+msgid "Framework id(s) %{missing_ids} are invalid."
+msgstr ""
+
 msgid "Framework successfully deleted"
 msgstr ""
 
@@ -28325,6 +28328,9 @@ msgstr ""
 msgid "Invalid Insights config file detected"
 msgstr ""
 
+msgid "Invalid JiraConnectSubscriptions"
+msgstr ""
+
 msgid "Invalid OS"
 msgstr ""
 
@@ -33616,9 +33622,6 @@ msgstr ""
 msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
 msgstr ""
 
-msgid "MlModelRegistry|Details"
-msgstr ""
-
 msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach"
 msgstr ""
 
@@ -33707,6 +33710,9 @@ msgid "MlModelRegistry|May not contain spaces."
 msgstr ""
 
 msgid "MlModelRegistry|Metadata"
+msgstr ""
+
+msgid "MlModelRegistry|Model card"
 msgstr ""
 
 msgid "MlModelRegistry|Model deleted successfully"
@@ -34970,6 +34976,9 @@ msgid "No milestone"
 msgstr ""
 
 msgid "No more seats in subscription"
+msgstr ""
+
+msgid "No more than %{max_frameworks} compliance frameworks can be updated at the same time."
 msgstr ""
 
 msgid "No more than %{max_issues} issues can be updated at the same time"
@@ -60615,9 +60624,6 @@ msgstr ""
 msgid "Workspaces|Creating"
 msgstr ""
 
-msgid "Workspaces|Develop anywhere"
-msgstr ""
-
 msgid "Workspaces|Devfile location"
 msgstr ""
 
@@ -60634,9 +60640,6 @@ msgid "Workspaces|Failed to update workspace"
 msgstr ""
 
 msgid "Workspaces|Git reference"
-msgstr ""
-
-msgid "Workspaces|GitLab Workspaces is a powerful collaborative platform that provides a comprehensive set of tools for software development teams to manage their entire development lifecycle."
 msgstr ""
 
 msgid "Workspaces|Group agents"
