@@ -83,11 +83,9 @@ export default {
     <template #default="{ item, itemId }">
       <gl-popover triggers="hover focus" placement="bottom" :target="itemId">
         <template #title>
-          <div>
-            <gl-badge variant="muted">{{ $options.i18n.ancestorLabel }}</gl-badge>
-            <div class="gl-pt-3">
-              {{ item.title }}
-            </div>
+          <gl-badge variant="muted">{{ $options.i18n.ancestorLabel }}</gl-badge>
+          <div class="gl-pt-3">
+            {{ item.title }}
           </div>
         </template>
         <div class="gl-pb-3 gl-text-secondary">

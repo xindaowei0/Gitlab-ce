@@ -8990,27 +8990,6 @@ CREATE SEQUENCE conversational_development_index_metrics_id_seq
 
 ALTER SEQUENCE conversational_development_index_metrics_id_seq OWNED BY conversational_development_index_metrics.id;
 
-CREATE TABLE country_access_logs (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    access_count_reset_at timestamp with time zone,
-    first_access_at timestamp with time zone,
-    last_access_at timestamp with time zone,
-    user_id bigint NOT NULL,
-    access_count integer DEFAULT 0 NOT NULL,
-    country_code smallint NOT NULL
-);
-
-CREATE SEQUENCE country_access_logs_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE country_access_logs_id_seq OWNED BY country_access_logs.id;
-
 CREATE TABLE coverage_fuzzing_corpuses (
     id bigint NOT NULL,
     project_id bigint NOT NULL,
@@ -10694,6 +10673,20 @@ CREATE SEQUENCE geo_nodes_id_seq
     CACHE 1;
 
 ALTER SEQUENCE geo_nodes_id_seq OWNED BY geo_nodes.id;
+
+CREATE TABLE geo_repositories_changed_events (
+    id bigint NOT NULL,
+    geo_node_id integer NOT NULL
+);
+
+CREATE SEQUENCE geo_repositories_changed_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE geo_repositories_changed_events_id_seq OWNED BY geo_repositories_changed_events.id;
 
 CREATE TABLE ghost_user_migrations (
     id bigint NOT NULL,
@@ -12621,7 +12614,6 @@ CREATE TABLE merge_request_metrics (
     id bigint NOT NULL,
     first_contribution boolean DEFAULT false NOT NULL,
     pipeline_id bigint,
-    reviewer_first_assigned_at timestamp with time zone,
     CONSTRAINT check_e03d0900bf CHECK ((target_project_id IS NOT NULL))
 );
 
@@ -13140,10 +13132,7 @@ CREATE TABLE ml_models (
     name text NOT NULL,
     description text,
     user_id integer,
-    cached_markdown_version integer,
-    description_html text,
     CONSTRAINT check_1fd2cc7d93 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_51a38acdaa CHECK ((char_length(description_html) <= 50000)),
     CONSTRAINT check_d0c47d63b5 CHECK ((char_length(description) <= 5000))
 );
 
@@ -13605,30 +13594,6 @@ CREATE SEQUENCE oauth_applications_id_seq
 
 ALTER SEQUENCE oauth_applications_id_seq OWNED BY oauth_applications.id;
 
-CREATE TABLE oauth_device_grants (
-    id bigint NOT NULL,
-    resource_owner_id bigint,
-    application_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    last_polling_at timestamp with time zone,
-    expires_in integer NOT NULL,
-    scopes text DEFAULT ''::text NOT NULL,
-    device_code text NOT NULL,
-    user_code text,
-    CONSTRAINT check_a6271f2c07 CHECK ((char_length(device_code) <= 255)),
-    CONSTRAINT check_b0459113c7 CHECK ((char_length(scopes) <= 255)),
-    CONSTRAINT check_b36370c6df CHECK ((char_length(user_code) <= 255))
-);
-
-CREATE SEQUENCE oauth_device_grants_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE oauth_device_grants_id_seq OWNED BY oauth_device_grants.id;
-
 CREATE TABLE oauth_openid_requests (
     id integer NOT NULL,
     access_grant_id integer NOT NULL,
@@ -13916,15 +13881,6 @@ CREATE SEQUENCE p_ci_builds_execution_configs_id_seq
 
 ALTER SEQUENCE p_ci_builds_execution_configs_id_seq OWNED BY p_ci_builds_execution_configs.id;
 
-CREATE TABLE p_ci_finished_pipeline_ch_sync_events (
-    pipeline_id bigint NOT NULL,
-    project_namespace_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
-    pipeline_finished_at timestamp without time zone NOT NULL,
-    processed boolean DEFAULT false NOT NULL
-)
-PARTITION BY LIST (partition);
-
 CREATE SEQUENCE p_ci_job_annotations_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -14015,21 +13971,7 @@ CREATE TABLE packages_conan_metadata (
     updated_at timestamp with time zone NOT NULL,
     package_username character varying(255) NOT NULL,
     package_channel character varying(255) NOT NULL,
-    project_id bigint,
-    os text,
-    architecture text,
-    build_type text,
-    compiler text,
-    compiler_version text,
-    compiler_libcxx text,
-    compiler_cppstd text,
-    CONSTRAINT check_15f3356ff2 CHECK ((char_length(architecture) <= 32)),
-    CONSTRAINT check_3dc474bc51 CHECK ((char_length(compiler_version) <= 16)),
-    CONSTRAINT check_52abd85dde CHECK ((char_length(compiler_libcxx) <= 32)),
-    CONSTRAINT check_535bd0bf5b CHECK ((char_length(os) <= 32)),
-    CONSTRAINT check_a0b998cb1b CHECK ((char_length(build_type) <= 32)),
-    CONSTRAINT check_e57d0def27 CHECK ((char_length(compiler_cppstd) <= 32)),
-    CONSTRAINT check_e7f03884b8 CHECK ((char_length(compiler) <= 32))
+    project_id bigint
 );
 
 CREATE SEQUENCE packages_conan_metadata_id_seq
@@ -18393,7 +18335,6 @@ CREATE TABLE uploads (
     mount_point character varying,
     secret character varying,
     version integer DEFAULT 1 NOT NULL,
-    uploaded_by_user_id bigint,
     CONSTRAINT check_5e9547379c CHECK ((store IS NOT NULL))
 );
 
@@ -19713,7 +19654,6 @@ CREATE TABLE work_item_widget_definitions (
     widget_type smallint NOT NULL,
     disabled boolean DEFAULT false,
     name text,
-    widget_options jsonb,
     CONSTRAINT check_050f2e2328 CHECK ((char_length(name) <= 255))
 );
 
@@ -20723,8 +20663,6 @@ ALTER TABLE ONLY content_blocked_states ALTER COLUMN id SET DEFAULT nextval('con
 
 ALTER TABLE ONLY conversational_development_index_metrics ALTER COLUMN id SET DEFAULT nextval('conversational_development_index_metrics_id_seq'::regclass);
 
-ALTER TABLE ONLY country_access_logs ALTER COLUMN id SET DEFAULT nextval('country_access_logs_id_seq'::regclass);
-
 ALTER TABLE ONLY coverage_fuzzing_corpuses ALTER COLUMN id SET DEFAULT nextval('coverage_fuzzing_corpuses_id_seq'::regclass);
 
 ALTER TABLE ONLY csv_issue_imports ALTER COLUMN id SET DEFAULT nextval('csv_issue_imports_id_seq'::regclass);
@@ -20866,6 +20804,8 @@ ALTER TABLE ONLY geo_node_namespace_links ALTER COLUMN id SET DEFAULT nextval('g
 ALTER TABLE ONLY geo_node_statuses ALTER COLUMN id SET DEFAULT nextval('geo_node_statuses_id_seq'::regclass);
 
 ALTER TABLE ONLY geo_nodes ALTER COLUMN id SET DEFAULT nextval('geo_nodes_id_seq'::regclass);
+
+ALTER TABLE ONLY geo_repositories_changed_events ALTER COLUMN id SET DEFAULT nextval('geo_repositories_changed_events_id_seq'::regclass);
 
 ALTER TABLE ONLY ghost_user_migrations ALTER COLUMN id SET DEFAULT nextval('ghost_user_migrations_id_seq'::regclass);
 
@@ -21110,8 +21050,6 @@ ALTER TABLE ONLY oauth_access_grants ALTER COLUMN id SET DEFAULT nextval('oauth_
 ALTER TABLE ONLY oauth_access_tokens ALTER COLUMN id SET DEFAULT nextval('oauth_access_tokens_id_seq'::regclass);
 
 ALTER TABLE ONLY oauth_applications ALTER COLUMN id SET DEFAULT nextval('oauth_applications_id_seq'::regclass);
-
-ALTER TABLE ONLY oauth_device_grants ALTER COLUMN id SET DEFAULT nextval('oauth_device_grants_id_seq'::regclass);
 
 ALTER TABLE ONLY oauth_openid_requests ALTER COLUMN id SET DEFAULT nextval('oauth_openid_requests_id_seq'::regclass);
 
@@ -22758,9 +22696,6 @@ ALTER TABLE ONLY content_blocked_states
 ALTER TABLE ONLY conversational_development_index_metrics
     ADD CONSTRAINT conversational_development_index_metrics_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY country_access_logs
-    ADD CONSTRAINT country_access_logs_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY coverage_fuzzing_corpuses
     ADD CONSTRAINT coverage_fuzzing_corpuses_pkey PRIMARY KEY (id);
 
@@ -23018,6 +22953,9 @@ ALTER TABLE ONLY geo_node_statuses
 
 ALTER TABLE ONLY geo_nodes
     ADD CONSTRAINT geo_nodes_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY geo_repositories_changed_events
+    ADD CONSTRAINT geo_repositories_changed_events_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ghost_user_migrations
     ADD CONSTRAINT ghost_user_migrations_pkey PRIMARY KEY (id);
@@ -23460,9 +23398,6 @@ ALTER TABLE ONLY oauth_access_tokens
 ALTER TABLE ONLY oauth_applications
     ADD CONSTRAINT oauth_applications_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY oauth_device_grants
-    ADD CONSTRAINT oauth_device_grants_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY oauth_openid_requests
     ADD CONSTRAINT oauth_openid_requests_pkey PRIMARY KEY (id);
 
@@ -23525,9 +23460,6 @@ ALTER TABLE ONLY p_ci_builds_execution_configs
 
 ALTER TABLE ONLY p_ci_finished_build_ch_sync_events
     ADD CONSTRAINT p_ci_finished_build_ch_sync_events_pkey PRIMARY KEY (build_id, partition);
-
-ALTER TABLE ONLY p_ci_finished_pipeline_ch_sync_events
-    ADD CONSTRAINT p_ci_finished_pipeline_ch_sync_events_pkey PRIMARY KEY (pipeline_id, partition);
 
 ALTER TABLE ONLY p_ci_job_annotations
     ADD CONSTRAINT p_ci_job_annotations_pkey PRIMARY KEY (id, partition_id);
@@ -26437,8 +26369,6 @@ CREATE INDEX index_ci_deleted_objects_on_pick_up_at ON ci_deleted_objects USING 
 
 CREATE INDEX index_ci_finished_build_ch_sync_events_for_partitioned_query ON ONLY p_ci_finished_build_ch_sync_events USING btree (((build_id % (100)::bigint)), build_id) WHERE (processed = false);
 
-CREATE INDEX index_ci_finished_pipeline_ch_sync_events_for_partitioned_query ON ONLY p_ci_finished_pipeline_ch_sync_events USING btree (((pipeline_id % (100)::bigint)), pipeline_id) WHERE (processed = false);
-
 CREATE INDEX index_ci_freeze_periods_on_project_id ON ci_freeze_periods USING btree (project_id);
 
 CREATE UNIQUE INDEX index_ci_group_variables_on_group_id_and_key_and_environment ON ci_group_variables USING btree (group_id, key, environment_scope);
@@ -26836,8 +26766,6 @@ CREATE INDEX index_container_repository_states_on_verification_state ON containe
 CREATE INDEX index_container_repository_states_pending_verification ON container_repository_states USING btree (verified_at NULLS FIRST) WHERE (verification_state = 0);
 
 CREATE UNIQUE INDEX index_content_blocked_states_on_container_id_commit_sha_path ON content_blocked_states USING btree (container_identifier, commit_sha, path);
-
-CREATE UNIQUE INDEX index_country_access_logs_on_user_id_and_country_code ON country_access_logs USING btree (user_id, country_code);
 
 CREATE UNIQUE INDEX index_coverage_fuzzing_corpuses_on_package_id ON coverage_fuzzing_corpuses USING btree (package_id);
 
@@ -27286,6 +27214,8 @@ CREATE INDEX index_geo_nodes_on_access_key ON geo_nodes USING btree (access_key)
 CREATE UNIQUE INDEX index_geo_nodes_on_name ON geo_nodes USING btree (name);
 
 CREATE INDEX index_geo_nodes_on_primary ON geo_nodes USING btree ("primary");
+
+CREATE INDEX index_geo_repositories_changed_events_on_geo_node_id ON geo_repositories_changed_events USING btree (geo_node_id);
 
 CREATE INDEX index_ghost_user_migrations_on_consume_after_id ON ghost_user_migrations USING btree (consume_after, id);
 
@@ -28142,12 +28072,6 @@ CREATE UNIQUE INDEX index_oauth_access_tokens_on_token ON oauth_access_tokens US
 CREATE INDEX index_oauth_applications_on_owner_id_and_owner_type ON oauth_applications USING btree (owner_id, owner_type);
 
 CREATE UNIQUE INDEX index_oauth_applications_on_uid ON oauth_applications USING btree (uid);
-
-CREATE INDEX index_oauth_device_grants_on_application_id ON oauth_device_grants USING btree (application_id);
-
-CREATE UNIQUE INDEX index_oauth_device_grants_on_device_code ON oauth_device_grants USING btree (device_code);
-
-CREATE UNIQUE INDEX index_oauth_device_grants_on_user_code ON oauth_device_grants USING btree (user_code);
 
 CREATE INDEX index_oauth_openid_requests_on_access_grant_id ON oauth_openid_requests USING btree (access_grant_id);
 
@@ -29369,8 +29293,6 @@ CREATE INDEX index_uploads_on_model_id_model_type_uploader_created_at ON uploads
 
 CREATE INDEX index_uploads_on_store ON uploads USING btree (store);
 
-CREATE INDEX index_uploads_on_uploaded_by_user_id ON uploads USING btree (uploaded_by_user_id);
-
 CREATE INDEX index_uploads_on_uploader_and_path ON uploads USING btree (uploader, path);
 
 CREATE INDEX index_user_achievements_on_achievement_id_revoked_by_is_null ON user_achievements USING btree (achievement_id, ((revoked_by_user_id IS NULL)));
@@ -29622,6 +29544,8 @@ CREATE INDEX index_vulnerability_occurrence_pipelines_occurrence_id_and_id ON vu
 CREATE INDEX index_vulnerability_occurrence_pipelines_on_pipeline_id ON vulnerability_occurrence_pipelines USING btree (pipeline_id);
 
 CREATE INDEX index_vulnerability_occurrences_deduplication ON vulnerability_occurrences USING btree (project_id, report_type, project_fingerprint);
+
+CREATE INDEX index_vulnerability_occurrences_for_issue_links_migration ON vulnerability_occurrences USING btree (project_id, report_type, encode(project_fingerprint, 'hex'::text));
 
 CREATE INDEX index_vulnerability_occurrences_for_override_uuids_logic ON vulnerability_occurrences USING btree (project_id, report_type, location_fingerprint);
 
@@ -29936,6 +29860,8 @@ CREATE UNIQUE INDEX tmp_index_issues_on_tmp_epic_id ON issues USING btree (tmp_e
 CREATE INDEX tmp_index_on_vulnerabilities_non_dismissed ON vulnerabilities USING btree (id) WHERE (state <> 2);
 
 CREATE INDEX tmp_index_project_statistics_cont_registry_size ON project_statistics USING btree (project_id) WHERE (container_registry_size = 0);
+
+CREATE INDEX tmp_index_vulnerability_dismissal_info ON vulnerabilities USING btree (id) WHERE ((state = 2) AND ((dismissed_at IS NULL) OR (dismissed_by_id IS NULL)));
 
 CREATE INDEX tmp_index_vulnerability_occurrences_id_and_initial_pipline_id ON vulnerability_occurrences USING btree (id, initial_pipeline_id) WHERE (initial_pipeline_id IS NULL);
 
@@ -32127,9 +32053,6 @@ ALTER TABLE ONLY zoekt_replicas
 ALTER TABLE ONLY analytics_cycle_analytics_group_stages
     ADD CONSTRAINT fk_3078345d6d FOREIGN KEY (stage_event_hash_id) REFERENCES analytics_cycle_analytics_stage_event_hashes(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY oauth_device_grants
-    ADD CONSTRAINT fk_308d5b76fe FOREIGN KEY (application_id) REFERENCES oauth_applications(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY lists
     ADD CONSTRAINT fk_30f2a831f4 FOREIGN KEY (iteration_id) REFERENCES sprints(id) ON DELETE CASCADE;
 
@@ -32249,6 +32172,9 @@ ALTER TABLE ONLY releases
 
 ALTER TABLE ONLY workspace_variables
     ADD CONSTRAINT fk_494e093520 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY geo_event_log
+    ADD CONSTRAINT fk_4a99ebfd60 FOREIGN KEY (repositories_changed_event_id) REFERENCES geo_repositories_changed_events(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY user_namespace_callouts
     ADD CONSTRAINT fk_4b1257f385 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -32867,9 +32793,6 @@ ALTER TABLE ONLY ci_trigger_requests
 
 ALTER TABLE ONLY customer_relations_contacts
     ADD CONSTRAINT fk_b91ddd9345 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY uploads
-    ADD CONSTRAINT fk_b94f059d73 FOREIGN KEY (uploaded_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY deployments
     ADD CONSTRAINT fk_b9a3851b82 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -34229,6 +34152,9 @@ ALTER TABLE ONLY release_links
 
 ALTER TABLE ONLY milestone_releases
     ADD CONSTRAINT fk_rails_754f27dbfa FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY geo_repositories_changed_events
+    ADD CONSTRAINT fk_rails_75ec0fefcc FOREIGN KEY (geo_node_id) REFERENCES geo_nodes(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY resource_label_events
     ADD CONSTRAINT fk_rails_75efb0a653 FOREIGN KEY (epic_id) REFERENCES epics(id) ON DELETE CASCADE;

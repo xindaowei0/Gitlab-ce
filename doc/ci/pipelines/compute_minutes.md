@@ -234,7 +234,7 @@ To resolve the issue:
 
 You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing compute minutes.
 
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
+This issue occurs when the credit card form is re-submitted too quickly within a specific timeframe (3 submissions in 1 minute or 6 submissions in 1 hour).
 
 To resolve this issue, wait a few minutes and try the purchase process again.
 
@@ -329,9 +329,9 @@ calculations start again from `0`.
 
 For example, if you have a monthly quota of `10,000` compute minutes:
 
-- On **1st April**, you have `10,000` compute minutes.
+- On **April 1**, you have `10,000` compute minutes.
 - During April, you use only `6,000` of the `10,000` compute minutes.
-- On **1st May**, the accumulated compute usage resets to `0`, and you have `10,000` compute minutes to use again
+- On **May 1**, the accumulated compute usage resets to `0`, and you have `10,000` compute minutes to use again
   during May.
 
 Usage data for the previous month is kept to show historical view of the consumption over time.

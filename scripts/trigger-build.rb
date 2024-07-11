@@ -136,7 +136,7 @@ module Trigger
     def normalize_stable_branch_name(branch_name)
       if ENV['CI_PROJECT_NAMESPACE'] == 'gitlab-cn'
         branch_name.delete_suffix('-jh')
-      elsif ["gitlab-org", "gitlab-org/security"].include?(ENV['CI_PROJECT_NAMESPACE'])
+      elsif ENV['CI_PROJECT_NAMESPACE'] == 'gitlab-org'
         branch_name.delete_suffix('-ee')
       end
     end
@@ -217,12 +217,6 @@ module Trigger
         "CE_PIPELINE" => Trigger.ee? ? nil : "true", # Always set a value, even an empty string, so that the downstream pipeline can correctly check it.
         "EE_PIPELINE" => Trigger.ee? ? "true" : nil # Always set a value, even an empty string, so that the downstream pipeline can correctly check it.
       }
-    end
-
-    def simple_forwarded_variables
-      super.merge({
-        'TOP_UPSTREAM_SOURCE_REF_SLUG' => ENV['CI_COMMIT_REF_SLUG']
-      })
     end
 
     def version_param_value(_version_file)
