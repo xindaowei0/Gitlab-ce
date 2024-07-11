@@ -143,7 +143,6 @@ Gitlab/FeatureFlagWithoutActor:
     - 'ee/app/workers/llm/embedding/gitlab_documentation/create_db_embeddings_per_doc_file_worker.rb'
     - 'ee/app/workers/llm/embedding/gitlab_documentation/create_embeddings_records_worker.rb'
     - 'ee/app/workers/llm/embedding/gitlab_documentation/set_embeddings_on_the_record_worker.rb'
-    - 'ee/app/workers/llm/vertex_ai_access_token_refresh_worker.rb'
     - 'ee/app/workers/search/index_curation_worker.rb'
     - 'ee/app/workers/search/zoekt/scheduling_worker.rb'
     - 'ee/app/workers/security/scan_execution_policies/create_pipeline_worker.rb'
