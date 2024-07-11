@@ -1045,7 +1045,7 @@ module Ci
 
     def drop_with_exit_code!(failure_reason, exit_code)
       failure_reason ||= :unknown_failure
-      result = drop!(::Gitlab::Ci::Build::Status::Reason.new(self, failure_reason, exit_code))
+      result = drop!(::Gitlab::Ci::Build::Status::Reason.new(self, failure_reason, exit_code.abs))
       ::Ci::TrackFailedBuildWorker.perform_async(id, exit_code, failure_reason)
       result
     end
