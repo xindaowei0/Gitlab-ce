@@ -13140,10 +13140,7 @@ CREATE TABLE ml_models (
     name text NOT NULL,
     description text,
     user_id integer,
-    cached_markdown_version integer,
-    description_html text,
     CONSTRAINT check_1fd2cc7d93 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_51a38acdaa CHECK ((char_length(description_html) <= 50000)),
     CONSTRAINT check_d0c47d63b5 CHECK ((char_length(description) <= 5000))
 );
 
@@ -14015,21 +14012,7 @@ CREATE TABLE packages_conan_metadata (
     updated_at timestamp with time zone NOT NULL,
     package_username character varying(255) NOT NULL,
     package_channel character varying(255) NOT NULL,
-    project_id bigint,
-    os text,
-    architecture text,
-    build_type text,
-    compiler text,
-    compiler_version text,
-    compiler_libcxx text,
-    compiler_cppstd text,
-    CONSTRAINT check_15f3356ff2 CHECK ((char_length(architecture) <= 32)),
-    CONSTRAINT check_3dc474bc51 CHECK ((char_length(compiler_version) <= 16)),
-    CONSTRAINT check_52abd85dde CHECK ((char_length(compiler_libcxx) <= 32)),
-    CONSTRAINT check_535bd0bf5b CHECK ((char_length(os) <= 32)),
-    CONSTRAINT check_a0b998cb1b CHECK ((char_length(build_type) <= 32)),
-    CONSTRAINT check_e57d0def27 CHECK ((char_length(compiler_cppstd) <= 32)),
-    CONSTRAINT check_e7f03884b8 CHECK ((char_length(compiler) <= 32))
+    project_id bigint
 );
 
 CREATE SEQUENCE packages_conan_metadata_id_seq
