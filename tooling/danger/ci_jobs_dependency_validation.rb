@@ -95,6 +95,8 @@ module Tooling
       def fetch_jobs_yaml(project_id, ref)
         api_response = gitlab.api.get(lint_path(project_id), query: query_params(ref))
 
+        raise api_response['errors'].first if api_response['errors']&.any?
+
         YAML.load(api_response['merged_yaml'], aliases: true)
       rescue StandardError => e
         warn "#{SKIPPED_VALIDATION_WARNING}: #{e.message}"
