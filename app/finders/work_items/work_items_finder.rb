@@ -130,7 +130,7 @@ module WorkItems
     end
 
     def include_namespace_level_work_items?
-      params.group? && params.group.namespace_work_items_enabled?
+      params.group? && Feature.enabled?(:namespace_level_work_items, params.group)
     end
 
     def include_descendants?

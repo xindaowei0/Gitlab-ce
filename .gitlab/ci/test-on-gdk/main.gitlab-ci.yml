@@ -36,7 +36,7 @@ include:
         - "lib/gitlab/database/load_balancing/**/*"
 
 .with-parallel:
-  parallel: 15
+  parallel: 10
 
 .with-gdk-log:
   after_script:
@@ -67,6 +67,7 @@ include:
     QA_DOCKER_NETWORK: host
     QA_DISABLE_RSPEC_RETRY: "true"
     QA_GITLAB_URL: http://gdk.test:3000
+    GITLAB_QA_OPTS: --parallel
     GITLAB_QA_ADMIN_ACCESS_TOKEN: $QA_ADMIN_ACCESS_TOKEN
     FF_NETWORK_PER_BUILD: "true"
     RSPEC_LAST_RUN_RESULTS_FILE: "$CI_PROJECT_DIR/qa/tmp/examples.txt"

@@ -726,6 +726,13 @@ module QA
         enabled?(ENV['QA_RSPEC_RETRIED'], default: false)
       end
 
+      # Rspec run is in parallel process
+      #
+      # @return [Boolean]
+      def parallel_run?
+        enabled?(ENV["QA_PARALLEL_RUN"], default: false)
+      end
+
       private
 
       def remote_grid_credentials

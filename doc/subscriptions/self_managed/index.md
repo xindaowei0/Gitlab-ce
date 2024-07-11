@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Billable users, renewal and upgrade info.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -38,10 +38,13 @@ Prorated charges are not possible without a quarterly usage report.
 
 ## View user totals
 
-View the lists of users in your instance:
+View the amount of users in your instance to determine if they exceed the amount
+paid for in your subscription.
 
 1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Users**.
+
+The lists of users are displayed.
 
 ### Billable users
 
@@ -133,7 +136,7 @@ GitLab has several features which can help you manage the number of users:
 Subscription data can be automatically synchronized between your self-managed instance and GitLab.
 To enable subscription data synchronization you must have:
 
-- GitLab Enterprise Edition (EE).
+- GitLab Enterprise Edition (EE), version 14.1 or later.
 - Connection to the internet, and must not have an offline environment.
 - [Activated](../../administration/license.md) your instance with an activation code.
 
@@ -144,7 +147,7 @@ When your instance is activated, and data is synchronized, the following process
 - Subscription updates, such as adding more seats or upgrading a GitLab tier.
 
 At approximately 03:00 UTC, a daily synchronization job sends subscription data to the Customers
-Portal. For this reason, updates and renewals might not apply immediately.
+Portal. For this reason, updates and renewals may not apply immediately.
 
 The data is sent securely through an encrypted HTTPS connection to `customers.gitlab.com` on port
 `443`. If the job fails, it retries up to 12 times over approximately 17 hours.
@@ -216,13 +219,7 @@ Example of a license sync request:
 }
 ```
 
-### Manually synchronize subscription data
-
-Prerequisites:
-
-- GitLab Enterprise Edition (EE).
-- Connection to the internet, and must not have an offline environment.
-- [Activated](../../administration/license.md) your instance with an activation code.
+### Manually synchronize your subscription details
 
 You can manually synchronize your subscription details at any time.
 
@@ -507,7 +504,7 @@ apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new
 
 You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing a GitLab subscription.
 
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
+This issue occurs when the credit card form is re-submitted too quickly within a specific timeframe (3 submissions in 1 minute or 6 submissions in 1 hour).
 
 To resolve this issue, wait a few minutes and try the purchase process again.
 

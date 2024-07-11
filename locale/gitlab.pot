@@ -2291,6 +2291,9 @@ msgstr ""
 msgid "API key"
 msgstr ""
 
+msgid "API?"
+msgstr ""
+
 msgid "APIFuzzing|$VARIABLE_WITH_PASSWORD"
 msgstr ""
 
@@ -2996,16 +2999,7 @@ msgstr ""
 msgid "Add %{child_ref} as a child item."
 msgstr ""
 
-msgid "Add %{contentType}"
-msgstr ""
-
 msgid "Add %{linkStart}assets%{linkEnd} to your Release. GitLab automatically includes read-only assets, like source code and release evidence."
-msgstr ""
-
-msgid "Add %{shrug}"
-msgstr ""
-
-msgid "Add %{tableflip}"
 msgstr ""
 
 msgid "Add CHANGELOG"
@@ -3430,11 +3424,6 @@ msgstr ""
 
 msgid "Adds a Zoom meeting."
 msgstr ""
-
-msgid "Adds a label."
-msgid_plural "Adds %d labels."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Adds a resource link"
 msgstr ""
@@ -4747,7 +4736,7 @@ msgstr ""
 msgid "Admin|Settings"
 msgstr ""
 
-msgid "Admin|Spam logs"
+msgid "Admin|Spam Logs"
 msgstr ""
 
 msgid "Admin|Subscription"
@@ -4868,12 +4857,6 @@ msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Perce
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
-msgstr ""
-
-msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
-msgstr ""
-
-msgid "AiPowered|GitLab Duo features"
 msgstr ""
 
 msgid "Akismet"
@@ -6312,6 +6295,12 @@ msgstr ""
 msgid "AppearanceSettings|Preview last save:"
 msgstr ""
 
+msgid "Append the comment with %{shrug}"
+msgstr ""
+
+msgid "Append the comment with %{tableflip}"
+msgstr ""
+
 msgid "Append the hostname of your GitLab instance to the status check name."
 msgstr ""
 
@@ -6920,6 +6909,9 @@ msgid "Archived in this version"
 msgstr ""
 
 msgid "Archiving the project makes it entirely read-only. It is hidden from the dashboard and doesn't display in searches. %{strong_start}The repository cannot be committed to, and no issues, comments, or other entities can be created.%{strong_end} %{link_start}Learn more.%{link_end}"
+msgstr ""
+
+msgid "Are you ABSOLUTELY SURE you wish to delete this group?"
 msgstr ""
 
 msgid "Are you absolutely sure?"
@@ -8717,6 +8709,18 @@ msgid "Block secrets such as keys and API tokens from being pushed to your repos
 msgstr ""
 
 msgid "Block user"
+msgstr ""
+
+msgid "BlockSeatOverages|%{root_namespace_name} has exceeded the number of seats in its subscription and is now %{link_start}read-only%{link_end}. To remove the read-only state, reduce the number of users in your top-level group to make seats available, or purchase more seats for the subscription."
+msgstr ""
+
+msgid "BlockSeatOverages|The top-level group %{root_namespace_name} is now read-only."
+msgstr ""
+
+msgid "BlockSeatOverages|To remove the %{link_start}read-only%{link_end} state, ask a user with the Owner role for %{root_namespace_name} to reduce the number of users in the group, or to purchase more seats for the subscription."
+msgstr ""
+
+msgid "BlockSeatOverages|Your top-level group %{root_namespace_name} is now read-only."
 msgstr ""
 
 msgid "BlockSeatOverages|Your top-level group is over the number of seats in its subscription and has been placed in a read-only state."
@@ -11128,10 +11132,7 @@ msgstr ""
 msgid "CiCatalogComponent|Component details not available"
 msgstr ""
 
-msgid "CiCatalogComponent|Default value"
-msgstr ""
-
-msgid "CiCatalogComponent|Description"
+msgid "CiCatalogComponent|Default Value"
 msgstr ""
 
 msgid "CiCatalogComponent|Inputs"
@@ -11147,9 +11148,6 @@ msgid "CiCatalogComponent|There was an error fetching this resource's components
 msgstr ""
 
 msgid "CiCatalogComponent|This tab displays auto-collected information about the components in the repository, but no information was found."
-msgstr ""
-
-msgid "CiCatalogComponent|Type"
 msgstr ""
 
 msgid "CiCatalog|All"
@@ -16700,6 +16698,9 @@ msgstr ""
 msgid "DastProfiles|A site profile defines the attributes and configuration details of your deployed application, website, or API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "DastProfiles|AJAX spider"
+msgstr ""
+
 msgid "DastProfiles|API"
 msgstr ""
 
@@ -16809,6 +16810,9 @@ msgid "DastProfiles|Excluded paths"
 msgstr ""
 
 msgid "DastProfiles|Excluded paths (optional)"
+msgstr ""
+
+msgid "DastProfiles|Headers will appear in vulnerability reports. %{linkStart}Only some headers are automatically masked%{linkEnd}."
 msgstr ""
 
 msgid "DastProfiles|Hide debug messages"
@@ -16962,6 +16966,9 @@ msgid "DastProfiles|This scanner profile is currently being used by a policy. To
 msgstr ""
 
 msgid "DastProfiles|This site profile is currently being used by a policy. To make edits you must remove it from the active policy."
+msgstr ""
+
+msgid "DastProfiles|Turn on AJAX spider"
 msgstr ""
 
 msgid "DastProfiles|URL"
@@ -17456,9 +17463,6 @@ msgstr ""
 msgid "Delete group"
 msgstr ""
 
-msgid "Delete group immediately"
-msgstr ""
-
 msgid "Delete group immediately?"
 msgstr ""
 
@@ -17481,9 +17485,6 @@ msgid "Delete pipeline"
 msgstr ""
 
 msgid "Delete project"
-msgstr ""
-
-msgid "Delete project immediately"
 msgstr ""
 
 msgid "Delete release"
@@ -17528,6 +17529,9 @@ msgid "Delete this attachment"
 msgstr ""
 
 msgid "Delete this epic and release all child items?"
+msgstr ""
+
+msgid "Delete this project"
 msgstr ""
 
 msgid "Delete user list"
@@ -17590,6 +17594,9 @@ msgstr ""
 msgid "Deleted commits:"
 msgstr ""
 
+msgid "Deleted group can not be restored!"
+msgstr ""
+
 msgid "Deleted projects cannot be restored!"
 msgstr ""
 
@@ -17609,6 +17616,9 @@ msgid "Deleting protected branches is blocked by security policies"
 msgstr ""
 
 msgid "Deleting the project will delete its repository and all related resources, including issues and merge requests."
+msgstr ""
+
+msgid "Deleting this group also deletes all child projects, including archived projects, and their resources."
 msgstr ""
 
 msgid "Deletion pending. This project will be deleted on %{date}. Repository and other project resources are read-only."
@@ -19626,9 +19636,6 @@ msgid "Each project can also have an issue tracker and a wiki."
 msgstr ""
 
 msgid "Edit"
-msgstr ""
-
-msgid "Edit %{contentType}"
 msgstr ""
 
 msgid "Edit %{name}"
@@ -22048,6 +22055,9 @@ msgstr ""
 msgid "Failed to protect the branch"
 msgstr ""
 
+msgid "Failed to protect the environment"
+msgstr ""
+
 msgid "Failed to publish issue on status page."
 msgstr ""
 
@@ -22887,9 +22897,6 @@ msgid "ForksDivergence|Update fork"
 msgstr ""
 
 msgid "ForksDivergence|View merge request"
-msgstr ""
-
-msgid "Framework id(s) %{missing_ids} are invalid."
 msgstr ""
 
 msgid "Framework successfully deleted"
@@ -23819,7 +23826,7 @@ msgstr ""
 msgid "GitLab username"
 msgstr ""
 
-msgid "GitLab uses %{link_start}Sidekiq%{link_end} to process background jobs"
+msgid "GitLab uses %{linkStart}Sidekiq%{linkEnd} to process background jobs"
 msgstr ""
 
 msgid "GitLab version"
@@ -25874,6 +25881,9 @@ msgid "GroupsTree|Loading groups"
 msgstr ""
 
 msgid "GroupsTree|Options"
+msgstr ""
+
+msgid "GroupsTree|Search by name"
 msgstr ""
 
 msgid "Groups|An error occurred updating this group. Please try again."
@@ -28328,9 +28338,6 @@ msgid "Invalid 'schemaVersion' '%{schema_version}'"
 msgstr ""
 
 msgid "Invalid Insights config file detected"
-msgstr ""
-
-msgid "Invalid JiraConnectSubscriptions"
 msgstr ""
 
 msgid "Invalid OS"
@@ -33624,6 +33631,9 @@ msgstr ""
 msgid "MlModelRegistry|Deleting this model version will delete the associated artifacts."
 msgstr ""
 
+msgid "MlModelRegistry|Details"
+msgstr ""
+
 msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach"
 msgstr ""
 
@@ -33712,9 +33722,6 @@ msgid "MlModelRegistry|May not contain spaces."
 msgstr ""
 
 msgid "MlModelRegistry|Metadata"
-msgstr ""
-
-msgid "MlModelRegistry|Model card"
 msgstr ""
 
 msgid "MlModelRegistry|Model deleted successfully"
@@ -34980,9 +34987,6 @@ msgstr ""
 msgid "No more seats in subscription"
 msgstr ""
 
-msgid "No more than %{max_frameworks} compliance frameworks can be updated at the same time."
-msgstr ""
-
 msgid "No more than %{max_issues} issues can be updated at the same time"
 msgstr ""
 
@@ -36178,9 +36182,6 @@ msgstr ""
 msgid "Offline"
 msgstr ""
 
-msgid "Offline license"
-msgstr ""
-
 msgid "Oh no!"
 msgstr ""
 
@@ -36627,9 +36628,6 @@ msgid "One or more of your personal access tokens have expired."
 msgstr ""
 
 msgid "One or more of your personal access tokens will expire in %{days_to_expire} days or less:"
-msgstr ""
-
-msgid "Online license"
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -38301,6 +38299,9 @@ msgstr ""
 msgid "Permalink"
 msgstr ""
 
+msgid "Permanently delete group"
+msgstr ""
+
 msgid "Permissions"
 msgstr ""
 
@@ -38469,7 +38470,7 @@ msgstr ""
 msgid "PipelineCharts|There was an error parsing the data for the charts."
 msgstr ""
 
-msgid "PipelineCharts|Total pipeline runs"
+msgid "PipelineCharts|Total pipelines"
 msgstr ""
 
 msgid "PipelineEditorFileTree|Configuration files added with the include keyword"
@@ -38913,13 +38914,7 @@ msgstr ""
 msgid "Pipelines|An error occurred while trying to fetch the completed merge train."
 msgstr ""
 
-msgid "Pipelines|An error occurred while trying to remove the car from the train."
-msgstr ""
-
 msgid "Pipelines|An error occurred while updating the trigger token. Please try again."
-msgstr ""
-
-msgid "Pipelines|Are you sure you want to remove the merge request %{title} from the merge train?"
 msgstr ""
 
 msgid "Pipelines|Are you sure you want to run this pipeline?"
@@ -39046,12 +39041,6 @@ msgid "Pipelines|Ready to set up CI/CD for your project?"
 msgstr ""
 
 msgid "Pipelines|Rebasing creates a pipeline that runs code originating from a forked project merge request. Consequently there are potential security implications, such as the exposure of CI variables."
-msgstr ""
-
-msgid "Pipelines|Remove from merge train"
-msgstr ""
-
-msgid "Pipelines|Removing the merge request from the merge train will restart the pipelines for all merge requests queued after it. For more information, see the %{linkStart}documentation.%{linkEnd}"
 msgstr ""
 
 msgid "Pipelines|Retry %{jobName} Job"
@@ -41694,9 +41683,6 @@ msgstr ""
 msgid "ProjectSettings|Git Large File Storage (LFS)"
 msgstr ""
 
-msgid "ProjectSettings|GitLab Duo"
-msgstr ""
-
 msgid "ProjectSettings|Global"
 msgstr ""
 
@@ -41980,9 +41966,6 @@ msgid "ProjectSettings|Transfer project"
 msgstr ""
 
 msgid "ProjectSettings|Upstream project"
-msgstr ""
-
-msgid "ProjectSettings|Use AI-powered features in this project."
 msgstr ""
 
 msgid "ProjectSettings|Used for every new merge request."
@@ -43005,6 +42988,9 @@ msgstr ""
 msgid "ProtectedEnvironment|Approvers"
 msgstr ""
 
+msgid "ProtectedEnvironment|Environment"
+msgstr ""
+
 msgid "ProtectedEnvironment|Environment '%{environment_name}' is already protected"
 msgstr ""
 
@@ -43047,6 +43033,9 @@ msgstr ""
 msgid "ProtectedEnvironment|Protected Environment (%{protected_environments_count})"
 msgstr ""
 
+msgid "ProtectedEnvironment|Protected Environments"
+msgstr ""
+
 msgid "ProtectedEnvironment|Required approvals"
 msgstr ""
 
@@ -43062,7 +43051,13 @@ msgstr ""
 msgid "ProtectedEnvironment|Select groups"
 msgstr ""
 
+msgid "ProtectedEnvironment|There are currently no protected environments."
+msgstr ""
+
 msgid "ProtectedEnvironment|Unprotect"
+msgstr ""
+
+msgid "ProtectedEnvironment|Unprotect environment"
 msgstr ""
 
 msgid "ProtectedEnvironment|Users with at least the Developer role can write to unprotected environments. Are you sure you want to unprotect %{environment_name}?"
@@ -43506,7 +43501,7 @@ msgstr ""
 msgid "Rebase source branch on the target branch."
 msgstr ""
 
-msgid "Recaptcha verified"
+msgid "Recaptcha verified?"
 msgstr ""
 
 msgid "Receive any notifications from GitLab."
@@ -44146,11 +44141,6 @@ msgstr ""
 msgid "Removes %{reviewer_text} %{reviewer_references}."
 msgstr ""
 
-msgid "Removes a label."
-msgid_plural "Removes %d labels."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Removes all labels."
 msgstr ""
 
@@ -44252,11 +44242,6 @@ msgstr ""
 
 msgid "Replaced all labels with %{label_references} %{label_text}."
 msgstr ""
-
-msgid "Replaces all labels with %d label."
-msgid_plural "Replaces all labels with %d labels."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Replaces the clone URL root."
 msgstr ""
@@ -45280,9 +45265,6 @@ msgstr ""
 msgid "Runners|A runner configuration is where you configure runners based on your requirements. Each runner in this table represents a %{linkStart}single runner entry%{linkEnd} in the %{codeStart}config.toml%{codeEnd}. Multiple runners can be linked to the same configuration. When there are multiple runners in a configuration, the one that contacted GitLab most recently displays here."
 msgstr ""
 
-msgid "Runners|Active"
-msgstr ""
-
 msgid "Runners|Active runners"
 msgstr ""
 
@@ -45947,6 +45929,9 @@ msgid "Runners|Runners are the agents that run your CI/CD jobs."
 msgstr ""
 
 msgid "Runners|Runners performance"
+msgstr ""
+
+msgid "Runners|Running"
 msgstr ""
 
 msgid "Runners|Running Jobs"
@@ -47274,18 +47259,14 @@ msgstr ""
 msgid "SecretDetection|Secret push protection is enabled"
 msgstr ""
 
-msgid "SecretDetection|This %{contentType} appears to have the following secret in it. Are you sure you want to add this %{contentType}?"
-msgid_plural "SecretDetection|This %{contentType} appears to have the following secrets in it. Are you sure you want to add this %{contentType}?"
-msgstr[0] ""
-msgstr[1] ""
+msgid "SecretDetection|This comment appears to have a token in it. Are you sure you want to add it?"
+msgstr ""
+
+msgid "SecretDetection|This description appears to have a token in it. Are you sure you want to add it?"
+msgstr ""
 
 msgid "SecretDetection|This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation."
 msgstr ""
-
-msgid "SecretDetection|Warning: Potential secret detected"
-msgid_plural "SecretDetection|Warning: Potential secrets detected"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Secrets"
 msgstr ""
@@ -48113,9 +48094,6 @@ msgstr ""
 msgid "SecurityOrchestration|Requires no approvals if any of the following occur:"
 msgstr ""
 
-msgid "SecurityOrchestration|Resolved"
-msgstr ""
-
 msgid "SecurityOrchestration|Roles"
 msgstr ""
 
@@ -48243,9 +48221,6 @@ msgid "SecurityOrchestration|Summary of syntax changes:"
 msgstr ""
 
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
-msgstr ""
-
-msgid "SecurityOrchestration|Then automatically set the status of these vulnerabilities to %{type}."
 msgstr ""
 
 msgid "SecurityOrchestration|There are no exception branches yet."
@@ -51036,7 +51011,7 @@ msgstr ""
 msgid "Source Branch"
 msgstr ""
 
-msgid "Source IP:"
+msgid "Source IP"
 msgstr ""
 
 msgid "Source branch"
@@ -51147,13 +51122,13 @@ msgstr ""
 msgid "Spam Check API key"
 msgstr ""
 
+msgid "Spam Logs"
+msgstr ""
+
 msgid "Spam and Anti-bot Protection"
 msgstr ""
 
 msgid "Spam log successfully submitted as ham."
-msgstr ""
-
-msgid "Spam logs"
 msgstr ""
 
 msgid "Specific branches"
@@ -51705,9 +51680,6 @@ msgid "SubscriptionBanner|Export license usage file"
 msgstr ""
 
 msgid "SubscriptionBanner|Upload new license"
-msgstr ""
-
-msgid "SubscriptionGroupsNew|Group URL %{error}"
 msgstr ""
 
 msgid "SubscriptionGroupsNew|Group name %{error}"
@@ -54031,16 +54003,16 @@ msgstr ""
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
 msgstr ""
 
-msgid "This action will permanently delete this group, including its subgroups and projects."
+msgid "This action deletes %{codeOpen}%{project_path_with_namespace}%{codeClose} and everything this project contains. %{strongOpen}There is no going back.%{strongClose}"
 msgstr ""
 
-msgid "This action will permanently delete this project, including all its resources."
+msgid "This action deletes %{codeOpen}%{project_path_with_namespace}%{codeClose} on %{date} and everything this project contains."
 msgstr ""
 
-msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_delayed_period} days, and delete it permanently on %{date}."
+msgid "This action deletes %{codeOpen}%{project_path_with_namespace}%{codeClose} on %{date} and everything this project contains. %{strongOpen}There is no going back.%{strongClose}"
 msgstr ""
 
-msgid "This action will place this project, including all its resources, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{strongOpen}%{date}%{strongClose}."
+msgid "This action will %{strongOpen}permanently remove%{strongClose} %{codeOpen}%{group}%{codeClose} %{strongOpen}immediately%{strongClose}."
 msgstr ""
 
 msgid "This also resolves all related threads"
@@ -54235,6 +54207,9 @@ msgstr ""
 msgid "This group"
 msgstr ""
 
+msgid "This group and its subgroups and projects will be placed in a 'pending deletion' state for %{deletion_delayed_period} days, then permanently deleted on %{date}. The group can be fully restored before that date."
+msgstr ""
+
 msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -54263,9 +54238,6 @@ msgid "This group is linked to a subscription"
 msgstr ""
 
 msgid "This group is not permitted to create compliance violations"
-msgstr ""
-
-msgid "This group is scheduled for deletion on %{date}. This action will permanently delete this group, including its subgroups and projects, %{strong_open}immediately%{strong_close}. This action cannot be undone."
 msgstr ""
 
 msgid "This group is scheduled to be deleted on %{date}. You are about to delete this group, including its subgroups and projects, immediately. This action cannot be undone."
@@ -54579,9 +54551,6 @@ msgstr ""
 msgid "This project is public. Non-members can guess the Service Desk email address, because it contains the group and project name. %{linkStart}How do I create a custom email address?%{linkEnd}"
 msgstr ""
 
-msgid "This project is scheduled for deletion on %{strongOpen}%{date}%{strongClose}. This action will permanently delete this project, including all its resources, %{strongOpen}immediately%{strongClose}. This action cannot be undone."
-msgstr ""
-
 msgid "This project manages its dependencies using %{strong_start}%{manager_name}%{strong_end}"
 msgstr ""
 
@@ -54622,9 +54591,6 @@ msgid "This repository was last checked %{last_check_timestamp}. The check %{str
 msgstr ""
 
 msgid "This repository was last checked %{last_check_timestamp}. The check passed."
-msgstr ""
-
-msgid "This resource has no comments to summarize"
 msgstr ""
 
 msgid "This runner will only run on pipelines triggered on protected branches"
@@ -55652,6 +55618,9 @@ msgstr ""
 msgid "Total memory (GB)"
 msgstr ""
 
+msgid "Total spans"
+msgstr ""
+
 msgid "Total test time for all commits/merges"
 msgstr ""
 
@@ -55677,6 +55646,9 @@ msgid "TotalRefCountIndicator|1000+"
 msgstr ""
 
 msgid "Trace Details"
+msgstr ""
+
+msgid "Trace start"
 msgstr ""
 
 msgid "Tracing"
@@ -55790,9 +55762,6 @@ msgstr ""
 msgid "Tracing|Status"
 msgstr ""
 
-msgid "Tracing|This trace has %{totalSpans} spans. For performance reasons, we only show the first %{spansLimit} spans."
-msgstr ""
-
 msgid "Tracing|Time range"
 msgstr ""
 
@@ -55808,13 +55777,7 @@ msgstr ""
 msgid "Tracing|Toggle child spans"
 msgstr ""
 
-msgid "Tracing|Total spans"
-msgstr ""
-
 msgid "Tracing|Trace ID"
-msgstr ""
-
-msgid "Tracing|Trace start"
 msgstr ""
 
 msgid "Tracing|Traces"
@@ -56282,9 +56245,6 @@ msgid "Type changed successfully."
 msgstr ""
 
 msgid "Type to search"
-msgstr ""
-
-msgid "Type:"
 msgstr ""
 
 msgid "URL"
@@ -57439,6 +57399,9 @@ msgid "User OAuth applications"
 msgstr ""
 
 msgid "User Settings"
+msgstr ""
+
+msgid "User Status"
 msgstr ""
 
 msgid "User and IP rate limits"
@@ -58657,7 +58620,7 @@ msgstr ""
 msgid "Visual Studio Code (SSH)"
 msgstr ""
 
-msgid "VsdContributorCount|the ClickHouse data store is not available for this namespace"
+msgid "VsdContributorCount|the ClickHouse data store is not available for this group"
 msgstr ""
 
 msgid "Vulnerabilities"
@@ -59780,9 +59743,6 @@ msgid "Who will be using this GitLab trial?"
 msgstr ""
 
 msgid "Who will be using this group?"
-msgstr ""
-
-msgid "Why am I seeing this warning?"
 msgstr ""
 
 msgid "Why are you signing up? (optional)"
