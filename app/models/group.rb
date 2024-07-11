@@ -20,7 +20,6 @@ class Group < Namespace
   include ChronicDurationAttribute
   include RunnerTokenExpirationInterval
   include Todoable
-  include Importable
 
   extend ::Gitlab::Utils::Override
 
@@ -222,19 +221,7 @@ class Group < Namespace
   end
 
   scope :excluding_restricted_visibility_levels_for_user, ->(user) do
-    return all if user.can_admin_all_resources?
-
-    case Gitlab::CurrentSettings.restricted_visibility_levels.sort
-    when [Gitlab::VisibilityLevel::PRIVATE, Gitlab::VisibilityLevel::PUBLIC],
-         [Gitlab::VisibilityLevel::PRIVATE]
-      where.not(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
-    when [Gitlab::VisibilityLevel::PRIVATE, Gitlab::VisibilityLevel::INTERNAL]
-      where.not(visibility_level: [Gitlab::VisibilityLevel::PRIVATE, Gitlab::VisibilityLevel::INTERNAL])
-    when Gitlab::VisibilityLevel.values
-      none
-    else
-      all
-    end
+    user.can_admin_all_resources? ? all : where.not(visibility_level: Gitlab::CurrentSettings.restricted_visibility_levels)
   end
 
   scope :project_creation_allowed, ->(user) do
@@ -741,7 +728,7 @@ class Group < Namespace
 
     unless only_concrete_membership
       return GroupMember::OWNER if user.can_admin_all_resources?
-      return GroupMember::OWNER if user.can_admin_organization?(organization)
+      return GroupMember::OWNER if user.can_admin_organization?(organization_id)
     end
 
     max_member_access(user)
@@ -779,8 +766,8 @@ class Group < Namespace
 
   def related_group_ids
     [id,
-      *ancestors.pluck(:id),
-      *shared_with_group_links.pluck(:shared_with_group_id)]
+     *ancestors.pluck(:id),
+     *shared_with_group_links.pluck(:shared_with_group_id)]
   end
 
   def hashed_storage?(_feature)
@@ -939,17 +926,12 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_beta, type: :beta)
   end
 
-  def work_items_alpha_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
+  def work_items_mvc_2_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:work_items_mvc_2)
   end
 
   def work_items_rolledup_dates_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:work_items_rolledup_dates)
-  end
-
-  # Note: this method is overridden in EE to check the work_item_epics feature flag  which also enables this feature
-  def namespace_work_items_enabled?
-    ::Feature.enabled?(:namespace_level_work_items, self, type: :development)
   end
 
   def supports_lock_on_merge?

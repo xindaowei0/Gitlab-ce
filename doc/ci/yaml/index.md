@@ -1,9 +1,11 @@
 ---
 stage: Verify
 group: Pipeline Authoring
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+info: >-
+  To determine the technical writer assigned to the Stage/Group associated with
+  this page, see
+  https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
-
 # CI/CD YAML syntax reference
 
 DETAILS:
@@ -47,39 +49,38 @@ A GitLab CI/CD pipeline configuration includes:
 
 - [Jobs](../jobs/index.md) configured with [job keywords](#job-keywords):
 
-  | Keyword                                       | Description                                                                                                 |
-  |:----------------------------------------------|:------------------------------------------------------------------------------------------------------------|
-  | [`after_script`](#after_script)               | Override a set of commands that are executed after job.                                                     |
-  | [`allow_failure`](#allow_failure)             | Allow job to fail. A failed job does not cause the pipeline to fail.                                        |
-  | [`artifacts`](#artifacts)                     | List of files and directories to attach to a job on success.                                                |
-  | [`before_script`](#before_script)             | Override a set of commands that are executed before job.                                                    |
-  | [`cache`](#cache)                             | List of files that should be cached between subsequent runs.                                                |
-  | [`coverage`](#coverage)                       | Code coverage settings for a given job.                                                                     |
-  | [`dast_configuration`](#dast_configuration)   | Use configuration from DAST profiles on a job level.                                                        |
-  | [`dependencies`](#dependencies)               | Restrict which artifacts are passed to a specific job by providing a list of jobs to fetch artifacts from.  |
-  | [`environment`](#environment)                 | Name of an environment to which the job deploys.                                                            |
-  | [`extends`](#extends)                         | Configuration entries that this job inherits from.                                                          |
-  | [`identity`](#identity)                       | Authenticate with third party services using identity federation.                                           |
-  | [`image`](#image)                             | Use Docker images.                                                                                          |
-  | [`inherit`](#inherit)                         | Select which global defaults all jobs inherit.                                                              |
-  | [`interruptible`](#interruptible)             | Defines if a job can be canceled when made redundant by a newer run.                                        |
-  | [`manual_confirmation`](#manual_confirmation) | Define a custom confirmation message for a manual job. |
-  | [`needs`](#needs)                             | Execute jobs earlier than the stage ordering.                                                               |
-  | [`pages`](#pages)                             | Upload the result of a job to use with GitLab Pages.                                                        |
-  | [`parallel`](#parallel)                       | How many instances of a job should be run in parallel.                                                      |
-  | [`release`](#release)                         | Instructs the runner to generate a [release](../../user/project/releases/index.md) object.                  |
-  | [`resource_group`](#resource_group)           | Limit job concurrency.                                                                                      |
-  | [`retry`](#retry)                             | When and how many times a job can be auto-retried in case of a failure.                                     |
-  | [`rules`](#rules)                             | List of conditions to evaluate and determine selected attributes of a job, and whether or not it's created. |
-  | [`script`](#script)                           | Shell script that is executed by a runner.                                                                  |
-  | [`secrets`](#secrets)                         | The CI/CD secrets the job needs.                                                                            |
-  | [`services`](#services)                       | Use Docker services images.                                                                                 |
-  | [`stage`](#stage)                             | Defines a job stage.                                                                                        |
-  | [`tags`](#tags)                               | List of tags that are used to select a runner.                                                              |
-  | [`timeout`](#timeout)                         | Define a custom job-level timeout that takes precedence over the project-wide setting.                      |
-  | [`trigger`](#trigger)                         | Defines a downstream pipeline trigger.                                                                      |
-  | [`variables`](#variables)                     | Define job variables on a job level.                                                                        |
-  | [`when`](#when)                               | When to run job.                                                                                            |
+  | Keyword                                     | Description |
+  | :-------------------------------------------|:------------|
+  | [`after_script`](#after_script)             | Override a set of commands that are executed after job. |
+  | [`allow_failure`](#allow_failure)           | Allow job to fail. A failed job does not cause the pipeline to fail. |
+  | [`artifacts`](#artifacts)                   | List of files and directories to attach to a job on success. |
+  | [`before_script`](#before_script)           | Override a set of commands that are executed before job. |
+  | [`cache`](#cache)                           | List of files that should be cached between subsequent runs. |
+  | [`coverage`](#coverage)                     | Code coverage settings for a given job. |
+  | [`dast_configuration`](#dast_configuration) | Use configuration from DAST profiles on a job level. |
+  | [`dependencies`](#dependencies)             | Restrict which artifacts are passed to a specific job by providing a list of jobs to fetch artifacts from. |
+  | [`environment`](#environment)               | Name of an environment to which the job deploys. |
+  | [`extends`](#extends)                       | Configuration entries that this job inherits from. |
+  | [`identity`](#identity)                     | Authenticate with third party services using identity federation. |
+  | [`image`](#image)                           | Use Docker images. |
+  | [`inherit`](#inherit)                       | Select which global defaults all jobs inherit. |
+  | [`interruptible`](#interruptible)           | Defines if a job can be canceled when made redundant by a newer run. |
+  | [`needs`](#needs)                           | Execute jobs earlier than the stage ordering. |
+  | [`pages`](#pages)                           | Upload the result of a job to use with GitLab Pages. |
+  | [`parallel`](#parallel)                     | How many instances of a job should be run in parallel. |
+  | [`release`](#release)                       | Instructs the runner to generate a [release](../../user/project/releases/index.md) object. |
+  | [`resource_group`](#resource_group)         | Limit job concurrency. |
+  | [`retry`](#retry)                           | When and how many times a job can be auto-retried in case of a failure. |
+  | [`rules`](#rules)                           | List of conditions to evaluate and determine selected attributes of a job, and whether or not it's created. |
+  | [`script`](#script)                         | Shell script that is executed by a runner. |
+  | [`secrets`](#secrets)                       | The CI/CD secrets the job needs. |
+  | [`services`](#services)                     | Use Docker services images. |
+  | [`stage`](#stage)                           | Defines a job stage. |
+  | [`tags`](#tags)                             | List of tags that are used to select a runner. |
+  | [`timeout`](#timeout)                       | Define a custom job-level timeout that takes precedence over the project-wide setting. |
+  | [`trigger`](#trigger)                       | Defines a downstream pipeline trigger. |
+  | [`variables`](#variables)                   | Define job variables on a job level. |
+  | [`when`](#when)                             | When to run job. |
 
 ## Global keywords
 
@@ -173,7 +174,7 @@ The time limit to resolve all files is 30 seconds.
 And optionally:
 
 - [`include:inputs`](#includeinputs)
-- [`include:rules`](#includerules)
+- [`include:rules`](includes.md#use-rules-with-include)
 
 **Additional details**:
 
@@ -198,6 +199,11 @@ And optionally:
   - From [GitLab 14.9 to GitLab 15.9](https://gitlab.com/gitlab-org/gitlab/-/issues/28987), you can have up to 100 includes.
     The same file can be included multiple times in nested includes, but duplicates are ignored.
 
+**Related topics**:
+
+- [Use variables with `include`](includes.md#use-variables-with-include).
+- [Use `rules` with `include`](includes.md#use-rules-with-include).
+
 #### `include:component`
 
 Use `include:component` to add a [CI/CD component](../components/index.md) to the
@@ -212,7 +218,7 @@ pipeline configuration.
 
 ```yaml
 include:
-  - component: $CI_SERVER_FQDN/my-org/security-components/secret-detection@1.0
+  - component: gitlab.example.com/my-org/security-components/secret-detection@1.0
 ```
 
 **Related topics**:
@@ -251,10 +257,8 @@ include: '.gitlab-ci-production.yml'
 
 - The `.gitlab-ci.yml` file and the local file must be on the same branch.
 - You can't include local files through Git submodules paths.
-- `include` configuration is always evaluated based on the location of the file
-  containing the `include` keyword, not the project running the pipeline. If a
-  [nested `include`](includes.md#use-nested-includes) is in a configuration file
-  in a different project, `include: local` checks that other project for the file.
+- All [nested includes](includes.md#use-nested-includes) are executed in the scope of the project containing the configuration file with the `include` keyword, not the project running the pipeline.
+  You can use local, project, remote, or template includes.
 
 #### `include:project`
 
@@ -301,10 +305,8 @@ include:
 
 **Additional details**:
 
-- `include` configuration is always evaluated based on the location of the file
-  containing the `include` keyword, not the project running the pipeline. If a
-  [nested `include`](includes.md#use-nested-includes) is in a configuration file
-  in a different project, `include: local` checks that other project for the file.
+- All [nested includes](includes.md#use-nested-includes) are executed in the scope of the project containing the configuration file with the nested `include` keyword.
+  You can use `local` (relative to the project containing the configuration file with the `include` keyword), `project`, `remote`, or `template` includes.
 - When the pipeline starts, the `.gitlab-ci.yml` file configuration included by all methods is evaluated.
   The configuration is a snapshot in time and persists in the database. GitLab does not reflect any changes to
   the referenced `.gitlab-ci.yml` file configuration until the next pipeline starts.
@@ -388,8 +390,7 @@ include:
 
 #### `include:inputs`
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
-> - [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Use `include:inputs` to set the values for input parameters when the included configuration
 uses [`spec:inputs`](#specinputs) and is added to the pipeline.
@@ -422,45 +423,6 @@ In this example:
 **Related topics**:
 
 - [Set input values when using `include`](inputs.md#set-input-values-when-using-include).
-
-#### `include:rules`
-
-You can use [`rules`](#rules) with `include` to conditionally include other configuration files.
-
-**Keyword type**: Global keyword.
-
-**Possible inputs**: These `rules` subkeys:
-
-- [`rules:if`](#rulesif).
-- [`rules:exists`](#rulesexists).
-- [`rules:changes`](#ruleschanges).
-
-Some [CI/CD variables are supported](includes.md#use-variables-with-include).
-
-**Example of `include:rules`**:
-
-```yaml
-include:
-  - local: build_jobs.yml
-    rules:
-      - if: $INCLUDE_BUILDS == "true"
-
-test-job:
-  stage: test
-  script: echo "This is a test job"
-```
-
-In this example, if the `INCLUDE_BUILDS` variable is:
-
-- `true`, the `build_jobs.yml` configuration is included in the pipeline.
-- Not `true` or does not exist, the `build_jobs.yml` configuration is not included in the pipeline.
-
-**Related topics**:
-
-- Examples of using `include` with:
-  - [`rules:if`](includes.md#include-with-rulesif).
-  - [`rules:changes`](includes.md#include-with-ruleschanges).
-  - [`rules:exists`](includes.md#include-with-rulesexists).
 
 ### `stages`
 
@@ -703,6 +665,8 @@ and the pipeline is for either:
 
 **Related topics**:
 
+- You can use the [`workflow:rules` templates](workflow.md#workflowrules-templates) to import
+  a preconfigured `workflow: rules` entry.
 - [Common `if` clauses for `workflow:rules`](workflow.md#common-if-clauses-for-workflowrules).
 - [Use `rules` to run merge request pipelines](../pipelines/merge_request_pipelines.md#add-jobs-to-merge-request-pipelines).
 
@@ -838,7 +802,7 @@ with `---`.
 
 ### `spec`
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Add a `spec` section to the header of a YAML file to configure the behavior of a pipeline
 when a configuration is added to the pipeline with the `include` keyword.
@@ -888,7 +852,7 @@ scan-website:
 
 ##### `spec:inputs:default`
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a Beta feature.
 
 Inputs are mandatory when included, unless you set a default value with `spec:inputs:default`.
 
@@ -1001,7 +965,7 @@ Use `spec:inputs:regex` to specify a regular expression that the input must matc
 **Keyword type**: Header keyword. `spec` must be declared at the top of the configuration file,
 in a header section.
 
-**Possible inputs**: Must be a regular expression.
+**Possible inputs**: Must be a regular expression that starts and ends with the `/` character.
 
 **Example of `spec:inputs:regex`**:
 
@@ -1009,7 +973,7 @@ in a header section.
 spec:
   inputs:
     version:
-      regex: ^v\d\.\d+(\.\d+)$
+      regex: /^v\d\.\d+(\.\d+)$/
 ---
 
 # The pipeline configuration would follow...
@@ -1022,8 +986,6 @@ An input of `v1.A.B` does not match the regular expression and fails validation.
 
 - `inputs:regex` can only be used with a [`type`](#specinputstype) of `string`,
   not `number` or `boolean`.
-- Do not enclose the regular expression with the `/` character. For example, use `regex.*`,
-  not `/regex.*/`.
 
 ##### `spec:inputs:type`
 
@@ -1053,7 +1015,7 @@ spec:
     available:
       type: boolean
     array_input:
-      type: array
+      type: array  
 ---
 
 # The pipeline configuration would follow...
@@ -1065,13 +1027,11 @@ The following topics explain how to use keywords to configure CI/CD pipelines.
 
 ### `after_script`
 
-> - Running `after_script` commands for cancelled jobs [introduced](https://gitlab.com/groups/gitlab-org/-/epics/10158) in GitLab 17.0.
+Use `after_script` to define an array of commands that run after a job's `script` section, including failed jobs with failure type of `script_failure`.
+`after_script` commands do not run after [other failure types](#retrywhen).
 
-Use `after_script` to define an array of commands to run last, after a job's `before_script` and
-`script` sections complete. `after_script` commands also run when:
-
-- The job is cancelled while the `before_script` or `script` sections are still running.
-- The job fails with failure type of `script_failure`, but not [other failure types](#retrywhen).
+NOTE:
+In GitLab 17.0, `after_script` commands will run when a [job is cancelled](script.md#run-after_script-on-cancel).
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -1118,7 +1078,6 @@ If a job times out, the `after_script` commands do not execute.
 
 - [Use `after_script` with `default`](script.md#set-a-default-before_script-or-after_script-for-all-jobs)
   to define a default array of commands that should run after all jobs.
-- You can configure a job to [skip `after_script` commands if the job is cancelled](script.md#skip-after_script-commands-if-a-job-is-cancelled).
 - You can [ignore non-zero exit codes](script.md#ignore-non-zero-exit-codes).
 - [Use color codes with `after_script`](script.md#add-color-codes-to-script-output)
   to make job logs easier to review.
@@ -1676,9 +1635,9 @@ Use the `cache:paths` keyword to choose which files or directories to cache.
   You can use wildcards that use [glob](https://en.wikipedia.org/wiki/Glob_(programming))
   patterns:
   - In [GitLab Runner 13.0 and later](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/2620),
-    [`doublestar.Glob`](https://pkg.go.dev/github.com/bmatcuk/doublestar@v1.2.2?tab=doc#Match).
+  [`doublestar.Glob`](https://pkg.go.dev/github.com/bmatcuk/doublestar@v1.2.2?tab=doc#Match).
   - In GitLab Runner 12.10 and earlier,
-    [`filepath.Match`](https://pkg.go.dev/path/filepath#Match).
+  [`filepath.Match`](https://pkg.go.dev/path/filepath#Match).
 
 **Example of `cache:paths`**:
 
@@ -2548,10 +2507,12 @@ DETAILS:
 **Offering:** GitLab.com
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [beta](../../policy/experiment-beta-support.md).
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142054) in GitLab 16.9 [with a flag](../../administration/feature_flags.md) named `google_cloud_support_feature_flag`. This feature is in [Beta](../../policy/experiment-beta-support.md).
 
-This feature is in [beta](../../policy/experiment-beta-support.md).
+FLAG:
+On GitLab.com, this feature is available for a subset of users. On GitLab Dedicated, this feature is not available.
+
+This feature is in [Beta](../../policy/experiment-beta-support.md).
 
 Use `identity` to authenticate with third party services using identity federation.
 
@@ -3228,9 +3189,7 @@ can use that variable in `needs:pipeline` to download artifacts from the parent 
 
 - The `pipeline` attribute does not accept the current pipeline ID (`$CI_PIPELINE_ID`).
   To download artifacts from a job in the current pipeline, use [`needs:artifacts`](#needsartifacts).
-- You cannot use `needs:pipeline:job` in a [trigger job](#trigger), or to fetch artifacts
-  from a [multi-project pipeline](../pipelines/downstream_pipelines.md#multi-project-pipelines).
-  To fetch artifacts from a multi-project pipeline use [`needs:project`](#needsproject).
+- You cannot use `needs:pipeline:job` in a [trigger job](#trigger).
 
 #### `needs:optional`
 
@@ -3460,7 +3419,7 @@ DETAILS:
 **Offering:** Self-managed
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../policy/experiment-beta-support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [Experiment](../../policy/experiment-beta-support.md) [with a flag](../../user/feature_flags.md) named `pages_multiple_versions_setting`, disabled by default.
 
 FLAG:
 On self-managed GitLab, by default this feature is not available. To make it available,
@@ -3471,7 +3430,11 @@ Use `pages.path_prefix` to configure a path prefix for [multiple deployments](..
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
-**Possible inputs**: A string, a [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file), or a combination of both. The given value is converted to lowercase, shortened to 63 bytes, and everything except alphanumeric characters is replaced with a hyphen. Leading and trailing hyphens are not permitted.
+**Possible inputs**:
+
+- A string with valid [URL characters](https://www.ietf.org/rfc/rfc1738.txt).
+- [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+- A combination of both.
 
 **Example of `pages.path_prefix`**:
 
@@ -3589,6 +3552,15 @@ deploystacks: [vultr, processing]
   the jobs from each other, but [large values can cause names to exceed limits](https://gitlab.com/gitlab-org/gitlab/-/issues/362262):
   - Job names must be [255 characters or fewer](../jobs/index.md#job-name-limitations).
   - When using [`needs`](#needs), job names must be 128 characters or fewer.
+
+**Related topics**:
+
+- [Run a one-dimensional matrix of parallel jobs](../jobs/job_control.md#run-a-one-dimensional-matrix-of-parallel-jobs).
+- [Run a matrix of triggered parallel jobs](../jobs/job_control.md#run-a-matrix-of-parallel-trigger-jobs).
+- [Select different runner tags for each parallel matrix job](../jobs/job_control.md#select-different-runner-tags-for-each-parallel-matrix-job).
+
+**Additional details**:
+
 - You cannot create multiple matrix configurations with the same variable values but different variable names.
   Job names are generated from the variable values, not the variable names, so matrix entries
   with identical values generate identical job names that overwrite each other.
@@ -3605,14 +3577,6 @@ deploystacks: [vultr, processing]
         - OS2: [ubuntu]
           PROVIDER: [aws, gcp]
   ```
-
-  - There's a [known issue](../debugging.md#config-should-be-an-array-of-hashes-error-message) when using [`!reference` tags](../yaml/yaml_optimization.md#reference-tags) with `parallel:matrix`.
-
-**Related topics**:
-
-- [Run a one-dimensional matrix of parallel jobs](../jobs/job_control.md#run-a-one-dimensional-matrix-of-parallel-jobs).
-- [Run a matrix of triggered parallel jobs](../jobs/job_control.md#run-a-matrix-of-parallel-trigger-jobs).
-- [Select different runner tags for each parallel matrix job](../jobs/job_control.md#select-different-runner-tags-for-each-parallel-matrix-job).
 
 ### `release`
 
@@ -4077,7 +4041,7 @@ Use `rules:if` clauses to specify when to add a job to a pipeline:
 
 - If an `if` statement is true, add the job to the pipeline.
 - If an `if` statement is true, but it's combined with `when: never`, do not add the job to the pipeline.
-- If an `if` statement is false, do not add the job to the pipeline, then check the next `rules` item (if any more exist).
+- If no `if` statements are true, do not add the job to the pipeline.
 
 `if` clauses are evaluated based on the values of [CI/CD variables](../variables/index.md)
 or [predefined CI/CD variables](../variables/predefined_variables.md), with
@@ -4126,18 +4090,13 @@ job:
 Use `rules:changes` to specify when to add a job to a pipeline by checking for changes
 to specific files.
 
-For new branch pipelines or when there is no Git `push` event, `rules: changes` always evaluates to true
-and the job always runs. Pipelines like tag pipelines, scheduled pipelines,
-and manual pipelines, all do **not** have a Git `push` event associated with them.
-To cover these cases, use [`rules: changes: compare_to`](#ruleschangescompare_to) to specify
-the branch to compare against the pipeline ref.
-
-If you do not use `compare_to`, you should use `rules: changes` only with [branch pipelines](../pipelines/pipeline_types.md#branch-pipeline)
-or [merge request pipelines](../pipelines/merge_request_pipelines.md), though
-`rules: changes` still evaluates to true when creating a new branch. With:
-
-- Merge request pipelines, `rules:changes` compares the changes with the target MR branch.
-- Branch pipelines, `rules:changes` compares the changes with the previous commit on the branch.
+WARNING:
+You should use `rules: changes` only with **branch pipelines** or **merge request pipelines**.
+You can use `rules: changes` with other pipeline types, but `rules: changes` always
+evaluates to true for new branch pipelines or when there is no Git `push` event. Pipelines like tag pipelines,
+scheduled pipelines, and manual pipelines, all do **not**
+have a Git `push` event associated with them. In these cases, use [`rules: changes: compare_to`](#ruleschangescompare_to)
+to specify the branch to compare against.
 
 **Keyword type**: Job keyword. You can use it only as part of a job.
 
@@ -4145,7 +4104,8 @@ or [merge request pipelines](../pipelines/merge_request_pipelines.md), though
 
 An array including any number of:
 
-- Paths to files. The file paths can include [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+- Paths to files. The [file paths can include variables](../jobs/job_rules.md#use-variables-in-ruleschanges).
+  A file path array can also be in [`rules:changes:paths`](#ruleschangespaths).
 - Wildcard paths for:
   - Single directories, for example `path/to/directory/*`.
   - A directory and all its subdirectories, for example `path/to/directory/**/*`.
@@ -4165,37 +4125,23 @@ docker build:
         - Dockerfile
       when: manual
       allow_failure: true
-
-docker build alternative:
-  variables:
-    DOCKERFILES_DIR: 'path/to/dockerfiles'
-  script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - $DOCKERFILES_DIR/**/*
 ```
 
-In this example:
-
-- If the pipeline is a merge request pipeline, check `Dockerfile` and the files in
-  `$DOCKERFILES_DIR/**/*` for changes.
+- If the pipeline is a merge request pipeline, check `Dockerfile` for changes.
 - If `Dockerfile` has changed, add the job to the pipeline as a manual job, and the pipeline
   continues running even if the job is not triggered (`allow_failure: true`).
-- If a file in `$DOCKERFILES_DIR/**/*` has changed, add the job to the pipeline.
-- If no listed files have changed, do not add either job to any pipeline (same as `when: never`).
+- A maximum of 50 patterns or file paths can be defined per `rules:changes` section.
+- If `Dockerfile` has not changed, do not add job to any pipeline (same as `when: never`).
+- [`rules:changes:paths`](#ruleschangespaths) is the same as `rules:changes` without
+  any subkeys.
 
 **Additional details**:
 
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
-- A maximum of 50 patterns or file paths can be defined per `rules:changes` section.
 - `changes` resolves to `true` if any of the matching files are changed (an `OR` operation).
 - For additional examples, see [Specify when jobs run with `rules`](../jobs/job_rules.md).
-- You can use the `$` character for both variables and paths. For example, if the
-  `$VAR` variable exists, its value is used. If it does not exist, the `$` is interpreted
-  as being part of a path.
 
 **Related topics**:
 
@@ -4215,7 +4161,7 @@ any subkeys. All additional details and related topics are the same.
 
 **Possible inputs**:
 
-- An array of file paths. File paths can include [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+- An array of file paths. [File paths can include variables](../jobs/job_rules.md#use-variables-in-ruleschanges).
 
 **Example of `rules:changes:paths`**:
 
@@ -4242,7 +4188,6 @@ In this example, both jobs have the same behavior.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/293645) in GitLab 15.3 [with a flag](../../administration/feature_flags.md) named `ci_rules_changes_compare`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/366412) in GitLab 15.5. Feature flag `ci_rules_changes_compare` removed.
-> - Support for CI/CD variables [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369916) in GitLab 17.2.
 
 Use `rules:changes:compare_to` to specify which ref to compare against for changes to the files
 listed under [`rules:changes:paths`](#ruleschangespaths).
@@ -4254,8 +4199,6 @@ listed under [`rules:changes:paths`](#ruleschangespaths).
 - A branch name, like `main`, `branch1`, or `refs/heads/branch1`.
 - A tag name, like `tag1` or `refs/tags/tag1`.
 - A commit SHA, like `2fg31ga14b`.
-
-CI/CD variables [are supported](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
 
 **Example of `rules:changes:compare_to`**:
 
@@ -4273,10 +4216,6 @@ docker build:
 In this example, the `docker build` job is only included when the `Dockerfile` has changed
 relative to `refs/heads/branch1` and the pipeline source is a merge request event.
 
-**Additional details**:
-
-- Using `compare_to` with [merged results pipelines](../pipelines/merged_results_pipelines.md#troubleshooting) can cause unexpected results, because the comparison base is an internal commit that GitLab creates.
-
 **Related topics**:
 
 - You can use `rules:changes:compare_to` to [skip a job if the branch is empty](../jobs/job_rules.md#skip-jobs-if-the-branch-is-empty).
@@ -4291,9 +4230,7 @@ Use `exists` to run a job when certain files exist in the repository.
 
 **Possible inputs**:
 
-- An array of file paths. Paths are relative to the project directory (`$CI_PROJECT_DIR`)
-  and can't directly link outside it. File paths can use glob patterns and
-  [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
+- An array of file paths. Paths are relative to the project directory (`$CI_PROJECT_DIR`) and can't directly link outside it. File paths can use glob patterns and [CI/CD variables](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
 
 **Example of `rules:exists`**:
 
@@ -4303,25 +4240,12 @@ job:
   rules:
     - exists:
         - Dockerfile
-
-job2:
-  variables:
-    DOCKERPATH: "**/Dockerfile"
-  script: docker build -t my-image:$CI_COMMIT_REF_SLUG .
-  rules:
-    - exists:
-        - $DOCKERPATH
 ```
 
-In this example:
-
-- `job1` runs if a `Dockerfile` exists in the root directory of the repository.
-- `job2` runs if a `Dockerfile` exists anywhere in the repository.
+`job` runs if a `Dockerfile` exists anywhere in the repository.
 
 **Additional details**:
 
-- In some cases you cannot use `/` or `./` in a CI/CD variable with `exists`.
-  See [issue 386595](https://gitlab.com/gitlab-org/gitlab/-/issues/386595) for more details.
 - Glob patterns are interpreted with Ruby's [`File.fnmatch`](https://docs.ruby-lang.org/en/master/File.html#method-c-fnmatch)
   with the [flags](https://docs.ruby-lang.org/en/master/File/Constants.html#module-File::Constants-label-Filename+Globbing+Constants+-28File-3A-3AFNM_-2A-29)
   `File::FNM_PATHNAME | File::FNM_DOTMATCH | File::FNM_EXTGLOB`.
@@ -4330,8 +4254,6 @@ In this example:
   globs always match. In other words, the `exists` rule always assumes a match in
   projects with more than 10,000 files, or if there are fewer than 10,000 files but
   the `exists` rules are checked more than 10,000 times.
-  - If there are multiple patterned globs, the limit is 10,000 divided by the number
-    of globs. For example, a rule with 4 patterned globs has file limit of 2500.
 - A maximum of 50 patterns or file paths can be defined per `rules:exists` section.
 - `exists` resolves to `true` if any of the listed files are found (an `OR` operation).
 
@@ -4377,11 +4299,6 @@ docker-build-2:
 ```
 
 In this example, both jobs have the same behavior.
-
-**Additional details**:
-
-- In some cases you cannot use `/` or `./` in a CI/CD variable with `exists`.
-  See [issue 386595](https://gitlab.com/gitlab-org/gitlab/-/issues/386595) for more details.
 
 ##### `rules:exists:project`
 
@@ -5188,11 +5105,10 @@ trigger-multi-project-pipeline:
   for more details.
 - You cannot [manually specify CI/CD variables](../jobs/index.md#specifying-variables-when-running-manual-jobs)
   before running a manual trigger job.
-- [CI/CD variables](#variables) defined in a top-level `variables` section (globally) or in the trigger job are forwarded
-  to the downstream pipeline as [trigger variables](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
-- [Pipeline variables](../variables/index.md#cicd-variable-precedence) are not passed
-  to downstream pipelines by default. Use [trigger:forward](#triggerforward) to forward
-  these variables to downstream pipelines.
+- [Manual pipeline variables](../variables/index.md#override-a-defined-cicd-variable)
+  and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
+  are not passed to downstream pipelines by default. Use [trigger:forward](#triggerforward)
+  to forward these variables to downstream pipelines.
 - [Job-level persisted variables](../variables/where_variables_can_be_used.md#persisted-variables)
   are not available in trigger jobs.
 - Environment variables [defined in the runner's `config.toml`](https://docs.gitlab.com/runner/configuration/advanced-configuration.html#the-runners-section) are not available to trigger jobs and are not passed to downstream pipelines.
@@ -5314,15 +5230,12 @@ Use `trigger:forward` to specify what to forward to the downstream pipeline. You
 what is forwarded to both [parent-child pipelines](../pipelines/downstream_pipelines.md#parent-child-pipelines)
 and [multi-project pipelines](../pipelines/downstream_pipelines.md#multi-project-pipelines).
 
-Forwarded variables do not get forwarded again in nested downstream pipelines by default,
-unless the nested downstream trigger job also uses `trigger:forward`.
-
 **Possible inputs**:
 
 - `yaml_variables`: `true` (default), or `false`. When `true`, variables defined
   in the trigger job are passed to downstream pipelines.
-- `pipeline_variables`: `true` or `false` (default). When `true`, [pipeline variables](../variables/index.md#cicd-variable-precedence)
-  are passed to the downstream pipeline.
+- `pipeline_variables`: `true` or `false` (default). When `true`, [manual pipeline variables](../variables/index.md#override-a-defined-cicd-variable) and [scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule)
+  are passed to downstream pipelines.
 
 **Example of `trigger:forward`**:
 
@@ -5361,9 +5274,10 @@ child3:
 
 **Additional details**:
 
-- CI/CD variables forwarded to downstream pipelines with `trigger:forward` are [pipeline variables](../variables/index.md#cicd-variable-precedence),
-  which have high precedence. If a variable with the same name is defined in the downstream pipeline,
-  that variable is usually overwritten by the forwarded variable.
+- CI/CD variables forwarded to downstream pipelines with `trigger:forward` have the
+  [highest precedence](../variables/index.md#cicd-variable-precedence). If a variable
+  with the same name is defined in the downstream pipeline, that variable is overwritten
+  by the forwarded variable.
 
 ### `variables`
 
@@ -5620,29 +5534,6 @@ In this example, the script:
 
 - `when` can be used with [`rules`](#rules) for more dynamic job control.
 - `when` can be used with [`workflow`](#workflow) to control when a pipeline can start.
-
-### `manual_confirmation`
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/18906) in GitLab 17.1.
-
-Use `manual_confirmation` with [`when: manual`](#when) to define a custom confirmation message for manual jobs. If there is no manual job defined with `when: manual`, this keyword has no effect.
-
-**Keyword type**: Job keyword. You can use it only as part of a job.
-
-**Possible inputs**:
-
-- A string with the confirmation message.
-
-**Example of `manual_confirmation`**:
-
-```yaml
-delete_job:
-  stage: post-deployment
-  script:
-    - make delete
-  when: manual
-  manual_confirmation: 'Are you sure you want to delete $CI_ENVIRONMENT_SLUG?'
-```
 
 ## Deprecated keywords
 

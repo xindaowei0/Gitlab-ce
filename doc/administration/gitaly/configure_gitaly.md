@@ -20,11 +20,6 @@ Configure Gitaly in one of two ways:
    [Gitaly settings](https://gitlab.com/gitlab-org/gitaly/-/blob/master/config.toml.example).
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-:::TabTitle Helm chart (Kubernetes)
-
-1. Configure the [Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/).
-1. [Upgrade your Helm release](https://docs.gitlab.com/charts/installation/deployment.html).
-
 :::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitaly/config.toml` and add or change the [Gitaly settings](https://gitlab.com/gitlab-org/gitaly/blob/master/config.toml.example).
@@ -229,6 +224,7 @@ Configure Gitaly server.
    puma['enable'] = false
    sidekiq['enable'] = false
    gitlab_workhorse['enable'] = false
+   grafana['enable'] = false
    gitlab_exporter['enable'] = false
    gitlab_kas['enable'] = false
 
@@ -1289,7 +1285,6 @@ Gitaly fails to start up if either:
 > - [Introduced](https://gitlab.com/gitlab-org/gitaly/-/issues/4941) in GitLab 16.3.
 > - Server-side support for restoring a specified backup instead of the latest backup [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132188) in GitLab 16.6.
 > - Server-side support for creating incremental backups [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6475) in GitLab 16.6.
-> - Server-side support added to Helm chart installations in GitLab 17.0.
 
 Repository backups can be configured so that the Gitaly node that hosts each
 repository is responsible for creating the backup and streaming it to
@@ -1319,15 +1314,10 @@ gitaly['env'] = {
 }
 gitaly['configuration'] = {
     backup: {
-        go_cloud_url: 'azblob://<bucket>'
+        go_cloud_url: 'azblob://gitaly-backups'
     }
 }
 ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
 
 :::TabTitle Self-compiled (source)
 
@@ -1335,7 +1325,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
 ```toml
 [backup]
-go_cloud_url = "azblob://<bucket>"
+go_cloud_url = "azblob://gitaly-backups"
 ```
 
 ::EndTabs
@@ -1364,15 +1354,10 @@ gitaly['env'] = {
 }
 gitaly['configuration'] = {
     backup: {
-        go_cloud_url: 'gs://<bucket>'
+        go_cloud_url: 'gs://gitaly-backups'
     }
 }
 ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
 
 :::TabTitle Self-compiled (source)
 
@@ -1380,7 +1365,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
 ```toml
 [backup]
-go_cloud_url = "gs://<bucket>"
+go_cloud_url = "gs://gitaly-backups"
 ```
 
 ::EndTabs
@@ -1410,15 +1395,10 @@ gitaly['env'] = {
 }
 gitaly['configuration'] = {
     backup: {
-        go_cloud_url: 's3://<bucket>?region=us-west-1'
+        go_cloud_url: 's3://gitaly-backups?region=us-west-1'
     }
 }
 ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
 
 :::TabTitle Self-compiled (source)
 
@@ -1426,7 +1406,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
 ```toml
 [backup]
-go_cloud_url = "s3://<bucket>?region=us-west-1"
+go_cloud_url = "s3://gitaly-backups?region=us-west-1"
 ```
 
 ::EndTabs
@@ -1444,11 +1424,6 @@ The following parameters are supported:
 
 ::Tabs
 
-:::TabTitle Helm chart (Kubernetes)
-
-For Helm-based deployments, see the
-[server-side backup documentation for Gitaly chart](https://docs.gitlab.com/charts/charts/gitlab/gitaly/index.html#server-side-backups).
-
 :::TabTitle Linux package (Omnibus)
 
 Edit `/etc/gitlab/gitlab.rb` and configure the `go_cloud_url`:
@@ -1460,7 +1435,7 @@ gitaly['env'] = {
 }
 gitaly['configuration'] = {
     backup: {
-        go_cloud_url: 's3://<bucket>?region=minio&endpoint=my.minio.local:8080&disableSSL=true&s3ForcePathStyle=true'
+        go_cloud_url: 's3://gitaly-backups?region=minio&endpoint=my.minio.local:8080&disableSSL=true&s3ForcePathStyle=true'
     }
 }
 ```
@@ -1471,7 +1446,7 @@ Edit `/home/git/gitaly/config.toml` and configure `go_cloud_url`:
 
 ```toml
 [backup]
-go_cloud_url = "s3://<bucket>?region=minio&endpoint=my.minio.local:8080&disableSSL=true&s3ForcePathStyle=true"
+go_cloud_url = "s3://gitaly-backups?region=minio&endpoint=my.minio.local:8080&disableSSL=true&s3ForcePathStyle=true"
 ```
 
 ::EndTabs

@@ -172,9 +172,7 @@ describe('content_editor/services/markdown_sourcemap', () => {
     'gets markdown source for a rendered $description',
     async ({ sourceMarkdown, sourceHTML, expectedDoc }) => {
       const { document } = await markdownDeserializer({
-        render: () => ({
-          body: sourceHTML,
-        }),
+        render: () => sourceHTML,
       }).deserialize({
         schema: tiptapEditor.schema,
         markdown: sourceMarkdown,

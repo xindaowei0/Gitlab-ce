@@ -28,7 +28,11 @@ export default {
     containerClasses: ['dag-graph-container', 'gl-display-flex', 'gl-flex-direction-column'].join(
       ' ',
     ),
-    hoverFadeClasses: ['gl-cursor-pointer', 'gl-duration-slow', 'gl-ease-ease'].join(' '),
+    hoverFadeClasses: [
+      'gl-cursor-pointer',
+      'gl-transition-duration-slow',
+      'gl-transition-timing-function-ease',
+    ].join(' '),
   },
   gitLabColorRotation: [
     '#e17223',
@@ -135,7 +139,7 @@ export default {
         'gl-pointer-events-none',
         'gl-flex-direction-column',
         'gl-justify-content-center',
-        'gl-break-words',
+        'gl-overflow-wrap-break',
       ].join(' ');
 
       return (
@@ -212,8 +216,14 @@ export default {
     },
 
     drawGraph({ maxNodesPerLayer, linksAndNodes }) {
-      const { baseWidth, baseHeight, minNodeHeight, nodeWidth, nodePadding, paddingForLabels } =
-        this.$options.viewOptions;
+      const {
+        baseWidth,
+        baseHeight,
+        minNodeHeight,
+        nodeWidth,
+        nodePadding,
+        paddingForLabels,
+      } = this.$options.viewOptions;
 
       this.width = baseWidth;
       this.height = baseHeight + maxNodesPerLayer * minNodeHeight;

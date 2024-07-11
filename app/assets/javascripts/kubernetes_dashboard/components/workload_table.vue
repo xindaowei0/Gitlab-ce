@@ -1,7 +1,6 @@
 <script>
 import { GlTable, GlBadge, GlPagination } from '@gitlab/ui';
 import { __ } from '~/locale';
-import PodLogsButton from '~/environments/environment_details/components/kubernetes/pod_logs_button.vue';
 import {
   WORKLOAD_STATUS_BADGE_VARIANTS,
   PAGE_SIZE,
@@ -13,7 +12,6 @@ export default {
     GlTable,
     GlBadge,
     GlPagination,
-    PodLogsButton,
   },
   props: {
     items: {
@@ -41,14 +39,9 @@ export default {
       return this.fields.map((field) => {
         return {
           ...field,
-          sortable: field.sortable !== false,
+          sortable: true,
         };
       });
-    },
-  },
-  watch: {
-    items() {
-      this.currentPage = 1;
     },
   },
   methods: {
@@ -86,18 +79,12 @@ export default {
       @row-selected="selectItem"
     >
       <template #cell(status)="{ item: { status } }">
-        <gl-badge :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]" class="gl-ml-2">{{
-          status
-        }}</gl-badge>
-      </template>
-
-      <template #cell(logs)="{ item: { name, namespace, containers } }">
-        <pod-logs-button
-          v-if="containers"
-          :namespace="namespace"
-          :pod-name="name"
-          :containers="containers"
-        />
+        <gl-badge
+          :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]"
+          size="sm"
+          class="gl-ml-2"
+          >{{ status }}</gl-badge
+        >
       </template>
     </gl-table>
 

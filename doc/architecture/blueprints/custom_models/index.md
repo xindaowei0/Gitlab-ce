@@ -1,7 +1,7 @@
 ---
 status: proposed
 creation-date: "2024-03-29"
-authors: [ "@sean_carroll", "@eduardobonet" ]
+authors: [ "@sean_carroll" ]
 coach: "@jessieay"
 approvers: [ "@susie.bee", "@m_gill" ]
 owning-stage: "~devops::ai-powered"
@@ -17,7 +17,7 @@ This Blueprint describes support for customer self-deployments of Mistral LLMs a
 
 ## Motivation
 
-Self-hosted LLM models allow customers to manage the end-to-end transmission of requests to enterprise-hosted LLM backends for [GitLab Duo features](../../../user/ai_features.md), and keep all requests within their enterprise network. GitLab provides as a default LLM backends of Google Vertex and Anthropic, hosted externally to GitLab. GitLab Duo feature developers are able to access other LLM choices via the AI Gateway. More details on model and region information can be [found here](https://gitlab.com/groups/gitlab-org/-/epics/13024#current-feature-outline).
+Self-Hosted LLM models allow customers to manage the end-to-end transmission of requests to enterprise-hosted LLM backends for [GitLab Duo features](../../../user/ai_features.md), and keep all requests within their enterprise network. GitLab provides as a default LLM backends of Google Vertex and Anthropic, hosted externally to GitLab. GitLab Duo feature developers are able to access other LLM choices via the AI Gateway. More details on model and region information can be [found here](https://gitlab.com/groups/gitlab-org/-/epics/13024#current-feature-outline).
 
 ### Goals
 
@@ -44,7 +44,7 @@ GitLab will provide support for specific LLMs hosted in a customer's infrastruct
 
 This feature is accessible at the instance-level and is intended for use in GitLab Self-Managed instances.
 
-Self-hosted model deployment is a [GitLab Duo Enterprise Add-on](https://about.gitlab.com/pricing/).
+Self-Hosted Model Deployment is a [GitLab Duo Enterprise Add-on](https://about.gitlab.com/pricing/).
 
 ## Design and implementation details
 
@@ -98,8 +98,8 @@ graph LR
 
 Configuration is set at the GitLab instance-level; for each GitLab Duo feature a drop-down list of options will be presented. The following options will be available:
 
-- Self-hosted model 1
-- Self-hosted model n
+- Self-Hosted Model 1
+- Self-Hosted Model n
 - Feature Inactive
 
 In the initial implementation a single self-hosted Model will be supported, but this will be expanded to a number of GitLab-defined models.
@@ -125,80 +125,38 @@ When the standard prompts are migrated into either the AI Gateway or a prompt te
 ### Supported LLMs
 
 - [Mistral-7B-v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1)
-- [Mixtral-8x7B-instruct](https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1)
 - [Mixtral 8x22B](https://huggingface.co/mistral-community/Mixtral-8x22B-v0.1)
-- [CodeGemma 7B IT](https://huggingface.co/google/codegemma-7b-it)
-- [CodeGemma 2B](https://huggingface.co/google/codegemma-2b)
 
 Installation instructions will be added to the Developer documentation. [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/452509)
 
+_This list will expand in the near future, but the overall architecture will be the same_
+
 ### GitLab Duo Feature Support
 
-| Feature             | Default Model                | Mistral 7B | Mixtral-8x7B | Mixtral 8x22B  | CodeGemma 7B | CodeGemma 2B |
-|---------------------|------------------------------|------------|--------------|----------------|--------------|--------------|
-| GitLab Duo Chat     | Anthropic Claude-3           | 🔎         | 🔎            | 🔎             | 🔎           | 🔎           |
-| Code Completion     | Vertex AI Codey code-gecko   | 🚫         | 🚫            | 🚫             |  ✅          | ✅           |
-| Code Generation     | Anthropic Claude-3           | ✅         | ✅            |  ✅            | 🔎           | 🔎           |
-| Git Suggestions     | Vertex AI Codey codechat-bison  | 🔎      | 🔎            | 🔎             | 🔎           | 🔎           |
-| Discussion Summary  | Vertex AI Codey text-bison   | 🔎         | 🔎            | 🔎             | 🔎           | 🔎           |
-| Issue Description Generation | Anthropic Claude-2  | 🔎         | 🔎            | 🔎             | 🔎           | 🔎           |
-| Test Generation     | Anthropic Claude-2           | 🔎         | 🔎            | 🔎             | 🔎           | 🔎           |
-| MR template population | Vertex AI Codey text-bison | 🔎        | 🔎            | 🔎             | 🔎           | 🔎           |
-| Suggested Reviewers | GitLab In-House Model         | 🔎        | 🔎            | 🔎             | 🔎           | 🔎           |
-| Merge request summary | Vertex AI Codey text-bison  | 🔎        | 🔎            | 🔎             | 🔎           | 🔎           |
-| Code review summary | Vertex AI Codey text-bison    | 🔎        | 🔎            | 🔎             | 🔎           | 🔎           |
-| Vulnerability explanation | Vertex AI Codey text-bison Anthropic | 🚫 | 🔎      | 🔎             | 🔎           | 🔎           |
-| Vulnerability resolution | Vertex AI Codey code-bison  | 🔎     | 🔎            | 🔎             | 🔎           | 🔎           |
-| Code explanation | Vertex AI Codey codechat-bison      | 🔎        | 🔎            | 🔎             | 🔎           | 🔎           |
-| Root cause analysis | Vertex AI Codey text-bison       | 🔎        | 🔎            | 🔎             | 🔎           | 🔎           |
-| Value stream forecasting | GitLab In-House Model       | 🔎        | 🔎            | 🔎             | 🔎           | 🔎           |
+| Feature             | Default Model    | [Mistral AI 7B v0.1](https://huggingface.co/mistralai/Mistral-7B-v0.1) | [Mixtral 8x22B](https://huggingface.co/mistral-community/Mixtral-8x22B-v0.1) |
+|---------------------|------------------|----------------------------------------------------------------|---------------------|
+| GitLab Duo Chat     | Anthropic Claude-2 <br/> Vertex AI Codey textembedding-gecko | Not planned        | Not planned         |
+| Code Completion     | Vertex AI Codey code-gecko                                   | ✅                 | ✅ |
+| Code Generation     | Anthropic Claude-2                                           | ✅                 | ✅ |
+| Git Suggestions     | Vertex AI Codey codechat-bison                               | Not planned        | Not planned        |
+| Discussion Summary  | Vertex AI Codey text-bison                                   | Not planned        | Not planned        |
+| Issue Description Generation | Anthropic Claude-2                                  | Not planned        | Not planned        |
+| Test Generation     | Anthropic Claude-2                                           | Not planned        | Not planned        |
+| Merge request template population | Vertex AI Codey text-bison                     | Not planned        | Not planned        |
+| Suggested Reviewers | GitLab In-House Model                                        | Not planned        | Not planned        |
+| Merge request summary | Vertex AI Codey text-bison                                 | Not planned        | Not planned        |
+| Code review summary | Vertex AI Codey text-bison                                   | Not planned        | Not planned        |
+| Vulnerability explanation | Vertex AI Codey text-bison Anthropic <br/>Claude-2 if degraded performance | Not planned | Not planned  |
+| Vulnerability resolution | Vertex AI Codey code-bison                              | Not planned         | Not planned         |
+| Code explanation | Vertex AI Codey codechat-bison                                  | Not planned         | Not planned         |
+| Root cause analysis | Vertex AI Codey text-bison                                   | Not planned         | Not planned         |
+| Value stream forecasting | GitLab In-House Model                                   | Not planned         | Not planned         |
 
-- The `Suggested Reviewers` and `Value stream forecasting` models are Convolutional Neural Networks (CNNs) developed in-house by GitLab.
-- ✅ `Supported` : means the GitLab Duo feature is supported for this model
-- 🚫 `Not Supported`: the GitLab Duo feature is not supported for this model
-- 🔎 `To be Evaluated`: research is needed to determine if this feature will be supported
-- GitLab Duo Chat can also use Vertex AI Codey textembedding-gecko
-- Vulnerability explanation can fall back to Claude-2 if degraded performance
-
-#### RAG / Duo Chat tools
-
-Most of the tools available to Duo Chat behave the same for self-hosted models as
-they do in the GitLab-hosted AI Gateway architecture. Below are the expections:
-
-##### Duo Documentation search
-
-Duo documentation search performed through the GitLab-managed AI Gateway (`cloud.gitlab.com`) relies on [VertexAI Search](../gitlab_rag/index.md),
-which is not available for air-gapped customers. As a replacement, only within the scope of
-self-hosted, air-gapped customers, an index of GitLab documentation has been provided
-within the self-hosted AI Gateway.
-
-This index is an SQLite database that allows for full-text search. An index is
-generated for each GitLab version and saved into a generic package registry. The index that matches the customer's GitLab version is then downloaded by the self-hosted AI Gateway.
-
-Using a local index does bring some limitations:
-
-- [BM25 search](https://en.wikipedia.org/wiki/Okapi_BM25) performs worse in the presence of typos, and the performance also depends on how the index was built
-- Given that the indexed tokens depend on how the corpus was cleaned (stemming, tokenisation, punctuation), the same text cleaning steps need to be applied to the user query for it to properly match the indexes
-- Local search diverges from other already implemented solutions, and creates a split between self-managed and GitLab-hosted instances of the AI Gateway.
-
-Over time, we intend to replace this solution with a self-hosted Elasticsearch/OpenSearch
-alternative, but as of now, the percentage of self-hosted customers that have
-[Elasticsearch enabled is low](https://gitlab.com/gitlab-org/gitlab/-/issues/438178#current-adoption).
-
-For further discussion, refer to the [proof of concept](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/merge_requests/974).
-
-**Index creation**
-
-Index creation and implementation is being worked on as part of [this epic](https://gitlab.com/groups/gitlab-org/-/epics/14282)
-
-**Evaluation**
-
-Evaluation of the local-search is being worked on as part of [this epic](https://gitlab.com/gitlab-org/gitlab/-/issues/468666).
+The `Suggested Reviewers` and `Value stream forecasting` models are Convolutional Neural Networks (CNNs) developed in-house by GitLab.
 
 #### LLM-hosting
 
-Customers will self-manage LLM hosting. We provided limited documentation on how
-customers can host their own [LLMs](../../../administration/self_hosted_models/install_infrastructure.md)
+Customers will self-manage LLM hosting. For Mistral, GitLab recommends following the [Mistral Self-Deployment documentation](https://docs.mistral.ai/deployment/self-deployment/overview/)
 
 #### GitLab Duo License Management
 
@@ -219,7 +177,7 @@ Self-Managed customers who deploy a self-managed AI Gateway will only be able to
 Engineering documentation will be produced on how to develop this feature, with work in progress on:
 
 - [Include AI Gateway in GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/-/issues/2025)
-- [Developer setup for self-hosted models](https://gitlab.com/gitlab-org/gitlab/-/issues/452509)
+- [Developer setup for Self-Hosted Models](https://gitlab.com/gitlab-org/gitlab/-/issues/452509)
 - [Centralized Evaluation Framework](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/tree/main)
 
 ### Out of scope
