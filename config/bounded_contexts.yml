@@ -81,9 +81,7 @@ domains:
       - pipeline_composition
       - secrets_management
       - fleet_visibility
-      - job_artifacts
-      - pipeline_reports
-      - secure_artifacts
+      - build_artifacts
       - code_testing
 
   CloudConnector:
@@ -101,7 +99,7 @@ domains:
     feature_categories:
       - code_suggestions
 
-  ComplianceManagement:
+  Compliance:
     description:
     feature_categories:
       - compliance_management
@@ -320,7 +318,7 @@ domains:
     feature_categories:
       - webhooks
 
-  WebIde:
+  WebIDE:
     description:
     feature_categories:
       - web_ide

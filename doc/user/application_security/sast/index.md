@@ -21,6 +21,13 @@ With GitLab Ultimate, SAST results are also processed so you can:
 
 For more information, see [Features](#features).
 
+![SAST results shown in the MR widget](img/sast_results_in_mr_v14_0.png)
+
+A pipeline consists of multiple jobs, including SAST and DAST scanning. If any job fails to finish
+for any reason, the security dashboard does not show SAST scanner output. For example, if the SAST
+job finishes but the DAST job fails, the security dashboard does not show SAST results. On failure,
+the analyzer outputs an [exit code](../../../development/integrations/secure.md#exit-code).
+
 ## Features
 
 The following table lists the GitLab tiers in which each feature is available.
@@ -41,14 +48,15 @@ The following table lists the GitLab tiers in which each feature is available.
 
 ## Requirements
 
-Before you run a SAST analyzer in your instance, make sure you have the following:
+SAST runs in the `test` stage, which is available by default. If you redefine the stages in the `.gitlab-ci.yml` file, the `test` stage is required.
 
-- Linux-based GitLab Runner with the [`docker`](https://docs.gitlab.com/runner/executors/docker.html) or
-  [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor. If you're using the
-  shared runners on GitLab.com, this is enabled by default.
-  - Windows Runners are not supported.
-  - CPU architectures other than amd64 are not supported.
-- GitLab CI/CD configuration (`.gitlab-ci.yml`) must include the `test` stage, which is included by default. If you redefine the stages in the `.gitlab-ci.yml` file, the `test` stage is required.
+To run SAST jobs, by default, you need GitLab Runner with the
+[`docker`](https://docs.gitlab.com/runner/executors/docker.html) or
+[`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor.
+If you're using SaaS runners on GitLab.com, this is enabled by default.
+
+NOTE:
+GitLab SAST analyzers only run in a Docker on Linux amd64 environment, which is **not** `Docker 19.03.0`. See [Docker error](troubleshooting.md#docker-error) for details.
 
 ## Supported languages and frameworks
 
@@ -211,11 +219,6 @@ The [SAST report file](#output) is processed by GitLab and the details are shown
 - Merge request widget
 - Merge request changes view
 - Vulnerability report
-
-A pipeline consists of multiple jobs, including SAST and DAST scanning. If any job fails to finish
-for any reason, the security dashboard does not show SAST scanner output. For example, if the SAST
-job finishes but the DAST job fails, the security dashboard does not show SAST results. On failure,
-the analyzer outputs an [exit code](../../../development/integrations/secure.md#exit-code).
 
 ### Merge request widget
 
@@ -422,7 +425,7 @@ To scan Rust applications, you must:
      description = "Rust ruleset for Semgrep"
      targetdir = "/sgrules"
      timeout = 60
-
+   
      [[semgrep.passthrough]]
        type  = "url"
        value = "https://semgrep.dev/c/p/rust"
@@ -436,13 +439,13 @@ To scan Rust applications, you must:
    ```yaml
    include:
      - template: Jobs/SAST.gitlab-ci.yml
-
+    
    semgrep-sast:
      rules:
        - if: $CI_COMMIT_BRANCH
          exists:
            - '**/*.rs'
-           # include any other file extensions you need to scan from the semgrep-sast template: Jobs/SAST.gitlab-ci.yml
+           # include any other file extensions you need to scan from the semgrep-sast template: Jobs/SAST.gitlab-ci.yml 
    ```
 
 ### Pre-compilation

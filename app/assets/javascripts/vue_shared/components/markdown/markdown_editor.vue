@@ -216,12 +216,7 @@ export default {
         { render_quick_actions: this.supportsQuickActions },
         joinPaths(window.location.origin, this.renderMarkdownPath),
       );
-      return axios
-        .post(url, { text: markdown })
-        .then(({ data: { html, body, ...otherData } = {} } = {}) => ({
-          body: body || html,
-          ...otherData,
-        }));
+      return axios.post(url, { text: markdown }).then(({ data }) => data.body || data.html);
     },
     onEditingModeChange(editingMode) {
       this.editingMode = editingMode;

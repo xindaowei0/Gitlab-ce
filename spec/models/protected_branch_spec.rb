@@ -4,8 +4,6 @@ require 'spec_helper'
 
 RSpec.describe ProtectedBranch, feature_category: :source_code_management do
   it_behaves_like 'protected ref', :protected_branch
-  it_behaves_like 'protected ref with access levels for', :merge
-  it_behaves_like 'protected ref with access levels for', :push
 
   subject { build_stubbed(:protected_branch) }
 
@@ -235,35 +233,27 @@ RSpec.describe ProtectedBranch, feature_category: :source_code_management do
     end
   end
 
-  describe '#default_branch?' do
-    context 'when group level' do
-      subject { build_stubbed(:protected_branch, project: nil, group: build(:group)) }
+  describe '.default_branch?' do
+    before do
+      allow(subject.project).to receive(:default_branch).and_return(branch)
+    end
+
+    context 'when the name matches the default branch' do
+      let(:branch) { subject.name }
+
+      it { is_expected.to be_default_branch }
+    end
+
+    context 'when the name does not match the default branch' do
+      let(:branch) { "#{subject.name}qwerty" }
 
       it { is_expected.not_to be_default_branch }
     end
 
-    context 'when project level' do
-      before do
-        allow(subject.project).to receive(:default_branch).and_return(branch)
-      end
+    context 'when a wildcard name matches the default branch' do
+      let(:branch) { "#{subject.name}*" }
 
-      context 'when the name matches the default branch' do
-        let(:branch) { subject.name }
-
-        it { is_expected.to be_default_branch }
-      end
-
-      context 'when the name does not match the default branch' do
-        let(:branch) { "#{subject.name}qwerty" }
-
-        it { is_expected.not_to be_default_branch }
-      end
-
-      context 'when a wildcard name matches the default branch' do
-        let(:branch) { "#{subject.name}*" }
-
-        it { is_expected.not_to be_default_branch }
-      end
+      it { is_expected.not_to be_default_branch }
     end
   end
 

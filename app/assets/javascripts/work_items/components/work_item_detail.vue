@@ -430,7 +430,10 @@ export default {
       this.isStickyHeaderShowing = false;
     },
     showStickyHeader() {
-      this.isStickyHeaderShowing = true;
+      // only if scrolled under the work item's title
+      if (this.$refs?.title?.$el.offsetTop < window.pageYOffset) {
+        this.isStickyHeaderShowing = true;
+      }
     },
     updateDraft(type, value) {
       this.draftData[type] = value;

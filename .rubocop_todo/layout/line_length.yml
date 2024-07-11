@@ -2,6 +2,10 @@
 # Cop supports --autocorrect.
 Layout/LineLength:
   Exclude:
+    - 'app/controllers/abuse_reports_controller.rb'
+    - 'app/controllers/admin/application_settings_controller.rb'
+    - 'app/controllers/admin/groups_controller.rb'
+    - 'app/controllers/admin/identities_controller.rb'
     - 'app/controllers/admin/impersonation_tokens_controller.rb'
     - 'app/controllers/admin/keys_controller.rb'
     - 'app/controllers/admin/projects_controller.rb'
@@ -935,6 +939,7 @@ Layout/LineLength:
     - 'ee/app/services/epics/update_service.rb'
     - 'ee/app/services/external_status_checks/create_service.rb'
     - 'ee/app/services/geo/blob_upload_service.rb'
+    - 'ee/app/services/geo/event_service.rb'
     - 'ee/app/services/geo/file_registry_removal_service.rb'
     - 'ee/app/services/geo/framework_repository_sync_service.rb'
     - 'ee/app/services/geo/request_service.rb'
@@ -3691,6 +3696,8 @@ Layout/LineLength:
     - 'spec/lib/gitlab/utils/measuring_spec.rb'
     - 'spec/lib/gitlab/utils/nokogiri_spec.rb'
     - 'spec/lib/gitlab/utils/usage_data_spec.rb'
+    - 'spec/lib/gitlab/web_ide/config/entry/global_spec.rb'
+    - 'spec/lib/gitlab/web_ide/config/entry/terminal_spec.rb'
     - 'spec/lib/gitlab/webpack/manifest_spec.rb'
     - 'spec/lib/gitlab/word_diff/parser_spec.rb'
     - 'spec/lib/gitlab/workhorse_spec.rb'

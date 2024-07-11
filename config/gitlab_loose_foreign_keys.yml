@@ -174,10 +174,6 @@ ci_variables:
   - table: projects
     column: project_id
     on_delete: async_delete
-country_access_logs:
-  - table: users
-    column: user_id
-    on_delete: async_delete
 dast_pre_scan_verifications:
   - table: ci_pipelines
     column: ci_pipeline_id
@@ -290,10 +286,6 @@ p_ci_build_names:
     column: project_id
     on_delete: async_delete
 p_ci_build_sources:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_build_tags:
   - table: projects
     column: project_id
     on_delete: async_delete
