@@ -9,6 +9,7 @@ gem 'activesupport', '~> 7.0.8.4' # This should stay in sync with the root's Gem
 gem 'allure-rspec', '~> 2.24.5'
 gem 'capybara', '~> 3.40.0'
 gem 'capybara-screenshot', '~> 1.0.26'
+gem 'concurrent-ruby', '~> 1.2'
 gem 'rake', '~> 13', '>= 13.2.1'
 gem 'rspec', '~> 3.13'
 gem 'selenium-webdriver', '= 4.22.0'

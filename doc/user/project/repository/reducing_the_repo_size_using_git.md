@@ -67,10 +67,6 @@ To purge files from a GitLab repository:
    This project export contains a backup copy of your repository *and* refs
    we can use to purge files from your repository.
 
-   If the full project export fails to complete reliably due to the project size, you can use the
-   [Project relations export API](../../../api/project_relations_export.md) to obtain a copy of
-   the repository independently of the other export components.
-
 1. Decompress the backup using `tar`:
 
    ```shell
@@ -243,7 +239,6 @@ When using repository cleanup, note:
 ## Remove blobs
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -252,9 +247,6 @@ This feature is available for testing, but not ready for production use.
 
 Permanently delete sensitive or confidential information that was accidentally committed, ensuring
 it's no longer accessible in your repository's history.
-
-Alternatively, to replace strings with `***REMOVED***`, see
-[Redact text](../../../topics/git/undo.md#redact-text).
 
 Prerequisites:
 

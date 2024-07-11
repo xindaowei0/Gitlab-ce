@@ -1,31 +1,53 @@
 # frozen_string_literal: true
 
-require 'open3'
+require "parallel_tests"
+require "etc"
+require "concurrent"
 
 module QA
   module Specs
-    module ParallelRunner
-      module_function
+    class ParallelRunner
+      class << self
+        def run(rspec_args)
+          args = [
+            "--type", "rspec",
+            "-n", ENV["QA_PARALLEL_TEST_COUNT"] || Concurrent.physical_processor_count.to_s,
+            "--serialize-stdout",
+            "--combine-stderr"
+          ]
 
-      def run(args)
-        unless args.include?('--')
-          index = args.index { |opt| opt.include?('features') }
+          unless rspec_args.include?('--')
+            index = rspec_args.index { |opt| opt.include?("qa/specs/features") }
 
-          args.insert(index, '--') if index
+            rspec_args.insert(index, '--') if index
+          end
+
+          args.push("--", *rspec_args) unless rspec_args.empty?
+
+          set_environment!
+
+          ParallelTests::CLI.new.run(args)
         end
 
-        env = {}
-        Runtime::Env::ENV_VARIABLES.each_key do |key|
-          env[key] = ENV[key] if ENV[key]
-        end
-        env['QA_RUNTIME_SCENARIO_ATTRIBUTES'] = Runtime::Scenario.attributes.to_json
-        env['GITLAB_QA_ACCESS_TOKEN'] = Runtime::API::Client.new(:gitlab).personal_access_token unless env['GITLAB_QA_ACCESS_TOKEN']
+        private
 
-        cmd = "bundle exec parallel_test -t rspec --combine-stderr --serialize-stdout -- #{args.flatten.join(' ')}"
-        ::Open3.popen2e(env, cmd) do |_, out, wait|
-          out.each { |line| puts line }
+        # Set environment variables for parallel processes
+        #
+        # @return [void]
+        def set_environment!
+          # explicitly disable knapsack for parallel subprocesses
+          # knapsack is not designed to have multiple rspec runs within same CI node and will not work correctly
+          ENV.store("NO_KNAPSACK", "true")
+          # add ability for tests to detect they are running in parallel process
+          ENV.store("QA_PARALLEL_RUN", "true")
 
-          exit wait.value.exitstatus
+          return if ENV["QA_GITLAB_URL"].present?
+
+          # Set gitlab url environment variable for subprocess to be able to access it
+          # This is required because address can be set via argument passed to `bin/qa` which will make it unavailable
+          #   to processes spawned by `parallel_tests`
+          Support::GitlabAddress.define_gitlab_address_attribute!
+          ENV.store("QA_GITLAB_URL", Support::GitlabAddress.address_with_port(with_default_port: false))
         end
       end
     end

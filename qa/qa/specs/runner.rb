@@ -52,9 +52,13 @@ module QA
           args.push(DEFAULT_TEST_PATH_ARGS)
         end
 
+        # Do not use parallel with retry as parallel_tests is not capable to correctly detect
+        # groups of tests when `--only-failures` parameter is used
+        parallel = Runtime::Scenario.attributes[:parallel] && !Runtime::Env.rspec_retried?
+
         if Runtime::Env.knapsack?
-          KnapsackRunner.run(args.flatten) { |status| abort if status.nonzero? }
-        elsif Runtime::Scenario.attributes[:parallel]
+          KnapsackRunner.run(args.flatten, parallel: parallel) { |status| abort if status.nonzero? }
+        elsif parallel
           ParallelRunner.run(args.flatten)
         elsif Runtime::Scenario.attributes[:loop]
           LoopRunner.run(args.flatten)

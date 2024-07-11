@@ -211,16 +211,18 @@ module Gitlab
           end
         end
 
-        desc { _("Add %{shrug}") % { shrug: SHRUG } }
+        desc { _("Append the comment with %{shrug}") % { shrug: SHRUG } }
+        params '<Comment>'
         types ::Issuable
-        substitution :shrug do
-          SHRUG
+        substitution :shrug do |comment|
+          "#{comment} #{SHRUG}"
         end
 
-        desc { _("Add %{tableflip}") % { tableflip: TABLEFLIP } }
+        desc { _("Append the comment with %{tableflip}") % { tableflip: TABLEFLIP } }
+        params '<Comment>'
         types ::Issuable
-        substitution :tableflip do
-          TABLEFLIP
+        substitution :tableflip do |comment|
+          "#{comment} #{TABLEFLIP}"
         end
 
         desc { _('Set severity') }

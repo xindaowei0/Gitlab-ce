@@ -75,9 +75,12 @@ module QA
         # @return [void]
         def push_test_metrics_to_gcs
           retry_on_exception(sleep_interval: 30, message: 'Failed to push test metrics to GCS') do
-            gcs_client.put_object(gcs_bucket, metrics_file_name(prefix: 'test',
-              postfix: "-#{env('CI_PIPELINE_ID') || 'local'}"), execution_data.to_json,
-              force: true, content_type: 'application/json')
+            gcs_client.put_object(
+              gcs_bucket,
+              metrics_file_name(prefix: 'test', postfix: metrics_filename_postfix),
+              execution_data.to_json,
+              force: true, content_type: 'application/json'
+            )
 
             log(:info, "Pushed #{execution_data.length} test execution entries to GCS")
           end
@@ -105,10 +108,12 @@ module QA
         # @return [void]
         def push_fabrication_metrics_gcs(data)
           retry_on_exception(sleep_interval: 30, message: 'Failed to push resource fabrication metrics to GCS') do
-            gcs_client.put_object(gcs_bucket,
-              metrics_file_name(prefix: 'fabrication',
-                postfix: "-#{env('CI_PIPELINE_ID') || 'local'}"),
-              data.to_json, force: true, content_type: 'application/json')
+            gcs_client.put_object(
+              gcs_bucket,
+              metrics_file_name(prefix: 'fabrication', postfix: metrics_filename_postfix),
+              data.to_json,
+              force: true, content_type: 'application/json'
+            )
 
             log(:info, "Pushed #{data.length} resource fabrication entries to GCS")
           end
@@ -350,6 +355,17 @@ module QA
         # @return [void]
         def log(level, message)
           QA::Runtime::Logger.public_send(level, "[influxdb exporter]: #{message}")
+        end
+
+        # Postfix for metrics filenames
+        #
+        # @return [String]
+        def metrics_filename_postfix
+          @metrics_filename_postfix ||= if Runtime::Env.parallel_run?
+                                          "-#{Process.pid}-#{env('CI_PIPELINE_ID') || 'local'}"
+                                        else
+                                          "-#{env('CI_PIPELINE_ID') || 'local'}"
+                                        end
         end
       end
     end
