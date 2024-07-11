@@ -53,6 +53,14 @@ RSpec.describe Gitlab::Pagination::Keyset::Iterator do
         expect(count).to eq(9)
       end
 
+      it 'does not yield an empty relation' do
+        iteration_count = 0
+
+        iterator.each_batch(of: 1) { iteration_count += 1 }
+
+        expect(iteration_count).to eq(9)
+      end
+
       it 'continues after the cursor' do
         loaded_records = []
         cursor = nil
