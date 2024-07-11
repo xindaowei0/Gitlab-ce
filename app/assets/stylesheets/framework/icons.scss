@@ -61,6 +61,10 @@
     margin: -2px;
   }
 
+  .gl-badge-content {
+    @apply gl-h-5;
+  }
+
   @mixin ci-icon-style($bg-color, $color, $gl-dark-bg-color: null, $gl-dark-color: null) {
     .ci-icon-gl-icon-wrapper {
       background-color: $bg-color;
