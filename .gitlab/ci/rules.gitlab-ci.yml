@@ -1764,6 +1764,7 @@
         QA_SAVE_TEST_METRICS: "true"
         QA_EXPORT_TEST_METRICS: "false"
       allow_failure: true
+    - <<: *if-merge-request
 
 .qa:rules:package-and-test-nightly:
   rules:
