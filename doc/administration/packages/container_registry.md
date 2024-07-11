@@ -1669,26 +1669,6 @@ curl "localhost:5001/debug/health"
 curl "localhost:5001/debug/vars"
 ```
 
-#### Enable Registry Prometheus Metrics
-
-If the debug server is enabled, you can also enable Prometheus metrics. This endpoint exposes highly detailed telemetry
-related to almost all registry operations.
-
-```ruby
-registry['debug'] = {
-  'prometheus' => {
-    'enabled' => true,
-    'path' => '/metrics'
-  }
-}
-```
-
-Use curl to request debug output from Prometheus:
-
-```shell
-curl "localhost:5001/debug/metrics"
-```
-
 ### Tags with an empty name
 
 If using [AWS DataSync](https://aws.amazon.com/datasync/)
@@ -1723,7 +1703,7 @@ by running the below script from the [Rails console](../../administration/operat
 This can help diagnose problems with the policy.
 
 ```ruby
-repo = ContainerRepository.find(<repository_id>)
+repo = ContainerRepository.find(<project_id>)
 policy = repo.project.container_expiration_policy
 
 tags = repo.tags

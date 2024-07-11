@@ -213,31 +213,6 @@ To purchase additional compute minutes for your personal namespace:
 After your payment is processed, the additional compute minutes are added to your personal
 namespace.
 
-### Troubleshooting
-
-#### Error: `Last name can't be blank`
-
-You might get an error "Last name can't be blank" when purchasing compute minutes. This issue occurs when a last name is missing from the **Full name** field of your profile.
-
-To resolve the issue:
-
-1. Ensure that your user profile has a last name filled in:
-   - On the left sidebar, select your avatar.
-   - Select **Edit profile**.
-   - Update the **Full name** field to have both first name and last name, save the changes.
-
-1. Clear your browser cache and cookies, then try the purchase process again.
-
-1. If the error persists, try using a different web browser or an incognito/private browsing window.
-
-#### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
-
-You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing compute minutes.
-
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
-
-To resolve this issue, wait a few minutes and try the purchase process again.
-
 ## How compute usage is calculated
 
 GitLab uses this formula to calculate the compute usage of a job:
@@ -329,9 +304,9 @@ calculations start again from `0`.
 
 For example, if you have a monthly quota of `10,000` compute minutes:
 
-- On **1st April**, you have `10,000` compute minutes.
+- On **April 1**, you have `10,000` compute minutes.
 - During April, you use only `6,000` of the `10,000` compute minutes.
-- On **1st May**, the accumulated compute usage resets to `0`, and you have `10,000` compute minutes to use again
+- On **May 1**, the accumulated compute usage resets to `0`, and you have `10,000` compute minutes to use again
   during May.
 
 Usage data for the previous month is kept to show historical view of the consumption over time.
