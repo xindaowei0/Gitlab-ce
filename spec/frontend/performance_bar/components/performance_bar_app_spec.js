@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils';
 import { GlLink } from '@gitlab/ui';
 import PerformanceBarApp from '~/performance_bar/components/performance_bar_app.vue';
 import PerformanceBarStore from '~/performance_bar/stores/performance_bar_store';
+import InfoSection from '~/performance_bar/components/info_section.vue';
 
 describe('performance bar app', () => {
   let wrapper;
@@ -25,6 +26,12 @@ describe('performance bar app', () => {
 
   beforeEach(() => {
     createComponent();
+  });
+
+  describe('info section', () => {
+    it('renders the info section button', () => {
+      expect(wrapper.findComponent(InfoSection).exists()).toBe(true);
+    });
   });
 
   describe('flamegraph buttons', () => {

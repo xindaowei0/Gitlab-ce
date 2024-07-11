@@ -1,0 +1,8 @@
+query getLicense {
+  currentLicense {
+    id
+    expiresAt
+    plan
+    type
+  }
+}
