@@ -11076,6 +11076,29 @@ The edge type for [`CiCatalogResourceVersion`](#cicatalogresourceversion).
 | <a id="cicatalogresourceversionedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="cicatalogresourceversionedgenode"></a>`node` | [`CiCatalogResourceVersion`](#cicatalogresourceversion) | The item at the end of the edge. |
 
+#### `CiComponentSourcesPolicyConnection`
+
+The connection type for [`CiComponentSourcesPolicy`](#cicomponentsourcespolicy).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cicomponentsourcespolicyconnectionedges"></a>`edges` | [`[CiComponentSourcesPolicyEdge]`](#cicomponentsourcespolicyedge) | A list of edges. |
+| <a id="cicomponentsourcespolicyconnectionnodes"></a>`nodes` | [`[CiComponentSourcesPolicy]`](#cicomponentsourcespolicy) | A list of nodes. |
+| <a id="cicomponentsourcespolicyconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `CiComponentSourcesPolicyEdge`
+
+The edge type for [`CiComponentSourcesPolicy`](#cicomponentsourcespolicy).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cicomponentsourcespolicyedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="cicomponentsourcespolicyedgenode"></a>`node` | [`CiComponentSourcesPolicy`](#cicomponentsourcespolicy) | The item at the end of the edge. |
+
 #### `CiConfigGroupConnection`
 
 The connection type for [`CiConfigGroup`](#ciconfiggroup).
@@ -18001,6 +18024,23 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="cicatalogresourceversionreadmehtml"></a>`readmeHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `readme`. |
 | <a id="cicatalogresourceversionreleasedat"></a>`releasedAt` **{warning-solid}** | [`Time`](#time) | **Introduced** in GitLab 16.7. **Status**: Experiment. Timestamp of when the version was released. |
 
+### `CiComponentSourcesPolicy`
+
+Represents the ci component sources policy.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cicomponentsourcespolicydescription"></a>`description` | [`String!`](#string) | Description of the policy. |
+| <a id="cicomponentsourcespolicyeditpath"></a>`editPath` | [`String!`](#string) | URL of policy edit page. |
+| <a id="cicomponentsourcespolicyenabled"></a>`enabled` | [`Boolean!`](#boolean) | Indicates whether this policy is enabled. |
+| <a id="cicomponentsourcespolicyname"></a>`name` | [`String!`](#string) | Name of the policy. |
+| <a id="cicomponentsourcespolicypolicyscope"></a>`policyScope` | [`PolicyScope`](#policyscope) | Scope of the policy. |
+| <a id="cicomponentsourcespolicysource"></a>`source` | [`SecurityPolicySource!`](#securitypolicysource) | Source of the policy. Its fields depend on the source type. |
+| <a id="cicomponentsourcespolicyupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the policy YAML was last updated. |
+| <a id="cicomponentsourcespolicyyaml"></a>`yaml` | [`String!`](#string) | YAML definition of the policy. |
+
 ### `CiConfig`
 
 #### Fields
@@ -22186,6 +22226,22 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="groupboardsid"></a>`id` | [`BoardID`](#boardid) | Find a board by its ID. |
+
+##### `Group.ciComponentSourcesPolicies`
+
+CI Component Source Policies of the project.
+
+Returns [`CiComponentSourcesPolicyConnection`](#cicomponentsourcespolicyconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupcicomponentsourcespoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Group.ciQueueingHistory`
 
@@ -26550,6 +26606,22 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="namespaceapprovalpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
+##### `Namespace.ciComponentSourcesPolicies`
+
+CI Component Source Policies of the project.
+
+Returns [`CiComponentSourcesPolicyConnection`](#cicomponentsourcespolicyconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="namespacecicomponentsourcespoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
+
 ##### `Namespace.complianceFrameworks`
 
 Compliance frameworks available to projects in this namespace.
@@ -28265,6 +28337,22 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="projectbranchrulesbuildmissing"></a>`buildMissing` | [`Boolean`](#boolean) | Return unpersisted custom branch rules. |
+
+##### `Project.ciComponentSourcesPolicies`
+
+CI Component Source Policies of the project.
+
+Returns [`CiComponentSourcesPolicyConnection`](#cicomponentsourcespolicyconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectcicomponentsourcespoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Project.ciConfigVariables`
 
@@ -38213,6 +38301,7 @@ four standard [pagination arguments](#pagination-arguments):
 Implementations:
 
 - [`ApprovalPolicy`](#approvalpolicy)
+- [`CiComponentSourcesPolicy`](#cicomponentsourcespolicy)
 - [`PipelineExecutionPolicy`](#pipelineexecutionpolicy)
 - [`ScanExecutionPolicy`](#scanexecutionpolicy)
 - [`ScanResultPolicy`](#scanresultpolicy)
