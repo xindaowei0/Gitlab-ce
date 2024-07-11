@@ -21,8 +21,12 @@ import { scrollUp } from '~/lib/utils/scroll_utils';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_IS,
+  TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
+  TOKEN_TYPE_LABEL,
+  TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_SEARCH_WITHIN,
+  TOKEN_TYPE_TYPE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import WorkItemsListApp from '~/work_items/list/components/work_items_list_app.vue';
@@ -58,6 +62,7 @@ describe('WorkItemsListApp component', () => {
       provide: {
         fullPath: 'full/path',
         initialSort: CREATED_DESC,
+        isGroup: true,
         isSignedIn: true,
         workItemType: null,
         ...provide,
@@ -218,8 +223,12 @@ describe('WorkItemsListApp component', () => {
       ];
 
       expect(findIssuableList().props('searchTokens')).toMatchObject([
+        { type: TOKEN_TYPE_ASSIGNEE, preloadedUsers },
         { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
+        { type: TOKEN_TYPE_LABEL },
+        { type: TOKEN_TYPE_MILESTONE },
         { type: TOKEN_TYPE_SEARCH_WITHIN },
+        { type: TOKEN_TYPE_TYPE },
       ]);
     });
   });
