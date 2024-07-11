@@ -49,7 +49,7 @@ module PackagesHelper
 
   def show_cleanup_policy_link(project)
     Gitlab.com? &&
-      Gitlab.config.registry.enabled &&
+      show_container_registry_settings(project) &&
       project.feature_available?(:container_registry, current_user) &&
       project.container_expiration_policy.nil? &&
       project.container_repositories.exists?
