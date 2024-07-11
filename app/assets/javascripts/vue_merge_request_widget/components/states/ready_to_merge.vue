@@ -415,7 +415,6 @@ export default {
 
       const options = {
         sha: latestSha || this.mr.sha,
-        commit_message: this.commitMessage,
         auto_merge_strategy: useAutoMerge ? this.preferredAutoMergeStrategy : undefined,
         should_remove_source_branch: this.removeSourceBranch === true,
         squash: this.squashBeforeMerge,
@@ -425,8 +424,12 @@ export default {
       // If users can't alter the squash message (e.g. for 1-commit merge requests),
       // we shouldn't send the commit message because that would make the backend
       // do unnecessary work.
-      if (this.shouldShowSquashBeforeMerge) {
+      if (this.shouldShowSquashBeforeMerge && this.squashCommitMessageIsTouched) {
         options.squash_commit_message = this.squashCommitMessage;
+      }
+
+      if (this.commitMessageIsTouched) {
+        options.commit_message = this.commitMessage;
       }
 
       this.isMakingRequest = true;
