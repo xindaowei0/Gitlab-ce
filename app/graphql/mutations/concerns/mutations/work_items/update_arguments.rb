@@ -6,34 +6,44 @@ module Mutations
       extend ActiveSupport::Concern
 
       included do
-        argument :id, ::Types::GlobalIDType[::WorkItem],
+        argument :id,
+          ::Types::GlobalIDType[::WorkItem],
           required: true,
           description: 'Global ID of the work item.'
-        argument :state_event, Types::WorkItems::StateEventEnum,
+        argument :state_event,
+          Types::WorkItems::StateEventEnum,
           description: 'Close or reopen a work item.',
           required: false
-        argument :title, GraphQL::Types::String,
+        argument :title,
+          GraphQL::Types::String,
           required: false,
           description: copy_field_description(Types::WorkItemType, :title)
-        argument :confidential, GraphQL::Types::Boolean,
+        argument :confidential,
+          GraphQL::Types::Boolean,
           required: false,
           description: 'Sets the work item confidentiality.'
-        argument :description_widget, ::Types::WorkItems::Widgets::DescriptionInputType,
+        argument :description_widget,
+          ::Types::WorkItems::Widgets::DescriptionInputType,
           required: false,
           description: 'Input for description widget.'
-        argument :assignees_widget, ::Types::WorkItems::Widgets::AssigneesInputType,
+        argument :assignees_widget,
+          ::Types::WorkItems::Widgets::AssigneesInputType,
           required: false,
           description: 'Input for assignees widget.'
-        argument :hierarchy_widget, ::Types::WorkItems::Widgets::HierarchyUpdateInputType,
+        argument :hierarchy_widget,
+          ::Types::WorkItems::Widgets::HierarchyUpdateInputType,
           required: false,
           description: 'Input for hierarchy widget.'
-        argument :start_and_due_date_widget, ::Types::WorkItems::Widgets::StartAndDueDateUpdateInputType,
+        argument :start_and_due_date_widget,
+          ::Types::WorkItems::Widgets::StartAndDueDateUpdateInputType,
           required: false,
           description: 'Input for start and due date widget.'
-        argument :labels_widget, ::Types::WorkItems::Widgets::LabelsUpdateInputType,
+        argument :labels_widget,
+          ::Types::WorkItems::Widgets::LabelsUpdateInputType,
           required: false,
           description: 'Input for labels widget.'
-        argument :milestone_widget, ::Types::WorkItems::Widgets::MilestoneInputType,
+        argument :milestone_widget,
+          ::Types::WorkItems::Widgets::MilestoneInputType,
           required: false,
           description: 'Input for milestone widget.'
         argument :notifications_widget,
