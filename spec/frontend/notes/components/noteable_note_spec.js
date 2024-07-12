@@ -15,13 +15,10 @@ import { NOTEABLE_TYPE_MAPPING } from '~/notes/constants';
 import { createAlert } from '~/alert';
 import { UPDATE_COMMENT_FORM } from '~/notes/i18n';
 import { sprintf } from '~/locale';
-import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { noteableDataMock, notesDataMock, note } from '../mock_data';
 
 Vue.use(Vuex);
 jest.mock('~/alert');
-jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
-confirmAction.mockResolvedValueOnce(false);
 
 const singleLineNotePosition = {
   line_range: {
@@ -328,6 +325,39 @@ describe('issue_note', () => {
     });
   });
 
+  describe('cancel edit', () => {
+    beforeEach(() => {
+      createWrapper();
+    });
+
+    it('restores content of updated note', async () => {
+      const updatedText = 'updated note text';
+      store.hotUpdate({
+        modules: {
+          notes: {
+            actions: {
+              updateNote() {},
+            },
+          },
+        },
+      });
+
+      findNoteBody().vm.$emit('handleFormUpdate', {
+        noteText: updatedText,
+        parentElement: null,
+        callback: () => {},
+      });
+
+      await nextTick();
+      expect(findNoteBody().props().note.note_html).toBe(`<p dir="auto">${updatedText}</p>\n`);
+
+      findNoteBody().vm.$emit('cancelForm', {});
+      await nextTick();
+
+      expect(findNoteBody().props().note.note_html).toBe(note.note_html);
+    });
+  });
+
   describe('formUpdateHandler', () => {
     const updateNote = jest.fn();
     const params = {
@@ -357,12 +387,10 @@ describe('issue_note', () => {
 
     afterEach(() => updateNote.mockReset());
 
-    it('emits handleUpdateNote', async () => {
+    it('emits handleUpdateNote', () => {
       const updatedNote = { ...note, note_html: `<p dir="auto">${params.noteText}</p>\n` };
 
       findNoteBody().vm.$emit('handleFormUpdate', params);
-      await nextTick();
-      await waitForPromises();
 
       expect(wrapper.emitted('handleUpdateNote')).toHaveLength(1);
 
@@ -382,31 +410,16 @@ describe('issue_note', () => {
       findNoteBody().vm.$emit('handleFormUpdate', params);
 
       await nextTick();
-      await waitForPromises();
 
       expect(findNoteBody().props().note.note_html).toBe(`<p dir="auto">${params.noteText}</p>\n`);
       expect(findNoteBody().props('isEditing')).toBe(false);
     });
 
-    it('should not update note with sensitive token', async () => {
+    it('should not update note with sensitive token', () => {
       const sensitiveMessage = 'token: glpat-1234567890abcdefghij';
+      findNoteBody().vm.$emit('handleFormUpdate', { ...params, noteText: sensitiveMessage });
 
-      // Ensure initial note content is as expected
-      expect(findNoteBody().props().note.note_html).toBe(note.note_html);
-
-      // Attempt to update note with sensitive content
-      const updatedNote = { ...params, noteText: sensitiveMessage };
-      findNoteBody().vm.$emit('handleFormUpdate', updatedNote);
-
-      await nextTick();
-      await waitForPromises();
-
-      // Expect note content to remain unchanged
-      expect(findNoteBody().props().note.note_html).toBe(note.note_html);
-      expect(confirmAction).toHaveBeenCalledWith(
-        '',
-        expect.objectContaining({ title: 'Warning: Potential secret detected' }),
-      );
+      expect(updateNote).not.toHaveBeenCalled();
     });
 
     describe('when updateNote returns errors', () => {
