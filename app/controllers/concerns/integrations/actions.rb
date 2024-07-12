@@ -13,7 +13,7 @@ module Integrations::Actions
     before_action :integration, only: [:edit, :update, :overrides, :test]
     # rubocop:enable Rails/LexicallyScopedActionFilter
 
-    before_action :render_404, only: :edit, if: -> do
+    before_action :render_404, only: [:edit, :update, :overrides, :test], if: -> do
       integration.to_param == 'prometheus' && Feature.enabled?(:remove_monitor_metrics)
     end
 
