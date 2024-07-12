@@ -6419,6 +6419,9 @@ msgid_plural "ApplicationSettings|Approve %d users"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "ApplicationSettings|Approve role promotions"
+msgstr ""
+
 msgid "ApplicationSettings|Approve users"
 msgstr ""
 
@@ -6484,6 +6487,9 @@ msgstr ""
 msgid "ApplicationSettings|Require admin approval for new sign-ups"
 msgstr ""
 
+msgid "ApplicationSettings|Require admin approval when a non-billable user is moving into a billable role."
+msgstr ""
+
 msgid "ApplicationSettings|Require lowercase letters"
 msgstr ""
 
@@ -6500,6 +6506,9 @@ msgid "ApplicationSettings|Restricts sign-ups for email addresses that match the
 msgstr ""
 
 msgid "ApplicationSettings|Save changes"
+msgstr ""
+
+msgid "ApplicationSettings|Seat controls"
 msgstr ""
 
 msgid "ApplicationSettings|See %{linkStart}password policy guidelines%{linkEnd}."
@@ -21861,6 +21870,9 @@ msgid "Failed to add emoji. Please try again"
 msgstr ""
 
 msgid "Failed to apply commands."
+msgstr ""
+
+msgid "Failed to approve the current merge request."
 msgstr ""
 
 msgid "Failed to archive a design. Please try again."
@@ -46796,13 +46808,19 @@ msgstr ""
 msgid "ScanResultPolicy|Pre-existing"
 msgstr ""
 
+msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection}"
+msgstr ""
+
+msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} matching the wildcard patter: %{projectSelection}"
+msgstr ""
+
 msgid "ScanResultPolicy|Prevent approval by commit author"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent approval by merge request's author"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent branch modification"
+msgid "ScanResultPolicy|Prevent project branch modification"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent pushing and force pushing"
@@ -46868,7 +46886,10 @@ msgstr ""
 msgid "ScanResultPolicy|When enabled, merge request authors cannot approve their own MRs."
 msgstr ""
 
-msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
+msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the group protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
+msgstr ""
+
+msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the project protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
 msgstr ""
 
 msgid "ScanResultPolicy|When enabled, prevents pushing and force pushing to a protected branch if that branch is included in the security policy."
@@ -48125,6 +48146,9 @@ msgstr ""
 msgid "SecurityOrchestration|Run %{scannerStart}%{scanner}%{scannerEnd} with the following options:"
 msgstr ""
 
+msgid "SecurityOrchestration|Run a %{scannerStart}%{scanner}%{scannerEnd} scan with the following options:"
+msgstr ""
+
 msgid "SecurityOrchestration|Run a DAST scan with Scan Profile A and Site Profile A when a pipeline run against the main branch."
 msgstr ""
 
@@ -48450,6 +48474,9 @@ msgid "SecurityOrchestration|compliance frameworks"
 msgstr ""
 
 msgid "SecurityOrchestration|default"
+msgstr ""
+
+msgid "SecurityOrchestration|except branches"
 msgstr ""
 
 msgid "SecurityOrchestration|except projects"
@@ -56926,10 +56953,10 @@ msgstr ""
 msgid "Usage"
 msgstr ""
 
-msgid "Usage Trends"
+msgid "Usage statistics"
 msgstr ""
 
-msgid "Usage statistics"
+msgid "Usage trends"
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
