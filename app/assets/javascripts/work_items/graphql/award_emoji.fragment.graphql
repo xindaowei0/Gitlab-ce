@@ -3,5 +3,8 @@ fragment AwardEmojiFragment on AwardEmoji {
   user {
     id
     name
+    username
+    avatarUrl
+    webUrl
   }
 }

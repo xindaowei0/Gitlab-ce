@@ -1,9 +1,11 @@
 <script>
 import { produce } from 'immer';
+import { GlModal, GlModalDirective } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import AwardsList from '~/vue_shared/components/awards_list.vue';
+import AwardsListDetail from '~/vue_shared/components/awards_list_detail.vue';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 
@@ -22,7 +24,12 @@ export default {
   defaultAwards: [EMOJI_THUMBSUP, EMOJI_THUMBSDOWN],
   isLoggedIn: isLoggedIn(),
   components: {
+    GlModal,
     AwardsList,
+    AwardsListDetail,
+  },
+  directives: {
+    GlModal: GlModalDirective,
   },
   inject: ['isGroup'],
   props: {
@@ -49,9 +56,6 @@ export default {
     currentUserId() {
       return window.gon.current_user_id;
     },
-    currentUserFullName() {
-      return window.gon.current_user_fullname;
-    },
     /**
      * Parse and convert emoji reactions list to a format that AwardsList can understand
      */
@@ -63,8 +67,8 @@ export default {
       return this.awardEmoji.nodes.map((emoji) => ({
         name: emoji.name,
         user: {
+          ...emoji.user,
           id: getIdFromGraphQLId(emoji.user.id),
-          name: emoji.user.name,
         },
       }));
     },
@@ -150,7 +154,10 @@ export default {
           __typename: 'AwardEmoji',
           user: {
             id: convertToGraphQLId(TYPENAME_USER, this.currentUserId),
-            name: this.currentUserFullName,
+            name: gon.current_user_fullname,
+            username: gon.current_username,
+            avatarUrl: gon.current_user_avatar_url,
+            webUrl: `/${gon.current_username}`,
             __typename: 'UserCore',
           },
         });
@@ -231,6 +238,9 @@ export default {
           Sentry.captureException(error);
         });
     },
+    handleContextmenu() {
+      this.$refs.awardsList.show();
+    },
   },
 };
 </script>
@@ -244,6 +254,21 @@ export default {
       :default-awards="$options.defaultAwards"
       selected-class="selected"
       @award="handleAward"
+      @contextmenu="handleContextmenu"
     />
+    <gl-modal
+      v-if="awards.length"
+      ref="awardsList"
+      modal-id="awards-list"
+      size="sm"
+      header-class="gl-p-3"
+      body-class="gl-px-3! gl-py-0!"
+      :title="__('Reactions')"
+      :hide-footer="true"
+      static
+      scrollable
+    >
+      <awards-list-detail :awards="awards" />
+    </gl-modal>
   </div>
 </template>

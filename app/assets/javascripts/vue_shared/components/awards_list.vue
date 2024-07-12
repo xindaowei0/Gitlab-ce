@@ -185,6 +185,7 @@ export default {
       :data-emoji-name="awardList.name"
       data-testid="award-button"
       @click="handleAward(awardList.name)"
+      @contextmenu="$emit('contextmenu', $event)"
     >
       <template #emoji>
         <span

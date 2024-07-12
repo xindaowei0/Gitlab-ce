@@ -1,12 +1,20 @@
 <script>
+import { GlModal, GlModalDirective } from '@gitlab/ui';
+
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import AwardsList from '~/vue_shared/components/awards_list.vue';
+import AwardsListDetail from '~/vue_shared/components/awards_list_detail.vue';
 import { getMutation, optimisticAwardUpdate } from '../../notes/award_utils';
 
 export default {
   components: {
+    GlModal,
     AwardsList,
+    AwardsListDetail,
+  },
+  directives: {
+    GlModal: GlModalDirective,
   },
   inject: ['isGroup'],
   props: {
@@ -80,17 +88,35 @@ export default {
         Sentry.captureException(error);
       }
     },
+    handleContextmenu() {
+      this.$refs.awardsList.show();
+    },
   },
 };
 </script>
 
 <template>
-  <awards-list
-    v-if="awards.length"
-    :awards="awards"
-    :can-award-emoji="hasAwardEmojiPermission"
-    :current-user-id="currentUserId"
-    class="gl-px-2"
-    @award="handleAward($event)"
-  />
+  <div v-if="awards.length">
+    <awards-list
+      :awards="awards"
+      :can-award-emoji="hasAwardEmojiPermission"
+      :current-user-id="currentUserId"
+      class="gl-px-2"
+      @award="handleAward($event)"
+      @contextmenu="handleContextmenu"
+    />
+    <gl-modal
+      ref="awardsList"
+      modal-id="awards-list"
+      size="sm"
+      header-class="gl-p-3"
+      body-class="gl-px-3! gl-py-0!"
+      :title="__('Reactions')"
+      :hide-footer="true"
+      static
+      scrollable
+    >
+      <awards-list-detail :awards="awards" />
+    </gl-modal>
+  </div>
 </template>
