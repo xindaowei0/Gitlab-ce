@@ -1,7 +1,7 @@
 ---
 stage: SaaS Platforms
 group: US Public Sector Services
-info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://about.gitlab.com/handbook/security/security-assurance/dedicated-compliance/index.md). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments. 
+info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://about.gitlab.com/handbook/security/security-assurance/dedicated-compliance/index.md). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
 ---
 
 # NIST 800-53 compliance
@@ -47,7 +47,7 @@ At its core, you can use GitLab to address a wide range of controls within the S
 
 You can use GitLab to meet the core of this requirement. GitLab provides
 a platform where work can be
-[organized](../user/project/organize_work_with_projects.md), 
+[organized](../user/project/organize_work_with_projects.md),
 [planned, and tracked](../topics/plan_and_track.md).
 NIST 800-53 requires that security is incorporated into the development
 of the application. You can configure [CI/CD pipelines](../topics/build_your_application.md)
@@ -161,7 +161,7 @@ requirements:
     FedRAMP requires organizations to monitor accounts for atypical use
     (AC-2(12)). GitLab empowers users to flag abuse in abuse reports,
     where administrators can remove access pending investigation. Spam
-    logs are consolidated in the Spam Logs section of the Admin Area.
+    logs are consolidated in the **Spam logs** section of the Admin Area.
     Administrators can remove, block, or trust users flagged in that
     area.
 
