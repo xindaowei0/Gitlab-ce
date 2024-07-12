@@ -68,7 +68,7 @@ module Gitlab
             job.reduce_sub_batch_size! if from_sub_batch && job.can_reduce_sub_batch_size?
 
             job.split_and_retry! if job.can_split?(exception)
-          rescue SplitAndRetryError, ReduceSubBatchSizeError => error
+          rescue *TIMEOUT_EXCEPTIONS, SplitAndRetryError, ReduceSubBatchSizeError => error
             Gitlab::AppLogger.error(
               message: error.message,
               batched_job_id: job.id,
@@ -142,6 +142,7 @@ module Gitlab
             next update!(attempts: 0) if new_batch_size < 1
 
             batching_strategy = batched_migration.batch_class.new(connection: self.class.connection)
+            # TODO: this will break with cursor batching!
             next_batch_bounds = batching_strategy.next_batch(
               batched_migration.table_name,
               batched_migration.column_name,
@@ -150,6 +151,16 @@ module Gitlab
               job_arguments: batched_migration.job_arguments,
               job_class: batched_migration.job_class
             )
+            # split orig_min_cursor / orig_max_cursor / batch_size = 1000
+            # new_batch_size = 500 # 1000 / 2
+            # (new_first_min, new_first_max) = next_batch_range(orig_min_cursor, new_batch_size)
+            # Either
+            #   (new_second_min, new_second_max) = next_batch_range(new_first_max, batch_size - new_batch_size)
+            #   assert new_second_max == orig_max_cursor
+            # Or
+            #   (new_second_min, _max) = next_batch_range(new_first_max, 1)
+            # make a batch of (new_second_min, orig_max_cursor)
+            #
             midpoint = next_batch_bounds.last
 
             # We don't want the midpoint to go over the existing max_value because
@@ -173,7 +184,7 @@ module Gitlab
               )
 
               new_record = dup
-              new_record.min_value = midpoint.next
+              new_record.min_value = midpoint.next # TODO: adds one, incompatible with cursors
               new_record.max_value = old_max_value
               new_record.save!
             end

@@ -9,6 +9,9 @@ module Gitlab
         QUERY_TIMING_BUCKETS = [0.1, 0.25, 0.5, 1, 5].freeze
 
         def track(job_record)
+          # No need to track metrics for jobs that have been split and retried
+          return if job_record.started_at.nil?
+
           migration_record = job_record.batched_migration
           base_labels = migration_record.prometheus_labels
 

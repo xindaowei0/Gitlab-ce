@@ -21,10 +21,9 @@ module Gitlab
             relation = order.apply_cursor_conditions(current_scope, cursor, keyset_options)
             relation = relation.reorder(order) unless @in_operator_optimization_options
             relation = relation.limit(of)
-
+            last_record = relation.offset(of - 1).take
             yield relation
 
-            last_record = relation.last
             break unless last_record
 
             @cursor = order.cursor_attributes_for_node(last_record)
