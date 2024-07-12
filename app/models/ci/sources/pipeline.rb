@@ -8,15 +8,23 @@ module Ci
 
       self.table_name = "ci_sources_pipelines"
 
-      belongs_to :project, class_name: "::Project"
-      belongs_to :pipeline, class_name: "Ci::Pipeline", inverse_of: :source_pipeline
-      belongs_to :build, class_name: 'Ci::Build', foreign_key: :source_job_id, inverse_of: :sourced_pipelines
-
       belongs_to :source_project, class_name: "::Project", foreign_key: :source_project_id
-      belongs_to :source_job, class_name: "CommitStatus", foreign_key: :source_job_id
-      belongs_to :source_bridge, class_name: "Ci::Bridge", foreign_key: :source_job_id
-      belongs_to :source_pipeline, class_name: "Ci::Pipeline", foreign_key: :source_pipeline_id
+      belongs_to :project, class_name: "::Project"
 
+      belongs_to :pipeline, -> { in_partition(partition_id) },
+        class_name: "Ci::Pipeline", inverse_of: :source_pipeline, partition_foreign_key: :partition_id
+      belongs_to :build, ->(sources_pipeline) { in_partition(sources_pipeline.partition_id) },
+        class_name: 'Ci::Build', foreign_key: :source_job_id, partition_foreign_key: :source_partition_id,
+        inverse_of: :sourced_pipelines
+      belongs_to :source_job, ->(sources_pipeline) { in_partition(sources_pipeline.partition_id) },
+        class_name: "CommitStatus", foreign_key: :source_job_id, partition_foreign_key: :source_partition_id
+      belongs_to :source_bridge, ->(sources_pipeline) { in_partition(sources_pipeline.partition_id) },
+        class_name: "Ci::Bridge", foreign_key: :source_job_id, partition_foreign_key: :source_partition_id
+      belongs_to :source_pipeline, ->(sources_pipeline) { in_partition(sources_pipeline.partition_id) },
+        class_name: "Ci::Pipeline", foreign_key: :source_pipeline_id, partition_foreign_key: :source_partition_id
+
+      # The partition_id for this join model table always matches
+      # the partition_id of the associated downstream pipeline
       partitionable scope: :pipeline
 
       before_validation :set_source_partition_id, on: :create

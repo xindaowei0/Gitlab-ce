@@ -77,6 +77,46 @@ RSpec.describe Ci::Sources::Pipeline, feature_category: :continuous_integration 
         expect(sources_pipeline.source_pipeline_id).to eq(pipeline.id)
         expect(sources_pipeline.source_partition_id).to eq(older_partition)
       end
+
+      it 'queries the downstream pipeline using the partition_id' do
+        recorder = ActiveRecord::QueryRecorder.new { sources_pipeline.reload_pipeline }
+
+        expect(recorder.count).to eq(1)
+        expect(recorder.log.first.to_s)
+          .to include("\"ci_pipelines\".\"partition_id\" = #{sources_pipeline.partition_id}")
+      end
+
+      it 'queries the build relation using the source_partition_id' do
+        recorder = ActiveRecord::QueryRecorder.new { sources_pipeline.reload_build }
+
+        expect(recorder.count).to eq(1)
+        expect(recorder.log.first.to_s)
+          .to include("\"p_ci_builds\".\"partition_id\" = #{sources_pipeline.source_partition_id}")
+      end
+
+      it 'queries the source_job relation using the source_partition_id' do
+        recorder = ActiveRecord::QueryRecorder.new { sources_pipeline.reload_source_job }
+
+        expect(recorder.count).to eq(1)
+        expect(recorder.log.first.to_s)
+          .to include("\"p_ci_builds\".\"partition_id\" = #{sources_pipeline.source_partition_id}")
+      end
+
+      it 'queries the source_bridge relation using the source_partition_id' do
+        recorder = ActiveRecord::QueryRecorder.new { sources_pipeline.reload_source_bridge }
+
+        expect(recorder.count).to eq(1)
+        expect(recorder.log.first.to_s)
+          .to include("\"p_ci_builds\".\"partition_id\" = #{sources_pipeline.source_partition_id}")
+      end
+
+      it 'queries the source_pipeline relation using the source_partition_id' do
+        recorder = ActiveRecord::QueryRecorder.new { sources_pipeline.reload_source_pipeline }
+
+        expect(recorder.count).to eq(1)
+        expect(recorder.log.first.to_s)
+          .to include("\"ci_pipelines\".\"partition_id\" = #{sources_pipeline.source_partition_id}")
+      end
     end
   end
 end
