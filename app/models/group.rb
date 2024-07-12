@@ -993,6 +993,10 @@ class Group < Namespace
     ::Packages::Policies::DependencyProxy::Group.new(self)
   end
 
+  def virtual_registry_for_packages_policy_subject
+    ::VirtualRegistries::Packages::Policies::Group.new(self)
+  end
+
   def update_two_factor_requirement_for_members
     hierarchy_members.find_each(&:update_two_factor_requirement)
   end

@@ -3832,6 +3832,13 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
+  describe '#virtual_registry_for_packages_policy_subject' do
+    it 'wraps the group in a policy subject' do
+      expect(group.virtual_registry_for_packages_policy_subject).to be_a(::VirtualRegistries::Packages::Policies::Group)
+      expect(group.virtual_registry_for_packages_policy_subject.group).to eq(group)
+    end
+  end
+
   describe '#gitlab_deploy_token' do
     subject(:gitlab_deploy_token) { group.gitlab_deploy_token }
 
