@@ -1,5 +1,5 @@
 <script>
-import { GlButton } from '@gitlab/ui';
+import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { GlBreakpointInstance, breakpoints } from '@gitlab/ui/dist/utils';
 import ExtraInfo from 'jh_else_ce/super_sidebar/components/extra_info.vue';
 import { Mousetrap } from '~/lib/mousetrap';
@@ -44,11 +44,14 @@ export default {
     DuoProTrialStatusPopover: () =>
       import('ee_component/contextual_sidebar/components/duo_pro_trial_status_popover.vue'),
   },
+  directives: {
+    GlTooltip: GlTooltipDirective,
+  },
   mixins: [Tracking.mixin()],
   i18n: {
     skipToMainContent: __('Skip to main content'),
     primaryNavigation: s__('Navigation|Primary navigation'),
-    adminArea: s__('Navigation|Admin Area'),
+    adminArea: s__('Navigation|Admin area'),
   },
   inject: ['showTrialStatusWidget', 'showDuoProTrialStatusWidget'],
   props: {
@@ -267,14 +270,13 @@ export default {
           <gl-button
             v-if="sidebarData.is_admin"
             ref="adminAreaLink"
-            class="gl-fixed gl-right-0 gl-mr-3 gl-mt-2"
+            v-gl-tooltip="$options.i18n.adminArea"
+            class="gl-fixed gl-right-0 gl-mr-2"
             data-testid="sidebar-admin-link"
             :href="sidebarData.admin_url"
             icon="admin"
-            size="small"
-          >
-            {{ $options.i18n.adminArea }}
-          </gl-button>
+            category="tertiary"
+          />
           <extra-info />
         </div>
       </div>
