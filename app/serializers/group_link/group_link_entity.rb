@@ -13,6 +13,7 @@ module GroupLink
     expose :access_level do
       expose :human_access, as: :string_value
       expose :group_access, as: :integer_value
+      expose :member_role_id
     end
 
     expose :is_shared_with_group_private do |group_link|
