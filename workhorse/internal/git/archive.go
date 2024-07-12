@@ -115,8 +115,10 @@ func (a *archive) Inject(w http.ResponseWriter, r *http.Request, sendData string
 
 	// Start writing the response
 	setArchiveHeaders(w, format, archiveFilename)
-	w.WriteHeader(200) // Don't bother with HTTP 500 from this point on, just return
+	w.WriteHeader(http.StatusOK)
+
 	if _, err := io.Copy(w, reader); err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
 		log.WithRequest(r).WithError(&copyError{fmt.Errorf("SendArchive: copy 'git archive' output: %v", err)}).Error()
 		return
 	}
@@ -124,6 +126,7 @@ func (a *archive) Inject(w http.ResponseWriter, r *http.Request, sendData string
 	if cacheEnabled {
 		err := finalizeCachedArchive(tempFile, params.ArchivePath)
 		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
 			log.WithRequest(r).WithError(fmt.Errorf("SendArchive: finalize cached archive: %v", err)).Error()
 			return
 		}
