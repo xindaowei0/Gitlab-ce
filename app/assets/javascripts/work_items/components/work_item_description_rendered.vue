@@ -1,13 +1,21 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import Vue from 'vue';
+import Sortable from 'sortablejs';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import TaskListItemActions from '~/issues/show/components/task_list_item_actions.vue';
 import eventHub from '~/issues/show/event_hub';
-import { deleteTaskListItem, insertNextToTaskListItemText } from '~/issues/show/utils';
-import { isDragging } from '~/sortable/utils';
+import {
+  convertDescriptionWithNewSort,
+  deleteTaskListItem,
+  insertNextToTaskListItemText,
+} from '~/issues/show/utils';
+import { getSortableDefaultOptions, isDragging } from '~/sortable/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import TaskList from '~/task_list';
+import { __, sprintf } from '~/locale';
+import { createAlert } from '~/alert';
 
 const FULL_OPACITY = 'gl-opacity-10';
 const isCheckbox = (target) => target?.classList.contains('task-list-item-checkbox');
@@ -82,6 +90,8 @@ export default {
   },
   mounted() {
     eventHub.$on('delete-task-list-item', this.deleteTaskListItem);
+
+    this.renderGFM();
   },
   beforeDestroy() {
     eventHub.$off('delete-task-list-item', this.deleteTaskListItem);
@@ -95,12 +105,68 @@ export default {
       gl?.lazyLoader?.searchLazyImages();
 
       if (this.canEdit) {
+        // eslint-disable-next-line no-new
+        new TaskList({
+          dataType: this.workItemType,
+          fieldName: 'description',
+          selector: '.work-item-overview',
+          onUpdate: () => this.$emit('taskListUpdateStarted'),
+          onSuccess: () => this.$emit('taskListUpdateSucceeded'),
+          onError: this.taskListUpdateError.bind(this),
+        });
+
+        // added for deleting task item
         this.initCheckboxes();
         this.removeAllPointerEventListeners();
+        this.renderSortableLists();
         this.renderTaskListItemActions();
       }
 
       this.truncateLongDescription();
+    },
+    renderSortableLists() {
+      // We exclude GLFM table of contents which have a `section-nav` class on the root `ul`.
+      const lists = this.$el.querySelectorAll?.(
+        '.description .gfm-content ul:not(.section-nav), .description .gfm-content ul:not(.section-nav) ul, .description ol',
+      );
+
+      lists?.forEach((list) => {
+        if (list.children.length <= 1) {
+          return;
+        }
+
+        Array.from(list.children).forEach((listItem) => {
+          listItem.prepend(this.createDragIconElement());
+          this.addPointerEventListeners(listItem, '.drag-icon');
+        });
+
+        Sortable.create(
+          list,
+          getSortableDefaultOptions({
+            handle: '.drag-icon',
+            onUpdate: (event) => {
+              const description = convertDescriptionWithNewSort(this.descriptionText, event.to);
+              this.$emit('descriptionUpdated', description);
+            },
+          }),
+        );
+      });
+    },
+    createDragIconElement() {
+      const container = document.createElement('div');
+      // eslint-disable-next-line no-unsanitized/property
+      container.innerHTML = `<svg class="drag-icon s14 gl-icon gl-cursor-grab gl-opacity-0" role="img" aria-hidden="true">
+        <use href="${gon.sprite_icons}#grip"></use>
+      </svg>`;
+      return container.firstChild;
+    },
+    taskListUpdateError() {
+      const message = __(
+        'Someone edited this %{issueType} at the same time you did. The description has been updated and you will need to make your changes again.',
+      );
+      createAlert({ message: sprintf(message, { issueType: this.workItemType }) });
+
+      this.$emit('taskListUpdateFailed');
     },
     initCheckboxes() {
       this.checkboxes = this.$el.querySelectorAll('.task-list-item-checkbox');
@@ -238,6 +304,7 @@ export default {
         ref="gfm-content"
         v-safe-html="descriptionHtml"
         data-testid="work-item-description"
+        class="gfm-content"
         :class="{ truncated: isTruncated, 'has-task-list-item-actions': hasTaskListItemActions }"
         @change="toggleCheckboxes"
       ></div>

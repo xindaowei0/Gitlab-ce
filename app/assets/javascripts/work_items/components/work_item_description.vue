@@ -1,12 +1,16 @@
 <script>
 import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
+// import Visibility from 'visibilityjs';
+// import { createAlert } from '~/alert';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
+// import Poll from '~/lib/utils/poll';
 import { __, s__ } from '~/locale';
 import EditedAt from '~/issues/show/components/edited.vue';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
+import Service from '~/issues/show/services/index';
 import {
   newWorkItemFullPath,
   autocompleteDataSources,
@@ -14,7 +18,11 @@ import {
 } from '~/work_items/utils';
 import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
-import { i18n, TRACKING_CATEGORY_SHOW, WIDGET_TYPE_DESCRIPTION } from '../constants';
+import {
+  i18n,
+  TRACKING_CATEGORY_SHOW,
+  WIDGET_TYPE_DESCRIPTION /* POLLING_DELAY */,
+} from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 
 export default {
@@ -206,6 +214,35 @@ export default {
       }
     },
   },
+  created() {
+    this.service = new Service(this.endpoint);
+
+    // commented out as it breaks the page
+    // this.poll = new Poll({
+    //   resource: this.service,
+    //   method: 'getData',
+    //   // not sure what to call here as the new form does not have state management `updateState` as issues had
+    //   successCallback: (res) => {
+    //     this.$emit('updateDraft', res.data);
+    //     this.updateWorkItem();
+    //   },
+    //   errorCallback(err) {
+    //     throw new Error(err);
+    //   },
+    // });
+
+    // if (!Visibility.hidden()) {
+    //   this.poll.makeDelayedRequest(POLLING_DELAY);
+    // }
+
+    // Visibility.change(() => {
+    //   if (!Visibility.hidden()) {
+    //     this.poll.restart();
+    //   } else {
+    //     this.poll.stop();
+    //   }
+    // });
+  },
   methods: {
     checkForConflicts() {
       if (this.descriptionText !== this.workItemDescription?.description) {
@@ -269,6 +306,25 @@ export default {
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
     },
+    taskListUpdateStarted() {
+      // this.poll.stop();
+    },
+    taskListUpdateSucceeded() {
+      // this.poll.enable();
+      // this.poll.makeDelayedRequest(POLLING_DELAY);
+    },
+    taskListUpdateFailed() {
+      // this.poll.enable();
+      // this.poll.makeDelayedRequest(POLLING_DELAY);
+      // this.refetchData();
+    },
+    // refetchData() {
+    //   return this.service
+    //     .getData()
+    //     .then((res) => res.data)
+    //     .then(this.updateState) // what to call here instead?
+    //     .catch(() => createAlert({ message: this.defaultErrorMessage }));
+    // },
   },
 };
 </script>
@@ -360,6 +416,9 @@ export default {
       :is-updating="isSubmitting"
       @startEditing="startEditing"
       @descriptionUpdated="handleDescriptionTextUpdated"
+      @taskListUpdateStarted="taskListUpdateStarted"
+      @taskListUpdateSucceeded="taskListUpdateSucceeded"
+      @taskListUpdateFailed="taskListUpdateFailed"
     />
     <edited-at
       v-if="showEditedAt"

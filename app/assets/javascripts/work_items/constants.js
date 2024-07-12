@@ -7,6 +7,8 @@ export const STATE_CLOSED = 'CLOSED';
 export const STATE_EVENT_REOPEN = 'REOPEN';
 export const STATE_EVENT_CLOSE = 'CLOSE';
 
+export const POLLING_DELAY = 2000;
+
 export const TRACKING_CATEGORY_SHOW = 'workItems:show';
 
 export const WIDGET_TYPE_ASSIGNEES = 'ASSIGNEES';
