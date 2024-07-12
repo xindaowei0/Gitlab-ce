@@ -51,7 +51,7 @@ module Sidebars
 
         def background_jobs_menu_item
           ::Sidebars::MenuItem.new(
-            title: _('Background jobs'),
+            title: _('Background Jobs'),
             link: admin_background_jobs_path,
             active_routes: { controller: 'background_jobs' },
             item_id: :background_jobs
@@ -60,7 +60,7 @@ module Sidebars
 
         def health_check_menu_item
           ::Sidebars::MenuItem.new(
-            title: _('Health check'),
+            title: _('Health Check'),
             link: admin_health_check_path,
             active_routes: { controller: 'health_check' },
             item_id: :health_check
