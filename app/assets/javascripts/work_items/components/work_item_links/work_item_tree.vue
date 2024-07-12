@@ -13,6 +13,7 @@ import {
   I18N_WORK_ITEM_SHOW_LABELS,
   CHILD_ITEMS_ANCHOR,
 } from '../../constants';
+import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
@@ -61,11 +62,6 @@ export default {
       required: false,
       default: false,
     },
-    children: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     canUpdate: {
       type: Boolean,
       required: false,
@@ -90,7 +86,30 @@ export default {
       childType: null,
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
+      isLoading: false,
     };
+  },
+  apollo: {
+    hierarchyWidget: {
+      query: getWorkItemTreeQuery,
+      variables() {
+        return {
+          id: this.workItemId,
+        };
+      },
+      skip() {
+        return !this.workItemId;
+      },
+      update({ workItem = {} }) {
+        const { children } =
+          workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY) || {};
+        this.$emit('childrenLoaded', Boolean(children?.count));
+        return children || {};
+      },
+      error() {
+        this.error = s__('WorkItems|An error occurred while fetching children');
+      },
+    },
   },
   computed: {
     childrenIds() {
@@ -134,6 +153,18 @@ export default {
      */
     canShowActionsMenu() {
       return this.workItemType.toUpperCase() === WORK_ITEM_TYPE_ENUM_EPIC && this.workItemIid;
+    },
+    children() {
+      return this.hierarchyWidget?.nodes || [];
+    },
+    pageInfo() {
+      return this.hierarchyWidget?.pageInfo;
+    },
+    hasNextPage() {
+      return this.pageInfo?.hasNextPage;
+    },
+    isLoadingRecords() {
+      return this.isLoading || this.$apollo.queries.hierarchyWidget.loading;
     },
   },
   methods: {
@@ -227,6 +258,7 @@ export default {
           @addChild="$emit('addChild')"
         />
         <work-item-children-wrapper
+          v-if="!isLoadingRecords"
           :children="children"
           :can-update="canUpdateChildren"
           :full-path="fullPath"

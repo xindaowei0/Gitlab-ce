@@ -1,6 +1,7 @@
 #import "~/graphql_shared/fragments/label.fragment.graphql"
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 #import "ee_else_ce/work_items/graphql/work_item_metadata_widgets.fragment.graphql"
+#import "~/graphql_shared/fragments/page_info.fragment.graphql"
 
 query workItemTreeQuery($id: WorkItemID!) {
   workItem(id: $id) {
@@ -11,11 +12,15 @@ query workItemTreeQuery($id: WorkItemID!) {
       iconName
     }
     title
+    confidential
     userPermissions {
       deleteWorkItem
       updateWorkItem
+      adminParentLink
+      setWorkItemMetadata
+      createNote
+      adminWorkItemLink
     }
-    confidential
     widgets {
       type
       ... on WorkItemWidgetHierarchy {
@@ -24,6 +29,10 @@ query workItemTreeQuery($id: WorkItemID!) {
           id
         }
         children {
+          pageInfo {
+            ...PageInfo
+          }
+          count
           nodes {
             id
             iid

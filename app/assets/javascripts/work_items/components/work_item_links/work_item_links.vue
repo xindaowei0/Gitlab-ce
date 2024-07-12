@@ -25,8 +25,7 @@ import {
 } from '../../constants';
 import { findHierarchyWidgetChildren } from '../../utils';
 import { removeHierarchyChild } from '../../graphql/cache_utils';
-import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
-import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
+import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemDetailModal from '../work_item_detail_modal.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
@@ -62,19 +61,18 @@ export default {
   apollo: {
     workItem: {
       query() {
-        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+        return getWorkItemTreeQuery;
       },
       variables() {
         return {
-          fullPath: this.fullPath,
-          iid: this.iid,
+          id: this.id,
         };
       },
       update(data) {
-        return data.workspace.workItem ?? {};
+        return data.workItem ?? {};
       },
       skip() {
-        return !this.iid;
+        return !this.issuableId;
       },
       error(e) {
         this.error = e.message || this.$options.i18n.fetchError;
@@ -118,6 +116,9 @@ export default {
   computed: {
     confidential() {
       return this.parentIssue?.confidential || this.workItem?.confidential || false;
+    },
+    id() {
+      return convertToGraphQLId(TYPENAME_WORK_ITEM, this.issuableId);
     },
     iid() {
       return String(this.issuableIid);
