@@ -1,0 +1,21 @@
+---
+description: Tracks Agents who are using the CI/CD Tunnel
+internal_events: true
+action: track_agents_ci_tunnel
+identifiers:
+  - project
+  - user
+  - namespace
+product_group: environments
+additional_properties:
+  label:
+    description: How agents have accessed CI/CD Tunnel. It can be via user_access, pat_access or ci access.
+milestone: '17.2'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150613
+distributions:
+  - ce
+  - ee
+tiers:
+  - free
+  - premium
+  - ultimate

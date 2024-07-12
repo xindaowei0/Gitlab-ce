@@ -116,7 +116,6 @@ RSpec.describe API::Internal::Kubernetes, feature_category: :deployment_manageme
         request_count = 2
         counters = {
           k8s_api_proxy_request: 5,
-          flux_git_push_notifications_total: 42,
           k8s_api_proxy_requests_via_ci_access: 43,
           k8s_api_proxy_requests_via_user_access: 44,
           k8s_api_proxy_requests_via_pat_access: 45

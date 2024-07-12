@@ -95,12 +95,46 @@ module API
 
         def increment_count_events
           events = params[:counters]&.slice(
-            :k8s_api_proxy_request, :flux_git_push_notifications_total,
-            :k8s_api_proxy_requests_via_ci_access, :k8s_api_proxy_requests_via_user_access,
-            :k8s_api_proxy_requests_via_pat_access
+            'k8s_api_proxy_request', 'flux_git_push_notifications_total', 'k8s_api_proxy_requests_via_ci_access',
+            'k8s_api_proxy_requests_via_user_access', 'k8s_api_proxy_requests_via_pat_access'
           )
 
-          Gitlab::UsageDataCounters::KubernetesAgentCounter.increment_event_counts(events)
+          return unless events.present?
+
+          event_mappings = {
+            'flux_git_push_notifications_total' => {
+              event_name: 'create_flux_git_push_notification',
+              properties: {}
+            },
+            'k8s_api_proxy_request' => {
+              event_name: 'track_agents_ci_tunnel',
+              properties: {}
+            },
+            'k8s_api_proxy_requests_via_ci_access' => {
+              event_name: 'track_agents_ci_tunnel',
+              properties: { label: 'ci_access' }
+            },
+            'k8s_api_proxy_requests_via_user_access' => {
+              event_name: 'track_agents_ci_tunnel',
+              properties: { label: 'user_access' }
+            },
+            'k8s_api_proxy_requests_via_pat_access' => {
+              event_name: 'track_agents_ci_tunnel',
+              properties: { label: 'pat_access' }
+            }
+          }
+
+          events.each do |event, incr|
+            next if incr == 0
+
+            event_details = event_mappings[event]
+            incr.times do
+              Gitlab::InternalEvents.track_event(
+                event_details[:event_name],
+                additional_properties: event_details[:properties]
+              )
+            end
+          end
         end
 
         def update_configuration(agent:, config:)
