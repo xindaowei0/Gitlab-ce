@@ -849,8 +849,18 @@ class Issue < ApplicationRecord
 
   # Returns `true` if this Issue is visible to everybody.
   def publicly_visible?
-    resource_parent.public? && resource_parent.feature_available?(:issues, nil) &&
-      !confidential? && !hidden? && !::Gitlab::ExternalAuthorization.enabled?
+    # Currently an epic work item, it would be at group level, and at group level
+    # we do not have `issues` feature yet, so instead we check for the `epics` feature being available
+    feature = work_item_type.base_type.pluralize.to_sym == :epics ? :epics : :issues
+
+    # `issues` is a project feature that can have several permission levels, see Featurable
+    # `epics` is a licensed feature that requires a license tier
+    #
+    # So we need to have different checks for the 2 features
+    has_feature = (feature == :issues && resource_parent.feature_available?(feature, nil)) || # rubocop:disable Gitlab/FeatureAvailableUsage -- `issues` is not a licensed feature
+      (feature == :epics && resource_parent.licensed_feature_available?(feature))
+
+    resource_parent.public? && has_feature && !confidential? && !hidden? && !::Gitlab::ExternalAuthorization.enabled?
   end
 
   def could_not_move(exception)
