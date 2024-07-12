@@ -17,7 +17,6 @@ This API requires an access token with the Maintainer or Owner role.
 ## List all active integrations
 
 > - `vulnerability_events` field [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/131831) in GitLab 16.4.
-> - `inherited` field [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154915) in GitLab 17.2.
 
 Get a list of all active project integrations. The `vulnerability_events` field is only available for GitLab Enterprise Edition.
 
@@ -99,7 +98,6 @@ Parameters:
 | `app_store_private_key_file_name` | string | yes | Apple App Store Connect private key filename. |
 | `app_store_private_key` | string | yes | Apple App Store Connect private key. |
 | `app_store_protected_refs` | boolean | no | Set variables on protected branches and tags only. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Apple App Store Connect
 
@@ -133,7 +131,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `api_key` | string | yes | User API token. The user must have access to the task. All comments are attributed to this user. |
 | `restrict_to_branch` | string | no | Comma-separated list of branches to be automatically inspected. Leave blank to include all branches. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Asana
 
@@ -167,7 +164,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `token` | string | yes | The authentication token. |
 | `subdomain` | string | no | The subdomain setting. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Assembla
 
@@ -206,7 +202,6 @@ Parameters:
 | `build_key` | string | yes | Bamboo build plan key (for example, `KEY`). |
 | `username` | string | yes | User with API access to the Bamboo server. |
 | `password` | string | yes | Password of the user. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Atlassian Bamboo
 
@@ -241,7 +236,6 @@ Parameters:
 | `new_issue_url` | string | yes |  URL of the new issue. |
 | `issues_url` | string | yes | URL of the issue. |
 | `project_url` | string | yes | URL of the project. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Bugzilla
 
@@ -279,7 +273,6 @@ Parameters:
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Buildkite
 
@@ -299,7 +292,7 @@ GET /projects/:id/integrations/buildkite
 
 ## Campfire Classic
 
-You can integrate with Campfire Classic. However, Campfire Classic is an old product that is
+You can integrate with Campfire Classic. Note that Campfire Classic is an old product that is
 [no longer sold](https://gitlab.com/gitlab-org/gitlab/-/issues/329337) by Basecamp.
 
 ### Set up Campfire Classic
@@ -317,7 +310,6 @@ Parameters:
 | `token`       | string  | yes     | API authentication token from Campfire Classic. To get the token, sign in to Campfire Classic and select **My info**. |
 | `subdomain`   | string  | no    | `.campfirenow.com` subdomain when you're signed in. |
 | `room`        | string  | no    | ID portion of the Campfire Classic room URL. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Campfire Classic
 
@@ -353,7 +345,6 @@ Parameters:
 | ------------- | ------ | -------- | -------------- |
 | `issues_url`  | string | yes     | URL of the issue.     |
 | `project_url` | string | yes     | URL of the project.   |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable ClickUp
 
@@ -386,7 +377,6 @@ Parameters:
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
 | `confluence_url` | string | yes | URL of the Confluence Workspace hosted on `atlassian.net`. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Confluence Workspace
 
@@ -421,7 +411,6 @@ Parameters:
 | `new_issue_url` | string | yes |  URL of the new issue. |
 | `issues_url` | string | yes | URL of the issue. |
 | `project_url` | string | yes | URL of the project. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable a custom issue tracker
 
@@ -460,7 +449,6 @@ Parameters:
 | `datadog_site`         | string  | no    | The Datadog site to send data to. To send data to the EU site, use `datadoghq.eu`.                                                                                                      |
 | `datadog_tags`         | string  | no    | Custom tags in Datadog. Specify one tag per line in the format `key:value\nkey2:value2`                                                                                                 |
 | `archive_trace_events` | boolean | no    | When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346339) in GitLab 15.3). |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Datadog
 
@@ -495,7 +483,6 @@ Parameters:
 | `diffblue_license_key` | string | yes | Diffblue Cover license key. |
 | `diffblue_access_token_name` | string | yes | Access token name used by Diffblue Cover in pipelines. |
 | `diffblue_access_token_secret` | string  | yes | Access token secret used by Diffblue Cover in pipelines. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Diffblue Cover
 
@@ -556,7 +543,6 @@ Parameters:
 | `tag_push_channel` | string | no | The webhook override to receive notifications for tag push events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
 | `wiki_page_channel` | string | no | The webhook override to receive notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Discord Notifications
 
@@ -594,7 +580,6 @@ Parameters:
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Drone
 
@@ -632,7 +617,6 @@ Parameters:
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. Notifications are always fired for tag pushes. The default value is `all`. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable emails on push
 
@@ -667,7 +651,6 @@ Parameters:
 | `new_issue_url` | string | yes | URL of the new issue. |
 | `project_url`   | string | yes | URL of the project. |
 | `issues_url`    | string | yes | URL of the issue. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable EWM
 
@@ -700,7 +683,6 @@ Parameters:
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
 | `external_wiki_url` | string | yes | URL of the external wiki. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable an external wiki
 
@@ -760,7 +742,6 @@ Parameters:
 | Parameter | Type | Required | Description                                   |
 | --------- | ---- | -------- |-----------------------------------------------|
 | `token` | string | yes | GitGuardian API token with `scan` scope. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable GitGuardian
 
@@ -799,7 +780,6 @@ Parameters:
 | `token` | string | yes | GitHub API token with `repo:status` OAuth scope. |
 | `repository_url` | string | yes | GitHub repository URL. |
 | `static_context` | boolean | no | Append the hostname of your GitLab instance to the [status check name](../user/project/integrations/github.md#static-or-dynamic-status-check-names). |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable GitHub
 
@@ -853,7 +833,6 @@ Parameters:
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
 | `vulnerability_events` | boolean | no | Enable notifications for vulnerability events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable GitLab for Slack app
 
@@ -898,7 +877,6 @@ Parameters:
 | `confidential_note_events` | boolean | no | Enable notifications for confidential note events. |
 | `pipeline_events` | boolean | no | Enable notifications for pipeline events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Google Chat
 
@@ -943,7 +921,6 @@ Parameters:
 | `artifact_registry_project_id` | string | yes | ID of the Google Cloud project. |
 | `artifact_registry_location` | string | yes | Location of the Artifact Registry repository. |
 | `artifact_registry_repositories` | string | yes | Repository of Artifact Registry. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Google Artifact Management
 
@@ -989,7 +966,6 @@ Parameters:
 | `workload_identity_federation_project_number` | integer | yes | Google Cloud project number for the Workload Identity Federation. |
 | `workload_identity_pool_id` | string | yes | ID of the Workload Identity Pool. |
 | `workload_identity_pool_provider_id` | string | yes | ID of the Workload Identity Pool provider. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Google Cloud Identity and Access Management
 
@@ -1025,7 +1001,6 @@ Parameters:
 | `service_account_key` | string | yes | Google Play service account key. |
 | `service_account_key_file_name` | string | yes | File name of the Google Play service account key. |
 | `google_play_protected_refs` | boolean | no | Set variables on protected branches and tags only. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Google Play
 
@@ -1061,7 +1036,6 @@ Parameters:
 | `project_name` | string | yes | The name of the project in the Harbor instance. For example, `testproject`. |
 | `username` | string | yes | The username created in the Harbor interface. |
 | `password` | string | yes | The password of the user. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Harbor
 
@@ -1098,7 +1072,6 @@ Parameters:
 | `server_host` | string | no | localhost. |
 | `server_port` | integer | no | 6659. |
 | `colorize_messages` | boolean | no | Colorize messages. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable irker
 
@@ -1138,7 +1111,6 @@ Parameters:
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Jenkins
 
@@ -1180,7 +1152,6 @@ Parameters:
 | `password` | string | yes | The password of the user. |
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable JetBrains TeamCity
 
@@ -1227,7 +1198,6 @@ Parameters:
 | `comment_on_event_enabled` | boolean | no | Enable comments in Jira issues on each GitLab event (commit or merge request). |
 | `issues_enabled` | boolean | no | Enable viewing Jira issues in GitLab. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/267015) in GitLab 17.0. |
 | `project_keys` | array of strings | no | Keys of Jira projects. When `issues_enabled` is `true`, this setting specifies which Jira projects to view issues from in GitLab. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/267015) in GitLab 17.0. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Jira
 
@@ -1285,7 +1255,6 @@ Parameters:
 | `tag_push_channel` | string | no | The name of the channel to receive notifications for tag push events. |
 | `pipeline_channel` | string | no | The name of the channel to receive notifications for pipeline events. |
 | `wiki_page_channel` | string | no | The name of the channel to receive notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Mattermost notifications
 
@@ -1318,7 +1287,6 @@ Parameters:
 | Parameter | Type   | Required | Description           |
 | --------- | ------ | -------- | --------------------- |
 | `token`   | string | yes      | The Mattermost token. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Mattermost slash commands
 
@@ -1363,7 +1331,7 @@ Parameters:
 | `confidential_note_events` | boolean | no | Enable notifications for confidential note events. |
 | `pipeline_events` | boolean | no | Enable notifications for pipeline events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
+| `use_inherited_settings` | boolean | no | Indicates whether to inherit defaults or not. |
 
 ### Disable Microsoft Teams notifications
 
@@ -1400,7 +1368,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `mock_service_url` | string | yes | URL of the Mock CI integration. |
 | `enable_ssl_verification` | boolean | no | Enable SSL verification. Defaults to `true` (enabled). |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Mock CI
 
@@ -1438,7 +1405,6 @@ Parameters:
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `merge_requests_events` | boolean | no | Enable notifications for merge request events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Packagist
 
@@ -1474,7 +1440,6 @@ Parameters:
 |-----------------|--------|----------|-----------------------|
 | `issues_url`    | string | yes     | URL of the issue.     |
 | `project_url`   | string | yes     | URL of the project.   |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Phorge
 
@@ -1511,7 +1476,6 @@ Parameters:
 | `branches_to_be_notified` | string | no | Branches to send notifications for. Valid options are `all`, `default`, `protected`, and `default_and_protected`. The default value is `default`. |
 | `notify_only_default_branch` | boolean | no | Send notifications for the default branch. |
 | `pipeline_events` | boolean | no | Enable notifications for pipeline events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable pipeline status emails
 
@@ -1545,7 +1509,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `token` | string | yes | The Pivotal Tracker token. |
 | `restrict_to_branch` | boolean | no | Comma-separated list of branches to automatically inspect. Leave blank to include all branches. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Pivotal Tracker
 
@@ -1589,7 +1552,6 @@ Parameters:
 | `push_events` | boolean | no | Enable notifications for push events. |
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Pumble
 
@@ -1626,7 +1588,6 @@ Parameters:
 | `priority` | string | yes | The priority. |
 | `device` | string | no | Leave blank for all active devices. |
 | `sound` | string | no | The sound of the notification. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Pushover
 
@@ -1661,7 +1622,6 @@ Parameters:
 | `new_issue_url` | string | yes | URL of the new issue. |
 | `project_url` | string | yes | URL of the project. |
 | `issues_url` | string | yes | URL of the issue. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Redmine
 
@@ -1727,7 +1687,6 @@ Parameters:
 | `tag_push_events` | boolean | no | Enable notifications for tag push events. |
 | `wiki_page_channel` | string | no | The name of the channel to receive notifications for wiki page events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Slack notifications
 
@@ -1760,7 +1719,6 @@ Parameters:
 | Parameter | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
 | `token` | string | yes | The Slack token. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Slack slash commands
 
@@ -1797,7 +1755,6 @@ Example response:
   "job_events": true,
   "pipeline_events": true,
   "comment_on_event_enabled": false,
-  "inherited": false,
   "properties": {
     "token": "<your_access_token>"
   }
@@ -1822,7 +1779,6 @@ Parameters:
 |-------------------------|--------|----------|-------------------------------|
 | `url`                   | string | yes      | URL of the Squash TM webhook. |
 | `token`                 | string | no       | Secret token.                 |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Squash TM
 
@@ -1869,7 +1825,6 @@ Parameters:
 | `confidential_note_events` | boolean | yes | Enable notifications for confidential note events. |
 | `pipeline_events` | boolean | yes | Enable notifications for pipeline events. |
 | `wiki_page_events` | boolean | yes | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Telegram
 
@@ -1913,7 +1868,6 @@ Parameters:
 | `confidential_note_events` | boolean | no | Enable notifications for confidential note events. |
 | `pipeline_events` | boolean | no | Enable notifications for pipeline events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Unify Circuit
 
@@ -1957,7 +1911,6 @@ Parameters:
 | `confidential_note_events` | boolean | no | Enable notifications for confidential note events. |
 | `pipeline_events` | boolean | no | Enable notifications for pipeline events. |
 | `wiki_page_events` | boolean | no | Enable notifications for wiki page events. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable Webex Teams
 
@@ -1991,7 +1944,6 @@ Parameters:
 | --------- | ---- | -------- | ----------- |
 | `issues_url` | string | yes | URL of the issue. |
 | `project_url` | string | yes | URL of the project. |
-| `use_inherited_settings` | boolean | no | Indicates whether or not to inherit default settings. Defaults to `false`. |
 
 ### Disable YouTrack
 

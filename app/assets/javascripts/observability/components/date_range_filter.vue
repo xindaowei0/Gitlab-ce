@@ -31,11 +31,6 @@ export default {
       required: false,
       default: null,
     },
-    dateTimeRangePickerState: {
-      type: Boolean,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -106,7 +101,7 @@ export default {
     <date-ranges-dropdown
       :selected="dateRange.value"
       :date-range-options="dateRangeOptions"
-      disable-date-range-string
+      disable-selected-day-count
       @selected="onSelectPredefinedDateRange"
       @customDateRangeSelected="onSelectCustomDateRange"
     />
@@ -118,7 +113,6 @@ export default {
       :max-date-range="maxDateRange"
       :default-max-date="defaultMaxDate"
       :default-min-date="defaultMinDate"
-      :state="dateTimeRangePickerState"
       @input="onCustomRangeSelected"
     />
   </div>

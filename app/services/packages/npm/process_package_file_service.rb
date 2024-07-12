@@ -4,7 +4,7 @@ module Packages
   module Npm
     class ProcessPackageFileService
       ExtractionError = Class.new(StandardError)
-      PACKAGE_JSON_ENTRY_PATH = 'package/package.json'
+      PACKAGE_JSON_ENTRY_PATH = '*/package.json'
       MAX_FILE_SIZE = 4.megabytes
 
       delegate :package, to: :package_file
@@ -19,8 +19,6 @@ module Packages
         with_package_json_entry do |entry|
           raise ExtractionError, 'package.json not found' unless entry
           raise ExtractionError, 'package.json file too large' if entry.size > MAX_FILE_SIZE
-
-          ::Packages::Npm::CheckManifestCoherenceService.new(package, entry).execute
         end
 
         package.default!

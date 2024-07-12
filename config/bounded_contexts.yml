@@ -81,9 +81,7 @@ domains:
       - pipeline_composition
       - secrets_management
       - fleet_visibility
-      - job_artifacts
-      - pipeline_reports
-      - secure_artifacts
+      - build_artifacts
       - code_testing
 
   CloudConnector:
@@ -101,7 +99,7 @@ domains:
     feature_categories:
       - code_suggestions
 
-  ComplianceManagement:
+  Compliance:
     description:
     feature_categories:
       - compliance_management
@@ -118,7 +116,7 @@ domains:
       - dependency_management
 
   DependencyProxy:
-    description: Dependency Proxy for container images.
+    description:
     feature_categories:
       - virtual_registry
       - package_registry
@@ -227,7 +225,7 @@ domains:
       - cell
 
   Packages:
-    description: Package registry implementation for each supported format (such as Maven, NPM, NuGet, ...).
+    description:
     feature_categories:
       - package_registry
       - mlops
@@ -310,11 +308,6 @@ domains:
     feature_categories:
       - consumables_cost_management
 
-  VirtualRegistries:
-    description: Virtual registries implementation that manage artifacts (packages or container images) from external upstreams.
-    feature_categories:
-      - virtual_registry
-
   Vulnerabilities:
     description: Vulnerability management
     feature_categories:
@@ -325,7 +318,7 @@ domains:
     feature_categories:
       - webhooks
 
-  WebIde:
+  WebIDE:
     description:
     feature_categories:
       - web_ide

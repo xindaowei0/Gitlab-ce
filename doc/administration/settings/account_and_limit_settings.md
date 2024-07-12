@@ -166,10 +166,6 @@ You can change how long users can remain signed in without activity.
 1. Select **Settings > General**.
 1. Expand **Account and limit**. The set duration is in **Session duration (minutes)**.
 
-   WARNING:
-   Setting **Session duration (minutes)** to `0` breaks your GitLab instance.
-   For more information, see [issue 19469](https://gitlab.com/gitlab-org/gitlab/-/issues/19469).
-
 If [Remember me](#turn-remember-me-on-or-off) is enabled, users' sessions can remain active for an indefinite period of time.
 
 For details, see [cookies used for sign-in](../../user/profile/index.md#cookies-used-for-sign-in).
@@ -283,7 +279,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-To maintain integrity of user details in [audit events](../../administration/audit_event_reports.md), GitLab administrators can choose to disable a user's ability to change their profile name.
+To maintain integrity of user details in [Audit Events](../../administration/audit_event_reports.md), GitLab administrators can choose to disable a user's ability to change their profile name.
 
 To do this:
 

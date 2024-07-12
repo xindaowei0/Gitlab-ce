@@ -37,7 +37,7 @@ const createMockSourceUser = (index, { status, reassignToUser = false } = {}) =>
 
 export const mockSourceUsers = [
   createMockSourceUser(1, {
-    status: 'PENDING_REASSIGNMENT',
+    status: 'PENDING_ASSIGNMENT',
   }),
   createMockSourceUser(2, {
     status: 'AWAITING_APPROVAL',
@@ -56,6 +56,7 @@ export const mockSourceUsers = [
   }),
   createMockSourceUser(6, {
     status: 'KEEP_AS_PLACEHOLDER',
+    reassignToUser: true,
   }),
   createMockSourceUser(7, {
     status: 'COMPLETED',
@@ -83,57 +84,6 @@ export const mockSourceUsersQueryResponse = ({ pageInfo = {} } = {}) => ({
     },
   },
 });
-
-export const mockReassignMutationResponse = {
-  data: {
-    importSourceUserReassign: {
-      errors: [],
-      importSourceUser: {
-        ...mockSourceUsers[0],
-        status: 'AWAITING_APPROVAL',
-        reassignToUser: createMockReassignUser(1),
-      },
-      __typename: 'ImportSourceUserReassignPayload',
-    },
-  },
-};
-export const mockKeepAsPlaceholderMutationResponse = {
-  data: {
-    importSourceUserKeepAsPlaceholder: {
-      errors: [],
-      importSourceUser: {
-        ...mockSourceUsers[0],
-        status: 'KEEP_AS_PLACEHOLDER',
-      },
-      __typename: 'ImportSourceUserKeepAsPlaceholderPayload',
-    },
-  },
-};
-export const mockResendNotificationMutationResponse = {
-  data: {
-    importSourceUserResendNotification: {
-      errors: [],
-      importSourceUser: {
-        ...mockSourceUsers[0],
-        status: 'AWAITING_APPROVAL',
-        reassignToUser: createMockReassignUser(1),
-      },
-      __typename: 'ImportSourceUserResendNotificationPayload',
-    },
-  },
-};
-export const mockCancelReassignmentMutationResponse = {
-  data: {
-    importSourceUserCancelReassignment: {
-      errors: [],
-      importSourceUser: {
-        ...mockSourceUsers[0],
-        status: 'PENDING_REASSIGNMENT',
-      },
-      __typename: 'ImportSourceUserCancelReassignmentPayload',
-    },
-  },
-};
 
 export const mockUser1 = {
   __typename: 'UserCore',

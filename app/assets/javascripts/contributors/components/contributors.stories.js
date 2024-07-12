@@ -5,7 +5,7 @@ import Contributors from './contributors.vue';
 
 export default {
   component: Contributors,
-  title: 'contributors/contributors',
+  title: 'ce/contributors/contributors',
   decorators: [withVuexStore],
   args: {
     commitsPath: '/gitlab-org/gitlab/-/commits/master?ref_type=heads',

@@ -51,6 +51,8 @@ The triggered downstream pipeline consumes compute minutes the same as other pip
 
 ## Set the compute quota for all namespaces
 
+> - [Moved](https://about.gitlab.com/blog/2021/01/26/new-gitlab-product-subscription-model/) to GitLab Premium in 13.9.
+
 By default, GitLab instances do not have a compute quota.
 The default value for the quota is `0`, which is unlimited.
 However, you can change this default value.
@@ -70,6 +72,8 @@ To change the default quota that applies to all namespaces:
 If a quota is already defined for a specific namespace, this value does not change that quota.
 
 ## Set the compute quota for a specific namespace
+
+> - [Moved](https://about.gitlab.com/blog/2021/01/26/new-gitlab-product-subscription-model/) to GitLab Premium in 13.9.
 
 You can override the global value and set a compute quota
 for a specific namespace.
@@ -226,14 +230,6 @@ To resolve the issue:
 
 1. If the error persists, try using a different web browser or an incognito/private browsing window.
 
-#### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
-
-You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing compute minutes.
-
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
-
-To resolve this issue, wait a few minutes and try the purchase process again.
-
 ## How compute usage is calculated
 
 GitLab uses this formula to calculate the compute usage of a job:
@@ -325,9 +321,9 @@ calculations start again from `0`.
 
 For example, if you have a monthly quota of `10,000` compute minutes:
 
-- On **1st April**, you have `10,000` compute minutes.
+- On **April 1**, you have `10,000` compute minutes.
 - During April, you use only `6,000` of the `10,000` compute minutes.
-- On **1st May**, the accumulated compute usage resets to `0`, and you have `10,000` compute minutes to use again
+- On **May 1**, the accumulated compute usage resets to `0`, and you have `10,000` compute minutes to use again
   during May.
 
 Usage data for the previous month is kept to show historical view of the consumption over time.

@@ -8,17 +8,8 @@ import waitForPromises from 'helpers/wait_for_promises';
 
 import PlaceholderActions from '~/members/components/placeholders/placeholder_actions.vue';
 import searchUsersQuery from '~/graphql_shared/queries/users_search_all_paginated.query.graphql';
-import importSourceUserReassignMutation from '~/members/placeholders/graphql/mutations/reassign.mutation.graphql';
-import importSourceUserKeepAsPlaceholderMutation from '~/members/placeholders/graphql/mutations/keep_as_placeholder.mutation.graphql';
-import importSourceUserResendNotificationMutation from '~/members/placeholders/graphql/mutations/resend_notification.mutation.graphql';
-import importSourceUserCancelReassignmentMutation from '~/members/placeholders/graphql/mutations/cancel_reassignment.mutation.graphql';
-
 import {
   mockSourceUsers,
-  mockReassignMutationResponse,
-  mockKeepAsPlaceholderMutationResponse,
-  mockResendNotificationMutationResponse,
-  mockCancelReassignmentMutationResponse,
   mockUser1,
   mockUser2,
   mockUsersQueryResponse,
@@ -32,37 +23,17 @@ describe('PlaceholderActions', () => {
   let wrapper;
   let mockApollo;
 
-  const defaultProps = {
-    sourceUser: mockSourceUsers[0],
-  };
   const usersQueryHandler = jest.fn().mockResolvedValue(mockUsersQueryResponse);
-  const reassignMutationHandler = jest.fn().mockResolvedValue(mockReassignMutationResponse);
-  const keepAsPlaceholderMutationHandler = jest
-    .fn()
-    .mockResolvedValue(mockKeepAsPlaceholderMutationResponse);
-  const cancelReassignmentMutationHandler = jest
-    .fn()
-    .mockResolvedValue(mockCancelReassignmentMutationResponse);
-  const resendNotificationMutationHandler = jest
-    .fn()
-    .mockResolvedValue(mockResendNotificationMutationResponse);
   const $toast = {
     show: jest.fn(),
   };
 
-  const createComponent = ({ seachUsersQueryHandler = usersQueryHandler, props = {} } = {}) => {
-    mockApollo = createMockApollo([
-      [searchUsersQuery, seachUsersQueryHandler],
-      [importSourceUserReassignMutation, reassignMutationHandler],
-      [importSourceUserKeepAsPlaceholderMutation, keepAsPlaceholderMutationHandler],
-      [importSourceUserResendNotificationMutation, resendNotificationMutationHandler],
-      [importSourceUserCancelReassignmentMutation, cancelReassignmentMutationHandler],
-    ]);
+  const createComponent = ({ queryHandler = usersQueryHandler, props = {} } = {}) => {
+    mockApollo = createMockApollo([[searchUsersQuery, queryHandler]]);
 
     wrapper = shallowMountExtended(PlaceholderActions, {
       apolloProvider: mockApollo,
       propsData: {
-        ...defaultProps,
         ...props,
       },
       mocks: { $toast },
@@ -97,7 +68,7 @@ describe('PlaceholderActions', () => {
       const usersFailedQueryHandler = jest.fn().mockRejectedValue(new Error('GraphQL error'));
 
       createComponent({
-        seachUsersQueryHandler: usersFailedQueryHandler,
+        queryHandler: usersFailedQueryHandler,
       });
       await waitForPromises();
     });
@@ -137,27 +108,12 @@ describe('PlaceholderActions', () => {
 
       it('renders confirm button as "Confirm"', () => {
         expect(findConfirmButton().text()).toBe('Confirm');
-        expect(findConfirmButton().props()).toMatchObject({
-          disabled: false,
-          loading: false,
-        });
       });
 
-      describe('when Confirm button is clicked', () => {
-        beforeEach(async () => {
-          findConfirmButton().vm.$emit('click');
-          await nextTick();
-        });
+      it('emits "confirm" event when Confirm button is clicked', () => {
+        findConfirmButton().vm.$emit('click');
 
-        it('calls keepAsPlaceholder mutation', async () => {
-          expect(findConfirmButton().props('loading')).toBe(true);
-          await waitForPromises();
-          expect(findConfirmButton().props('loading')).toBe(false);
-
-          expect(keepAsPlaceholderMutationHandler).toHaveBeenCalledWith({
-            id: mockSourceUsers[0].id,
-          });
-        });
+        expect(wrapper.emitted('confirm')[0]).toEqual([undefined]);
       });
     });
 
@@ -172,28 +128,12 @@ describe('PlaceholderActions', () => {
 
       it('renders confirm button as "Reassign"', () => {
         expect(findConfirmButton().text()).toBe('Reassign');
-        expect(findConfirmButton().props()).toMatchObject({
-          disabled: false,
-          loading: false,
-        });
       });
 
-      describe('when Reassign button is clicked', () => {
-        beforeEach(async () => {
-          findConfirmButton().vm.$emit('click');
-          await nextTick();
-        });
+      it('emits "confirm" event when Reassign button is clicked', () => {
+        findConfirmButton().vm.$emit('click');
 
-        it('calls reassign mutation', async () => {
-          expect(findConfirmButton().props('loading')).toBe(true);
-          await waitForPromises();
-          expect(findConfirmButton().props('loading')).toBe(false);
-
-          expect(reassignMutationHandler).toHaveBeenCalledWith({
-            id: mockSourceUsers[0].id,
-            userId: mockUser1.id,
-          });
-        });
+        expect(wrapper.emitted('confirm')[0]).toEqual([mockUser1.id]);
       });
     });
   });
@@ -207,7 +147,7 @@ describe('PlaceholderActions', () => {
         .mockResolvedValueOnce(mockUsersQueryResponse);
 
       createComponent({
-        seachUsersQueryHandler: usersPaginatedQueryHandler,
+        queryHandler: usersPaginatedQueryHandler,
       });
       await waitForPromises();
     });
@@ -241,18 +181,18 @@ describe('PlaceholderActions', () => {
           expect(user).toMatchObject({
             id: allUsers[index].id,
             name: allUsers[index].name,
-            value: allUsers[index].id,
+            username: `@${allUsers[index].username}`,
           });
         });
       });
     });
   });
 
-  describe('when status is PENDING_REASSIGNMENT', () => {
+  describe('when status is pending_assignment', () => {
     beforeEach(() => {
       createComponent({
         props: {
-          sourceUser: { status: 'PENDING_REASSIGNMENT' },
+          placeholder: { status: 'pending_assignment' },
         },
       });
     });
@@ -271,13 +211,13 @@ describe('PlaceholderActions', () => {
   });
 
   describe('when status is AWAITING_APPROVAL', () => {
-    const mockSourceUser = mockSourceUsers[1];
+    const mockPlaceholder = mockSourceUsers[3];
 
     beforeEach(() => {
       createComponent({
         props: {
-          sourceUser: {
-            ...mockSourceUser,
+          placeholder: {
+            ...mockPlaceholder,
             status: 'AWAITING_APPROVAL',
           },
         },
@@ -286,7 +226,7 @@ describe('PlaceholderActions', () => {
 
     it('renders disabled listbox with @username toggle text', () => {
       expect(findListbox().props()).toMatchObject({
-        toggleText: `@${mockSourceUser.reassignToUser.username}`,
+        toggleText: mockPlaceholder.reassignToUser.username,
         disabled: true,
       });
     });
@@ -303,50 +243,27 @@ describe('PlaceholderActions', () => {
       expect(findConfirmButton().exists()).toBe(false);
     });
 
-    describe('when Notify button is clicked', () => {
-      beforeEach(async () => {
-        findNotifyButton().vm.$emit('click');
-        await nextTick();
-      });
+    it('shows toast when Notify button is clicked', () => {
+      findNotifyButton().vm.$emit('click');
 
-      it('calls resendNotification mutation and calls toast', async () => {
-        expect(findNotifyButton().props('loading')).toBe(true);
-        await waitForPromises();
-        expect(findNotifyButton().props('loading')).toBe(false);
-
-        expect(resendNotificationMutationHandler).toHaveBeenCalledWith({
-          id: mockSourceUser.id,
-        });
-        expect($toast.show).toHaveBeenCalledWith('Notification email sent.');
-      });
+      expect($toast.show).toHaveBeenCalledWith('Notification email sent.');
     });
 
-    describe('when Cancel button is clicked', () => {
-      beforeEach(async () => {
-        findCancelButton().vm.$emit('click');
-        await nextTick();
-      });
+    it('emits "cancel" event when Cancel button is clicked', () => {
+      findCancelButton().vm.$emit('click');
 
-      it('calls cancelReassignment mutation', async () => {
-        expect(findCancelButton().props('loading')).toBe(true);
-        await waitForPromises();
-        expect(findCancelButton().props('loading')).toBe(false);
-
-        expect(cancelReassignmentMutationHandler).toHaveBeenCalledWith({
-          id: mockSourceUser.id,
-        });
-      });
+      expect(wrapper.emitted('cancel')[0]).toEqual([]);
     });
   });
 
   describe('when status is REASSIGNMENT_IN_PROGRESS', () => {
-    const mockSourceUser = mockSourceUsers[3];
+    const mockPlaceholder = mockSourceUsers[3];
 
     beforeEach(() => {
       createComponent({
         props: {
-          sourceUser: {
-            ...mockSourceUser,
+          placeholder: {
+            ...mockPlaceholder,
             status: 'REASSIGNMENT_IN_PROGRESS',
           },
         },
@@ -355,7 +272,7 @@ describe('PlaceholderActions', () => {
 
     it('renders disabled listbox with @username toggle text', () => {
       expect(findListbox().props()).toMatchObject({
-        toggleText: `@${mockSourceUser.reassignToUser.username}`,
+        toggleText: mockPlaceholder.reassignToUser.username,
         disabled: true,
       });
     });

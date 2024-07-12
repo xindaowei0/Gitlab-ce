@@ -715,8 +715,6 @@
   - 1
 - - search_zoekt_delete_project
   - 1
-- - search_zoekt_delete_project_event
-  - 1
 - - search_zoekt_indexing_task
   - 1
 - - search_zoekt_namespace_indexer
@@ -808,8 +806,6 @@
 - - update_project_statistics
   - 1
 - - upload_checksum
-  - 1
-- - users_record_last_activity
   - 1
 - - users_track_namespace_visits
   - 1
