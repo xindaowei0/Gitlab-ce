@@ -41,11 +41,6 @@ module Repositories
       render plain: "Not found", status: :not_found
     end
 
-    # POST /foo/bar.git/ssh-receive-pack" (git push via SSH)
-    def ssh_receive_pack
-      render plain: "Not found", status: :not_found
-    end
-
     private
 
     def deny_head_requests
@@ -61,13 +56,10 @@ module Repositories
     end
 
     def git_command
-      case action_name
-      when 'info_refs'
+      if action_name == 'info_refs'
         params[:service]
-      when 'ssh_upload_pack'
+      elsif action_name == 'ssh_upload_pack'
         'git-upload-pack'
-      when 'ssh_receive_pack'
-        'git-receive-pack'
       else
         action_name.dasherize
       end

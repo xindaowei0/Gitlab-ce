@@ -1,5 +1,5 @@
 <script>
-import { GlToggle } from '@gitlab/ui';
+import { GlToggle, GlIcon, GlTooltip } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import {
   FORM_TYPES,
@@ -31,6 +31,8 @@ export default {
     WorkItemChildrenWrapper,
     WorkItemTreeActions,
     GlToggle,
+    GlIcon,
+    GlTooltip,
   },
   inject: ['hasSubepicsFeature'],
   props: {
@@ -80,6 +82,16 @@ export default {
       type: Array,
       required: false,
       default: () => [],
+    },
+    showRollUpWeight: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    rollUpWeight: {
+      type: Number,
+      required: false,
+      default: 0,
     },
   },
   data() {
@@ -183,6 +195,20 @@ export default {
   >
     <template #header>
       {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].title }}
+      <span
+        v-if="showRollUpWeight"
+        ref="weightData"
+        data-testid="rollup-weight"
+        class="gl-align-items-center gl-cursor-help gl-ml-2"
+      >
+        <gl-icon name="weight" />
+        <span data-testid="weight-value" class="gl-font-sm">{{ rollUpWeight }}</span>
+        <gl-tooltip :target="() => $refs.weightData">
+          <span class="gl-font-bold">
+            {{ __('Weight') }}
+          </span>
+        </gl-tooltip>
+      </span>
     </template>
     <template #header-right>
       <gl-toggle

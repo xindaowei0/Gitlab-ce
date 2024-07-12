@@ -6,7 +6,7 @@ RSpec.describe Types::WorkItems::WidgetInterface, feature_category: :team_planni
   include GraphqlHelpers
 
   it 'exposes the expected fields' do
-    expected_fields = %i[type]
+    expected_fields = %i[type widget_definition]
 
     expect(described_class).to have_graphql_fields(*expected_fields)
   end

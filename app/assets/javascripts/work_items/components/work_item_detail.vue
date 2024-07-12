@@ -26,6 +26,7 @@ import {
   WORK_ITEM_REFERENCE_CHAR,
   WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEM_TYPE_VALUE_EPIC,
+  WIDGET_TYPE_WEIGHT,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -281,6 +282,15 @@ export default {
     },
     workItemNotes() {
       return this.isWidgetPresent(WIDGET_TYPE_NOTES);
+    },
+    workItemWeight() {
+      return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
+    },
+    showRollUpWeight() {
+      return this.workItemWeight?.widgetDefinition?.rollup;
+    },
+    rollUpWeight() {
+      return this.workItemWeight?.rollupWeight;
     },
     children() {
       return this.workItem ? findHierarchyWidgetChildren(this.workItem) : [];
@@ -671,6 +681,8 @@ export default {
               :children="children"
               :can-update="canUpdate"
               :can-update-children="canUpdateChildren"
+              :roll-up-weight="rollUpWeight"
+              :show-roll-up-weight="showRollUpWeight"
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
               @show-modal="openInModal"

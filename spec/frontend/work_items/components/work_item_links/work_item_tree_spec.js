@@ -31,6 +31,7 @@ describe('WorkItemTree', () => {
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
   const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
   const findTreeActions = () => wrapper.findComponent(WorkItemTreeActions);
+  const findRollupWeight = () => wrapper.findByTestId('rollup-weight');
 
   const createComponent = ({
     workItemType = 'Objective',
@@ -41,6 +42,8 @@ describe('WorkItemTree', () => {
     canUpdate = true,
     canUpdateChildren = true,
     hasSubepicsFeature = true,
+    showRollUpWeight = false,
+    rollUpWeight = 0,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -53,6 +56,8 @@ describe('WorkItemTree', () => {
         children,
         canUpdate,
         canUpdateChildren,
+        showRollUpWeight,
+        rollUpWeight,
       },
       provide: {
         hasSubepicsFeature,
@@ -223,5 +228,24 @@ describe('WorkItemTree', () => {
         expect(findTreeActions().exists()).toBe(visible);
       },
     );
+  });
+
+  describe('rollup data', () => {
+    describe('rollup weight', () => {
+      it.each`
+        showRollUpWeight | rollUpWeight | expected
+        ${false}         | ${0}         | ${'rollup weight is not displayed'}
+        ${false}         | ${10}        | ${'rollup weight is not displayed'}
+        ${true}          | ${0}         | ${'rollup weight is displayed'}
+        ${true}          | ${10}        | ${'rollup weight is displayed'}
+      `(
+        'When showRollUpWeight is $showRollUpWeight and rollUpWeight is $rollUpWeight, $expected',
+        ({ showRollUpWeight, rollUpWeight }) => {
+          createComponent({ showRollUpWeight, rollUpWeight });
+
+          expect(findRollupWeight().exists()).toBe(showRollUpWeight);
+        },
+      );
+    });
   });
 });

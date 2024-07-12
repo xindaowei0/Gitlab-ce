@@ -11,6 +11,10 @@ module Types
         null: true,
         description: 'Widget type.'
 
+      field :widget_definition, ::Types::WorkItems::WidgetDefinitionInterface,
+        null: true,
+        description: 'Widget definition.'
+
       ORPHAN_TYPES = [
         ::Types::WorkItems::Widgets::DescriptionType,
         ::Types::WorkItems::Widgets::HierarchyType,

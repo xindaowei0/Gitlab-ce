@@ -91,6 +91,10 @@ export default {
       }
       return false;
     },
+    isWorkItemWeightEditable() {
+      console.log('!!!!', this.workItemWeight);
+      return this.workItemWeight?.widgetDefinition?.editable;
+    },
     workItemParticipants() {
       return this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS);
     },
@@ -172,7 +176,7 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="workItemWeight">
+    <template v-if="isWorkItemWeightEditable">
       <work-item-weight
         class="gl-mb-5"
         :can-update="canUpdate"
