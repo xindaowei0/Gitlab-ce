@@ -50,15 +50,13 @@ the following sections and tables provide an alternative.
 Note the following:
 
 - Jobs variables from pipeline execution policies take precedence over the project's CI/CD configuration.
-- Users triggering a pipeline must have at least read access to the pipeline execution file specified in the pipeline execution policy, otherwise the pipelines do not start.
-- If the pipeline execution file gets deleted or renamed, the pipelines in projects with the policy enforced might stop working.
+- Users triggering a pipeline must have at least read access to CI file specified in `content`.
 - Pipeline execution policy jobs can be assigned to one of the two reserved stages:
   - `.pipeline-policy-pre` at the beginning of the pipeline, before the `.pre` stage.
   - `.pipeline-policy-post` at the very end of the pipeline, after the `.post` stage.
 - Injecting jobs in any of the reserved stages is guaranteed to always work. Execution policy jobs can also be assigned to any standard (build, test, deploy) or user-declared stages. However, in this case, the jobs may be ignored depending on the project pipeline configuration.
 - It is not possible to assign jobs to reserved stages outside of a pipeline execution policy.
 - The `override_project_ci` strategy will not override other security policy configurations.
-- The `override_project_ci` strategy takes precedence over other policies using the `inject` strategy. If any policy with `override_project_ci` applies, the project CI configuration will be ignored.
 - You should choose unique job names for pipeline execution policies. Some CI/CD configurations are based on job names and it can lead to unwanted results if a job exists multiple times in the same pipeline. The `needs` keyword, for example makes one job dependent on another. In case of multiple jobs with the same name, it will randomly depend on one of them.
 
 ### Job naming best practice

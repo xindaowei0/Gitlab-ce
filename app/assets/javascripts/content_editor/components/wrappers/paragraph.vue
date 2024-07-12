@@ -27,12 +27,7 @@ export default {
       insertTrailingBreak: false,
     };
   },
-  computed: {
-    hasQuickActionExplanation() {
-      return this.hasQuickAction && this.quickActionExplanation;
-    },
-  },
-  async mounted() {
+  mounted() {
     this.updateQuickActionExplanation = debounce(
       this.updateQuickActionExplanation,
       DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
@@ -40,7 +35,9 @@ export default {
   },
   methods: {
     async updateNodeView() {
-      const isRootElement = this.$el.parentElement?.classList.contains('ProseMirror');
+      const isRootElement =
+        this.$refs.nodeViewWrapper.$el.parentElement.classList.contains('ProseMirror');
+
       const content = this.contentEditor.serializer.serialize({ doc: this.node.content }) || '';
 
       this.hasQuickAction = isRootElement && quickActionRegex.test(content);
@@ -50,7 +47,7 @@ export default {
     },
 
     async updateQuickActionExplanation(content) {
-      this.quickActionExplanation = await this.contentEditor.explainQuickAction(content.trim());
+      this.quickActionExplanation = await this.contentEditor.explainQuickAction(content);
     },
   },
 };
@@ -58,13 +55,18 @@ export default {
 <template>
   <editor-state-observer @transaction="updateNodeView">
     <node-view-wrapper
+      ref="nodeViewWrapper"
       as="p"
-      :class="{ 'gl-flex gl-align-items-baseline': hasQuickActionExplanation }"
+      :class="{ 'gl-flex gl-align-items-baseline': quickActionExplanation }"
     >
-      <node-view-content ref="nodeViewContent" as="span" />
+      <node-view-content
+        ref="nodeViewContent"
+        as="span"
+        :class="{ '!gl-whitespace-nowrap': quickActionExplanation }"
+      />
       <span
-        v-if="hasQuickActionExplanation"
-        class="gl-text-sm gl-text-secondary gl-italic"
+        v-if="quickActionExplanation"
+        class="gl-text-sm gl-text-secondary gl-italic gl-flex-shrink-0"
         contenteditable="false"
       >
         &nbsp;&middot; {{ quickActionExplanation }}</span
