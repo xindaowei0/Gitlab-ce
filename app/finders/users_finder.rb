@@ -36,6 +36,7 @@ class UsersFinder
     users = by_username(users)
     users = by_id(users)
     users = by_admins(users)
+    users = by_humans(users)
     users = by_search(users)
     users = by_blocked(users)
     users = by_active(users)
@@ -84,6 +85,12 @@ class UsersFinder
     return users unless params[:admins] && current_user&.can_read_all_resources?
 
     users.admins
+  end
+
+  def by_humans(users)
+    return users unless params[:humans]
+
+    users.human
   end
 
   def by_search(users)

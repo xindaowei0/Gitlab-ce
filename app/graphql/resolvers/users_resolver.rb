@@ -23,23 +23,32 @@ module Resolvers
       required: false,
       description: "Query to search users by name, username, or primary email."
 
+    argument :active, GraphQL::Types::Boolean,
+      required: false,
+      description: 'Return only active users.'
+
     argument :admins, GraphQL::Types::Boolean,
       required: false,
       default_value: false,
       description: 'Return only admin users.'
 
+    argument :humans, GraphQL::Types::Boolean,
+      required: false,
+      default_value: false,
+      description: 'Return only human users (no bots or internal users).'
+
     argument :group_id, ::Types::GlobalIDType[::Group],
       required: false,
       description: 'Return users member of a given group.'
 
-    def resolve(ids: nil, usernames: nil, sort: nil, search: nil, admins: nil, group_id: nil)
+    def resolve(ids: nil, usernames: nil, sort: nil, search: nil, admins: nil, humans: nil, active: nil, group_id: nil)
       authorize!(usernames)
 
       group = group_id ? find_authorized_group!(group_id) : nil
 
       ::UsersFinder.new(
         context[:current_user],
-        finder_params(ids, usernames, sort, search, admins, group)
+        finder_params(ids, usernames, sort, search, admins, group, humans, active)
       ).execute
     end
 
@@ -61,13 +70,15 @@ module Resolvers
 
     private
 
-    def finder_params(ids, usernames, sort, search, admins, group)
+    def finder_params(ids, usernames, sort, search, admins, group, humans, active)
       params = {}
       params[:sort] = sort if sort
       params[:username] = usernames if usernames
       params[:id] = parse_gids(ids) if ids
       params[:search] = search if search
       params[:admins] = admins if admins
+      params[:humans] = humans if humans
+      params[:active] = active if active
       params[:group] = group if group
       params
     end
