@@ -13,10 +13,6 @@ export default Strike.extend({
   },
 
   parseHTML() {
-    return [
-      { tag: 'del' },
-      { tag: 's', attrs: { htmlTag: 's' } },
-      { tag: 'strike', attrs: { htmlTag: 'strike' } },
-    ];
+    return [{ tag: 'del' }, { tag: 's' }, { tag: 'strike' }];
   },
 });

@@ -7,7 +7,7 @@ const defaultAttrs = {
   th: { colspan: 1, rowspan: 1, colwidth: null, align: 'left' },
 };
 
-const defaultIgnoreAttrs = ['sourceMarkdown', 'sourceMapKey'];
+const defaultIgnoreAttrs = ['sourceMarkdown', 'sourceMapKey', 'sourceTagName'];
 
 const ignoreAttrs = {
   dd: ['isTerm'],
@@ -174,8 +174,8 @@ function unsetIsInBlockTable(table) {
   });
 }
 
-function renderTagOpen(state, tagName, attrs) {
-  state.ensureNewLine();
+function renderTagOpen(state, tagName, attrs, insertNewline = true) {
+  if (insertNewline) state.ensureNewLine();
   state.write(openTag(tagName, attrs));
 }
 
@@ -251,6 +251,12 @@ function renderTableRowAsHTML(state, node) {
 }
 
 export function renderContent(state, node, forceRenderInline) {
+  const { esc } = state;
+  // do not escape preformatted content
+  if (node.type.name === 'pre') {
+    state.esc = (str) => str;
+  }
+
   if (node.type.inlineContent) {
     if (containsOnlyText(node)) {
       state.renderInline(node);
@@ -272,6 +278,10 @@ export function renderContent(state, node, forceRenderInline) {
       state.renderInline(forceRenderInline ? node : node.child(0));
     }
   }
+
+  if (node.type.name === 'pre') {
+    state.esc = esc;
+  }
 }
 
 export function renderHTMLNode(tagName, forceRenderContentInline = false) {
@@ -279,6 +289,7 @@ export function renderHTMLNode(tagName, forceRenderContentInline = false) {
     renderTagOpen(state, tagName, node.attrs);
 
     const buffered = buffer(state, () => renderContent(state, node, forceRenderContentInline));
+
     if (buffered.includes('\\') && !buffered.includes('\n')) {
       state.out += `\n\n${buffered}\n`;
     } else {
@@ -314,7 +325,7 @@ export function renderTable(state, node) {
   state.flushClose();
   setIsInBlockTable(node, shouldRenderHTMLTable(node));
 
-  if (isInBlockTable(node)) renderTagOpen(state, 'table');
+  if (isInBlockTable(node)) renderTagOpen(state, 'table', {});
 
   state.renderContent(node);
 
@@ -535,46 +546,31 @@ const findChildWithMark = (mark, parent) => {
   return child ? { child, offset, index } : null;
 };
 
-const generateBoldTags = (wrapTagName = openTag) => {
+const generateBoldTag = (wrapTagName = openTag) => {
   return (_, mark) => {
-    const type = /^(\*\*|__|<strong|<b).*/.exec(mark.attrs.sourceMarkdown)?.[1];
+    const type = /^(\*\*|__).*/.exec(mark.attrs.sourceMarkdown)?.[1];
+    if (type === '**' || type === '__') return type;
+    if (mark.attrs.sourceTagName) return wrapTagName(mark.attrs.sourceTagName);
 
-    switch (type) {
-      case '**':
-      case '__':
-        return type;
-      // eslint-disable-next-line @gitlab/require-i18n-strings
-      case '<strong':
-      case '<b':
-        return wrapTagName(type.substring(1));
-      default:
-        return '**';
-    }
+    return '**';
   };
 };
 
 export const bold = {
-  open: generateBoldTags(),
-  close: generateBoldTags(closeTag),
+  open: generateBoldTag(),
+  close: generateBoldTag(closeTag),
   mixable: true,
   expelEnclosingWhitespace: true,
 };
 
 const generateItalicTag = (wrapTagName = openTag) => {
   return (_, mark) => {
-    const type = /^(\*|_|<em|<i).*/.exec(mark.attrs.sourceMarkdown)?.[1];
+    const type = /^(\*|_).*/.exec(mark.attrs.sourceMarkdown)?.[1];
+    if (type === '*' || type === '_') return type;
 
-    switch (type) {
-      case '*':
-      case '_':
-        return type;
-      // eslint-disable-next-line @gitlab/require-i18n-strings
-      case '<em':
-      case '<i':
-        return wrapTagName(type.substring(1));
-      default:
-        return '_';
-    }
+    if (mark.attrs.sourceTagName) return wrapTagName(mark.attrs.sourceTagName);
+
+    return '_';
   };
 };
 
@@ -593,11 +589,7 @@ const generateCodeTag = (wrapTagName = openTag) => {
   const isOpen = wrapTagName === openTag;
 
   return (_, mark, parent) => {
-    const type = /^(`|<code).*/.exec(mark.attrs.sourceMarkdown)?.[1];
-
-    if (type === '<code') {
-      return wrapTagName(type.substring(1));
-    }
+    if (mark.attrs.sourceTagName) return wrapTagName(mark.attrs.sourceTagName);
 
     const childText = getMarkText(mark, parent);
     if (childText.includes('`')) {
@@ -735,7 +727,7 @@ export const link = {
     if (href.startsWith('data:') || href.startsWith('blob:')) return '';
 
     if (isReference) {
-      return `][${state.esc(getLinkHref(mark, state.options.useCanonicalSrc))}]`;
+      return `](${state.esc(getLinkHref(mark, state.options.useCanonicalSrc))})`;
     }
 
     if (linkType(sourceMarkdown) === LINK_HTML) {
@@ -761,20 +753,9 @@ export const link = {
 
 const generateStrikeTag = (wrapTagName = openTag) => {
   return (_, mark) => {
-    if (mark.attrs.htmlTag) return wrapTagName(mark.attrs.htmlTag);
+    if (mark.attrs.sourceTagName) return wrapTagName(mark.attrs.sourceTagName);
 
-    const type = /^(~~|<del|<strike|<s).*/.exec(mark.attrs.sourceMarkdown)?.[1];
-
-    switch (type) {
-      case '~~':
-        return type;
-      case '<del': // eslint-disable-line @gitlab/require-i18n-strings
-      case '<strike': // eslint-disable-line @gitlab/require-i18n-strings
-      case '<s':
-        return wrapTagName(type.substring(1));
-      default:
-        return '~~';
-    }
+    return '~~';
   };
 };
 

@@ -1,12 +1,11 @@
-import { Extension } from '@tiptap/core';
 import BulletList from '~/content_editor/extensions/bullet_list';
 import ListItem from '~/content_editor/extensions/list_item';
 import TaskList from '~/content_editor/extensions/task_list';
 import TaskItem from '~/content_editor/extensions/task_item';
-import Paragraph from '~/content_editor/extensions/paragraph';
+import Sourcemap from '~/content_editor/extensions/sourcemap';
 import markdownDeserializer from '~/content_editor/services/gl_api_markdown_deserializer';
-import { getMarkdownSource, getFullSource } from '~/content_editor/services/markdown_sourcemap';
-import { createTestEditor, createDocBuilder } from '../test_utils';
+import { getFullSource } from '~/content_editor/services/markdown_sourcemap';
+import { createTestEditor } from '../test_utils';
 
 const BULLET_LIST_MARKDOWN = `+ list item 1
 + list item 2
@@ -45,102 +44,32 @@ const BULLET_TASK_LIST_HTML = `<ul data-sourcepos="1:1-4:36" class="task-list" d
   </li>
 </ul>`;
 
-const SourcemapExtension = Extension.create({
-  // lets add `source` attribute to every element using `getMarkdownSource`
-  addGlobalAttributes() {
-    return [
-      {
-        types: [Paragraph.name, BulletList.name, ListItem.name],
-        attributes: {
-          source: {
-            parseHTML: (element) => {
-              const source = getMarkdownSource(element);
-              return source;
-            },
-          },
-        },
-      },
-    ];
-  },
-});
+const PARAGRAPHS_WITH_BOLD_ITALIC_STRIKE_CODE_MARKDOWN = `You could bold with **asterisks** or you could bold with __underscores__. You could even bold with <strong>strong</strong> or <b>b</b> html tags. You could add newlines in your paragraph, or \`code\` tags with \`\` nested \`backticks\` \`\`.
+
+You could italicise with *asterisks* or you could italicise with _underscores_. You could even italicise with <em>em</em> or <i>i</i> html tags.
+
+As long as you don't touch a paragraph, it will ~~discard~~ <s>destroy</s> <del>delete</del> <strike>remove</strike> preserve the original markdown style.`;
+const PARAGRAPHS_WITH_BOLD_ITALIC_STRIKE_CODE_HTML = `<p data-sourcepos="1:1-1:233" dir="auto">
+  You could bold with <strong data-sourcepos="1:21-1:33">asterisks</strong> or you could bold with
+  <strong data-sourcepos="1:58-1:72">underscores</strong>. You could even bold with
+  <strong>strong</strong> or <b>b</b> html tags. You could add newlines in your paragraph,
+  or <code data-sourcepos="1:193-1:196">code</code> tags with
+  <code data-sourcepos="1:211-1:230">nested \`backticks\`</code>.
+</p>
+<p data-sourcepos="3:1-3:144" dir="auto">
+  You could italicise with <em data-sourcepos="3:26-3:36">asterisks</em> or
+  you could italicise with <em data-sourcepos="3:66-3:78">underscores</em>.
+  You could even italicise with <em>em</em> or <i>i</i> html tags.
+</p>
+<p data-sourcepos="5:1-5:154" dir="auto">
+  As long as you don't touch a paragraph, it will
+  <del data-sourcepos="5:49-5:59">discard</del> <s>destroy</s> <del>delete</del>
+  <strike>remove</strike> preserve the original markdown style.
+</p>`;
 
 const tiptapEditor = createTestEditor({
-  extensions: [BulletList, ListItem, TaskList, TaskItem, SourcemapExtension],
+  extensions: [BulletList, ListItem, TaskList, TaskItem, Sourcemap],
 });
-
-const {
-  builders: { doc, bulletList, listItem, taskList, taskItem, paragraph },
-} = createDocBuilder({
-  tiptapEditor,
-  names: {
-    bulletList: { nodeType: BulletList.name },
-    listItem: { nodeType: ListItem.name },
-    taskList: { nodeType: TaskList.name },
-    taskItem: { nodeType: TaskItem.name },
-  },
-});
-
-const bulletListDoc = () =>
-  doc(
-    bulletList(
-      { bullet: '+', source: '+ list item 1\n+ list item 2\n  - embedded list item 3' },
-      listItem({ source: '+ list item 1' }, paragraph('list item 1')),
-      listItem(
-        { source: '+ list item 2\n  - embedded list item 3' },
-        paragraph('list item 2'),
-        bulletList(
-          { bullet: '-', source: '- embedded list item 3' },
-          listItem({ source: '- embedded list item 3' }, paragraph('embedded list item 3')),
-        ),
-      ),
-    ),
-  );
-
-const bulletListDocWithMalformedSourcepos = () =>
-  doc(
-    bulletList(
-      { bullet: '+', source: '+ list item 1\n+ list item 2\n  - embedded list item 3' },
-      listItem({ source: '+ list item 1' }, paragraph('list item 1')),
-      listItem(
-        paragraph('list item 2'),
-        bulletList(
-          { bullet: '-', source: '- embedded list item 3' },
-          listItem({ source: '- embedded list item 3' }, paragraph('embedded list item 3')),
-        ),
-      ),
-    ),
-  );
-
-const bulletTaskListDoc = () =>
-  doc(
-    taskList(
-      {
-        bullet: '-',
-        source:
-          '- [ ] list item 1\n+ [x] checked list item 2\n  + [ ] embedded list item 1\n  - [x] checked embedded list item 2',
-      },
-      taskItem({ source: '- [ ] list item 1' }, paragraph('list item 1')),
-      taskItem(
-        {
-          source:
-            '+ [x] checked list item 2\n  + [ ] embedded list item 1\n  - [x] checked embedded list item 2',
-          checked: true,
-        },
-        paragraph('checked list item 2'),
-        taskList(
-          {
-            bullet: '+',
-            source: '+ [ ] embedded list item 1\n  - [x] checked embedded list item 2',
-          },
-          taskItem({ source: '+ [ ] embedded list item 1' }, paragraph('embedded list item 1')),
-          taskItem(
-            { source: '- [x] checked embedded list item 2', checked: true },
-            paragraph('checked embedded list item 2'),
-          ),
-        ),
-      ),
-    ),
-  );
 
 describe('content_editor/services/markdown_sourcemap', () => {
   describe('getFullSource', () => {
@@ -164,23 +93,19 @@ describe('content_editor/services/markdown_sourcemap', () => {
   });
 
   it.each`
-    description                               | sourceMarkdown               | sourceHTML                    | expectedDoc
-    ${'bullet list'}                          | ${BULLET_LIST_MARKDOWN}      | ${BULLET_LIST_HTML}           | ${bulletListDoc}
-    ${'bullet list with malformed sourcepos'} | ${BULLET_LIST_MARKDOWN}      | ${MALFORMED_BULLET_LIST_HTML} | ${bulletListDocWithMalformedSourcepos}
-    ${'bullet task list'}                     | ${BULLET_TASK_LIST_MARKDOWN} | ${BULLET_TASK_LIST_HTML}      | ${bulletTaskListDoc}
-  `(
-    'gets markdown source for a rendered $description',
-    async ({ sourceMarkdown, sourceHTML, expectedDoc }) => {
-      const { document } = await markdownDeserializer({
-        render: () => ({
-          body: sourceHTML,
-        }),
-      }).deserialize({
-        schema: tiptapEditor.schema,
-        markdown: sourceMarkdown,
-      });
+    description                                         | sourceMarkdown                                      | sourceHTML
+    ${'bullet list'}                                    | ${BULLET_LIST_MARKDOWN}                             | ${BULLET_LIST_HTML}
+    ${'bullet list with malformed sourcepos'}           | ${BULLET_LIST_MARKDOWN}                             | ${MALFORMED_BULLET_LIST_HTML}
+    ${'bullet task list'}                               | ${BULLET_TASK_LIST_MARKDOWN}                        | ${BULLET_TASK_LIST_HTML}
+    ${'paragraphs with bold, italic, strike, and code'} | ${PARAGRAPHS_WITH_BOLD_ITALIC_STRIKE_CODE_MARKDOWN} | ${PARAGRAPHS_WITH_BOLD_ITALIC_STRIKE_CODE_HTML}
+  `('gets markdown source for a rendered $description', async ({ sourceMarkdown, sourceHTML }) => {
+    const { document } = await markdownDeserializer({
+      render: () => sourceHTML,
+    }).deserialize({
+      schema: tiptapEditor.schema,
+      markdown: sourceMarkdown,
+    });
 
-      expect(document.toJSON()).toEqual(expectedDoc().toJSON());
-    },
-  );
+    expect(document.toJSON()).toMatchSnapshot();
+  });
 });

@@ -1,5 +1,25 @@
 import { DOMParser as ProseMirrorDOMParser } from '@tiptap/pm/model';
+import { unified } from 'unified';
+import remarkParse from 'remark-parse';
 import { replaceCommentsWith } from '~/lib/utils/dom_utils';
+
+const markdownToAst = (markdown) => {
+  return unified().use(remarkParse).parse(markdown);
+};
+
+const extractReferenceDefinitions = (markdown) => {
+  const ast = markdownToAst(markdown);
+
+  return ast.children
+    .filter((node) => {
+      return node.type === 'definition';
+    })
+    .map((node) => {
+      const { start, end } = node.position;
+      return markdown.substring(start.offset, end.offset);
+    })
+    .join('\n');
+};
 
 export default ({ render }) => {
   /**
@@ -18,7 +38,7 @@ export default ({ render }) => {
    */
   return {
     deserialize: async ({ schema, markdown }) => {
-      const html = markdown ? (await render(markdown)).body : '<p></p>';
+      const html = markdown ? await render(markdown) : '<p></p>';
       const parser = new DOMParser();
       const { body } = parser.parseFromString(`<body>${html}</body>`, 'text/html');
 
@@ -27,7 +47,14 @@ export default ({ render }) => {
       // append original source as a comment that nodes can access
       body.append(document.createComment(markdown));
 
-      return { document: ProseMirrorDOMParser.fromSchema(schema).parse(body) };
+      const doc = ProseMirrorDOMParser.fromSchema(schema).parse(body);
+
+      doc.attrs = {
+        source: markdown,
+        referenceDefinitions: extractReferenceDefinitions(markdown),
+      };
+
+      return { document: doc };
     },
   };
 };

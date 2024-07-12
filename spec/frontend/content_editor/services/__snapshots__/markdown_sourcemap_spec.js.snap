@@ -1,0 +1,433 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`content_editor/services/markdown_sourcemap gets markdown source for a rendered bullet list 1`] = `
+{
+  "attrs": {
+    "referenceDefinitions": "",
+    "source": "+ list item 1
++ list item 2
+  - embedded list item 3",
+  },
+  "content": [
+    {
+      "attrs": {
+        "bullet": "+",
+        "sourceMapKey": "1:1-3:24",
+        "sourceMarkdown": "+ list item 1
++ list item 2
+  - embedded list item 3",
+        "sourceTagName": "ul",
+      },
+      "content": [
+        {
+          "attrs": {
+            "sourceMapKey": "1:1-1:13",
+            "sourceMarkdown": "+ list item 1",
+            "sourceTagName": "li",
+          },
+          "content": [
+            {
+              "attrs": {
+                "sourceMapKey": null,
+                "sourceMarkdown": null,
+                "sourceTagName": null,
+              },
+              "content": [
+                {
+                  "text": "list item 1",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+          ],
+          "type": "listItem",
+        },
+        {
+          "attrs": {
+            "sourceMapKey": "2:1-3:24",
+            "sourceMarkdown": "+ list item 2
+  - embedded list item 3",
+            "sourceTagName": "li",
+          },
+          "content": [
+            {
+              "attrs": {
+                "sourceMapKey": null,
+                "sourceMarkdown": null,
+                "sourceTagName": null,
+              },
+              "content": [
+                {
+                  "text": "list item 2",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+            {
+              "attrs": {
+                "bullet": "*",
+                "sourceMapKey": "3:3-3:24",
+                "sourceMarkdown": "  - embedded list item 3",
+                "sourceTagName": "ul",
+              },
+              "content": [
+                {
+                  "attrs": {
+                    "sourceMapKey": "3:3-3:24",
+                    "sourceMarkdown": "  - embedded list item 3",
+                    "sourceTagName": "li",
+                  },
+                  "content": [
+                    {
+                      "attrs": {
+                        "sourceMapKey": null,
+                        "sourceMarkdown": null,
+                        "sourceTagName": null,
+                      },
+                      "content": [
+                        {
+                          "text": "embedded list item 3",
+                          "type": "text",
+                        },
+                      ],
+                      "type": "paragraph",
+                    },
+                  ],
+                  "type": "listItem",
+                },
+              ],
+              "type": "bulletList",
+            },
+          ],
+          "type": "listItem",
+        },
+      ],
+      "type": "bulletList",
+    },
+  ],
+  "type": "doc",
+}
+`;
+
+exports[`content_editor/services/markdown_sourcemap gets markdown source for a rendered bullet list with malformed sourcepos 1`] = `
+{
+  "attrs": {
+    "referenceDefinitions": "",
+    "source": "+ list item 1
++ list item 2
+  - embedded list item 3",
+  },
+  "content": [
+    {
+      "attrs": {
+        "bullet": "+",
+        "sourceMapKey": "1:1-3:24",
+        "sourceMarkdown": "+ list item 1
++ list item 2
+  - embedded list item 3",
+        "sourceTagName": "ul",
+      },
+      "content": [
+        {
+          "attrs": {
+            "sourceMapKey": "1:1-1:13",
+            "sourceMarkdown": "+ list item 1",
+            "sourceTagName": "li",
+          },
+          "content": [
+            {
+              "attrs": {
+                "sourceMapKey": null,
+                "sourceMarkdown": null,
+                "sourceTagName": null,
+              },
+              "content": [
+                {
+                  "text": "list item 1",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+          ],
+          "type": "listItem",
+        },
+        {
+          "attrs": {
+            "sourceMapKey": "5:1-5:24",
+            "sourceMarkdown": null,
+            "sourceTagName": "li",
+          },
+          "content": [
+            {
+              "attrs": {
+                "sourceMapKey": null,
+                "sourceMarkdown": null,
+                "sourceTagName": null,
+              },
+              "content": [
+                {
+                  "text": "list item 2",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+            {
+              "attrs": {
+                "bullet": "*",
+                "sourceMapKey": "3:3-3:24",
+                "sourceMarkdown": "  - embedded list item 3",
+                "sourceTagName": "ul",
+              },
+              "content": [
+                {
+                  "attrs": {
+                    "sourceMapKey": "3:3-3:24",
+                    "sourceMarkdown": "  - embedded list item 3",
+                    "sourceTagName": "li",
+                  },
+                  "content": [
+                    {
+                      "attrs": {
+                        "sourceMapKey": null,
+                        "sourceMarkdown": null,
+                        "sourceTagName": null,
+                      },
+                      "content": [
+                        {
+                          "text": "embedded list item 3",
+                          "type": "text",
+                        },
+                      ],
+                      "type": "paragraph",
+                    },
+                  ],
+                  "type": "listItem",
+                },
+              ],
+              "type": "bulletList",
+            },
+          ],
+          "type": "listItem",
+        },
+      ],
+      "type": "bulletList",
+    },
+  ],
+  "type": "doc",
+}
+`;
+
+exports[`content_editor/services/markdown_sourcemap gets markdown source for a rendered bullet task list 1`] = `
+{
+  "attrs": {
+    "referenceDefinitions": "",
+    "source": "- [ ] list item 1
++ [x] checked list item 2
+  + [ ] embedded list item 1
+  - [x] checked embedded list item 2",
+  },
+  "content": [
+    {
+      "attrs": {
+        "bullet": "-",
+        "numeric": false,
+        "parens": false,
+        "sourceMapKey": "1:1-4:36",
+        "sourceMarkdown": "- [ ] list item 1
++ [x] checked list item 2
+  + [ ] embedded list item 1
+  - [x] checked embedded list item 2",
+        "sourceTagName": "ul",
+        "start": 1,
+      },
+      "content": [
+        {
+          "attrs": {
+            "checked": false,
+            "inapplicable": false,
+            "sourceMapKey": "1:1-1:17",
+            "sourceMarkdown": "- [ ] list item 1",
+            "sourceTagName": "li",
+          },
+          "content": [
+            {
+              "attrs": {
+                "sourceMapKey": null,
+                "sourceMarkdown": null,
+                "sourceTagName": null,
+              },
+              "content": [
+                {
+                  "text": "list item 1",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+          ],
+          "type": "taskItem",
+        },
+        {
+          "attrs": {
+            "checked": true,
+            "inapplicable": false,
+            "sourceMapKey": "2:1-4:36",
+            "sourceMarkdown": "+ [x] checked list item 2
+  + [ ] embedded list item 1
+  - [x] checked embedded list item 2",
+            "sourceTagName": "li",
+          },
+          "content": [
+            {
+              "attrs": {
+                "sourceMapKey": null,
+                "sourceMarkdown": null,
+                "sourceTagName": null,
+              },
+              "content": [
+                {
+                  "text": "checked list item 2",
+                  "type": "text",
+                },
+              ],
+              "type": "paragraph",
+            },
+            {
+              "attrs": {
+                "bullet": "*",
+                "numeric": false,
+                "parens": false,
+                "sourceMapKey": "3:3-4:36",
+                "sourceMarkdown": "  + [ ] embedded list item 1
+  - [x] checked embedded list item 2",
+                "sourceTagName": "ul",
+                "start": 1,
+              },
+              "content": [
+                {
+                  "attrs": {
+                    "checked": false,
+                    "inapplicable": false,
+                    "sourceMapKey": "3:3-3:28",
+                    "sourceMarkdown": "  + [ ] embedded list item 1",
+                    "sourceTagName": "li",
+                  },
+                  "content": [
+                    {
+                      "attrs": {
+                        "sourceMapKey": null,
+                        "sourceMarkdown": null,
+                        "sourceTagName": null,
+                      },
+                      "content": [
+                        {
+                          "text": "embedded list item 1",
+                          "type": "text",
+                        },
+                      ],
+                      "type": "paragraph",
+                    },
+                  ],
+                  "type": "taskItem",
+                },
+                {
+                  "attrs": {
+                    "checked": true,
+                    "inapplicable": false,
+                    "sourceMapKey": "4:3-4:36",
+                    "sourceMarkdown": "  - [x] checked embedded list item 2",
+                    "sourceTagName": "li",
+                  },
+                  "content": [
+                    {
+                      "attrs": {
+                        "sourceMapKey": null,
+                        "sourceMarkdown": null,
+                        "sourceTagName": null,
+                      },
+                      "content": [
+                        {
+                          "text": "checked embedded list item 2",
+                          "type": "text",
+                        },
+                      ],
+                      "type": "paragraph",
+                    },
+                  ],
+                  "type": "taskItem",
+                },
+              ],
+              "type": "taskList",
+            },
+          ],
+          "type": "taskItem",
+        },
+      ],
+      "type": "taskList",
+    },
+  ],
+  "type": "doc",
+}
+`;
+
+exports[`content_editor/services/markdown_sourcemap gets markdown source for a rendered paragraphs with bold, italic, strike, and code 1`] = `
+{
+  "attrs": {
+    "referenceDefinitions": "",
+    "source": "You could bold with **asterisks** or you could bold with __underscores__. You could even bold with <strong>strong</strong> or <b>b</b> html tags. You could add newlines in your paragraph, or \`code\` tags with \`\` nested \`backticks\` \`\`.
+
+You could italicise with *asterisks* or you could italicise with _underscores_. You could even italicise with <em>em</em> or <i>i</i> html tags.
+
+As long as you don't touch a paragraph, it will ~~discard~~ <s>destroy</s> <del>delete</del> <strike>remove</strike> preserve the original markdown style.",
+  },
+  "content": [
+    {
+      "attrs": {
+        "sourceMapKey": "1:1-1:233",
+        "sourceMarkdown": "You could bold with **asterisks** or you could bold with __underscores__. You could even bold with <strong>strong</strong> or <b>b</b> html tags. You could add newlines in your paragraph, or \`code\` tags with \`\` nested \`backticks\` \`\`.",
+        "sourceTagName": "p",
+      },
+      "content": [
+        {
+          "text": "You could bold with asterisks or you could bold with underscores. You could even bold with strong or b html tags. You could add newlines in your paragraph, or code tags with nested \`backticks\`.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "attrs": {
+        "sourceMapKey": "3:1-3:144",
+        "sourceMarkdown": "You could italicise with *asterisks* or you could italicise with _underscores_. You could even italicise with <em>em</em> or <i>i</i> html tags.",
+        "sourceTagName": "p",
+      },
+      "content": [
+        {
+          "text": "You could italicise with asterisks or you could italicise with underscores. You could even italicise with em or i html tags.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+    {
+      "attrs": {
+        "sourceMapKey": "5:1-5:154",
+        "sourceMarkdown": "As long as you don't touch a paragraph, it will ~~discard~~ <s>destroy</s> <del>delete</del> <strike>remove</strike> preserve the original markdown style.",
+        "sourceTagName": "p",
+      },
+      "content": [
+        {
+          "text": "As long as you don't touch a paragraph, it will discard destroy delete remove preserve the original markdown style.",
+          "type": "text",
+        },
+      ],
+      "type": "paragraph",
+    },
+  ],
+  "type": "doc",
+}
+`;

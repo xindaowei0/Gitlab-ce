@@ -274,12 +274,19 @@ export default class MarkdownSerializer {
       },
     );
 
-    return serializer.serialize(doc, {
+    const serialized = serializer.serialize(doc, {
       tightLists: true,
       useCanonicalSrc,
       skipEmptyNodes,
       changeTracker,
       escapeExtraCharacters: /<|>/g,
     });
+
+    // add back reference definitions from original markdown
+    if (pristineDoc?.attrs.referenceDefinitions) {
+      return [serialized, pristineDoc.attrs.referenceDefinitions].join('\n\n');
+    }
+
+    return serialized;
   }
 }
