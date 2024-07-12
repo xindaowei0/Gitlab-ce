@@ -18,6 +18,7 @@ module ConcurrencyLimit
       reschedule_job = false
 
       workers.each do |worker|
+        report_prometheus_metrics(worker)
         next unless jobs_in_the_queue?(worker)
 
         reschedule_job = true
@@ -59,6 +60,16 @@ module ConcurrencyLimit
 
     def workers
       Gitlab::SidekiqMiddleware::ConcurrencyLimit::WorkersMap.workers
+    end
+
+    def report_prometheus_metrics(worker)
+      metric = Gitlab::Metrics.gauge(:sidekiq_concurrency_limit_queue_size,
+        'Number of Sidekiq jobs queued by the concurrency limit middleware.',
+        {},
+        :max)
+      value = jobs_in_the_queue? ? current_concurrency(worker: worker) : 0
+
+      metric.set({ worker: worker.name }, value)
     end
   end
 end
