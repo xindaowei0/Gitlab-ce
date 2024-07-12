@@ -10,6 +10,8 @@ describe('initIssuablePopovers', () => {
   let mr3;
   let issue1;
   let workItem1;
+  let comment1;
+  let comment2;
 
   beforeEach(() => {
     setHTMLFixture(`
@@ -28,6 +30,12 @@ describe('initIssuablePopovers', () => {
       <div id="five" class="gfm-work_item" title="title" data-iid="1" data-project-path="group/project" data-reference-type="work_item">
         MR3
       </div>
+      <a id="note_1" href="${window.location.href}#note_2" class="gfm-issue" title="title" data-iid="1" data-project-path="group/project" data-reference-type="work_item">
+        <div class="note-text">some comment text 1</div>
+      </a>
+      <a id="note_2" href="${window.location.href}another_issue#note_123" class="gfm-issue" title="title" data-iid="1" data-project-path="group/project" data-reference-type="work_item">
+        <div class="note-text">some comment text 2</div>
+      </a>
     `);
 
     mr1 = document.querySelector('#one');
@@ -35,6 +43,8 @@ describe('initIssuablePopovers', () => {
     mr3 = document.querySelector('#three');
     issue1 = document.querySelector('#four');
     workItem1 = document.querySelector('#five');
+    comment1 = document.querySelector('#note_1');
+    comment2 = document.querySelector('#note_2');
   });
 
   describe('init function', () => {
@@ -44,15 +54,17 @@ describe('initIssuablePopovers', () => {
       mr3.addEventListener = jest.fn();
       issue1.addEventListener = jest.fn();
       workItem1.addEventListener = jest.fn();
+      comment1.addEventListener = jest.fn();
     });
 
     it('does not add the same event listener twice', () => {
-      initIssuablePopovers([mr1, mr1, mr2, issue1, workItem1]);
+      initIssuablePopovers([mr1, mr1, mr2, issue1, workItem1, comment1, comment2]);
 
       expect(mr1.addEventListener).toHaveBeenCalledTimes(1);
       expect(mr2.addEventListener).toHaveBeenCalledTimes(1);
       expect(issue1.addEventListener).toHaveBeenCalledTimes(1);
       expect(workItem1.addEventListener).toHaveBeenCalledTimes(1);
+      expect(comment1.addEventListener).toHaveBeenCalledTimes(1);
     });
 
     it('does not add listener if it does not have the necessary data attributes', () => {
@@ -88,6 +100,45 @@ describe('initIssuablePopovers', () => {
           }),
         );
       });
+    });
+  });
+
+  describe('comment tooltips', () => {
+    beforeEach(() => {
+      window.gon = {
+        features: {
+          nearbyCommentTooltips: true,
+        },
+      };
+    });
+
+    it('calls popover mount function for comments on the current page', async () => {
+      jest.spyOn(popover, 'handleIssuablePopoverMount').mockImplementation(jest.fn());
+
+      initIssuablePopovers([comment1], popover.handleIssuablePopoverMount);
+
+      await comment1.dispatchEvent(new Event('mouseenter', { target: comment1 }));
+
+      expect(popover.handleIssuablePopoverMount).toHaveBeenCalledWith(
+        expect.objectContaining({
+          apolloProvider: expect.anything(),
+          iid: '1',
+          namespacePath: 'group/project',
+          title: 'title',
+          referenceType: comment1.dataset.referenceType,
+          target: comment1,
+        }),
+      );
+
+      expect(popover.handleCommentPopoverMount({ target: comment1 })).toBe(true);
+    });
+
+    it('does not call popover mount function for comments on other pages', async () => {
+      initIssuablePopovers([comment2], popover.handleCommentPopoverMount);
+
+      await comment2.dispatchEvent(new Event('mouseenter', { target: comment2 }));
+
+      expect(popover.handleCommentPopoverMount({ target: comment2 })).toBe(false);
     });
   });
 });

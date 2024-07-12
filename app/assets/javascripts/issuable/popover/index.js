@@ -4,6 +4,7 @@ import createDefaultClient from '~/lib/graphql';
 import IssuePopover from './components/issue_popover.vue';
 import MRPopover from './components/mr_popover.vue';
 import MilestonePopover from './components/milestone_popover.vue';
+import CommentPopover from './components/comment_popover.vue';
 
 export const componentsByReferenceTypeMap = {
   issue: IssuePopover,
@@ -23,6 +24,27 @@ const handleIssuablePopoverMouseOut = ({ target }) => {
 };
 
 const popoverMountedAttr = 'data-popover-mounted';
+
+export function handleCommentPopoverMount({ target, apolloProvider }) {
+  if (!window?.gon?.features?.nearbyCommentTooltips) return false;
+
+  const targetUrl = new URL(target.href);
+  const noteId = targetUrl.hash;
+
+  if (!noteId) return false;
+
+  const PopoverComponent = Vue.extend(CommentPopover);
+
+  new PopoverComponent({
+    propsData: {
+      target,
+      noteId,
+    },
+    apolloProvider,
+  }).$mount();
+
+  return true;
+}
 
 /**
  * Adds a Popover component for issuables and work items to the body,
@@ -45,17 +67,20 @@ export const handleIssuablePopoverMount = ({
   target.addEventListener('mouseleave', handleIssuablePopoverMouseOut);
 
   renderFn = setTimeout(() => {
-    const PopoverComponent = Vue.extend(componentsByReferenceType[referenceType]);
-    new PopoverComponent({
-      propsData: {
-        target,
-        namespacePath,
-        iid,
-        milestoneId: milestone,
-        cachedTitle: title || innerText,
-      },
-      apolloProvider,
-    }).$mount();
+    if (!handleCommentPopoverMount({ target, apolloProvider })) {
+      const PopoverComponent = Vue.extend(componentsByReferenceType[referenceType]);
+
+      new PopoverComponent({
+        propsData: {
+          target,
+          namespacePath,
+          iid,
+          milestoneId: milestone,
+          cachedTitle: title || innerText,
+        },
+        apolloProvider,
+      }).$mount();
+    }
 
     target.setAttribute(popoverMountedAttr, true);
   }, 200); // 200ms delay so not every mouseover triggers Popover + API Call
