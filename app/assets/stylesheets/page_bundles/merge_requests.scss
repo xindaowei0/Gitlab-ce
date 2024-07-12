@@ -413,6 +413,10 @@
   background-color: var(--gray-50, $gray-50);
 }
 
+.diff-file-row.is-active.is-pinned {
+  background-color: $blue-50;
+}
+
 .mr-info-list {
   clear: left;
   position: relative;
