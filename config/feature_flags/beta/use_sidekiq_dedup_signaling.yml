@@ -1,0 +1,9 @@
+---
+name: use_sidekiq_dedup_signaling
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.2'
+group: group::scalability
+type: beta
+default_enabled: false

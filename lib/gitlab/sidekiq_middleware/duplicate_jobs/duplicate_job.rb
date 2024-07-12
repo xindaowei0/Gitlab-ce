@@ -53,13 +53,20 @@ module Gitlab
             'existing_wal_locations' => job_wal_locations
           }
 
+          # signals to any server middleware for the same idempotency_key that
+          # there is at least one client middleware performing dedup checks
+          if strategy == :until_executed && reschedulable? && job['rescheduled_once'].nil?
+            with_redis { |r| r.set(reschedule_signal_key, "1", ex: expiry) }
+          end
+
           # There are 3 possible scenarios. In order of decreasing likelyhood:
           # 1. SET NX succeeds.
           # 2. SET NX fails, GET succeeds.
           # 3. SET NX fails, the key expires and GET fails. In this case we must retry.
           actual_cookie = {}
+          my_msgpacked_cookie = my_cookie.to_msgpack
           while actual_cookie.empty?
-            set_succeeded = with_redis { |r| r.set(cookie_key, my_cookie.to_msgpack, nx: true, ex: expiry) }
+            set_succeeded = with_redis { |r| r.set(cookie_key, my_msgpacked_cookie, nx: true, ex: expiry) }
             actual_cookie = set_succeeded ? my_cookie : get_cookie
           end
 
@@ -67,6 +74,19 @@ module Gitlab
 
           self.existing_wal_locations = actual_cookie['existing_wal_locations']
           self.existing_jid = actual_cookie['jid']
+        end
+
+        def check_reschedule_and_delete
+          # atomically reads and clears deduping key that way only
+          # 1 server middleware can reschedule
+          exists, _ = with_redis do |r|
+            r.multi do |m|
+              m.exists(reschedule_signal_key)
+              m.del(reschedule_signal_key)
+            end
+          end
+
+          exists == 1
         end
 
         def update_latest_wal_location!
@@ -126,7 +146,7 @@ module Gitlab
         def reschedule
           Gitlab::SidekiqLogging::DeduplicationLogger.instance.rescheduled_log(job)
 
-          worker_klass.perform_async(*arguments)
+          worker_klass.rescheduled_once.perform_async(*arguments)
         end
 
         def scheduled?
@@ -230,6 +250,10 @@ module Gitlab
 
         def jid
           job['jid']
+        end
+
+        def reschedule_signal_key
+          "#{idempotency_key}:checking_duplicate"
         end
 
         def cookie_key
