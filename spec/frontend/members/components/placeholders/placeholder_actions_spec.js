@@ -242,11 +242,11 @@ describe('PlaceholderActions', () => {
     });
   });
 
-  describe('when status is PENDING_REASSIGNMENT', () => {
+  describe('when status is PENDING_ASSIGNMENT', () => {
     beforeEach(() => {
       createComponent({
         props: {
-          sourceUser: { status: 'PENDING_REASSIGNMENT' },
+          sourceUser: { status: 'PENDING_ASSIGNMENT' },
         },
       });
     });

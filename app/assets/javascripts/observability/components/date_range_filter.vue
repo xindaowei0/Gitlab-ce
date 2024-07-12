@@ -101,7 +101,7 @@ export default {
     <date-ranges-dropdown
       :selected="dateRange.value"
       :date-range-options="dateRangeOptions"
-      disable-date-range-string
+      disable-selected-day-count
       @selected="onSelectPredefinedDateRange"
       @customDateRangeSelected="onSelectCustomDateRange"
     />

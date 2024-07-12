@@ -2273,7 +2273,7 @@ msgstr ""
 msgid "AI|Wrong"
 msgstr ""
 
-msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your editor and then type the command %{command_name} in the chat. You may add additional instructions after this comment. If you have no code to select, you can also simply add the code after the command."
+msgid "AI|Your request does not seems to contain code to %{action}. To %{human_name} select the lines of code in your editor and then type the command %{command_name} in the chat. You may add additional instructions after this comment. If you have no code to select, you can also simply add the code after the command."
 msgstr ""
 
 msgid "API"
@@ -6419,9 +6419,6 @@ msgid_plural "ApplicationSettings|Approve %d users"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "ApplicationSettings|Approve role promotions"
-msgstr ""
-
 msgid "ApplicationSettings|Approve users"
 msgstr ""
 
@@ -6487,9 +6484,6 @@ msgstr ""
 msgid "ApplicationSettings|Require admin approval for new sign-ups"
 msgstr ""
 
-msgid "ApplicationSettings|Require admin approval when a non-billable user is moving into a billable role."
-msgstr ""
-
 msgid "ApplicationSettings|Require lowercase letters"
 msgstr ""
 
@@ -6506,9 +6500,6 @@ msgid "ApplicationSettings|Restricts sign-ups for email addresses that match the
 msgstr ""
 
 msgid "ApplicationSettings|Save changes"
-msgstr ""
-
-msgid "ApplicationSettings|Seat controls"
 msgstr ""
 
 msgid "ApplicationSettings|See %{linkStart}password policy guidelines%{linkEnd}."
@@ -7864,13 +7855,13 @@ msgstr ""
 msgid "Background Jobs"
 msgstr ""
 
+msgid "Background Migrations"
+msgstr ""
+
 msgid "Background color"
 msgstr ""
 
-msgid "Background migrations"
-msgstr ""
-
-msgid "BackgroundMigrations|Background migrations"
+msgid "BackgroundMigrations|Background Migrations"
 msgstr ""
 
 msgid "BackgroundMigrations|Background migrations are used to perform data migrations when a migration exceeds the time limits set by GitLab. %{linkStart}Learn more%{linkEnd}"
@@ -8023,7 +8014,7 @@ msgstr ""
 msgid "Batch size"
 msgstr ""
 
-msgid "Batched Job|Background migrations"
+msgid "Batched Job|Background Migrations"
 msgstr ""
 
 msgid "Batched Job|Batched Job (Id: %{id})"
@@ -16251,9 +16242,6 @@ msgstr ""
 msgid "CycleAnalyticsEvent|Merge request merged"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request reviewer first assigned"
-msgstr ""
-
 msgid "CycleAnalyticsStage|Code"
 msgstr ""
 
@@ -21011,6 +20999,9 @@ msgstr ""
 msgid "Error occurred when fetching sidebar data"
 msgstr ""
 
+msgid "Error occurred when saving assignees"
+msgstr ""
+
 msgid "Error occurred when saving reviewers"
 msgstr ""
 
@@ -21870,9 +21861,6 @@ msgid "Failed to add emoji. Please try again"
 msgstr ""
 
 msgid "Failed to apply commands."
-msgstr ""
-
-msgid "Failed to approve the current merge request."
 msgstr ""
 
 msgid "Failed to archive a design. Please try again."
@@ -32985,6 +32973,9 @@ msgstr ""
 msgid "Merges this merge request immediately."
 msgstr ""
 
+msgid "Merging immediately isn't recommended as it may negatively impact the existing merge train. Read the %{docsLinkStart}documentation%{docsLinkEnd} for more information."
+msgstr ""
+
 msgid "Mermaid diagram"
 msgstr ""
 
@@ -38466,10 +38457,13 @@ msgstr ""
 msgid "PipelineCharts|CI/CD Analytics"
 msgstr ""
 
-msgid "PipelineCharts|Failure rate"
+msgid "PipelineCharts|Failed pipelines"
 msgstr ""
 
-msgid "PipelineCharts|Success rate"
+msgid "PipelineCharts|Success ratio"
+msgstr ""
+
+msgid "PipelineCharts|Successful pipelines"
 msgstr ""
 
 msgid "PipelineCharts|There was an error parsing the data for the charts."
@@ -38542,9 +38536,6 @@ msgid "PipelineEditor|Current content in the Edit tab will be used for the simul
 msgstr ""
 
 msgid "PipelineEditor|Git push event to the default branch"
-msgstr ""
-
-msgid "PipelineEditor|Lint CI/CD sample"
 msgstr ""
 
 msgid "PipelineEditor|Other pipeline sources are not available yet."
@@ -38943,6 +38934,9 @@ msgstr ""
 msgid "Pipelines|By revoking a trigger token you will break any processes making use of it. Are you sure?"
 msgstr ""
 
+msgid "Pipelines|CI lint"
+msgstr ""
+
 msgid "Pipelines|Child pipeline (%{linkStart}parent%{linkEnd})"
 msgstr ""
 
@@ -39318,6 +39312,9 @@ msgstr ""
 msgid "Pipeline|Running"
 msgstr ""
 
+msgid "Pipeline|See details"
+msgstr ""
+
 msgid "Pipeline|Skipped"
 msgstr ""
 
@@ -39382,9 +39379,6 @@ msgid "Pipeline|Variable"
 msgstr ""
 
 msgid "Pipeline|Variables"
-msgstr ""
-
-msgid "Pipeline|View all"
 msgstr ""
 
 msgid "Pipeline|View commit"
@@ -48137,9 +48131,6 @@ msgstr ""
 msgid "SecurityOrchestration|Run %{scannerStart}%{scanner}%{scannerEnd} with the following options:"
 msgstr ""
 
-msgid "SecurityOrchestration|Run a %{scannerStart}%{scanner}%{scannerEnd} scan with the following options:"
-msgstr ""
-
 msgid "SecurityOrchestration|Run a DAST scan with Scan Profile A and Site Profile A when a pipeline run against the main branch."
 msgstr ""
 
@@ -49115,9 +49106,6 @@ msgid "Select group"
 msgstr ""
 
 msgid "Select group or project"
-msgstr ""
-
-msgid "Select groups"
 msgstr ""
 
 msgid "Select health status"
@@ -51381,9 +51369,6 @@ msgid "Status (optional)"
 msgstr ""
 
 msgid "Status checks must pass."
-msgstr ""
-
-msgid "Status not supported"
 msgstr ""
 
 msgid "Status was retried."
@@ -56944,10 +56929,10 @@ msgstr ""
 msgid "Usage"
 msgstr ""
 
-msgid "Usage statistics"
+msgid "Usage Trends"
 msgstr ""
 
-msgid "Usage trends"
+msgid "Usage statistics"
 msgstr ""
 
 msgid "UsageQuotas|(of %{totalStorageSize})"
@@ -60601,16 +60586,10 @@ msgstr ""
 msgid "Workspaces"
 msgstr ""
 
-msgid "Workspaces|%{workspaceName} has been terminated."
-msgstr ""
-
 msgid "Workspaces|A devfile defines the development environment for a GitLab project. A workspace must have a valid devfile in the Git reference you use."
 msgstr ""
 
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
-msgstr ""
-
-msgid "Workspaces|Active"
 msgstr ""
 
 msgid "Workspaces|Agents connect workspaces to your Kubernetes cluster. To create a workspace with an allowed agent, group members must have at least the Developer role."
@@ -60701,12 +60680,6 @@ msgid "Workspaces|Learn more."
 msgstr ""
 
 msgid "Workspaces|New workspace"
-msgstr ""
-
-msgid "Workspaces|No active workspaces. Create a workspace to get started."
-msgstr ""
-
-msgid "Workspaces|No terminated workspaces to show."
 msgstr ""
 
 msgid "Workspaces|Path to devfile"
@@ -63533,13 +63506,10 @@ msgstr ""
 msgid "mrWidget|Merged by"
 msgstr ""
 
-msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{docsLinkStart}What are the risks?%{docsLinkEnd}"
-msgstr ""
-
-msgid "mrWidget|Merging immediately is not recommended because your changes won't be validated by the merge train, and any running merge train pipelines will be restarted. %{docsLinkStart}What are the risks?%{docsLinkEnd}."
-msgstr ""
-
 msgid "mrWidget|Merging immediately is not recommended. The merged changes could cause pipeline failures on the target branch, and the changes will not be validated against the commits being added by the merge requests currently in the merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
+msgstr ""
+
+msgid "mrWidget|Merging immediately isn't recommended as it may negatively impact the existing merge train. Read the %{linkStart}documentation%{linkEnd} for more information."
 msgstr ""
 
 msgid "mrWidget|Migrate to GitLab CI/CD from Jenkins"
