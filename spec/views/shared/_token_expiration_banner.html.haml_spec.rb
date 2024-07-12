@@ -10,7 +10,7 @@ RSpec.describe 'shared/_token_expiration_banner.html.haml', feature_category: :s
     end
 
     it 'renders banner' do
-      render 'shared/token_expiration_banner'
+      render 'shared/token_expiration_banner', hide: false
 
       expect(rendered).to have_content 'GitLab now enforces expiry dates on tokens'
     end
@@ -23,7 +23,7 @@ RSpec.describe 'shared/_token_expiration_banner.html.haml', feature_category: :s
     end
 
     it 'renders banner' do
-      render 'shared/token_expiration_banner'
+      render 'shared/token_expiration_banner', hide: false
 
       expect(rendered).to have_content 'GitLab now enforces expiry dates on tokens'
     end
