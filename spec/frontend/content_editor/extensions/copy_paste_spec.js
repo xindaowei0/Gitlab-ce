@@ -71,9 +71,7 @@ describe('content_editor/extensions/copy_paste', () => {
       ],
     });
 
-    ({
-      builders: { doc, p, bold, italic, heading, codeBlock, bulletList, listItem },
-    } = createDocBuilder({
+    ({ doc, p, bold, italic, heading, codeBlock, bulletList, listItem } = createDocBuilder({
       tiptapEditor,
       names: {
         bold: { markType: Bold.name },

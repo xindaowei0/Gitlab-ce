@@ -9,9 +9,7 @@ describe('content_editor/extensions/table_of_contents', () => {
 
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [TableOfContents] });
-    ({
-      builders: { doc, p, tableOfContents },
-    } = createDocBuilder({
+    ({ doc, p, tableOfContents } = createDocBuilder({
       tiptapEditor,
       names: { tableOfContents: { nodeType: TableOfContents.name } },
     }));

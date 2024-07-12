@@ -12,9 +12,7 @@ describe('content_editor/extensions/code', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Bold, Code] });
 
-    ({
-      builders: { doc, p, bold, code },
-    } = createDocBuilder({
+    ({ doc, p, bold, code } = createDocBuilder({
       tiptapEditor,
       names: {
         bold: { markType: Bold.name },

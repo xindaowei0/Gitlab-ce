@@ -80,9 +80,7 @@ describe('content_editor/extensions/attachment', () => {
       ],
     });
 
-    ({
-      builders: { doc, p, image, audio, video, link, drawioDiagram },
-    } = createDocBuilder({
+    ({ doc, p, image, audio, video, link, drawioDiagram } = createDocBuilder({
       tiptapEditor,
       names: {
         image: { nodeType: Image.name },

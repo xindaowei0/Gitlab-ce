@@ -68,9 +68,7 @@ const tiptapEditor = createTestEditor({
   extensions: [BulletList, ListItem, TaskList, TaskItem, SourcemapExtension],
 });
 
-const {
-  builders: { doc, bulletList, listItem, taskList, taskItem, paragraph },
-} = createDocBuilder({
+const { doc, bulletList, listItem, taskList, taskItem, paragraph } = createDocBuilder({
   tiptapEditor,
   names: {
     bulletList: { nodeType: BulletList.name },

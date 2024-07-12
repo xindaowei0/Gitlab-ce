@@ -10,9 +10,7 @@ describe('content_editor/extensions/image', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Image] });
 
-    ({
-      builders: { doc, p, image },
-    } = createDocBuilder({
+    ({ doc, p, image } = createDocBuilder({
       tiptapEditor,
       names: {
         image: { nodeType: Image.name },

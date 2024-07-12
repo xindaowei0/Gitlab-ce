@@ -8,9 +8,7 @@ describe('content_editor/extensions/paragraph', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor();
 
-    ({
-      builders: { doc, p },
-    } = createDocBuilder({ tiptapEditor }));
+    ({ doc, p } = createDocBuilder({ tiptapEditor }));
   });
 
   describe('Shift-Enter shortcut', () => {

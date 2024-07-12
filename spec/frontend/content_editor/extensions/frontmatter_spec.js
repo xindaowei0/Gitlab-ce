@@ -11,9 +11,7 @@ describe('content_editor/extensions/frontmatter', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Frontmatter, CodeBlockHighlight] });
 
-    ({
-      builders: { doc, codeBlock, frontmatter },
-    } = createDocBuilder({
+    ({ doc, codeBlock, frontmatter } = createDocBuilder({
       tiptapEditor,
       names: {
         frontmatter: { nodeType: Frontmatter.name },

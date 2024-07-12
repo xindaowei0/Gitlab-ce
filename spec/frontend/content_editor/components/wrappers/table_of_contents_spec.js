@@ -43,9 +43,7 @@ describe('content/components/wrappers/table_of_contents', () => {
     buildEditor();
     createWrapper();
 
-    const {
-      builders: { heading, doc },
-    } = createDocBuilder({
+    const { heading, doc } = createDocBuilder({
       tiptapEditor,
       names: {
         heading: { nodeType: Heading.name },

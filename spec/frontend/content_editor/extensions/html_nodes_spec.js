@@ -11,9 +11,7 @@ describe('content_editor/extensions/html_nodes', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [...HTMLNodes] });
 
-    ({
-      builders: { doc, p, pre, div },
-    } = createDocBuilder({
+    ({ doc, p, pre, div } = createDocBuilder({
       tiptapEditor,
       names: {
         ...HTMLNodes.reduce(

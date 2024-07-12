@@ -12,9 +12,7 @@ describe('content_editor/extensions/task_item', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [TaskList, TaskItem] });
 
-    ({
-      builders: { doc, p, taskList, taskItem },
-    } = createDocBuilder({
+    ({ doc, p, taskList, taskItem } = createDocBuilder({
       tiptapEditor,
       names: {
         taskItem: { nodeType: TaskItem.name },

@@ -16,9 +16,7 @@ describe('content_editor/extensions/code_block_highlight', () => {
       extensions: [CodeBlockHighlight],
     });
 
-    ({
-      builders: { doc, codeBlock },
-    } = createDocBuilder({
+    ({ doc, codeBlock } = createDocBuilder({
       tiptapEditor,
       names: {
         codeBlock: { nodeType: CodeBlockHighlight.name },

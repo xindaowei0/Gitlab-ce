@@ -14,7 +14,7 @@ export const createDocBuilder = ({ tiptapEditor, names = {} }) => {
     ...names,
   });
 
-  return { eq, builders: docBuilders };
+  return { eq, ...docBuilders };
 };
 
 export const emitEditorEvent = ({ tiptapEditor, event, params = {} }) => {

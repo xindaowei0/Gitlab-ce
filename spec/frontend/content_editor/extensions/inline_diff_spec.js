@@ -9,9 +9,7 @@ describe('content_editor/extensions/inline_diff', () => {
 
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [InlineDiff] });
-    ({
-      builders: { doc, p, inlineDiff },
-    } = createDocBuilder({
+    ({ doc, p, inlineDiff } = createDocBuilder({
       tiptapEditor,
       names: {
         inlineDiff: { markType: InlineDiff.name },

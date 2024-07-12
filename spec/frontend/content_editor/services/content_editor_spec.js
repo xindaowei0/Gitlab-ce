@@ -15,9 +15,7 @@ describe('content_editor/services/content_editor', () => {
     const tiptapEditor = createTestEditor();
     jest.spyOn(tiptapEditor, 'destroy');
 
-    ({
-      builders: { doc, p },
-    } = createDocBuilder({
+    ({ doc, p } = createDocBuilder({
       tiptapEditor,
     }));
 

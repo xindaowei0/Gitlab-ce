@@ -10,9 +10,7 @@ describe('content_editor/extensions/blockquote', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Blockquote] });
 
-    ({
-      builders: { doc, p, blockquote },
-    } = createDocBuilder({
+    ({ doc, p, blockquote } = createDocBuilder({
       tiptapEditor,
       names: {
         blockquote: { nodeType: Blockquote.name },

@@ -10,9 +10,7 @@ describe('content_editor/extensions/word_break', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [WordBreak] });
 
-    ({
-      builders: { doc, p, wordBreak },
-    } = createDocBuilder({
+    ({ doc, p, wordBreak } = createDocBuilder({
       tiptapEditor,
       names: {
         wordBreak: { nodeType: WordBreak.name },

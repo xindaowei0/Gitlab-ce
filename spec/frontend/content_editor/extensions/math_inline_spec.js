@@ -10,9 +10,7 @@ describe('content_editor/extensions/math_inline', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [MathInline] });
 
-    ({
-      builders: { doc, p, mathInline },
-    } = createDocBuilder({
+    ({ doc, p, mathInline } = createDocBuilder({
       tiptapEditor,
       names: {
         details: { markType: MathInline.name },

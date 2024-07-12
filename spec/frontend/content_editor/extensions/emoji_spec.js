@@ -15,10 +15,7 @@ describe('content_editor/extensions/emoji', () => {
 
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Emoji] });
-    ({
-      builders: { doc, p, emoji },
-      eq,
-    } = createDocBuilder({
+    ({ doc, p, emoji, eq } = createDocBuilder({
       tiptapEditor,
       names: {
         loading: { nodeType: Emoji.name },

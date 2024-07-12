@@ -14,9 +14,7 @@ describe('content_editor/extensions/diagram', () => {
       extensions: [CodeBlockHighlight, Diagram],
     });
 
-    ({
-      builders: { doc, diagram },
-    } = createDocBuilder({
+    ({ doc, diagram } = createDocBuilder({
       tiptapEditor,
       names: {
         codeBlock: { nodeType: CodeBlockHighlight.name },

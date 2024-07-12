@@ -16,9 +16,7 @@ describe('content_editor/services/gl_api_markdown_deserializer', () => {
       extensions: [Bold, HTMLComment],
     });
 
-    ({
-      builders: { doc, p, bold, htmlComment },
-    } = createDocBuilder({
+    ({ doc, p, bold, htmlComment } = createDocBuilder({
       tiptapEditor,
       names: {
         bold: { markType: Bold.name },

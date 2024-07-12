@@ -10,9 +10,7 @@ describe('content_editor/extensions/horizontal_rule', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [HorizontalRule] });
 
-    ({
-      builders: { doc, p, horizontalRule },
-    } = createDocBuilder({
+    ({ doc, p, horizontalRule } = createDocBuilder({
       tiptapEditor,
       names: {
         horizontalRule: { nodeType: HorizontalRule.name },

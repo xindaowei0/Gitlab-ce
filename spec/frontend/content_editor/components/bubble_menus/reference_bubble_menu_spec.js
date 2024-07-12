@@ -51,9 +51,7 @@ describe('content_editor/components/bubble_menus/reference_bubble_menu', () => {
     contentEditor = { resolveReference: jest.fn().mockImplementation(() => new Promise(() => {})) };
     eventHub = eventHubFactory();
 
-    ({
-      builders: { doc, p, reference },
-    } = createDocBuilder({
+    ({ doc, p, reference } = createDocBuilder({
       tiptapEditor,
       names: {
         reference: { nodeType: Reference.name },

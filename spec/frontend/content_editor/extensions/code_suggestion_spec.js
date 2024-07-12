@@ -51,9 +51,7 @@ describe('content_editor/extensions/code_suggestion', () => {
       ],
     });
 
-    ({
-      builders: { doc, codeSuggestion },
-    } = createDocBuilder({
+    ({ doc, codeSuggestion } = createDocBuilder({
       tiptapEditor,
       names: {
         codeBlock: { nodeType: CodeBlockHighlight.name },

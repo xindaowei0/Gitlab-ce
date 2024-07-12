@@ -9,9 +9,7 @@ describe('content_editor/extensions/link', () => {
 
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Link] });
-    ({
-      builders: { doc, p, link },
-    } = createDocBuilder({
+    ({ doc, p, link } = createDocBuilder({
       tiptapEditor,
       names: {
         link: { markType: Link.name },

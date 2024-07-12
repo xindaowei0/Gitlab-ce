@@ -94,9 +94,7 @@ describe('content_editor/services/table_of_content_utils', () => {
       extensions: [Heading],
     });
 
-    const {
-      builders: { heading, doc },
-    } = createDocBuilder({
+    const { heading, doc } = createDocBuilder({
       tiptapEditor,
       names: {
         heading: { nodeType: Heading.name },

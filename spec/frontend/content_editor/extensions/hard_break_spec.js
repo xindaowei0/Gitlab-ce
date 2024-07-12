@@ -10,9 +10,7 @@ describe('content_editor/extensions/hard_break', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [HardBreak] });
 
-    ({
-      builders: { doc, p },
-    } = createDocBuilder({
+    ({ doc, p } = createDocBuilder({
       tiptapEditor,
       names: { hardBreak: { nodeType: HardBreak.name } },
     }));

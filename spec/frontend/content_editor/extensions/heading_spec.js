@@ -9,9 +9,7 @@ describe('content_editor/extensions/heading', () => {
 
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Heading] });
-    ({
-      builders: { doc, p, heading },
-    } = createDocBuilder({
+    ({ doc, p, heading } = createDocBuilder({
       tiptapEditor,
       names: {
         heading: { nodeType: Heading.name },

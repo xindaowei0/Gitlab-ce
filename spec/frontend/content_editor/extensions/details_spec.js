@@ -12,9 +12,7 @@ describe('content_editor/extensions/details', () => {
   beforeEach(() => {
     tiptapEditor = createTestEditor({ extensions: [Details, DetailsContent] });
 
-    ({
-      builders: { doc, p, details, detailsContent },
-    } = createDocBuilder({
+    ({ doc, p, details, detailsContent } = createDocBuilder({
       tiptapEditor,
       names: {
         details: { nodeType: Details.name },

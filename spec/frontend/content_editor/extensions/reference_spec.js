@@ -35,9 +35,7 @@ describe('content_editor/extensions/reference', () => {
       extensions: [Reference.configure({ assetResolver }), ReferenceLabel],
     });
 
-    ({
-      builders: { doc, p, reference, referenceLabel },
-    } = createDocBuilder({
+    ({ doc, p, reference, referenceLabel } = createDocBuilder({
       tiptapEditor,
       names: {
         reference: { nodeType: Reference.name },

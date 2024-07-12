@@ -23,9 +23,7 @@ describe('content_editor/extensions/table', () => {
       extensions: [Table, TableCell, TableRow, TableHeader, BulletList, Bold, ListItem],
     });
 
-    ({
-      builders: { doc, p, table, tableCell, tableHeader, tableRow },
-    } = createDocBuilder({
+    ({ doc, p, table, tableCell, tableHeader, tableRow } = createDocBuilder({
       tiptapEditor,
       names: {
         bold: { markType: Bold.name },
