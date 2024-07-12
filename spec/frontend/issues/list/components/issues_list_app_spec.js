@@ -515,7 +515,7 @@ describe('CE IssuesListApp component', () => {
     describe('filter tokens', () => {
       it('groups url params of assignee and author', () => {
         setWindowLocation(locationSearch);
-        wrapper = mountComponent({ provide: { glFeatures: { groupMultiSelectTokens: true } } });
+        wrapper = mountComponent();
 
         expect(findIssuableList().props('initialFilterValue')).toEqual(groupedFilteredTokens);
       });
