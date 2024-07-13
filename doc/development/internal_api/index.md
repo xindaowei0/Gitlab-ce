@@ -845,85 +845,7 @@ Example response:
 }
 ```
 
-### Retrieve a subscription (internal API)
-
-Use a GET command to view an existing subscription. Requests from CustomersDot are being migrated to this endpoint.
-
-```plaintext
-GET /internal/gitlab_subscriptions/namespaces/:id/gitlab_subscription
-```
-
-Example request:
-
-```shell
-curl --header "TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/gitlab_subscription"
-```
-
-Example response:
-
-```json
-{
-  "plan": {
-    "code": "premium",
-    "name": "premium",
-    "trial": false,
-    "auto_renew": null,
-    "upgradable": false,
-    "exclude_guests": false
-  },
-  "usage": {
-    "seats_in_subscription": 80,
-    "seats_in_use": 82,
-    "max_seats_used": 82,
-    "seats_owed": 2
-  },
-  "billing": {
-    "subscription_start_date": "2020-07-15",
-    "subscription_end_date": "2021-07-15",
-    "trial_ends_on": null
-  }
-}
-```
-
-#### Known consumers
-
-- CustomersDot
-
-### Retrieve owners
-
-Use a GET command to get direct owners of the namespace. Requests from CustomersDot are being migrated to this endpoint.
-
-```plaintext
-GET /internal/gitlab_subscriptions/namespaces/:id/owners
-```
-
-Example request:
-
-```shell
-curl --header "TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/owners"
-```
-
-Example response:
-
-```json
-[
-  {
-    "user": {
-      "id": 1,
-      "username": "john_smith",
-      "name": "John Smith"
-    },
-    "access_level": 50,
-    "notification_email": "name@example.com",
-  }
-]
-```
-
-#### Known consumers
-
-- CustomersDot
-
-### Retrieve a subscription (namespaces API)
+### Retrieve a subscription
 
 Use a GET command to view an existing subscription.
 
@@ -963,9 +885,9 @@ Example response:
 }
 ```
 
-#### Known consumers
+### Known consumers
 
-- CustomersDot (deprecated - [being removed](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/9773))
+- CustomersDot
 
 ## Subscription add-on purchases (excluding storage and compute packs)
 
@@ -982,7 +904,6 @@ POST /namespaces/:id/subscription_add_on_purchase/:add_on_name
 | Attribute   | Type    | Required | Description |
 |:------------|:--------|:---------|:------------|
 | `quantity` | integer | yes | Amount of units in the subscription add-on purchase (Example: Number of seats for a Code Suggestions add-on) |
-| `started_on` | date | yes | Date the subscription add-on purchase became available |
 | `expires_on` | date | yes | Expiration date of the subscription add-on purchase |
 | `purchase_xid` | string | yes | Identifier for the subscription add-on purchase (Example: Subscription name for a Code Suggestions add-on) |
 | `trial` | boolean | no | Whether the add-on is a trial |
@@ -990,7 +911,7 @@ POST /namespaces/:id/subscription_add_on_purchase/:add_on_name
 Example request:
 
 ```shell
-curl --request POST --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=10&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
+curl --request POST --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=10&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
 ```
 
 Example response:
@@ -1001,7 +922,6 @@ Example response:
   "namespace_name":"A Namespace Name",
   "add_on":"Code Suggestions",
   "quantity":10,
-  "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
   "purchase_xid":"A-S12345678",
   "trial":true
@@ -1019,7 +939,6 @@ PUT /namespaces/:id/subscription_add_on_purchase/:add_on_name
 | Attribute   | Type    | Required | Description |
 |:------------|:--------|:---------|:------------|
 | `quantity` | integer | no | Amount of units in the subscription add-on purchase (Example: Number of seats for a Code Suggestions add-on) |
-| `started_on` | date | yes | Date the subscription add-on purchase became available |
 | `expires_on` | date | yes | Expiration date of the subscription add-on purchase |
 | `purchase_xid` | string | no | Identifier for the subscription add-on purchase (Example: Subscription name for a Code Suggestions add-on) |
 | `trial` | boolean | no | Whether the add-on is a trial |
@@ -1027,7 +946,7 @@ PUT /namespaces/:id/subscription_add_on_purchase/:add_on_name
 Example request:
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=15&started_on="2024-06-15"&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
+curl --request PUT --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/namespaces/1234/subscription_add_on_purchase/code_suggestions?&quantity=15&expires_on="2024-07-15"&purchase_xid="A-S12345678"&trial=true"
 ```
 
 Example response:
@@ -1038,7 +957,6 @@ Example response:
   "namespace_name":"A Namespace Name",
   "add_on":"Code Suggestions",
   "quantity":15,
-  "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
   "purchase_xid":"A-S12345678",
   "trial":true
@@ -1067,7 +985,6 @@ Example response:
   "namespace_name":"A Namespace Name",
   "add_on":"Code Suggestions",
   "quantity":15,
-  "started_on":"2024-06-15",
   "expires_on":"2024-07-15",
   "purchase_xid":"A-S12345678",
   "trial":true
@@ -1078,41 +995,10 @@ Example response:
 
 - CustomersDot
 
-## Users
-
-### Retrieve a user (internal API)
-
-Use a GET command to get the User object based on user ID.
-
-```plaintext
-GET /internal/gitlab_subscriptions/users/:id
-```
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <admin_access_token>" "https://gitlab.com/api/v4/internal/gitlab_subscriptions/users/:id"
-```
-
-Example response:
-
-```json
-{
-  "id": 1,
-  "username": "john_smith",
-  "name": "John Smith",
-  "web_url": "http://localhost:3000/john_smith"
-}
-```
-
-#### Known consumers
-
-- CustomersDot
-
 ## Storage limit exclusions
 
 The namespace storage limit exclusion endpoints manage storage limit exclusions on top-level namespaces on GitLab.com.
-These endpoints can only be consumed in the Admin area of GitLab.com.
+These endpoints can only be consumed in the Admin Area of GitLab.com.
 
 ### Retrieve storage limit exclusions
 
@@ -1208,7 +1094,7 @@ Example response:
 
 ### Known consumers
 
-- GitLab.com Admin area
+- GitLab.com Admin Area
 
 ## Compute quota provisioning
 
@@ -1305,8 +1191,6 @@ to update upcoming reconciliations for namespaces.
 
 Use a PUT command to update `upcoming_reconciliations`.
 
-#### Old API (deprecated, [New API](#new-update-upcoming_reconciliations-api))
-
 ```plaintext
 PUT /internal/upcoming_reconciliations
 ```
@@ -1337,40 +1221,7 @@ Example response:
 200
 ```
 
-#### New Update upcoming_reconciliations API
-
-```plaintext
-PUT /internal/gitlab_subscriptions/namespaces/:namespace_id/upcoming_reconciliations
-```
-
-| Attribute          | Type       | Required | Description |
-|:-------------------|:-----------|:---------|:------------|
-| `upcoming_reconciliations` | array | yes | Array of upcoming reconciliations |
-
-Each array element contains:
-
-| Attribute          | Type       | Required | Description |
-|:-------------------|:-----------|:---------|:------------|
-| `next_reconciliation_date` | date | yes | Date of the next reconciliation |
-| `display_alert_from`       | date | yes | Start date to display alert of upcoming reconciliation |
-
-Example request:
-
-```shell
-curl --request PUT --header "PRIVATE-TOKEN: <admin_access_token>" --header "Content-Type: application/json" \
-     --data '{"upcoming_reconciliations": [{"next_reconciliation_date": "12 Jun 2021", "display_alert_from": "05 Jun 2021"}]}' \
-     "https://gitlab.com/api/v4/internal/gitlab_subscriptions/129/upcoming_reconciliations"
-```
-
-Example response:
-
-```plaintext
-200
-```
-
 ### Delete an `upcoming_reconciliation`
-
-#### Old API (deprecated, [New API](#new-delete-upcoming_reconciliations-api))
 
 Use a DELETE command to delete an `upcoming_reconciliation`.
 
@@ -1387,28 +1238,6 @@ Example request:
 ```shell
 curl --request DELETE \
   --url "http://localhost:3000/api/v4/internal/upcoming_reconciliations?namespace_id=22" \
-  --header 'PRIVATE-TOKEN: <admin_access_token>'
-```
-
-Example response:
-
-```plaintext
-204
-```
-
-#### New delete upcoming_reconciliations API
-
-Use a DELETE command to delete an `upcoming_reconciliation`.
-
-```plaintext
-DELETE /internal/gitlab_subscriptions/namespaces/:namespace_id/upcoming_reconciliations
-```
-
-Example request:
-
-```shell
-curl --request DELETE \
-  --url "http://localhost:3000/api/v4/internal/gitlab_subscriptions/namespaces/22/upcoming_reconciliations" \
   --header 'PRIVATE-TOKEN: <admin_access_token>'
 ```
 
@@ -1603,7 +1432,7 @@ Example response:
 Returns a `201` status code if successful.
 
 NOTE:
-After you create a group SCIM identity for a user, you can see that SCIM identity in the Admin area.
+After you create a group SCIM identity for a user, you can see that SCIM identity in the Admin Area.
 
 ### Update a single SCIM provisioned user
 

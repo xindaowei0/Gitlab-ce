@@ -181,6 +181,8 @@ RSpec.shared_examples 'work items assignees' do
   end
 
   it 'updates the assignee in real-time' do
+    Capybara::Session.new(:other_session)
+
     using_session :other_session do
       visit work_items_path
       expect(work_item.reload.assignees).not_to include(user)
@@ -197,54 +199,65 @@ RSpec.shared_examples 'work items assignees' do
 end
 
 RSpec.shared_examples 'work items labels' do
-  it 'adds and removes a label' do
-    within_testid 'work-item-labels' do
-      expect(page).not_to have_css '.gl-label', text: label.title
+  let(:label_title_selector) { '[data-testid="labels-title"]' }
+  let(:labels_input_selector) { '[data-testid="work-item-labels-input"]' }
+  let(:work_item_labels_selector) { '[data-testid="work-item-labels"]' }
 
-      click_button 'Edit'
-      select_listbox_item(label.title)
-      click_button 'Apply'
+  it 'successfully applies the label by searching' do
+    expect(work_item.reload.labels).not_to include(label)
 
-      expect(page).to have_css '.gl-label', text: label.title
+    find_and_click_edit(work_item_labels_selector)
 
-      click_button 'Edit'
-      click_button 'Clear'
+    select_listbox_item(label.title)
 
-      expect(page).not_to have_css '.gl-label', text: label.title
+    find("body").click
+    wait_for_all_requests
+
+    expect(work_item.reload.labels).to include(label)
+    within(work_item_labels_selector) do
+      expect(page).to have_link(label.title)
     end
   end
 
-  it 'updates the assigned labels in real-time when another user updates the label' do
+  it 'successfully removes all users on clear all button click' do
+    expect(work_item.reload.labels).not_to include(label)
+
+    find_and_click_edit(work_item_labels_selector)
+
+    select_listbox_item(label.title)
+
+    find("body").click
+    wait_for_requests
+
+    expect(work_item.reload.labels).to include(label)
+
+    find_and_click_edit(work_item_labels_selector)
+
+    find_and_click_clear(work_item_labels_selector)
+    wait_for_all_requests
+
+    expect(work_item.reload.labels).not_to include(label)
+  end
+
+  it 'updates the assignee in real-time' do
+    Capybara::Session.new(:other_session)
+
     using_session :other_session do
       visit work_items_path
-
-      expect(page).not_to have_css '.gl-label', text: label.title
+      expect(work_item.reload.labels).not_to include(label)
     end
 
-    within_testid 'work-item-labels' do
-      click_button 'Edit'
-      select_listbox_item(label.title)
-      click_button 'Apply'
+    find_and_click_edit(work_item_labels_selector)
 
-      expect(page).to have_css '.gl-label', text: label.title
-    end
+    select_listbox_item(label.title)
 
-    expect(page).to have_css '.gl-label', text: label.title
+    find("body").click
+    wait_for_all_requests
+
+    expect(work_item.reload.labels).to include(label)
 
     using_session :other_session do
-      expect(page).to have_css '.gl-label', text: label.title
-    end
-  end
-
-  it 'creates, auto-selects, and adds new label' do
-    within_testid 'work-item-labels' do
-      click_button 'Edit'
-      click_button 'Create project label'
-      send_keys 'Quintessence'
-      click_button 'Create'
-      click_button 'Apply'
-
-      expect(page).to have_css '.gl-label', text: 'Quintessence'
+      expect(work_item.reload.labels).to include(label)
     end
   end
 end
@@ -617,63 +630,61 @@ RSpec.shared_examples 'work items iteration' do
   end
 end
 
-RSpec.shared_examples 'work items time tracking' do
-  it 'passes axe automated accessibility testing for estimate and time spent modals', :aggregate_failures do
-    click_button 'estimate'
+RSpec.shared_context 'with work_items_rolledup_dates' do |flag|
+  before do
+    stub_feature_flags(work_items_rolledup_dates: flag)
 
-    expect(page).to be_axe_clean.within('[role="dialog"]')
+    page.refresh
+    wait_for_all_requests
+  end
+end
 
-    click_button 'Close'
-    click_button 'time spent'
+RSpec.shared_examples 'work items rolled up dates' do
+  let(:work_item_rolledup_dates_selector) { '[data-testid="work-item-rolledup-dates"]' }
 
-    expect(page).to be_axe_clean.within('[role="dialog"]')
+  include_context 'with work_items_rolledup_dates', true
+
+  it 'passes axe automated accessibility testing in closed state' do
+    expect(page).to have_selector(work_item_rolledup_dates_selector)
+    expect(page).to be_axe_clean.within(work_item_rolledup_dates_selector)
   end
 
-  it 'adds and removes an estimate', :aggregate_failures do
-    click_button 'estimate'
-    fill_in 'Estimate', with: '5d'
-    click_button 'Save'
+  it 'passes axe automated accessibility testing in open state' do
+    within(work_item_rolledup_dates_selector) do
+      click_button _('Edit')
+      wait_for_requests
 
-    expect(page).to have_text 'Estimate 5d'
-    expect(page).to have_button '5d'
-    expect(page).not_to have_button 'estimate'
-
-    click_button '5d'
-    click_button 'Remove'
-
-    expect(page).not_to have_text 'Estimate 5d'
-    expect(page).not_to have_button '5d'
-    expect(page).to have_button 'estimate'
+      expect(page).to be_axe_clean.within(work_item_rolledup_dates_selector)
+    end
   end
 
-  it 'adds and deletes time entries and view report', :aggregate_failures do
-    click_button 'time entry'
-    fill_in 'Time spent', with: '1d'
-    fill_in 'Summary', with: 'First summary'
-    click_button 'Save'
+  context 'when edit is clicked' do
+    it 'selects and updates the dates to fixed once selected', :aggregate_failures do
+      expect(find_field('Inherited')).to be_checked
 
-    click_button 'Add time entry'
-    fill_in 'Time spent', with: '2d'
-    fill_in 'Summary', with: 'Second summary'
-    click_button 'Save'
+      find_and_click_edit(work_item_rolledup_dates_selector)
 
-    expect(page).to have_text 'Spent 3d'
-    expect(page).to have_button '3d'
+      within work_item_rolledup_dates_selector do
+        fill_in 'Start', with: '2021-01-01'
+        fill_in 'Due', with: '2021-01-02'
+      end
 
-    click_button '3d'
+      # Click outside to save
+      find("body").click
 
-    expect(page).to have_css 'h2', text: 'Time tracking report'
-    expect(page).to have_text "1d #{user.name} First summary"
-    expect(page).to have_text "2d #{user.name} Second summary"
+      within work_item_rolledup_dates_selector do
+        expect(find_field('Fixed')).to be_checked
+        expect(page).to have_text('Start: Jan 1, 2021')
+        expect(page).to have_text('Due: Jan 2, 2021')
+      end
+    end
+  end
 
-    click_button 'Delete time spent', match: :first
+  context 'when feature flag is disabled' do
+    include_context 'with work_items_rolledup_dates', false
 
-    expect(page).to have_text "1d #{user.name} First summary"
-    expect(page).not_to have_text "2d #{user.name} Second summary"
-
-    click_button 'Close'
-
-    expect(page).to have_text 'Spent 1d'
-    expect(page).to have_button '1d'
+    it 'does not show rolled up dates' do
+      expect(page).not_to have_selector(work_item_rolledup_dates_selector)
+    end
   end
 end

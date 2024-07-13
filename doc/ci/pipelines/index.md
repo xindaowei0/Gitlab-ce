@@ -219,7 +219,7 @@ non-manual jobs, the option is not displayed.
 To push a commit without triggering a pipeline, add `[ci skip]` or `[skip ci]`, using any
 capitalization, to your commit message.
 
-Alternatively, with Git 2.10 or later, use the `ci.skip` [Git push option](../../gitlab-basics/add-file.md#push-options-for-gitlab-cicd).
+Alternatively, with Git 2.10 or later, use the `ci.skip` [Git push option](../../user/project/push_options.md#push-options-for-gitlab-cicd).
 The `ci.skip` push option does not skip merge request pipelines.
 
 ### Delete a pipeline
@@ -350,7 +350,7 @@ running time is:
 To view all the pipelines that ran for your project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build > Pipelines**.
+1. **Build > Pipelines** page.
 
 You can filter the pipeline list by:
 
@@ -421,6 +421,8 @@ before the selected job is highlighted:
 ![pipeline dependency view on hover](img/pipeline_dependency_view_on_hover_v16_11.png)
 
 ### Pipeline mini graphs
+
+> - Pipeline mini graph in the pipeline editor [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/337514) in GitLab 14.5.
 
 Pipeline mini graphs take less space and can tell you at a quick glance if all jobs passed
 or something failed. They show all related jobs for a single commit and the net result
