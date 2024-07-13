@@ -1595,8 +1595,10 @@
       when: never
     - <<: *if-not-ee
       when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
+    # - <<: *if-merge-request-labels-pipeline-expedite
+    #   when: never
+    - <<: *if-merge-request
+      changes: *frontend-build-patterns
 
 .qa:rules:package-and-test-common:
   rules:
