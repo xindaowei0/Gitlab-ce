@@ -51,6 +51,8 @@ The triggered downstream pipeline consumes compute minutes the same as other pip
 
 ## Set the compute quota for all namespaces
 
+> - [Moved](https://about.gitlab.com/blog/2021/01/26/new-gitlab-product-subscription-model/) to GitLab Premium in 13.9.
+
 By default, GitLab instances do not have a compute quota.
 The default value for the quota is `0`, which is unlimited.
 However, you can change this default value.
@@ -61,7 +63,7 @@ Prerequisites:
 
 To change the default quota that applies to all namespaces:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
 1. In the **Compute quota** box, enter a limit.
@@ -70,6 +72,8 @@ To change the default quota that applies to all namespaces:
 If a quota is already defined for a specific namespace, this value does not change that quota.
 
 ## Set the compute quota for a specific namespace
+
+> - [Moved](https://about.gitlab.com/blog/2021/01/26/new-gitlab-product-subscription-model/) to GitLab Premium in 13.9.
 
 You can override the global value and set a compute quota
 for a specific namespace.
@@ -80,7 +84,7 @@ Prerequisites:
 
 To set a compute quota for a namespace:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Groups**.
 1. For the group you want to update, select **Edit**.
 1. In the **Compute quota** box, enter the maximum number of compute minutes.
@@ -406,12 +410,12 @@ An administrator can reset the compute usage for a namespace for the current mon
 
 ### Reset usage for a personal namespace
 
-1. Find the [user in the Admin area](../../administration/admin_area.md#administering-users).
+1. Find the [user in the Admin Area](../../administration/admin_area.md#administering-users).
 1. Select **Edit**.
 1. In **Limits**, select **Reset compute usage**.
 
 ### Reset usage for a group namespace
 
-1. Find the [group in the Admin area](../../administration/admin_area.md#administering-groups).
+1. Find the [group in the Admin Area](../../administration/admin_area.md#administering-groups).
 1. Select **Edit**.
 1. In **Permissions and group features**, select **Reset compute usage**.

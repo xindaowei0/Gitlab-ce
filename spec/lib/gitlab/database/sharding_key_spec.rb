@@ -16,8 +16,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'p_ci_finished_pipeline_ch_sync_events', # https://gitlab.com/gitlab-org/gitlab/-/issues/470152
       'p_ci_pipeline_variables', # https://gitlab.com/gitlab-org/gitlab/-/issues/436360
       'p_ci_stages', # https://gitlab.com/gitlab-org/gitlab/-/issues/448630
-      'sbom_occurrences_vulnerabilities', # https://gitlab.com/gitlab-org/gitlab/-/issues/432900
-      'sbom_source_packages' # https://gitlab.com/gitlab-org/gitlab/-/issues/437718
+      'sbom_occurrences_vulnerabilities' # https://gitlab.com/gitlab-org/gitlab/-/issues/432900
     ]
   end
 
@@ -212,7 +211,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
 
     tables_exempted_from_sharding.each do |entry|
       # See https://gitlab.com/gitlab-org/gitlab/-/issues/471182
-      tables_to_be_fixed = %w[geo_nodes zoekt_nodes]
+      tables_to_be_fixed = %w[clusters geo_nodes zoekt_nodes]
       pending 'These tables need to be fixed' if entry.table_name.in?(tables_to_be_fixed)
 
       fks = referenced_foreign_keys(entry.table_name).to_a

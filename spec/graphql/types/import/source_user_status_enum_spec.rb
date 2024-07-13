@@ -13,7 +13,7 @@ RSpec.describe GitlabSchema.types['ImportSourceUserStatus'], feature_category: :
           COMPLETED
           FAILED
           KEEP_AS_PLACEHOLDER
-          PENDING_REASSIGNMENT
+          PENDING_ASSIGNMENT
           REASSIGNMENT_IN_PROGRESS
           REJECTED
         ]
