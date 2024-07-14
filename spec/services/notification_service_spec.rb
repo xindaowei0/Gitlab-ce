@@ -669,7 +669,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
       describe 'issue_email_participants' do
         before do
           allow(Notify).to receive(:service_desk_new_note_email)
-                             .with(Integer, Integer, IssueEmailParticipant).and_return(mailer)
+                             .with(Issue, Note, IssueEmailParticipant).and_return(mailer)
 
           allow(::Gitlab::Email::IncomingEmail).to receive(:enabled?).and_return(true)
           allow(::Gitlab::Email::IncomingEmail).to receive(:supports_wildcard?).and_return(true)
@@ -735,7 +735,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
             it 'sends emails' do
               expect(Notify).to receive(:service_desk_new_note_email)
-                .with(issue.id, note.id, IssueEmailParticipant).twice
+                .with(issue, note, IssueEmailParticipant).twice
 
               notification_service.new_note(note)
             end
@@ -744,10 +744,10 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
               shared_examples 'only sends one Service Desk notification email' do
                 it 'sends one email' do
                   expect(Notify).not_to receive(:service_desk_new_note_email)
-                    .with(issue.id, note.id, non_recipient)
+                    .with(issue, note, non_recipient)
 
                   expect(Notify).to receive(:service_desk_new_note_email)
-                    .with(issue.id, note.id, recipient)
+                    .with(issue, note, recipient)
 
                   notification_service.new_note(note)
                 end

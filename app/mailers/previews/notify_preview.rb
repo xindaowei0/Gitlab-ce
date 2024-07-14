@@ -244,12 +244,12 @@ class NotifyPreview < ActionMailer::Preview
       note = create_note(noteable_type: 'Issue', noteable_id: issue.id, note: 'Issue note content')
       participant = IssueEmailParticipant.create!(issue: issue, email: 'user@example.com')
 
-      Notify.service_desk_new_note_email(issue.id, note.id, participant).message
+      Notify.service_desk_new_note_email(issue, note, participant).message
     end
   end
 
   def service_desk_thank_you_email
-    Notify.service_desk_thank_you_email(issue.id).message
+    Notify.service_desk_thank_you_email(issue).message
   end
 
   def service_desk_new_participant_email

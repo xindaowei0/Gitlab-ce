@@ -23,7 +23,6 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
 
   let(:template) { double(content: template_content) }
   let(:attachments_count) { 0 }
-  let(:issue_id) { issue.id }
 
   before do
     # Because we use global project and custom email instances, make sure
@@ -189,7 +188,6 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
 
         let(:template_content) { '%{ISSUE_DESCRIPTION}' }
         let(:expected_template_html) { full_issue_reference }
-        let(:issue_id) { other_issue.id }
 
         before do
           expect(Gitlab::Template::ServiceDeskTemplate).to receive(:find)
@@ -315,14 +313,14 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
       issue.update!(external_author: email)
     end
 
-    subject { ServiceEmailClass.service_desk_thank_you_email(issue_id) }
+    subject { ServiceEmailClass.service_desk_thank_you_email(issue) }
 
     it_behaves_like 'a service desk notification email'
     it_behaves_like 'read template from repository', 'thank_you'
     it_behaves_like 'a service desk notification email with markdown template content'
 
     context 'when custom email is enabled' do
-      subject { Notify.service_desk_thank_you_email(issue_id) }
+      subject { Notify.service_desk_thank_you_email(issue) }
 
       it_behaves_like 'a service desk notification email that uses custom email'
     end
@@ -340,7 +338,7 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
     let_it_be(:expected_html) { 'My <strong>note</strong>' }
     let_it_be(:note) { create(:note_on_issue, noteable: issue, project: project, note: expected_text) }
 
-    subject { ServiceEmailClass.service_desk_new_note_email(issue_id, note.id, issue_email_participant) }
+    subject { ServiceEmailClass.service_desk_new_note_email(issue, note, issue_email_participant) }
 
     it_behaves_like 'a service desk notification email'
     it_behaves_like 'read template from repository'
@@ -496,7 +494,7 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
     end
 
     context 'when custom email is enabled' do
-      subject { Notify.service_desk_new_note_email(issue_id, note.id, issue_email_participant) }
+      subject { Notify.service_desk_new_note_email(issue, note, issue_email_participant) }
 
       it_behaves_like 'a service desk notification email that uses custom email'
     end
@@ -517,14 +515,14 @@ RSpec.describe Emails::ServiceDesk, feature_category: :service_desk do
       issue.update!(external_author: email)
     end
 
-    subject { ServiceEmailClass.service_desk_new_participant_email(issue_id, issue_email_participant) }
+    subject { ServiceEmailClass.service_desk_new_participant_email(issue, issue_email_participant) }
 
     it_behaves_like 'a service desk notification email'
     it_behaves_like 'read template from repository'
     it_behaves_like 'a service desk notification email with markdown template content'
 
     context 'when custom email is enabled' do
-      subject { Notify.service_desk_new_participant_email(issue_id, issue_email_participant) }
+      subject { Notify.service_desk_new_participant_email(issue, issue_email_participant) }
 
       it_behaves_like 'a service desk notification email that uses custom email'
     end

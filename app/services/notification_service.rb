@@ -441,12 +441,11 @@ class NotificationService
   end
 
   def send_service_desk_notification(note)
-    return unless note.noteable_type == 'Issue'
     return if note.confidential
     return unless note.project&.service_desk_enabled?
 
-    issue = note.noteable
-    recipients = issue.issue_email_participants
+    noteable = note.noteable
+    recipients = noteable.issue_email_participants
 
     return unless recipients.any?
 
@@ -458,7 +457,7 @@ class NotificationService
       # We store emails as-is but compare downcased versions.
       next if recipient.email.downcase == note_external_author
 
-      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
+      mailer.service_desk_new_note_email(noteable, note, recipient).deliver_later
       Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
     end
   end

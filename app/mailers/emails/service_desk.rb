@@ -17,8 +17,8 @@ module Emails
       })
     end
 
-    def service_desk_thank_you_email(issue_id)
-      setup_service_desk_mail(issue_id)
+    def service_desk_thank_you_email(noteable)
+      setup_service_desk_mail(noteable)
 
       email_sender = sender(
         @support_bot.id,
@@ -29,19 +29,19 @@ module Emails
 
       options = {
         from: email_sender,
-        to: @issue.external_author,
+        to: @noteable.external_author,
         subject: "Re: #{subject_base}",
         **service_desk_template_content_options('thank_you')
       }
 
-      mail_new_thread(@issue, options)
+      mail_new_thread(@noteable, options)
       inject_service_desk_custom_email
     end
 
-    def service_desk_new_note_email(issue_id, note_id, recipient)
-      @note = Note.find(note_id)
+    def service_desk_new_note_email(noteable, note, recipient)
+      @note = note
 
-      setup_service_desk_mail(issue_id, recipient)
+      setup_service_desk_mail(noteable, recipient)
       # Prepare uploads for text replacement in markdown content
       setup_service_desk_attachments
 
@@ -58,15 +58,15 @@ module Emails
         **service_desk_template_content_options('new_note')
       }
 
-      mail_answer_thread(@issue, options)
+      mail_answer_thread(@noteable, options)
       # Add attachments after email init to guide ActiveMailer
       # to choose the correct multipart content types
       add_uploads_as_attachments
       inject_service_desk_custom_email
     end
 
-    def service_desk_new_participant_email(issue_id, recipient)
-      setup_service_desk_mail(issue_id, recipient)
+    def service_desk_new_participant_email(noteable, recipient)
+      setup_service_desk_mail(noteable, recipient)
 
       email_sender = sender(
         @support_bot.id,
@@ -82,7 +82,7 @@ module Emails
         **service_desk_template_content_options('new_participant')
       }
 
-      mail_new_thread(@issue, options)
+      mail_new_thread(@noteable, options)
       inject_service_desk_custom_email
     end
 
@@ -144,18 +144,18 @@ module Emails
 
     private
 
-    def setup_service_desk_mail(issue_id, issue_email_participant = nil)
-      @issue = Issue.find(issue_id)
-      @project = @issue.project
+    def setup_service_desk_mail(noteable, issue_email_participant = nil)
+      @noteable = noteable
+      @project = @noteable.project
       @support_bot = Users::Internal.support_bot
 
       @service_desk_setting = @project.service_desk_setting
 
-      if issue_email_participant.blank? && @issue.external_author.present?
-        issue_email_participant = @issue.issue_email_participants.find_by_email(@issue.external_author)
+      if issue_email_participant.blank? && @noteable.external_author.present?
+        issue_email_participant = @noteable.issue_email_participants.find_by_email(@noteable.external_author)
       end
 
-      @sent_notification = SentNotification.record(@issue, @support_bot.id, reply_key, {
+      @sent_notification = SentNotification.record(@noteable, @support_bot.id, reply_key, {
         issue_email_participant: issue_email_participant
       })
     end
@@ -192,9 +192,9 @@ module Emails
     def inject_service_desk_custom_email_reply_address
       return unless Feature.enabled?(:service_desk_custom_email_reply, @project)
 
-      reply_address = Gitlab::Email::ServiceDesk::CustomEmail.reply_address(@issue, reply_key)
+      reply_address = Gitlab::Email::ServiceDesk::CustomEmail.reply_address(@noteable, reply_key)
       headers['Reply-To'] = Mail::Address.new(reply_address).tap do |address|
-        address.display_name = reply_display_name(@issue)
+        address.display_name = reply_display_name(@noteable)
       end
     end
 
@@ -231,15 +231,15 @@ module Emails
     end
 
     def full_issue_url
-      issue_url(@issue)
+      issue_url(@noteable)
     end
 
     def issue_id
-      "#{Issue.reference_prefix}#{@issue.iid}"
+      "#{Issue.reference_prefix}#{@noteable.iid}"
     end
 
     def issue_path
-      @issue.to_reference(full: true)
+      @noteable.to_reference(full: true)
     end
 
     def note_text
@@ -247,15 +247,15 @@ module Emails
     end
 
     def issue_description
-      return '' if @issue.description_html.blank?
+      return '' if @noteable.description_html.blank?
 
       # Remove references etc. from description HTML because external participants
       # are no regular users and don't have permission to access them.
-      ::Banzai::Renderer.post_process(@issue.description_html, {})
+      ::Banzai::Renderer.post_process(@noteable.description_html, {})
     end
 
     def subject_base
-      "#{@issue.title} (##{@issue.iid})"
+      "#{@noteable.title} (##{@noteable.iid})"
     end
 
     def setup_service_desk_attachments

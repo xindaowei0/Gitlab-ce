@@ -1013,7 +1013,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       end
 
       describe 'thank you email', feature_category: :service_desk do
-        subject { described_class.service_desk_thank_you_email(issue.id) }
+        subject { described_class.service_desk_thank_you_email(issue) }
 
         it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
@@ -1084,7 +1084,7 @@ RSpec.describe Notify, feature_category: :code_review_workflow do
       describe 'new note email', feature_category: :service_desk do
         let_it_be(:first_note) { create(:discussion_note_on_issue, note: 'Hello world') }
 
-        subject { described_class.service_desk_new_note_email(issue.id, first_note.id, issue_email_participant) }
+        subject { described_class.service_desk_new_note_email(issue, first_note, issue_email_participant) }
 
         it_behaves_like 'an unsubscribeable thread'
         it_behaves_like 'appearance header and footer enabled'
