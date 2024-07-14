@@ -1,5 +1,4 @@
 import hljs from 'highlight.js/lib/core';
-import { registerPlugins } from '~/vue_shared/components/source_viewer/plugins/index';
 import { highlight } from '~/vue_shared/components/source_viewer/workers/highlight_utils';
 import { LINES_PER_CHUNK, NEWLINE } from '~/vue_shared/components/source_viewer/constants';
 
@@ -7,10 +6,6 @@ jest.mock('highlight.js/lib/core', () => ({
   highlight: jest.fn().mockReturnValue({ value: 'highlighted content' }),
   registerLanguage: jest.fn(),
   getLanguage: jest.fn(),
-}));
-
-jest.mock('~/vue_shared/components/source_viewer/plugins/index', () => ({
-  registerPlugins: jest.fn(),
 }));
 
 const fileType = 'text';
@@ -23,10 +18,6 @@ describe('Highlight utility', () => {
 
   it('registers the language', () => {
     expect(hljs.registerLanguage).toHaveBeenCalledWith(language, expect.any(Function));
-  });
-
-  it('registers the plugins', () => {
-    expect(registerPlugins).toHaveBeenCalled();
   });
 
   describe('sub-languages', () => {
@@ -89,10 +80,6 @@ describe('unsupported languages', () => {
   const unsupportedLanguage = 'some_unsupported_language';
 
   beforeEach(() => highlight(fileType, rawContent, unsupportedLanguage));
-
-  it('does not register plugins', () => {
-    expect(registerPlugins).not.toHaveBeenCalled();
-  });
 
   it('does not attempt to highlight the content', () => {
     expect(hljs.highlight).not.toHaveBeenCalled();

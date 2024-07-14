@@ -1,36 +1,10 @@
-import hljs from 'highlight.js/lib/core';
-import languageLoader from '~/content_editor/services/highlight_js_language_loader';
-import { registerPlugins } from '../plugins/index';
+import wrapChildNodes from '~/vue_shared/components/source_viewer/plugins/wrap_child_nodes';
+import wrapBidiChars from '~/vue_shared/components/source_viewer/plugins/wrap_bidi_chars';
+import linkDependencies from '~/vue_shared/components/source_viewer/plugins/link_dependencies';
+import { highlightContent } from '~/vue_shared/components/source_viewer/plugins/language_highlight';
+import wrapLines from '~/vue_shared/components/source_viewer/plugins/mark_multiple_lines';
+
 import { LINES_PER_CHUNK, NEWLINE, ROUGE_TO_HLJS_LANGUAGE_MAP } from '../constants';
-
-const loadLanguage = async (language) => {
-  const languageDefinition = await languageLoader[language]();
-  hljs.registerLanguage(language, languageDefinition.default);
-};
-
-const loadSubLanguages = async (languageDefinition) => {
-  // Some files can contain sub-languages (i.e., Svelte); this ensures that sub-languages are also loaded
-  if (!languageDefinition?.contains) return;
-
-  // generate list of languages to load
-  const languages = new Set(
-    languageDefinition.contains
-      .filter((component) => Boolean(component.subLanguage))
-      .map((component) => component.subLanguage),
-  );
-
-  if (languageDefinition.subLanguage) {
-    languages.add(languageDefinition.subLanguage);
-  }
-
-  await Promise.all([...languages].map(loadLanguage));
-};
-
-const initHighlightJs = async (fileType, content, language) => {
-  registerPlugins(hljs, fileType, content, true);
-  await loadLanguage(language);
-  await loadSubLanguages(hljs.getLanguage(language));
-};
 
 const splitByLineBreaks = (content = '') => content.split(/\r?\n/);
 
@@ -57,17 +31,29 @@ const splitIntoChunks = (language, rawContent, highlightedContent) => {
   return result;
 };
 
+const highlightPlugins = (fileType, rawContent, shouldWrapLines) => {
+  const plugins = [
+    wrapChildNodes,
+    wrapBidiChars,
+    (result) => linkDependencies(result, fileType, rawContent),
+  ];
+  if (shouldWrapLines) {
+    plugins.push(wrapLines);
+  }
+  return plugins;
+};
+
 const highlight = async (fileType, rawContent, lang) => {
   const language = ROUGE_TO_HLJS_LANGUAGE_MAP[lang.toLowerCase()];
-  let result;
+  let highlightedChunks;
 
   if (language) {
-    await initHighlightJs(fileType, rawContent, language);
-    const highlightedContent = hljs.highlight(rawContent, { language }).value;
-    result = splitIntoChunks(language, rawContent, highlightedContent);
+    const plugins = highlightPlugins(fileType, rawContent, true);
+    const highlightedContent = await highlightContent(lang, rawContent, plugins);
+    highlightedChunks = splitIntoChunks(language, rawContent, highlightedContent);
   }
 
-  return result;
+  return highlightedChunks;
 };
 
 export { highlight, splitIntoChunks };
