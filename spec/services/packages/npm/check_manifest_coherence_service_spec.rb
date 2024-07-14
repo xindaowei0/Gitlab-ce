@@ -3,8 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe Packages::Npm::CheckManifestCoherenceService, :aggregate_failures, feature_category: :package_registry do
-  let_it_be(:package) { build(:npm_package) }
-  let_it_be(:package_metadata) { build(:npm_metadatum, package: package) }
+  let_it_be_with_reload(:package) { create(:npm_package) }
+  let_it_be_with_reload(:package_metadata) { create(:npm_metadatum, package: package) }
+
   let(:tar_header) { Gem::Package::TarHeader.new(name: 'json', size: package_json.size, mode: 0o644, prefix: '') }
   let(:package_json_entry) { Gem::Package::TarReader::Entry.new(tar_header, StringIO.new(package_json)) }
   let(:service) { described_class.new(package, package_json_entry) }
@@ -60,11 +61,48 @@ RSpec.describe Packages::Npm::CheckManifestCoherenceService, :aggregate_failures
       end
     end
 
+    context 'with auto corrected version' do
+      where(:version_in_payload, :version_in_tarball, :coherent) do
+        '5.0.3'      | '5.0.3'             | true
+        '5.0.3'      | '5.0.4'             | false
+        '5.0.3'      | 'v5.0.3'            | true
+        '5.0.3'      | '5.0.3+build'       | true
+        '5.0.3'      | 'v5.0.3+build'      | true
+        '5.0.3-test' | '5.0.3-test+build'  | true
+        '5.0.3-test' | 'v5.0.3-test+build' | true
+        '5.0.3-test' | 'v5.0.3+build-test' | false
+        '5.0.3'      | 'v5.0.3+build-test' | true
+      end
+
+      with_them do
+        let(:package_json) do
+          {
+            name: package.name,
+            version: version_in_tarball,
+            scripts: package_metadata.package_json_scripts
+          }.to_json
+        end
+
+        before do
+          package.update!(version: version_in_payload)
+        end
+
+        if params[:coherent]
+          it { is_expected.to be_success }
+        else
+          it 'raises a mismatch error' do
+            expect { execute_service }
+              .to raise_error(described_class::MismatchError, 'Package manifest is not coherent')
+          end
+        end
+      end
+    end
+
     context 'when the package metadata is missing' do
       let(:package_json) { { name: package_name, version: package_version, scripts: {} }.to_json }
 
       before do
-        package.npm_metadatum = nil
+        package_metadata.destroy!
       end
 
       it { is_expected.to be_success }

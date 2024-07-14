@@ -5,6 +5,8 @@ module Packages
     class CheckManifestCoherenceService
       MismatchError = Class.new(StandardError)
 
+      PKG_TYPE = 'npm'
+
       delegate :npm_metadatum, to: :package, private: true
       delegate :package_json_scripts, to: :npm_metadatum, private: true, allow_nil: true
 
@@ -27,8 +29,15 @@ module Packages
 
       def coherent?(package_json)
         package_json['name'] == package.name &&
-          package_json['version'] == package.version &&
+          same_version?(package_json['version'], package.version) &&
           (package_json['scripts'] || {}) == (package_json_scripts || {})
+      end
+
+      def same_version?(version1, version2)
+        v1 = SemverDialects.parse_version(PKG_TYPE, version1)
+        v2 = SemverDialects.parse_version(PKG_TYPE, version2)
+
+        v1 == v2
       end
     end
   end
