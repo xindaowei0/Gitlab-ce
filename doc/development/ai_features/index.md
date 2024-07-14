@@ -132,7 +132,7 @@ all GitLab Duo features.
 Follow [the process to obtain an EE license](https://handbook.gitlab.com/handbook/developer-onboarding/#working-on-gitlab-ee-developer-licenses)
 for your local instance and [upload the license](../../administration/license_file.md).
 
-To verify that the license is applied, go to **Admin area** > **Subscription**
+To verify that the license is applied, go to **Admin Area** > **Subscription**
 and check the subscription plan.
 
 ### Required: Enable feature flags in GitLab-Rails
@@ -244,10 +244,10 @@ and it succeeded.
 
 Some AI features requires a [seat to be assigned](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/subscriptions/subscription-add-ons.md#for-self-managed) to a user to have access.
 If you use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1` you need to assign `root`/`admin` user to a seat,
-to receive a "Code completion test was successful" notification from the health check
+to receive a "Code completion test was successful" notification from the Health Check
 on the `http://localhost:3000/admin/code_suggestions` page.
 
-Our customers (production environment) do not need to do that to run a Code Suggestions health check.
+Our customers (production environment) do not need to do that to run a Code Suggestions Health Check.
 
 ### Recommended: Test clients in Rails console
 

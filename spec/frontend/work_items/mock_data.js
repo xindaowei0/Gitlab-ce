@@ -1050,7 +1050,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetTimeTracking',
               type: 'TIME_TRACKING',
-              timeEstimate: 5,
+              timeEstimate: '5h',
               timelogs: {
                 nodes: [
                   {
@@ -1077,7 +1077,7 @@ export const workItemResponseFactory = ({
                 ],
                 __typename: 'WorkItemTimelogConnection',
               },
-              totalTimeSpent: 3,
+              totalTimeSpent: '3h',
             }
           : { type: 'MOCK TYPE' },
         participantsWidgetPresent

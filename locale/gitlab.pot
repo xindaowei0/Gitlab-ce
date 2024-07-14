@@ -3463,6 +3463,12 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
+msgid "Admin Area"
+msgstr ""
+
+msgid "Admin Area / Dashboard"
+msgstr ""
+
 msgid "Admin Mode"
 msgstr ""
 
@@ -3470,12 +3476,6 @@ msgid "Admin Note"
 msgstr ""
 
 msgid "Admin Notifications"
-msgstr ""
-
-msgid "Admin area"
-msgstr ""
-
-msgid "Admin area / Dashboard"
 msgstr ""
 
 msgid "Admin message"
@@ -4684,7 +4684,7 @@ msgstr ""
 msgid "Admin|Additional users must be reviewed and approved by a system administrator. Learn more about %{help_link_start}usage caps%{help_link_end}."
 msgstr ""
 
-msgid "Admin|Admin area"
+msgid "Admin|Admin Area"
 msgstr ""
 
 msgid "Admin|Admin notes"
@@ -4751,6 +4751,9 @@ msgid "Admin|Spam logs"
 msgstr ""
 
 msgid "Admin|Subscription"
+msgstr ""
+
+msgid "Admin|System Hooks"
 msgstr ""
 
 msgid "Admin|The number of max seats in your namespace exceeds the number of seats in your subscription. On %{qrtlyDate}, quarterly reconciliation occurs and you are automatically billed a prorated amount for the overage. No action is needed from you. If you have a credit card on file, it will be charged. Otherwise, you will receive an invoice. For more information about the timing of the invoicing process, view the documentation."
@@ -6387,7 +6390,7 @@ msgstr ""
 msgid "Application: %{name}"
 msgstr ""
 
-msgid "ApplicationSettings|A Metrics Dashboard menu item appears in the Monitoring section of the Admin area."
+msgid "ApplicationSettings|A Metrics Dashboard menu item appears in the Monitoring section of the Admin Area."
 msgstr ""
 
 msgid "ApplicationSettings|Add a link to Grafana"
@@ -7340,6 +7343,9 @@ msgstr ""
 msgid "Attempted to update the pipeline trigger token but failed"
 msgstr ""
 
+msgid "Audit Events"
+msgstr ""
+
 msgid "Audit events"
 msgstr ""
 
@@ -7855,16 +7861,16 @@ msgstr ""
 msgid "Background Color"
 msgstr ""
 
+msgid "Background Jobs"
+msgstr ""
+
+msgid "Background Migrations"
+msgstr ""
+
 msgid "Background color"
 msgstr ""
 
-msgid "Background jobs"
-msgstr ""
-
-msgid "Background migrations"
-msgstr ""
-
-msgid "BackgroundMigrations|Background migrations"
+msgid "BackgroundMigrations|Background Migrations"
 msgstr ""
 
 msgid "BackgroundMigrations|Background migrations are used to perform data migrations when a migration exceeds the time limits set by GitLab. %{linkStart}Learn more%{linkEnd}"
@@ -8017,7 +8023,7 @@ msgstr ""
 msgid "Batch size"
 msgstr ""
 
-msgid "Batched Job|Background migrations"
+msgid "Batched Job|Background Migrations"
 msgstr ""
 
 msgid "Batched Job|Batched Job (Id: %{id})"
@@ -19530,13 +19536,7 @@ msgstr ""
 msgid "DuoProTrial|GitLab Duo Pro is only available for purchase for Premium and Ultimate users."
 msgstr ""
 
-msgid "DuoProTrial|Learn about GitLab Duo"
-msgstr ""
-
 msgid "DuoProTrial|Learn about features"
-msgstr ""
-
-msgid "DuoProTrial|Looking to do more with AI?"
 msgstr ""
 
 msgid "DuoProTrial|Organizational controls"
@@ -19557,9 +19557,6 @@ msgstr ""
 msgid "DuoProTrial|Test generation"
 msgstr ""
 
-msgid "DuoProTrial|To regain access to features like Code Suggestions and Chat, purchase the subscription add-on for GitLab Duo Pro."
-msgstr ""
-
 msgid "DuoProTrial|To register for a trial of GitLab Duo Pro, you must be an Owner of a top-level group that has an active paid subscription or is on an Ultimate trial."
 msgstr ""
 
@@ -19572,16 +19569,10 @@ msgstr ""
 msgid "DuoProTrial|You have successfully created a trial subscription for GitLab Duo Pro. It will expire on %{exp_date}.%{new_line}To get started, enable the GitLab Duo Pro add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
 msgstr ""
 
-msgid "DuoProTrial|You no longer have access to GitLab Duo Pro features"
-msgstr ""
-
 msgid "DuoProTrial|You've got %{daysRemaining} day left in your GitLab Duo Pro trial"
 msgid_plural "DuoProTrial|You've got %{daysRemaining} days left in your GitLab Duo Pro trial"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "DuoProTrial|Your %{duration}-day trial has ended"
-msgstr ""
 
 msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. To continue using features in GitLab Duo Pro, purchase a subscription add-on."
 msgstr ""
@@ -19670,6 +19661,9 @@ msgstr ""
 msgid "Edit Geo Site"
 msgstr ""
 
+msgid "Edit Group Hook"
+msgstr ""
+
 msgid "Edit Identity"
 msgstr ""
 
@@ -19683,6 +19677,9 @@ msgid "Edit Release"
 msgstr ""
 
 msgid "Edit Slack integration"
+msgstr ""
+
+msgid "Edit System Hook"
 msgstr ""
 
 msgid "Edit application"
@@ -22412,6 +22409,9 @@ msgstr ""
 msgid "File %{current} of %{total}"
 msgstr ""
 
+msgid "File Hooks"
+msgstr ""
+
 msgid "File Tree"
 msgstr ""
 
@@ -22739,10 +22739,10 @@ msgstr ""
 msgid "For more information, go to the "
 msgstr ""
 
-msgid "For more information, see the developer console. Try to reload the page or sign out and in again. If the issue persists, %{reportIssueStart}report a problem%{reportIssueEnd}."
+msgid "For more information, see the File Hooks documentation."
 msgstr ""
 
-msgid "For more information, see the file hooks documentation."
+msgid "For more information, see the developer console. Try to reload the page or sign out and in again. If the issue persists, %{reportIssueStart}report a problem%{reportIssueEnd}."
 msgstr ""
 
 msgid "For the GitLab Team to keep your subscription data up to date, this is a reminder to report your license usage on a monthly basis, or at the cadence set in your agreement with GitLab. This allows us to simplify the billing process for overages and renewals. To report your usage data, export your license usage file and email it to %{renewal_service_email}. If you need an updated license, GitLab will send the license to the email address registered in the %{customers_dot}, and you can upload this license to your instance."
@@ -23885,6 +23885,9 @@ msgstr ""
 msgid "GitLabPages|Force HTTPS (requires valid certificates)"
 msgstr ""
 
+msgid "GitLabPages|GitLab Pages are disabled for this project. You can enable them on your project's %{strong_start}Settings &gt; General &gt; Visibility%{strong_end} page."
+msgstr ""
+
 msgid "GitLabPages|Maximum size (MB)"
 msgstr ""
 
@@ -25024,6 +25027,9 @@ msgstr ""
 msgid "Group Git LFS status:"
 msgstr ""
 
+msgid "Group Hooks"
+msgstr ""
+
 msgid "Group Owner must have signed in with SAML before enabling Group Managed Accounts"
 msgstr ""
 
@@ -26147,7 +26153,7 @@ msgstr ""
 msgid "Health"
 msgstr ""
 
-msgid "Health check"
+msgid "Health Check"
 msgstr ""
 
 msgid "Health information can be retrieved from the following endpoints. More information is available"
@@ -29333,7 +29339,7 @@ msgstr ""
 msgid "JiraCloudApp|Sync development information to Jira in real time."
 msgstr ""
 
-msgid "JiraCloudApp|You must configure GitLab For Jira before enabling this integration. %{jira_doc_link_start}Learn more.%{link_end}"
+msgid "JiraCloudApp|This integration is automatically enabled when a group is linked within the GitLab For Jira app and cannot be enabled and disabled through this form. %{jira_doc_link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "JiraCloudApp|cannot have more than %{limit} service IDs"
@@ -32955,9 +32961,6 @@ msgstr ""
 msgid "Merged"
 msgstr ""
 
-msgid "Merged %{timeAgo} by"
-msgstr ""
-
 msgid "Merged as assignee (1 week ago)"
 msgstr ""
 
@@ -34411,7 +34414,7 @@ msgstr ""
 msgid "Navigation|%{title} removed from pinned items"
 msgstr ""
 
-msgid "Navigation|Admin area"
+msgid "Navigation|Admin Area"
 msgstr ""
 
 msgid "Navigation|Analyze"
@@ -36115,9 +36118,6 @@ msgstr ""
 msgid "Observability|Failed to load observability usage data."
 msgstr ""
 
-msgid "Observability|Filter data by month:"
-msgstr ""
-
 msgid "Observability|Get started with GitLab Observability"
 msgstr ""
 
@@ -36164,6 +36164,9 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
+msgstr ""
+
+msgid "Observability|Usage breakdown"
 msgstr ""
 
 msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
@@ -42665,10 +42668,10 @@ msgstr ""
 msgid "Promotions|Upgrade your plan to activate Advanced Search."
 msgstr ""
 
-msgid "Promotions|Upgrade your plan to activate Group Webhooks."
+msgid "Promotions|Upgrade your plan to activate Audit Events."
 msgstr ""
 
-msgid "Promotions|Upgrade your plan to activate audit events."
+msgid "Promotions|Upgrade your plan to activate Group Webhooks."
 msgstr ""
 
 msgid "Promotions|Upgrade your plan to improve merge requests."
@@ -45519,10 +45522,10 @@ msgstr ""
 msgid "Runners|Executor"
 msgstr ""
 
-msgid "Runners|Existing runners are not affected. To permit runner registration for all groups, enable this setting in the Admin area in Settings &gt; CI/CD."
+msgid "Runners|Existing runners are not affected. To permit runner registration for all groups, enable this setting in the Admin Area in Settings &gt; CI/CD."
 msgstr ""
 
-msgid "Runners|Existing runners are not affected. To permit runner registration for all projects, enable this setting in the Admin area in Settings &gt; CI/CD."
+msgid "Runners|Existing runners are not affected. To permit runner registration for all projects, enable this setting in the Admin Area in Settings &gt; CI/CD."
 msgstr ""
 
 msgid "Runners|Export as CSV"
@@ -47940,7 +47943,7 @@ msgstr ""
 msgid "SecurityOrchestration|Hide extra projects"
 msgstr ""
 
-msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
+msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team are required."
 msgstr ""
 
 msgid "SecurityOrchestration|If any scanner finds a vulnerability that was previously detected but no longer found in a subsequent scan, then automatically set the status to Resolved."
@@ -48620,22 +48623,7 @@ msgstr ""
 msgid "SecurityReports|Confirm dismissal"
 msgstr ""
 
-msgid "SecurityReports|Container Scanning for Registry scans the latest tag of each image for vulnerabilities. %{linkStart}How do I enable Container Scanning for Registry?%{linkEnd}"
-msgstr ""
-
-msgid "SecurityReports|Container Scanning for Registry scans the latest tag of each image. It scans for vulnerabilities in the container %{linkStart}registry%{linkEnd} when an image or database is updated."
-msgstr ""
-
-msgid "SecurityReports|Container Scanning for registry is active"
-msgstr ""
-
 msgid "SecurityReports|Container registry vulnerabilities"
-msgstr ""
-
-msgid "SecurityReports|Container scanning for registry is not enabled"
-msgstr ""
-
-msgid "SecurityReports|Container scanning for registry scans the latest tag of each image. It scans for vulnerabilities in the container registry when an image or database is updated."
 msgstr ""
 
 msgid "SecurityReports|Create Jira issue"
@@ -52343,6 +52331,12 @@ msgstr ""
 msgid "System"
 msgstr ""
 
+msgid "System Hooks"
+msgstr ""
+
+msgid "System Hooks Help"
+msgstr ""
+
 msgid "System default (%{default})"
 msgstr ""
 
@@ -53668,7 +53662,7 @@ msgstr ""
 msgid "There are no commits yet."
 msgstr ""
 
-msgid "There are no custom project templates set up for this GitLab instance. They are enabled from GitLab's Admin area. Contact your GitLab instance administrator to setup custom project templates."
+msgid "There are no custom project templates set up for this GitLab instance. They are enabled from GitLab's Admin Area. Contact your GitLab instance administrator to setup custom project templates."
 msgstr ""
 
 msgid "There are no issues to show"
@@ -56950,9 +56944,6 @@ msgstr ""
 msgid "Usage"
 msgstr ""
 
-msgid "Usage breakdown"
-msgstr ""
-
 msgid "Usage statistics"
 msgstr ""
 
@@ -57783,9 +57774,6 @@ msgid "UserMapping|There was a problem fetching placeholder users."
 msgstr ""
 
 msgid "UserMapping|There was a problem reassigning placeholder user."
-msgstr ""
-
-msgid "UserMapping|There was a problem resending notification email."
 msgstr ""
 
 msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. If you don't recognize this request, you can safely ignore this email or %{report_link_start}report abuse%{report_link_end}."
@@ -59485,12 +59473,6 @@ msgstr ""
 msgid "Webhooks|Do not show sensitive data such as tokens in the UI."
 msgstr ""
 
-msgid "Webhooks|Edit group hook"
-msgstr ""
-
-msgid "Webhooks|Edit system hook"
-msgstr ""
-
 msgid "Webhooks|Enable SSL verification"
 msgstr ""
 
@@ -59503,13 +59485,7 @@ msgstr ""
 msgid "Webhooks|Feature flag events"
 msgstr ""
 
-msgid "Webhooks|File hooks"
-msgstr ""
-
 msgid "Webhooks|Go to webhooks"
-msgstr ""
-
-msgid "Webhooks|Group hooks"
 msgstr ""
 
 msgid "Webhooks|Header name"
@@ -59588,12 +59564,6 @@ msgid "Webhooks|Show full URL"
 msgstr ""
 
 msgid "Webhooks|Subgroup events"
-msgstr ""
-
-msgid "Webhooks|System hooks"
-msgstr ""
-
-msgid "Webhooks|System hooks help"
 msgstr ""
 
 msgid "Webhooks|Tag push events"
@@ -60328,10 +60298,10 @@ msgstr ""
 msgid "WorkItem|Link items together to show that they're related or that one is blocking others."
 msgstr ""
 
-msgid "WorkItem|Linked item removed"
+msgid "WorkItem|Linked Items"
 msgstr ""
 
-msgid "WorkItem|Linked items"
+msgid "WorkItem|Linked item removed"
 msgstr ""
 
 msgid "WorkItem|Magenta"
