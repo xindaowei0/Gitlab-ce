@@ -23,7 +23,7 @@ module Gitlab
 
       def initialize(
         project:, sha:, custom_content: nil, pipeline_source: nil, pipeline_source_bridge: nil,
-        triggered_for_branch: nil, ref: nil, has_pipeline_execution_policies: nil)
+        triggered_for_branch: nil, ref: nil)
         @config = nil
 
         sources.each do |source|
@@ -33,8 +33,7 @@ module Gitlab
             pipeline_source: pipeline_source,
             pipeline_source_bridge: pipeline_source_bridge,
             triggered_for_branch: triggered_for_branch,
-            ref: ref,
-            has_pipeline_execution_policies: has_pipeline_execution_policies)
+            ref: ref)
 
           if source_config.exists?
             @config = source_config

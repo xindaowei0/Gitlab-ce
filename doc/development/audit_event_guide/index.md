@@ -6,15 +6,15 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # Audit event development guidelines
 
-This guide provides an overview of how audit events work, and how to instrument
+This guide provides an overview of how Audit Events work, and how to instrument
 new audit events.
 
-## What are audit events?
+## What are Audit Events?
 
-Audit events are a tool for GitLab owners and administrators to view records of important
+Audit Events are a tool for GitLab owners and administrators to view records of important
 actions performed across the application.
 
-## What should not be audit events?
+## What should not be Audit Events?
 
 While any events could trigger an Audit Event, not all events should. In general, events that are not good candidates for audit events are:
 
@@ -38,7 +38,7 @@ To instrument an audit event, the following attributes should be provided:
 | `message`    | String                              | true      | Message describing the action ([not translated](#i18n-and-the-audit-event-message-attribute)) |
 | `created_at` | DateTime                            | false     | The time when the action occurred. Defaults to `DateTime.current` |
 
-## How to instrument new audit events
+## How to instrument new Audit Events
 
 1. Create a [YAML type definition](#add-a-new-audit-event-type) for the new audit event.
 1. Call `Gitlab::Audit::Auditor.audit`, passing an action block.
@@ -224,11 +224,10 @@ To add a new audit event type:
 | `milestone` | yes | Milestone in which this type was added |
 | `saved_to_database` | yes | Indicate whether to persist events to database and JSON logs |
 | `streamed` | yes | Indicate that events should be streamed to external services (if configured) |
-| `scope` | yes | List of scopes that this audit event type is available for. Should be an Array containing one or more of `Project`, `User`, `Group` or `Instance` |
 
 ### Generate documentation
 
-Audit event types documentation is automatically generated and [published](../../user/compliance/audit_event_types.md)
+Audit event types documentation is automatically generated and [published](../../administration/audit_event_types.md)
 to the GitLab documentation site.
 
 If you add a new audit event type, run the

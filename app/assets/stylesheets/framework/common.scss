@@ -4,7 +4,6 @@
   --system-header-height: 0px;
   --header-height: 0px;
   --top-bar-height: 0px;
-  --broadcast-message-height: 0px;
   --system-footer-height: 0px;
   --mr-review-bar-height: 0px;
 
@@ -122,6 +121,10 @@
   color: $brand-info;
 }
 
+.bg-gray-light {
+  background-color: $gray-light;
+}
+
 .bg-white {
   background-color: $white;
 }
@@ -181,7 +184,7 @@ pre {
 
 hr {
   margin: 1.5rem 0;
-  border-top: 1px solid $gray-50;
+  border-top: 1px solid $gray-darker;
 }
 
 .str-truncated {
@@ -329,7 +332,7 @@ li.note {
   margin-bottom: $gl-padding;
 
   hr {
-    border-color: $gray-50;
+    border-color: $gray-darker;
   }
 }
 
@@ -366,14 +369,14 @@ li.note {
     clip: auto;
     text-decoration: none;
     color: $gl-text-color;
-    background: $gray-10;
+    background: $gray-light;
     z-index: 1;
   }
 }
 
 .bordered-box {
   border: 1px solid $border-color;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 }
 
 .tooltip {
@@ -537,6 +540,12 @@ li.note {
   color: $gl-text-color-secondary;
   cursor: text;
 }
+
+/**
+🚨 Do not use these classes — they clash with the Gitlab UI design system and will be removed. 🚨
+See https://gitlab.com/gitlab-org/gitlab/issues/36857 for more details.
+**/
+.gl-line-height-14 { line-height: $gl-line-height-14; }
 
 // --- moved from labels.scss when moving to page_bundles ---
 // Fix scoped label padding in cases where old markdown uses the old label structure */

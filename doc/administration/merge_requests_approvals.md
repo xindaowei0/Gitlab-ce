@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Configure merge request approvals for your GitLab instance."
 ---
 
 # Merge request approvals
@@ -21,7 +20,7 @@ and can no longer be changed:
 
 To enable merge request approval settings for an instance:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Push Rules**.
 1. Expand **Merge request approvals**.
 1. Choose the required options.
