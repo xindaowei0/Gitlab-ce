@@ -36,6 +36,28 @@
         &:empty::before, span:empty::before {
           content: '\200b';
         }
+
+        .selected-inline-item-mark {
+          background: #2575c6 !important;
+        }
+
+        .inline-item-mark {
+          background: $gray-300;
+          padding: 0 5px;
+          margin-right: 5px;
+          border-radius: 4px;
+          color: $white;
+        }
+
+        .selected-inline-section-marker {
+          background: #d3e3f4 !important;
+        }
+
+        .inline-section-marker {
+          background: #ebebeb;
+          padding-right: 2px;
+          border-radius: 4px;
+        }
       }
     }
   }
@@ -75,9 +97,14 @@
     &:last-of-type {
      border-bottom-left-radius: $gl-border-radius-base-inner;
     }
+
+    .selected-inline-number-mark {
+      color: $gray-200 !important;
+    }
   }
 
   pre .line,
+  pre .plain-lines,
   .line-numbers a {
     font-size: 0.8125rem;
     line-height: 1.1875rem;

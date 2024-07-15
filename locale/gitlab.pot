@@ -1054,6 +1054,9 @@ msgid_plural "%{no_of_days} days"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%{numOfSteps} steps across %{numOfFiles} files"
+msgstr ""
+
 msgid "%{numberOfSelectedTags} tags"
 msgstr ""
 
@@ -4865,12 +4868,6 @@ msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Perce
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Value can't be calculated due to division by zero."
-msgstr ""
-
-msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
@@ -26156,19 +26153,19 @@ msgstr ""
 msgid "Health check"
 msgstr ""
 
+msgid "Health information can be retrieved from the following endpoints. More information is available"
+msgstr ""
+
 msgid "Health status"
 msgstr ""
 
-msgid "HealthCheck|Access token"
-msgstr ""
-
-msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}Health Check documentation%{linkEnd}."
+msgid "HealthCheck|Access token is"
 msgstr ""
 
 msgid "HealthCheck|Healthy"
 msgstr ""
 
-msgid "HealthCheck|No health problems detected"
+msgid "HealthCheck|No Health Problems Detected"
 msgstr ""
 
 msgid "HealthCheck|Unhealthy"
@@ -33938,6 +33935,9 @@ msgstr ""
 msgid "More information"
 msgstr ""
 
+msgid "More information is available|here"
+msgstr ""
+
 msgid "More options"
 msgstr ""
 
@@ -34753,6 +34753,9 @@ msgid "Next file in diff"
 msgstr ""
 
 msgid "Next scan"
+msgstr ""
+
+msgid "Next step"
 msgstr ""
 
 msgid "Next unresolved thread"
@@ -40053,6 +40056,9 @@ msgstr ""
 msgid "Previous file in diff"
 msgstr ""
 
+msgid "Previous step"
+msgstr ""
+
 msgid "Previous unresolved thread"
 msgstr ""
 
@@ -44838,6 +44844,9 @@ msgstr ""
 msgid "Reset filters"
 msgstr ""
 
+msgid "Reset health check access token"
+msgstr ""
+
 msgid "Reset password"
 msgstr ""
 
@@ -44848,9 +44857,6 @@ msgid "Reset template"
 msgstr ""
 
 msgid "Reset to project defaults"
-msgstr ""
-
-msgid "Reset token"
 msgstr ""
 
 msgid "Resolve"
@@ -58951,7 +58957,13 @@ msgstr ""
 msgid "Vulnerability|%{scannerName} (version %{scannerVersion})"
 msgstr ""
 
+msgid "Vulnerability|A 'source' refers to untrusted inputs like user data or external data sources. These inputs can introduce security risks into the software system and are monitored to prevent vulnerabilities."
+msgstr ""
+
 msgid "Vulnerability|A solution is available for this vulnerability"
+msgstr ""
+
+msgid "Vulnerability|A ‘sink' is where untrusted data is used in a potentially risky way, such as in SQL queries or HTML output. Sink points are monitored to prevent security vulnerabilities in the software."
 msgstr ""
 
 msgid "Vulnerability|Activity"
@@ -58985,6 +58997,9 @@ msgid "Vulnerability|Code Review"
 msgstr ""
 
 msgid "Vulnerability|Code flow"
+msgstr ""
+
+msgid "Vulnerability|Code flow helps trace and flag risky data ('tainted data') as it moves through your software. Vulnerabilities are detected by pinpointing how untrusted inputs, like user data or network traffic, are utilized. This technique finds and fixes data handling flaws, securing software from injection and cross-site scripting attacks."
 msgstr ""
 
 msgid "Vulnerability|Comments"
@@ -59140,6 +59155,9 @@ msgstr ""
 msgid "Vulnerability|Status:"
 msgstr ""
 
+msgid "Vulnerability|Steps"
+msgstr ""
+
 msgid "Vulnerability|The scanner determined this vulnerability to be a false positive. Verify the evaluation before changing its status. %{linkStart}Learn more about false positive detection.%{linkEnd}"
 msgstr ""
 
@@ -59179,7 +59197,13 @@ msgstr ""
 msgid "Vulnerability|Warning: possible secrets detected"
 msgstr ""
 
+msgid "Vulnerability|What is code flow?"
+msgstr ""
+
 msgid "Vulnerability|You can also %{message}."
+msgstr ""
+
+msgid "Vulnerability|code area"
 msgstr ""
 
 msgid "Vulnerability|code_flow"
