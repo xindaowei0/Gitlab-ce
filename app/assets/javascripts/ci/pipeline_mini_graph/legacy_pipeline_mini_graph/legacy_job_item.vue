@@ -94,23 +94,17 @@ export default {
     status() {
       return this.job?.status ? this.job.status : {};
     },
-    tooltipText() {
-      const textBuilder = [];
-      const { tooltip: statusTooltip } = this.status;
+    tooltipText(job) {
+      const { tooltip: statusTooltip } = job.status;
+      const { text: statusText } = job.status;
 
       if (statusTooltip) {
-        const statusText = statusTooltip.charAt(0).toUpperCase() + statusTooltip.slice(1);
-
         if (this.isDelayedJob) {
-          textBuilder.push(sprintf(statusText, { remainingTime: this.remainingTime }));
-        } else {
-          textBuilder.push(statusText);
+          return sprintf(statusTooltip, { remainingTime: job.remainingTime });
         }
-      } else {
-        textBuilder.push(this.status?.text);
+        return statusTooltip;
       }
-
-      return textBuilder.join(' ');
+      return statusText;
     },
     /**
      * Verifies if the provided job has an action path
