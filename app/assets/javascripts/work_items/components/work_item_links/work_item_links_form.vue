@@ -372,6 +372,9 @@ export default {
             class="gl-mb-3"
             autofocus
           />
+          <div v-if="error" class="gl-text-red-500" data-testid="work-items-error">
+            {{ error }}
+          </div>
         </gl-form-group>
         <gl-form-group
           v-if="!workItemChildIsEpic"

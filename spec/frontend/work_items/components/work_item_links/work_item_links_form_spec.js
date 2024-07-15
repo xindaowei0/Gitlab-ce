@@ -60,6 +60,7 @@ describe('WorkItemLinksForm', () => {
   const updateMutationResolver = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
   const updateMutationRejection = jest.fn().mockRejectedValue(new Error('error'));
   const createMutationResolver = jest.fn().mockResolvedValue(createWorkItemMutationResponse);
+  const createMutationRejection = jest.fn().mockRejectedValue(new Error('error'));
   const availableWorkItemsResolver = jest.fn().mockResolvedValue(availableWorkItemsResponse);
   const projectWorkItemTypesResolver = jest
     .fn()
@@ -78,6 +79,7 @@ describe('WorkItemLinksForm', () => {
     parentWorkItemType = WORK_ITEM_TYPE_VALUE_ISSUE,
     childrenType = WORK_ITEM_TYPE_ENUM_TASK,
     updateMutation = updateMutationResolver,
+    createMutation = createMutationResolver,
     isGroup = false,
     createGroupLevelWorkItems = true,
   } = {}) => {
@@ -89,7 +91,7 @@ describe('WorkItemLinksForm', () => {
         [groupProjectsForLinksWidgetQuery, groupProjectsFormLinksWidgetResolver],
         [relatedProjectsForLinksWidgetQuery, relatedProjectsForLinksWidgetResolver],
         [updateWorkItemMutation, updateMutation],
-        [createWorkItemMutation, createMutationResolver],
+        [createWorkItemMutation, createMutation],
       ]),
       propsData: {
         fullPath: 'group-a',
@@ -151,6 +153,19 @@ describe('WorkItemLinksForm', () => {
         expect(findInput().exists()).toBe(true);
         expect(findAddChildButton().text()).toBe('Create task');
         expect(findWorkItemTokenInput().exists()).toBe(false);
+      });
+
+      it('displays error when create mutation fails', async () => {
+        await createComponent({ createMutation: createMutationRejection });
+
+        findInput().vm.$emit('input', 'Create task test');
+        // Trigger form submission
+        findForm().vm.$emit('submit', {
+          preventDefault: jest.fn(),
+        });
+        await waitForPromises();
+
+        expect(findErrorMessageElement().exists()).toBe(true);
       });
 
       it('creates child task in non confidential parent', async () => {
