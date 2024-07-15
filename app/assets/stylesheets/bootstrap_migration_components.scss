@@ -51,12 +51,22 @@ input[type='file'] {
 }
 
 .bg-success,
-.bg-primary,
-.bg-info,
+.bg-primary {
+  .card-header {
+    color: $gl-action-confirm-text-color-strong;
+  }
+}
+
+.bg-info {
+  .card-header {
+    color: $gl-action-neutral-text-color-strong;
+  }
+}
+
 .bg-danger,
 .bg-warning {
   .card-header {
-    color: $white;
+    color: $gl-action-danger-text-color-strong;
   }
 }
 
