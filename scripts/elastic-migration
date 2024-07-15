@@ -134,7 +134,7 @@ end
 require 'spec_helper'
 require File.expand_path('#{file_path}')
 
-RSpec.describe #{options.name}, feature_category: :#{options.group.parameterize.underscore} do
+RSpec.describe #{options.name}, :elastic, feature_category: :#{options.group.parameterize.underscore} do
   let(:version) { #{timestamp} }
 end
 "
@@ -164,5 +164,3 @@ end
 end
 
 ElasticMigrationCreator.new.execute if $PROGRAM_NAME == __FILE__
-
-# vim: ft=ruby
