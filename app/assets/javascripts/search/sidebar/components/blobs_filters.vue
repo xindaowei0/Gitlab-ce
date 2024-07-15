@@ -24,7 +24,7 @@ export default {
       return this.searchType === SEARCH_TYPE_ADVANCED;
     },
     shouldShowZoektForksFilter() {
-      return this.searchType === SEARCH_TYPE_ZOEKT && this.glFeatures.searchAddForkFilterToZoekt;
+      return this.searchType === SEARCH_TYPE_ZOEKT;
     },
   },
 };
