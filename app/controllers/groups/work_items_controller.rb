@@ -19,7 +19,7 @@ module Groups
     end
 
     def show
-      not_found unless group&.namespace_work_items_enabled?
+      not_found unless namespace_work_items_enabled?
 
       # the work_items/:iid route renders a Vue app that takes care of the show and new pages.
       return if show_params[:iid] == 'new'
@@ -29,6 +29,10 @@ module Groups
     end
 
     private
+
+    def namespace_work_items_enabled?
+      group&.namespace_work_items_enabled?
+    end
 
     def show_params
       params.permit(:iid)
