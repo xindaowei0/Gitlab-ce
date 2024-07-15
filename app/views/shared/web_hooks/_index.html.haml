@@ -1,4 +1,4 @@
-= render ::Layouts::CrudComponent.new(title,
+= render ::Layouts::CrudComponent.new(hook_class.underscore.humanize.titleize.pluralize,
   icon: 'hook',
   count: hooks.size,
   toggle_text: _('Add new webhook')) do |c|

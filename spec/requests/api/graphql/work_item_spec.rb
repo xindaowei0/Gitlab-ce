@@ -181,7 +181,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   }
                 }
                 hasChildren
-                hasParent
               }
             }
           GRAPHQL
@@ -199,8 +198,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     hash_including('id' => child_link1.work_item.to_gid.to_s),
                     hash_including('id' => child_link2.work_item.to_gid.to_s)
                   ]) },
-                'hasChildren' => true,
-                'hasParent' => false
+                'hasChildren' => true
               )
             )
           )
@@ -234,8 +232,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     [
                       hash_including('id' => child_link1.work_item.to_gid.to_s)
                     ]) },
-                  'hasChildren' => true,
-                  'hasParent' => false
+                  'hasChildren' => true
                 )
               )
             )
@@ -254,8 +251,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   'type' => 'HIERARCHY',
                   'parent' => hash_including('id' => parent_link.work_item_parent.to_gid.to_s),
                   'children' => { 'nodes' => match_array([]) },
-                  'hasChildren' => false,
-                  'hasParent' => true
+                  'hasChildren' => false
                 )
               )
             )
@@ -1097,7 +1093,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             widgets {
               type
               ... on WorkItemWidgetDevelopment {
-                willAutoCloseByMergeRequest
                 closingMergeRequests {
                   nodes {
                     id
@@ -1141,7 +1136,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               'widgets' => array_including(
                 hash_including(
                   'type' => 'DEVELOPMENT',
-                  'willAutoCloseByMergeRequest' => true,
                   'closingMergeRequests' => {
                     'nodes' => containing_exactly(
                       hash_including(

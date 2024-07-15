@@ -94,13 +94,15 @@ class ProtectedBranch < ApplicationRecord
     where(fuzzy_arel_match(:name, query.downcase))
   end
 
+  def allow_multiple?(type)
+    type == :push
+  end
+
   def self.downcase_humanized_name
     name.underscore.humanize.downcase
   end
 
   def default_branch?
-    return false unless project.present?
-
     name == project.default_branch
   end
 

@@ -1853,10 +1853,10 @@ This example links to `<wiki_root>/documentation`:
 [Link to Related Page](/documentation)
 ```
 
-This example links to `<wiki_root>/documentation.md`:
+This example links to `<wiki_root>/miscellaneous.md`:
 
 ```markdown
-[Link to Related Page](/documentation.md)
+[Link to Related Page](/miscellaneous.md)
 ```
 
 ### diagrams.net editor

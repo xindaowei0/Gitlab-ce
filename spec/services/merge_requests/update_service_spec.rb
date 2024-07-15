@@ -696,39 +696,6 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
         it_behaves_like 'triggers GraphQL subscription mergeRequestReviewersUpdated' do
           let(:action) { update_merge_request({ reviewer_ids: [user2.id] }) }
         end
-
-        describe 'recording the first reviewer assigned at timestamp' do
-          subject(:metrics) { merge_request.reload.metrics }
-
-          context 'when store_first_reviewer_assignment_timestamp_in_metrics feature flag is off' do
-            it 'does not record anything' do
-              stub_feature_flags(store_first_reviewer_assignment_timestamp_in_metrics: false)
-              update_merge_request(reviewer_ids: [user2.id])
-
-              expect(metrics.reviewer_first_assigned_at).to eq(nil)
-            end
-          end
-
-          it 'sets the current timestamp' do
-            freeze_time do
-              update_merge_request(reviewer_ids: [user2.id])
-
-              current_time = Time.current
-              expect(metrics.reviewer_first_assigned_at).to eq(current_time)
-            end
-          end
-
-          it 'updates the value if the current time is earlier than the stored time' do
-            freeze_time do
-              merge_request.metrics.update!(reviewer_first_assigned_at: 5.days.from_now)
-
-              update_merge_request(reviewer_ids: [user2.id])
-
-              current_time = Time.current
-              expect(metrics.reviewer_first_assigned_at).to eq(current_time)
-            end
-          end
-        end
       end
 
       context 'when reviewers did not change' do
@@ -1381,13 +1348,6 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
     it_behaves_like 'issuable record that supports quick actions' do
       let(:existing_merge_request) { create(:merge_request, source_project: project) }
       let(:issuable) { described_class.new(project: project, current_user: user, params: params).execute(existing_merge_request) }
-    end
-
-    it_behaves_like 'issuable record does not run quick actions when not editing description' do
-      let(:label) { create(:label, project: project) }
-      let(:assignee) { create(:user, maintainer_of: project) }
-      let(:existing_merge_request) { create(:merge_request, source_project: project, description: old_description) }
-      let(:updated_issuable) { described_class.new(project: project, current_user: user, params: params).execute(existing_merge_request) }
     end
 
     context 'updating labels' do

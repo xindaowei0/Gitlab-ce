@@ -12,13 +12,16 @@ export const SCOPE_EPICS = 'epics';
 export const SCOPE_USERS = 'users';
 
 export const LABEL_DEFAULT_CLASSES = [
-  'gl-flex',
-  'gl-flex-row',
+  'gl-display-flex',
+  'gl-flex-direction-row',
   'gl-flex-nowrap',
   'gl-text-gray-900',
 ];
-export const NAV_LINK_DEFAULT_CLASSES = [...LABEL_DEFAULT_CLASSES, 'gl-justify-between'];
-export const NAV_LINK_COUNT_DEFAULT_CLASSES = ['gl-text-sm', 'gl-font-normal'];
+export const NAV_LINK_DEFAULT_CLASSES = [
+  ...LABEL_DEFAULT_CLASSES,
+  'gl-justify-content-space-between',
+];
+export const NAV_LINK_COUNT_DEFAULT_CLASSES = ['gl-font-sm', 'gl-font-normal'];
 
 export const TRACKING_ACTION_CLICK = 'search:filters:click';
 export const TRACKING_LABEL_APPLY = 'Apply Filters';

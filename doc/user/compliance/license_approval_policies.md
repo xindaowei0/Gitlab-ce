@@ -13,10 +13,10 @@ DETAILS:
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8092) in GitLab 15.9 [with a flag](../../administration/feature_flags.md) named `license_scanning_policies`.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/397644) in GitLab 15.11. Feature flag `license_scanning_policies` removed.
 
-Use license approval policies to specify criteria that determines when approval is required before a merge request can be merged.
+License approval policies allow you to specify multiple types of criteria that define when approval is required before a merge request can be merged in.
 
 NOTE:
-License approval policies are applicable to [protected](../project/protected_branches.md) target branches only.
+License approval policies are applicable only to [protected](../project/protected_branches.md) target branches.
 
 The following video provides an overview of these policies.
 

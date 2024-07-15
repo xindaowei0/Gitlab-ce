@@ -64,7 +64,7 @@ compile-production-assets as-if-foss:
   extends:
     - compile-production-assets
     - .as-if-foss
-    - .qa:rules:package-and-test-ce:follow-up
+    - .frontend:rules:compile-production-assets-as-if-foss
 
 follow-up:compile-production-assets:
   extends:
@@ -171,10 +171,9 @@ retrieve-frontend-fixtures:
     expire_in: 31d
     when: always
     paths:
-      - crystalball/
-      - knapsack/
-      - log/*.log
       - tmp/tests/frontend/
+      - knapsack/
+      - crystalball/
 
 # Builds FOSS, and EE fixtures in the EE project.
 # Builds FOSS fixtures in the FOSS project.
