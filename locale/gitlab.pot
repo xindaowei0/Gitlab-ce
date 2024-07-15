@@ -47643,6 +47643,12 @@ msgstr ""
 msgid "SecurityOrchestration|%{allLabel}%{projectCount} %{projectLabel} in this group"
 msgstr ""
 
+msgid "SecurityOrchestration|%{boldStart}%{key}%{boldEnd}: %{message}"
+msgstr ""
+
+msgid "SecurityOrchestration|%{boldStart}%{nestedKey}%{boldEnd} allows only %{values}"
+msgstr ""
+
 msgid "SecurityOrchestration|%{boldStart}Add branches%{boldEnd} first before selection."
 msgstr ""
 
@@ -47667,7 +47673,19 @@ msgstr ""
 msgid "SecurityOrchestration|%{frameworkName} has %{projectLength} %{projects}"
 msgstr ""
 
+msgid "SecurityOrchestration|%{key} is invalid property"
+msgstr ""
+
+msgid "SecurityOrchestration|%{key} should be an array"
+msgstr ""
+
 msgid "SecurityOrchestration|%{licenses} and %{lastLicense}"
+msgstr ""
+
+msgid "SecurityOrchestration|%{nestedKey} is invalid property"
+msgstr ""
+
+msgid "SecurityOrchestration|%{nestedKey} property is invalid for %{key}"
 msgstr ""
 
 msgid "SecurityOrchestration|%{scanners}"
@@ -48311,6 +48329,12 @@ msgstr ""
 msgid "SecurityOrchestration|Turn off default mode to edit scope."
 msgstr ""
 
+msgid "SecurityOrchestration|Type of %{key} has to be %{checkedType} but %{type} was provided"
+msgstr ""
+
+msgid "SecurityOrchestration|Type of %{nestedKey} has to be %{checkedType} but %{type} was provided"
+msgstr ""
+
 msgid "SecurityOrchestration|Unlink project"
 msgstr ""
 
@@ -48429,6 +48453,9 @@ msgid "SecurityOrchestration|all namespaces"
 msgstr ""
 
 msgid "SecurityOrchestration|all subgroups/projects in this group"
+msgstr ""
+
+msgid "SecurityOrchestration|allows only %{values}"
 msgstr ""
 
 msgid "SecurityOrchestration|any"
