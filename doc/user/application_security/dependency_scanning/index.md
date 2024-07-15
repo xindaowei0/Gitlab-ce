@@ -83,7 +83,7 @@ Dependency Scanning does not support runtime installation of compilers and inter
 
 The following languages and dependency managers are supported when using the Dependency Scanning [CI Template](#enabling-the-analyzer-by-using-the-cicd-template):
 
-<!-- markdownlint-disable MD044 -->
+<!-- vale gitlab.Capitalization = NO -->
 <table class="ds-table">
   <thead>
     <tr>
@@ -285,7 +285,7 @@ The following languages and dependency managers are supported when using the Dep
     </p>
   </li>
 </ol>
-<!-- markdownlint-enable MD044 -->
+<!-- vale gitlab.Capitalization = YES -->
 
 ## Dependency detection
 
@@ -336,7 +336,6 @@ GitLab analyzers obtain dependency information using one of the following two me
 
 The following package managers use lockfiles that GitLab analyzers are capable of parsing directly:
 
-<!-- markdownlint-disable MD044 -->
 <table class="ds-table no-vertical-table-lines">
   <thead>
     <tr>
@@ -453,7 +452,6 @@ The following package managers use lockfiles that GitLab analyzers are capable o
     </p>
   </li>
 </ol>
-<!-- markdownlint-enable MD044 -->
 
 #### Obtaining dependency information by running a package manager to generate a parsable file
 
@@ -462,7 +460,6 @@ To support the following package managers, the GitLab analyzers proceed in two s
 1. Execute the package manager or a specific task, to export the dependency information.
 1. Parse the exported dependency information.
 
-<!-- markdownlint-disable MD044 -->
 <table class="ds-table no-vertical-table-lines">
   <thead>
     <tr>
@@ -597,7 +594,6 @@ To support the following package managers, the GitLab analyzers proceed in two s
     </p>
   </li>
 </ol>
-<!-- markdownlint-enable MD044 -->
 
 ### How analyzers are triggered
 
@@ -1206,13 +1202,11 @@ variables:
   PIPENV_PYPI_MIRROR: https://pypi.example.com/simple
 ```
 
-<!-- markdownlint-disable MD044 -->
 Alternatively, if it's not possible to use a private registry, you can load the required packages
 into the Pipenv virtual environment cache. For this option, the project must check in the
 `Pipfile.lock` into the repository, and load both default and development packages into the cache.
-See the example [python-pipenv](https://gitlab.com/gitlab-org/security-products/tests/python-pipenv/-/blob/41cc017bd1ed302f6edebcfa3bc2922f428e07b6/.gitlab-ci.yml#L20-42)
+See the example [Python Pipenv](https://gitlab.com/gitlab-org/security-products/tests/python-pipenv/-/blob/41cc017bd1ed302f6edebcfa3bc2922f428e07b6/.gitlab-ci.yml#L20-42)
 project for an example of how this can be done.
-<!-- markdownlint-enable MD044 -->
 
 ## Warnings
 

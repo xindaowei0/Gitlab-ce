@@ -1,0 +1,135 @@
+---
+# Error: gitlab.Substitutions
+#
+# Checks for correct capitalization. To add another word to the list, add it
+# with correct capitalization in both the key (left) and value. It works
+# because `ignorecase: true` applies to the key only.
+#
+# For a list of all options, see https://vale.sh/docs/topics/styles/
+extends: substitution
+message: "Correct capitalization is '%s', not '%s'."
+link: https://handbook.gitlab.com/handbook/communication/top-misused-terms/
+level: error
+ignorecase: true
+swap:
+  Akismet: Akismet
+  Alertmanager: Alertmanager
+  AlmaLinux: AlmaLinux
+  API: API
+  Asana: Asana
+  Auth0: Auth0
+  Azure: Azure
+  Bamboo: Bamboo
+  Bitbucket: Bitbucket
+  Bugzilla: Bugzilla
+  CAS: CAS
+  CentOS: CentOS
+  Consul: Consul
+  Debian: Debian
+  DevOps: DevOps
+  Docker: Docker
+  DockerSlim: DockerSlim
+  Elasticsearch: Elasticsearch
+  Facebook: Facebook
+  fastlane: fastlane
+  fluent-plugin-redis-slowlog: fluent-plugin-redis-slowlog
+  GDK: GDK
+  Geo: Geo
+  Git LFS: Git LFS
+  git-annex: git-annex
+  git-credential-oauth: git-credential-oauth
+  git-sizer: git-sizer
+  Git: Git
+  Gitaly: Gitaly
+  GitHub: GitHub
+  gitlab.vim: gitlab.vim
+  GitLab Geo: GitLab Geo
+  GitLab Monitor: GitLab Monitor
+  GitLab Operator: GitLab Operator
+  GitLab Pages: GitLab Pages
+  GitLab Rails: GitLab Rails
+  GitLab Runner: GitLab Runner
+  GitLab Shell: GitLab Shell
+  GitLab Workhorse: GitLab Workhorse
+  GitLab: GitLab
+  Gitleaks: Gitleaks
+  Gmail: Gmail
+  Google: Google
+  Grafana: Grafana
+  Gzip: Gzip
+  Helm: Helm
+  HipChat: HipChat
+  ID: ID
+  IP: IP
+  Ingress: Ingress
+  jasmine-jquery: jasmine-jquery
+  JavaScript: JavaScript
+  Jaeger: Jaeger
+  Jenkins: Jenkins
+  Jira: Jira
+  Jira Cloud: Jira Cloud
+  Jira Server: Jira Server
+  jQuery: jQuery
+  JSON: JSON
+  JupyterHub: JupyterHub
+  Karma: Karma
+  Kerberos: Kerberos
+  Knative: Knative
+  Kubernetes: Kubernetes
+  LDAP: LDAP
+  Let's Encrypt: Let's Encrypt
+  Markdown: Markdown
+  markdownlint: markdownlint
+  Mattermost: Mattermost
+  Microsoft: Microsoft
+  minikube: minikube
+  MinIO: MinIO
+  ModSecurity: ModSecurity
+  Neovim: Neovim
+  NGINX: NGINX Ingress Ingress
+  NGINX: NGINX
+  OAuth: OAuth
+  OAuth 2: OAuth 2
+  OmniAuth: OmniAuth
+  OpenID: OpenID
+  OpenShift: OpenShift
+  PgBouncer: PgBouncer
+  Postfix: Postfix
+  PostgreSQL: PostgreSQL
+  PowerShell: PowerShell
+  Praefect: Praefect
+  Prometheus: Prometheus
+  Puma: Puma
+  puma-worker-killer: puma-worker-killer
+  Python: Python
+  Rake: Rake
+  Redis: Redis
+  Redmine: Redmine
+  reCAPTCHA: reCAPTCHA
+  Ruby: Ruby
+  runit: runit
+  Salesforce: Salesforce
+  SAML: SAML
+  Sendmail: Sendmail
+  Sentry: Sentry
+  Service Desk: Service Desk
+  Sidekiq: Sidekiq
+  Shibboleth: Shibboleth
+  Slack: Slack
+  SMTP: SMTP
+  SpotBugs: SpotBugs
+  SSH: SSH
+  Tiller: Tiller
+  TOML: TOML
+  Trello: Trello
+  Trello Power-Ups: Trello Power-Ups
+  TypeScript: TypeScript
+  Twitter: Twitter
+  Ubuntu: Ubuntu
+  Ultra: Ultra Auth Auth
+  Unicorn: Unicorn
+  unicorn-worker-killer: unicorn-worker-killer
+  URL: URL
+  WebdriverIO: WebdriverIO
+  YAML: YAML
+  YouTrack: YouTrack

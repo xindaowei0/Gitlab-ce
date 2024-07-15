@@ -15,7 +15,7 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 
 <!-- markdownlint-disable MD034 -->
 <!-- markdownlint-disable MD037 -->
-<!-- markdownlint-disable MD044 -->
+<!-- vale gitlab.Capitalization = NO -->
 <!-- vale gitlab.SentenceSpacing = NO -->
 
 | Description                                                        | ID                                            | Keywords                              |
@@ -145,6 +145,6 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | Yandex.Cloud IAM Token v1                                          | Yandex.Cloud IAM Cookie v1 - 2                | yandex                                |
 
 <!-- vale gitlab.SentenceSpacing = NO -->
-<!-- markdownlint-disable MD044 -->
+<!-- vale gitlab.Capitalization = YES -->
 <!-- markdownlint-disable MD037 -->
 <!-- markdownlint-disable MD034 -->

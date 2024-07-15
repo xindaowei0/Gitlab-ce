@@ -3,7 +3,6 @@ stage: Secure
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
-<!-- markdownlint-disable MD025 -->
 
 # Pipeline secret detection
 
@@ -726,5 +725,3 @@ Your text is checked for the following secret types:
 
 This feature is separate from Pipeline Secret Detection scanning, which checks your Git repository for leaked secrets.
 [Issue 405147](https://gitlab.com/gitlab-org/gitlab/-/issues/405147) tracks efforts to align these two types of protection.
-
-<!-- markdownlint-enable MD025 -->

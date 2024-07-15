@@ -39,7 +39,6 @@ To enable License scanning of CycloneDX files:
 
 License scanning is supported for the following languages and package managers:
 
-<!-- markdownlint-disable MD044 -->
 <table class="supported-languages">
   <thead>
     <tr>
@@ -110,7 +109,6 @@ License scanning is supported for the following languages and package managers:
     </tr>
   </tbody>
 </table>
-<!-- markdownlint-disable MD044 -->
 
 The supported files and versions are the ones supported by
 [Dependency Scanning](../../application_security/dependency_scanning/index.md#supported-languages-and-package-managers).

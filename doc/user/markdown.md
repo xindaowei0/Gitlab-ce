@@ -465,8 +465,6 @@ Do not change to a reference style link.
 
 Inline-style:
 
-<!-- markdownlint-disable proper-names -->
-
 <pre class="highlight"><code>![alt text](img/markdown_logo.png "Title Text")
 </code></pre>
 
@@ -479,8 +477,6 @@ Reference-style:
 </code></pre>
 
 ![alt text](img/markdown_logo.png "Title Text")
-
-<!-- markdownlint-enable proper-names -->
 
 ### Videos
 

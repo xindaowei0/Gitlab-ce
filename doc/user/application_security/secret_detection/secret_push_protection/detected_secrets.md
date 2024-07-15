@@ -13,7 +13,7 @@ DETAILS:
 
 This table lists the secrets detected by [secret push protection](index.md).
 
-<!-- markdownlint-disable MD044 -->
+<!-- vale gitlab.Capitalization = NO -->
 <!-- markdownlint-disable MD037 -->
 
 | Description                                                        | ID                                     | Keywords                           |
@@ -55,4 +55,4 @@ This table lists the secrets detected by [secret push protection](index.md).
 | Stripe                                                             | Stripe                                 | sk_test, pk_test, sk_live, pk_live |
 
 <!-- markdownlint-disable MD037 -->
-<!-- markdownlint-disable MD044 -->
+<!-- vale gitlab.Capitalization = NO -->
