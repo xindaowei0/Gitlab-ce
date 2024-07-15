@@ -46,6 +46,7 @@ module Gitlab
       def push(branch_name, push_options = PushOptions.new)
         push_command = ['git', 'push', '-u', '-f', housekeeper_remote, "#{branch_name}:#{branch_name}"]
         push_command << '-o ci.skip' if push_options.ci_skip
+        push_command << '-o merge_request.squash' if push_options.merge_request_squash
 
         Shell.execute(*push_command)
       end

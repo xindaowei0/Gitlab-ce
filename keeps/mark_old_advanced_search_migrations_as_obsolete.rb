@@ -143,6 +143,7 @@ module Keeps
       end
 
       change.push_options.ci_skip = true
+      change.push_options.merge_request_squash = true
 
       change
     end

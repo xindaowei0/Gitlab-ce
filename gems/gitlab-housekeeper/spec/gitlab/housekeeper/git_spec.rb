@@ -168,9 +168,11 @@ RSpec.describe ::Gitlab::Housekeeper::Git do
     context 'with push options defined' do
       it 'pushes with push options set' do
         expect(::Gitlab::Housekeeper::Shell).to receive(:execute)
-          .with('git', 'push', '-u', '-f', 'origin', 'the-branch-name:the-branch-name', '-o ci.skip')
+          .with('git', 'push', '-u', '-f', 'origin', 'the-branch-name:the-branch-name',
+            '-o ci.skip', '-o merge_request.squash')
 
         push_options.ci_skip = true
+        push_options.merge_request_squash = true
 
         git.push('the-branch-name', push_options)
       end
