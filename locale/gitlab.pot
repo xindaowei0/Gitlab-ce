@@ -1922,6 +1922,9 @@ msgstr ""
 msgid "A confidential issue must have only confidential children. Make any child items confidential and try again."
 msgstr ""
 
+msgid "A confidential work item cannot have a parent that already has non-confidential children."
+msgstr ""
+
 msgid "A deleted user"
 msgstr ""
 
@@ -4864,12 +4867,6 @@ msgstr ""
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Value can't be calculated due to division by zero."
-msgstr ""
-
-msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
-msgstr ""
-
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
@@ -5255,9 +5252,6 @@ msgid "All branches"
 msgstr ""
 
 msgid "All changes are committed"
-msgstr ""
-
-msgid "All child items must be confidential in order to turn on confidentiality."
 msgstr ""
 
 msgid "All eligible users"
@@ -26156,19 +26150,19 @@ msgstr ""
 msgid "Health check"
 msgstr ""
 
+msgid "Health information can be retrieved from the following endpoints. More information is available"
+msgstr ""
+
 msgid "Health status"
 msgstr ""
 
-msgid "HealthCheck|Access token"
-msgstr ""
-
-msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}Health Check documentation%{linkEnd}."
+msgid "HealthCheck|Access token is"
 msgstr ""
 
 msgid "HealthCheck|Healthy"
 msgstr ""
 
-msgid "HealthCheck|No health problems detected"
+msgid "HealthCheck|No Health Problems Detected"
 msgstr ""
 
 msgid "HealthCheck|Unhealthy"
@@ -33936,6 +33930,9 @@ msgid "More info"
 msgstr ""
 
 msgid "More information"
+msgstr ""
+
+msgid "More information is available|here"
 msgstr ""
 
 msgid "More options"
@@ -44838,6 +44835,9 @@ msgstr ""
 msgid "Reset filters"
 msgstr ""
 
+msgid "Reset health check access token"
+msgstr ""
+
 msgid "Reset password"
 msgstr ""
 
@@ -44848,9 +44848,6 @@ msgid "Reset template"
 msgstr ""
 
 msgid "Reset to project defaults"
-msgstr ""
-
-msgid "Reset token"
 msgstr ""
 
 msgid "Resolve"
