@@ -234,6 +234,11 @@ e2e:test-on-gdk:
     SKIP_MESSAGE: Skipping test-on-gdk due to mr containing only quarantine changes!
     GDK_IMAGE: "${CI_REGISTRY_IMAGE}/gitlab-qa-gdk:${CI_COMMIT_SHA}"
 
+e2e:test-product-analytics:
+  stage: qa
+  trigger:
+    project: gitlab-org/analytics-section/product-analytics/devkit
+
 e2e:test-on-cng:
   extends:
     - .e2e-trigger-base
