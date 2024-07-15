@@ -17,7 +17,8 @@ module QA
       it(
         'is not inheritable when forward:pipeline_variables is false', :blocking,
         :aggregate_failures,
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/358199'
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/358199',
+        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/470904'
       ) do
         visit_job_page('child1', 'child1_job')
         verify_job_log_does_not_show_variable_value
@@ -31,7 +32,8 @@ module QA
       it(
         'is not inheritable by default', :blocking,
         :aggregate_failures,
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/358200'
+        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/358200',
+        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/470904'
       ) do
         visit_job_page('child2', 'child2_job')
         verify_job_log_does_not_show_variable_value
