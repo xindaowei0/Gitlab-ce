@@ -14,7 +14,7 @@ module Gitlab
           end
 
           def action_title
-            'Run again'
+            'Retry'
           end
 
           def action_button_title

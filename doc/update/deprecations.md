@@ -793,29 +793,6 @@ We are removing the Needs tab from the pipeline view, as it duplicates the infor
 
 <div class="deprecation " data-milestone="17.3">
 
-### FIPS-compliant Secure analyzers will change from UBI Minimal to UBI Micro
-
-<div class="deprecation-notes">
-- Announced in GitLab <span class="milestone">17.2</span>
-- Removal in GitLab <span class="milestone">17.3</span>
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/471869).
-</div>
-
-We're updating the base image of some of the analyzers used to scan your code for security vulnerabilities.
-We're only changing the analyzer images that are already based on Red Hat Universal Base Image (UBI), so this change only affects you if you've specifically enabled [FIPS mode](https://docs.gitlab.com/ee/development/fips_compliance.html) for security scanning.
-The default images that GitLab security scans use are not affected because they aren't based on UBI.
-
-In GitLab 17.3, we will change the base image of the UBI-based analyzers from UBI Minimal to [UBI Micro](https://www.redhat.com/en/blog/introduction-ubi-micro), which includes fewer unnecessary packages and omits a package manager.
-The updated images will be smaller and will be affected by fewer vulnerabilities in packages provided by the operating system.
-
-GitLab's [Statement of Support](https://about.gitlab.com/support/statement-of-support/#ci-cd-templates) excludes undocumented customizations, including those that rely on specific contents of the analyzer image.
-For example, installing additional packages in a `before_script` is not a supported modification.
-Nevertheless, if you rely on this type of customization, see the [deprecation issue for this change](https://gitlab.com/gitlab-org/gitlab/-/issues/471869#action-required) to learn how to respond to this change or to provide feedback about your current customizations.
-
-</div>
-
-<div class="deprecation " data-milestone="17.3">
-
 ### Group vulnerability report by OWASP top 10 2017 is deprecated
 
 <div class="deprecation-notes">
@@ -3554,7 +3531,7 @@ and `config/redis.shared_state.yml` files.
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/389557).
 </div>
 
-The group and project deletion protection setting in the Admin area had an option to delete groups and projects immediately. Starting with 16.0, this option will no longer be available, and delayed group and project deletion will become the default behavior.
+The group and project deletion protection setting in the Admin Area had an option to delete groups and projects immediately. Starting with 16.0, this option will no longer be available, and delayed group and project deletion will become the default behavior.
 
 The option will no longer appear as a group setting. Self-managed users will still have the option to define the deletion delay period, and SaaS users have a non-adjustable default retention period of 7 days. Users can still immediately delete the project from the project settings, and the group from the group settings.
 
@@ -5137,7 +5114,7 @@ It is now considered deprecated, and will be removed in GitLab 15.0.
 
 <div class="deprecation breaking-change" data-milestone="15.0">
 
-### Querying usage trends via the `instanceStatisticsMeasurements` GraphQL node
+### Querying Usage Trends via the `instanceStatisticsMeasurements` GraphQL node
 
 <div class="deprecation-notes">
 - Announced in GitLab <span class="milestone">14.8</span>

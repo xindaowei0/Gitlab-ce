@@ -53,7 +53,7 @@ The following are possible solutions for problems where users cannot sign in:
 
 To check if a user's SAML `NameId` matches their SCIM `externalId`:
 
-- Administrators can use the Admin area to [list SCIM identities for a user](../../../administration/admin_area.md#user-identities).
+- Administrators can use the Admin Area to [list SCIM identities for a user](../../../administration/admin_area.md#user-identities).
 - Group owners can see the list of users and the identifier stored for each user in the group SAML SSO Settings page.
 - You can use the [SCIM API](../../../api/scim.md) to manually retrieve the `extern_uid` GitLab has stored for users and compare the value for each user from the [SAML API](../../../api/saml.md) .
 - Have the user use a [SAML Tracer](troubleshooting.md#saml-debugging-tools) and compare the `extern_uid` to
@@ -252,7 +252,7 @@ invalid JSON primitives (such as `.`). Removing or URL encoding these characters
 
 ### `(Field) can't be blank` sync error
 
-When checking the audit events for the provisioning, you sometimes see a
+When checking the Audit Events for the provisioning, you sometimes see a
 `Namespace can't be blank, Name can't be blank, and User can't be blank.` error.
 
 This error can occur because not all required fields (such as first name and last name) are present for all users
