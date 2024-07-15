@@ -1033,3 +1033,18 @@ gitlab-ctl restart mailroom
 ```
 
 ::EndTabs
+
+### Emails may be rejected by providers with email address limit
+
+Some email providers may impose a 64-character limit on the local part of the email address 
+(before the `@`).
+
+The `%{key}` placeholder of `incoming_email_address` contains several segments, including 
+the full path to the project. 
+
+You can maintain a shorter path by:
+
+1. Placing the designated projects at a higher group hierachy.
+1. Renaming [groups](../user/group/manage.md#change-a-groups-path) and [project](../user/project/working_with_projects.md#rename-a-repository) to a shorter path.
+
+Track this in [issue 460206](https://gitlab.com/gitlab-org/gitlab/-/issues/460206).
