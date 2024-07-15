@@ -11,7 +11,7 @@ module Sidebars
 
       override :aria_label
       def aria_label
-        s_("Admin|Admin area")
+        s_("Admin|Admin Area")
       end
 
       override :super_sidebar_context_header

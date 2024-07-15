@@ -8,4 +8,20 @@ description: Webhooks logs data.
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/commit/330789c23c777d8ca646eba7c25f39cb7342cdee
 milestone: '9.3'
 gitlab_schema: gitlab_main_cell
-sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/463856
+desired_sharding_key:
+  project_id:
+    references: projects
+    backfill_via:
+      parent:
+        foreign_key: web_hook_id
+        table: web_hooks
+        sharding_key: project_id
+        belongs_to: web_hook
+  group_id:
+    references: namespaces
+    backfill_via:
+      parent:
+        foreign_key: web_hook_id
+        table: web_hooks
+        sharding_key: group_id
+        belongs_to: web_hook

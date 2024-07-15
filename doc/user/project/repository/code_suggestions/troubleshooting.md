@@ -13,7 +13,7 @@ DETAILS:
 
 When working with GitLab Duo Code Suggestions, you might encounter the following issues.
 
-## Verify Code Suggestions status in Admin area
+## Verify Code Suggestions status in Admin Area
 
 Prerequisites:
 
@@ -21,7 +21,7 @@ Prerequisites:
 
 You can verify that Code Suggestions is set up correctly on the server. Because you are checking this on the server side and not for a specific user, it does not guarantee that Code Suggestions will work for a specific user on client side.
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **GitLab Duo Pro**.
 
 A flash message with Code Suggestions check status is displayed at the top of the page.
@@ -64,7 +64,7 @@ To enable debug logging for the Language Server (LS), enable **GitLab › Ls: De
 ### Code Suggestions not displayed in JetBrains IDEs
 
 1. Ensure you have properly [set up the extension](https://gitlab.com/gitlab-org/editor-extensions/gitlab-intellij-plugin#setup).
-1. From the **Tools > GitLab Duo** menu, select **Verify setup**. Make sure the health check passes.
+1. From the **Tools > GitLab Duo** menu, select **Verify setup**. Make sure the Health Check passes.
 1. Verify that your JetBrains IDE natively supports the language of the file you are
    working on. Go to **Settings** > **Languages & Frameworks** to see the full list of
    languages and frameworks supported by your JetBrains IDE.

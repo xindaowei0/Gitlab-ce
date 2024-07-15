@@ -1922,6 +1922,9 @@ msgstr ""
 msgid "A confidential issue must have only confidential children. Make any child items confidential and try again."
 msgstr ""
 
+msgid "A confidential work item cannot have a parent that already has non-confidential children."
+msgstr ""
+
 msgid "A deleted user"
 msgstr ""
 
@@ -3460,6 +3463,12 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
+msgid "Admin Area"
+msgstr ""
+
+msgid "Admin Area / Dashboard"
+msgstr ""
+
 msgid "Admin Mode"
 msgstr ""
 
@@ -3467,12 +3476,6 @@ msgid "Admin Note"
 msgstr ""
 
 msgid "Admin Notifications"
-msgstr ""
-
-msgid "Admin area"
-msgstr ""
-
-msgid "Admin area / Dashboard"
 msgstr ""
 
 msgid "Admin message"
@@ -4681,7 +4684,7 @@ msgstr ""
 msgid "Admin|Additional users must be reviewed and approved by a system administrator. Learn more about %{help_link_start}usage caps%{help_link_end}."
 msgstr ""
 
-msgid "Admin|Admin area"
+msgid "Admin|Admin Area"
 msgstr ""
 
 msgid "Admin|Admin notes"
@@ -4862,12 +4865,6 @@ msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Perce
 msgstr ""
 
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Value can't be calculated due to division by zero."
-msgstr ""
-
-msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
@@ -5255,9 +5252,6 @@ msgid "All branches"
 msgstr ""
 
 msgid "All changes are committed"
-msgstr ""
-
-msgid "All child items must be confidential in order to turn on confidentiality."
 msgstr ""
 
 msgid "All eligible users"
@@ -6393,7 +6387,7 @@ msgstr ""
 msgid "Application: %{name}"
 msgstr ""
 
-msgid "ApplicationSettings|A Metrics Dashboard menu item appears in the Monitoring section of the Admin area."
+msgid "ApplicationSettings|A Metrics Dashboard menu item appears in the Monitoring section of the Admin Area."
 msgstr ""
 
 msgid "ApplicationSettings|Add a link to Grafana"
@@ -19536,13 +19530,7 @@ msgstr ""
 msgid "DuoProTrial|GitLab Duo Pro is only available for purchase for Premium and Ultimate users."
 msgstr ""
 
-msgid "DuoProTrial|Learn about GitLab Duo"
-msgstr ""
-
 msgid "DuoProTrial|Learn about features"
-msgstr ""
-
-msgid "DuoProTrial|Looking to do more with AI?"
 msgstr ""
 
 msgid "DuoProTrial|Organizational controls"
@@ -19563,9 +19551,6 @@ msgstr ""
 msgid "DuoProTrial|Test generation"
 msgstr ""
 
-msgid "DuoProTrial|To regain access to features like Code Suggestions and Chat, purchase the subscription add-on for GitLab Duo Pro."
-msgstr ""
-
 msgid "DuoProTrial|To register for a trial of GitLab Duo Pro, you must be an Owner of a top-level group that has an active paid subscription or is on an Ultimate trial."
 msgstr ""
 
@@ -19578,16 +19563,10 @@ msgstr ""
 msgid "DuoProTrial|You have successfully created a trial subscription for GitLab Duo Pro. It will expire on %{exp_date}.%{new_line}To get started, enable the GitLab Duo Pro add-on for team members on this page by turning on the toggle for each team member. The subscription may take a minute to sync, so refresh the page if it's not visible yet."
 msgstr ""
 
-msgid "DuoProTrial|You no longer have access to GitLab Duo Pro features"
-msgstr ""
-
 msgid "DuoProTrial|You've got %{daysRemaining} day left in your GitLab Duo Pro trial"
 msgid_plural "DuoProTrial|You've got %{daysRemaining} days left in your GitLab Duo Pro trial"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "DuoProTrial|Your %{duration}-day trial has ended"
-msgstr ""
 
 msgid "DuoProTrial|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. To continue using features in GitLab Duo Pro, purchase a subscription add-on."
 msgstr ""
@@ -26153,22 +26132,22 @@ msgstr ""
 msgid "Health"
 msgstr ""
 
-msgid "Health check"
+msgid "Health Check"
+msgstr ""
+
+msgid "Health information can be retrieved from the following endpoints. More information is available"
 msgstr ""
 
 msgid "Health status"
 msgstr ""
 
-msgid "HealthCheck|Access token"
-msgstr ""
-
-msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}Health Check documentation%{linkEnd}."
+msgid "HealthCheck|Access token is"
 msgstr ""
 
 msgid "HealthCheck|Healthy"
 msgstr ""
 
-msgid "HealthCheck|No health problems detected"
+msgid "HealthCheck|No Health Problems Detected"
 msgstr ""
 
 msgid "HealthCheck|Unhealthy"
@@ -32961,9 +32940,6 @@ msgstr ""
 msgid "Merged"
 msgstr ""
 
-msgid "Merged %{timeAgo} by"
-msgstr ""
-
 msgid "Merged as assignee (1 week ago)"
 msgstr ""
 
@@ -33938,6 +33914,9 @@ msgstr ""
 msgid "More information"
 msgstr ""
 
+msgid "More information is available|here"
+msgstr ""
+
 msgid "More options"
 msgstr ""
 
@@ -34414,7 +34393,7 @@ msgstr ""
 msgid "Navigation|%{title} removed from pinned items"
 msgstr ""
 
-msgid "Navigation|Admin area"
+msgid "Navigation|Admin Area"
 msgstr ""
 
 msgid "Navigation|Analyze"
@@ -36118,9 +36097,6 @@ msgstr ""
 msgid "Observability|Failed to load observability usage data."
 msgstr ""
 
-msgid "Observability|Filter data by month:"
-msgstr ""
-
 msgid "Observability|Get started with GitLab Observability"
 msgstr ""
 
@@ -36167,6 +36143,9 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
+msgstr ""
+
+msgid "Observability|Usage breakdown"
 msgstr ""
 
 msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
@@ -44838,6 +44817,9 @@ msgstr ""
 msgid "Reset filters"
 msgstr ""
 
+msgid "Reset health check access token"
+msgstr ""
+
 msgid "Reset password"
 msgstr ""
 
@@ -44848,9 +44830,6 @@ msgid "Reset template"
 msgstr ""
 
 msgid "Reset to project defaults"
-msgstr ""
-
-msgid "Reset token"
 msgstr ""
 
 msgid "Resolve"
@@ -45522,10 +45501,10 @@ msgstr ""
 msgid "Runners|Executor"
 msgstr ""
 
-msgid "Runners|Existing runners are not affected. To permit runner registration for all groups, enable this setting in the Admin area in Settings &gt; CI/CD."
+msgid "Runners|Existing runners are not affected. To permit runner registration for all groups, enable this setting in the Admin Area in Settings &gt; CI/CD."
 msgstr ""
 
-msgid "Runners|Existing runners are not affected. To permit runner registration for all projects, enable this setting in the Admin area in Settings &gt; CI/CD."
+msgid "Runners|Existing runners are not affected. To permit runner registration for all projects, enable this setting in the Admin Area in Settings &gt; CI/CD."
 msgstr ""
 
 msgid "Runners|Export as CSV"
@@ -47943,7 +47922,7 @@ msgstr ""
 msgid "SecurityOrchestration|Hide extra projects"
 msgstr ""
 
-msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
+msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team are required."
 msgstr ""
 
 msgid "SecurityOrchestration|If any scanner finds a vulnerability that was previously detected but no longer found in a subsequent scan, then automatically set the status to Resolved."
@@ -53671,7 +53650,7 @@ msgstr ""
 msgid "There are no commits yet."
 msgstr ""
 
-msgid "There are no custom project templates set up for this GitLab instance. They are enabled from GitLab's Admin area. Contact your GitLab instance administrator to setup custom project templates."
+msgid "There are no custom project templates set up for this GitLab instance. They are enabled from GitLab's Admin Area. Contact your GitLab instance administrator to setup custom project templates."
 msgstr ""
 
 msgid "There are no issues to show"
@@ -56951,9 +56930,6 @@ msgid "Upvotes"
 msgstr ""
 
 msgid "Usage"
-msgstr ""
-
-msgid "Usage breakdown"
 msgstr ""
 
 msgid "Usage statistics"

@@ -7,5 +7,21 @@ feature_categories:
 description: Data related to the Slack application integration.
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/commit/f50ef96b87d8c785662e82843c22a2ef6093132e
 milestone: '9.4'
-gitlab_schema: gitlab_main
-sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/463856
+gitlab_schema: gitlab_main_cell
+desired_sharding_key:
+  project_id:
+    references: projects
+    backfill_via:
+      parent:
+        foreign_key: integration_id
+        table: integrations
+        sharding_key: project_id
+        belongs_to: integration
+  group_id:
+    references: namespaces
+    backfill_via:
+      parent:
+        foreign_key: integration_id
+        table: integrations
+        sharding_key: group_id
+        belongs_to: integration

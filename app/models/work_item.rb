@@ -120,7 +120,7 @@ class WorkItem < Issue
   def widgets
     strong_memoize(:widgets) do
       work_item_type.widgets(resource_parent).map do |widget_definition|
-        widget_definition.widget_class.new(self, widget_definition: widget_definition)
+        widget_definition.widget_class.new(self)
       end
     end
   end
@@ -204,7 +204,7 @@ class WorkItem < Issue
   override :parent_link_confidentiality
   def parent_link_confidentiality
     if confidential? && work_item_children.public_only.exists?
-      errors.add(:base, _('All child items must be confidential in order to turn on confidentiality.'))
+      errors.add(:base, _('A confidential work item cannot have a parent that already has non-confidential children.'))
     end
 
     if !confidential? && work_item_parent&.confidential?
