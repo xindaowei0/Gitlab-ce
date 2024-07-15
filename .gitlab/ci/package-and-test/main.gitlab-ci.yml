@@ -420,6 +420,7 @@ ai-gateway:
     - .ai-gateway-base
   variables:
     QA_SCENARIO: Test::Integration::AiGateway
+    GITLAB_QA_OPTS: "--enable-feature code_suggestions_direct_completions"
   rules:
     - !reference [.rules:test:qa, rules]
     - if: $QA_SUITES =~ /Test::Integration::AiGateway/
