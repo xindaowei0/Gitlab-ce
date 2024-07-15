@@ -3,6 +3,7 @@ import { __, s__ } from '~/locale';
 export const VISIBILITY_LEVEL_PRIVATE_STRING = 'private';
 export const VISIBILITY_LEVEL_INTERNAL_STRING = 'internal';
 export const VISIBILITY_LEVEL_PUBLIC_STRING = 'public';
+export const VISIBILITY_LEVEL_BANNED_STRING = 'banned';
 
 export const VISIBILITY_LEVEL_PRIVATE_INTEGER = 0;
 export const VISIBILITY_LEVEL_INTERNAL_INTEGER = 10;
@@ -43,6 +44,9 @@ export const PROJECT_VISIBILITY_TYPE = {
   [VISIBILITY_LEVEL_PRIVATE_STRING]: __(
     'Private - Project access must be granted explicitly to each user. If this project is part of a group, access will be granted to members of the group.',
   ),
+  [VISIBILITY_LEVEL_BANNED_STRING]: __(
+    'This project is hidden because its creator has been banned',
+  ),
 };
 
 export const ORGANIZATION_VISIBILITY_TYPE = {
@@ -73,4 +77,5 @@ export const VISIBILITY_TYPE_ICON = {
   [VISIBILITY_LEVEL_PUBLIC_STRING]: 'earth',
   [VISIBILITY_LEVEL_INTERNAL_STRING]: 'shield',
   [VISIBILITY_LEVEL_PRIVATE_STRING]: 'lock',
+  [VISIBILITY_LEVEL_BANNED_STRING]: 'spam',
 };

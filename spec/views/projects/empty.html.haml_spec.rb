@@ -9,6 +9,8 @@ RSpec.describe 'projects/empty' do
   let(:can_admin_project_member) { true }
 
   before do
+    stub_feature_flags(vue_project_header: false)
+
     allow(view).to receive(:can_admin_project_member?).and_return(can_admin_project_member)
     allow(view).to receive(:experiment_enabled?).and_return(true)
     allow(view).to receive(:current_user).and_return(user)

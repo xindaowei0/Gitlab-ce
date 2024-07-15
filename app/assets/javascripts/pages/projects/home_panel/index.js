@@ -5,6 +5,7 @@ import createDefaultClient from '~/lib/graphql';
 
 import { parseBoolean } from '~/lib/utils/common_utils';
 import HomePanel from './components/home_panel.vue';
+import ProjectHeader from './components/project_header.vue';
 
 Vue.use(GlToast);
 Vue.use(VueApollo);
@@ -19,6 +20,8 @@ const initHomePanel = () => {
   if (container === null) {
     return null;
   }
+
+  const component = gon.features.vueProjectHeader ? ProjectHeader : HomePanel;
 
   const {
     // HomePanel component
@@ -66,12 +69,6 @@ const initHomePanel = () => {
     isProjectArchived,
     isProjectMarkedForDeletion,
 
-    // Compliance Badge
-    complianceFrameworkBadgeColor,
-    complianceFrameworkBadgeName,
-    complianceFrameworkBadgeTitle,
-    hasComplianceFrameworkFeature,
-
     // CI/CD Catalogue Badge
     cicdCatalogPath,
   } = container.dataset;
@@ -79,7 +76,7 @@ const initHomePanel = () => {
   return new Vue({
     apolloProvider,
     el: container,
-    name: 'HomePanelRoot',
+    name: 'ProjectHeaderRoot',
     provide: {
       // HomePanel component
       adminPath,
@@ -128,16 +125,10 @@ const initHomePanel = () => {
       isProjectArchived: parseBoolean(isProjectArchived),
       isProjectMarkedForDeletion: parseBoolean(isProjectMarkedForDeletion),
 
-      // Compliance Badge
-      complianceFrameworkBadgeColor,
-      complianceFrameworkBadgeName,
-      complianceFrameworkBadgeTitle,
-      hasComplianceFrameworkFeature: parseBoolean(hasComplianceFrameworkFeature),
-
       // CI/CD Catalogue Badge
       cicdCatalogPath,
     },
-    render: (createElement) => createElement(HomePanel),
+    render: (createElement) => createElement(component),
   });
 };
 

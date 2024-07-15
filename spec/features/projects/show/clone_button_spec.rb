@@ -10,6 +10,7 @@ RSpec.describe 'Projects > Show > Code button', feature_category: :groups_and_pr
   describe 'when checking project main page user' do
     context 'with an admin role' do
       before do
+        stub_feature_flags(vue_project_header: false)
         project.add_owner(admin)
         sign_in(admin)
         visit project_path(project)
@@ -28,6 +29,7 @@ RSpec.describe 'Projects > Show > Code button', feature_category: :groups_and_pr
 
     context 'with a guest role and no download_code access' do
       before do
+        stub_feature_flags(vue_project_header: false)
         project.add_guest(guest)
         sign_in(guest)
         visit project_path(project)
