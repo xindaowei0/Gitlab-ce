@@ -16,7 +16,7 @@ module WorkItems
       private
 
       def autoclose_referenced_issues_enabled?
-        return true if work_item.project.nil?
+        return false if work_item.project.nil?
 
         work_item.project.autoclose_referenced_issues
       end
