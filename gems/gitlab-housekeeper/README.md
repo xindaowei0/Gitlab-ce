@@ -61,6 +61,7 @@ mandatory, while others are optional.
 | `changelog_type`       | String  | No       | Default is `other`. Used to set a changelog type in the commit message                                       | `change.changelog_type = 'fixed'`                                                                 |
 | `changelog_ee`         | Boolean | No       | Default is `false`. Setting to `true` adds the `EE:true` trailer in the commit message                       | `change.changelog_ee = true`                                                                 |
 | `push_options.ci_skip` | Boolean | No       | Default is `false`. Setting to `true` creates an MR without kicking off a new pipeline | `change.push_options.ci_skip = true ` |
+| `push_options.merge_request_squash` | Boolean | No       | Default is `false`. Setting to `true` creates an MR set to squash all commits into a single commit | `change.push_options.merge_request_skip = true ` |
 
 ### Example
 

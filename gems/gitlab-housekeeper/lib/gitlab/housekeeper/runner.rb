@@ -126,6 +126,7 @@ module Gitlab
       def print_change_details(change, branch_name)
         base_message = "Merge request URL: #{change.mr_web_url || '(known after create)'}, on branch #{branch_name}."
         base_message << " CI skipped." if change.push_options.ci_skip
+        base_message << " Squash commits enabled." if change.push_options.merge_request_squash
 
         @logger.puts base_message.yellowish
         @logger.puts "=> #{change.identifiers.join(': ')}".purple
