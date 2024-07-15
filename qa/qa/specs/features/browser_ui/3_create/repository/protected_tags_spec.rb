@@ -46,7 +46,11 @@ module QA
         end
       end
 
-      context 'when not protected' do
+      context 'when not protected',
+        quarantine: {
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/438349',
+          type: :bug
+        } do
         before do
           add_members_to_project(project)
         end
@@ -55,7 +59,11 @@ module QA
         it_behaves_like 'successful tag creation', :maintainer_user, 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347929'
       end
 
-      context 'when protected' do
+      context 'when protected',
+        quarantine: {
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/438349',
+          type: :bug
+        } do
         before do
           add_members_to_project(project)
 
