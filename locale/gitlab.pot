@@ -15468,9 +15468,6 @@ msgstr ""
 msgid "Create an incident. Incidents are created for each alert triggered."
 msgstr ""
 
-msgid "Create and enforce custom CI jobs and scripts using this new policy action. %{link_start}Learn more%{link_end}."
-msgstr ""
-
 msgid "Create branch"
 msgstr ""
 
@@ -21672,6 +21669,9 @@ msgstr ""
 msgid "Expires %{preposition} %{expires_at}"
 msgstr ""
 
+msgid "Expiring soon"
+msgstr ""
+
 msgid "Explain why you're reporting the user."
 msgstr ""
 
@@ -25618,9 +25618,6 @@ msgstr ""
 msgid "GroupSettings|Reporting"
 msgstr ""
 
-msgid "GroupSettings|Security policy management"
-msgstr ""
-
 msgid "GroupSettings|Select a project"
 msgstr ""
 
@@ -25697,9 +25694,6 @@ msgid "GroupSettings|What is Insights?"
 msgstr ""
 
 msgid "GroupSettings|When disabled, members cannot use runner registration tokens to register runners. Members can use runner authentication tokens instead as the more secure registration method."
-msgstr ""
-
-msgid "GroupSettings|When you enable any of these features, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|You must have the Owner role in the target group"
@@ -36167,6 +36161,9 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
+msgstr ""
+
+msgid "Observability|Usage by day"
 msgstr ""
 
 msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
@@ -47329,13 +47326,16 @@ msgstr ""
 msgid "Secrets|Enter a key name"
 msgstr ""
 
+msgid "Secrets|Expires"
+msgstr ""
+
 msgid "Secrets|Failed to load secret. Please try again later."
 msgstr ""
 
 msgid "Secrets|Intervals"
 msgstr ""
 
-msgid "Secrets|Last accessed"
+msgid "Secrets|Last used"
 msgstr ""
 
 msgid "Secrets|Name"
@@ -47369,6 +47369,9 @@ msgid "Secrets|Select environment"
 msgstr ""
 
 msgid "Secrets|Set expiration"
+msgstr ""
+
+msgid "Secrets|Status"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -49919,9 +49922,6 @@ msgid "Settings"
 msgstr ""
 
 msgid "Settings saved successfully."
-msgstr ""
-
-msgid "Settings|Security policy pipeline execution action"
 msgstr ""
 
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
