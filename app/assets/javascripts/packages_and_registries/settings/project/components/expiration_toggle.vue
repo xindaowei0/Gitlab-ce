@@ -45,21 +45,21 @@ export default {
 
 <template>
   <gl-form-group id="expiration-policy-toggle-group" label-for="expiration-policy-toggle">
-    <div class="gl-display-flex">
+    <div>
       <gl-toggle
         id="expiration-policy-toggle"
         v-model="enabled"
         :label="$options.i18n.toggleLabel"
-        label-position="hidden"
+        label-position="left"
         :disabled="disabled"
       />
-      <span class="gl-ml-5 gl-leading-24" data-testid="description">
+      <div class="gl-text-secondary gl-mt-2" data-testid="description">
         <gl-sprintf :message="toggleText">
           <template #strong="{ content }">
-            <strong>{{ content }}</strong>
+            {{ content }}
           </template>
         </gl-sprintf>
-      </span>
+      </div>
     </div>
   </gl-form-group>
 </template>

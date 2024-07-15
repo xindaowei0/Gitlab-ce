@@ -10,6 +10,7 @@ import {
   UNAVAILABLE_USER_FEATURE_TEXT,
   UNAVAILABLE_ADMIN_FEATURE_TEXT,
 } from '~/packages_and_registries/settings/project/constants';
+import PageHeading from '~/vue_shared/components/page_heading.vue';
 import expirationPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_expiration_policy.query.graphql';
 
 import ContainerExpirationPolicyForm from './container_expiration_policy_form.vue';
@@ -19,6 +20,7 @@ export default {
     GlAlert,
     GlSprintf,
     GlLink,
+    PageHeading,
     ContainerExpirationPolicyForm,
   },
   inject: ['projectPath', 'isAdmin', 'adminSettingsPath', 'enableHistoricEntries', 'helpPagePath'],
@@ -78,9 +80,7 @@ export default {
 
 <template>
   <div data-testid="container-expiration-policy-project-settings">
-    <h3 data-testid="title" class="gl-heading-3 gl-mt-3!">
-      {{ $options.i18n.CONTAINER_CLEANUP_POLICY_TITLE }}
-    </h3>
+    <page-heading :heading="$options.i18n.CONTAINER_CLEANUP_POLICY_TITLE" />
     <p data-testid="description">
       <gl-sprintf :message="$options.i18n.CONTAINER_CLEANUP_POLICY_DESCRIPTION">
         <template #link="{ content }">
