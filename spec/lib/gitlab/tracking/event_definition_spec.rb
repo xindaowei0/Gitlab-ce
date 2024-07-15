@@ -101,6 +101,39 @@ RSpec.describe Gitlab::Tracking::EventDefinition, feature_category: :service_pin
         expect(described_class.new(path, attributes).validation_errors).not_to be_empty
       end
     end
+
+    describe 'internal event additional_properties' do
+      let(:attributes) do
+        {
+          description: 'Created issues',
+          category: 'issues',
+          action: 'create',
+          internal_events: true,
+          product_group: 'activation',
+          introduced_by_url: "https://gitlab.com/example/-/merge_requests/123",
+          distributions: %w[ce],
+          milestone: "1.0",
+          tiers: %w[free],
+          additional_properties: {
+            label: { description: "desc" },
+            property: { description: "desc" }
+          }
+        }
+      end
+
+      it 'valid when extra added in addition to the built in' do
+        attributes[:additional_properties][:extra] = { description: "desc" }
+        pp described_class.new(path, attributes).validation_errors
+
+        expect(described_class.new(path, attributes).validation_errors).to be_empty
+      end
+
+      it 'invalid when extra added with no built in used' do
+        attributes[:additional_properties] = { extra: { description: "desc" } }
+
+        expect(described_class.new(path, attributes).validation_errors).not_to be_empty
+      end
+    end
   end
 
   describe '.definitions' do

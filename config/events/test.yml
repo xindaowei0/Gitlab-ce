@@ -1,0 +1,22 @@
+---
+description: Tracks when Web IDE is viewed
+internal_events: true
+action: test
+extra_properties:
+identifiers:
+- project
+- user
+- namespace
+additional_properties:
+  environment:
+    description: The environment in which the test was run
+product_group: ide
+milestone: "16.10"
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143495
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

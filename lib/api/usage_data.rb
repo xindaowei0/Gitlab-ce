@@ -109,7 +109,7 @@ module API
         end
 
         internal_event_additional_props = additional_properties
-          .slice(*Gitlab::InternalEvents::ALLOWED_ADDITIONAL_PROPERTIES.keys)
+          .slice(*Gitlab::InternalEvents::BASE_ADDITIONAL_PROPERTIES.keys)
 
         track_event(
           event_name,
