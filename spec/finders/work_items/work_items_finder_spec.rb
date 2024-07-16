@@ -138,5 +138,15 @@ RSpec.describe WorkItems::WorkItemsFinder, feature_category: :team_planning do
         expect(items).to contain_exactly(group_work_item, subgroup_work_item, sub_subgroup_work_item, item4)
       end
     end
+
+    context 'when include_namespace_projects is true' do
+      let_it_be(:project_work_item1) { create(:work_item, project: create(:project, group: group, reporters: user)) }
+
+      let(:params) { { group_id: group, include_namespace_projects: true } }
+
+      it "includes work items from the group's projects" do
+        expect(items).to contain_exactly(group_work_item, item1, item5, project_work_item1)
+      end
+    end
   end
 end

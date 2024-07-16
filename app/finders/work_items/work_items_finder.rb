@@ -118,9 +118,10 @@ module WorkItems
     end
 
     def project_namespaces
-      return unless include_descendants?
+      return unless include_namespace_projects? || include_descendants?
 
-      projects = Project.in_namespace(params.group.self_and_descendant_ids)
+      namespace_ids = include_descendants? ? params.group.self_and_descendant_ids : params.group
+      projects = Project.in_namespace(namespace_ids)
       projects = projects.id_in(params[:projects]) if params[:projects]
 
       projects
@@ -142,6 +143,15 @@ module WorkItems
       params.fetch(:include_ancestors, false)
     end
     strong_memoize_attr :include_ancestors?
+
+    # when params.group is present, the param include_namespace_projects allows finding work items
+    # in the group's projects
+    def include_namespace_projects?
+      return false unless include_namespace_level_work_items?
+
+      params.fetch(:include_namespace_projects, false)
+    end
+    strong_memoize_attr :include_namespace_projects?
   end
 end
 
