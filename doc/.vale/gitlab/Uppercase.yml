@@ -53,6 +53,7 @@ exceptions:
   - CVS
   - CVSS
   - CWE
+  - DAG
   - DAST
   - DDL
   - DHCP

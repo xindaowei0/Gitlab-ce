@@ -2,63 +2,9 @@
 
 require 'spec_helper'
 
-# ***********************************************************************************************************
-# The tests in this file are recommended to run locally to test ci configuration changes
-# The test runs quite slowly because our configuration logic is very complex and it takes time to process
-# ***********************************************************************************************************
-#
-# HOW TO CONTRIBUTE
-#
-# For example, ci rule changes could break gitlab-foss pipelines, as seen in
-# https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/7356
-# we then added test cases by simulating pipeline for gitlab-org/gitlab-foss
-# See `with gitlab.com gitlab-org gitlab-foss project` context below for details.
-# If you think we are missing important test cases for a pipeline type, please add them following this exmaple.
-# ***********************************************************************************************************
 RSpec.describe 'ci jobs dependency', feature_category: :tooling,
   quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/34040#note_1991033499' do
-  def sync_local_files_to_project(project, user, branch_name, files:)
-    actions = []
-
-    entries = project.repository.tree(branch_name, recursive: true).entries
-    entries.map! { |e| e.dir? ? project.repository.tree(branch_name, e.path, recursive: true).entries : e }
-    current_files = entries.flatten.select(&:file?).map(&:path).uniq
-
-    # Delete old
-    actions.concat (current_files - files).map { |file| { action: :delete, file_path: file } }
-    # Add new
-    actions.concat (files - current_files).map { |file|
-                     { action: :create, file_path: file, content: read_file(file) }
-                   }
-
-    # Update changed
-    (current_files & files).each do |file|
-      content = read_file(file)
-      if content != project.repository.blob_data_at(branch_name, file)
-        actions << { action: :update, file_path: file, content: content }
-      end
-    end
-
-    if actions.any?
-      puts "Syncing files to #{branch_name} branch"
-      project.repository.commit_files(user, branch_name: branch_name, message: 'syncing', actions: actions)
-    else
-      puts "No file syncing needed"
-    end
-  end
-
-  def read_file(file, ignore_ci_component: true)
-    content = File.read(file)
-
-    return content unless ignore_ci_component
-
-    fake_job = <<~YAML
-    .ignore:
-      script: echo ok
-    YAML
-
-    file.end_with?('.yml') && %r{^\s*- component:.*CI_SERVER_}.match?(content) ? fake_job : content
-  end
+  include RepoHelpers
 
   let_it_be(:group)   { create(:group, path: 'ci-org') }
   let_it_be(:user)    { create(:user) }
@@ -69,13 +15,11 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
   let(:gitlab_com_variables_attributes_base) do
     [
       { key: 'CI_SERVER_HOST', value: 'gitlab.com' },
-      { key: 'CI_PROJECT_NAMESPACE', value: 'gitlab-org' },
-      { key: 'CI_PROJECT_PATH', value: 'gitlab-org/gitlab' }
+      { key: 'CI_PROJECT_NAMESPACE', value: 'gitlab-org/gitlab' }
     ]
   end
 
   let(:create_pipeline_service) { Ci::CreatePipelineService.new(project, user, ref: master_branch) }
-  let(:jobs) { pipeline.stages.flat_map { |s| s.statuses.map(&:name) } }
 
   around(:all) do |example|
     with_net_connect_allowed { example.run } # creating pipeline requires network call to fetch templates
@@ -92,44 +36,38 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
     )
   end
 
-  shared_examples 'master pipeline' do
+  context 'with gitlab.com gitlab-org/gitlab master pipeline' do
     let(:content) do
       project.repository.blob_at(master_branch, '.gitlab-ci.yml').data
     end
 
-    subject(:pipeline) do
-      create_pipeline_service
-        .execute(trigger_source, dry_run: true, content: content, variables_attributes: variables_attributes)
-        .payload
+    shared_examples 'master pipeline' do |trigger_source|
+      subject(:pipeline) do
+        create_pipeline_service
+          .execute(trigger_source, dry_run: true, content: content, variables_attributes: variables_attributes)
+          .payload
+      end
+
+      it 'is valid' do
+        expect(pipeline.yaml_errors).to be nil
+        expect(pipeline.status).to eq('created')
+      end
     end
 
-    it 'is valid' do
-      expect(pipeline.yaml_errors).to be nil
-      expect(pipeline.status).to eq('created')
-      expect(jobs).to include(expected_job_name)
-    end
-  end
-
-  context 'with gitlab.com gitlab-org/gitlab master pipeline' do
     context 'with default master pipeline' do
       let(:variables_attributes) { gitlab_com_variables_attributes_base }
-      let(:trigger_source) { :push }
-      let(:expected_job_name) { 'rspec background_migration pg14 1/5' }
 
       # Test: remove rules from .rails:rules:setup-test-env
-      it_behaves_like 'master pipeline'
+      it_behaves_like 'master pipeline', :push
     end
 
     context 'with scheduled nightly' do
-      let(:trigger_source) { :schedule }
-      let(:expected_job_name) { 'rspec migration pg16 1/15' }
       let(:variables_attributes) do
         [
           *gitlab_com_variables_attributes_base,
           { key: 'SCHEDULE_TYPE', value: 'nightly' }
         ]
       end
-
       # .if-default-branch-schedule-nightly
       # included in .qa:rules:package-and-test-ce
       # used by e2e:package-and-test-ce
@@ -139,12 +77,10 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
       # Test: I can remove this rule from .qa:rules:determine-e2e-tests
       # - <<: *if-dot-com-gitlab-org-schedule
       #   allow_failure: true
-      it_behaves_like 'master pipeline'
+      it_behaves_like 'master pipeline', :schedule
     end
 
     context 'with scheduled maintenance' do
-      let(:trigger_source) { :schedule }
-      let(:expected_job_name) { 'rspec-ee system pg14 no_gitaly_transactions 1/14' }
       let(:variables_attributes) do
         [
           *gitlab_com_variables_attributes_base,
@@ -152,33 +88,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
         ]
       end
 
-      it_behaves_like 'master pipeline'
-    end
-  end
-
-  context 'with gitlab.com gitlab-org gitlab-foss project' do
-    let(:variables_attributes) do
-      [
-        { key: 'CI_SERVER_HOST', value: 'gitlab.com' },
-        { key: 'CI_PROJECT_NAMESPACE', value: 'gitlab-org' },
-        { key: 'CI_PROJECT_PATH', value: 'gitlab-org/gitlab-foss' }
-      ]
-    end
-
-    context 'with master pipeline triggered by push' do
-      let(:trigger_source) { :push }
-      let(:expected_job_name) { 'rspec background_migration pg14 1/5' }
-
-      it_behaves_like 'master pipeline'
-    end
-
-    context 'with scheduled master pipeline' do
-      let(:trigger_source) { :schedule }
-      let(:expected_job_name) { 'rspec background_migration pg14 1/5' }
-
-      # Verify by removing the following rule from .qa:rules:e2e:test-on-cng
-      # - !reference [".qa:rules:package-and-test-never-run", rules]
-      it_behaves_like 'master pipeline'
+      it_behaves_like 'master pipeline', :schedule
     end
   end
 
@@ -239,6 +149,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
       end
 
       it "creates a valid pipeline with expected job" do
+        jobs = pipeline.stages.flat_map { |s| s.statuses.map(&:name) }.join("\n")
         expect(pipeline.yaml_errors).to be nil
         expect(pipeline.status).to eq('created')
         # to confirm that the dependent job is actually created and rule out false positives
@@ -255,13 +166,13 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
       it_behaves_like 'merge request pipeline'
     end
 
+    # backstage-patterns, #.code-backstage-patterns and frontend ci pattern
     # Test: remove the following rules from `.frontend:rules:default-frontend-jobs`:
-    #   - <<: *if-default-refs
-    #     changes: *code-backstage-patterns
+    # - <<: *if-merge-request-labels-run-all-rspec
     context 'when unlabled MR is changing Dangerfile, .gitlab/ci/frontend.gitlab-ci.yml' do
       let(:labels_string) { '' }
       let(:changed_files) { ['Dangerfile', '.gitlab/ci/frontend.gitlab-ci.yml'] }
-      let(:expected_job_name) { 'rspec-all frontend_fixture 1/7' }
+      let(:expected_job_name) { 'rspec-all frontend_fixture' }
 
       it_behaves_like 'merge request pipeline'
     end
@@ -271,7 +182,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
     context 'when MR labeled with `pipeline:run-all-rspec` is changing keeps/quarantine-test.rb' do
       let(:labels_string) { 'pipeline:run-all-rspec' }
       let(:changed_files) { ['keeps/quarantine-test.rb'] }
-      let(:expected_job_name) { 'rspec-all frontend_fixture 1/7' }
+      let(:expected_job_name) { 'rspec-all frontend_fixture' }
 
       it_behaves_like 'merge request pipeline'
     end
@@ -297,7 +208,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
       let(:create_pipeline_service) { Ci::CreatePipelineService.new(project, user, ref: target_branch) }
       let(:labels_string)           { '' }
       let(:changed_files)           { ['keeps/quarantine-test.rb'] }
-      let(:expected_job_name)       { 'rspec-all frontend_fixture 1/7' }
+      let(:expected_job_name)       { 'rspec-all frontend_fixture' }
 
       before do
         sync_local_files_to_project(

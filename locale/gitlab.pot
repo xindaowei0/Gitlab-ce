@@ -1922,6 +1922,9 @@ msgstr ""
 msgid "A confidential issue must have only confidential children. Make any child items confidential and try again."
 msgstr ""
 
+msgid "A confidential work item cannot have a parent that already has non-confidential children."
+msgstr ""
+
 msgid "A deleted user"
 msgstr ""
 
@@ -4009,6 +4012,9 @@ msgstr ""
 msgid "AdminSettings|Maximum includes"
 msgstr ""
 
+msgid "AdminSettings|Maximum number of DAG dependencies that a job can have"
+msgstr ""
+
 msgid "AdminSettings|Maximum number of Instance-level CI/CD variables that can be defined"
 msgstr ""
 
@@ -4019,9 +4025,6 @@ msgid "AdminSettings|Maximum number of downstream pipelines in a pipeline's hier
 msgstr ""
 
 msgid "AdminSettings|Maximum number of jobs in a single pipeline"
-msgstr ""
-
-msgid "AdminSettings|Maximum number of needs dependencies that a job can have"
 msgstr ""
 
 msgid "AdminSettings|Maximum number of pipeline schedules"
@@ -4183,7 +4186,7 @@ msgstr ""
 msgid "AdminSettings|This cost factor will be applied to the storage consumed by forks."
 msgstr ""
 
-msgid "AdminSettings|This limit cannot be disabled. Set to 0 to block all job (needs) dependencies."
+msgid "AdminSettings|This limit cannot be disabled. Set to 0 to block all DAG dependencies."
 msgstr ""
 
 msgid "AdminSettings|To enable Registration Features, first enable Service Ping."
@@ -4864,12 +4867,6 @@ msgstr ""
 msgid "AiImpactAnalytics|The usage data may be incomplete due to backend calculations starting after upgrade to GitLab 16.11. For more information, see %{linkStart}epic 12978%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Value can't be calculated due to division by zero."
-msgstr ""
-
-msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
-msgstr ""
-
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
@@ -5255,9 +5252,6 @@ msgid "All branches"
 msgstr ""
 
 msgid "All changes are committed"
-msgstr ""
-
-msgid "All child items must be confidential in order to turn on confidentiality."
 msgstr ""
 
 msgid "All eligible users"
@@ -6962,6 +6956,9 @@ msgid "Are you sure you want to close this blocked issue?"
 msgstr ""
 
 msgid "Are you sure you want to continue?"
+msgstr ""
+
+msgid "Are you sure you want to delete %{group_name}?"
 msgstr ""
 
 msgid "Are you sure you want to delete %{name}?"
@@ -16375,6 +16372,9 @@ msgstr ""
 msgid "CycleAnalytics|seconds"
 msgstr ""
 
+msgid "DAG visualization requires at least 3 dependent jobs."
+msgstr ""
+
 msgid "DAST configuration not found"
 msgstr ""
 
@@ -21669,9 +21669,6 @@ msgstr ""
 msgid "Expires %{preposition} %{expires_at}"
 msgstr ""
 
-msgid "Expiring soon"
-msgstr ""
-
 msgid "Explain why you're reporting the user."
 msgstr ""
 
@@ -26153,19 +26150,19 @@ msgstr ""
 msgid "Health check"
 msgstr ""
 
+msgid "Health information can be retrieved from the following endpoints. More information is available"
+msgstr ""
+
 msgid "Health status"
 msgstr ""
 
-msgid "HealthCheck|Access token"
-msgstr ""
-
-msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}Health Check documentation%{linkEnd}."
+msgid "HealthCheck|Access token is"
 msgstr ""
 
 msgid "HealthCheck|Healthy"
 msgstr ""
 
-msgid "HealthCheck|No health problems detected"
+msgid "HealthCheck|No Health Problems Detected"
 msgstr ""
 
 msgid "HealthCheck|Unhealthy"
@@ -26893,7 +26890,7 @@ msgstr ""
 msgid "If using GitHub, you’ll see pipeline statuses on GitHub for your commits and pull requests. %{more_info_link}"
 msgstr ""
 
-msgid "If you add %{codeStart}needs%{codeEnd} to jobs in your pipeline you'll be able to view the %{codeStart}needs%{codeEnd} dependencies between jobs in this tab."
+msgid "If you add %{codeStart}needs%{codeEnd} to jobs in your pipeline you'll be able to view the %{codeStart}needs%{codeEnd} relationships between jobs in this tab as a %{linkStart}Directed Acyclic Graph (DAG)%{linkEnd}."
 msgstr ""
 
 msgid "If you are unable to sign in or recover your password, contact a GitLab administrator."
@@ -30768,6 +30765,9 @@ msgstr ""
 msgid "Learn more about GitLab"
 msgstr ""
 
+msgid "Learn more about Needs relationships"
+msgstr ""
+
 msgid "Learn more about Service Desk"
 msgstr ""
 
@@ -30802,9 +30802,6 @@ msgid "Learn more about linking issues and incidents"
 msgstr ""
 
 msgid "Learn more about max seats used"
-msgstr ""
-
-msgid "Learn more about needs dependencies"
 msgstr ""
 
 msgid "Learn more about seats owed"
@@ -33935,6 +33932,9 @@ msgstr ""
 msgid "More information"
 msgstr ""
 
+msgid "More information is available|here"
+msgstr ""
+
 msgid "More options"
 msgstr ""
 
@@ -34520,9 +34520,6 @@ msgid "Needs"
 msgstr ""
 
 msgid "Needs attention"
-msgstr ""
-
-msgid "Needs visualization requires at least 3 dependent jobs."
 msgstr ""
 
 msgid "Network"
@@ -36167,9 +36164,6 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
-msgstr ""
-
-msgid "Observability|Usage by day"
 msgstr ""
 
 msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
@@ -41877,7 +41871,7 @@ msgstr ""
 msgid "ProjectSettings|Search for topic"
 msgstr ""
 
-msgid "ProjectSettings|Security and compliance"
+msgid "ProjectSettings|Security and Compliance"
 msgstr ""
 
 msgid "ProjectSettings|Security and compliance for this project."
@@ -44841,6 +44835,9 @@ msgstr ""
 msgid "Reset filters"
 msgstr ""
 
+msgid "Reset health check access token"
+msgstr ""
+
 msgid "Reset password"
 msgstr ""
 
@@ -44851,9 +44848,6 @@ msgid "Reset template"
 msgstr ""
 
 msgid "Reset to project defaults"
-msgstr ""
-
-msgid "Reset token"
 msgstr ""
 
 msgid "Resolve"
@@ -46832,7 +46826,7 @@ msgstr ""
 msgid "ScanResultPolicy|Remove all approvals with new commit"
 msgstr ""
 
-msgid "ScanResultPolicy|Require user re-authentication (password or SAML) to approve"
+msgid "ScanResultPolicy|Require the user's password to approve"
 msgstr ""
 
 msgid "ScanResultPolicy|Required number of approvals became higher than available, valid approvers."
@@ -47332,16 +47326,13 @@ msgstr ""
 msgid "Secrets|Enter a key name"
 msgstr ""
 
-msgid "Secrets|Expires"
-msgstr ""
-
 msgid "Secrets|Failed to load secret. Please try again later."
 msgstr ""
 
 msgid "Secrets|Intervals"
 msgstr ""
 
-msgid "Secrets|Last used"
+msgid "Secrets|Last accessed"
 msgstr ""
 
 msgid "Secrets|Name"
@@ -47375,9 +47366,6 @@ msgid "Secrets|Select environment"
 msgstr ""
 
 msgid "Secrets|Set expiration"
-msgstr ""
-
-msgid "Secrets|Status"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -47452,7 +47440,7 @@ msgstr ""
 msgid "Security Policy project already exists."
 msgstr ""
 
-msgid "Security and compliance"
+msgid "Security and Compliance"
 msgstr ""
 
 msgid "Security capabilities"
@@ -53644,6 +53632,9 @@ msgstr ""
 msgid "There are no SSH keys with access to your account."
 msgstr ""
 
+msgid "There are no Spam Logs"
+msgstr ""
+
 msgid "There are no approval rules for the given `represent_as` parameter. Use a valid User/Group/Role name instead."
 msgstr ""
 
@@ -53708,9 +53699,6 @@ msgid "There are no packages yet"
 msgstr ""
 
 msgid "There are no secure files yet."
-msgstr ""
-
-msgid "There are no spam logs"
 msgstr ""
 
 msgid "There are no topics to show"
