@@ -336,7 +336,8 @@ export default {
           update: (cache, { data: { workItemCreate } }) =>
             addHierarchyChild({
               cache,
-              id: convertToGraphQLId(TYPENAME_WORK_ITEM, this.issueId),
+              fullPath: this.fullPath,
+              iid: this.issueIid,
               workItem: workItemCreate.workItem,
             }),
         });
@@ -370,7 +371,8 @@ export default {
           update: (cache) =>
             removeHierarchyChild({
               cache,
-              id: convertToGraphQLId(TYPENAME_WORK_ITEM, this.issueId),
+              fullPath: this.fullPath,
+              iid: this.issueIid,
               workItem: { id },
             }),
         });

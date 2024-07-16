@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Import::SourceUserMapper, feature_category: :importers do
+  using RSpec::Parameterized::TableSyntax
+
   describe '#find_or_create_internal_user' do
     let_it_be(:namespace) { create(:namespace) }
 
@@ -141,11 +143,32 @@ RSpec.describe Gitlab::Import::SourceUserMapper, feature_category: :importers do
               source_user_identifier: '123456')
           end
 
-          it 'returns the existing placeholder user' do
-            expect(find_or_create_internal_user).to eq(existing_import_source_user.reassign_to_user)
+          where(:status, :accepted_status) do
+            1 | false
+            2 | true
+            3 | false
+            4 | true
+            5 | true
+            6 | false
           end
 
-          it_behaves_like 'it does not create an import_source_user or placeholder user'
+          with_them do
+            before do
+              existing_import_source_user.update!(status: status)
+            end
+
+            it_behaves_like 'it does not create an import_source_user or placeholder user'
+
+            if params[:accepted_status]
+              it 'returns the existing reassign to user' do
+                expect(find_or_create_internal_user).to eq(existing_import_source_user.reassign_to_user)
+              end
+            else
+              it 'returns the existing placeholder user' do
+                expect(find_or_create_internal_user).to eq(existing_import_source_user.placeholder_user)
+              end
+            end
+          end
         end
       end
     end
