@@ -1,5 +1,5 @@
 <script>
-import { GlToggle, GlLoadingIcon } from '@gitlab/ui';
+import { GlButton, GlToggle, GlLoadingIcon } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import {
   FORM_TYPES,
@@ -33,6 +33,7 @@ export default {
     WorkItemLinksForm,
     WorkItemChildrenWrapper,
     WorkItemTreeActions,
+    GlButton,
     GlToggle,
     GlLoadingIcon,
   },
@@ -89,6 +90,7 @@ export default {
       childType: null,
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
+      fetchNextPageInProgress: false,
     };
   },
   apollo: {
@@ -98,6 +100,7 @@ export default {
         return {
           id: this.workItemId,
           pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+          endCursor: '',
         };
       },
       skip() {
@@ -165,6 +168,15 @@ export default {
     showEmptyMessage() {
       return !this.isShownAddForm && this.children.length === 0 && !this.isLoadingChildren;
     },
+    pageInfo() {
+      return this.hierarchyWidget?.pageInfo;
+    },
+    endCursor() {
+      return this.pageInfo?.endCursor || '';
+    },
+    hasNextPage() {
+      return this.pageInfo?.hasNextPage;
+    },
   },
   methods: {
     genericActionItems(workItem) {
@@ -195,6 +207,20 @@ export default {
     },
     showModal({ event, child }) {
       this.$emit('show-modal', { event, modalWorkItem: child });
+    },
+    async fetchNextPage() {
+      if (this.hasNextPage && !this.fetchNextPageInProgress) {
+        this.fetchNextPageInProgress = true;
+        try {
+          await this.$apollo.queries.hierarchyWidget.fetchMore({
+            variables: {
+              endCursor: this.endCursor,
+            },
+          });
+        } finally {
+          this.fetchNextPageInProgress = false;
+        }
+      }
     },
   },
   i18n: {
@@ -253,11 +279,12 @@ export default {
           :children-type="childType"
           :children-ids="childrenIds"
           :parent-confidential="confidential"
+          :end-cursor="endCursor"
           @cancel="hideAddForm"
           @addChild="$emit('addChild')"
         />
         <work-item-children-wrapper
-          v-if="!isLoadingChildren"
+          v-if="children.length"
           :children="children"
           :can-update="canUpdateChildren"
           :full-path="fullPath"
@@ -268,7 +295,19 @@ export default {
           @error="error = $event"
           @show-modal="showModal"
         />
-        <gl-loading-icon v-else size="md" />
+        <gl-loading-icon v-if="isLoadingChildren && !fetchNextPageInProgress" size="md" />
+        <div v-if="hasNextPage" class="gl-flex gl-justify-center gl-ml-4">
+          <gl-button
+            v-if="!fetchNextPageInProgress"
+            data-testid="work-item-load-more"
+            category="tertiary"
+            variant="confirm"
+            @click="fetchNextPage"
+          >
+            {{ s__('WorkItem|Load more') }}</gl-button
+          >
+          <gl-loading-icon v-else size="md" class="gl-py-2" />
+        </div>
       </div>
     </template>
   </widget-wrapper>

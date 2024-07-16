@@ -84,6 +84,11 @@ export default {
       required: false,
       default: WORK_ITEM_TYPE_ENUM_TASK,
     },
+    endCursor: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   apollo: {
     workItemTypes: {
@@ -277,6 +282,8 @@ export default {
           variables: {
             input: {
               id: this.issuableGid,
+              pageSize: this.workItemsToAdd.length,
+              endCursor: this.endCursor,
               hierarchyWidget: {
                 childrenIds: this.workItemsToAdd.map((wi) => wi.id),
               },
