@@ -879,6 +879,13 @@ do not say:
 
 You can use **GA** to indicate general availability if you spell it out on first use.
 
+## Git suggestions
+
+Use sentence case for **Git suggestions**.
+
+On first mention on a page, use **GitLab Duo Git suggestions**.
+Thereafter, use **Git suggestions** by itself.
+
 ## GitLab
 
 Do not make **GitLab** possessive (GitLab's). This guidance follows [GitLab Trademark Guidelines](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/).
@@ -909,7 +916,7 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Vulnerability explanation
 - GitLab Duo Vulnerability resolution
 - GitLab Duo Test generation
-- GitLab Duo for the CLI
+- GitLab Duo Git suggestions
 - GitLab Duo Root cause analysis
 - GitLab Duo Issue description generation
 
@@ -1170,20 +1177,12 @@ Use the full phrase **dropdown list** instead.
 
 ## license
 
-Licenses are different than subscriptions.
+When writing about licenses:
 
-- A license grants users access to the subscription they purchased. The license includes information like the number of seats and subscription dates.
-- A subscription is the subscription tier that the user purchases.
-
-Do not use the term [**cloud license**](#cloud-licensing).
-
-The following terms are displayed in the UI and in emails. You can use them when necessary:
-
-- **Online license** - a license synchronized with GitLab
-- **Offline license** - a license not synchronized with GitLab
-- **Legacy license** - a license created before synchronization was possible
-
-However, if you can, rather than using the term, use the more specific description instead.
+- Do not use variations such as [**cloud license**](#cloud-licensing), **offline license**, or **legacy license**.
+- Do not use interchangeably with **subscription**:
+  - A license grants users access to the subscription they purchased, and contains information such as the number of seats they purchased and subscription dates.
+  - A subscription is the subscription tier that the user purchases.
 
 Use:
 

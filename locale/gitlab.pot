@@ -1553,12 +1553,6 @@ msgstr ""
 msgid "(Unlimited compute minutes)"
 msgstr ""
 
-msgid "(banned)"
-msgstr ""
-
-msgid "(blocked)"
-msgstr ""
-
 msgid "(check progress)"
 msgstr ""
 
@@ -1590,9 +1584,6 @@ msgid "(required)"
 msgstr ""
 
 msgid "(revoked)"
-msgstr ""
-
-msgid "(this user)"
 msgstr ""
 
 msgid "(we need your current password to confirm your changes)"
@@ -4732,7 +4723,7 @@ msgstr ""
 msgid "Admin|Overview"
 msgstr ""
 
-msgid "Admin|Push rules"
+msgid "Admin|Push Rules"
 msgstr ""
 
 msgid "Admin|Quarterly reconciliation will occur on %{qrtlyDate}"
@@ -6934,9 +6925,6 @@ msgstr ""
 msgid "Archiving the project makes it entirely read-only. It is hidden from the dashboard and doesn't display in searches. %{strong_start}The repository cannot be committed to, and no issues, comments, or other entities can be created.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "Are you ABSOLUTELY SURE you wish to delete this group?"
-msgstr ""
-
 msgid "Are you absolutely sure?"
 msgstr ""
 
@@ -6965,6 +6953,9 @@ msgid "Are you sure you want to close this blocked issue?"
 msgstr ""
 
 msgid "Are you sure you want to continue?"
+msgstr ""
+
+msgid "Are you sure you want to delete %{group_name}?"
 msgstr ""
 
 msgid "Are you sure you want to delete %{name}?"
@@ -17465,6 +17456,9 @@ msgstr ""
 msgid "Delete group"
 msgstr ""
 
+msgid "Delete group immediately"
+msgstr ""
+
 msgid "Delete group immediately?"
 msgstr ""
 
@@ -17487,6 +17481,9 @@ msgid "Delete pipeline"
 msgstr ""
 
 msgid "Delete project"
+msgstr ""
+
+msgid "Delete project immediately"
 msgstr ""
 
 msgid "Delete release"
@@ -17531,9 +17528,6 @@ msgid "Delete this attachment"
 msgstr ""
 
 msgid "Delete this epic and release all child items?"
-msgstr ""
-
-msgid "Delete this project"
 msgstr ""
 
 msgid "Delete user list"
@@ -17596,9 +17590,6 @@ msgstr ""
 msgid "Deleted commits:"
 msgstr ""
 
-msgid "Deleted group can not be restored!"
-msgstr ""
-
 msgid "Deleted projects cannot be restored!"
 msgstr ""
 
@@ -17618,9 +17609,6 @@ msgid "Deleting protected branches is blocked by security policies"
 msgstr ""
 
 msgid "Deleting the project will delete its repository and all related resources, including issues and merge requests."
-msgstr ""
-
-msgid "Deleting this group also deletes all child projects, including archived projects, and their resources."
 msgstr ""
 
 msgid "Deletion pending. This project will be deleted on %{date}. Repository and other project resources are read-only."
@@ -19501,15 +19489,6 @@ msgid "DuoChat|Use AI to answer questions about things like:"
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
-msgstr ""
-
-msgid "DuoCodeReview|Hey :wave: I'm starting to review your merge request and I will let you know when I'm finished."
-msgstr ""
-
-msgid "DuoCodeReview|I finished my review and found nothing to comment on. Nice work! :tada:"
-msgstr ""
-
-msgid "DuoCodeReview|I have encountered some issues while I was reviewing. Please try again later."
 msgstr ""
 
 msgid "DuoProDiscover|Ship software faster and more securely with AI integrated into your entire DevSecOps lifecycle."
@@ -21682,9 +21661,6 @@ msgid "Expires"
 msgstr ""
 
 msgid "Expires %{preposition} %{expires_at}"
-msgstr ""
-
-msgid "Expiring soon"
 msgstr ""
 
 msgid "Explain why you're reporting the user."
@@ -36184,9 +36160,6 @@ msgstr ""
 msgid "Observability|Tracing, Metrics & Logs"
 msgstr ""
 
-msgid "Observability|Usage by day"
-msgstr ""
-
 msgid "Observability|View our %{docsLink} for further instructions on how to use these features."
 msgstr ""
 
@@ -38326,9 +38299,6 @@ msgid "Period in seconds"
 msgstr ""
 
 msgid "Permalink"
-msgstr ""
-
-msgid "Permanently delete group"
 msgstr ""
 
 msgid "Permissions"
@@ -41895,7 +41865,7 @@ msgstr ""
 msgid "ProjectSettings|Search for topic"
 msgstr ""
 
-msgid "ProjectSettings|Security and compliance"
+msgid "ProjectSettings|Security and Compliance"
 msgstr ""
 
 msgid "ProjectSettings|Security and compliance for this project."
@@ -42650,10 +42620,10 @@ msgstr ""
 msgid "Promotions|Not now, thanks!"
 msgstr ""
 
-msgid "Promotions|Push rules"
+msgid "Promotions|Push Rules"
 msgstr ""
 
-msgid "Promotions|Push rules are defined per project so you can have different rules applied to different projects depends on your needs."
+msgid "Promotions|Push Rules are defined per project so you can have different rules applied to different projects depends on your needs."
 msgstr ""
 
 msgid "Promotions|Repository Mirroring"
@@ -43266,6 +43236,12 @@ msgstr ""
 msgid "Push Rule updated successfully."
 msgstr ""
 
+msgid "Push Rules"
+msgstr ""
+
+msgid "Push Rules updated successfully."
+msgstr ""
+
 msgid "Push an existing Git repository"
 msgstr ""
 
@@ -43288,12 +43264,6 @@ msgid "Push mirrors will only sync LFS objects if LFS is %{docs_link_start}enabl
 msgstr ""
 
 msgid "Push project from command line"
-msgstr ""
-
-msgid "Push rules"
-msgstr ""
-
-msgid "Push rules updated successfully."
 msgstr ""
 
 msgid "Push the source branch up to GitLab."
@@ -46850,7 +46820,7 @@ msgstr ""
 msgid "ScanResultPolicy|Remove all approvals with new commit"
 msgstr ""
 
-msgid "ScanResultPolicy|Require user re-authentication (password or SAML) to approve"
+msgid "ScanResultPolicy|Require the user's password to approve"
 msgstr ""
 
 msgid "ScanResultPolicy|Required number of approvals became higher than available, valid approvers."
@@ -47350,16 +47320,13 @@ msgstr ""
 msgid "Secrets|Enter a key name"
 msgstr ""
 
-msgid "Secrets|Expires"
-msgstr ""
-
 msgid "Secrets|Failed to load secret. Please try again later."
 msgstr ""
 
 msgid "Secrets|Intervals"
 msgstr ""
 
-msgid "Secrets|Last used"
+msgid "Secrets|Last accessed"
 msgstr ""
 
 msgid "Secrets|Name"
@@ -47393,9 +47360,6 @@ msgid "Secrets|Select environment"
 msgstr ""
 
 msgid "Secrets|Set expiration"
-msgstr ""
-
-msgid "Secrets|Status"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -47470,7 +47434,7 @@ msgstr ""
 msgid "Security Policy project already exists."
 msgstr ""
 
-msgid "Security and compliance"
+msgid "Security and Compliance"
 msgstr ""
 
 msgid "Security capabilities"
@@ -53662,6 +53626,9 @@ msgstr ""
 msgid "There are no SSH keys with access to your account."
 msgstr ""
 
+msgid "There are no Spam Logs"
+msgstr ""
+
 msgid "There are no approval rules for the given `represent_as` parameter. Use a valid User/Group/Role name instead."
 msgstr ""
 
@@ -53726,9 +53693,6 @@ msgid "There are no packages yet"
 msgstr ""
 
 msgid "There are no secure files yet."
-msgstr ""
-
-msgid "There are no spam logs"
 msgstr ""
 
 msgid "There are no topics to show"
@@ -54082,16 +54046,16 @@ msgstr ""
 msgid "This action cannot be undone, and will permanently delete the %{key} SSH key. All commits signed using this SSH key will be marked as unverified."
 msgstr ""
 
-msgid "This action deletes %{codeOpen}%{project_path_with_namespace}%{codeClose} and everything this project contains. %{strongOpen}There is no going back.%{strongClose}"
+msgid "This action will permanently delete this group, including its subgroups and projects."
 msgstr ""
 
-msgid "This action deletes %{codeOpen}%{project_path_with_namespace}%{codeClose} on %{date} and everything this project contains."
+msgid "This action will permanently delete this project, including all its resources."
 msgstr ""
 
-msgid "This action deletes %{codeOpen}%{project_path_with_namespace}%{codeClose} on %{date} and everything this project contains. %{strongOpen}There is no going back.%{strongClose}"
+msgid "This action will place this group, including its subgroups and projects, in a pending deletion state for %{deletion_delayed_period} days, and delete it permanently on %{date}."
 msgstr ""
 
-msgid "This action will %{strongOpen}permanently remove%{strongClose} %{codeOpen}%{group}%{codeClose} %{strongOpen}immediately%{strongClose}."
+msgid "This action will place this project, including all its resources, in a pending deletion state for %{deletion_adjourned_period} days, and delete it permanently on %{strongOpen}%{date}%{strongClose}."
 msgstr ""
 
 msgid "This also resolves all related threads"
@@ -54286,9 +54250,6 @@ msgstr ""
 msgid "This group"
 msgstr ""
 
-msgid "This group and its subgroups and projects will be placed in a 'pending deletion' state for %{deletion_delayed_period} days, then permanently deleted on %{date}. The group can be fully restored before that date."
-msgstr ""
-
 msgid "This group can be restored until %{date}. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
@@ -54317,6 +54278,9 @@ msgid "This group is linked to a subscription"
 msgstr ""
 
 msgid "This group is not permitted to create compliance violations"
+msgstr ""
+
+msgid "This group is scheduled for deletion on %{date}. This action will permanently delete this group, including its subgroups and projects, %{strong_open}immediately%{strong_close}. This action cannot be undone."
 msgstr ""
 
 msgid "This group is scheduled to be deleted on %{date}. You are about to delete this group, including its subgroups and projects, immediately. This action cannot be undone."
@@ -54628,6 +54592,9 @@ msgid "This project is not subscribed to any project pipelines."
 msgstr ""
 
 msgid "This project is public. Non-members can guess the Service Desk email address, because it contains the group and project name. %{linkStart}How do I create a custom email address?%{linkEnd}"
+msgstr ""
+
+msgid "This project is scheduled for deletion on %{strongOpen}%{date}%{strongClose}. This action will permanently delete this project, including all its resources, %{strongOpen}immediately%{strongClose}. This action cannot be undone."
 msgstr ""
 
 msgid "This project manages its dependencies using %{strong_start}%{manager_name}%{strong_end}"
@@ -60167,9 +60134,6 @@ msgid "Work in progress limit"
 msgstr ""
 
 msgid "Work in progress limit: %{wipLimit}"
-msgstr ""
-
-msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
 msgid "WorkItem|%{count} more assignees"
