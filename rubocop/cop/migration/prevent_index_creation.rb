@@ -32,7 +32,6 @@ module RuboCop
           issue_search_data
           packages_packages
           vulnerability_occurrences
-          sbom_occurrences
           security_findings
           deployments
         ].freeze
