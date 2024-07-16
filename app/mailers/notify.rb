@@ -219,6 +219,24 @@ class Notify < ApplicationMailer
     headers["#{prefix}-ID"] = object.id
     headers["#{prefix}-IID"] = object.iid if object.respond_to?(:iid)
     headers["#{prefix}-State"] = object.state if object.respond_to?(:state)
+    # Add X-GitLab-WorkItem-Type so clients can distinguish
+    # between types of work items (issue, task, epic etc.)
+    headers["#{prefix}-Type"] = object.work_item_type.name if object.respond_to?(:work_item_type)
+
+    add_legacy_issue_model_headers
+  end
+
+  # To prevent a breaking change we additionally add legacy issue
+  # headers for issue work items.
+  def add_legacy_issue_model_headers(object)
+    return unless object.respond_to?(:workItemType)
+    return unless object.workItemType.name == "Issue"
+
+    prefix = "X-GitLab-Issue"
+
+    headers["#{prefix}-ID"] = object.id
+    headers["#{prefix}-IID"] = object.iid if object.respond_to?(:iid)
+    headers["#{prefix}-State"] = object.state if object.respond_to?(:state)
   end
 
   def add_project_headers

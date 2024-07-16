@@ -40,13 +40,16 @@ module IssueEmailParticipants
           return added_emails
         end
 
+        # This also works for work item objects and even group level work items
+        # because we only have a `issue_id` column on issue_email_participants
         new_participant = target.issue_email_participants.create(email: email)
         next unless new_participant.persisted?
 
         added_emails << email
         existing_emails_count += 1
 
-        Notify.service_desk_new_participant_email(target.id, new_participant).deliver_later
+        model_type = target.is_a?(WorkItem) ? :work_item : :issue
+        Notify.service_desk_new_participant_email(target.id, new_participant, model_type).deliver_later
         Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_participant_email)
       end
 

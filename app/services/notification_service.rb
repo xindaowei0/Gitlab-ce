@@ -441,8 +441,16 @@ class NotificationService
   end
 
   def send_service_desk_notification(note)
-    return unless note.noteable_type == 'Issue'
+    # TODO: Double check whether we can just remove this line or if we need a guard clause
+    # return unless note.noteable_type == 'Issue'
+    # TODO: Maybe just exclude anything that's not issue or work item?
+    return unless %w[Issue WorkItem].include?(note.noteable_type)
     return if note.confidential
+    # TODO: That's a tricky one. Technically we tried to stop sending Service Desk emails if you
+    # disable Service Desk with this. For groups we don't have this setting.
+    # If we want to allow external participants on groups, we can
+    # 1) Add this setting to groups (or namespaces in general)
+    # 2) Ignore the setting for groups (which equals "always on")
     return unless note.project&.service_desk_enabled?
 
     issue = note.noteable
@@ -458,7 +466,8 @@ class NotificationService
       # We store emails as-is but compare downcased versions.
       next if recipient.email.downcase == note_external_author
 
-      mailer.service_desk_new_note_email(issue.id, note.id, recipient).deliver_later
+      model_type = issue.is_a?(WorkItem) ? :work_item : :issue
+      mailer.service_desk_new_note_email(issue.id, note.id, recipient, model_type).deliver_later
       Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_new_note_email)
     end
   end

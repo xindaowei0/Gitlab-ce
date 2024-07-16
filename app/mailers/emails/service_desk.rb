@@ -17,8 +17,8 @@ module Emails
       })
     end
 
-    def service_desk_thank_you_email(issue_id)
-      setup_service_desk_mail(issue_id)
+    def service_desk_thank_you_email(item_id, model_type = :issue)
+      setup_service_desk_mail(item_id, model_type)
 
       email_sender = sender(
         @support_bot.id,
@@ -29,19 +29,21 @@ module Emails
 
       options = {
         from: email_sender,
-        to: @issue.external_author,
+        to: @item.external_author,
         subject: "Re: #{subject_base}",
         **service_desk_template_content_options('thank_you')
       }
 
-      mail_new_thread(@issue, options)
+      # passing a work item will change model headers in the email.
+      # Can we consider this a breaking change?
+      mail_new_thread(@item, options)
       inject_service_desk_custom_email
     end
 
-    def service_desk_new_note_email(issue_id, note_id, recipient)
+    def service_desk_new_note_email(item_id, note_id, recipient, model_type = :issue)
       @note = Note.find(note_id)
 
-      setup_service_desk_mail(issue_id, recipient)
+      setup_service_desk_mail(item_id, model_type, recipient)
       # Prepare uploads for text replacement in markdown content
       setup_service_desk_attachments
 
@@ -58,15 +60,15 @@ module Emails
         **service_desk_template_content_options('new_note')
       }
 
-      mail_answer_thread(@issue, options)
+      mail_answer_thread(@item, options)
       # Add attachments after email init to guide ActiveMailer
       # to choose the correct multipart content types
       add_uploads_as_attachments
       inject_service_desk_custom_email
     end
 
-    def service_desk_new_participant_email(issue_id, recipient)
-      setup_service_desk_mail(issue_id, recipient)
+    def service_desk_new_participant_email(item_id, recipient, model_type = :issue)
+      setup_service_desk_mail(item_id, model_type, recipient)
 
       email_sender = sender(
         @support_bot.id,
@@ -82,7 +84,7 @@ module Emails
         **service_desk_template_content_options('new_participant')
       }
 
-      mail_new_thread(@issue, options)
+      mail_new_thread(@item, options)
       inject_service_desk_custom_email
     end
 
@@ -144,19 +146,25 @@ module Emails
 
     private
 
-    def setup_service_desk_mail(issue_id, issue_email_participant = nil)
-      @issue = Issue.find(issue_id)
-      @project = @issue.project
+    def setup_service_desk_mail(item_id, model_type = :issue, issue_email_participant = nil)
+      @item = model_type == :work_item ? WorkItem.find(item_id) : Issue.find(item_id)
+
+      @project = @item.project
+      @namespace = @item.namespace
+
       @support_bot = Users::Internal.support_bot
 
-      @service_desk_setting = @project.service_desk_setting
+      @service_desk_setting = @namespace.service_desk_setting if @namespace.project_namespace?
 
-      if issue_email_participant.blank? && @issue.external_author.present?
-        issue_email_participant = @issue.issue_email_participants.find_by_email(@issue.external_author)
+      if issue_email_participant.blank? && @item.external_author.present?
+        issue_email_participant = @item.issue_email_participants.find_by_email(@item.external_author)
       end
 
-      @sent_notification = SentNotification.record(@issue, @support_bot.id, reply_key, {
-        issue_email_participant: issue_email_participant
+      # Maybe use noteable_target_type_name to force `issue` here? in .record?
+      # Force issue here
+      @sent_notification = SentNotification.record(@item, @support_bot.id, reply_key, {
+        issue_email_participant: issue_email_participant,
+        noteable_type: 'Issue'
       })
     end
 
@@ -170,6 +178,7 @@ module Emails
     end
 
     def inject_service_desk_custom_email(force: false)
+      return mail unless @service_desk_setting.present?
       return mail if !@service_desk_setting&.custom_email_enabled? && !force
       return mail unless @service_desk_setting.custom_email_credential.present?
 
@@ -192,9 +201,9 @@ module Emails
     def inject_service_desk_custom_email_reply_address
       return unless Feature.enabled?(:service_desk_custom_email_reply, @project)
 
-      reply_address = Gitlab::Email::ServiceDesk::CustomEmail.reply_address(@issue, reply_key)
+      reply_address = Gitlab::Email::ServiceDesk::CustomEmail.reply_address(@item, reply_key)
       headers['Reply-To'] = Mail::Address.new(reply_address).tap do |address|
-        address.display_name = reply_display_name(@issue)
+        address.display_name = reply_display_name(@item)
       end
     end
 
@@ -219,43 +228,46 @@ module Emails
 
     def substitute_template_replacements(template_body)
       template_body
-        .gsub(/%\{\s*ISSUE_ID\s*\}/, issue_id)
-        .gsub(/%\{\s*ISSUE_PATH\s*\}/, issue_path)
+        .gsub(/%\{\s*ISSUE_ID\s*\}/, item_id)
+        .gsub(/%\{\s*ISSUE_PATH\s*\}/, item_path)
         .gsub(/%\{\s*NOTE_TEXT\s*\}/, note_text)
-        .gsub(/%\{\s*ISSUE_DESCRIPTION\s*\}/, issue_description)
+        .gsub(/%\{\s*ISSUE_DESCRIPTION\s*\}/, item_description)
         .gsub(/%\{\s*SYSTEM_HEADER\s*\}/, text_header_message.to_s)
         .gsub(/%\{\s*SYSTEM_FOOTER\s*\}/, text_footer_message.to_s)
         .gsub(/%\{\s*UNSUBSCRIBE_URL\s*\}/, unsubscribe_sent_notification_url(@sent_notification))
         .gsub(/%\{\s*ADDITIONAL_TEXT\s*\}/, service_desk_email_additional_text.to_s)
-        .gsub(/%\{\s*ISSUE_URL\s*\}/, full_issue_url)
+        .gsub(/%\{\s*ISSUE_URL\s*\}/, full_item_url)
     end
 
-    def full_issue_url
-      issue_url(@issue)
+    def full_item_url
+      # Generates the url based on feature flag state, so safe to use with
+      # both Issue and WorkItem objects.
+      work_item_url(@item)
     end
 
-    def issue_id
-      "#{Issue.reference_prefix}#{@issue.iid}"
+    def item_id
+      # Defaults to `#` which is the same for issues today.
+      "#{WorkItem.reference_prefix}#{@item.iid}"
     end
 
-    def issue_path
-      @issue.to_reference(full: true)
+    def item_path
+      @item.to_reference(full: true)
     end
 
     def note_text
       @note&.note.to_s
     end
 
-    def issue_description
-      return '' if @issue.description_html.blank?
+    def item_description
+      return '' if @item.description_html.blank?
 
       # Remove references etc. from description HTML because external participants
       # are no regular users and don't have permission to access them.
-      ::Banzai::Renderer.post_process(@issue.description_html, {})
+      ::Banzai::Renderer.post_process(@item.description_html, {})
     end
 
     def subject_base
-      "#{@issue.title} (##{@issue.iid})"
+      "#{@item.title} (##{@item.iid})"
     end
 
     def setup_service_desk_attachments
@@ -271,7 +283,7 @@ module Emails
         @uploads_to_attach << { filename: uploader.filename, content: uploader.read }
         @uploads_as_attachments << "#{uploader.secret}/#{uploader.filename}"
       rescue StandardError => e
-        Gitlab::ErrorTracking.track_exception(e, project_id: @note.project.id)
+        Gitlab::ErrorTracking.track_exception(e, namespace_id: @note.noteable.namespace.id)
       end
     end
 
@@ -288,10 +300,12 @@ module Emails
 
       project = note.project
       uploads.map do |secret, file_name|
+        # TODO: UploaderFinder only takes a project right now. We probably need to allow
+        # namespaces in `app/finders/uploader_finder.rb`.
         UploaderFinder.new(project, secret, file_name).execute
       end
     rescue StandardError => e
-      Gitlab::ErrorTracking.track_exception(e, project_id: note.project.id)
+      Gitlab::ErrorTracking.track_exception(e, namespace_id: @note.noteable.namespace.id)
       nil
     end
   end

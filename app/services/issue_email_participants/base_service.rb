@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 module IssueEmailParticipants
+  # TODO: Update to BaseContainerService to get rid of project and use namespace
   class BaseService < ::BaseProjectService
     MAX_NUMBER_OF_EMAILS = 6
 
@@ -20,6 +21,7 @@ module IssueEmailParticipants
       return unless emails.present?
 
       message = format(system_note_text, emails: emails.to_sentence)
+      # TODO: Use namespace for system notes
       ::SystemNoteService.email_participants(target, project, (user || current_user), message)
 
       message

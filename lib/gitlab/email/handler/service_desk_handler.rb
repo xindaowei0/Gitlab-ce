@@ -164,7 +164,9 @@ module Gitlab
         end
 
         def send_thank_you_email
-          Notify.service_desk_thank_you_email(@issue.id).deliver_later
+          # Will be a work item in the future, for now :issue.
+          # This can be removed later, because :issue is default.
+          Notify.service_desk_thank_you_email(@issue.id, :issue).deliver_later
           Gitlab::Metrics::BackgroundTransaction.current&.add_event(:service_desk_thank_you_email)
         end
 
