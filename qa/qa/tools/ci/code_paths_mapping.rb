@@ -5,7 +5,7 @@ require "fog/google"
 module QA
   module Tools
     module Ci
-      class ExportCodePathsMapping
+      class CodePathsMapping
         include Helpers
 
         PROJECT = "gitlab-qa-resources"
@@ -38,6 +38,17 @@ module QA
           upload_to_gcs(file, mapping_data)
         end
 
+        # Import code path mappings from GCP
+        #
+        # @return [Hash]
+        def import
+          file = client.get_object(BUCKET, code_paths_mapping_file)
+          JSON.parse(file[:body])
+        rescue StandardError => e
+          logger.error("Failed to download code paths mapping from GCS. Error: #{e}")
+          logger.error("Backtrace: #{e.backtrace}")
+        end
+
         private
 
         attr_reader :mapping_files_glob
@@ -67,6 +78,25 @@ module QA
           return { google_json_key_location: json_key } if File.exist?(json_key)
 
           { google_json_key_string: json_key }
+        end
+
+        def mapping_file_pattern
+          # For import consider default branch as the folder to import from
+          %r{#{ENV['CI_DEFAULT_BRANCH']}/#{ENV['QA_RUN_TYPE']}/test-code-paths-mapping-.*.json}
+        end
+
+        # Code paths mapping file from GCS
+        #
+        # Get most up to date mapping file based on pipeline type
+        # @return [String]
+        def code_paths_mapping_file
+          client.list_objects(BUCKET).items&.each do |mapping|
+            return mapping.name if mapping.name.match?(mapping_file_pattern) && up_to_date_mapping?(mapping)
+          end
+        end
+
+        def up_to_date_mapping?(mapping)
+          (Time.now - mapping.updated) / 3600 < 4 # Checks if mapping file was updated at most 4 hours ago
         end
       end
     end
