@@ -3,7 +3,15 @@
 module Clusters
   module Agents
     class DeleteService < ::BaseContainerService
-      def execute(cluster_agent)
+      attr_reader :cluster_agent
+
+      def initialize(cluster_agent:, container:, current_user: nil, params: {})
+        super(container: container, current_user: current_user, params: params)
+
+        @cluster_agent = cluster_agent
+      end
+
+      def execute
         return error_no_permissions unless current_user.can?(:admin_cluster, cluster_agent)
 
         if cluster_agent.destroy
@@ -21,3 +29,5 @@ module Clusters
     end
   end
 end
+
+Clusters::Agents::DeleteService.prepend_mod

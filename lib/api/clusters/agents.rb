@@ -57,7 +57,7 @@ module API
 
           params = declared_params(include_missing: false)
 
-          result = ::Clusters::Agents::CreateService.new(user_project, current_user).execute(name: params[:name])
+          result = ::Clusters::Agents::CreateService.new(user_project, current_user, { name: params[:name] }).execute
 
           bad_request!(result[:message]) if result[:status] == :error
 
