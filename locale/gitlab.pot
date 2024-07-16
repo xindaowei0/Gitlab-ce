@@ -44699,6 +44699,9 @@ msgstr ""
 msgid "Request Headers"
 msgstr ""
 
+msgid "Request Queued For Admin Approval."
+msgstr ""
+
 msgid "Request a new one"
 msgstr ""
 

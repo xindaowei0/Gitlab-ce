@@ -6,7 +6,7 @@ import InviteModalBase from 'ee_else_ce/invite_members/components/invite_modal_b
 import Api from '~/api';
 import Tracking from '~/tracking';
 import { BV_SHOW_MODAL, BV_HIDE_MODAL } from '~/lib/utils/constants';
-import { n__, sprintf } from '~/locale';
+import { __, n__, sprintf } from '~/locale';
 import { memberName, triggerExternalAlert } from 'ee_else_ce/invite_members/utils/member_utils';
 import { captureException } from '~/ci/runner/sentry_utils';
 import {
@@ -282,8 +282,14 @@ export default {
         const { error, message } = responseFromSuccess(response);
 
         if (error) {
-          this.errorReason = response.data.reason;
-          this.showErrors(message);
+          if (Object.values(message)[0] === __('Request Queued For Admin Approval.')) {
+            // console.log("we're in!");
+            // TODO: gracefully close the modal
+            // TODO: show an alert on the the parent page - no need to refresh the page
+          } else {
+            this.errorReason = response.data.reason;
+            this.showErrors(message);
+          }
         } else {
           this.onInviteSuccess();
         }
