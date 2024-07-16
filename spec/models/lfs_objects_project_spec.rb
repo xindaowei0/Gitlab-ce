@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe LfsObjectsProject do
   let_it_be(:project) { create(:project) }
 
-  subject do
+  subject(:lfs_objects_project) do
     create(:lfs_objects_project, project: project)
   end
 
@@ -14,7 +14,7 @@ RSpec.describe LfsObjectsProject do
     it { is_expected.to belong_to(:lfs_object) }
   end
 
-  describe 'validation' do
+  describe 'validations' do
     it { is_expected.to validate_presence_of(:lfs_object_id) }
     it { is_expected.to validate_presence_of(:project_id) }
 
@@ -22,6 +22,78 @@ RSpec.describe LfsObjectsProject do
       is_expected.to validate_uniqueness_of(:lfs_object_id)
         .scoped_to(:project_id, :repository_type)
         .with_message("already exists in repository")
+    end
+  end
+
+  describe '#ensure_uniqueness' do
+    let(:lfs_object) { create(:lfs_object) }
+
+    subject(:lfs_objects_project) do
+      build(:lfs_objects_project, project: project, lfs_object: lfs_object)
+    end
+
+    context 'when project_id is nil' do
+      before do
+        lfs_objects_project.project_id = nil
+      end
+
+      it 'does not execute advisory lock' do
+        expect(lfs_objects_project.connection).not_to receive(:execute)
+        lfs_objects_project.send(:ensure_uniqueness)
+      end
+    end
+
+    context 'when lfs_object_id is nil' do
+      before do
+        lfs_objects_project.lfs_object_id = nil
+      end
+
+      it 'does not execute advisory lock' do
+        expect(lfs_objects_project.connection).not_to receive(:execute)
+        lfs_objects_project.send(:ensure_uniqueness)
+      end
+    end
+
+    context 'when repository_type is nil' do
+      before do
+        lfs_objects_project.repository_type = nil
+      end
+
+      it 'does not execute advisory lock' do
+        expect(lfs_objects_project.connection).not_to receive(:execute)
+        lfs_objects_project.send(:ensure_uniqueness)
+      end
+    end
+
+    context 'when ensure_lfs_object_project_uniqueness feature flag is disabled' do
+      before do
+        stub_feature_flags(ensure_lfs_object_project_uniqueness: false)
+      end
+
+      it 'does not execute advisory lock' do
+        expect(lfs_objects_project.connection).not_to receive(:execute)
+        lfs_objects_project.send(:ensure_uniqueness)
+      end
+    end
+
+    context 'when all conditions are met' do
+      before do
+        stub_feature_flags(ensure_lfs_object_project_uniqueness: true)
+      end
+
+      it 'executes advisory lock' do
+        expect(lfs_objects_project.connection).to receive(:execute).with(/SELECT pg_advisory_xact_lock/)
+        lfs_objects_project.send(:ensure_uniqueness)
+      end
+
+      it 'uses correct lock key' do
+        lock_key = <<~LOCK_KEY.chomp
+          #{lfs_objects_project.project_id}-#{lfs_objects_project.lfs_object_id}-#{lfs_objects_project.repository_type}
+        LOCK_KEY
+
+        expect(lfs_objects_project.connection).to receive(:execute).with(/hashtext\('#{lock_key}'\)/)
+        lfs_objects_project.send(:ensure_uniqueness)
+      end
     end
   end
 
