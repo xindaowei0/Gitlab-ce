@@ -1,7 +1,6 @@
 <script>
 import { GlTabs, GlTab, GlBadge, GlSprintf } from '@gitlab/ui';
 import { __ } from '~/locale';
-import { joinPaths, updateHistory, pathSegments } from '~/lib/utils/url_utility';
 import { PROJECT_DASHBOARD_TABS, CONTRIBUTED_TAB } from 'ee_else_ce/projects/your_work/constants';
 
 export default {
@@ -27,20 +26,17 @@ export default {
     },
   },
   created() {
-    this.getTabFromUrl();
+    this.setActiveTabIndex();
   },
   methods: {
-    getTabFromUrl() {
-      const tab = pathSegments(window.location)?.pop();
-      const tabIndex = PROJECT_DASHBOARD_TABS.findIndex(({ value }) => value === tab);
-
-      this.activeTabIndex = tabIndex > 0 ? tabIndex : 0;
+    setActiveTabIndex() {
+      const tab = this.$route.params.tab || CONTRIBUTED_TAB.value;
+      this.activeTabIndex = PROJECT_DASHBOARD_TABS.findIndex(({ value }) => value === tab);
     },
     setTabInUrl() {
       const tab = PROJECT_DASHBOARD_TABS[this.activeTabIndex] || CONTRIBUTED_TAB;
-      const url = joinPaths(gon.relative_url_root || '/', `/dashboard/projects/${tab.value}`);
 
-      updateHistory({ url, replace: true });
+      this.$router.push({ path: `/dashboard/projects/${tab.value}` });
     },
     onTabUpdate(index) {
       // This return will prevent us overwriting the root `/` and `/dashboard/projects` paths
