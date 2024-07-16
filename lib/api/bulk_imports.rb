@@ -247,11 +247,15 @@ module API
         requires :import_id, type: Integer, desc: "The ID of user's GitLab Migration"
       end
       post ':import_id/cancel' do
-        authenticated_as_admin!
+        if bulk_import
+          bulk_import.cancel!
+        else
+          authenticated_as_admin!
 
-        bulk_import = BulkImport.find(params[:import_id])
+          bulk_import = BulkImport.find(params[:import_id])
 
-        bulk_import.cancel!
+          bulk_import.cancel!
+        end
 
         status :ok
         present bulk_import, with: Entities::BulkImport
