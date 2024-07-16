@@ -1613,6 +1613,22 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_a9822886b2c8() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+IF NEW."group_id" IS NULL THEN
+  SELECT "group_id"
+  INTO NEW."group_id"
+  FROM "epics"
+  WHERE "epics"."id" = NEW."epic_id";
+END IF;
+
+RETURN NEW;
+
+END
+$$;
+
 CREATE FUNCTION trigger_af3f17817e4d() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -10233,7 +10249,8 @@ CREATE TABLE epic_metrics (
     id integer NOT NULL,
     epic_id integer NOT NULL,
     created_at timestamp without time zone NOT NULL,
-    updated_at timestamp without time zone NOT NULL
+    updated_at timestamp without time zone NOT NULL,
+    group_id bigint
 );
 
 CREATE SEQUENCE epic_metrics_id_seq
@@ -27234,6 +27251,8 @@ CREATE UNIQUE INDEX index_epic_issues_on_issue_id ON epic_issues USING btree (is
 
 CREATE INDEX index_epic_metrics ON epic_metrics USING btree (epic_id);
 
+CREATE INDEX index_epic_metrics_on_group_id ON epic_metrics USING btree (group_id);
+
 CREATE INDEX index_epic_user_mentions_on_group_id ON epic_user_mentions USING btree (group_id);
 
 CREATE UNIQUE INDEX index_epic_user_mentions_on_note_id ON epic_user_mentions USING btree (note_id) WHERE (note_id IS NOT NULL);
@@ -31840,6 +31859,8 @@ CREATE TRIGGER trigger_a4e4fb2451d9 BEFORE INSERT OR UPDATE ON epic_user_mention
 
 CREATE TRIGGER trigger_a7e0fb195210 BEFORE INSERT OR UPDATE ON vulnerability_finding_evidences FOR EACH ROW EXECUTE FUNCTION trigger_a7e0fb195210();
 
+CREATE TRIGGER trigger_a9822886b2c8 BEFORE INSERT OR UPDATE ON epic_metrics FOR EACH ROW EXECUTE FUNCTION trigger_a9822886b2c8();
+
 CREATE TRIGGER trigger_af3f17817e4d BEFORE INSERT OR UPDATE ON protected_tag_create_access_levels FOR EACH ROW EXECUTE FUNCTION trigger_af3f17817e4d();
 
 CREATE TRIGGER trigger_b2612138515d BEFORE INSERT OR UPDATE ON project_relation_exports FOR EACH ROW EXECUTE FUNCTION trigger_b2612138515d();
@@ -32821,6 +32842,9 @@ ALTER TABLE ONLY operations_strategies
 
 ALTER TABLE ONLY lfs_objects_projects
     ADD CONSTRAINT fk_a56e02279c FOREIGN KEY (lfs_object_id) REFERENCES lfs_objects(id) ON DELETE RESTRICT NOT VALID;
+
+ALTER TABLE ONLY epic_metrics
+    ADD CONSTRAINT fk_a59261fee9 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY merge_requests
     ADD CONSTRAINT fk_a6963e8447 FOREIGN KEY (target_project_id) REFERENCES projects(id) ON DELETE CASCADE;
