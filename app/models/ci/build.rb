@@ -440,6 +440,10 @@ module Ci
       true
     end
 
+    def degenerated?
+      super && execution_config.nil?
+    end
+
     def archived?
       return true if degenerated?
 

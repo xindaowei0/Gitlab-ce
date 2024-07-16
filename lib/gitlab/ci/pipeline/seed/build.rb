@@ -96,7 +96,7 @@ module Gitlab
           delegate :logger, to: :@context
 
           def build_execution_config_attribute
-            run_value = @seed_attributes.dig(:options, :run)
+            run_value = @seed_attributes.dig(:execution_config, :run)
             return {} unless ::Feature.enabled?(:pipeline_run_keyword, @pipeline.project) && run_value.present?
 
             execution_config = ::Ci::BuildExecutionConfig.new(

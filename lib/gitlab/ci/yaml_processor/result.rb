@@ -126,7 +126,6 @@ module Gitlab
               before_script: job[:before_script],
               script: job[:script],
               manual_confirmation: job[:manual_confirmation],
-              run: job[:run],
               after_script: job[:after_script],
               hooks: job[:hooks],
               environment: job[:environment],
@@ -140,7 +139,10 @@ module Gitlab
               release: job[:release],
               publish: job[:publish],
               pages: job[:pages]
-            }.compact }.compact
+            }.compact,
+            execution_config: {
+              run: job[:run]
+            } }.compact
         end
 
         def transform_to_array(variables)

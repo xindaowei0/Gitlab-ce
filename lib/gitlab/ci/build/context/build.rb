@@ -34,7 +34,7 @@ module Gitlab
           # evaluation since we don't use them to compute the variables at this point.
           def build_attributes
             attributes
-              .except(:tag_list, :needs_attributes)
+              .except(:tag_list, :needs_attributes, :execution_config)
               .merge!(pipeline_attributes, ci_stage_attributes)
           end
 
