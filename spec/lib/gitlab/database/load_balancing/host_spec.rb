@@ -506,11 +506,7 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
   end
 
   describe '#caught_up?' do
-    let(:connection) { double(:connection) }
-
-    before do
-      allow(connection).to receive(:quote).and_return('foo')
-    end
+    let(:connection) { ApplicationRecord.connection }
 
     it 'returns true when a host has caught up' do
       allow(host).to receive(:connection).and_return(connection)
@@ -521,8 +517,8 @@ RSpec.describe Gitlab::Database::LoadBalancing::Host, feature_category: :databas
         .and_return([{ 'has_table_privilege' => 't' }])
 
       expect(connection)
-        .to receive(:select_all)
-        .and_return([{ 'diff' => -1 }])
+        .to receive(:select_all).with(/pg_wal_lsn_diff/)
+                                .and_return([{ 'diff' => -1 }])
 
       expect(host.caught_up?('foo')).to eq(true)
     end

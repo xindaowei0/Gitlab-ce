@@ -13,6 +13,7 @@ module Gitlab
           ActionView::Template::Error,
           ActiveRecord::StatementInvalid,
           ActiveRecord::ConnectionNotEstablished,
+          ActiveRecord::StatementTimeout,
           PG::Error
         ].freeze
 
@@ -255,7 +256,10 @@ module Gitlab
         end
 
         def query_and_release(sql)
-          connection.select_all(sql).first || {}
+          connection.transaction(requires_new: true) do
+            connection.exec_query("set local statement_timeout to '100ms';")
+            connection.select_all(sql).first || {}
+          end
         rescue StandardError
           {}
         ensure
@@ -284,6 +288,10 @@ module Gitlab
 
         def double_replication_lag_time?
           Feature::BypassLoadBalancer.enabled? && Feature.enabled?(:load_balancer_double_replication_lag_time, type: :ops)
+        end
+
+        def low_timeout_for_host_queries?
+          true # TODO: actual feature flag
         end
       end
     end
