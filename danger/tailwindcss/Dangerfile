@@ -89,6 +89,20 @@ module Danger
       MARKDOWN
     end
 
+    def report_max_width_utils_usage
+      frontend_max_width_interpolation_pattern = /max-(sm|md|lg|xl):gl-[0-9a-z-]+(\$\{|['"] ?\+)/
+      backend_max_width_interpolation_pattern = /max-(sm|md|lg|xl):gl-[0-9a-z-]+(#\{|['"] ?\+)/
+
+      frontend_files_with_max_width_utils = files_with_interpolated_utils(
+        frontend_tailwindy_files(@helper.all_changed_files), frontend_max_width_interpolation_pattern)
+      backend_files_with_max_width_utils = files_with_interpolated_utils(
+        backend_tailwindy_files(@helper.all_changed_files), backend_max_width_interpolation_pattern)
+
+      return if frontend_files_with_max_width_utils.empty? && backend_files_with_max_width_utils.empty?
+
+      fail 'Do not use max-width Tailwind CSS utility classes, instead use min-width (e.g. `md:gl-flex`)'
+    end
+
     private
 
     def frontend_tailwindy_files(files)

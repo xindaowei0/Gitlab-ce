@@ -207,7 +207,7 @@ export default {
 <template>
   <div>
     <div
-      class="page-title-holder gl-display-flex gl-sm-flex-direction-row gl-flex-direction-column gl-sm-align-items-center"
+      class="page-title-holder gl-display-flex gl-sm-flex-direction-row gl-flex-direction-column gl-sm-align-items-center max-sm:gl-flex"
     >
       <h1 class="page-title gl-font-size-h-display">{{ $options.i18n.pageTitle }}</h1>
       <div class="gl-display-flex gl-gap-x-3 gl-sm-ml-auto gl-mb-4 gl-sm-mb-0">
