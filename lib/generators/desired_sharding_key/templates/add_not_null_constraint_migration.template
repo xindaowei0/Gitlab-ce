@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+class <%= migration_class_name %> < Gitlab::Database::Migration[<%= Gitlab::Database::Migration.current_version %>]
+  milestone '<%= Gitlab.current_milestone %>'
+  disable_ddl_transaction!
+
+  def up
+    add_not_null_constraint :<%= table_name %>, :<%= column_name %><%= ', validate: false' unless validate? %>
+  end
+
+  def down
+    remove_not_null_constraint :<%= table_name %>, :<%= column_name %>
+  end
+end

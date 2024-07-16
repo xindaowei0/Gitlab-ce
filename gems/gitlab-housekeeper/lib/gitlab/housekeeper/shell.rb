@@ -8,6 +8,7 @@ module Gitlab
       Error = Class.new(StandardError)
 
       def self.execute(*cmd, env: {})
+        env = { 'LEFTHOOK' => '0' }
         env = ENV.to_h.merge(env)
 
         stdin, stdout, stderr, wait_thr = Open3.popen3(env, *cmd)

@@ -33,6 +33,10 @@ module Gitlab
             data['finalized_by']
           end
 
+          def introduced_by_url
+            data['introduced_by_url']
+          end
+
           private
 
           attr_reader :file_path, :data

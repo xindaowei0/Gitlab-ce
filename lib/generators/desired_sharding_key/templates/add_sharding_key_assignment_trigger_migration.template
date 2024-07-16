@@ -1,0 +1,25 @@
+# frozen_string_literal: true
+
+class <%= migration_class_name %> < Gitlab::Database::Migration[<%= Gitlab::Database::Migration.current_version %>]
+  milestone '<%= Gitlab.current_milestone %>'
+
+  def up
+    install_sharding_key_assignment_trigger(
+      table: :<%= table_name %>,
+      sharding_key: :<%= column_name %>,
+      parent_table: :<%= backfill_via_table %>,
+      parent_sharding_key: :<%= backfill_via_column %>,
+      foreign_key: :<%= backfill_via_foreign_key %>
+    )
+  end
+
+  def down
+    remove_sharding_key_assignment_trigger(
+      table: :<%= table_name %>,
+      sharding_key: :<%= column_name %>,
+      parent_table: :<%= backfill_via_table %>,
+      parent_sharding_key: :<%= backfill_via_column %>,
+      foreign_key: :<%= backfill_via_foreign_key %>
+    )
+  end
+end

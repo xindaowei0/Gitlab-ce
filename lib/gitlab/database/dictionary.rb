@@ -61,6 +61,8 @@ module Gitlab
       end
 
       class Entry
+        attr_reader :file_path, :data
+
         def initialize(file_path)
           @file_path = file_path
           @data = YAML.load_file(file_path)
@@ -153,8 +155,6 @@ module Gitlab
         def not_having_a_clean_milestone?
           milestone.to_s == 'TODO' || milestone.to_s.start_with?('<')
         end
-
-        attr_reader :file_path, :data
 
         def help_page_url
           # rubocop:disable Gitlab/DocUrl -- link directly to docs.gitlab.com, always

@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+class <%= migration_class_name %> < Gitlab::Database::Migration[<%= Gitlab::Database::Migration.current_version %>]
+  milestone '<%= Gitlab.current_milestone %>'
+  restrict_gitlab_migration gitlab_schema: :<%= gitlab_schema %>
+
+  MIGRATION = "<%= class_name %>"
+  DELAY_INTERVAL = 2.minutes
+  BATCH_SIZE = <%= Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers::BATCH_SIZE %>
+  SUB_BATCH_SIZE = <%= Gitlab::Database::Migrations::BatchedBackgroundMigrationHelpers::SUB_BATCH_SIZE %>
+
+  def up
+    queue_batched_background_migration(
+      MIGRATION,
+      :<%= table_name %>,
+      :id,
+      :<%= column_name %>,
+      :<%= backfill_via_table %>,
+      :<%= backfill_via_column %>,
+      :<%= backfill_via_foreign_key %>,
+      job_interval: DELAY_INTERVAL,
+      batch_size: BATCH_SIZE,
+      sub_batch_size: SUB_BATCH_SIZE
+    )
+  end
+
+  def down
+    delete_batched_background_migration(
+      MIGRATION,
+      :<%= table_name.to_sym %>,
+      :id,
+      [
+        :<%= column_name %>,
+        :<%= backfill_via_table %>,
+        :<%= backfill_via_column %>,
+        :<%= backfill_via_foreign_key %>
+      ]
+    )
+  end
+end

@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+module Gitlab
+  module BackgroundMigration
+    class <%= class_name %> < BackfillDesiredShardingKeyJob
+      operation_name :backfill_<%= table_name %>_<%= column_name %>
+      feature_category :<%= feature_category %>
+    end
+  end
+end

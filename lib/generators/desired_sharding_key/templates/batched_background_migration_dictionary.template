@@ -1,0 +1,9 @@
+---
+migration_job_name: <%= class_name %>
+description: Backfills sharding key `<%= table_name %>.<%= column_name %>` from `<%= backfill_via_table %>`.
+feature_category: <%= feature_category %>
+introduced_by_url: <HOUSEKEEPER_MR_WEB_URL>
+milestone: '<%= Gitlab.current_milestone %>'
+queued_migration_version: <%= migration_number %>
+finalize_after: '<%= finalize_after %>'
+finalized_by: # version of the migration that finalized this BBM

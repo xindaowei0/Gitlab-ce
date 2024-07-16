@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+class <%= migration_class_name %> < Gitlab::Database::Migration[<%= Gitlab::Database::Migration.current_version %>]
+  milestone '<%= Gitlab.current_milestone %>'
+  disable_ddl_transaction!
+
+  def up
+    prepare_async_foreign_key_validation :<%= table_name %>, name: '<%= foreign_key_name %>'
+    prepare_async_check_constraint_validation :<%= table_name %>, name: '<%= not_null_constraint_name %>'
+  end
+
+  def down
+    unprepare_async_foreign_key_validation :<%= table_name %>, name: '<%= foreign_key_name %>'
+    unprepare_async_check_constraint_validation :<%= table_name %>, name: '<%= not_null_constraint_name %>'
+  end
+end
