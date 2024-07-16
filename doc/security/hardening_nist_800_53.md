@@ -161,7 +161,7 @@ requirements:
     FedRAMP requires organizations to monitor accounts for atypical use
     (AC-2(12)). GitLab empowers users to flag abuse in abuse reports,
     where administrators can remove access pending investigation. Spam
-    logs are consolidated in the **Spam logs** section of the Admin area.
+    logs are consolidated in the Spam Logs section of the Admin area.
     Administrators can remove, block, or trust users flagged in that
     area.
 
@@ -498,7 +498,7 @@ including:
 
 - [Configuration Files](../administration/backup_restore/backup_gitlab.md#storing-configuration-files)
 
-- [Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/reference/current/snapshot-restore.html)
+- [Elasticsearch](https://www.elastic.co/guide/en/elasticsearch/reference/current/snapshot-restore.md)
 
 GitLab Geo
 
@@ -721,7 +721,7 @@ for self-managed customers that covers topics such as:
 
 - [Operating System Recommendations](hardening_operating_system_recommendations.md)
 
-GitLab CIS Benchmark Guide - GitLab has published a [CIS Benchmark](https://about.gitlab.com/blog/2024/04/17/gitlab-introduces-new-cis-benchmark-for-improved-security/)
+GitLab CIS Benchmark Guide - GitLab has published a [CIS Benchmark](https://about.gitlab.com/blog/2024/04/17/gitlab-introduces-new-cis-benchmark-for-improved-security/index.md)
 to guide hardening decisions in the application. This may be used in
 concert with this guide to harden the environment in accordance with NIST 800-53
 controls. Not all suggestions in the CIS Benchmark directly align with

@@ -10,8 +10,8 @@ class NamespaceSetting < ApplicationRecord
   ignore_column :code_suggestions, remove_with: '17.0', remove_after: '2024-05-16'
   ignore_column :toggle_security_policies_policy_scope, remove_with: '17.0', remove_after: '2024-05-16'
   ignore_column :lock_toggle_security_policies_policy_scope, remove_with: '17.2', remove_after: '2024-07-12'
+  ignore_columns %i[toggle_security_policy_custom_ci lock_toggle_security_policy_custom_ci], remove_with: '17.5', remove_after: '2024-08-15'
 
-  cascading_attr :toggle_security_policy_custom_ci
   cascading_attr :math_rendering_limits_enabled
 
   scope :for_namespaces, ->(namespaces) { where(namespace: namespaces) }
@@ -20,7 +20,6 @@ class NamespaceSetting < ApplicationRecord
 
   enum jobs_to_be_done: { basics: 0, move_repository: 1, code_storage: 2, exploring: 3, ci: 4, other: 5 }, _suffix: true
   enum enabled_git_access_protocol: { all: 0, ssh: 1, http: 2 }, _suffix: true
-  enum seat_control: { off: 0, user_cap: 1 }, _prefix: true
 
   attribute :default_branch_protection_defaults, default: -> { {} }
 
