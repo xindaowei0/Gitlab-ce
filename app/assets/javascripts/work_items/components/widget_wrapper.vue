@@ -57,7 +57,7 @@ export default {
 </script>
 
 <template>
-  <div :id="widgetName" class="gl-new-card">
+  <div :id="widgetName" class="gl-new-card" :aria-expanded="isOpen.toString()">
     <div class="gl-new-card-header">
       <div class="gl-new-card-title-wrapper">
         <h2 class="gl-new-card-title">
