@@ -22,6 +22,7 @@ module QA
           @mr_diff = mr_diff
           @mr_labels = mr_labels
           @additional_group_spec_list = additional_group_spec_list
+          @selected_e2e_tests = []
         end
 
         # Specific specs to run
@@ -38,7 +39,17 @@ module QA
               .join(" ")
           end
 
-          qa_spec_directories_for_devops_stage&.join(" ") if non_qa_changes? && mr_labels.any?
+          fetch_list_of_specs_or_directories
+        end
+
+        def fetch_list_of_specs_or_directories
+          if QA::Runtime::Env.selective_execution_enabled?
+            tests = selective_tests_from_code_paths_mapping if non_qa_changes?
+            logger.info("Selected tests from mapping: #{tests}")
+            tests
+          elsif non_qa_changes? && mr_labels.any?
+            qa_spec_directories_for_devops_stage&.join(" ")
+          end
         end
 
         # Qa framework changes
@@ -86,6 +97,9 @@ module QA
 
         # @return [Array]
         attr_reader :mr_labels
+
+        # @return [Array]
+        attr_reader :selected_e2e_tests
 
         # @return [Hash<String, Array<String>>]
         attr_reader :additional_group_spec_list
@@ -149,6 +163,40 @@ module QA
         # @return [Array<String>]
         def changed_files
           @changed_files ||= mr_diff.map { |change| change[:path] }
+        end
+
+        # Selective E2E tests based on code paths mapping
+        #
+        # @return [void]
+        def selective_tests_from_code_paths_mapping
+          changed_files.each do |diff_path|
+            add_to_selected_tests(select_tests(diff_path))
+          end
+          selected_e2e_tests
+        end
+
+        # Select tests from code paths hash
+        #
+        # @return [Array<String>]
+        def select_tests(diff_file_path)
+          return if code_paths_map.nil?
+
+          code_paths_map.select { |_e2e_paths, code_paths| code_paths.include?(diff_file_path) }.map(&:first)
+        end
+
+        def add_to_selected_tests(tests)
+          return if tests.nil?
+
+          @selected_e2e_tests = tests if @selected_e2e_tests.empty?
+
+          tests.each { |test| @selected_e2e_tests | [test] }
+        end
+
+        # Get the mapping hash from GCP storage
+        #
+        # @return [void]
+        def code_paths_map
+          @code_paths_map ||= QA::Tools::Ci::CodePathsMapping.new("").import
         end
 
         # Devops stage specs
