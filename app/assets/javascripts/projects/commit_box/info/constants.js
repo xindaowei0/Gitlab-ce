@@ -21,3 +21,5 @@ export const FETCH_COMMIT_REFERENCES_ERROR = s__(
 export const BRANCHES_REF_TYPE = 'heads';
 
 export const TAGS_REF_TYPE = 'tags';
+
+export const EMPTY_TAG_BRANCHES_MESSAGE = __('No related branches or tags found.');

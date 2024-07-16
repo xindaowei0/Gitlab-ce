@@ -78,8 +78,8 @@ export default {
 </script>
 
 <template>
-  <div class="well-segment">
-    <gl-icon :name="refIcon" :size="14" class="gl-ml-2 gl-mr-3" />
+  <div>
+    <gl-icon :name="refIcon" :size="16" class="gl-ml-2 gl-mr-3" />
     <span data-testid="title" class="gl-mr-2">{{ namespace }}</span>
     <gl-badge
       v-for="ref in tippingRefs"

@@ -35061,6 +35061,9 @@ msgstr ""
 msgid "No regions configured"
 msgstr ""
 
+msgid "No related branches or tags found."
+msgstr ""
+
 msgid "No repository"
 msgstr ""
 

@@ -1,4 +1,5 @@
 <script>
+import { GlIcon, GlLoadingIcon } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { joinPaths } from '~/lib/utils/url_utility';
 import commitReferencesQuery from '../graphql/queries/commit_references.query.graphql';
@@ -11,6 +12,7 @@ import {
   FETCH_COMMIT_REFERENCES_ERROR,
   BRANCHES_REF_TYPE,
   TAGS_REF_TYPE,
+  EMPTY_TAG_BRANCHES_MESSAGE,
 } from '../constants';
 import RefsList from './refs_list.vue';
 
@@ -18,6 +20,8 @@ export default {
   name: 'CommitRefs',
   components: {
     RefsList,
+    GlIcon,
+    GlLoadingIcon,
   },
   inject: ['fullPath', 'commitSha'],
   apollo: {
@@ -71,6 +75,9 @@ export default {
       const urlPart = joinPaths(gon.relative_url_root || '', `/${this.fullPath}`, `/-/commits/`);
       return urlPart;
     },
+    isLoading() {
+      return this.$apollo.queries.project.loading;
+    },
   },
   methods: {
     async fetchContainingRefs({ query, namespace }) {
@@ -99,6 +106,7 @@ export default {
     branches: BRANCHES,
     tags: TAGS,
     errorMessage: FETCH_COMMIT_REFERENCES_ERROR,
+    emptyTagBranchesMessage: EMPTY_TAG_BRANCHES_MESSAGE,
   },
   FETCH_CONTAINING_REFS_EVENT,
   BRANCHES_REF_TYPE,
@@ -107,11 +115,16 @@ export default {
 </script>
 
 <template>
-  <div class="gl-border-t">
+  <div class="gl-border-t well-segment">
+    <gl-icon v-if="isLoading" name="branch" :size="16" class="gl-ml-2 gl-mr-3" />
+    <gl-loading-icon v-if="isLoading" size="sm" inline />
+    <span v-if="!hasBranches && !hasTags && !isLoading">{{
+      $options.i18n.emptyTagBranchesMessage
+    }}</span>
     <refs-list
       v-if="hasBranches"
       :has-containing-refs="hasContainingBranches"
-      :is-loading="$apollo.queries.project.loading"
+      :is-loading="isLoading"
       :tipping-refs="tippingBranches"
       :containing-refs="containingBranches"
       :namespace="$options.i18n.branches"
@@ -122,7 +135,7 @@ export default {
     <refs-list
       v-if="hasTags"
       :has-containing-refs="hasContainingTags"
-      :is-loading="$apollo.queries.project.loading"
+      :is-loading="isLoading"
       :tipping-refs="tippingTags"
       :containing-refs="containingTags"
       :namespace="$options.i18n.tags"
