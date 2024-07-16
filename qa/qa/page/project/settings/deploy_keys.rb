@@ -19,7 +19,7 @@ module QA
 
           view 'app/assets/javascripts/deploy_keys/components/app.vue' do
             element 'project-deploy-keys-container'
-            element 'add-new-deploy-key-button'
+            element 'crud-action-toggle'
           end
 
           view 'app/assets/javascripts/deploy_keys/components/key.vue' do
@@ -29,7 +29,7 @@ module QA
           end
 
           def add_new_key
-            click_element('add-new-deploy-key-button')
+            click_element('crud-action-toggle')
           end
 
           def add_key
