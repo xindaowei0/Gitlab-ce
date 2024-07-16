@@ -12,7 +12,8 @@
 #
 module Namespaces
   module Groups
-    class SharedGroupsFinder < GroupsFinder
+    class SharedGroupsFinder
+      include GroupsFilter
       include Gitlab::Allowable
 
       attr_reader :group, :current_user, :params
@@ -34,7 +35,8 @@ module Namespaces
       private
 
       def filter_shared_groups(groups)
-        by_visibility(groups)
+        groups = by_visibility(groups)
+        by_search(groups)
       end
     end
   end

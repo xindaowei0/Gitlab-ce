@@ -29,6 +29,7 @@
 # public groups instead, even if `all_available` is set to false.
 class GroupsFinder < UnionFinder
   include CustomAttributesFilter
+  include GroupsFilter
 
   attr_reader :current_user, :params
 
@@ -71,15 +72,6 @@ class GroupsFinder < UnionFinder
     current_user&.owned_groups || Group.none
   end
 
-  # rubocop: disable CodeReuse/ActiveRecord
-  def groups_with_min_access_level
-    current_user
-      .groups
-      .where('members.access_level >= ?', params[:min_access_level])
-      .self_and_descendants
-  end
-  # rubocop: enable CodeReuse/ActiveRecord
-
   def authorized_groups
     return unless current_user
 
@@ -113,12 +105,6 @@ class GroupsFinder < UnionFinder
     return groups unless organization
 
     groups.in_organization(organization)
-  end
-
-  def by_visibility(groups)
-    return groups unless params[:visibility]
-
-    groups.by_visibility_level(params[:visibility])
   end
 
   def by_parent(groups)
@@ -155,28 +141,12 @@ class GroupsFinder < UnionFinder
     groups.id_not_in(params[:exclude_group_ids])
   end
 
-  def by_search(groups)
-    return groups unless params[:search].present?
-
-    groups.search(params[:search], include_parents: params[:parent].blank?)
-  end
-
-  def sort(groups)
-    return groups.order_id_desc unless params[:sort]
-
-    groups.sort_by_attribute(params[:sort])
-  end
-
   def include_parent_shared_groups?
     params.fetch(:include_parent_shared_groups, false)
   end
 
   def include_parent_descendants?
     params.fetch(:include_parent_descendants, false)
-  end
-
-  def min_access_level?
-    current_user && params[:min_access_level].present?
   end
 
   def include_public_groups?

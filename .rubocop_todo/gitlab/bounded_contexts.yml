@@ -40,6 +40,7 @@ Gitlab/BoundedContexts:
     - 'app/finders/concerns/finder_methods.rb'
     - 'app/finders/concerns/finder_with_cross_project_access.rb'
     - 'app/finders/concerns/finder_with_group_hierarchy.rb'
+    - 'app/finders/concerns/groups_filter.rb'
     - 'app/finders/concerns/merge_user_filter.rb'
     - 'app/finders/concerns/merged_at_filter.rb'
     - 'app/finders/concerns/time_frame_filter.rb'

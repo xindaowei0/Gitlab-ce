@@ -349,8 +349,12 @@ module API
         tags %w[groups]
       end
       params do
+        optional :skip_groups, type: Array[Integer], coerce_with: ::API::Validations::Types::CommaSeparatedToIntegerArray.coerce, desc: 'Array of group ids to exclude from list'
         optional :visibility, type: String, values: Gitlab::VisibilityLevel.string_values,
           desc: 'Limit by visibility'
+        optional :search, type: String, desc: 'Search for a specific group'
+        optional :owned, type: Boolean, default: false, desc: 'Limit by owned by authenticated user'
+        optional :min_access_level, type: Integer, values: Gitlab::Access.all_values, desc: 'Minimum access level of authenticated user'
         optional :order_by, type: String, values: %w[name path id similarity], default: 'name', desc: 'Order by name, path, id or similarity if searching'
         optional :sort, type: String, values: %w[asc desc], default: 'asc', desc: 'Sort by asc (ascending) or desc (descending)'
 
@@ -364,6 +368,7 @@ module API
 
         group = find_group!(params[:id])
         groups = ::Namespaces::Groups::SharedGroupsFinder.new(group, current_user, declared(params)).execute
+        groups = groups.where.not(id: params[:skip_groups]) if params[:skip_groups].present? # rubocop: disable CodeReuse/ActiveRecord
         groups = order_groups(groups).with_api_scopes
         present_groups params, groups
       end
