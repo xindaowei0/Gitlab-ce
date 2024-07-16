@@ -72,6 +72,9 @@ module Types
       null: true,
       resolver: Resolvers::GroupsResolver,
       description: "Find groups."
+    field :instance_saas, GraphQL::Types::Boolean,
+      null: false,
+      description: "Current instance running in SAAS if `true`, self-hosted if `false`."
     field :issue, Types::IssueType,
       null: true,
       description: 'Find an issue.' do
@@ -271,6 +274,13 @@ module Types
 
     def ci_application_settings
       application_settings
+    end
+
+    def instance_saas
+      # rubocop:disable Gitlab/AvoidGitlabInstanceChecks -- We are
+      # checking if we are on SAAS, not feature availabilities
+      ::Gitlab.org_or_com?
+      # rubocop:enable Gitlab/AvoidGitlabInstanceChecks
     end
 
     def application_settings

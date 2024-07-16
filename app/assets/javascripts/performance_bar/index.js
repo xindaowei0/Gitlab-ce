@@ -1,5 +1,7 @@
 import { isEmpty } from 'lodash';
 import Vue from 'vue';
+import VueApollo from 'vue-apollo';
+import createDefaultClient from '~/lib/graphql';
 import axios from '~/lib/utils/axios_utils';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { s__ } from '~/locale';
@@ -10,6 +12,11 @@ import PerformanceBarService from './services/performance_bar_service';
 import PerformanceBarStore from './stores/performance_bar_store';
 
 Vue.use(Translate);
+Vue.use(VueApollo);
+
+const apolloProvider = new VueApollo({
+  defaultClient: createDefaultClient(),
+});
 
 const initPerformanceBar = (el) => {
   if (!el) {
@@ -23,6 +30,7 @@ const initPerformanceBar = (el) => {
     components: {
       PerformanceBarApp: () => import('./components/performance_bar_app.vue'),
     },
+    apolloProvider,
     data() {
       const store = new PerformanceBarStore();
 
