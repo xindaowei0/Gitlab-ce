@@ -16,6 +16,8 @@ module Ci
     end
 
     def self.bulk_import(artifacts, pick_up_at = nil)
+      return unless DeletedObjectUploader.object_store_enabled?
+
       attributes = artifacts.each.with_object([]) do |artifact, accumulator|
         record = artifact.to_deleted_object_attrs(pick_up_at)
         accumulator << record if record[:store_dir] && record[:file]

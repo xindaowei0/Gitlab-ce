@@ -11,36 +11,54 @@ RSpec.describe Ci::DeletedObject, :aggregate_failures do
   end
 
   describe '.bulk_import' do
-    context 'with data' do
+    context 'when object storage is enabled' do
+      before do
+        stub_artifacts_object_storage(enabled: true)
+      end
+
+      context 'with data' do
+        let!(:artifact) { create(:ci_job_artifact, :archive, :expired) }
+
+        it 'imports data' do
+          expect { described_class.bulk_import(Ci::JobArtifact.all) }.to change { described_class.count }.by(1)
+
+          deleted_artifact = described_class.first
+
+          expect(deleted_artifact.file_store).to eq(artifact.file_store)
+          expect(deleted_artifact.store_dir).to eq(artifact.file.store_dir.to_s)
+          expect(deleted_artifact.file_identifier).to eq(artifact.file_identifier)
+          expect(deleted_artifact.pick_up_at).to be_like_time(artifact.expire_at)
+        end
+      end
+
+      context 'with invalid data' do
+        let!(:artifact) { create(:ci_job_artifact) }
+
+        it 'does not import anything' do
+          expect(artifact.file_identifier).to be_nil
+
+          expect { described_class.bulk_import([artifact]) }
+            .not_to change { described_class.count }
+        end
+      end
+
+      context 'with empty data' do
+        it 'returns successfully' do
+          expect { described_class.bulk_import([]) }
+            .not_to change { described_class.count }
+        end
+      end
+    end
+
+    context 'when object storage is disabled' do
       let!(:artifact) { create(:ci_job_artifact, :archive, :expired) }
 
-      it 'imports data' do
-        expect { described_class.bulk_import(Ci::JobArtifact.all) }.to change { described_class.count }.by(1)
-
-        deleted_artifact = described_class.first
-
-        expect(deleted_artifact.file_store).to eq(artifact.file_store)
-        expect(deleted_artifact.store_dir).to eq(artifact.file.store_dir.to_s)
-        expect(deleted_artifact.file_identifier).to eq(artifact.file_identifier)
-        expect(deleted_artifact.pick_up_at).to be_like_time(artifact.expire_at)
+      before do
+        stub_artifacts_object_storage(enabled: false)
       end
-    end
-
-    context 'with invalid data' do
-      let!(:artifact) { create(:ci_job_artifact) }
 
       it 'does not import anything' do
-        expect(artifact.file_identifier).to be_nil
-
-        expect { described_class.bulk_import([artifact]) }
-          .not_to change { described_class.count }
-      end
-    end
-
-    context 'with empty data' do
-      it 'returns successfully' do
-        expect { described_class.bulk_import([]) }
-          .not_to change { described_class.count }
+        expect { described_class.bulk_import(Ci::JobArtifact.all) }.not_to change { described_class.count }
       end
     end
   end
