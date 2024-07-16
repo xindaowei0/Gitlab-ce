@@ -545,6 +545,17 @@ RSpec.describe Todo do
     end
   end
 
+  describe '.without_hidden' do
+    it 'only returns todos that are not pending and authored by a banned user' do
+      pending_todo = create(:todo, :pending)
+      banned_user = create(:user, :banned)
+      banned_done_todo = create(:todo, :done, author: banned_user)
+      create(:todo, :pending, author: banned_user)
+
+      expect(described_class.without_hidden).to contain_exactly(pending_todo, banned_done_todo)
+    end
+  end
+
   describe '#access_request_url' do
     shared_examples 'returns member access requests tab url/path' do
       it 'returns group access requests tab url/path if target is group' do

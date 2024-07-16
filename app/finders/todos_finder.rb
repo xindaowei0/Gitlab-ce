@@ -43,7 +43,7 @@ class TodosFinder
     return Todo.none if current_user.nil?
     raise ArgumentError, invalid_type_message unless valid_types?
 
-    items = current_user.todos
+    items = current_user.todos.without_hidden
     items = by_action_id(items)
     items = by_action(items)
     items = by_author(items)
