@@ -58,7 +58,8 @@ module SidebarsHelper
       gitlab_version_check: gitlab_version_check,
       search: search_data,
       panel_type: panel_type,
-      shortcut_links: shortcut_links
+      shortcut_links: shortcut_links,
+      hide_third_party_offers: Gitlab::CurrentSettings.hide_third_party_offers
     }
   end
 

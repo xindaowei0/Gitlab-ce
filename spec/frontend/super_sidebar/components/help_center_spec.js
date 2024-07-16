@@ -114,6 +114,19 @@ describe('HelpCenter component', () => {
       });
     });
 
+    describe('If hide_third_party_offers is set', () => {
+      beforeEach(() => {
+        createWrapper({ ...sidebarData, hide_third_party_offers: true });
+      });
+
+      it('do not show compare plans', () => {
+        const menuItems = findDropdownGroup(0)
+          .props('group')
+          .items.map(({ text }) => text);
+        expect(menuItems).not.toContain('Compare GitLab plans');
+      });
+    });
+
     describe('showKeyboardShortcuts', () => {
       let button;
 

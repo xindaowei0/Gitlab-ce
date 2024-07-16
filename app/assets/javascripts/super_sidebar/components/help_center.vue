@@ -44,6 +44,9 @@ export default {
     };
   },
   computed: {
+    showThirdPartyOffers() {
+      return Boolean(!this.sidebarData.hide_third_party_offers);
+    },
     itemGroups() {
       return {
         versionCheck: {
@@ -81,7 +84,7 @@ export default {
                 ...this.trackingAttrs('gitlab_documentation'),
               },
             },
-            {
+            this.showThirdPartyOffers && {
               text: this.$options.i18n.plans,
               href: `${PROMO_URL}/pricing`,
               extraAttrs: {

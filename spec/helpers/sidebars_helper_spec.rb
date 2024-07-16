@@ -135,6 +135,12 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
     it_behaves_like 'shared super sidebar context'
     it { is_expected.to include({ is_logged_in: true }) }
 
+    it 'does not show compare plans if hide_third_party_offers is set' do
+      stub_application_setting(hide_third_party_offers: true)
+
+      is_expected.to include({ hide_third_party_offers: true })
+    end
+
     it 'returns sidebar values from user', :use_clean_rails_memory_store_caching do
       expect(subject).to include({
         is_logged_in: true,
