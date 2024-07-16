@@ -12,7 +12,9 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
       { key: 'SUBDIR', value: 'subdir' },
       { key: 'FILE_TXT', value: 'file.txt' },
       { key: 'NEW_BRANCH', value: 'new_branch' },
-      { key: 'MASKED_VAR', value: 'masked_value', masked: true }
+      { key: 'MASKED_VAR', value: 'masked_value', masked: true },
+      { key: 'PROJECT_PATH', value: other_project.full_path },
+      { key: 'PROJECT_PATH_MASKED', value: other_project.full_path, masked: true }
     ])
   end
 
@@ -161,6 +163,30 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
                 )
               end
 
+              context 'when project path contains a variable' do
+                let(:project_path) { '$PROJECT_PATH' }
+
+                it 'raises an error without masking' do
+                  expect { satisfied_by? }.to raise_error(
+                    Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
+                    "rules:exists:ref `invalid/ref` is not a valid ref " \
+                      "in project `#{other_project.full_path}`"
+                  )
+                end
+              end
+
+              context 'when the project path contains a masked variable' do
+                let(:project_path) { '$PROJECT_PATH_MASKED' }
+
+                it 'raises an error without masking' do
+                  expect { satisfied_by? }.to raise_error(
+                    Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
+                    "rules:exists:ref `invalid/ref` is not a valid ref " \
+                      "in project `#{other_project.full_path}`"
+                  )
+                end
+              end
+
               context 'when the ref contains a variable' do
                 let(:ref) { 'invalid/ref/$NEW_BRANCH' }
 
@@ -194,6 +220,28 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
               Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
               "rules:exists:project access denied to project `#{other_project.full_path}`"
             )
+          end
+
+          context 'when project path contains a variable' do
+            let(:project_path) { '$PROJECT_PATH' }
+
+            it 'raises an error without masking' do
+              expect { satisfied_by? }.to raise_error(
+                Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
+                "rules:exists:project access denied to project `#{other_project.full_path}`"
+              )
+            end
+          end
+
+          context 'when the project path contains a masked variable' do
+            let(:project_path) { '$PROJECT_PATH_MASKED' }
+
+            it 'raises an error without masking' do
+              expect { satisfied_by? }.to raise_error(
+                Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
+                "rules:exists:project access denied to project `#{other_project.full_path}`"
+              )
+            end
           end
         end
       end

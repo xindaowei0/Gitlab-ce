@@ -151,7 +151,7 @@ module Gitlab
           unless Ability.allowed?(user, :read_code, project)
             raise Rules::Rule::Clause::ParseError,
               "rules:exists:project access denied to project " \
-              "`#{mask_context_variables_from(context, project.full_path)}`"
+              "`#{project.full_path}`"
           end
 
           project
@@ -166,7 +166,7 @@ module Gitlab
           unless commit
             raise Rules::Rule::Clause::ParseError,
               "rules:exists:ref `#{mask_context_variables_from(context, ref)}` is not a valid ref " \
-              "in project `#{mask_context_variables_from(context, project.full_path)}`"
+              "in project `#{project.full_path}`"
           end
 
           commit.sha
