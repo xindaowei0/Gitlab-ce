@@ -5,8 +5,9 @@ require 'spec_helper'
 RSpec.describe 'getting merge request listings nested in a project', feature_category: :code_review_workflow do
   include GraphqlHelpers
 
-  let_it_be(:group) { create(:group) }
-  let_it_be(:project) { create(:project, :repository, :public, group: group) }
+  let_it_be(:organization) { create(:organization) }
+  let_it_be(:group) { create(:group, organization: organization) }
+  let_it_be(:project) { create(:project, :repository, :public, group: group, organization: organization) }
   let_it_be(:current_user) { create(:user) }
   let_it_be(:label) { create(:label, project: project) }
   let_it_be(:group_label) { create(:group_label, group: group) }
