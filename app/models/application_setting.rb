@@ -947,6 +947,10 @@ class ApplicationSetting < MainClusterwide::ApplicationRecord
     self.class.database.cached_column_exists?(:failed_login_attempts_unlock_period_in_minutes)
   end
 
+  def max_personal_access_token_lifetime_from_now
+    PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now
+  end
+
   private
 
   def self.human_attribute_name(attribute, *options)

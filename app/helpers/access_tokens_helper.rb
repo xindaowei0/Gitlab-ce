@@ -37,6 +37,7 @@ module AccessTokensHelper
 
   def expires_at_field_data
     {
+      max_date: ::Gitlab::CurrentSettings.max_personal_access_token_lifetime_from_now&.iso8601,
       min_date: 1.day.from_now.iso8601
     }
   end
