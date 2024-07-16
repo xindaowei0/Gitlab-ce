@@ -4,7 +4,7 @@ module WikiPages
   # There are 3 notions of 'action' that inheriting classes must implement:
   #
   # - external_action: the action we report to external clients with webhooks
-  # - internal_event_name: the action that we count in out internal counters
+  # - internal_event_names: the actions that we count in out internal counters
   # - event_action: what we record as the value of `Event#action`
   class BaseService < ::BaseContainerService
     private
@@ -23,7 +23,7 @@ module WikiPages
     end
 
     # Should return a valid event name to be used with Gitlab::InternalEvents
-    def internal_event_name
+    def internal_event_names
       raise NotImplementedError
     end
 
@@ -37,9 +37,11 @@ module WikiPages
       Gitlab::DataBuilder::WikiPage.build(page, current_user, external_action)
     end
 
-    # This method throws an error if internal_event_name returns an unknown event name
+    # This method throws an error if internal_event_names contains an unknown event name
     def increment_usage
-      Gitlab::InternalEvents.track_event(internal_event_name, user: current_user, project: project, namespace: group)
+      internal_event_names.each do |event_name|
+        Gitlab::InternalEvents.track_event(event_name, user: current_user, project: project, namespace: group)
+      end
     end
 
     def create_wiki_event(page)

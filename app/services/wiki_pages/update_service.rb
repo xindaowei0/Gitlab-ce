@@ -24,8 +24,8 @@ module WikiPages
       )
     end
 
-    def internal_event_name
-      'update_wiki_page'
+    def internal_event_names
+      %w[update_wiki_page]
     end
 
     def external_action
