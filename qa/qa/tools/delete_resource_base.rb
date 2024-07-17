@@ -11,7 +11,6 @@ module QA
       include Support::Waiter
 
       ITEMS_PER_PAGE = '100'
-      PAGE_CUTOFF = '10'
       SANDBOX_GROUPS = %w[gitlab-qa-sandbox-group
         gitlab-qa-sandbox-group-0
         gitlab-qa-sandbox-group-1
@@ -27,6 +26,7 @@ module QA
           raise ArgumentError, "Please provide #{var} environment variable" unless ENV[var]
         end
 
+        @page_cutoff = '10'
         @api_client = Runtime::API::Client.new(ENV['GITLAB_ADDRESS'],
           personal_access_token: ENV['GITLAB_QA_ACCESS_TOKEN'])
         @delete_before = Date.parse(ENV['DELETE_BEFORE'] || (Date.today - 1).to_s)
@@ -141,9 +141,9 @@ module QA
 
           page_no = response.headers[:x_next_page].to_s
 
-          next unless page_no.to_i == (PAGE_CUTOFF.to_i + 1)
+          next unless page_no.to_i == (@page_cutoff.to_i + 1)
 
-          logger.warn("Stopping at page #{PAGE_CUTOFF} to avoid timeout, #{@type}s per page: #{ITEMS_PER_PAGE},\n")
+          logger.warn("Stopping at page #{@page_cutoff} to avoid timeout, #{@type}s per page: #{ITEMS_PER_PAGE},\n")
           break
         end
 
