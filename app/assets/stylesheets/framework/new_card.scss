@@ -21,7 +21,7 @@
     border-top-right-radius: $gl-border-radius-base;
   }
 
-  &.is-collapsed &-header {
+  &[aria-expanded=false] &-header {
     border-bottom: 0;
     border-radius: $gl-border-radius-base;
   }
