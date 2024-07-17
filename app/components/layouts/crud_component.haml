@@ -15,12 +15,12 @@
             = description || @description
       .gl-flex.gl-gap-3.gl-items-baseline{ data: { testid: 'crud-actions' } }
         - if @toggle_text
-          = render Pajamas::ButtonComponent.new(size: :small, button_options: { class: 'js-toggle-button js-toggle-content', data: { testid: 'crud-action-toggle' } }) do
+          = render Pajamas::ButtonComponent.new(size: :small, button_options: button_options_attrs) do
             = @toggle_text
         = actions
 
     - if form?
-      .gl-p-5.gl-pt-4.gl-bg-default.gl-border-b.gl-border-default{ class: ('gl-hidden js-toggle-content' if @toggle_text), data: { testid: 'crud-form' } }
+      .gl-p-5.gl-pt-4.gl-bg-default.gl-border-b.gl-border-default{ form_options_attrs }
         = form
 
     .crud-body.gl-mx-5.gl-my-4{ class: ('gl-rounded-b-base' unless footer), data: { testid: 'crud-body' } }
