@@ -1054,9 +1054,6 @@ msgid_plural "%{no_of_days} days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{numOfSteps} steps across %{numOfFiles} files"
-msgstr ""
-
 msgid "%{numberOfSelectedTags} tags"
 msgstr ""
 
@@ -15474,6 +15471,9 @@ msgstr ""
 msgid "Create an incident. Incidents are created for each alert triggered."
 msgstr ""
 
+msgid "Create and enforce custom CI jobs and scripts using this new policy action. %{link_start}Learn more%{link_end}."
+msgstr ""
+
 msgid "Create branch"
 msgstr ""
 
@@ -25630,6 +25630,9 @@ msgstr ""
 msgid "GroupSettings|Reporting"
 msgstr ""
 
+msgid "GroupSettings|Security policy management"
+msgstr ""
+
 msgid "GroupSettings|Select a project"
 msgstr ""
 
@@ -25706,6 +25709,9 @@ msgid "GroupSettings|What is Insights?"
 msgstr ""
 
 msgid "GroupSettings|When disabled, members cannot use runner registration tokens to register runners. Members can use runner authentication tokens instead as the more secure registration method."
+msgstr ""
+
+msgid "GroupSettings|When you enable any of these features, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|You must have the Owner role in the target group"
@@ -34764,9 +34770,6 @@ msgstr ""
 msgid "Next scan"
 msgstr ""
 
-msgid "Next step"
-msgstr ""
-
 msgid "Next unresolved thread"
 msgstr ""
 
@@ -40084,9 +40087,6 @@ msgid "Previous design"
 msgstr ""
 
 msgid "Previous file in diff"
-msgstr ""
-
-msgid "Previous step"
 msgstr ""
 
 msgid "Previous unresolved thread"
@@ -49963,6 +49963,9 @@ msgstr ""
 msgid "Settings saved successfully."
 msgstr ""
 
+msgid "Settings|Security policy pipeline execution action"
+msgstr ""
+
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
 msgstr ""
 
@@ -58993,12 +58996,6 @@ msgstr ""
 msgid "Vulnerability|%{scannerName} (version %{scannerVersion})"
 msgstr ""
 
-msgid "Vulnerability|A 'sink' is where untrusted data is used in a potentially risky way, such as in SQL queries or HTML output. Sink points are monitored to prevent security vulnerabilities in the software."
-msgstr ""
-
-msgid "Vulnerability|A 'source' refers to untrusted inputs like user data or external data sources. These inputs can introduce security risks into the software system and are monitored to prevent vulnerabilities."
-msgstr ""
-
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
@@ -59033,9 +59030,6 @@ msgid "Vulnerability|Code Review"
 msgstr ""
 
 msgid "Vulnerability|Code flow"
-msgstr ""
-
-msgid "Vulnerability|Code flow helps trace and flag risky data ('tainted data') as it moves through your software. Vulnerabilities are detected by pinpointing how untrusted inputs, like user data or network traffic, are utilized. This technique finds and fixes data handling flaws, securing software from injection and cross-site scripting attacks."
 msgstr ""
 
 msgid "Vulnerability|Comments"
@@ -59191,9 +59185,6 @@ msgstr ""
 msgid "Vulnerability|Status:"
 msgstr ""
 
-msgid "Vulnerability|Steps"
-msgstr ""
-
 msgid "Vulnerability|The scanner determined this vulnerability to be a false positive. Verify the evaluation before changing its status. %{linkStart}Learn more about false positive detection.%{linkEnd}"
 msgstr ""
 
@@ -59233,13 +59224,7 @@ msgstr ""
 msgid "Vulnerability|Warning: possible secrets detected"
 msgstr ""
 
-msgid "Vulnerability|What is code flow?"
-msgstr ""
-
 msgid "Vulnerability|You can also %{message}."
-msgstr ""
-
-msgid "Vulnerability|code area"
 msgstr ""
 
 msgid "Vulnerability|code_flow"
@@ -62377,9 +62362,6 @@ msgid "can not be changed to %{new_type}"
 msgstr ""
 
 msgid "can not be changed when assigned to an epic"
-msgstr ""
-
-msgid "can not be more restrictive than group visibility levels"
 msgstr ""
 
 msgid "can not be set for template labels"
