@@ -82,6 +82,7 @@ Example of response
       "status": "pending"
     },
     "ref": "main",
+    "source": "push",
     "runner": {
       "id": 32,
       "description": "",
@@ -165,6 +166,7 @@ Example of response
       "status": "pending"
     },
     "ref": "main",
+    "source": "push",
     "artifacts": [],
     "runner": null,
     "runner_manager": null,
@@ -261,6 +263,7 @@ Example of response
       "status": "pending"
     },
     "ref": "main",
+    "source": "push",
     "artifacts": [],
     "runner": {
       "id": 32,
@@ -354,6 +357,7 @@ Example of response
       "status": "pending"
     },
     "ref": "main",
+    "source": "push",
     "runner": null,
     "runner_manager": null,
     "stage": "test",
@@ -439,6 +443,7 @@ Example of response
       "web_url": "https://example.com/foo/bar/pipelines/6"
     },
     "ref": "main",
+    "source": "push",
     "stage": "test",
     "status": "pending",
     "tag": false,
@@ -525,6 +530,7 @@ Example of response
     "status": "pending"
   },
   "ref": "main",
+  "source": "push",
   "artifacts": [],
   "runner": null,
   "runner_manager": null,
@@ -684,6 +690,7 @@ Example of response
     "status": "pending"
   },
   "ref": "main",
+  "source": "push",
   "artifacts": [],
   "runner": null,
   "runner_manager": null,
@@ -780,6 +787,7 @@ Example of response
   "id": 1,
   "name": "rubocop",
   "ref": "main",
+  "source": "push",
   "artifacts": [],
   "runner": null,
   "runner_manager": null,
@@ -836,6 +844,7 @@ Example of response
   "id": 1,
   "name": "rubocop",
   "ref": "main",
+  "source": "push",
   "artifacts": [],
   "runner": null,
   "runner_manager": null,
@@ -894,6 +903,7 @@ Example of response
   "id": 1,
   "name": "rubocop",
   "ref": "main",
+  "source": "push",
   "artifacts": [],
   "runner": null,
   "runner_manager": null,
@@ -983,6 +993,7 @@ Example response:
   "id": 1,
   "name": "rubocop",
   "ref": "main",
+  "source": "push",
   "artifacts": [],
   "runner": null,
   "runner_manager": null,

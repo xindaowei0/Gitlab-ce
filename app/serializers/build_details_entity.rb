@@ -10,6 +10,7 @@ class BuildDetailsEntity < Ci::JobEntity
   expose :runner, using: RunnerEntity
   expose :metadata, using: BuildMetadataEntity
   expose :pipeline, using: Ci::PipelineEntity
+  expose :source
 
   expose :deployment_status, if: ->(*) { build.deployment_job? } do
     expose :deployment_status, as: :status

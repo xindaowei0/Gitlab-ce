@@ -129,6 +129,9 @@ module Types
       field :failure_message, GraphQL::Types::String, null: true,
         description: 'Message on why the job failed.'
 
+      field :source, GraphQL::Types::String, null: true,
+        description: 'Policy or action that initiated the job. Typically inherited from the pipeline.'
+
       def can_play_job?
         object.playable? && Ability.allowed?(current_user, :play_job, object)
       end

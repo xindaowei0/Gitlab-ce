@@ -21,6 +21,8 @@ module API
         ) do |job|
           job.tags.map(&:name).sort
         end
+
+        expose :source, documentation: { type: 'string', example: 'push' }
       end
     end
   end

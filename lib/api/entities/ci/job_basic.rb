@@ -7,8 +7,8 @@ module API
         expose :id, documentation: { type: 'integer', example: 1 }
         expose :status, documentation: { type: 'string', example: 'waiting_for_resource' }
         expose :stage, documentation: { type: 'string', example: 'deploy' }
-        expose :name, documentation: { type: 'string', example: 'deploy_to_production' }
         expose :ref, documentation: { type: 'string', example: 'main' }
+        expose :source, documentation: { type: 'string', example: 'push' }
         expose :tag, documentation: { type: 'boolean' }
         expose :coverage, documentation: { type: 'number', format: 'float', example: 98.29 }
         expose :allow_failure, documentation: { type: 'boolean' }
