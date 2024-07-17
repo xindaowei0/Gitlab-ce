@@ -86,8 +86,7 @@ export default {
     },
     workItemState: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     workItemId: {
       type: String,
@@ -404,7 +403,6 @@ export default {
         :full-path="fullPath"
         show-as-dropdown-item
         @error="emitStateToggleError"
-        @workItemStateUpdated="$emit('workItemStateUpdated')"
       />
 
       <gl-disclosure-dropdown-item
