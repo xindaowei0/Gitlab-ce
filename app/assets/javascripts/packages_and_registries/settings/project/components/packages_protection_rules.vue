@@ -16,7 +16,7 @@ import packagesProtectionRuleQuery from '~/packages_and_registries/settings/proj
 import { getPackageTypeLabel } from '~/packages_and_registries/package_registry/utils';
 import deletePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_packages_protection_rule.mutation.graphql';
 import updatePackagesProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_packages_protection_rule.mutation.graphql';
-import SettingsBlock from '~/packages_and_registries/shared/components/settings_block.vue';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import PackagesProtectionRuleForm from '~/packages_and_registries/settings/project/components/packages_protection_rule_form.vue';
 import { s__, __ } from '~/locale';
 
@@ -27,7 +27,7 @@ const I18N_MINIMUM_ACCESS_LEVEL_FOR_PUSH = s__('PackageRegistry|Minimum access l
 export default {
   components: {
     CrudComponent,
-    SettingsBlock,
+    SettingsSection,
     GlButton,
     GlAlert,
     GlTable,
@@ -134,9 +134,11 @@ export default {
   methods: {
     showProtectionRuleForm() {
       this.protectionRuleFormVisibility = true;
+      this.$refs.packagesCrud.showForm();
     },
     hideProtectionRuleForm() {
       this.protectionRuleFormVisibility = false;
+      this.$refs.packagesCrud.hideForm();
     },
     refetchProtectionRules() {
       this.$apollo.queries.packageProtectionRulesQueryPayload.refetch();
@@ -259,110 +261,103 @@ export default {
 </script>
 
 <template>
-  <settings-block>
-    <template #title>{{ $options.i18n.settingBlockTitle }}</template>
-
+  <settings-section :heading="$options.i18n.settingBlockTitle">
     <template #description>
       {{ $options.i18n.settingBlockDescription }}
     </template>
 
-    <template #default>
-      <crud-component :title="$options.i18n.settingBlockTitle">
-        <template #actions>
-          <gl-button
-            size="small"
-            :disabled="isAddProtectionRuleButtonDisabled"
-            @click="showProtectionRuleForm"
-          >
-            {{ s__('PackageRegistry|Add protection rule') }}
-          </gl-button>
-        </template>
+    <crud-component ref="packagesCrud" :title="$options.i18n.settingBlockTitle">
+      <template #actions>
+        <gl-button
+          size="small"
+          :disabled="isAddProtectionRuleButtonDisabled"
+          @click="showProtectionRuleForm"
+        >
+          {{ s__('PackageRegistry|Add protection rule') }}
+        </gl-button>
+      </template>
 
-        <template #default>
-          <packages-protection-rule-form
-            v-if="protectionRuleFormVisibility"
-            @cancel="hideProtectionRuleForm"
-            @submit="refetchProtectionRules"
-          />
+      <template v-if="protectionRuleFormVisibility" #form>
+        <packages-protection-rule-form
+          @cancel="hideProtectionRuleForm"
+          @submit="refetchProtectionRules"
+        />
+      </template>
 
-          <gl-alert
-            v-if="alertErrorMessage"
-            class="gl-mb-5"
-            variant="danger"
-            @dismiss="clearAlertMessage"
-          >
-            {{ alertErrorMessage }}
-          </gl-alert>
-
-          <gl-table
-            :items="tableItems"
-            :fields="$options.fields"
-            show-empty
-            stacked="md"
-            :aria-label="$options.i18n.settingBlockTitle"
-            :busy="isLoadingPackageProtectionRules"
-          >
-            <template #table-busy>
-              <gl-loading-icon size="sm" class="gl-my-5" />
-            </template>
-
-            <template #cell(col_3_minimum_access_level_for_push)="{ item }">
-              <gl-form-select
-                v-model="item.minimumAccessLevelForPush"
-                class="gl-max-w-34"
-                required
-                :aria-label="$options.i18n.minimumAccessLevelForPush"
-                :options="minimumAccessLevelOptions"
-                :disabled="isProtectionRuleMinimumAccessLevelFormSelectDisabled(item)"
-                @change="updatePackageProtectionRule(item)"
-              />
-            </template>
-
-            <template #cell(col_4_actions)="{ item }">
-              <gl-button
-                v-gl-tooltip
-                v-gl-modal="$options.modal.id"
-                category="tertiary"
-                icon="remove"
-                :title="__('Delete')"
-                :aria-label="__('Delete')"
-                :disabled="isProtectionRuleDeleteButtonDisabled(item)"
-                @click="showProtectionRuleDeletionConfirmModal(item)"
-              />
-            </template>
-          </gl-table>
-
-          <div class="gl-display-flex gl-justify-content-center">
-            <gl-keyset-pagination
-              v-bind="packageProtectionRulesQueryPageInfo"
-              class="gl-mb-3"
-              @prev="onPrevPage"
-              @next="onNextPage"
-            />
-          </div>
-        </template>
-      </crud-component>
-
-      <gl-modal
-        v-if="protectionRuleMutationItem"
-        :modal-id="$options.modal.id"
-        size="sm"
-        :title="$options.i18n.protectionRuleDeletionConfirmModal.title"
-        :action-primary="modalActionPrimary"
-        :action-cancel="modalActionCancel"
-        @primary="deleteProtectionRule(protectionRuleMutationItem)"
+      <gl-alert
+        v-if="alertErrorMessage"
+        class="gl-mb-5"
+        variant="danger"
+        @dismiss="clearAlertMessage"
       >
-        <p>
-          <gl-sprintf
-            :message="$options.i18n.protectionRuleDeletionConfirmModal.descriptionWarning"
-          >
-            <template #packageNamePattern>
-              <strong>{{ protectionRuleMutationItem.col_1_package_name_pattern }}</strong>
-            </template>
-          </gl-sprintf>
-        </p>
-        <p>{{ $options.i18n.protectionRuleDeletionConfirmModal.descriptionConsequence }}</p>
-      </gl-modal>
-    </template>
-  </settings-block>
+        {{ alertErrorMessage }}
+      </gl-alert>
+
+      <gl-table
+        :items="tableItems"
+        :fields="$options.fields"
+        show-empty
+        stacked="md"
+        :aria-label="$options.i18n.settingBlockTitle"
+        :busy="isLoadingPackageProtectionRules"
+      >
+        <template #table-busy>
+          <gl-loading-icon size="sm" class="gl-my-5" />
+        </template>
+
+        <template #cell(col_3_minimum_access_level_for_push)="{ item }">
+          <gl-form-select
+            v-model="item.minimumAccessLevelForPush"
+            class="gl-max-w-34"
+            required
+            :aria-label="$options.i18n.minimumAccessLevelForPush"
+            :options="minimumAccessLevelOptions"
+            :disabled="isProtectionRuleMinimumAccessLevelFormSelectDisabled(item)"
+            @change="updatePackageProtectionRule(item)"
+          />
+        </template>
+
+        <template #cell(col_4_actions)="{ item }">
+          <gl-button
+            v-gl-tooltip
+            v-gl-modal="$options.modal.id"
+            category="tertiary"
+            icon="remove"
+            :title="__('Delete')"
+            :aria-label="__('Delete')"
+            :disabled="isProtectionRuleDeleteButtonDisabled(item)"
+            @click="showProtectionRuleDeletionConfirmModal(item)"
+          />
+        </template>
+      </gl-table>
+
+      <template #pagination>
+        <gl-keyset-pagination
+          v-bind="packageProtectionRulesQueryPageInfo"
+          class="gl-mb-3"
+          @prev="onPrevPage"
+          @next="onNextPage"
+        />
+      </template>
+    </crud-component>
+
+    <gl-modal
+      v-if="protectionRuleMutationItem"
+      :modal-id="$options.modal.id"
+      size="sm"
+      :title="$options.i18n.protectionRuleDeletionConfirmModal.title"
+      :action-primary="modalActionPrimary"
+      :action-cancel="modalActionCancel"
+      @primary="deleteProtectionRule(protectionRuleMutationItem)"
+    >
+      <p>
+        <gl-sprintf :message="$options.i18n.protectionRuleDeletionConfirmModal.descriptionWarning">
+          <template #packageNamePattern>
+            <strong>{{ protectionRuleMutationItem.col_1_package_name_pattern }}</strong>
+          </template>
+        </gl-sprintf>
+      </p>
+      <p>{{ $options.i18n.protectionRuleDeletionConfirmModal.descriptionConsequence }}</p>
+    </gl-modal>
+  </settings-section>
 </template>
