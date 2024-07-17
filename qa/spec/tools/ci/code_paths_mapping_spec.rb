@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
-RSpec.describe QA::Tools::Ci::ExportCodePathsMapping do
+require 'active_support/testing/time_helpers'
+
+RSpec.describe QA::Tools::Ci::CodePathsMapping do
   include QA::Support::Helpers::StubEnv
+  include ActiveSupport::Testing::TimeHelpers
 
   let(:glob) { "test_code_paths/*.json" }
   let(:file_paths) { ["/test_code/test_code_path_mappings.json"] }
@@ -37,6 +40,7 @@ RSpec.describe QA::Tools::Ci::ExportCodePathsMapping do
     stub_env('QA_CODE_PATH_MAPPINGS_GCS_CREDENTIALS', gcs_credentials)
     stub_env('QA_RUN_TYPE', run_type)
     stub_env('CI_COMMIT_REF_SLUG', commit_ref)
+    stub_env('CI_DEFAULT_BRANCH', 'master')
     stub_env('CI_PIPELINE_ID', 1)
   end
 
@@ -55,6 +59,44 @@ RSpec.describe QA::Tools::Ci::ExportCodePathsMapping do
       expect(logger).to receive(:warn).with(/No files matched pattern/).once
       expect(::File).not_to receive(:write)
       described_class.export(glob)
+    end
+  end
+
+  context "with import" do
+    subject(:code_paths_mapping) { described_class.new("") }
+
+    let(:timestamp) { "2023-07-10 07:54:11 +0000" }
+    let(:mapping_files_list) do
+      [instance_double('Google:Object', name: file_path, updated: timestamp.to_datetime)]
+    end
+
+    context "when mapping file present for pipeline type" do
+      let(:response_from_gcs) { { name: "file_name", body: "{}" } }
+
+      before do
+        allow(gcs_client).to receive_message_chain(:list_objects, :items).and_return(mapping_files_list)
+        allow(gcs_client).to receive(:get_object).with(gcs_bucket_name, String).and_return(response_from_gcs)
+      end
+
+      it 'calls get_object with correct mapping file path' do
+        travel_to Time.utc(2023, 0o7, 10, 8, 54, 44) do
+          expect(gcs_client).to receive(:get_object).with(gcs_bucket_name, file_path)
+          code_paths_mapping.import
+        end
+      end
+    end
+
+    context "when mapping file cannot be retrieved" do
+      before do
+        allow(code_paths_mapping).to receive(:code_paths_mapping_file).and_return(nil)
+        allow(gcs_client).to receive(:get_object).with(gcs_bucket_name, nil).and_raise(ArgumentError)
+      end
+
+      it 'logs the error and does not raise an exception' do
+        expect(logger).to receive(:error).with("Failed to download code paths mapping from GCS. Error: ArgumentError")
+        expect(logger).to receive(:error).with(/Backtrace: \[.*/)
+        code_paths_mapping.import
+      end
     end
   end
 end
