@@ -13,8 +13,9 @@ module Gitlab
               # We exclude child-pipelines from the rate limit because they represent
               # sub-pipelines, as well as execution policy pipelines
               # that would otherwise hit the rate limit due to having the same scope (project, user, sha).
-              #
-              return if pipeline.parent_pipeline? || command.execution_policy_dry_run
+              # We exclude Repository X-Ray pipelines because they are used to improve Code Suggestions and are
+              # also limited to only one per project at a time. See `Ai::CreateRepositoryXrayPipelineService`.
+              return if pipeline.parent_pipeline? || command.execution_policy_dry_run || pipeline.repository_xray?
 
               if rate_limit_throttled?
                 create_log_entry

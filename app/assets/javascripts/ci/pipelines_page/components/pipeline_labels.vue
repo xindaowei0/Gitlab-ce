@@ -62,6 +62,9 @@ export default {
     isApi() {
       return this.pipeline.source === API_ORIGIN;
     },
+    isRepositoryXray() {
+      return this.pipeline.source === 'repository_xray';
+    }
   },
 };
 </script>
@@ -200,6 +203,14 @@ export default {
       variant="info"
       data-testid="pipeline-api-badge"
       >{{ s__('Pipeline|api') }}</gl-badge
+    >
+    <gl-badge
+      v-if="isRepositoryXray"
+      v-gl-tooltip
+      :title="__('This pipeline was triggered due to a new commit to the default branch')"
+      variant="info"
+      data-testid="pipeline-api-badge"
+      >{{ s__('Pipeline|repository x-ray') }}</gl-badge
     >
   </div>
 </template>

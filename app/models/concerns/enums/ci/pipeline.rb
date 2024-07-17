@@ -49,7 +49,8 @@ module Enums
           ondemand_dast_scan: 13,
           ondemand_dast_validation: 14,
           security_orchestration_policy: 15,
-          container_registry_push: 16
+          container_registry_push: 16,
+          repository_xray: 17
         }
       end
 
@@ -64,8 +65,11 @@ module Enums
       #   profile and should not affect the ref CI status.
       # - when a container_registry_push pipeline runs it is for security testing purpose and should
       #   not affect the ref CI status.
+      # - when a repository_xray pipeline runs it is for fetching a list of dependencies from
+      #   the default branch to improve Code Suggestions and should not affect its CI status.
       def self.dangling_sources
-        sources.slice(:webide, :parent_pipeline, :ondemand_dast_scan, :ondemand_dast_validation, :security_orchestration_policy, :container_registry_push)
+        sources.slice(:webide, :parent_pipeline, :ondemand_dast_scan, :ondemand_dast_validation, :security_orchestration_policy, :container_registry_push,
+          :repository_xray)
       end
 
       # CI sources are those pipeline events that affect the CI status of the ref

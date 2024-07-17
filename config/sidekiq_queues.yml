@@ -35,6 +35,8 @@
   - 1
 - - admin_emails
   - 1
+- - ai_create_repository_xray_pipeline
+  - 1
 - - ai_store_repository_xray
   - 1
 - - analytics_code_review_metrics
