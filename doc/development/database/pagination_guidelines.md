@@ -172,7 +172,7 @@ From the user point of view, this might not be always noticeable. As the user pa
 
 When requesting a large page number, the database needs to read `PAGE * PAGE_SIZE` rows. This makes offset pagination **unsuitable for large database tables** however, with an [optimization technique](offset_pagination_optimization.md) the overall performance of the database queries can be slightly improved.
 
-Example: listing users on the Admin area
+Example: listing users on the Admin Area
 
 Listing users with a very simple SQL query:
 

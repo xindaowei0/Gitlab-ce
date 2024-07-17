@@ -6,7 +6,7 @@ import WorkItemTokenInput from '../shared/work_item_token_input.vue';
 import { addHierarchyChild } from '../../graphql/cache_utils';
 import groupWorkItemTypesQuery from '../../graphql/group_work_item_types.query.graphql';
 import projectWorkItemTypesQuery from '../../graphql/project_work_item_types.query.graphql';
-import updateWorkItemHierarchyMutation from '../../graphql/update_work_item_hierarchy.mutation.graphql';
+import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
 import createWorkItemMutation from '../../graphql/create_work_item.mutation.graphql';
 import {
   FORM_TYPES,
@@ -105,7 +105,6 @@ export default {
       workItemTypes: [],
       workItemsToAdd: [],
       error: null,
-      isInputValid: true,
       search: '',
       selectedProject: null,
       childToCreateTitle: null,
@@ -267,13 +266,12 @@ export default {
     },
     unsetError() {
       this.error = null;
-      this.isInputValid = true;
     },
     addChild() {
       this.submitInProgress = true;
       this.$apollo
         .mutate({
-          mutation: updateWorkItemHierarchyMutation,
+          mutation: updateWorkItemMutation,
           variables: {
             input: {
               id: this.issuableGid,
@@ -293,7 +291,6 @@ export default {
         })
         .catch(() => {
           this.error = this.$options.i18n.addChildErrorMessage;
-          this.isInputValid = false;
         })
         .finally(() => {
           this.search = '';
@@ -314,7 +311,9 @@ export default {
           update: (cache, { data }) =>
             addHierarchyChild({
               cache,
-              id: this.issuableGid,
+              fullPath: this.fullPath,
+              iid: this.workItemIid,
+              isGroup: this.isGroup,
               workItem: data.workItemCreate.workItem,
             }),
         })
@@ -328,7 +327,6 @@ export default {
         })
         .catch(() => {
           this.error = this.$options.i18n.createChildErrorMessage;
-          this.isInputValid = false;
         })
         .finally(() => {
           this.search = '';
@@ -365,15 +363,11 @@ export default {
           class="gl-w-full"
           :label="$options.i18n.titleInputLabel"
           :description="$options.i18n.titleInputValidationMessage"
-          :invalid-feedback="error"
-          :state="isInputValid"
-          data-testid="work-items-create-form-group"
         >
           <gl-form-input
             ref="wiTitleInput"
             v-model="search"
             :placeholder="$options.i18n.titleInputPlaceholder"
-            :state="isInputValid"
             maxlength="255"
             class="gl-mb-3"
             autofocus
@@ -397,7 +391,7 @@ export default {
         ref="confidentialityCheckbox"
         v-model="confidential"
         name="isConfidential"
-        class="gl-mb-5 gl-md-mb-3!"
+        class="gl-md-mt-5 gl-mb-5 gl-md-mb-3!"
         :disabled="parentConfidential"
         >{{ confidentialityCheckboxLabel }}</gl-form-checkbox
       >
@@ -425,7 +419,7 @@ export default {
       >
         {{ workItemsToAddInvalidMessage }}
       </div>
-      <div v-if="error" class="gl-text-red-500 gl-mt-3" data-testid="work-items-error">
+      <div v-if="error" class="gl-text-red-500" data-testid="work-items-error">
         {{ error }}
       </div>
     </div>
