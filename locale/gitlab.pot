@@ -1054,9 +1054,6 @@ msgid_plural "%{no_of_days} days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{numOfSteps} steps across %{numOfFiles} files"
-msgstr ""
-
 msgid "%{numberOfSelectedTags} tags"
 msgstr ""
 
@@ -13420,10 +13417,10 @@ msgstr ""
 msgid "Compliance center"
 msgstr ""
 
-msgid "Compliance framework settings have moved."
+msgid "Compliance framework"
 msgstr ""
 
-msgid "Compliance frameworks"
+msgid "Compliance framework settings have moved."
 msgstr ""
 
 msgid "ComplianceChainOfCustody| Chain of custody export"
@@ -13641,7 +13638,10 @@ msgstr ""
 msgid "ComplianceFramework|No compliance frameworks are set up yet"
 msgstr ""
 
-msgid "ComplianceReport|Apply frameworks to selected projects"
+msgid "ComplianceReport|Add framework"
+msgstr ""
+
+msgid "ComplianceReport|Apply framework to selected projects"
 msgstr ""
 
 msgid "ComplianceReport|Approved by author"
@@ -13654,6 +13654,9 @@ msgid "ComplianceReport|Avoid creating new compliance pipelines and use pipeline
 msgstr ""
 
 msgid "ComplianceReport|Choose one bulk action"
+msgstr ""
+
+msgid "ComplianceReport|Choose one framework"
 msgstr ""
 
 msgid "ComplianceReport|Compliance framework"
@@ -13677,7 +13680,10 @@ msgstr ""
 msgid "ComplianceReport|For more information, see %{linkStart}how to migrate from compliance pipelines to pipeline execution policy actions%{linkEnd}."
 msgstr ""
 
-msgid "ComplianceReport|Frameworks have been successfully updated."
+msgid "ComplianceReport|Framework successfully applied"
+msgstr ""
+
+msgid "ComplianceReport|Framework successfully removed"
 msgstr ""
 
 msgid "ComplianceReport|Full target branch name"
@@ -13687,9 +13693,6 @@ msgid "ComplianceReport|Less than 2 approvers"
 msgstr ""
 
 msgid "ComplianceReport|Migrate pipeline to a policy"
-msgstr ""
-
-msgid "ComplianceReport|No frameworks"
 msgstr ""
 
 msgid "ComplianceReport|No frameworks found"
@@ -13707,16 +13710,13 @@ msgstr ""
 msgid "ComplianceReport|No violations found. Change search options and try again"
 msgstr ""
 
-msgid "ComplianceReport|Remove frameworks from selected projects"
+msgid "ComplianceReport|Remove framework from selected projects"
 msgstr ""
 
 msgid "ComplianceReport|Search target branch"
 msgstr ""
 
 msgid "ComplianceReport|Select at least one project to apply the bulk action"
-msgstr ""
-
-msgid "ComplianceReport|Select frameworks"
 msgstr ""
 
 msgid "ComplianceReport|Unable to load the compliance framework projects report. Refresh the page and try again."
@@ -15472,6 +15472,9 @@ msgid "Create a project"
 msgstr ""
 
 msgid "Create an incident. Incidents are created for each alert triggered."
+msgstr ""
+
+msgid "Create and enforce custom CI jobs and scripts using this new policy action. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "Create branch"
@@ -17903,6 +17906,9 @@ msgid_plural "Deploys"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Deploy Key"
+msgstr ""
+
 msgid "Deploy Token"
 msgstr ""
 
@@ -17910,9 +17916,6 @@ msgid "Deploy container based web apps on Google managed clusters"
 msgstr ""
 
 msgid "Deploy freezes"
-msgstr ""
-
-msgid "Deploy key"
 msgstr ""
 
 msgid "Deploy key was successfully updated."
@@ -19677,6 +19680,9 @@ msgid "Edit %{ruleName}"
 msgstr ""
 
 msgid "Edit Comment"
+msgstr ""
+
+msgid "Edit Deploy Key"
 msgstr ""
 
 msgid "Edit Geo Site"
@@ -25627,6 +25633,9 @@ msgstr ""
 msgid "GroupSettings|Reporting"
 msgstr ""
 
+msgid "GroupSettings|Security policy management"
+msgstr ""
+
 msgid "GroupSettings|Select a project"
 msgstr ""
 
@@ -25703,6 +25712,9 @@ msgid "GroupSettings|What is Insights?"
 msgstr ""
 
 msgid "GroupSettings|When disabled, members cannot use runner registration tokens to register runners. Members can use runner authentication tokens instead as the more secure registration method."
+msgstr ""
+
+msgid "GroupSettings|When you enable any of these features, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|You must have the Owner role in the target group"
@@ -26162,7 +26174,7 @@ msgstr ""
 msgid "HealthCheck|Access token"
 msgstr ""
 
-msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}health check documentation%{linkEnd}."
+msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}Health Check documentation%{linkEnd}."
 msgstr ""
 
 msgid "HealthCheck|Healthy"
@@ -26513,15 +26525,6 @@ msgstr ""
 msgid "IDE"
 msgstr ""
 
-msgid "IDE|An error occurred while restoring the application to default. Please try again."
-msgstr ""
-
-msgid "IDE|Are you sure you want to restore this application to its original configuration? All your changes will be lost."
-msgstr ""
-
-msgid "IDE|Cancel"
-msgstr ""
-
 msgid "IDE|Cannot open Web IDE"
 msgstr ""
 
@@ -26531,16 +26534,10 @@ msgstr ""
 msgid "IDE|Commit to %{branchName} branch"
 msgstr ""
 
-msgid "IDE|Confirm"
-msgstr ""
-
 msgid "IDE|Contact your administrator or try to open the Web IDE again with another domain."
 msgstr ""
 
 msgid "IDE|Edit"
-msgstr ""
-
-msgid "IDE|Editing this application might affect the functionality of the Web IDE. Ensure the configuration meets the following conditions:"
 msgstr ""
 
 msgid "IDE|Error reloading page"
@@ -26561,12 +26558,6 @@ msgstr ""
 msgid "IDE|Reopen with other domain"
 msgstr ""
 
-msgid "IDE|Restore application to default"
-msgstr ""
-
-msgid "IDE|Restore to default"
-msgstr ""
-
 msgid "IDE|Review"
 msgstr ""
 
@@ -26576,19 +26567,7 @@ msgstr ""
 msgid "IDE|Successful commit"
 msgstr ""
 
-msgid "IDE|The %{boldStart}Confidential%{boldEnd} checkbox is cleared."
-msgstr ""
-
-msgid "IDE|The %{boldStart}Trusted%{boldEnd} checkbox is selected."
-msgstr ""
-
-msgid "IDE|The %{boldStart}api%{boldEnd} scope is selected."
-msgstr ""
-
 msgid "IDE|The URL you're using to access the Web IDE and the configured OAuth callback URL do not match. This issue often occurs when you're using a proxy."
-msgstr ""
-
-msgid "IDE|The redirect URI path is %{codeBlockStart}%{pathFormat}%{codeBlockEnd}. An example of a valid redirect URI is %{codeBlockStart}%{example}%{codeBlockEnd}."
 msgstr ""
 
 msgid "IDE|This option is disabled because you are not allowed to create merge requests in this project."
@@ -27446,12 +27425,6 @@ msgid "InProductMarketing|you may %{unsubscribe_link} at any time."
 msgstr ""
 
 msgid "Inactive"
-msgstr ""
-
-msgid "Inactive group access tokens"
-msgstr ""
-
-msgid "Inactive project access tokens"
 msgstr ""
 
 msgid "Incident"
@@ -34453,9 +34426,6 @@ msgstr ""
 msgid "Navigation|%{title} removed from pinned items"
 msgstr ""
 
-msgid "Navigation|Admin"
-msgstr ""
-
 msgid "Navigation|Admin area"
 msgstr ""
 
@@ -34797,9 +34767,6 @@ msgstr ""
 msgid "Next scan"
 msgstr ""
 
-msgid "Next step"
-msgstr ""
-
 msgid "Next unresolved thread"
 msgstr ""
 
@@ -34911,7 +34878,7 @@ msgstr ""
 msgid "No confirmation email received? Check your spam folder or %{request_link_start}request new confirmation email%{request_link_end}."
 msgstr ""
 
-msgid "No connection could be made to a Gitaly server, please check your logs!"
+msgid "No connection could be made to a Gitaly Server, please check your logs!"
 msgstr ""
 
 msgid "No contributions"
@@ -39405,18 +39372,6 @@ msgstr ""
 msgid "Pipeline|Test coverage"
 msgstr ""
 
-msgid "Pipeline|There was a problem canceling the job."
-msgstr ""
-
-msgid "Pipeline|There was a problem running the job again."
-msgstr ""
-
-msgid "Pipeline|There was a problem running the job."
-msgstr ""
-
-msgid "Pipeline|There was a problem unscheduling the job."
-msgstr ""
-
 msgid "Pipeline|This change will decrease the overall test coverage if merged."
 msgstr ""
 
@@ -40117,9 +40072,6 @@ msgid "Previous design"
 msgstr ""
 
 msgid "Previous file in diff"
-msgstr ""
-
-msgid "Previous step"
 msgstr ""
 
 msgid "Previous unresolved thread"
@@ -43308,6 +43260,12 @@ msgstr ""
 msgid "Push"
 msgstr ""
 
+msgid "Push Rule"
+msgstr ""
+
+msgid "Push Rule updated successfully."
+msgstr ""
+
 msgid "Push an existing Git repository"
 msgstr ""
 
@@ -43330,12 +43288,6 @@ msgid "Push mirrors will only sync LFS objects if LFS is %{docs_link_start}enabl
 msgstr ""
 
 msgid "Push project from command line"
-msgstr ""
-
-msgid "Push rule"
-msgstr ""
-
-msgid "Push rule updated successfully."
 msgstr ""
 
 msgid "Push rules"
@@ -45051,6 +45003,12 @@ msgstr ""
 msgid "Retry migration"
 msgstr ""
 
+msgid "Retry this job"
+msgstr ""
+
+msgid "Retry this job in order to create the necessary resources."
+msgstr ""
+
 msgid "Retry verification"
 msgstr ""
 
@@ -45234,12 +45192,6 @@ msgid "Run pipeline"
 msgstr ""
 
 msgid "Run tests against your code live using the Web Terminal"
-msgstr ""
-
-msgid "Run this job again"
-msgstr ""
-
-msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
@@ -49996,6 +49948,9 @@ msgstr ""
 msgid "Settings saved successfully."
 msgstr ""
 
+msgid "Settings|Security policy pipeline execution action"
+msgstr ""
+
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
 msgstr ""
 
@@ -52217,9 +52172,6 @@ msgstr ""
 msgid "SuperSonics|I agree that my use of the GitLab Software is subject to the Subscription Agreement located at the %{linkStart}Terms of Service%{linkEnd}, unless otherwise agreed to in writing with GitLab."
 msgstr ""
 
-msgid "SuperSonics|Instance subscription"
-msgstr ""
-
 msgid "SuperSonics|Learn how to %{linkStart}activate your subscription%{linkEnd}."
 msgstr ""
 
@@ -52311,6 +52263,9 @@ msgid "SuperSonics|Your current GitLab installation has %{userCount} active %{us
 msgstr ""
 
 msgid "SuperSonics|Your future dated license was successfully added"
+msgstr ""
+
+msgid "SuperSonics|Your subscription"
 msgstr ""
 
 msgid "SuperSonics|Your subscription cannot be located"
@@ -54355,9 +54310,6 @@ msgstr ""
 msgid "This group has no active access tokens."
 msgstr ""
 
-msgid "This group has no inactive access tokens."
-msgstr ""
-
 msgid "This group has no projects yet"
 msgstr ""
 
@@ -54651,9 +54603,6 @@ msgstr ""
 msgid "This project has no active access tokens."
 msgstr ""
 
-msgid "This project has no inactive access tokens."
-msgstr ""
-
 msgid "This project is %{strongStart}NOT%{strongEnd} a fork, and has the following:"
 msgstr ""
 
@@ -54724,9 +54673,6 @@ msgid "This repository was last checked %{last_check_timestamp}. The check passe
 msgstr ""
 
 msgid "This resource has no comments to summarize"
-msgstr ""
-
-msgid "This resource has no inactive %{accessTokenTypePlural}."
 msgstr ""
 
 msgid "This runner will only run on pipelines triggered on protected branches"
@@ -59026,12 +58972,6 @@ msgstr ""
 msgid "Vulnerability|%{scannerName} (version %{scannerVersion})"
 msgstr ""
 
-msgid "Vulnerability|A 'sink' is where untrusted data is used in a potentially risky way, such as in SQL queries or HTML output. Sink points are monitored to prevent security vulnerabilities in the software."
-msgstr ""
-
-msgid "Vulnerability|A 'source' refers to untrusted inputs like user data or external data sources. These inputs can introduce security risks into the software system and are monitored to prevent vulnerabilities."
-msgstr ""
-
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
@@ -59066,9 +59006,6 @@ msgid "Vulnerability|Code Review"
 msgstr ""
 
 msgid "Vulnerability|Code flow"
-msgstr ""
-
-msgid "Vulnerability|Code flow helps trace and flag risky data ('tainted data') as it moves through your software. Vulnerabilities are detected by pinpointing how untrusted inputs, like user data or network traffic, are utilized. This technique finds and fixes data handling flaws, securing software from injection and cross-site scripting attacks."
 msgstr ""
 
 msgid "Vulnerability|Comments"
@@ -59224,9 +59161,6 @@ msgstr ""
 msgid "Vulnerability|Status:"
 msgstr ""
 
-msgid "Vulnerability|Steps"
-msgstr ""
-
 msgid "Vulnerability|The scanner determined this vulnerability to be a false positive. Verify the evaluation before changing its status. %{linkStart}Learn more about false positive detection.%{linkEnd}"
 msgstr ""
 
@@ -59266,13 +59200,7 @@ msgstr ""
 msgid "Vulnerability|Warning: possible secrets detected"
 msgstr ""
 
-msgid "Vulnerability|What is code flow?"
-msgstr ""
-
 msgid "Vulnerability|You can also %{message}."
-msgstr ""
-
-msgid "Vulnerability|code area"
 msgstr ""
 
 msgid "Vulnerability|code_flow"
@@ -62410,9 +62338,6 @@ msgid "can not be changed to %{new_type}"
 msgstr ""
 
 msgid "can not be changed when assigned to an epic"
-msgstr ""
-
-msgid "can not be more restrictive than group visibility levels"
 msgstr ""
 
 msgid "can not be set for template labels"
