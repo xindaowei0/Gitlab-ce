@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 module SidekiqLogArguments
   def self.enabled?
     Gitlab::Utils.to_boolean(ENV['SIDEKIQ_LOG_ARGUMENTS'], default: true)
@@ -41,7 +42,17 @@ unless Gem::Version.new(Sidekiq::VERSION) == Gem::Version.new('7.1.6')
         'and update Gitlab::SidekiqSharding::ScheduledEnq is compatible.'
 end
 
+class DelayedProcessingMiddleware
+  def call(_worker, _job, _queue)
+    sleep(2)
+    yield
+  end
+end
+
 Sidekiq.configure_server do |config|
+  config.server_middleware do |chain|
+    chain.add DelayedProcessingMiddleware
+  end
   config[:strict] = false
   config[:scheduled_enq] = Gitlab::SidekiqSharding::ScheduledEnq
   config[:queues] = Gitlab::SidekiqConfig.expand_queues(config[:queues])
