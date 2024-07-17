@@ -62,12 +62,12 @@ module Gitlab
         end
 
         def has_jobs_in_queue?
-          worker_class = worker.is_a?(Class) ? worker : worker.class
           concurrency_service.has_jobs_in_queue?(worker_class.name)
         end
 
         def defer_job!
           ::Gitlab::SidekiqLogging::ConcurrencyLimitLogger.instance.deferred_log(job)
+          deferred_job_counter.increment({ worker: worker_class.name })
 
           concurrency_service.add_to_queue!(
             job['class'],
@@ -78,6 +78,15 @@ module Gitlab
 
         def current_context
           ::Gitlab::ApplicationContext.current
+        end
+
+        def deferred_job_counter
+          @deferred_job_count ||= Gitlab::Metrics.counter(:sidekiq_concurrency_limit_deferred_jobs_total,
+            'Count of jobs deferred by the concurrency limit middleware.')
+        end
+
+        def worker_class
+          @worker_class ||= worker.is_a?(Class) ? worker : worker.class
         end
       end
     end
