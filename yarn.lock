@@ -1359,10 +1359,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.105.0.tgz#0d15978755093b79e5c9b883a27d8074bf316e9a"
   integrity sha512-JrXE7T3j+9FyQakG4XVg/uhXL3TZvmFgTuggaiSXdyelVOqAzYdPPm1oergdp8C+Io0zBKlLkJv/4nWG3AgkfQ==
 
-"@gitlab/ui@86.11.1":
-  version "86.11.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-86.11.1.tgz#5de5de9416946375555ecb54f1510dd4323f2abf"
-  integrity sha512-/KvXyMGMJ3+Qq67EkqC9Rgju9rKmOKqE1Sq8yam3fZ2ZgcQQ8RYbHmJuKsGufcdCUBAfIp6qiI++QzZMJRU6mw==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7361235437/artifacts/raw/gitlab-ui.ek-fix-align-chart-options-prop-name.tgz":
+  version "86.12.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7361235437/artifacts/raw/gitlab-ui.ek-fix-align-chart-options-prop-name.tgz#bec5a51bf535fc53e2bdff2f21b7dc22543809f6"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
