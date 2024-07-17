@@ -1,7 +1,6 @@
 - id = 'token_expiration'
 - cookie_key = 'hide_token_expiration_banner'
 
-- return unless show_token_expiration_banner?
 - return unless cookies[cookie_key].blank?
 
 - link = link_to('', help_page_path('security/token_overview',  anchor: 'troubleshooting'), target: '_blank', rel: 'noopener noreferrer')
