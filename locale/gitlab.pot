@@ -3511,10 +3511,10 @@ msgstr ""
 msgid "AdminAiPoweredFeatures|Edit %{feature_name}"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Enables %{feature_name} empowered by a GitLab AI Vendor. The model must be configured for the instance."
+msgid "AdminAiPoweredFeatures|Enables %{feature_name}, powered by a GitLab AI Vendor. The model must be configured for the instance."
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Enables %{feature_name} empowered by a Self-Hosted model"
+msgid "AdminAiPoweredFeatures|Enables %{feature_name}, powered by a self-hosted model."
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|Model Provider"
