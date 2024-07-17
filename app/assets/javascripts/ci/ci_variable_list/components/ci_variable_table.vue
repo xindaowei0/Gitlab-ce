@@ -3,6 +3,8 @@ import {
   GlAlert,
   GlBadge,
   GlButton,
+  GlCard,
+  GlIcon,
   GlLoadingIcon,
   GlModalDirective,
   GlKeysetPagination,
@@ -13,7 +15,6 @@ import {
 } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { convertEnvironmentScope } from '~/ci/common/private/ci_environments_dropdown';
 import {
   DEFAULT_EXCEEDS_VARIABLE_LIMIT_TEXT,
@@ -64,12 +65,13 @@ export default {
     GlAlert,
     GlBadge,
     GlButton,
+    GlCard,
     GlKeysetPagination,
     GlLink,
+    GlIcon,
     GlLoadingIcon,
     GlTable,
     GlModal,
-    CrudComponent,
   },
   directives: {
     GlModalDirective,
@@ -211,14 +213,20 @@ export default {
 
 <template>
   <div>
-    <crud-component
-      :title="$options.i18n.title"
-      :count="variables.length"
-      icon="code"
-      class="ci-variable-table"
+    <gl-card
+      class="gl-new-card ci-variable-table"
+      header-class="gl-new-card-header"
+      body-class="gl-new-card-body gl-px-0"
       :data-testid="tableDataTestId"
     >
-      <template #actions>
+      <template #header>
+        <div class="gl-new-card-title-wrapper">
+          <h5 class="gl-new-card-title">{{ $options.i18n.title }}</h5>
+          <span class="gl-new-card-count">
+            <gl-icon name="code" class="gl-mr-2" />
+            {{ variables.length }}
+          </span>
+        </div>
         <div v-if="!isInheritedGroupVars" class="gl-new-card-actions gl-font-size-0">
           <gl-button
             v-if="!isTableEmpty"
@@ -257,6 +265,7 @@ export default {
         stacked="md"
         fixed
         show-empty
+        no-sort-reset
         no-local-sorting
         @sort-changed="(val) => $emit('sort-changed', val)"
       >
@@ -293,6 +302,7 @@ export default {
                 :key="`${item.key}-${attribute}`"
                 class="gl-mr-2"
                 variant="info"
+                size="sm"
               >
                 {{ attribute }}
               </gl-badge>
@@ -359,22 +369,21 @@ export default {
           </div>
         </template>
         <template v-if="!isInheritedGroupVars" #cell(actions)="{ item }">
-          <div class="gl-flex gl-justify-end gl-gap-2 -gl-mt-3 -gl-mb-2">
+          <div class="gl-display-flex gl-justify-content-end -gl-mt-2 -gl-mb-2">
             <gl-button
-              v-gl-tooltip
-              category="tertiary"
               icon="pencil"
-              :title="$options.i18n.editButton"
+              size="small"
+              class="gl-mr-3"
               :aria-label="$options.i18n.editButton"
               data-testid="edit-ci-variable-button"
               @click="setSelectedVariable(item.index)"
             />
             <gl-button
-              v-gl-tooltip
               v-gl-modal-directive="`delete-variable-${item.index}`"
-              category="tertiary"
+              variant="danger"
+              category="secondary"
               icon="remove"
-              :title="$options.i18n.deleteButton"
+              size="small"
               :aria-label="$options.i18n.deleteButton"
             />
             <gl-modal
@@ -403,7 +412,7 @@ export default {
       >
         {{ exceedsVariableLimitText }}
       </gl-alert>
-    </crud-component>
+    </gl-card>
     <div v-if="!isInheritedGroupVars">
       <div v-if="showPagination" class="gl-display-flex gl-justify-content-center gl-mt-5">
         <gl-keyset-pagination

@@ -138,7 +138,7 @@ export default {
         :show-select-all-button-label="__('Select all')"
         :reset-button-label="__('Deselect all')"
         multiple
-        placement="bottom-end"
+        placement="right"
         @shown="filterListShown"
         @hidden="applyFilters"
         @reset="deselectAll"

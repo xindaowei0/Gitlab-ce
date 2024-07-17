@@ -88,7 +88,7 @@ The following features are extended from standard Markdown:
 | Standard Markdown                     | Extended Markdown in GitLab                                                           |
 |---------------------------------------|---------------------------------------------------------------------------------------|
 | [Blockquotes](#blockquotes)           | [Multiline blockquotes](#multiline-blockquote)                                       |
-| [Code blocks](#code-spans-and-blocks) | [Colored code and syntax highlighting](#syntax-highlighting)         |
+| [Code blocks](#code-spans-and-blocks) | [Colored code and syntax highlighting](#colored-code-and-syntax-highlighting)         |
 | [Headings](#headings)                 | [Linkable heading IDs](#heading-ids-and-links)                                          |
 | [Images](#images)                     | [Embedded videos](#videos) and [audio](#audio)                                        |
 | [Links](#links)                       | [Automatically linking URLs](#url-auto-linking)                                       |
@@ -846,9 +846,9 @@ is like using
 Tildes are OK too.
 ```
 
-### Syntax highlighting
+### Colored code and syntax highlighting
 
-[View this topic in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#syntax-highlighting).
+[View this topic in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#colored-code-and-syntax-highlighting).
 
 GitLab uses the [Rouge Ruby library](https://github.com/rouge-ruby/rouge) for more colorful syntax
 highlighting in code blocks. For a list of supported languages visit the
@@ -956,37 +956,37 @@ You can also include subgraphs:
 ````markdown
 ```mermaid
 graph TB
-  SubGraph1 --> SubGraph1Flow
 
+  SubGraph1 --> SubGraph1Flow
   subgraph "SubGraph 1 Flow"
-    SubGraph1Flow(SubNode 1)
-    SubGraph1Flow -- Choice1 --> DoChoice1
-    SubGraph1Flow -- Choice2 --> DoChoice2
+  SubGraph1Flow(SubNode 1)
+  SubGraph1Flow -- Choice1 --> DoChoice1
+  SubGraph1Flow -- Choice2 --> DoChoice2
   end
 
   subgraph "Main Graph"
-    Node1[Node 1] --> Node2[Node 2]
-    Node2 --> SubGraph1[Jump to SubGraph1]
-    SubGraph1 --> FinalThing[Final Thing]
-  end
+  Node1[Node 1] --> Node2[Node 2]
+  Node2 --> SubGraph1[Jump to SubGraph1]
+  SubGraph1 --> FinalThing[Final Thing]
+end
 ```
 ````
 
 ```mermaid
 graph TB
-  SubGraph1 --> SubGraph1Flow
 
+  SubGraph1 --> SubGraph1Flow
   subgraph "SubGraph 1 Flow"
-    SubGraph1Flow(SubNode 1)
-    SubGraph1Flow -- Choice1 --> DoChoice1
-    SubGraph1Flow -- Choice2 --> DoChoice2
+  SubGraph1Flow(SubNode 1)
+  SubGraph1Flow -- Choice1 --> DoChoice1
+  SubGraph1Flow -- Choice2 --> DoChoice2
   end
 
   subgraph "Main Graph"
-    Node1[Node 1] --> Node2[Node 2]
-    Node2 --> SubGraph1[Jump to SubGraph1]
-    SubGraph1 --> FinalThing[Final Thing]
-  end
+  Node1[Node 1] --> Node2[Node 2]
+  Node2 --> SubGraph1[Jump to SubGraph1]
+  SubGraph1 --> FinalThing[Final Thing]
+end
 ```
 
 ### PlantUML
@@ -1626,7 +1626,7 @@ ___
 
 You can also use raw HTML in your Markdown, and it usually works pretty well.
 
-See the documentation for `HTML::Pipeline`'s [SanitizationFilter](https://github.com/gjtorikian/html-pipeline/blob/v2.12.3/lib/html/pipeline/sanitization_filter.rb#L42)
+See the documentation for `HTML::Pipeline`'s [SanitizationFilter](https://github.com/jch/html-pipeline/blob/v2.12.3/lib/html/pipeline/sanitization_filter.rb#L42)
 class for the list of allowed HTML tags and attributes. In addition to the default
 `SanitizationFilter` allowlist, GitLab allows `span`, `abbr`, `details` and `summary` elements.
 `rel="license"` is allowed on links to support the [Rel-License microformat](https://microformats.org/wiki/rel-license) and license attribution.
@@ -1853,10 +1853,10 @@ This example links to `<wiki_root>/documentation`:
 [Link to Related Page](/documentation)
 ```
 
-This example links to `<wiki_root>/documentation.md`:
+This example links to `<wiki_root>/miscellaneous.md`:
 
 ```markdown
-[Link to Related Page](/documentation.md)
+[Link to Related Page](/miscellaneous.md)
 ```
 
 ### diagrams.net editor
@@ -1924,7 +1924,6 @@ The selected diagram is replaced with an updated version.
 ## GitLab-specific references
 
 > - Autocomplete for wiki pages [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442229) in GitLab 16.11.
-> - Ability to reference labels from groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455120) in GitLab 17.1.
 
 GitLab Flavored Markdown renders GitLab-specific references. For example, you can reference
 an issue, a commit, a team member, or even an entire project team. GitLab Flavored Markdown turns
@@ -1952,10 +1951,10 @@ GitLab Flavored Markdown recognizes the following:
 | [Iteration cadence](group/iterations/index.md) by title (multiple words)<sup>1</sup> | `[cadence:"plan a"]`                                  |                                         |                                    |
 | [Vulnerability](application_security/vulnerabilities/index.md)                       | `[vulnerability:123]`                                 | `[vulnerability:namespace/project/123]` | `[vulnerability:project/123]`      |
 | Feature flag                                                                         | `[feature_flag:123]`                                  | `[feature_flag:namespace/project/123]`  | `[feature_flag:project/123]`       |
-| Label by ID <sup>2</sup>                                                             | `~123`                                                | `namespace/project~123`                 | `project~123`                      |
-| Label by name (one word) <sup>2</sup>                                                | `~bug`                                                | `namespace/project~bug`                 | `project~bug`                      |
-| Label by name (multiple words) <sup>2</sup>                                          | `~"feature request"`                                  | `namespace/project~"feature request"`   | `project~"feature request"`        |
-| Label by name (scoped) <sup>2</sup>                                                  | `~"priority::high"`                                   | `namespace/project~"priority::high"`    | `project~"priority::high"`         |
+| Label by ID                                                                          | `~123`                                                | `namespace/project~123`                 | `project~123`                      |
+| Label by name (one word)                                                             | `~bug`                                                | `namespace/project~bug`                 | `project~bug`                      |
+| Label by name (multiple words)                                                       | `~"feature request"`                                  | `namespace/project~"feature request"`   | `project~"feature request"`        |
+| Label by name (scoped)                                                               | `~"priority::high"`                                   | `namespace/project~"priority::high"`    | `project~"priority::high"`         |
 | Project milestone by ID <sup>2</sup>                                                 | `%123`                                                | `namespace/project%123`                 | `project%123`                      |
 | Milestone by name (one word) <sup>2</sup>                                            | `%v1.23`                                              | `namespace/project%v1.23`               | `project%v1.23`                    |
 | Milestone by name (multiple words) <sup>2</sup>                                      | `%"release candidate"`                                | `namespace/project%"release candidate"` | `project%"release candidate"`      |
@@ -1974,8 +1973,8 @@ GitLab Flavored Markdown recognizes the following:
    Iteration cadence references are always rendered following the format `[cadence:<ID>]`.
    For example, the text reference `[cadence:"plan"]` renders as `[cadence:1]` if the referenced
    iterations cadence's ID is `1`.
-1. For labels or milestones, prepend a `/` before `namespace/project` to specify the exact label
-   or milestone, removing any possible ambiguity.
+1. For milestones, prepend a `/` before `namespace/project` to specify the exact milestone,
+   removing any possible ambiguity.
 
 For example, referencing an issue by using `#123` formats the output as a link
 to issue number 123 with text `#123`. Likewise, a link to issue number 123 is
@@ -1989,11 +1988,11 @@ For example:
 - The issues designs tab: `"https://gitlab.com/gitlab-org/gitlab/-/issues/1234/designs"`, rendered as `#1234 (designs)`.
 - Links to individual designs: `"https://gitlab.com/gitlab-org/gitlab/-/issues/1234/designs/layout.png"`, rendered as `#1234[layout.png]`.
 
-### Show item title
+### Show the issue, merge request, or epic title in the reference
 
-> - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
+> - Support for work items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
 
-To include the title in the rendered link of an issue, task, objective, key result, merge request, or epic:
+To include the title in the rendered link of an issue, work item, merge request, or epic:
 
 - Add a plus (`+`) at the end of the reference.
 
@@ -2001,12 +2000,12 @@ For example, a reference like `#123+` is rendered as `The issue title (#123)`.
 
 URL references like `https://gitlab.com/gitlab-org/gitlab/-/issues/1234+` are also expanded.
 
-### Show item summary
+### Show the issue, work item or merge request summary in the reference
 
 > - Support for issues and merge requests [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386937) in GitLab 15.10.
-> - Support for work items (tasks, objectives, and key results) [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
+> - Support for work items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390854) in GitLab 16.0.
 
-To include an extended summary in the rendered link of an issue, task, objective, key result, or merge request:
+To include an extended summary in the rendered link of an issue, work item, or merge request:
 
 - Add a `+s` at the end of the reference.
 
