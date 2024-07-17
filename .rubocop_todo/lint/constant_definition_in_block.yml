@@ -7,7 +7,6 @@ Lint/ConstantDefinitionInBlock:
     - 'config/application.rb'
     - 'config/initializers/direct_upload_support.rb'
     - 'config/initializers/elastic_client_setup.rb'
-    - 'ee/app/graphql/ee/types/work_items/widget_interface.rb'
     - 'ee/app/models/concerns/ee/issuable_link.rb'
     - 'ee/app/models/ee/application_setting.rb'
     - 'ee/app/models/ee/ci/job_artifact.rb'
