@@ -2013,13 +2013,13 @@ DELETE /groups/:id/hooks/:hook_id/custom_headers/:key
 
 On success, this endpoint returns the response code `204 No Content`.
 
-## Group audit events
+## Group Audit Events
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Group audit events can be accessed via the [Group audit events API](audit_events.md#group-audit-events)
+Group audit events can be accessed via the [Group Audit Events API](audit_events.md#group-audit-events)
 
 ## Sync group with LDAP
 
@@ -2354,7 +2354,7 @@ DELETE /groups/:id/share/:group_id
 | `id`      | integer/string | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
 | `group_id` | integer | yes | The ID of the group to share with |
 
-## Push rules
+## Push Rules
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -2558,13 +2558,13 @@ If successful, returns [`200 OK`](rest/index.md#status-codes) and
 a JSON representation of the token. The attributes returned will vary by
 token type.
 
-Example request
+Example request:
 
 ```shell
 curl --request POST \
   --header "PRIVATE-TOKEN: <your_access_token>" \
   --header "Content-Type: application/json" \
-  --data '{"token":"glpat-EXAMPLE"}' \
+  --data '{"token":"glpat-1234567890abcdefghij"}' \
   --url "https://gitlab.example.com/api/v4/groups/63/tokens/revoke"
 ```
 
