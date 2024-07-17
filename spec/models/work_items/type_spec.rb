@@ -205,22 +205,6 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     end
   end
 
-  describe '#default?' do
-    subject { build(:work_item_type, namespace: namespace).default? }
-
-    context 'when namespace is nil' do
-      let(:namespace) { nil }
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when namespace is present' do
-      let(:namespace) { build(:namespace) }
-
-      it { is_expected.to be_falsey }
-    end
-  end
-
   describe '#name' do
     it 'strips name' do
       work_item_type = described_class.new(name: '   label😸   ')

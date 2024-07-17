@@ -2,25 +2,15 @@
 
 FactoryBot.define do
   factory :work_item_type, class: 'WorkItems::Type' do
-    namespace
-
     name      { generate(:work_item_type_name) }
     base_type { WorkItems::Type.base_types[:issue] }
     icon_name { 'issue-type-issue' }
 
     initialize_with do
-      type_base_attributes = attributes.with_indifferent_access.slice(:base_type, :namespace, :namespace_id)
+      type_base_attributes = attributes.with_indifferent_access.slice(:base_type)
 
       # Expect base_types to exist on the DB
-      if type_base_attributes.slice(:namespace, :namespace_id).compact.empty?
-        WorkItems::Type.find_or_initialize_by(type_base_attributes)
-      else
-        WorkItems::Type.new(attributes)
-      end
-    end
-
-    trait :default do
-      namespace { nil }
+      WorkItems::Type.find_or_initialize_by(type_base_attributes)
     end
 
     trait :issue do

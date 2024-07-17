@@ -2,7 +2,7 @@
 
 module WorkItems
   class TypePolicy < BasePolicy
-    condition(:is_default_type) { @subject.default? }
+    condition(:is_default_type) { @subject.present? }
 
     rule { is_default_type }.enable :read_work_item_type
   end

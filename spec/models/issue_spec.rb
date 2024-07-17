@@ -236,8 +236,8 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
 
     describe '#ensure_work_item_type' do
-      let_it_be(:issue_type) { create(:work_item_type, :issue, :default) }
-      let_it_be(:incident_type) { create(:work_item_type, :incident, :default) }
+      let_it_be(:issue_type) { create(:work_item_type, :issue) }
+      let_it_be(:incident_type) { create(:work_item_type, :incident) }
       let_it_be(:project) { create(:project) }
 
       context 'when a type was already set' do
