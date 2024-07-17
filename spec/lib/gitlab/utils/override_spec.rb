@@ -30,7 +30,7 @@ RSpec.describe Gitlab::Utils::Override do
 
   let(:klass) { subject }
 
-  def good(mod, bad_arity: false, negative_arity: false)
+  def good(mod, bad_arity: false, bad_arity_keyword_arg: false, negative_arity: false)
     mod.module_eval do
       override :good
 
@@ -40,6 +40,8 @@ RSpec.describe Gitlab::Utils::Override do
         def good(*args)
           super.succ
         end
+      elsif bad_arity_keyword_arg
+        def good(bool: true); end
       else
         def good
           super.succ
@@ -90,6 +92,14 @@ RSpec.describe Gitlab::Utils::Override do
       expect do
         good(subject, bad_arity: true)
         instance.good(1)
+        described_class.verify!
+      end.to raise_error(NotImplementedError)
+    end
+
+    it 'raises NotImplementedError when overriding a method with different arity' do
+      expect do
+        good(subject, bad_arity_keyword_arg: true)
+        instance.good(bool: false)
         described_class.verify!
       end.to raise_error(NotImplementedError)
     end
