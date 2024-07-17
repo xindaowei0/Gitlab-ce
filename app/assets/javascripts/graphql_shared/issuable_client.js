@@ -9,7 +9,6 @@ import createDefaultClient from '~/lib/graphql';
 import typeDefs from '~/work_items/graphql/typedefs.graphql';
 import { WIDGET_TYPE_NOTES, WIDGET_TYPE_AWARD_EMOJI } from '~/work_items/constants';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
-import { updateNewWorkItemCache } from '~/work_items/graphql/resolvers';
 
 export const config = {
   typeDefs,
@@ -77,15 +76,6 @@ export const config = {
               // we need to set this when fetching the diff in the last 10 mins , the starting diff will be the very first one , so need to save it
               return '';
             },
-          },
-        },
-      },
-      WorkItemWidgetHierarchy: {
-        fields: {
-          // If we add any key args, the children field becomes children({"first":10}) and
-          // kills any possibility to handle it on the widget level without hardcoding a string.
-          children: {
-            keyArgs: false,
           },
         },
       },
@@ -217,9 +207,6 @@ export const config = {
           };
         },
       },
-      MergeRequestApprovalState: {
-        merge: true,
-      },
     },
   },
 };
@@ -284,9 +271,6 @@ export const resolvers = {
         data: { isShowingLabels },
       });
       return isShowingLabels;
-    },
-    updateNewWorkItem(_, { input }, { cache }) {
-      updateNewWorkItemCache(input, cache);
     },
   },
 };

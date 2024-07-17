@@ -1,6 +1,6 @@
 ---
 stage: Secure
-group: Secret Detection
+group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -9,6 +9,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
+
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/212499) to GitLab Free in 13.2.
 
 Use Code Quality to analyze your source code's quality and complexity. This helps keep your
 project's code simple, readable, and easier to maintain. Code Quality should supplement your
@@ -50,10 +52,12 @@ Code Quality results are shown in the:
 
 ### Merge request widget
 
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/212499) to GitLab Free in 13.2.
+
 Code Quality analysis results display in the merge request widget area if a report from the target
 branch is available for comparison. The merge request widget displays Code Quality findings and resolutions that
 were introduced by the changes made in the merge request. Multiple Code Quality findings with identical
-fingerprints display as a single entry in the merge request widget. Each individual finding is available in the
+fingerprints display as a single entry in the merge request widget, each individual finding is available in the
 full report available in the **Pipeline** details view.
 
 ![Code Quality Widget](img/code_quality_widget_13_11.png)
@@ -596,9 +600,9 @@ You must set up Docker in a Docker container (Docker-in-Docker) to use Code Qual
 
 To ensure Code Quality jobs can run on a Kubernetes executor:
 
-- If you're using TLS to communicate with the Docker daemon, the executor [must be running in privileged mode](https://docs.gitlab.com/runner/executors/kubernetes/index.html#other-configtoml-settings). Additionally, the certificate directory must be [specified as a volume mount](../docker/using_docker_build.md#docker-in-docker-with-tls-enabled-in-kubernetes).
+- If you're using TLS to communicate with the Docker daemon, the executor [must be running in privileged mode](https://docs.gitlab.com/runner/executors/kubernetes.html#other-configtoml-settings). Additionally, the certificate directory must be [specified as a volume mount](../docker/using_docker_build.md#docker-in-docker-with-tls-enabled-in-kubernetes).
 - It is possible that the DinD service doesn't start up fully before the Code Quality job starts. This is a limitation documented in
-  [Troubleshooting the Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/troubleshooting.html#docker-cannot-connect-to-the-docker-daemon-at-tcpdocker2375-is-the-docker-daemon-running). To resolve the issue, use `before_script` to wait for the Docker daemon to fully boot up. For an example, see the configuration in the `.gitlab-ci.yml` file below.
+the [Kubernetes executor for GitLab Runner](https://docs.gitlab.com/runner/executors/kubernetes.html#docker-cannot-connect-to-the-docker-daemon-at-tcpdocker2375-is-the-docker-daemon-running) troubleshooting section. The daemon can be manually waited to start, that is shown in the `before_script` sections of the code blocks below.
 
 ### Kubernetes
 
@@ -708,29 +712,29 @@ name = "docker:20.10.12-dind"
 1. [Set the custom configuration to your runner](https://docs.gitlab.com/runner/configuration/configuring_runner_operator.html#customize-configtoml-with-a-configuration-template).
 
 1. Optional. Attach a [`privileged` service account](https://docs.openshift.com/container-platform/3.11/admin_guide/manage_scc.html)
-   to the build Pod. This depends on your OpenShift cluster setup:
+to the build Pod. This depends on your OpenShift cluster setup:
 
-   ```shell
-   oc create sa dind-sa
-   oc adm policy add-scc-to-user anyuid -z dind-sa
-   oc adm policy add-scc-to-user -z dind-sa privileged
-   ```
+```shell
+  oc create sa dind-sa
+  oc adm policy add-scc-to-user anyuid -z dind-sa
+  oc adm policy add-scc-to-user -z dind-sa privileged
+```
 
-1. Set the permissions in the [`[runners.kubernetes]` section](https://docs.gitlab.com/runner/executors/kubernetes/index.html#other-configtoml-settings).
+1. Set the permissions in the [`[runners.kubernetes]` section](https://docs.gitlab.com/runner/executors/kubernetes.html#other-configtoml-settings).
 1. Set the job definition stays the same as in Kubernetes case:
 
-   ```yaml
-   include:
-   - template: Code-Quality.gitlab-ci.yml
+  ```yaml
+  include:
+  - template: Code-Quality.gitlab-ci.yml
 
-   code_quality:
-   services: []
-   variables:
-     DOCKER_HOST: tcp://dind:2375
-     DOCKER_DRIVER: ""
-   before_script:
-     - while ! docker info > /dev/null 2>&1; do sleep 1; done
-   ```
+  code_quality:
+  services: []
+  variables:
+    DOCKER_HOST: tcp://dind:2375
+    DOCKER_DRIVER: ""
+  before_script:
+    - while ! docker info > /dev/null 2>&1; do sleep 1; done
+  ```
 
 #### Volumes and Docker storage
 

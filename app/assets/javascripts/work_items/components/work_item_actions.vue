@@ -86,8 +86,7 @@ export default {
     },
     workItemState: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     workItemId: {
       type: String,
@@ -183,7 +182,7 @@ export default {
         return data.workspace?.workItemTypes?.nodes;
       },
       skip() {
-        return !this.canUpdate || this.workItemType !== WORK_ITEM_TYPE_VALUE_KEY_RESULT;
+        return !this.canUpdate;
       },
     },
   },
@@ -404,7 +403,6 @@ export default {
         :full-path="fullPath"
         show-as-dropdown-item
         @error="emitStateToggleError"
-        @workItemStateUpdated="$emit('workItemStateUpdated')"
       />
 
       <gl-disclosure-dropdown-item

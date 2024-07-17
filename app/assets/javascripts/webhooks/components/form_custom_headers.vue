@@ -49,9 +49,7 @@ export default {
       this.customHeaders.splice(index, 1);
     },
     onUpdate(index, newValues) {
-      const copy = [...this.customHeaders];
-      copy[index] = newValues;
-      this.customHeaders = copy;
+      this.$set(this.customHeaders, index, newValues);
     },
     handleSubmit(e) {
       this.isValidated = true;

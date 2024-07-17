@@ -90,10 +90,6 @@ module QA
         ENV['CI_PROJECT_PATH']
       end
 
-      def coverband_enabled?
-        enabled?(ENV['COVERBAND_ENABLED'], default: false)
-      end
-
       def schedule_type
         ENV['SCHEDULE_TYPE']
       end
@@ -563,7 +559,7 @@ module QA
       end
 
       def gitlab_agentk_version
-        ENV.fetch('GITLAB_AGENTK_VERSION', 'v16.10.0')
+        ENV.fetch('GITLAB_AGENTK_VERSION', 'v16.6.0')
       end
 
       def transient_trials
@@ -743,7 +739,7 @@ module QA
       def enabled?(value, default: true)
         return default if value.nil?
 
-        value.to_s.match?(/^(true|yes|1)$/i)
+        (value.to_s =~ /^(false|no|0)$/i) != 0
       end
     end
   end
