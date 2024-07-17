@@ -1,0 +1,9 @@
+---
+name: filter_expired_saml_session_groups
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/461083
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159680
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/472765
+milestone: '17.3'
+group: group::tenant scale
+type: gitlab_com_derisk
+default_enabled: false
