@@ -1,6 +1,9 @@
 description: "Execute toolbar control"
 category: default
 action: execute_toolbar_control
+label_description: "`content_editor`"
+property_description: "Content type"
+value_description: "Context data: [heading] 3, [heading] 2"
 extra_properties:
 identifiers:
 product_group: ide
@@ -13,10 +16,3 @@ tiers:
 - free
 - premium
 - ultimate
-additional_properties:
-  label:
-    description: "`content_editor`"
-  property:
-    description: "Content type"
-  value:
-    description: "Context data: [heading] 3, [heading] 2"

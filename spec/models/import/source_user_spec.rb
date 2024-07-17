@@ -31,7 +31,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
 
   describe 'state machine' do
     it 'begins in pending state' do
-      expect(described_class.new.pending_reassignment?).to eq(true)
+      expect(described_class.new.pending_assignment?).to eq(true)
     end
   end
 
@@ -50,14 +50,12 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     end
 
     it 'unsets reassign_to_user when assignment is cancelled' do
-      expect { source_user.cancel_reassignment! }
+      expect { source_user.cancel_assignment! }
         .to change { source_user.reload.reassign_to_user }
               .from(an_instance_of(User)).to(nil)
     end
 
     it 'unsets reassign_to_user when kept as placeholder' do
-      source_user = create(:import_source_user, :with_reassign_to_user)
-
       expect { source_user.keep_as_placeholder! }
         .to change { source_user.reload.reassign_to_user }
         .from(an_instance_of(User)).to(nil)
@@ -115,108 +113,6 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
         source_hostname: 'github.com',
         import_type: 'github'
       )).to be_nil
-    end
-  end
-
-  describe '.search' do
-    let!(:source_user) do
-      create(:import_source_user, source_name: 'Source Name', source_username: 'Username')
-    end
-
-    it 'searches by source_name or source_username' do
-      expect(described_class.search('name')).to eq([source_user])
-      expect(described_class.search('username')).to eq([source_user])
-      expect(described_class.search('source')).to eq([source_user])
-      expect(described_class.search('inexistent')).to eq([])
-    end
-  end
-
-  describe '.sort_by_attribute' do
-    let_it_be(:namespace) { create(:namespace) }
-    let_it_be(:source_user_1) { create(:import_source_user, namespace: namespace, status: 4, source_name: 'd') }
-    let_it_be(:source_user_2) { create(:import_source_user, namespace: namespace, status: 2, source_name: 'b') }
-    let_it_be(:source_user_3) { create(:import_source_user, namespace: namespace, status: 1, source_name: 'a') }
-    let_it_be(:source_user_4) { create(:import_source_user, namespace: namespace, status: 3, source_name: 'c') }
-
-    let(:sort_by_attribute) { described_class.sort_by_attribute(method).pluck(attribute) }
-
-    context 'with method status_asc' do
-      let(:method) { 'status_asc' }
-      let(:attribute) { :status }
-
-      it 'order by status_desc ascending' do
-        expect(sort_by_attribute).to eq([1, 2, 3, 4])
-      end
-    end
-
-    context 'with method status_desc' do
-      let(:method) { 'status_desc' }
-      let(:attribute) { :status }
-
-      it 'order by status_desc descending' do
-        expect(sort_by_attribute).to eq([4, 3, 2, 1])
-      end
-    end
-
-    context 'with method source_name_asc' do
-      let(:method) { 'source_name_asc' }
-      let(:attribute) { :source_name }
-
-      it 'order by source_name_asc ascending' do
-        expect(sort_by_attribute).to eq(%w[a b c d])
-      end
-    end
-
-    context 'with method source_name_desc' do
-      let(:method) { 'source_name_desc' }
-      let(:attribute) { :source_name }
-
-      it 'order by source_name_desc descending' do
-        expect(sort_by_attribute).to eq(%w[d c b a])
-      end
-    end
-
-    context 'with an unexpected method' do
-      let(:method) { 'id_asc' }
-      let(:attribute) { :source_name }
-
-      it 'order by source_name_asc ascending' do
-        expect(sort_by_attribute).to eq(%w[a b c d])
-      end
-    end
-  end
-
-  describe '#reassignable_status?' do
-    reassignable_statuses = [:pending_reassignment, :rejected]
-    all_states = described_class.state_machines[:status].states
-
-    all_states.reject { |state| reassignable_statuses.include?(state.name) }.each do |state|
-      it "returns false for #{state.name}" do
-        expect(described_class.new(status: state.value).reassignable_status?).to eq(false)
-      end
-    end
-
-    all_states.select { |state| reassignable_statuses.include?(state.name) }.each do |state|
-      it "returns true for #{state.name}" do
-        expect(described_class.new(status: state.value).reassignable_status?).to eq(true)
-      end
-    end
-  end
-
-  describe '#cancelable_status?' do
-    cancelable_statuses = [:awaiting_approval, :rejected]
-    all_states = described_class.state_machines[:status].states
-
-    all_states.reject { |state| cancelable_statuses.include?(state.name) }.each do |state|
-      it "returns false for #{state.name}" do
-        expect(described_class.new(status: state.value).cancelable_status?).to eq(false)
-      end
-    end
-
-    all_states.select { |state| cancelable_statuses.include?(state.name) }.each do |state|
-      it "returns true for #{state.name}" do
-        expect(described_class.new(status: state.value).cancelable_status?).to eq(true)
-      end
     end
   end
 end

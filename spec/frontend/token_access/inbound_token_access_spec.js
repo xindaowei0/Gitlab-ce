@@ -1,4 +1,4 @@
-import { GlAlert, GlCollapsibleListbox, GlLoadingIcon, GlToggle } from '@gitlab/ui';
+import { GlAlert, GlFormInput, GlToggle, GlLoadingIcon } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -6,20 +6,17 @@ import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_help
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import InboundTokenAccess from '~/token_access/components/inbound_token_access.vue';
-import GroupsAndProjectsListbox from '~/token_access/components/groups_and_projects_listbox.vue';
 import inboundAddGroupOrProjectCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_add_group_or_project_ci_job_token_scope.mutation.graphql';
 import inboundRemoveGroupCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_remove_group_ci_job_token_scope.mutation.graphql';
 import inboundRemoveProjectCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_remove_project_ci_job_token_scope.mutation.graphql';
 import inboundUpdateCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
 import inboundGetCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
 import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '~/token_access/graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
-import getGroupsAndProjectsQuery from '~/token_access/graphql/queries/get_groups_and_projects.query.graphql';
 import {
   inboundJobTokenScopeEnabledResponse,
   inboundJobTokenScopeDisabledResponse,
   inboundGroupsAndProjectsWithScopeResponse,
   inboundGroupsAndProjectsWithScopeResponseWithAddedItem,
-  getGroupsAndProjectsResponse,
   inboundAddGroupOrProjectSuccessResponse,
   inboundRemoveGroupSuccess,
   inboundRemoveProjectSuccess,
@@ -48,9 +45,6 @@ describe('TokenAccess component', () => {
   const inboundGroupsAndProjectsWithScopeResponseHandler = jest
     .fn()
     .mockResolvedValue(inboundGroupsAndProjectsWithScopeResponse);
-  const getGroupsAndProjectsSuccessResponseHandler = jest
-    .fn()
-    .mockResolvedValue(getGroupsAndProjectsResponse);
   const inboundAddGroupOrProjectSuccessResponseHandler = jest
     .fn()
     .mockResolvedValue(inboundAddGroupOrProjectSuccessResponse);
@@ -67,9 +61,7 @@ describe('TokenAccess component', () => {
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findAddProjectBtn = () => wrapper.findByTestId('add-project-btn');
   const findCancelBtn = () => wrapper.findByRole('button', { name: 'Cancel' });
-  const findGroupOrProjectFormGroup = () => wrapper.findByTestId('group-or-project-form-group');
-  const findGroupsAndProjectsListbox = () => wrapper.findComponent(GroupsAndProjectsListbox);
-  const findListboxInput = () => wrapper.findComponent(GlCollapsibleListbox);
+  const findProjectInput = () => wrapper.findComponent(GlFormInput);
   const findRemoveProjectBtnAt = (i) =>
     wrapper.findAllByRole('button', { name: 'Remove access' }).at(i);
   const findToggleFormBtn = () => wrapper.findByTestId('toggle-form-btn');
@@ -250,7 +242,6 @@ describe('TokenAccess component', () => {
             inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
             inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
           [
             inboundAddGroupOrProjectCIJobTokenScopeMutation,
             inboundAddGroupOrProjectSuccessResponseHandler,
@@ -262,7 +253,7 @@ describe('TokenAccess component', () => {
       await waitForPromises();
 
       await findToggleFormBtn().trigger('click');
-      await findListboxInput().vm.$emit('select', testPath);
+      await findProjectInput().vm.$emit('input', testPath);
       findAddProjectBtn().trigger('click');
 
       expect(inboundAddGroupOrProjectSuccessResponseHandler).toHaveBeenCalledWith({
@@ -282,7 +273,6 @@ describe('TokenAccess component', () => {
               .mockResolvedValueOnce(inboundGroupsAndProjectsWithScopeResponse)
               .mockResolvedValueOnce(inboundGroupsAndProjectsWithScopeResponseWithAddedItem),
           ],
-          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
           [
             inboundAddGroupOrProjectCIJobTokenScopeMutation,
             inboundAddGroupOrProjectSuccessResponseHandler,
@@ -299,7 +289,7 @@ describe('TokenAccess component', () => {
       );
 
       await findToggleFormBtn().trigger('click');
-      await findListboxInput().vm.$emit('select', testPath);
+      await findProjectInput().vm.$emit('input', testPath);
       findAddProjectBtn().trigger('click');
 
       await waitForPromises();
@@ -318,7 +308,6 @@ describe('TokenAccess component', () => {
             inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
             inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
           [inboundAddGroupOrProjectCIJobTokenScopeMutation, failureHandler],
         ],
         mountExtended,
@@ -327,8 +316,8 @@ describe('TokenAccess component', () => {
       await waitForPromises();
 
       await findToggleFormBtn().trigger('click');
-      await findListboxInput().vm.$emit('select', testPath);
-      await findAddProjectBtn().trigger('click');
+      await findProjectInput().vm.$emit('input', testPath);
+      findAddProjectBtn().trigger('click');
 
       await waitForPromises();
 
@@ -343,7 +332,6 @@ describe('TokenAccess component', () => {
             inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
             inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
-          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
         ],
         mountExtended,
       );
@@ -352,53 +340,17 @@ describe('TokenAccess component', () => {
 
       await findToggleFormBtn().trigger('click');
 
-      expect(findListboxInput().exists()).toBe(true);
+      expect(findProjectInput().exists()).toBe(true);
 
-      await findListboxInput().vm.$emit('select', testPath);
+      await findProjectInput().vm.$emit('input', testPath);
+
       await findCancelBtn().trigger('click');
 
-      expect(findListboxInput().exists()).toBe(false);
+      expect(findProjectInput().exists()).toBe(false);
 
       await findToggleFormBtn().trigger('click');
 
-      expect(findListboxInput().props('selected')).toEqual('');
-    });
-  });
-
-  describe.each`
-    type         | testPath
-    ${'group'}   | ${inboundGroupsAndProjectsWithScopeResponse.data.project.ciJobTokenScope.inboundAllowlist.nodes[0].fullPath}
-    ${'project'} | ${inboundGroupsAndProjectsWithScopeResponse.data.project.ciJobTokenScope.groupsAllowlist.nodes[0].fullPath}
-  `('add a duplicate $type', ({ testPath }) => {
-    it(`validates whether path is already in the allowlist`, async () => {
-      createComponent(
-        [
-          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
-          [
-            inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
-            inboundGroupsAndProjectsWithScopeResponseHandler,
-          ],
-          [getGroupsAndProjectsQuery, getGroupsAndProjectsSuccessResponseHandler],
-          [
-            inboundAddGroupOrProjectCIJobTokenScopeMutation,
-            inboundAddGroupOrProjectSuccessResponseHandler,
-          ],
-        ],
-        mountExtended,
-      );
-
-      await waitForPromises();
-
-      await findToggleFormBtn().trigger('click');
-
-      expect(findGroupOrProjectFormGroup().attributes('aria-invalid')).toBe(undefined);
-      expect(findGroupsAndProjectsListbox().props('isValid')).toBe(true);
-
-      await findListboxInput().vm.$emit('select', testPath);
-
-      expect(findGroupOrProjectFormGroup().attributes('aria-invalid')).toBe('true');
-      expect(findGroupsAndProjectsListbox().props('isValid')).toBe(false);
-      expect(findAddProjectBtn().props('disabled')).toBe(true);
+      expect(findProjectInput().element.value).toBe('');
     });
   });
 

@@ -169,7 +169,6 @@ export const workItemQueryResponse = {
             '<p data-sourcepos="1:1-1:19" dir="auto">some <strong>great</strong> text</p>',
           lastEditedAt: null,
           lastEditedBy: null,
-          taskCompletionStatus: null,
         },
         {
           __typename: 'WorkItemWidgetAssignees',
@@ -911,14 +910,12 @@ export const workItemResponseFactory = ({
   discussionLocked = false,
   canInviteMembers = false,
   labelsWidgetPresent = true,
-  hierarchyWidgetPresent = true,
   linkedItemsWidgetPresent = true,
   colorWidgetPresent = true,
   labels = mockLabels,
   allowsScopedLabels = false,
   lastEditedAt = null,
   lastEditedBy = null,
-  taskCompletionStatus = null,
   withCheckboxes = false,
   parent = mockParent.parent,
   workItemType = taskType,
@@ -975,7 +972,6 @@ export const workItemResponseFactory = ({
             : '<p data-sourcepos="1:1-1:19" dir="auto">some <strong>great</strong> text</p>',
           lastEditedAt,
           lastEditedBy,
-          taskCompletionStatus,
         },
         assigneesWidgetPresent
           ? {
@@ -1050,7 +1046,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetTimeTracking',
               type: 'TIME_TRACKING',
-              timeEstimate: 5,
+              timeEstimate: '5h',
               timelogs: {
                 nodes: [
                   {
@@ -1077,7 +1073,7 @@ export const workItemResponseFactory = ({
                 ],
                 __typename: 'WorkItemTimelogConnection',
               },
-              totalTimeSpent: 3,
+              totalTimeSpent: '3h',
             }
           : { type: 'MOCK TYPE' },
         participantsWidgetPresent
@@ -1139,43 +1135,41 @@ export const workItemResponseFactory = ({
               },
             }
           : { type: 'MOCK TYPE' },
-        hierarchyWidgetPresent
-          ? {
-              __typename: 'WorkItemWidgetHierarchy',
-              type: 'HIERARCHY',
-              hasChildren: true,
-              children: {
-                nodes: [
+        {
+          __typename: 'WorkItemWidgetHierarchy',
+          type: 'HIERARCHY',
+          hasChildren: true,
+          children: {
+            nodes: [
+              {
+                id: 'gid://gitlab/WorkItem/444',
+                iid: '5',
+                createdAt: '2022-08-03T12:41:54Z',
+                closedAt: null,
+                confidential: false,
+                title: '123',
+                state: 'OPEN',
+                webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
+                reference: 'test-project-path#5',
+                namespace: {
+                  fullPath: 'test-project-path',
+                },
+                workItemType: {
+                  id: '1',
+                  name: 'Task',
+                  iconName: 'issue-type-task',
+                },
+                widgets: [
                   {
-                    id: 'gid://gitlab/WorkItem/444',
-                    iid: '5',
-                    createdAt: '2022-08-03T12:41:54Z',
-                    closedAt: null,
-                    confidential: false,
-                    title: '123',
-                    state: 'OPEN',
-                    webUrl: '/gitlab-org/gitlab-test/-/work_items/5',
-                    reference: 'test-project-path#5',
-                    namespace: {
-                      fullPath: 'test-project-path',
-                    },
-                    workItemType: {
-                      id: '1',
-                      name: 'Task',
-                      iconName: 'issue-type-task',
-                    },
-                    widgets: [
-                      {
-                        type: 'HIERARCHY',
-                        hasChildren: false,
-                      },
-                    ],
+                    type: 'HIERARCHY',
+                    hasChildren: false,
                   },
                 ],
               },
-              parent,
-            }
-          : { type: 'MOCK TYPE' },
+            ],
+          },
+          parent,
+        },
         notesWidgetPresent
           ? {
               __typename: 'WorkItemWidgetNotes',
@@ -1417,14 +1411,6 @@ export const workItemHierarchyEmptyResponse = {
             parent: null,
             hasChildren: false,
             children: {
-              pageInfo: {
-                hasNextPage: false,
-                hasPreviousPage: false,
-                startCursor: null,
-                endCursor: null,
-                __typename: 'PageInfo',
-              },
-              count: 1,
               nodes: [],
               __typename: 'WorkItemConnection',
             },
@@ -1479,14 +1465,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
           parent: null,
           hasChildren: true,
           children: {
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-              __typename: 'PageInfo',
-            },
-            count: 1,
             nodes: [
               {
                 id: 'gid://gitlab/WorkItem/2',
@@ -1783,65 +1761,6 @@ export const workItemObjectiveNoMetadata = {
   ],
 };
 
-export const workItemHierarchyTreeEmptyResponse = {
-  data: {
-    workItem: {
-      id: 'gid://gitlab/WorkItem/2',
-      iid: '2',
-      archived: false,
-      workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/2411',
-        name: 'Objective',
-        iconName: 'issue-type-objective',
-        __typename: 'WorkItemType',
-      },
-      title: 'New title',
-      userPermissions: {
-        deleteWorkItem: true,
-        updateWorkItem: true,
-        setWorkItemMetadata: true,
-        adminParentLink: true,
-        createNote: true,
-        adminWorkItemLink: true,
-        __typename: 'WorkItemPermissions',
-      },
-      confidential: false,
-      reference: 'test-project-path#2',
-      namespace: {
-        __typename: 'Project',
-        id: '1',
-        fullPath: 'test-project-path',
-        name: 'Project name',
-      },
-      widgets: [
-        {
-          type: 'DESCRIPTION',
-          __typename: 'WorkItemWidgetDescription',
-        },
-        {
-          type: 'HIERARCHY',
-          parent: null,
-          hasChildren: true,
-          children: {
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-              __typename: 'PageInfo',
-            },
-            count: 0,
-            nodes: [],
-            __typename: 'WorkItemConnection',
-          },
-          __typename: 'WorkItemWidgetHierarchy',
-        },
-      ],
-      __typename: 'WorkItem',
-    },
-  },
-};
-
 export const workItemHierarchyTreeResponse = {
   data: {
     workItem: {
@@ -1882,18 +1801,10 @@ export const workItemHierarchyTreeResponse = {
           parent: null,
           hasChildren: true,
           children: {
-            pageInfo: {
-              hasNextPage: false,
-              hasPreviousPage: false,
-              startCursor: null,
-              endCursor: null,
-              __typename: 'PageInfo',
-            },
-            count: 1,
             nodes: [
               {
-                id: 'gid://gitlab/WorkItem/2',
-                iid: '2',
+                id: 'gid://gitlab/WorkItem/13',
+                iid: '13',
                 workItemType: {
                   id: 'gid://gitlab/WorkItems::Type/2411',
                   name: 'Objective',
@@ -3081,7 +2992,8 @@ export const mockWorkItemNotesByIidResponse = {
                     nodes: [
                       {
                         id: 'gid://gitlab/IterationNote/addbc177f7664699a135130ab05ffb78c57e4db3',
-                        body: 'changed iteration to Et autem debitis nam suscipit eos ut. Jul 13, 2022 - Jul 19, 2022',
+                        body:
+                          'changed iteration to Et autem debitis nam suscipit eos ut. Jul 13, 2022 - Jul 19, 2022',
                         bodyHtml:
                           '\u003cp data-sourcepos="1:1-1:36" dir="auto"\u003echanged iteration to \u003ca href="/groups/flightjs/-/iterations/5352" data-reference-type="iteration" data-original="*iteration:5352" data-link="false" data-link-reference="false" data-project="6" data-iteration="5352" data-container="body" data-placement="top" title="Iteration" class="gfm gfm-iteration has-tooltip"\u003eEt autem debitis nam suscipit eos ut. Jul 13, 2022 - Jul 19, 2022\u003c/a\u003e\u003c/p\u003e',
                         systemNoteIconName: 'iteration',
@@ -4026,7 +3938,8 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           descriptionVersion: {
                             id: 'gid://gitlab/DescriptionVersion/199',
                             description: 'Desc2',
-                            diff: '<span class="idiff">Desc</span><span class="idiff deletion">1</span><span class="idiff addition">2</span>',
+                            diff:
+                              '<span class="idiff">Desc</span><span class="idiff deletion">1</span><span class="idiff addition">2</span>',
                             diffPath: '/gnuwget/Wget2/-/issues/79/descriptions/199/diff',
                             deletePath: '/gnuwget/Wget2/-/issues/79/descriptions/199',
                             canDelete: true,
@@ -4091,7 +4004,8 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
                           descriptionVersion: {
                             id: 'gid://gitlab/DescriptionVersion/200',
                             description: 'Desc3',
-                            diff: '<span class="idiff">Desc</span><span class="idiff deletion">2</span><span class="idiff addition">3</span>',
+                            diff:
+                              '<span class="idiff">Desc</span><span class="idiff deletion">2</span><span class="idiff addition">3</span>',
                             diffPath: '/gnuwget/Wget2/-/issues/79/descriptions/200/diff',
                             deletePath: '/gnuwget/Wget2/-/issues/79/descriptions/200',
                             canDelete: true,
@@ -4460,9 +4374,9 @@ export const mockFrequentlyUsedProjects = [
 export const createWorkItemQueryResponse = {
   data: {
     workspace: {
-      id: 'full-path-epic-id',
+      id: 'new-workspace-workitem-id',
       workItem: {
-        id: 'gid://gitlab/WorkItem/new-epic',
+        id: 'gid://gitlab/WorkItem/new',
         iid: NEW_WORK_ITEM_IID,
         archived: false,
         title: '',
@@ -4476,7 +4390,7 @@ export const createWorkItemQueryResponse = {
         reference: 'gitlab-org#56',
         createNoteEmail: null,
         namespace: {
-          id: 'full-path-epic-id',
+          id: 'gid://gitlab/Group/24',
           fullPath: 'full-path',
           name: 'Gitlab Org',
           __typename: 'Namespace',
@@ -4526,11 +4440,6 @@ export const createWorkItemQueryResponse = {
               name: 'Administrator',
               webPath: '/root',
               __typename: 'UserCore',
-            },
-            taskCompletionStatus: {
-              completedCount: 0,
-              count: 4,
-              __typename: 'TaskCompletionStatus',
             },
             __typename: 'WorkItemWidgetDescription',
           },
