@@ -1,0 +1,6 @@
+#activity
+  .flash-container
+  - if can?(current_user, :read_cross_project)
+    .content_list.user-activity-content{ data: { href: user_activity_path } }
+    .loading
+      = gl_loading_icon(size: 'md')

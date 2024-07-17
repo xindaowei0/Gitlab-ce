@@ -111,7 +111,7 @@ RSpec.describe UsersController, feature_category: :user_management do
         get user_activity_url user.username
 
         expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to render_template('show')
+        expect(response).to render_template('users/activity')
       end
     end
 
@@ -726,7 +726,7 @@ RSpec.describe UsersController, feature_category: :user_management do
         get user_snippets_url user.username
 
         expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to render_template('show')
+        expect(response).to render_template('users/snippets')
       end
     end
 
@@ -835,7 +835,7 @@ RSpec.describe UsersController, feature_category: :user_management do
         get user_groups_url user.username
 
         expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to render_template('show')
+        expect(response).to render_template('users/groups')
       end
     end
 

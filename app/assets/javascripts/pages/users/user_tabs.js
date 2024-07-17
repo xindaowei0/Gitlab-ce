@@ -234,7 +234,7 @@ export default class UserTabs {
   }
 
   loadActivityCalendar() {
-    const $calendarWrap = this.$parentEl.find('.tab-pane.active .user-calendar');
+    const $calendarWrap = this.$parentEl.find('.user-calendar');
     const calendarPath = $calendarWrap.data('calendarPath');
 
     AjaxCache.retrieve(calendarPath)
@@ -265,8 +265,8 @@ export default class UserTabs {
 
     // eslint-disable-next-line no-new
     new ActivityCalendar({
-      container: '.tab-pane.active .js-contrib-calendar',
-      activitiesContainer: '.tab-pane.active .user-calendar-activities',
+      container: '.js-contrib-calendar',
+      activitiesContainer: '.user-calendar-activities',
       timestamps: data,
       calendarActivitiesPath,
       utcOffset,

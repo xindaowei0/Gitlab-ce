@@ -44,7 +44,7 @@
         = render "layouts/flash", extra_flash_class: 'limit-container-width'
         = yield :after_flash_content
         = yield :before_content
-        = yield
+        = content_for?(:content) ? yield(:content) : yield
     = yield :after_content
     -# This is needed by [GitLab JH](https://gitlab.com/gitlab-jh/jh-team/gitlab-cn/-/issues/81)
     = render_if_exists "shared/footer/global_footer"

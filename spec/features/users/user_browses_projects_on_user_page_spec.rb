@@ -77,7 +77,7 @@ RSpec.describe 'Users > User browses projects on user page', :js, feature_catego
       visit user_path(user)
       click_nav_link('Personal projects')
 
-      expect(page).to have_css('.tab-content #projects.active')
+      expect(page).to have_css('#projects')
       expect(title).to start_with(user.name)
 
       expect(page).to have_content(public_project.name)

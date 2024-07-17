@@ -42,6 +42,8 @@ class UsersController < ApplicationController
   urgency :default, [:followers, :following, :starred]
   urgency :high, [:exists]
 
+  layout 'user'
+
   def show
     respond_to do |format|
       format.html
@@ -68,7 +70,7 @@ class UsersController < ApplicationController
 
   def activity
     respond_to do |format|
-      format.html { render 'show' }
+      format.html
 
       format.json do
         load_events
@@ -98,7 +100,7 @@ class UsersController < ApplicationController
 
   def groups
     respond_to do |format|
-      format.html { render 'show' }
+      format.html
       format.json do
         load_groups
 
@@ -146,7 +148,7 @@ class UsersController < ApplicationController
     card_mode = Gitlab::Utils.to_boolean(params[:card_mode])
 
     respond_to do |format|
-      format.html { render 'show' }
+      format.html
       format.json do
         projects = yield
 
@@ -157,7 +159,7 @@ class UsersController < ApplicationController
 
   def snippets
     respond_to do |format|
-      format.html { render 'show' }
+      format.html
       format.json do
         load_snippets
 
@@ -291,7 +293,7 @@ class UsersController < ApplicationController
 
   def present_users
     respond_to do |format|
-      format.html { render 'show' }
+      format.html
       format.json do
         users = yield
         render json: {
