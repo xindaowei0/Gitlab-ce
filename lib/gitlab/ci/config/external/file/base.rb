@@ -114,12 +114,22 @@ module Gitlab
 
             def content_result
               context.logger.instrument(:config_file_fetch_content_hash) do
-                ::Gitlab::Ci::Config::Yaml::Loader.new(
-                  content, inputs: content_inputs, variables: context.variables
-                ).load
+                if instance_of?(Component)
+                  context.logger.instrument(:config_component_fetch_content_hash) do
+                    load_content_result
+                  end
+                else
+                  load_content_result
+                end
               end
             end
             strong_memoize_attr :content_result
+
+            def load_content_result
+              ::Gitlab::Ci::Config::Yaml::Loader.new(
+                content, inputs: content_inputs, variables: context.variables
+              ).load
+            end
 
             def expanded_content_hash
               return if content_result.content.blank?
