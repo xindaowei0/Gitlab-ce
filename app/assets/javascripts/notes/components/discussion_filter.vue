@@ -178,7 +178,7 @@ export default {
       data-testid="discussion-preferences-dropdown"
       :toggle-text="__('Sort or filter')"
       :disabled="isLoading"
-      placement="bottom-end"
+      placement="right"
     >
       <gl-disclosure-dropdown-group id="discussion-sort">
         <gl-disclosure-dropdown-item

@@ -6,7 +6,7 @@ module RemoteDevelopment
       include Messages
 
       # @param [Hash] context
-      # @return [Gitlab::Fp::Result]
+      # @return [Result]
       def self.validate(context)
         context => { settings: Hash => settings }
         settings => { vscode_extensions_gallery_metadata: Hash => extensions_gallery_metadata }
@@ -15,11 +15,9 @@ module RemoteDevelopment
         errors = validate_against_schema(validatable_hash)
 
         if errors.none?
-          Gitlab::Fp::Result.ok(context)
+          Result.ok(context)
         else
-          Gitlab::Fp::Result.err(
-            SettingsVscodeExtensionsGalleryMetadataValidationFailed.new(details: errors.join(". "))
-          )
+          Result.err(SettingsVscodeExtensionsGalleryMetadataValidationFailed.new(details: errors.join(". ")))
         end
       end
 

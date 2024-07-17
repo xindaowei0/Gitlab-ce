@@ -60,12 +60,7 @@ export default {
       required: false,
       default: () => ({}),
     },
-    disableNamespaceDropdown: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isProjectScoped: {
+    isProjectOnlyNamespace: {
       type: Boolean,
       required: false,
       default: false,
@@ -74,7 +69,7 @@ export default {
   data() {
     return {
       searchValue: '',
-      isProjectNamespace: this.isProjectScoped ? 'true' : 'false',
+      isProjectNamespace: 'true',
       selected: [],
       items: [],
       isLoading: false,
@@ -85,7 +80,7 @@ export default {
       return CONFIG[this.type];
     },
     showNamespaceDropdown() {
-      return this.config.showNamespaceDropdown && !this.disableNamespaceDropdown;
+      return this.config.showNamespaceDropdown && !this.isProjectOnlyNamespace;
     },
     namespaceDropdownText() {
       return parseBoolean(this.isProjectNamespace)
@@ -180,7 +175,6 @@ export default {
             value: group.name,
             ...group,
             id: getIdFromGraphQLId(group.id),
-            type: 'group',
           })),
         );
     },
