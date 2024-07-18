@@ -141,11 +141,6 @@ The token generated when you create an agent for Kubernetes. Use **agent access 
 - secret token
 - authentication token
 
-## agnostic
-
-Instead of **agnostic**, use **platform-independent** or **vendor-neutral**.
-([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab/SubstitutionWarning.yml))
-
 ## AI, artificial intelligence
 
 Use **AI**. Do not spell out **artificial intelligence**.
@@ -884,6 +879,13 @@ do not say:
 
 You can use **GA** to indicate general availability if you spell it out on first use.
 
+## Git suggestions
+
+Use sentence case for **Git suggestions**.
+
+On first mention on a page, use **GitLab Duo Git suggestions**.
+Thereafter, use **Git suggestions** by itself.
+
 ## GitLab
 
 Do not make **GitLab** possessive (GitLab's). This guidance follows [GitLab Trademark Guidelines](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/).
@@ -914,7 +916,7 @@ the following are the names of GitLab Duo features:
 - GitLab Duo Vulnerability explanation
 - GitLab Duo Vulnerability resolution
 - GitLab Duo Test generation
-- GitLab Duo for the CLI
+- GitLab Duo Git suggestions
 - GitLab Duo Root cause analysis
 - GitLab Duo Issue description generation
 
@@ -1172,10 +1174,6 @@ Instead of:
 
 Do not use **list** when referring to a [**dropdown list**](#dropdown-list).
 Use the full phrase **dropdown list** instead.
-
-Also, do not use **list** when referring to a page. For example, the **Issues** page
-is populated with a list of issues. However, you should call it the **Issues** page,
-and not the **Issues** list.
 
 ## license
 
@@ -1969,13 +1967,6 @@ Examples:
 
 - Suggested Reviewers can recommend a person to review your merge request. (This phrase describes the feature.)
 - As you type, Suggested Reviewers are displayed. (This phrase is generic but still uses capital letters.)
-
-## tab
-
-Use bold for tab names. For example:
-
-- The **Pipelines** tab
-- The **Overview** tab
 
 ## that
 
