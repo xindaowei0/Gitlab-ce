@@ -16,6 +16,11 @@ module ContainerRegistry
 
     LEVELS_SUPPORTED = 3
 
+    def self.by_image_full_path(full_path)
+      _, path = full_path.split('/', 2)
+      new(path)
+    end
+
     def initialize(path)
       @path = path.to_s.downcase
     end
