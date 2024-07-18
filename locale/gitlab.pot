@@ -39399,6 +39399,9 @@ msgstr ""
 msgid "Pipeline|Source"
 msgstr ""
 
+msgid "Pipeline|Source|Repository X-Ray"
+msgstr ""
+
 msgid "Pipeline|Source|Security Policy"
 msgstr ""
 
@@ -39502,6 +39505,9 @@ msgid "Pipeline|merged results"
 msgstr ""
 
 msgid "Pipeline|on"
+msgstr ""
+
+msgid "Pipeline|repository x-ray"
 msgstr ""
 
 msgid "Pipeline|with stage"
@@ -54629,6 +54635,9 @@ msgid "This pipeline makes use of a predefined CI/CD configuration enabled by %{
 msgstr ""
 
 msgid "This pipeline makes use of a predefined CI/CD configuration enabled by Auto DevOps."
+msgstr ""
+
+msgid "This pipeline runs the Repository X-Ray scan. It was triggered by a new commit pushed to your default branch"
 msgstr ""
 
 msgid "This pipeline was created by a schedule"

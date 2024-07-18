@@ -2,7 +2,7 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { trimText } from 'helpers/text_helper';
 import PipelineLabelsComponent from '~/ci/pipelines_page/components/pipeline_labels.vue';
 import { mockPipeline } from 'jest/ci/pipeline_details/mock_data';
-import { SCHEDULE_ORIGIN, API_ORIGIN } from '~/ci/pipelines_page/constants';
+import { SCHEDULE_ORIGIN, API_ORIGIN, REPOSITORY_XRAY_SOURCE } from '~/ci/pipelines_page/constants';
 
 const projectPath = 'test/test';
 
@@ -22,6 +22,7 @@ describe('Pipeline label component', () => {
   const findForkTag = () => wrapper.findByTestId('pipeline-url-fork');
   const findTrainTag = () => wrapper.findByTestId('pipeline-url-train');
   const findApiTag = () => wrapper.findByTestId('pipeline-api-badge');
+  const findRepositoryXrayTag = () => wrapper.findByTestId('pipeline-repository-xray-badge');
 
   const defaultProps = mockPipeline(projectPath);
 
@@ -49,6 +50,7 @@ describe('Pipeline label component', () => {
     expect(findForkTag().exists()).toBe(false);
     expect(findTrainTag().exists()).toBe(false);
     expect(findMergedResultsTag().exists()).toBe(false);
+    expect(findRepositoryXrayTag().exists()).toBe(false);
   });
 
   it('should render the stuck tag when flag is provided', () => {
@@ -148,6 +150,20 @@ describe('Pipeline label component', () => {
 
     expect(findTriggeredTag().exists()).toBe(true);
     expect(findTriggeredTag().text()).toBe('trigger token');
+  });
+
+  it('should render repository x-ray badge when pipeline source is repository_xray', () => {
+    const repositoryXrayPipeline = {
+      ...defaultProps.pipeline,
+      source: REPOSITORY_XRAY_SOURCE,
+    };
+
+    createComponent({
+      pipeline: repositoryXrayPipeline,
+    });
+
+    expect(findRepositoryXrayTag().exists()).toBe(true);
+    expect(findRepositoryXrayTag().text()).toBe('repository x-ray');
   });
 
   describe('fork badge', () => {

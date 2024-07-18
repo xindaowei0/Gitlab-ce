@@ -1,7 +1,7 @@
 <script>
 import { GlLink, GlPopover, GlSprintf, GlTooltipDirective, GlBadge } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { SCHEDULE_ORIGIN, API_ORIGIN, TRIGGER_ORIGIN } from '../constants';
+import { SCHEDULE_ORIGIN, API_ORIGIN, TRIGGER_ORIGIN, REPOSITORY_XRAY_SOURCE } from '../constants';
 
 export default {
   components: {
@@ -61,6 +61,9 @@ export default {
     },
     isApi() {
       return this.pipeline.source === API_ORIGIN;
+    },
+    isRepositoryXray() {
+      return this.pipeline.source === REPOSITORY_XRAY_SOURCE;
     },
   },
 };
@@ -200,6 +203,14 @@ export default {
       variant="info"
       data-testid="pipeline-api-badge"
       >{{ s__('Pipeline|api') }}</gl-badge
+    >
+    <gl-badge
+      v-if="isRepositoryXray"
+      v-gl-tooltip
+      :title="__('This pipeline runs the Repository X-Ray scan. It was triggered by a new commit pushed to your default branch')"
+      variant="info"
+      data-testid="pipeline-repository-xray-badge"
+      >{{ s__('Pipeline|repository x-ray') }}</gl-badge
     >
   </div>
 </template>

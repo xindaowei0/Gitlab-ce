@@ -7478,6 +7478,7 @@ paths:
         - ondemand_dast_validation
         - security_orchestration_policy
         - container_registry_push
+        - repository_xray
         required: false
         example: push
       - in: query

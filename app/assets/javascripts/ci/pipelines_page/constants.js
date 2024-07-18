@@ -3,3 +3,5 @@ export const FILTER_PIPELINES_SEARCH_DELAY = 200;
 export const SCHEDULE_ORIGIN = 'schedule';
 export const API_ORIGIN = 'api';
 export const TRIGGER_ORIGIN = 'trigger';
+export const REPOSITORY_XRAY_SOURCE = 'repository_xray';
+
