@@ -51,7 +51,7 @@ of concatenating the `primary_identifier.type` and `primary_identifier.value`.
 For example, the value `gitleaks_rule_id_gitlab_personal_access_token` matches the following finding identifier:
 
 ```json
-{"type": "gitleaks_rule_id", "name": "Gitleaks rule ID GitLab Personal Access Token", "value": "GitLab Personal Access Token"}
+{"type": "gitleaks_rule_id", "name": "Gitleaks rule ID GitLab personal access token", "value": "GitLab personal access token"}
 ```
 
 | Status Code | Description |

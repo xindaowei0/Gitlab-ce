@@ -20,14 +20,14 @@ exports[`Registry Project Empty state to match the default snapshot 1`] = `
       href="barBaz"
       target="_blank"
     >
-      Two-Factor Authentication
+      two-factor authentication
     </gl-link-stub>
     enabled, use a
     <gl-link-stub
       href="fooBaz"
       target="_blank"
     >
-      Personal Access Token
+      personal access token
     </gl-link-stub>
     instead of a password.
   </p>

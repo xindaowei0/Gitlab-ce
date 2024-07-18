@@ -39,17 +39,17 @@ module QA
           {
             'using docker:24.0.1 and a personal access token' => {
               authentication_token_type: :personal_access_token,
-              token_name: 'Personal Access Token',
+              token_name: 'Personal access token',
               testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/412817'
             },
             'using docker:24.0.1 and a project deploy token' => {
               authentication_token_type: :project_deploy_token,
-              token_name: 'Deploy Token',
+              token_name: 'Deploy token',
               testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/412818'
             },
             'using docker:24.0.1 and a ci job token' => {
               authentication_token_type: :ci_job_token,
-              token_name: 'Job Token',
+              token_name: 'Job token',
               testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/412819'
             }
           }

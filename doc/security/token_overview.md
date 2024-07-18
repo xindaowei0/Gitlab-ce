@@ -4,7 +4,7 @@ group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# GitLab Token overview
+# GitLab token overview
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -243,7 +243,7 @@ The following table shows the prefixes for each type of token.
 |            Token name             |      Prefix        |
 |-----------------------------------|--------------------|
 | Personal access token             | `glpat-`           |
-| OAuth Application Secret          | `gloas-`           |
+| OAuth application secret          | `gloas-`           |
 | Impersonation token               | `glpat-`           |
 | Project access token              | `glpat-`           |
 | Group access token                | `glpat-`           |
@@ -255,7 +255,7 @@ The following table shows the prefixes for each type of token.
 | Incoming mail token               | `glimt-`           |
 | GitLab agent for Kubernetes token | `glagent-`         |
 | GitLab session cookies            | `_gitlab_session=` |
-| SCIM Tokens                       | `glsoat-` <br /> &bull; ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435096) in GitLab 16.8 behind a feature flag named `prefix_scim_tokens`. Disabled by default.) <br > &bull; ([Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435423) in GitLab 16.9. Feature flag `prefix_scim_tokens` removed.) |
+| SCIM tokens                       | `glsoat-` <br /> &bull; ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435096) in GitLab 16.8 behind a feature flag named `prefix_scim_tokens`. Disabled by default.) <br > &bull; ([Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435423) in GitLab 16.9. Feature flag `prefix_scim_tokens` removed.) |
 | Feature Flags Client token        | `glffct-`          |
 
 ## Security considerations
@@ -412,8 +412,8 @@ to [extend the lifetime of specific tokens](#extend-token-lifetime) if needed.
 These scripts return results in the following format:
 
 ```plaintext
-Expired Group Access Token in Group ID 25, Token ID: 8, Name: Example Token, Scopes: ["read_api", "create_runner"], Last used:
-Expired Project Access Token in Project ID 2, Token ID: 9, Name: Test Token, Scopes: ["api", "read_registry", "write_registry"], Last used: 2022-02-11 13:22:14 UTC
+Expired group access token in Group ID 25, Token ID: 8, Name: Example Token, Scopes: ["read_api", "create_runner"], Last used:
+Expired Project access token in Project ID 2, Token ID: 9, Name: Test Token, Scopes: ["api", "read_registry", "write_registry"], Last used: 2022-02-11 13:22:14 UTC
 ```
 
 For more information on this, see [incident 18003](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/18003).
@@ -470,7 +470,7 @@ expires_at_date = "2024-05-22"
 
 # Check for expiring personal access tokens
 PersonalAccessToken.owner_is_human.where(expires_at: expires_at_date).find_each do |token|
-  puts "Expired Personal Access Token ID: #{token.id}, User Email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
+  puts "Expired personal access token ID: #{token.id}, User email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
 end
 
 # Check for expiring project and group access tokens
@@ -526,7 +526,7 @@ date_range = 1.month
 
 # Check for personal access tokens
 PersonalAccessToken.owner_is_human.where(expires_at: Date.today .. Date.today + date_range).find_each do |token|
-  puts "Expired Personal Access Token ID: #{token.id}, User Email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
+  puts "Expired personal access token ID: #{token.id}, User email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
 end
 
 # Check for expiring project and group access tokens
@@ -546,9 +546,9 @@ This script identifies dates when most of tokens expire. You can use it in combi
 The script returns results in this format:
 
 ```plaintext
-42 Personal Access Tokens will expire at 2024-06-27
-17 Personal Access Tokens will expire at 2024-09-23
-3 Personal Access Tokens will expire at 2024-08-13
+42 Personal access tokens will expire at 2024-06-27
+17 Personal access tokens will expire at 2024-09-23
+3 Personal access tokens will expire at 2024-08-13
 ```
 
 To use it:
@@ -589,7 +589,7 @@ PersonalAccessToken
   .order(Arel.sql('count(*) DESC'))
   .limit(10)
   .each do |token|
-    puts "#{token.count} Personal Access Tokens will expire at #{token.expires_at}"
+    puts "#{token.count} personal access tokens will expire at #{token.expires_at}"
   end
 ```
 
@@ -636,7 +636,7 @@ This script finds tokens without a value set for `expires_at`.
 
    # Check for expiring personal access tokens
    PersonalAccessToken.owner_is_human.where(expires_at: nil).find_each do |token|
-     puts "Expires_at is nil for Personal Access Token ID: #{token.id}, User Email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
+     puts "Expires_at is nil for personal access token ID: #{token.id}, User email: #{token.user.email}, Name: #{token.name}, Scopes: #{token.scopes}, Last used: #{token.last_used_at}"
    end
 
    # Check for expiring project and group access tokens

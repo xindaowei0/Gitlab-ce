@@ -18,21 +18,21 @@ This table lists the secrets detected by [secret push protection](index.md).
 
 | Description                                                        | ID                                     | Keywords                           |
 |:-------------------------------------------------------------------|:---------------------------------------|:-----------------------------------|
-| AWS Access Token                                                   | AWS                                    | AKIA                               |
+| AWS access token                                                   | AWS                                    | AKIA                               |
 | GCP API keys can be misused to gain API quota from billed projects | GCP API key                            | AIza                               |
 | GCP OAuth client secrets can be misused to spoof your application  | GCP OAuth client secret                | GOCSPX-                            |
 | GitLab Agent for Kubernetes token                                  | gitlab_kubernetes_agent_token          | glagent                            |
-| GitLab Feed Token                                                  | gitlab_feed_token_v2                   | glft                               |
-| GitLab Incoming email token                                        | gitlab_incoming_email_token            | glimt                              |
-| GitLab OAuth Application Secrets                                   | gitlab_oauth_app_secret                | gloas                              |
-| GitLab Personal Access Token                                       | gitlab_personal_access_token           | glpat                              |
-| GitLab Pipeline Trigger Token                                      | gitlab_pipeline_trigger_token          | glptt                              |
-| GitLab Runner Authentication Token                                 | gitlab_runner_auth_token               | glrt                               |
-| GitLab Runner Registration Token                                   | gitlab_runner_registration_token       | GR1348941                          |
-| GitHub App Token                                                   | GitHub App Token                       | ghu_, ghs_                         |
-| GitHub OAuth Access Token                                          | GitHub OAuth Access Token              | gho_                               |
-| GitHub Personal Access Token                                       | GitHub Personal Access Token           | ghp_                               |
-| GitHub Refresh Token                                               | GitHub Refresh Token                   | ghr_                               |
+| GitLab feed token                                                  | gitlab_feed_token_v2                   | glft                               |
+| GitLab incoming email token                                        | gitlab_incoming_email_token            | glimt                              |
+| GitLab OAuth application secrets                                   | gitlab_oauth_app_secret                | gloas                              |
+| GitLab personal access token                                       | gitlab_personal_access_token           | glpat                              |
+| GitLab pipeline trigger token                                      | gitlab_pipeline_trigger_token          | glptt                              |
+| GitLab Runner authentication token                                 | gitlab_runner_auth_token               | glrt                               |
+| GitLab Runner registration token                                   | gitlab_runner_registration_token       | GR1348941                          |
+| GitHub app token                                                   | GitHub app token                       | ghu_, ghs_                         |
+| GitHub OAuth access token                                          | GitHub OAuth access token              | gho_                               |
+| GitHub personal access token                                       | GitHub personal access token           | ghp_                               |
+| GitHub refresh token                                               | GitHub refresh token                   | ghr_                               |
 | Google (GCP) Service-account                                       | Google (GCP) Service-account           | service_account                    |
 | Grafana API token                                                  | Grafana API token                      | grafana                            |
 | Hashicorp Terraform user/org API token                             | Hashicorp Terraform user/org API token | atlasv1, hashicorp, terraform      |
@@ -41,7 +41,7 @@ This table lists the secrets detected by [secret push protection](index.md).
 | Mailgun private API token                                          | Mailgun private API token              | mailgun                            |
 | Mailgun webhook signing key                                        | Mailgun webhook signing key            | mailgun                            |
 | New Relic user API ID                                              | New Relic user API ID                  | newrelic                           |
-| New Relic user API Key                                             | New Relic user API Key                 | NRAK                               |
+| New Relic user API key                                             | New Relic user API key                 | NRAK                               |
 | npm access token                                                   | npm access token                       | npm_                               |
 | PyPI upload token                                                  | PyPI upload token                      | pypi-AgEIcHlwaS5vcmc               |
 | Rubygem API token                                                  | Rubygem API token                      | rubygems_                          |

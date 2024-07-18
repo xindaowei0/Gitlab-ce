@@ -631,7 +631,7 @@ export const MOCK_VULNERABILITIES = [
   },
   {
     id: 99490610,
-    title: 'GitLab Runner Authentication Token',
+    title: 'GitLab Runner authentication token',
   },
   {
     id: 99288920,

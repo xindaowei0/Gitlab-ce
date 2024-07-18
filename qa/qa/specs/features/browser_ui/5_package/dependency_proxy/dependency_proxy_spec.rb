@@ -49,19 +49,19 @@ module QA
           'using docker:24.0.1 and a personal access token' => {
             docker_client_version: 'docker:24.0.1',
             authentication_token_type: :personal_access_token,
-            token_name: 'Personal Access Token',
+            token_name: 'Personal access token',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/412820'
           },
           'using docker:24.0.1 and a group deploy token' => {
             docker_client_version: 'docker:24.0.1',
             authentication_token_type: :group_deploy_token,
-            token_name: 'Deploy Token',
+            token_name: 'Deploy token',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/412821'
           },
           'using docker:24.0.1 and a ci job token' => {
             docker_client_version: 'docker:24.0.1',
             authentication_token_type: :ci_job_token,
-            token_name: 'Job Token',
+            token_name: 'Job token',
             testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/412822'
           }
         }

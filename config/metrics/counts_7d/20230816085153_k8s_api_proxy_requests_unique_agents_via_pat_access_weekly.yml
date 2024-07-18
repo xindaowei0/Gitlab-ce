@@ -1,6 +1,6 @@
 ---
 key_path: redis_hll_counters.kubernetes_agent.k8s_api_proxy_requests_unique_agents_via_pat_access_weekly
-description: WAU of the unique Agents using the KAS Kubernetes API proxy via Personal Access Token Access
+description: WAU of the unique Agents using the KAS Kubernetes API proxy via personal access token access
 product_group: environments
 value_type: number
 status: active

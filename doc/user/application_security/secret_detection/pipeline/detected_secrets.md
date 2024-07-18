@@ -20,14 +20,14 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 
 | Description                                                        | ID                                            | Keywords                              |
 |:-------------------------------------------------------------------|:----------------------------------------------|:--------------------------------------|
-| AWS Access Token                                                   | AWS                                           | AKIA                                  |
+| AWS access token                                                   | AWS                                           | AKIA                                  |
 | Adobe Client ID (Oauth Web)                                        | Adobe Client ID (Oauth Web)                   | adobe                                 |
-| Adobe Client Secret                                                | Adobe Client Secret                           | adobe, p8e-                           |
+| Adobe client secret                                                | Adobe client secret                           | adobe, p8e-                           |
 | Age secret key                                                     | Age secret key                                | AGE-SECRET-KEY-1                      |
 | Alibaba AccessKey ID                                               | Alibaba AccessKey ID                          | LTAI                                  |
-| Alibaba Secret Key                                                 | Alibaba Secret Key                            | alibaba                               |
-| Asana Client ID                                                    | Asana Client ID                               | asana                                 |
-| Asana Client Secret                                                | Asana Client Secret                           | asana                                 |
+| Alibaba secret key                                                 | Alibaba secret key                            | alibaba                               |
+| Asana client ID                                                    | Asana client ID                               | asana                                 |
+| Asana client secret                                                | Asana client secret                           | asana                                 |
 | Atlassian API token                                                | Atlassian API token                           | atlassian                             |
 | Beamer API token                                                   | Beamer API token                              | beamer                                |
 | Bitbucket client ID                                                | Bitbucket client ID                           | bitbucket                             |
@@ -37,9 +37,9 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | Contentful delivery API token                                      | Contentful delivery API token                 | contentful                            |
 | Contentful preview API token                                       | Contentful preview API token                  | contentful                            |
 | Databricks API token                                               | Databricks API token                          | dapi, databricks                      |
-| DigitalOcean OAuth Access Token                                    | digitalocean-access-token                     | doo_v1_                               |
-| DigitalOcean OAuth Refresh Token                                   | digitalocean-refresh-token                    | dor_v1_                               |
-| DigitalOcean Personal Access Token                                 | digitalocean-pat                              | dop_v1_                               |
+| DigitalOcean OAuth access token                                    | digitalocean-access-token                     | doo_v1_                               |
+| DigitalOcean OAuth refresh token                                   | digitalocean-refresh-token                    | dor_v1_                               |
+| DigitalOcean personal access token                                 | digitalocean-pat                              | dop_v1_                               |
 | Discord API key                                                    | Discord API key                               | discord                               |
 | Discord client ID                                                  | Discord client ID                             | discord                               |
 | Discord client secret                                              | Discord client secret                         | discord                               |
@@ -63,26 +63,26 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | GCP OAuth client secrets can be misused to spoof your application  | GCP OAuth client secret                       | GOCSPX-                               |
 | GitLab Agent for Kubernetes token                                  | gitlab_kubernetes_agent_token                 | glagent                               |
 | GitLab CI Build (Job) token                                        | gitlab_ci_build_token                         | glcbt                                 |
-| GitLab Deploy Token                                                | gitlab_deploy_token                           | gldt                                  |
-| GitLab Feed Token                                                  | gitlab_feed_token                             | feed_token                            |
-| GitLab Feed token                                                  | gitlab_feed_token_v2                          | glft                                  |
+| GitLab deploy token                                                | gitlab_deploy_token                           | gldt                                  |
+| GitLab feed token                                                  | gitlab_feed_token                             | feed_token                            |
+| GitLab feed token                                                  | gitlab_feed_token_v2                          | glft                                  |
 | GitLab Incoming email token                                        | gitlab_incoming_email_token                   | glimt                                 |
-| GitLab OAuth Application Secrets                                   | gitlab_oauth_app_secret                       | gloas                                 |
-| GitLab Personal Access Token                                       | gitlab_personal_access_token                  | glpat                                 |
-| GitLab Pipeline Trigger Token                                      | gitlab_pipeline_trigger_token                 | glptt                                 |
-| GitLab Runner Authentication Token                                 | gitlab_runner_auth_token                      | glrt                                  |
-| GitLab Runner Registration Token                                   | gitlab_runner_registration_token              | GR1348941                             |
+| GitLab OAuth application secrets                                   | gitlab_oauth_app_secret                       | gloas                                 |
+| GitLab personal access token                                       | gitlab_personal_access_token                  | glpat                                 |
+| GitLab pipeline trigger token                                      | gitlab_pipeline_trigger_token                 | glptt                                 |
+| GitLab Runner authentication token                                 | gitlab_runner_auth_token                      | glrt                                  |
+| GitLab Runner registration token                                   | gitlab_runner_registration_token              | GR1348941                             |
 | GitLab SCIM token                                                  | gitlab_scim_oauth_token                       | glsoat                                |
-| GitHub App Token                                                   | GitHub App Token                              | ghu_, ghs_                            |
-| GitHub OAuth Access Token                                          | GitHub OAuth Access Token                     | gho_                                  |
-| GitHub Personal Access Token                                       | GitHub Personal Access Token                  | ghp_                                  |
-| GitHub Refresh Token                                               | GitHub Refresh Token                          | ghr_                                  |
+| GitHub app token                                                   | GitHub app token                              | ghu_, ghs_                            |
+| GitHub OAuth access token                                          | GitHub OAuth access token                     | gho_                                  |
+| GitHub personal access token                                       | GitHub personal access token                  | ghp_                                  |
+| GitHub refresh token                                               | GitHub refresh token                          | ghr_                                  |
 | GoCardless API token                                               | GoCardless API token                          | gocardless                            |
 | Google (GCP) Service-account                                       | Google (GCP) Service-account                  | service_account                       |
 | Grafana API token                                                  | Grafana API token                             | grafana                               |
 | Hashicorp Terraform user/org API token                             | Hashicorp Terraform user/org API token        | atlasv1, hashicorp, terraform         |
 | Hashicorp Vault batch token                                        | Hashicorp Vault batch token                   | hashicorp, AAAAAQ, vault              |
-| Heroku API Key                                                     | Heroku API Key                                | heroku                                |
+| Heroku API key                                                     | Heroku API key                                | heroku                                |
 | Hubspot API token                                                  | Hubspot API token                             | hubspot                               |
 | Instagram access token                                             | Instagram access token                        | IG                                    |
 | Intercom API token                                                 | Intercom API token                            | intercom                              |
@@ -90,10 +90,10 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | Ionic API token                                                    | Ionic API token                               | ion_                                  |
 | Linear API token                                                   | Linear API token                              | lin_api_                              |
 | Linear client secret/ID                                            | Linear client secret/ID                       | linear                                |
-| Linkedin Client ID                                                 | Linkedin Client ID                            | linkedin                              |
-| Linkedin Client secret                                             | Linkedin Client secret                        | linkedin                              |
-| Lob API Key                                                        | Lob API Key                                   | lob                                   |
-| Lob Publishable API Key                                            | Lob Publishable API Key                       | lob                                   |
+| Linkedin Client ID                                                 | Linkedin client ID                            | linkedin                              |
+| Linkedin Client secret                                             | Linkedin client secret                        | linkedin                              |
+| Lob API key                                                        | Lob API key                                   | lob                                   |
+| Lob publishable API key                                            | Lob publishable API key                       | lob                                   |
 | Mailchimp API key                                                  | Mailchimp API key                             | mailchimp                             |
 | Mailgun private API token                                          | Mailgun private API token                     | mailgun                               |
 | Mailgun public validation key                                      | Mailgun public validation key                 | mailgun                               |
@@ -104,7 +104,7 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | Meta access token                                                  | Meta access token                             | EA                                    |
 | New Relic ingest browser API token                                 | New Relic ingest browser API token            | NRJS                                  |
 | New Relic user API ID                                              | New Relic user API ID                         | newrelic                              |
-| New Relic user API Key                                             | New Relic user API Key                        | NRAK                                  |
+| New Relic user API key                                             | New Relic user API key                        | NRAK                                  |
 | npm access token                                                   | npm access token                              | npm_                                  |
 | Oculus access token                                                | Oculus access token                           | OC                                    |
 | Open AI API key                                                    | open ai token                                 | sk-                                   |
@@ -130,19 +130,19 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | Shopify custom app access token                                    | Shopify custom app access token               | shpca_                                |
 | Shopify private app access token                                   | Shopify private app access token              | shppa_                                |
 | Shopify shared secret                                              | Shopify shared secret                         | shpss_                                |
-| Slack Webhook                                                      | Slack Webhook                                 | https://hooks.slack.com/services      |
+| Slack webhook                                                      | Slack webhook                                 | https://hooks.slack.com/services      |
 | Slack token                                                        | Slack token                                   | xoxb, xoxa, xoxp, xoxr, xoxs          |
 | Stripe                                                             | Stripe                                        | sk_test, pk_test, sk_live, pk_live    |
 | systemd machine-id                                                 | systemd-machine-id                            | Not applicable                        |
 | Tailscale keys                                                     | Tailscale key                                 | tskey-                                |
-| Twilio API Key                                                     | Twilio API Key                                | SK, twilio                            |
+| Twilio API key                                                     | Twilio API key                                | SK, twilio                            |
 | Twitch API token                                                   | Twitch API token                              | twitch                                |
 | Twitter token                                                      | Twitter token                                 | twitter                               |
 | Typeform API token                                                 | Typeform API token                            | typeform                              |
-| Yandex.Cloud AWS API compatible Access Secret                      | Yandex.Cloud AWS API compatible Access Secret | yandex                                |
+| Yandex.Cloud AWS API compatible access secret                      | Yandex.Cloud AWS API compatible access secret | yandex                                |
 | Yandex.Cloud IAM API key v1                                        | Yandex.Cloud IAM Cookie v1 - 3                | yandex                                |
-| Yandex.Cloud IAM Cookie v1                                         | Yandex.Cloud IAM Cookie v1 - 1                | yandex                                |
-| Yandex.Cloud IAM Token v1                                          | Yandex.Cloud IAM Cookie v1 - 2                | yandex                                |
+| Yandex.Cloud IAM cookie v1                                         | Yandex.Cloud IAM Cookie v1 - 1                | yandex                                |
+| Yandex.Cloud IAM token v1                                          | Yandex.Cloud IAM Cookie v1 - 2                | yandex                                |
 
 <!-- vale gitlab.SentenceSpacing = NO -->
 <!-- markdownlint-disable MD044 -->

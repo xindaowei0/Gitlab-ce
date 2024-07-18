@@ -80,19 +80,19 @@ export const sensitiveMessages = [
 export const secretDetectionFindings = [
   {
     message: 'Hello world! glpat-mGYFaXBmNLvLmrEb7xdf',
-    type: 'GitLab Personal Access Token',
+    type: 'GitLab personal access token',
     redactedString: 'glpat*****************7xdf',
   },
 
   {
     message: 'Second token: gldt-cgyKc1k_AsnEpmP-5fRL',
-    type: 'GitLab Deploy Token',
+    type: 'GitLab deploy token',
     redactedString: 'gldt-****************5fRL',
   },
 
   {
     message: 'third token: feed_token=ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-    type: 'Feed Token',
+    type: 'Feed token',
     redactedString: 'feed_**********************QRST',
   },
 ];
