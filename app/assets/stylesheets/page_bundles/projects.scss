@@ -115,7 +115,7 @@
   margin: 0;
 
   a {
-    color: var(--gl-text-color, $gl-text-color);
+    color: var(--gl-text-color-default);
   }
 
   .dropdown-menu {
