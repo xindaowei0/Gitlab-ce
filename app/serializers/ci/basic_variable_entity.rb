@@ -10,6 +10,7 @@ module Ci
 
     expose :protected?, as: :protected
     expose :masked?, as: :masked
+    expose :hidden?, as: :hidden
     expose :raw?, as: :raw
   end
 end

@@ -33,7 +33,7 @@ module Ci
 
     def feature_flag_is_disabled?
       parent = if is_a?(Ci::Variable)
-                 project
+                 project.group
                elsif is_a?(Ci::GroupVariable)
                  group
                end

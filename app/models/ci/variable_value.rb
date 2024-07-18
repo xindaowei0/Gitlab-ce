@@ -19,7 +19,7 @@ module Ci
     # This logic will go away on the ff `ci_hidden_variables` deprecation
     def feature_flag_is_disabled?
       parent = if variable.is_a?(Ci::Variable)
-                 variable.project
+                 variable.project.group
                elsif variable.is_a?(Ci::GroupVariable)
                  variable.group
                end
