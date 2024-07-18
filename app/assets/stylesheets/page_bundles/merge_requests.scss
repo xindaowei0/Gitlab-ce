@@ -45,7 +45,7 @@
   left: -2px;
   top: -2px;
   margin-right: 0;
-  border-color: var(--white, $white);
+  border-color: var(--gl-border-color-subtle);
   cursor: pointer;
   transition: all 0.1s ease-out;
   @include code-icon-size();
@@ -102,20 +102,14 @@
     min-width: 0;
   }
 
-  .diff-changed-file-name,
-  .diff-changed-blank-file-name {
+  .diff-changed-file-name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .diff-changed-blank-file-name {
-    color: var(--gray-400, $gray-400);
-    font-style: italic;
-  }
-
   .diff-changed-file-path {
-    color: var(--gray-400, $gray-400);
+    color: var(--gl-text-color-subtle);
   }
 
   .diff-changed-stats {
@@ -205,13 +199,6 @@
       // see ee/../diffs.scss for more details
       grid-template-columns: 50px 50px 8px 0 1fr;
     }
-  }
-}
-
-.diff-line-expand-button {
-  &:hover,
-  &:focus {
-    background-color: var(--gray-200, $gray-200);
   }
 }
 
@@ -406,12 +393,12 @@
   }
 
   &:not(:last-child) {
-    border-bottom: 1px solid var(--border-color, $border-color);
+    border-bottom: 1px solid var(--gl-border-color-default);
   }
 }
 
 .diff-file-row.is-active {
-  background-color: var(--gray-50, $gray-50);
+  background-color: var(--gl-background-color-strong);
 }
 
 .mr-info-list {
@@ -459,9 +446,9 @@
 }
 
 .mr-section-container {
-  border: 1px solid var(--border-color, $border-color);
+  border: 1px solid var(--gl-border-color-default);
   border-radius: $gl-border-radius-base;
-  background: var(--white, $white);
+  background: var(--gl-background-color-default);
 
   &:not(:first-child) {
     @apply gl-mt-5;
@@ -495,7 +482,7 @@
 }
 
 .mr-state-widget {
-  color: var(--gl-text-color, $gl-text-color);
+  color: var(--gl-text-color-default);
 
   .commit-message-edit {
     border-radius: $gl-border-radius-base;
@@ -539,15 +526,8 @@
     font-size: $gl-font-size;
   }
 
-  .accept-merge-holder {
-    .accept-action {
-      display: inline-block;
-      float: left;
-    }
-  }
-
   .ci-widget {
-    color: var(--gl-text-color, $gl-text-color);
+    color: var(--gl-text-color-default);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -574,10 +554,6 @@
   .normal {
     flex: 1;
     flex-basis: auto;
-  }
-
-  .capitalize {
-    text-transform: capitalize;
   }
 
   .mr-pipeline-title {
@@ -713,10 +689,10 @@
     &.mr-pipeline-suggest {
       border-radius: $gl-border-radius-base;
       line-height: 20px;
-      border: 1px solid var(--border-color, $border-color);
+      border: 1px solid var(--gl-border-color-default);
 
       .circle-icon-container {
-        color: var(--gray-100, $gray-100);
+        color: var(--gl-text-color-default);
       }
     }
   }
@@ -726,11 +702,11 @@
   }
 
   .stop-env-container {
-    color: var(--gl-text-color, $gl-text-color);
+    color: var(--gl-text-color-default);
     float: right;
 
     a {
-      color: var(--gl-text-color, $gl-text-color);
+      color: var(--gl-text-color-default);
     }
   }
 }
@@ -749,7 +725,7 @@
 }
 
 .mr-widget-border-top {
-  border-top: 1px solid var(--border-color, $border-color);
+  border-top: 1px solid var(--gl-border-color-default);
 
   &:last-child {
     .report-block-container {
@@ -760,8 +736,8 @@
 }
 
 .mr-widget-extension {
-  border-top: 1px solid var(--border-color, $border-color);
-  background-color: var(--gray-10, $gray-10);
+  border-top: 1px solid var(--gl-border-color-default);
+  background-color: var(--gl-background-color-subtle);
   container-name: mr-widget-extension;
   container-type: inline-size;
   // Adds a fix for the view app dropdown not showing up
@@ -770,7 +746,7 @@
   z-index: 1;
 
   &.clickable:hover {
-    background-color: var(--gray-50, $gray-50);
+    background-color: var(--gl-background-color-strong);
     cursor: pointer;
   }
 }
@@ -810,7 +786,7 @@
 }
 
 .mr-version-controls {
-  color: var(--gl-text-color, $gl-text-color);
+  color: var(--gl-text-color-default);
 
   .mr-version-menus-container {
     display: flex;
@@ -854,7 +830,7 @@
   }
 
   .dropdown-title {
-    color: var(--gl-text-color, $gl-text-color);
+    color: var(--gl-text-color-default);
   }
 }
 
@@ -990,8 +966,8 @@
 }
 
 .memory-graph-container {
-  background: var(--white, $white);
-  border: 1px solid var(--gray-100, $gray-100);
+  background: var(--gl-background-color-default);
+  border: 1px solid var(--gl-border-color-default);
 }
 
 .review-bar-component {
@@ -1097,7 +1073,7 @@
   }
 
   .note-discussion {
-    border-bottom: 1px solid var(--gray-100, $gray-100) !important;
+    border-bottom: 1px solid var(--gl-border-color-default) !important;
   }
 
   .discussion-collapsible {
