@@ -6,15 +6,21 @@ module Layouts
     # @param [String] description
     # @param [String] id
     # @param [String] testid
-    def initialize(heading, description: nil, id: nil, testid: nil)
+    def initialize(heading, description: nil, id: nil, testid: nil, options: nil)
       @heading = heading
       @description = description
       @id = id
       @testid = testid
+      @options = options || {}
     end
 
     renders_one :heading
     renders_one :description
     renders_one :body
+
+    def data_attributes
+      attributes = @testid ? { testid: @testid } : {}
+      attributes.merge(@options)
+    end
   end
 end
