@@ -1,15 +1,15 @@
 import { GlAlert } from '@gitlab/ui';
 import { GlLineChart } from '@gitlab/ui/dist/charts';
-import { shallowMount } from '@vue/test-utils';
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import UsageTrendsCountChart from '~/analytics/usage_trends/components/usage_trends_count_chart.vue';
 import statsQuery from '~/analytics/usage_trends/graphql/queries/usage_count.query.graphql';
 import ChartSkeletonLoader from '~/vue_shared/components/resizable_chart/skeleton_loader.vue';
 import { mockQueryResponse, mockApolloResponse } from '../apollo_mock_data';
-import { mockCountsData1 } from '../mock_data';
+import { mockCountsData1, mockCountsData2 } from '../mock_data';
 
 Vue.use(VueApollo);
 
@@ -17,13 +17,20 @@ const loadChartErrorMessage = 'My load error message';
 const noDataMessage = 'My no data message';
 
 const queryResponseDataKey = 'usageTrendsMeasurements';
-const identifier = 'MOCK_QUERY';
-const mockQueryConfig = {
-  identifier,
-  title: 'Mock Query',
-  query: statsQuery,
-  loadError: 'Failed to load mock query data',
-};
+const mockQueries = [
+  {
+    identifier: 'MOCK_QUERY_1',
+    title: 'Mock Query 1',
+    query: statsQuery,
+    loadError: 'Failed to load mock query 1 data',
+  },
+  {
+    identifier: 'MOCK_QUERY_2',
+    title: 'Mock Query 2',
+    query: statsQuery,
+    loadError: 'Failed to load mock query 2 data',
+  },
+];
 
 const mockChartConfig = {
   loadChartErrorMessage,
@@ -31,7 +38,7 @@ const mockChartConfig = {
   chartTitle: 'Foo',
   yAxisTitle: 'Bar',
   xAxisTitle: 'Baz',
-  queries: [mockQueryConfig],
+  queries: mockQueries,
 };
 
 describe('UsageTrendsCountChart', () => {
@@ -39,7 +46,7 @@ describe('UsageTrendsCountChart', () => {
   let queryHandler;
 
   const createComponent = ({ responseHandler }) => {
-    return shallowMount(UsageTrendsCountChart, {
+    wrapper = shallowMountExtended(UsageTrendsCountChart, {
       apolloProvider: createMockApollo([[statsQuery, responseHandler]]),
       propsData: { ...mockChartConfig },
     });
@@ -47,64 +54,136 @@ describe('UsageTrendsCountChart', () => {
 
   const findLoader = () => wrapper.findComponent(ChartSkeletonLoader);
   const findChart = () => wrapper.findComponent(GlLineChart);
-  const findAlert = () => wrapper.findComponent(GlAlert);
+  const findAllAlerts = () => wrapper.findAllComponents(GlAlert);
+  const findErrorsAlert = () => wrapper.findByTestId('usage-trends-count-error-alert');
+  const findInfoAlert = () => wrapper.findByTestId('usage-trends-count-info-alert');
 
   describe('while loading', () => {
     beforeEach(() => {
       queryHandler = mockQueryResponse({ key: queryResponseDataKey, loading: true });
-      wrapper = createComponent({ responseHandler: queryHandler });
+      createComponent({ responseHandler: queryHandler });
     });
 
     it('requests data', () => {
-      expect(queryHandler).toHaveBeenCalledTimes(1);
+      expect(queryHandler).toHaveBeenCalledTimes(2);
+
+      mockQueries.forEach(({ identifier }, idx) => {
+        expect(queryHandler).toHaveBeenNthCalledWith(idx + 1, {
+          identifier,
+          first: 365,
+          after: null,
+        });
+      });
     });
 
     it('displays the skeleton loader', () => {
       expect(findLoader().exists()).toBe(true);
     });
 
-    it('hides the chart', () => {
+    it('does not render chart', () => {
       expect(findChart().exists()).toBe(false);
     });
 
-    it('does not show an error', () => {
-      expect(findAlert().exists()).toBe(false);
+    it('does not render any alerts', () => {
+      expect(findAllAlerts()).toHaveLength(0);
+    });
+  });
+
+  describe('with errors', () => {
+    describe('all queries failed', () => {
+      beforeEach(async () => {
+        createComponent({ responseHandler: jest.fn().mockRejectedValue() });
+
+        await waitForPromises();
+      });
+
+      it('displays alert with generic error message', () => {
+        expect(findAllAlerts()).toHaveLength(1);
+        expect(findErrorsAlert().text()).toBe(loadChartErrorMessage);
+      });
+
+      it('does not render the skeleton loader', () => {
+        expect(findLoader().exists()).toBe(false);
+      });
+
+      it('does not render the chart', () => {
+        expect(findChart().exists()).toBe(false);
+      });
+    });
+
+    describe('a single query failed', () => {
+      beforeEach(async () => {
+        queryHandler = jest
+          .fn()
+          .mockResolvedValueOnce(
+            mockApolloResponse({
+              key: queryResponseDataKey,
+              data: mockCountsData1,
+            }),
+          )
+          .mockRejectedValueOnce();
+
+        createComponent({
+          responseHandler: queryHandler,
+        });
+
+        await waitForPromises();
+      });
+
+      it('displays alert with correct error message', () => {
+        expect(findAllAlerts()).toHaveLength(1);
+        expect(findErrorsAlert().text()).toBe('Failed to load mock query 2 data');
+      });
+
+      it('does not render the skeleton loader', () => {
+        expect(findLoader().exists()).toBe(false);
+      });
+
+      it('does not render the chart', () => {
+        expect(findChart().exists()).toBe(false);
+      });
     });
   });
 
   describe('without data', () => {
     beforeEach(async () => {
       queryHandler = mockQueryResponse({ key: queryResponseDataKey, data: [] });
-      wrapper = createComponent({ responseHandler: queryHandler });
+      createComponent({ responseHandler: queryHandler });
       await waitForPromises();
     });
 
-    it('renders an no data message', () => {
-      expect(findAlert().text()).toBe(noDataMessage);
+    it('renders info alert with no data message', () => {
+      expect(findAllAlerts()).toHaveLength(1);
+      expect(findInfoAlert().text()).toBe(noDataMessage);
     });
 
     it('hides the skeleton loader', () => {
       expect(findLoader().exists()).toBe(false);
     });
 
-    it('renders the chart', () => {
+    it('does not render the chart', () => {
       expect(findChart().exists()).toBe(false);
     });
   });
 
   describe('with data', () => {
     beforeEach(async () => {
-      queryHandler = mockQueryResponse({ key: queryResponseDataKey, data: mockCountsData1 });
-      wrapper = createComponent({ responseHandler: queryHandler });
+      queryHandler = jest
+        .fn()
+        .mockResolvedValueOnce(
+          mockApolloResponse({
+            key: queryResponseDataKey,
+            data: mockCountsData1,
+          }),
+        )
+        .mockResolvedValueOnce(
+          mockApolloResponse({
+            key: queryResponseDataKey,
+            data: mockCountsData2,
+          }),
+        );
+      createComponent({ responseHandler: queryHandler });
       await waitForPromises();
-    });
-
-    it('requests data', () => {
-      expect(queryHandler).toHaveBeenCalledTimes(1);
-    });
-
-    it('hides the skeleton loader', () => {
-      expect(findLoader().exists()).toBe(false);
     });
 
     it('renders the chart', () => {
@@ -115,59 +194,176 @@ describe('UsageTrendsCountChart', () => {
       expect(findChart().props('data')).toMatchSnapshot();
     });
 
-    it('does not show an error', () => {
-      expect(findAlert().exists()).toBe(false);
+    it('does not render the skeleton loader', () => {
+      expect(findLoader().exists()).toBe(false);
+    });
+
+    it('does not render any alerts', () => {
+      expect(findAllAlerts()).toHaveLength(0);
     });
   });
 
-  describe('when fetching more data', () => {
-    const recordedAt = '2020-08-01';
-    describe('when the fetchMore query returns data', () => {
+  describe('with multiple pages of data', () => {
+    describe('while fetching more data', () => {
       beforeEach(async () => {
-        const newData = [{ __typename: 'UsageTrendsMeasurement', recordedAt, count: 5 }];
-        queryHandler = mockQueryResponse({
-          key: queryResponseDataKey,
-          data: mockCountsData1,
-          additionalData: newData,
-        });
+        queryHandler = jest
+          .fn()
+          .mockResolvedValueOnce(
+            mockApolloResponse({
+              key: queryResponseDataKey,
+              data: mockCountsData1,
+              hasNextPage: false,
+            }),
+          )
+          .mockResolvedValueOnce(
+            mockApolloResponse({
+              key: queryResponseDataKey,
+              data: mockCountsData2,
+              hasNextPage: true,
+            }),
+          );
 
-        wrapper = createComponent({ responseHandler: queryHandler });
+        createComponent({ responseHandler: queryHandler });
         await waitForPromises();
       });
 
-      it('requests data twice', () => {
-        expect(queryHandler).toHaveBeenCalledTimes(2);
+      it('displays the skeleton loader', () => {
+        expect(findLoader().exists()).toBe(true);
+      });
+
+      it('does not render the chart', () => {
+        expect(findChart().exists()).toBe(false);
+      });
+
+      it('does not render any alerts', () => {
+        expect(findAllAlerts()).toHaveLength(0);
+      });
+    });
+
+    describe('fetched more data', () => {
+      beforeEach(async () => {
+        queryHandler = jest
+          .fn()
+          .mockResolvedValueOnce(
+            mockApolloResponse({
+              key: queryResponseDataKey,
+              data: mockCountsData1,
+              hasNextPage: true,
+            }),
+          )
+          .mockResolvedValueOnce(
+            mockApolloResponse({
+              key: queryResponseDataKey,
+              data: mockCountsData2,
+              hasNextPage: true,
+            }),
+          )
+          .mockResolvedValueOnce(
+            mockApolloResponse({
+              key: queryResponseDataKey,
+              data: [{ __typename: 'UsageTrendsMeasurement', recordedAt: '2020-08-01', count: 5 }],
+              hasNextPage: false,
+            }),
+          )
+          .mockResolvedValueOnce(
+            mockApolloResponse({
+              key: queryResponseDataKey,
+              data: [{ __typename: 'UsageTrendsMeasurement', recordedAt: '2020-08-05', count: 10 }],
+              hasNextPage: false,
+            }),
+          );
+
+        createComponent({ responseHandler: queryHandler });
+        await waitForPromises();
+      });
+
+      it('requests data twice for each query', () => {
+        expect(queryHandler).toHaveBeenCalledTimes(4);
       });
 
       it('passes the data to the line chart', () => {
         expect(findChart().props('data')).toMatchSnapshot();
       });
+
+      it('does not render the skeleton loader', () => {
+        expect(findLoader().exists()).toBe(false);
+      });
+
+      it('does not render any alerts', () => {
+        expect(findAllAlerts()).toHaveLength(0);
+      });
     });
 
-    describe('when the fetchMore query throws an error', () => {
-      beforeEach(async () => {
-        queryHandler = jest.fn().mockResolvedValueOnce(
-          mockApolloResponse({
-            key: queryResponseDataKey,
-            data: mockCountsData1,
-            hasNextPage: true,
-          }),
-        );
+    describe('has errors', () => {
+      describe('fetching more data for all queries fails', () => {
+        beforeEach(async () => {
+          queryHandler = jest
+            .fn()
+            .mockResolvedValue(
+              mockApolloResponse({
+                key: queryResponseDataKey,
+                data: mockCountsData1,
+                hasNextPage: true,
+              }),
+            )
+            .mockRejectedValue();
 
-        wrapper = createComponent({ responseHandler: queryHandler });
-        jest
-          .spyOn(wrapper.vm.$apollo.queries[identifier], 'fetchMore')
-          .mockImplementation(jest.fn().mockRejectedValue());
+          createComponent({ responseHandler: queryHandler });
+          await waitForPromises();
+        });
 
-        await nextTick();
+        it('displays alert with generic error message', () => {
+          expect(findAllAlerts()).toHaveLength(1);
+          expect(findErrorsAlert().text()).toBe(loadChartErrorMessage);
+        });
+
+        it('does not render the skeleton loader', () => {
+          expect(findLoader().exists()).toBe(false);
+        });
+
+        it('does not render the chart', () => {
+          expect(findChart().exists()).toBe(false);
+        });
       });
 
-      it('calls fetchMore', () => {
-        expect(wrapper.vm.$apollo.queries[identifier].fetchMore).toHaveBeenCalledTimes(1);
-      });
+      describe('fetching more data for a single query fails', () => {
+        beforeEach(async () => {
+          queryHandler = jest
+            .fn()
+            .mockResolvedValue(
+              mockApolloResponse({
+                key: queryResponseDataKey,
+                data: mockCountsData1,
+                hasNextPage: true,
+              }),
+            )
+            .mockResolvedValueOnce(
+              mockApolloResponse({
+                key: queryResponseDataKey,
+                data: [
+                  { __typename: 'UsageTrendsMeasurement', recordedAt: '2020-08-01', count: 5 },
+                ],
+                hasNextPage: false,
+              }),
+            )
+            .mockRejectedValueOnce();
 
-      it('show an error message', () => {
-        expect(findAlert().text()).toBe(loadChartErrorMessage);
+          createComponent({ responseHandler: queryHandler });
+          await waitForPromises();
+        });
+
+        it('displays alert with correct error message', () => {
+          expect(findAllAlerts()).toHaveLength(1);
+          expect(findErrorsAlert().text()).toBe('Failed to load mock query 2 data');
+        });
+
+        it('does not render the skeleton loader', () => {
+          expect(findLoader().exists()).toBe(false);
+        });
+
+        it('does not render the chart', () => {
+          expect(findChart().exists()).toBe(false);
+        });
       });
     });
   });

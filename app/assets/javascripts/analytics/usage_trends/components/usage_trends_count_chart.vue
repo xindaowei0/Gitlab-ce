@@ -53,6 +53,9 @@ export default {
     return {
       errors: { ...generateDataKeys(this.queries, '') },
       ...generateDataKeys(this.queries, []),
+      loadingStates: {
+        ...generateDataKeys(this.queries, { isLoading: true, isFetchingNextPage: true }),
+      },
     };
   },
   computed: {
@@ -60,7 +63,9 @@ export default {
       return Object.values(this.errors);
     },
     isLoading() {
-      return some(this.$apollo.queries, (query) => query?.loading);
+      return Object.entries(this.loadingStates).some(
+        ([, { isLoading, isFetchingNextPage }]) => isLoading || isFetchingNextPage,
+      );
     },
     allQueriesFailed() {
       return every(this.errorMessages, (message) => message.length);
@@ -117,6 +122,9 @@ export default {
     this.queries.forEach(({ query, identifier, loadError }) => {
       this.$apollo.addSmartQuery(identifier, {
         query,
+        context: {
+          batchKey: 'UsageTrendsCountChart',
+        },
         variables() {
           return {
             identifier,
@@ -131,15 +139,22 @@ export default {
             pageInfo,
           };
         },
+        watchLoading(isLoading) {
+          this.loadingStates[identifier].isLoading = isLoading;
+        },
         result() {
           const { pageInfo, nodes } = this[identifier];
           if (pageInfo?.hasNextPage && this.calculateDaysToFetch(getEarliestDate(nodes)) > 0) {
+            this.loadingStates[identifier].isFetchingNextPage = true;
+
             this.fetchNextPage({
               query: this.$apollo.queries[identifier],
               errorMessage: loadError,
               pageInfo,
               identifier,
             });
+          } else {
+            this.loadingStates[identifier].isFetchingNextPage = false;
           }
         },
         error(error) {
@@ -159,7 +174,10 @@ export default {
         : 0;
     },
     handleError({ identifier, error, message }) {
-      this.loadingError = true;
+      this.loadingStates[identifier] = {
+        isLoading: false,
+        isFetchingNextPage: false,
+      };
       this.errors = { ...this.errors, [identifier]: message };
       Sentry.captureException(error);
     },
@@ -187,12 +205,24 @@ export default {
 <template>
   <div>
     <h3>{{ chartTitle }}</h3>
-    <gl-alert v-if="hasLoadingErrors" variant="danger" :dismissible="false" class="gl-mt-3">
+    <chart-skeleton-loader v-if="isLoading" />
+    <gl-alert
+      v-else-if="hasLoadingErrors"
+      data-testid="usage-trends-count-error-alert"
+      variant="danger"
+      :dismissible="false"
+      class="gl-mt-3"
+    >
       {{ errorMessage }}
     </gl-alert>
-    <div v-if="!allQueriesFailed">
-      <chart-skeleton-loader v-if="isLoading" />
-      <gl-alert v-else-if="hasEmptyDataSet" variant="info" :dismissible="false" class="gl-mt-3">
+    <div v-else>
+      <gl-alert
+        v-if="hasEmptyDataSet"
+        data-testid="usage-trends-count-info-alert"
+        variant="info"
+        :dismissible="false"
+        class="gl-mt-3"
+      >
         {{ noDataMessage }}
       </gl-alert>
       <gl-line-chart
