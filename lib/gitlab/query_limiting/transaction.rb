@@ -15,7 +15,7 @@ module Gitlab
       # the sake of keeping things simple we hardcode this value here, it's not
       # supposed to be changed very often anyway.
       def self.default_threshold
-        100
+        101
       end
 
       # Deprecated, use default_threshold

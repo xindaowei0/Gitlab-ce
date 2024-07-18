@@ -310,7 +310,8 @@ module Ci
         :private_projects_minutes_cost_factor,
         :run_untagged,
         :access_level,
-        Arel.sql("(#{arel_tag_names_array.to_sql})")
+        Arel.sql("(#{arel_tag_names_array.to_sql})"),
+        :allowed_plan_ids
       ]
 
       group(*unique_params).pluck('array_agg(ci_runners.id)', *unique_params).map do |values|
@@ -321,7 +322,8 @@ module Ci
           private_projects_minutes_cost_factor: values[3],
           run_untagged: values[4],
           access_level: values[5],
-          tag_list: values[6]
+          tag_list: values[6],
+          allowed_plan_ids: values[7]
         })
       end
     end
@@ -335,7 +337,8 @@ module Ci
           private_projects_minutes_cost_factor: private_projects_minutes_cost_factor,
           run_untagged: run_untagged,
           access_level: access_level,
-          tag_list: tag_list
+          tag_list: tag_list,
+          allowed_plan_ids: allowed_plan_ids
         })
       end
     end
