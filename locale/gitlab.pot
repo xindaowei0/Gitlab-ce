@@ -13665,6 +13665,9 @@ msgstr ""
 msgid "ComplianceReport|Create a new framework"
 msgstr ""
 
+msgid "ComplianceReport|Create policy"
+msgstr ""
+
 msgid "ComplianceReport|Dismiss"
 msgstr ""
 
@@ -31672,6 +31675,12 @@ msgstr ""
 msgid "ManualOrdering|Couldn't save the order of the issues"
 msgstr ""
 
+msgid "ManualVariables|There are no manually-specified variables for this pipeline"
+msgstr ""
+
+msgid "ManualVariables|When you %{helpPageUrlStart}run a pipeline manually%{helpPageUrlEnd}, you can specify additional CI/CD variables to use in that pipeline run."
+msgstr ""
+
 msgid "Manually link this issue by adding it to the linked issue section of the %{linkStart}originating vulnerability%{linkEnd}."
 msgstr ""
 
@@ -34661,9 +34670,6 @@ msgid "New environment"
 msgstr ""
 
 msgid "New epic"
-msgstr ""
-
-msgid "New epic look"
 msgstr ""
 
 msgid "New epic title"
@@ -43189,9 +43195,6 @@ msgid "Provide a number our sales team can use to call you."
 msgstr ""
 
 msgid "Provide feedback"
-msgstr ""
-
-msgid "Provide feedback on the experience"
 msgstr ""
 
 msgid "Provider"
@@ -59785,9 +59788,6 @@ msgstr ""
 msgid "Welcome, %{name}!"
 msgstr ""
 
-msgid "We’ve introduced some improvements to the epic page such as real time updates, additional features, and a refreshed design. Have questions or thoughts on the changes?"
-msgstr ""
-
 msgid "What are some examples?"
 msgstr ""
 
@@ -60785,6 +60785,9 @@ msgid "Workspaces|Could not load workspaces"
 msgstr ""
 
 msgid "Workspaces|Could not retrieve cluster agents for this project"
+msgstr ""
+
+msgid "Workspaces|Create a new work item"
 msgstr ""
 
 msgid "Workspaces|Create a new workspace"

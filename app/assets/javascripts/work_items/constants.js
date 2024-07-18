@@ -51,9 +51,6 @@ export const WORK_ITEM_TYPE_VALUE_OBJECTIVE = 'Objective';
 
 export const WORK_ITEM_TITLE_MAX_LENGTH = 255;
 
-export const WORK_ITEM_ROUTE_NAME = 'workItem';
-export const DESIGN_ROUTE_NAME = 'design';
-
 export const SEARCH_DEBOUNCE = 500;
 
 export const i18n = {
@@ -363,3 +360,10 @@ export const WORK_ITEM_REFERENCE_CHAR = '#';
 export const NEW_WORK_ITEM_IID = 'new-work-item-iid';
 
 export const NEW_WORK_ITEM_GID = 'gid://gitlab/WorkItem/new';
+
+export const ROUTES = {
+  index: 'workItemList',
+  workItem: 'workItem',
+  new: 'new',
+  design: 'design',
+};

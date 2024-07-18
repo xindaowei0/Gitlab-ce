@@ -7,8 +7,10 @@ import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import ShortcutsNavigation from '~/behaviors/shortcuts/shortcuts_navigation';
 import { parseBoolean } from '~/lib/utils/common_utils';
+import { injectVueAppBreadcrumbs } from '~/lib/utils/breadcrumbs';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import App from './components/app.vue';
+import WorkItemBreadcrumb from './components/work_item_breadcrumb.vue';
 import { createRouter } from './router';
 
 Vue.use(VueApollo);
@@ -40,14 +42,23 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     newCommentTemplatePaths,
     reportAbusePath,
     defaultBranch,
+    initialSort,
+    isSignedIn,
+    workItemType: listWorkItemType,
+    hasEpicsFeature,
+    showNewIssueLink,
+    canCreateEpic,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
+  const router = createRouter({ fullPath, workItemType, workspaceType, defaultBranch, isGroup });
+
+  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider);
 
   return new Vue({
     el,
     name: 'WorkItemsRoot',
-    router: createRouter({ fullPath, workItemType, workspaceType, defaultBranch }),
+    router,
     apolloProvider,
     provide: {
       canAdminLabel,
@@ -65,6 +76,12 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
       reportAbusePath,
       groupPath,
+      initialSort,
+      isSignedIn: parseBoolean(isSignedIn),
+      workItemType: listWorkItemType,
+      hasEpicsFeature: parseBoolean(hasEpicsFeature),
+      showNewIssueLink: parseBoolean(showNewIssueLink),
+      canCreateEpic: parseBoolean(canCreateEpic),
     },
     mounted() {
       performanceMarkAndMeasure({
