@@ -17,6 +17,14 @@ import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.
 import { i18n, I18N_WORK_ITEM_ERROR_FETCHING_LABELS, TRACKING_CATEGORY_SHOW } from '../constants';
 import { isLabelsWidget, newWorkItemId, newWorkItemFullPath } from '../utils';
 
+function formatLabelForListbox(label) {
+  return {
+    text: label.title,
+    value: label.id,
+    color: label.color,
+  };
+}
+
 export default {
   components: {
     DropdownContentsCreateView,
@@ -64,6 +72,7 @@ export default {
       createdLabelId: undefined,
       removeLabelIds: [],
       addLabelIds: [],
+      labelsToShowAtTopOfTheListbox: [],
     };
   },
   computed: {
@@ -104,18 +113,13 @@ export default {
       return this.searchLabels;
     },
     labelsList() {
-      const visibleLabels =
-        this.visibleLabels?.map(({ id, title, color }) => ({
-          value: id,
-          text: title,
-          color,
-        })) || [];
+      const visibleLabels = this.visibleLabels?.map(formatLabelForListbox) || [];
 
       if (this.searchTerm || this.itemValues.length === 0) {
         return visibleLabels;
       }
 
-      const selectedLabels = visibleLabels.filter(({ value }) => this.itemValues.includes(value));
+      const selectedLabels = this.labelsToShowAtTopOfTheListbox.map(formatLabelForListbox) || [];
       const unselectedLabels = visibleLabels.filter(
         ({ value }) => !this.itemValues.includes(value),
       );
@@ -147,6 +151,15 @@ export default {
       return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
   },
+  watch: {
+    searchTerm(newVal, oldVal) {
+      if (newVal === '' && oldVal !== '') {
+        this.labelsToShowAtTopOfTheListbox = this.labelsToShowAtTopOfTheListbox.filter(
+          (label) => !this.removeLabelIds.includes(label.id),
+        );
+      }
+    },
+  },
   apollo: {
     workItem: {
       query() {
@@ -160,6 +173,11 @@ export default {
       },
       update(data) {
         return data.workspace?.workItem || {};
+      },
+      result({ data }) {
+        const labels =
+          data?.workspace?.workItem?.widgets?.find(isLabelsWidget)?.labels?.nodes || [];
+        this.labelsToShowAtTopOfTheListbox = labels;
       },
       skip() {
         return !this.workItemIid;
@@ -205,6 +223,12 @@ export default {
     updateLabel(labels) {
       this.removeLabelIds = difference(this.itemValues, labels);
       this.addLabelIds = difference(labels, this.itemValues);
+
+      this.searchLabels.forEach((label) => {
+        if (this.addLabelIds.includes(label.id)) {
+          this.labelsToShowAtTopOfTheListbox = [...this.labelsToShowAtTopOfTheListbox, label];
+        }
+      });
     },
     async updateLabels(labels) {
       this.updateInProgress = true;
