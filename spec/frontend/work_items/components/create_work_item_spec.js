@@ -15,7 +15,6 @@ import { WORK_ITEM_TYPE_ENUM_EPIC } from '~/work_items/constants';
 import groupWorkItemTypesQuery from '~/work_items/graphql/group_work_item_types.query.graphql';
 import projectWorkItemTypesQuery from '~/work_items/graphql/project_work_item_types.query.graphql';
 import createWorkItemMutation from '~/work_items/graphql/create_work_item.mutation.graphql';
-import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import { resolvers } from '~/graphql_shared/issuable_client';
 import { createWorkItemMutationResponse, createWorkItemQueryResponse } from '../mock_data';
@@ -44,7 +43,6 @@ describe('Create work item component', () => {
   const projectWorkItemQuerySuccessHandler = jest
     .fn()
     .mockResolvedValue(createWorkItemQueryResponse);
-  const groupWorkItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse);
 
   const findFormTitle = () => wrapper.find('h1');
   const findAlert = () => wrapper.findComponent(GlAlert);
@@ -68,7 +66,6 @@ describe('Create work item component', () => {
   } = {}) => {
     mockApollo = createMockApollo(
       [
-        [groupWorkItemByIidQuery, groupWorkItemQuerySuccessHandler],
         [workItemByIidQuery, projectWorkItemQuerySuccessHandler],
         [createWorkItemMutation, mutationHandler],
       ],
