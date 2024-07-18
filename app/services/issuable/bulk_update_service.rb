@@ -56,7 +56,8 @@ module Issuable
 
     def update_issuables(type, ids)
       model_class = type.classify.constantize
-      update_class = type.classify.pluralize.constantize::UpdateService
+      model_class = model_class == Issue && parent.is_a?(Group) ? WorkItem : model_class
+      update_class = model_class.to_s.pluralize.constantize::UpdateService
       items = find_issuables(parent, model_class, ids)
       authorized_issuables = []
 
