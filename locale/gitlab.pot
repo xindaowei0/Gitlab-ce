@@ -1054,9 +1054,6 @@ msgid_plural "%{no_of_days} days"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{numOfSteps} steps across %{numOfFiles} files"
-msgstr ""
-
 msgid "%{numberOfSelectedTags} tags"
 msgstr ""
 
@@ -13665,9 +13662,6 @@ msgstr ""
 msgid "ComplianceReport|Create a new framework"
 msgstr ""
 
-msgid "ComplianceReport|Create policy"
-msgstr ""
-
 msgid "ComplianceReport|Dismiss"
 msgstr ""
 
@@ -15475,6 +15469,9 @@ msgid "Create a project"
 msgstr ""
 
 msgid "Create an incident. Incidents are created for each alert triggered."
+msgstr ""
+
+msgid "Create and enforce custom CI jobs and scripts using this new policy action. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "Create branch"
@@ -17906,6 +17903,9 @@ msgid_plural "Deploys"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Deploy Key"
+msgstr ""
+
 msgid "Deploy Token"
 msgstr ""
 
@@ -17913,9 +17913,6 @@ msgid "Deploy container based web apps on Google managed clusters"
 msgstr ""
 
 msgid "Deploy freezes"
-msgstr ""
-
-msgid "Deploy key"
 msgstr ""
 
 msgid "Deploy key was successfully updated."
@@ -19680,6 +19677,9 @@ msgid "Edit %{ruleName}"
 msgstr ""
 
 msgid "Edit Comment"
+msgstr ""
+
+msgid "Edit Deploy Key"
 msgstr ""
 
 msgid "Edit Geo Site"
@@ -25630,6 +25630,9 @@ msgstr ""
 msgid "GroupSettings|Reporting"
 msgstr ""
 
+msgid "GroupSettings|Security policy management"
+msgstr ""
+
 msgid "GroupSettings|Select a project"
 msgstr ""
 
@@ -25706,6 +25709,9 @@ msgid "GroupSettings|What is Insights?"
 msgstr ""
 
 msgid "GroupSettings|When disabled, members cannot use runner registration tokens to register runners. Members can use runner authentication tokens instead as the more secure registration method."
+msgstr ""
+
+msgid "GroupSettings|When you enable any of these features, you accept the %{link_start}GitLab Testing Agreement%{link_end}."
 msgstr ""
 
 msgid "GroupSettings|You must have the Owner role in the target group"
@@ -26516,15 +26522,6 @@ msgstr ""
 msgid "IDE"
 msgstr ""
 
-msgid "IDE|An error occurred while restoring the application to default. Please try again."
-msgstr ""
-
-msgid "IDE|Are you sure you want to restore this application to its original configuration? All your changes will be lost."
-msgstr ""
-
-msgid "IDE|Cancel"
-msgstr ""
-
 msgid "IDE|Cannot open Web IDE"
 msgstr ""
 
@@ -26534,16 +26531,10 @@ msgstr ""
 msgid "IDE|Commit to %{branchName} branch"
 msgstr ""
 
-msgid "IDE|Confirm"
-msgstr ""
-
 msgid "IDE|Contact your administrator or try to open the Web IDE again with another domain."
 msgstr ""
 
 msgid "IDE|Edit"
-msgstr ""
-
-msgid "IDE|Editing this application might affect the functionality of the Web IDE. Ensure the configuration meets the following conditions:"
 msgstr ""
 
 msgid "IDE|Error reloading page"
@@ -26564,12 +26555,6 @@ msgstr ""
 msgid "IDE|Reopen with other domain"
 msgstr ""
 
-msgid "IDE|Restore application to default"
-msgstr ""
-
-msgid "IDE|Restore to default"
-msgstr ""
-
 msgid "IDE|Review"
 msgstr ""
 
@@ -26579,19 +26564,7 @@ msgstr ""
 msgid "IDE|Successful commit"
 msgstr ""
 
-msgid "IDE|The %{boldStart}Confidential%{boldEnd} checkbox is cleared."
-msgstr ""
-
-msgid "IDE|The %{boldStart}Trusted%{boldEnd} checkbox is selected."
-msgstr ""
-
-msgid "IDE|The %{boldStart}api%{boldEnd} scope is selected."
-msgstr ""
-
 msgid "IDE|The URL you're using to access the Web IDE and the configured OAuth callback URL do not match. This issue often occurs when you're using a proxy."
-msgstr ""
-
-msgid "IDE|The redirect URI path is %{codeBlockStart}%{pathFormat}%{codeBlockEnd}. An example of a valid redirect URI is %{codeBlockStart}%{example}%{codeBlockEnd}."
 msgstr ""
 
 msgid "IDE|This option is disabled because you are not allowed to create merge requests in this project."
@@ -26720,6 +26693,9 @@ msgid "IdentityVerification|Enter a code."
 msgstr ""
 
 msgid "IdentityVerification|Enter a valid code."
+msgstr ""
+
+msgid "IdentityVerification|For added security, you'll need to verify your identity in a few quick steps."
 msgstr ""
 
 msgid "IdentityVerification|For added security, you'll need to verify your identity."
@@ -26852,9 +26828,6 @@ msgid "IdentityVerification|We've sent a verification code to %{email}"
 msgstr ""
 
 msgid "IdentityVerification|We've sent a verification code to +%{phoneNumber}"
-msgstr ""
-
-msgid "IdentityVerification|You are signed in as %{username}. For added security, you'll need to verify your identity in a few quick steps."
 msgstr ""
 
 msgid "IdentityVerification|You will receive a text containing a code. Standard charges may apply."
@@ -31675,12 +31648,6 @@ msgstr ""
 msgid "ManualOrdering|Couldn't save the order of the issues"
 msgstr ""
 
-msgid "ManualVariables|There are no manually-specified variables for this pipeline"
-msgstr ""
-
-msgid "ManualVariables|When you %{helpPageUrlStart}run a pipeline manually%{helpPageUrlEnd}, you can specify additional CI/CD variables to use in that pipeline run."
-msgstr ""
-
 msgid "Manually link this issue by adding it to the linked issue section of the %{linkStart}originating vulnerability%{linkEnd}."
 msgstr ""
 
@@ -32218,6 +32185,9 @@ msgstr ""
 msgid "MemberRole|Change role"
 msgstr ""
 
+msgid "MemberRole|Could not check guest overage."
+msgstr ""
+
 msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
@@ -32311,9 +32281,6 @@ msgstr ""
 msgid "MemberRole|Permissions"
 msgstr ""
 
-msgid "MemberRole|Reverted to LDAP group sync settings. The role will be updated after the next LDAP sync."
-msgstr ""
-
 msgid "MemberRole|Role"
 msgstr ""
 
@@ -32356,9 +32323,6 @@ msgstr ""
 msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr ""
 
-msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
-msgstr ""
-
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
 msgstr ""
 
@@ -32366,9 +32330,6 @@ msgid "MemberRole|To delete custom role, remove role from all group members."
 msgstr ""
 
 msgid "MemberRole|Update role"
-msgstr ""
-
-msgid "MemberRole|Use LDAP sync role"
 msgstr ""
 
 msgid "MemberRole|View permissions"
@@ -34468,9 +34429,6 @@ msgstr ""
 msgid "Navigation|%{title} removed from pinned items"
 msgstr ""
 
-msgid "Navigation|Admin"
-msgstr ""
-
 msgid "Navigation|Admin area"
 msgstr ""
 
@@ -34812,9 +34770,6 @@ msgstr ""
 msgid "Next scan"
 msgstr ""
 
-msgid "Next step"
-msgstr ""
-
 msgid "Next unresolved thread"
 msgstr ""
 
@@ -34926,7 +34881,7 @@ msgstr ""
 msgid "No confirmation email received? Check your spam folder or %{request_link_start}request new confirmation email%{request_link_end}."
 msgstr ""
 
-msgid "No connection could be made to a Gitaly server, please check your logs!"
+msgid "No connection could be made to a Gitaly Server, please check your logs!"
 msgstr ""
 
 msgid "No contributions"
@@ -36223,9 +36178,6 @@ msgstr ""
 msgid "Observability|Monitor your applications with GitLab Observability."
 msgstr ""
 
-msgid "Observability|Sorry, there is no usage data for the selected period"
-msgstr ""
-
 msgid "Observability|Sorry, your filter produced no results"
 msgstr ""
 
@@ -36233,9 +36185,6 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
-msgstr ""
-
-msgid "Observability|Try selecting a different period."
 msgstr ""
 
 msgid "Observability|Usage by day"
@@ -40140,9 +40089,6 @@ msgstr ""
 msgid "Previous file in diff"
 msgstr ""
 
-msgid "Previous step"
-msgstr ""
-
 msgid "Previous unresolved thread"
 msgstr ""
 
@@ -43329,6 +43275,12 @@ msgstr ""
 msgid "Push"
 msgstr ""
 
+msgid "Push Rule"
+msgstr ""
+
+msgid "Push Rule updated successfully."
+msgstr ""
+
 msgid "Push an existing Git repository"
 msgstr ""
 
@@ -43351,12 +43303,6 @@ msgid "Push mirrors will only sync LFS objects if LFS is %{docs_link_start}enabl
 msgstr ""
 
 msgid "Push project from command line"
-msgstr ""
-
-msgid "Push rule"
-msgstr ""
-
-msgid "Push rule updated successfully."
 msgstr ""
 
 msgid "Push rules"
@@ -50017,6 +49963,9 @@ msgstr ""
 msgid "Settings saved successfully."
 msgstr ""
 
+msgid "Settings|Security policy pipeline execution action"
+msgstr ""
+
 msgid "Settings|Unable to load the merge request options settings. Try reloading the page."
 msgstr ""
 
@@ -52238,9 +52187,6 @@ msgstr ""
 msgid "SuperSonics|I agree that my use of the GitLab Software is subject to the Subscription Agreement located at the %{linkStart}Terms of Service%{linkEnd}, unless otherwise agreed to in writing with GitLab."
 msgstr ""
 
-msgid "SuperSonics|Instance subscription"
-msgstr ""
-
 msgid "SuperSonics|Learn how to %{linkStart}activate your subscription%{linkEnd}."
 msgstr ""
 
@@ -52332,6 +52278,9 @@ msgid "SuperSonics|Your current GitLab installation has %{userCount} active %{us
 msgstr ""
 
 msgid "SuperSonics|Your future dated license was successfully added"
+msgstr ""
+
+msgid "SuperSonics|Your subscription"
 msgstr ""
 
 msgid "SuperSonics|Your subscription cannot be located"
@@ -59047,12 +58996,6 @@ msgstr ""
 msgid "Vulnerability|%{scannerName} (version %{scannerVersion})"
 msgstr ""
 
-msgid "Vulnerability|A 'sink' is where untrusted data is used in a potentially risky way, such as in SQL queries or HTML output. Sink points are monitored to prevent security vulnerabilities in the software."
-msgstr ""
-
-msgid "Vulnerability|A 'source' refers to untrusted inputs like user data or external data sources. These inputs can introduce security risks into the software system and are monitored to prevent vulnerabilities."
-msgstr ""
-
 msgid "Vulnerability|A solution is available for this vulnerability"
 msgstr ""
 
@@ -59087,9 +59030,6 @@ msgid "Vulnerability|Code Review"
 msgstr ""
 
 msgid "Vulnerability|Code flow"
-msgstr ""
-
-msgid "Vulnerability|Code flow helps trace and flag risky data ('tainted data') as it moves through your software. Vulnerabilities are detected by pinpointing how untrusted inputs, like user data or network traffic, are utilized. This technique finds and fixes data handling flaws, securing software from injection and cross-site scripting attacks."
 msgstr ""
 
 msgid "Vulnerability|Comments"
@@ -59245,9 +59185,6 @@ msgstr ""
 msgid "Vulnerability|Status:"
 msgstr ""
 
-msgid "Vulnerability|Steps"
-msgstr ""
-
 msgid "Vulnerability|The scanner determined this vulnerability to be a false positive. Verify the evaluation before changing its status. %{linkStart}Learn more about false positive detection.%{linkEnd}"
 msgstr ""
 
@@ -59287,13 +59224,7 @@ msgstr ""
 msgid "Vulnerability|Warning: possible secrets detected"
 msgstr ""
 
-msgid "Vulnerability|What is code flow?"
-msgstr ""
-
 msgid "Vulnerability|You can also %{message}."
-msgstr ""
-
-msgid "Vulnerability|code area"
 msgstr ""
 
 msgid "Vulnerability|code_flow"
