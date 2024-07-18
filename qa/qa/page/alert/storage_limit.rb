@@ -3,8 +3,14 @@
 module QA
   module Page
     module Alert
-      class StorageLimit < Chemlab::Page
-        element :storage_limit_message
+      class StorageLimit < Page::Base
+        view 'ee/app/components/namespaces/storage/limit_alert_component.html.haml' do
+          element 'storage-limit-alert-content'
+        end
+
+        def storage_limit_message
+          find_element('storage-limit-alert-content').text
+        end
       end
     end
   end
