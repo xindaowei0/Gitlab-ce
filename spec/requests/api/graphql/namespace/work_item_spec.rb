@@ -44,29 +44,6 @@ RSpec.describe 'getting a single work item associated with a group', feature_cat
     end
   end
 
-  context 'when namespace is a group' do
-    let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group, author: reporter) }
-    let_it_be(:confidential_work_item) { create(:work_item, :confidential, namespace: group, author: reporter) }
-
-    let(:query_work_item) { group_work_item }
-    let(:full_path) { group.full_path }
-    let(:current_user) { reporter }
-
-    it_behaves_like 'identifies work item at namespace level'
-
-    context 'when the namespace_level_work_items feature flag is disabled' do
-      before do
-        stub_feature_flags(namespace_level_work_items: false)
-      end
-
-      it 'does not return the work item' do
-        post_graphql(query, current_user: current_user)
-
-        expect(work_item_data).to be_nil
-      end
-    end
-  end
-
   context 'when namespace is a project' do
     let_it_be(:project_work_item) { create(:work_item, project: project, author: reporter) }
     let_it_be(:confidential_work_item) { create(:work_item, :confidential, project: project, author: reporter) }

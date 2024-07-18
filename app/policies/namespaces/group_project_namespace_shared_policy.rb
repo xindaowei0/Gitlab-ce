@@ -20,13 +20,15 @@ module Namespaces
     end
 
     rule { can?(:guest_access) }.policy do
-      enable :create_work_item
       enable :read_work_item
       enable :read_issue
       enable :read_note
       enable :read_namespace
       enable :read_namespace_via_membership
     end
+
+    # at group level align group level work item permission with epic creation permission
+    rule { can?(:create_epic) }.enable :create_work_item
 
     rule { can?(:create_work_item) }.enable :create_task
   end

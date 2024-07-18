@@ -17,7 +17,7 @@ RSpec.shared_examples 'visible participants for issuable with read ability' do |
 
       allow(instance).to receive(:bar).and_return(participable_source)
 
-      expect(Ability).to receive(:allowed?).with(anything, ability_name, source)
+      expect(Ability).to receive(:allowed?).with(anything, ability_name, source).and_return(true)
 
       expect(instance.visible_participants(user1)).to be_empty
     end
