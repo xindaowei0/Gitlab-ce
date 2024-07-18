@@ -574,6 +574,38 @@ describe('Blob content viewer component', () => {
         expect(findForkSuggestion().exists()).toBe(showForkSuggestion);
       },
     );
+
+    it.each`
+      loggedIn | canModifyBlobWithWebIde | createMergeRequestIn | forkProject | showWebIdeForkSuggestion
+      ${true}  | ${false}                | ${true}              | ${true}     | ${true}
+      ${false} | ${false}                | ${true}              | ${true}     | ${false}
+      ${true}  | ${true}                 | ${false}             | ${true}     | ${false}
+      ${true}  | ${true}                 | ${true}              | ${false}    | ${false}
+    `(
+      'shows/hides a fork suggestion for WebIDE according to a set of conditions',
+      async ({
+        loggedIn,
+        canModifyBlobWithWebIde,
+        createMergeRequestIn,
+        forkProject,
+        showWebIdeForkSuggestion,
+      }) => {
+        isLoggedIn.mockReturnValueOnce(loggedIn);
+        await createComponent(
+          {
+            blob: { ...simpleViewerMock, canModifyBlobWithWebIde },
+            createMergeRequestIn,
+            forkProject,
+          },
+          mount,
+        );
+
+        findBlobHeader().vm.$emit('edit', 'ide');
+        await nextTick();
+
+        expect(findForkSuggestion().exists()).toBe(showWebIdeForkSuggestion);
+      },
+    );
   });
 
   describe('active viewer based on plain attribute', () => {

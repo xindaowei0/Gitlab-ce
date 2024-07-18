@@ -174,13 +174,20 @@ export default {
 
       return pathLock ? pathLock.user : null;
     },
-    showForkSuggestion() {
+    canFork() {
       const { createMergeRequestIn, forkProject } = this.userPermissions;
+
+      return this.isLoggedIn && !this.isUsingLfs && createMergeRequestIn && forkProject;
+    },
+    showForkSuggestion() {
       const { canModifyBlob } = this.blobInfo;
 
-      return (
-        this.isLoggedIn && !this.isUsingLfs && !canModifyBlob && createMergeRequestIn && forkProject
-      );
+      return this.canFork && !canModifyBlob;
+    },
+    showWebIdeForkSuggestion() {
+      const { canModifyBlobWithWebIde } = this.blobInfo;
+
+      return this.canFork && !canModifyBlobWithWebIde;
     },
     forkPath() {
       const forkPaths = {
@@ -266,13 +273,17 @@ export default {
       this.$router.push({ path: this.$route.path, query: { ...this.$route.query, plain } });
     },
     editBlob(target) {
-      if (this.showForkSuggestion) {
-        this.setForkTarget(target);
-        return;
-      }
-
       const { ideEditPath, editBlobPath } = this.blobInfo;
-      visitUrl(target === 'ide' ? ideEditPath : editBlobPath);
+      const isIdeTarget = target === 'ide';
+      const showForkSuggestion = isIdeTarget
+        ? this.showWebIdeForkSuggestion
+        : this.showForkSuggestion;
+
+      if (showForkSuggestion) {
+        this.setForkTarget(target);
+      } else {
+        visitUrl(isIdeTarget ? ideEditPath : editBlobPath);
+      }
     },
     setForkTarget(target) {
       this.forkTarget = target;
@@ -312,6 +323,7 @@ export default {
         :show-path="false"
         :override-copy="true"
         :show-fork-suggestion="showForkSuggestion"
+        :show-web-ide-fork-suggestion="showWebIdeForkSuggestion"
         :show-blame-toggle="true"
         :project-path="projectPath"
         :project-id="projectId"
