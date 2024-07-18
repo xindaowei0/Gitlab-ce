@@ -196,7 +196,7 @@ RSpec::Matchers.define :trigger_internal_events do |*event_names|
   def expect_snowplow(event_name)
     category = @properties[:category] || 'InternalEventTracking'
 
-    return expect_any_snowplow_call(category.to_s, event_name) if @properties.empty?
+    return expect_any_snowplow_call(category.to_s, event_name) if @properties.blank?
 
     expect(snowplow_spy).to receive_expected_count_of(:event).with(
       category.to_s,
