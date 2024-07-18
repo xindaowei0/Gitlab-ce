@@ -337,6 +337,7 @@ class Integration < ApplicationRecord
     end
 
     names.delete('jira_cloud_app') unless Feature.enabled?(:enable_jira_connect_configuration) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- flag must be global
+    names.delete('jira_cloud_app') unless Gitlab::CurrentSettings.jira_connect_application_key.present?
 
     names
   end
