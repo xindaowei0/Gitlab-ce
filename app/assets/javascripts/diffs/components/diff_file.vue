@@ -520,6 +520,8 @@ export default {
               class="diff-file-discussions"
               data-testid="diff-file-discussions"
               :discussions="fileDiscussions"
+              should-collapse-discussions
+              :should-show-collapse-icon="false"
             />
             <diff-file-drafts
               :file-hash="file.file_hash"

@@ -4,12 +4,15 @@ import { GlIcon } from '@gitlab/ui';
 import { mapActions } from 'vuex';
 import DesignNotePin from '~/vue_shared/components/design_management/design_note_pin.vue';
 import NoteableDiscussion from '~/notes/components/noteable_discussion.vue';
+import { FILE_DIFF_POSITION_TYPE } from '../constants';
+import DiffFileDiscussionExpansion from './diff_file_discussion_expansion.vue';
 
 export default {
   components: {
     NoteableDiscussion,
     GlIcon,
     DesignNotePin,
+    DiffFileDiscussionExpansion,
   },
   props: {
     discussions: {
@@ -25,6 +28,11 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    shouldShowCollapseIcon: {
+      type: Boolean,
+      required: false,
+      default: true,
     },
     renderAvatarBadge: {
       type: Boolean,
@@ -45,6 +53,9 @@ export default {
     toggleVisibility(discussion) {
       this.toggleFileDiscussion(discussion);
     },
+    isFileDiscussion(discussion) {
+      return discussion.position?.position_type === FILE_DIFF_POSITION_TYPE;
+    },
   },
 };
 </script>
@@ -60,7 +71,7 @@ export default {
       class="discussion-notes diff-discussions position-relative"
     >
       <ul :data-discussion-id="discussion.id" class="notes">
-        <template v-if="shouldCollapseDiscussions">
+        <template v-if="shouldCollapseDiscussions && shouldShowCollapseIcon">
           <button
             v-if="discussion.expandedOnDiff"
             class="diff-notes-collapse js-diff-notes-toggle"
@@ -97,6 +108,9 @@ export default {
             />
           </template>
         </noteable-discussion>
+        <li v-if="isFileDiscussion(discussion) && !isExpanded(discussion)">
+          <diff-file-discussion-expansion :discussion="discussion" @toggle="toggleVisibility" />
+        </li>
       </ul>
     </div>
   </div>
