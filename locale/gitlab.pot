@@ -26719,6 +26719,9 @@ msgstr ""
 msgid "IdentityVerification|Enter a valid code."
 msgstr ""
 
+msgid "IdentityVerification|For added security, you'll need to verify your identity in a few quick steps."
+msgstr ""
+
 msgid "IdentityVerification|For added security, you'll need to verify your identity."
 msgstr ""
 
@@ -26849,9 +26852,6 @@ msgid "IdentityVerification|We've sent a verification code to %{email}"
 msgstr ""
 
 msgid "IdentityVerification|We've sent a verification code to +%{phoneNumber}"
-msgstr ""
-
-msgid "IdentityVerification|You are signed in as %{username}. For added security, you'll need to verify your identity in a few quick steps."
 msgstr ""
 
 msgid "IdentityVerification|You will receive a text containing a code. Standard charges may apply."
@@ -34451,9 +34451,6 @@ msgid "Navigation|%{title} added to pinned items"
 msgstr ""
 
 msgid "Navigation|%{title} removed from pinned items"
-msgstr ""
-
-msgid "Navigation|Admin"
 msgstr ""
 
 msgid "Navigation|Admin area"
@@ -43308,6 +43305,12 @@ msgstr ""
 msgid "Push"
 msgstr ""
 
+msgid "Push Rule"
+msgstr ""
+
+msgid "Push Rule updated successfully."
+msgstr ""
+
 msgid "Push an existing Git repository"
 msgstr ""
 
@@ -43330,12 +43333,6 @@ msgid "Push mirrors will only sync LFS objects if LFS is %{docs_link_start}enabl
 msgstr ""
 
 msgid "Push project from command line"
-msgstr ""
-
-msgid "Push rule"
-msgstr ""
-
-msgid "Push rule updated successfully."
 msgstr ""
 
 msgid "Push rules"
@@ -52217,9 +52214,6 @@ msgstr ""
 msgid "SuperSonics|I agree that my use of the GitLab Software is subject to the Subscription Agreement located at the %{linkStart}Terms of Service%{linkEnd}, unless otherwise agreed to in writing with GitLab."
 msgstr ""
 
-msgid "SuperSonics|Instance subscription"
-msgstr ""
-
 msgid "SuperSonics|Learn how to %{linkStart}activate your subscription%{linkEnd}."
 msgstr ""
 
@@ -52311,6 +52305,9 @@ msgid "SuperSonics|Your current GitLab installation has %{userCount} active %{us
 msgstr ""
 
 msgid "SuperSonics|Your future dated license was successfully added"
+msgstr ""
+
+msgid "SuperSonics|Your subscription"
 msgstr ""
 
 msgid "SuperSonics|Your subscription cannot be located"
