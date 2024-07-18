@@ -194,6 +194,9 @@ export default {
       if (item.masked) {
         attributes.push(s__('CiVariables|Masked'));
       }
+      if (item.hidden) {
+        attributes.push(s__('CiVariables|Hidden'));
+      }
       if (!item.raw) {
         attributes.push(s__('CiVariables|Expanded'));
       }

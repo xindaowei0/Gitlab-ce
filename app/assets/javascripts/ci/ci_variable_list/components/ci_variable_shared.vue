@@ -11,11 +11,14 @@ import {
 import {
   ADD_MUTATION_ACTION,
   DELETE_MUTATION_ACTION,
+  genericMutationErrorText,
+  mapMutationActionToToast,
   SORT_DIRECTIONS,
   UPDATE_MUTATION_ACTION,
-  mapMutationActionToToast,
-  genericMutationErrorText,
   variableFetchErrorText,
+  VISIBILITY_HIDDEN,
+  VISIBILITY_MASKED,
+  VISIBILITY_VISIBLE,
 } from '../constants';
 import CiVariableSettings from './ci_variable_settings.vue';
 
@@ -122,7 +125,19 @@ export default {
         };
       },
       update(data) {
-        return this.queryData.ciVariables.lookup(data)?.nodes || [];
+        return (
+          this.queryData.ciVariables.lookup(data)?.nodes.map((node) => {
+            // translate masked and hidden attributes to visibility radio buttons
+            let visibility = VISIBILITY_VISIBLE;
+            if (node.hidden) visibility = VISIBILITY_HIDDEN;
+            else if (node.masked) visibility = VISIBILITY_MASKED;
+
+            return {
+              ...node,
+              visibility,
+            };
+          }) || []
+        );
       },
       result({ data }) {
         this.maxVariableLimit = this.queryData.ciVariables.lookup(data)?.limit || 0;
@@ -183,6 +198,9 @@ export default {
   computed: {
     areEnvironmentsLoading() {
       return this.$apollo.queries.environments.loading;
+    },
+    areHiddenVariablesAvailable() {
+      return Boolean(this.glFeatures?.ciHiddenVariables);
     },
     hasEnvScopeQuery() {
       return Boolean(this.queryData?.environments?.query);
@@ -254,7 +272,9 @@ export default {
             endpoint: this.endpoint,
             fullPath: this.fullPath || undefined,
             id: this.id || undefined,
-            variable,
+            variable: {
+              ...variable,
+            },
           },
         });
 
@@ -309,6 +329,7 @@ export default {
 <template>
   <ci-variable-settings
     :are-environments-loading="areEnvironmentsLoading"
+    :are-hidden-variables-available="areHiddenVariablesAvailable"
     :are-scoped-variables-available="areScopedVariablesAvailable"
     :entity="entity"
     :environments="environments"

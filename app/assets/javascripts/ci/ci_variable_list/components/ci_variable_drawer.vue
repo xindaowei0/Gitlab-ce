@@ -35,6 +35,9 @@ import {
   FLAG_LINK_TITLE,
   MASKED_VALUE_MIN_LENGTH,
   VARIABLE_ACTIONS,
+  VISIBILITY_HIDDEN,
+  VISIBILITY_MASKED,
+  VISIBILITY_VISIBLE,
   variableOptions,
   WHITESPACE_REG_EX,
 } from '../constants';
@@ -64,8 +67,12 @@ export const i18n = {
   keyHelpText: s__(
     'CiVariables|You can use CI/CD variables with the same name in different places, but the variables might overwrite each other. %{linkStart}What is the order of precedence for variables?%{linkEnd}',
   ),
+  maskedAndHiddenField: s__('CiVariables|Masked and hidden'),
   maskedField: s__('CiVariables|Masked'),
   visibleField: s__('CiVariables|Visible'),
+  maskedAndHiddenDescription: s__(
+    'CiVariables|Masked in job logs, and can never be revealed in the CI/CD settings after the variable is saved.',
+  ),
   maskedDescription: s__(
     'CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements.',
   ),
@@ -130,6 +137,10 @@ export default {
       type: Boolean,
       required: true,
     },
+    areHiddenVariablesAvailable: {
+      type: Boolean,
+      required: true,
+    },
     areScopedVariablesAvailable: {
       type: Boolean,
       required: false,
@@ -172,7 +183,7 @@ export default {
   },
   computed: {
     isValueMaskable() {
-      return this.variable.masked && !this.isValueMasked;
+      return this.variable.masked && !this.isEditingHiddenVariable && !this.isValueMasked;
     },
     isValueMasked() {
       const regex = RegExp(this.maskedRegexToUse);
@@ -194,7 +205,7 @@ export default {
       return KEY_REGEX.test(this.variable.key);
     },
     isMaskedReqsMet() {
-      return !this.variable.masked || this.isValueMasked;
+      return !this.variable.masked || this.isEditingHiddenVariable || this.isValueMasked;
     },
     isValueEmpty() {
       return this.variable.value === '';
@@ -204,6 +215,9 @@ export default {
     },
     isEditing() {
       return this.mode === EDIT_VARIABLE_ACTION;
+    },
+    isEditingHiddenVariable() {
+      return this.variable.hidden && this.isEditing;
     },
     isMaskedValueContainsWhitespaceChars() {
       return this.isValueMaskable && WHITESPACE_REG_EX.test(this.variable.value);
@@ -395,6 +409,9 @@ export default {
       },
     },
   },
+  VISIBILITY_HIDDEN,
+  VISIBILITY_MASKED,
+  VISIBILITY_VISIBLE,
 };
 </script>
 <template>
@@ -477,14 +494,31 @@ export default {
             {{ $options.i18n.visibility }}
           </div>
         </template>
-        <gl-form-radio-group v-model="variable.masked" data-testid="ci-variable-masked">
-          <gl-form-radio :value="false" data-testid="ci-variable-visible-radio">
+        <gl-form-radio-group
+          v-model="variable.visibility"
+          :disabled="isEditingHiddenVariable"
+          data-testid="ci-variable-visibility"
+        >
+          <gl-form-radio
+            :value="$options.VISIBILITY_VISIBLE"
+            data-testid="ci-variable-visible-radio"
+          >
             {{ $options.i18n.visibleField }}
             <template #help> {{ $options.i18n.visibleDescription }} </template>
           </gl-form-radio>
-          <gl-form-radio :value="true" data-testid="ci-variable-masked-radio">
+          <gl-form-radio :value="$options.VISIBILITY_MASKED" data-testid="ci-variable-masked-radio">
             {{ $options.i18n.maskedField }}
             <template #help> {{ $options.i18n.maskedDescription }} </template>
+          </gl-form-radio>
+          <gl-form-radio
+            v-if="areHiddenVariablesAvailable"
+            :value="$options.VISIBILITY_HIDDEN"
+            data-testid="ci-variable-masked-and-hidden-radio"
+          >
+            {{ $options.i18n.maskedAndHiddenField }}
+            <template #help>
+              {{ $options.i18n.maskedAndHiddenDescription }}
+            </template>
           </gl-form-radio>
         </gl-form-radio-group>
       </gl-form-group>
@@ -580,6 +614,7 @@ export default {
           class="gl-border-none !gl-font-monospace"
           rows="5"
           :no-resize="false"
+          :disabled="isEditingHiddenVariable"
           data-testid="ci-variable-value"
         />
         <p
