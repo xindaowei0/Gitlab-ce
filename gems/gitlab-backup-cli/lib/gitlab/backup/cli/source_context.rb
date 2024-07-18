@@ -72,6 +72,10 @@ module Gitlab
           File.join(Gitlab.config.uploads.storage_path, 'uploads')
         end
 
+        def storage_config(object_type)
+          Gitlab.config[object_type]
+        end
+
         def env
           @env ||= ActiveSupport::EnvironmentInquirer.new(
             ENV["RAILS_ENV"].presence || ENV["RACK_ENV"].presence || "development")
