@@ -452,8 +452,15 @@ export default {
         <template #list-item>{{ i18n.copyCreateNoteEmail }}</template>
       </gl-disclosure-dropdown-item>
 
+      <gl-dropdown-divider />
+      <gl-disclosure-dropdown-item
+        :data-testid="$options.deleteActionTestId"
+        @action="handleDelete"
+      >
+        <template #list-item>{{ __('Report abuse') }}</template>
+      </gl-disclosure-dropdown-item>
+
       <template v-if="canDelete">
-        <gl-dropdown-divider />
         <gl-disclosure-dropdown-item
           :data-testid="$options.deleteActionTestId"
           variant="danger"
