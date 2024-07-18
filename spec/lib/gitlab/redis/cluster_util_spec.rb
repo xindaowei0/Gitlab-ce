@@ -8,10 +8,6 @@ RSpec.describe Gitlab::Redis::ClusterUtil, feature_category: :scalability do
   let(:router_stub) { instance_double(::RedisClient::Cluster::Router) }
   let(:array) { Array.new(10000, &:to_s) }
 
-  before do
-    allow(::RedisClient::Cluster::Router).to receive(:new).and_return(router_stub)
-  end
-
   describe '.cluster?' do
     context 'when MultiStore' do
       where(:pri_store, :sec_store, :expected_val) do
@@ -22,9 +18,10 @@ RSpec.describe Gitlab::Redis::ClusterUtil, feature_category: :scalability do
       end
 
       before do
+        allow(::RedisClient::Cluster::Router).to receive(:new).and_return(router_stub)
         allow(router_stub).to receive(:node_keys).and_return([])
-
         allow(Gitlab::Redis::MultiStore).to receive(:same_redis_store?).and_return(false)
+
         skip_default_enabled_yaml_check
       end
 
