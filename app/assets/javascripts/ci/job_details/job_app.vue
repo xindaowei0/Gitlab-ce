@@ -1,13 +1,17 @@
 <script>
-import { GlLoadingIcon, GlIcon, GlAlert } from '@gitlab/ui';
+import { GlButton, GlLoadingIcon, GlIcon, GlAlert } from '@gitlab/ui';
 import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
+import { createAlert } from '~/alert';
 import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
+import { helpCenterState } from '~/super_sidebar/constants';
+import chatMutation from 'ee/ai/graphql/chat.mutation.graphql';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
-import { __, sprintf } from '~/locale';
+import { __, sprintf, s__ } from '~/locale';
 import delayedJobMixin from '~/ci/mixins/delayed_job_mixin';
 import Log from '~/ci/job_details/components/log/log.vue';
 import { MANUAL_STATUS } from '~/ci/constants';
@@ -22,6 +26,7 @@ import Sidebar from './components/sidebar/sidebar.vue';
 export default {
   name: 'JobPageApp',
   components: {
+    GlButton,
     JobHeader,
     EmptyState,
     EnvironmentsBlock,
@@ -39,7 +44,8 @@ export default {
   directives: {
     SafeHtml,
   },
-  mixins: [delayedJobMixin],
+  mixins: [delayedJobMixin, glFeatureFlagMixin()],
+  inject: ['aiRootCauseAnalysisAvailable', 'duoFeaturesEnabled', 'jobGid'],
   props: {
     artifactHelpUrl: {
       type: String,
@@ -132,6 +138,24 @@ export default {
     jobConfirmationMessage() {
       return this.job.status?.action?.confirmation_message;
     },
+    rootCauseAnalysisDuoIsAvailable() {
+      return (
+        this.glFeatures.aiBuildFailureCause &&
+        this.aiRootCauseAnalysisAvailable &&
+        this.duoFeaturesEnabled &&
+        this.glFeatures.rootCauseAnalysisDuo
+      );
+    },
+    jobFailed() {
+      const { status } = this.job;
+
+      const failedGroups = ['failed', 'failed-with-warnings'];
+
+      return failedGroups.includes(status.group);
+    },
+    duoDrawerOpen() {
+      return helpCenterState.showTanukiBotChatDrawer;
+    },
   },
   watch: {
     // Once the job log is loaded,
@@ -214,6 +238,25 @@ export default {
     },
     setSearchResults(searchResults) {
       this.searchResults = searchResults;
+    },
+    callDuo() {
+      helpCenterState.showTanukiBotChatDrawer = true;
+
+      this.$apollo
+        .mutate({
+          mutation: chatMutation,
+          variables: {
+            question: '/troubleshoot',
+            resourceId: this.jobGid,
+          },
+        })
+        .catch((error) => {
+          createAlert({
+            message: s__('AI|An error occurred while troubleshooting the failed job.'),
+            captureError: true,
+            error,
+          });
+        });
     },
   },
 };
@@ -314,6 +357,17 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
           <log :search-results="searchResults" />
+          <gl-button
+            v-if="rootCauseAnalysisDuoIsAvailable && jobFailed"
+            :disabled="duoDrawerOpen"
+            icon="tanuki-ai"
+            class="gl-mr-3"
+            variant="confirm"
+            data-testid="rca-duo-button"
+            @click="callDuo"
+          >
+            {{ s__('Jobs|Troubleshoot') }}
+          </gl-button>
         </div>
         <!-- EO job log -->
 

@@ -46,6 +46,15 @@ describe('Job App', () => {
     wrapper = shallowMountExtended(JobApp, {
       propsData: { ...props },
       store,
+      provide: {
+        aiRootCauseAnalysisAvailable: true,
+        duoFeaturesEnabled: true,
+        glFeatures: {
+          aiBuildFailureCause: true,
+          rootCauseAnalysisDuo: true,
+        },
+        jobGid: 'gid://gitlab/Ci::Build/123',
+      },
     });
   };
 
@@ -72,6 +81,8 @@ describe('Job App', () => {
   const findEmptyState = () => wrapper.findComponent(EmptyState);
   const findJobLog = () => wrapper.findComponent(JobLog);
   const findJobLogTopBar = () => wrapper.findComponent(JobLogTopBar);
+
+  const findTroubleshootButton = () => wrapper.findByTestId('rca-duo-button');
 
   const findJobContent = () => wrapper.findByTestId('job-content');
   const findArchivedJob = () => wrapper.findByTestId('archived-job');
@@ -316,6 +327,35 @@ describe('Job App', () => {
       expect(findJobLog().exists()).toBe(true);
 
       expect(findJobLog().props()).toEqual({ searchResults: [] });
+    });
+  });
+
+  describe('Root cause analysis', () => {
+    beforeEach(async () => {
+      await setupAndMount({
+        jobData: {
+          status: {
+            group: 'failed',
+            icon: 'status_failed',
+            label: 'failed',
+            text: 'failed',
+            details_path: 'path',
+            action: {
+              confirmation_message: null,
+            },
+          },
+          failure_reason: 'script_failure',
+          has_trace: true,
+          runners: {
+            available: true,
+          },
+          tags: [],
+        },
+      });
+    });
+
+    it('displays the Troubleshoot button with the correct injected props', () => {
+      expect(findTroubleshootButton().exists()).toBe(true);
     });
   });
 
