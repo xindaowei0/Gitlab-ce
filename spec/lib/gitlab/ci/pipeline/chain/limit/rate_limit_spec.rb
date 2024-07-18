@@ -2,7 +2,8 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :clean_gitlab_redis_rate_limiting do
+RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :clean_gitlab_redis_rate_limiting,
+  feature_category: :continuous_integration do
   let_it_be(:user) { create(:user) }
   let_it_be(:namespace) { create(:namespace) }
   let_it_be(:project, reload: true) { create(:project, namespace: namespace) }
@@ -92,6 +93,12 @@ RSpec.describe ::Gitlab::Ci::Pipeline::Chain::Limit::RateLimit, :freeze_time, :c
 
     context 'with pipeline execution policy dry run', feature_category: :security_policy_management do
       let(:execution_policy_dry_run) { true }
+
+      it_behaves_like 'excluded from rate limits'
+    end
+
+    context 'with repository x-ray pipelines', feature_category: :code_suggestions do
+      let(:source) { 'repository_xray' }
 
       it_behaves_like 'excluded from rate limits'
     end
