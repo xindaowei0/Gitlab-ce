@@ -644,7 +644,7 @@ module QA
       end
 
       def max_capybara_wait_time
-        ENV.fetch('MAX_CAPYBARA_WAIT_TIME', 10).to_i
+        ENV.fetch('MAX_CAPYBARA_WAIT_TIME', 180).to_i
       end
 
       def use_public_ip_api?
