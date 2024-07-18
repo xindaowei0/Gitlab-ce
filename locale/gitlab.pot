@@ -13665,9 +13665,6 @@ msgstr ""
 msgid "ComplianceReport|Create a new framework"
 msgstr ""
 
-msgid "ComplianceReport|Create policy"
-msgstr ""
-
 msgid "ComplianceReport|Dismiss"
 msgstr ""
 
@@ -19071,6 +19068,9 @@ msgid "Disable for this project"
 msgstr ""
 
 msgid "Disable group runners"
+msgstr ""
+
+msgid "Disable personal access tokens"
 msgstr ""
 
 msgid "Disable two-factor authentication"
@@ -26722,6 +26722,9 @@ msgstr ""
 msgid "IdentityVerification|Enter a valid code."
 msgstr ""
 
+msgid "IdentityVerification|For added security, you'll need to verify your identity in a few quick steps."
+msgstr ""
+
 msgid "IdentityVerification|For added security, you'll need to verify your identity."
 msgstr ""
 
@@ -26852,9 +26855,6 @@ msgid "IdentityVerification|We've sent a verification code to %{email}"
 msgstr ""
 
 msgid "IdentityVerification|We've sent a verification code to +%{phoneNumber}"
-msgstr ""
-
-msgid "IdentityVerification|You are signed in as %{username}. For added security, you'll need to verify your identity in a few quick steps."
 msgstr ""
 
 msgid "IdentityVerification|You will receive a text containing a code. Standard charges may apply."
@@ -31675,12 +31675,6 @@ msgstr ""
 msgid "ManualOrdering|Couldn't save the order of the issues"
 msgstr ""
 
-msgid "ManualVariables|There are no manually-specified variables for this pipeline"
-msgstr ""
-
-msgid "ManualVariables|When you %{helpPageUrlStart}run a pipeline manually%{helpPageUrlEnd}, you can specify additional CI/CD variables to use in that pipeline run."
-msgstr ""
-
 msgid "Manually link this issue by adding it to the linked issue section of the %{linkStart}originating vulnerability%{linkEnd}."
 msgstr ""
 
@@ -32218,6 +32212,9 @@ msgstr ""
 msgid "MemberRole|Change role"
 msgstr ""
 
+msgid "MemberRole|Could not check guest overage."
+msgstr ""
+
 msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
@@ -32311,9 +32308,6 @@ msgstr ""
 msgid "MemberRole|Permissions"
 msgstr ""
 
-msgid "MemberRole|Reverted to LDAP group sync settings. The role will be updated after the next LDAP sync."
-msgstr ""
-
 msgid "MemberRole|Role"
 msgstr ""
 
@@ -32356,9 +32350,6 @@ msgstr ""
 msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr ""
 
-msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
-msgstr ""
-
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
 msgstr ""
 
@@ -32366,9 +32357,6 @@ msgid "MemberRole|To delete custom role, remove role from all group members."
 msgstr ""
 
 msgid "MemberRole|Update role"
-msgstr ""
-
-msgid "MemberRole|Use LDAP sync role"
 msgstr ""
 
 msgid "MemberRole|View permissions"
@@ -33612,9 +33600,6 @@ msgid_plural "MlModelRegistry|%d versions"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "MlModelRegistry|(Optional)"
-msgstr ""
-
 msgid "MlModelRegistry|Add a model"
 msgstr ""
 
@@ -33829,6 +33814,9 @@ msgid "MlModelRegistry|No logged parameters"
 msgstr ""
 
 msgid "MlModelRegistry|No registered versions"
+msgstr ""
+
+msgid "MlModelRegistry|Optional"
 msgstr ""
 
 msgid "MlModelRegistry|Package creation failed"
@@ -36223,9 +36211,6 @@ msgstr ""
 msgid "Observability|Monitor your applications with GitLab Observability."
 msgstr ""
 
-msgid "Observability|Sorry, there is no usage data for the selected period"
-msgstr ""
-
 msgid "Observability|Sorry, your filter produced no results"
 msgstr ""
 
@@ -36233,9 +36218,6 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
-msgstr ""
-
-msgid "Observability|Try selecting a different period."
 msgstr ""
 
 msgid "Observability|Usage by day"
@@ -54343,9 +54325,6 @@ msgstr ""
 msgid "This field is required."
 msgstr ""
 
-msgid "This file was linked in the page URL and will appear as the first one in the list"
-msgstr ""
-
 msgid "This file was modified for readability, and can't accept suggestions. Edit it directly."
 msgstr ""
 
@@ -56762,6 +56741,9 @@ msgid "Unlocking discussion"
 msgstr ""
 
 msgid "Unlocks the discussion."
+msgstr ""
+
+msgid "Unpin the file"
 msgstr ""
 
 msgid "Unreachable"
