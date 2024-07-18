@@ -69,6 +69,7 @@ export default class PersistentUserCallout {
 
         if (deferredLinkOptions) {
           const { href, target } = deferredLinkOptions;
+          // eslint-disable-next-line no-restricted-properties
           window.open(href, target);
         }
       })
