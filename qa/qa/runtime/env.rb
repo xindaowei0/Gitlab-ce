@@ -726,6 +726,10 @@ module QA
         enabled?(ENV['QA_RSPEC_RETRIED'], default: false)
       end
 
+      def parallel_processes
+        ENV.fetch('QA_PARALLEL_PROCESSES', 8).to_i
+      end
+
       private
 
       def remote_grid_credentials

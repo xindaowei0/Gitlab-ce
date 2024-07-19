@@ -165,7 +165,7 @@ module QA
         # @return [void]
         def metrics_file_name(prefix:, postfix: '')
           "#{prefix}-metrics-#{env('CI_JOB_NAME_SLUG') || 'local'}" \
-            "#{retry_failed_specs? ? "-retry-#{rspec_retried?}" : ''}#{postfix}.json"
+            "#{retry_failed_specs? ? "-retry-#{rspec_retried?}" : ''}-#{Process.pid}#{postfix}.json"
         end
 
         # Transform example to influxdb compatible metrics data

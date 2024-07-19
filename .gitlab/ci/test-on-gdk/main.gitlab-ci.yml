@@ -128,6 +128,7 @@ gdk-qa-blocking:
   variables:
     QA_SCENARIO: Test::Instance::Blocking
     QA_RUN_TYPE: gdk-qa-blocking
+    GITLAB_QA_OPTS: --parallel
 
 gdk-qa-blocking-ff-inverse:
   extends: gdk-qa-blocking
