@@ -43,11 +43,12 @@ RSpec.shared_examples 'User updates wiki page' do
 
       first(:link, text: 'three').click
 
-      expect(find('[data-testid="page-heading"]')).to have_content('three')
+      expect(find('[data-testid="wiki-page-title"]')).to have_content('three')
 
       click_on('Edit')
 
       expect(page).to have_current_path(%r{one/two/three-test}, ignore_query: true)
+      expect(page).to have_content('Edit Page')
 
       fill_in('Content', with: 'Updated Wiki Content')
       click_on('Save changes')
@@ -64,7 +65,7 @@ RSpec.shared_examples 'User updates wiki page' do
     before do
       visit(wiki_path(wiki))
 
-      click_on('Edit')
+      click_link('Edit')
     end
 
     it 'updates a page', :js do
@@ -77,75 +78,6 @@ RSpec.shared_examples 'User updates wiki page' do
       expect(page).to have_content('Home')
       expect(page).to have_content("Last edited by #{user.name}")
       expect(page).to have_content('My awesome wiki!')
-    end
-
-    context 'when :wiki_front_matter feature flags are disabled' do
-      before do
-        stub_feature_flags(
-          wiki_front_matter: false,
-          wiki_front_matter_title: false
-        )
-
-        visit(wiki_path(wiki))
-        click_on('Edit')
-      end
-
-      it 'updates entry in redirects.yml file on changing page title' do
-        wiki.repository.update_file(
-          user, '.gitlab/redirects.yml',
-          "home2: home\nfoo: bar",
-          message: 'Add redirect', branch_name: 'master'
-        )
-
-        fill_in(:wiki_title, with: 'home2')
-        fill_in(:wiki_content, with: 'My awesome wiki!')
-        click_button('Save changes')
-
-        expect(page).to have_content('Home')
-        expect(page).to have_content('My awesome wiki!')
-
-        expect(wiki.repository.blob_at('master', '.gitlab/redirects.yml').data).to eq("---\nfoo: bar\nhome: home2\n")
-      end
-    end
-
-    it 'updates entry in redirects.yml file on changing page path' do
-      wiki.repository.update_file(
-        user, '.gitlab/redirects.yml',
-        "home2: home\nfoo: bar",
-        message: 'Add redirect', branch_name: 'master'
-      )
-
-      fill_in(:wiki_path, with: 'home2')
-      fill_in(:wiki_content, with: 'My awesome wiki!')
-      click_button('Save changes')
-
-      expect(page).to have_content('Home')
-      expect(page).to have_content('My awesome wiki!')
-
-      expect(wiki.repository.blob_at('master', '.gitlab/redirects.yml').data).to eq("---\nfoo: bar\nhome: home2\n")
-    end
-
-    context 'when wiki_redirection feature flag is disabled' do
-      before do
-        stub_feature_flags(wiki_redirection: false)
-      end
-
-      it 'does not modify the redirects.yml file' do
-        wiki.repository.update_file(
-          user, '.gitlab/redirects.yml',
-          "home2: home\nfoo: bar",
-          message: 'Add redirect', branch_name: 'master'
-        )
-
-        fill_in(:wiki_title, with: 'home2')
-        fill_in(:wiki_content, with: 'My awesome wiki!')
-        click_button('Save changes')
-
-        expect(page).to have_content('Home')
-        expect(page).to have_content('My awesome wiki!')
-
-        expect(wiki.repository.blob_at('master', '.gitlab/redirects.yml').data).to eq("home2: home\nfoo: bar")
-      end
     end
 
     it 'saves page content in local storage if the user navigates away', :js do
@@ -172,16 +104,9 @@ RSpec.shared_examples 'User updates wiki page' do
       expect(page).to have_field('wiki[message]', with: 'Update Wiki title')
     end
 
-    it "does not disable the submit button", :js do
-      page.within(".wiki-form") do
-        fill_in(:wiki_content, with: "")
-        expect(page).to have_button('Save changes', disabled: false)
-      end
-    end
-
     it "disables the submit button", :js do
       page.within(".wiki-form") do
-        fill_in(:wiki_title, with: "")
+        fill_in(:wiki_content, with: "")
         expect(page).to have_button('Save changes', disabled: true)
       end
     end
@@ -239,135 +164,58 @@ RSpec.shared_examples 'User updates wiki page' do
       visit wiki_page_path(wiki, wiki_page, action: :edit)
     end
 
-    context 'when wiki_front_matter feature flags are disabled' do
-      before do
-        stub_feature_flags(
-          wiki_front_matter: false,
-          wiki_front_matter_title: false
-        )
-
-        visit wiki_page_path(wiki, wiki_page, action: :edit)
-      end
-
-      it 'moves the page to the root folder on changing the title', :js do
-        fill_in(:wiki_title, with: "/#{page_name}")
-
-        click_button('Save changes')
-
-        expect(page).to have_current_path(wiki_page_path(wiki, page_name), ignore_query: true)
-      end
-
-      it 'moves the page to other dir on changing the title', :js do
-        new_page_dir = "foo1/bar1/#{page_name}"
-
-        fill_in(:wiki_title, with: new_page_dir)
-
-        click_button('Save changes')
-
-        expect(page).to have_current_path(wiki_page_path(wiki, new_page_dir), ignore_query: true)
-      end
-
-      it 'can be moved to a different dir with a different name by changing the title', :js do
-        new_page_dir = "foo1/bar1/new_page_name"
-
-        fill_in(:wiki_title, with: new_page_dir)
-
-        click_button('Save changes')
-
-        expect(page).to have_current_path(wiki_page_path(wiki, new_page_dir), ignore_query: true)
-      end
-
-      it 'can be renamed and moved to the root folder by changing the title', :js do
-        new_name = 'new_page_name'
-
-        fill_in(:wiki_title, with: "/#{new_name}")
-
-        click_button('Save changes')
-
-        expect(page).to have_current_path(wiki_page_path(wiki, new_name), ignore_query: true)
-      end
-
-      it 'squishes the title before creating the page', :js do
-        new_page_dir = "  foo1 /  bar1  /  #{page_name}  "
-
-        fill_in(:wiki_title, with: new_page_dir)
-
-        click_button('Save changes')
-
-        expect(page).to have_current_path(wiki_page_path(wiki, "foo1/bar1/#{page_name}"), ignore_query: true)
-      end
-    end
-
-    it 'does not move the page to root folder on changing the title' do
+    it 'moves the page to the root folder', :js do
       fill_in(:wiki_title, with: "/#{page_name}")
-
-      click_button('Save changes')
-
-      expect(page).to have_current_path(wiki_page_path(wiki, page_dir), ignore_query: true)
-    end
-
-    it 'moves the page to the root folder on changing the path', :js do
-      fill_in(:wiki_path, with: "/#{page_name}")
 
       click_button('Save changes')
 
       expect(page).to have_current_path(wiki_page_path(wiki, page_name), ignore_query: true)
     end
 
-    it 'moves the page to other dir on changing the path', :js do
-      new_page_dir = "foo1/bar1/#{page_name}"
-
-      fill_in(:wiki_path, with: new_page_dir)
-
-      click_button('Save changes')
-
-      expect(page).to have_current_path(wiki_page_path(wiki, new_page_dir), ignore_query: true)
-    end
-
-    it 'does not move the page to other dir on changing the title' do
+    it 'moves the page to other dir', :js do
       new_page_dir = "foo1/bar1/#{page_name}"
 
       fill_in(:wiki_title, with: new_page_dir)
 
       click_button('Save changes')
 
-      expect(page).to have_current_path(wiki_page_path(wiki, page_dir), ignore_query: true)
+      expect(page).to have_current_path(wiki_page_path(wiki, new_page_dir), ignore_query: true)
     end
 
-    it 'remains in the same place if path has not changed', :js do
+    it 'remains in the same place if title has not changed', :js do
       original_path = wiki_page_path(wiki, wiki_page)
 
-      fill_in(:wiki_path, with: page_name)
+      fill_in(:wiki_title, with: page_name)
 
       click_button('Save changes')
 
       expect(page).to have_current_path(original_path, ignore_query: true)
     end
 
-    it 'can be moved to a different dir with a different name by changing the path', :js do
+    it 'can be moved to a different dir with a different name', :js do
       new_page_dir = "foo1/bar1/new_page_name"
 
-      fill_in(:wiki_path, with: new_page_dir)
+      fill_in(:wiki_title, with: new_page_dir)
 
       click_button('Save changes')
 
       expect(page).to have_current_path(wiki_page_path(wiki, new_page_dir), ignore_query: true)
     end
 
-    it 'can be renamed and moved to the root folder by changing the path', :js do
+    it 'can be renamed and moved to the root folder', :js do
       new_name = 'new_page_name'
 
-      fill_in(:wiki_path, with: "/#{new_name}")
+      fill_in(:wiki_title, with: "/#{new_name}")
 
       click_button('Save changes')
 
       expect(page).to have_current_path(wiki_page_path(wiki, new_name), ignore_query: true)
     end
 
-    it 'squishes the path before creating the page', :js do
+    it 'squishes the title before creating the page', :js do
       new_page_dir = "  foo1 /  bar1  /  #{page_name}  "
 
-      fill_in(:wiki_path, with: new_page_dir)
+      fill_in(:wiki_title, with: new_page_dir)
 
       click_button('Save changes')
 
@@ -386,26 +234,8 @@ RSpec.shared_examples 'User updates wiki page' do
       visit wiki_page_path(wiki_page.wiki, wiki_page, action: :edit)
     end
 
-    context 'when wiki_front_matter feature flags are disabled' do
-      before do
-        stub_feature_flags(
-          wiki_front_matter: false,
-          wiki_front_matter_title: false
-        )
-
-        visit wiki_page_path(wiki_page.wiki, wiki_page, action: :edit)
-      end
-
-      it 'allows changing the title if the content does not change', :js do
-        fill_in :wiki_title, with: 'new title'
-        click_on 'Save changes'
-
-        expect(page).to have_content('Wiki page was successfully updated.')
-      end
-    end
-
-    it 'allows changing the path if the content does not change', :js do
-      fill_in :wiki_path, with: 'new-path'
+    it 'allows changing the title if the content does not change', :js do
+      fill_in 'Title', with: 'new title'
       click_on 'Save changes'
 
       expect(page).to have_content('Wiki page was successfully updated.')

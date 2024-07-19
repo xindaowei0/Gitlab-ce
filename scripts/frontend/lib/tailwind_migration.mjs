@@ -46,24 +46,6 @@ export const mismatchAllowList = [
   '.border-l\\!',
   '.border-r\\!',
   '.border-t\\!',
-  // Tailwindy transparent border utils now leverage design tokens, the mismatches are expected.
-  '.border-transparent',
-  '.border-t-transparent',
-  '.border-r-transparent',
-  '.border-b-transparent',
-  '.border-l-transparent',
-  // Tailwind's line-clamp utils don't set `white-space: normal`, while our custom utils did.
-  // We have added `gl-whitespace-normal` wherever line-clamp utils were being used, so these
-  // mismatches can be ignored.
-  '.line-clamp-1',
-  '.line-clamp-2',
-  '.line-clamp-3',
-  '.outline-none',
-  '.outline-0',
-  // Tailwind's `bg-none` util applies `background-image: none` while ours does `background: none`.
-  // Our recommendation is to use `bg-transparent` instead. Existing usages of `bg-none` have been
-  // migrated to `bg-transparent` as of this comment.
-  '.bg-none',
 ];
 
 export function loadCSSFromFile(filePath) {
@@ -88,47 +70,47 @@ const hardcodedColorsToCSSVarsMap = {
   shadow: {}, // This util already uses hardcoded colors in its legacy version
   'shadow-x0-y2-b4-s0': {}, // This util already uses hardcoded colors in its legacy version
   'shadow-sm': {
-    '#05050614': '--gl-color-alpha-dark-8', // The dark theme override does not yet exist
+    '#1f1e2414': '--t-gray-a-08', // The dark theme override does not yet exist
   },
   'shadow-md': {
-    '#05050629': '--gl-color-alpha-dark-6', // The dark theme override does not yet exist
+    '#1f1e2429': '--t-gray-a-16', // The dark theme override does not yet exist
   },
   'shadow-lg': {
-    '#05050629': '--gl-color-alpha-dark-6', // The dark theme override does not yet exist
+    '#1f1e2429': '--t-gray-a-16', // The dark theme override does not yet exist
   },
   'text-contrast-light': {}, // The legacy util references the $white-contrast variable for which we have no dark theme override
   'text-black-normal': {
-    '#333': '--gl-text-color-default',
+    '#333': '--gray-900',
   },
   'text-body': {
-    '#28272d': '--gl-text-color-default',
+    '#333238': '--gl-text-primary',
   },
   'text-secondary': {
     '#737278': '--gl-text-secondary',
   },
   'border-gray-a-08': {
-    '#05050614': '--gl-color-alpha-dark-8', // The dark theme override does not yet exist
+    '#1f1e2414': '--t-gray-a-08', // The dark theme override does not yet exist
   },
   'inset-border-1-gray-a-08': {
-    '#05050614': '--gl-color-alpha-dark-8', // The dark theme override does not yet exist
+    '#1f1e2414': '--t-gray-a-08', // The dark theme override does not yet exist
   },
   'border-gray-a-24': {
-    '#0505063d': '--gl-color-alpha-dark-24', // The dark theme override does not yet exist
+    '#1f1e243d': '--t-gray-a-24', // The dark theme override does not yet exist
   },
   border: {
-    '#dcdcde': '--gl-border-color-default',
+    '#dcdcde': '--gray-100',
   },
   'border-t': {
-    '#dcdcde': '--gl-border-color-default',
+    '#dcdcde': '--gray-100',
   },
   'border-r': {
-    '#dcdcde': '--gl-border-color-default',
+    '#dcdcde': '--gray-100',
   },
   'border-b': {
-    '#dcdcde': '--gl-border-color-default',
+    '#dcdcde': '--gray-100',
   },
   'border-l': {
-    '#dcdcde': '--gl-border-color-default',
+    '#dcdcde': '--gray-100',
   },
   '-focus': {
     '#fff': '--white',
@@ -146,6 +128,7 @@ const hardcodedColorsToCSSVarsMap = {
  * @param tokens
  */
 export function getColorTokens(tokens) {
+  // Get
   if (tokens.$type === 'color') {
     return [
       [
@@ -163,29 +146,6 @@ export function getColorTokens(tokens) {
 }
 
 /**
- * Returns a reverse mapping of hex values to tokens, e.g.
- *
- * {
- *   '#28272d': [ 'color-neutral-900', 'icon-color-strong', 'gray-900' ]
- * }
- *
- * @param rawTokens
- */
-function buildColorToTokenMap(rawTokens) {
-  const res = {};
-  for (const [hex, token] of getColorTokens(rawTokens)) {
-    res[hex] ||= [];
-    res[hex].push(token);
-    // Sort the token names by length because a shorter token name might be part
-    // of a longer token name. e.g. `something-gray-900` contains `gray-900`.
-    // But we want to resolve `gl-text-something-gray-900` to something-gray-900
-    // and not `gray-900`
-    res[hex].sort((a, b) => b.length - a.length);
-  }
-  return res;
-}
-
-/**
  * We get all tokens, but ignore the `text` tokens,
  * because the text tokens are correct, semantic tokens, but the values are
  * from our gray scale
@@ -193,7 +153,7 @@ function buildColorToTokenMap(rawTokens) {
 const { text, ...lightModeTokensRaw } = JSON.parse(
   fs.readFileSync(path.join(GITLAB_UI_DIR, 'src/tokens/build/json/tokens.json'), 'utf-8'),
 );
-const lightModeHexToToken = buildColorToTokenMap(lightModeTokensRaw);
+const lightModeHexToToken = Object.fromEntries(getColorTokens(lightModeTokensRaw));
 
 export const darkModeTokenToHex = Object.fromEntries(
   getColorTokens(
@@ -205,7 +165,7 @@ export const darkModeTokenToHex = Object.fromEntries(
 
 // We overwrite the following classes in
 // app/assets/stylesheets/themes/_dark.scss
-darkModeTokenToHex['gl-color-alpha-dark-8'] = '#fbfafd14'; // rgba($gray-950, 0.08);
+darkModeTokenToHex['t-gray-a-08'] = '#fbfafd14'; // rgba($gray-950, 0.08);
 darkModeTokenToHex['gl-text-secondary'] = '#bfbfc3'; // $gray-700
 
 function isImportant(selector) {
@@ -244,14 +204,12 @@ function normalizeColors(value, cleanSelector) {
         if (hexColor === '#0000' || hexColor === '#00000000') {
           return 'transparent';
         }
-
-        // We only want to match a color,
-        // if the selector contains the color name
-        const tokenMatch = lightModeHexToToken[hexColor]?.find?.((tokenName) =>
-          cleanSelector.includes(tokenName),
-        );
-        if (tokenMatch) {
-          return `var(--${tokenMatch}, ${hexColor})`;
+        // We only want to match a color, if the selector contains the color name
+        if (
+          lightModeHexToToken[hexColor] &&
+          cleanSelector.includes(lightModeHexToToken[hexColor])
+        ) {
+          return `var(--${lightModeHexToToken[hexColor]}, ${hexColor})`;
         }
         const utilName = selectorToBaseUtilName(cleanSelector);
         const cssVar = hardcodedColorsToCSSVarsMap[utilName]?.[hexColor];

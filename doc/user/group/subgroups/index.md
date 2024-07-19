@@ -33,11 +33,7 @@ Subgroups can:
 For example:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-accTitle: Parent and subgroup nesting
-accDescr: How parent groups, subgroups, and projects nest.
-
     subgraph "Parent group"
       subgraph "Subgroup A"
         subgraph "Subgroup A1"
@@ -112,7 +108,7 @@ To change who can create subgroups on a group:
   1. From **Roles allowed to create subgroups**, select an option.
   1. Select **Save changes**.
 - As an administrator:
-  1. On the left sidebar, at the bottom, select **Admin area**.
+  1. On the left sidebar, at the bottom, select **Admin Area**.
   1. On the left sidebar, select **Overview > Groups** and find your group.
   1. In the group's row, select **Edit**.
   1. From the **Allowed to create subgroups** dropdown list, select an option.
@@ -140,11 +136,7 @@ Subgroup members can be:
 1. [Indirect members](../../project/members/index.md#indirect-membership) include [inherited members](../../project/members/index.md#inherited-membership) and members of a group that was [invited to the subgroup or its ancestors](../manage.md#share-a-group-with-another-group).
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 flowchart RL
-accTitle: Subgroup membership
-accDescr: How users become members of a subgroup - through direct, indirect, or inherited membership.
-
   subgraph Group A
     A(Direct member)
     B{{Shared member}}

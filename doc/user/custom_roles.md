@@ -75,7 +75,7 @@ Prerequisites:
 
 After you create a custom role for your self-managed instance, you can assign that custom role to a user in any group or subgroup in that instance.
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Roles and Permissions**.
 1. Select **New role**.
 1. In **Base role to use as template**, select an existing default role.
@@ -120,7 +120,7 @@ Prerequisites:
 
 - You must be an administrator for the self-managed instance.
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Roles and Permissions**.
 1. Select the vertical ellipsis (**{ellipsis_v}**) for the custom role, then
    select **Edit role**.
@@ -138,7 +138,7 @@ Prerequisites:
 You can remove a custom role from a group only if no members have that role. See [unassign a custom role from a group or project member](#unassign-a-custom-role-from-a-group-or-project-member).
 
 1. On the left sidebar:
-   - For self-managed, at the bottom, select **Admin area**.
+   - For self-managed, at the bottom, select **Admin Area**.
    - For SaaS, select **Search or go to** and find your group.
 1. Select **Settings > Roles and Permissions**.
 1. Select **Custom Roles**.
@@ -184,7 +184,7 @@ If you are assigning a custom role to an existing:
    group's hierarchy as a Guest. At this point, this Guest user cannot see any
    code on the projects in the group or subgroup.
 1. Optional. If you do not know the `id` of the Guest user receiving a custom
-   role, find that `id` by making an [API request](../api/member_roles.md).
+   role, find that `id` by making an [API request](../api/member_roles.md#list-all-member-roles-of-a-group).
 1. Use the [Group and Project Members API endpoint](../api/members.md#edit-a-member-of-a-group-or-project) to
    associate the member with the Guest+1 role:
 

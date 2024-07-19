@@ -1,46 +1,16 @@
-query getMergeRequestsCount(
-  $fullPath: ID!
-  $assigneeWildcardId: AssigneeWildcardId
-  $assigneeUsernames: String
-  $milestoneTitle: String
-  $milestoneWildcardId: MilestoneWildcardId
-) {
+query getMergeRequestsCount($fullPath: ID!) {
   project(fullPath: $fullPath) {
     id
-    openedMergeRequests: mergeRequests(
-      state: opened
-      assigneeUsername: $assigneeUsernames
-      assigneeWildcardId: $assigneeWildcardId
-      milestoneTitle: $milestoneTitle
-      milestoneWildcardId: $milestoneWildcardId
-    ) {
+    openedMergeRequests: mergeRequests(state: opened) {
       count
     }
-    mergedMergeRequests: mergeRequests(
-      state: merged
-      assigneeUsername: $assigneeUsernames
-      assigneeWildcardId: $assigneeWildcardId
-      milestoneTitle: $milestoneTitle
-      milestoneWildcardId: $milestoneWildcardId
-    ) {
+    mergedMergeRequests: mergeRequests(state: merged) {
       count
     }
-    closedMergeRequests: mergeRequests(
-      state: closed
-      assigneeUsername: $assigneeUsernames
-      assigneeWildcardId: $assigneeWildcardId
-      milestoneTitle: $milestoneTitle
-      milestoneWildcardId: $milestoneWildcardId
-    ) {
+    closedMergeRequests: mergeRequests(state: closed) {
       count
     }
-    allMergeRequests: mergeRequests(
-      state: all
-      assigneeUsername: $assigneeUsernames
-      assigneeWildcardId: $assigneeWildcardId
-      milestoneTitle: $milestoneTitle
-      milestoneWildcardId: $milestoneWildcardId
-    ) {
+    allMergeRequests: mergeRequests(state: all) {
       count
     }
   }

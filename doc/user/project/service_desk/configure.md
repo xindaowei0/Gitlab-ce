@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Monitor
+group: Respond
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -186,29 +186,6 @@ To edit the custom email display name:
 1. Below **Email display name**, enter a new name.
 1. Select **Save changes**.
 
-## Default ticket visibility
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33091) in GitLab 17.2.
-
-New tickets are confidential by default, so only project members with at least the Reporter role
-can view them.
-
-In private and internal projects, you can configure GitLab so that new tickets are not confidential by default, and any project member can view them.
-
-In public projects, this setting is not available because new tickets are always confidential by default.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
-To disable this setting:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > General**.
-1. Expand **Service Desk**.
-1. Clear the **New tickets are confidential by default** checkbox.
-1. Select **Save changes**.
-
 ## Reopen issues when an external participant comments
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/8549) in GitLab 16.7
@@ -251,9 +228,9 @@ Maintain brand identity and instill confidence among support requesters with a d
 For an overview, see [a short showcase video](https://youtu.be/_moD5U3xcQs).
 <!-- Video published on 2023-09-12 -->
 
-This feature is in [beta](../../../policy/experiment-beta-support.md#beta).
-A beta feature is not production-ready, but is unlikely to change drastically
-before it's released. We encourage users to try beta features and provide feedback
+This feature is in [Beta](../../../policy/experiment-beta-support.md#beta).
+A Beta feature is not production-ready, but is unlikely to change drastically
+before it's released. We encourage users to try Beta features and provide feedback
 in [the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/416637).
 
 ### Prerequisites
@@ -334,8 +311,7 @@ To troubleshoot this:
 1. Sometimes GitLab cannot automatically select an authentication method that the SMTP server supports. Either:
    - Try the available authentication methods (**Plain**, **Login** and **CRAM-MD5**).
    - Check which authentication methods your SMTP server supports, using the
-     [`swaks` command line tool](https://www.jetmore.org/john/code/swaks/):
-
+   [`swaks` command line tool](https://www.jetmore.org/john/code/swaks/):
      1. Run the following command with your credentials and look for a line that starts with `250-AUTH`:
 
         ```shell

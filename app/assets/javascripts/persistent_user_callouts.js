@@ -25,9 +25,9 @@ const PERSISTENT_USER_CALLOUTS = [
   '.js-new-nav-for-everyone-callout',
   '.js-namespace-over-storage-users-combined-alert',
   '.js-joining-a-project-alert',
+  '.js-duo-pro-trial-alert',
+  '.js-duo-chat-ga-alert',
   '.js-all-seats-used',
-  '.js-period-in-terraform-state-name-alert',
-  '.js-expired-duo-pro-trial-widget',
 ];
 
 const initCallouts = () => {
