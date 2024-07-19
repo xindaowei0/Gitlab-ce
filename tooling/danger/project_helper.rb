@@ -29,7 +29,12 @@ module Tooling
 
         %r{\A((ee|jh)/)?config/feature_flags/} => :feature_flag,
 
-        %r{doc/api/usage_data.md} => [:analytics_instrumentation],
+        %r{\A(
+          doc/api/usage_data.md |
+          (spec/)?scripts/internal_events |
+          spec/support/matchers/internal_events |
+          spec/support_specs/matchers/internal_events_matchers_spec.rb
+        )}x => [:analytics_instrumentation],
 
         %r{\Adoc/.*(\.(md|png|gif|jpg|yml))\z} => :docs,
         %r{\A(CONTRIBUTING|LICENSE|MAINTENANCE|PHILOSOPHY|PROCESS|README)(\.md)?\z} => :docs,
