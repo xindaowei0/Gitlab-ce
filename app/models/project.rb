@@ -3357,7 +3357,42 @@ class Project < ApplicationRecord
     false
   end
 
+  def lfs_file_locks_changed_epoch
+    get_epoch_from(lfs_file_locks_changed_epoch_cache_key)
+  end
+
+  def refresh_lfs_file_locks_changed_epoch
+    refresh_epoch_cache(lfs_file_locks_changed_epoch_cache_key)
+  end
+
   private
+
+  def with_redis(&block)
+    Gitlab::Redis::Cache.with(&block)
+  end
+
+  def lfs_file_locks_changed_epoch_cache_key
+    "project:#{id}:lfs_file_locks_changed_epoch"
+  end
+
+  def get_epoch_from(cache_key)
+    cached_value = with_redis { |redis| redis.get(cache_key) }&.to_i
+
+    cached_value || refresh_epoch_cache(cache_key)
+  end
+
+  def refresh_epoch_cache(cache_key)
+    # We could use Time.current.to_i, however, that would be accurate to
+    # seconds, this is accurate to milliseconds.
+    #
+    # While unlikely, it is possible for a user to update the file locks,
+    # another user to perform a mergeability check, and then another user
+    # updates a file lock all within 1 second. This sequence of events would
+    # cause the cached value to be out of date.
+    epoch = Process.clock_gettime(Process::CLOCK_REALTIME, :millisecond)
+    with_redis { |redis| redis.set(cache_key, epoch) }
+    epoch
+  end
 
   # overridden in EE
   def project_group_links_with_preload
