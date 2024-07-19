@@ -28,6 +28,11 @@ const REVIEW_STATE_ICONS = {
     name: 'dash-circle',
     title: __('Awaiting review'),
   },
+  REVIEW_STARTED: {
+    name: 'status_running',
+    class: 'gl-text-blue-500',
+    title: __('Reviewer started review'),
+  },
 };
 
 export default {

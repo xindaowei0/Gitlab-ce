@@ -22189,9 +22189,6 @@ msgstr ""
 msgid "Feature Flags"
 msgstr ""
 
-msgid "Feature disabled"
-msgstr ""
-
 msgid "Feature flag status"
 msgstr ""
 
@@ -29372,7 +29369,7 @@ msgstr ""
 msgid "JiraCloudApp|Copy and paste your JSM Service ID here. Use comma (,) to separate multiple IDs."
 msgstr ""
 
-msgid "JiraCloudApp|GitLab for Jira Cloud app"
+msgid "JiraCloudApp|GitLab For Jira Cloud app"
 msgstr ""
 
 msgid "JiraCloudApp|Jira Service Management"
@@ -29384,7 +29381,7 @@ msgstr ""
 msgid "JiraCloudApp|Sync development information to Jira in real time."
 msgstr ""
 
-msgid "JiraCloudApp|This integration is enabled automatically when a group is linked in the GitLab for Jira Cloud app and cannot be enabled or disabled through this form. %{jira_doc_link_start}Learn more.%{link_end}"
+msgid "JiraCloudApp|You must configure GitLab For Jira before enabling this integration. %{jira_doc_link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "JiraCloudApp|cannot have more than %{limit} service IDs"
@@ -39168,9 +39165,6 @@ msgstr ""
 msgid "Pipelines|The GitLab CI configuration could not be updated."
 msgstr ""
 
-msgid "Pipelines|The visualization in this tab will be %{linkStart}removed%{linkEnd}. Instead, view %{codeStart}needs%{codeEnd} relationships with the %{strongStart}Job dependency%{strongEnd} option in the %{strongStart}Pipeline%{strongEnd} tab."
-msgstr ""
-
 msgid "Pipelines|There are currently no finished pipelines."
 msgstr ""
 
@@ -39241,9 +39235,6 @@ msgid "Pipelines|Unable to create pipeline"
 msgstr ""
 
 msgid "Pipelines|Unable to validate CI/CD configuration. See the %{linkStart}GitLab CI/CD troubleshooting guide%{linkEnd} for more details."
-msgstr ""
-
-msgid "Pipelines|Upcoming visualization change"
 msgstr ""
 
 msgid "Pipelines|Update Trigger"
@@ -45144,6 +45135,9 @@ msgid "Reviewer commented"
 msgstr ""
 
 msgid "Reviewer requested changes"
+msgstr ""
+
+msgid "Reviewer started review"
 msgstr ""
 
 msgid "Reviewers"
@@ -54352,9 +54346,6 @@ msgstr ""
 msgid "This field is required."
 msgstr ""
 
-msgid "This file was linked in the page URL and will appear as the first one in the list"
-msgstr ""
-
 msgid "This file was modified for readability, and can't accept suggestions. Edit it directly."
 msgstr ""
 
@@ -56771,6 +56762,9 @@ msgid "Unlocking discussion"
 msgstr ""
 
 msgid "Unlocks the discussion."
+msgstr ""
+
+msgid "Unpin the file"
 msgstr ""
 
 msgid "Unreachable"
@@ -60268,9 +60262,6 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit}"
 msgstr ""
 
-msgid "Work item not supported"
-msgstr ""
-
 msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
@@ -60464,9 +60455,6 @@ msgid "WorkItem|Linked item removed"
 msgstr ""
 
 msgid "WorkItem|Linked items"
-msgstr ""
-
-msgid "WorkItem|Load more"
 msgstr ""
 
 msgid "WorkItem|Magenta"

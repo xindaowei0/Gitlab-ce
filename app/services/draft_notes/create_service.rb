@@ -36,10 +36,21 @@ module DraftNotes
         merge_request_activity_counter.track_create_review_note_action(user: current_user)
       end
 
-      draft_note
+      after_execute(draft_note)
     end
 
     private
+
+    def after_execute(draft_note)
+      # Update reviewer state to `REVIEW_STARTED` when a new review has started
+      if merge_request.draft_notes.authored_by(current_user).size == 1
+        ::MergeRequests::UpdateReviewerStateService
+          .new(project: merge_request.project, current_user: current_user)
+          .execute(merge_request, :review_started)
+      end
+
+      draft_note
+    end
 
     def base_error(text)
       DraftNote.new.tap do |draft|
