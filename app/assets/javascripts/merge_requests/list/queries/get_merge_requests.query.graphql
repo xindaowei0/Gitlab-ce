@@ -16,6 +16,7 @@ query getMergeRequests(
   $labelName: [String!]
   $milestoneTitle: String
   $milestoneWildcardId: MilestoneWildcardId
+  $myReaction: String
   $sourceBranches: [String!]
   $targetBranches: [String!]
   $beforeCursor: String
@@ -37,6 +38,7 @@ query getMergeRequests(
       labelName: $labelName
       milestoneTitle: $milestoneTitle
       milestoneWildcardId: $milestoneWildcardId
+      myReaction: $myReaction
       sourceBranches: $sourceBranches
       targetBranches: $targetBranches
       before: $beforeCursor
