@@ -1,15 +1,17 @@
 ---
 stage: Create
-group: Remote Development
+group: IDE
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Use Gitpod to build and configure prebuilt development environments for your GitLab project."
 ---
 
 # Gitpod
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed
+**Offering:** SaaS, self-managed
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/228893) in GitLab 13.4.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/258206) in GitLab 13.8
 
 With [Gitpod](https://www.gitpod.io/), you can describe your development environment as code to get fully
 set up, compiled, and tested development environments for any GitLab project. The development
@@ -28,7 +30,7 @@ To use the GitLab Gitpod integration, it must be enabled for your GitLab instanc
   1. It's [enabled in their user settings](#enable-gitpod-in-your-user-settings).
 
 For more information about Gitpod, see the Gitpod [features](https://www.gitpod.io/) and
-[documentation](https://www.gitpod.io/docs).
+[documentation](https://www.gitpod.io/docs/).
 
 ## Enable Gitpod in your user settings
 
@@ -43,12 +45,12 @@ With the Gitpod integration enabled for your GitLab instance, to enable it for y
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 For self-managed GitLab instances, a GitLab administrator must:
 
 1. Enable the Gitpod integration in GitLab:
-   1. On the left sidebar, at the bottom, select **Admin area**.
+   1. On the left sidebar, at the bottom, select **Admin Area**.
    1. On the left sidebar, select **Settings > General**.
    1. Expand the **Gitpod** configuration section.
    1. Select the **Enable Gitpod integration** checkbox.

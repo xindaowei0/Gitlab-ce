@@ -1,32 +1,17 @@
 import { shallowMount } from '@vue/test-utils';
-import Vue from 'vue';
-// eslint-disable-next-line no-restricted-imports
-import Vuex from 'vuex';
-import CommitsFilters from '~/search/sidebar/components/commits_filters.vue';
+import CommitsFilters from '~/search/sidebar/components/projects_filters.vue';
 import ArchivedFilter from '~/search/sidebar/components/archived_filter/index.vue';
 import FiltersTemplate from '~/search/sidebar/components/filters_template.vue';
-
-Vue.use(Vuex);
 
 describe('GlobalSearch CommitsFilters', () => {
   let wrapper;
 
-  const defaultGetters = {
-    showArchived: () => true,
-  };
-
-  const createComponent = () => {
-    const store = new Vuex.Store({
-      getters: defaultGetters,
-    });
-
-    wrapper = shallowMount(CommitsFilters, {
-      store,
-    });
-  };
-
   const findArchivedFilter = () => wrapper.findComponent(ArchivedFilter);
   const findFiltersTemplate = () => wrapper.findComponent(FiltersTemplate);
+
+  const createComponent = () => {
+    wrapper = shallowMount(CommitsFilters);
+  };
 
   describe('Renders correctly', () => {
     beforeEach(() => {
@@ -38,17 +23,6 @@ describe('GlobalSearch CommitsFilters', () => {
 
     it('renders FiltersTemplate', () => {
       expect(findFiltersTemplate().exists()).toBe(true);
-    });
-  });
-
-  describe('ShowArchived getter', () => {
-    beforeEach(() => {
-      defaultGetters.showArchived = () => false;
-      createComponent();
-    });
-
-    it('hides archived filter', () => {
-      expect(findArchivedFilter().exists()).toBe(false);
     });
   });
 });

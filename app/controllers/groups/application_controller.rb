@@ -36,19 +36,27 @@ class Groups::ApplicationController < ApplicationController
   end
 
   def authorize_admin_group!
-    render_404 unless can?(current_user, :admin_group, group)
+    unless can?(current_user, :admin_group, group)
+      render_404
+    end
   end
 
   def authorize_create_deploy_token!
-    render_404 unless can?(current_user, :create_deploy_token, group)
+    unless can?(current_user, :create_deploy_token, group)
+      render_404
+    end
   end
 
   def authorize_destroy_deploy_token!
-    render_404 unless can?(current_user, :destroy_deploy_token, group)
+    unless can?(current_user, :destroy_deploy_token, group)
+      render_404
+    end
   end
 
   def authorize_admin_group_member!
-    render_403 unless can?(current_user, :admin_group_member, group)
+    unless can?(current_user, :admin_group_member, group)
+      render_403
+    end
   end
 
   def authorize_billings_page!
@@ -56,7 +64,9 @@ class Groups::ApplicationController < ApplicationController
   end
 
   def authorize_read_group_member!
-    render_403 unless can?(current_user, :read_group_member, group)
+    unless can?(current_user, :read_group_member, group)
+      render_403
+    end
   end
 
   def build_canonical_path(group)
@@ -66,7 +76,9 @@ class Groups::ApplicationController < ApplicationController
   end
 
   def set_sorting
-    @group_projects_sort = set_sort_order(Project::SORTING_PREFERENCE_FIELD, sort_value_name) if has_project_list?
+    if has_project_list?
+      @group_projects_sort = set_sort_order(Project::SORTING_PREFERENCE_FIELD, sort_value_name)
+    end
   end
 
   def has_project_list?

@@ -1,7 +1,6 @@
 import { __, s__ } from '~/locale';
 import { getDateInPast } from '~/lib/utils/datetime_utility';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { STATUS_READY, STATUS_PENDING, STATUS_FAILED } from '~/kubernetes_dashboard/constants';
 
 // These statuses are based on how the backend defines pod phases here
 // lib/gitlab/kubernetes/pod.rb
@@ -95,50 +94,45 @@ export const SERVICES_LIMIT_PER_PAGE = 10;
 export const CLUSTER_STATUS_HEALTHY_TEXT = s__('Environment|Healthy');
 export const CLUSTER_STATUS_UNHEALTHY_TEXT = s__('Environment|Unhealthy');
 
-export const CLUSTER_HEALTH_SUCCESS = 'success';
-export const CLUSTER_HEALTH_ERROR = 'error';
-
 export const HEALTH_BADGES = {
-  [CLUSTER_HEALTH_SUCCESS]: {
+  success: {
     variant: 'success',
     text: CLUSTER_STATUS_HEALTHY_TEXT,
-    icon: 'status-success',
   },
-  [CLUSTER_HEALTH_ERROR]: {
+  error: {
     variant: 'danger',
     text: CLUSTER_STATUS_UNHEALTHY_TEXT,
-    icon: 'status-alert',
   },
 };
 
 export const SYNC_STATUS_BADGES = {
   reconciled: {
     variant: 'success',
-    icon: 'status-success',
+    icon: 'status_success',
     text: s__('Environment|Reconciled'),
     popoverText: s__('Deployment|Flux sync reconciled successfully'),
   },
   reconciling: {
     variant: 'info',
-    icon: 'status-running',
+    icon: 'status_running',
     text: s__('Environment|Reconciling'),
     popoverText: s__('Deployment|Flux sync reconciling'),
   },
   stalled: {
     variant: 'warning',
-    icon: 'status-paused',
+    icon: 'status_pending',
     text: s__('Environment|Stalled'),
     popoverTitle: s__('Deployment|Flux sync stalled'),
   },
   failed: {
     variant: 'danger',
-    icon: 'status-failed',
+    icon: 'status_failed',
     text: s__('Deployment|Failed'),
     popoverTitle: s__('Deployment|Flux sync failed'),
   },
   unknown: {
     variant: 'neutral',
-    icon: 'status-waiting',
+    icon: 'status_notfound',
     text: s__('Deployment|Unknown'),
     popoverTitle: s__('Deployment|Flux sync status is unknown'),
     popoverText: s__(
@@ -148,7 +142,7 @@ export const SYNC_STATUS_BADGES = {
   },
   unavailable: {
     variant: 'muted',
-    icon: 'status-waiting',
+    icon: 'status_notfound',
     text: s__('Deployment|Unavailable'),
     popoverTitle: s__('Deployment|Flux sync status is unavailable'),
     popoverText: s__(
@@ -192,28 +186,3 @@ export const KUSTOMIZATIONS_RESOURCE_TYPE = 'kustomizations';
 
 export const KUSTOMIZATION = 'Kustomization';
 export const HELM_RELEASE = 'HelmRelease';
-export const DEPLOYMENT_KIND = 'Deployment';
-
-export const TREE_ITEM_KIND_ICONS = {
-  [KUSTOMIZATION]: 'overview',
-  [DEPLOYMENT_KIND]: 'deployments',
-};
-
-const RUNNING_STATUS_ICON = { icon: 'status-running', class: 'gl-text-blue-500' };
-const SUCCESS_STATUS_ICON = { icon: 'status-success', class: 'gl-text-green-500' };
-const WAITING_STATUS_ICON = { icon: 'status-waiting', class: 'gl-text-gray-500' };
-const FAILED_STATUS_ICON = { icon: 'status-failed', class: 'gl-text-red-500' };
-const PAUSED_STATUS_ICON = { icon: 'status-paused', class: 'gl-text-orange-500' };
-
-export const TREE_ITEM_STATUS_ICONS = {
-  reconciled: SUCCESS_STATUS_ICON,
-  reconciling: RUNNING_STATUS_ICON,
-  reconcilingWithBadConfig: RUNNING_STATUS_ICON,
-  stalled: PAUSED_STATUS_ICON,
-  failed: FAILED_STATUS_ICON,
-  unknown: WAITING_STATUS_ICON,
-  unavailable: WAITING_STATUS_ICON,
-  [STATUS_PENDING]: PAUSED_STATUS_ICON,
-  [STATUS_READY]: SUCCESS_STATUS_ICON,
-  [STATUS_FAILED]: FAILED_STATUS_ICON,
-};

@@ -308,9 +308,9 @@ export default {
     <gl-tabs v-model="currentTabIndex" content-class="pt-0">
       <gl-tab>
         <template #title>
-          <gl-sprintf :message="__('Commits in %{branchName}')">
-            <template #branchName>
-              <code class="gl-ml-2">{{ targetBranch }}</code>
+          <gl-sprintf :message="__(`Commits in %{codeStart}${targetBranch}%{codeEnd}`)">
+            <template #code="{ content }">
+              <code class="gl-ml-2">{{ content }}</code>
             </template>
           </gl-sprintf>
         </template>
@@ -337,7 +337,7 @@ export default {
       <gl-tab>
         <template #title>
           {{ __('Selected commits') }}
-          <gl-badge class="gl-ml-2">{{ selectedCommitsCount }}</gl-badge>
+          <gl-badge size="sm" class="gl-ml-2">{{ selectedCommitsCount }}</gl-badge>
         </template>
         <review-tab-container
           :is-loading="isLoadingContextCommits"

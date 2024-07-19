@@ -35,7 +35,7 @@ module DiffHelper
       options[:paths] = params.values_at(:old_path, :new_path)
       options[:use_extra_viewer_as_main] = false
 
-      if params[:file_identifier]&.include?('.ipynb')
+      if Feature.enabled?(:large_ipynb_diffs, @project) && params[:file_identifier]&.include?('.ipynb')
         options[:max_patch_bytes_for_file_extension] = {
           '.ipynb' => 1.megabyte
         }
@@ -43,12 +43,6 @@ module DiffHelper
     end
 
     options
-  end
-
-  def rapid_diffs?
-    return false unless defined? current_user
-
-    ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
   end
 
   def diff_match_line(old_pos, new_pos, text: '', view: :inline, bottom: false)
@@ -60,28 +54,13 @@ module DiffHelper
 
     html = []
 
-    expand_data = {}
-    if bottom
-      expand_data[:expand_next_line] = true
-    else
-      expand_data[:expand_prev_line] = true
-    end
-
-    if rapid_diffs?
-      expand_button = content_tag(:button, '...', class: 'gl-bg-none gl-border-0 gl-p-0', data: { visible_when_loading: false, **expand_data })
-      spinner = render(Pajamas::SpinnerComponent.new(size: :sm, class: 'gl-display-none gl-text-align-right', data: { visible_when_loading: true }))
-      expand_html = content_tag(:div, [expand_button, spinner].join.html_safe, data: { expand_wrapper: true })
-    else
-      expand_html = '...'
-    end
-
     if old_pos
-      html << content_tag(:td, expand_html, class: [*line_num_class, 'old_line'], data: { linenumber: old_pos })
+      html << content_tag(:td, '...', class: [*line_num_class, 'old_line'], data: { linenumber: old_pos })
       html << content_tag(:td, text, class: [*content_line_class, 'left-side']) if view == :parallel
     end
 
     if new_pos
-      html << content_tag(:td, expand_html, class: [*line_num_class, 'new_line'], data: { linenumber: new_pos })
+      html << content_tag(:td, '...', class: [*line_num_class, 'new_line'], data: { linenumber: new_pos })
       html << content_tag(:td, text, class: [*content_line_class, ('right-side' if view == :parallel)])
     end
 
@@ -262,56 +241,11 @@ module DiffHelper
     {}
   end
 
-  def conflicts_with_types
-    return unless merge_request.cannot_be_merged? && merge_request.source_branch_exists? && merge_request.target_branch_exists?
-
-    cached_conflicts_with_types do
-      conflicts_service = MergeRequests::Conflicts::ListService.new(merge_request, allow_tree_conflicts: true) # rubocop:disable CodeReuse/ServiceClass
-
-      {}.tap do |h|
-        conflicts_service.conflicts.files.each do |file|
-          h[file.path] = {
-            conflict_type: file.conflict_type,
-            conflict_type_when_renamed: file.conflict_type(when_renamed: true)
-          }
-        end
-      end
-    end
-  rescue Gitlab::Git::Conflict::Resolver::ConflictSideMissing
-    # This exception is raised when changes on a fork isn't present on canonical repo yet.
-    # We can't list conflicts until the canonical repo gets the references from the fork
-    # which happens asynchronously when updating MR.
-    #
-    # Return empty hash to indicate that there are no conflicts.
-    {}
-  end
-
   def params_with_whitespace
     hide_whitespace? ? safe_params.except(:w) : safe_params.merge(w: 1)
   end
 
   private
-
-  def cached_conflicts_with_types
-    cache_key = "merge_request_#{merge_request.id}_conflicts_with_types"
-    cache = Rails.cache.read(cache_key)
-    source_branch_sha = merge_request.source_branch_sha
-    target_branch_sha = merge_request.target_branch_sha
-
-    if cache.blank? || cache[:source_sha] != source_branch_sha || cache[:target_sha] != target_branch_sha
-      conflicts_files = yield
-
-      cache = {
-        source_sha: source_branch_sha,
-        target_sha: target_branch_sha,
-        conflicts: conflicts_files
-      }
-
-      Rails.cache.write(cache_key, cache)
-    end
-
-    cache[:conflicts]
-  end
 
   def diff_btn(title, name, selected)
     params_copy = safe_params.dup
@@ -320,7 +254,7 @@ module DiffHelper
     # Always use HTML to handle case where JSON diff rendered this button
     params_copy.delete(:format)
 
-    link_button_to url_for(params_copy), id: "#{name}-diff-btn", class: (selected ? 'selected' : ''), data: { view_type: name } do
+    link_to url_for(params_copy), id: "#{name}-diff-btn", class: (selected ? 'btn gl-button btn-default selected' : 'btn gl-button btn-default'), data: { view_type: name } do
       title
     end
   end

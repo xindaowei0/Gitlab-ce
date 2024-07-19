@@ -5,7 +5,8 @@ require 'gitlab-http'
 
 Gitlab::HTTP_V2.configure do |config|
   config.allowed_internal_uris = [
-    (Gitlab.config.gitlab.protocol == 'https' ? URI::HTTPS : URI::HTTP).build(
+    URI::HTTP.build(
+      scheme: Gitlab.config.gitlab.protocol,
       host: Gitlab.config.gitlab.host,
       port: Gitlab.config.gitlab.port
     ),

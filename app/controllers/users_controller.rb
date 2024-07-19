@@ -32,8 +32,8 @@ class UsersController < ApplicationController
   end
 
   feature_category :user_profile, [:show, :activity, :groups, :projects, :contributed, :starred,
-    :followers, :following, :calendar, :calendar_activities,
-    :exists, :activity, :follow, :unfollow, :ssh_keys]
+                            :followers, :following, :calendar, :calendar_activities,
+                            :exists, :activity, :follow, :unfollow, :ssh_keys]
 
   feature_category :source_code_management, [:snippets, :gpg_keys]
 
@@ -206,12 +206,8 @@ class UsersController < ApplicationController
   end
 
   def unfollow
-    response = ::Users::UnfollowService.new(
-      follower: current_user,
-      followee: user
-    ).execute
+    current_user.unfollow(user)
 
-    flash[:alert] = response.message if response.error?
     redirect_path = referer_path(request) || @user
 
     redirect_to redirect_path
@@ -228,7 +224,7 @@ class UsersController < ApplicationController
   end
 
   def contributed_projects
-    ContributedProjectsFinder.new(user).execute(current_user, order_by: 'latest_activity_desc')
+    ContributedProjectsFinder.new(user).execute(current_user)
   end
 
   def starred_projects
@@ -267,7 +263,7 @@ class UsersController < ApplicationController
 
   def load_groups
     groups = JoinedGroupsFinder.new(user).execute(current_user)
-    @groups = groups.page(params[:page]).without_count
+    @groups = groups.with_route.page(params[:page]).without_count
 
     prepare_groups_for_rendering(@groups)
   end

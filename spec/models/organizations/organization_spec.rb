@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Organizations::Organization, type: :model, feature_category: :cell do
-  let_it_be_with_refind(:organization) { create(:organization) }
+  let_it_be(:organization) { create(:organization) }
   let_it_be(:default_organization) { create(:organization, :default) }
 
   describe 'associations' do
@@ -11,94 +11,19 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
 
     it { is_expected.to have_many :namespaces }
     it { is_expected.to have_many :groups }
-    it { is_expected.to have_many :root_groups }
-
-    describe '.root_groups' do
-      let_it_be(:group) { create(:group, organization: organization) }
-      let_it_be(:subgroup) { create(:group, parent: group) }
-
-      it 'returns only root groups' do
-        expect(organization.root_groups).to contain_exactly(group)
-      end
-    end
-
     it { is_expected.to have_many(:users).through(:organization_users).inverse_of(:organizations) }
     it { is_expected.to have_many(:organization_users).inverse_of(:organization) }
     it { is_expected.to have_many :projects }
-    it { is_expected.to have_many :snippets }
   end
 
   describe 'validations' do
-    subject { organization }
+    subject { create(:organization) }
 
     it { is_expected.to validate_presence_of(:name) }
     it { is_expected.to validate_length_of(:name).is_at_most(255) }
     it { is_expected.to validate_presence_of(:path) }
     it { is_expected.to validate_length_of(:path).is_at_least(2).is_at_most(255) }
     it { is_expected.to validate_uniqueness_of(:path).case_insensitive }
-
-    context 'with visibility level' do
-      shared_examples 'visibility level validation' do
-        it 'performs visibility level validation' do
-          expect(organization).to receive(:check_visibility_level).and_call_original
-
-          organization.valid?
-        end
-      end
-
-      context 'when new record' do
-        let(:organization) { build(:organization) }
-
-        it_behaves_like 'visibility level validation'
-      end
-
-      context 'when visibility level is changed' do
-        before do
-          organization.visibility_level = Gitlab::VisibilityLevel::PUBLIC
-        end
-
-        it_behaves_like 'visibility level validation'
-      end
-
-      context 'when visibility level is not changed' do
-        it 'skips visibility level validation' do
-          expect(organization).not_to receive(:check_visibility_level).and_call_original
-
-          organization.valid?
-        end
-      end
-
-      where(:visibility_level, :max_group_visibility, :valid) do
-        [
-          [Gitlab::VisibilityLevel::PRIVATE, Gitlab::VisibilityLevel::PRIVATE, true],
-          [Gitlab::VisibilityLevel::PRIVATE, Gitlab::VisibilityLevel::INTERNAL, false],
-          [Gitlab::VisibilityLevel::PRIVATE, Gitlab::VisibilityLevel::PUBLIC, false],
-          [Gitlab::VisibilityLevel::INTERNAL, Gitlab::VisibilityLevel::PRIVATE, true],
-          [Gitlab::VisibilityLevel::INTERNAL, Gitlab::VisibilityLevel::INTERNAL, true],
-          [Gitlab::VisibilityLevel::INTERNAL, Gitlab::VisibilityLevel::PUBLIC, false],
-          [Gitlab::VisibilityLevel::PUBLIC, Gitlab::VisibilityLevel::PRIVATE, true],
-          [Gitlab::VisibilityLevel::PUBLIC, Gitlab::VisibilityLevel::INTERNAL, true],
-          [Gitlab::VisibilityLevel::PUBLIC, Gitlab::VisibilityLevel::PUBLIC, true]
-        ]
-      end
-
-      with_them do
-        let(:organization) { build(:organization, visibility_level: visibility_level) }
-
-        it 'validates visibility level' do
-          allow(organization.root_groups).to receive(:maximum).with(:visibility_level).and_return(max_group_visibility)
-
-          expect(organization.valid?).to eq(valid)
-
-          error_message = "Visibility level can not be more restrictive than group visibility levels"
-          if valid
-            expect(organization.errors.full_messages).not_to include(error_message)
-          else
-            expect(organization.errors.full_messages).to include(error_message)
-          end
-        end
-      end
-    end
 
     describe 'path validator' do
       using RSpec::Parameterized::TableSyntax
@@ -163,20 +88,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     end
   end
 
-  describe '.default?' do
-    context 'when organization is default' do
-      it 'returns true' do
-        expect(described_class.default?(default_organization.id)).to eq(true)
-      end
-    end
-
-    context 'when organization is not default' do
-      it 'returns false' do
-        expect(described_class.default?(organization.id)).to eq(false)
-      end
-    end
-  end
-
   describe '#id' do
     context 'when organization is default' do
       it 'has id 1' do
@@ -187,58 +98,6 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     context 'when organization is not default' do
       it 'does not have id 1' do
         expect(organization.id).not_to eq(1)
-      end
-    end
-  end
-
-  describe '#owner_user_ids' do
-    let_it_be(:organization_users) { create_list(:organization_user, 3, :owner, organization: organization) }
-
-    it 'returns the owner user ids' do
-      expect(organization.owner_user_ids).to contain_exactly(*organization_users.map(&:user_id))
-    end
-
-    it 'memoize results' do
-      ActiveRecord::QueryRecorder.new { organization.owner_user_ids }
-      second_query = ActiveRecord::QueryRecorder.new { organization.owner_user_ids }
-
-      expect(second_query.count).to eq(0)
-    end
-  end
-
-  describe '#visibility_level_field' do
-    it { expect(organization.visibility_level_field).to eq(:visibility_level) }
-  end
-
-  describe '#visibility_level' do
-    subject { organization.visibility_level }
-
-    context 'with default' do
-      it { is_expected.to eq(Gitlab::VisibilityLevel::PRIVATE) }
-    end
-
-    context 'with visibility possibilities' do
-      using RSpec::Parameterized::TableSyntax
-
-      where(:attribute_name, :value, :result) do
-        :visibility        | 'public'                         | Gitlab::VisibilityLevel::PUBLIC
-        :visibility_level  | Gitlab::VisibilityLevel::PUBLIC  | Gitlab::VisibilityLevel::PUBLIC
-        'visibility'       | 'public'                         | Gitlab::VisibilityLevel::PUBLIC
-        'visibility_level' | Gitlab::VisibilityLevel::PUBLIC  | Gitlab::VisibilityLevel::PUBLIC
-        :visibility        | 'private'                        | Gitlab::VisibilityLevel::PRIVATE
-        :visibility_level  | Gitlab::VisibilityLevel::PRIVATE | Gitlab::VisibilityLevel::PRIVATE
-        'visibility'       | 'private'                        | Gitlab::VisibilityLevel::PRIVATE
-        'visibility_level' | Gitlab::VisibilityLevel::PRIVATE | Gitlab::VisibilityLevel::PRIVATE
-        :visibility_level  | 12345                            | Gitlab::VisibilityLevel::PRIVATE
-        :visibility_level  | 'bogus'                          | Gitlab::VisibilityLevel::PRIVATE
-      end
-
-      with_them do
-        it 'sets the visibility level' do
-          org = described_class.new(attribute_name => value)
-
-          expect(org.visibility_level).to eq(result)
-        end
       end
     end
   end
@@ -372,52 +231,12 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     end
   end
 
-  describe '#add_owner' do
-    let_it_be(:user) { create(:user) }
-
-    before_all do
-      organization.add_owner(user)
-    end
-
-    it 'adds user as an owner', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/463107' do
-      expect(organization.owner?(user)).to eq(true)
-    end
-  end
-
   describe '#web_url' do
     it 'returns web url from `Gitlab::UrlBuilder`' do
       web_url = 'http://127.0.0.1:3000/-/organizations/default'
 
       expect(Gitlab::UrlBuilder).to receive(:build).with(organization, only_path: nil).and_return(web_url)
       expect(organization.web_url).to eq(web_url)
-    end
-  end
-
-  describe '.search' do
-    using RSpec::Parameterized::TableSyntax
-
-    subject { described_class.search(query) }
-
-    context 'when searching by name' do
-      where(:query, :expected_organizations) do
-        'Organization' | [ref(:organization)]
-        'default'      | [ref(:default_organization)]
-      end
-
-      with_them do
-        it { is_expected.to contain_exactly(*expected_organizations) }
-      end
-    end
-
-    context 'when searching by path' do
-      where(:query, :expected_organizations) do
-        'organization' | [ref(:organization)]
-        'default'      | [ref(:default_organization)]
-      end
-
-      with_them do
-        it { is_expected.to contain_exactly(*expected_organizations) }
-      end
     end
   end
 end

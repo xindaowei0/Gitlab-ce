@@ -55,7 +55,6 @@ RSpec.describe ServicePing::SubmitService, feature_category: :service_ping do
   let(:service_ping_errors_url) { File.join(described_class::STAGING_BASE_URL, described_class::ERROR_PATH) }
   let(:service_ping_metadata_url) { File.join(described_class::STAGING_BASE_URL, described_class::METADATA_PATH) }
   let!(:usage_data) { { uuid: 'uuid', recorded_at: Time.current } }
-  let!(:organization) { create(:organization, :default) }
 
   let(:subject) { described_class.new(payload: usage_data) }
 
@@ -241,14 +240,6 @@ RSpec.describe ServicePing::SubmitService, feature_category: :service_ping do
 
         expect(raw_usage_data.payload.to_json).to eq(usage_data.to_json)
       end
-
-      it 'links to the default organization' do
-        subject.execute
-
-        raw_usage_data = RawUsageData.find_by(recorded_at: usage_data[:recorded_at])
-
-        expect(raw_usage_data.organization_id).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID)
-      end
     end
 
     context 'and usage ping response has unsuccessful status' do
@@ -283,6 +274,25 @@ RSpec.describe ServicePing::SubmitService, feature_category: :service_ping do
       it 'raises SubmissionError' do
         # SubmissionError is raised as a result of 404 in response from HTTP Request
         expect { subject.execute }.to raise_error(described_class::SubmissionError)
+      end
+    end
+
+    context 'when skip_db_write passed to service' do
+      let(:subject) { described_class.new(payload: usage_data, skip_db_write: true) }
+
+      before do
+        stub_response(body: with_dev_ops_score_params)
+      end
+
+      it 'does not save RawUsageData' do
+        expect { subject.execute }
+          .not_to change { RawUsageData.count }
+      end
+
+      it 'does not call DevOpsReport service' do
+        expect(ServicePing::DevopsReport).not_to receive(:new)
+
+        subject.execute
       end
     end
   end

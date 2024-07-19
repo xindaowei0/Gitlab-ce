@@ -1,13 +1,11 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
-import { update, cloneDeep } from 'lodash';
-import { GlAvatar, GlBadge, GlSprintf, GlTruncate } from '@gitlab/ui';
+import { GlAvatar, GlBadge, GlSprintf } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { createRouter } from '~/ci/catalog/router/index';
 import CiResourcesListItem from '~/ci/catalog/components/list/ci_resources_list_item.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import CiVerificationBadge from '~/ci/catalog/components/shared/ci_verification_badge.vue';
-import Markdown from '~/vue_shared/components/markdown/non_gfm_markdown.vue';
 import { catalogSinglePageResponse } from '../../mock';
 
 Vue.use(VueRouter);
@@ -20,9 +18,23 @@ describe('CiResourcesListItem', () => {
 
   const router = createRouter();
   const resource = catalogSinglePageResponse.data.ciCatalogResources.nodes[0];
+  const componentList = {
+    components: {
+      nodes: [
+        {
+          id: 'gid://gitlab/Ci::Catalog::Resources::Component/2',
+          name: 'test-component',
+        },
+        {
+          id: 'gid://gitlab/Ci::Catalog::Resources::Component/1',
+          name: 'component_two',
+        },
+      ],
+    },
+  };
   const release = {
-    author: { id: 'author-id', name: 'author', username: 'author-username', webUrl: '/user/1' },
-    createdAt: Date.now(),
+    author: { name: 'author', webUrl: '/user/1' },
+    releasedAt: Date.now(),
     name: '1.0.0',
   };
   const defaultProps = {
@@ -38,7 +50,6 @@ describe('CiResourcesListItem', () => {
       },
       stubs: {
         GlSprintf,
-        GlTruncate,
       },
     });
   };
@@ -47,12 +58,10 @@ describe('CiResourcesListItem', () => {
   const findBadge = () => wrapper.findComponent(GlBadge);
   const findComponentNames = () => wrapper.findByTestId('ci-resource-component-names');
   const findResourceName = () => wrapper.findByTestId('ci-resource-link');
+  const findResourceDescription = () => wrapper.findByText(defaultProps.resource.description);
   const findUserLink = () => wrapper.findByTestId('user-link');
-  const findVerificationBadge = () => wrapper.findComponent(CiVerificationBadge);
   const findTimeAgoMessage = () => wrapper.findComponent(GlSprintf);
   const findFavorites = () => wrapper.findByTestId('stats-favorites');
-  const findUsage = () => wrapper.findByTestId('stats-usage');
-  const findMarkdown = () => wrapper.findComponent(Markdown);
 
   beforeEach(() => {
     routerPush = jest.spyOn(router, 'push').mockImplementation(() => {});
@@ -76,7 +85,7 @@ describe('CiResourcesListItem', () => {
 
     it('renders the resource name and link', () => {
       expect(findResourceName().exists()).toBe(true);
-      expect(findResourceName().attributes().href).toBe(`/${defaultProps.resource.fullPath}`);
+      expect(findResourceName().attributes().href).toBe(defaultProps.resource.webPath);
     });
 
     it('renders the resource version badge', () => {
@@ -84,16 +93,14 @@ describe('CiResourcesListItem', () => {
     });
 
     it('renders the resource description', () => {
-      const markdown = findMarkdown();
-      expect(markdown.exists()).toBe(true);
-      expect(markdown.props().markdown).toBe(defaultProps.resource.description);
+      expect(findResourceDescription().exists()).toBe(true);
     });
   });
 
   describe('components', () => {
     describe('when there are no components', () => {
       beforeEach(() => {
-        createComponent({ props: { resource: { ...resource, versions: null } } });
+        createComponent({ props: { resource: { ...resource, latestVersion: null } } });
       });
 
       it('does not render the component names', () => {
@@ -103,73 +110,18 @@ describe('CiResourcesListItem', () => {
 
     describe('when there are components', () => {
       beforeEach(() => {
-        createComponent();
+        createComponent({
+          props: { resource: { ...resource, latestVersion: { ...componentList, ...release } } },
+        });
+      });
+
+      it('renders the component name template', () => {
+        expect(findComponentNames().exists()).toBe(true);
       });
 
       it('renders the correct component names', () => {
-        expect(findComponentNames().text()).toMatchInterpolatedText(
-          '• Components: test-component, component_two',
-        );
-      });
-
-      it('renders GlTruncate for each component name', () => {
-        const names = findComponentNames()
-          .findAllComponents(GlTruncate)
-          .wrappers.map((x) => x.props('text'));
-
-        expect(names).toEqual(['test-component', 'component_two']);
-      });
-    });
-
-    describe('when there are lots of components', () => {
-      beforeEach(() => {
-        // what: Update resource.versions to have at least 5 components
-        const versions = update(
-          cloneDeep(resource.versions),
-          'nodes[0].components.nodes',
-          (components) =>
-            Array(5)
-              .fill(1)
-              .map((x, idx) => components[idx % components.length]),
-        );
-
-        createComponent({ props: { resource: { ...resource, versions } } });
-      });
-
-      it('renders the correct component names with a delimeter', () => {
-        expect(findComponentNames().text()).toMatchInterpolatedText(
-          '• Components: test-component, component_two, test-component, component_two, test-component',
-        );
-      });
-    });
-  });
-
-  describe('verification badge', () => {
-    describe('when the resource is not verified', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      it('does not render the verification badge', () => {
-        expect(findVerificationBadge().exists()).toBe(false);
-      });
-    });
-
-    describe.each`
-      verificationLevel | describeText
-      ${'GITLAB'}       | ${'GitLab'}
-      ${'PARTNER'}      | ${'partner'}
-    `('when the resource is $describeText maintained', ({ verificationLevel }) => {
-      beforeEach(() => {
-        createComponent({ props: { resource: { ...resource, verificationLevel } } });
-      });
-
-      it('renders the verification badge', () => {
-        expect(findVerificationBadge().exists()).toBe(true);
-      });
-
-      it('displays the correct badge', () => {
-        expect(findVerificationBadge().props('verificationLevel')).toBe(verificationLevel);
+        expect(findComponentNames().text()).toContain(componentList.components.nodes[0].name);
+        expect(findComponentNames().text()).toContain(componentList.components.nodes[1].name);
       });
     });
   });
@@ -177,7 +129,7 @@ describe('CiResourcesListItem', () => {
   describe('release time', () => {
     describe('when there is no release data', () => {
       beforeEach(() => {
-        createComponent({ props: { resource: { ...resource, versions: null } } });
+        createComponent({ props: { resource: { ...resource, latestVersion: null } } });
       });
 
       it('does not render the release', () => {
@@ -192,26 +144,12 @@ describe('CiResourcesListItem', () => {
 
     describe('when there is release data', () => {
       beforeEach(() => {
-        createComponent();
+        createComponent({ props: { resource: { ...resource, latestVersion: { ...release } } } });
       });
 
       it('renders the user link', () => {
         expect(findUserLink().exists()).toBe(true);
         expect(findUserLink().attributes('href')).toBe(release.author.webUrl);
-      });
-
-      it('the user link has the correct attributes', () => {
-        expect(findUserLink().attributes()).toEqual({
-          'data-name': release.author.name,
-          'data-username': release.author.username,
-          'data-testid': 'user-link',
-          href: release.author.webUrl,
-          class: 'js-user-link',
-        });
-      });
-
-      it('the user link renders the author name', () => {
-        expect(findUserLink().text()).toBe(release.author.name);
       });
 
       it('renders the time since the resource was released', () => {
@@ -232,7 +170,7 @@ describe('CiResourcesListItem', () => {
         await findResourceName().vm.$emit('click', defaultEvent);
 
         expect(routerPush).toHaveBeenCalledWith({
-          path: resource.fullPath,
+          path: cleanLeadingSeparator(resource.webPath),
         });
       });
     });
@@ -261,61 +199,33 @@ describe('CiResourcesListItem', () => {
     });
 
     it('navigates to the details page', () => {
-      expect(routerPush).toHaveBeenCalledWith({ path: resource.fullPath });
+      expect(routerPush).toHaveBeenCalledWith({ path: cleanLeadingSeparator(resource.webPath) });
     });
   });
 
   describe('statistics', () => {
-    describe('starrers link button', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      it('renders the correct link to starrers', () => {
-        expect(findFavorites().attributes('href')).toBe(resource.starrersPath);
-      });
-
-      it('has the correct attributes', () => {
-        expect(findFavorites().attributes('icon')).toBe('star-o');
-        expect(findFavorites().attributes('size')).toBe('small');
-        expect(findFavorites().attributes('variant')).toBe('link');
-        expect(findFavorites().attributes('title')).toBe('Stars');
-      });
-
-      it('has the correct styling', () => {
-        expect(findFavorites().classes()).toEqual(['!gl-text-inherit']);
-      });
-
-      describe('when there are no statistics', () => {
-        it('render favorites and usage as 0', () => {
-          createComponent({
-            props: {
-              resource: {
-                ...resource,
-                starCount: 0,
-              },
+    describe('when there are no statistics', () => {
+      it('render favorites as 0', () => {
+        createComponent({
+          props: {
+            resource: {
+              ...resource,
+              starCount: 0,
             },
-          });
-
-          expect(findFavorites().exists()).toBe(true);
-          expect(findFavorites().text()).toBe('0');
+          },
         });
+
+        expect(findFavorites().exists()).toBe(true);
+        expect(findFavorites().text()).toBe('0');
       });
+    });
 
-      describe('where there are statistics', () => {
-        beforeEach(() => {
-          createComponent();
-        });
+    describe('where there are statistics', () => {
+      it('render favorites', () => {
+        createComponent();
 
-        it('render favorites', () => {
-          expect(findFavorites().exists()).toBe(true);
-          expect(findFavorites().text()).toBe(String(defaultProps.resource.starCount));
-        });
-
-        it('render usage data', () => {
-          expect(findUsage().exists()).toBe(true);
-          expect(findUsage().text()).toBe('4');
-        });
+        expect(findFavorites().exists()).toBe(true);
+        expect(findFavorites().text()).toBe(String(defaultProps.resource.starCount));
       });
     });
   });

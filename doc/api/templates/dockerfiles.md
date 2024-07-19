@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 GitLab provides an API endpoint for instance-level Dockerfile templates.
 Default templates are defined at
@@ -19,11 +19,11 @@ in the GitLab repository.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 In [GitLab Premium and Ultimate](https://about.gitlab.com/pricing/) tiers, GitLab instance
 administrators can override templates in the
-[Admin area](../../administration/settings/instance_template_repository.md).
+[Admin Area](../../administration/settings/instance_template_repository.md).
 
 ## List Dockerfile templates
 

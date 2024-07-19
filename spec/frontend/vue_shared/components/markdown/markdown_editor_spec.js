@@ -2,7 +2,6 @@ import axios from 'axios';
 import Autosize from 'autosize';
 import MockAdapter from 'axios-mock-adapter';
 import { nextTick } from 'vue';
-import { GlAlert } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import {
   EDITING_MODE_MARKDOWN_FIELD,
@@ -17,6 +16,7 @@ import ContentEditor from '~/content_editor/components/content_editor.vue';
 import BubbleMenu from '~/content_editor/components/bubble_menus/bubble_menu.vue';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
+import { assertProps } from 'helpers/assert_props';
 import { stubComponent } from 'helpers/stub_component';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -344,6 +344,12 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
     expect(findTextarea().element.value).toBe(value);
   });
 
+  it('fails to render if textarea id and name is not passed', () => {
+    expect(() => assertProps(MarkdownEditor, { ...defaultProps, formFieldProps: {} })).toThrow(
+      'Invalid prop: custom validator check failed for prop "formFieldProps"',
+    );
+  });
+
   it(`emits ${EDITING_MODE_CONTENT_EDITOR} event when enableContentEditor emitted from markdown editor`, async () => {
     buildWrapper();
 
@@ -559,61 +565,6 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       it('updates localStorage value', () => {
         expect(findLocalStorageSync().props().value).toBe(EDITING_MODE_MARKDOWN_FIELD);
       });
-    });
-  });
-
-  describe('setTemplate', () => {
-    beforeEach(() => {});
-
-    it('sets the value of markdown when markdown is empty', async () => {
-      buildWrapper({
-        propsData: { value: '' },
-        stubs: { ContentEditor: ContentEditorStub },
-      });
-
-      wrapper.vm.setTemplate('Test template');
-      await nextTick();
-
-      expect(findTextarea().element.value).toBe('Test template');
-    });
-
-    it('does not set the value of markdown when markdown is not empty and force is false', async () => {
-      buildWrapper({
-        propsData: { value: 'some value' },
-        stubs: { ContentEditor: ContentEditorStub },
-      });
-
-      wrapper.vm.setTemplate('Test template');
-      await nextTick();
-
-      expect(findTextarea().element.value).toBe('some value');
-    });
-
-    it('sets the value of markdown when markdown is not empty and force is true', async () => {
-      buildWrapper({
-        propsData: { value: 'some value' },
-        stubs: { ContentEditor: ContentEditorStub },
-      });
-
-      wrapper.vm.setTemplate('Test template', true);
-      await nextTick();
-
-      expect(findTextarea().element.value).toBe('Test template');
-    });
-
-    it('shows a warning alert when markdown is not empty', async () => {
-      buildWrapper({
-        propsData: { value: 'some value' },
-        stubs: { ContentEditor: ContentEditorStub },
-      });
-
-      wrapper.vm.setTemplate('Test template');
-      await nextTick();
-
-      expect(wrapper.findComponent(GlAlert).exists()).toBe(true);
-      expect(wrapper.findComponent(GlAlert).text()).toContain(
-        'Applying a template will replace the existing content. Any changes you have made will be lost.',
-      );
     });
   });
 });

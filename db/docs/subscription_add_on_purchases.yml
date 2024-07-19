@@ -7,6 +7,4 @@ feature_categories:
 - subscription_management
 classes:
 - GitlabSubscriptions::AddOnPurchase
-gitlab_schema: gitlab_main_cell
-sharding_key:
-  organization_id: organizations
+gitlab_schema: gitlab_main

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 To trigger a pipeline for a specific branch or tag, you can use an API call
 to the [pipeline triggers API endpoint](../../api/pipeline_triggers.md).
@@ -19,11 +19,9 @@ For example, as part of a migration from [Jenkins](../migration/jenkins.md) or [
 
 When authenticating with the API, you can use:
 
-- A [pipeline trigger token](#create-a-pipeline-trigger-token) to trigger a branch or tag pipeline
-  with the [pipeline triggers API endpoint](../../api/pipeline_triggers.md).
+- A [pipeline trigger token](#create-a-pipeline-trigger-token) to trigger a branch or tag pipeline.
 - A [CI/CD job token](../jobs/ci_job_token.md) to [trigger a multi-project pipeline](../pipelines/downstream_pipelines.md#trigger-a-multi-project-pipeline-by-using-the-api).
-- Another [token with API access](../../security/token_overview.md) to create a new pipeline
-  with the [project pipeline API endpoint](../../api/pipelines.md#create-a-new-pipeline).
+- A [personal access token](../../user/profile/personal_access_tokens.md).
 
 ## Create a pipeline trigger token
 
@@ -59,7 +57,7 @@ pipelines with a tool that can access the API, or a webhook.
 
 ### Use cURL
 
-You can use cURL to trigger pipelines with the [pipeline triggers API endpoint](../../api/pipeline_triggers.md).
+You can use cURL to trigger pipelines with the [pipeline trigger token API endpoint](../../api/pipeline_triggers.md).
 For example:
 
 - Use a multiline cURL command:
@@ -84,7 +82,7 @@ In each example, replace:
 - `<token>` with your trigger token.
 - `<ref_name>` with a branch or tag name, like `main`.
 - `<project_id>` with your project ID, like `123456`. The project ID is displayed
-  on the [project overview page](../../user/project/working_with_projects.md#access-a-project-by-using-the-project-id).
+  on the [project overview page](../../user/project/working_with_projects.md#access-the-project-overview-page-by-using-the-project-id).
 
 ### Use a CI/CD job
 
@@ -107,9 +105,9 @@ trigger_pipeline:
 In this example:
 
 - `1234` is the project ID for `project-B`. The project ID is displayed on the
-  [project overview page](../../user/project/working_with_projects.md#access-a-project-by-using-the-project-id).
+  [project overview page](../../user/project/working_with_projects.md#access-the-project-overview-page-by-using-the-project-id).
 - The [`rules`](../yaml/index.md#rules) cause the job to run every time a tag is added to `project-A`.
-- `MY_TRIGGER_TOKEN` is a [masked CI/CD variable](../variables/index.md#mask-a-cicd-variable)
+- `MY_TRIGGER_TOKEN` is a [masked CI/CD variables](../variables/index.md#mask-a-cicd-variable)
   that contains the trigger token.
 
 ### Use a webhook
@@ -125,13 +123,16 @@ Replace:
 
 - The URL with `https://gitlab.com` or the URL of your instance.
 - `<project_id>` with your project ID, like `123456`. The project ID is displayed
-  on the [project overview page](../../user/project/working_with_projects.md#access-a-project-by-using-the-project-id).
+  on the [project overview page](../../user/project/working_with_projects.md#access-the-project-overview-page-by-using-the-project-id).
 - `<ref_name>` with a branch or tag name, like `main`. This value takes precedence over the `ref_name` in the webhook payload.
   The payload's `ref` is the branch that fired the trigger in the source repository.
   You must URL-encode the `ref_name` if it contains slashes.
 - `<token>` with your pipeline trigger token.
 
 #### Access webhook payload
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/31197) in GitLab 13.9.
+> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/321027) in GitLab 13.11.
 
 If you trigger a pipeline by using a webhook, you can access the webhook payload with
 the `TRIGGER_PAYLOAD` [predefined CI/CD variable](../variables/predefined_variables.md).

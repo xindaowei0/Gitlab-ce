@@ -1,7 +1,7 @@
 <script>
 import { GlBadge, GlPagination, GlSearchBoxByType, GlTab, GlTabs } from '@gitlab/ui';
 import { debounce } from 'lodash';
-import { s__, __ } from '~/locale';
+import { s__, __, sprintf } from '~/locale';
 import { updateHistory, setUrlParams, queryToObject } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import pageInfoQuery from '~/graphql_shared/client/page_info.query.graphql';
@@ -21,7 +21,6 @@ import ConfirmRollbackModal from './confirm_rollback_modal.vue';
 import DeleteEnvironmentModal from './delete_environment_modal.vue';
 import CanaryUpdateModal from './canary_update_modal.vue';
 import EmptyState from './empty_state.vue';
-import EnviromentsAppSkeletonLoader from './environments_app_skeleton_loader.vue';
 
 export default {
   components: {
@@ -29,7 +28,6 @@ export default {
     CanaryUpdateModal,
     ConfirmRollbackModal,
     EmptyState,
-    EnviromentsAppSkeletonLoader,
     EnvironmentFolder,
     EnableReviewAppModal,
     EnvironmentItem,
@@ -89,6 +87,7 @@ export default {
     nextPage: __('Go to next page'),
     next: __('Next'),
     prev: __('Prev'),
+    goto: (page) => sprintf(__('Go to page %{page}'), { page }),
     searchPlaceholder: s__('Environments|Search by environment name'),
   },
   modalId: 'enable-review-app-info',
@@ -129,9 +128,6 @@ export default {
     hasEnvironments() {
       return this.environments.length > 0 || this.folders.length > 0;
     },
-    loading() {
-      return this.$apollo.queries.environmentApp.loading;
-    },
     showEmptyState() {
       return !this.$apollo.queries.environmentApp.loading && !this.hasEnvironments;
     },
@@ -148,7 +144,7 @@ export default {
       return this.activeCount > 0 || this.stoppedCount > 0;
     },
     showContent() {
-      return !this.loading && (this.hasAnyEnvironment || this.hasSearch);
+      return this.hasAnyEnvironment || this.hasSearch;
     },
     addEnvironment() {
       if (!this.canCreateEnvironment) {
@@ -272,7 +268,6 @@ export default {
     <stop-environment-modal :environment="environmentToStop" graphql />
     <confirm-rollback-modal :environment="environmentToRollback" graphql />
     <canary-update-modal :environment="environmentToChangeCanary" :weight="weight" />
-    <enviroments-app-skeleton-loader v-if="loading" :i18n="$options.i18n" :search-value="search" />
     <template v-if="showContent">
       <gl-tabs
         :action-secondary="openReviewAppModal"
@@ -289,7 +284,7 @@ export default {
         >
           <template #title>
             <span>{{ $options.i18n.active }}</span>
-            <gl-badge class="gl-tab-counter-badge">
+            <gl-badge size="sm" class="gl-tab-counter-badge">
               {{ activeCount }}
             </gl-badge>
           </template>
@@ -300,7 +295,7 @@ export default {
         >
           <template #title>
             <span>{{ $options.i18n.stopped }}</span>
-            <gl-badge class="gl-tab-counter-badge">
+            <gl-badge size="sm" class="gl-tab-counter-badge">
               {{ stoppedCount }}
             </gl-badge>
           </template>
@@ -343,6 +338,7 @@ export default {
       :prev="$options.i18n.prev"
       :label-previous-page="$options.prevPage"
       :label-next-page="$options.nextPage"
+      :label-page="$options.goto"
       @next="movePage('next')"
       @previous="movePage('previous')"
       @input="moveToPage"

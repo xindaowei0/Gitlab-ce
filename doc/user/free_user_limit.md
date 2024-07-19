@@ -7,11 +7,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # Free user limit
 
 DETAILS:
-**Tier:** Free
-**Offering:** GitLab.com
+**Tier:** Free, Premium, Ultimate
+**Offering:** SaaS
 
 A five-user limit applies to newly created top-level namespaces with
-private visibility on GitLab.com. For existing namespaces created before December 28, 2022, the limit was applied on June 13, 2023.
+private visibility on GitLab SaaS. For existing namespaces created before December 28, 2022, the limit was applied on June 13, 2023.
 
 When the five-user limit is applied, top-level private namespaces
 exceeding the user limit are placed in a read-only state. These
@@ -19,16 +19,15 @@ namespaces cannot write new data to repositories, Git Large File
 Storage (LFS), packages, or registries. For the full list of restricted
 actions, see [Read-only namespaces](read_only_namespaces.md).
 
-In the Free tier of GitLab.com, user limits do not apply to users in:
+In the Free tier of GitLab SaaS, user limits do not apply to users in:
 
 - Public top-level groups
 - Paid tiers
+- Self-managed Free tier
 - [Community programs](https://about.gitlab.com/community/):
   - GitLab for Open Source
   - GitLab for Education
-  - GitLab for Startups
-
-[Self-managed subscriptions](../subscriptions/self_managed/index.md) do not have user limits on the Free tier. You can also [talk to an expert](https://page.gitlab.com/usage_limits_help.html) for more information about your options.
+  - GitLab for Startups users
 
 NOTE:
 Personal namespaces are public by default and are excluded from the user limit.
@@ -67,7 +66,7 @@ To help manage your Free user limit,
 you can view and manage the total number of members across all projects and groups
 in your namespace.
 
-Prerequisites:
+Prerequisite:
 
 - You must have the Owner role for the group.
 
@@ -88,7 +87,7 @@ with a Free subscription exceeds the user limit, their namespace becomes [read-o
 
 To avoid user limits on groups with Free subscriptions, you can
 include them in your organization's subscription. To check if a group is included in the subscription,
-[view the group's subscription details](../subscriptions/gitlab_com/index.md#view-your-gitlabcom-subscription).
+[view the group's subscription details](../subscriptions/gitlab_com/index.md#view-your-gitlab-saas-subscription).
 If the group is on the Free tier, it is not included in your organization's subscription.
 
 To include the group in your Paid subscription, [transfer the group](../user/group/manage.md#transfer-a-group) to your organization's
@@ -118,7 +117,7 @@ Users that are not part of the top-level namespace require additional seats to r
 
 ## Increase the five-user limit
 
-On the Free tier on GitLab.com, you cannot increase the limit of five users on top-level groups with private visibility.
+On the Free tier on GitLab SaaS, you cannot increase the limit of five users on top-level groups with private visibility.
 
 For larger teams, you should upgrade to the Premium or Ultimate tier, which
 has no user limits and offers more features to increase team productivity. To experience the

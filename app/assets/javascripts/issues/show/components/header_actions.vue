@@ -55,7 +55,7 @@ export default {
     promoteSuccessMessage: __(
       'The issue was successfully promoted to an epic. Redirecting to epic...',
     ),
-    reportAbuse: __('Report abuse'),
+    reportAbuse: __('Report abuse to administrator'),
     referenceFetchError: __('An error occurred while fetching reference'),
     copyReferenceText: __('Copy reference'),
   },
@@ -99,7 +99,6 @@ export default {
     return {
       isReportAbuseDrawerOpen: false,
       isUserSignedIn: isLoggedIn(),
-      isDesktopDropdownVisible: false,
     };
   },
   apollo: {
@@ -203,17 +202,6 @@ export default {
       return shouldDisableShortcuts()
         ? description
         : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
-    },
-    showDropdownTooltip() {
-      return !this.isDesktopDropdownVisible ? this.dropdownText : '';
-    },
-    promoteToEpicItem() {
-      return {
-        text: __('Promote to epic'),
-        extraAttrs: {
-          disabled: this.isToggleStateButtonLoading,
-        },
-      };
     },
   },
   created() {
@@ -320,22 +308,14 @@ export default {
       this.$refs.issuableActionsDropdownMobile?.close();
       this.$refs.issuableActionsDropdownDesktop?.close();
     },
-    showDesktopDropdown() {
-      this.isDesktopDropdownVisible = true;
-    },
-    hideDesktopDropdown() {
-      this.isDesktopDropdownVisible = false;
-    },
   },
   TYPE_ISSUE,
 };
 </script>
 
 <template>
-  <div
-    class="detail-page-header-actions gl-flex gl-self-start sm:gl-gap-3 gl-w-full md:gl-w-auto gl-mt-1"
-  >
-    <div class="md:!gl-hidden gl-w-full">
+  <div class="detail-page-header-actions gl-display-flex gl-align-self-start gl-sm-gap-3">
+    <div class="gl-md-display-none! gl-w-full">
       <gl-disclosure-dropdown
         v-if="hasMobileDropdown"
         ref="issuableActionsDropdownMobile"
@@ -345,7 +325,7 @@ export default {
         :auto-close="false"
         data-testid="mobile-dropdown"
         :loading="isToggleStateButtonLoading"
-        placement="bottom-end"
+        placement="left"
       >
         <template v-if="showMovedSidebarOptions && !glFeatures.notificationsTodosButtons">
           <sidebar-subscriptions-widget
@@ -369,11 +349,9 @@ export default {
           <template #list-item>{{ buttonText }}</template>
         </gl-disclosure-dropdown-item>
         <gl-disclosure-dropdown-item v-if="canCreateIssue" :item="newIssueItem" />
-        <gl-disclosure-dropdown-item
-          v-if="canPromoteToEpic"
-          :item="promoteToEpicItem"
-          @action="promoteToEpic"
-        />
+        <gl-disclosure-dropdown-item v-if="canPromoteToEpic" @action="promoteToEpic">
+          <template #list-item>{{ __('Promote to epic') }}</template>
+        </gl-disclosure-dropdown-item>
         <template v-if="showLockIssueOption">
           <issuable-lock-form :is-editable="false" data-testid="lock-issue-toggle" />
         </template>
@@ -403,11 +381,10 @@ export default {
           <gl-dropdown-divider />
           <gl-disclosure-dropdown-item
             v-gl-modal="$options.deleteModalId"
+            variant="danger"
             @action="track('click_dropdown')"
           >
-            <template #list-item>
-              <span class="gl-text-red-500">{{ deleteButtonText }}</span>
-            </template>
+            <template #list-item>{{ deleteButtonText }}</template>
           </gl-disclosure-dropdown-item>
         </template>
         <gl-disclosure-dropdown-item
@@ -426,7 +403,7 @@ export default {
       :title="editTooltip"
       :aria-label="$options.i18n.editTitleAndDescription"
       :aria-keyshortcuts="editShortcutKey"
-      class="js-issuable-edit !gl-hidden md:!gl-block"
+      class="js-issuable-edit gl-display-none! gl-md-display-block!"
       data-testid="edit-button"
       @click="edit"
     >
@@ -437,10 +414,11 @@ export default {
       v-if="hasDesktopDropdown"
       id="new-actions-header-dropdown"
       ref="issuableActionsDropdownDesktop"
-      v-gl-tooltip="showDropdownTooltip"
-      class="gl-hidden md:!gl-inline-flex"
+      v-gl-tooltip.hover
+      class="gl-display-none gl-md-display-inline-flex!"
       icon="ellipsis_v"
       category="tertiary"
+      placement="left"
       :toggle-text="dropdownText"
       text-sr-only
       :title="dropdownText"
@@ -448,8 +426,6 @@ export default {
       :auto-close="false"
       data-testid="desktop-dropdown"
       no-caret
-      @shown="showDesktopDropdown"
-      @hidden="hideDesktopDropdown"
     >
       <template v-if="showMovedSidebarOptions && !glFeatures.notificationsTodosButtons">
         <sidebar-subscriptions-widget
@@ -470,10 +446,12 @@ export default {
       <gl-disclosure-dropdown-item v-if="canCreateIssue && isUserSignedIn" :item="newIssueItem" />
       <gl-disclosure-dropdown-item
         v-if="canPromoteToEpic"
-        :item="promoteToEpicItem"
+        :disabled="isToggleStateButtonLoading"
         data-testid="promote-button"
         @action="promoteToEpic"
-      />
+      >
+        <template #list-item>{{ __('Promote to epic') }}</template>
+      </gl-disclosure-dropdown-item>
       <template v-if="showLockIssueOption">
         <issuable-lock-form :is-editable="false" data-testid="lock-issue-toggle" />
       </template>
@@ -510,14 +488,11 @@ export default {
       <template v-if="canDestroyIssue">
         <gl-disclosure-dropdown-item
           v-gl-modal="$options.deleteModalId"
+          variant="danger"
           data-testid="delete-issue-button"
           @action="track('click_dropdown')"
         >
-          <template #list-item>
-            <span class="text-danger">
-              {{ deleteButtonText }}
-            </span>
-          </template>
+          <template #list-item>{{ deleteButtonText }}</template>
         </gl-disclosure-dropdown-item>
       </template>
     </gl-disclosure-dropdown>

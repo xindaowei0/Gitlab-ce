@@ -18,7 +18,7 @@ import deletePipelineScheduleMutation from '../graphql/mutations/delete_pipeline
 import playPipelineScheduleMutation from '../graphql/mutations/play_pipeline_schedule.mutation.graphql';
 import takeOwnershipMutation from '../graphql/mutations/take_ownership.mutation.graphql';
 import getPipelineSchedulesQuery from '../graphql/queries/get_pipeline_schedules.query.graphql';
-import { ALL_SCOPE, SCHEDULES_PER_PAGE, DEFAULT_SORT_VALUE } from '../constants';
+import { ALL_SCOPE, SCHEDULES_PER_PAGE } from '../constants';
 import PipelineSchedulesTable from './table/pipeline_schedules_table.vue';
 import TakeOwnershipModal from './take_ownership_modal.vue';
 import DeletePipelineScheduleModal from './delete_pipeline_schedule_modal.vue';
@@ -48,7 +48,7 @@ export default {
       'PipelineSchedules|Successfully scheduled a pipeline to run. Go to the %{linkStart}Pipelines page%{linkEnd} for details. ',
     ),
     planLimitReachedMsg: s__(
-      'PipelineSchedules|You have exceeded the maximum number of pipeline schedules for your plan. To create a new schedule, either increase your plan limit or delete an existing schedule.',
+      'PipelineSchedules|You have exceeded the maximum number of pipeline schedules for your plan. To create a new schedule, either increase your plan limit or delete an exisiting schedule.',
     ),
     planLimitReachedBtnText: s__('PipelineSchedules|Explore plan limits'),
   },
@@ -90,7 +90,6 @@ export default {
           // we need to ensure we send null to the API when
           // the scope is 'ALL'
           status: this.scope === ALL_SCOPE ? null : this.scope,
-          sortValue: this.sortValue,
           first: this.pagination.first,
           last: this.pagination.last,
           prevPageCursor: this.pagination.prevPageCursor,
@@ -129,9 +128,6 @@ export default {
       playSuccess: false,
       errorMessage: '',
       scheduleId: null,
-      sortValue: DEFAULT_SORT_VALUE,
-      sortBy: 'ID',
-      sortDesc: true,
       showDeleteModal: false,
       showTakeOwnershipModal: false,
       count: 0,
@@ -187,23 +183,8 @@ export default {
     nextPage() {
       return Number(this.schedules?.pageInfo?.hasNextPage);
     },
-    // if limit is null, then user does not have access to create schedule
-    hasNoAccess() {
-      return this.schedules?.planLimit === null;
-    },
-    // if limit is 0, then schedule creation is unlimited
-    hasUnlimitedSchedules() {
-      return this.schedules?.planLimit === 0;
-    },
-    // if limit is x, then schedule creation is limited
     hasReachedPlanLimit() {
       return this.schedules?.count >= this.schedules?.planLimit;
-    },
-    shouldShowLimitReachedAlert() {
-      return !this.hasUnlimitedSchedules && this.hasReachedPlanLimit && !this.hasNoAccess;
-    },
-    shouldDisableNewScheduleBtn() {
-      return (this.hasReachedPlanLimit || this.hasNoAccess) && !this.hasUnlimitedSchedules;
     },
   },
   watch: {
@@ -336,13 +317,6 @@ export default {
         };
       }
     },
-    onUpdateSorting(sortValue, sortBy, sortDesc) {
-      this.sortValue = sortValue;
-      this.sortBy = sortBy;
-      this.sortDesc = sortDesc;
-
-      this.resetPagination();
-    },
   },
 };
 </script>
@@ -362,7 +336,7 @@ export default {
     </gl-alert>
 
     <gl-alert
-      v-if="shouldShowLimitReachedAlert"
+      v-if="hasReachedPlanLimit"
       class="gl-my-3"
       variant="warning"
       :dismissible="false"
@@ -396,7 +370,7 @@ export default {
           <template v-if="tab.showBadge">
             <gl-loading-icon v-if="tab.scope === scope && isLoading" class="gl-ml-2" />
 
-            <gl-badge v-else-if="tab.count" class="gl-tab-counter-badge">
+            <gl-badge v-else-if="tab.count" size="sm" class="gl-tab-counter-badge">
               {{ tab.count }}
             </gl-badge>
           </template>
@@ -408,12 +382,9 @@ export default {
           <pipeline-schedules-table
             :schedules="schedules.list"
             :current-user="schedules.currentUser"
-            :sort-by="sortBy"
-            :sort-desc="sortDesc"
             @showTakeOwnershipModal="setTakeOwnershipModal"
             @showDeleteModal="setDeleteModal"
             @playPipelineSchedule="playPipelineSchedule"
-            @update-sorting="onUpdateSorting"
           />
 
           <gl-pagination
@@ -434,7 +405,7 @@ export default {
           :href="newSchedulePath"
           class="gl-ml-auto"
           variant="confirm"
-          :disabled="shouldDisableNewScheduleBtn"
+          :disabled="hasReachedPlanLimit"
           data-testid="new-schedule-button"
         >
           {{ $options.i18n.newSchedule }}

@@ -2,10 +2,6 @@
 
 module Organizations
   class Organization < MainClusterwide::ApplicationRecord
-    include Gitlab::Utils::StrongMemoize
-    include Gitlab::SQL::Pattern
-    include Gitlab::VisibilityLevel
-
     DEFAULT_ORGANIZATION_ID = 1
 
     scope :without_default, -> { where.not(id: DEFAULT_ORGANIZATION_ID) }
@@ -14,9 +10,7 @@ module Organizations
 
     has_many :namespaces
     has_many :groups
-    has_many :root_groups, -> { roots }, class_name: 'Group', inverse_of: :organization
     has_many :projects
-    has_many :snippets
 
     has_one :settings, class_name: "OrganizationSetting"
     has_one :organization_detail, inverse_of: :organization, autosave: true
@@ -36,28 +30,13 @@ module Organizations
       'organizations/path': true,
       length: { minimum: 2, maximum: 255 }
 
-    validate :check_visibility_level, if: -> { new_record? || visibility_level_changed? }
-
     delegate :description, :description_html, :avatar, :avatar_url, :remove_avatar!, to: :organization_detail
 
     accepts_nested_attributes_for :organization_detail
     accepts_nested_attributes_for :organization_users
 
-    def self.search(query, use_minimum_char_limit: true)
-      fuzzy_search(query, [:name, :path], use_minimum_char_limit: use_minimum_char_limit)
-    end
-
     def self.default_organization
       find_by(id: DEFAULT_ORGANIZATION_ID)
-    end
-
-    def self.default?(id)
-      id == DEFAULT_ORGANIZATION_ID
-    end
-
-    # Required for Gitlab::VisibilityLevel module
-    def visibility_level_field
-      :visibility_level
     end
 
     def organization_detail
@@ -65,19 +44,12 @@ module Organizations
     end
 
     def default?
-      self.class.default?(id)
+      id == DEFAULT_ORGANIZATION_ID
     end
 
     def to_param
       path
     end
-
-    def owner_user_ids
-      # rubocop:disable Database/AvoidUsingPluckWithoutLimit -- few owners, and not used with IN clause
-      organization_users.owners.pluck(:user_id)
-      # rubocop:enable Database/AvoidUsingPluckWithoutLimit
-    end
-    strong_memoize_attr :owner_user_ids
 
     def user?(user)
       organization_users.exists?(user: user)
@@ -87,25 +59,11 @@ module Organizations
       organization_users.owners.exists?(user: user)
     end
 
-    def add_owner(user)
-      organization_users.owners.create(user: user)
-    end
-
     def web_url(only_path: nil)
       Gitlab::UrlBuilder.build(self, only_path: only_path)
     end
 
     private
-
-    # The visibility must be broader than the visibility of any contained root groups.
-    def check_visibility_level
-      max_group_level = root_groups.maximum(:visibility_level)
-      return unless max_group_level
-
-      return if visibility_level >= max_group_level
-
-      errors.add(:visibility_level, _("can not be more restrictive than group visibility levels"))
-    end
 
     def check_if_default_organization
       return unless default?

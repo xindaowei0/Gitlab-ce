@@ -1,13 +1,11 @@
 #import "~/graphql_shared/fragments/label.fragment.graphql"
 #import "~/graphql_shared/fragments/user.fragment.graphql"
 #import "~/work_items/graphql/milestone.fragment.graphql"
-#import "~/work_items/graphql/timelog.fragment.graphql"
 #import "ee_else_ce/work_items/graphql/work_item_metadata_widgets.fragment.graphql"
-#import "ee_else_ce/work_items/graphql/work_item_metadata_widgets_extras.fragment.graphql"
 
 fragment WorkItemWidgets on WorkItemWidget {
-  type
   ... on WorkItemWidgetDescription {
+    type
     description
     descriptionHtml
     lastEditedAt
@@ -15,12 +13,9 @@ fragment WorkItemWidgets on WorkItemWidget {
       name
       webPath
     }
-    taskCompletionStatus {
-      completedCount
-      count
-    }
   }
   ... on WorkItemWidgetAssignees {
+    type
     allowsMultipleAssignees
     canInviteMembers
     assignees {
@@ -30,6 +25,7 @@ fragment WorkItemWidgets on WorkItemWidget {
     }
   }
   ... on WorkItemWidgetLabels {
+    type
     labels {
       nodes {
         ...Label
@@ -37,6 +33,7 @@ fragment WorkItemWidgets on WorkItemWidget {
     }
   }
   ... on WorkItemWidgetParticipants {
+    type
     participants {
       nodes {
         ...User
@@ -44,19 +41,12 @@ fragment WorkItemWidgets on WorkItemWidget {
     }
   }
   ... on WorkItemWidgetStartAndDueDate {
+    type
     dueDate
     startDate
   }
-  ... on WorkItemWidgetTimeTracking {
-    timeEstimate
-    timelogs {
-      nodes {
-        ...TimelogFragment
-      }
-    }
-    totalTimeSpent
-  }
   ... on WorkItemWidgetHierarchy {
+    type
     hasChildren
     parent {
       id
@@ -70,26 +60,59 @@ fragment WorkItemWidgets on WorkItemWidget {
         iconName
       }
     }
+    children {
+      nodes {
+        id
+        iid
+        confidential
+        workItemType {
+          id
+          name
+          iconName
+        }
+        title
+        state
+        createdAt
+        closedAt
+        webUrl
+        reference(full: true)
+        widgets {
+          ... on WorkItemWidgetHierarchy {
+            type
+            hasChildren
+          }
+          ...WorkItemMetadataWidgets
+        }
+      }
+    }
   }
   ... on WorkItemWidgetMilestone {
+    type
     milestone {
       ...MilestoneFragment
     }
   }
   ... on WorkItemWidgetNotes {
+    type
     discussionLocked
   }
   ... on WorkItemWidgetNotifications {
+    type
     subscribed
   }
   ... on WorkItemWidgetCurrentUserTodos {
+    type
     currentUserTodos(state: pending) {
       nodes {
         id
       }
     }
   }
+  ... on WorkItemWidgetAwardEmoji {
+    type
+  }
   ... on WorkItemWidgetLinkedItems {
+    type
     linkedItems {
       nodes {
         linkId
@@ -111,38 +134,6 @@ fragment WorkItemWidgets on WorkItemWidget {
           reference(full: true)
           widgets {
             ...WorkItemMetadataWidgets
-            ...WorkItemMetadataWidgetsExtras
-          }
-        }
-      }
-    }
-  }
-  ... on WorkItemWidgetDevelopment {
-    type
-    closingMergeRequests {
-      nodes {
-        fromMrDescription
-        mergeRequest {
-          iid
-          id
-          title
-          webUrl
-          state
-          project {
-            id
-            name
-            namespace {
-              path
-            }
-          }
-          assignees {
-            nodes {
-              webUrl
-              id
-              name
-              webPath
-              avatarUrl
-            }
           }
         }
       }

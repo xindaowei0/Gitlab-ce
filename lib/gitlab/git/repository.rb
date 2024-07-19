@@ -164,9 +164,9 @@ module Gitlab
         nil
       end
 
-      def replicate(source_repository, partition_hint: "")
+      def replicate(source_repository)
         wrapped_gitaly_errors do
-          gitaly_repository_client.replicate(source_repository, partition_hint: partition_hint)
+          gitaly_repository_client.replicate(source_repository)
         end
       end
 
@@ -428,7 +428,7 @@ module Gitlab
 
         wrapped_gitaly_errors do
           gitaly_blob_client.list_blobs(revisions, limit: REV_LIST_COMMIT_LIMIT,
-            with_paths: with_paths, dynamic_timeout: dynamic_timeout)
+                                                   with_paths: with_paths, dynamic_timeout: dynamic_timeout)
         end
       end
 
@@ -668,20 +668,20 @@ module Gitlab
       def merge(user, source_sha:, target_branch:, message:, target_sha: nil, &block)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_merge_branch(user,
-            source_sha: source_sha,
-            target_branch: target_branch,
-            message: message,
-            target_sha: target_sha,
-            &block)
+                                                    source_sha: source_sha,
+                                                    target_branch: target_branch,
+                                                    message: message,
+                                                    target_sha: target_sha,
+                                                    &block)
         end
       end
 
       def ff_merge(user, source_sha:, target_branch:, target_sha: nil)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_ff_branch(user,
-            source_sha: source_sha,
-            target_branch: target_branch,
-            target_sha: target_sha)
+                                                 source_sha: source_sha,
+                                                 target_branch: target_branch,
+                                                 target_sha: target_sha)
         end
       end
 
@@ -701,9 +701,19 @@ module Gitlab
         end
       end
 
-      def cherry_pick(...)
+      def cherry_pick(user:, commit:, branch_name:, message:, start_branch_name:, start_repository:, dry_run: false)
+        args = {
+          user: user,
+          commit: commit,
+          branch_name: branch_name,
+          message: message,
+          start_branch_name: start_branch_name,
+          start_repository: start_repository,
+          dry_run: dry_run
+        }
+
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_cherry_pick(...)
+          gitaly_operation_client.user_cherry_pick(**args)
         end
       end
 
@@ -788,6 +798,12 @@ module Gitlab
         gitaly_commit_client.ls_files(ref)
       end
 
+      def copy_gitattributes(ref)
+        wrapped_gitaly_errors do
+          gitaly_repository_client.apply_gitattributes(ref)
+        end
+      end
+
       def info_attributes
         return @info_attributes if @info_attributes
 
@@ -831,10 +847,10 @@ module Gitlab
           break nil if response.license_short_name.empty?
 
           ::Gitlab::Git::DeclaredLicense.new(key: response.license_short_name,
-            name: response.license_name,
-            nickname: response.license_nickname.presence,
-            url: response.license_url.presence,
-            path: response.license_path)
+                                             name: response.license_name,
+                                             nickname: response.license_nickname.presence,
+                                             url: response.license_url.presence,
+                                             path: response.license_path)
         end
       rescue Licensee::InvalidLicense => e
         Gitlab::ErrorTracking.track_exception(e)
@@ -1012,15 +1028,30 @@ module Gitlab
         user, branch_name:, message:, actions:,
         author_email: nil, author_name: nil,
         start_branch_name: nil, start_sha: nil, start_repository: nil,
-        force: false, sign: true)
+        force: false)
 
         wrapped_gitaly_errors do
           gitaly_operation_client.user_commit_files(user, branch_name,
-            message, actions, author_email, author_name,
-            start_branch_name, start_repository, force, start_sha, sign)
+              message, actions, author_email, author_name,
+              start_branch_name, start_repository, force, start_sha)
         end
       end
       # rubocop:enable Metrics/ParameterLists
+
+      def set_full_path(full_path:)
+        return unless full_path.present?
+
+        # This guard avoids Gitaly log/error spam
+        raise NoRepository, 'repository does not exist' unless exists?
+
+        gitaly_repository_client.set_full_path(full_path)
+      end
+
+      def full_path
+        wrapped_gitaly_errors do
+          gitaly_repository_client.full_path
+        end
+      end
 
       def disconnect_alternates
         wrapped_gitaly_errors do
@@ -1181,14 +1212,6 @@ module Gitlab
         end
       end
 
-      # Note: this problem should be addressed in https://gitlab.com/gitlab-org/gitlab/-/issues/441770
-      # Gitlab::Git::Repository shouldn't call Repository directly
-      # Instead empty_tree_id value should be passed to Gitaly client
-      # via method arguments
-      def empty_tree_id
-        container.repository.empty_tree_id
-      end
-
       def object_format
         wrapped_gitaly_errors do
           gitaly_repository_client.object_format.format
@@ -1320,6 +1343,10 @@ module Gitlab
       # Ref names must start with `refs/`.
       def gitaly_ref_exists?(ref_name)
         gitaly_ref_client.ref_exists?(ref_name)
+      end
+
+      def gitaly_copy_gitattributes(revision)
+        gitaly_repository_client.apply_gitattributes(revision)
       end
 
       def gitaly_delete_refs(*ref_names)

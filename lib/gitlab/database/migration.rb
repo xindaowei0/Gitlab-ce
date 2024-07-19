@@ -16,20 +16,6 @@ module Gitlab
           end
         end
 
-        included do
-          private
-
-          attr_accessor :with_lock_retries_used
-        end
-
-        def with_lock_retries_used!
-          self.with_lock_retries_used = true
-        end
-
-        def with_lock_retries_used?
-          with_lock_retries_used
-        end
-
         delegate :enable_lock_retries?, to: :class
       end
 
@@ -71,11 +57,6 @@ module Gitlab
       end
 
       class V2_2 < V2_1
-        def self.inherited(subclass)
-          super
-          subclass.instance_variable_set(:@_defining_file, caller_locations.first.absolute_path)
-        end
-
         include Gitlab::Database::Migrations::MilestoneMixin
       end
 

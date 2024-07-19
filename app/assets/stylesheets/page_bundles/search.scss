@@ -15,18 +15,6 @@ $language-filter-max-height: 20rem;
     &:last-child {
       border-bottom: 0;
     }
-
-    .fork-sprite {
-      margin-right: -5px;
-    }
-  }
-
-  mark {
-    position: relative;
-    background-color: $orange-100;
-    padding: 0;
-    box-shadow: 0 0 0 $gl-spacing-scale-1 $orange-100;
-    z-index: -1;
   }
 }
 
@@ -100,7 +88,7 @@ $language-filter-max-height: 20rem;
     line-height: 24px;
     height: 32px;
     border: 0;
-    border-radius: $gl-border-radius-base;
+    border-radius: $border-radius-default;
     transition: border-color ease-in-out $default-transition-duration,
       background-color ease-in-out $default-transition-duration;
 
@@ -237,7 +225,7 @@ $language-filter-max-height: 20rem;
     width: $search-avatar-size;
     height: $search-avatar-size;
     border-radius: 50%;
-    border: 1px solid var(--gray-50, $gray-50);
+    border: 1px solid var(--gray-50, $gray-normal);
   }
 }
 
@@ -258,7 +246,7 @@ $language-filter-max-height: 20rem;
     position: absolute;
     left: 10px;
     top: 9px;
-    color: var(--gl-icon-color-subtle);
+    color: var(--gray-700, $gray-darkest);
     pointer-events: none;
   }
 
@@ -273,7 +261,6 @@ $language-filter-max-height: 20rem;
     display: flex;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .btn-search,
   .btn-success,
   .dropdown-menu-toggle,
@@ -302,7 +289,6 @@ $language-filter-max-height: 20rem;
     width: 100%;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .dropdown-menu-toggle,
   .gl-dropdown {
     @include media-breakpoint-up(lg) {
@@ -338,8 +324,6 @@ $language-filter-max-height: 20rem;
   .line_holder {
     pre {
       padding: 0; // This overrides the existing style that will add space between each line.
-      border-radius: 0;
-
       .line {
         word-break: break-word;
         white-space: break-spaces;
@@ -377,18 +361,6 @@ $language-filter-max-height: 20rem;
 
       .line-numbers {
         min-width: 4rem;
-      }
-    }
-
-    &:last-of-type {
-      border-radius: 0 0 $gl-border-radius-base-inner $gl-border-radius-base-inner;
-
-      pre {
-        border-bottom-right-radius: $gl-border-radius-base-inner;
-      }
-
-      .diff-line-num:first-of-type {
-        border-bottom-left-radius: $gl-border-radius-base-inner;
       }
     }
   }

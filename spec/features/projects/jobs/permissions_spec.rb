@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Project Jobs Permissions', feature_category: :continuous_integration do
+RSpec.describe 'Project Jobs Permissions', feature_category: :groups_and_projects do
   using RSpec::Parameterized::TableSyntax
 
   let_it_be_with_reload(:group) { create(:group, name: 'some group') }
@@ -98,7 +98,7 @@ RSpec.describe 'Project Jobs Permissions', feature_category: :continuous_integra
 
         it_behaves_like 'project jobs page responds with status', 200 do
           it 'renders job', :js do
-            within_testid('jobs-table') do
+            page.within('[data-testid="jobs-table"]') do
               expect(page).to have_content("##{job.id}")
                 .and have_content(job.sha[0..7])
                 .and have_content(job.ref)

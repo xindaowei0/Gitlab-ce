@@ -106,7 +106,7 @@ export default {
     labelsListTitle: {
       type: String,
       required: false,
-      default: __('Select labels'),
+      default: __('Assign labels'),
     },
     labelsCreateTitle: {
       type: String,

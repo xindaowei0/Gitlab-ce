@@ -51,23 +51,6 @@ describe('Api', () => {
     });
   });
 
-  describe('projectGroups', () => {
-    const projectId = '123';
-    const options = { search: 'foo' };
-    const apiResponse = [{ id: 1, name: 'foo' }];
-
-    it('fetch all project groups', () => {
-      const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/projects/${projectId}/groups.json`;
-      jest.spyOn(axios, 'get');
-      mock.onGet(expectedUrl).replyOnce(HTTP_STATUS_OK, apiResponse);
-
-      return Api.projectGroups(projectId, options).then((data) => {
-        expect(data).toEqual(apiResponse);
-        expect(axios.get).toHaveBeenCalledWith(expectedUrl, { params: { ...options } });
-      });
-    });
-  });
-
   describe('packages', () => {
     const projectId = 'project_a';
     const packageId = 'package_b';
@@ -200,19 +183,6 @@ describe('Api', () => {
       mock.onGet(expectedUrl).reply(HTTP_STATUS_OK, expectedData);
 
       return Api.groupMembers(groupId).then(({ data }) => {
-        expect(data).toEqual(expectedData);
-      });
-    });
-  });
-
-  describe('groupSubgroups', () => {
-    it('fetches group subgroups', () => {
-      const groupId = '54321';
-      const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/groups/${groupId}/subgroups`;
-      const expectedData = [{ id: 7 }];
-      mock.onGet(expectedUrl).reply(HTTP_STATUS_OK, expectedData);
-
-      return Api.groupSubgroups(groupId).then(({ data }) => {
         expect(data).toEqual(expectedData);
       });
     });
@@ -1232,18 +1202,6 @@ describe('Api', () => {
           expect(axios.get).toHaveBeenCalledWith(expectedUrl, { params });
         });
       });
-
-      describe('when the method is called with options', () => {
-        it('sets the params and options on the request', () => {
-          const options = { responseType: 'text', transformRequest: (x) => x };
-          const params = { ref: 'main' };
-          jest.spyOn(axios, 'get');
-
-          Api.getRawFile(dummyProjectPath, dummyFilePath, params, options);
-
-          expect(axios.get).toHaveBeenCalledWith(expectedUrl, { params, ...options });
-        });
-      });
     });
 
     describe('when an error occurs while getting a raw file', () => {
@@ -1458,7 +1416,25 @@ describe('Api', () => {
       'Content-Type': 'application/json',
     };
 
+    describe('when service data increment counter is called with feature flag disabled', () => {
+      beforeEach(() => {
+        gon.features = { usageDataApi: false };
+      });
+
+      it('returns null', () => {
+        jest.spyOn(axios, 'post');
+        mock.onPost(expectedUrl).replyOnce(HTTP_STATUS_OK, true);
+
+        expect(axios.post).toHaveBeenCalledTimes(0);
+        expect(Api.trackRedisCounterEvent(event)).toEqual(null);
+      });
+    });
+
     describe('when service data increment counter is called', () => {
+      beforeEach(() => {
+        gon.features = { usageDataApi: true };
+      });
+
       it('resolves the Promise', () => {
         jest.spyOn(axios, 'post');
         mock.onPost(expectedUrl, { event }).replyOnce(HTTP_STATUS_OK, true);
@@ -1485,7 +1461,26 @@ describe('Api', () => {
         window.gon.current_user_id = 1;
       });
 
+      describe('when service data increment unique users is called with feature flag disabled', () => {
+        beforeEach(() => {
+          gon.features = { usageDataApi: false };
+        });
+
+        it('returns null and does not call the endpoint', () => {
+          jest.spyOn(axios, 'post');
+
+          const result = Api.trackRedisHllUserEvent(event);
+
+          expect(result).toEqual(null);
+          expect(axios.post).toHaveBeenCalledTimes(0);
+        });
+      });
+
       describe('when service data increment unique users is called', () => {
+        beforeEach(() => {
+          gon.features = { usageDataApi: true };
+        });
+
         it('resolves the Promise', () => {
           jest.spyOn(axios, 'post');
           mock.onPost(expectedUrl, { event }).replyOnce(HTTP_STATUS_OK, true);
@@ -1498,7 +1493,11 @@ describe('Api', () => {
       });
     });
 
-    describe('when user is not set', () => {
+    describe('when user is not set and feature flag enabled', () => {
+      beforeEach(() => {
+        gon.features = { usageDataApi: true };
+      });
+
       it('returns null and does not call the endpoint', () => {
         jest.spyOn(axios, 'post');
 
@@ -1513,7 +1512,6 @@ describe('Api', () => {
   describe('trackInternalEvent', () => {
     const expectedUrl = `${dummyUrlRoot}/api/${dummyApiVersion}/usage_data/track_event`;
     const event = 'i_devops_adoption';
-    const additionalProperties = { property: 'value' };
 
     const defaultContext = {
       data: {
@@ -1522,12 +1520,11 @@ describe('Api', () => {
       },
     };
 
-    const postData = (additionalProps = {}) => ({
+    const postData = {
       event,
       project_id: defaultContext.data.project_id,
       namespace_id: defaultContext.data.namespace_id,
-      additional_properties: additionalProps,
-    });
+    };
 
     const headers = {
       'Content-Type': 'application/json',
@@ -1539,39 +1536,48 @@ describe('Api', () => {
         window.gl = { snowplowStandardContext: { ...defaultContext } };
       });
 
-      describe('when internal event is called', () => {
-        it('resolves the Promise without additionalProperties', () => {
+      describe('when internal event is called with feature flag disabled', () => {
+        beforeEach(() => {
+          gon.features = { usageDataApi: false };
+        });
+
+        it('returns null and does not call the endpoint', () => {
           jest.spyOn(axios, 'post');
-          mock.onPost(expectedUrl, postData()).replyOnce(HTTP_STATUS_OK, true);
+          const result = Api.trackInternalEvent(event);
+          expect(result).toEqual(null);
+          expect(axios.post).toHaveBeenCalledTimes(0);
+        });
+      });
+
+      describe('when internal event is called with feature flag enabled', () => {
+        beforeEach(() => {
+          gon.features = { usageDataApi: true };
+        });
+
+        it('resolves the Promise', () => {
+          jest.spyOn(axios, 'post');
+          mock.onPost(expectedUrl, postData).replyOnce(HTTP_STATUS_OK, true);
 
           return Api.trackInternalEvent(event).then(({ data }) => {
             expect(data).toEqual(true);
-            expect(axios.post).toHaveBeenCalledWith(expectedUrl, postData(), { headers });
+            expect(axios.post).toHaveBeenCalledWith(expectedUrl, postData, { headers });
           });
         });
       });
+    });
 
-      describe('when internal event is called with additionalProperties', () => {
-        it('resolves the Promise with additionalProperties', () => {
-          jest.spyOn(axios, 'post');
-          mock.onPost(expectedUrl, postData(additionalProperties)).replyOnce(HTTP_STATUS_OK, true);
-
-          return Api.trackInternalEvent(event, additionalProperties).then(({ data }) => {
-            expect(data).toEqual(true);
-            expect(axios.post).toHaveBeenCalledWith(expectedUrl, postData(additionalProperties), {
-              headers,
-            });
-          });
-        });
+    describe('when user is not set and feature flag enabled', () => {
+      beforeEach(() => {
+        window.gon.current_user_id = '';
+        gon.features = { usageDataApi: true };
+        window.gl = { snowplowStandardContext: { ...defaultContext } };
       });
 
-      describe('when internal event is called with unallowed additionalProperties', () => {
-        it('throws an error', () => {
-          expect(() => {
-            const unallowedProperties = { new_key: 'unallowed' };
-            Api.trackInternalEvent(event, unallowedProperties);
-          }).toThrow(/Disallowed additional properties were provided:/);
-        });
+      it('returns null and does not call the endpoint', () => {
+        jest.spyOn(axios, 'post');
+        const result = Api.trackInternalEvent(event);
+        expect(result).toEqual(null);
+        expect(axios.post).toHaveBeenCalledTimes(0);
       });
     });
   });
@@ -1584,7 +1590,8 @@ describe('Api', () => {
           title: 'My title 1',
           created_at: '2021-10-29T16:59:55.229Z',
           expires_at: null,
-          key: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDLvQzRX960N7dxPdge9o5a96+M4GEGQ7rxT2D3wAQDtQFjQV5ZcKb5wfeLtYLe3kRVI4lCO10PXeQppb1XBaYmVO31IaRkcgmMEPVyfp76Dp4CJZz6aMEbbcqfaHkDre0Fa8kzTXnBJVh2NeDbBfGMjFM5NRQLhKykodNsepO6dQ== dummy@gitlab.com',
+          key:
+            'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDLvQzRX960N7dxPdge9o5a96+M4GEGQ7rxT2D3wAQDtQFjQV5ZcKb5wfeLtYLe3kRVI4lCO10PXeQppb1XBaYmVO31IaRkcgmMEPVyfp76Dp4CJZz6aMEbbcqfaHkDre0Fa8kzTXnBJVh2NeDbBfGMjFM5NRQLhKykodNsepO6dQ== dummy@gitlab.com',
           fingerprint: '81:93:63:b9:1e:24:a2:aa:e0:87:d3:3f:42:81:f2:c2',
           projects_with_write_access: [
             {

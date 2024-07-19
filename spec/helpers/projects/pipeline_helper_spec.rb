@@ -6,9 +6,13 @@ RSpec.describe Projects::PipelineHelper do
   include Ci::BuildsHelper
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:project) { create(:project, :repository, developers: user) }
+  let_it_be(:project) { create(:project, :repository) }
   let_it_be(:raw_pipeline) { create(:ci_pipeline, project: project, ref: 'master', sha: project.commit.id) }
   let_it_be(:pipeline) { Ci::PipelinePresenter.new(raw_pipeline, current_user: user) }
+
+  before do
+    project.add_developer(user)
+  end
 
   describe '#js_pipeline_tabs_data' do
     subject(:pipeline_tabs_data) { helper.js_pipeline_tabs_data(project, pipeline, user) }
@@ -29,21 +33,23 @@ RSpec.describe Projects::PipelineHelper do
         has_test_report: pipeline.complete_and_has_reports?(Ci::JobArtifact.of_report_type(:test)),
         empty_dag_svg_path: match_asset_path('illustrations/empty-state/empty-dag-md.svg'),
         empty_state_image_path: match_asset_path('illustrations/empty-todos-md.svg'),
-        artifacts_expired_image_path: match_asset_path('illustrations/empty-state/empty-pipeline-md.svg'),
+        artifacts_expired_image_path: match_asset_path('illustrations/pipeline.svg'),
         tests_count: pipeline.test_report_summary.total[:count]
       })
     end
   end
 
-  describe '#js_pipeline_header_data' do
-    subject(:pipeline_header_data) { helper.js_pipeline_header_data(project, pipeline) }
+  describe '#js_pipeline_details_header_data' do
+    subject(:pipeline_details_header_data) { helper.js_pipeline_details_header_data(project, pipeline) }
 
-    it 'returns pipeline header data' do
-      expect(pipeline_header_data).to include({
+    it 'returns pipeline details header data' do
+      expect(pipeline_details_header_data).to include({
         full_path: project.full_path,
         graphql_resource_etag: graphql_etag_pipeline_path(pipeline),
         pipeline_iid: pipeline.iid,
-        pipelines_path: project_pipelines_path(project)
+        pipelines_path: project_pipelines_path(project),
+        yaml_errors: pipeline.yaml_errors,
+        trigger: pipeline.trigger?.to_s
       })
     end
   end

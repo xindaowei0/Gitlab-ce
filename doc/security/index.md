@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 ## General Information
 
@@ -23,21 +23,6 @@ This section covers some general information and recommendations regarding the p
 ## Recommendations
 
 The [Hardening Guide](hardening.md) contains additional general recommendations that can be implemented for hardening an install.
-
-### Antivirus software
-
-Generally, running an antivirus software on the GitLab host is not recommended.
-
-However, if you must use one, all of the location of GitLab on the system should be excluded from scanning as it could be quarantined as a false positive.
-
-Specifically, you should exclude the following GitLab directories from scanning:
-
-- `/var/opt/gitlab`
-- `/etc/gitlab/`
-- `/var/log/gitlab/`
-- `/opt/gitlab/`
-
-You can find all those directories listed in the [Linux package configuration documentation](https://docs.gitlab.com/omnibus/settings/configuration.html).
 
 ### User Accounts
 
@@ -79,7 +64,7 @@ Self-managed GitLab customers and administrators are responsible for the securit
 - [Review Runner job logs information](../administration/job_logs.md).
 - [How to use correlation ID to trace logs](../administration/logs/tracing_correlation_id.md).
 - [Logging configuration and access](https://docs.gitlab.com/omnibus/settings/logs.html).
-- [How to configure audit event streaming](../administration/audit_event_streaming/index.md).
+- [How to configure Audit Event Streaming](../administration/audit_event_streaming/index.md).
 - [Providing assistance to GitLab.com customers during customer-based security incidents](https://handbook.gitlab.com/handbook/security/customer-requests/#conditions-and-requirements).
 
 ## Response

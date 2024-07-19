@@ -74,9 +74,6 @@ export default {
     };
   },
   computed: {
-    isLoading() {
-      return this.$apollo.queries.approvals.loading || !this.approvals;
-    },
     isBasic() {
       return this.mr.approvalsWidgetType === 'base';
     },
@@ -123,9 +120,6 @@ export default {
     },
     showUnapprove() {
       return this.userHasApproved && !this.userCanApprove && this.mr.state !== STATUS_MERGED;
-    },
-    showApproveButton() {
-      return (!this.requireSamlAuthToApprove || this.showUnapprove) && this.action;
     },
     approvalText() {
       // Repeating a text of this to keep i18n easier to do (vs, construcing a compound string)
@@ -266,9 +260,9 @@ export default {
 };
 </script>
 <template>
-  <div v-if="approvals" class="js-mr-approvals mr-section-container">
+  <div v-if="approvals" class="js-mr-approvals mr-section-container mr-widget-workflow">
     <state-container
-      :is-loading="isLoading"
+      :is-loading="$apollo.queries.approvals.loading"
       :mr="mr"
       status="approval"
       is-collapsible
@@ -278,10 +272,10 @@ export default {
       :collapse-details-tooltip="__('Collapse eligible approvers')"
       @toggle="() => $emit('toggle')"
     >
-      <template v-if="isLoading">{{ $options.FETCH_LOADING }}</template>
+      <template v-if="$apollo.queries.approvals.loading">{{ $options.FETCH_LOADING }}</template>
       <template v-else>
-        <div class="gl-flex gl-flex-col">
-          <div class="gl-flex gl-flex-col sm:gl-flex-row gl-gap-3 gl-items-baseline">
+        <div class="gl-display-flex gl-flex-direction-column">
+          <div class="gl-display-flex gl-flex-direction-row gl-align-items-center">
             <div v-if="requireSamlAuthToApprove && showApprove">
               <gl-form
                 ref="form"
@@ -295,6 +289,7 @@ export default {
                   size="small"
                   :category="action.category"
                   :loading="isApproving"
+                  class="gl-mr-3"
                   data-testid="approve-button"
                   type="submit"
                 >
@@ -303,17 +298,20 @@ export default {
                 <input :value="$options.csrf.token" type="hidden" name="authenticity_token" />
               </gl-form>
             </div>
-            <gl-button
-              v-if="showApproveButton"
-              :variant="action.variant"
-              size="small"
-              :category="action.category"
-              :loading="isApproving"
-              data-testid="approve-button"
-              @click="action.action"
-            >
-              {{ action.text }}
-            </gl-button>
+            <span v-if="!requireSamlAuthToApprove || showUnapprove">
+              <gl-button
+                v-if="action"
+                :variant="action.variant"
+                size="small"
+                :category="action.category"
+                :loading="isApproving"
+                class="gl-mr-3"
+                data-testid="approve-button"
+                @click="action.action"
+              >
+                {{ action.text }}
+              </gl-button>
+            </span>
             <approvals-summary-optional
               v-if="isOptional"
               :can-approve="hasAction"
@@ -329,7 +327,7 @@ export default {
           <div v-if="hasInvalidRules" class="gl-text-secondary gl-mt-2" data-testid="invalid-rules">
             <gl-sprintf :message="pluralizedRuleText">
               <template #danger="{ content }">
-                <span class="gl-font-bold text-danger">{{ content }}</span>
+                <span class="gl-font-weight-bold text-danger">{{ content }}</span>
               </template>
             </gl-sprintf>
           </div>

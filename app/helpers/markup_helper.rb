@@ -59,7 +59,7 @@ module MarkupHelper
   # as Markdown.  HTML tags in the parsed output are not counted toward the
   # +max_chars+ limit.  If the length limit falls within a tag's contents, then
   # the tag contents are truncated without removing the closing tag.
-  def first_line_in_markdown(object, attribute, max_chars = nil, **options)
+  def first_line_in_markdown(object, attribute, max_chars = nil, is_todo: false, **options)
     md = markdown_field(object, attribute, options.merge(post_process: false))
     return unless md.present?
 
@@ -74,7 +74,7 @@ module MarkupHelper
       tags: tags,
       attributes: Rails::Html::WhiteListSanitizer.allowed_attributes +
         %w[
-          style data-src data-name data-unicode-version data-html data-fallback-src
+          style data-src data-name data-unicode-version data-html
           data-reference-type data-project-path data-iid data-mr-title
           data-user
         ]
@@ -83,14 +83,13 @@ module MarkupHelper
     render_links(text)
   end
 
-  def markdown(text, context = {}, postprocess = {})
+  def markdown(text, context = {})
     return '' unless text.present?
 
     context[:project] ||= @project
     context[:group] ||= @group
 
-    html = Markup::RenderingService.new(text, context: context,
-      postprocess_context: postprocess_context.merge!(postprocess)).execute
+    html = Markup::RenderingService.new(text, context: context, postprocess_context: postprocess_context).execute
 
     Hamlit::RailsHelpers.preserve(html)
   end
@@ -185,10 +184,7 @@ module MarkupHelper
       next unless node.name == 'a'
       next node.remove if node.children.empty?
       next node.replace(node.children) if node['data-reference-type'] != 'user'
-
-      if defined?(current_user) && current_user && node['data-user'] == current_user.id.to_s
-        next node.append_class('current-user')
-      end
+      next node.append_class('current-user') if current_user && node['data-user'] == current_user.id.to_s
     end
 
     sanitize text, scrubber: scrubber

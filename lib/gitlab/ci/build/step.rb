@@ -21,10 +21,11 @@ module Gitlab
           end
 
           def from_release(job)
-            return unless job.options[:release]
+            release = job.options[:release]
+            return unless release
 
             self.new(:release).tap do |step|
-              step.script = Gitlab::Ci::Build::Releaser.new(job: job).script
+              step.script = Gitlab::Ci::Build::Releaser.new(config: job.options[:release]).script
               step.timeout = job.metadata_timeout
               step.when = WHEN_ON_SUCCESS
             end

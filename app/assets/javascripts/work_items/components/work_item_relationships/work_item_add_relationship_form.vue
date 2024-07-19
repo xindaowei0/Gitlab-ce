@@ -4,6 +4,7 @@ import { GlFormGroup, GlForm, GlFormRadioGroup, GlButton, GlAlert } from '@gitla
 import { __, s__ } from '~/locale';
 import WorkItemTokenInput from '../shared/work_item_token_input.vue';
 import addLinkedItemsMutation from '../../graphql/add_linked_items.mutation.graphql';
+import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
 import {
   LINK_ITEM_FORM_HEADER_LABEL,
@@ -23,6 +24,7 @@ export default {
     GlAlert,
     WorkItemTokenInput,
   },
+  inject: ['isGroup'],
   props: {
     workItemId: {
       type: String,
@@ -121,7 +123,7 @@ export default {
             },
           ) => {
             const queryArgs = {
-              query: workItemByIidQuery,
+              query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
               variables: { fullPath: this.workItemFullPath, iid: this.workItemIid },
             };
             const sourceData = cache.readQuery(queryArgs);
@@ -133,7 +135,7 @@ export default {
             cache.writeQuery({
               ...queryArgs,
               data: produce(sourceData, (draftState) => {
-                const linkedItemsWidget = draftState.workspace.workItem?.widgets?.find(
+                const linkedItemsWidget = draftState.workspace.workItems.nodes[0].widgets?.find(
                   (widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS,
                 );
 
@@ -202,7 +204,7 @@ export default {
         :checked="linkedItemType"
       />
     </gl-form-group>
-    <p class="gl-font-bold gl-mb-2">
+    <p class="gl-font-weight-bold gl-mb-2">
       {{ $options.i18n.linkItemInputLabel }}
     </p>
     <div class="gl-mb-5">

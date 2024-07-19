@@ -40,20 +40,6 @@ RSpec.describe 'Projects > Settings > Repository settings', feature_category: :s
       end
     end
 
-    context 'Repository maintenance', :js do
-      before do
-        visit project_settings_repository_path(project)
-      end
-
-      it 'does not render remove blobs section' do
-        expect(page).not_to have_content('Remove blobs')
-      end
-
-      it 'does not render redact text section' do
-        expect(page).not_to have_content('Redact text')
-      end
-    end
-
     context 'Branch rules', :js do
       it 'renders branch rules settings' do
         visit project_settings_repository_path(project)
@@ -61,7 +47,7 @@ RSpec.describe 'Projects > Settings > Repository settings', feature_category: :s
       end
     end
 
-    context 'Deploy keys', :js do
+    context 'Deploy Keys', :js do
       let_it_be(:private_deploy_key) { create(:deploy_key, title: 'private_deploy_key', public: false) }
       let_it_be(:public_deploy_key) { create(:another_deploy_key, title: 'public_deploy_key', public: true) }
 
@@ -112,9 +98,7 @@ RSpec.describe 'Projects > Settings > Repository settings', feature_category: :s
         project.deploy_keys << private_deploy_key
         visit project_settings_repository_path(project)
 
-        within('.deploy-key', text: private_deploy_key.title) do
-          find_by_testid('pencil-icon').click
-        end
+        find('.deploy-key', text: private_deploy_key.title).find('[data-testid="pencil-icon"]').click
 
         fill_in 'deploy_key_title', with: 'updated_deploy_key'
         check 'deploy_key_deploy_keys_projects_attributes_0_can_push'
@@ -128,9 +112,7 @@ RSpec.describe 'Projects > Settings > Repository settings', feature_category: :s
         project.deploy_keys << public_deploy_key
         visit project_settings_repository_path(project)
 
-        within('.deploy-key', text: public_deploy_key.title) do
-          find_by_testid('pencil-icon').click
-        end
+        find('.deploy-key', text: public_deploy_key.title).find('[data-testid="pencil-icon"]').click
 
         check 'deploy_key_deploy_keys_projects_attributes_0_can_push'
         click_button 'Save changes'
@@ -148,9 +130,7 @@ RSpec.describe 'Projects > Settings > Repository settings', feature_category: :s
 
         find('.js-deployKeys-tab-available_project_keys').click
 
-        within('.deploy-key', text: private_deploy_key.title) do
-          find_by_testid('pencil-icon').click
-        end
+        find('.deploy-key', text: private_deploy_key.title).find('[data-testid="pencil-icon"]').click
 
         fill_in 'deploy_key_title', with: 'updated_deploy_key'
         click_button 'Save changes'
@@ -358,18 +338,6 @@ RSpec.describe 'Projects > Settings > Repository settings', feature_category: :s
       let(:mirror_available) { false }
 
       include_examples 'shows mirror settings'
-    end
-
-    context 'Repository maintenance', :enable_admin_mode do
-      let(:mirror_available) { false }
-
-      it 'renders remove blobs section' do
-        expect(page).to have_content('Remove blobs')
-      end
-
-      it 'renders redact text section' do
-        expect(page).to have_content('Redact text')
-      end
     end
   end
 end

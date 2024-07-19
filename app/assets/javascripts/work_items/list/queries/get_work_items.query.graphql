@@ -1,69 +1,9 @@
-#import "~/graphql_shared/fragments/page_info.fragment.graphql"
 #import "ee_else_ce/work_items/list/queries/work_item_widgets.fragment.graphql"
 
-query getWorkItems(
-  $fullPath: ID!
-  $search: String
-  $sort: WorkItemSort
-  $state: IssuableState
-  $assigneeWildcardId: AssigneeWildcardId
-  $assigneeUsernames: [String!]
-  $authorUsername: String
-  $labelName: [String!]
-  $milestoneTitle: [String!]
-  $milestoneWildcardId: MilestoneWildcardId
-  $types: [IssueType!]
-  $in: [IssuableSearchableField!]
-  $not: NegatedWorkItemFilterInput
-  $or: UnionedWorkItemFilterInput
-  $afterCursor: String
-  $beforeCursor: String
-  $firstPageSize: Int
-  $lastPageSize: Int
-) {
+query getWorkItems($fullPath: ID!) {
   group(fullPath: $fullPath) {
     id
-    workItemStateCounts(
-      includeDescendants: true
-      sort: $sort
-      state: $state
-      assigneeUsernames: $assigneeUsernames
-      assigneeWildcardId: $assigneeWildcardId
-      authorUsername: $authorUsername
-      labelName: $labelName
-      milestoneTitle: $milestoneTitle
-      milestoneWildcardId: $milestoneWildcardId
-      types: $types
-      not: $not
-      or: $or
-    ) {
-      all
-      closed
-      opened
-    }
-    workItems(
-      includeDescendants: true
-      search: $search
-      sort: $sort
-      state: $state
-      assigneeUsernames: $assigneeUsernames
-      assigneeWildcardId: $assigneeWildcardId
-      authorUsername: $authorUsername
-      labelName: $labelName
-      milestoneTitle: $milestoneTitle
-      milestoneWildcardId: $milestoneWildcardId
-      types: $types
-      in: $in
-      not: $not
-      or: $or
-      after: $afterCursor
-      before: $beforeCursor
-      first: $firstPageSize
-      last: $lastPageSize
-    ) {
-      pageInfo {
-        ...PageInfo
-      }
+    workItems {
       nodes {
         id
         author {
@@ -72,7 +12,6 @@ query getWorkItems(
           name
           username
           webUrl
-          webPath
         }
         closedAt
         confidential

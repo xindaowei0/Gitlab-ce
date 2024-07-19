@@ -112,7 +112,7 @@ To configure the connection to the external read-replica database:
 
    # note this is shared between both databases,
    # make sure you define the same password in both
-   gitlab_rails['db_password'] = '<your_db_password_here>'
+   gitlab_rails['db_password'] = '<your_password_here>'
 
    gitlab_rails['db_username'] = 'gitlab'
    gitlab_rails['db_host'] = '<database_read_replica_host>'
@@ -274,16 +274,13 @@ You must manually replicate the secret file across all of your secondary sites, 
 1. To verify SSH is still functional, from a new terminal, SSH into your GitLab secondary server.
    If you can't connect, make sure you have the correct permissions.
 
-#### Fast lookup of authorized SSH keys
+#### Set up fast lookup of authorized SSH keys
 
-After the initial replication process is complete, follow the steps to
-[configure fast lookup of authorized SSH keys](../../operations/fast_ssh_key_lookup.md).
-
-Fast lookup is [required for Geo](../../operations/fast_ssh_key_lookup.md#fast-lookup-is-required-for-geo).
+After the replication process is complete, you need to [configure fast lookup of authorized SSH keys](../../operations/fast_ssh_key_lookup.md).
 
 NOTE:
 Authentication is handled by the primary site. Don't set up custom authentication for the secondary site.
-Any change that requires access to the Admin area should be made in the primary site, because the
+Any change that requires access to the Admin Area should be made in the primary site, because the
 secondary site is a read-only copy.
 
 #### Add the secondary site
@@ -313,20 +310,20 @@ secondary site is a read-only copy.
    ```
 
 1. Go to the primary node GitLab instance:
-   1. On the left sidebar, at the bottom, select **Admin area**..
+   1. On the left sidebar, at the bottom, select **Admin Area**..
    1. Select **Geo > Sites**.
    1. Select **Add site**.
 
       ![Add secondary site](../replication/img/adding_a_secondary_v15_8.png)
 
    1. In **Name**, enter the value for `gitlab_rails['geo_node_name']` in
-      `/etc/gitlab/gitlab.rb`. The values must match exactly.
+   `/etc/gitlab/gitlab.rb`. The values must match exactly.
    1. In **External URL**, enter the value for `external_url` in `/etc/gitlab/gitlab.rb`.
       It's okay if one values ends in `/` and the other doesn't. Otherwise, the values must
       match exactly.
    1. Optional. In **Internal URL (optional)**, enter an internal URL for the primary site.
    1. Optional. Select which groups or storage shards should be replicated by the
-      secondary site. To replicate all, leave the field blank. See [selective synchronization](../replication/selective_synchronization.md).
+      secondary site. To replicate all, leave the field blank. See [selective synchronization](../replication/configuration.md#selective-synchronization).
    1. Select **Save changes**.
 1. SSH into each Rails and Sidekiq node on your secondary site and restart the services:
 
@@ -340,7 +337,7 @@ secondary site is a read-only copy.
    sudo gitlab-rake gitlab:geo:check
    ```
 
-   If any of the checks fail, see the [troubleshooting documentation](../replication/troubleshooting/index.md).
+   If any of the checks fail, see the [troubleshooting documentation](../replication/troubleshooting.md).
 
 1. To verify that the secondary site is reachable, SSH into a Rails or Sidekiq server on your primary site and run:
 
@@ -348,7 +345,7 @@ secondary site is a read-only copy.
    sudo gitlab-rake gitlab:geo:check
    ```
 
-   If any of the checks fail, check the [troubleshooting documentation](../replication/troubleshooting/index.md).
+   If any of the checks fail, check the [troubleshooting documentation](../replication/troubleshooting.md).
 
 After the secondary site is added to the Geo administration page and restarted,
 the site automatically starts to replicate missing data from the primary site
@@ -368,7 +365,7 @@ If you convert an existing site to Geo, you should check that the clone method i
 
 On the primary site:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. If you use Git over SSH:
@@ -383,7 +380,7 @@ the primary site.
 
 After you sign in:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Geo > Sites**.
 1. Verify that the site is correctly identified as a secondary Geo site, and that
    Geo is enabled.
@@ -462,7 +459,7 @@ Configure GitLab to use this database. These steps are for Linux package and Doc
 
    ```ruby
    geo_secondary['db_username'] = 'gitlab_geo'
-   geo_secondary['db_password'] = '<your_tracking_db_password_here>'
+   geo_secondary['db_password'] = '<your_password_here>'
 
    geo_secondary['db_host'] = '<tracking_database_host>'
    geo_secondary['db_port'] = <tracking_database_port>      # change to the correct port
@@ -494,4 +491,4 @@ The reconfigure in the [steps above](#configure-gitlab) handles these steps auto
 
 ## Troubleshooting
 
-See [troubleshooting Geo](../replication/troubleshooting/index.md).
+See [troubleshooting Geo](../replication/troubleshooting.md).

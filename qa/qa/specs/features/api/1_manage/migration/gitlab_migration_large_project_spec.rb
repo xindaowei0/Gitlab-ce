@@ -52,9 +52,12 @@ module QA
         Runtime::API::Client.new(
           user: user,
           is_new_session: false,
-          # importing very large project can take multiple days
-          # token must not expire while we still poll for import result
-          personal_access_token: create(:personal_access_token, user: user, expires_at: (Time.now.to_date + 6)).token
+          personal_access_token: Resource::PersonalAccessToken.fabricate_via_api! do |pat|
+            pat.user = user
+            # importing very large project can take multiple days
+            # token must not expire while we still poll for import result
+            pat.expires_at = (Time.now.to_date + 6)
+          end.token
         )
       end
 
@@ -426,7 +429,7 @@ module QA
       #
       # @return [Regex]
       def created_by_pattern
-        @created_by_pattern ||= /\n\n \*By .+ on \S+\*/
+        @created_by_pattern ||= /\n\n \*By .+ on \S+ \(imported from GitLab\)\*/
       end
 
       # Source project url

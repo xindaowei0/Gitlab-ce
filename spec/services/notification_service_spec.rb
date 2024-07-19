@@ -378,24 +378,22 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
     describe '#resource_access_token_about_to_expire' do
       let_it_be(:project_bot) { create(:user, :project_bot) }
-      let_it_be(:expiring_token) { "Expiring Token" }
+      let_it_be(:expiring_token) { create(:personal_access_token, user: project_bot, expires_at: 5.days.from_now) }
 
       let_it_be(:owner1) { create(:user) }
       let_it_be(:owner2) { create(:user) }
-      let_it_be(:maintainer) { create(:user) }
-      let_it_be(:parent_group) { create(:group) }
-      let_it_be(:group) { create(:group, parent: parent_group) }
 
       subject(:notification_service) do
-        notification.bot_resource_access_token_about_to_expire(project_bot, [expiring_token])
+        notification.resource_access_tokens_about_to_expire(project_bot, [expiring_token.name])
       end
 
       context 'when the resource is a group' do
-        before_all do
+        let(:group) { create(:group) }
+
+        before do
           group.add_owner(owner1)
           group.add_owner(owner2)
           group.add_reporter(project_bot)
-          group.add_maintainer(maintainer)
         end
 
         it 'sends emails to the group owners' do
@@ -403,118 +401,45 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
             have_enqueued_email(
               owner1,
               project_bot.resource_bot_resource,
-              [expiring_token],
-              mail: "bot_resource_access_token_about_to_expire_email"
+              [expiring_token.name],
+              mail: "resource_access_tokens_about_to_expire_email"
             ).and(
               have_enqueued_email(
                 owner2,
                 project_bot.resource_bot_resource,
-                [expiring_token],
-                mail: "bot_resource_access_token_about_to_expire_email"
+                [expiring_token.name],
+                mail: "resource_access_tokens_about_to_expire_email"
               )
             )
           )
-        end
-
-        it 'does not send an email to group maintainer' do
-          expect { notification_service }.not_to(
-            have_enqueued_email(
-              maintainer,
-              project_bot.resource_bot_resource,
-              [expiring_token],
-              mail: "bot_resource_access_token_about_to_expire_email"
-            )
-          )
-        end
-
-        context 'when group has inherited members' do
-          let_it_be(:project_bot) { create(:user, :project_bot) }
-          let_it_be(:expiring_token_1) { "Expiring Token 1" }
-          let_it_be(:expiring_token_2) { "Expirigin Token 2" }
-
-          subject(:notification_service) do
-            notification.bot_resource_access_token_about_to_expire(project_bot, [expiring_token_1, expiring_token_2])
-          end
-
-          before_all do
-            parent_group.add_owner(owner2)
-            group.add_owner(owner1)
-            group.add_reporter(project_bot)
-          end
-
-          it 'does not send email to inherited members' do
-            expect { notification_service }.to(
-              have_enqueued_email(
-                owner1,
-                project_bot.resource_bot_resource,
-                [expiring_token_1, expiring_token_2],
-                mail: "bot_resource_access_token_about_to_expire_email"
-              )
-            )
-
-            expect { notification_service }.not_to(
-              have_enqueued_email(
-                owner2,
-                project_bot.resource_bot_resource,
-                [expiring_token_1, expiring_token_2],
-                mail: "bot_resource_access_token_about_to_expire_email"
-              )
-            )
-          end
         end
       end
 
       context 'when the resource is a project' do
-        let_it_be(:project) { create(:project) }
+        let(:project) { create(:project) }
 
-        before_all do
-          project.add_maintainer(maintainer)
+        before do
+          project.add_maintainer(owner1)
+          project.add_maintainer(owner2)
           project.add_reporter(project_bot)
         end
 
-        it 'sends emails to the project maintainers and owners' do
+        it 'sends emails to the group owners' do
           expect { notification_service }.to(
             have_enqueued_email(
-              maintainer,
+              owner1,
               project_bot.resource_bot_resource,
-              [expiring_token],
-              mail: "bot_resource_access_token_about_to_expire_email"
+              [expiring_token.name],
+              mail: "resource_access_tokens_about_to_expire_email"
             ).and(
               have_enqueued_email(
-                project.owner,
+                owner2,
                 project_bot.resource_bot_resource,
-                [expiring_token],
-                mail: "bot_resource_access_token_about_to_expire_email"
+                [expiring_token.name],
+                mail: "resource_access_tokens_about_to_expire_email"
               )
             )
           )
-        end
-
-        context 'when project has inherited members' do
-          before_all do
-            project.namespace = group
-            project.save!
-          end
-
-          it 'does not send email to inherited members' do
-            expect { notification_service }.to(
-              have_enqueued_email(
-                maintainer,
-                project_bot.resource_bot_resource,
-                [expiring_token],
-                mail: "bot_resource_access_token_about_to_expire_email"
-              )
-            )
-
-            expect { notification_service }.not_to(
-              have_enqueued_email(
-                project.owner,
-                project_bot.resource_bot_resource,
-                [expiring_token],
-                mail: "bot_resource_access_token_about_to_expire_email"
-              )
-            )
-          end
         end
       end
     end
@@ -1424,9 +1349,9 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
       let_it_be(:design) { create(:design, :with_file) }
       let_it_be(:project) { design.project }
-      let_it_be(:member_and_mentioned) { create(:user, developer_of: project) }
-      let_it_be(:member_and_author_of_second_note) { create(:user, developer_of: project) }
-      let_it_be(:member_and_not_mentioned) { create(:user, developer_of: project) }
+      let_it_be(:member_and_mentioned) { create(:user, developer_projects: [project]) }
+      let_it_be(:member_and_author_of_second_note) { create(:user, developer_projects: [project]) }
+      let_it_be(:member_and_not_mentioned) { create(:user, developer_projects: [project]) }
       let_it_be(:non_member_and_mentioned) { create(:user) }
       let_it_be(:note) do
         create(
@@ -3321,6 +3246,22 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
   end
 
+  describe '#invite_member' do
+    let_it_be(:group_member) { create(:group_member) }
+
+    subject(:invite_member) { notification.invite_member(group_member, 'token') }
+
+    it 'sends exactly one email' do
+      expect(Notify)
+        .to receive(:member_invited_email).with('Group', group_member.id, 'token').at_least(:once).and_call_original
+
+      invite_member
+
+      expect_delivery_jobs_count(1)
+      expect_enqueud_email('Group', group_member.id, 'token', mail: 'member_invited_email')
+    end
+  end
+
   describe '#new_instance_access_request', :deliver_mails_inline do
     let_it_be(:user) { create(:user, :blocked_pending_approval) }
     let_it_be(:admins) { create_list(:admin, 12, :with_sign_ins) }
@@ -3462,7 +3403,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
 
       context 'for a project in a group' do
         let(:group_owner) { create(:user) }
-        let(:group) { create(:group, owners: group_owner) }
+        let(:group) { create(:group).tap { |g| g.add_owner(group_owner) } }
 
         context 'when the project has no maintainers' do
           context 'when the group has at least one owner' do
@@ -4158,7 +4099,7 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
     end
   end
 
-  context 'with external authorization service and a specified project', :deliver_mails_inline do
+  context 'with external authorization service', :deliver_mails_inline do
     let(:issue) { create(:issue) }
     let(:project) { issue.project }
     let(:note) { create(:note, noteable: issue, project: project) }
@@ -4182,18 +4123,32 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
         enable_external_authorization_service_check
       end
 
-      it 'checks external auth and sends an email if successful' do
-        expect(::Gitlab::ExternalAuthorization).to receive(:access_allowed?).at_least(:once).with(anything, "default_label", any_args).and_return(true)
-        expect(Notify).to receive(:new_issue_email).at_least(:once).with(member.id, issue.id, nil).and_call_original
+      it 'does not send an email' do
+        expect(Notify).not_to receive(:new_issue_email)
 
         subject.new_issue(issue, member)
       end
 
-      it 'checks external auth and does not send an email if denied' do
-        expect(::Gitlab::ExternalAuthorization).to receive(:access_allowed?).at_least(:once).with(anything, "default_label", any_args).and_return(false)
-        expect(Notify).not_to receive(:new_issue_email)
+      context 'with admin user' do
+        before do
+          member.update!(admin: true)
+        end
 
-        subject.new_issue(issue, member)
+        context 'when admin mode is enabled', :enable_admin_mode do
+          it 'still delivers email to admins' do
+            expect(Notify).to receive(:new_issue_email).at_least(:once).with(member.id, issue.id, nil).and_call_original
+
+            subject.new_issue(issue, member)
+          end
+        end
+
+        context 'when admin mode is disabled' do
+          it 'does not send an email' do
+            expect(Notify).not_to receive(:new_issue_email)
+
+            subject.new_issue(issue, member)
+          end
+        end
       end
     end
   end

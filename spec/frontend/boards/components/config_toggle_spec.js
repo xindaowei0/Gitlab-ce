@@ -1,6 +1,7 @@
 import { shallowMount } from '@vue/test-utils';
 import { GlButton } from '@gitlab/ui';
 import ConfigToggle from '~/boards/components/config_toggle.vue';
+import eventHub from '~/boards/eventhub';
 import { mockTracking } from 'helpers/tracking_helper';
 
 describe('ConfigToggle', () => {
@@ -17,22 +18,23 @@ describe('ConfigToggle', () => {
 
   const findButton = () => wrapper.findComponent(GlButton);
 
-  it('renders a button with label `Board configuration` when `canAdminList` is `false`', () => {
+  it('renders a button with label `View scope` when `canAdminList` is `false`', () => {
     wrapper = createComponent({ canAdminList: false });
-    expect(findButton().attributes('title')).toBe('Board configuration');
+    expect(findButton().text()).toBe('View scope');
   });
 
-  it('renders a button with label `Configure board` when `canAdminList` is `true`', () => {
+  it('renders a button with label `Edit board` when `canAdminList` is `true`', () => {
     wrapper = createComponent();
-    expect(findButton().element.title).toBe('Configure board');
+    expect(findButton().text()).toBe('Edit board');
   });
 
   it('emits `showBoardModal` when button is clicked', () => {
+    const eventHubSpy = jest.spyOn(eventHub, '$emit');
     wrapper = createComponent();
 
     findButton().vm.$emit('click', { preventDefault: () => {} });
 
-    expect(wrapper.emitted('showBoardModal')).toEqual([['edit']]);
+    expect(eventHubSpy).toHaveBeenCalledWith('showBoardModal', 'edit');
   });
 
   it('tracks clicking the button', () => {

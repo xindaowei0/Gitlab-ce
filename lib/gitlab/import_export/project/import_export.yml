@@ -69,7 +69,6 @@ tree:
         - events:
           - :push_event_payload
         - :suggestions
-        - :note_diff_file
       - merge_request_diff:
         - merge_request_diff_commits:
           - :commit_author
@@ -122,7 +121,6 @@ tree:
         - label:
           - :priorities
     - :service_desk_setting
-    - :user_contributions
   group_members:
     - :user
 
@@ -147,10 +145,6 @@ included_attributes:
     - :id
     - :public_email
     - :username
-  user_contributions:
-    - :public_email
-    - :username
-    - :name
   author:
     - :name
   approvals:
@@ -776,14 +770,6 @@ included_attributes:
     - :close_auto_resolve_prometheus_alert
   work_item_type:
     - :base_type
-  note_diff_file:
-    - :new_file
-    - :renamed_file
-    - :deleted_file
-    - :a_mode
-    - :b_mode
-    - :new_path
-    - :old_path
 
 # Do not include the following attributes for the models specified.
 excluded_attributes:
@@ -849,7 +835,7 @@ excluded_attributes:
     - :max_artifacts_size
     - :marked_for_deletion_at
     - :marked_for_deletion_by_user_id
-    - :compliance_framework_settings
+    - :compliance_framework_setting
     - :show_default_award_emojis
     - :warn_about_potentially_unwanted_characters
     - :enforce_auth_checks_on_uploads
@@ -1126,10 +1112,6 @@ excluded_attributes:
     - :icon_name
     - :namespace_id
     - :updated_at
-  note_diff_file:
-    - :id
-    - :diff_note_id
-    - :diff
 
 methods:
   project:
@@ -1162,8 +1144,6 @@ methods:
     - :list_type
   issues:
     - :state
-  note_diff_file:
-    - :diff_export
 
 # Add in this list the nested associations that are used to export the parent
 # association, but are not present in the tree list. In other words, the associations
@@ -1276,6 +1256,10 @@ ee:
       - :project_id
       - :created_at
       - :updated_at
+      - :auto_fix_container_scanning
+      - :auto_fix_dast
+      - :auto_fix_dependency_scanning
+      - :auto_fix_sast
     project:
       - :requirements_enabled
       - :requirements_access_level

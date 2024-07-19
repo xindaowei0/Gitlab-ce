@@ -27,14 +27,7 @@ build-qa-image as-if-foss:
   extends:
     - build-qa-image
     - .as-if-foss
-    - .qa:rules:package-and-test-ce:follow-up
-
-follow-up:build-qa-image:
-  extends:
-    - build-qa-image
-    - .qa:rules:follow-up-e2e
-  needs:
-    - manual:e2e-test-pipeline-generate
+    - .build-images:rules:build-qa-image-as-if-foss
 
 retag-gdk-image:
   extends:
@@ -56,7 +49,7 @@ build-gdk-image:
     - .base-image-build-buildx
     - .build-images:rules:build-gdk-image
   tags:
-    - docker
+    - saas-linux-xlarge-amd64
   stage: build-images
   needs:
     - job: retag-gdk-image
@@ -87,11 +80,5 @@ build-assets-image as-if-foss:
   extends:
     - build-assets-image
     - .as-if-foss
-    - .qa:rules:package-and-test-ce:follow-up
+    - .build-images:rules:build-assets-image-as-if-foss
   needs: ["compile-production-assets as-if-foss"]
-
-follow-up:build-assets-image:
-  extends:
-    - build-assets-image
-    - .qa:rules:follow-up-e2e
-  needs: ["follow-up:compile-production-assets"]

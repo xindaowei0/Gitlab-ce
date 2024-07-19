@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Due dates can be used in [issues](index.md) to keep track of deadlines and make sure features are
 shipped on time. Users need at least the Reporter role
@@ -37,7 +37,7 @@ The last way to set a due date is by using [quick actions](../quick_actions.md),
 
 ## Making use of due dates
 
-You can see issues with their due dates in the **Issues** page.
+You can see issues with their due dates in the issues list.
 Overdue issues have their icon and date colored red.
 To sort issues by their due dates, select **Due date** from the dropdown list on the right.
 Issues are then sorted from the earliest due date to the latest.

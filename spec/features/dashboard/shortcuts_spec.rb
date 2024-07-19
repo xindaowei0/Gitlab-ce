@@ -16,7 +16,7 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :shared do
     it 'navigate to tabs' do
       find('body').send_keys([:shift, 'I'])
 
-      check_page_title('Assigned issues')
+      check_page_title('Issues')
 
       find('body').send_keys([:shift, 'M'])
 
@@ -28,7 +28,7 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :shared do
 
       find('body').send_keys([:shift, 'T'])
 
-      expect(page).to have_selector('.js-todos-all')
+      check_page_title('To-Do List')
 
       find('body').send_keys([:shift, 'G'])
 
@@ -56,20 +56,21 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :shared do
     it 'navigate to tabs' do
       find('body').send_keys([:shift, 'G'])
 
-      expect(page).to have_content('No public or internal groups')
+      expect(page).to have_content('No public groups')
 
       find('body').send_keys([:shift, 'S'])
 
-      expect(page).to have_content('There are no snippets found')
+      find('.nothing-here-block')
+      expect(page).to have_content('No snippets found')
 
       find('body').send_keys([:shift, 'P'])
 
       find('.nothing-here-block')
-      expect(page).to have_content('Explore public groups to find projects to contribute to')
+      expect(page).to have_content('Explore public groups to find projects to contribute to.')
     end
   end
 
   def check_page_title(title)
-    expect(find_by_testid('page-heading')).to have_content(title)
+    expect(find('.page-title')).to have_content(title)
   end
 end

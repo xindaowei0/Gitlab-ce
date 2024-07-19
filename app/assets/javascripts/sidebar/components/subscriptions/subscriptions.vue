@@ -25,10 +25,10 @@ export default {
       required: false,
       default: false,
     },
-    projectEmailsEnabled: {
+    projectEmailsDisabled: {
       type: Boolean,
       required: false,
-      default: true,
+      default: false,
     },
     subscribeDisabledDescription: {
       type: String,
@@ -57,19 +57,19 @@ export default {
       return this.subscribed === null;
     },
     notificationIcon() {
-      if (!this.projectEmailsEnabled) {
+      if (this.projectEmailsDisabled) {
         return ICON_OFF;
       }
       return this.subscribed ? ICON_ON : ICON_OFF;
     },
     notificationTooltip() {
-      if (!this.projectEmailsEnabled) {
+      if (this.projectEmailsDisabled) {
         return this.subscribeDisabledDescription;
       }
       return this.subscribed ? LABEL_ON : LABEL_OFF;
     },
     notificationText() {
-      if (!this.projectEmailsEnabled) {
+      if (this.projectEmailsDisabled) {
         return this.subscribeDisabledDescription;
       }
       return __('Notifications');
@@ -118,7 +118,7 @@ export default {
     </span>
     <span class="hide-collapsed" data-testid="subscription-title"> {{ notificationText }} </span>
     <gl-toggle
-      v-if="projectEmailsEnabled"
+      v-if="!projectEmailsDisabled"
       :is-loading="showLoadingState"
       :value="subscribed"
       class="hide-collapsed"

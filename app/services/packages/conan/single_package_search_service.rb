@@ -25,8 +25,8 @@ module Packages
       end
 
       def package
-        ::Packages::Conan::Package
-          .for_projects(project)
+        project
+          .packages
           .with_name(name)
           .with_version(version)
           .order_created

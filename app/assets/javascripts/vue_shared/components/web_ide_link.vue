@@ -343,8 +343,9 @@ export default {
 </script>
 
 <template>
-  <div v-if="hasActions" :class="cssClasses">
+  <div :class="cssClasses">
     <gl-disclosure-dropdown
+      v-if="hasActions"
       :variant="isBlob ? 'confirm' : 'default'"
       :category="isBlob ? 'primary' : 'secondary'"
       :toggle-text="$options.i18n.toggleText"
@@ -368,7 +369,7 @@ export default {
               <span
                 class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-mb-2"
               >
-                <span data-testid="action-primary-text" class="gl-font-bold">{{
+                <span data-testid="action-primary-text" class="gl-font-weight-bold">{{
                   action.text
                 }}</span>
                 <kbd v-if="action.shortcut && !shortcutsDisabled" class="flat">{{

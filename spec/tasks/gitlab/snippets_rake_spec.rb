@@ -20,13 +20,6 @@ RSpec.describe 'gitlab:snippets namespace rake task', :silence_stdout do
       stub_env('SNIPPET_IDS' => non_migrated_ids.join(','))
     end
 
-    it 'looks up the appropriate shard' do
-      # the default config/gitlab.yml gives nil for all workers
-      expect(Gitlab::SidekiqSharding::Router).to receive(:get_shard_instance).with(nil).and_call_original
-
-      subject
-    end
-
     it 'can migrate specific snippets passing ids' do
       expect_next_instance_of(Gitlab::BackgroundMigration::BackfillSnippetRepositories) do |instance|
         expect(instance).to receive(:perform_by_ids).with(non_migrated_ids).and_call_original
@@ -70,30 +63,17 @@ RSpec.describe 'gitlab:snippets namespace rake task', :silence_stdout do
     it 'fails if the snippet background migration is running' do
       Sidekiq::Testing.disable! do
         BackgroundMigrationWorker.perform_in(180, 'BackfillSnippetRepositories', [non_migrated.first.id, non_migrated.last.id])
-
-        Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls do
-          expect(Sidekiq::ScheduledSet.new).to be_one
-        end
+        expect(Sidekiq::ScheduledSet.new).to be_one
 
         expect { subject }.to raise_error(RuntimeError, /There are already snippet migrations running/)
 
-        Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls do
-          Sidekiq::ScheduledSet.new.clear
-        end
+        Sidekiq::ScheduledSet.new.clear
       end
     end
   end
 
   describe 'migration_status' do
     subject { run_rake_task('gitlab:snippets:migration_status') }
-
-    it 'looks up the appropriate shard' do
-      expect(Gitlab::SidekiqConfig::WorkerRouter.global).to receive(:store).and_call_original
-      # the default config/gitlab.yml gives nil for all workers
-      expect(Gitlab::SidekiqSharding::Router).to receive(:get_shard_instance).with(nil).and_call_original
-
-      subject
-    end
 
     it 'returns a message when the background migration is not running' do
       expect { subject }.to output("There are no snippet migrations running\n").to_stdout
@@ -102,15 +82,11 @@ RSpec.describe 'gitlab:snippets namespace rake task', :silence_stdout do
     it 'returns a message saying that the background migration is running' do
       Sidekiq::Testing.disable! do
         BackgroundMigrationWorker.perform_in(180, 'BackfillSnippetRepositories', [non_migrated.first.id, non_migrated.last.id])
-        Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls do
-          expect(Sidekiq::ScheduledSet.new).to be_one
-        end
+        expect(Sidekiq::ScheduledSet.new).to be_one
 
         expect { subject }.to output("There are snippet migrations running\n").to_stdout
 
-        Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls do
-          Sidekiq::ScheduledSet.new.clear
-        end
+        Sidekiq::ScheduledSet.new.clear
       end
     end
   end

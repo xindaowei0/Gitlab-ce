@@ -89,9 +89,9 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
     it 'shows the pipeline information' do
       visit_pipeline
 
-      within_testid 'pipeline-header' do
+      within '[data-testid="pipeline-details-header"]' do
         expect(page).to have_content("For #{pipeline.ref}")
-        expect(page).to have_content("#{pipeline.statuses.count} jobs")
+        expect(page).to have_content("#{pipeline.statuses.count} Jobs")
         expect(page).to have_link(pipeline.ref,
           href: project_commits_path(pipeline.project, pipeline.ref))
       end
@@ -100,7 +100,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
     it 'displays pipeline name instead of commit title' do
       visit_pipeline
 
-      within_testid 'pipeline-header' do
+      within '[data-testid="pipeline-details-header"]' do
         expect(page).to have_content(pipeline.name)
         expect(page).to have_content(project.commit.short_id)
         expect(page).not_to have_selector('[data-testid="pipeline-commit-title"]')
@@ -115,7 +115,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       it 'displays commit title' do
         visit_pipeline
 
-        within_testid 'pipeline-header' do
+        within '[data-testid="pipeline-details-header"]' do
           expect(page).to have_content(project.commit.title)
           expect(page).not_to have_selector('[data-testid="pipeline-name"]')
         end
@@ -140,7 +140,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'shows time ago' do
           visit project_pipeline_path(project, finished_pipeline)
 
-          within_testid 'pipeline-header' do
+          within '[data-testid="pipeline-details-header"]' do
             expect(page).to have_selector('[data-testid="pipeline-finished-time-ago"]')
           end
         end
@@ -150,7 +150,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'does not show time ago' do
           visit_pipeline
 
-          within_testid 'pipeline-header' do
+          within '[data-testid="pipeline-details-header"]' do
             expect(page).not_to have_selector('[data-testid="pipeline-finished-time-ago"]')
           end
         end
@@ -193,25 +193,11 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           end
         end
 
-        it 'does not show the retry button' do
+        it 'cancels the preparing build and shows retry button', :sidekiq_might_not_need_inline do
           find('#ci-badge-deploy .ci-action-icon-container').click
 
           page.within('#ci-badge-deploy') do
-            expect(page).not_to have_css('.js-icon-retry')
-          end
-        end
-
-        context 'when ci_canceling_status is disabled' do
-          before do
-            stub_feature_flags(ci_canceling_status: false)
-          end
-
-          it 'shows retry button', :sidekiq_inline do
-            find('#ci-badge-deploy .ci-action-icon-container').click
-
-            page.within('#ci-badge-deploy') do
-              expect(page).to have_css('.js-icon-retry')
-            end
+            expect(page).to have_css('.js-icon-retry')
           end
         end
       end
@@ -237,7 +223,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           wait_for_requests
 
           expect(page).not_to have_content('Retry job')
-          within_testid('pipeline-header') do
+          within('[data-testid="pipeline-details-header"]') do
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
         end
@@ -291,16 +277,15 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           wait_for_requests
 
           expect(page).not_to have_content('Retry job')
-          within_testid('pipeline-header') do
+          within('[data-testid="pipeline-details-header"]') do
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
         end
 
         it 'includes the failure reason' do
           page.within('#ci-badge-test') do
-            # TODO Find way to locate this link with title
-            build_link = find_by_testid('ci-job-item').find('a')
-            expect(build_link['title']).to eq('Failed - (unknown failure)')
+            build_link = page.find('.js-pipeline-graph-job-link')
+            expect(build_link['title']).to eq('test - failed - (unknown failure)')
           end
         end
       end
@@ -325,8 +310,8 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           find('#ci-badge-manual-build .ci-action-icon-container').click
           wait_for_requests
 
-          expect(page).not_to have_content('Run job')
-          within_testid('pipeline-header') do
+          expect(page).not_to have_content('Play job')
+          within('[data-testid="pipeline-details-header"]') do
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
         end
@@ -386,25 +371,15 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
               expect(page).to have_selector('button[aria-label="Cancel downstream pipeline"]')
             end
 
-            context 'when cancel button clicked', :sidekiq_inline do
+            context 'when canceling', :sidekiq_inline do
               before do
                 find('button[aria-label="Cancel downstream pipeline"]').click
+                wait_for_requests
               end
 
-              it 'shows the pipeline as canceling with the retry action' do
-                expect(page).to have_selector('[data-testid="status_canceled_borderless-icon"]')
+              it 'shows the pipeline as canceled with the retry action' do
                 expect(page).to have_selector('button[aria-label="Retry downstream pipeline"]')
-              end
-
-              context 'when ci_canceling_status is disabled' do
-                before do
-                  stub_feature_flags(ci_canceling_status: false)
-                end
-
-                it 'shows the pipeline as canceled with the retry action' do
-                  expect(page).to have_selector('[data-testid="status_canceled_borderless-icon"]')
-                  expect(page).to have_selector('button[aria-label="Retry downstream pipeline"]')
-                end
+                expect(page).to have_selector('[data-testid="status_canceled_borderless-icon"]')
               end
             end
           end
@@ -412,25 +387,19 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           context 'with a failed downstream' do
             let(:status) { :failed }
 
-            context 'when ci_canceling_status is disabled' do
+            it 'indicates that pipeline can be retried' do
+              expect(page).to have_selector('button[aria-label="Retry downstream pipeline"]')
+            end
+
+            context 'when retrying' do
               before do
-                stub_feature_flags(ci_canceling_status: false)
+                find('button[aria-label="Retry downstream pipeline"]').click
+                wait_for_requests
               end
 
-              it 'indicates that pipeline can be retried' do
-                expect(page).to have_selector('button[aria-label="Retry downstream pipeline"]')
-              end
-
-              context 'when retrying' do
-                before do
-                  find('button[aria-label="Retry downstream pipeline"]').click
-                  wait_for_requests
-                end
-
-                it 'shows running pipeline with the cancel action' do
-                  expect(page).to have_selector('[data-testid="status_running_borderless-icon"]')
-                  expect(page).to have_selector('button[aria-label="Cancel downstream pipeline"]')
-                end
+              it 'shows running pipeline with the cancel action' do
+                expect(page).to have_selector('[data-testid="status_running_borderless-icon"]')
+                expect(page).to have_selector('button[aria-label="Cancel downstream pipeline"]')
               end
             end
           end
@@ -506,7 +475,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'shows counter in Jobs tab' do
-        expect(find_by_testid('builds-counter').text).to eq(pipeline.total_size.to_s)
+        expect(page.find('[data-testid="builds-counter"]').text).to eq(pipeline.total_size.to_s)
       end
 
       context 'without permission to access builds' do
@@ -529,7 +498,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
 
       context 'with test reports' do
         it 'shows badge counter in Tests tab' do
-          expect(find_by_testid('tests-counter').text).to eq(pipeline.test_report_summary.total[:count].to_s)
+          expect(page.find('[data-testid="tests-counter"]').text).to eq(pipeline.test_report_summary.total[:count].to_s)
         end
 
         it 'calls summary.json endpoint', :js do
@@ -544,7 +513,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         let(:pipeline) { create(:ci_pipeline, project: project) }
 
         it 'shows zero' do
-          expect(find_by_testid('tests-counter', visible: :all).text).to eq("0")
+          expect(page.find('[data-testid="tests-counter"]', visible: :all).text).to eq("0")
         end
       end
     end
@@ -558,7 +527,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
 
       context 'when retrying' do
         before do
-          find_by_testid('retry-pipeline').click
+          find('[data-testid="retry-pipeline"]').click
           wait_for_requests
         end
 
@@ -567,7 +536,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         end
 
         it 'shows running status in pipeline header', :sidekiq_might_not_need_inline do
-          within_testid('pipeline-header') do
+          within('[data-testid="pipeline-details-header"]') do
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
         end
@@ -577,19 +546,16 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
     context 'canceling jobs' do
       before do
         visit_pipeline
-        click_on 'Cancel pipeline'
       end
 
-      it 'does not show a "Cancel pipeline" button', :sidekiq_inline do
-        expect(page).not_to have_content('Cancel pipeline')
-      end
+      it { expect(page).not_to have_selector('.ci-canceled') }
 
-      context 'when ci_canceling_status disabled' do
+      context 'when canceling' do
         before do
-          stub_feature_flags(ci_canceling_status: false)
+          click_on 'Cancel pipeline'
         end
 
-        it 'does not show a "Cancel pipeline" button', :sidekiq_inline do
+        it 'does not show a "Cancel pipeline" button', :sidekiq_might_not_need_inline do
           expect(page).not_to have_content('Cancel pipeline')
         end
       end
@@ -640,7 +606,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'does not render render raw HTML to the pipeline ref' do
-        within_testid 'pipeline-header' do
+        page.within '[data-testid="pipeline-details-header"]' do
           expect(page).not_to have_content('<span class="ref-name"')
         end
       end
@@ -666,8 +632,8 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       it 'shows the pipeline information' do
         visit_pipeline
 
-        within_testid 'pipeline-header' do
-          expect(page).to have_content("#{pipeline.statuses.count} jobs")
+        within '[data-testid="pipeline-details-header"]' do
+          expect(page).to have_content("#{pipeline.statuses.count} Jobs")
           expect(page).to have_content("Related merge request !#{merge_request.iid} " \
                                        "to merge #{merge_request.source_branch}")
           expect(page).to have_link("!#{merge_request.iid}",
@@ -685,7 +651,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'does not link to the source branch commit path' do
           visit_pipeline
 
-          within_testid 'pipeline-header' do
+          within '[data-testid="pipeline-details-header"]' do
             expect(page).not_to have_link(merge_request.source_branch)
             expect(page).to have_content(merge_request.source_branch)
           end
@@ -700,8 +666,8 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         end
 
         it 'shows the pipeline information', :sidekiq_might_not_need_inline do
-          within_testid 'pipeline-header' do
-            expect(page).to have_content("#{pipeline.statuses.count} jobs")
+          within '[data-testid="pipeline-details-header"]' do
+            expect(page).to have_content("#{pipeline.statuses.count} Jobs")
             expect(page).to have_content("Related merge request !#{merge_request.iid} " \
                                          "to merge #{merge_request.source_branch}")
             expect(page).to have_link("!#{merge_request.iid}",
@@ -737,8 +703,8 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       it 'shows the pipeline information' do
         visit_pipeline
 
-        within_testid 'pipeline-header' do
-          expect(page).to have_content("#{pipeline.statuses.count} jobs")
+        within '[data-testid="pipeline-details-header"]' do
+          expect(page).to have_content("#{pipeline.statuses.count} Jobs")
           expect(page).to have_content("Related merge request !#{merge_request.iid} " \
                                        "to merge #{merge_request.source_branch} " \
                                        "into #{merge_request.target_branch}")
@@ -759,7 +725,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'does not link to the target branch commit path' do
           visit_pipeline
 
-          within_testid 'pipeline-header' do
+          within '[data-testid="pipeline-details-header"]' do
             expect(page).not_to have_link(merge_request.target_branch)
             expect(page).to have_content(merge_request.target_branch)
           end
@@ -774,8 +740,8 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         end
 
         it 'shows the pipeline information', :sidekiq_might_not_need_inline do
-          within_testid 'pipeline-header' do
-            expect(page).to have_content("#{pipeline.statuses.count} jobs")
+          within '[data-testid="pipeline-details-header"]' do
+            expect(page).to have_content("#{pipeline.statuses.count} Jobs")
             expect(page).to have_content("Related merge request !#{merge_request.iid} " \
                                        "to merge #{merge_request.source_branch} " \
                                        "into #{merge_request.target_branch}")
@@ -817,7 +783,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'does link to job' do
-        expect(page).to have_selector('[data-testid="ci-job-item"]')
+        expect(page).to have_selector('.js-pipeline-graph-job-link')
       end
     end
   end
@@ -933,7 +899,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       it 'shows deploy job as created' do
         subject
 
-        within_testid('pipeline-header') do
+        within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Pending')
         end
 
@@ -958,7 +924,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'shows deploy job as pending' do
           subject
 
-          within_testid('pipeline-header') do
+          within('[data-testid="pipeline-details-header"]') do
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
           end
 
@@ -987,7 +953,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'shows deploy job as waiting for resource' do
           subject
 
-          within_testid('pipeline-header') do
+          within('[data-testid="pipeline-details-header"]') do
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Waiting')
           end
 
@@ -1007,7 +973,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           it 'shows deploy job as pending' do
             subject
 
-            within_testid('pipeline-header') do
+            within('[data-testid="pipeline-details-header"]') do
               expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
             end
 
@@ -1035,7 +1001,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
           it 'shows deploy job as waiting for resource' do
             subject
 
-            within_testid('pipeline-header') do
+            within('[data-testid="pipeline-details-header"]') do
               expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Waiting')
             end
 
@@ -1071,7 +1037,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       expect(page).to have_content(build_external.id)
       expect(page).to have_content('Retry')
       expect(page).to have_content('Cancel pipeline')
-      expect(page).to have_button('Run')
+      expect(page).to have_button('Play')
     end
 
     context 'page tabs' do
@@ -1082,7 +1048,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'shows counter in Jobs tab' do
-        expect(find_by_testid('builds-counter').text).to eq(pipeline.total_size.to_s)
+        expect(page.find('[data-testid="builds-counter"]').text).to eq(pipeline.total_size.to_s)
       end
     end
 
@@ -1091,7 +1057,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
 
       context 'when retrying' do
         before do
-          find_by_testid('retry', match: :first).click
+          find('[data-testid="retry"]', match: :first).click
         end
 
         it 'does not show a "Retry" button', :sidekiq_might_not_need_inline do
@@ -1116,8 +1082,8 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
 
     context 'playing manual job' do
       before do
-        within_testid 'jobs-tab-table' do
-          click_button('Run')
+        within '[data-testid="jobs-tab-table"]' do
+          click_button('Play')
 
           wait_for_requests
         end
@@ -1128,13 +1094,13 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
 
     context 'when user unschedules a delayed job' do
       before do
-        within_testid 'jobs-tab-table' do
+        within '[data-testid="jobs-tab-table"]' do
           click_button('Unschedule')
         end
       end
 
       it 'unschedules the delayed job and shows play button as a manual job' do
-        expect(page).to have_button('Run')
+        expect(page).to have_button('Play')
         expect(page).not_to have_button('Unschedule')
       end
     end
@@ -1175,7 +1141,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'shows retry button for failed build' do
           subject
 
-          within_testid('tab-failures', match: :first) do
+          page.within(find('[data-testid="tab-failures"]', match: :first)) do
             expect(page).not_to have_button('Retry')
           end
         end
@@ -1189,7 +1155,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         it 'shows retry button for failed build' do
           subject
 
-          within_testid('tab-failures', match: :first) do
+          page.within(find('[data-testid="tab-failures"]', match: :first)) do
             expect(page).to have_button('Retry')
           end
         end
@@ -1304,7 +1270,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'contains badge that indicates it is the latest build' do
-        within_testid('pipeline-header') do
+        page.within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_content 'latest'
         end
       end
@@ -1327,7 +1293,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'contains badge that indicates errors' do
-        within_testid('pipeline-header') do
+        page.within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_content 'yaml invalid'
         end
       end
@@ -1335,7 +1301,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       it 'contains badge with tooltip which contains error' do
         expect(pipeline).to have_yaml_errors
 
-        within_testid('pipeline-header') do
+        page.within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_selector(
             %(span[title="#{pipeline.yaml_errors}"]))
         end
@@ -1348,7 +1314,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       it 'contains badge with tooltip which contains failure reason' do
         expect(pipeline.failure_reason?).to eq true
 
-        within_testid('pipeline-header') do
+        page.within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_selector(
             %(span[title="#{pipeline.present.failure_reason}"]))
         end
@@ -1366,7 +1332,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'contains badge that indicates being stuck' do
-        within_testid('pipeline-header') do
+        page.within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_content 'stuck'
         end
       end
@@ -1392,7 +1358,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'contains badge that indicates using auto devops' do
-        within_testid('pipeline-header') do
+        page.within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_content 'Auto DevOps'
         end
       end
@@ -1428,7 +1394,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'contains badge that indicates detached merge request pipeline' do
-        within_testid('pipeline-header') do
+        page.within('[data-testid="pipeline-details-header"]') do
           expect(page).to have_content 'merge request'
         end
       end

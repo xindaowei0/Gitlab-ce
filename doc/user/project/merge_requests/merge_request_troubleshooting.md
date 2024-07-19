@@ -2,14 +2,13 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Troubleshooting help for merge requests."
 ---
 
 # Merge request troubleshooting
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 When working with merge requests, you might encounter the following issues.
 
@@ -37,7 +36,8 @@ merge request again.
 ## Rebase a merge request from the Rails console
 
 DETAILS:
-**Tier:** Free, Premium, Ultimate
+**tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 In addition to the `/rebase` [quick action](../quick_actions.md#issues-merge-requests-and-epics),
 users with access to the [Rails console](../../../administration/operations/rails_console.md)
@@ -60,7 +60,7 @@ MergeRequests::RebaseService.new(project: m.target_project, current_user: u).exe
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 If a merge request remains **Open** after its changes are merged,
 users with access to the [Rails console](../../../administration/operations/rails_console.md)
@@ -86,7 +86,7 @@ merge request to display an incorrect message: `merged into <branch-name>`.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 If closing a merge request doesn't work through the UI or API, you might want to attempt to close it in a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
@@ -104,7 +104,7 @@ MergeRequests::CloseService.new(project: p, current_user: u).execute(m)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 If deleting a merge request doesn't work through the UI or API, you might want to attempt to delete it in a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
@@ -175,14 +175,6 @@ a merge request is closed or merged. The merge request is then no longer availab
 for local checkout from the merge request `head` ref anymore. The merge request
 can still be re-opened. If the merge request's branch
 exists, you can still check out the branch, as it isn't affected.
-
-### Check out locally using `glab`
-
-```plaintext
-glab mr checkout <merge_request_iid>
-```
-
-More information on the [GitLab terminal client](../../../editor_extensions/gitlab_cli/index.md).
 
 ### Check out locally by adding a Git alias
 

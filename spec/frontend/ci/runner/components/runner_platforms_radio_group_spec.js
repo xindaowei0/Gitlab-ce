@@ -2,7 +2,6 @@ import { nextTick } from 'vue';
 import { GlFormRadioGroup, GlIcon, GlLink } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import RunnerPlatformsRadio from '~/ci/runner/components/runner_platforms_radio.vue';
-
 import {
   LINUX_PLATFORM,
   MACOS_PLATFORM,
@@ -23,11 +22,21 @@ describe('RunnerPlatformsRadioGroup', () => {
       .filter((w) => w.text() === text)
       .at(0);
 
-  const createComponent = ({ props = {}, mountFn = shallowMountExtended, ...options } = {}) => {
+  const createComponent = ({
+    props = {},
+    mountFn = shallowMountExtended,
+    gcpRunner = false,
+    ...options
+  } = {}) => {
     wrapper = mountFn(RunnerPlatformsRadioGroup, {
       propsData: {
         value: null,
         ...props,
+      },
+      provide: {
+        glFeatures: {
+          gcpRunner,
+        },
       },
       ...options,
     });
@@ -85,17 +94,36 @@ describe('RunnerPlatformsRadioGroup', () => {
       });
       expect(radio.findComponent(GlIcon).props('name')).toBe('external-link');
     });
+  });
 
-    it('contains google cloud platform option', () => {
-      createComponent({
-        props: {},
-        mountFn: shallowMountExtended,
-        slots: {
-          'cloud-options': 'Google cloud',
-        },
-      });
+  describe('with gcpRunner flag enabled', () => {
+    it('contains expected options with images', () => {
+      createComponent({ props: {}, mountFn: shallowMountExtended, gcpRunner: true });
 
-      expect(findFormRadioGroup().text()).toContain('Google cloud');
+      const labels = findFormRadios().map((w) => [w.text(), w.props('image')]);
+
+      expect(labels).toStrictEqual([
+        ['Linux', expect.any(String)],
+        ['macOS', null],
+        ['Windows', null],
+        ['Google Cloud', null],
+        ['Docker', expect.any(String)],
+        ['Kubernetes', expect.any(String)],
+      ]);
+    });
+
+    it('does not contain cloud option when admin prop is passed', () => {
+      createComponent({ props: { admin: true }, mountFn: shallowMountExtended, gcpRunner: true });
+
+      const labels = findFormRadios().map((w) => [w.text(), w.props('image')]);
+
+      expect(labels).toStrictEqual([
+        ['Linux', expect.any(String)],
+        ['macOS', null],
+        ['Windows', null],
+        ['Docker', expect.any(String)],
+        ['Kubernetes', expect.any(String)],
+      ]);
     });
   });
 });

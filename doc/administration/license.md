@@ -16,10 +16,14 @@ your instance with an activation code.
 
 ## Activate GitLab EE
 
+In GitLab Enterprise Edition 14.1 and later, you need an activation code to activate
+your instance.
+
 Prerequisites:
 
 - You must [purchase a subscription](https://about.gitlab.com/pricing/).
 - You must be running GitLab Enterprise Edition (EE).
+- You must have GitLab 14.1 or later.
 - Your instance must be connected to the internet.
 
 To activate your instance with an activation code:
@@ -28,7 +32,7 @@ To activate your instance with an activation code:
    - Your subscription confirmation email.
    - The [Customers Portal](https://customers.gitlab.com/customers/sign_in), on the **Manage Purchases** page.
 1. Sign in to your GitLab self-managed instance.
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Subscription**.
 1. Paste the activation code in **Activation code**.
 1. Read and accept the terms of service.
@@ -101,20 +105,15 @@ You may have connectivity issues due to the following reasons:
 
 - **Firewall settings**:
   - Confirm that GitLab instance can establish an encrypted connection to `https://customers.gitlab.com` on port 443.
+    Note: IP addresses for `https://customers.gitlab.com` are 172.64.146.11 and 104.18.41.245)
 
-    ```shell
-    curl --verbose "https://customers.gitlab.com/"
-    ```
+   ```shell
+   curl --verbose "https://customers.gitlab.com/"
+  ```
 
   - If the curl command returns an error, either:
-    - Check your firewall or proxy. The domain `https://customers.gitlab.com` is
-      fronted by Cloudflare. Ensure your firewall or proxy allows traffic to the Cloudflare
-      [IPv4](https://www.cloudflare.com/ips-v4/) and
-      [IPv6](https://www.cloudflare.com/ips-v6/) ranges for activation to work.
-    - [Configure a proxy](https://docs.gitlab.com/omnibus/settings/environment-variables.html)
-      in `gitlab.rb` to point to your server.
-
-    Contact your network administrator to make changes to an existing proxy or firewall.
+    - [Configure a proxy](https://docs.gitlab.com/omnibus/settings/environment-variables.html) in `gitlab.rb` to point to your server.
+    - Contact your network administrator to make changes to an existing proxy or firewall.
   - If an SSL inspection appliance is used, you must add the appliance's root CA certificate to `/etc/gitlab/trusted-certs` on your instance, then run `gitlab-ctl reconfigure`.
 
 - **Customers Portal is not operational**:

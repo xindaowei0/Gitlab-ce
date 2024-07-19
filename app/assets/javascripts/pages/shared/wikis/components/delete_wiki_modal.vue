@@ -1,83 +1,56 @@
 <script>
-import { GlButton, GlIcon, GlDisclosureDropdownItem, GlModal, GlModalDirective } from '@gitlab/ui';
+import { GlButton, GlModal, GlModalDirective } from '@gitlab/ui';
 import { escape } from 'lodash';
 import { s__, __, sprintf } from '~/locale';
-import { isTemplate } from '../utils';
 
 export default {
   components: {
     GlModal,
     GlButton,
-    GlIcon,
-    GlDisclosureDropdownItem,
   },
   directives: {
     'gl-modal': GlModalDirective,
   },
-  inject: ['wikiUrl', 'pageHeading', 'csrfToken', 'pagePersisted'],
   props: {
-    showAsDropdownItem: {
-      type: Boolean,
-      required: false,
-      default: false,
+    deleteWikiUrl: {
+      type: String,
+      required: true,
+      default: '',
+    },
+    pageTitle: {
+      type: String,
+      required: true,
+      default: '',
+    },
+    csrfToken: {
+      type: String,
+      required: true,
+      default: '',
     },
   },
   computed: {
-    isTemplate,
     title() {
-      let title = this.isTemplate
-        ? this.$options.i18n.deleteTemplateTitle
-        : this.$options.i18n.deletePageTitle;
-      if (this.isCustomSidebar) {
-        title = this.$options.i18n.deleteSidebarTitle;
-      }
-      return sprintf(title, { pageTitle: escape(this.pageHeading) }, false);
+      return sprintf(
+        s__('WikiPageConfirmDelete|Delete page %{pageTitle}?'),
+        {
+          pageTitle: escape(this.pageTitle),
+        },
+        false,
+      );
     },
     primaryProps() {
-      let deleteText = this.deleteTemplateText;
-      if (this.isCustomSidebar) deleteText = this.$options.i18n.modalFooterSidebarButtonText;
-
       return {
-        text: deleteText,
+        text: this.$options.i18n.deletePageText,
         attributes: {
           variant: 'danger',
           'data-testid': 'confirm-deletion-button',
         },
       };
     },
-    deleteTemplateText() {
-      let buttonText = this.isTemplate
-        ? this.$options.i18n.deleteTemplateText
-        : this.$options.i18n.deletePageText;
-
-      if (this.isCustomSidebar) buttonText = this.$options.i18n.deleteSidebarText;
-
-      return buttonText;
-    },
-    modalBody() {
-      let body = this.isTemplate
-        ? this.$options.i18n.modalBodyTemplate
-        : this.$options.i18n.modalBody;
-      if (this.isCustomSidebar) body = this.$options.i18n.modalBodySidebar;
-
-      return body;
-    },
     cancelProps() {
       return {
         text: this.$options.i18n.cancelButtonText,
       };
-    },
-    listItem() {
-      return {
-        text: this.deleteTemplateText,
-        extraAttrs: {
-          class: 'gl-text-red-500!',
-          'data-testid': 'page-delete-button',
-        },
-      };
-    },
-    isCustomSidebar() {
-      return this.wikiUrl.endsWith('_sidebar');
     },
   },
   methods: {
@@ -87,18 +60,8 @@ export default {
     },
   },
   i18n: {
-    deletePageTitle: s__('WikiPageConfirmDelete|Delete page "%{pageTitle}"?'),
-    deleteTemplateTitle: s__('WikiPageConfirmDelete|Delete template "%{pageTitle}"?'),
     deletePageText: s__('WikiPageConfirmDelete|Delete page'),
-    deleteTemplateText: s__('WikiPageConfirmDelete|Delete template'),
-    deleteSidebarText: s__('WikiPageConfirmDelete|Delete custom sidebar'),
-    modalBodySidebar: s__(
-      'WikiPageConfirmDelete|Are you sure you want to delete the custom sidebar?',
-    ),
-    modalFooterSidebarButtonText: s__('WikiPageConfirmDelete|Delete'),
-    deleteSidebarTitle: s__('WikiPageConfirmDelete|Delete custom sidebar?'),
     modalBody: s__('WikiPageConfirmDelete|Are you sure you want to delete this page?'),
-    modalBodyTemplate: s__('WikiPageConfirmDelete|Are you sure you want to delete this template?'),
     cancelButtonText: __('Cancel'),
   },
   modal: {
@@ -108,25 +71,14 @@ export default {
 </script>
 
 <template>
-  <div v-if="pagePersisted">
-    <gl-disclosure-dropdown-item
-      v-if="showAsDropdownItem"
-      v-gl-modal="$options.modal.modalId"
-      :item="listItem"
-    >
-      <template #list-item>
-        <gl-icon name="remove" class="gl-mr-2 gl-text-red-500" />
-        {{ listItem.text }}
-      </template>
-    </gl-disclosure-dropdown-item>
+  <div class="d-inline-block">
     <gl-button
-      v-else
       v-gl-modal="$options.modal.modalId"
       category="secondary"
       variant="danger"
       data-testid="delete-button"
     >
-      {{ deleteTemplateText }}
+      {{ $options.i18n.deletePageText }}
     </gl-button>
     <gl-modal
       :title="title"
@@ -136,8 +88,8 @@ export default {
       size="sm"
       @ok="onSubmit"
     >
-      {{ modalBody }}
-      <form ref="form" :action="wikiUrl" method="post" class="js-requires-input">
+      {{ $options.i18n.modalBody }}
+      <form ref="form" :action="deleteWikiUrl" method="post" class="js-requires-input">
         <input ref="method" type="hidden" name="_method" value="delete" />
         <input :value="csrfToken" type="hidden" name="authenticity_token" />
       </form>

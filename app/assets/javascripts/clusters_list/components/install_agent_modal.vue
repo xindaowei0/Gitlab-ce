@@ -264,7 +264,7 @@ export default {
         <form>
           <gl-form-group label-for="agent-name">
             <available-agents-dropdown
-              class="gl-w-7/10"
+              class="gl-w-70p"
               :is-registering="registering"
               :available-agents="availableAgents"
               @agentSelected="setAgentName"
@@ -295,13 +295,19 @@ export default {
       />
     </template>
 
-    <gl-alert v-else :dismissible="false" variant="warning">
-      <gl-sprintf :message="$options.i18n.enableKasText">
-        <template #link="{ content }">
-          <gl-link :href="$options.enableKasPath">{{ content }}</gl-link>
-        </template>
-      </gl-sprintf>
-    </gl-alert>
+    <template v-else>
+      <div class="gl-text-center gl-mb-5">
+        <img :alt="$options.i18n.altText" :src="emptyStateImage" height="100" />
+      </div>
+
+      <p v-if="kasDisabled">
+        <gl-sprintf :message="$options.i18n.enableKasText">
+          <template #link="{ content }">
+            <gl-link :href="$options.enableKasPath">{{ content }}</gl-link>
+          </template>
+        </gl-sprintf>
+      </p>
+    </template>
 
     <template #modal-footer>
       <gl-button

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/358872) for self-managed in GitLab 16.2.
 
@@ -30,19 +30,11 @@ In GitLab 15.0 and later, the GitLab for Slack app uses
 [granular permissions](https://medium.com/slack-developer-blog/more-precision-less-restrictions-a3550006f9c3).
 Although functionality has not changed, you should [reinstall the app](#reinstall-the-gitlab-for-slack-app).
 
-### From the project or group settings
+### From project integration settings
 
-> - Installation at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
-> - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
+To install the GitLab for Slack app from project integration settings:
 
-FLAG:
-On self-managed GitLab, by default this feature is available.
-To hide the feature, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`.
-On GitLab.com and GitLab Dedicated, this feature is available.
-
-To install the GitLab for Slack app from the project or group settings:
-
-1. On the left sidebar, select **Search or go to** and find your project or group.
+1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Integrations**.
 1. Select **GitLab for Slack app**.
 1. Select **Install GitLab for Slack app**.
@@ -52,7 +44,7 @@ To install the GitLab for Slack app from the project or group settings:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 On GitLab.com, you can also install the GitLab for Slack app from the
 [Slack App Directory](https://slack-platform.slack.com/apps/A676ADMV5-gitlab).
@@ -148,22 +140,19 @@ To configure Slack notifications:
 1. In the **Trigger** section:
    - Select the checkbox for each GitLab [event](#notification-events) you want to receive notifications for in Slack.
    - For each checkbox you select, enter the names of the Slack channels you want to receive notifications.
-     You can enter up to 10 channel names separated by commas (for example, `#channel-one, #channel-two`).
+   You can enter up to 10 channel names separated by commas (for example, `#channel-one, #channel-two`).
 
      NOTE:
      If the Slack channel is private, you must [add the GitLab for Slack app to the channel](#receive-notifications-to-a-private-channel).
 
 1. Optional. In the **Notification settings** section:
    - Select the **Notify only broken pipelines** checkbox
-     to receive notifications for failed pipelines only.
+   to receive notifications for failed pipelines only.
    - From the **Branches for which notifications are to be sent** dropdown list,
-     select the branches you want to receive notifications for. Notifications
-     for vulnerabilities are only triggered by the default branch, regardless
-     of the selected branches.
-     For more details, see [issue 469373](https://gitlab.com/gitlab-org/gitlab/-/issues/469373).
+   select the branches you want to receive notifications for.
    - For **Labels to be notified**, enter any or all of the labels a GitLab
-     issue, merge request, or comment must have to receive notifications for.
-     Leave blank to receive notifications for all events.
+   issue, merge request, or comment must have to receive notifications for.
+   Leave blank to receive notifications for all events.
 1. Optional. Select **Test settings**.
 1. Select **Save changes**.
 
@@ -178,35 +167,18 @@ To receive notifications to a private Slack channel, you must add the GitLab for
 
 The following GitLab events can trigger notifications in Slack:
 
-| Event                                                                 | Description                                                   |
-|-----------------------------------------------------------------------|---------------------------------------------------------------|
-| Push                                                                  | A push is made to the repository.                             |
-| Issue                                                                 | An issue is created, closed, or reopened.                     |
-| Confidential issue                                                    | A confidential issue is created, closed, or reopened.         |
-| Merge request                                                         | A merge request is created, merged, closed, or reopened.      |
-| Note                                                                  | A comment is added.                                           |
-| Confidential note                                                     | An internal note or comment on a confidential issue is added. |
-| Tag push                                                              | A tag is pushed to the repository or removed.                 |
-| Pipeline                                                              | A pipeline status changes.                                    |
-| Wiki page                                                             | A wiki page is created or updated.                            |
-| Deployment                                                            | A deployment is started or finished.                          |
-| [Group mention](#trigger-notifications-for-group-mentions) in public  | A group is mentioned in a public channel.                     |
-| [Group mention](#trigger-notifications-for-group-mentions) in private | A group is mentioned in a private channel.                    |
-| [Incident](../../../operations/incident_management/slack.md)          | An incident is created, closed, or reopened.                  |
-| [Vulnerability](../../application_security/vulnerabilities/index.md)  | A new, unique vulnerability is recorded on the default branch.|
-| Alert                                                                 | A new, unique alert is recorded.                              |
-
-### Trigger notifications for group mentions
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
-> - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
-
-FLAG:
-On self-managed GitLab, by default this feature is available.
-To hide the feature, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`.
-On GitLab.com and GitLab Dedicated, this feature is available.
-
-To trigger a [notification event](#notification-events) for a group mention, use `@<group_name>` in:
-
-- Issue and merge request descriptions
-- Comments on issues, merge requests, and commits
+| Event                                                                | Description                                                   |
+|----------------------------------------------------------------------|---------------------------------------------------------------|
+| Push                                                                 | A push is made to the repository.                             |
+| Issue                                                                | An issue is created, closed, or reopened.                     |
+| Confidential issue                                                   | A confidential issue is created, closed, or reopened.         |
+| Merge request                                                        | A merge request is created, merged, closed, or reopened.      |
+| Note                                                                 | A comment is added.                                           |
+| Confidential note                                                    | An internal note or comment on a confidential issue is added. |
+| Tag push                                                             | A tag is pushed to the repository or removed.                 |
+| Pipeline                                                             | A pipeline status changes.                                    |
+| Wiki page                                                            | A wiki page is created or updated.                            |
+| Deployment                                                           | A deployment is started or finished.                          |
+| [Incident](../../../operations/incident_management/slack.md)         | An incident is created, closed, or reopened.                  |
+| [Vulnerability](../../application_security/vulnerabilities/index.md) | A new, unique vulnerability is recorded.                      |
+| Alert                                                                | A new, unique alert is recorded.                              |

@@ -118,30 +118,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
-  describe '#can_set_diff_preview_in_email?' do
-    let_it_be(:user) { create(:project_member, :maintainer, user: create(:user), project: project).user }
-
-    it 'returns true for the project owner' do
-      expect(helper.can_set_diff_preview_in_email?(project, project.owner)).to be_truthy
-    end
-
-    it 'returns false for anyone else' do
-      expect(helper.can_set_diff_preview_in_email?(project, user)).to be_falsey
-    end
-
-    context 'respects the settings of a parent group' do
-      context 'when a parent group has disabled diff previews ' do
-        it 'returns false for all users' do
-          new_project = create(:project, group: create(:group))
-          new_project.group.update_attribute(:show_diff_preview_in_email, false)
-
-          expect(helper.can_set_diff_preview_in_email?(new_project, new_project.owner)).to be_falsey
-          expect(helper.can_set_diff_preview_in_email?(new_project, user)).to be_falsey
-        end
-      end
-    end
-  end
-
   describe '#load_pipeline_status' do
     it 'loads the pipeline status in batch' do
       helper.load_pipeline_status([project])
@@ -354,13 +330,13 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     describe 'using the default options' do
       it 'returns an HTML link to the user' do
-        link = helper.link_to_member(user)
+        link = helper.link_to_member(project, user)
 
         expect(link).to match(%r{/#{user.username}})
       end
 
       it 'HTML escapes the name of the user' do
-        link = helper.link_to_member(user)
+        link = helper.link_to_member(project, user)
 
         expect(link).to include(ERB::Util.html_escape(user.name))
         expect(link).not_to include(user.name)
@@ -369,7 +345,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     context 'when user is nil' do
       it 'returns "(deleted)"' do
-        link = helper.link_to_member(nil)
+        link = helper.link_to_member(project, nil)
 
         expect(link).to eq("(deleted)")
       end
@@ -876,7 +852,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     it 'enqueues the elements in the breadcrumb schema list' do
       expect(helper).to receive(:push_to_schema_breadcrumb).with(project.namespace.name, user_path(project.owner))
-      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project), nil)
+      expect(helper).to receive(:push_to_schema_breadcrumb).with(project.name, project_path(project))
 
       subject
     end
@@ -1102,150 +1078,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     end
   end
 
-  describe '#star_count_data_attributes' do
-    before do
-      allow(user).to receive(:starred?).with(project).and_return(starred)
-      allow(helper).to receive(:new_session_path).and_return(sign_in_path)
-      allow(project).to receive(:star_count).and_return(5)
-    end
-
-    let(:sign_in_path) { 'sign/in/path' }
-    let(:common_data_attributes) do
-      {
-        project_id: project.id,
-        sign_in_path: sign_in_path,
-        star_count: 5,
-        starrers_path: "/#{project.full_path}/-/starrers"
-      }
-    end
-
-    subject { helper.star_count_data_attributes(project) }
-
-    context 'when user has already starred the project' do
-      let(:starred) { true }
-      let(:expected) { common_data_attributes.merge({ starred: "true" }) }
-
-      it { is_expected.to eq(expected) }
-    end
-
-    context 'when user has not starred the project' do
-      let(:starred) { false }
-      let(:expected) { common_data_attributes.merge({ starred: "false" }) }
-
-      it { is_expected.to eq(expected) }
-    end
-  end
-
-  describe '#notification_data_attributes' do
-    before do
-      allow(helper).to receive(:help_page_path).and_return(notification_help_path)
-      allow(project).to receive(:emails_disabled?).and_return(false)
-    end
-
-    let(:notification_help_path) { 'notification/help/path' }
-    let(:notification_dropdown_items) { '["global","watch","participating","mention","disabled"]' }
-
-    context "returns default user notification settings" do
-      let(:expected) do
-        {
-          emails_disabled: "false",
-          notification_dropdown_items: notification_dropdown_items,
-          notification_help_page_path: notification_help_path,
-          notification_level: "global"
-        }
-      end
-
-      subject { helper.notification_data_attributes(project) }
-
-      it { is_expected.to eq(expected) }
-    end
-
-    context "returns configured users notification settings" do
-      before do
-        allow(project).to receive(:emails_disabled?).and_return(true)
-        setting = user.notification_settings_for(project)
-        setting.level = :watch
-        setting.save!
-      end
-
-      let(:expected) do
-        {
-          emails_disabled: "true",
-          notification_dropdown_items: notification_dropdown_items,
-          notification_help_page_path: notification_help_path,
-          notification_level: "watch"
-        }
-      end
-
-      subject { helper.notification_data_attributes(project) }
-
-      it { is_expected.to eq(expected) }
-    end
-  end
-
-  describe '#home_panel_data_attributes' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:can_read_project, :is_empty_repo, :is_admin, :has_admin_path) do
-      true  | true  | true  | true
-      false | false | true  | true
-      true  | true  | false | false
-      false | false | false | false
-    end
-
-    with_them do
-      before do
-        allow(helper).to receive(:groups_projects_more_actions_dropdown_data).and_return(nil)
-        allow(helper).to receive(:fork_button_data_attributes).and_return(nil)
-        allow(helper).to receive(:notification_data_attributes).and_return(nil)
-        allow(helper).to receive(:star_count_data_attributes).and_return({})
-        allow(helper).to receive(:can?).with(user, :read_project, project).and_return(can_read_project)
-        allow(project).to receive(:empty_repo?).and_return(is_empty_repo)
-        allow(user).to receive(:can_admin_all_resources?).and_return(is_admin)
-      end
-
-      let(:expected) do
-        {
-          admin_path: (admin_project_path(project) if has_admin_path),
-          can_read_project: can_read_project.to_s,
-          cicd_catalog_path: nil,
-          is_project_archived: "false",
-          project_avatar: nil,
-          is_project_empty: is_empty_repo.to_s,
-          project_id: project.id,
-          project_name: project.name,
-          project_visibility_level: "private"
-        }
-      end
-
-      subject { helper.home_panel_data_attributes }
-
-      it { is_expected.to include(expected) }
-    end
-  end
-
-  describe '#visibility_level_name' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:banned_user, :feature_flag_enabled, :expected) do
-      true  | true  | 'banned'
-      false | false | 'private'
-      true  | false | 'private'
-      false | true  | 'private'
-    end
-
-    with_them do
-      before do
-        stub_feature_flags(hide_projects_of_banned_users: feature_flag_enabled)
-        allow(project).to receive(:created_and_owned_by_banned_user?).and_return(banned_user)
-      end
-
-      subject { visibility_level_name(project) }
-
-      it { is_expected.to eq(expected) }
-    end
-  end
-
   shared_examples 'configure import method modal' do
     context 'as a user' do
       it 'returns a link to contact an administrator' do
@@ -1270,46 +1102,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     subject { helper.import_from_bitbucket_message }
 
     it_behaves_like 'configure import method modal'
-  end
-
-  describe "#show_archived_project_banner?" do
-    shared_examples 'does not show the banner' do |pass_project: true|
-      it do
-        expect(project.archived?).to be(false)
-        expect(helper.show_archived_project_banner?(pass_project ? project : nil)).to be(false)
-      end
-    end
-
-    context 'with no project' do
-      it_behaves_like 'does not show the banner', pass_project: false
-    end
-
-    context 'with unsaved project' do
-      let_it_be(:project) { build(:project) }
-
-      it_behaves_like 'does not show the banner'
-    end
-
-    context 'with the setting enabled' do
-      context 'with an active project' do
-        it_behaves_like 'does not show the banner'
-      end
-
-      context 'with an inactive project' do
-        before do
-          project.archived = true
-          project.save!
-        end
-
-        it 'shows the banner' do
-          expect(project.present?).to be(true)
-          expect(project.saved?).to be(true)
-          expect(project.archived?).to be(true)
-          expect(helper.show_archived_project_banner?(project)).to be(true)
-          expect(helper.show_inactive_project_deletion_banner?(project)).to be(false)
-        end
-      end
-    end
   end
 
   describe '#show_inactive_project_deletion_banner?' do
@@ -1354,7 +1146,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         end
 
         it 'shows the banner' do
-          expect(helper.show_archived_project_banner?(project)).to be(false)
           expect(helper.show_inactive_project_deletion_banner?(project)).to be(true)
         end
       end
@@ -1793,116 +1584,6 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
         it_behaves_like 'returns visibility level content_tag'
       end
-    end
-  end
-
-  describe '#hidden_issue_icon' do
-    let_it_be(:mock_svg) { '<svg></svg>'.html_safe }
-
-    before do
-      allow(helper).to receive(:hidden_resource_icon).with(resource).and_return(mock_svg)
-    end
-
-    context 'when issue is hidden' do
-      let_it_be(:banned_user) { build(:user, :banned) }
-      let_it_be(:resource) { build(:issue, author: banned_user) }
-
-      it 'returns icon with tooltip' do
-        expect(helper.hidden_issue_icon(resource)).to eq(mock_svg)
-      end
-    end
-
-    context 'when issue is not hidden' do
-      let_it_be(:resource) { build(:issue) }
-
-      it 'returns `nil`' do
-        expect(helper.hidden_issue_icon(resource)).to be_nil
-      end
-    end
-  end
-
-  describe '#issue_manual_ordering_class' do
-    context 'when sorting by relative position' do
-      before do
-        assign(:sort, 'relative_position')
-      end
-
-      it 'returns manual ordering class' do
-        expect(helper.issue_manual_ordering_class).to eq('manual-ordering')
-      end
-
-      context 'when manual sorting disabled' do
-        before do
-          allow(helper).to receive(:issue_repositioning_disabled?).and_return(true)
-        end
-
-        it 'returns nil' do
-          expect(helper.issue_manual_ordering_class).to eq(nil)
-        end
-      end
-    end
-  end
-
-  describe '#show_invalid_gpg_key_message?' do
-    subject { helper.show_invalid_gpg_key_message?(project) }
-
-    it { is_expected.to be_falsey }
-
-    context 'when beyond identity is disabled for a project' do
-      let_it_be(:integration) { create(:beyond_identity_integration, active: false) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-      end
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when a GPG key failed external validation and one GPC key is externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-        create(:gpg_key, externally_verified: true, user: user)
-        create(:another_gpg_key, externally_verified: false, user: user)
-      end
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when there are no GPG keys externally validated' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-        create(:gpg_key, externally_verified: false, user: user)
-        create(:another_gpg_key, externally_verified: false, user: user)
-      end
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when GPG keys are missing' do
-      let_it_be(:integration) { create(:beyond_identity_integration) }
-
-      before do
-        allow(project).to receive(:beyond_identity_integration).and_return(integration)
-      end
-
-      it { is_expected.to be_truthy }
-    end
-  end
-
-  describe '#projects_explore_filtered_search_and_sort_app_data' do
-    it 'returns expected json' do
-      expect(Gitlab::Json.parse(helper.projects_explore_filtered_search_and_sort_app_data)).to eq(
-        {
-          'initial_sort' => 'created_desc',
-          'programming_languages' => ProgrammingLanguage.most_popular,
-          'starred_explore_projects_path' => starred_explore_projects_path,
-          'explore_root_path' => explore_root_path
-        }
-      )
     end
   end
 end

@@ -222,12 +222,12 @@ module Gitlab
 
       def content_path
         conflict_for_path_project_merge_request_path(merge_request.project,
-          merge_request,
-          old_path: their_path,
-          new_path: our_path)
+                                                     merge_request,
+                                                     old_path: their_path,
+                                                     new_path: our_path)
       end
 
-      def conflict_type(when_renamed: false)
+      def conflict_type(diff_file)
         if ancestor_path.present?
           if our_path.present? && their_path.present?
             :both_modified
@@ -239,7 +239,7 @@ module Gitlab
         elsif our_path.present? && their_path.present?
           :both_added
         elsif their_path.blank?
-          when_renamed ? :renamed_same_file : :removed_target_renamed_source
+          diff_file.renamed_file? ? :renamed_same_file : :removed_target_renamed_source
         else
           :removed_source_renamed_target
         end

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
+**Offering:** Self-managed
 
 You can reset user passwords by using the UI, a Rake task, a Rails console, or the
 [Users API](../api/users.md#user-modification).
@@ -23,7 +23,7 @@ The user's new password must meet all [password requirements](../user/profile/us
 
 To reset a user's password in the UI:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Overview > Users**.
 1. For the user whose password you want to update, select **Edit**.
 1. In the **Password** area, type a password and password confirmation.
@@ -32,6 +32,8 @@ To reset a user's password in the UI:
 A confirmation is displayed.
 
 ## Use a Rake task
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52347) in GitLab 13.9.
 
 Use the following Rake task to reset a user's password.
 
@@ -150,7 +152,7 @@ user's password.
 
 ### Email confirmation issues
 
-If the new password doesn't work, it might be an email confirmation issue. You can
+If the new password doesn't work, it might be [an email confirmation issue](../user/upgrade_email_bypass.md). You can
 attempt to fix this issue in a Rails console. For example, if a new `root` password isn't working:
 
 1. Start a [Rails console](../administration/operations/rails_console.md).

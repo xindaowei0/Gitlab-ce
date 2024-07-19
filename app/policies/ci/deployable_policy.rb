@@ -7,11 +7,11 @@ module Ci
     included do
       prepend_mod_with('Ci::DeployablePolicy') # rubocop: disable Cop/InjectEnterpriseEditionModule
 
-      condition(:has_outdated_deployment, scope: :subject) do
-        @subject.has_outdated_deployment?
+      condition(:outdated_deployment) do
+        @subject.outdated_deployment?
       end
 
-      rule { has_outdated_deployment }.policy do
+      rule { outdated_deployment }.policy do
         prevent :cancel_build
         prevent :update_build
       end
