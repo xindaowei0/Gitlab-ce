@@ -19,8 +19,8 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
     it 'has many `enabled_widget_definitions`' do
       type = create(:work_item_type)
-      widget1 = create(:widget_definition, work_item_type: type, name: 'Enabled widget')
-      create(:widget_definition, work_item_type: type, disabled: true, name: 'Disabled widget')
+      widget1 = create(:widget_definition, work_item_type: type)
+      create(:widget_definition, work_item_type: type, disabled: true)
 
       expect(type.enabled_widget_definitions).to match_array([widget1])
     end
@@ -364,23 +364,6 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       expect(work_item_type).to receive(:allowed_parent_types_by_name).and_return(parent_types)
 
       is_expected.to eq(cache_data)
-    end
-  end
-
-  describe '.allowed_group_level_types' do
-    let_it_be(:group) { create(:group) }
-    let_it_be(:non_ee_types) { described_class.base_types.keys.excluding('epic') }
-
-    subject { described_class.allowed_group_level_types(group) }
-
-    it { is_expected.to include(*non_ee_types) }
-
-    context 'when create_group_level_work_items feature flag is disabled' do
-      before do
-        stub_feature_flags(create_group_level_work_items: false)
-      end
-
-      it { is_expected.to be_empty }
     end
   end
 end

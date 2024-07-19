@@ -358,22 +358,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '.in_namespaces_with_cte' do
-    let_it_be(:issue) { create(:issue, project: reusable_project) }
-    let_it_be(:other_project) { create(:project) }
-    let_it_be(:other_issue) { create(:issue, project: other_project) }
-
-    subject(:in_namespaces_with_cte) { described_class.in_namespaces_with_cte(Namespace.where(id: issue.namespace_id)) }
-
-    it 'returns issues from a given namespace' do
-      expect(in_namespaces_with_cte).to match_array(issue)
-    end
-
-    it 'can be used with other scopes' do
-      expect(in_namespaces_with_cte.with_work_item_type).to match_array(issue)
-    end
-  end
-
   context 'order by upvotes' do
     let!(:issue) { create(:issue) }
     let!(:issue2) { create(:issue) }
@@ -2282,7 +2266,7 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#has_widget?' do
-    let_it_be(:work_item_type) { create(:work_item_type).tap { |wit| wit.widget_definitions.delete_all } }
+    let_it_be(:work_item_type) { create(:work_item_type) }
     let_it_be_with_reload(:issue) { create(:issue, project: reusable_project, work_item_type: work_item_type) }
 
     # Setting a fixed widget here so we don't get a licensed widget from the list as that could break the specs.
@@ -2300,7 +2284,8 @@ RSpec.describe Issue, feature_category: :team_planning do
         create(
           :widget_definition,
           widget_type: widget_type,
-          work_item_type: work_item_type
+          work_item_type: work_item_type,
+          namespace: work_item_type.namespace
         )
       end
 

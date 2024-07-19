@@ -21,7 +21,7 @@ const APP_OPTIONS = {
     requestFormatter: groupMemberRequestFormatter,
     filteredSearchBar: {
       show: true,
-      tokens: ['two_factor', 'with_inherited_permissions', 'enterprise', 'user_type', 'max_role'],
+      tokens: ['two_factor', 'with_inherited_permissions', 'enterprise', 'user_type'],
       searchParam: 'search',
       placeholder: s__('Members|Filter members'),
       recentSearchesStorageKey: 'group_members',
@@ -51,9 +51,6 @@ const APP_OPTIONS = {
   },
   [MEMBERS_TAB_TYPES.accessRequest]: {
     tableFields: SHARED_FIELDS.concat('requested'),
-    requestFormatter: groupMemberRequestFormatter,
-  },
-  [MEMBERS_TAB_TYPES.placeholder]: {
     requestFormatter: groupMemberRequestFormatter,
   },
   ...GROUPS_APP_OPTIONS,

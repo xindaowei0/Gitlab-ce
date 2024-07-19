@@ -18,15 +18,11 @@ export const mountWorkItemsListApp = () => {
     hasEpicsFeature,
     hasIssuableHealthStatusFeature,
     hasIssueWeightsFeature,
-    hasScopedLabelsFeature,
     initialSort,
     isSignedIn,
     showNewIssueLink,
     workItemType,
     canCreateEpic,
-    issuesListPath,
-    labelsManagePath,
-    canAdminLabel,
   } = el.dataset;
 
   return new Vue({
@@ -38,16 +34,12 @@ export const mountWorkItemsListApp = () => {
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
-      hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       isGroup: true,
       showNewIssueLink: parseBoolean(showNewIssueLink),
       workItemType,
       canCreateEpic: parseBoolean(canCreateEpic),
-      issuesListPath,
-      labelsManagePath,
-      canAdminLabel: parseBoolean(canAdminLabel),
     },
     render: (createComponent) => createComponent(WorkItemsListApp),
   });
