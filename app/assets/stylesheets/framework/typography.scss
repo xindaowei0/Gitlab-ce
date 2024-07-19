@@ -43,12 +43,6 @@
     max-width: 100%;
   }
 
-  img[width][height] {
-    object-fit: contain;
-    object-position: top;
-    height: auto;
-  }
-
   img:not(.emoji) {
     margin: 0 0 8px;
   }
@@ -56,7 +50,7 @@
   img.lazy {
     min-width: 200px;
     min-height: 100px;
-    background-color: $gray-10;
+    background-color: $gray-lightest;
   }
 
   img.js-lazy-loaded,
@@ -74,10 +68,6 @@
     }
   }
 
-  details[open] summary {
-    margin-bottom: $gl-padding;
-  }
-
   summary > * {
     display: inline-block;
     margin-bottom: 0;
@@ -86,7 +76,6 @@
   // Single code lines should wrap
   code {
     font-family: $monospace-font;
-    vertical-align: bottom;
     white-space: pre-wrap;
     // Safari
     word-wrap: break-word;
@@ -147,7 +136,7 @@
     margin-bottom: $gl-spacing-scale-3;
     margin-left: 0;
     margin-right: 0;
-    @apply gl-shadow-inner-l-4-gray-100;
+    @include gl-inset-border-l-4-gray-100;
 
     &:dir(rtl) {
       border-left: 0;
@@ -160,19 +149,6 @@
 
       &:last-child {
         margin: 0;
-      }
-    }
-
-    // ensure quoted lists are styled the same as normal lists
-    > ul {
-      list-style-type: disc;
-
-      ul {
-        list-style-type: circle;
-
-        ul {
-          list-style-type: square;
-        }
       }
     }
   }
@@ -339,7 +315,7 @@
     &.stripes-odd tr:nth-of-type(odd),
     &.stripes-even tr:nth-of-type(even),
     &.stripes-hover tr:hover {
-      background: $gray-10;
+      background: $gray-light;
     }
   }
 
@@ -351,7 +327,7 @@
     margin-bottom: 16px;
     line-height: 1.6em;
     overflow-x: auto;
-    border-radius: $gl-border-radius-base;
+    border-radius: $border-radius-default;
 
     // Multi-line code blocks should scroll horizontally
     code {
@@ -481,24 +457,6 @@
     .drag-icon {
       color: $gl-text-color;
     }
-
-    // If an inapplicable task list item contains labels or <kbd>s, strike them
-    // out as well.
-    .gl-label, kbd {
-      text-decoration: line-through;
-      text-decoration-color: $gl-text-color-disabled;
-      vertical-align: text-bottom;
-    }
-  }
-
-  a.gfm-gollum-wiki-page {
-    &::before {
-      margin-right: 4px;
-      vertical-align: -2px;
-
-      @include gl-dark-invert-keep-hue;
-      content: url('sprite_icons/document.svg');
-    }
   }
 
   a.with-attachment-icon,
@@ -506,14 +464,15 @@
   a[href*='storage.googleapis.com/google-code-attachments/'] {
     &::before {
       margin-right: 4px;
-      vertical-align: -2px;
 
-      @include gl-dark-invert-keep-hue;
-      content: url('sprite_icons/paperclip.svg');
+      font-style: normal;
+      font-size: inherit;
+      text-rendering: auto;
+      -webkit-font-smoothing: antialiased;
+      content: '📎';
     }
   }
 
-  a[href*='/wikis/'],
   a[href*='/uploads/'],
   a[href*='storage.googleapis.com/google-code-attachments/'] {
     &.no-attachment-icon {
@@ -613,7 +572,7 @@
   }
 
   .sidebarblock {
-    background: $gray-50;
+    background: $gray-darker;
     padding: $gl-padding-12 $gl-padding-24;
     border-radius: $gl-border-radius-large;
 
@@ -733,7 +692,7 @@ pre {
   word-break: break-all;
   word-wrap: break-word;
   color: $gl-text-color;
-  background-color: $gray-10;
+  background-color: $gray-light;
   border: 1px solid $gray-100;
   border-radius: $border-radius-small;
 

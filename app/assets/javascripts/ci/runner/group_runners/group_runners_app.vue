@@ -57,8 +57,6 @@ export default {
     RunnerTypeTabs,
     RunnerActionsCell,
     RunnerJobStatusBadge,
-    RunnerDashboardLink: () =>
-      import('ee_component/ci/runner/components/runner_dashboard_link.vue'),
   },
   mixins: [glFeatureFlagMixin()],
   props: {
@@ -66,11 +64,6 @@ export default {
       type: String,
       required: false,
       default: null,
-    },
-    allowRegistrationToken: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     registrationToken: {
       type: String,
@@ -221,7 +214,6 @@ export default {
     <runner-list-header>
       <template #title>{{ s__('Runners|Runners') }}</template>
       <template #actions>
-        <runner-dashboard-link />
         <gl-button
           v-if="newRunnerPath"
           :href="newRunnerPath"
@@ -231,9 +223,10 @@ export default {
           {{ s__('Runners|New group runner') }}
         </gl-button>
         <registration-dropdown
-          :allow-registration-token="allowRegistrationToken"
+          v-if="registrationToken"
           :registration-token="registrationToken"
           :type="$options.GROUP_TYPE"
+          placement="right"
         />
       </template>
     </runner-list-header>

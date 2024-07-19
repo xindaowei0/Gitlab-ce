@@ -51,7 +51,7 @@ Prerequisites:
 If you are using Ubuntu, you can install the dependency `.deb` packages you copied across with `dpkg`. Do not install the GitLab package yet.
 
 ```shell
-# Go to the physical media device
+# Navigate to the physical media device
 sudo cd /path/to/mount
 
 # Install the dependency packages
@@ -62,7 +62,7 @@ sudo dpkg -i <package_name>.deb
 URL for the `EXTERNAL_URL` installation step. Once installed, we can manually
 configure the SSL ourselves.
 
-It is strongly recommended to set up a domain for IP resolution rather than bind
+It is strongly recommended to setup a domain for IP resolution rather than bind
 to the server's IP address. This better ensures a stable target for our certs' CN
 and makes long-term resolution simpler.
 
@@ -151,14 +151,13 @@ Updating CA certificates...
 Runtime platform                                    arch=amd64 os=linux pid=7 revision=1b659122 version=12.8.0
 Running in system-mode.
 
-Enter the GitLab instance URL (for example, https://gitlab.com/):
+Please enter the gitlab-ci coordinator URL (for example, https://gitlab.com/):
 https://my-host.internal
-Enter the registration token:
+Please enter the gitlab-ci token for this runner:
 XXXXXXXXXXX
-Enter a description for the runner:
+Please enter the gitlab-ci description for this runner:
 [eb18856e13c0]:
-Enter tags for the runner (comma-separated):
-Enter optional maintenance note for the runner:
+Please enter the gitlab-ci tags for this runner (comma separated):
 
 Registering runner... succeeded                     runner=FSMwkvLZ
 Please enter the executor: custom, docker, virtualbox, kubernetes, docker+machine, docker-ssh+machine, docker-ssh, parallels, shell, ssh:
@@ -211,21 +210,14 @@ environments so that they do not attempt and fail to reach out to GitLab service
 
 For more information, see [Enable or disable service ping](../../administration/settings/usage_statistics.md#enable-or-disable-service-ping).
 
-### Disable runner version management
-
-Runner version management retrieves the latest runner versions from GitLab to
-[determine which runners in your environment are out of date](../../ci/runners/runners_scope.md#determine-which-runners-need-to-be-upgraded).
-You must [disable runner version management](../../administration/settings/continuous_integration.md#disable-runner-version-management)
-for offline environments.
-
 ### Configure NTP
 
 In GitLab 15.4 and 15.5, Gitaly Cluster assumes `pool.ntp.org` is accessible. If `pool.ntp.org` is not accessible, [customize the time server setting](../../administration/gitaly/praefect.md#customize-time-server-setting) on the Gitaly
 and Praefect servers so they can use an accessible NTP server.
 
-On offline instances, the [GitLab Geo check Rake task](../../administration/geo/replication/troubleshooting/common.md#can-geo-detect-the-current-site-correctly)
+On offline instances, the [GitLab Geo check Rake task](../../administration/geo/replication/troubleshooting.md#can-geo-detect-the-current-site-correctly)
 always fails because it uses `pool.ntp.org`. This error can be ignored but you can
-[read more about how to work around it](../../administration/geo/replication/troubleshooting/common.md#message-machine-clock-is-synchronized--exception).
+[read more about how to work around it](../../administration/geo/replication/troubleshooting.md#message-machine-clock-is-synchronized--exception).
 
 ## Enabling the Package Metadata Database
 
@@ -297,62 +289,43 @@ if [ "$DATA_TYPE" == "license" ]; then
 elif [ "$DATA_TYPE" == "advisory" ]; then
   PKG_METADATA_DIR="$GITLAB_RAILS_ROOT_DIR/vendor/package_metadata/advisories"
 else
-  echo "Usage: import_script.sh [license|advisory]"
+  echo "Usage: import_script.sh [licenses|advisories]"
   exit 1
 fi
 
 PKG_METADATA_BUCKET="prod-export-$DATA_TYPE-bucket-1a6c642fc4de57d4"
+PKG_METADATA_MANIFEST_OUTPUT_FILE="/tmp/package_metadata_${DATA_TYPE}_export_manifest.json"
 PKG_METADATA_DOWNLOADS_OUTPUT_FILE="/tmp/package_metadata_${DATA_TYPE}_object_links.tsv"
 
 # Download the contents of the bucket
 # Filter results using `prefix=v2` to only download v2 objects. v1 data is no longer used and deprecated since 16.3.
-# The script downloads all the objects and creates files with a maximum 1000 objects per file in JSON format.
-
-MAX_RESULTS=1000
-TEMP_FILE="out.json"
-
-curl --silent --show-error --request GET "https://storage.googleapis.com/storage/v1/b/$PKG_METADATA_BUCKET/o?maxResults=$MAX_RESULTS&prefix=v2%2f" >"$TEMP_FILE"
-NEXT_PAGE_TOKEN="$(jq -r '.nextPageToken' $TEMP_FILE)"
-jq -r '.items[] | [.name, .mediaLink] | @tsv' "$TEMP_FILE" >"$PKG_METADATA_DOWNLOADS_OUTPUT_FILE"
-
-while [ "$NEXT_PAGE_TOKEN" != "null" ]; do
-  curl --silent --show-error --request GET "https://storage.googleapis.com/storage/v1/b/$PKG_METADATA_BUCKET/o?maxResults=$MAX_RESULTS&pageToken=$NEXT_PAGE_TOKEN&prefix=v2%2f" >"$TEMP_FILE"
-  NEXT_PAGE_TOKEN="$(jq -r '.nextPageToken' $TEMP_FILE)"
-  jq -r '.items[] | [.name, .mediaLink] | @tsv' "$TEMP_FILE" >>"$PKG_METADATA_DOWNLOADS_OUTPUT_FILE"
-  #use for API rate-limiting
-  sleep 1
-done
-
-trap 'rm -f "$TEMP_FILE"' EXIT
-
-echo "Fetched $DATA_TYPE export manifest"
+# Maximum number of objects returned by the API seems to be 5000 and there are currently (2023-12-21) 2650 objects for V2 dataset.
+curl --silent --show-error --request GET "https://storage.googleapis.com/storage/v1/b/$PKG_METADATA_BUCKET/o?prefix=v2%2f&maxResults=5000" > "$PKG_METADATA_MANIFEST_OUTPUT_FILE"
 
 # Parse the links and names for the bucket objects and output them into a tsv file
+jq -r '.items[] | [.name, .mediaLink] | @tsv' "$PKG_METADATA_MANIFEST_OUTPUT_FILE" > "$PKG_METADATA_DOWNLOADS_OUTPUT_FILE"
 
 echo -e "Saving package metadata exports to $PKG_METADATA_DIR\n"
 
 # Track how many objects will be downloaded
 INDEX=1
-TOTAL_OBJECT_COUNT="$(wc -l "$PKG_METADATA_DOWNLOADS_OUTPUT_FILE" | awk '{print $1}')"
+TOTAL_OBJECT_COUNT="$(wc -l $PKG_METADATA_DOWNLOADS_OUTPUT_FILE | awk '{print $1}')"
 
 # Download the objects
 while IFS= read -r line; do
-  FILE="$(echo -n "$line" | awk '{print $1}')"
-  URL="$(echo -n "$line" | awk '{print $2}')"
-  OUTPUT_PATH="$PKG_METADATA_DIR/$FILE"
+   FILE="$(echo -n $line | awk '{print $1}')"
+   URL="$(echo -n $line | awk '{print $2}')"
+   OUTPUT_DIR="$(dirname $PKG_METADATA_DIR/$FILE)"
+   OUTPUT_PATH="$PKG_METADATA_DIR/$FILE"
 
-  echo "Downloading $FILE"
+   echo "Downloading $FILE"
 
-  if [ ! -f "$OUTPUT_PATH" ]; then
-    curl --progress-bar --create-dirs --output "$OUTPUT_PATH" --request "GET" "$URL"
-  else
-    echo "Existing file found"
-  fi
+   curl --progress-bar --create-dirs --output "$OUTPUT_PATH" --request "GET" "$URL"
 
-  echo -e "$INDEX of $TOTAL_OBJECT_COUNT objects downloaded\n"
+   echo -e "$INDEX of $TOTAL_OBJECT_COUNT objects downloaded\n"
 
-  INDEX=$((INDEX + 1))
-done <"$PKG_METADATA_DOWNLOADS_OUTPUT_FILE"
+   let INDEX=(INDEX+1)
+done < "$PKG_METADATA_DOWNLOADS_OUTPUT_FILE"
 
 echo "All objects saved to $PKG_METADATA_DIR"
 ```
@@ -360,7 +333,7 @@ echo "All objects saved to $PKG_METADATA_DIR"
 ### Automatic synchronization
 
 Your GitLab instance is synchronized [regularly](https://gitlab.com/gitlab-org/gitlab/-/blob/63a187d47f6da353ba4514650bbbbeb99c356325/config/initializers/1_settings.rb#L840-842) with the contents of the `package_metadata` directory.
-To automatically update your local copy with the upstream changes, a cron job can be added to periodically download new exports. For example, the following crontabs can be added to set up a cron job that runs every 30 minutes.
+To automatically update your local copy with the upstream changes, a cron job can be added to periodically download new exports. For example, the following crontabs can be added to setup a cron job that runs every 30 minutes.
 
 For License Scanning:
 

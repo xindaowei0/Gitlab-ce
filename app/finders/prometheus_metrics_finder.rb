@@ -105,10 +105,7 @@ class PrometheusMetricsFinder
   # Protect against the caller "finding" the wrong metric
   def validate_id_params!
     raise ArgumentError, 'Only one of :identifier, :id is permitted' if params[:identifier] && params[:id]
-
-    return unless params[:identifier] && !(params[:project] || params[:common])
-
-    raise ArgumentError, ':identifier must be scoped to a :project or :common'
+    raise ArgumentError, ':identifier must be scoped to a :project or :common' if params[:identifier] && !(params[:project] || params[:common])
   end
 
   # Protect against unaccounted-for, complex/slow queries.
@@ -119,9 +116,7 @@ class PrometheusMetricsFinder
     indexable_params << :project_id if params[:project]
     indexable_params.sort!
 
-    return if appropriate_index?(indexable_params)
-
-    raise ArgumentError, "An index should exist for params: #{indexable_params}"
+    raise ArgumentError, "An index should exist for params: #{indexable_params}" unless appropriate_index?(indexable_params)
   end
 
   def appropriate_index?(indexable_params)

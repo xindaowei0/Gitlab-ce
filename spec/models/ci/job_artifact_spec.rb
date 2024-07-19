@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
+RSpec.describe Ci::JobArtifact, feature_category: :build_artifacts do
   let(:artifact) { create(:ci_job_artifact, :archive) }
 
   describe "Associations" do
@@ -24,7 +24,7 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
   it_behaves_like 'UpdateProjectStatistics', :with_counter_attribute do
     let_it_be(:job, reload: true) { create(:ci_build) }
 
-    subject { build(:ci_job_artifact, :archive, job: job, size: ci_artifact_fixture_size) }
+    subject { build(:ci_job_artifact, :archive, job: job, size: 107464) }
   end
 
   describe 'after_create_commit callback' do
@@ -176,22 +176,6 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
       let!(:artifact) { build(:ci_job_artifact, :private) }
 
       it { is_expected.to be_falsey }
-    end
-  end
-
-  describe 'none_access?' do
-    subject { artifact.none_access? }
-
-    context 'when job artifact created by default' do
-      let!(:artifact) { create(:ci_job_artifact) }
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when job artifact created as none access' do
-      let!(:artifact) { create(:ci_job_artifact, :none) }
-
-      it { is_expected.to be_truthy }
     end
   end
 
@@ -445,7 +429,7 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
     let(:artifact) { create(:ci_job_artifact, :archive, project: project) }
 
     it 'sets the size from the file size' do
-      expect(artifact.size).to eq(ci_artifact_fixture_size)
+      expect(artifact.size).to eq(107464)
     end
   end
 
@@ -886,6 +870,28 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
       end
 
       it_behaves_like 'returning attributes for object deletion'
+    end
+  end
+
+  describe 'routing table switch' do
+    context 'with ff disabled' do
+      before do
+        stub_feature_flags(ci_partitioning_use_ci_job_artifacts_routing_table: false)
+      end
+
+      it 'uses the legacy table' do
+        expect(described_class.table_name).to eq('ci_job_artifacts')
+      end
+    end
+
+    context 'with ff enabled' do
+      before do
+        stub_feature_flags(ci_partitioning_use_ci_job_artifacts_routing_table: true)
+      end
+
+      it 'uses the routing table' do
+        expect(described_class.table_name).to eq('p_ci_job_artifacts')
+      end
     end
   end
 end

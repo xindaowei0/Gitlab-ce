@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Sign commits in your GitLab repository with SSH keys."
 ---
 
 # Sign commits with SSH keys
@@ -35,7 +34,7 @@ configure Git to begin using the key.
 Prerequisites:
 
 - Git 2.34.0 or newer.
-- OpenSSH 8.1 or newer.
+- OpenSSH 8.0 or newer.
 
   NOTE:
   OpenSSH 8.7 has broken signing functionality. If you are on OpenSSH 8.7, upgrade to OpenSSH 8.8.

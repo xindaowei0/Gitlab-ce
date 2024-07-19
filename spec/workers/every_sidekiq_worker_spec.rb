@@ -120,6 +120,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
       {
         'AdjournedProjectDeletionWorker' => 3,
         'AdminEmailsWorker' => 3,
+        'Ai::SyncServiceTokenWorker' => 3, # TODO: remove starting 16.11, see https://gitlab.com/groups/gitlab-org/-/epics/12544
         'Analytics::CodeReviewMetricsWorker' => 3,
         'Analytics::DevopsAdoption::CreateSnapshotWorker' => 3,
         'Analytics::UsageTrends::CounterJobWorker' => 3,
@@ -135,6 +136,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'BackgroundMigrationWorker' => 3,
         'BackgroundMigration::CiDatabaseWorker' => 3,
         'BuildQueueWorker' => 3,
+        'BuildSuccessWorker' => 3,
         'BulkImportWorker' => 3,
         'BulkImports::ExportRequestWorker' => 5,
         'BulkImports::EntityWorker' => 3,
@@ -158,7 +160,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Ci::DeleteObjectsWorker' => 0,
         'Ci::DropPipelineWorker' => 3,
         'Ci::InitialPipelineProcessWorker' => 3,
-        'Ci::UpdateBuildNamesWorker' => 3,
         'Ci::MergeRequests::AddTodoWhenBuildFailsWorker' => 3,
         'Ci::Minutes::UpdateProjectAndNamespaceUsageWorker' => 3,
         'Ci::PipelineArtifacts::CoverageReportWorker' => 3,
@@ -169,7 +170,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Ci::RefDeleteUnlockArtifactsWorker' => 3,
         'Ci::Refs::UnlockPreviousPipelinesWorker' => 3,
         'Ci::ResourceGroups::AssignResourceFromResourceGroupWorker' => 3,
-        'Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2' => 3,
         'Ci::TestFailureHistoryWorker' => 3,
         'Ci::TriggerDownstreamSubscriptionsWorker' => 3,
         'Ci::UnlockPipelinesInQueueWorker' => 0,
@@ -243,7 +243,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Geo::BulkMarkVerificationPendingBatchWorker' => 0,
         'Geo::Scheduler::SchedulerWorker' => false,
         'Geo::Scheduler::Secondary::SchedulerWorker' => false,
-        'Geo::SyncWorker' => false,
         'Geo::VerificationBatchWorker' => 0,
         'Geo::VerificationStateBackfillWorker' => false,
         'Geo::VerificationTimeoutWorker' => false,
@@ -256,7 +255,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Gitlab::BitbucketImport::Stage::ImportPullRequestsWorker' => 6,
         'Gitlab::BitbucketImport::Stage::ImportPullRequestsNotesWorker' => 6,
         'Gitlab::BitbucketImport::Stage::ImportRepositoryWorker' => 6,
-        'Gitlab::BitbucketImport::Stage::ImportUsersWorker' => 6,
         'Gitlab::BitbucketServerImport::AdvanceStageWorker' => 6,
         'Gitlab::BitbucketServerImport::Stage::FinishImportWorker' => 6,
         'Gitlab::BitbucketServerImport::Stage::ImportLfsObjectsWorker' => 6,
@@ -310,7 +308,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'GitlabPerformanceBarStatsWorker' => 3,
         'GitlabSubscriptions::RefreshSeatsWorker' => 0,
         'GitlabSubscriptions::AddOnPurchases::BulkRefreshUserAssignmentsWorker' => 0,
-        'GitlabSubscriptions::AddOnPurchases::CleanupWorker' => false,
         'GitlabServicePingWorker' => 3,
         'GroupDestroyWorker' => 3,
         'GroupExportWorker' => false,
@@ -335,7 +332,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Issues::PlacementWorker' => 3,
         'Issues::RebalancingWorker' => 3,
         'IterationsUpdateStatusWorker' => 3,
-        'Integrations::JiraConnect::RemoveBranchWorker' => 3,
         'JiraConnect::SyncBranchWorker' => 3,
         'JiraConnect::SyncBuildsWorker' => 3,
         'JiraConnect::SyncDeploymentsWorker' => 3,
@@ -344,6 +340,12 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'JiraConnect::SyncProjectWorker' => 3,
         'LdapGroupSyncWorker' => 3,
         'Licenses::ResetSubmitLicenseUsageDataBannerWorker' => 13,
+        'Llm::Embedding::GitlabDocumentation::SetEmbeddingsOnTheRecordWorker' => 5,
+        # DEPRECATED: Remove this in favor for CreateEmbeddingsRecordsWorker
+        # see https://gitlab.com/gitlab-org/gitlab/-/issues/438337
+        'Llm::Embedding::GitlabDocumentation::CreateEmptyEmbeddingsRecordsWorker' => 3,
+        'Llm::Embedding::GitlabDocumentation::CreateEmbeddingsRecordsWorker' => 3,
+        'Llm::Embedding::GitlabDocumentation::CreateDbEmbeddingsPerDocFileWorker' => 5,
         'MailScheduler::IssueDueWorker' => 3,
         'MailScheduler::NotificationServiceWorker' => 3,
         'MembersDestroyer::UnassignIssuablesWorker' => 3,
@@ -407,8 +409,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Projects::DeregisterSuggestedReviewersProjectWorker' => 3,
         'Projects::DisableLegacyOpenSourceLicenseForInactiveProjectsWorker' => 3,
         'Projects::GitGarbageCollectWorker' => false,
-        'Projects::ImportExport::RelationExportWorker' => 6,
-        'Projects::ImportExport::RelationImportWorker' => 6,
         'Projects::InactiveProjectsDeletionNotificationWorker' => 3,
         'Projects::PostCreationWorker' => 3,
         'Projects::ScheduleBulkRepositoryShardMovesWorker' => 3,
@@ -448,7 +448,6 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'StageUpdateWorker' => 3,
         'StatusPage::PublishWorker' => 5,
         'StoreSecurityReportsWorker' => 3,
-        'Security::StoreSecurityReportsByProjectWorker' => 3,
         'SyncSeatLinkRequestWorker' => 20,
         'SyncSeatLinkWorker' => 12,
         'SystemHookPushWorker' => 3,
@@ -480,8 +479,7 @@ RSpec.describe 'Every Sidekiq worker', feature_category: :shared do
         'Issuable::RelatedLinksCreateWorker' => 3,
         'BulkImports::RelationBatchExportWorker' => 6,
         'BulkImports::RelationExportWorker' => 6,
-        'Ci::Runners::ExportUsageCsvWorker' => 3,
-        'AppSec::ContainerScanning::ScanImageWorker' => 3
+        'Ci::Runners::ExportUsageCsvWorker' => 3
       }.merge(extra_retry_exceptions)
     end
 

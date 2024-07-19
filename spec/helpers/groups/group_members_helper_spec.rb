@@ -32,15 +32,7 @@ RSpec.describe Groups::GroupMembersHelper do
         access_requests: present_members(access_requests),
         banned: [],
         include_relations: [:inherited, :direct],
-        search: nil,
-        pending_members: [],
-        placeholder_users: {
-          pagination: {
-            total_items: 3,
-            awaiting_reassignment_items: 2,
-            reassigned_items: 1
-          }
-        }
+        search: nil
       )
     end
 
@@ -60,8 +52,7 @@ RSpec.describe Groups::GroupMembersHelper do
         can_manage_members: be_in([true, false]),
         can_manage_access_requests: be_in([true, false]),
         group_name: shared_group.name,
-        group_path: shared_group.full_path,
-        can_approve_access_requests: true
+        group_path: shared_group.full_path
       }
 
       expect(subject).to include(expected)
@@ -116,9 +107,7 @@ RSpec.describe Groups::GroupMembersHelper do
             access_requests: present_members(access_requests),
             banned: [],
             include_relations: include_relations,
-            search: nil,
-            pending_members: [],
-            placeholder_users: {}
+            search: nil
           )
         end
 
@@ -165,18 +154,6 @@ RSpec.describe Groups::GroupMembersHelper do
         }.as_json
 
         expect(subject[:user][:pagination].as_json).to include(expected)
-      end
-    end
-
-    context 'when placeholder users data is available' do
-      it 'returns placeholder information' do
-        expect(subject[:placeholder]).to eq(
-          pagination: {
-            total_items: 3,
-            awaiting_reassignment_items: 2,
-            reassigned_items: 1
-          }
-        )
       end
     end
   end

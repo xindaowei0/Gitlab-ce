@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_state, feature_category: :importers do
+RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_cache, feature_category: :importers do
   let(:project) do
     create(
       :project,
@@ -311,6 +311,19 @@ RSpec.describe Gitlab::GithubImport::UserFinder, :clean_gitlab_redis_shared_stat
             ).and_call_original
 
             email_for_github_username
+          end
+
+          context 'when github_import_lock_user_finder feature flag is disabled' do
+            before do
+              stub_feature_flags(github_import_lock_user_finder: false)
+            end
+
+            it 'does not lock the finder' do
+              expect(finder).not_to receive(:in_lock)
+              expect(client).to receive(:user)
+
+              email_for_github_username
+            end
           end
 
           context 'if the response contains an email' do

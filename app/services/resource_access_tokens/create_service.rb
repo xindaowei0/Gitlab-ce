@@ -84,8 +84,7 @@ module ResourceAccessTokens
         email: username_and_email_generator.email,
         username: username_and_email_generator.username,
         user_type: :project_bot,
-        skip_confirmation: true, # Bot users should always have their emails confirmed.
-        organization_id: resource.organization_id
+        skip_confirmation: true # Bot users should always have their emails confirmed.
       }
     end
 
@@ -109,11 +108,7 @@ module ResourceAccessTokens
     end
 
     def create_membership(resource, user, access_level)
-      if Feature.enabled?(:retain_resource_access_token_user_after_revoke, resource.root_ancestor)
-        resource.add_member(user, access_level)
-      else
-        resource.add_member(user, access_level, expires_at: pat_expiration)
-      end
+      resource.add_member(user, access_level, expires_at: pat_expiration)
     end
 
     def pat_expiration

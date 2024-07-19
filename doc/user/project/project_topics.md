@@ -46,7 +46,7 @@ On the project topic page, you can filter the list of projects that have that to
 
 You can also sort the projects by:
 
-- Date
+- Date 
 - Name
 - Number of stars
 
@@ -90,4 +90,4 @@ To assign topics to a project:
 ## Administer topics
 
 Instance administrators can administer all project topics from the
-[Admin area's Topics page](../../administration/admin_area.md#administering-topics).
+[Admin Area's Topics page](../../administration/admin_area.md#administering-topics).

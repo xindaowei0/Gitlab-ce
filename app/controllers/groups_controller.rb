@@ -2,7 +2,6 @@
 
 class GroupsController < Groups::ApplicationController
   include API::Helpers::RelatedResourcesHelpers
-  include Groups::Params
   include IssuableCollectionsAction
   include ParamsBackwardCompatibility
   include PreviewMarkdown
@@ -36,17 +35,19 @@ class GroupsController < Groups::ApplicationController
   before_action :check_export_rate_limit!, only: [:export, :download_export]
 
   before_action only: :issues do
+    push_frontend_feature_flag(:or_issuable_queries, group)
     push_frontend_feature_flag(:frontend_caching, group)
     push_force_frontend_feature_flag(:work_items, group.work_items_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, group.work_items_beta_feature_flag_enabled?)
-    push_force_frontend_feature_flag(:work_items_alpha, group.work_items_alpha_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:work_items_mvc_2, group.work_items_mvc_2_feature_flag_enabled?)
+    push_force_frontend_feature_flag(:linked_work_items, group.linked_work_items_feature_flag_enabled?)
     push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:group_multi_select_tokens, group)
-    push_force_frontend_feature_flag(:namespace_level_work_items, group.namespace_work_items_enabled?)
   end
 
   before_action only: :merge_requests do
     push_frontend_feature_flag(:mr_approved_filter, type: :ops)
+    push_frontend_feature_flag(:mr_merge_user_filter, type: :development)
   end
 
   helper_method :captcha_required?
@@ -84,13 +85,9 @@ class GroupsController < Groups::ApplicationController
   end
 
   def create
-    response = Groups::CreateService.new(
-      current_user,
-      group_params.merge(organization_id: Current.organization_id)
-    ).execute
-    @group = response[:group]
+    @group = Groups::CreateService.new(current_user, group_params).execute
 
-    if response.success?
+    if @group.persisted?
       successful_creation_hooks
 
       notice = if @group.chat_team.present?
@@ -174,9 +171,7 @@ class GroupsController < Groups::ApplicationController
   def destroy
     Groups::DestroyService.new(@group, current_user).async_execute
 
-    flash[:toast] = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
-
-    redirect_to root_path, status: :found
+    redirect_to root_path, status: :found, alert: "Group '#{@group.name}' was scheduled for deletion."
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
@@ -195,11 +190,7 @@ class GroupsController < Groups::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def export
-    export_service = Groups::ImportExport::ExportService.new(
-      group: @group,
-      user: current_user,
-      exported_by_admin: current_user.can_admin_all_resources?
-    )
+    export_service = Groups::ImportExport::ExportService.new(group: @group, user: current_user)
 
     if export_service.async_execute
       redirect_to edit_group_path(@group), notice: _('Group export started. A download link will be sent by email and made available on this page.')
@@ -282,6 +273,46 @@ class GroupsController < Groups::ApplicationController
     end
   end
 
+  def group_params
+    params.require(:group).permit(group_params_attributes)
+  end
+
+  def group_params_attributes
+    [
+      :avatar,
+      :description,
+      :emails_disabled,
+      :emails_enabled,
+      :show_diff_preview_in_email,
+      :mentions_disabled,
+      :lfs_enabled,
+      :name,
+      :path,
+      :public,
+      :request_access_enabled,
+      :share_with_group_lock,
+      :visibility_level,
+      :parent_id,
+      :create_chat_team,
+      :chat_team_name,
+      :require_two_factor_authentication,
+      :two_factor_grace_period,
+      :enabled_git_access_protocol,
+      :project_creation_level,
+      :subgroup_creation_level,
+      :default_branch_protection,
+      { default_branch_protection_defaults: [:allow_force_push, { allowed_to_merge: [:access_level], allowed_to_push: [:access_level] }] },
+      :default_branch_name,
+      :allow_mfa_for_subgroups,
+      :resource_access_token_creation_allowed,
+      :prevent_sharing_groups_outside_hierarchy,
+      :setup_for_company,
+      :jobs_to_be_done,
+      :crm_enabled,
+      :enable_namespace_descendants_cache
+    ] + [group_feature_attributes: group_feature_attributes]
+  end
+
   # rubocop: disable CodeReuse/ActiveRecord
   def load_events
     params[:sort] ||= 'latest_activity_desc'
@@ -303,7 +334,9 @@ class GroupsController < Groups::ApplicationController
   # rubocop: enable CodeReuse/ActiveRecord
 
   def user_actions
-    @notification_setting = current_user.notification_settings_for(group) if current_user
+    if current_user
+      @notification_setting = current_user.notification_settings_for(group)
+    end
   end
 
   def build_canonical_path(group)
@@ -348,16 +381,14 @@ class GroupsController < Groups::ApplicationController
 
   def update_user_role_and_setup_for_company
     user_params = params.fetch(:user, {}).permit(:role)
-
-    if !@group.setup_for_company.nil? && current_user.setup_for_company.nil?
-      user_params[:setup_for_company] = @group.setup_for_company
-    end
-
+    user_params[:setup_for_company] = @group.setup_for_company if !@group.setup_for_company.nil? && current_user.setup_for_company.nil?
     Users::UpdateService.new(current_user, user_params.merge(user: current_user)).execute if user_params.present?
   end
 
   def groups
-    @group.self_and_descendants.public_or_visible_to_user(current_user) if @group.supports_events?
+    if @group.supports_events?
+      @group.self_and_descendants.public_or_visible_to_user(current_user)
+    end
   end
 
   override :resource_parent
@@ -376,6 +407,10 @@ class GroupsController < Groups::ApplicationController
 
   def captcha_required?
     captcha_enabled? && !params[:parent_id]
+  end
+
+  def group_feature_attributes
+    []
   end
 end
 

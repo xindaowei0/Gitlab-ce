@@ -16,11 +16,13 @@ You can only import from a [compatible](../../user/project/settings/import_expor
 
 ## Import large projects
 
-The [Rake task](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/tasks/gitlab/import_export/import.rake) is used for importing large GitLab project exports.
+> - The [Rake task](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/tasks/gitlab/import_export/import.rake) was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/20724) in GitLab 12.6, replacing a GitLab.com Ruby script.
 
-As part of this task, we also disable direct upload. This avoids uploading a huge archive to GCS, which can cause idle transaction timeouts.
+This script was introduced in GitLab 12.6 for importing large GitLab project exports.
 
-We can run this task from the terminal:
+As part of this script, we also disable direct upload. This avoids uploading a huge archive to GCS, which can cause idle transaction timeouts.
+
+We can run this script from the terminal:
 
 Parameters:
 
@@ -42,6 +44,8 @@ gitlab-rake "gitlab:import_export:import[root, group/subgroup, testingprojectimp
 ```
 
 ## Export large projects
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/25598) in GitLab 12.9.
 
 You can use a Rake task to export large project.
 
@@ -124,7 +128,7 @@ During import, the tarball is cached in your configured `shared_path` directory.
 disk has enough free space to accommodate both the cached tarball and the unpacked
 project files on disk.
 
-### Import succeeds with `Total number of not imported relations: XX` message
+### Import is successful, but with a `Total number of not imported relations: XX` message, and issues are not created during the import
 
 If you receive a `Total number of not imported relations: XX` message, and issues
 aren't created during the import, check [exceptions_json.log](../logs/index.md#exceptions_jsonlog).

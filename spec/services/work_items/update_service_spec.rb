@@ -5,13 +5,18 @@ require 'spec_helper'
 RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
   let_it_be(:developer) { create(:user) }
   let_it_be(:guest) { create(:user) }
-  let_it_be(:project) { create(:project, developers: developer, guests: guest) }
+  let_it_be(:project) { create(:project) }
   let_it_be(:parent) { create(:work_item, project: project) }
   let_it_be_with_reload(:work_item) { create(:work_item, project: project, assignees: [developer]) }
 
   let(:widget_params) { {} }
   let(:opts) { {} }
   let(:current_user) { developer }
+
+  before do
+    project.add_developer(developer)
+    project.add_guest(guest)
+  end
 
   describe '#execute' do
     let(:service) do
@@ -34,7 +39,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
     end
 
     shared_examples 'publish WorkItems::WorkItemUpdatedEvent event' do |attributes: nil, widgets: nil|
-      specify do
+      it do
         expect { expect(update_work_item[:status]).to eq(:success) }
           .to publish_event(WorkItems::WorkItemUpdatedEvent)
           .with({
@@ -46,18 +51,18 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
       end
     end
 
-    shared_examples 'does not publish WorkItems::WorkItemUpdatedEvent event' do
-      specify do
+    shared_examples 'do not publish WorkItems::WorkItemUpdatedEvent event' do
+      it do
         expect { update_work_item }.not_to publish_event(WorkItems::WorkItemUpdatedEvent)
       end
     end
 
-    include_examples 'does not publish WorkItems::WorkItemUpdatedEvent event'
+    it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event'
 
     context 'when applying quick actions' do
       let(:opts) { { description: "/shrug" } }
 
-      include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+      it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
         attributes: %w[
           description
           description_html
@@ -87,78 +92,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         it 'applies the quick action' do
           expect do
             update_work_item
-          end.to change(work_item, :description).to('¯\＿(ツ)＿/¯')
-        end
-      end
-
-      it_behaves_like 'issuable record that supports quick actions' do
-        let(:opts) { params }
-        let(:current_user) { user }
-        let(:work_item) { create(:work_item, project: project, description: "some random description") }
-        let(:issuable) { update_work_item[:work_item] }
-      end
-
-      it_behaves_like 'issuable record that supports quick actions', with_widgets: true do
-        let(:opts) { params }
-        let(:current_user) { user }
-        let(:work_item) { create(:work_item, project: project, description: "some random description") }
-        let(:issuable) { update_work_item[:work_item] }
-      end
-
-      it_behaves_like 'issuable record does not run quick actions when not editing description' do
-        let(:label) { create(:label, project: project) }
-        let(:assignee) { create(:user, maintainer_of: project) }
-        let(:work_item) { create(:work_item, project: project, description: old_description) }
-        let(:opts) { params }
-        let(:updated_issuable) { update_work_item[:work_item] }
-      end
-
-      it_behaves_like 'issuable record does not run quick actions when not editing description', with_widgets: true do
-        let(:label) { create(:label, project: project) }
-        let(:assignee) { create(:user, maintainer_of: project) }
-        let(:work_item) { create(:work_item, project: project, description: old_description) }
-        let(:opts) { params }
-        let(:updated_issuable) { update_work_item[:work_item] }
-      end
-
-      context 'when work item type is not default issue' do
-        # when quick actions are passed in `description` param those are not interpreted and just saved into description
-        # as plain text
-        #
-        # it_behaves_like 'issuable record that does not supports quick actions' do
-        #   let(:opts) { params }
-        #   let(:current_user) { user }
-        #   let(:work_item) { create(:work_item, :task, project: project, description: "some random description") }
-        #   let(:issuable) { update_work_item[:work_item] }
-        # end
-
-        it_behaves_like 'issuable record that supports quick actions', with_widgets: true do
-          let(:opts) { params }
-          let(:current_user) { user }
-          let(:work_item) { create(:work_item, :task, project: project, description: "some random description") }
-          let(:issuable) { update_work_item[:work_item] }
-        end
-      end
-
-      context 'when work item labels widget is disabled' do
-        before do
-          widget_definitions = WorkItems::Type.default_by_type(:issue).widget_definitions
-          widget_definitions.find_by_widget_type(:labels).update!(disabled: true)
-          widget_definitions.find_by_widget_type(:assignees).update!(disabled: true)
-        end
-
-        it_behaves_like 'issuable record that does not supports quick actions' do
-          let(:opts) { params }
-          let(:current_user) { user }
-          let(:work_item) { create(:work_item, project: project, description: "some random description") }
-          let(:issuable) { update_work_item[:work_item] }
-        end
-
-        it_behaves_like 'issuable record that does not supports quick actions', with_widgets: true do
-          let(:opts) { params }
-          let(:current_user) { user }
-          let(:work_item) { create(:work_item, project: project, description: "some random description") }
-          let(:issuable) { update_work_item[:work_item] }
+          end.to change(work_item, :description).to(' ¯\＿(ツ)＿/¯')
         end
       end
     end
@@ -166,7 +100,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
     context 'when title is changed' do
       let(:opts) { { title: 'changed' } }
 
-      include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+      it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
         attributes: %w[
           lock_version
           title
@@ -198,7 +132,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
     context 'when title is not changed' do
       let(:opts) { { description: 'changed' } }
 
-      include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+      it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
         attributes: %w[
           description
           description_html
@@ -225,7 +159,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
     context 'when dates are changed' do
       let(:opts) { { start_date: Date.today } }
 
-      include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+      it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
         attributes: %w[
           start_date
           updated_at
@@ -243,10 +177,10 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
       end
     end
 
-    context 'when description is changed' do
+    context 'when decription is changed' do
       let(:opts) { { description: 'description changed' } }
 
-      include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+      it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
         attributes: %w[
           description
           description_html
@@ -268,7 +202,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
       end
     end
 
-    context 'when description is not changed' do
+    context 'when decription is not changed' do
       let(:opts) { { title: 'title changed' } }
 
       it 'does not trigger GraphQL description updated subscription' do
@@ -282,7 +216,13 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
       context 'when state_event is close' do
         let(:opts) { { state_event: 'close' } }
 
-        include_examples 'does not publish WorkItems::WorkItemUpdatedEvent event'
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
+          attributes: %w[
+            closed_at
+            closed_by_id
+            state_id
+            updated_at
+          ]
 
         it 'closes the work item' do
           expect do
@@ -299,7 +239,12 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           work_item.close!
         end
 
-        include_examples 'does not publish WorkItems::WorkItemUpdatedEvent event'
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
+          attributes: %w[
+            closed_at
+            state_id
+            updated_at
+          ]
 
         it 'reopens the work item' do
           expect do
@@ -366,7 +311,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
       end
 
       context 'for the description widget' do
-        include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
           attributes: %w[
             description
             description_html
@@ -434,7 +379,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
       context 'for start and due date widget' do
         let(:updated_date) { 1.week.from_now.to_date }
 
-        include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
           attributes: %w[
             description
             description_html
@@ -477,7 +422,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
         let(:widget_params) { { hierarchy_widget: { children: [child_work_item] } } }
 
-        include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
           attributes: %w[
             title
             title_html
@@ -499,8 +444,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         end
 
         it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
-          let(:trigger_call_counter) { 2 }
-
           subject(:execute_service) { update_work_item }
         end
 
@@ -509,9 +452,8 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
           it 'returns error status' do
             expect(subject[:status]).to be(:error)
-            expect(subject[:message]).to match(
-              "#{child_work_item.to_reference} cannot be added: it's not allowed to add this type of parent item"
-            )
+            expect(subject[:message])
+              .to match("#{child_work_item.to_reference} cannot be added: is not allowed to add this type of parent")
           end
 
           it 'does not update work item attributes' do
@@ -525,7 +467,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         context 'when work item validation fails' do
           let(:opts) { { title: '' } }
 
-          include_examples 'does not publish WorkItems::WorkItemUpdatedEvent event'
+          it_behaves_like 'do not publish WorkItems::WorkItemUpdatedEvent event'
 
           it 'returns validation errors' do
             expect(update_work_item[:message]).to contain_exactly("Title can't be blank")
@@ -546,7 +488,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
 
         let(:widget_params) { { milestone_widget: { milestone_id: milestone.id } } }
 
-        include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
           attributes: %w[
             milestone_id
             updated_at
@@ -587,7 +529,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         let_it_be(:user_todo) { create(:todo, target: work_item, user: developer, project: project, state: :pending) }
         let_it_be(:other_todo) { create(:todo, target: work_item, user: create(:user), project: project, state: :pending) }
 
-        include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
           attributes: %w[
             description
             description_html
@@ -604,7 +546,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         context 'when action is mark_as_done' do
           let(:widget_params) { { current_user_todos_widget: { action: 'mark_as_done' } } }
 
-          include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+          it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
             attributes: %w[
               updated_at
               updated_by_id
@@ -637,37 +579,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           end
         end
       end
-
-      context 'for assignees widget' do
-        let_it_be(:assignee) { create(:user, developer_of: project) }
-
-        let(:widget_params) { { assignees_widget: { assignee_ids: [assignee.id] } } }
-
-        it 'updates assignees of the work item' do
-          expect do
-            update_work_item
-            work_item.reload
-          end.to change(work_item, :assignees).from([developer]).to([assignee]).and change(work_item, :updated_at)
-        end
-
-        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
-          attributes: %w[
-            updated_at
-            updated_by_id
-          ],
-          widgets: %w[
-            assignees_widget
-          ]
-
-        context 'when work item validation fails' do
-          let(:opts) { { title: '' } }
-
-          it 'does not update assignees and returns validation errors' do
-            expect(update_work_item[:message]).to contain_exactly("Title can't be blank")
-            expect(work_item.reload.assignees).to contain_exactly(developer)
-          end
-        end
-      end
     end
 
     describe 'label updates' do
@@ -678,7 +589,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         let(:label) { create(:label, project: project) }
         let(:opts) { { label_ids: [label1.id] } }
 
-        include_examples 'publish WorkItems::WorkItemUpdatedEvent event',
+        it_behaves_like 'publish WorkItems::WorkItemUpdatedEvent event',
           attributes: %w[
             updated_at
             updated_by_id

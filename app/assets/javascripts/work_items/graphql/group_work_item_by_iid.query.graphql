@@ -1,10 +1,12 @@
 #import "./work_item.fragment.graphql"
 
-query groupWorkItem($fullPath: ID!, $iid: String!) {
-  workspace: namespace(fullPath: $fullPath) {
+query groupWorkItemByIid($fullPath: ID!, $iid: String) {
+  workspace: group(fullPath: $fullPath) @persist {
     id
-    workItem(iid: $iid) {
-      ...WorkItem
+    workItems(iid: $iid) {
+      nodes {
+        ...WorkItem
+      }
     }
   }
 }

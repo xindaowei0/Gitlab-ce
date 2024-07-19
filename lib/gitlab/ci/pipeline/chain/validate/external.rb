@@ -20,9 +20,7 @@ module Gitlab
               log_message = pipeline_authorized ? 'authorized' : 'not authorized'
               Gitlab::AppLogger.info(message: "Pipeline #{log_message}", project_id: project.id, user_id: current_user.id)
 
-              return if pipeline_authorized
-
-              error('External validation failed', failure_reason: :external_validation_failure)
+              error('External validation failed', drop_reason: :external_validation_failure) unless pipeline_authorized
             end
 
             def break?
@@ -74,7 +72,12 @@ module Gitlab
             end
 
             def validation_service_url
-              Gitlab::CurrentSettings.external_pipeline_validation_service_url || ENV['EXTERNAL_VALIDATION_SERVICE_URL']
+              if migration_enabled?
+                # After derisking, feature flag will be removed in favor of existing external_pipeline_validation_service_url setting
+                ENV['EXTERNAL_VALIDATION_SERVICE_RUNWAY_URL']
+              else
+                Gitlab::CurrentSettings.external_pipeline_validation_service_url || ENV['EXTERNAL_VALIDATION_SERVICE_URL']
+              end
             end
 
             def validation_service_token
@@ -124,7 +127,6 @@ module Gitlab
                 stage: build[:stage],
                 image: build.dig(:options, :image, :name),
                 services: service_names(build),
-                tag_list: build[:tag_list],
                 script: [
                   build.dig(:options, :before_script),
                   build.dig(:options, :script),
@@ -143,6 +145,10 @@ module Gitlab
 
             def stages_attributes
               command.yaml_processor_result.stages_attributes
+            end
+
+            def migration_enabled?
+              ENV['EXTERNAL_VALIDATION_SERVICE_RUNWAY_URL'].present? && Feature.enabled?(:external_pipeline_validation_migration, project, type: :gitlab_com_derisk)
             end
           end
         end

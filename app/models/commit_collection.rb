@@ -24,27 +24,14 @@ class CommitCollection
     commits.each(&block)
   end
 
-  def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
-    if lazy
-      return committers_lazy(
-        with_merge_commits: with_merge_commits,
-        include_author_when_signed: include_author_when_signed
-      ).flatten
-    end
+  def committers(with_merge_commits: false, lazy: false)
+    return committers_lazy(with_merge_commits: with_merge_commits).flatten if lazy
 
-    User.by_any_email(
-      committers_emails(
-        with_merge_commits: with_merge_commits,
-        include_author_when_signed: include_author_when_signed
-      )
-    )
+    User.by_any_email(committers_emails(with_merge_commits: with_merge_commits))
   end
 
-  def committers_lazy(with_merge_commits: false, include_author_when_signed: false)
-    emails = committers_emails(
-      with_merge_commits: with_merge_commits,
-      include_author_when_signed: include_author_when_signed
-    )
+  def committers_lazy(with_merge_commits: false)
+    emails = committers_emails(with_merge_commits: with_merge_commits)
 
     emails.map do |email|
       BatchLoader.for(email.downcase).batch(default_value: []) do |committer_emails, loader|
@@ -168,25 +155,9 @@ class CommitCollection
 
   private
 
-  def committers_emails(with_merge_commits: false, include_author_when_signed: false)
-    return committer_emails_for(commits, include_author_when_signed: include_author_when_signed) if with_merge_commits
+  def committers_emails(with_merge_commits: false)
+    return commits.filter_map(&:committer_email).uniq if with_merge_commits
 
-    committer_emails_for(without_merge_commits, include_author_when_signed: include_author_when_signed)
-  end
-
-  def committer_emails_for(commits, include_author_when_signed: false)
-    commit_author_change_enabled = ::Feature.enabled?(:web_ui_commit_author_change, project)
-
-    if include_author_when_signed && commit_author_change_enabled
-      commits.each(&:signature) # preload signatures
-    end
-
-    commits.filter_map do |commit|
-      if include_author_when_signed && commit_author_change_enabled && commit.signature&.verified_system?
-        commit.author_email
-      else
-        commit.committer_email
-      end
-    end.uniq
+    without_merge_commits.filter_map(&:committer_email).uniq
   end
 end

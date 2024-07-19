@@ -68,7 +68,7 @@ module ObjectStorage
         workhorse_aws_hash
       elsif config.azure?
         workhorse_azure_hash
-      elsif config.google?
+      elsif Feature.enabled?(:workhorse_google_client) && config.google?
         workhorse_google_hash
       else
         {}

@@ -121,6 +121,7 @@ describe('AdminRunnersApp', () => {
     wrapper = mountFn(AdminRunnersApp, {
       apolloProvider: createMockApollo(handlers, {}, cacheConfig),
       propsData: {
+        registrationToken: mockRegistrationToken,
         newRunnerPath,
         ...props,
       },
@@ -154,19 +155,11 @@ describe('AdminRunnersApp', () => {
     showToast.mockReset();
   });
 
-  it('shows the runner registration token instructions', () => {
-    createComponent({
-      props: {
-        allowRegistrationToken: true,
-        registrationToken: mockRegistrationToken,
-      },
-    });
+  it('shows the runner setup instructions', () => {
+    createComponent();
 
-    expect(findRegistrationDropdown().props()).toEqual({
-      allowRegistrationToken: true,
-      registrationToken: mockRegistrationToken,
-      type: INSTANCE_TYPE,
-    });
+    expect(findRegistrationDropdown().props('registrationToken')).toBe(mockRegistrationToken);
+    expect(findRegistrationDropdown().props('type')).toBe(INSTANCE_TYPE);
   });
 
   describe('shows total runner counts', () => {
@@ -498,7 +491,7 @@ describe('AdminRunnersApp', () => {
   });
 
   describe('when no runners are found', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       mockRunnersHandler.mockResolvedValue({
         data: {
           runners: {
@@ -507,29 +500,15 @@ describe('AdminRunnersApp', () => {
           },
         },
       });
+
+      await createComponent();
     });
 
-    it('shows no errors', async () => {
-      await createComponent();
-
+    it('shows no errors', () => {
       expect(createAlert).not.toHaveBeenCalled();
     });
 
-    it('shows an empty state', async () => {
-      await createComponent();
-
-      expect(findRunnerListEmptyState().props()).toEqual({
-        newRunnerPath,
-        isSearchFiltered: false,
-        registrationToken: null,
-      });
-    });
-
-    it('shows an empty state with a legacy registration token', async () => {
-      await createComponent({
-        props: { registrationToken: mockRegistrationToken },
-      });
-
+    it('shows an empty state', () => {
       expect(findRunnerListEmptyState().props()).toEqual({
         newRunnerPath,
         isSearchFiltered: false,
@@ -539,8 +518,6 @@ describe('AdminRunnersApp', () => {
 
     describe('when a filter is selected by the user', () => {
       beforeEach(async () => {
-        await createComponent();
-
         findRunnerFilteredSearchBar().vm.$emit('input', {
           runnerType: null,
           membership: DEFAULT_MEMBERSHIP,

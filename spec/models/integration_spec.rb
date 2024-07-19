@@ -5,30 +5,14 @@ require 'spec_helper'
 RSpec.describe Integration, feature_category: :integrations do
   using RSpec::Parameterized::TableSyntax
 
-  subject(:integration) { build(:integration) }
-
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, group: group) }
 
-  describe "associations" do
+  describe "Associations" do
     it { is_expected.to belong_to(:project).inverse_of(:integrations) }
     it { is_expected.to belong_to(:group).inverse_of(:integrations) }
-
-    it do
-      is_expected.to have_one(:issue_tracker_data)
-        .autosave(true)
-        .inverse_of(:integration)
-        .with_foreign_key(:integration_id)
-        .class_name('Integrations::IssueTrackerData')
-    end
-
-    it do
-      is_expected.to have_one(:jira_tracker_data)
-        .autosave(true)
-        .inverse_of(:integration)
-        .with_foreign_key(:integration_id)
-        .class_name('Integrations::JiraTrackerData')
-    end
+    it { is_expected.to have_one(:issue_tracker_data).autosave(true).inverse_of(:integration).with_foreign_key(:integration_id).class_name('Integrations::IssueTrackerData') }
+    it { is_expected.to have_one(:jira_tracker_data).autosave(true).inverse_of(:integration).with_foreign_key(:integration_id).class_name('Integrations::JiraTrackerData') }
   end
 
   describe 'default values' do
@@ -46,7 +30,7 @@ RSpec.describe Integration, feature_category: :integrations do
     it { is_expected.to be_wiki_page_events }
     it { is_expected.not_to be_active }
     it { is_expected.not_to be_incident_events }
-    it { expect(integration.category).to eq(:common) }
+    it { expect(subject.category).to eq(:common) }
   end
 
   describe 'validations' do
@@ -79,30 +63,27 @@ RSpec.describe Integration, feature_category: :integrations do
       end
 
       it 'allows only one instance integration per type' do
-        expect(build(:integration, :instance)).not_to be_valid
+        expect(build(:integration, :instance)).to be_invalid
       end
 
       it 'allows only one project integration per type' do
-        expect(build(:integration, project: project)).not_to be_valid
+        expect(build(:integration, project: project)).to be_invalid
       end
 
       it 'allows only one group integration per type' do
-        expect(build(:integration, group: group, project: nil)).not_to be_valid
+        expect(build(:integration, group: group, project: nil)).to be_invalid
       end
     end
   end
 
-  describe 'scopes' do
+  describe 'Scopes' do
     describe '.third_party_wikis' do
-      before do
-        create(:jira_integration, project: project)
-        create(:redmine_integration, project: project)
-      end
-
-      let_it_be(:confluence) { create(:confluence_integration, project: project) }
+      let!(:integration1) { create(:jira_integration, project: project) }
+      let!(:integration2) { create(:redmine_integration, project: project) }
+      let!(:integration3) { create(:confluence_integration, project: project) }
 
       it 'returns the right group integration' do
-        expect(described_class.third_party_wikis).to contain_exactly(confluence)
+        expect(described_class.third_party_wikis).to contain_exactly(integration3)
       end
     end
 
@@ -111,7 +92,7 @@ RSpec.describe Integration, feature_category: :integrations do
         instance_integration = create(:integration, :instance)
         inheriting_integration = create(:integration, inherit_from_id: instance_integration.id)
 
-        expect(described_class.with_default_settings).to contain_exactly(inheriting_integration)
+        expect(described_class.with_default_settings).to match_array([inheriting_integration])
       end
     end
 
@@ -120,44 +101,36 @@ RSpec.describe Integration, feature_category: :integrations do
         instance_integration = create(:integration, :instance)
         create(:integration, inherit_from_id: instance_integration.id)
 
-        expect(described_class.with_custom_settings).to contain_exactly(instance_integration)
+        expect(described_class.with_custom_settings).to match_array([instance_integration])
       end
     end
 
     describe '.by_type' do
-      let_it_be(:jira_project_integration) { create(:jira_integration, project: project) }
-      let_it_be(:jira_integration) { create(:jira_integration) }
-      let_it_be(:redmine_integration) { create(:redmine_integration) }
+      let!(:integration1) { create(:jira_integration, project: project) }
+      let!(:integration2) { create(:jira_integration) }
+      let!(:integration3) { create(:redmine_integration) }
 
       subject { described_class.by_type(type) }
 
       context 'when type is "Integrations::JiraService"' do
         let(:type) { 'Integrations::Jira' }
 
-        it { is_expected.to contain_exactly(jira_project_integration, jira_integration) }
+        it { is_expected.to match_array([integration1, integration2]) }
       end
 
       context 'when type is "Integrations::Redmine"' do
         let(:type) { 'Integrations::Redmine' }
 
-        it { is_expected.to contain_exactly(redmine_integration) }
+        it { is_expected.to match_array([integration3]) }
       end
     end
 
     describe '.for_group' do
-      let!(:jira_group_integration) { create(:jira_integration, project_id: nil, group_id: group.id) }
-      let!(:jira_project_integration) { create(:jira_integration, project: project) }
+      let!(:integration1) { create(:jira_integration, project_id: nil, group_id: group.id) }
+      let!(:integration2) { create(:jira_integration, project: project) }
 
       it 'returns the right group integration' do
-        expect(described_class.for_group(group)).to contain_exactly(jira_group_integration)
-      end
-
-      context 'when there is an instance specific integration' do
-        let!(:beyond_identity_integration) { create(:beyond_identity_integration, instance: false, group: group) }
-
-        it 'includes the instance specific integration' do
-          expect(described_class.for_group(group)).to include(jira_group_integration, beyond_identity_integration)
-        end
+        expect(described_class.for_group(group)).to contain_exactly(integration1)
       end
     end
 
@@ -201,15 +174,15 @@ RSpec.describe Integration, feature_category: :integrations do
 
   describe '#operating?' do
     it 'is false when the integration is not active' do
-      expect(build(:integration).operating?).to be(false)
+      expect(build(:integration).operating?).to eq(false)
     end
 
     it 'is false when the integration is not persisted' do
-      expect(build(:integration, active: true).operating?).to be(false)
+      expect(build(:integration, active: true).operating?).to eq(false)
     end
 
     it 'is true when the integration is active and persisted' do
-      expect(create(:integration, active: true).operating?).to be(true)
+      expect(create(:integration, active: true).operating?).to eq(true)
     end
   end
 
@@ -280,78 +253,36 @@ RSpec.describe Integration, feature_category: :integrations do
 
   describe '#chat?' do
     it 'is true when integration is chat integration' do
-      expect(build(:mattermost_integration).chat?).to be(true)
+      expect(build(:mattermost_integration).chat?).to eq(true)
     end
 
     it 'is false when integration is not chat integration' do
-      expect(build(:integration).chat?).to be(false)
+      expect(build(:integration).chat?).to eq(false)
     end
   end
 
   describe '#ci?' do
     it 'is true when integration is a CI integration' do
-      expect(build(:jenkins_integration).ci?).to be(true)
+      expect(build(:jenkins_integration).ci?).to eq(true)
     end
 
     it 'is false when integration is not a ci integration' do
-      expect(build(:integration).ci?).to be(false)
-    end
-  end
-
-  describe '#deactivate!' do
-    it 'sets active to false' do
-      integration = build(:integration, active: true)
-
-      integration.deactivate!
-
-      expect(integration.active).to eq(false)
-    end
-  end
-
-  describe '#activate!' do
-    it 'sets active to true' do
-      integration = build(:integration, active: false)
-
-      integration.activate!
-
-      expect(integration.active).to eq(true)
-    end
-  end
-
-  describe '#toggle!' do
-    context 'when active' do
-      it 'deactivates the integration' do
-        integration = build(:integration, active: true)
-
-        integration.toggle!
-
-        expect(integration).not_to be_active
-      end
-    end
-
-    context 'when not active' do
-      it 'activates the integration' do
-        integration = build(:integration, active: false)
-
-        integration.toggle!
-
-        expect(integration).to be_active
-      end
+      expect(build(:integration).ci?).to eq(false)
     end
   end
 
   describe '.find_or_initialize_non_project_specific_integration' do
-    let_it_be(:jira_group_integration) { create(:jira_integration, project_id: nil, group_id: group.id) }
-    let_it_be(:jira_project_integration) { create(:jira_integration, project: project) }
+    let!(:integration_1) { create(:jira_integration, project_id: nil, group_id: group.id) }
+    let!(:integration_2) { create(:jira_integration, project: project) }
 
     it 'returns the right integration' do
       expect(described_class.find_or_initialize_non_project_specific_integration('jira', group_id: group))
-        .to eq(jira_group_integration)
+        .to eq(integration_1)
     end
 
     it 'does not create a new integration' do
       expect { described_class.find_or_initialize_non_project_specific_integration('redmine', group_id: group) }
-        .not_to change { described_class.count }
+        .not_to change(described_class, :count)
     end
   end
 
@@ -377,7 +308,7 @@ RSpec.describe Integration, feature_category: :integrations do
                 described_class.for_instance,
                 include_instance_specific: include_instance_specific
               )
-            end.not_to change { described_class.count }
+            end.not_to change(described_class, :count)
           end
         end
       end
@@ -391,8 +322,8 @@ RSpec.describe Integration, feature_category: :integrations do
       end
 
       before do
-        attrs = described_class.available_integration_types(include_project_specific: false).map do |integration_type|
-          integration_hash(integration_type)
+        attrs = described_class.available_integration_types(include_project_specific: false).map do
+          integration_hash(_1)
         end
 
         described_class.insert_all(attrs)
@@ -489,9 +420,9 @@ RSpec.describe Integration, feature_category: :integrations do
           expect(new_integration.api_url).to eq(api_url)
           expect(new_integration.username).to eq(username)
           expect(new_integration.password).to eq(password)
-          expect(new_integration.instance).to be(false)
+          expect(new_integration.instance).to eq(false)
           expect(new_integration.project).to eq(project)
-          expect(new_integration.group).to be_nil
+          expect(new_integration.group).to eq(nil)
         end
 
         it 'creates a correct integration for a group integration' do
@@ -502,8 +433,8 @@ RSpec.describe Integration, feature_category: :integrations do
           expect(new_integration.api_url).to eq(api_url)
           expect(new_integration.username).to eq(username)
           expect(new_integration.password).to eq(password)
-          expect(new_integration.instance).to be(false)
-          expect(new_integration.project).to be_nil
+          expect(new_integration.instance).to eq(false)
+          expect(new_integration.project).to eq(nil)
           expect(new_integration.group).to eq(group)
         end
       end
@@ -512,8 +443,7 @@ RSpec.describe Integration, feature_category: :integrations do
       context 'when data is stored in properties' do
         let(:properties) { data_params }
         let!(:integration) do
-          create(:jira_integration, :without_properties_callback, project: project,
-            properties: properties.merge(additional: 'something'))
+          create(:jira_integration, :without_properties_callback, project: project, properties: properties.merge(additional: 'something'))
         end
 
         it_behaves_like 'integration creation from an integration'
@@ -530,8 +460,7 @@ RSpec.describe Integration, feature_category: :integrations do
       context 'when data are stored in both properties and separated fields' do
         let(:properties) { data_params }
         let(:integration) do
-          create(:jira_integration, :without_properties_callback, project: project, active: true,
-            properties: properties).tap do |integration|
+          create(:jira_integration, :without_properties_callback, project: project, active: true, properties: properties).tap do |integration|
             create(:jira_tracker_data, data_params.merge(integration: integration))
           end
         end
@@ -550,7 +479,7 @@ RSpec.describe Integration, feature_category: :integrations do
       end
 
       it 'returns nil for nonexistent integration type' do
-        expect(described_class.default_integration('Integrations::Hipchat', project)).to be_nil
+        expect(described_class.default_integration('Integrations::Hipchat', project)).to eq(nil)
       end
 
       context 'with a group integration' do
@@ -579,7 +508,7 @@ RSpec.describe Integration, feature_category: :integrations do
             expect(described_class.default_integration(integration_name, subgroup)).to eq(group_integration)
           end
 
-          context 'when having an integration with custom settings' do
+          context 'having a integration with custom settings' do
             let!(:subgroup_integration) { create(:jira_integration, group_id: subgroup.id, project_id: nil) }
 
             it 'returns the closest group integration for a project' do
@@ -587,41 +516,14 @@ RSpec.describe Integration, feature_category: :integrations do
             end
           end
 
-          context 'when having an integration inheriting settings' do
-            let!(:subgroup_integration) do
-              create(:jira_integration, group_id: subgroup.id, project_id: nil, inherit_from_id: group_integration.id)
-            end
+          context 'having a integration inheriting settings' do
+            let!(:subgroup_integration) { create(:jira_integration, group_id: subgroup.id, project_id: nil, inherit_from_id: group_integration.id) }
 
             it 'returns the closest group integration which does not inherit from its parent for a project' do
               expect(described_class.default_integration(integration_name, project)).to eq(group_integration)
             end
           end
         end
-      end
-    end
-  end
-
-  describe '.create_from_default_integrations' do
-    let!(:instance_integration) { create(:prometheus_integration, :instance, api_url: 'https://prometheus.instance.com/') }
-    let!(:instance_level_instance_specific_integration) { create(:beyond_identity_integration) }
-
-    it 'creates integrations from default integrations' do
-      expect(described_class).to receive(:create_from_active_default_integrations)
-        .with(project, :project_id).and_call_original
-      expect(described_class).to receive(:create_from_default_instance_specific_integrations)
-        .with(project, :project_id).and_call_original
-
-      expect(described_class.create_from_default_integrations(project, :project_id)).to eq(2)
-    end
-
-    context 'when called with a group' do
-      it 'creates integrations from default integrations' do
-        expect(described_class).to receive(:create_from_active_default_integrations)
-          .with(group, :group_id).and_call_original
-        expect(described_class).to receive(:create_from_default_instance_specific_integrations)
-          .with(group, :group_id).and_call_original
-
-        expect(described_class.create_from_default_integrations(group, :group_id)).to eq(2)
       end
     end
   end
@@ -638,7 +540,7 @@ RSpec.describe Integration, feature_category: :integrations do
         expect(project.reload.integrations.first.inherit_from_id).to eq(instance_integration.id)
       end
 
-      context 'when passing a group' do
+      context 'passing a group' do
         it 'creates an integration from the instance-level integration' do
           described_class.create_from_active_default_integrations(group, :group_id)
 
@@ -659,10 +561,10 @@ RSpec.describe Integration, feature_category: :integrations do
           expect(project.reload.integrations.first.inherit_from_id).to eq(group_integration.id)
         end
 
-        context 'when there are multiple inheritable integrations, and a duplicate' do
-          let!(:jenkins_integration) { create(:jenkins_integration, :group, group: group) }
-          let!(:datadog_integration) { create(:datadog_integration, :instance) }
-          let!(:duplicate_jenkins_integration) { create(:jenkins_integration, project: project) }
+        context 'there are multiple inheritable integrations, and a duplicate' do
+          let!(:group_integration_2) { create(:jenkins_integration, :group, group: group) }
+          let!(:group_integration_3) { create(:datadog_integration, :instance) }
+          let!(:duplicate) { create(:jenkins_integration, project: project) }
 
           it 'returns the number of successfully created integrations' do
             expect(described_class.create_from_active_default_integrations(project, :project_id)).to eq 2
@@ -671,7 +573,7 @@ RSpec.describe Integration, feature_category: :integrations do
           end
         end
 
-        context 'when passing a group' do
+        context 'passing a group' do
           let!(:subgroup) { create(:group, parent: group) }
 
           it 'creates an integration from the group-level integration' do
@@ -684,10 +586,9 @@ RSpec.describe Integration, feature_category: :integrations do
         end
 
         context 'with an active subgroup' do
-          let_it_be(:subgroup) { create(:group, parent: group) }
-          let_it_be(:project) { create(:project, group: subgroup) }
-
           let!(:subgroup_integration) { create(:prometheus_integration, :group, group: subgroup, api_url: 'https://prometheus.subgroup.com/') }
+          let!(:subgroup) { create(:group, parent: group) }
+          let(:project) { create(:project, group: subgroup) }
 
           it 'creates an integration from the subgroup-level integration' do
             described_class.create_from_active_default_integrations(project, :project_id)
@@ -697,10 +598,10 @@ RSpec.describe Integration, feature_category: :integrations do
             expect(project.reload.integrations.first.inherit_from_id).to eq(subgroup_integration.id)
           end
 
-          context 'when passing a group' do
+          context 'passing a group' do
             let!(:sub_subgroup) { create(:group, parent: subgroup) }
 
-            context 'with traversal queries' do
+            context 'traversal queries' do
               shared_examples 'correct ancestor order' do
                 it 'creates an integration from the subgroup-level integration' do
                   described_class.create_from_active_default_integrations(sub_subgroup, :group_id)
@@ -712,11 +613,8 @@ RSpec.describe Integration, feature_category: :integrations do
                   expect(sub_subgroup.integrations.first.inherit_from_id).to eq(subgroup_integration.id)
                 end
 
-                context 'when having an integration inheriting settings' do
-                  let!(:subgroup_integration) do
-                    create(:prometheus_integration, :group, group: subgroup, inherit_from_id: group_integration.id,
-                      api_url: 'https://prometheus.subgroup.com/')
-                  end
+                context 'having an integration inheriting settings' do
+                  let!(:subgroup_integration) { create(:prometheus_integration, :group, group: subgroup, inherit_from_id: group_integration.id, api_url: 'https://prometheus.subgroup.com/') }
 
                   it 'creates an integration from the group-level integration' do
                     described_class.create_from_active_default_integrations(sub_subgroup, :group_id)
@@ -735,177 +633,23 @@ RSpec.describe Integration, feature_category: :integrations do
           end
         end
       end
-
-      context 'when the integration is instance specific' do
-        let!(:instance_integration) { create(:beyond_identity_integration) }
-
-        it 'does not create an integration from the instance level instance specific integration' do
-          described_class.create_from_active_default_integrations(project, :project_id)
-
-          expect(project.reload.integrations).to be_blank
-        end
-      end
-    end
-  end
-
-  describe '.create_from_default_instance_specific_integrations' do
-    context 'with an active instance-level integration' do
-      let!(:instance_integration) { create(:beyond_identity_integration) }
-
-      it 'creates an integration from the instance-level integration' do
-        described_class.create_from_default_instance_specific_integrations(project, :project_id)
-        expect(project.reload.integrations.size).to eq(1)
-        expect(project.reload.integrations.first.inherit_from_id).to eq(instance_integration.id)
-      end
-
-      context 'when passing a group' do
-        it 'creates an integration from the instance-level integration' do
-          described_class.create_from_default_instance_specific_integrations(group, :group_id)
-
-          expect(group.reload.integrations.size).to eq(1)
-          expect(group.reload.integrations.first.inherit_from_id).to eq(instance_integration.id)
-        end
-      end
-
-      context 'with active group-level integration' do
-        let!(:group_integration) { create(:beyond_identity_integration, group: group, instance: false) }
-
-        it 'creates an integration from the group-level integration' do
-          described_class.create_from_default_instance_specific_integrations(project, :project_id)
-
-          expect(project.reload.integrations.size).to eq(1)
-          expect(project.reload.integrations.first.inherit_from_id).to eq(group_integration.id)
-        end
-
-        context 'when group level integration is not active' do
-          let!(:group_integration) do
-            create(:beyond_identity_integration, group: group, instance: false, active: false)
-          end
-
-          it 'creates an integration from the group-level integration' do
-            described_class.create_from_default_instance_specific_integrations(project, :project_id)
-
-            expect(project.reload.integrations.size).to eq(1)
-            expect(project.reload.integrations.first.inherit_from_id).to eq(group_integration.id)
-            expect(project.reload.integrations.first).not_to be_active
-          end
-        end
-
-        context 'when passing a group' do
-          let!(:subgroup) { create(:group, parent: group) }
-
-          it 'creates an integration from the group-level integration' do
-            described_class.create_from_default_instance_specific_integrations(subgroup, :group_id)
-
-            expect(subgroup.reload.integrations.size).to eq(1)
-            expect(subgroup.reload.integrations.first.inherit_from_id).to eq(group_integration.id)
-          end
-        end
-
-        context 'with an active subgroup' do
-          let_it_be(:subgroup) { create(:group, parent: group) }
-          let_it_be(:project) { create(:project, group: subgroup) }
-          let!(:subgroup_integration) { create(:beyond_identity_integration, group: subgroup, instance: false) }
-
-          it 'creates an integration from the subgroup-level integration' do
-            described_class.create_from_default_instance_specific_integrations(project, :project_id)
-
-            expect(project.reload.integrations.size).to eq(1)
-            expect(project.reload.integrations.first.inherit_from_id).to eq(subgroup_integration.id)
-          end
-
-          context 'when passing a group' do
-            let!(:sub_subgroup) { create(:group, parent: subgroup) }
-
-            context 'with traversal queries' do
-              shared_examples 'correct ancestor order' do
-                it 'creates an integration from the subgroup-level integration' do
-                  described_class.create_from_default_instance_specific_integrations(sub_subgroup, :group_id)
-
-                  sub_subgroup.reload
-
-                  expect(sub_subgroup.integrations.size).to eq(1)
-                  expect(sub_subgroup.integrations.first.inherit_from_id).to eq(subgroup_integration.id)
-                end
-
-                context 'when having an integration inheriting settings' do
-                  let!(:subgroup_integration) do
-                    create(:beyond_identity_integration, group: subgroup, inherit_from_id: group_integration.id,
-                      instance: false)
-                  end
-
-                  it 'creates an integration from the group-level integration' do
-                    described_class.create_from_default_instance_specific_integrations(sub_subgroup, :group_id)
-
-                    sub_subgroup.reload
-
-                    expect(sub_subgroup.integrations.size).to eq(1)
-                    expect(sub_subgroup.integrations.first.inherit_from_id).to eq(group_integration.id)
-                  end
-                end
-              end
-
-              include_examples 'correct ancestor order'
-            end
-          end
-        end
-      end
-
-      context 'when the integration is not instance specific' do
-        let!(:instance_integration) { create(:prometheus_integration, :instance) }
-
-        it 'does not create an integration from the instance level instance specific integration' do
-          described_class.create_from_default_instance_specific_integrations(project, :project_id)
-
-          expect(project.reload.integrations).to be_blank
-        end
-      end
     end
   end
 
   describe '.inherited_descendants_from_self_or_ancestors_from' do
-    let_it_be(:subgroup_1) { create(:group, parent: group) }
-    let_it_be(:subgroup_2) { create(:group, parent: group) }
-    let_it_be(:project_1) { create(:project, group: subgroup_1) }
-    let_it_be(:project_2) { create(:project, group: subgroup_2) }
+    let_it_be(:subgroup1) { create(:group, parent: group) }
+    let_it_be(:subgroup2) { create(:group, parent: group) }
+    let_it_be(:project1) { create(:project, group: subgroup1) }
+    let_it_be(:project2) { create(:project, group: subgroup2) }
     let_it_be(:group_integration) { create(:prometheus_integration, :group, group: group) }
-    let_it_be(:subgroup_integration_1) do
-      create(:prometheus_integration, :group, group: subgroup_1, inherit_from_id: group_integration.id)
-    end
-
-    let_it_be(:subgroup_integration_2) { create(:prometheus_integration, :group, group: subgroup_2) }
-    let_it_be(:project_integration_1) do
-      create(:prometheus_integration, project: project_1, inherit_from_id: group_integration.id)
-    end
-
-    let_it_be(:project_integration_2) do
-      create(:prometheus_integration, project: project_2, inherit_from_id: subgroup_integration_2.id)
-    end
+    let_it_be(:subgroup_integration1) { create(:prometheus_integration, :group, group: subgroup1, inherit_from_id: group_integration.id) }
+    let_it_be(:subgroup_integration2) { create(:prometheus_integration, :group, group: subgroup2) }
+    let_it_be(:project_integration1) { create(:prometheus_integration, project: project1, inherit_from_id: group_integration.id) }
+    let_it_be(:project_integration2) { create(:prometheus_integration, project: project2, inherit_from_id: subgroup_integration2.id) }
 
     it 'returns the groups and projects inheriting from integration ancestors', :aggregate_failures do
-      expect(described_class.inherited_descendants_from_self_or_ancestors_from(group_integration))
-        .to eq([subgroup_integration_1, project_integration_1])
-      expect(described_class.inherited_descendants_from_self_or_ancestors_from(subgroup_integration_2))
-        .to eq([project_integration_2])
-    end
-  end
-
-  describe '.descendants_from_self_or_ancestors_from' do
-    let_it_be(:project) { create(:project, :in_subgroup) }
-    let(:group) { project.root_namespace }
-    let(:subgroup) { project.group }
-    let!(:group_integration) { create(:prometheus_integration, :group, group: group) }
-    let!(:subgroup_integration) do
-      create(:prometheus_integration, :group, group: subgroup, inherit_from_id: group_integration.id)
-    end
-
-    let!(:project_custom_settings_integration) do
-      create(:prometheus_integration, project: project, inherit_from_id: nil)
-    end
-
-    it 'returns integrations for descendants of the group of the integration' do
-      expect(described_class.descendants_from_self_or_ancestors_from(group_integration))
-        .to contain_exactly(subgroup_integration, project_custom_settings_integration)
+      expect(described_class.inherited_descendants_from_self_or_ancestors_from(group_integration)).to eq([subgroup_integration1, project_integration1])
+      expect(described_class.inherited_descendants_from_self_or_ancestors_from(subgroup_integration2)).to eq([project_integration2])
     end
   end
 
@@ -926,9 +670,7 @@ RSpec.describe Integration, feature_category: :integrations do
     end
 
     it 'handles all available_integration_names' do
-      types = described_class.available_integration_names.map do |integration_name|
-        described_class.integration_name_to_type(integration_name)
-      end
+      types = described_class.available_integration_names.map { described_class.integration_name_to_type(_1) }
 
       expect(types).to all(start_with('Integrations::'))
     end
@@ -936,9 +678,7 @@ RSpec.describe Integration, feature_category: :integrations do
 
   describe '.integration_name_to_model' do
     it 'raises an error if integration name is invalid' do
-      expect do
-        described_class.integration_name_to_model('foo')
-      end.to raise_exception(described_class::UnknownType, /foo/)
+      expect { described_class.integration_name_to_model('foo') }.to raise_exception(described_class::UnknownType, /foo/)
     end
   end
 
@@ -1189,7 +929,7 @@ RSpec.describe Integration, feature_category: :integrations do
           field :api_only_field, api_only: true
           field :enabled_field, if: -> { true }
           field :disabled_field, if: -> { false }
-          field :disabled_field_2, if: -> {}
+          field :disabled_field_2, if: -> { nil }
         end
       end
 
@@ -1199,7 +939,7 @@ RSpec.describe Integration, feature_category: :integrations do
     end
   end
 
-  context 'with logging' do
+  context 'logging' do
     let(:integration) { build(:integration, project: project) }
     let(:test_message) { "test message" }
     let(:arguments) do
@@ -1245,7 +985,7 @@ RSpec.describe Integration, feature_category: :integrations do
       end
     end
 
-    context 'with logging exceptions' do
+    context 'logging exceptions' do
       let(:error) { RuntimeError.new('exception message') }
       let(:arguments) do
         super().merge(
@@ -1272,13 +1012,11 @@ RSpec.describe Integration, feature_category: :integrations do
     subject { described_class.available_integration_names }
 
     before do
-      allow(described_class).to receive_messages(
-        integration_names: %w[foo disabled],
-        project_specific_integration_names: ['bar'],
-        dev_integration_names: ['baz'],
-        instance_specific_integration_names: ['instance-specific'],
-        disabled_integration_names: ['disabled']
-      )
+      allow(described_class).to receive(:integration_names).and_return(%w[foo disabled])
+      allow(described_class).to receive(:project_specific_integration_names).and_return(['bar'])
+      allow(described_class).to receive(:dev_integration_names).and_return(['baz'])
+      allow(described_class).to receive(:instance_specific_integration_names).and_return(['instance-specific'])
+      allow(described_class).to receive(:disabled_integration_names).and_return(['disabled'])
     end
 
     it { is_expected.to include('foo', 'bar', 'baz') }
@@ -1384,18 +1122,18 @@ RSpec.describe Integration, feature_category: :integrations do
 
   describe '#secret_fields' do
     it 'returns all fields with type `password`' do
-      allow(integration).to receive(:fields).and_return(
+      allow(subject).to receive(:fields).and_return(
         [
-          Integrations::Field.new(name: 'password', integration_class: integration.class, type: :password),
-          Integrations::Field.new(name: 'secret', integration_class: integration.class, type: :password),
-          Integrations::Field.new(name: 'public', integration_class: integration.class, type: :text)
+          Integrations::Field.new(name: 'password', integration_class: subject.class, type: :password),
+          Integrations::Field.new(name: 'secret', integration_class: subject.class, type: :password),
+          Integrations::Field.new(name: 'public', integration_class: subject.class, type: :text)
         ])
 
-      expect(integration.secret_fields).to match_array(%w[password secret])
+      expect(subject.secret_fields).to match_array(%w[password secret])
     end
 
     it 'returns an empty array if no secret fields exist' do
-      expect(integration.secret_fields).to eq([])
+      expect(subject.secret_fields).to eq([])
     end
   end
 
@@ -1422,7 +1160,7 @@ RSpec.describe Integration, feature_category: :integrations do
 
       expect do
         described_class.insert_all([hash])
-      end.to change { described_class.count }.by(1)
+      end.to change(described_class, :count).by(1)
 
       expect(described_class.last).to have_attributes(properties: db_props)
     end
@@ -1458,7 +1196,7 @@ RSpec.describe Integration, feature_category: :integrations do
 
         expect do
           described_class.insert_all([hash])
-        end.to change { described_class.count }.by(1)
+        end.to change(described_class, :count).by(1)
 
         expect(described_class.last).not_to eq record
         expect(described_class.last).to have_attributes(properties: db_props)
@@ -1484,12 +1222,12 @@ RSpec.describe Integration, feature_category: :integrations do
       end
     end
 
-    let(:integration) { integration_type.new }
-    let(:data_fields) { Struct.new(:foo_dt).new }
-
     before do
       allow(integration).to receive(:data_fields).and_return(data_fields)
     end
+
+    let(:integration) { integration_type.new }
+    let(:data_fields) { Struct.new(:foo_dt).new }
 
     it 'checks the value of storage' do
       expect do
@@ -1600,7 +1338,7 @@ RSpec.describe Integration, feature_category: :integrations do
             field :project_url, storage: :data_fields, type: :checkbox
 
             def data_fields
-              issue_tracker_data || build_issue_tracker_data
+              issue_tracker_data || self.build_issue_tracker_data
             end
           end
         end
@@ -1624,7 +1362,7 @@ RSpec.describe Integration, feature_category: :integrations do
       integration = klass.new
 
       expect(integration).to have_attributes(
-        test_value: be_nil,
+        test_value: be(nil),
         test_value?: be(false)
       )
     end
@@ -1640,7 +1378,7 @@ RSpec.describe Integration, feature_category: :integrations do
 
       attrs = record.attributes
 
-      expect { record.assign_attributes(attrs) }.not_to change { record.properties }
+      expect { record.assign_attributes(attrs) }.not_to change(record, :properties)
     end
   end
 
@@ -1674,7 +1412,7 @@ RSpec.describe Integration, feature_category: :integrations do
   end
 
   describe '#async_execute' do
-    let(:integration) { build(:jenkins_integration, id: 123) }
+    let(:integration) { described_class.new(id: 123) }
     let(:data) { { object_kind: 'build' } }
     let(:serialized_data) { data.deep_stringify_keys }
     let(:supported_events) { %w[push build] }
@@ -1699,18 +1437,6 @@ RSpec.describe Integration, feature_category: :integrations do
 
         async_execute
       end
-
-      it 'writes a log' do
-        expect(Gitlab::IntegrationsLogger).to receive(:info).with(
-          hash_including(
-            message: 'async_execute did nothing due to event not being supported',
-            integration_class: 'Integrations::Jenkins',
-            event: 'build'
-          )
-        ).and_call_original
-
-        async_execute
-      end
     end
 
     context 'when the Gitlab::SilentMode is enabled' do
@@ -1724,11 +1450,5 @@ RSpec.describe Integration, feature_category: :integrations do
         async_execute
       end
     end
-  end
-
-  describe '.instance_specific_integration_types' do
-    subject { described_class.instance_specific_integration_types }
-
-    it { is_expected.to eq(['Integrations::BeyondIdentity']) }
   end
 end

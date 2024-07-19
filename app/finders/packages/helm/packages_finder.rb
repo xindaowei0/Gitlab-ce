@@ -13,7 +13,9 @@ module Packages
       end
 
       def execute
-        return ::Packages::Package.none if @channel.blank? || @project.blank?
+        if @channel.blank? || @project.blank?
+          return ::Packages::Package.none
+        end
 
         pkg_files = ::Packages::PackageFile.for_helm_with_channel(@project, @channel)
 

@@ -4,7 +4,6 @@ import Tracking from '~/tracking';
 import { ASC } from '~/notes/constants';
 import { __ } from '~/locale';
 import { clearDraft } from '~/lib/utils/autosave';
-import DiscussionReplyPlaceholder from '~/notes/components/discussion_reply_placeholder.vue';
 import createNoteMutation from '../../graphql/notes/create_work_item_note.mutation.graphql';
 import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
@@ -18,7 +17,6 @@ export default {
     avatarUrl: window.gon.current_user_avatar_url,
   },
   components: {
-    DiscussionReplyPlaceholder,
     WorkItemNoteSignedOut,
     WorkItemCommentLocked,
     WorkItemCommentForm,
@@ -112,7 +110,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace.workItem ?? {};
+        return data.workspace.workItems.nodes[0] ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -172,8 +170,8 @@ export default {
       return {
         'timeline-entry note-form': this.isNewDiscussion,
         // eslint-disable-next-line @gitlab/require-i18n-strings
-        'note note-wrapper note-comment discussion-reply-holder gl-border-t-0! clearfix':
-          !this.isNewDiscussion,
+        'note note-wrapper note-comment discussion-reply-holder gl-border-t-0! clearfix': !this
+          .isNewDiscussion,
         'gl-pt-0! is-replying': this.isEditing,
         'internal-note': this.isInternalThread,
       };
@@ -287,17 +285,21 @@ export default {
             :comment-button-text="commentButtonText"
             :is-discussion-locked="isDiscussionLocked"
             :is-work-item-confidential="isWorkItemConfidential"
-            :full-path="fullPath"
-            :work-item-iid="workItemIid"
             @submitForm="updateWorkItem"
             @cancelEditing="cancelEditing"
             @error="$emit('error', $event)"
           />
-          <discussion-reply-placeholder
+          <textarea
             v-else
+            ref="textarea"
+            rows="1"
+            class="reply-placeholder-text-field"
             data-testid="note-reply-textarea"
+            :placeholder="__('Reply…')"
+            :aria-label="__('Reply to comment')"
             @focus="showReplyForm"
-          />
+            @click="showReplyForm"
+          ></textarea>
         </div>
       </div>
     </div>

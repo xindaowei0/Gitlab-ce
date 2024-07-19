@@ -7,9 +7,6 @@ module QA
     module Formatters
       class TestMetricsFormatter < RSpec::Core::Formatters::BaseFormatter
         include Support::InfluxdbTools
-        include Support::GcsTools
-        include Support::Repeater
-        include Support::Retrier
 
         CUSTOM_METRICS_KEY = :custom_test_metrics
 
@@ -31,14 +28,7 @@ module QA
 
         private
 
-        delegate :export_metrics?,
-          :save_metrics_json?,
-          :ci_job_url,
-          :ci_job_name,
-          :rspec_retried?,
-          to: QA::Runtime::Env
-
-        delegate :retry_failed_specs?, to: ::Gitlab::QA::Runtime::Env
+        delegate :export_metrics?, :save_metrics_json?, :ci_job_url, :ci_job_name, to: "QA::Runtime::Env"
 
         # Save execution data for the run
         #
@@ -47,126 +37,51 @@ module QA
         def execution_data(examples = nil)
           @execution_metrics ||= examples.filter_map { |example| test_stats(example) }
         end
-
         alias_method :parse_execution_data, :execution_data
 
-        # Upload test execution metrics
+        # Push test execution metrics to influxdb
         #
         # @return [void]
         def push_test_metrics
-          return log(:info, "Metrics export not enabled, skipping test metrics export") unless export_metrics?
+          return log(:debug, "Metrics export not enabled, skipping test metrics export") unless export_metrics?
 
-          push_test_metrics_to_influxdb
-          push_test_metrics_to_gcs
-        end
-
-        # Push test execution metrics to InfluxDB
-        #
-        # @return [void]
-        def push_test_metrics_to_influxdb
           write_api.write(data: execution_data)
-          log(:info, "Pushed #{execution_data.length} test execution entries to influxdb")
+          log(:debug, "Pushed #{execution_data.length} test execution entries to influxdb")
         rescue StandardError => e
           log(:error, "Failed to push test execution metrics to influxdb, error: #{e}")
-        end
-
-        # Push test execution metrics to GCS
-        #
-        # @return [void]
-        def push_test_metrics_to_gcs
-          init_gcs_client! # init client and exit early if mandatory configuration is missing
-          retry_on_exception(sleep_interval: 30, message: 'Failed to push test metrics to GCS') do
-            gcs_client.put_object(gcs_bucket, metrics_file_name(prefix: 'test',
-              postfix: "-#{env('CI_PIPELINE_ID') || 'local'}"), execution_data.to_json,
-              force: true, content_type: 'application/json')
-
-            log(:info, "Pushed #{execution_data.length} test execution entries to GCS")
-          end
-        rescue StandardError => e
-          log(:error, "Failed to push test execution metrics to gcs, error: #{e}")
         end
 
         # Push resource fabrication metrics to influxdb
         #
         # @return [void]
         def push_fabrication_metrics
-          return log(:info, "Metrics export not enabled, skipping fabrication metrics export") unless export_metrics?
+          return log(:debug, "Metrics export not enabled, skipping fabrication metrics export") unless export_metrics?
 
           data = Tools::TestResourceDataProcessor.resources.flat_map do |resource, values|
             values.map { |v| fabrication_stats(resource: resource, **v) }
           end
-
           return if data.empty?
 
-          push_fabrication_metrics_influxdb(data)
-          push_fabrication_metrics_gcs(data)
-        end
-
-        # Push resource fabrication metrics to GCS
-        #
-        # @param [Hash] data fabrication data hash
-        # @return [void]
-        def push_fabrication_metrics_gcs(data)
-          init_gcs_client! # init client and exit early if mandatory configuration is missing
-          retry_on_exception(sleep_interval: 30, message: 'Failed to push resource fabrication metrics to GCS') do
-            gcs_client.put_object(gcs_bucket,
-              metrics_file_name(prefix: 'fabrication',
-                postfix: "-#{env('CI_PIPELINE_ID') || 'local'}"),
-              data.to_json, force: true, content_type: 'application/json')
-
-            log(:info, "Pushed #{data.length} resource fabrication entries to GCS")
-          end
-        rescue StandardError => e
-          log(:error, "Failed to push test fabrication metrics to gcs, error: #{e}")
-        end
-
-        # Push resource fabrication metrics to InfluxDB
-        #
-        # @param [Hash] data fabrication data hash
-        # @return [void]
-        def push_fabrication_metrics_influxdb(data)
           write_api.write(data: data)
-          log(:info, "Pushed #{data.length} resource fabrication entries to influxdb")
+          log(:debug, "Pushed #{data.length} resource fabrication entries to influxdb")
         rescue StandardError => e
           log(:error, "Failed to push fabrication metrics to influxdb, error: #{e}")
-        end
-
-        # Init client raising error if configuration variables are missing
-        #
-        # @return [void]
-        def init_gcs_client!
-          gcs_client || gcs_bucket
-        end
-
-        # Get GCS Bucket Name or raise error if missing
-        #
-        # @return [String]
-        def gcs_bucket
-          @gcs_bucket ||= ENV['QA_METRICS_GCS_BUCKET_NAME'] ||
-            raise('Missing QA_METRICS_GCS_BUCKET_NAME env variable')
         end
 
         # Save metrics in json file
         #
         # @return [void]
         def save_test_metrics
-          return log(:info, "Saving test metrics json not enabled, skipping") unless save_metrics_json?
+          return log(:debug, "Saving test metrics json not enabled, skipping") unless save_metrics_json?
 
-          file = File.join('tmp', metrics_file_name(prefix: 'test'))
+          file = "tmp/test-metrics-#{env('CI_JOB_NAME_SLUG') || 'local'}.json"
 
           File.write(file, execution_data.to_json) && log(:debug, "Saved test metrics to #{file}")
         rescue StandardError => e
           log(:error, "Failed to save test execution metrics, error: #{e}")
         end
 
-        # Construct file name for metrics
-        #
-        # @param [Hash] prefix of filename
-        # @return [void]
-        def metrics_file_name(prefix:, postfix: '')
-          "#{prefix}-metrics-#{env('CI_JOB_NAME_SLUG') || 'local'}" \
-            "#{retry_failed_specs? ? "-retry-#{rspec_retried?}" : ''}#{postfix}.json"
-        end
+        # rubocop:disable Metrics/AbcSize
 
         # Transform example to influxdb compatible metrics data
         # https://github.com/influxdata/influxdb-client-ruby#data-format
@@ -174,71 +89,57 @@ module QA
         # @param [RSpec::Core::Example] example
         # @return [Hash]
         def test_stats(example)
-          # do not save failures from initial non retry run, as they will be retried and become flaky or failed
-          return if retry_failed_specs? && (!rspec_retried? && example.execution_result.status == :failed)
+          # use rerun_file_path so shared_examples have the correct file path
+          file_path = example.metadata[:rerun_file_path].gsub('./qa/specs/features', '')
+
+          api_fabrication = ((example.metadata[:api_fabrication] || 0) * 1000).round
+          ui_fabrication = ((example.metadata[:browser_ui_fabrication] || 0) * 1000).round
+
+          # do not export results for tests that are not compatible with environment
+          return if incompatible_env?(example)
 
           {
             name: 'test-stats',
             time: time,
-            tags: tags(example),
-            fields: fields(example)
+            tags: {
+              name: example.full_description,
+              file_path: file_path,
+              status: status(example),
+              smoke: example.metadata.key?(:smoke).to_s,
+              reliable: example.metadata.key?(:reliable).to_s,
+              blocking: example.metadata.key?(:blocking).to_s,
+              quarantined: quarantined(example.metadata),
+              retried: (retry_attempts(example.metadata) > 0).to_s,
+              job_name: job_name,
+              merge_request: merge_request,
+              run_type: run_type,
+              stage: devops_stage(file_path),
+              product_group: example.metadata[:product_group],
+              testcase: example.metadata[:testcase],
+              **custom_metrics_tags(example.metadata)
+            },
+            fields: {
+              id: example.id,
+              run_time: (example.execution_result.run_time * 1000).round,
+              api_fabrication: api_fabrication,
+              ui_fabrication: ui_fabrication,
+              total_fabrication: api_fabrication + ui_fabrication,
+              retry_attempts: retry_attempts(example.metadata),
+              job_url: ci_job_url,
+              pipeline_url: env('CI_PIPELINE_URL'),
+              pipeline_id: env('CI_PIPELINE_ID'),
+              job_id: env('CI_JOB_ID'),
+              merge_request_iid: merge_request_iid,
+              failure_exception: example.execution_result.exception.to_s.delete("\n"),
+              **custom_metrics_fields(example.metadata)
+            }
           }
         rescue StandardError => e
           log(:error, "Failed to transform example '#{example.id}', error: #{e}")
           nil
         end
 
-        # Metrics tags
-        #
-        # @param [RSpec::Core::Example] example
-        # @return [Hash]
-        def tags(example)
-          # use rerun_file_path so shared_examples have the correct file path
-          file_path = example.metadata[:rerun_file_path].gsub('./qa/specs/features', '')
-
-          {
-            name: example.full_description,
-            file_path: file_path,
-            status: status(example),
-            smoke: example.metadata.key?(:smoke).to_s,
-            blocking: example.metadata.key?(:blocking).to_s,
-            quarantined: quarantined(example),
-            job_name: job_name,
-            merge_request: merge_request,
-            run_type: run_type,
-            stage: devops_stage(file_path),
-            product_group: example.metadata[:product_group],
-            testcase: example.metadata[:testcase],
-            exception_class: example.execution_result.exception&.class&.to_s,
-            **custom_metrics_tags(example.metadata)
-          }.compact
-        end
-
-        # Metrics fields
-        #
-        # @param [RSpec::Core::Example] example
-        # @return [Hash]
-        def fields(example)
-          api_fabrication = ((example.metadata[:api_fabrication] || 0) * 1000).round
-          ui_fabrication = ((example.metadata[:browser_ui_fabrication] || 0) * 1000).round
-
-          {
-            id: example.id,
-            run_time: (example.execution_result.run_time * 1000).round,
-            api_fabrication: api_fabrication,
-            ui_fabrication: ui_fabrication,
-            total_fabrication: api_fabrication + ui_fabrication,
-            job_url: ci_job_url,
-            pipeline_url: env('CI_PIPELINE_URL'),
-            pipeline_id: env('CI_PIPELINE_ID'),
-            job_id: env('CI_JOB_ID'),
-            merge_request_iid: merge_request_iid,
-            failure_exception: example.execution_result.exception.to_s.delete("\n"),
-            location: example_location(example),
-            failure_issue: example.metadata.dig(:quarantine, :issue),
-            **custom_metrics_fields(example.metadata)
-          }.compact
-        end
+        # rubocop:enable Metrics/AbcSize
 
         # Resource fabrication data point
         #
@@ -292,13 +193,13 @@ module QA
 
         # Is spec quarantined
         #
-        # @param [RSpec::Core::Example] example
+        # @param [Hash] metadata
         # @return [String]
-        def quarantined(example)
-          return "false" unless example.metadata.key?(:quarantine)
+        def quarantined(metadata)
+          return "false" unless metadata.key?(:quarantine)
+          return "true" unless metadata[:quarantine].is_a?(Hash)
 
-          # if quarantine key is present and status is pending, consider it quarantined
-          (example.execution_result.status == :pending).to_s
+          (!Specs::Helpers::Quarantine.quarantined_different_context?(metadata[:quarantine])).to_s
         end
 
         # Return a more detailed status
@@ -307,12 +208,31 @@ module QA
         # - if test passed but had more than 1 attempt, consider test flaky
         #
         # @param [RSpec::Core::Example] example
-        # @return [Symbol]
+        # @return [String]
         def status(example)
           rspec_status = example.execution_result.status
           return rspec_status if [:pending, :failed].include?(rspec_status)
 
-          rspec_retried? && rspec_status == :passed ? :flaky : :passed
+          retry_attempts(example.metadata) > 0 ? :flaky : :passed
+        end
+
+        # Check if test was skipped due to context condition
+        #
+        # @param [RSpec::Core::Example] example
+        # @return [Boolean]
+        def incompatible_env?(example)
+          return false unless example.execution_result.status == :pending
+          return false unless example.metadata[:skip]
+
+          !example.metadata[:skip].to_s.include?("quarantine") # rubocop:disable Rails/NegateInclude
+        end
+
+        # Retry attempts
+        #
+        # @param [Hash] metadata
+        # @return [Integer]
+        def retry_attempts(metadata)
+          metadata[:retry_attempts] || 0
         end
 
         # Additional custom metrics tags
@@ -349,14 +269,6 @@ module QA
           end
         end
 
-        # Get spec devops stage
-        #
-        # @param [String] location
-        # @return [String, nil]
-        def devops_stage(file_path)
-          file_path.match(%r{\d{1,2}_(\w+)/})&.captures&.first
-        end
-
         # Print log message
         #
         # @param [Symbol] level
@@ -366,21 +278,12 @@ module QA
           QA::Runtime::Logger.public_send(level, "[influxdb exporter]: #{message}")
         end
 
-        # Example location
+        # Get spec devops stage
         #
-        # @param [RSpec::Core::Example] example
-        # @return [String]
-        def example_location(example)
-          # ensures that location will be correct even in case of shared examples
-          file = example
-                 .metadata
-                 .fetch(:shared_group_inclusion_backtrace)
-                 .last
-                 &.formatted_inclusion_location
-
-          return example.location unless file
-
-          file
+        # @param [String] location
+        # @return [String, nil]
+        def devops_stage(file_path)
+          file_path.match(%r{\d{1,2}_(\w+)/})&.captures&.first
         end
       end
     end

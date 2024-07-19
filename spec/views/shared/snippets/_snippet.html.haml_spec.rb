@@ -13,8 +13,6 @@ RSpec.describe 'shared/snippets/_snippet.html.haml' do
   end
 
   context 'snippet with statistics' do
-    let_it_be(:snippet) { create(:snippet) }
-
     it 'renders correct file count and tooltip' do
       snippet.statistics.file_count = 3
 
@@ -63,7 +61,7 @@ RSpec.describe 'shared/snippets/_snippet.html.haml' do
       end
 
       it 'does not render tooltip' do
-        expect(rendered).not_to have_selector("span.has-tooltip[title='This snippet is hidden because its author has been banned']")
+        expect(rendered).not_to have_selector("span.has-tooltip")
       end
     end
 

@@ -6,7 +6,6 @@ module InternalEventsCli
   class EventDefiner
     include Helpers
 
-    SCHEMA = ::JSONSchemer.schema(Pathname('config/events/schema.json'))
     STEPS = [
       'New Event',
       'Description',
@@ -42,9 +41,9 @@ module InternalEventsCli
     def run
       prompt_for_description
       prompt_for_action
-      prompt_for_context
+      prompt_for_identifiers
       prompt_for_url
-      prompt_for_product_group
+      prompt_for_product_ownership
       prompt_for_tier
 
       outcome = create_event_file
@@ -72,7 +71,7 @@ module InternalEventsCli
 
       event.action = cli.ask("Define the event name: #{input_required_text}", **input_opts) do |q|
         q.required true
-        q.validate ->(input) { input =~ /\A[a-z1-9_]+\z/ && cli.global.events.map(&:action).none?(input) }
+        q.validate ->(input) { input =~ /\A[a-z1-9_]+\z/ && !events_by_filepath.values.map(&:action).include?(input) } # rubocop:disable Rails/NegateInclude -- Not rails
         q.modify :trim
         q.messages[:valid?] = format_warning("Invalid event name. Only lowercase/numbers/underscores allowed. " \
                                              "Ensure %{value} is not an existing event.")
@@ -80,17 +79,8 @@ module InternalEventsCli
       end
     end
 
-    def prompt_for_context
-      new_page!(3, 7, STEPS)
-      cli.say format_prompt("EVENT CONTEXT #{counter(0, 2)}")
-      prompt_for_identifiers
-
-      new_page!(3, 7, STEPS) # Same "step" but increment counter
-      cli.say format_prompt("EVENT CONTEXT #{counter(1, 2)}")
-      prompt_for_additional_properties
-    end
-
     def prompt_for_identifiers
+      new_page!(3, 7, STEPS)
       cli.say Text::EVENT_IDENTIFIERS_INTRO % event.action
 
       identifiers = prompt_for_array_selection(
@@ -108,68 +98,22 @@ module InternalEventsCli
       "#{formatted_choice}#{' ' * buffer} -- #{IDENTIFIER_OPTIONS[choice]}"
     end
 
-    def prompt_for_additional_properties
-      cli.say Text::ADDITIONAL_PROPERTIES_INTRO
-
-      available_props = [:label, :property, :value]
-
-      while available_props.any?
-        disabled = format_warning('(already defined)')
-
-        # rubocop:disable Rails/NegateInclude -- this isn't Rails
-        options = [
-          { value: :none, name: 'None! Continue to next section!' },
-          disableable_option(
-            value: :label,
-            name: 'String 1 (attribute will be named `label`)',
-            disabled: disabled
-          ) { !available_props.include?(:label) },
-          disableable_option(
-            value: :property,
-            name: 'String 2 (attribute will be named `property`)',
-            disabled: disabled
-          ) { !available_props.include?(:property) },
-          disableable_option(
-            value: :value,
-            name: 'Number (attribute will be named `value`)',
-            disabled: disabled
-          ) { !available_props.include?(:value) }
-        ]
-        # rubocop:enable Rails/NegateInclude
-
-        selected_property = cli.select(
-          "Which additional property do you want to add to the event?",
-          options,
-          help: format_help("(will reprompt for multiple)"),
-          **select_opts
-        )
-
-        if selected_property == :none
-          available_props.clear
-        else
-          available_props.delete(selected_property)
-          property_description = prompt_for_text('Describe what the field will include:')
-
-          event.additional_properties ||= {}
-          event.additional_properties[selected_property.to_s] = {
-            'description' => property_description || 'TODO'
-          }
-        end
-      end
-    end
-
     def prompt_for_url
       new_page!(4, 7, STEPS)
 
       event.introduced_by_url = prompt_for_text('Which MR URL will merge the event definition?')
     end
 
-    def prompt_for_product_group
+    def prompt_for_product_ownership
       new_page!(5, 7, STEPS)
 
-      product_group = prompt_for_group_ownership('Which group will own the event?')
+      ownership = prompt_for_group_ownership({
+        product_section: 'Which section will own the event?',
+        product_stage: 'Which stage will own the event?',
+        product_group: 'Which group will own the event?'
+      })
 
-      event.product_group = product_group
+      event.bulk_assign(ownership)
     end
 
     def prompt_for_tier
@@ -209,24 +153,17 @@ module InternalEventsCli
       next_step = cli.select("How would you like to proceed?", **select_opts) do |menu|
         menu.enum "."
 
-        menu.choice "New Event -- define another event", :new_event
-
-        choice = if File.exist?(event.file_path)
-                   ["Create Metric -- define a new metric using #{event.action}.yml", :add_metric]
-                 else
-                   ["Save & Create Metric -- save #{event.action}.yml and define a matching metric", :save_and_add]
-                 end
-
-        menu.default choice[0]
-        menu.choice(*choice)
+        if File.exist?(event.file_path)
+          menu.choice "Create Metric -- define a new metric using #{event.action}.yml", :add_metric
+        else
+          menu.choice "Save & Create Metric -- save #{event.action}.yml and define a matching metric", :save_and_add
+        end
 
         menu.choice "View Usage -- look at code examples for #{event.action}.yml", :view_usage
         menu.choice 'Exit', :exit
       end
 
       case next_step
-      when :new_event
-        InternalEventsCli::EventDefiner.new(cli).run
       when :add_metric
         MetricDefiner.new(cli, event.file_path).run
       when :save_and_add

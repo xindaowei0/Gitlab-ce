@@ -1,3 +1,3 @@
-import { initProjectsExploreFilteredSearchAndSort } from '~/projects/explore';
+import ProjectsList from '~/projects_list';
 
-initProjectsExploreFilteredSearchAndSort();
+new ProjectsList(); // eslint-disable-line no-new

@@ -17,7 +17,6 @@ class Groups::GroupMembersController < Groups::ApplicationController
   before_action :authorize_read_group_member!, only: :index
 
   before_action only: [:index] do
-    push_frontend_feature_flag(:importer_user_mapping, current_user)
     push_frontend_feature_flag(:service_accounts_crud, @group)
     push_frontend_feature_flag(:webui_members_inherited_users, current_user)
   end
@@ -35,16 +34,11 @@ class Groups::GroupMembersController < Groups::ApplicationController
 
     if can?(current_user, :admin_group_member, @group)
       @invited_members = invited_members
-
-      if params[:search_invited].present?
-        @invited_members = @invited_members.search_invite_email(params[:search_invited])
-      end
-
+      @invited_members = @invited_members.search_invite_email(params[:search_invited]) if params[:search_invited].present?
       @invited_members = present_invited_members(@invited_members)
     end
 
     @members = present_group_members(non_invited_members)
-    @placeholder_users_count = placeholder_users_count
 
     @requesters = present_members(
       AccessRequestsFinder.new(@group).execute(current_user)
@@ -105,25 +99,6 @@ class Groups::GroupMembersController < Groups::ApplicationController
   def root_params_key
     :group_member
   end
-
-  def placeholder_users_count
-    {
-      pagination: {
-        total_items: placeholder_users.count,
-        awaiting_reassignment_items: placeholder_users.awaiting_reassignment.count,
-        reassigned_items: placeholder_users.reassigned.count
-      }
-    }
-  end
-
-  def placeholder_users
-    if Feature.enabled?(:importer_user_mapping, current_user)
-      Import::SourceUsersFinder.new(@group, current_user).execute
-    else
-      Import::SourceUser.none
-    end
-  end
-  strong_memoize_attr :placeholder_users
 end
 
 Groups::GroupMembersController.prepend_mod_with('Groups::GroupMembersController')
