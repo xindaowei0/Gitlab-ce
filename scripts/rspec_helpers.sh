@@ -72,25 +72,19 @@ function retrieve_frontend_fixtures_mapping() {
 }
 
 function update_tests_mapping() {
-  pack_and_gzip_mapping "${RSPEC_TESTS_MAPPING_PATH}" "${RSPEC_PACKED_TESTS_MAPPING_PATH}" crystalball/described/rspec*.yml
-
-  pack_and_gzip_mapping "${RSPEC_TESTS_MAPPING_ALT_PATH}" "${RSPEC_PACKED_TESTS_MAPPING_ALT_PATH}" crystalball/coverage/rspec*.yml
-}
-
-function pack_and_gzip_mapping() {
-  local mapping_path="${1}"
-  local packed_path="${2}"
-  local crystal_yaml_files=("${@:3}")
-
-  if test -z "${crystal_yaml_files[1]}"; then
-    echo "No crystalball rspec data for ${mapping_path}"
+  if ! crystalball_rspec_data_exists; then
+    echo "No crystalball rspec data found."
     return 0
   fi
 
-  scripts/generate-test-mapping "${mapping_path}" "${crystal_yaml_files[@]}"
-  scripts/pack-test-mapping "${mapping_path}" "${packed_path}"
-  gzip "${packed_path}"
-  rm -f "${packed_path}" "${mapping_path}" "${crystal_yaml_files[@]}"
+  scripts/generate-test-mapping "${RSPEC_TESTS_MAPPING_PATH:-unknown_file}" crystalball/rspec*.yml
+  scripts/pack-test-mapping "${RSPEC_TESTS_MAPPING_PATH:-unknown_file}" "${RSPEC_PACKED_TESTS_MAPPING_PATH:-unknown_file}"
+  gzip "${RSPEC_PACKED_TESTS_MAPPING_PATH:-unknown_file}"
+  rm -f crystalball/rspec*.yml "${RSPEC_PACKED_TESTS_MAPPING_PATH:-unknown_file}"
+}
+
+function crystalball_rspec_data_exists() {
+  compgen -G "crystalball/rspec*.yml" >/dev/null
 }
 
 function retrieve_failed_tests() {
@@ -296,21 +290,6 @@ function rspec_parallelized_job() {
   echoinfo "RSpec exited with ${rspec_run_status}."
 
   handle_retry_rspec_in_new_process $rspec_run_status
-}
-
-function run_e2e_specs() {
-  local url=$1
-  local tests=$2
-  local tags=$3
-
-  export QA_COMMAND="bundle exec bin/qa ${QA_SCENARIO:=Test::Instance::All} $url -- $tests $tags --order random --force-color --format documentation --format QA::Support::JsonFormatter --out tmp/rspec-${CI_JOB_ID}-\${QA_RSPEC_RETRIED:-false}.json"
-  echo "Running e2e specs via command: '$QA_COMMAND'"
-
-  if eval "$QA_COMMAND --format RspecJunitFormatter --out tmp/rspec-${CI_JOB_ID}.xml"; then
-    echo "Test run finished successfully"
-  else
-    retry_failed_e2e_rspec_examples
-  fi
 }
 
 function retry_failed_e2e_rspec_examples() {

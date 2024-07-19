@@ -5,7 +5,6 @@ module Atlassian
     module Serializers
       class DeploymentEntity < Grape::Entity
         include Gitlab::Routing
-        include Gitlab::Utils::StrongMemoize
 
         COMMITS_LIMIT = 5_000
 
@@ -28,20 +27,17 @@ module Atlassian
           @issue_keys ||= (issue_keys_from_pipeline + issue_keys_from_commits_since_last_deploy).uniq
         end
 
-        def associations
-          keys = issue_keys
-
-          combined_associations = service_ids_from_integration_configuration
-          combined_associations << { associationType: :issueKeys, values: keys } if keys.present?
-          combined_associations.presence
-        end
-        strong_memoize_attr :associations
-
         private
 
         delegate :project, :deployable, :environment, :iid, :ref, :short_sha, to: :object
         alias_method :deployment, :object
         alias_method :build, :deployable
+
+        def associations
+          keys = issue_keys
+
+          [{ associationType: :issueKeys, values: keys }] if keys.present?
+        end
 
         def display_name
           "Deployment #{iid} (#{ref}@#{short_sha}) to #{environment.name}"
@@ -52,13 +48,7 @@ module Atlassian
         end
 
         def description
-          unless Feature.enabled?(:enable_jira_connect_configuration) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- flag must be global
-            return "Deployment #{deployment.iid} of #{project.name} at #{short_sha} (#{build&.name}) to
-             #{environment.name}"
-          end
-
-          "Deployment #{deployment.iid} of #{project.name} (project-#{project.id})
-          at #{short_sha} (#{build&.name}) to #{environment.name}"
+          "Deployment #{deployment.iid} of #{project.name} at #{short_sha} (#{build&.name}) to #{environment.name}"
         end
 
         def url
@@ -129,15 +119,6 @@ module Atlassian
           commits.flat_map do |commit|
             JiraIssueKeyExtractor.new(commit.message).issue_keys
           end.compact
-        end
-
-        def service_ids_from_integration_configuration
-          return [] unless Feature.enabled?(:enable_jira_connect_configuration) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- flag must be global
-          return [] unless project.jira_cloud_app_integration&.active
-          return [] if project.jira_cloud_app_integration&.jira_cloud_app_service_ids.blank?
-
-          service_ids = project.jira_cloud_app_integration.jira_cloud_app_service_ids.gsub(/\s+/, '').split(',')
-          [{ associationType: 'serviceIdOrKeys', values: service_ids }]
         end
       end
     end

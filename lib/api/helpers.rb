@@ -2,7 +2,6 @@
 
 module API
   module Helpers
-    include Gitlab::Allowable
     include Gitlab::Utils
     include Helpers::Caching
     include Helpers::Pagination
@@ -13,8 +12,11 @@ module API
 
     SUDO_HEADER = "HTTP_SUDO"
     GITLAB_SHARED_SECRET_HEADER = "Gitlab-Shared-Secret"
+    GITLAB_SHELL_API_HEADER = "Gitlab-Shell-Api-Request"
+    GITLAB_SHELL_JWT_ISSUER = "gitlab-shell"
     SUDO_PARAM = :sudo
     API_USER_ENV = 'gitlab.api.user'
+    API_TOKEN_ENV = 'gitlab.api.token'
     API_EXCEPTION_ENV = 'gitlab.api.exception'
     API_RESPONSE_STATUS_CODE = 'gitlab.api.response_status_code'
     INTEGER_ID_REGEX = /^-?\d+$/
@@ -83,9 +85,11 @@ module API
 
       sudo!
 
-      validate_and_save_access_token!(scopes: scopes_registered_for_endpoint) unless sudo?
+      validate_access_token!(scopes: scopes_registered_for_endpoint) unless sudo?
 
       save_current_user_in_env(@current_user) if @current_user
+
+      save_current_token_in_env
 
       if @current_user
         load_balancer_stick_request(::ApplicationRecord, :user, @current_user.id)
@@ -97,6 +101,13 @@ module API
 
     def save_current_user_in_env(user)
       env[API_USER_ENV] = { user_id: user.id, username: user.username }
+    end
+
+    def save_current_token_in_env
+      token = access_token
+      env[API_TOKEN_ENV] = { token_id: token.id, token_type: token.class } if token
+
+    rescue Gitlab::Auth::UnauthorizedError
     end
 
     def sudo?
@@ -219,10 +230,6 @@ module API
 
     def find_group!(id, organization: nil)
       group = find_group(id, organization: organization)
-      # We need to ensure the namespace is in the context since
-      # it's possible a method such as bypass_session! might log
-      # a message before @group is set.
-      ::Gitlab::ApplicationContext.push(namespace: group) if group
       check_group_access(group)
     end
 
@@ -334,11 +341,15 @@ module API
     end
 
     def authenticate_by_gitlab_shell_token!
-      unauthorized! unless Gitlab::Shell.verify_api_request(headers)
+      payload, _ = JSONWebToken::HMACToken.decode(headers[GITLAB_SHELL_API_HEADER], secret_token)
+      unauthorized! unless payload['iss'] == GITLAB_SHELL_JWT_ISSUER
+    rescue JWT::DecodeError, JWT::ExpiredSignature, JWT::ImmatureSignature => ex
+      Gitlab::ErrorTracking.track_exception(ex)
+      unauthorized!
     end
 
     def authenticate_by_gitlab_shell_or_workhorse_token!
-      return require_gitlab_workhorse! unless Gitlab::Shell.header_set?(headers)
+      return require_gitlab_workhorse! unless headers[GITLAB_SHELL_API_HEADER].present?
 
       authenticate_by_gitlab_shell_token!
     end
@@ -357,10 +368,6 @@ module API
       forbidden!(reason) unless can?(current_user, action, subject)
     end
 
-    def authorize_any!(abilities, subject = :global, reason = nil)
-      forbidden!(reason) unless can_any?(current_user, abilities, subject)
-    end
-
     def authorize_push_project
       authorize! :push_code, user_project
     end
@@ -371,10 +378,6 @@ module API
 
     def authorize_admin_project
       authorize! :admin_project, user_project
-    end
-
-    def authorize_admin_integrations
-      authorize! :admin_integrations, user_project
     end
 
     def authorize_admin_group
@@ -443,6 +446,10 @@ module API
 
     def require_pages_config_enabled!
       not_found! unless Gitlab.config.pages.enabled
+    end
+
+    def can?(object, action, subject = :global)
+      Ability.allowed?(object, action, subject)
     end
 
     # Checks the occurrences of required attributes, each attribute must be present in the params hash
@@ -691,7 +698,7 @@ module API
         redirect_params = {}
         if content_disposition
           response_disposition = ActionDispatch::Http::ContentDisposition.format(disposition: content_disposition, filename: file.filename)
-          redirect_params[:query] = { 'response-content-disposition' => response_disposition, 'response-content-type' => file.content_type }
+          redirect_params[:query] = { 'response-content-disposition': response_disposition, 'response-content-type': file.content_type }
         end
 
         file_url = ObjectStorage::CDN::FileUrl.new(file: file, ip_address: ip_address, redirect_params: redirect_params)
@@ -766,12 +773,12 @@ module API
       finder_params.merge!(
         params
           .slice(:search,
-            :custom_attributes,
-            :last_activity_after,
-            :last_activity_before,
-            :topic,
-            :topic_id,
-            :repository_storage)
+                 :custom_attributes,
+                 :last_activity_after,
+                 :last_activity_before,
+                 :topic,
+                 :topic_id,
+                 :repository_storage)
           .symbolize_keys
           .compact
       )
@@ -831,7 +838,7 @@ module API
         forbidden!('Must be authenticated using an OAuth or Personal Access Token to use sudo')
       end
 
-      validate_and_save_access_token!(scopes: [:sudo])
+      validate_access_token!(scopes: [:sudo])
 
       sudoed_user = find_user(sudo_identifier)
       not_found!("User with ID or username '#{sudo_identifier}'") unless sudoed_user

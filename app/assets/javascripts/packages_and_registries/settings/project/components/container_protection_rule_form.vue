@@ -1,18 +1,8 @@
 <script>
-import {
-  GlAlert,
-  GlButton,
-  GlFormGroup,
-  GlForm,
-  GlFormInput,
-  GlFormSelect,
-  GlSprintf,
-} from '@gitlab/ui';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
+import { GlAlert, GlButton, GlFormGroup, GlForm, GlFormInput, GlFormSelect } from '@gitlab/ui';
 import createProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/create_container_protection_rule.mutation.graphql';
 import { s__, __ } from '~/locale';
 
-const GRAPHQL_ACCESS_LEVEL_VALUE_NULL = null;
 const GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER = 'MAINTAINER';
 const GRAPHQL_ACCESS_LEVEL_VALUE_OWNER = 'OWNER';
 const GRAPHQL_ACCESS_LEVEL_VALUE_ADMIN = 'ADMIN';
@@ -25,16 +15,11 @@ export default {
     GlFormGroup,
     GlFormInput,
     GlFormSelect,
-    GlSprintf,
-    HelpPageLink,
   },
   inject: ['projectPath'],
   i18n: {
     protectionRuleSavedErrorMessage: s__(
       'ContainerRegistry|Something went wrong while saving the protection rule.',
-    ),
-    packageNamePatternInputHelpText: s__(
-      'ContainerRegistry|Path pattern with %{linkStart}wildcards%{linkEnd} such as `my-scope/my-container-*` are supported.',
     ),
   },
   data() {
@@ -45,7 +30,7 @@ export default {
         minimumAccessLevelForDelete: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
       },
       updateInProgress: false,
-      alertErrorMessages: [],
+      alertErrorMessage: '',
     };
   },
   computed: {
@@ -71,7 +56,6 @@ export default {
     },
     minimumAccessLevelOptions() {
       return [
-        { value: GRAPHQL_ACCESS_LEVEL_VALUE_NULL, text: __('Developer (default)') },
         { value: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER, text: __('Maintainer') },
         { value: GRAPHQL_ACCESS_LEVEL_VALUE_OWNER, text: __('Owner') },
         { value: GRAPHQL_ACCESS_LEVEL_VALUE_ADMIN, text: __('Admin') },
@@ -80,7 +64,7 @@ export default {
   },
   methods: {
     submit() {
-      this.clearAlertErrorMessages();
+      this.clearAlertErrorMessage();
 
       this.updateInProgress = true;
       return this.$apollo
@@ -91,11 +75,9 @@ export default {
           },
         })
         .then(({ data }) => {
-          const errorMessages = data?.createContainerRegistryProtectionRule?.errors ?? [];
-          if (errorMessages?.length) {
-            this.alertErrorMessages = Array.isArray(errorMessages)
-              ? errorMessages
-              : [errorMessages];
+          const [errorMessage] = data?.createContainerRegistryProtectionRule?.errors ?? [];
+          if (errorMessage) {
+            this.alertErrorMessage = errorMessage;
             return;
           }
 
@@ -105,17 +87,17 @@ export default {
           );
         })
         .catch(() => {
-          this.alertErrorMessages = [this.$options.i18n.protectionRuleSavedErrorMessage];
+          this.alertErrorMessage = this.$options.i18n.protectionRuleSavedErrorMessage;
         })
         .finally(() => {
           this.updateInProgress = false;
         });
     },
-    clearAlertErrorMessages() {
-      this.alertErrorMessages = [];
+    clearAlertErrorMessage() {
+      this.alertErrorMessage = null;
     },
     cancelForm() {
-      this.clearAlertErrorMessages();
+      this.clearAlertErrorMessage();
       this.$emit('cancel');
     },
   },
@@ -126,12 +108,12 @@ export default {
   <div class="gl-new-card-add-form gl-m-3">
     <gl-form @submit.prevent="submit" @reset="cancelForm">
       <gl-alert
-        v-if="alertErrorMessages.length"
+        v-if="alertErrorMessage"
         class="gl-mb-5"
         variant="danger"
-        @dismiss="clearAlertErrorMessages"
+        @dismiss="clearAlertErrorMessage"
       >
-        <div v-for="error in alertErrorMessages" :key="error">{{ error }}</div>
+        {{ alertErrorMessage }}
       </gl-alert>
 
       <gl-form-group
@@ -145,17 +127,6 @@ export default {
           required
           :disabled="isFieldDisabled"
         />
-        <template #description>
-          <gl-sprintf :message="$options.i18n.packageNamePatternInputHelpText">
-            <template #link="{ content }">
-              <help-page-link
-                href="user/packages/container_registry/container_protection_rules.md"
-                target="_blank"
-                >{{ content }}</help-page-link
-              >
-            </template>
-          </gl-sprintf>
-        </template>
       </gl-form-group>
 
       <gl-form-group
@@ -168,6 +139,7 @@ export default {
           v-model="protectionRuleFormData.minimumAccessLevelForPush"
           :options="minimumAccessLevelOptions"
           :disabled="isFieldDisabled"
+          required
         />
       </gl-form-group>
 
@@ -181,6 +153,7 @@ export default {
           v-model="protectionRuleFormData.minimumAccessLevelForDelete"
           :options="minimumAccessLevelOptions"
           :disabled="isFieldDisabled"
+          required
         />
       </gl-form-group>
 

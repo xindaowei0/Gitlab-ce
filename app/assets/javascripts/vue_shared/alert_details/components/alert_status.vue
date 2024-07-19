@@ -110,7 +110,7 @@ export default {
     <gl-collapsible-listbox
       ref="dropdown"
       v-model="alertStatus"
-      placement="bottom-end"
+      placement="right"
       :header-text="headerText"
       :items="items"
       block
