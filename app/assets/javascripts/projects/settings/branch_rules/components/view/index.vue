@@ -40,11 +40,8 @@ import {
   EDIT_RULE_MODAL_ID,
 } from './constants';
 
-// eslint-disable-next-line local-rules/require-valid-help-page-path
 const protectedBranchesHelpDocLink = helpPagePath(PROTECTED_BRANCHES_HELP_PATH);
-// eslint-disable-next-line local-rules/require-valid-help-page-path
 const codeOwnersHelpDocLink = helpPagePath(CODE_OWNERS_HELP_PATH);
-// eslint-disable-next-line local-rules/require-valid-help-page-path
 const pushRulesHelpDocLink = helpPagePath(PUSH_RULES_HELP_PATH);
 
 export default {
@@ -102,7 +99,7 @@ export default {
         this.branchProtection = branchRule?.branchProtection;
         this.statusChecks = branchRule?.externalStatusChecks?.nodes || [];
         this.matchingBranchesCount = branchRule?.matchingBranchesCount;
-        this.groupId = getIdFromGraphQLId(group?.id) || null;
+        this.groupId = getIdFromGraphQLId(group?.id) || '';
         if (!this.showApprovers) return;
         // The approval rules app uses a separate endpoint to fetch the list of approval rules.
         // In future, we will update the GraphQL request to include the approval rules data.
@@ -125,7 +122,6 @@ export default {
       groupId: null,
       matchingBranchesCount: null,
       isAllowedToMergeDrawerOpen: false,
-      isAllowedToPushAndMergeDrawerOpen: false,
       isRuleUpdating: false,
       isAllowForcePushLoading: false,
       isCodeOwnersLoading: false,
@@ -208,14 +204,6 @@ export default {
     hasPushAccessLevelSet() {
       return this.pushAccessLevels?.total > 0;
     },
-    accessLevelsDrawerTitle() {
-      return this.isAllowedToMergeDrawerOpen
-        ? s__('BranchRules|Edit allowed to merge')
-        : s__('BranchRules|Edit allowed to push and merge');
-    },
-    accessLevelsDrawerData() {
-      return this.isAllowedToMergeDrawerOpen ? this.mergeAccessLevels : this.pushAccessLevels;
-    },
   },
   methods: {
     ...mapActions(['setRulesFilter', 'fetchRules']),
@@ -254,12 +242,8 @@ export default {
     openAllowedToMergeDrawer() {
       this.isAllowedToMergeDrawerOpen = true;
     },
-    closeAccessLevelsDrawer() {
+    closeAllowedToMergeDrawer() {
       this.isAllowedToMergeDrawerOpen = false;
-      this.isAllowedToPushAndMergeDrawerOpen = false;
-    },
-    openAllowedToPushAndMergeDrawer() {
-      this.isAllowedToPushAndMergeDrawerOpen = true;
     },
     onEnableForcePushToggle(isChecked) {
       this.isAllowForcePushLoading = true;
@@ -283,20 +267,12 @@ export default {
         toastMessage,
       });
     },
-    onEditAccessLevels(accessLevels) {
+    onEditAllowedToMerge(allowedToMerge) {
       this.isRuleUpdating = true;
-
-      if (this.isAllowedToMergeDrawerOpen) {
-        this.editBranchRule({
-          branchProtection: { mergeAccessLevels: accessLevels },
-          toastMessage: s__('BranchRules|Allowed to merge updated'),
-        });
-      } else if (this.isAllowedToPushAndMergeDrawerOpen) {
-        this.editBranchRule({
-          branchProtection: { pushAccessLevels: accessLevels },
-          toastMessage: s__('BranchRules|Allowed to push and merge updated'),
-        });
-      }
+      this.editBranchRule({
+        branchProtection: { mergeAccessLevels: allowedToMerge },
+        toastMessage: s__('BranchRules|Allowed to merge updated'),
+      });
     },
     editBranchRule({ name = this.branchRule.name, branchProtection = null, toastMessage = '' }) {
       this.$apollo
@@ -320,17 +296,12 @@ export default {
             },
           },
         })
-        .then(({ data: { branchRuleUpdate } }) => {
-          if (branchRuleUpdate.errors.length) {
-            createAlert({ message: this.$options.i18n.updateBranchRuleError });
-            return;
-          }
-
+        .then(() => {
           const isRedirectNeeded = !branchProtection;
           if (isRedirectNeeded) {
             visitUrl(setUrlParams({ branch: name }));
           } else {
-            this.closeAccessLevelsDrawer();
+            this.closeAllowedToMergeDrawer();
             this.$toast.show(toastMessage);
           }
         })
@@ -383,9 +354,7 @@ export default {
         <div v-if="allBranches" class="gl-mt-2" data-testid="all-branches">
           {{ $options.i18n.allBranches }}
         </div>
-        <code v-else class="gl-bg-transparent p-0 gl-font-base" data-testid="branch">{{
-          branch
-        }}</code>
+        <code v-else class="gl-bg-none p-0 gl-font-base" data-testid="branch">{{ branch }}</code>
         <p v-if="matchingBranchesCount" class="gl-mt-3 gl-mb-0">
           <gl-link :href="matchingBranchesLinkHref">{{ matchingBranchesLinkTitle }}</gl-link>
         </p>
@@ -416,15 +385,15 @@ export default {
         />
 
         <rule-drawer
-          :is-open="isAllowedToMergeDrawerOpen || isAllowedToPushAndMergeDrawerOpen"
-          :roles="accessLevelsDrawerData.roles"
-          :users="accessLevelsDrawerData.users"
-          :groups="accessLevelsDrawerData.groups"
+          :is-open="isAllowedToMergeDrawerOpen"
+          :roles="mergeAccessLevels.roles"
+          :users="mergeAccessLevels.users"
+          :groups="mergeAccessLevels.groups"
           :is-loading="isRuleUpdating"
           :group-id="groupId"
-          :title="accessLevelsDrawerTitle"
-          @editRule="onEditAccessLevels"
-          @close="closeAccessLevelsDrawer"
+          :title="s__('BranchRules|Edit allowed to merge')"
+          @editRule="onEditAllowedToMerge"
+          @close="closeAllowedToMergeDrawer"
         />
 
         <!-- Allowed to push -->
@@ -438,9 +407,7 @@ export default {
           :groups="pushAccessLevels.groups"
           :empty-state-copy="$options.i18n.allowedToPushEmptyState"
           :help-text="$options.i18n.allowedToPushDescription"
-          is-edit-available
           data-testid="allowed-to-push-content"
-          @edit="openAllowedToPushAndMergeDrawer"
         />
 
         <!-- Force push -->

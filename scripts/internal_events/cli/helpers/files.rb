@@ -42,10 +42,7 @@ module InternalEventsCli
       def write_to_file(filepath, content, verb)
         File.write(filepath, content)
 
-        file_saved_message(verb, filepath).tap do |message|
-          cli.say message
-          cli.global.reload_definitions
-        end
+        file_saved_message(verb, filepath).tap { |message| cli.say message }
       end
     end
   end

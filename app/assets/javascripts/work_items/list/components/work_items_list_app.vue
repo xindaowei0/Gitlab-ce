@@ -5,15 +5,7 @@ import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_st
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import {
-  STATUS_ALL,
-  STATUS_CLOSED,
-  STATUS_OPEN,
-  WORKSPACE_GROUP,
-  WORKSPACE_PROJECT,
-} from '~/issues/constants';
-import { defaultTypeTokenOptions } from '~/issues/list/constants';
-import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
+import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import {
   convertToApiParams,
@@ -21,37 +13,22 @@ import {
   deriveSortKey,
   getInitialPageParams,
 } from '~/issues/list/utils';
-import { fetchPolicies } from '~/lib/graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { __, s__ } from '~/locale';
 import {
   OPERATORS_IS,
-  OPERATORS_IS_NOT_OR,
-  TOKEN_TITLE_ASSIGNEE,
   TOKEN_TITLE_AUTHOR,
-  TOKEN_TITLE_LABEL,
-  TOKEN_TITLE_MILESTONE,
   TOKEN_TITLE_SEARCH_WITHIN,
-  TOKEN_TITLE_TYPE,
-  TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
-  TOKEN_TYPE_LABEL,
-  TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_SEARCH_WITHIN,
-  TOKEN_TYPE_TYPE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { STATE_CLOSED } from '../../constants';
 import { sortOptions, urlSortParams } from '../constants';
 import getWorkItemsQuery from '../queries/get_work_items.query.graphql';
 
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
-const LabelToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/label_token.vue');
-const MilestoneToken = () =>
-  import('~/vue_shared/components/filtered_search_bar/tokens/milestone_token.vue');
 
 export default {
   issuableListTabs,
@@ -62,8 +39,7 @@ export default {
     IssueCardStatistics,
     IssueCardTimeInfo,
   },
-  mixins: [glFeatureFlagMixin()],
-  inject: ['fullPath', 'initialSort', 'isGroup', 'isSignedIn', 'workItemType'],
+  inject: ['fullPath', 'initialSort', 'isSignedIn', 'workItemType'],
   props: {
     eeCreatedWorkItemsCount: {
       type: Number,
@@ -79,7 +55,6 @@ export default {
       isInitialAllCountSet: false,
       pageInfo: {},
       pageParams: getInitialPageParams(),
-      pageSize: DEFAULT_PAGE_SIZE,
       sortKey: deriveSortKey({ sort: this.initialSort, sortMap: urlSortParams }),
       state: STATUS_OPEN,
       tabCounts: {},
@@ -97,7 +72,7 @@ export default {
           search: this.searchQuery,
           ...this.apiFilterParams,
           ...this.pageParams,
-          types: this.apiFilterParams.types || [this.workItemType],
+          types: [this.workItemType],
         };
       },
       update(data) {
@@ -133,14 +108,8 @@ export default {
     hasSearch() {
       return Boolean(this.searchQuery);
     },
-    isLoading() {
-      return this.$apollo.queries.workItems.loading;
-    },
     isOpenTab() {
       return this.state === STATUS_OPEN;
-    },
-    namespace() {
-      return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
     searchQuery() {
       return convertToSearchQuery(this.filterTokens);
@@ -157,20 +126,7 @@ export default {
         });
       }
 
-      const tokens = [
-        {
-          type: TOKEN_TYPE_ASSIGNEE,
-          title: TOKEN_TITLE_ASSIGNEE,
-          icon: 'user',
-          token: UserToken,
-          dataType: 'user',
-          operators: OPERATORS_IS_NOT_OR,
-          fullPath: this.fullPath,
-          isProject: !this.isGroup,
-          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-assignee`,
-          preloadedUsers,
-          multiSelect: this.glFeatures.groupMultiSelectTokens,
-        },
+      return [
         {
           type: TOKEN_TYPE_AUTHOR,
           title: TOKEN_TITLE_AUTHOR,
@@ -178,33 +134,11 @@ export default {
           token: UserToken,
           dataType: 'user',
           defaultUsers: [],
-          operators: OPERATORS_IS_NOT_OR,
+          operators: OPERATORS_IS,
           fullPath: this.fullPath,
-          isProject: !this.isGroup,
+          isProject: false,
           recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-author`,
           preloadedUsers,
-          multiSelect: this.glFeatures.groupMultiSelectTokens,
-        },
-        {
-          type: TOKEN_TYPE_LABEL,
-          title: TOKEN_TITLE_LABEL,
-          icon: 'labels',
-          token: LabelToken,
-          operators: OPERATORS_IS_NOT_OR,
-          fetchLabels: this.fetchLabels,
-          fetchLatestLabels: this.glFeatures.frontendCaching ? this.fetchLatestLabels : null,
-          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-label`,
-          multiSelect: this.glFeatures.groupMultiSelectTokens,
-        },
-        {
-          type: TOKEN_TYPE_MILESTONE,
-          title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
-          token: MilestoneToken,
-          recentSuggestionsStorageKey: `${this.fullPath}-issues-recent-tokens-milestone`,
-          shouldSkipSort: true,
-          fullPath: this.fullPath,
-          isProject: !this.isGroup,
         },
         {
           type: TOKEN_TYPE_SEARCH_WITHIN,
@@ -219,27 +153,9 @@ export default {
           ],
         },
       ];
-
-      if (!this.workItemType) {
-        tokens.push({
-          type: TOKEN_TYPE_TYPE,
-          title: TOKEN_TITLE_TYPE,
-          icon: 'issues',
-          token: GlFilteredSearchToken,
-          operators: OPERATORS_IS,
-          options: defaultTypeTokenOptions,
-        });
-      }
-
-      tokens.sort((a, b) => a.title.localeCompare(b.title));
-
-      return tokens;
     },
     showPaginationControls() {
-      return !this.isLoading && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
-    },
-    showPageSizeSelector() {
-      return this.workItems.length > 0;
+      return this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage;
     },
   },
   watch: {
@@ -252,26 +168,6 @@ export default {
     },
   },
   methods: {
-    fetchLabelsWithFetchPolicy(search, fetchPolicy = fetchPolicies.CACHE_FIRST) {
-      return this.$apollo
-        .query({
-          query: searchLabelsQuery,
-          variables: { fullPath: this.fullPath, search, isProject: !this.isGroup },
-          fetchPolicy,
-        })
-        .then(({ data }) => {
-          // TODO remove once we can search by title-only on the backend
-          // https://gitlab.com/gitlab-org/gitlab/-/issues/346353
-          const labels = data[this.namespace]?.labels.nodes;
-          return labels.filter((label) => label.title.toLowerCase().includes(search.toLowerCase()));
-        });
-    },
-    fetchLabels(search) {
-      return this.fetchLabelsWithFetchPolicy(search);
-    },
-    fetchLatestLabels(search) {
-      return this.fetchLabelsWithFetchPolicy(search, fetchPolicies.NETWORK_ONLY);
-    },
     getStatus(issue) {
       return issue.state === STATE_CLOSED ? __('Closed') : undefined;
     },
@@ -281,28 +177,23 @@ export default {
       }
 
       this.state = state;
-      this.pageParams = getInitialPageParams(this.pageSize);
+      this.pageParams = getInitialPageParams();
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      this.pageParams = getInitialPageParams(this.pageSize);
+      this.pageParams = getInitialPageParams();
     },
     handleNextPage() {
       this.pageParams = {
         afterCursor: this.pageInfo.endCursor,
-        firstPageSize: this.pageSize,
+        firstPageSize: DEFAULT_PAGE_SIZE,
       };
-      scrollUp();
-    },
-    handlePageSizeChange(pageSize) {
-      this.pageSize = pageSize;
-      this.pageParams = getInitialPageParams(pageSize);
       scrollUp();
     },
     handlePreviousPage() {
       this.pageParams = {
         beforeCursor: this.pageInfo.startCursor,
-        lastPageSize: this.pageSize,
+        lastPageSize: DEFAULT_PAGE_SIZE,
       };
       scrollUp();
     },
@@ -312,7 +203,7 @@ export default {
       }
 
       this.sortKey = sortKey;
-      this.pageParams = getInitialPageParams(this.pageSize);
+      this.pageParams = getInitialPageParams();
 
       if (this.isSignedIn) {
         this.saveSortPreference(sortKey);
@@ -343,18 +234,15 @@ export default {
   <issuable-list
     v-else-if="hasAnyIssues || error"
     :current-tab="state"
-    :default-page-size="pageSize"
     :error="error"
     :has-next-page="pageInfo.hasNextPage"
     :has-previous-page="pageInfo.hasPreviousPage"
     :initial-sort-by="sortKey"
     :issuables="workItems"
-    :issuables-loading="isLoading"
+    :issuables-loading="$apollo.queries.workItems.loading"
     namespace="work-items"
     recent-searches-storage-key="issues"
     :search-tokens="searchTokens"
-    show-filtered-search-friendly-text
-    :show-page-size-selector="showPageSizeSelector"
     :show-pagination-controls="showPaginationControls"
     show-work-item-type-icon
     :sort-options="$options.sortOptions"
@@ -365,7 +253,6 @@ export default {
     @dismiss-alert="error = undefined"
     @filter="handleFilter"
     @next-page="handleNextPage"
-    @page-size-change="handlePageSizeChange"
     @previous-page="handlePreviousPage"
     @sort="handleSort"
   >
