@@ -187,7 +187,7 @@ module Tooling
           <<~MARKDOWN.chomp
           | `#{job_name}` | #{summary} |
           MARKDOWN
-        end.join("\n")
+        end.join("\n\n")
       end
 
       def validation_failures(needed_job_in_source_branch:, needed_job_in_target_branch:)

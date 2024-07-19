@@ -303,6 +303,7 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
 
               `N/A`
 
+
               Here are the rules for `setup-test-env`:
 
               ```yaml
@@ -441,6 +442,7 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
                 when: never
               ```
 
+
               Here are the rules for `setup-test-env`:
 
               ```yaml
@@ -512,6 +514,7 @@ RSpec.describe Tooling::Danger::CiJobsDependencyValidation, feature_category: :t
               - Removed rules:
 
               `N/A`
+
 
               Here are the rules for `#{job_name}`:
 
