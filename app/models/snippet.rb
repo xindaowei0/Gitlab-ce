@@ -21,8 +21,10 @@ class Snippet < ApplicationRecord
   include EachBatch
   include Import::HasImportSource
   include IgnorableColumns
+  include SafelyChangeColumnDefault
 
   ignore_column :imported, remove_with: '17.2', remove_after: '2024-07-22'
+  columns_changing_default :organization_id
 
   MAX_FILE_COUNT = 10
 
