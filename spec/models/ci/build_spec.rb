@@ -8,7 +8,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   include AfterNextHelpers
 
   let_it_be(:user) { create(:user) }
-  let_it_be(:group, reload: true) { create_default(:group, :allow_runner_registration_token) }
+  let_it_be(:group, reload: true) { create_default(:group) }
   let_it_be(:project, reload: true) { create_default(:project, :repository, group: group) }
 
   let_it_be(:pipeline, reload: true) do
@@ -23,17 +23,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   let_it_be(:build, refind: true) { create(:ci_build, pipeline: pipeline) }
 
-  let(:allow_runner_registration_token) { false }
-
-  before do
-    stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
-  end
-
   it { is_expected.to belong_to(:runner) }
   it { is_expected.to belong_to(:trigger_request) }
   it { is_expected.to belong_to(:erased_by) }
   it { is_expected.to belong_to(:pipeline).inverse_of(:builds) }
-  it { is_expected.to belong_to(:execution_config).class_name('Ci::BuildExecutionConfig').inverse_of(:builds) }
 
   it { is_expected.to have_many(:needs).with_foreign_key(:build_id) }
 
@@ -75,7 +68,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to delegate_method(:legacy_detached_merge_request_pipeline?).to(:pipeline) }
 
   describe 'associations' do
-    it { is_expected.to belong_to(:project_mirror).with_foreign_key('project_id') }
+    it { is_expected.to belong_to(:project_mirror) }
 
     it 'has a bidirectional relationship with projects' do
       expect(described_class.reflect_on_association(:project).has_inverse?).to eq(:builds)
@@ -99,13 +92,15 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when running after_commit callbacks' do
       it 'tracks creation event' do
+        build = FactoryBot.build(:ci_build, user: create(:user))
+
         expect(Gitlab::InternalEvents).to receive(:track_event).with(
           'create_ci_build',
-          project: project,
-          user: user
+          project: build.project,
+          user: build.user
         )
 
-        create(:ci_build, user: user, project: project)
+        build.save!
       end
     end
   end
@@ -131,8 +126,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it_behaves_like 'a deployable job' do
     let(:job) { build }
   end
-
-  it_behaves_like 'a triggerable processable', :ci_build
 
   describe '.ref_protected' do
     subject { described_class.ref_protected }
@@ -474,32 +467,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:runner_manager) { nil }
 
       it { is_expected.to be_empty }
-    end
-  end
-
-  describe 'scopes for preloading' do
-    let_it_be(:runner) { create(:ci_runner) }
-    let_it_be(:user) { create(:user).tap { |user| create(:user_detail, user: user) } }
-
-    before_all do
-      build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: pipeline)
-      build.runner = runner
-      build.user = user
-      build.save!
-    end
-
-    describe '.eager_load_for_api' do
-      subject(:eager_load_for_api) { described_class.eager_load_for_api }
-
-      it { expect(eager_load_for_api.last.association(:user)).to be_loaded }
-      it { expect(eager_load_for_api.last.user.association(:user_detail)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:metadata)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:job_artifacts_archive)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:job_artifacts)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:runner)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:tags)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:pipeline)).to be_loaded }
-      it { expect(eager_load_for_api.last.pipeline.association(:project)).to be_loaded }
     end
   end
 
@@ -880,31 +847,31 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'when there is a runner' do
+      let(:runner) { create(:ci_runner, :project, projects: [build.project]) }
+
       before do
-        create(:ci_runner, *runner_traits, :project, projects: [build.project])
+        runner.update!(contacted_at: 1.second.ago)
       end
 
-      context 'that is online' do
-        let(:runner_traits) { [:online] }
-
-        it { is_expected.to be_truthy }
-      end
+      it { is_expected.to be_truthy }
 
       context 'that is inactive' do
-        let(:runner_traits) { [:online, :inactive] }
+        before do
+          runner.update!(active: false)
+        end
 
         it { is_expected.to be_falsey }
       end
 
-      context 'that is offline' do
-        let(:runner_traits) { [:offline] }
+      context 'that is not online' do
+        before do
+          runner.update!(contacted_at: nil)
+        end
 
         it { is_expected.to be_falsey }
       end
 
       context 'that cannot handle build' do
-        let(:runner_traits) { [:online] }
-
         before do
           expect_any_instance_of(Gitlab::Ci::Matching::RunnerMatcher).to receive(:matches?).with(build.build_matcher).and_return(false)
         end
@@ -1588,7 +1555,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'hide runners token' do
       let(:data) { "new #{project.runners_token} data" }
-      let(:allow_runner_registration_token) { true }
 
       it { is_expected.to match(/^new x+ data$/) }
 
@@ -1832,8 +1798,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '#runner_manager' do
     let_it_be(:runner) { create(:ci_runner) }
     let_it_be(:runner_manager) { create(:ci_runner_machine, runner: runner) }
-    let_it_be(:ci_stage) { create(:ci_stage) }
-    let_it_be(:build) { create(:ci_build, runner_manager: runner_manager, ci_stage: ci_stage) }
+    let_it_be(:build) { create(:ci_build, runner_manager: runner_manager) }
 
     subject(:build_runner_manager) { described_class.find(build.id).runner_manager }
 
@@ -2297,13 +2262,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       '1-foo'              | '1-foo'
       'fix/1-foo'          | 'fix-1-foo'
       'fix-1-foo'          | 'fix-1-foo'
-      ('a' * 63)             | ('a' * 63)
-      ('a' * 64)             | ('a' * 63)
-      'FOO' | 'foo'
-      ('-' + ('a' * 61) + '-') | ('a' * 61)
-      ('-' + ('a' * 62) + '-') | ('a' * 62)
-      ('-' + ('a' * 63) + '-') | ('a' * 62)
-      (('a' * 62) + ' ')       | ('a' * 62)
+      'a' * 63             | 'a' * 63
+      'a' * 64             | 'a' * 63
+      'FOO'                | 'foo'
+      '-' + 'a' * 61 + '-' | 'a' * 61
+      '-' + 'a' * 62 + '-' | 'a' * 62
+      '-' + 'a' * 63 + '-' | 'a' * 62
+      'a' * 62 + ' '       | 'a' * 62
     end
 
     with_them do
@@ -2549,7 +2514,36 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it { is_expected.to be_instance_of(Gitlab::Ci::Variables::Collection) }
 
-      it { expect(subject.to_runner_variables).to eq(predefined_variables) }
+      context 'when feature flag remove_shared_jwts enabled' do
+        it { expect(subject.to_runner_variables).to eq(predefined_variables) }
+      end
+
+      context 'when feature flag remove_shared_jwts disabled' do
+        before do
+          stub_feature_flags(remove_shared_jwts: false)
+          predefined_variables.insert(11,
+            *[{ key: 'CI_JOB_JWT', value: 'ci.job.jwt', public: false, masked: true },
+            { key: 'CI_JOB_JWT_V1', value: 'ci.job.jwt', public: false, masked: true },
+            { key: 'CI_JOB_JWT_V2', value: 'ci.job.jwtv2', public: false, masked: true }])
+        end
+
+        it { expect(subject.to_runner_variables).to eq(predefined_variables) }
+
+        context 'when CI_JOB_JWT generation fails' do
+          [
+            OpenSSL::PKey::RSAError,
+            Gitlab::Ci::Jwt::NoSigningKeyError
+          ].each do |reason_to_fail|
+            it 'CI_JOB_JWT is not included' do
+              expect(Gitlab::Ci::Jwt).to receive(:for_build).and_raise(reason_to_fail)
+              expect(Gitlab::ErrorTracking).to receive(:track_exception)
+
+              expect { subject }.not_to raise_error
+              expect(subject.pluck(:key)).not_to include('CI_JOB_JWT')
+            end
+          end
+        end
+      end
 
       it 'excludes variables that require an environment or user' do
         environment_based_variables_collection = subject.filter do |variable|
@@ -3016,6 +3010,21 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
+    context 'when build is for triggers' do
+      let(:trigger) { create(:ci_trigger, project: project) }
+      let(:trigger_request) { create(:ci_trigger_request, pipeline: pipeline, trigger: trigger) }
+
+      let(:predefined_trigger_variable) do
+        { key: 'CI_PIPELINE_TRIGGERED', value: 'true', public: true, masked: false }
+      end
+
+      before do
+        build.trigger_request = trigger_request
+      end
+
+      it { is_expected.to include(predefined_trigger_variable) }
+    end
+
     context 'when pipeline has a variable' do
       let!(:pipeline_variable) { create(:ci_pipeline_variable, pipeline: pipeline) }
 
@@ -3127,7 +3136,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when pipeline variable overrides build variable' do
       let(:build) do
-        create(:ci_build, pipeline: pipeline, ci_stage: pipeline.stages.first, yaml_variables: [{ key: 'MYVAR', value: 'myvar', public: true }])
+        create(:ci_build, pipeline: pipeline, yaml_variables: [{ key: 'MYVAR', value: 'myvar', public: true }])
       end
 
       before do
@@ -3190,9 +3199,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when build has not been persisted yet' do
       let(:build) do
-        FactoryBot.build(:ci_build,
+        described_class.new(
           name: 'rspec',
-          ci_stage: pipeline.stages.first,
+          stage: 'test',
           ref: 'feature',
           project: project,
           pipeline: pipeline
@@ -3650,12 +3659,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     shared_examples 'calculates scoped_variables' do
       context 'when build has not been persisted yet' do
-        let(:ci_stage) { create(:ci_stage) }
         let(:build) do
-          FactoryBot.build(
-            :ci_build,
+          described_class.new(
             name: 'rspec',
-            ci_stage: ci_stage,
+            stage: 'test',
             ref: 'feature',
             project: project,
             pipeline: pipeline,
@@ -5287,15 +5294,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
       end
     end
-
-    context 'when exit code is greater than 32767' do
-      let(:exit_code) { 32770 }
-
-      it 'wraps around to max size of a signed smallint' do
-        expect { drop_with_exit_code }
-        .to change { build.reload.metadata&.exit_code }.from(nil).to(2)
-      end
-    end
   end
 
   describe '#exit_codes_defined?' do
@@ -5688,19 +5686,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '#clone' do
     let_it_be(:user) { create(:user) }
 
-    context 'when build execution config is given' do
-      let(:build_execution_config) { create(:ci_builds_execution_configs, pipeline: pipeline) }
-
-      it 'clones the config id' do
-        build = create(:ci_build, pipeline: pipeline, execution_config: build_execution_config)
-
-        new_build = build.clone(current_user: user)
-        new_build.save!
-
-        expect(new_build.execution_config_id).to eq(build_execution_config.id)
-      end
-    end
-
     context 'when given new job variables' do
       context 'when the cloned build has an action' do
         it 'applies the new job variables' do
@@ -5800,8 +5785,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     include Ci::PartitioningHelpers
 
     let(:new_pipeline) { create(:ci_pipeline, project: project) }
-    let(:ci_stage) { create(:ci_stage, pipeline: new_pipeline) }
-    let(:ci_build) { FactoryBot.build(:ci_build, pipeline: new_pipeline, ci_stage: ci_stage) }
+    let(:ci_build) { FactoryBot.build(:ci_build, pipeline: new_pipeline) }
 
     before do
       stub_current_partition_id
@@ -5853,8 +5837,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe 'metadata partitioning', :ci_partitionable do
     let(:pipeline) { create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id) }
 
-    let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
-    let(:build) { FactoryBot.build(:ci_build, pipeline: pipeline, ci_stage: ci_stage) }
+    let(:build) do
+      FactoryBot.build(:ci_build, pipeline: pipeline)
+    end
 
     it 'creates the metadata record and assigns its partition' do
       # The record is initialized by the factory calling metadatable setters
@@ -5873,7 +5858,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe 'secrets management id_tokens usage data' do
     context 'when ID tokens are defined' do
       context 'on create' do
-        let(:ci_build) { create(:ci_build, user: user, id_tokens: { 'ID_TOKEN_1' => { aud: 'developers' } }) }
+        let(:ci_build) { FactoryBot.build(:ci_build, user: user, id_tokens: { 'ID_TOKEN_1' => { aud: 'developers' } }) }
 
         before do
           allow(Gitlab::UsageDataCounters::HLLRedisCounter).to receive(:track_event).and_call_original
@@ -5883,7 +5868,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           expect(::Gitlab::UsageDataCounters::HLLRedisCounter).to receive(:track_event)
             .with('i_ci_secrets_management_id_tokens_build_created', values: user.id)
 
-          ci_build
+          ci_build.save!
         end
 
         it 'tracks Snowplow event with RedisHLL context' do
@@ -5900,7 +5885,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             ).to_context.to_json]
           }
 
-          ci_build
+          ci_build.save!
           expect_snowplow_event(**params)
         end
       end
@@ -5923,14 +5908,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'when ID tokens are not defined' do
-      let(:ci_build) { create(:ci_build, user: user) }
+      let(:ci_build) { FactoryBot.build(:ci_build, user: user) }
 
       context 'on create' do
         it 'does not track RedisHLL event' do
           expect(Gitlab::UsageDataCounters::HLLRedisCounter).not_to receive(:track_event)
             .with('i_ci_secrets_management_id_tokens_build_created', values: user.id)
 
-          ci_build
+          ci_build.save!
         end
 
         it 'does not track Snowplow event' do
@@ -6002,18 +5987,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     it 'is prefixed with static string and partition id' do
       ci_build.ensure_token
       expect(ci_build.token).to match(/^glcbt-64_[\w-]{20}$/)
-    end
-  end
-
-  describe '#source' do
-    it 'defaults to the pipeline source name' do
-      expect(build.source).to eq(build.pipeline.source)
-    end
-
-    it 'returns the associated source name when present' do
-      create(:ci_build_source, build: build, source: 'scan_execution_policy')
-
-      expect(build.source).to eq('scan_execution_policy')
     end
   end
 end

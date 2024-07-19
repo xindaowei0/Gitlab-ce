@@ -134,10 +134,10 @@ export default {
       return WORK_ITEMS_TYPE_MAP[this.childrenType]?.name;
     },
     tokenSelectorContainerClass() {
-      return !this.areWorkItemsToAddValid ? '!gl-shadow-inner-1-red-500' : '';
+      return !this.areWorkItemsToAddValid ? 'gl-inset-border-1-red-500!' : '';
     },
     queryVariables() {
-      const variables = {
+      return {
         fullPath: this.fullPath,
         searchTerm: this.searchTerm,
         types: this.childrenType ? [this.childrenType] : [],
@@ -146,13 +146,6 @@ export default {
         searchByIid: isNumeric(this.searchTerm),
         searchByText: true,
       };
-
-      if (this.isGroup) {
-        variables.includeAncestors = true;
-        variables.includeDescendants = true;
-      }
-
-      return variables;
     },
   },
   created() {

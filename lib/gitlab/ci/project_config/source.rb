@@ -7,16 +7,14 @@ module Gitlab
         include Gitlab::Utils::StrongMemoize
 
         def initialize(
-          project:, sha:, custom_content: nil, pipeline_source: nil, pipeline_source_bridge: nil,
-          triggered_for_branch: false, ref: nil, has_pipeline_execution_policies: nil)
+          project, sha, custom_content, pipeline_source, pipeline_source_bridge,
+          triggered_for_branch = false)
           @project = project
           @sha = sha
           @custom_content = custom_content
           @pipeline_source = pipeline_source
           @pipeline_source_bridge = pipeline_source_bridge
           @triggered_for_branch = triggered_for_branch
-          @ref = ref
-          @has_pipeline_execution_policies = has_pipeline_execution_policies
         end
 
         def exists?

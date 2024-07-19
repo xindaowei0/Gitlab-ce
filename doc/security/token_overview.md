@@ -59,7 +59,7 @@ You can use the [project access tokens API](../api/project_access_tokens.md) to
 programmatically take action, such as
 [rotating a project access token](../api/project_access_tokens.md#rotate-a-project-access-token).
 
-Project Owners and Maintainers with a direct membership receive an email when project access tokens are seven days or less from expiration. Inherited members do not receive an email.
+Project owners and maintainers receive an email when project access tokens are 7 days or less from expiration.
 
 ## Group access tokens
 
@@ -78,7 +78,7 @@ You can use the [group access tokens API](../api/group_access_tokens.md) to
 programmatically take action, such as
 [rotating a group access token](../api/group_access_tokens.md#rotate-a-group-access-token).
 
-All group owners with a direct membership receive an email when group access tokens are 7 days or less from expiration. Inherited members do not receive an email.
+All group owners receive an email when group access tokens are 7 days or less from expiration.
 
 ## Deploy tokens
 
@@ -92,7 +92,7 @@ Deploy tokens can be managed by project maintainers and owners.
 
 This is useful, for example, for cloning repositories to your Continuous Integration (CI) server. By using deploy keys, you don't have to set up a fake user account.
 
-Project maintainers and owners can add or enable a deploy key for a project repository.
+Project maintainers and owners can add or enable a deploy key for a project repository
 
 ## Runner authentication tokens
 
@@ -205,7 +205,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Under **Feed token**, select the **Disable feed token** checkbox, then select **Save changes**.
@@ -218,18 +218,18 @@ Each user has a long-lived incoming email token that does not expire. This token
 
 This table shows available scopes per token. Scopes can be limited further on token creation.
 
-| Token name                  | API access                | Registry access           | Repository access |
-|-----------------------------|---------------------------|---------------------------|-------------------|
-| Personal access token       | **{check-circle}** Yes    | **{check-circle}** Yes    | **{check-circle}** Yes |
-| OAuth2 token                | **{check-circle}** Yes    | **{dotted-circle}** No    | **{check-circle}** Yes |
-| Impersonation token         | **{check-circle}** Yes    | **{check-circle}** Yes    | **{check-circle}** Yes |
-| Project access token        | **{check-circle}** Yes(1) | **{check-circle}** Yes(1) | **{check-circle}** Yes(1) |
-| Group access token          | **{check-circle}** Yes(2) | **{check-circle}** Yes(2) | **{check-circle}** Yes(2) |
-| Deploy token                | **{dotted-circle}** No    | **{check-circle}** Yes    | **{check-circle}** Yes |
-| Deploy key                  | **{dotted-circle}** No    | **{dotted-circle}** No    | **{check-circle}** Yes |
-| Runner registration token   | **{dotted-circle}** No    | **{dotted-circle}** No    | ✴️(3)              |
-| Runner authentication token | **{dotted-circle}** No    | **{dotted-circle}** No    | ✴️(3)              |
-| Job token                   | ✴️(4)                      | **{dotted-circle}** No    | **{check-circle}** Yes |
+|                             | API access | Registry access | Repository access |
+|-----------------------------|------------|-----------------|-------------------|
+| Personal access token       | ✅         | ✅              | ✅                |
+| OAuth2 token                | ✅         | 🚫              | ✅                |
+| Impersonation token         | ✅         | ✅              | ✅                |
+| Project access token        | ✅(1)      | ✅(1)           | ✅(1)             |
+| Group access token          | ✅(2)      | ✅(2)           | ✅(2)             |
+| Deploy token                | 🚫         | ✅              | ✅                |
+| Deploy key                  | 🚫         | 🚫              | ✅                |
+| Runner registration token   | 🚫         | 🚫              | ✴️(3)              |
+| Runner authentication token | 🚫         | 🚫              | ✴️(3)              |
+| Job token                   | ✴️(4)       | 🚫              | ✅                |
 
 1. Limited to the one project.
 1. Limited to the one group.
@@ -238,25 +238,38 @@ This table shows available scopes per token. Scopes can be limited further on to
 
 ## Token prefixes
 
-The following table shows the prefixes for each type of token.
+The following tables show the prefixes for each type of token where applicable.
+
+### GitLab tokens
 
 |            Token name             |      Prefix        |
 |-----------------------------------|--------------------|
 | Personal access token             | `glpat-`           |
 | OAuth Application Secret          | `gloas-`           |
-| Impersonation token               | `glpat-`           |
-| Project access token              | `glpat-`           |
-| Group access token                | `glpat-`           |
+| Impersonation token               | Not applicable.    |
+| Project access token              | Not applicable.    |
+| Group access token                | Not applicable.    |
 | Deploy token                      | `gldt-` ([Added in GitLab 16.7](https://gitlab.com/gitlab-org/gitlab/-/issues/376752)) |
+| Deploy key                        | Not applicable.    |
+| Runner registration token         | Not applicable.    |
 | Runner authentication token       | `glrt-`            |
 | CI/CD Job token                   | `glcbt-` <br /> &bull; ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/426137) in GitLab 16.8 behind a feature flag named `prefix_ci_build_tokens`. Disabled by default.) <br /> &bull; ([Generally available](https://gitlab.com/gitlab-com/gl-infra/production/-/issues/17299) in GitLab 16.9. Feature flag `prefix_ci_build_tokens` removed.) |
 | Trigger token                     | `glptt-`           |
+| Legacy runner registration token  | GR1348941          |
 | Feed token                        | `glft-`            |
 | Incoming mail token               | `glimt-`           |
 | GitLab agent for Kubernetes token | `glagent-`         |
 | GitLab session cookies            | `_gitlab_session=` |
 | SCIM Tokens                       | `glsoat-` <br /> &bull; ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435096) in GitLab 16.8 behind a feature flag named `prefix_scim_tokens`. Disabled by default.) <br > &bull; ([Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435423) in GitLab 16.9. Feature flag `prefix_scim_tokens` removed.) |
 | Feature Flags Client token        | `glffct-`          |
+
+### External system tokens
+
+|   Token name    |     Prefix      |
+|-----------------|-----------------|
+| Omamori tokens  | `omamori_pat_`  |
+| AWS credentials | `AKIA`          |
+| GCP credentials | Not applicable. |
 
 ## Security considerations
 
@@ -382,8 +395,7 @@ If you are not aware of when your tokens expire because the dates have changed,
 you might have unexpected authentication failures when trying to sign into GitLab
 on that date.
 
-To manage this issue, you should upgrade to GitLab 17.2 or later, because these versions
-contain a [tool that assists with analyzing, extending, or remove token expiration dates](../administration/raketasks/tokens/index.md).
+To manage this issue, you can use [tool that assists with analyzing, extending, or remove token expiration dates](../administration/raketasks/tokens/index.md).
 
 If you cannot run the tool, you can also run scripts in self-managed instances to identify
 tokens that either:

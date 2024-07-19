@@ -76,8 +76,16 @@ To fix this issue:
 
 1. Start a database console:
 
+   In GitLab 14.2 and later:
+
    ```shell
    sudo gitlab-rails dbconsole --database main
+   ```
+
+   In GitLab 14.1 and earlier:
+
+   ```shell
+   sudo gitlab-rails dbconsole
    ```
 
 1. Manually add the missing `commit_message_negative_regex` column:
@@ -94,13 +102,6 @@ To fix this issue:
    ```shell
    sudo gitlab-ctl restart
    ```
-
-## 500 errors with `PG::UndefinedColumn: ERROR:..` message in logs
-
-After upgrading, if you start getting `500` errors in the logs showings messages similar to `PG::UndefinedColumn: ERROR:...`, these errors could be cause by either:
-
-- [Database migrations](../background_migrations.md) not being complete. Wait until migrations are completed.
-- Database migrations being complete, but GitLab needing to load the new schema. To load the new schema, [restart GitLab](../../administration/restart_gitlab.md).
 
 ## Error: Failed to connect to the internal GitLab API
 

@@ -1,6 +1,5 @@
 import applyGitLabUIConfig from '@gitlab/ui/dist/config';
-import { __, s__, n__ } from '~/locale';
-import { NEXT, PREV } from '~/vue_shared/components/pagination/constants';
+import { __ } from '~/locale';
 
 applyGitLabUIConfig({
   translations: {
@@ -9,10 +8,5 @@ applyGitLabUIConfig({
     'GlSorting.sortAscending': __('Sort direction: Ascending'),
     'GlSorting.sortDescending': __('Sort direction: Descending'),
     'ClearIconButton.title': __('Clear'),
-    'GlKeysetPagination.prevText': PREV,
-    'GlKeysetPagination.navigationLabel': s__('Pagination|Pagination'),
-    'GlKeysetPagination.nextText': NEXT,
-    'GlPagination.labelPage': s__('Pagination|Go to page %{page}'),
-    'GlCollapsibleListbox.srOnlyResultsLabel': (count) => n__('%d result', '%d results', count),
   },
 });

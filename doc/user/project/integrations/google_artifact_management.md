@@ -12,10 +12,12 @@ DETAILS:
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141127) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named
-`google_cloud_support_feature_flag`. This feature is in [beta](../../../policy/experiment-beta-support.md).
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150472) in GitLab 17.1. Feature flag `google_cloud_support_feature_flag` removed.
+`google_cloud_support_feature_flag`. This feature is in [Beta](../../../policy/experiment-beta-support.md).
 
-This feature is in [beta](../../../policy/experiment-beta-support.md).
+FLAG:
+On GitLab.com, this feature is available for a subset of users. On GitLab Dedicated, this feature is not available.
+
+This feature is in [Beta](../../../policy/experiment-beta-support.md).
 
 You can use the Google Artifact Management integration to
 configure and connect a [Google Artifact Registry](https://cloud.google.com/artifact-registry) repository to your GitLab project.
@@ -171,11 +173,11 @@ To use the `upload-artifact-registry` component, add the following to your `.git
 
 ```yaml
 include:
-  - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@main
+  - component: gitlab.com/google-gitlab-components/artifact-registry/upload-artifact-registry@<VERSION>
     inputs:
       stage: deploy
-      source: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-      target: $GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION-docker.pkg.dev/$GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID/$GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME/$CI_PROJECT_NAME:$CI_COMMIT_SHORT_SHA
+      source: $CI_REGISTRY_IMAGE:v0.1.0
+      target: $GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_LOCATION-docker.pkg.dev/$GOOGLE_ARTIFACT_REGISTRY_PROJECT_ID/$GOOGLE_ARTIFACT_REGISTRY_REPOSITORY_NAME/app:v0.1.0
 ```
 
 For details, see [the component documentation](https://gitlab.com/explore/catalog/google-gitlab-components/artifact-registry).

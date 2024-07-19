@@ -199,33 +199,21 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
     end
   end
 
-  describe '.with_executing_builds' do
-    subject(:scope) { described_class.with_executing_builds }
+  describe '.with_running_builds' do
+    subject(:scope) { described_class.with_running_builds }
 
     let_it_be(:runner) { create(:ci_runner) }
-    let_it_be(:runner_managers_by_status) do
-      Ci::HasStatus::AVAILABLE_STATUSES.index_with { |_status| create(:ci_runner_machine, runner: runner) }
+    let_it_be(:runner_manager1) { create(:ci_runner_machine, runner: runner) }
+    let_it_be(:runner_manager2) { create(:ci_runner_machine, runner: runner) }
+
+    before_all do
+      create(:ci_runner_machine_build, runner_manager: runner_manager1,
+        build: create(:ci_build, :success, runner: runner))
+      create(:ci_runner_machine_build, runner_manager: runner_manager2,
+        build: create(:ci_build, :running, runner: runner))
     end
 
-    let_it_be(:busy_runner_managers) do
-      Ci::HasStatus::EXECUTING_STATUSES.map { |status| runner_managers_by_status[status] }
-    end
-
-    context 'with no builds running' do
-      it { is_expected.to be_empty }
-    end
-
-    context 'with builds' do
-      before_all do
-        Ci::HasStatus::AVAILABLE_STATUSES.each do |status|
-          runner_manager = runner_managers_by_status[status]
-          build = create(:ci_build, status, runner: runner)
-          create(:ci_runner_machine_build, runner_manager: runner_manager, build: build)
-        end
-      end
-
-      it { is_expected.to match_array(busy_runner_managers) }
-    end
+    it { is_expected.to contain_exactly runner_manager2 }
   end
 
   describe '.order_id_desc' do
@@ -236,17 +224,6 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
 
     specify { expect(described_class.all).to eq([runner_manager1, runner_manager2]) }
     it { is_expected.to eq([runner_manager2, runner_manager1]) }
-  end
-
-  describe '.order_contacted_at_desc', :freeze_time do
-    subject(:scope) { described_class.order_contacted_at_desc }
-
-    let_it_be(:runner_manager1) { create(:ci_runner_machine, contacted_at: 1.second.ago) }
-    let_it_be(:runner_manager2) { create(:ci_runner_machine, contacted_at: 3.seconds.ago) }
-    let_it_be(:runner_manager3) { create(:ci_runner_machine, contacted_at: nil) }
-    let_it_be(:runner_manager4) { create(:ci_runner_machine, contacted_at: 2.seconds.ago) }
-
-    it { is_expected.to eq([runner_manager1, runner_manager4, runner_manager2, runner_manager3]) }
   end
 
   describe '.with_upgrade_status' do
@@ -510,7 +487,7 @@ RSpec.describe Ci::RunnerManager, feature_category: :fleet_visibility, type: :mo
           expect(Ci::Runners::ProcessRunnerVersionUpdateWorker).not_to have_received(:perform_async)
         end
 
-        described_class::EXECUTOR_NAME_TO_TYPES.each_key do |executor|
+        Ci::Runner::EXECUTOR_NAME_TO_TYPES.each_key do |executor|
           context "with #{executor} executor" do
             let(:executor) { executor }
 

@@ -10,8 +10,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Jobs are fundamental elements of a GitLab CI/CD pipeline. Jobs are configured in the `.gitlab-ci.yml` file
-with a list of commands to run to accomplish tasks like building, testing, or deploying code.
+Pipeline configuration begins with jobs. Jobs are the most fundamental element of a `.gitlab-ci.yml` file.
 
 Jobs are:
 
@@ -104,19 +103,16 @@ You can't use these keywords as job names:
 - `image`
 - `services`
 - `stages`
+- `types`
 - `before_script`
 - `after_script`
 - `variables`
 - `cache`
 - `include`
+- `true`
+- `false`
+- `nil`
 - `pages:deploy` configured for a `deploy` stage
-
-Additionally, these names are valid when quoted, but are
-not recommended as they can make pipeline configuration unclear:
-
-- `"true":`
-- `"false":`
-- `"nil":`
 
 Job names must be 255 characters or fewer.
 
@@ -139,7 +135,7 @@ jobs. Select to expand them.
 
 ![Grouped pipelines](img/pipeline_grouped_jobs_v14_2.png)
 
-To create a group of jobs, in the `.gitlab-ci.yml` file,
+To create a group of jobs, in the [`.gitlab-ci.yml` file](../index.md#the-gitlab-ciyml-file),
 separate each job name with a number and one of the following:
 
 - A slash (`/`), for example, `slash-test 1/3`, `slash-test 2/3`, `slash-test 3/3`.
@@ -267,7 +263,7 @@ When running manual jobs you can supply additional job specific variables.
 
 You can do this from the job page of the manual job you want to run with
 additional variables. To access this page, select the **name** of the manual job in
-the pipeline view, *not* **Run** (**{play}**).
+the pipeline view, *not* the play (**{play}**) button.
 
 Define CI/CD variables here when you want to alter the execution of a job that uses
 [CI/CD variables](../variables/index.md).
