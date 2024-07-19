@@ -11,7 +11,6 @@ import {
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_EPIC,
-  I18N_WORK_ITEM_SHOW_LABELS,
   CHILD_ITEMS_ANCHOR,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from '../../constants';
@@ -94,6 +93,10 @@ export default {
       type: Number,
       required: false,
       default: 0,
+    },
+    isShowingClosedItems: {
+      type: Boolean,
+      required: true,
     },
   },
   data() {
@@ -243,9 +246,6 @@ export default {
       }
     },
   },
-  i18n: {
-    showLabelsLabel: I18N_WORK_ITEM_SHOW_LABELS,
-  },
 };
 </script>
 
@@ -275,14 +275,6 @@ export default {
       </span>
     </template>
     <template #header-right>
-      <gl-toggle
-        class="gl-mr-4"
-        :value="showLabels"
-        :label="$options.i18n.showLabelsLabel"
-        label-position="left"
-        label-id="relationship-toggle-labels"
-        @change="showLabels = $event"
-      />
       <work-item-actions-split-button
         v-if="canUpdateChildren"
         :actions="addItemsActions"
@@ -292,6 +284,10 @@ export default {
         v-if="canShowActionsMenu"
         :work-item-iid="workItemIid"
         :full-path="fullPath"
+        :show-labels="showLabels"
+        :is-showing-closed-items="isShowingClosedItems"
+        @toggle-show-labels="showLabels = $event"
+        @toggle-closed-items="$emit('toggle-closed-items')"
       />
     </template>
     <template #body>
@@ -324,6 +320,7 @@ export default {
           :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
+          :is-showing-closed-items="isShowingClosedItems"
           @error="error = $event"
           @show-modal="showModal"
         />

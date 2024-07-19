@@ -38,6 +38,7 @@ describe('WorkItemChildrenWrapper', () => {
     confidential = false,
     children = childrenWorkItems,
     mutationHandler = updateWorkItemMutationHandler,
+    isShowingClosedItems = true,
   } = {}) => {
     const mockApollo = createMockApollo([
       [workItemByIidQuery, getWorkItemQueryHandler],
@@ -62,6 +63,7 @@ describe('WorkItemChildrenWrapper', () => {
         workItemIid: '1',
         confidential,
         children,
+        isShowingClosedItems,
       },
       mocks: {
         $toast,
@@ -77,6 +79,13 @@ describe('WorkItemChildrenWrapper', () => {
     expect(workItemLinkChildren.at(0).props().childItem.confidential).toBe(
       childrenWorkItems[0].confidential,
     );
+  });
+
+  it('does not render CLOSED children when isShowingClosedItems is toggled off', () => {
+    createComponent({ isShowingClosedItems: false });
+
+    const workItemLinkChildren = findWorkItemLinkChildItems();
+    expect(workItemLinkChildren).toHaveLength(3);
   });
 
   it('emits `show-modal` on `click` event', () => {

@@ -617,6 +617,16 @@ describe('WorkItemDetail component', () => {
           expect(wrapper.emitted('update-modal')).toBeDefined();
         });
       });
+
+      it('toggles isShowingClosedItems', async () => {
+        createComponent({ handler: epicHandler });
+        await waitForPromises();
+
+        findHierarchyTree().vm.$emit('toggle-closed-items');
+        await waitForPromises();
+
+        expect(findHierarchyTree().props('isShowingClosedItems')).toBe(false);
+      });
     });
   });
 

@@ -22189,6 +22189,9 @@ msgstr ""
 msgid "Feature Flags"
 msgstr ""
 
+msgid "Feature disabled"
+msgstr ""
+
 msgid "Feature flag status"
 msgstr ""
 
@@ -60265,6 +60268,9 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit}"
 msgstr ""
 
+msgid "Work item not supported"
+msgstr ""
+
 msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
@@ -60581,6 +60587,9 @@ msgid "WorkItem|Select type"
 msgstr ""
 
 msgid "WorkItem|Show all ancestors"
+msgstr ""
+
+msgid "WorkItem|Show closed items"
 msgstr ""
 
 msgid "WorkItem|Show labels"

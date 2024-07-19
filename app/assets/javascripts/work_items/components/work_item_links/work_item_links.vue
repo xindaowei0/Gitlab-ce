@@ -61,6 +61,11 @@ export default {
       type: Number,
       required: true,
     },
+    isShowingClosedItems: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   apollo: {
     workItem: {
@@ -342,6 +347,7 @@ export default {
             :work-item-id="issuableGid"
             :work-item-iid="iid"
             :show-labels="showLabels"
+            :is-showing-closed-items="isShowingClosedItems"
             @error="error = $event"
             @show-modal="openChild"
           />

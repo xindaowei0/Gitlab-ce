@@ -45,7 +45,6 @@ describe('WorkItemTree', () => {
   const findForm = () => wrapper.findComponent(WorkItemLinksForm);
   const findWidgetWrapper = () => wrapper.findComponent(WidgetWrapper);
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
-  const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
   const findTreeActions = () => wrapper.findComponent(WorkItemTreeActions);
   const findRolledUpWeight = () => wrapper.findByTestId('rollup-weight');
   const findRolledUpWeightValue = () => wrapper.findByTestId('weight-value');
@@ -74,6 +73,7 @@ describe('WorkItemTree', () => {
         canUpdateChildren,
         showRolledUpWeight,
         rolledUpWeight,
+        isShowingClosedItems: true,
       },
       apolloProvider: createMockApollo([[getWorkItemTreeQuery, workItemHierarchyTreeHandler]]),
       provide: {
@@ -272,11 +272,11 @@ describe('WorkItemTree', () => {
     ${true}
     ${false}
   `(
-    'passes showLabels as $toggleValue to child items when toggle is $toggleValue',
+    'passes showLabels as $toggleValue to Epic child items when toggle is $toggleValue',
     async ({ toggleValue }) => {
-      await createComponent();
+      createComponent({ workItemType: 'Epic' });
 
-      findShowLabelsToggle().vm.$emit('change', toggleValue);
+      findTreeActions().vm.$emit('toggle-show-labels', toggleValue);
 
       await nextTick();
 
@@ -324,5 +324,26 @@ describe('WorkItemTree', () => {
         expect(findRolledUpWeightValue().text()).toBe('10');
       });
     });
+  });
+
+  it('toggles show labels', async () => {
+    createComponent({ workItemType: 'Epic' });
+    expect(findTreeActions().props('showLabels')).toEqual(true);
+
+    findTreeActions().vm.$emit('toggle-show-labels', false);
+
+    await nextTick();
+
+    expect(findTreeActions().props('showLabels')).toEqual(false);
+  });
+
+  it('bubbles up toggle-closed-items event', async () => {
+    createComponent({ workItemType: 'Epic' });
+
+    findTreeActions().vm.$emit('toggle-closed-items');
+
+    await nextTick();
+
+    expect(wrapper.emitted('toggle-closed-items')).toEqual([[]]);
   });
 });
