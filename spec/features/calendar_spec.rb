@@ -80,6 +80,10 @@ RSpec.describe 'Contributions Calendar', :js, feature_category: :user_profile do
     find('#js-overview .user-calendar-activities', visible: visible).text
   end
 
+  def recent_activities(visible: true)
+    find('#js-overview .user-activity-content', visible: visible).text
+  end
+
   shared_context 'when user page is visited' do
     before do
       visit user.username
@@ -112,6 +116,10 @@ RSpec.describe 'Contributions Calendar', :js, feature_category: :user_profile do
           expect(selected_day_activities).not_to be_empty
         end
 
+        it 'hides recent activities' do
+          expect(recent_activities).to_be be_empty
+        end
+
         describe 'select another calendar day' do
           it 'displays different calendar day activities' do
             first_day_activities = selected_day_activities
@@ -132,6 +140,10 @@ RSpec.describe 'Contributions Calendar', :js, feature_category: :user_profile do
 
           it 'hides calendar day activities' do
             expect(selected_day_activities(visible: false)).to be_empty
+          end
+
+          it 'shows recent activities' do
+            expect(recent_activities).not_to be_empty
           end
         end
       end
