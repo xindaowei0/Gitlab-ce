@@ -14,14 +14,6 @@ RSpec.describe Users::RegistrationsBuildService, feature_category: :system_acces
       stub_application_setting(signup_enabled?: true)
     end
 
-    context 'with user_detail built' do
-      it 'creates the user_detail record' do
-        user = service.execute
-
-        expect { user.save! }.to change { UserDetail.count }.by(1)
-      end
-    end
-
     context 'when automatic user confirmation is not enabled' do
       before do
         stub_application_setting_enum('email_confirmation_setting', 'hard')

@@ -35,7 +35,6 @@ export default {
     charactersOverLimit: (char) => n__('%d character over limit', '%d characters over limit', char),
   },
   formId: 'organization-form',
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
   markdownDocsPath: helpPagePath('user/organization/index', {
     anchor: 'organization-description-supported-markdown',
   }),
@@ -186,7 +185,7 @@ export default {
       v-model="formValues"
       :form-id="$options.formId"
       :fields="fields"
-      class="gl-display-flex gl-gap-x-5 gl-flex-wrap"
+      class="gl-display-flex gl-column-gap-5 gl-flex-wrap"
       @submit="$emit('submit', formValues)"
     >
       <template #input(path)="{ id, value, validation, input, blur }">

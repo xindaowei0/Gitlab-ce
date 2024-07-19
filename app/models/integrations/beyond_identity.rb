@@ -64,8 +64,8 @@ module Integrations
       !!::Integrations::BeyondIdentity.for_instance.first&.activated?
     end
 
-    def self.instance_specific?
-      true
+    def inheritable?
+      false
     end
 
     def execute(params)

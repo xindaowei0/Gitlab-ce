@@ -123,13 +123,13 @@ describe('WorkItemCreatedUpdated component', () => {
     await createComponent();
 
     const {
-      data: { workspace: { workItem } = {} },
+      data: { workspace: { workItems } = {} },
     } = workItemByIidResponseFactory();
 
     expect(findWorkItemTypeIcon().props()).toMatchObject({
       showText: true,
-      workItemIconName: workItem.workItemType.iconName,
-      workItemType: workItem.workItemType.name,
+      workItemIconName: workItems.nodes[0].workItemType.iconName,
+      workItemType: workItems.nodes[0].workItemType.name,
     });
   });
 

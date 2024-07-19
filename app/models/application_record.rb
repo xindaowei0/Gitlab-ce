@@ -6,8 +6,7 @@ class ApplicationRecord < ActiveRecord::Base
   include Transactions
   include LegacyBulkInsert
   include CrossDatabaseModification
-  include Gitlab::SensitiveAttributes
-  include Gitlab::SensitiveSerializableHash
+  include SensitiveSerializableHash
   include ResetOnColumnErrors
   include HasCheckConstraints
 

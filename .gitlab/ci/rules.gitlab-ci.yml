@@ -57,82 +57,67 @@
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /devops::fulfillment/'
 
 .if-automated-merge-request: &if-automated-merge-request
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && ($CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "release-tools/update-gitaly" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /stable-(ee|jh)$/)'
+  if: '$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "release-tools/update-gitaly" || $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /stable-(ee|jh)$/'
 
 .if-merge-request-targeting-stable-branch: &if-merge-request-targeting-stable-branch
   if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^[\d-]+-stable(-ee|-jh)?$/'
 
+.if-merge-request-labels-run-in-ruby: &if-merge-request-labels-run-in-ruby
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/'
+
 .if-merge-request-labels-as-if-foss: &if-merge-request-labels-as-if-foss
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-as-if-foss/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-as-if-foss/'
 
 .if-merge-request-labels-as-if-jh: &if-merge-request-labels-as-if-jh
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-as-if-jh/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-as-if-jh/'
 
 .if-merge-request-labels-force-as-if-jh: &if-merge-request-labels-force-as-if-jh
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:force-run-as-if-jh/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:force-run-as-if-jh/'
 
 .if-merge-request-labels-update-caches: &if-merge-request-labels-update-caches
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:update-cache/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:update-cache/'
 
 .if-merge-request-labels-run-all-rspec: &if-merge-request-labels-run-all-rspec
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-rspec/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-rspec/'
 
 .if-merge-request-labels-run-all-jest: &if-merge-request-labels-run-all-jest
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-jest/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-jest/'
 
 .if-merge-request-labels-run-all-e2e: &if-merge-request-labels-run-all-e2e
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-e2e/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-all-e2e/'
 
 .if-merge-request-labels-run-single-db: &if-merge-request-labels-run-single-db
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-single-db/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-single-db/'
 
 .if-merge-request-labels-run-clusterwide-db: &if-merge-request-labels-run-clusterwide-db
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-clusterwide-db/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-clusterwide-db/'
 
 .if-merge-request-labels-run-review-app: &if-merge-request-labels-run-review-app
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-review-app/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-review-app/'
 
 .if-merge-request-labels-run-cs-evaluation: &if-merge-request-labels-run-cs-evaluation
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-CS-evaluation/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-CS-evaluation/'
 
 .if-merge-request-labels-skip-undercoverage: &if-merge-request-labels-skip-undercoverage
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-undercoverage/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-undercoverage/'
 
 .if-merge-request-labels-jh-contribution: &if-merge-request-labels-jh-contribution
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /JiHu contribution/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /JiHu contribution/'
 
 .if-merge-request-labels-group-global-search: &if-merge-request-labels-group-global-search
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /group::global search/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /group::global search/'
 
 .if-merge-request-labels-pipeline-expedite: &if-merge-request-labels-pipeline-expedite
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline::expedited/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:expedite/)'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:expedite/'
 
 .if-merge-request-labels-frontend-and-feature-flag: &if-merge-request-labels-frontend-and-feature-flag
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /frontend/ && $CI_MERGE_REQUEST_LABELS =~ /feature flag/'
-
-.if-merge-request-labels-run-praefect-with-db: &if-merge-request-labels-run-praefect-with-db
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-praefect-with-db/'
-
-.if-merge-request-labels-run-without-gitaly-transactions: &if-merge-request-labels-run-without-gitaly-transactions
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /run-without-gitaly-transactions/'
+  if: '$CI_MERGE_REQUEST_LABELS =~ /frontend/ && $CI_MERGE_REQUEST_LABELS =~ /feature flag/'
 
 .if-security-merge-request: &if-security-merge-request
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_PROJECT_NAMESPACE == "gitlab-org/security"'
+  if: '$CI_PROJECT_NAMESPACE == "gitlab-org/security" && ($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached")'
 
 .if-fork-merge-request: &if-fork-merge-request
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_PROJECT_NAMESPACE !~ /^gitlab(-org)?($|\/)/ && $CI_MERGE_REQUEST_LABELS !~ /pipeline:run-all-rspec/'
-
-.if-merge-request-no-tier: &if-merge-request-no-tier
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS !~ /pipeline::tier-/'
-
-.if-merge-request-tier-1: &if-merge-request-tier-1
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-1/'
-
-.if-merge-request-tier-2: &if-merge-request-tier-2
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-2/'
-
-.if-merge-request-tier-3: &if-merge-request-tier-3
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline::tier-3/'
+  if: '$CI_PROJECT_NAMESPACE !~ /^gitlab(-org)?($|\/)/ && ($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS !~ /pipeline:run-all-rspec/'
 
 .if-schedule-pipeline: &if-schedule-pipeline
   if: '$CI_PIPELINE_SOURCE == "schedule"'
@@ -168,10 +153,7 @@
   if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE == "gitlab-org" && $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
 
 .if-dot-com-gitlab-org-merge-request: &if-dot-com-gitlab-org-merge-request
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE == "gitlab-org"'
-
-.if-dot-com-gitlab-org-and-subgroups-merge-train: &if-dot-com-gitlab-org-and-subgroups-merge-train
-  if: '$CI_MERGE_REQUEST_EVENT_TYPE == "merge_train" && $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE =~ /^gitlab-org/'
+  if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE == "gitlab-org" && ($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached")'
 
 .if-dot-com-gitlab-org-ee-tag: &if-dot-com-gitlab-org-ee-tag
   if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/gitlab" && $CI_COMMIT_TAG =~ /^v?[\d]+\.[\d]+\.[\d]+[\d\w-]*-ee$/'
@@ -180,14 +162,14 @@
   if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/security/gitlab" && $CI_COMMIT_TAG =~ /^v?[\d]+\.[\d]+\.[\d]+[\d\w-]*-ee$/'
 
 .if-ruby-branch: &if-ruby-branch
-  if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ || (($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/)'
+  if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/'
 
 ####################
 # Changes patterns #
 ####################
 .ci-patterns: &ci-patterns
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   - "scripts/rspec_helpers.sh"
 
 .ci-build-images-patterns: &ci-build-images-patterns
@@ -231,9 +213,6 @@
   - "scripts/gitaly-test-spawn"
   - "spec/support/gitlab-git-test.git/**/*"
   - "spec/support/helpers/gitaly_setup.rb"
-  # Verify that Gitaly does not break Workhorse
-  - "GITALY_SERVER_VERSION"
-  - "lib/gitlab/setup_helper.rb"
 
 .yaml-lint-patterns: &yaml-lint-patterns
   - "**/*.{yml,yaml}{,.*}"
@@ -310,6 +289,17 @@
   - "fixtures/emojis/**/*"
   - "vendor/assets/**/*"
 
+.frontend-patterns-for-as-if-foss: &frontend-patterns-for-as-if-foss
+  - "{package.json,yarn.lock}"
+  - ".browserslistrc"
+  - "babel.config.js"
+  - "jest.config.{base,integration,unit}.js"
+  - ".stylelintrc"
+  - "Dockerfile.assets"
+  - "config/**/*.js"
+  - "vendor/assets/**/*"
+  - "{app/assets,app/components,app/helpers,app/presenters,app/views,locale,public,spec/frontend,storybook,symbol}/**/*"
+
 .initializers-patterns: &initializers-patterns
   - "{,ee/,jh/}config/initializers/**/*"
 
@@ -346,8 +336,8 @@
   - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
   - "{,ee/,jh/}spec/**/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   - "*_VERSION"
   - "scripts/rspec_helpers.sh"
   # Mapped patterns (see tests.yml)
@@ -368,6 +358,7 @@
   - "{,ee/,jh/}{,spec/}app/models/ci/build_trace_chunks/redis{,_base,_trace_chunks}{,_spec}.rb"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/usage_data_counters/{hll_redis_counter,redis_counter}{,_spec}.rb"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/usage/metrics/instrumentations/redis{_metric,hll_metric}{,_spec}.rb"
+  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/usage/metrics/aggregates/sources/redis_hll{,_spec}.rb"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/merge_requests/mergeability/redis_interface{,_spec}.rb"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/markdown_cache/redis/*.rb"
   - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/redis/**/*.rb"
@@ -380,8 +371,6 @@
   - "{ee/,jh/}lib/gitlab/llm/**/*"
   - "{ee/,jh/}{,spec/}lib/gitlab/llm/**/*"
   - "{ee/,jh/}lib/gitlab/duo/**/*"
-  # For AI Gateway image update
-  - .gitlab/ci/global.gitlab-ci.yml
 
 # DB patterns + .ci-patterns
 .db-patterns: &db-patterns
@@ -422,18 +411,12 @@
   - "{,ee/,jh/}fixtures/**/*"
   - "{,ee/,jh/}rubocop/**/*"
   - "{,ee/,jh/}spec/**/*"
-  - "scripts/**/*"
   - "{,spec/}tooling/**/*"
 
 .qa-patterns: &qa-patterns
   - ".dockerignore"
   - "{,jh/}qa/**/*"
   - ".gitlab/ci/{package-and-test,qa-common,test-on-cng,test-on-gdk}/*"
-
-# See https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/470
-# for the reasons why we only match those patterns.
-.frontend-predictive-patterns: &frontend-predictive-patterns
-  - "{,ee/,jh/}{app/assets/javascripts,spec/frontend}/**/*"
 
 # Frontend view patterns + .qa-patterns
 .frontend-qa-patterns: &frontend-qa-patterns
@@ -446,11 +429,10 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
-  - "lib/gitlab/redis/*"
   - "babel.config.js"
   - "config.ru"
   - "Dockerfile.assets"
@@ -462,8 +444,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -473,7 +455,7 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
@@ -488,8 +470,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -499,7 +481,6 @@
   - "{,ee/,jh/}fixtures/**/*"
   - "{,ee/,jh/}rubocop/**/*"
   - "{,ee/,jh/}spec/**/*"
-  - "scripts/**/*"
   - "{,spec/}tooling/**/*"
 
 # .code-patterns + .qa-patterns
@@ -507,7 +488,7 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
@@ -522,8 +503,8 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -536,7 +517,7 @@
   - ".{eslintrc.yml,eslintignore,gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - ".browserslistrc"
   - ".stylelintrc"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   - "{,jh/}Gemfile{,.lock}"
   - "{package.json,yarn.lock}"
   - "*_VERSION"
@@ -551,15 +532,14 @@
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Backstage changes
   - "Dangerfile"
   - "danger/**/*"
   - "{,ee/,jh/}fixtures/**/*"
   - "{,ee/,jh/}rubocop/**/*"
   - "{,ee/,jh/}spec/**/*"
-  - "scripts/**/*"
   - "{,spec/}tooling/**/*"
   # QA changes
   - ".dockerignore"
@@ -587,12 +567,12 @@
   - "Rakefile"
   - "tests.yml"
   - "config.ru"
-  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
+  - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,storybook,symbol,vendor}/**/*"
   # Auto-generated files
   - "doc/api/graphql/reference/*"
   # CI changes
-  - "{,jh/}.gitlab-ci.yml"
-  - "{,jh/}.gitlab/ci/**/*"
+  - ".gitlab-ci.yml"
+  - ".gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
@@ -602,21 +582,14 @@
   - "{,ee/,jh/}fixtures/**/*"
   - "{,ee/,jh/}rubocop/**/*"
   - "{,ee/,jh/}spec/**/*"
-  - "scripts/**/*"
   - "{,spec/}tooling/**/*"
   # QA changes
   - ".dockerignore"
   - "{,jh/}qa/**/*"
   # Workhorse changes
-  - ".gitlab/ci/workhorse.gitlab-ci.yml"
   - "GITLAB_WORKHORSE_VERSION"
   - "workhorse/**/*"
-  - "scripts/gitaly-test-build"
-  - "scripts/gitaly-test-spawn"
-  - "spec/support/gitlab-git-test.git/**/*"
-  - "spec/support/helpers/gitaly_setup.rb"
-  - "GITALY_SERVER_VERSION"
-  - "lib/gitlab/setup_helper.rb"
+  - ".gitlab/ci/workhorse.gitlab-ci.yml"
   # CI Templates changes
   - "scripts/lint_templates_bash.rb"
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
@@ -676,7 +649,7 @@
 
 .audit-events-patterns: &audit-events-patterns
   - "{,ee/}config/audit_events/types/*.yml"
-  - "doc/user/compliance/audit_event_types.md"
+  - "doc/administration/audit_event_types.md"
   - "tooling/audit_events/docs/templates/audit_event_types.md.erb"
   - "lib/tasks/gitlab/audit_event_types/audit_event_types.rake"
   - "lib/tasks/gitlab/audit_event_types/check_docs_task.rb"
@@ -688,9 +661,6 @@
   - "doc/user/custom_roles/abilities.md"
   - "tooling/custom_roles/docs/templates/custom_abilities.md.erb"
   - "ee/{lib/,spec/}tasks/gitlab/custom_roles/*"
-
-.cng-orchestrator-patterns: &cng-orchestrator-patterns
-  - qa/gems/gitlab-cng/**/*.rb
 
 ##################
 # Conditions set #
@@ -920,7 +890,8 @@
       changes: *setup-test-env-patterns
     - <<: *if-merge-request
       changes: *ci-build-images-patterns
-    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request
       changes: *code-qa-patterns
     # Rules to support .qa:rules:package-and-test-ee
@@ -959,12 +930,24 @@
     - !reference [".releases:rules:canonical-dot-com-gitlab-stable-branch-only-setup-test-env", rules]
     - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only-setup-test-env", rules]
 
+.build-images:rules:build-qa-image-as-if-foss:
+  rules:
+    - <<: *if-not-canonical-namespace
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - !reference [".strict-ee-only-rules", rules]
+    - <<: *if-default-branch-schedule-nightly
+      variables:
+        ARCH: amd64,arm64
+    - !reference [".build-images:rules:build-qa-image-merge-requests", rules]
+
 # When new minor release tag is pushed, re-tag gdk image with pattern ignored by registry cleanup
 .build-images:rules:retag-gdk-image:
   rules:
     - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/gitlab" && $CI_COMMIT_TAG =~ /^v\d+\.\d+\.0-ee$/ && $CI_PIPELINE_SOURCE == "push"'
     # In case gdk base tag is updated via backport mr, make sure we retag it with stable prefix as well
-    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/gitlab" && ($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^[\d-]+-stable-ee$/'
+    - if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/gitlab" && $CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME =~ /^[\d-]+-stable-ee$/'
       changes:
         - qa/gdk/Dockerfile.gdk
 
@@ -978,28 +961,18 @@
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
     - <<: *if-default-branch-refs
-    - <<: *if-merge-request-labels-run-all-e2e
-    - <<: *if-merge-request-labels-run-cs-evaluation
-    - <<: *if-force-ci
-      when: manual
-    # The rest is included to be consistent with .qa:rules:e2e:test-on-gdk
-    # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
-      changes: *qa-patterns
-    # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
-    - <<: *if-merge-request
-      changes: *gitaly-patterns
-    # Otherwise, only run in pipeline::tier-2 and above
-    - !reference [".prevent-tier-1", rules]
+      changes: *gdk-component-patterns
+    # The rest are included to be consistent with .qa:rules:e2e:test-on-gdk
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
     # We include the job under the matching conditions below, but unlike in .qa:rules:e2e:test-on-gdk we don't need to
     # set OMNIBUS_GITLAB_BUILD_ON_ALL_OS when testing against GDK
     - <<: *if-merge-request
-      changes: *gdk-component-patterns
-    - <<: *if-merge-request
       changes: *dependency-patterns
+    - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-merge-request-labels-run-cs-evaluation
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
     - <<: *if-merge-request
@@ -1008,8 +981,12 @@
       changes: *nodejs-patterns
     - <<: *if-merge-request
       changes: *ci-qa-patterns
+    - <<: *if-security-merge-request
+      changes: *code-patterns
     - <<: *if-merge-request
       changes: *code-qa-patterns
+    - <<: *if-force-ci
+      when: manual
 
 .build-images:rules:build-assets-image:
   rules:
@@ -1240,14 +1217,13 @@
       changes: *ci-build-images-patterns
     - <<: *if-default-refs
       changes: *workhorse-patterns
-    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-not-approved
+      when: never
     # Rules to support .qa:rules:package-and-test
     - <<: *if-merge-request
       changes: *dependency-patterns
     - <<: *if-default-refs
       changes: *code-qa-patterns
-    - <<: *if-merge-request
-      changes: *cng-orchestrator-patterns
 
 .frontend:rules:compile-production-assets:
   rules:
@@ -1258,6 +1234,13 @@
     - if: '$ENABLE_COMPILE_PRODUCTION_ASSETS == "true"'
     - !reference [".frontend:rules:assets-shared", rules]
 
+.frontend:rules:compile-production-assets-as-if-foss:
+  rules:
+    - <<: *if-not-canonical-namespace
+      when: never
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [.frontend:rules:compile-production-assets, rules]
+
 .frontend:rules:compile-test-assets:
   rules:
     - if: '$ENABLE_COMPILE_TEST_ASSETS == "true"'
@@ -1265,6 +1248,17 @@
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-merge-request
       changes: *backend-patterns
+    - <<: *if-default-refs
+      changes: *code-backstage-qa-patterns
+    - <<: *if-default-refs
+      changes: *workhorse-patterns
+
+.frontend:rules:compile-test-assets-as-if-foss:
+  rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - <<: *if-merge-request-labels-as-if-foss
+    - <<: *if-merge-request-labels-run-all-rspec
+    - <<: *if-merge-request-labels-frontend-and-feature-flag
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
     - <<: *if-default-refs
@@ -1285,62 +1279,26 @@
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
-.frontend:rules:default-frontend-jobs-with-docs-changes:
+.frontend:rules:default-frontend-jobs-as-if-foss:
   rules:
-    - !reference [.frontend:rules:default-frontend-jobs, rules]
-    - <<: *if-default-refs
-      changes: *docs-patterns
-
-# .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
-.frontend:rules:frontend_fixture:
-  rules:
-    # From .frontend:rules:default-frontend-jobs
+    - !reference [".strict-ee-only-rules", rules]
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-fork-merge-request
-      changes: *code-backstage-patterns
-    - if: '$ENABLE_RSPEC_FRONTEND_FIXTURE == "true"'
-    - <<: *if-merge-request-labels-run-all-rspec
-    # From .frontend:rules:jest
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
     - <<: *if-security-merge-request
       changes: *code-backstage-patterns
+    - <<: *if-merge-request-labels-as-if-foss
+    - <<: *if-merge-request-labels-run-all-rspec
+    - <<: *if-merge-request
+      changes: *frontend-patterns-for-as-if-foss
+
+.frontend:rules:frontend_fixture-as-if-foss:
+  rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".frontend:rules:default-frontend-jobs-as-if-foss", rules]
     - <<: *if-merge-request-labels-run-all-jest
     - <<: *if-merge-request-labels-frontend-and-feature-flag
     - <<: *if-merge-request
-      changes: *frontend-dependency-patterns
-    - <<: *if-merge-request
-      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]
-    # From .frontend:rules:jest-snapshot-vue3
-    - <<: *if-merge-request
-      changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
-    # Rules for `jest predictive` jobs
-    - <<: *if-merge-request-not-approved
-      changes: *frontend-predictive-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-default-refs
-      changes: *code-backstage-patterns
-
-# .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
-.frontend:rules:compile-storybook:
-  rules:
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_COMPILE_STORYBOOK == "true"'
-    - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
-    # If the MR isn't approved, only run when jest predictive jobs would
-    - <<: *if-merge-request-not-approved
-      changes: *frontend-predictive-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-default-refs
-      changes: *code-backstage-patterns
+      changes: *frontend-patterns-for-as-if-foss
 
 .frontend:rules:upload-frontend-fixtures:
   rules:
@@ -1353,8 +1311,6 @@
       when: never
     - <<: *if-dot-com-gitlab-org-default-branch
       changes: *code-backstage-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-dot-com-gitlab-org-merge-request
       changes:
         - ".gitlab/ci/frontend.gitlab-ci.yml"
@@ -1394,30 +1350,25 @@
     - <<: *if-merge-request
       changes: *frontend-dependency-patterns
       when: never
-    - if: '$ENABLE_JEST_PREDICTIVE == "true"'
     - <<: *if-merge-request
-      changes: [".gitlab/ci/frontend.gitlab-ci.yml"]  # When this file is modified, we run full Jest jobs
+      changes: [".gitlab/ci/frontend.gitlab-ci.yml"] # When this file is modified, we run full Jest jobs
       when: never
     - <<: *if-merge-request
-      changes: *frontend-predictive-patterns
-
-# .frontend:rules:default-frontend-jobs, with a additional rules when MR is not approved
-.frontend:rules:jest-integration:
-  rules:
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_JEST_INTEGRATION == "true"'
-    - <<: *if-merge-request-labels-run-all-rspec
-    - <<: *if-merge-request-labels-frontend-and-feature-flag
-    # If the MR isn't approved, only run when jest predictive jobs would
-    - <<: *if-merge-request-not-approved
-      changes: *frontend-predictive-patterns
-    - <<: *if-merge-request-not-approved
-      when: never
-    # From .frontend:rules:default-frontend-jobs
-    - <<: *if-default-refs
       changes: *code-backstage-patterns
+
+.frontend:rules:jest:predictive:as-if-foss:
+  rules:
+    - !reference [".strict-ee-only-rules", rules]
+    - !reference [".frontend:rules:predictive-default-rules", rules]
+    - <<: *if-merge-request-labels-as-if-foss
+      when: never
+    - <<: *if-merge-request
+      changes: *frontend-dependency-patterns
+      when: never
+    - <<: *if-fork-merge-request
+      when: never
+    - <<: *if-merge-request
+      changes: *frontend-patterns-for-as-if-foss
 
 .frontend:rules:coverage-frontend:
   rules:
@@ -1443,7 +1394,7 @@
       changes: *frontend-build-patterns
       allow_failure: true
 
-.frontend:rules:jest-snapshot-vue3:
+.frontend:rules:jest-snapshot:
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
@@ -1466,12 +1417,6 @@
 .frontend:rules:jest-vue3:
   rules:
     - <<: *if-default-branch-schedule-nightly
-
-.frontend:rules:jest-linters:
-  rules:
-    - <<: *if-merge-request-labels-run-all-jest
-    - <<: *if-default-refs
-      changes: ["tooling/eslint-config/**/*", "spec/tooling/frontend/eslint-config/**/*"]
 
 ################
 # Memory rules #
@@ -1522,18 +1467,6 @@
       when: never
     - !reference [.qa:rules:update-gem-cache, rules]
 
-.qa:rules:metadata-lint:
-  rules:
-    - <<: *if-default-refs
-      changes: *qa-patterns
-    - <<: *if-default-refs
-      changes: *ci-qa-patterns
-
-.qa:rules:gitlab-cng:
-  rules:
-    - <<: *if-default-refs
-      changes: *cng-orchestrator-patterns
-
 .qa:rules:code-merge-request:
   rules:
     - <<: *if-merge-request
@@ -1577,9 +1510,6 @@
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
       allow_failure: true
-     # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
-    - <<: *if-merge-request
-      changes: *gitaly-patterns
     - <<: *if-merge-request
       # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
       changes: *gdk-component-patterns
@@ -1604,26 +1534,19 @@
     - <<: *if-force-ci
       allow_failure: true
 
-.qa:rules:package-and-test-never-run:
+# All rules copied from qa:rules:package-and-test-ee but jobs are automatic and not allowed to fail
+.qa:rules:trigger-omnibus-env:
   rules:
-    - <<: *if-not-canonical-namespace
-      when: never
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-
-.qa:rules:package-and-test-common:
-  rules:
+    # From .qa:rules:package-and-test-common
     - !reference [".qa:rules:package-and-test-never-run", rules]
+    - <<: *if-ruby-branch
     - <<: *if-merge-request-labels-run-all-e2e
-    # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
       changes: *qa-patterns
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
-    # Otherwise, only run tests in pipeline::tier-3 and above
-    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request
       changes: *dependency-patterns
       variables:
@@ -1640,28 +1563,87 @@
       changes: *code-patterns
     - <<: *if-merge-request-and-specific-devops-stage
       changes: *code-patterns
-    - <<: *if-ruby-branch
+    - <<: *if-force-ci
+    # From .qa:rules:package-and-test-schedule
+    - <<: *if-dot-com-gitlab-org-schedule
+    - !reference [".qa:rules:code-merge-request", rules]
 
-# .qa:rules:e2e-blocking-base-* are similar to .qa:rules:package-and-test-common, but not allowed to fail.
-# It's named `e2e` instead of `package-and-test` because it's used for e2e tests on GDK/CNG
-.qa:rules:e2e-blocking-base-before:
+.qa:rules:package-and-test-never-run:
+  rules:
+    - <<: *if-not-canonical-namespace
+      when: never
+    - <<: *if-not-ee
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+
+.qa:rules:package-and-test-common:
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
+    - <<: *if-ruby-branch
+      allow_failure: true
     - <<: *if-merge-request-labels-run-all-e2e
+      allow_failure: true
     # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
       changes: *qa-patterns
-    # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
+      allow_failure: true
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+      allow_failure: true
+    # Otherwise, only run tests after the MR is approved
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request
-      changes: *gitaly-patterns
+      changes: *dependency-patterns
+      variables:
+        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: 'true'
+    - <<: *if-merge-request
+      changes: *feature-flag-development-config-patterns
+      allow_failure: true
+    - <<: *if-merge-request
+      changes: *initializers-patterns
+      allow_failure: true
+    - <<: *if-merge-request
+      changes: *nodejs-patterns
+      allow_failure: true
+    - <<: *if-merge-request
+      changes: *ci-qa-patterns
+      allow_failure: true
+    - <<: *if-security-merge-request
+      changes: *code-patterns
+      allow_failure: true
+    - <<: *if-merge-request-and-specific-devops-stage
+      changes: *code-patterns
+      allow_failure: true
+    - <<: *if-force-ci
+      when: manual
+      allow_failure: true
+      # We used to have a rule at the end here that would catch any remaining code MRs and allow the job to be run
+      # manually. That rule is now in ".qa:rules:code-merge-request-manual" so it can be included when needed and we can
+      # still use ".qa:rules:package-and-test-common" in jobs we don't want to be manual.
 
-.qa:rules:e2e-blocking-base-after:
+# Like .qa:rules:package-and-test-common but not allowed to fail.
+# It's named `e2e` instead of `package-and-test` because it's used for e2e tests on GDK (and could be used
+# for other e2e tests)
+.qa:rules:e2e-blocking:
   rules:
+    - !reference [".qa:rules:package-and-test-never-run", rules]
+    - <<: *if-merge-request-labels-run-all-e2e
+    - <<: *if-force-ci
+      when: manual
+    # Run tests automatically for MRs that touch QA files
+    - <<: *if-merge-request
+      changes: *qa-patterns
+    # Otherwise, only run tests after the MR is approved
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
-    - <<: *if-force-ci
-      when: manual
+    # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
+    - <<: *if-merge-request
+      changes: *gdk-component-patterns
     - <<: *if-merge-request
       changes: *code-patterns
       variables:
@@ -1675,6 +1657,11 @@
     QA_SAVE_TEST_METRICS: "true"
     QA_EXPORT_TEST_METRICS: "false"  # on main runs, metrics are exported to separate bucket via rake task for better consistency
 
+.qa:rules:package-and-test-schedule:
+  rules:
+    - <<: [*if-dot-com-gitlab-org-schedule, *qa-e2e-test-schedule-variables]
+      allow_failure: true
+
 .qa:rules:e2e-schedule-blocking:
   rules:
     - <<: [*if-dot-com-gitlab-org-schedule, *qa-e2e-test-schedule-variables]
@@ -1685,11 +1672,7 @@
     - !reference [".qa:rules:package-and-test-never-run", rules]
     - <<: *if-fork-merge-request
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      when: never
     - <<: *if-merge-request-labels-run-cs-evaluation
-    # Otherwise, only run in pipeline::tier-2 and above
-    - !reference [".prevent-tier-1", rules]
 
 .qa:rules:code-suggestions-eval:
   rules:
@@ -1705,21 +1688,24 @@
     - <<: *if-merge-request
       changes: *code-patterns
 
-# Note: If any changes are made to this rule, the following should also be updated - .qa:rules:post-run-e2e-message
+# Note: If any changes are made to this rule, the following should also be updated:
+# 1) .qa:rules:trigger-omnibus-env
+# 2) .qa:rules:post-run-e2e-message
 .qa:rules:package-and-test-ee:
   rules:
     - !reference [".qa:rules:package-and-test-common", rules]
-    - !reference [".qa:rules:e2e-schedule-blocking", rules]
+    - !reference [".qa:rules:package-and-test-schedule", rules]
+    - !reference [".qa:rules:code-merge-request-manual", rules]
 
-# Note: If any changes are made to this rule, the following should also be updated - .qa:rules:package-and-test-ce:follow-up
-.qa:rules:package-and-test-ce:start:
+.qa:rules:package-and-test-ce:
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
     - <<: *if-security-merge-request
       changes: *qa-patterns
       when: manual
       allow_failure: true
-    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-security-merge-request
       changes: *code-patterns
       when: manual
@@ -1727,26 +1713,6 @@
     - <<: *if-default-branch-schedule-nightly
       allow_failure: true
       variables:
-        ARCH: amd64,arm64
-        CREATE_TEST_FAILURE_ISSUES: "true"
-        PROCESS_TEST_RESULTS: "true"
-        QA_SAVE_TEST_METRICS: "true"
-        QA_EXPORT_TEST_METRICS: "false"
-
-.qa:rules:package-and-test-ce:follow-up:
-  rules:
-    - !reference [".qa:rules:package-and-test-never-run", rules]
-    - <<: *if-security-merge-request
-      changes: *qa-patterns
-      allow_failure: true
-    - !reference [".prevent-tier-2-and-below", rules]
-    - <<: *if-security-merge-request
-      changes: *code-patterns
-      allow_failure: true
-    - <<: *if-default-branch-schedule-nightly
-      allow_failure: true
-      variables:
-        ARCH: amd64,arm64
         CREATE_TEST_FAILURE_ISSUES: "true"
         PROCESS_TEST_RESULTS: "true"
         QA_SAVE_TEST_METRICS: "true"
@@ -1758,47 +1724,15 @@
       when: never
     - <<: *if-default-branch-schedule-nightly  # already executed in the 2-hourly schedule
       when: never
-    - !reference [".qa:rules:e2e-blocking-base-before", rules]
-    - !reference [".prevent-tier-1", rules]
-    - !reference [".qa:rules:e2e-blocking-base-after", rules]
-    # Certain components trigger a rebuild of the e2e GDK image so we want to test it too
-    - <<: *if-merge-request
-      changes: *gdk-component-patterns
-    - <<: *if-dot-com-gitlab-org-schedule
-      variables:
-        CREATE_TEST_FAILURE_ISSUES: "true"
-        PROCESS_TEST_RESULTS: "true"
-        KNAPSACK_GENERATE_REPORT: "true"
-        QA_SAVE_TEST_METRICS: "true"
-        QA_EXPORT_TEST_METRICS: "false"
-        COVERBAND_ENABLED: "true"
+    - !reference [".qa:rules:e2e-blocking", rules]
+    - !reference [".qa:rules:e2e-schedule-blocking", rules]
 
 .qa:rules:e2e:test-on-cng:
   rules:
-    # Until https://gitlab.com/gitlab-org/quality/quality-engineering/CNG-mirror is stable enough,
-    # test-on-cng should not be part of development flow.
-    # Once it's ready, delete the two following rules, and uncomment the commented lines below.
     - !reference [".qa:rules:package-and-test-never-run", rules]
-    - <<: *if-dot-com-gitlab-org-schedule
-      variables:
-        KNAPSACK_GENERATE_REPORT: "true"
-        PROCESS_TEST_RESULTS: "true"
-        QA_SAVE_TEST_METRICS: "true"
-        QA_EXPORT_TEST_METRICS: "false"
-      allow_failure: true
-    # - <<: *if-merge-request-targeting-stable-branch
-    #   when: never
-    # - <<: *if-security-merge-request
-    #   when: never
-    # - <<: *if-security-schedule
-    #   when: never
-    # - !reference [".qa:rules:e2e-blocking-base-before", rules]
-    # - !reference [".prevent-tier-2-and-below", rules]
-    # - !reference [".qa:rules:e2e-blocking-base-after", rules]
-    # - !reference [".qa:rules:e2e-schedule-blocking", rules]
-    # - <<: *if-merge-request
-    #   changes: *cng-orchestrator-patterns
-
+    - <<: [*if-dot-com-gitlab-org-schedule, *qa-e2e-test-schedule-variables]
+    - <<: *if-merge-request
+      changes: *qa-patterns
 
 .qa:rules:package-and-test-nightly:
   rules:
@@ -1812,12 +1746,20 @@
         QA_SAVE_TEST_METRICS: "true"
         QA_EXPORT_TEST_METRICS: "false"
 
+.qa:rules:trigger-omnibus:
+  rules:
+    - !reference [".qa:rules:package-and-test-nightly", rules]
+    - !reference [".qa:rules:package-and-test-ee", rules]
+
+.qa:rules:trigger-omnibus-ce:
+  rules:
+    - !reference [".qa:rules:package-and-test-nightly", rules]
+    - !reference [".qa:rules:package-and-test-ce", rules]
+
 # These provide a manual way to trigger follow-up:e2e:package-and-test-ee
 # It is fine if they're overlapping with the automatic ones.
 # It'll not hurt and it can simplify the rules, decoupling them.
-# If any changes are made to this rule, the following should also be updated:
-# 1) .qa:rules:follow-up-e2e
-# 2) .qa:rules:post-run-e2e-message
+# If any changes are made to this rule, `.qa:rules:manual-e2e` should also be updated.
 .qa:rules:manual-e2e:
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
@@ -1825,9 +1767,7 @@
       when: never
     - !reference [".qa:rules:code-merge-request-manual", rules]
 
-# These are based on `.qa:rules:manual-e2e` but with manual jobs changed to automatic.
-# If any changes are made to this rule, the following should also be updated:
-# 1) .qa:rules:manual-e2e
+# These are based on `.qa:rules:manual-e2e` but with manual jobs changed to automatic
 .qa:rules:follow-up-e2e:
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
@@ -1850,7 +1790,8 @@
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
       when: never
-    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request
       changes: *dependency-patterns
       when: never
@@ -1871,10 +1812,11 @@
       when: never
     - <<: *if-merge-request-and-specific-devops-stage
       when: never
+    - <<: *if-force-ci
+      when: never
     # From .qa:rules:package-and-test-schedule
     - <<: *if-dot-com-gitlab-org-schedule
       when: never
-    # From .qa:rules:manual-e2e
     - !reference [".qa:rules:code-merge-request-allowed-to-fail", rules]
 
 .qa:rules:fulfillment-e2e-quarantine-report:
@@ -1921,17 +1863,15 @@
 
 .rails:rules:single-db:
   rules:
-    - <<: *if-default-branch-schedule-nightly
     - <<: *if-merge-request-labels-run-single-db
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$ENABLE_RSPEC_SINGLE_DB == "true"'
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-merge-request
       changes: *db-patterns
     - <<: *if-merge-request
       changes: *decomposed-db-models-patterns
+    - <<: *if-default-branch-schedule-nightly
 
 .rails:rules:single-db-ee:
   rules:
@@ -1951,17 +1891,15 @@
 
 .rails:rules:single-db-ci-connection:
   rules:
-    - <<: *if-default-branch-schedule-nightly
     - <<: *if-merge-request-labels-run-single-db
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$ENABLE_RSPEC_SINGLE_DB_CI_CONNECTION == "true"'
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-merge-request
       changes: *db-patterns
     - <<: *if-merge-request
       changes: *decomposed-db-models-patterns
+    - <<: *if-default-branch-schedule-nightly
 
 .rails:rules:single-db-ci-connection-ee:
   rules:
@@ -2010,19 +1948,8 @@
   rules:
     - if: '$ENABLE_RSPEC_PRAEFECT == "true"'
       allow_failure: true
-    - <<: *if-merge-request-labels-run-praefect-with-db
+    - if: '$CI_MERGE_REQUEST_LABELS =~ /pipeline:run-praefect-with-db/'
       allow_failure: true
-
-.rails:rules:gitaly-without-transactions:
-  rules:
-    - <<: *if-schedule-maintenance
-    - <<: *if-merge-request-labels-run-without-gitaly-transactions
-
-.rails:rules:ee-only-gitaly-without-transactions:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - !reference [".rails:rules:gitaly-without-transactions", rules]
 
 .rails:rules:ee-and-foss-migration:
   rules:
@@ -2043,38 +1970,7 @@
     - <<: *if-default-refs
       changes: *db-patterns
 
-# Union rules of:
-#   .rails:rules:rspec-predictive
-#   .rails:rules:rspec-predictive:single-db
-#   .rails:rules:rspec-predictive:single-db-ci-connection
-.rails:rules:rspec-predictive:pipeline-generate:
-  rules:
-    - <<: *if-fork-merge-request
-      changes: *code-backstage-patterns
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_PIPELINE_GENERATE == "true"'
-    - <<: *if-merge-request
-      changes: *db-patterns
-    - <<: *if-merge-request
-      changes: *decomposed-db-models-patterns
-    - <<: *if-merge-request-labels-run-all-rspec
-      when: never
-    - <<: *if-merge-request
-      changes: *core-backend-patterns
-      when: never
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-      when: never
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-      when: never
-    - <<: *if-merge-request-approved
-      when: never
-    - <<: *if-merge-request
-      changes: *code-backstage-patterns
-
-# Inverse rules compared to .rails:rules:ee-and-foss-default-rules
+# Reverse rules compared to .rails:rules:ee-and-foss-default-rules
 #
 # See CI specs in spec/dot_gitlab_ci/rules_spec.rb for details.
 .rails:rules:rspec-predictive:
@@ -2083,7 +1979,6 @@
       changes: *code-backstage-patterns
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_TRIGGER == "true"'
     - <<: *if-merge-request-labels-run-all-rspec
       when: never
     - <<: *if-merge-request
@@ -2099,44 +1994,6 @@
       when: never
     - <<: *if-merge-request
       changes: *code-backstage-patterns
-
-# Inverse rules compared to .rails:rules:single-db
-#
-# See CI specs in spec/dot_gitlab_ci/rules_spec.rb for details.
-.rails:rules:rspec-predictive:single-db:
-  rules:
-    - <<: *if-default-branch-schedule-nightly
-      when: never
-    - <<: *if-merge-request-labels-run-single-db
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB == "true"'
-    - <<: *if-merge-request-approved
-      when: never
-    - <<: *if-merge-request
-      changes: *db-patterns
-    - <<: *if-merge-request
-      changes: *decomposed-db-models-patterns
-
-# Inverse rules compared to .rails:rules:single-db-ci-connection
-#
-# See CI specs in spec/dot_gitlab_ci/rules_spec.rb for details.
-.rails:rules:rspec-predictive:single-db-ci-connection:
-  rules:
-    - <<: *if-default-branch-schedule-nightly
-      when: never
-    - <<: *if-merge-request-labels-run-single-db
-      when: never
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB_CI_CONNECTION == "true"'
-    - <<: *if-merge-request-approved
-      when: never
-    - <<: *if-merge-request
-      changes: *db-patterns
-    - <<: *if-merge-request
-      changes: *decomposed-db-models-patterns
 
 .rails:rules:ee-and-foss-background-migration:
   rules:
@@ -2287,6 +2144,10 @@
       when: never
     - if: '$ANTHROPIC_API_KEY == null'
       when: never
+    - if: '$VERTEX_AI_PROJECT == null'
+      when: never
+    - if: '$VERTEX_AI_CREDENTIALS == null'
+      when: never
     - <<: *if-fork-merge-request
       when: never
 
@@ -2339,17 +2200,17 @@
     - if: '$START_AS_IF_FOSS == "true"'
     - !reference [".rails:rules:ee-and-foss-unit", rules]
 
-.rails:rules:artifact-collector-part-a:
+.rails:rules:artifact-collector-system:
   rules:
     - if: '$START_AS_IF_FOSS == "true"'
     - !reference [".rails:rules:ee-and-foss-system", rules]
-    - !reference ['.rails:rules:ee-and-foss-background-migration', rules]
 
-.rails:rules:artifact-collector-part-b:
+.rails:rules:artifact-collector-remainder:
   rules:
     - if: '$START_AS_IF_FOSS == "true"'
     - !reference ['.rails:rules:ee-and-foss-integration', rules]
     - !reference ['.rails:rules:ee-and-foss-migration', rules]
+    - !reference ['.rails:rules:ee-and-foss-background-migration', rules]
 
 .rails:rules:detect-tests:
   rules:
@@ -2359,8 +2220,6 @@
       changes: *code-backstage-qa-patterns
     - <<: *if-merge-request
       changes: *workhorse-patterns
-    - <<: *if-merge-request
-      changes: *rubocop-patterns
 
 .rails:rules:detect-previous-failed-tests:
   rules:
@@ -2369,6 +2228,19 @@
 .rails:rules:rerun-previous-failed-tests:
   rules:
     - !reference [".rails:rules:previous-failed-tests-default-rules", rules]
+
+.rails:rules:rspec-foss-impact:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - <<: *if-merge-request-labels-as-if-foss
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-security-merge-request
+      changes: *code-backstage-patterns
+    - <<: *if-dot-com-gitlab-org-merge-request
+      changes: *code-backstage-patterns
 
 .rails:rules:rspec fail-fast:
   rules:
@@ -2486,17 +2358,19 @@
 .static-analysis:rules:rubocop:
   rules:
     - if: '$ENABLE_RUBOCOP == "true"'
-    # Do not run full rubocop if the merge request isn't approved
-    - <<: *if-merge-request-not-approved
-      changes: *rubocop-patterns
-      variables:
-        RUN_ALL_RUBOCOP: "false"
     - <<: *if-default-refs
       changes: *rubocop-patterns
       variables:
         RUN_ALL_RUBOCOP: "true"
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
+
+.static-analysis:rules:qa:metadata-lint:
+  rules:
+    - <<: *if-default-refs
+      changes: *qa-patterns
+    - <<: *if-default-refs
+      changes: [".gitlab/ci/static-analysis.gitlab-ci.yml"]
 
 .static-analysis:rules:haml-lint:
   rules:
@@ -2517,6 +2391,17 @@
       changes: *static-analysis-patterns
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
+
+.static-analysis:rules:trigger-depsaster:
+  rules:
+    - if: "$ENABLE_DEPSASTER != 'true'"
+      when: never
+    - <<: *if-fork-merge-request
+      when: never
+    - <<: *if-not-ee
+      when: never
+    - <<: *if-merge-request
+      changes: ["**/Gemfile.checksum"]
 
 .semgrep-appsec-custom-rules:rules:
   rules:
@@ -2617,6 +2502,19 @@
       # Use the cached report in docs-only pipelines only, never in pipelines for code changes.
     - <<: *if-default-refs
       changes: *docs-patterns
+
+.reports:rules:brakeman-sast:
+  rules:
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - if: $SAST_DISABLED
+      when: never
+    - if: $SAST_EXCLUDED_ANALYZERS =~ /brakeman/
+      when: never
+    - <<: *if-default-refs
+      changes:
+        - '**/*.rb'
+        - '**/Gemfile'
 
 .reports:rules:semgrep-sast:
   rules:
@@ -2739,7 +2637,8 @@
     - <<: *if-merge-request-labels-run-review-app
     - if: '$CI_REVIEW_APPS_ENABLED != "true"'
       when: never
-    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-dot-com-gitlab-org-merge-request
       changes: *ci-review-patterns
     - <<: *if-dot-com-gitlab-org-merge-request
@@ -2797,7 +2696,8 @@
       allow_failure: true
     - if: '$CI_REVIEW_APPS_ENABLED != "true"'
       when: never
-    - !reference [".prevent-tier-2-and-below", rules]
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-dot-com-gitlab-org-merge-request
       changes: *ci-review-patterns
       when: manual
@@ -2884,8 +2784,6 @@
 
 .setup:rules:clone-gitlab-repo:
   rules:
-    - <<: *if-dot-com-gitlab-org-and-subgroups-merge-train
-      when: never
     - if: '$CI_FETCH_REPO_GIT_STRATEGY == "none"'
 
 .setup:rules:gitlab_git_test:
@@ -2895,9 +2793,13 @@
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
+.setup:rules:verify-default-ruby:
+  rules:
+    - <<: *if-merge-request-labels-run-in-ruby
+
 .setup:rules:set-pipeline-name:
   rules:
-    - <<: *if-not-merge-request  # This is only designed to run in a merge request
+    - <<: *if-not-merge-request # This is only designed to run in a merge request
       when: never
     - if: '$PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE == null'
       when: never
@@ -2957,30 +2859,6 @@
     - <<: *if-default-refs
       changes: *code-backstage-patterns
 
-.preflight:rules:pipeline-tier-1:
-  rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - <<: *if-merge-request-tier-1
-      allow_failure: true
-    - !reference [".prevent-tier-2-and-above", rules]
-    # If we cannot find a tier label, run this job
-    #
-    # This could be the very first pipeline of a merge request if no
-    # pipeline tier label was added when creating the merge request.
-    - <<: *if-dot-com-gitlab-org-merge-request
-      allow_failure: true
-
-.preflight:rules:pipeline-tier-2:
-  rules:
-    - <<: *if-merge-request-tier-2
-      allow_failure: true
-
-.preflight:rules:pipeline-tier-3:
-  rules:
-    - <<: *if-merge-request-tier-3
-      allow_failure: true
-
 #######################
 # Test metadata rules #
 #######################
@@ -3008,14 +2886,6 @@
       changes:
         - ".gitlab/ci/test-metadata.gitlab-ci.yml"
         - "scripts/rspec_helpers.sh"
-    - <<: *if-merge-request
-      changes:
-        - ".gitlab/ci/test-metadata.gitlab-ci.yml"
-        - "scripts/rspec_helpers.sh"
-      when: manual
-      allow_failure: true
-    - <<: *if-merge-request-not-approved
-      when: never
     - <<: *if-merge-request
       changes:
         - "scripts/flaky_examples/prune-old-flaky-examples"
@@ -3056,6 +2926,7 @@
 # .build-images:rules:build-qa-image-merge-requests
 # .build-images:rules:build-assets-image
 # .frontend:rules:compile-production-assets
+# .frontend:rules:default-frontend-jobs-as-if-foss
 # .rails:rules:single-db
 # .rails:rules:single-db-ci-connection
 # .rails:rules:single-redis
@@ -3077,20 +2948,8 @@
     - <<: *if-merge-request-labels-run-all-e2e
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
-    - <<: *if-automated-merge-request
-      changes: *db-patterns
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-    - <<: *if-security-merge-request
-      changes: *code-backstage-qa-patterns
-    - <<: *if-security-merge-request
-      changes: *db-patterns
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
     - <<: *if-merge-request
       changes: *code-backstage-qa-patterns
@@ -3108,6 +2967,20 @@
       changes: *redis-patterns
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+    - <<: *if-automated-merge-request
+      changes: *db-patterns
+    - <<: *if-automated-merge-request
+      changes: *backend-patterns
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+    - <<: *if-security-merge-request
+      changes: *backend-patterns
+    - <<: *if-security-merge-request
+      changes: *code-backstage-qa-patterns
+    - <<: *if-security-merge-request
+      changes: *db-patterns
 
 .as-if-foss:rules:start-as-if-foss:allow-failure:manual:
   rules:
@@ -3141,34 +3014,8 @@
       when: manual
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-automated-merge-request
-      changes: *db-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-security-merge-request
-      changes: *code-backstage-qa-patterns
-      allow_failure: true
-      when: manual
-    - <<: *if-security-merge-request
-      changes: *db-patterns
-      allow_failure: true
-      when: manual
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       allow_failure: true
       when: manual
@@ -3202,6 +3049,34 @@
       when: manual
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-automated-merge-request
+      changes: *db-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-automated-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-security-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-security-merge-request
+      changes: *code-backstage-qa-patterns
+      allow_failure: true
+      when: manual
+    - <<: *if-security-merge-request
+      changes: *db-patterns
       allow_failure: true
       when: manual
 
@@ -3230,27 +3105,8 @@
       allow_failure: true
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - <<: *if-merge-request-targeting-stable-branch
-      changes: *setup-test-env-patterns
-      allow_failure: true
-    - <<: *if-automated-merge-request
-      changes: *db-patterns
-      allow_failure: true
-    - <<: *if-automated-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-    - <<: *if-automated-merge-request
-      changes: *code-backstage-patterns
-      allow_failure: true
-    - <<: *if-security-merge-request
-      changes: *backend-patterns
-      allow_failure: true
-    - <<: *if-security-merge-request
-      changes: *code-backstage-qa-patterns
-      allow_failure: true
-    - <<: *if-security-merge-request
-      changes: *db-patterns
-      allow_failure: true
+    - <<: *if-merge-request-not-approved
+      when: never
     - <<: *if-merge-request-labels-frontend-and-feature-flag
       allow_failure: true
     - <<: *if-merge-request
@@ -3276,6 +3132,27 @@
       allow_failure: true
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
+      allow_failure: true
+    - <<: *if-merge-request-targeting-stable-branch
+      changes: *setup-test-env-patterns
+      allow_failure: true
+    - <<: *if-automated-merge-request
+      changes: *db-patterns
+      allow_failure: true
+    - <<: *if-automated-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+    - <<: *if-automated-merge-request
+      changes: *code-backstage-patterns
+      allow_failure: true
+    - <<: *if-security-merge-request
+      changes: *backend-patterns
+      allow_failure: true
+    - <<: *if-security-merge-request
+      changes: *code-backstage-qa-patterns
+      allow_failure: true
+    - <<: *if-security-merge-request
+      changes: *db-patterns
       allow_failure: true
 
 ##################
@@ -3372,50 +3249,3 @@
       changes: *ci-patterns
       when: manual
       allow_failure: true
-
-##########################
-# Pre-merge checks rules #
-##########################
-.pre-merge:rules:pre-merge-checks:
-  rules:
-    - <<: *if-dot-com-gitlab-org-and-subgroups-merge-train
-    # So that we can run the job when making change to it in non-merge train pipelines
-    - <<: *if-merge-request
-      changes:
-        - .gitlab/ci/pre-merge.gitlab-ci.yml
-        - scripts/pipeline/pre_merge_checks.rb
-      when: manual
-      allow_failure: true
-
-########################
-# Pipeline tiers rules #
-########################
-.prevent-tier-1:
-  rules:
-    - <<: *if-merge-request-no-tier  # Assuming tier-1
-      when: never
-    - <<: *if-merge-request-tier-1
-      when: never
-
-.prevent-tier-2-and-below:
-  rules:
-    - !reference [".prevent-tier-1", rules]
-    - <<: *if-merge-request-tier-2
-      when: never
-
-.prevent-tier-3-and-below:
-  rules:
-    - !reference [".prevent-tier-2-and-below", rules]
-    - <<: *if-merge-request-tier-3
-      when: never
-
-.prevent-tier-2-and-above:
-  rules:
-    - <<: *if-merge-request-tier-2
-      when: never
-    - !reference [".prevent-tier-3-and-above", rules]
-
-.prevent-tier-3-and-above:
-  rules:
-    - <<: *if-merge-request-tier-3
-      when: never

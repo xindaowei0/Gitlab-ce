@@ -3,6 +3,7 @@ import {
   GlLoadingIcon,
   GlBadge,
   GlButton,
+  GlLabel,
   GlPopover,
   GlLink,
   GlTooltipDirective,
@@ -32,6 +33,7 @@ export default {
     GlBadge,
     GlButton,
     GlLoadingIcon,
+    GlLabel,
     GlPopover,
     GlLink,
     UserAccessRoleBadge,
@@ -134,7 +136,6 @@ export default {
     popoverBody: __('Project visibility level is less restrictive than the group settings.'),
     learnMore: __('Learn more'),
   },
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
   shareProjectsWithGroupsHelpPagePath: helpPagePath(
     'user/project/members/share_project_with_groups',
     {
@@ -158,9 +159,9 @@ export default {
   >
     <div
       :class="{ 'project-row-contents': !isGroup }"
-      class="group-row-contents gl-flex gl-items-center py-2 pr-3"
+      class="group-row-contents d-flex gl-align-items-center py-2 pr-3"
     >
-      <div class="folder-toggle-wrap gl-mr-2 !gl-flex gl-items-center">
+      <div class="folder-toggle-wrap gl-mr-2 d-flex gl-align-items-center">
         <gl-button
           v-if="hasChildren"
           :aria-label="toggleAriaLabel"
@@ -176,11 +177,11 @@ export default {
       <gl-loading-icon
         v-if="group.isChildrenLoading"
         size="lg"
-        class="gl-hidden sm:gl-inline-flex flex-shrink-0 gl-mr-3"
+        class="d-none d-sm-inline-flex flex-shrink-0 gl-mr-3"
       />
       <a
-        :class="{ 'sm:gl-flex': !group.isChildrenLoading }"
-        class="gl-hidden gl-text-decoration-none! gl-mr-3"
+        :class="{ 'gl-sm-display-flex': !group.isChildrenLoading }"
+        class="gl-display-none gl-text-decoration-none! gl-mr-3"
         :href="group.relativePath"
         :aria-label="group.name"
       >
@@ -192,17 +193,17 @@ export default {
           :project-name="group.name"
         />
       </a>
-      <div class="group-text-container !gl-flex flex-fill gl-align-items-center">
+      <div class="group-text-container d-flex flex-fill gl-align-items-center">
         <div class="group-text flex-grow-1 flex-shrink-1">
           <div
-            class="gl-flex gl-align-items-center gl-flex-wrap title namespace-title gl-font-bold gl-mr-3"
+            class="gl-display-flex gl-align-items-center gl-flex-wrap title namespace-title gl-font-weight-bold gl-mr-3"
           >
             <a
               v-gl-tooltip.bottom
               data-testid="group-name"
               :href="group.relativePath"
               :title="group.fullName"
-              class="no-expand gl-mr-3 gl-text-gray-900! gl-break-anywhere"
+              class="no-expand gl-mr-3 gl-text-gray-900! gl-word-break-word"
               :itemprop="microdata.nameItemprop"
             >
               <!-- ending bracket must be by closing tag to prevent -->
@@ -240,9 +241,16 @@ export default {
                 </div>
               </gl-popover>
             </template>
-            <user-access-role-badge v-if="group.permission" class="gl-mr-2">
+            <user-access-role-badge v-if="group.permission" size="sm" class="gl-mr-2">
               {{ group.permission }}
             </user-access-role-badge>
+            <gl-label
+              v-if="hasComplianceFramework"
+              :title="complianceFramework.name"
+              :background-color="complianceFramework.color"
+              :description="complianceFramework.description"
+              size="sm"
+            />
           </div>
           <div v-if="group.description" class="description gl-font-sm gl-mt-1">
             <span
@@ -260,11 +268,11 @@ export default {
           <gl-badge variant="info">{{ __('Archived') }}</gl-badge>
         </div>
         <div
-          class="metadata gl-flex gl-flex-grow-1 gl-flex-shrink-0 gl-flex-wrap justify-content-md-between"
+          class="metadata gl-display-flex gl-flex-grow-1 gl-flex-shrink-0 gl-flex-wrap justify-content-md-between"
         >
           <item-stats
             :item="group"
-            class="group-stats gl-hidden md:gl-flex gl-align-items-center"
+            class="group-stats gl-display-none gl-md-display-flex gl-align-items-center"
           />
           <item-actions
             v-if="showActionsMenu"
@@ -275,7 +283,6 @@ export default {
         </div>
       </div>
     </div>
-    <!-- eslint-disable-next-line vue/no-undef-components -->
     <group-folder
       v-if="group.isOpen && hasChildren"
       :parent-group="group"

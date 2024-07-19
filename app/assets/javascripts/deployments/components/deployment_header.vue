@@ -70,7 +70,7 @@ export default {
       return this.deployment.commit || {};
     },
     commitPath() {
-      return this.deployment.commit.webPath || '';
+      return this.deployment.commit.webUrl || '';
     },
     shortSha() {
       return this.deployment.commit?.shortId;
@@ -149,7 +149,7 @@ export default {
       >
         <template #default="{ timeAgo }">
           <gl-icon name="calendar" class="gl-mr-2" />
-          <span class="gl-mr-2 gl-whitespace-nowrap">
+          <span class="gl-mr-2 gl-white-space-nowrap">
             <gl-sprintf :message="timeagoText">
               <template #timeago>{{ timeAgo }}</template>
               <template #username>

@@ -127,7 +127,7 @@
     margin-bottom: 32px;
     padding: 16px;
     border: 1px solid var(--border-color, $border-color);
-    background-color: var(--gl-background-color-subtle);
+    background-color: var(--gray-light, $gray-light);
   }
 
   .bs-callout,
@@ -138,7 +138,6 @@
   }
 
   .instance-runners-info {
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-alert-body {
       p:last-child {
         margin-bottom: 0;
@@ -167,14 +166,12 @@
 }
 
 .prometheus-metrics-monitoring {
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-card {
     .badge.badge-pill {
       font-size: 12px;
       line-height: 12px;
     }
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-card-header .label-count {
       color: var(--white, $white);
       background: var(--gray-800, $gray-800);
