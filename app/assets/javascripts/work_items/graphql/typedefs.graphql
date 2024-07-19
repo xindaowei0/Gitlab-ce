@@ -69,3 +69,8 @@ input LocalUpdateNewWorkItemInput {
 extend type Mutation {
   updateNewWorkItem(input: LocalUpdateNewWorkItemInput!): LocalWorkItemPayload
 }
+
+type LocalWorkItemChildIsExpanded {
+  id: WorkItemID!
+  isExpanded: Boolean!
+}

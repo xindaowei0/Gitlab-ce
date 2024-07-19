@@ -1,0 +1,6 @@
+query isExpandedHierarchyTreeChild($id: WorkItemID!) {
+  isExpandedHierarchyTreeChild @client {
+    id
+    isExpanded
+  }
+}

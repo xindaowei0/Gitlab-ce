@@ -1,5 +1,4 @@
 <script>
-import produce from 'immer';
 import Draggable from 'vuedraggable';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
@@ -8,9 +7,14 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 
-import { WORK_ITEM_TYPE_VALUE_OBJECTIVE, DEFAULT_PAGE_SIZE_CHILD_ITEMS } from '../../constants';
-import { findHierarchyWidgets } from '../../utils';
-import { addHierarchyChild, removeHierarchyChild } from '../../graphql/cache_utils';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE, WORK_ITEM_TYPE_VALUE_EPIC } from '../../constants';
+import { findHierarchyWidgets, findHierarchyWidgetChildren } from '../../utils';
+import {
+  addHierarchyChild,
+  removeHierarchyChild,
+  moveHierarchyChild,
+} from '../../graphql/cache_utils';
+import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import reorderWorkItem from '../../graphql/reorder_work_item.mutation.graphql';
 import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
 import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
@@ -56,10 +60,23 @@ export default {
       required: false,
       default: true,
     },
+    allowedChildTypes: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
+    isTopLevel: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   data() {
     return {
       prefetchedWorkItem: null,
+      currentClientX: 0,
+      currentClientY: 0,
+      childrenWorkItems: [],
     };
   },
   computed: {
@@ -169,19 +186,32 @@ export default {
         clearTimeout(this.prefetch);
       }
     },
-    getReorderParams({ oldIndex, newIndex }) {
+    async fetchChildren(id) {
+      await this.$apollo.addSmartQuery('childrenWorkItems', {
+        query: getWorkItemTreeQuery,
+        variables: {
+          id,
+        },
+        update: (data) => findHierarchyWidgetChildren(data?.workItem),
+        error() {
+          this.$emit('error', s__('Hierarchy|Something went wrong while fetching children.'));
+        },
+      });
+    },
+
+    getReorderParams({ oldIndex, newIndex, adjacentChildren = this.children }) {
       let relativePosition;
 
       // adjacentWorkItemId is always the item that's at the position
       // where target was moved.
-      const adjacentWorkItemId = this.children[newIndex].id;
+      const adjacentWorkItemId = adjacentChildren[newIndex].id;
 
       if (newIndex === 0) {
         // If newIndex is `0`, item was moved to the top.
         // Adjacent reference will be the one which is currently at the top,
         // and it's relative position with respect to target's new position is `BEFORE`.
         relativePosition = 'BEFORE';
-      } else if (newIndex === this.children.length - 1) {
+      } else if (newIndex === adjacentChildren.length - 1) {
         // If newIndex is last position in list, item was moved to the bottom.
         // Adjacent reference will be the one which is currently at the bottom,
         // and it's relative position with respect to target's new position is `AFTER`.
@@ -202,16 +232,34 @@ export default {
         adjacentWorkItemId,
       };
     },
-    handleDragOnEnd(params) {
-      const { oldIndex, newIndex } = params;
-
-      if (oldIndex === newIndex) return;
-
+    async handleDragOnEnd(params) {
+      const { oldIndex, newIndex, from, to } = params;
+      const fromParentId = from.dataset.parentId;
+      const toParentId = to.dataset.parentId;
       const targetItem = this.children[oldIndex];
+      let hierarchyWidgetParams;
 
-      const updatedChildren = this.children.slice();
-      updatedChildren.splice(oldIndex, 1);
-      updatedChildren.splice(newIndex, 0, targetItem);
+      if (fromParentId === toParentId) {
+        if (oldIndex === newIndex) return;
+        hierarchyWidgetParams = this.getReorderParams({ oldIndex, newIndex });
+      } else {
+        await this.fetchChildren(toParentId);
+        let adjacentWorkItemId;
+        let relativePosition;
+        if (this.childrenWorkItems.length > 0) {
+          relativePosition = 'BEFORE';
+          adjacentWorkItemId = this.childrenWorkItems[newIndex].id;
+          if (!adjacentWorkItemId) {
+            adjacentWorkItemId = this.childrenWorkItems[this.childrenWorkItems.length - 1];
+            relativePosition = 'AFTER';
+          }
+        }
+        hierarchyWidgetParams = {
+          adjacentWorkItemId,
+          relativePosition,
+          parentId: toParentId,
+        };
+      }
 
       this.$apollo
         .mutate({
@@ -219,22 +267,40 @@ export default {
           variables: {
             input: {
               id: targetItem.id,
-              hierarchyWidget: this.getReorderParams({ oldIndex, newIndex }),
+              hierarchyWidget: hierarchyWidgetParams,
             },
           },
-          update: (store) => {
-            store.updateQuery(
-              {
-                query: getWorkItemTreeQuery,
-                variables: { id: this.workItemId, pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS },
-              },
-              (sourceData) =>
-                produce(sourceData, (draftData) => {
-                  const { widgets } = draftData.workItem;
-                  const hierarchyWidget = findHierarchyWidgets(widgets);
-                  hierarchyWidget.children.nodes = updatedChildren;
-                }),
-            );
+          update: async (cache) => {
+            if (fromParentId === toParentId) {
+              moveHierarchyChild({
+                cache,
+                id: fromParentId,
+                workItem: targetItem,
+                oldIndex,
+                newIndex,
+              });
+            } else {
+              removeHierarchyChild({
+                cache,
+                id: fromParentId,
+                workItem: targetItem,
+              });
+              const toParentHasChildren = addHierarchyChild({
+                cache,
+                id: toParentId,
+                workItem: targetItem,
+                atIndex: newIndex,
+              });
+              if (!toParentHasChildren) {
+                await this.fetchChildren(toParentId).then(() => {
+                  addHierarchyChild({
+                    cache,
+                    id: toParentId,
+                    workItem: targetItem,
+                  });
+                });
+              }
+            }
           },
           optimisticResponse: {
             workItemUpdate: {
@@ -259,6 +325,53 @@ export default {
           Sentry.captureException(error);
         });
     },
+    onMove(e, originalEvent) {
+      const item = e.relatedContext.element;
+      const { clientX, clientY } = originalEvent;
+
+      // Cache current cursor position
+      this.currentClientX = clientX;
+      this.currentClientY = clientY;
+
+      // Check if current item is an Epic, and has any children.
+      if (item?.workItemType.name === WORK_ITEM_TYPE_VALUE_EPIC) {
+        const { top, left } = originalEvent.target.getBoundingClientRect();
+
+        // Check if user has paused cursor on top of current item's boundary
+        if (clientY >= top && clientX >= left) {
+          // Wait for moment before expanding
+          this.toggleTimer = setTimeout(() => {
+            // Ensure that current cursor position is still within item's boundary
+            if (this.currentClientX === clientX && this.currentClientY === clientY) {
+              this.openChild(item.id);
+            }
+          }, 1000);
+        } else {
+          clearTimeout(this.toggleTimer);
+        }
+      }
+    },
+    onClick(event, child) {
+      if (this.isTopLevel) {
+        this.$emit('show-modal', { event, child: event.childItem || child });
+      } else {
+        // To avoid incorrect work item to be bubbled up
+        // Assign the correct child item
+        if (!event.childItem) {
+          Object.assign(event, { childItem: child });
+        }
+        this.$emit('click', event);
+      }
+    },
+    openChild(id) {
+      this.$apollo.mutate({
+        mutation: toggleHierarchyTreeChildMutation,
+        variables: {
+          id,
+          isExpanded: true,
+        },
+      });
+    },
   },
 };
 </script>
@@ -269,24 +382,26 @@ export default {
     v-bind="treeRootOptions"
     class="content-list"
     :class="{ 'gl-cursor-grab sortable-container': canReorder }"
+    :move="onMove"
     @end="handleDragOnEnd"
   >
     <work-item-link-child
       v-for="child in children"
       :key="child.id"
       :can-update="canUpdate"
-      :issuable-gid="workItemId"
+      :issuable-gid="child.id"
       :child-item="child"
       :confidential="child.confidential"
-      :work-item-type="workItemType"
+      :work-item-type="child.workItemType.name"
       :has-indirect-children="hasIndirectChildren"
       :show-labels="showLabels"
       :work-item-full-path="fullPath"
-      is-top-level
+      :allowed-child-types="allowedChildTypes"
+      :is-top-level="isTopLevel"
       @mouseover="prefetchWorkItem(child)"
       @mouseout="clearPrefetching"
       @removeChild="removeChild"
-      @click="$emit('show-modal', { event: $event, child: $event.childItem || child })"
+      @click="onClick($event, child)"
     />
   </component>
 </template>

@@ -324,6 +324,7 @@ export default {
           :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
+          :allowed-child-types="allowedChildTypes"
           @error="error = $event"
           @show-modal="showModal"
         />
