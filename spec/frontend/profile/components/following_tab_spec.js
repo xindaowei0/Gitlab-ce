@@ -57,7 +57,8 @@ describe('FollowingTab', () => {
       expect(wrapper.findComponent(GlTab).text()).toContain(s__('UserProfile|Following'));
     });
 
-    it('renders `GlBadge`, sets content', () => {
+    it('renders `GlBadge`, sets size and content', () => {
+      expect(findGlBadge().props('size')).toBe('sm');
       expect(findGlBadge().text()).toBe(`${MOCK_FOLLOWEES_COUNT}`);
     });
 

@@ -19,13 +19,9 @@ module Packages
         with_package_json_entry do |entry|
           raise ExtractionError, 'package.json not found' unless entry
           raise ExtractionError, 'package.json file too large' if entry.size > MAX_FILE_SIZE
-
-          ::Packages::Npm::CheckManifestCoherenceService.new(package, entry).execute
         end
 
         package.default!
-
-        ::Packages::Npm::CreateMetadataCacheWorker.perform_async(package.project_id, package.name)
 
         ServiceResponse.success
       end
@@ -39,12 +35,15 @@ module Packages
       end
 
       def with_package_json_entry
-        package_file.file.use_open_file(unlink_early: false) do |open_file|
+        entry = package_file.file.use_open_file(unlink_early: false) do |open_file|
           Zlib::GzipReader.open(open_file.file_path) do |gz|
-            entry = Gem::Package::TarReader.new(gz).find { |e| File.fnmatch(PACKAGE_JSON_ENTRY_PATH, e.full_name) }
-            yield entry
+            Gem::Package::TarReader.new(gz).seek(PACKAGE_JSON_ENTRY_PATH) do |entry|
+              next entry
+            end
           end
         end
+
+        yield entry
       end
     end
   end

@@ -5,8 +5,7 @@ class IssuableBaseService < ::BaseContainerService
 
   def available_callbacks
     [
-      Issuable::Callbacks::Milestone,
-      Issuable::Callbacks::TimeTracking
+      Issuable::Callbacks::Milestone
     ].freeze
   end
 
@@ -276,7 +275,6 @@ class IssuableBaseService < ::BaseContainerService
     before_create(issuable)
 
     issuable_saved = issuable.with_transaction_returning_status do
-      @callbacks.each(&:before_create)
       transaction_create(issuable)
     end
 
@@ -301,7 +299,7 @@ class IssuableBaseService < ::BaseContainerService
   def set_crm_contacts(issuable, add_crm_contact_emails, remove_crm_contact_emails = [])
     return unless add_crm_contact_emails.present? || remove_crm_contact_emails.present?
 
-    ::Issues::SetCrmContactsService.new(container: project, current_user: current_user, params: { add_emails: add_crm_contact_emails, remove_emails: remove_crm_contact_emails }).execute(issuable)
+    ::Issues::SetCrmContactsService.new(project: project, current_user: current_user, params: { add_emails: add_crm_contact_emails, remove_emails: remove_crm_contact_emails }).execute(issuable)
   end
 
   def before_create(issuable)
@@ -408,15 +406,11 @@ class IssuableBaseService < ::BaseContainerService
   def transaction_update(issuable, opts = {})
     touch = opts[:save_with_touch] || false
 
-    issuable.save(touch: touch).tap do |saved|
-      @callbacks.each(&:after_save) if saved
-    end
+    issuable.save(touch: touch)
   end
 
   def transaction_create(issuable)
-    issuable.save.tap do |saved|
-      @callbacks.each(&:after_save) if saved
-    end
+    issuable.save
   end
 
   def update_task(issuable)
@@ -585,7 +579,6 @@ class IssuableBaseService < ::BaseContainerService
     associations[:description] = issuable.description
     associations[:reviewers] = issuable.reviewers.to_a if issuable.allows_reviewers?
     associations[:severity] = issuable.severity if issuable.supports_severity?
-    associations[:target_branch] = issuable.target_branch if issuable.is_a?(MergeRequest)
 
     if issuable.supports_escalation? && issuable.escalation_status
       associations[:escalation_status] = issuable.escalation_status.status_name

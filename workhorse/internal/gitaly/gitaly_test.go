@@ -23,7 +23,7 @@ func TestNewSmartHTTPClient(t *testing.T) {
 		serverFixture(),
 	)
 	require.NoError(t, err)
-	testOutgoingMetadata(ctx, t)
+	testOutgoingMetadata(t, ctx)
 	require.NotNil(t, client.sidechannelRegistry)
 }
 
@@ -33,7 +33,7 @@ func TestNewBlobClient(t *testing.T) {
 		serverFixture(),
 	)
 	require.NoError(t, err)
-	testOutgoingMetadata(ctx, t)
+	testOutgoingMetadata(t, ctx)
 }
 
 func TestNewRepositoryClient(t *testing.T) {
@@ -43,7 +43,7 @@ func TestNewRepositoryClient(t *testing.T) {
 	)
 
 	require.NoError(t, err)
-	testOutgoingMetadata(ctx, t)
+	testOutgoingMetadata(t, ctx)
 }
 
 func TestNewDiffClient(t *testing.T) {
@@ -52,17 +52,10 @@ func TestNewDiffClient(t *testing.T) {
 		serverFixture(),
 	)
 	require.NoError(t, err)
-	testOutgoingMetadata(ctx, t)
+	testOutgoingMetadata(t, ctx)
 }
 
-func TestNewConnectionWithSidechannel(t *testing.T) {
-	conn, sidechannel, err := NewConnectionWithSidechannel(serverFixture())
-	require.NotNil(t, conn)
-	require.Equal(t, sidechannelRegistry, sidechannel)
-	require.NoError(t, err)
-}
-
-func testOutgoingMetadata(ctx context.Context, t *testing.T) {
+func testOutgoingMetadata(t *testing.T, ctx context.Context) {
 	t.Helper()
 	md, ok := metadata.FromOutgoingContext(ctx)
 	require.True(t, ok, "get metadata from context")

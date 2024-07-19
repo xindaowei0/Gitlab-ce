@@ -76,7 +76,7 @@ describe('ContentEditor', () => {
 
     createWrapper({ markdown });
 
-    renderMarkdown.mockResolvedValueOnce({ body: markdown });
+    renderMarkdown.mockResolvedValueOnce(markdown);
 
     await nextTick();
 
@@ -137,7 +137,7 @@ describe('ContentEditor', () => {
 
     describe('succeeds', () => {
       beforeEach(async () => {
-        renderMarkdown.mockResolvedValueOnce({ body: '' });
+        renderMarkdown.mockResolvedValueOnce('');
 
         createWrapper({ markddown: '' });
         await nextTick();
@@ -189,7 +189,7 @@ describe('ContentEditor', () => {
 
       describe('when clicking the retry button in the loading error alert and loading succeeds', () => {
         beforeEach(async () => {
-          renderMarkdown.mockResolvedValueOnce({ body: 'hello markdown' });
+          renderMarkdown.mockResolvedValueOnce('hello markdown');
           await wrapper.findComponent(GlAlert).vm.$emit('primaryAction');
         });
 
@@ -238,7 +238,7 @@ describe('ContentEditor', () => {
     beforeEach(async () => {
       markdown = 'Loaded content';
 
-      renderMarkdown.mockResolvedValueOnce({ body: markdown });
+      renderMarkdown.mockResolvedValueOnce(markdown);
 
       createWrapper({ markdown: 'initial content' });
 
@@ -299,7 +299,7 @@ describe('ContentEditor', () => {
 
     createWrapper({ markdown });
 
-    renderMarkdown.mockResolvedValueOnce({ body: markdown });
+    renderMarkdown.mockResolvedValueOnce(markdown);
 
     await waitForPromises();
 

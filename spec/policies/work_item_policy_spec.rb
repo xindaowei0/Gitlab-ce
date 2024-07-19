@@ -7,8 +7,7 @@ RSpec.describe WorkItemPolicy, feature_category: :team_planning do
   let_it_be(:project) { create(:project, group: group) }
   let_it_be(:public_project) { create(:project, :public, group: group) }
   let_it_be(:guest) { create(:user, guest_of: project) }
-  let_it_be(:admin) { create(:user, :admin) }
-  let_it_be(:guest_author) { create(:user, guest_of: project, developer_of: public_project) }
+  let_it_be(:guest_author) { create(:user, guest_of: project) }
   let_it_be(:reporter) { create(:user, reporter_of: project) }
   let_it_be(:group_reporter) { create(:user, reporter_of: group) }
   let_it_be(:non_member_user) { create(:user) }
@@ -19,6 +18,10 @@ RSpec.describe WorkItemPolicy, feature_category: :team_planning do
   let(:work_item_subject) { work_item }
 
   subject { described_class.new(current_user, work_item_subject) }
+
+  before_all do
+    public_project.add_developer(guest_author)
+  end
 
   describe 'read_work_item' do
     context 'when project is public' do
@@ -151,28 +154,31 @@ RSpec.describe WorkItemPolicy, feature_category: :team_planning do
   end
 
   describe 'admin_parent_link' do
-    context 'when user is not a member of the project' do
-      let(:current_user) { non_member_user }
-
-      it { is_expected.to be_disallowed(:admin_parent_link) }
-    end
-
-    context 'when user is guest' do
-      let(:current_user) { guest }
-
-      it { is_expected.to be_allowed(:admin_parent_link) }
-    end
-
     context 'when user is reporter' do
       let(:current_user) { reporter }
 
       it { is_expected.to be_allowed(:admin_parent_link) }
     end
 
-    context 'when user is an administrator', :enable_admin_mode do
-      let(:current_user) { admin }
+    context 'when user is guest' do
+      let(:current_user) { guest }
 
-      it { is_expected.to be_allowed(:admin_parent_link) }
+      it { is_expected.to be_disallowed(:admin_parent_link) }
+
+      context 'when guest authored the work item' do
+        let(:work_item_subject) { authored_work_item }
+        let(:current_user) { guest_author }
+
+        it { is_expected.to be_disallowed(:admin_parent_link) }
+      end
+
+      context 'when guest is assigned to the work item' do
+        before do
+          work_item.assignees = [guest]
+        end
+
+        it { is_expected.to be_disallowed(:admin_parent_link) }
+      end
     end
   end
 
@@ -211,12 +217,6 @@ RSpec.describe WorkItemPolicy, feature_category: :team_planning do
 
     context 'when user is reporter' do
       let(:current_user) { reporter }
-
-      it { is_expected.to be_allowed(:admin_work_item_link) }
-    end
-
-    context 'when user is an administrator', :enable_admin_mode do
-      let(:current_user) { admin }
 
       it { is_expected.to be_allowed(:admin_work_item_link) }
     end

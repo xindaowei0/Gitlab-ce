@@ -158,6 +158,7 @@ RSpec.configure do |config|
   config.include StubGitlabCalls
   config.include NextFoundInstanceOf
   config.include NextInstanceOf
+  config.include TestEnv
   config.include FileReadHelpers
   config.include Database::MultipleDatabasesHelpers
   config.include Database::WithoutCheckConstraint
@@ -325,23 +326,9 @@ RSpec.configure do |config|
       # Work in progress reviewer sidebar that does not have most of the features yet
       stub_feature_flags(reviewer_assign_drawer: false)
 
-      # Disable suspending ClickHouse data ingestion workers
-      stub_feature_flags(suspend_click_house_data_ingestion: false)
-
-      # Disable license requirement for duo chat, which is subject to change.
-      # See https://gitlab.com/gitlab-org/gitlab/-/issues/457090
-      stub_feature_flags(duo_chat_requires_licensed_seat: false)
-
       # Disable license requirement for duo chat (self managed), which is subject to change.
       # See https://gitlab.com/gitlab-org/gitlab/-/issues/457283
       stub_feature_flags(duo_chat_requires_licensed_seat_sm: false)
-
-      # Experimental merge request dashboard
-      stub_feature_flags(merge_request_dashboard: false)
-
-      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
-      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this.
-      stub_feature_flags(your_work_projects_vue: false)
     else
       unstub_all_feature_flags
     end
@@ -398,14 +385,8 @@ RSpec.configure do |config|
     ::Gitlab::SafeRequestStore.ensure_request_store { example.run }
   end
 
-  config.around(:example, :ci_config_feature_flag_correctness) do |example|
-    ::Gitlab::Ci::Config::FeatureFlags.ensure_correct_usage do
-      example.run
-    end
-  end
-
-  config.around(:example, :allow_unrouted_sidekiq_calls) do |example|
-    ::Gitlab::SidekiqSharding::Validator.allow_unrouted_sidekiq_calls do
+  config.around(:example, :yaml_processor_feature_flag_corectness) do |example|
+    ::Gitlab::Ci::YamlProcessor::FeatureFlags.ensure_correct_usage do
       example.run
     end
   end
@@ -439,15 +420,9 @@ RSpec.configure do |config|
         arguments_logger: false, # We're not logging the regular messages for inline jobs
         skip_jobs: false # We're not skipping jobs for inline tests
       ).call(chain)
-
+      chain.add DisableQueryLimit
       chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedRequestStore
 
-      example.run
-    end
-  end
-
-  config.around do |example|
-    Gitlab::SidekiqSharding::Validator.enabled do
       example.run
     end
   end
@@ -505,8 +480,6 @@ RSpec.configure do |config|
     STRING
 
     config.around(:each, spec_type) do |example|
-      next example.run if example.metadata[:migration_with_transaction]
-
       self.class.use_transactional_tests = false
 
       if DbCleaner.all_connection_classes.any? { |klass| klass.connection.transaction_open? }
@@ -541,9 +514,6 @@ Rugged::Settings['search_path_global'] = Rails.root.join('tmp/tests').to_s
 
 # Initialize FactoryDefault to use create_default helper
 TestProf::FactoryDefault.init
-
-# Set the start of ID sequence for records initialized by `build_stubbed` to prevent conflicts
-FactoryBot::Strategy::Stub.next_id = 1_000_000_000
 
 # Exclude the Geo proxy API request from getting on_next_request Warden handlers,
 # necessary to prevent race conditions with feature tests not getting authenticated.

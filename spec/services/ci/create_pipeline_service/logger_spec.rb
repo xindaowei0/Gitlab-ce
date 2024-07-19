@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Ci::CreatePipelineService, # rubocop: disable RSpec/FilePath
-  :ci_config_feature_flag_correctness,
+  :yaml_processor_feature_flag_corectness,
   feature_category: :continuous_integration do
   describe 'pipeline logger' do
     let_it_be(:project) { create(:project, :repository) }
@@ -47,8 +47,7 @@ RSpec.describe Ci::CreatePipelineService, # rubocop: disable RSpec/FilePath
     end
 
     context 'when the duration is under the threshold' do
-      it 'does not create a log entry but it collects the data',
-        quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/464035' do
+      it 'does not create a log entry but it collects the data' do
         expect(Gitlab::AppJsonLogger).not_to receive(:info)
         expect(pipeline).to be_created_successfully
 

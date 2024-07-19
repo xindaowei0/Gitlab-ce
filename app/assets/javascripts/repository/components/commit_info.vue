@@ -86,15 +86,17 @@ export default {
     />
     <div class="commit-detail flex-list gl-display-flex gl-flex-grow-1 gl-min-w-0">
       <div
-        class="commit-content gl-w-full gl-inline-flex gl-flex-wrap gl-align-items-baseline"
+        class="commit-content gl-w-full gl-display-inline-flex gl-flex-wrap gl-align-items-baseline"
         data-testid="commit-content"
       >
-        <div class="gl-flex-basis-full gl-inline-flex gl-align-items-center gl-gap-x-3">
+        <div
+          class="gl-flex-basis-full gl-display-inline-flex gl-align-items-center gl-column-gap-3"
+        >
           <gl-link
             v-safe-html:[$options.safeHtmlConfig]="commit.titleHtml"
             :href="commit.webPath"
-            :class="{ 'gl-italic': !commit.message }"
-            class="commit-row-message item-title gl-line-clamp-1 gl-whitespace-normal !gl-break-all"
+            :class="{ 'gl-font-style-italic': !commit.message }"
+            class="commit-row-message item-title gl-line-clamp-1 gl-word-break-all!"
           />
           <gl-button
             v-if="commit.descriptionHtml"
@@ -110,7 +112,7 @@ export default {
         </div>
         <div
           class="committer gl-flex-basis-full"
-          :class="{ 'gl-inline-flex': truncateAuthorName }"
+          :class="{ 'gl-display-inline-flex': truncateAuthorName }"
           data-testid="committer"
         >
           <gl-link
@@ -130,8 +132,8 @@ export default {
         <pre
           v-if="commitDescription"
           v-safe-html:[$options.safeHtmlConfig]="commitDescription"
-          :class="{ '!gl-block': showDescription }"
-          class="commit-row-description gl-mb-3 gl-whitespace-pre-wrap"
+          :class="{ 'gl-display-block!': showDescription }"
+          class="commit-row-description gl-mb-3 gl-white-space-pre-wrap"
         ></pre>
       </div>
       <div class="gl-flex-grow-1"></div>

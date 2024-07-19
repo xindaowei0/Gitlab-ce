@@ -29,13 +29,9 @@ module Banzai
           allowlist[:elements].push('span')
 
           # Allow data-math-style attribute in order to support LaTeX formatting
-          allowlist[:attributes]['span'] = %w[data-math-style]
           allowlist[:attributes]['code'] = %w[data-math-style]
           allowlist[:attributes]['pre'] = %w[data-canonical-lang data-lang-params
             data-math-style data-mermaid-style data-kroki-style]
-
-          # Allow data-escaped-chars span attribute
-          allowlist[:attributes]['span'].push('data-escaped-chars')
 
           # Allow html5 details/summary elements
           allowlist[:elements].push('details')
@@ -48,8 +44,6 @@ module Banzai
           # Disallow `name` attribute globally, allow on `a`
           allowlist[:attributes][:all].delete('name')
           allowlist[:attributes]['a'].push('name')
-
-          allowlist[:attributes]['a'].push('data-wikilink')
 
           allowlist[:attributes]['img'].push('data-diagram')
           allowlist[:attributes]['img'].push('data-diagram-src')
@@ -72,10 +66,6 @@ module Banzai
 
       private
 
-      def render_timeout
-        SANITIZATION_RENDER_TIMEOUT
-      end
-
       # If sanitization times out, we can not return partial un-sanitized results.
       # It's ok to allow any following filters to run since this is safe HTML.
       def returned_timeout_value
@@ -84,7 +74,7 @@ module Banzai
 
       class << self
         def remove_rel
-          ->(env) do
+          lambda do |env|
             if env[:node_name] == 'a'
               # we allow rel="license" to support the Rel-license microformat
               # http://microformats.org/wiki/rel-license

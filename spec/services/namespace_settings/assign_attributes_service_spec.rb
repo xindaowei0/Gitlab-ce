@@ -63,7 +63,7 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
           it "updates default_branch_protection_defaults from the default_branch_protection param" do
             expect { service.execute }
               .to change { namespace_settings.default_branch_protection_defaults }
-                    .from(::Gitlab::Access::BranchProtection.protection_none.stringify_keys).to(expected)
+                    .from({}).to(expected)
           end
         end
 
@@ -75,7 +75,7 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
           it "updates default_branch_protection_defaults from the default_branch_protection param" do
             expect { service.execute }
               .to change { namespace_settings.default_branch_protection_defaults }
-                    .from(::Gitlab::Access::BranchProtection.protection_none.stringify_keys).to(expected)
+                    .from({}).to(expected)
           end
         end
       end
@@ -112,7 +112,7 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
           it "updates default_branch_protection_defaults from the default_branch_protection param" do
             expect { service.execute }
               .to change { namespace_settings.default_branch_protection_defaults }
-                    .from(::Gitlab::Access::BranchProtection.protection_none.stringify_keys).to(expected)
+                    .from({}).to(expected)
           end
         end
 
@@ -124,7 +124,7 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
           it "updates default_branch_protection_defaults from the default_branch_protection param" do
             expect { service.execute }
               .to change { namespace_settings.default_branch_protection_defaults }
-                    .from(::Gitlab::Access::BranchProtection.protection_none.stringify_keys).to(expected)
+                    .from({}).to(expected)
           end
         end
       end
@@ -138,58 +138,6 @@ RSpec.describe NamespaceSettings::AssignAttributesService, feature_category: :gr
           :aggregate_failures do
           expect { service.execute }.not_to change { namespace_settings.default_branch_protection_defaults }
           expect(group.namespace_settings.errors[:default_branch_protection_defaults]).to include('can only be changed by a group admin.')
-        end
-      end
-    end
-
-    context 'when early_access_program_joined_by_id is updated' do
-      let(:is_participating) { false }
-      let!(:namespace_settings) do
-        group.namespace_settings.update!(early_access_program_participant: is_participating)
-        group.namespace_settings
-      end
-
-      context 'with true' do
-        let(:settings) { { early_access_program_participant: true } }
-
-        context 'with previously unset' do
-          it 'sets early_access_program_joined_by' do
-            expect { service.execute }
-              .to change { namespace_settings.early_access_program_participant }.from(false).to(true)
-              .and change { namespace_settings.early_access_program_joined_by_id }.from(nil).to(user.id)
-          end
-        end
-
-        context 'with previously true' do
-          let(:is_participating) { true }
-
-          it "doesn't change early_access_program_joined_by" do
-            expect { service.execute }
-              .to not_change { namespace_settings.early_access_program_participant }
-              .and not_change { namespace_settings.early_access_program_joined_by_id }
-          end
-        end
-      end
-
-      context 'with false' do
-        let(:settings) { { early_access_program_participant: false } }
-
-        context 'with previously unset' do
-          it "doesn't change early_access_program_joined_by" do
-            expect { service.execute }
-              .to not_change { namespace_settings.early_access_program_participant }
-              .and not_change { namespace_settings.early_access_program_joined_by_id }
-          end
-        end
-
-        context 'with previously true' do
-          let(:is_participating) { true }
-
-          it "doesn't change early_access_program_joined_by" do
-            expect { service.execute }
-              .to change { namespace_settings.early_access_program_participant }.from(true).to(false)
-              .and not_change { namespace_settings.early_access_program_joined_by_id }
-          end
         end
       end
     end

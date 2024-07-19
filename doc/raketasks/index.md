@@ -24,7 +24,6 @@ The following Rake tasks are available for use with GitLab:
 
 | Tasks                                                                                                      | Description |
 |:-----------------------------------------------------------------------------------------------------------|:------------|
-| [Access token expiration tasks](../administration/raketasks/tokens/index.md)                               | Bulk extend or remove expiration dates for access tokens. |
 | [Back up and restore](../administration/backup_restore/index.md)                                           | Back up, restore, and migrate GitLab instances between servers. |
 | [Clean up](cleanup.md)                                                                                     | Clean up unneeded items from GitLab instances. |
 | [Development](../development/rake_tasks.md)                                                                | Tasks for GitLab contributors. |
@@ -36,6 +35,7 @@ The following Rake tasks are available for use with GitLab:
 | [Incoming email](../administration/raketasks/incoming_email.md)                                            | Incoming email-related tasks. |
 | [Integrity checks](../administration/raketasks/check.md)                                                   | Check the integrity of repositories, files, LDAP, and more. |
 | [LDAP maintenance](../administration/raketasks/ldap.md)                                                    | [LDAP](../administration/auth/ldap/index.md)-related tasks. |
+| [List repositories](list_repos.md)                                                                         | List all GitLab-managed Git repositories on disk. |
 | [Praefect Rake tasks](../administration/raketasks/praefect.md)                                             | [Praefect](../administration/gitaly/praefect.md)-related tasks. |
 | [Project import/export](../administration/raketasks/project_import_export.md)                              | Prepare for [project exports and imports](../user/project/settings/import_export.md). |
 | [Sidekiq job migration](../administration/sidekiq/sidekiq_job_migration.md)                                | Migrate Sidekiq jobs scheduled for future dates to a new queue. |
