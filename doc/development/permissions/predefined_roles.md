@@ -57,7 +57,7 @@ Additionally, the following project features can have different visibility level
   - Pipelines
 - Analytics
 - Requirements
-- Security and compliance
+- Security and Compliance
 - Wiki
 - Snippets
 - Pages

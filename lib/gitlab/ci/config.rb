@@ -76,55 +76,36 @@ module Gitlab
       ##
       # Temporary method that should be removed after refactoring
       #
-      # rubocop:disable Gitlab/NoCodeCoverageComment -- This is an existing method and probably never called
-      # :nocov:
       def variables
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.variables_value
-        end
+        root.variables_value
       end
-      # rubocop:enable Gitlab/NoCodeCoverageComment
 
       def variables_with_data
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.variables_entry.value_with_data
-        end
+        root.variables_entry.value_with_data
       end
 
       def variables_with_prefill_data
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.variables_entry.value_with_prefill_data
-        end
+        root.variables_entry.value_with_prefill_data
       end
 
       def stages
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.stages_value
-        end
+        root.stages_value
       end
 
       def jobs
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.jobs_value
-        end
+        root.jobs_value
       end
 
       def workflow_rules
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.workflow_entry.rules_value
-        end
+        root.workflow_entry.rules_value
       end
 
       def workflow_name
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.workflow_entry.name
-        end
+        root.workflow_entry.name
       end
 
       def workflow_auto_cancel
-        Gitlab::Ci::Config::FeatureFlags.with_actor(@project) do
-          root.workflow_entry.auto_cancel_value
-        end
+        root.workflow_entry.auto_cancel_value
       end
 
       def normalized_jobs
