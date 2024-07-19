@@ -18,6 +18,7 @@ import {
 import KubernetesStatusBar from './kubernetes_status_bar.vue';
 import KubernetesAgentInfo from './kubernetes_agent_info.vue';
 import KubernetesTabs from './kubernetes_tabs.vue';
+import DeletePodModal from './delete_pod_modal.vue';
 
 export default {
   components: {
@@ -28,6 +29,7 @@ export default {
     GlSprintf,
     GlLink,
     GlAlert,
+    DeletePodModal,
   },
   inject: ['kasTunnelUrl'],
   props: {
@@ -94,6 +96,7 @@ export default {
       podsLoading: false,
       activeTab: k8sResourceType.k8sPods,
       fluxApiError: '',
+      podToDelete: {},
     };
   },
   computed: {
@@ -133,6 +136,12 @@ export default {
         ...this.failedState,
         ...event,
       };
+    },
+    deletePod(pod) {
+      this.podToDelete = pod;
+    },
+    closeModal() {
+      this.podToDelete = {};
     },
   },
   i18n: {
@@ -178,6 +187,13 @@ export default {
       @cluster-error="handleError"
       @loading="podsLoading = $event"
       @update-failed-state="handleFailedState"
+      @delete-pod="deletePod"
+    />
+
+    <delete-pod-modal
+      :pod="podToDelete"
+      :configuration="k8sAccessConfiguration"
+      @close="closeModal"
     />
   </div>
   <gl-empty-state

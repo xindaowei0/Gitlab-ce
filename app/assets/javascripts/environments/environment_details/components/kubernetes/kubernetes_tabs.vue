@@ -96,6 +96,7 @@ export default {
         @cluster-error="$emit('cluster-error', $event)"
         @show-resource-details="showResourceDetails"
         @remove-selection="closeDetailsDrawer"
+        @delete-pod="$emit('delete-pod', $event)"
       />
 
       <kubernetes-services
