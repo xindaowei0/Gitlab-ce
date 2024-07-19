@@ -10,6 +10,7 @@ module Gitlab
         # that frozen string is enabled.
 
         value.gsub!(token, 'x' * token.bytesize)
+        value.sub!('xxxxxxxx', '[MASKED]')
         value
       end
     end

@@ -184,7 +184,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Local, feature_category: :pip
     end
 
     it 'returns an error message' do
-      expect(local_file.error_message).to eq("Local file `lib/gitlab/ci/templates/xxxxxxxxxxx.yml` does not exist!")
+      expect(local_file.error_message).to eq("Local file `lib/gitlab/ci/templates/[MASKED]xxx.yml` does not exist!")
     end
   end
 
