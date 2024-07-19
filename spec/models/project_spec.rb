@@ -9513,4 +9513,53 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it { expect(project.merge_trains_enabled?).to eq(false) }
   end
+
+  describe '#lfs_file_locks_changed_epoch', :clean_gitlab_redis_cache do
+    let(:project) { build(:project, id: 1) }
+
+    it 'returns a cached epoch value in milliseconds', :aggregate_failures do
+      epoch = 1013901239
+      allow(Process).to receive(:clock_gettime).and_call_original
+      allow(Process)
+        .to receive(:clock_gettime).with(Process::CLOCK_REALTIME, :millisecond)
+        .and_return(epoch)
+
+      cold_cache_control = RedisCommands::Recorder.new { project.lfs_file_locks_changed_epoch }
+      expect(cold_cache_control.by_command('get').count).to eq 1
+      expect(cold_cache_control.by_command('set').count).to eq 1
+
+      warm_cache_control = RedisCommands::Recorder.new { project.lfs_file_locks_changed_epoch }
+      expect(warm_cache_control.by_command('get').count).to eq 1
+      expect(warm_cache_control.by_command('set').count).to eq 0
+
+      expect(project.lfs_file_locks_changed_epoch).to eq epoch
+    end
+  end
+
+  describe '#refresh_lfs_file_locks_changed_epoch' do
+    let(:project) { build(:project, id: 1) }
+
+    it 'refreshes the cache and returns the new epoch value', :aggregate_failures do
+      original_epoch = 1013901239
+      current_epoch = original_epoch + 1
+
+      allow(Process).to receive(:clock_gettime).and_call_original
+      allow(Process)
+        .to receive(:clock_gettime).with(Process::CLOCK_REALTIME, :millisecond)
+        .and_return(original_epoch)
+      expect(project.lfs_file_locks_changed_epoch).to eq(original_epoch)
+
+      allow(Process)
+        .to receive(:clock_gettime).with(Process::CLOCK_REALTIME, :millisecond)
+        .and_return(current_epoch)
+      expect(project.lfs_file_locks_changed_epoch).to eq(original_epoch)
+
+      control = RedisCommands::Recorder.new { project.refresh_lfs_file_locks_changed_epoch }
+      expect(control.by_command('get').count).to eq 0
+      expect(control.by_command('set').count).to eq 1
+
+      expect(project.refresh_lfs_file_locks_changed_epoch).to eq current_epoch
+      expect(project.lfs_file_locks_changed_epoch).to eq current_epoch
+    end
+  end
 end
