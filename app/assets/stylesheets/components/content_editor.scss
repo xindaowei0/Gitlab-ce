@@ -27,8 +27,8 @@
   &:not(.ProseMirror-hideselection) .content-editor-selection,
   a.ProseMirror-selectednode,
   span.ProseMirror-selectednode {
-    background-color: $blue-100;
-    box-shadow: 0 2px 0 $blue-100, 0 -2px 0 $blue-100;
+    background-color: var(--gl-editor-text-selection-background-color);
+    box-shadow: 0 2px 0 var(--gl-editor-text-selection-background-color), 0 -2px 0 var(--gl-editor-text-selection-background-color);
   }
 
   pre > code {
@@ -53,7 +53,7 @@
   img.ProseMirror-selectednode,
   .ProseMirror-selectednode audio,
   .ProseMirror-selectednode video {
-    outline: 3px solid $blue-200;
+    outline: 3px solid var(--gl-editor-media-selection-background-color);
     outline-offset: -3px;
   }
 
@@ -64,7 +64,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba($blue-200, 0.25);
+    background-color: rgba(var(--gl-editor-media-selection-background-color), 0.25);
     pointer-events: none;
   }
 
@@ -77,8 +77,8 @@
     position: absolute;
     width: 8px;
     height: 8px;
-    background: $blue-200;
-    outline: 1px solid $white;
+    background: var(--gl-editor-media-selection-background-color);
+    outline: 1px solid var(--gl-background-color-default);
   }
 
   .image-resize-nw {
@@ -106,7 +106,7 @@
   }
 
   img.ProseMirror-selectednode {
-    outline: 2px solid $blue-200;
+    outline: 2px solid var(--gl-editor-media-selection-background-color);
     outline-offset: -2px;
   }
 
@@ -156,7 +156,7 @@
 
       &[data-inapplicable] * {
         text-decoration: line-through;
-        color: $gl-text-color-disabled;
+        color: var(--gl-text-color-disabled);
       }
     }
   }
@@ -202,7 +202,7 @@
       padding-right: 10px;
       padding-left: 10px;
 
-      color: $gl-text-color-secondary;
+      color: var(--gl-text-color-secondary);
     }
 
     > code::after {
@@ -212,12 +212,12 @@
       width: 20px;
       text-align: center;
 
-      color: $gl-text-color-secondary;
+      color: var(--gl-text-color-secondary);
     }
   }
 
   .suggestion-added > code {
-    color: rgba($white, 0);
+    color: rgba(var(--gl-background-color-default), 0);
   }
 
   .suggestion-deleted {
@@ -374,7 +374,7 @@
   // stylelint-disable-next-line gitlab/no-gl-class
   li.focused div.gl-new-dropdown-item-content {
     @include gl-focus($inset: true);
-    background-color: $gray-50;
+    background-color: var(--gl-background-color-strong);
   }
 }
 
