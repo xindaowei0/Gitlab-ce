@@ -15,6 +15,8 @@ module SynchronizeBroadcastMessageDismissals
   private
 
   def create_dismissal_cookie(dismissal)
+    Gitlab::AppLogger.info("Creating cookie for broadcast message dismissal")
+
     cookies[dismissal.cookie_key] = { value: true, expires: dismissal.expires_at }
   end
 end
