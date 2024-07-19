@@ -19,6 +19,7 @@
   }
 
   .sidebar-container {
+    padding: 20px 0;
     padding-right: 100px;
     height: 100%;
     overflow-y: scroll;
@@ -162,7 +163,6 @@ ul.wiki-pages-list.content-list {
     max-width: 100%;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-disclosure-dropdown {
     display: none !important;
   }

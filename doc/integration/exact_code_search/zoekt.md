@@ -25,37 +25,6 @@ With this integration, you can use [exact code search](../../user/search/exact_c
 instead of [advanced search](../../user/search/advanced_search.md) to search for code in GitLab.
 You can use regular expression and exact match modes to search for code in a group or repository.
 
-## Install Zoekt
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-To [enable exact code search](#enable-exact-code-search) in GitLab,
-you must have at least one Zoekt node connected to the instance.
-The following installation methods are supported for Zoekt:
-
-- [Zoekt chart](https://docs.gitlab.com/charts/charts/gitlab/gitlab-zoekt/)
-  (as a standalone chart or subchart of the GitLab Helm chart)
-- [GitLab Operator](https://docs.gitlab.com/operator/) (with `gitlab-zoekt.install=true`)
-- [Docker Compose](https://gitlab.com/gitlab-org/gitlab-zoekt-indexer/-/tree/main/example/docker-compose)
-- [Ansible playbook](https://gitlab.com/johnmason/ansible-gitlab-zoekt) (experiment)
-
-## Enable exact code search
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-- You must [install Zoekt](#install-zoekt).
-
-To enable [exact code search](../../user/search/exact_code_search.md) in GitLab:
-
-1. On the left sidebar, at the bottom, select **Admin area**.
-1. Select **Settings > Search**.
-1. Expand **Exact code search configuration**.
-1. Select the **Enable indexing for exact code search** and **Enable exact code search** checkboxes.
-1. Select **Save changes**.
-
 ## Index root namespaces automatically
 
 Prerequisites:
@@ -64,7 +33,7 @@ Prerequisites:
 
 You can index both existing and new root namespaces automatically. To index all root namespaces automatically:
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
 1. Select the **Index root namespaces automatically** checkbox.
@@ -75,6 +44,20 @@ When you disable this setting:
 - Existing root namespaces remain indexed.
 - New root namespaces are no longer indexed.
 
+## Enable exact code search
+
+Prerequisites:
+
+- You must have administrator access to the instance.
+
+To enable [exact code search](../../user/search/exact_code_search.md) in GitLab:
+
+1. On the left sidebar, at the bottom, select **Admin Area**.
+1. Select **Settings > Search**.
+1. Expand **Exact code search configuration**.
+1. Select the **Enable indexing for exact code search** and **Enable exact code search** checkboxes.
+1. Select **Save changes**.
+
 ## Pause indexing
 
 Prerequisites:
@@ -83,7 +66,7 @@ Prerequisites:
 
 To pause indexing for [exact code search](../../user/search/exact_code_search.md):
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > Search**.
 1. Expand **Exact code search configuration**.
 1. Select the **Pause indexing for exact code search** checkbox.
@@ -91,34 +74,3 @@ To pause indexing for [exact code search](../../user/search/exact_code_search.md
 
 When you pause indexing for exact code search, all changes in your repository are queued.
 To resume indexing, clear the **Pause indexing for exact code search** checkbox.
-
-## Troubleshooting
-
-When working with Zoekt, you might encounter the following issues.
-
-### Namespace is not indexed
-
-When you [enable the setting](#index-root-namespaces-automatically), new namespaces get indexed automatically.
-If a namespace is not indexed automatically, inspect the Sidekiq logs to see if the jobs are being processed.
-`Search::Zoekt::SchedulingWorker` is responsible for indexing namespaces.
-
-In a [Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session), you can check:
-
-- Namespaces where Zoekt is not enabled:
-
-  ```ruby
-  Namespace.group_namespaces.root_namespaces_without_zoekt_enabled_namespace
-  ```
-
-- The status of Zoekt indices:
-
-  ```ruby
-  Search::Zoekt::Index.all.pluck(:state, :namespace_id)
-  ```
-
-To index a namespace manually, run this command:
-
-```ruby
-namespace = Namespace.find_by_full_path('<top-level-group-to-index>')
-Search::Zoekt::EnabledNamespace.find_or_create_by(namespace: namespace)
-```

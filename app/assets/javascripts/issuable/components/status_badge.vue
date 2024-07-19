@@ -43,7 +43,7 @@ const badgePropertiesMap = {
   },
   [TYPE_MERGE_REQUEST]: {
     [STATUS_OPEN]: {
-      icon: 'merge-request',
+      icon: 'merge-request-open',
       text: __('Open'),
       variant: 'success',
     },
@@ -58,7 +58,7 @@ const badgePropertiesMap = {
       variant: 'info',
     },
     [STATUS_LOCKED]: {
-      icon: 'merge-request',
+      icon: 'merge-request-open',
       text: __('Open'),
       variant: 'success',
     },
@@ -91,12 +91,8 @@ export default {
 </script>
 
 <template>
-  <gl-badge
-    :variant="badgeProperties.variant"
-    :aria-label="badgeProperties.text"
-    class="gl-shrink-0"
-  >
+  <gl-badge :variant="badgeProperties.variant" :aria-label="badgeProperties.text">
     <gl-icon :name="badgeProperties.icon" />
-    {{ badgeProperties.text }}
+    <span class="gl-hidden sm:gl-block gl-ml-2">{{ badgeProperties.text }}</span>
   </gl-badge>
 </template>

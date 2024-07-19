@@ -13,8 +13,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387910) in GitLab 15.10.
 > - [Renamed from **compliance frameworks report**](https://gitlab.com/gitlab-org/gitlab/-/issues/422963) in GitLab 16.5.
 
-With the compliance projects report, you can see the compliance frameworks that are applied to projects in a group or subgroup.
-Each row of the report shows:
+With compliance projects report, you can see the compliance frameworks that are applied to projects in a group. Each row of the report shows:
 
 - Project name.
 - Project path.
@@ -38,9 +37,8 @@ To view the compliance projects report:
 
 > - Adding compliance frameworks using bulk actions [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383209) in GitLab 15.11.
 > - Adding compliance frameworks without using bulk actions [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/394795) in GitLab 16.0.
-> - Ability to add compliance frameworks to subgroups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/469004) in GitLab 17.2.
 
-You can apply a compliance framework to projects in a group or subgroup.
+You can apply a compliance framework to projects in a group.
 
 Prerequisites:
 
@@ -68,9 +66,8 @@ To apply a compliance framework to multiple projects in a group:
 
 > - Removing compliance frameworks using bulk actions [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/383209) in GitLab 15.11.
 > - Removing compliance frameworks without using bulk actions [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/394795) in GitLab 16.0.
-> - Ability to remove compliance frameworks from subgroups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/469004) in GitLab 17.2.
 
-You can remove a compliance framework from projects in a group or subgroup.
+You can remove a compliance framework from projects in a group.
 
 Prerequisites:
 
@@ -133,8 +130,6 @@ Repeat this process to filter by multiple attributes.
 
 ## Create a new compliance framework
 
-You can create new compliance frameworks on top-level groups.
-
 Prerequisites:
 
 - You must be an administrator or have the Owner role for the group.
@@ -150,8 +145,6 @@ To create a new compliance framework from the compliance projects report:
 
 ## Edit a compliance framework
 
-You can edit compliance frameworks on top-level groups.
-
 Prerequisites:
 
 - You must be an administrator or have the Owner role for the group.
@@ -165,8 +158,6 @@ To edit a compliance framework from the compliance projects report:
 1. Select the **Save changes** to edit compliance framework.
 
 ## Delete a compliance framework
-
-You can delete compliance frameworks from top-level groups.
 
 Prerequisites:
 
