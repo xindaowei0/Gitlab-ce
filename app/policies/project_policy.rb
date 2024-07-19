@@ -15,6 +15,9 @@ class ProjectPolicy < BasePolicy
   desc "User has guest access"
   condition(:guest) { team_member? }
 
+  desc "User has plan user access"
+  condition(:plan_user) { team_access_level >= Gitlab::Access::PLAN_USER }
+
   desc "User has reporter access"
   condition(:reporter) { team_access_level >= Gitlab::Access::REPORTER }
 
@@ -315,6 +318,7 @@ class ProjectPolicy < BasePolicy
   rule { can?(:read_all_resources) }.enable :read_confidential_issues
 
   rule { guest }.enable :guest_access
+  rule { plan_user }.enable :plan_user_access
   rule { reporter }.enable :reporter_access
   rule { developer }.enable :developer_access
   rule { maintainer }.enable :maintainer_access
@@ -388,6 +392,19 @@ class ProjectPolicy < BasePolicy
   rule { guest & can?(:read_container_image) }.enable :build_read_container_image
 
   rule { guest & ~public_project }.enable :read_grafana
+
+  rule { can?(:plan_user_access) }.policy do
+    enable :admin_issue_board
+    enable :admin_issue_board_list
+    enable :admin_issue
+    enable :update_issue
+    # enable :download_wiki_code
+    # enable :create_snippet
+    # enable :update_issue
+    # enable :reopen_issue
+    # enable :admin_label
+    # enable :admin_milestone
+  end
 
   rule { can?(:reporter_access) }.policy do
     enable :admin_issue_board

@@ -32356,6 +32356,9 @@ msgstr ""
 msgid "MemberRole|The Owner role is normally assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners."
 msgstr ""
 
+msgid "MemberRole|The Plan User role is for users who need to manage projects."
+msgstr ""
+
 msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr ""
 
@@ -39535,6 +39538,9 @@ msgid "Plain-text response to send to clients that hit a rate limit"
 msgstr ""
 
 msgid "Plan"
+msgstr ""
+
+msgid "Plan User"
 msgstr ""
 
 msgid "Plan:"

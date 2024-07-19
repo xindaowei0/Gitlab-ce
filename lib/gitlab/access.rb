@@ -12,6 +12,7 @@ module Gitlab
     NO_ACCESS      = 0
     MINIMAL_ACCESS = 5
     GUEST          = 10
+    PLAN_USER      = 15
     REPORTER       = 20
     DEVELOPER      = 30
     MAINTAINER     = 40
@@ -44,6 +45,7 @@ module Gitlab
       def options
         {
           "Guest" => GUEST,
+          "Plan User" => PLAN_USER,
           "Reporter" => REPORTER,
           "Developer" => DEVELOPER,
           "Maintainer" => MAINTAINER
@@ -65,6 +67,7 @@ module Gitlab
       def sym_options
         {
           guest: GUEST,
+          plan_user: PLAN_USER,
           reporter: REPORTER,
           developer: DEVELOPER,
           maintainer: MAINTAINER

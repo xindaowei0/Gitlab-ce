@@ -4,6 +4,7 @@ import { __, s__ } from '~/locale';
 export const ACCESS_LEVEL_NO_ACCESS_INTEGER = 0;
 export const ACCESS_LEVEL_MINIMAL_ACCESS_INTEGER = 5;
 export const ACCESS_LEVEL_GUEST_INTEGER = 10;
+export const ACCESS_LEVEL_PLAN_USER_INTEGER = 15;
 export const ACCESS_LEVEL_REPORTER_INTEGER = 20;
 export const ACCESS_LEVEL_DEVELOPER_INTEGER = 30;
 export const ACCESS_LEVEL_MAINTAINER_INTEGER = 40;
@@ -13,6 +14,7 @@ export const ACCESS_LEVEL_ADMIN_INTEGER = 60;
 const ACCESS_LEVEL_NO_ACCESS = __('No access');
 const ACCESS_LEVEL_MINIMAL_ACCESS = __('Minimal Access');
 const ACCESS_LEVEL_GUEST = __('Guest');
+const ACCESS_LEVEL_PLAN_USER = __('Plan User');
 const ACCESS_LEVEL_REPORTER = __('Reporter');
 const ACCESS_LEVEL_DEVELOPER = __('Developer');
 const ACCESS_LEVEL_MAINTAINER = __('Maintainer');
@@ -38,6 +40,14 @@ export const BASE_ROLES = [
     description: s__(
       'MemberRole|The Guest role is for users who need visibility into a project or group but should not have the ability to make changes, such as external stakeholders.',
     ),
+  },
+  {
+    value: 'PLAN_USER',
+    text: ACCESS_LEVEL_PLAN_USER,
+    accessLevel: ACCESS_LEVEL_PLAN_USER_INTEGER,
+    memberRoleId: null,
+    occupiesSeat: true,
+    description: s__('MemberRole|The Plan User role is for users who need to manage projects.'),
   },
   {
     value: 'REPORTER',
