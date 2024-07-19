@@ -4,20 +4,16 @@ import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import getRefMixin from '~/repository/mixins/get_ref';
 import initSourcegraph from '~/sourcegraph';
-import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
-import { shortcircuitPermalinkButton } from '~/blob/utils';
 import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
 import {
   keysFor,
-  START_SEARCH_PROJECT_FILE,
+  GO_TO_PROJECT_FIND_FILE,
   PROJECT_FILES_GO_TO_PERMALINK,
 } from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
-import { InternalEvents } from '~/tracking';
-import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
 import { updateElementsVisibility } from '../utils/dom';
 import blobControlsQuery from '../queries/blob_controls.query.graphql';
 
@@ -102,10 +98,10 @@ export default {
       return !this.blobInfo.storedExternally && this.blobInfo.externalStorage !== 'lfs';
     },
     findFileShortcutKey() {
-      return keysFor(START_SEARCH_PROJECT_FILE)[0];
+      return keysFor(GO_TO_PROJECT_FIND_FILE)[0];
     },
     findFileTooltip() {
-      const { description } = START_SEARCH_PROJECT_FILE;
+      const { description } = GO_TO_PROJECT_FIND_FILE;
       const key = this.findFileShortcutKey;
       return shouldDisableShortcuts()
         ? null
@@ -136,8 +132,15 @@ export default {
   },
   methods: {
     initShortcuts() {
-      shortcircuitPermalinkButton();
-      addShortcutsExtension(ShortcutsBlob);
+      const fileBlobPermalinkUrlElement = document.querySelector(
+        '.js-data-file-blob-permalink-url',
+      );
+      const fileBlobPermalinkUrl =
+        fileBlobPermalinkUrlElement && fileBlobPermalinkUrlElement.getAttribute('href');
+      addShortcutsExtension(ShortcutsBlob, {
+        fileBlobPermalinkUrl,
+        fileBlobPermalinkUrlElement,
+      });
     },
     initLinksUpdate() {
       // eslint-disable-next-line no-new
@@ -146,10 +149,6 @@ export default {
         '.file-line-num[data-line-number], .file-line-num[data-line-number] *',
         document.querySelectorAll('.js-data-file-blob-permalink-url, .js-blob-blame-link'),
       );
-    },
-    handleFindFile() {
-      InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
-      Shortcuts.focusSearchFile();
     },
   },
 };
@@ -161,8 +160,8 @@ export default {
       v-gl-tooltip.html="findFileTooltip"
       :aria-keyshortcuts="findFileShortcutKey"
       data-testid="find"
+      :href="blobInfo.findFilePath"
       :class="$options.buttonClassList"
-      @click="handleFindFile"
     >
       {{ $options.i18n.findFile }}
     </gl-button>

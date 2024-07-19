@@ -2,14 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "How to create, clone, and use GitLab repositories."
 ---
 
 # Repository
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 A [repository](https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository)
 is where you store your code and make changes to it. Your changes are tracked with version control.
@@ -34,7 +33,7 @@ You can add files to a repository:
 - After you create a project, by using:
   - [The web editor](web_editor.md#upload-a-file).
   - [The UI](#add-a-file-from-the-ui).
-  - [The command line](../../../gitlab-basics/add-file.md).
+  - [The command line](../../../topics/git/git_add.md).
 
 ### Add a file from the UI
 
@@ -61,16 +60,16 @@ to a branch in the repository. When you use the command line, you can commit mul
   In GitLab, you can add keywords to the commit
   message to perform one of the following actions:
   - **Trigger a GitLab CI/CD pipeline:**
-    If the project is configured with [GitLab CI/CD](../../../ci/index.md),
-    you trigger a pipeline per push, not per commit.
+  If the project is configured with [GitLab CI/CD](../../../ci/index.md),
+  you trigger a pipeline per push, not per commit.
   - **Skip pipelines:**
-    Add the [`ci skip`](../../../ci/pipelines/index.md#skip-a-pipeline) keyword to
-    your commit message to make GitLab CI/CD skip the pipeline.
+  Add the [`ci skip`](../../../ci/pipelines/index.md#skip-a-pipeline) keyword to
+  your commit message to make GitLab CI/CD skip the pipeline.
   - **Cross-link issues and merge requests:**
-    Use [cross-linking](../issues/crosslinking_issues.md#from-commit-messages)
-    to keep track of related parts of your workflow.
-    If you mention an issue or a merge request in a commit message, they are displayed
-    on their respective thread.
+  Use [cross-linking](../issues/crosslinking_issues.md#from-commit-messages)
+  to keep track of related parts of your workflow.
+  If you mention an issue or a merge request in a commit message, they are displayed
+  on their respective thread.
 - **Cherry-pick a commit:**
   In GitLab, you can
   [cherry-pick a commit](../merge_requests/cherry_pick_changes.md#cherry-pick-a-single-commit)
@@ -83,7 +82,7 @@ to a branch in the repository. When you use the command line, you can commit mul
 
 ## Clone a repository
 
-You can [clone a repository by using the command line](../../../topics/git/clone.md).
+You can [clone a repository by using the command line](../../../gitlab-basics/start-using-git.md#clone-a-repository).
 
 Alternatively, you can clone directly into a code editor.
 
@@ -100,6 +99,8 @@ The project is cloned onto your computer and you are
 prompted to open Xcode.
 
 ### Clone and open in Visual Studio Code
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/220957) in GitLab 13.10.
 
 All projects can be cloned into Visual Studio Code from the GitLab user interface, but you
 can also install the [GitLab Workflow VS Code extension](../../../editor_extensions/visual_studio_code/index.md) to clone from
@@ -162,7 +163,7 @@ When new files are added, this information can take up to five minutes to update
 ### Add repository languages
 
 Not all files are detected and listed on the **Project overview** page. Documentation,
-vendor code, and [most markup languages](files/index.md#supported-markup-languages) are excluded.
+vendor code, and most markup languages are excluded.
 
 You can change this behavior by overriding the default settings.
 
@@ -178,7 +179,69 @@ View a list of
 [supported data types](https://github.com/github/linguist/blob/master/lib/linguist/languages.yml).
 
 This feature can use excessive CPU.
-For more information, see the [troubleshooting section](files/index.md#repository-languages-excessive-cpu-use).
+For more information, see the [troubleshooting section](#repository-languages-excessive-cpu-use).
+
+### Supported markup languages
+
+If your file has one of the following file extensions, GitLab renders the
+contents of the file's [markup language](https://en.wikipedia.org/wiki/Lightweight_markup_language) in the UI.
+
+| Markup language | Extensions |
+| --------------- | ---------- |
+| Plain text | `txt` |
+| [Markdown](../../markdown.md) | `mdown`, `mkd`, `mkdn`, `md`, `markdown` |
+| [reStructuredText](https://docutils.sourceforge.io/rst.html) | `rst` |
+| [AsciiDoc](../../asciidoc.md) | `adoc`, `ad`, `asciidoc` |
+| [Textile](https://textile-lang.com/) | `textile` |
+| [Rdoc](https://rdoc.sourceforge.net/doc/index.html)  | `rdoc` |
+| [Org mode](https://orgmode.org/) | `org` |
+| [creole](http://www.wikicreole.org/) | `creole` |
+| [MediaWiki](https://www.mediawiki.org/wiki/MediaWiki) | `wiki`, `mediawiki` |
+
+### README and index files
+
+When a `README` or `index` file is present in a repository, GitLab renders its contents.
+These files can either be plain text or have the extension of a
+[supported markup language](#supported-markup-languages).
+
+- When both a `README` and an `index` file are present, the `README` always
+  takes precedence.
+- When multiple files have the same name but a different extension, the files are
+  ordered alphabetically. Any file without an extension is ordered last.
+  For example, `README.adoc` takes precedence over `README.md`, and `README.rst`
+  takes precedence over `README`.
+
+### OpenAPI viewer
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/19515) in GitLab 12.6.
+
+GitLab can render OpenAPI specification files. The filename must include `openapi` or `swagger` and the extension must be `yaml`,
+`yml`, or `json`. The following examples are all correct:
+
+- `openapi.yml`
+- `openapi.yaml`
+- `openapi.json`
+- `swagger.yml`
+- `swagger.yaml`
+- `swagger.json`
+- `gitlab_swagger.yml`
+- `openapi_gitlab.yml`
+- `OpenAPI.YML`
+- `openapi.Yaml`
+- `openapi.JSON`
+- `openapi.gitlab.yml`
+- `gitlab.openapi.yml`
+
+To render an OpenAPI file:
+
+1. Go to the OpenAPI file in your repository.
+1. Between the **Display source** and **Edit** buttons, select **Display OpenAPI**. When an OpenAPI file is found, it replaces the
+   **Display rendered file** button.
+1. To display the `operationId` in the operations list, add `displayOperationId=true` to the query string.
+
+NOTE:
+When `displayOperationId` is present in the query string and has _any_ value, it
+evaluates to `true`. This behavior matches the default behavior of Swagger.
 
 ## Repository size
 
@@ -243,13 +306,48 @@ because they can't follow redirects:
 - [GitLab Workflow VS Code extension](../../../editor_extensions/visual_studio_code/index.md)
 - [Lock files and prevent change conflicts](../file_lock.md)
 - [Repository API](../../../api/repositories.md)
-- [Files](files/index.md)
+- [Find files](file_finder.md)
 - [Branches](branches/index.md)
 - [Create a directory](web_editor.md#create-a-directory)
-- [Find file history](files/git_history.md)
-- [Identify changes by line (Git blame)](files/git_blame.md)
+- [Find file history](git_history.md)
+- [Identify changes by line (Git blame)](git_blame.md)
+- [Use Jupyter notebooks with GitLab](jupyter_notebooks/index.md)
 
 ## Troubleshooting
+
+### Repository Languages: excessive CPU use
+
+To determine which languages are in a repository's files, GitLab uses a Ruby gem.
+When the gem parses a file to determine which type it is, [the process can use excessive CPU](https://gitlab.com/gitlab-org/gitaly/-/issues/1565).
+The gem contains a [heuristics configuration file](https://github.com/github/linguist/blob/master/lib/linguist/heuristics.yml)
+that defines which file extensions must be parsed.
+
+Files with the `.txt` extension and XML files with an extension not defined by the gem can take excessive CPU.
+
+The workaround is to specify the language to assign to specific file extensions.
+The same approach should also allow misidentified file types to be fixed.
+
+1. Identify the language to specify. The gem contains a [configuration file for known data types](https://github.com/github/linguist/blob/master/lib/linguist/languages.yml).
+   To add an entry for text files, for example:
+
+   ```yaml
+   Text:
+     type: prose
+     wrap: true
+     aliases:
+     - fundamental
+     - plain text
+     extensions:
+     - ".txt"
+   ```
+
+1. Add or modify `.gitattributes` in the root of your repository:
+
+   ```plaintext
+   *.txt linguist-language=Text
+   ```
+
+  `*.txt` files have an entry in the heuristics file. This example prevents parsing of these files.
 
 ### Search sequence of pushes to a repository
 
@@ -280,13 +378,3 @@ master 132da6064f5d3453d445fd7cb452b148705bdc1b...a62e1e693150a2e46ace0ce696cd4a
 master 58b07b719a4b0039fec810efa52f479ba1b84756...f05321a5b5728bd8a89b7bf530aa44043c951dce root
 master f05321a5b5728bd8a89b7bf530aa44043c951dce...7d02e575fd790e76a3284ee435368279a5eb3773 root
 ```
-
-### Error: Xcode fails to clone repository
-
-GitLab provides an option to [restrict a list of allowed SSH keys](../../../security/ssh_keys_restrictions.md).
-If your SSH key is not on the allowed list, you might encounter an error like
-`The repository rejected the provided credentials`.
-
-To resolve this issue, create a new SSH key pair that meets the guidelines for
-[supported SSH key types](../../ssh.md#supported-ssh-key-types). After you generate a
-supported SSH key, try cloning the repository again.

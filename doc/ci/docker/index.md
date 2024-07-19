@@ -8,9 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
-You can incorporate [Docker](https://www.docker.com) into your CI/CD workflow in two primary ways:
+There are two primary ways to incorporate [Docker](https://www.docker.com) into your CI/CD workflow:
 
 - **[Run your CI/CD jobs](using_docker_images.md) in Docker containers.**
 

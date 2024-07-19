@@ -32,7 +32,7 @@ class CommitStatus < Ci::ApplicationRecord
   belongs_to :project
   belongs_to :pipeline, ->(build) { in_partition(build) }, class_name: 'Ci::Pipeline', foreign_key: :commit_id, inverse_of: :statuses, partition_foreign_key: :partition_id
   belongs_to :auto_canceled_by, class_name: 'Ci::Pipeline', inverse_of: :auto_canceled_jobs
-  belongs_to :ci_stage, ->(build) { in_partition(build) }, class_name: 'Ci::Stage', foreign_key: :stage_id, partition_foreign_key: :partition_id
+  belongs_to :ci_stage, class_name: 'Ci::Stage', foreign_key: :stage_id
 
   has_many :needs, class_name: 'Ci::BuildNeed', foreign_key: :build_id, inverse_of: :build
 
@@ -48,9 +48,7 @@ class CommitStatus < Ci::ApplicationRecord
 
   validates :pipeline, presence: true, unless: :importing?
   validates :name, presence: true, unless: :importing?
-  validates :ci_stage, presence: true, on: :create, unless: :importing?
-  validates :ref, :target_url, :description, length: { maximum: 255 }
-  validates :project, presence: true, on: :create
+  validates :stage, :ref, :target_url, :description, length: { maximum: 255 }
 
   alias_attribute :author, :user
   alias_attribute :pipeline_id, :commit_id
@@ -68,12 +66,12 @@ class CommitStatus < Ci::ApplicationRecord
   scope :latest_ordered, -> { latest.ordered.includes(project: :namespace) }
   scope :retried_ordered, -> { retried.order(name: :asc, id: :desc).includes(project: :namespace) }
   scope :ordered_by_pipeline, -> { order(pipeline_id: :asc) }
-  scope :before_stage, ->(index) { where('stage_idx < ?', index) }
-  scope :for_stage, ->(index) { where(stage_idx: index) }
-  scope :after_stage, ->(index) { where('stage_idx > ?', index) }
-  scope :for_project, ->(project_id) { where(project_id: project_id) }
-  scope :for_ref, ->(ref) { where(ref: ref) }
-  scope :by_name, ->(name) { where(name: name) }
+  scope :before_stage, -> (index) { where('stage_idx < ?', index) }
+  scope :for_stage, -> (index) { where(stage_idx: index) }
+  scope :after_stage, -> (index) { where('stage_idx > ?', index) }
+  scope :for_project, -> (project_id) { where(project_id: project_id) }
+  scope :for_ref, -> (ref) { where(ref: ref) }
+  scope :by_name, -> (name) { where(name: name) }
   scope :in_pipelines, ->(pipelines) { where(pipeline: pipelines) }
   scope :with_pipeline, -> { joins(:pipeline) }
   scope :updated_at_before, ->(date) { where("#{quoted_table_name}.updated_at < ?", date) }
@@ -85,7 +83,7 @@ class CommitStatus < Ci::ApplicationRecord
   scope :with_type, ->(type) { where(type: type) }
 
   # The scope applies `pluck` to split the queries. Use with care.
-  scope :for_project_paths, ->(paths) do
+  scope :for_project_paths, -> (paths) do
     # Pluck is used to split this query. Splitting the query is required for database decomposition for `ci_*` tables.
     # https://docs.gitlab.com/ee/development/database/transaction_guidelines.html#database-decomposition-and-sharding
     project_ids = Project.where_full_path_in(Array(paths), preload_routes: false).pluck(:id)
@@ -106,7 +104,7 @@ class CommitStatus < Ci::ApplicationRecord
     .where(arel_table[:partition_id].eq(Ci::Pipeline.arel_table[:partition_id]))
   end
 
-  scope :match_id_and_lock_version, ->(items) do
+  scope :match_id_and_lock_version, -> (items) do
     # it expects that items are an array of attributes to match
     # each hash needs to have `id` and `lock_version`
     or_conditions = items.inject(none) do |relation, item|
@@ -116,6 +114,21 @@ class CommitStatus < Ci::ApplicationRecord
     end
 
     merge(or_conditions)
+  end
+
+  ##
+  # We still create some CommitStatuses outside of CreatePipelineService.
+  #
+  # These are pages deployments and external statuses.
+  #
+  before_create unless: :importing? do
+    next if Feature.enabled?(:ci_remove_ensure_stage_service, project)
+
+    # rubocop: disable CodeReuse/ServiceClass
+    Ci::EnsureStageService.new(project, user).execute(self) do |stage|
+      self.run_after_commit { StageUpdateWorker.perform_async(stage.id) }
+    end
+    # rubocop: enable CodeReuse/ServiceClass
   end
 
   before_save if: :status_changed?, unless: :importing? do
@@ -152,18 +165,15 @@ class CommitStatus < Ci::ApplicationRecord
     end
 
     event :drop do
-      transition canceling: :canceled # runner returns success/failed
       transition [:created, :waiting_for_resource, :preparing, :waiting_for_callback, :pending, :running, :manual, :scheduled] => :failed
     end
 
     event :success do
-      transition canceling: :canceled # runner returns success/failed
       transition [:created, :waiting_for_resource, :preparing, :waiting_for_callback, :pending, :running] => :success
     end
 
     event :cancel do
-      transition running: :canceling, if: :supports_canceling?
-      transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual] => :canceled
+      transition [:created, :waiting_for_resource, :preparing, :waiting_for_callback, :pending, :running, :manual, :scheduled] => :canceled
     end
 
     before_transition [:created, :waiting_for_resource, :preparing, :skipped, :manual, :scheduled] => :pending do |commit_status|
@@ -184,11 +194,6 @@ class CommitStatus < Ci::ApplicationRecord
 
       commit_status.failure_reason = reason.failure_reason_enum
       commit_status.allow_failure = true if reason.force_allow_failure?
-      # Windows exit codes can reach a max value of 32-bit unsigned integer
-      # We only allow a smallint for exit_code in the db, hence the added limit of 32767
-      if reason.exit_code && Feature.enabled?(:ci_retry_on_exit_codes, Feature.current_request)
-        commit_status.exit_code = reason.exit_code % 32768
-      end
     end
 
     before_transition [:skipped, :manual] => :created do |commit_status, transition|
@@ -234,6 +239,10 @@ class CommitStatus < Ci::ApplicationRecord
     false
   end
 
+  def self.use_partition_id_filter?
+    Ci::Pipeline.use_partition_id_filter?
+  end
+
   def locking_enabled?
     will_save_change_to_status?
   end
@@ -246,10 +255,6 @@ class CommitStatus < Ci::ApplicationRecord
     regex = %r{([\b\s:]+((\[.*\])|(\d+[\s:\/\\]+\d+))){1,3}\s*\z}
 
     name.to_s.sub(regex, '').strip
-  end
-
-  def supports_canceling?
-    false
   end
 
   # Time spent running.
@@ -332,9 +337,6 @@ class CommitStatus < Ci::ApplicationRecord
   def stage_name
     ci_stage&.name
   end
-
-  # Handled only by ci_build
-  def exit_code=(value); end
 
   # For AiAction
   def to_ability_name

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 The information in this documentation page describes common errors when using
 Auto DevOps, and any available workarounds.
@@ -21,7 +21,7 @@ You can resolve some problems with Auto DevOps deployment by changing advanced A
 
 ## Unable to select a buildpack
 
-Auto Test may fail to detect your language or framework with the
+Auto Build and Auto Test may fail to detect your language or framework with the
 following error:
 
 ```plaintext
@@ -38,30 +38,6 @@ The following are possible reasons:
   even though it's possible to write a Ruby app without a `Gemfile`.
 - No buildpack may exist for your application. Try specifying a
   [custom buildpack](customize.md#custom-buildpacks).
-
-## Builder sunset error
-
-Because of this [Heroku update](https://github.com/heroku/cnb-builder-images/pull/478), legacy shimmed `heroku/buildpacks:20` and `heroku/builder-classic:22` images now generate errors instead of warnings.
-
-To resolve this issue, you should to migrate to the `heroku/builder:*` builder images. As a temporary workaround, you can also set an environment variable to skip errors.
-
-### Migrating to `heroku/builder:*`
-
-Before you migrate, you should read the release notes for the each [spec release](https://github.com/buildpacks/spec/releases) to determine potential breaking changes.
-In this case, the relevant buildpack API versions are 0.6 and 0.7.
-These breaking changes are especially relevant to buildpack maintainers.
-
-For more information about the changes, you can also diff the [spec itself](https://github.com/buildpacks/spec/compare/buildpack/v0.5...buildpack/v0.7#files_bucket).
-
-### Skipping errors
-
-As a temporary workaround, you can skip the errors by setting and forwarding the `ALLOW_EOL_SHIMMED_BUILDER` environment variable:
-
-```yaml
-  variables:
-    ALLOW_EOL_SHIMMED_BUILDER: "1"
-    AUTO_DEVOPS_BUILD_IMAGE_FORWARDED_CI_VARIABLES: ALLOW_EOL_SHIMMED_BUILDER
-```
 
 ## Pipeline that extends Auto DevOps with only / except fails
 
@@ -93,7 +69,7 @@ with Auto DevOps:
 ```plaintext
 Detected an existing PostgreSQL database installed on the
 deprecated channel 1, but the current channel is set to 2. The default
-channel changed to 2 in GitLab 13.0.
+channel changed to 2 in of GitLab 13.0.
 [...]
 ```
 
@@ -182,16 +158,11 @@ that works for this problem. Follow these steps to use the tool in Auto DevOps:
 
 1. Continue the deployments as usual.
 
-## `Error: not a valid chart repository or cannot be reached`
+## `Error: error initializing: Looks like "https://kubernetes-charts.storage.googleapis.com" is not a valid chart repository or cannot be reached`
 
 As [announced in the official CNCF blog post](https://www.cncf.io/blog/2020/10/07/important-reminder-for-all-helm-users-stable-incubator-repos-are-deprecated-and-all-images-are-changing-location/),
 the stable Helm chart repository was deprecated and removed on November 13th, 2020.
-You may encounter this error after that date:
-
-```plaintext
-Error: error initializing: Looks like "https://kubernetes-charts.storage.googleapis.com"
-is not a valid chart repository or cannot be reached
-```
+You may encounter this error after that date.
 
 Some GitLab features had dependencies on the stable chart. To mitigate the impact, we changed them
 to use new official repositories or the [Helm Stable Archive repository maintained by GitLab](https://gitlab.com/gitlab-org/cluster-integration/helm-stable-archive).

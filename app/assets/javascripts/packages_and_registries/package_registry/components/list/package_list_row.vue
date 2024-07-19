@@ -4,9 +4,10 @@ import {
   GlDisclosureDropdownItem,
   GlFormCheckbox,
   GlIcon,
-  GlTruncate,
-  GlBadge,
+  GlSprintf,
   GlTooltipDirective,
+  GlTruncate,
+  GlLink,
 } from '@gitlab/ui';
 import { s__, __ } from '~/locale';
 import ListItem from '~/vue_shared/components/registry/list_item.vue';
@@ -20,10 +21,9 @@ import {
 } from '~/packages_and_registries/package_registry/constants';
 import { getPackageTypeLabel } from '~/packages_and_registries/package_registry/utils';
 import PackageTags from '~/packages_and_registries/shared/components/package_tags.vue';
-import PublishMessage from '~/packages_and_registries/shared/components/publish_message.vue';
 import PublishMethod from '~/packages_and_registries/package_registry/components/list/publish_method.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 
 export default {
   name: 'PackageListRow',
@@ -32,17 +32,17 @@ export default {
     GlDisclosureDropdownItem,
     GlFormCheckbox,
     GlIcon,
+    GlSprintf,
     GlTruncate,
-    GlBadge,
+    GlLink,
     PackageTags,
-    PublishMessage,
     PublishMethod,
     ListItem,
+    TimeagoTooltip,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['isGroupPage', 'canDeletePackages'],
   props: {
     packageEntity: {
@@ -69,30 +69,33 @@ export default {
       return this.packageEntity?.pipelines?.nodes[0];
     },
     projectName() {
-      return this.isGroupPage ? this.packageEntity.project?.name : '';
+      return this.packageEntity.project.name;
     },
-    projectUrl() {
-      return this.isGroupPage ? this.packageEntity.project?.webUrl : '';
+    projectLink() {
+      return this.packageEntity.project.webUrl;
     },
     pipelineUser() {
       return this.pipeline?.user?.name;
     },
+    publishedMessage() {
+      if (this.isGroupPage) {
+        if (this.pipelineUser) {
+          return s__(`PackageRegistry|Published to %{projectName} by %{author}, %{date}`);
+        }
+        return s__(`PackageRegistry|Published to %{projectName}, %{date}`);
+      }
+
+      if (this.pipelineUser) {
+        return s__(`PackageRegistry|Published by %{author}, %{date}`);
+      }
+
+      return s__(`PackageRegistry|Published %{date}`);
+    },
     errorStatusRow() {
       return this.packageEntity.status === PACKAGE_ERROR_STATUS;
     },
-    errorStatusMessage() {
-      return this.packageEntity.statusMessage
-        ? this.packageEntity.statusMessage
-        : ERRORED_PACKAGE_TEXT;
-    },
     showTags() {
       return Boolean(this.packageEntity.tags?.nodes?.length);
-    },
-    showBadgeProtected() {
-      return (
-        Boolean(this.glFeatures.packagesProtectedPackages) &&
-        Boolean(this.packageEntity.protectionRuleExists)
-      );
     },
     nonDefaultRow() {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;
@@ -100,17 +103,17 @@ export default {
     errorPackageStyle() {
       return {
         'gl-text-red-500': this.errorStatusRow,
-        'gl-font-normal': this.errorStatusRow,
+        'gl-font-weight-normal': this.errorStatusRow,
       };
     },
   },
   i18n: {
+    erroredPackageText: ERRORED_PACKAGE_TEXT,
     createdAt: __('Created %{timestamp}'),
     deletePackage: DELETE_PACKAGE_TEXT,
     errorPublishing: ERROR_PUBLISHING,
     warning: WARNING_TEXT,
     moreActions: __('More actions'),
-    badgeProtectedTooltipText: s__('PackageRegistry|A protection rule exists for this package.'),
   },
 };
 </script>
@@ -126,42 +129,25 @@ export default {
       />
     </template>
     <template #left-primary>
-      <div
-        class="gl-display-flex gl-align-items-center gl-gap-3 gl-mr-5 gl-min-w-0"
-        data-testid="package-name"
-      >
+      <div class="gl-display-flex gl-align-items-center gl-mr-3 gl-min-w-0">
         <router-link
           v-if="containsWebPathLink"
           :class="errorPackageStyle"
-          class="gl-text-body gl-min-w-0 gl-break-all"
+          class="gl-text-body gl-min-w-0"
           data-testid="details-link"
           :to="{ name: 'details', params: { id: packageId } }"
         >
-          {{ packageEntity.name }}
+          <gl-truncate :text="packageEntity.name" />
         </router-link>
-        <span v-else :class="errorPackageStyle">
-          {{ packageEntity.name }}
-        </span>
+        <gl-truncate v-else :text="packageEntity.name" />
 
-        <div v-if="showTags || showBadgeProtected" class="gl-display-flex gl-gap-2">
-          <package-tags
-            v-if="showTags"
-            class="gl-ml-2"
-            :tags="packageEntity.tags.nodes"
-            hide-label
-            :tag-display-limit="1"
-          />
-
-          <gl-badge
-            v-if="showBadgeProtected"
-            v-gl-tooltip="{ title: $options.i18n.badgeProtectedTooltipText }"
-            class="gl-ml-2"
-            icon-size="sm"
-            variant="neutral"
-          >
-            {{ __('protected') }}
-          </gl-badge>
-        </div>
+        <package-tags
+          v-if="showTags"
+          class="gl-ml-3"
+          :tags="packageEntity.tags.nodes"
+          hide-label
+          :tag-display-limit="1"
+        />
       </div>
     </template>
     <template #left-secondary>
@@ -177,28 +163,42 @@ export default {
         />
         <span class="gl-ml-2" data-testid="package-type">&middot; {{ packageType }}</span>
       </div>
-      <div v-else class="gl-text-red-500">
-        <gl-icon name="warning" :aria-label="$options.i18n.warning" data-testid="warning-icon" />
-        <span data-testid="error-message"
-          >{{ $options.i18n.errorPublishing }} &middot; {{ errorStatusMessage }}</span
-        >
+      <div v-else>
+        <gl-icon
+          v-gl-tooltip="{ title: $options.i18n.erroredPackageText }"
+          name="warning"
+          class="gl-text-red-500"
+          :aria-label="$options.i18n.warning"
+          data-testid="warning-icon"
+        />
+        <span class="gl-text-red-500">{{ $options.i18n.errorPublishing }}</span>
       </div>
     </template>
 
-    <template v-if="!errorStatusRow" #right-primary>
+    <template #right-primary>
       <publish-method :pipeline="pipeline" />
     </template>
 
-    <template v-if="!errorStatusRow" #right-secondary>
-      <publish-message
-        :author="pipelineUser"
-        :project-name="projectName"
-        :project-url="projectUrl"
-        :publish-date="packageEntity.createdAt"
-      />
+    <template #right-secondary>
+      <span data-testid="right-secondary">
+        <gl-sprintf :message="publishedMessage">
+          <template v-if="isGroupPage" #projectName>
+            <gl-link
+              data-testid="root-link"
+              class="gl-text-decoration-underline"
+              :href="projectLink"
+              >{{ projectName }}</gl-link
+            >
+          </template>
+          <template #date>
+            <timeago-tooltip :time="packageEntity.createdAt" />
+          </template>
+          <template v-if="pipelineUser" #author>{{ pipelineUser }}</template>
+        </gl-sprintf>
+      </span>
     </template>
 
-    <template v-if="packageEntity.userPermissions.destroyPackage" #right-action>
+    <template v-if="packageEntity.canDestroy" #right-action>
       <gl-disclosure-dropdown
         category="tertiary"
         data-testid="delete-dropdown"

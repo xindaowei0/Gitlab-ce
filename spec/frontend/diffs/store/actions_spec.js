@@ -1,5 +1,4 @@
 import MockAdapter from 'axios-mock-adapter';
-import api from '~/api';
 import Cookies from '~/lib/utils/cookies';
 import waitForPromises from 'helpers/wait_for_promises';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
@@ -31,13 +30,14 @@ import eventHub from '~/notes/event_hub';
 import diffsEventHub from '~/diffs/event_hub';
 import { handleLocationHash, historyPushState, scrollToElement } from '~/lib/utils/common_utils';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { diffMetadata } from '../mock_data/diff_metadata';
 
 jest.mock('~/alert');
 
-jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
-confirmAction.mockResolvedValueOnce(false);
+jest.mock('~/lib/utils/secret_detection', () => ({
+  confirmSensitiveAction: jest.fn(() => Promise.resolve(false)),
+  containsSensitiveToken: jest.requireActual('~/lib/utils/secret_detection').containsSensitiveToken,
+}));
 
 const endpointDiffForPath = '/diffs/set/endpoint/path';
 
@@ -816,19 +816,6 @@ describe('DiffsStoreActions', () => {
   });
 
   describe('removeDiscussionsFromDiff', () => {
-    it('does not call mutation if no diff file is on discussion', () => {
-      testAction(
-        diffActions.removeDiscussionsFromDiff,
-        {
-          id: '1',
-          line_code: 'ABC_1_1',
-        },
-        {},
-        [],
-        [],
-      );
-    });
-
     it('should remove discussions from diffs', () => {
       const state = {
         diffFiles: [
@@ -884,21 +871,32 @@ describe('DiffsStoreActions', () => {
     });
   });
 
-  describe('setDiffViewType', () => {
-    it.each([['inline'], ['parallel']])(
-      'should set the diff view type to $p and set the cookie',
-      async (diffViewType) => {
-        await testAction(
-          diffActions.setDiffViewType,
-          diffViewType,
-          {},
-          [{ type: types.SET_DIFF_VIEW_TYPE, payload: diffViewType }],
-          [],
-        );
-        expect(window.location.toString()).toContain(`?view=${diffViewType}`);
-        expect(Cookies.get(DIFF_VIEW_COOKIE_NAME)).toEqual(diffViewType);
-      },
-    );
+  describe('setInlineDiffViewType', () => {
+    it('should set diff view type to inline and also set the cookie properly', async () => {
+      await testAction(
+        diffActions.setInlineDiffViewType,
+        null,
+        {},
+        [{ type: types.SET_DIFF_VIEW_TYPE, payload: INLINE_DIFF_VIEW_TYPE }],
+        [],
+      );
+      expect(window.location.toString()).toContain('?view=inline');
+      expect(Cookies.get('diff_view')).toEqual(INLINE_DIFF_VIEW_TYPE);
+    });
+  });
+
+  describe('setParallelDiffViewType', () => {
+    it('should set diff view type to parallel and also set the cookie properly', async () => {
+      await testAction(
+        diffActions.setParallelDiffViewType,
+        null,
+        {},
+        [{ type: types.SET_DIFF_VIEW_TYPE, payload: PARALLEL_DIFF_VIEW_TYPE }],
+        [],
+      );
+      expect(window.location.toString()).toContain('?view=parallel');
+      expect(Cookies.get(DIFF_VIEW_COOKIE_NAME)).toEqual(PARALLEL_DIFF_VIEW_TYPE);
+    });
   });
 
   describe('showCommentForm', () => {
@@ -1061,6 +1059,62 @@ describe('DiffsStoreActions', () => {
     });
   });
 
+  describe('toggleFileDiscussions', () => {
+    it('should dispatch collapseDiscussion when all discussions are expanded', () => {
+      const getters = {
+        getDiffFileDiscussions: jest.fn(() => [{ id: 1 }]),
+        diffHasAllExpandedDiscussions: jest.fn(() => true),
+        diffHasAllCollapsedDiscussions: jest.fn(() => false),
+      };
+
+      const dispatch = jest.fn();
+
+      diffActions.toggleFileDiscussions({ getters, dispatch });
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'collapseDiscussion',
+        { discussionId: 1 },
+        { root: true },
+      );
+    });
+
+    it('should dispatch expandDiscussion when all discussions are collapsed', () => {
+      const getters = {
+        getDiffFileDiscussions: jest.fn(() => [{ id: 1 }]),
+        diffHasAllExpandedDiscussions: jest.fn(() => false),
+        diffHasAllCollapsedDiscussions: jest.fn(() => true),
+      };
+
+      const dispatch = jest.fn();
+
+      diffActions.toggleFileDiscussions({ getters, dispatch });
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'expandDiscussion',
+        { discussionId: 1 },
+        { root: true },
+      );
+    });
+
+    it('should dispatch expandDiscussion when some discussions are collapsed and others are expanded for the collapsed discussion', () => {
+      const getters = {
+        getDiffFileDiscussions: jest.fn(() => [{ expanded: false, id: 1 }]),
+        diffHasAllExpandedDiscussions: jest.fn(() => false),
+        diffHasAllCollapsedDiscussions: jest.fn(() => false),
+      };
+
+      const dispatch = jest.fn();
+
+      diffActions.toggleFileDiscussions({ getters, dispatch });
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'expandDiscussion',
+        { discussionId: 1 },
+        { root: true },
+      );
+    });
+  });
+
   describe('scrollToLineIfNeededInline', () => {
     const lineMock = {
       line_code: 'ABC_123',
@@ -1175,7 +1229,7 @@ describe('DiffsStoreActions', () => {
       diffFile: getDiffFileMock(),
       noteableData: {},
     };
-    const note = '';
+    const note = {};
     const state = {
       commit: {
         id: commitId,
@@ -1197,7 +1251,7 @@ describe('DiffsStoreActions', () => {
       });
     });
 
-    it('should not allow adding note with sensitive token', async () => {
+    it('should not add note with sensitive token', async () => {
       const sensitiveMessage = 'token: glpat-1234567890abcdefghij';
 
       await diffActions.saveDiffDiscussion(
@@ -1205,12 +1259,6 @@ describe('DiffsStoreActions', () => {
         { note: sensitiveMessage, formData },
       );
       expect(dispatch).not.toHaveBeenCalled();
-      expect(confirmAction).toHaveBeenCalledWith(
-        '',
-        expect.objectContaining({
-          title: 'Warning: Potential secret detected',
-        }),
-      );
     });
   });
 
@@ -1452,7 +1500,6 @@ describe('DiffsStoreActions', () => {
     let putSpy;
 
     beforeEach(() => {
-      jest.spyOn(api, 'trackRedisHllUserEvent').mockImplementation(() => {});
       putSpy = jest.spyOn(axios, 'put');
 
       mock.onPut(endpointUpdateUser).reply(HTTP_STATUS_OK, {});

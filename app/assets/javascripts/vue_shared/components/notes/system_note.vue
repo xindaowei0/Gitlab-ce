@@ -36,7 +36,6 @@ const ICON_COLORS = {
   merge: 'gl-bg-blue-100 gl-text-blue-700',
   'issue-close': 'gl-bg-blue-100 gl-text-blue-700',
   issues: 'gl-bg-green-100 gl-text-green-700',
-  error: 'gl-bg-red-100 gl-text-red-700',
 };
 
 export default {
@@ -108,7 +107,7 @@ export default {
         if (this.note.noteable_type === 'Issue') {
           icon = 'issue-open-m';
         } else if (this.note.noteable_type === 'MergeRequest') {
-          icon = 'merge-request';
+          icon = 'merge-request-open';
         }
       }
       return icon;
@@ -152,7 +151,7 @@ export default {
           'system-note-tiny-dot gl-bg-gray-900!': !isAllowedIcon,
         },
       ]"
-      class="gl-float-left gl-flex gl-justify-center gl-items-center gl-rounded-full gl-relative timeline-icon"
+      class="gl-float-left gl--flex-center gl-rounded-full gl-relative timeline-icon"
     >
       <gl-icon
         v-if="isAllowedIcon"
@@ -168,7 +167,6 @@ export default {
           :created-at="note.created_at"
           :note-id="note.id"
           :is-system-note="true"
-          :is-imported="note.imported"
         >
           <span ref="gfm-content" v-safe-html="actionTextHtml"></span>
           <template

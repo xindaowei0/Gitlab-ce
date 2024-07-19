@@ -7,8 +7,9 @@ module Gitlab
         class ClickHouseMigration < Base
           override :should_pause?
           def should_pause?
-            Feature.enabled?(:suspend_click_house_data_ingestion, type: :worker) ||
-              ::ClickHouse::MigrationSupport::ExclusiveLock.pause_workers?
+            return false unless Feature.enabled?(:pause_clickhouse_workers_during_migration)
+
+            ::ClickHouse::MigrationSupport::ExclusiveLock.pause_workers?
           end
         end
       end

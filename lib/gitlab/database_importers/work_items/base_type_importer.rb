@@ -27,9 +27,7 @@ module Gitlab
           rolledup_dates: 'Rolledup dates',
           participants: 'Participants',
           time_tracking: 'Time tracking',
-          designs: 'Designs',
-          development: 'Development',
-          crm_contacts: 'CRM contacts'
+          designs: 'Designs'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -42,7 +40,7 @@ module Gitlab
             :milestone,
             :notes,
             :iteration,
-            [:weight, { editable: true, rollup: false }],
+            :weight,
             :health_status,
             :notifications,
             :current_user_todos,
@@ -50,9 +48,7 @@ module Gitlab
             :linked_items,
             :participants,
             :time_tracking,
-            :designs,
-            :development,
-            :crm_contacts
+            :designs
           ],
           incident: [
             :assignees,
@@ -64,9 +60,7 @@ module Gitlab
             :award_emoji,
             :linked_items,
             :participants,
-            :time_tracking,
-            :development,
-            :crm_contacts
+            :time_tracking
           ],
           test_case: [
             :description,
@@ -100,14 +94,13 @@ module Gitlab
             :milestone,
             :notes,
             :iteration,
-            [:weight, { editable: true, rollup: false }],
+            :weight,
             :notifications,
             :current_user_todos,
             :award_emoji,
             :linked_items,
             :participants,
-            :time_tracking,
-            :crm_contacts
+            :time_tracking
           ],
           objective: [
             :assignees,
@@ -145,7 +138,6 @@ module Gitlab
             :hierarchy,
             :labels,
             :notes,
-            [:weight, { editable: false, rollup: true }],
             :start_and_due_date,
             :health_status,
             :status,
@@ -156,8 +148,7 @@ module Gitlab
             :color,
             :rolledup_dates,
             :participants,
-            :time_tracking,
-            :crm_contacts
+            :time_tracking
           ],
           ticket: [
             :assignees,
@@ -168,15 +159,14 @@ module Gitlab
             :milestone,
             :notes,
             :iteration,
-            [:weight, { editable: true, rollup: false }],
+            :weight,
             :health_status,
             :notifications,
             :current_user_todos,
             :award_emoji,
             :linked_items,
             :participants,
-            :time_tracking,
-            :crm_contacts
+            :time_tracking
           ]
         }.freeze
 
@@ -203,13 +193,10 @@ module Gitlab
             type_name = ::WorkItems::Type::TYPE_NAMES[type_sym]
 
             widget_syms.map do |widget_sym|
-              widget_sym, widget_options = widget_sym if widget_sym.is_a?(Array)
-
               {
                 work_item_type_id: type_ids_by_name[type_name],
                 name: WIDGET_NAMES[widget_sym],
-                widget_type: ::WorkItems::WidgetDefinition.widget_types[widget_sym],
-                widget_options: widget_options
+                widget_type: ::WorkItems::WidgetDefinition.widget_types[widget_sym]
               }
             end
           end

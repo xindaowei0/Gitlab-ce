@@ -78,9 +78,7 @@ export default {
 
 <template>
   <div data-testid="container-expiration-policy-project-settings">
-    <h3 data-testid="title" class="gl-heading-3 gl-mt-3!">
-      {{ $options.i18n.CONTAINER_CLEANUP_POLICY_TITLE }}
-    </h3>
+    <h4 data-testid="title">{{ $options.i18n.CONTAINER_CLEANUP_POLICY_TITLE }}</h4>
     <p data-testid="description">
       <gl-sprintf :message="$options.i18n.CONTAINER_CLEANUP_POLICY_DESCRIPTION">
         <template #link="{ content }">

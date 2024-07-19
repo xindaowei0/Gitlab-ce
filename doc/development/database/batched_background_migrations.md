@@ -6,7 +6,7 @@ info: "See the Technical Writers assigned to Development Guidelines: https://han
 
 # Batched background migrations
 
-Batched background migrations should be used to perform data migrations whenever a
+Batched Background Migrations should be used to perform data migrations whenever a
 migration exceeds [the time limits](../migration_style_guide.md#how-long-a-migration-should-take)
 in our guidelines. For example, you can use batched background
 migrations to migrate data that's stored in a single JSON column
@@ -73,7 +73,7 @@ batch size may be increased or decreased, based on the performance of the last 2
 hide empty description
 skinparam ConditionEndStyle hline
 left to right direction
-rectangle "Batched background migration queue" as migrations {
+rectangle "Batched Background Migration Queue" as migrations {
   rectangle "Migration N (active)" as migrationn
   rectangle "Migration 1 (completed)" as migration1
   rectangle "Migration 2 (active)" as migration2
@@ -279,10 +279,10 @@ the migration that was used to enqueue it. Pay careful attention to:
 
 - The job arguments: Needs to exactly match or it will not find the queued migration
 - The `gitlab_schema`: Needs to exactly match or it will not find the queued
-  migration. Even if the `gitlab_schema` of the table has changed from
-  `gitlab_main` to `gitlab_main_cell` in the meantime you must finalize it
-  with `gitlab_main` if that's what was used when queueing the batched
-  background migration.
+   migration. Even if the `gitlab_schema` of the table has changed from
+   `gitlab_main` to `gitlab_main_cell` in the meantime you must finalize it
+   with `gitlab_main` if that's what was used when queueing the batched
+   background migration.
 
 When finalizing a batched background migration you also need to update the
 `finalized_by` in the corresponding `db/docs/batched_background_migrations`
@@ -410,7 +410,7 @@ In the example above we need an index on `(type, id)` to support the filters. Se
 
 ### Access data for multiple databases
 
-Background migration contrary to regular migrations does have access to multiple databases
+Background Migration contrary to regular migrations does have access to multiple databases
 and can be used to efficiently access and update data across them. To properly indicate
 a database to be used it is desired to create ActiveRecord model inline the migration code.
 Such model should use a correct [`ApplicationRecord`](multiple_databases.md#gitlab-schema)

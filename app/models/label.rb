@@ -46,13 +46,12 @@ class Label < ApplicationRecord
   scope :with_lists_and_board, -> { joins(lists: :board).merge(List.movable) }
   scope :with_lock_on_merge, -> { where(lock_on_merge: true) }
   scope :on_project_boards, ->(project_id) { with_lists_and_board.where(boards: { project_id: project_id }) }
-  scope :on_board, ->(board_id) { with_lists_and_board.where(boards: { id: board_id }) }
   scope :order_name_asc, -> { reorder(title: :asc) }
   scope :order_name_desc, -> { reorder(title: :desc) }
   scope :subscribed_by, ->(user_id) { joins(:subscriptions).where(subscriptions: { user_id: user_id, subscribed: true }) }
   scope :with_preloaded_container, -> { preload(parent_container: :route) }
 
-  scope :top_labels_by_target, ->(target_relation) {
+  scope :top_labels_by_target, -> (target_relation) {
     label_id_column = arel_table[:id]
 
     # Window aggregation to count labels
@@ -71,34 +70,8 @@ class Label < ApplicationRecord
   scope :for_targets, ->(target_relation) do
     joins(:label_links)
       .merge(LabelLink.where(target: target_relation))
-      .select(arel_table[Arel.star], LabelLink.arel_table[:target_id], LabelLink.arel_table[:target_type])
+      .select(arel_table[Arel.star], LabelLink.arel_table[:target_id])
       .with_preloaded_container
-  end
-
-  scope :sorted_by_similarity_desc, ->(search) do
-    order_expression = Gitlab::Database::SimilarityScore.build_expression(
-      search: search,
-      rules: [
-        { column: arel_table["title"], multiplier: 1 },
-        { column: arel_table["description"], multiplier: 0.2 }
-      ])
-
-    order = Gitlab::Pagination::Keyset::Order.build(
-      [
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: 'similarity',
-          column_expression: order_expression,
-          order_expression: order_expression.desc,
-          order_direction: :desc,
-          add_to_projections: true
-        ),
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: 'id',
-          order_expression: Label.arel_table[:id].desc
-        )
-      ])
-
-    order.apply_cursor_conditions(reorder(order))
   end
 
   def self.pluck_titles
@@ -178,10 +151,6 @@ class Label < ApplicationRecord
     nil
   end
 
-  def self.ids_on_board(board_id)
-    on_board(board_id).pluck(:label_id)
-  end
-
   # Searches for labels with a matching title or description.
   #
   # This method uses ILIKE on PostgreSQL.
@@ -190,17 +159,7 @@ class Label < ApplicationRecord
   #
   # Returns an ActiveRecord::Relation.
   def self.search(query, **options)
-    # make sure we prevent passing in disallowed columns
-    search_in = case options[:search_in]
-                when [:title]
-                  [:title]
-                when [:description]
-                  [:description]
-                else
-                  [:title, :description]
-                end
-
-    fuzzy_search(query, search_in)
+    fuzzy_search(query, [:title, :description])
   end
 
   # Override Gitlab::SQL::Pattern.min_chars_for_partial_matching as
@@ -317,18 +276,7 @@ class Label < ApplicationRecord
   end
 
   def hook_attrs
-    {
-      id: id,
-      title: title,
-      color: color,
-      project_id: project_id,
-      created_at: created_at,
-      updated_at: updated_at,
-      template: template,
-      description: description,
-      type: type,
-      group_id: group_id
-    }
+    attributes
   end
 
   def present(attributes = {})
@@ -355,7 +303,7 @@ class Label < ApplicationRecord
   def label_format_reference(format = :id)
     raise StandardError, 'Unknown format' unless [:id, :name].include?(format)
 
-    if format == :name && name.exclude?('"')
+    if format == :name && !name.include?('"')
       %("#{name}")
     else
       id

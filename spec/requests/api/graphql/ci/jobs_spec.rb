@@ -152,19 +152,12 @@ RSpec.describe 'Query.project.pipeline', feature_category: :continuous_integrati
     let(:first_n) { var('Int') }
 
     let(:query) do
-      with_signature(
-        [first_n],
-        wrap_fields(
-          query_graphql_path(
-            [
-              [:project, { full_path: project.full_path }],
-              [:pipeline, { iid: pipeline.iid.to_s }],
-              [:stages,   { first: first_n }]
-            ],
-            stage_fields
-          )
-        )
-      )
+      with_signature([first_n], wrap_fields(query_graphql_path(
+                                              [
+                                                [:project, { full_path: project.full_path }],
+                                                [:pipeline, { iid: pipeline.iid.to_s }],
+                                                [:stages,   { first: first_n }]
+                                              ], stage_fields)))
     end
 
     let(:stage_fields) do
@@ -244,7 +237,9 @@ RSpec.describe 'Query.project.pipeline', feature_category: :continuous_integrati
           a_hash_including(
             'name' => 'docker 1 2',
             'needs' => { 'nodes' => [] },
-            'previousStageJobsOrNeeds' => { 'nodes' => [a_hash_including('name' => 'my test job')] }
+            'previousStageJobsOrNeeds' => { 'nodes' => [
+              a_hash_including('name' => 'my test job')
+            ] }
           ),
           a_hash_including(
             'name' => 'docker 2 2',
@@ -254,23 +249,25 @@ RSpec.describe 'Query.project.pipeline', feature_category: :continuous_integrati
           a_hash_including(
             'name' => 'rspec 1 2',
             'needs' => { 'nodes' => [] },
-            'previousStageJobsOrNeeds' => { 'nodes' => an_array_matching([
+            'previousStageJobsOrNeeds' => { 'nodes' => [
               a_hash_including('name' => 'docker 1 2'),
               a_hash_including('name' => 'docker 2 2')
-            ]) }
+            ] }
           ),
           a_hash_including(
             'name' => 'rspec 2 2',
             'needs' => { 'nodes' => [a_hash_including('name' => 'my test job')] },
-            'previousStageJobsOrNeeds' => { 'nodes' => [a_hash_including('name' => 'my test job')] }
+            'previousStageJobsOrNeeds' => { 'nodes' => [
+              a_hash_including('name' => 'my test job')
+            ] }
           ),
           a_hash_including(
             'name' => 'deploy',
             'needs' => { 'nodes' => [] },
-            'previousStageJobsOrNeeds' => { 'nodes' => an_array_matching([
+            'previousStageJobsOrNeeds' => { 'nodes' => [
               a_hash_including('name' => 'rspec 1 2'),
               a_hash_including('name' => 'rspec 2 2')
-            ]) }
+            ] }
           )
         )
       end

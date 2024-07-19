@@ -778,8 +778,8 @@ RSpec.describe UploadsController, feature_category: :groups_and_projects do
     end
 
     context 'when viewing an organization avatar' do
-      let_it_be(:organization) { create(:organization, :public) }
-      let!(:organization_detail) { create(:organization_detail, organization: organization) }
+      let(:organization_detail) { create(:organization_detail) }
+      let(:organization) { organization_detail.organization }
 
       subject(:request) do
         get(
@@ -793,28 +793,26 @@ RSpec.describe UploadsController, feature_category: :groups_and_projects do
         )
       end
 
-      context 'when organization is public' do
-        context 'when signed in' do
-          before do
-            sign_in(user)
-          end
-
-          it 'responds with status 200' do
-            request
-            expect(response).to have_gitlab_http_status(:ok)
-          end
-
-          it_behaves_like 'content publicly cached'
+      context 'when signed in' do
+        before do
+          sign_in(user)
         end
 
-        context 'when not signed in' do
-          it 'responds with status 200' do
-            request
-            expect(response).to have_gitlab_http_status(:ok)
-          end
-
-          it_behaves_like 'content publicly cached'
+        it 'responds with status 200' do
+          request
+          expect(response).to have_gitlab_http_status(:ok)
         end
+
+        it_behaves_like 'content publicly cached'
+      end
+
+      context 'when not signed in' do
+        it 'responds with status 200' do
+          request
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+
+        it_behaves_like 'content publicly cached'
       end
     end
   end

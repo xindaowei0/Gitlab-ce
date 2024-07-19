@@ -7,16 +7,4 @@ feature_categories:
 description: https://docs.gitlab.com/ee/operations/feature_flags.html#feature-flag-related-issues
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/32876
 milestone: '13.1'
-gitlab_schema: gitlab_main_cell
-allow_cross_foreign_keys:
-- gitlab_main_clusterwide
-desired_sharding_key:
-  project_id:
-    references: projects
-    backfill_via:
-      parent:
-        foreign_key: feature_flag_id
-        table: operations_feature_flags
-        sharding_key: project_id
-        belongs_to: feature_flag
-desired_sharding_key_migration_job_name: BackfillOperationsFeatureFlagsIssuesProjectId
+gitlab_schema: gitlab_main

@@ -83,7 +83,7 @@ export default {
     labelsListTitle: {
       type: String,
       required: false,
-      default: __('Select labels'),
+      default: __('Assign labels'),
     },
     labelsCreateTitle: {
       type: String,
@@ -182,7 +182,7 @@ export default {
         return issuableLabelsQueries[this.issuableType].issuableQuery;
       },
       skip() {
-        return !isDropdownVariantSidebar(this.variant) || !this.iid;
+        return !isDropdownVariantSidebar(this.variant);
       },
       variables() {
         const queryVariables = {
@@ -406,7 +406,6 @@ export default {
             :supports-lock-on-merge="isLockOnMergeSupported"
             :labels-filter-base-path="labelsFilterBasePath"
             :labels-filter-param="labelsFilterParam"
-            class="gl-pt-2"
             @onLabelRemove="handleLabelRemove"
             @onCollapsedValueClick="handleCollapsedValueClick"
           >

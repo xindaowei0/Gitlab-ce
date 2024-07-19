@@ -3,7 +3,7 @@ import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
 import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import createDefaultClient from '~/lib/graphql';
-import { ORGANIZATION_ROOT_ROUTE_NAME } from '~/organizations/shared/constants';
+import { ORGANIZATION_ROOT_ROUTE_NAME } from '../constants';
 import App from './components/app.vue';
 
 export const createRouter = () => {
@@ -30,9 +30,9 @@ export const initOrganizationsShow = () => {
     organizationGid,
     organization,
     groupsAndProjectsOrganizationPath,
-    usersOrganizationPath,
+    projectsEmptyStateSvgPath,
+    groupsEmptyStateSvgPath,
     newGroupPath,
-    groupsPath,
     newProjectPath,
     associationCounts,
     canCreateProject,
@@ -53,8 +53,9 @@ export const initOrganizationsShow = () => {
     router,
     provide: {
       organizationGid,
+      projectsEmptyStateSvgPath,
+      groupsEmptyStateSvgPath,
       newGroupPath,
-      groupsPath,
       newProjectPath,
       canCreateProject,
       canCreateGroup,
@@ -62,12 +63,7 @@ export const initOrganizationsShow = () => {
     },
     render(createElement) {
       return createElement(App, {
-        props: {
-          organization,
-          groupsAndProjectsOrganizationPath,
-          usersOrganizationPath,
-          associationCounts,
-        },
+        props: { organization, groupsAndProjectsOrganizationPath, associationCounts },
       });
     },
   });

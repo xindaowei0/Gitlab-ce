@@ -1,12 +1,5 @@
 <script>
-import {
-  GlDatepicker,
-  GlFormInput,
-  GlFormGroup,
-  GlButton,
-  GlCollapsibleListbox,
-  GlFormTextarea,
-} from '@gitlab/ui';
+import { GlDatepicker, GlFormInput, GlFormGroup, GlButton, GlCollapsibleListbox } from '@gitlab/ui';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, sprintf } from '~/locale';
@@ -35,7 +28,6 @@ export default {
     GlFormGroup,
     GlButton,
     GlCollapsibleListbox,
-    GlFormTextarea,
   },
   mixins: [glFeatureFlagsMixin()],
   i18n: timelineFormI18n,
@@ -204,7 +196,7 @@ export default {
             />
           </div>
         </gl-form-group>
-        <p class="gl-ml-3 gl-align-self-end gl-leading-32">{{ __('UTC') }}</p>
+        <p class="gl-ml-3 gl-align-self-end gl-line-height-32">{{ __('UTC') }}</p>
       </div>
     </div>
     <gl-form-group>
@@ -235,23 +227,23 @@ export default {
           class="bordered-box gl-mt-0"
         >
           <template #textarea>
-            <gl-form-textarea
+            <textarea
               v-model="timelineText"
-              class="note-textarea-rounded-bottom js-gfm-input js-autosize markdown-area !gl-font-monospace"
+              class="note-textarea note-textarea-rounded-bottom js-gfm-input js-autosize markdown-area gl-bordered"
               data-testid="input-note"
               dir="auto"
-              no-resize
               data-supports-quick-actions="false"
               :aria-label="$options.i18n.description"
               aria-describedby="timeline-form-hint"
               :placeholder="$options.i18n.areaPlaceholder"
               :maxlength="$options.MAX_TEXT_LENGTH"
               @input="setTimelineTextDirty"
-            />
+            >
+            </textarea>
             <div id="timeline-form-hint" class="gl-sr-only">{{ $options.i18n.hint }}</div>
             <div
               aria-hidden="true"
-              class="gl-absolute gl-text-gray-500 gl-text-sm gl-right-4 gl-bottom-2"
+              class="gl-absolute gl-text-gray-500 gl-font-sm gl-line-height-14 gl-right-4 gl-bottom-3"
             >
               {{ timelineTextRemainingCount }}
             </div>
@@ -262,7 +254,7 @@ export default {
         </markdown-field>
       </gl-form-group>
     </div>
-    <gl-form-group class="gl-mb-3">
+    <gl-form-group class="gl-mb-0">
       <div class="gl-display-flex gl-flex-wrap gl-gap-3">
         <gl-button
           variant="confirm"

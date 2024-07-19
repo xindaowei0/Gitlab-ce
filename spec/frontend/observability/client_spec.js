@@ -22,8 +22,6 @@ describe('buildClient', () => {
   const metricsSearchUrl = 'https://example.com/metrics/search';
   const metricsSearchMetadataUrl = 'https://example.com/metrics/searchmetadata';
   const logsSearchUrl = 'https://example.com/metrics/logs/search';
-  const logsSearchMetadataUrl = 'https://example.com/metrics/logs/search';
-  const analyticsUrl = 'https://example.com/analytics';
   const FETCHING_TRACES_ERROR = 'traces are missing/invalid in the response';
 
   const apiConfig = {
@@ -36,8 +34,6 @@ describe('buildClient', () => {
     metricsSearchUrl,
     metricsSearchMetadataUrl,
     logsSearchUrl,
-    logsSearchMetadataUrl,
-    analyticsUrl,
   };
 
   const getQueryParam = () => decodeURIComponent(axios.get.mock.calls[0][1].params.toString());
@@ -207,19 +203,6 @@ describe('buildClient', () => {
       expectErrorToBeReported(new Error(FETCHING_TRACES_ERROR));
     });
 
-    it('passes the abort controller to axios', async () => {
-      axiosMock.onGet(tracingUrl).reply(200, { traces: [] });
-
-      const abortController = new AbortController();
-      await client.fetchTraces({ abortController });
-
-      expect(axios.get).toHaveBeenCalledWith(tracingUrl, {
-        withCredentials: true,
-        params: expect.any(URLSearchParams),
-        signal: abortController.signal,
-      });
-    });
-
     describe('sort order', () => {
       beforeEach(() => {
         axiosMock.onGet(tracingUrl).reply(200, {
@@ -270,147 +253,144 @@ describe('buildClient', () => {
         expect(getQueryParam()).toContain('page_size=10');
       });
 
-      describe('date range filter', () => {
-        it('handle predefined date range value', async () => {
-          await client.fetchTraces({
-            filters: { dateRange: { value: '5m' } },
-          });
-          expect(getQueryParam()).toContain(`period=5m`);
+      it('converts filter to proper query params', async () => {
+        await client.fetchTraces({
+          filters: {
+            durationMs: [
+              { operator: '>', value: '100' },
+              { operator: '<', value: '1000' },
+            ],
+            operation: [
+              { operator: '=', value: 'op' },
+              { operator: '!=', value: 'not-op' },
+            ],
+            service: [
+              { operator: '=', value: 'service' },
+              { operator: '!=', value: 'not-service' },
+            ],
+            period: [{ operator: '=', value: '5m' }],
+            status: [
+              { operator: '=', value: 'ok' },
+              { operator: '!=', value: 'error' },
+            ],
+            traceId: [
+              { operator: '=', value: 'trace-id' },
+              { operator: '!=', value: 'not-trace-id' },
+            ],
+            attribute: [{ operator: '=', value: 'name1=value1' }],
+          },
         });
-
-        it('handle custom date range value', async () => {
+        expect(getQueryParam()).toContain(
+          'gt[duration_nano]=100000000&lt[duration_nano]=1000000000' +
+            '&operation=op&not[operation]=not-op' +
+            '&service_name=service&not[service_name]=not-service' +
+            '&period=5m' +
+            '&trace_id=trace-id&not[trace_id]=not-trace-id' +
+            '&attr_name=name1&attr_value=value1' +
+            '&status=ok&not[status]=error',
+        );
+      });
+      describe('date range time filter', () => {
+        it('handles custom date range period filter', async () => {
           await client.fetchTraces({
             filters: {
-              dateRange: {
-                endDate: new Date('2023-04-01T12:00:00'),
-                startDate: new Date('2023-04-01T00:00:00'),
-                value: 'custom',
-              },
+              period: [{ operator: '=', value: '2023-01-01 - 2023-02-01' }],
             },
           });
+          expect(getQueryParam()).not.toContain('period=');
           expect(getQueryParam()).toContain(
-            'start_time=2023-04-01T00:00:00.000Z&end_time=2023-04-01T12:00:00.000Z',
+            'start_time=2023-01-01T00:00:00.000Z&end_time=2023-02-01T00:00:00.000Z',
           );
         });
 
-        it('fails if the date range is larger than 12h', async () => {
-          await expect(
-            client.fetchTraces({
-              filters: {
-                dateRange: {
-                  endDate: new Date('2023-04-01T12:00:01'),
-                  startDate: new Date('2023-04-01T00:00:00'),
-                  value: 'custom',
-                },
-              },
-            }),
-          ).rejects.toThrow();
+        it.each([
+          'invalid - 2023-02-01',
+          '2023-02-01 - invalid',
+          'invalid - invalid',
+          '2023-01-01 / 2023-02-01',
+          '2023-01-01 2023-02-01',
+          '2023-01-01 - 2023-02-01 - 2023-02-01',
+        ])('ignore invalid values', async (val) => {
+          await client.fetchTraces({
+            filters: {
+              period: [{ operator: '=', value: val }],
+            },
+          });
+
+          expect(getQueryParam()).not.toContain('start_time=');
+          expect(getQueryParam()).not.toContain('end_time=');
+          expect(getQueryParam()).not.toContain('period=');
         });
       });
 
-      describe('attributes filters', () => {
-        it('converts filter to proper query params', async () => {
-          await client.fetchTraces({
-            filters: {
-              attributes: {
-                durationMs: [
-                  { operator: '>', value: '100' },
-                  { operator: '<', value: '1000' },
-                ],
-                operation: [
-                  { operator: '=', value: 'op' },
-                  { operator: '!=', value: 'not-op' },
-                ],
-                service: [
-                  { operator: '=', value: 'service' },
-                  { operator: '!=', value: 'not-service' },
-                ],
-                status: [
-                  { operator: '=', value: 'ok' },
-                  { operator: '!=', value: 'error' },
-                ],
-                traceId: [
-                  { operator: '=', value: 'trace-id' },
-                  { operator: '!=', value: 'not-trace-id' },
-                ],
-                attribute: [{ operator: '=', value: 'name1=value1' }],
-              },
-            },
-          });
-          expect(getQueryParam()).toContain(
-            'gt[duration_nano]=100000000&lt[duration_nano]=1000000000' +
-              '&operation=op&not[operation]=not-op' +
-              '&service_name=service&not[service_name]=not-service' +
-              '&trace_id=trace-id&not[trace_id]=not-trace-id' +
-              '&attr_name=name1&attr_value=value1' +
-              '&status=ok&not[status]=error',
-          );
+      it('handles repeated params', async () => {
+        await client.fetchTraces({
+          filters: {
+            operation: [
+              { operator: '=', value: 'op' },
+              { operator: '=', value: 'op2' },
+            ],
+          },
+        });
+        expect(getQueryParam()).toContain('operation=op&operation=op2');
+      });
+
+      it('ignores unsupported filters', async () => {
+        await client.fetchTraces({
+          filters: {
+            unsupportedFilter: [{ operator: '=', value: 'foo' }],
+          },
         });
 
-        it('ignores unsupported filters', async () => {
-          await client.fetchTraces({
-            filters: {
-              attributes: {
-                unsupportedFilter: [{ operator: '=', value: 'foo' }],
-              },
-            },
-          });
+        expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
+      });
 
-          expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
+      it('ignores empty filters', async () => {
+        await client.fetchTraces({
+          filters: {
+            durationMs: null,
+            traceId: undefined,
+          },
         });
 
-        it('ignores empty filters', async () => {
-          await client.fetchTraces({
-            filters: {
-              attributes: {
-                durationMs: null,
-                traceId: undefined,
-              },
-            },
-          });
+        expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
+      });
 
-          expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
+      it('ignores non-array filters', async () => {
+        await client.fetchTraces({
+          filters: {
+            traceId: { operator: '=', value: 'foo' },
+          },
         });
 
-        it('ignores non-array filters', async () => {
-          await client.fetchTraces({
-            filters: {
-              attributes: {
-                traceId: { operator: '=', value: 'foo' },
-              },
-            },
-          });
+        expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
+      });
 
-          expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
+      it('ignores unsupported operators', async () => {
+        await client.fetchTraces({
+          filters: {
+            durationMs: [
+              { operator: '*', value: 'foo' },
+              { operator: '=', value: 'foo' },
+              { operator: '!=', value: 'foo' },
+            ],
+            operation: [
+              { operator: '>', value: 'foo' },
+              { operator: '<', value: 'foo' },
+            ],
+            service: [
+              { operator: '>', value: 'foo' },
+              { operator: '<', value: 'foo' },
+            ],
+            period: [{ operator: '!=', value: 'foo' }],
+            traceId: [
+              { operator: '>', value: 'foo' },
+              { operator: '<', value: 'foo' },
+            ],
+          },
         });
 
-        it('ignores unsupported operators', async () => {
-          await client.fetchTraces({
-            filters: {
-              attributes: {
-                durationMs: [
-                  { operator: '*', value: 'foo' },
-                  { operator: '=', value: 'foo' },
-                  { operator: '!=', value: 'foo' },
-                ],
-                operation: [
-                  { operator: '>', value: 'foo' },
-                  { operator: '<', value: 'foo' },
-                ],
-                service: [
-                  { operator: '>', value: 'foo' },
-                  { operator: '<', value: 'foo' },
-                ],
-                traceId: [
-                  { operator: '>', value: 'foo' },
-                  { operator: '<', value: 'foo' },
-                ],
-              },
-            },
-          });
-
-          expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
-        });
+        expect(getQueryParam()).toBe(`sort=${SORTING_OPTIONS.TIMESTAMP_DESC}`);
       });
     });
   });
@@ -451,19 +431,6 @@ describe('buildClient', () => {
       expect(await client.fetchTracesAnalytics()).toEqual([]);
     });
 
-    it('passes the abort controller to axios', async () => {
-      axiosMock.onGet(tracingAnalyticsUrl).reply(200, {});
-
-      const abortController = new AbortController();
-      await client.fetchTracesAnalytics({ abortController });
-
-      expect(axios.get).toHaveBeenCalledWith(tracingAnalyticsUrl, {
-        withCredentials: true,
-        params: expect.any(URLSearchParams),
-        signal: abortController.signal,
-      });
-    });
-
     describe('query filter', () => {
       beforeEach(() => {
         axiosMock.onGet(tracingAnalyticsUrl).reply(200, {
@@ -477,133 +444,143 @@ describe('buildClient', () => {
         expect(getQueryParam()).toBe(``);
       });
 
-      describe('date range filter', () => {
-        it('handle predefined date range value', async () => {
-          await client.fetchTracesAnalytics({
-            filters: { dateRange: { value: '5m' } },
-          });
-          expect(getQueryParam()).toContain(`period=5m`);
+      it('converts filter to proper query params', async () => {
+        await client.fetchTracesAnalytics({
+          filters: {
+            durationMs: [
+              { operator: '>', value: '100' },
+              { operator: '<', value: '1000' },
+            ],
+            operation: [
+              { operator: '=', value: 'op' },
+              { operator: '!=', value: 'not-op' },
+            ],
+            service: [
+              { operator: '=', value: 'service' },
+              { operator: '!=', value: 'not-service' },
+            ],
+            period: [{ operator: '=', value: '5m' }],
+            status: [
+              { operator: '=', value: 'ok' },
+              { operator: '!=', value: 'error' },
+            ],
+            traceId: [
+              { operator: '=', value: 'trace-id' },
+              { operator: '!=', value: 'not-trace-id' },
+            ],
+            attribute: [{ operator: '=', value: 'name1=value1' }],
+          },
         });
-
-        it('handle custom date range value', async () => {
+        expect(getQueryParam()).toContain(
+          'gt[duration_nano]=100000000&lt[duration_nano]=1000000000' +
+            '&operation=op&not[operation]=not-op' +
+            '&service_name=service&not[service_name]=not-service' +
+            '&period=5m' +
+            '&trace_id=trace-id&not[trace_id]=not-trace-id' +
+            '&attr_name=name1&attr_value=value1' +
+            '&status=ok&not[status]=error',
+        );
+      });
+      describe('date range time filter', () => {
+        it('handles custom date range period filter', async () => {
           await client.fetchTracesAnalytics({
             filters: {
-              dateRange: {
-                endDate: new Date('2020-07-06'),
-                startDate: new Date('2020-07-05'),
-                value: 'custom',
-              },
+              period: [{ operator: '=', value: '2023-01-01 - 2023-02-01' }],
             },
           });
+          expect(getQueryParam()).not.toContain('period=');
           expect(getQueryParam()).toContain(
-            'start_time=2020-07-05T00:00:00.000Z&end_time=2020-07-06T00:00:00.000Z',
+            'start_time=2023-01-01T00:00:00.000Z&end_time=2023-02-01T00:00:00.000Z',
           );
+        });
+
+        it.each([
+          'invalid - 2023-02-01',
+          '2023-02-01 - invalid',
+          'invalid - invalid',
+          '2023-01-01 / 2023-02-01',
+          '2023-01-01 2023-02-01',
+          '2023-01-01 - 2023-02-01 - 2023-02-01',
+        ])('ignore invalid values', async (val) => {
+          await client.fetchTracesAnalytics({
+            filters: {
+              period: [{ operator: '=', value: val }],
+            },
+          });
+
+          expect(getQueryParam()).not.toContain('start_time=');
+          expect(getQueryParam()).not.toContain('end_time=');
+          expect(getQueryParam()).not.toContain('period=');
         });
       });
 
-      describe('attributes filters', () => {
-        it('converts filter to proper query params', async () => {
-          await client.fetchTracesAnalytics({
-            filters: {
-              attributes: {
-                durationMs: [
-                  { operator: '>', value: '100' },
-                  { operator: '<', value: '1000' },
-                ],
-                operation: [
-                  { operator: '=', value: 'op' },
-                  { operator: '!=', value: 'not-op' },
-                ],
-                service: [
-                  { operator: '=', value: 'service' },
-                  { operator: '!=', value: 'not-service' },
-                ],
-                status: [
-                  { operator: '=', value: 'ok' },
-                  { operator: '!=', value: 'error' },
-                ],
-                traceId: [
-                  { operator: '=', value: 'trace-id' },
-                  { operator: '!=', value: 'not-trace-id' },
-                ],
-                attribute: [{ operator: '=', value: 'name1=value1' }],
-              },
-            },
-          });
-          expect(getQueryParam()).toContain(
-            'gt[duration_nano]=100000000&lt[duration_nano]=1000000000' +
-              '&operation=op&not[operation]=not-op' +
-              '&service_name=service&not[service_name]=not-service' +
-              '&trace_id=trace-id&not[trace_id]=not-trace-id' +
-              '&attr_name=name1&attr_value=value1' +
-              '&status=ok&not[status]=error',
-          );
+      it('handles repeated params', async () => {
+        await client.fetchTracesAnalytics({
+          filters: {
+            operation: [
+              { operator: '=', value: 'op' },
+              { operator: '=', value: 'op2' },
+            ],
+          },
+        });
+        expect(getQueryParam()).toContain('operation=op&operation=op2');
+      });
+
+      it('ignores unsupported filters', async () => {
+        await client.fetchTracesAnalytics({
+          filters: {
+            unsupportedFilter: [{ operator: '=', value: 'foo' }],
+          },
         });
 
-        it('ignores unsupported filters', async () => {
-          await client.fetchTracesAnalytics({
-            filters: {
-              attributes: {
-                unsupportedFilter: [{ operator: '=', value: 'foo' }],
-              },
-            },
-          });
+        expect(getQueryParam()).toBe(``);
+      });
 
-          expect(getQueryParam()).toBe(``);
+      it('ignores empty filters', async () => {
+        await client.fetchTracesAnalytics({
+          filters: {
+            durationMs: null,
+          },
         });
 
-        it('ignores empty filters', async () => {
-          await client.fetchTracesAnalytics({
-            filters: {
-              attributes: {
-                durationMs: null,
-                traceId: undefined,
-              },
-            },
-          });
+        expect(getQueryParam()).toBe(``);
+      });
 
-          expect(getQueryParam()).toBe(``);
+      it('ignores non-array filters', async () => {
+        await client.fetchTracesAnalytics({
+          filters: {
+            traceId: { operator: '=', value: 'foo' },
+          },
         });
 
-        it('ignores non-array filters', async () => {
-          await client.fetchTracesAnalytics({
-            filters: {
-              attributes: {
-                traceId: { operator: '=', value: 'foo' },
-              },
-            },
-          });
+        expect(getQueryParam()).toBe(``);
+      });
 
-          expect(getQueryParam()).toBe(``);
+      it('ignores unsupported operators', async () => {
+        await client.fetchTracesAnalytics({
+          filters: {
+            durationMs: [
+              { operator: '*', value: 'foo' },
+              { operator: '=', value: 'foo' },
+              { operator: '!=', value: 'foo' },
+            ],
+            operation: [
+              { operator: '>', value: 'foo' },
+              { operator: '<', value: 'foo' },
+            ],
+            service: [
+              { operator: '>', value: 'foo' },
+              { operator: '<', value: 'foo' },
+            ],
+            period: [{ operator: '!=', value: 'foo' }],
+            traceId: [
+              { operator: '>', value: 'foo' },
+              { operator: '<', value: 'foo' },
+            ],
+          },
         });
 
-        it('ignores unsupported operators', async () => {
-          await client.fetchTracesAnalytics({
-            filters: {
-              attributes: {
-                durationMs: [
-                  { operator: '*', value: 'foo' },
-                  { operator: '=', value: 'foo' },
-                  { operator: '!=', value: 'foo' },
-                ],
-                operation: [
-                  { operator: '>', value: 'foo' },
-                  { operator: '<', value: 'foo' },
-                ],
-                service: [
-                  { operator: '>', value: 'foo' },
-                  { operator: '<', value: 'foo' },
-                ],
-                traceId: [
-                  { operator: '>', value: 'foo' },
-                  { operator: '<', value: 'foo' },
-                ],
-              },
-            },
-          });
-
-          expect(getQueryParam()).toBe(``);
-        });
+        expect(getQueryParam()).toBe(``);
       });
     });
   });
@@ -685,18 +662,8 @@ describe('buildClient', () => {
     it('fetches metrics from the metrics URL', async () => {
       const mockResponse = {
         metrics: [
-          {
-            name: 'metric A',
-            description: 'a counter metric called A',
-            type: 'COUNTER',
-            attributes: [],
-          },
-          {
-            name: 'metric B',
-            description: 'a gauge metric called B',
-            type: 'GAUGE',
-            attributes: [],
-          },
+          { name: 'metric A', description: 'a counter metric called A', type: 'COUNTER' },
+          { name: 'metric B', description: 'a gauge metric called B', type: 'GAUGE' },
         ],
       };
 
@@ -725,11 +692,11 @@ describe('buildClient', () => {
         expect(getQueryParam()).toBe('');
       });
 
-      it('sets the search query param based on the search filter', async () => {
+      it('sets the start_with query param based on the search filter', async () => {
         await client.fetchMetrics({
           filters: { search: [{ value: 'foo' }, { value: 'bar' }, { value: ' ' }] },
         });
-        expect(getQueryParam()).toBe('search=foo+bar');
+        expect(getQueryParam()).toBe('starts_with=foo+bar');
       });
 
       it('ignores empty search', async () => {
@@ -766,7 +733,7 @@ describe('buildClient', () => {
           filters: { search: [{ value: 'foo' }] },
           limit: 50,
         });
-        expect(getQueryParam()).toBe('search=foo&limit=50');
+        expect(getQueryParam()).toBe('starts_with=foo&limit=50');
       });
 
       it('does not add the search limit param if the search filter is missing', async () => {
@@ -782,20 +749,6 @@ describe('buildClient', () => {
           search: [{ value: ' ' }, { value: '' }, { value: null }, { value: undefined }],
         });
         expect(getQueryParam()).toBe('');
-      });
-
-      it('handles attribute filter', async () => {
-        await client.fetchMetrics({
-          filters: {
-            attribute: [
-              { value: 'foo.bar', operator: '=' },
-              { value: 'foo.baz', operator: '=' },
-              { value: 'not-supported', operator: '!=' },
-            ],
-            unsupported: [{ value: 'foo.bar', operator: '=' }],
-          },
-        });
-        expect(getQueryParam()).toBe('attributes=foo.bar&attributes=foo.baz');
       });
     });
 
@@ -829,31 +782,6 @@ describe('buildClient', () => {
       expect(result).toEqual(data.results);
     });
 
-    it('passes the abort controller to axios', async () => {
-      axiosMock.onGet(metricsSearchUrl).reply(200, { results: [] });
-
-      const abortController = new AbortController();
-      await client.fetchMetric('name', 'type', { abortController });
-
-      expect(axios.get).toHaveBeenCalledWith(metricsSearchUrl, {
-        withCredentials: true,
-        params: new URLSearchParams({ mname: 'name', mtype: 'type' }),
-        signal: abortController.signal,
-      });
-    });
-
-    it('sets the visual param when specified', async () => {
-      axiosMock.onGet(metricsSearchUrl).reply(200, { results: [] });
-
-      await client.fetchMetric('name', 'type', { visual: 'heatmap' });
-
-      expect(axios.get).toHaveBeenCalledTimes(1);
-      expect(axios.get).toHaveBeenCalledWith(metricsSearchUrl, {
-        withCredentials: true,
-        params: new URLSearchParams({ mname: 'name', mtype: 'type', mvisual: 'heatmap' }),
-      });
-    });
-
     describe('query filter params', () => {
       beforeEach(() => {
         axiosMock.onGet(metricsSearchUrl).reply(200, { results: [] });
@@ -877,11 +805,23 @@ describe('buildClient', () => {
           });
           expect(getQueryParam()).toBe(
             'mname=name&mtype=type' +
-              '&attrs=attr_1,eq,foo' +
-              '&attrs=attr_1,neq,bar' +
-              '&attrs=attr_2,re,foo' +
-              '&attrs=attr_2,nre,bar',
+              '&attr_1=foo&not[attr_1]=bar' +
+              '&like[attr_2]=foo&not_like[attr_2]=bar',
           );
+        });
+
+        it('handles repeated params', async () => {
+          await client.fetchMetric('name', 'type', {
+            filters: {
+              attributes: {
+                attr_1: [
+                  { operator: '=', value: 'v1' },
+                  { operator: '=', value: 'v2' },
+                ],
+              },
+            },
+          });
+          expect(getQueryParam()).toContain('attr_1=v1&attr_1=v2');
         });
 
         it('ignores empty filters', async () => {
@@ -1076,59 +1016,40 @@ describe('buildClient', () => {
   });
 
   describe('fetchLogs', () => {
-    const mockResponse = {
-      results: [
-        {
-          timestamp: '2024-01-28T10:36:08.2960655Z',
-          trace_id: 'trace-id',
-          span_id: 'span-id',
-          trace_flags: 1,
-          severity_text: 'Information',
-          severity_number: 1,
-          service_name: 'a/service/name',
-          body: 'GetCartAsync called with userId={userId} ',
-          resource_attributes: {
-            'container.id': '8aae63236c224245383acd38611a4e32d09b7630573421fcc801918eda378bf5',
-            'k8s.deployment.name': 'otel-demo-cartservice',
-            'k8s.namespace.name': 'otel-demo-app',
-          },
-          log_attributes: {
-            userId: '',
-          },
-        },
-      ],
-      next_page_token: 'test-token',
-    };
     const FETCHING_LOGS_ERROR = 'logs are missing/invalid in the response';
+    it('fetches logs from the tracing URL', async () => {
+      const mockResponse = {
+        results: [
+          {
+            timestamp: '2024-01-28T10:36:08.2960655Z',
+            trace_id: 'trace-id',
+            span_id: 'span-id',
+            trace_flags: 1,
+            severity_text: 'Information',
+            severity_number: 1,
+            service_name: 'a/service/name',
+            body: 'GetCartAsync called with userId={userId} ',
+            resource_attributes: {
+              'container.id': '8aae63236c224245383acd38611a4e32d09b7630573421fcc801918eda378bf5',
+              'k8s.deployment.name': 'otel-demo-cartservice',
+              'k8s.namespace.name': 'otel-demo-app',
+            },
+            log_attributes: {
+              userId: '',
+            },
+          },
+        ],
+      };
 
-    beforeEach(() => {
       axiosMock.onGet(logsSearchUrl).reply(200, mockResponse);
-    });
 
-    it('fetches logs from the logs URL', async () => {
       const result = await client.fetchLogs();
 
       expect(axios.get).toHaveBeenCalledTimes(1);
       expect(axios.get).toHaveBeenCalledWith(logsSearchUrl, {
         withCredentials: true,
-        params: expect.any(URLSearchParams),
       });
-      expect(result).toEqual({
-        logs: mockResponse.results,
-        nextPageToken: mockResponse.next_page_token,
-      });
-    });
-
-    it('appends page_token if specified', async () => {
-      await client.fetchLogs({ pageToken: 'page-token' });
-
-      expect(getQueryParam()).toContain('page_token=page-token');
-    });
-
-    it('appends page_size if specified', async () => {
-      await client.fetchLogs({ pageSize: 10 });
-
-      expect(getQueryParam()).toContain('page_size=10');
+      expect(result).toEqual(mockResponse.results);
     });
 
     it('rejects if logs are missing', async () => {
@@ -1139,381 +1060,10 @@ describe('buildClient', () => {
     });
 
     it('rejects if logs are invalid', async () => {
-      axiosMock.onGet(logsSearchUrl).reply(200, { results: 'invalid' });
+      axiosMock.onGet(logsSearchUrl).reply(200, { logs: 'invalid' });
 
       await expect(client.fetchLogs()).rejects.toThrow(FETCHING_LOGS_ERROR);
       expectErrorToBeReported(new Error(FETCHING_LOGS_ERROR));
-    });
-
-    it('passes the abort controller to axios', async () => {
-      const abortController = new AbortController();
-      await client.fetchLogs({ abortController });
-
-      expect(axios.get).toHaveBeenCalledWith(logsSearchUrl, {
-        withCredentials: true,
-        params: expect.any(URLSearchParams),
-        signal: abortController.signal,
-      });
-    });
-
-    describe('filters', () => {
-      describe('date range filter', () => {
-        it('handle predefined date range value', async () => {
-          await client.fetchLogs({
-            filters: { dateRange: { value: '5m' } },
-          });
-          expect(getQueryParam()).toContain(`period=5m`);
-        });
-
-        it('handle custom date range value', async () => {
-          await client.fetchLogs({
-            filters: {
-              dateRange: {
-                endDate: new Date('2020-07-06'),
-                startDate: new Date('2020-07-05'),
-                value: 'custom',
-              },
-            },
-          });
-          expect(getQueryParam()).toContain(
-            'start_time=2020-07-05T00:00:00.000Z&end_time=2020-07-06T00:00:00.000Z',
-          );
-        });
-
-        it('handles exact timestamps', async () => {
-          await client.fetchLogs({
-            filters: {
-              dateRange: {
-                timestamp: '2024-02-19T16:10:15.4433398Z',
-                endDate: new Date('2024-02-19'),
-                startDate: new Date('2024-02-19'),
-                value: 'custom',
-              },
-            },
-          });
-          expect(getQueryParam()).toContain(
-            'start_time=2024-02-19T16:10:15.4433398Z&end_time=2024-02-19T16:10:15.4433398Z',
-          );
-        });
-      });
-
-      describe('attributes filters', () => {
-        it('converts filter to proper query params', async () => {
-          await client.fetchLogs({
-            filters: {
-              attributes: {
-                service: [
-                  { operator: '=', value: 'serviceName' },
-                  { operator: '!=', value: 'serviceName2' },
-                ],
-                severityName: [
-                  { operator: '=', value: 'info' },
-                  { operator: '!=', value: 'warning' },
-                ],
-                severityNumber: [
-                  { operator: '=', value: '9' },
-                  { operator: '!=', value: '10' },
-                ],
-                traceId: [{ operator: '=', value: 'traceId' }],
-                spanId: [{ operator: '=', value: 'spanId' }],
-                fingerprint: [{ operator: '=', value: 'fingerprint' }],
-                traceFlags: [
-                  { operator: '=', value: '1' },
-                  { operator: '!=', value: '2' },
-                ],
-                attribute: [{ operator: '=', value: 'attr=bar' }],
-                resourceAttribute: [{ operator: '=', value: 'res=foo' }],
-                search: [{ value: 'some-search' }],
-              },
-            },
-          });
-          expect(getQueryParam()).toEqual(
-            `service_name=serviceName&not[service_name]=serviceName2` +
-              `&severity_name=info&not[severity_name]=warning` +
-              `&severity_number=9&not[severity_number]=10` +
-              `&trace_id=traceId` +
-              `&span_id=spanId` +
-              `&fingerprint=fingerprint` +
-              `&trace_flags=1&not[trace_flags]=2` +
-              `&log_attr_name=attr&log_attr_value=bar` +
-              `&res_attr_name=res&res_attr_value=foo` +
-              `&body=some-search`,
-          );
-        });
-
-        it('ignores unsupported operators', async () => {
-          await client.fetchLogs({
-            filters: {
-              attributes: {
-                traceId: [{ operator: '!=', value: 'traceId2' }],
-                spanId: [{ operator: '!=', value: 'spanId2' }],
-                fingerprint: [{ operator: '!=', value: 'fingerprint2' }],
-                attribute: [{ operator: '!=', value: 'bar' }],
-                resourceAttribute: [{ operator: '!=', value: 'resourceAttribute2' }],
-                unsupported: [{ value: 'something', operator: '=' }],
-              },
-            },
-          });
-          expect(getQueryParam()).toEqual('');
-        });
-      });
-
-      it('ignores empty filter', async () => {
-        await client.fetchLogs({
-          filters: { attributes: {}, dateRange: {} },
-        });
-        expect(getQueryParam()).toBe('');
-      });
-
-      it('ignores undefined filter', async () => {
-        await client.fetchLogs({
-          filters: { dateRange: undefined, attributes: undefined },
-        });
-        expect(getQueryParam()).toBe('');
-      });
-    });
-  });
-
-  describe('fetchLogsSearchMetadata', () => {
-    const mockResponse = {
-      start_ts: 1713513680617331200,
-      end_ts: 1714723280617331200,
-      summary: {
-        service_names: ['adservice', 'cartservice', 'quoteservice', 'recommendationservice'],
-        trace_flags: [0, 1],
-        severity_names: ['info', 'warn'],
-        severity_numbers: [9, 13],
-      },
-      severity_numbers_counts: [
-        {
-          time: 1713519360000000000,
-          counts: {
-            13: 0,
-            9: 0,
-          },
-        },
-        {
-          time: 1713545280000000000,
-          counts: {
-            13: 0,
-            9: 0,
-          },
-        },
-      ],
-    };
-
-    beforeEach(() => {
-      axiosMock.onGet(logsSearchMetadataUrl).reply(200, mockResponse);
-    });
-
-    it('fetches logs metadata from the logs URL', async () => {
-      const result = await client.fetchLogsSearchMetadata();
-
-      expect(axios.get).toHaveBeenCalledTimes(1);
-      expect(axios.get).toHaveBeenCalledWith(logsSearchMetadataUrl, {
-        withCredentials: true,
-        params: expect.any(URLSearchParams),
-      });
-      expect(result).toEqual(mockResponse);
-    });
-
-    it('passes the abort controller to axios', async () => {
-      const abortController = new AbortController();
-      await client.fetchLogsSearchMetadata({ abortController });
-
-      expect(axios.get).toHaveBeenCalledWith(logsSearchMetadataUrl, {
-        withCredentials: true,
-        params: expect.any(URLSearchParams),
-        signal: abortController.signal,
-      });
-    });
-
-    describe('filters', () => {
-      describe('date range filter', () => {
-        it('handle predefined date range value', async () => {
-          await client.fetchLogsSearchMetadata({
-            filters: { dateRange: { value: '5m' } },
-          });
-          expect(getQueryParam()).toContain(`period=5m`);
-        });
-
-        it('handle custom date range value', async () => {
-          await client.fetchLogsSearchMetadata({
-            filters: {
-              dateRange: {
-                endDate: new Date('2020-07-06'),
-                startDate: new Date('2020-07-05'),
-                value: 'custom',
-              },
-            },
-          });
-          expect(getQueryParam()).toContain(
-            'start_time=2020-07-05T00:00:00.000Z&end_time=2020-07-06T00:00:00.000Z',
-          );
-        });
-
-        it('handles exact timestamps', async () => {
-          await client.fetchLogsSearchMetadata({
-            filters: {
-              dateRange: {
-                timestamp: '2024-02-19T16:10:15.4433398Z',
-                endDate: new Date('2024-02-19'),
-                startDate: new Date('2024-02-19'),
-                value: 'custom',
-              },
-            },
-          });
-          expect(getQueryParam()).toContain(
-            'start_time=2024-02-19T16:10:15.4433398Z&end_time=2024-02-19T16:10:15.4433398Z',
-          );
-        });
-      });
-
-      describe('attributes filters', () => {
-        it('converts filter to proper query params', async () => {
-          await client.fetchLogsSearchMetadata({
-            filters: {
-              attributes: {
-                service: [
-                  { operator: '=', value: 'serviceName' },
-                  { operator: '!=', value: 'serviceName2' },
-                ],
-                severityName: [
-                  { operator: '=', value: 'info' },
-                  { operator: '!=', value: 'warning' },
-                ],
-                severityNumber: [
-                  { operator: '=', value: '9' },
-                  { operator: '!=', value: '10' },
-                ],
-                traceId: [{ operator: '=', value: 'traceId' }],
-                spanId: [{ operator: '=', value: 'spanId' }],
-                fingerprint: [{ operator: '=', value: 'fingerprint' }],
-                traceFlags: [
-                  { operator: '=', value: '1' },
-                  { operator: '!=', value: '2' },
-                ],
-                attribute: [{ operator: '=', value: 'attr=bar' }],
-                resourceAttribute: [{ operator: '=', value: 'res=foo' }],
-                search: [{ value: 'some-search' }],
-              },
-            },
-          });
-          expect(getQueryParam()).toEqual(
-            `service_name=serviceName&not[service_name]=serviceName2` +
-              `&severity_name=info&not[severity_name]=warning` +
-              `&severity_number=9&not[severity_number]=10` +
-              `&trace_id=traceId` +
-              `&span_id=spanId` +
-              `&fingerprint=fingerprint` +
-              `&trace_flags=1&not[trace_flags]=2` +
-              `&log_attr_name=attr&log_attr_value=bar` +
-              `&res_attr_name=res&res_attr_value=foo` +
-              `&body=some-search`,
-          );
-        });
-
-        it('ignores unsupported operators', async () => {
-          await client.fetchLogsSearchMetadata({
-            filters: {
-              attributes: {
-                traceId: [{ operator: '!=', value: 'traceId2' }],
-                spanId: [{ operator: '!=', value: 'spanId2' }],
-                fingerprint: [{ operator: '!=', value: 'fingerprint2' }],
-                attribute: [{ operator: '!=', value: 'bar' }],
-                resourceAttribute: [{ operator: '!=', value: 'resourceAttribute2' }],
-                unsupported: [{ value: 'something', operator: '=' }],
-              },
-            },
-          });
-          expect(getQueryParam()).toEqual('');
-        });
-      });
-
-      it('ignores empty filter', async () => {
-        await client.fetchLogsSearchMetadata({
-          filters: { attributes: {}, dateRange: {} },
-        });
-        expect(getQueryParam()).toBe('');
-      });
-
-      it('ignores undefined filter', async () => {
-        await client.fetchLogsSearchMetadata({
-          filters: { dateRange: undefined, attributes: undefined },
-        });
-        expect(getQueryParam()).toBe('');
-      });
-    });
-  });
-
-  describe('fetchUsageData', () => {
-    const mockResponse = {
-      events: {
-        6: {
-          start_ts: 1717200000000000000,
-          end_ts: 1719705600000000000,
-          aggregated_total: 132,
-          aggregated_per_feature: {
-            metrics: 50,
-            logs: 32,
-            tracing: 50,
-          },
-          data: {
-            metrics: [[1719446400000000000, 100]],
-          },
-          data_breakdown: 'daily',
-          data_unit: '',
-        },
-      },
-      storage: {
-        6: {
-          start_ts: 1717200000000000000,
-          end_ts: 1719705600000000000,
-          aggregated_total: 58476,
-          aggregated_per_feature: {
-            metrics: 15000,
-            logs: 15000,
-            tracing: 28476,
-          },
-          data: {
-            metrics: [[1719446400000000000, 58476]],
-          },
-          data_breakdown: 'daily',
-          data_unit: 'bytes',
-        },
-      },
-    };
-    beforeEach(() => {
-      axiosMock.onGet(analyticsUrl).reply(200, mockResponse);
-    });
-
-    it('fetches analytics data from URL', async () => {
-      const result = await client.fetchUsageData();
-
-      expect(axios.get).toHaveBeenCalledTimes(1);
-      expect(axios.get).toHaveBeenCalledWith(analyticsUrl, {
-        withCredentials: true,
-        params: expect.any(URLSearchParams),
-      });
-      expect(result).toEqual(mockResponse);
-    });
-
-    it('adds a month query param if specified', async () => {
-      await client.fetchUsageData({ period: { month: '06' } });
-
-      expect(getQueryParam()).toBe('month=06');
-    });
-
-    it('adds a year query param if specified', async () => {
-      await client.fetchUsageData({ period: { year: '2024' } });
-
-      expect(getQueryParam()).toBe('year=2024');
-    });
-
-    it('ignores empty period param', async () => {
-      await client.fetchUsageData({ period: {} });
-
-      expect(getQueryParam()).toBe('');
     });
   });
 });

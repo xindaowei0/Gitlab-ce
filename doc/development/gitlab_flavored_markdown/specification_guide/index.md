@@ -1,8 +1,7 @@
 ---
-stage: Plan
-group: Knowledge
+stage: Create
+group: IDE
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: "Specification guide for GitLab Flavored Markdown (GLFM)."
 ---
 
 <!-- vale gitlab.GitLabFlavoredMarkdown = NO -->
@@ -517,9 +516,9 @@ specification and testing infrastructure:
 
 1. There is an official specification and single source of truth for how GLFM should render Markdown to HTML.
    This source of truth is represented by three Markdown files:
-   1. [`ghfm_spec_v_?.??.md`](#github-flavored-markdown-specification) for the CommonMark + GFM examples.
-   1. [`glfm_official_specification.md`](#glfm_official_specificationmd) for the GLFM official examples.
-   1. [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd) for the GLFM internal extensions.
+    1. [`ghfm_spec_v_?.??.md`](#github-flavored-markdown-specification) for the CommonMark + GFM examples.
+    1. [`glfm_official_specification.md`](#glfm_official_specificationmd) for the GLFM official examples.
+    1. [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd) for the GLFM internal extensions.
 1. This official specification meets these requirements:
    1. The specification is a strict superset of the GitHub Flavored Markdown
       (GFM) specification, just as
@@ -806,7 +805,7 @@ subcategories based on their usage and purpose:
   - `output_spec`: Contains the `spec.txt` and `spec.html` [output specification files](#output-specification-files),
     which represent the [GLFM official specification](#official-specifications), and are automatically generated from the
     input files by running the [`update-specification.rb`](#update-specificationrb-script) script.
-  - `output_example_snapshots`: Contains [output example snapshot files](#output-example-snapshot-files)
+  - `output_example_snapshots`: Contains [output example snapshot files](#output-example-snapshot-files).
     which are used to drive [snapshot testing](#markdown-snapshot-testing), and are automatically generated from the
     input files by running the [`update-specification.rb`](#update-specificationrb-script)
     and [`scripts/glfm/update-example-snapshots.rb`](#update-example-snapshotsrb-script) scripts.
@@ -859,7 +858,7 @@ consists of the manually updated Markdown+HTML examples for the
 - It should consist of `H1` header sections, with all examples nested either 2 or 3 levels deep
   within `H2` or `H3` header sections.
 - `H3` header sections must be nested within `H2` header sections. They cannot be
-  nested directly within `H1` header sections.
+   nested directly within `H1` header sections.
 
 It _may_ contain additional prose-only header sections which do not contain any examples.
 
@@ -1404,7 +1403,7 @@ This section describes how the scripts can be used to manage the GLFM specificat
 
 1. If you are working on an in-progress feature or bug, make any necessary manual updates to the [input specification files](#input-specification-files). This may include:
    1. Updating the canonical Markdown or HTML examples in
-      [`glfm_official_specification.md`](#glfm_official_specificationmd) or [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd).
+   [`glfm_official_specification.md`](#glfm_official_specificationmd) or [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd).
    1. Updating `glfm_specification/input/gitlab_flavored_markdown/glfm_example_status.yml` to reflect the current status of the examples or tests.
 1. Run [`update-specification.rb`](#update-specificationrb-script) to update the `spec.txt` to reflect any changes which were made to the [input specification files](#input-specification-files).
 1. Visually inspect and confirm any resulting changes to the [output specification files](#output-specification-files).

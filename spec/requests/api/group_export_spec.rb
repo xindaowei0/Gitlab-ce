@@ -98,7 +98,7 @@ RSpec.describe API::GroupExport, feature_category: :importers do
           .and_return(Gitlab::ApplicationRateLimiter.rate_limits[:group_download_export][:threshold].call + 1)
       end
 
-      it 'throttles the endpoint', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448732' do
+      it 'throttles the endpoint' do
         get api(download_path, user)
 
         expect(json_response["message"])
@@ -118,34 +118,6 @@ RSpec.describe API::GroupExport, feature_category: :importers do
         post api(path, user)
 
         expect(response).to have_gitlab_http_status(:accepted)
-      end
-
-      it 'calls the service correctly' do
-        expect_next_instance_of(Groups::ImportExport::ExportService,
-          group: group,
-          user: user,
-          exported_by_admin: false
-        ) do |service|
-          expect(service).to receive(:async_execute).and_return(true)
-        end
-
-        post api(path, user)
-      end
-
-      context 'when user is an admin', :enable_admin_mode do
-        let_it_be(:user) { create(:admin) }
-
-        it 'calls the service correctly' do
-          expect_next_instance_of(Groups::ImportExport::ExportService,
-            group: group,
-            user: user,
-            exported_by_admin: true
-          ) do |service|
-            expect(service).to receive(:async_execute).and_return(true)
-          end
-
-          post api(path, user)
-        end
       end
     end
 

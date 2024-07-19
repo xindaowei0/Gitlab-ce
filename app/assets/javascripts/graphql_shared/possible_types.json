@@ -7,16 +7,9 @@
     "AmazonS3ConfigurationType",
     "InstanceAmazonS3ConfigurationType"
   ],
-  "AuditEventStreamingDestinationInterface": [
-    "GroupAuditEventStreamingDestination",
-    "InstanceAuditEventStreamingDestination"
-  ],
   "BaseHeaderInterface": [
     "AuditEventStreamingHeader",
     "AuditEventsStreamingInstanceHeader"
-  ],
-  "CiRunnerCloudProvisioning": [
-    "CiRunnerGoogleCloudProvisioning"
   ],
   "CiVariable": [
     "CiGroupVariable",
@@ -59,12 +52,6 @@
     "ExternalAuditEventDestination",
     "InstanceExternalAuditEventDestination"
   ],
-  "GoogleCloudArtifactRegistryArtifact": [
-    "GoogleCloudArtifactRegistryDockerImage"
-  ],
-  "GoogleCloudArtifactRegistryArtifactDetails": [
-    "GoogleCloudArtifactRegistryDockerImageDetails"
-  ],
   "GoogleCloudLoggingConfigurationInterface": [
     "GoogleCloudLoggingConfigurationType",
     "InstanceGoogleCloudLoggingConfigurationType"
@@ -103,7 +90,6 @@
   ],
   "OrchestrationPolicy": [
     "ApprovalPolicy",
-    "PipelineExecutionPolicy",
     "ScanExecutionPolicy",
     "ScanResultPolicy"
   ],
@@ -203,11 +189,9 @@
     "WorkItemWidgetAssignees",
     "WorkItemWidgetAwardEmoji",
     "WorkItemWidgetColor",
-    "WorkItemWidgetCrmContacts",
     "WorkItemWidgetCurrentUserTodos",
     "WorkItemWidgetDescription",
     "WorkItemWidgetDesigns",
-    "WorkItemWidgetDevelopment",
     "WorkItemWidgetHealthStatus",
     "WorkItemWidgetHierarchy",
     "WorkItemWidgetIteration",
@@ -230,7 +214,6 @@
     "WorkItemWidgetDefinitionAssignees",
     "WorkItemWidgetDefinitionGeneric",
     "WorkItemWidgetDefinitionHierarchy",
-    "WorkItemWidgetDefinitionLabels",
-    "WorkItemWidgetDefinitionWeight"
+    "WorkItemWidgetDefinitionLabels"
   ]
 }

@@ -2,14 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Use AsciiDoc files in your GitLab project, and understand AsciiDoc syntax."
 ---
 
 # AsciiDoc
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 GitLab uses the [Asciidoctor](https://asciidoctor.org) gem to convert AsciiDoc content to HTML5.
 Consult the [Asciidoctor User Manual](https://asciidoctor.org/docs/user-manual/) for a complete Asciidoctor reference.
@@ -253,14 +252,8 @@ include::basics.adoc[]
 
 To guarantee good system performance and prevent malicious documents from causing
 problems, GitLab enforces a maximum limit on the number of include directives
-processed in any one document. By default, a document can have up to 32 include directives, which is
-inclusive of transitive dependencies. To customize the number of processed includes directives, change
-the application setting `asciidoc_max_includes` with the
-[application settings API](../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls).
-
-NOTE:
-The current maximum allowed value for`asciidoc_max_includes` is 64. If the value is
-too high might cause performance issues in some situations.
+processed in any one document. You can include up to 32 documents, which is
+inclusive of transitive dependencies.
 
 To use includes from separate pages or external URLs, enable the `allow-uri-read`
 in [application settings](../administration/wikis/index.md#allow-uri-includes-for-asciidoc).
@@ -445,6 +438,8 @@ It's possible to generate diagrams and flowcharts from text in GitLab using
 [Mermaid](https://mermaidjs.github.io/) or [PlantUML](https://plantuml.com).
 
 #### Mermaid
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/31818) in GitLab 13.3.
 
 Visit the [official page](https://mermaidjs.github.io/) for more details.
 If you're new to using Mermaid or need help identifying issues in your Mermaid code,

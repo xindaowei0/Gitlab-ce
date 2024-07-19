@@ -14,8 +14,8 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
 
   %w[pre code a style].each do |elem|
     it "ignores valid references contained inside '#{elem}' element" do
-      act = "<#{elem}>Commit #{commit.id}</#{elem}>"
-      expect(reference_filter(act).to_html).to include act
+      exp = act = "<#{elem}>Commit #{commit.id}</#{elem}>"
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -31,20 +31,6 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
         expect(doc.css('a').first.attr('href'))
           .to eq urls.project_commit_url(project, reference)
       end
-    end
-
-    # This solves https://gitlab.com/gitlab-org/gitlab/-/issues/450246
-    it "does not render link when reference is ending a word" do
-      doc = reference_filter("Hello Wo#{reference[0...7]}")
-
-      expect(doc.css('a')).to be_empty
-    end
-
-    # This solves https://gitlab.com/gitlab-org/gitlab/-/issues/450246
-    it "does not render link when reference is starting a word" do
-      doc = reference_filter("Hello #{reference[0...7]}ld")
-
-      expect(doc.css('a')).to be_empty
     end
 
     it 'always uses the short ID as the link text' do
@@ -63,9 +49,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
 
     it 'ignores invalid commit IDs' do
       invalid = invalidate_reference(reference)
-      act = "See #{invalid}"
+      exp = act = "See #{invalid}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
 
     it 'includes a title attribute' do
@@ -154,9 +140,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
     end
 
     it 'ignores invalid commit IDs on the referenced project' do
-      act = "Committed #{invalidate_reference(reference)}"
+      exp = act = "Committed #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -180,9 +166,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
     end
 
     it 'ignores invalid commit IDs on the referenced project' do
-      act = "Committed #{invalidate_reference(reference)}"
+      exp = act = "Committed #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -206,9 +192,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
     end
 
     it 'ignores invalid commit IDs on the referenced project' do
-      act = "Committed #{invalidate_reference(reference)}"
+      exp = act = "Committed #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -272,9 +258,9 @@ RSpec.describe Banzai::Filter::References::CommitReferenceFilter, feature_catego
     let(:context) { { project: nil, group: create(:group) } }
 
     it 'ignores internal references' do
-      act = "See #{commit.id}"
+      exp = act = "See #{commit.id}"
 
-      expect(reference_filter(act, context).to_html).to include act
+      expect(reference_filter(act, context).to_html).to eq exp
     end
 
     it 'links to a valid reference' do

@@ -15,6 +15,7 @@
     "versions",
     "status",
     "statusMessage",
+    "canDestroy",
     "lastDownloadedAt",
     "_links",
     "userPermissions"
@@ -36,6 +37,11 @@
       "type": [
         "string",
         "null"
+      ]
+    },
+    "canDestroy": {
+      "type": [
+        "boolean"
       ]
     },
     "packageType": {
@@ -255,9 +261,6 @@
         "string",
         "null"
       ]
-    },
-    "protectionRuleExists": {
-      "type": "boolean"
     },
     "_links": {
       "type": "object",

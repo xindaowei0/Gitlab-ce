@@ -2,16 +2,20 @@
 stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Repository X-Ray gives Code Suggestions more insight into your project's codebase and dependencies."
 ---
 
 # Repository X-Ray
 
 DETAILS:
-**Tier:** Premium or Ultimate with [GitLab Duo Pro](../../../../subscriptions/subscription-add-ons.md)
-**Offering:** GitLab.com, Self-managed
+**Tier:** Premium, Ultimate
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12060) in GitLab 16.7.
+
+NOTE:
+Starting in February 2024, Code Suggestions will be part of
+[GitLab Duo Pro](https://about.gitlab.com/gitlab-duo/),
+available to Premium and Ultimate users for purchase now.
 
 Repository X-Ray enhances [GitLab Duo Code Suggestions](index.md) by providing additional context to improve the accuracy and relevance of code recommendations.
 
@@ -29,14 +33,6 @@ By understanding the frameworks, libraries and other dependencies in use, Reposi
 | Python     | Poetry          | `pyproject.toml`     |
 | Python     | Pip             | `requirements.txt`   |
 | Python     | Conda           | `environment.yml`    |
-| PHP        | Composer        | `composer.json`      |
-| Java       | Maven           | `pom.xml`            |
-| Java       | Gradle          | `build.gradle`       |
-| Kotlin     | Gradle          | `build.gradle.kts`   |
-| C#         | NuGet           | `*.csproj`           |
-| C/C++      | Conan           | `conanfile.txt`      |
-| C/C++      | Conan           | `conanfile.py`       |
-| C/C++      | vcpkg           | `vcpkg.json`         |
 
 ## Enable Repository X-Ray
 
@@ -53,7 +49,7 @@ xray:
   image: registry.gitlab.com/gitlab-org/code-creation/repository-x-ray:latest
   allow_failure: true
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   variables:
     OUTPUT_DIR: reports
   script:
@@ -73,17 +69,3 @@ After the initial x-ray job completes and uploads the repository analysis report
 The X-Ray data for your project updates each time a CI/CD pipeline containing the `xray`
 job is run. To learn more about pipeline configuration and triggers, see the
 [pipelines documentation](../../../../ci/pipelines/merge_request_pipelines.md).
-
-## Troubleshooting
-
-### `401: Unauthorized` when running Repository X-Ray
-
-When running Repository X-Ray, you might get an error that states `401: Unauthorized`.
-
-A Duo Pro add-on is linked to a group when you buy that add-on. To solve the error, ensure
-that your current project is part of a group with the Duo Pro add-on.
-
-This link can be either of the following:
-
-- Direct, that is, the project is in a group that has the Duo Pro add-on.
-- Indirect, for example, the parent group of the current project's group has the Duo Pro add-on.

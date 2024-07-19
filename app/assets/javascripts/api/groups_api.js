@@ -48,12 +48,6 @@ export function updateGroup(groupId, data = {}) {
   return axios.put(url, data);
 }
 
-export function deleteGroup(groupId) {
-  const url = buildApiUrl(GROUP_PATH).replace(':id', groupId);
-
-  return axios.delete(url);
-}
-
 export const getGroupTransferLocations = (groupId, params = {}) => {
   const url = buildApiUrl(GROUP_TRANSFER_LOCATIONS_PATH).replace(':id', groupId);
   const defaultParams = { per_page: DEFAULT_PER_PAGE };
@@ -61,14 +55,9 @@ export const getGroupTransferLocations = (groupId, params = {}) => {
   return axios.get(url, { params: { ...defaultParams, ...params } });
 };
 
-export const getGroupMembers = (groupId, inherited = false, params = {}) => {
+export const getGroupMembers = (groupId, inherited = false) => {
   const path = inherited ? GROUP_ALL_MEMBERS_PATH : GROUP_MEMBERS_PATH;
   const url = buildApiUrl(path).replace(':id', groupId);
 
-  return axios.get(url, { params });
-};
-
-export const createGroup = (params) => {
-  const url = buildApiUrl(GROUPS_PATH);
-  return axios.post(url, params);
+  return axios.get(url);
 };

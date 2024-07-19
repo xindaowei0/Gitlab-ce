@@ -7,8 +7,7 @@ module QA
       :requires_admin,
       :integrations,
       :orchestrated,
-      product_group: :import_and_integrate,
-      feature_flag: { name: :auto_disabling_web_hooks }
+      product_group: :import_and_integrate
     ) do
       before(:context) do
         toggle_local_requests(true)
@@ -52,7 +51,10 @@ module QA
         Resource::ProjectWebHook.setup(session: session, issues: true, note: true) do |webhook, smocker|
           issue = create(:issue, project: webhook.project)
 
-          create(:issue_note, project: issue.project, issue: issue)
+          Resource::ProjectIssueNote.fabricate_via_api! do |note|
+            note.project = issue.project
+            note.issue = issue
+          end
 
           expect { smocker.events(session).size }.to eventually_eq(2)
                                                 .within(max_duration: 30, sleep_interval: 2),

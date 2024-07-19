@@ -12,8 +12,18 @@ module Gitlab
         class << self
           # rubocop: disable CodeReuse/ActiveRecord
 
-          def find_by_uid_and_provider(uid, provider)
+          # `auth_hash` argument should be removed by https://gitlab.com/gitlab-org/gitlab/-/issues/456424
+          def find_by_uid_and_provider(uid, provider, auth_hash = nil)
             identity = ::Identity.with_extern_uid(provider, uid).take
+
+            # This fallback should be removed by https://gitlab.com/gitlab-org/gitlab/-/issues/456424
+            if provider == 'bitbucket' && !auth_hash.nil?
+              identity ||= ::Identity.with_extern_uid(provider, auth_hash.username).take
+
+              if identity && !identity.trusted_extern_uid? && identity.user && identity.user.email == auth_hash.email
+                identity.update(extern_uid: uid, trusted_extern_uid: true)
+              end
+            end
 
             return unless identity
             raise IdentityWithUntrustedExternUidError unless identity.trusted_extern_uid?
@@ -217,7 +227,7 @@ module Gitlab
         end
 
         def find_by_uid_and_provider
-          self.class.find_by_uid_and_provider(auth_hash.uid, auth_hash.provider)
+          self.class.find_by_uid_and_provider(auth_hash.uid, auth_hash.provider, auth_hash)
         end
 
         def build_new_user(skip_confirmation: true)
@@ -237,7 +247,8 @@ module Gitlab
           name ||= auth_hash.name
           email ||= auth_hash.email
 
-          valid_username = sanitize_username(username)
+          valid_username = ::Namespace.clean_path(username)
+          valid_username = Gitlab::Utils::Uniquify.new.string(valid_username) { |s| !NamespacePathValidator.valid_path?(s) }
 
           {
             name: name.strip.presence || valid_username,
@@ -247,10 +258,6 @@ module Gitlab
             password_confirmation: auth_hash.password,
             password_automatically_set: true
           }
-        end
-
-        def sanitize_username(username)
-          ExternalUsernameSanitizer.new(username).sanitize
         end
 
         def sync_profile_from_provider?

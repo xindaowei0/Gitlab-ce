@@ -112,10 +112,10 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
       context 'when merge request exists for given branch' do
         let!(:merge_request) do
-          create(:merge_request, source_project: project, head_pipeline: nil)
+          create(:merge_request, source_project: project, source_branch: 'master', target_branch: 'develop')
         end
 
-        it 'sets head pipeline', :sidekiq_inline do
+        it 'sets head pipeline' do
           expect { response }
             .to change { ::Ci::Pipeline.count }.by(1)
             .and change { ::Ci::Stage.count }.by(1)
@@ -123,34 +123,6 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
           expect(response).to be_success
           expect(merge_request.reload.head_pipeline).not_to be_nil
-        end
-
-        context 'when the MR has a branch head pipeline' do
-          let!(:merge_request) do
-            create(:merge_request, :with_head_pipeline, source_project: project)
-          end
-
-          it 'adds the status to the existing pipeline' do
-            expect { response }.not_to change { ::Ci::Pipeline.count }
-            expect(response.payload[:job].pipeline_id).to eq(merge_request.head_pipeline_id)
-          end
-        end
-
-        context 'when the MR has a merged result head pipeline' do
-          let!(:merge_request) do
-            create(:merge_request, source_project: project, head_pipeline: head_pipeline)
-          end
-
-          let(:head_pipeline) { create(:ci_pipeline, :merged_result_pipeline) }
-
-          it 'creates a new branch pipeline but does not change the head pipeline' do
-            expect { response }
-              .to change { ::Ci::Pipeline.count }.by(1)
-              .and change { ::Ci::Stage.count }.by(1)
-              .and change { ::CommitStatus.count }.by(1)
-
-            expect(merge_request.reload.head_pipeline_id).to eq(head_pipeline.id)
-          end
         end
       end
     end
@@ -247,13 +219,12 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
         end
       end
 
-      let(:ref) { 'master' }
       let(:params) do
         {
           sha: sha,
           pipeline_id: other_pipeline.id,
           state: 'success',
-          ref: ref
+          ref: 'master'
         }
       end
 
@@ -265,55 +236,6 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
 
         expect(first_pipeline.reload.status).to eq('created')
         expect(other_pipeline.reload.status).to eq('success')
-      end
-
-      context 'when pipeline_id and sha do not match' do
-        let(:other_commit) { create(:commit) }
-        let(:sha) { other_commit.id }
-
-        it 'returns a service error' do
-          expect { response }
-            .to not_change { ::Ci::Pipeline.count }.from(2)
-            .and not_change { ::Ci::Stage.count }.from(0)
-            .and not_change { ::CommitStatus.count }.from(0)
-
-          expect(response).to be_error
-          expect(response.http_status).to eq(:not_found)
-          expect(response.message).to eq("404 Pipeline for pipeline_id, sha and ref Not Found")
-        end
-
-        context 'when an missing pipeline_id is provided' do
-          let(:sha) { commit.id }
-          let(:other_pipeline) do
-            Struct.new(:id).new('FakeID')
-          end
-
-          it 'returns a service error' do
-            expect { response }
-              .to not_change { ::Ci::Pipeline.count }.from(1)
-              .and not_change { ::Ci::Stage.count }.from(0)
-              .and not_change { ::CommitStatus.count }.from(0)
-
-            expect(response).to be_error
-            expect(response.http_status).to eq(:not_found)
-            expect(response.message).to eq("404 Pipeline for pipeline_id, sha and ref Not Found")
-          end
-        end
-      end
-
-      context 'when sha and pipeline_id match but ref does not' do
-        let(:ref) { 'FakeRef' }
-
-        it 'returns a service error' do
-          expect { response }
-            .to not_change { ::Ci::Pipeline.count }.from(2)
-            .and not_change { ::Ci::Stage.count }.from(0)
-            .and not_change { ::CommitStatus.count }.from(0)
-
-          expect(response).to be_error
-          expect(response.http_status).to eq(:not_found)
-          expect(response.message).to eq("404 Pipeline for pipeline_id, sha and ref Not Found")
-        end
       end
     end
   end
@@ -515,7 +437,7 @@ RSpec.describe Ci::CreateCommitStatusService, :clean_gitlab_redis_cache, feature
       expect do
         snyk_params_list.map do |snyk_params|
           Thread.new do
-            response = Gitlab::ExclusiveLease.skipping_transaction_check { execute_service(snyk_params) }
+            response = execute_service(snyk_params)
             expect(response).to be_success
           end
         end.each(&:join)

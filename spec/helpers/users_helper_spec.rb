@@ -275,16 +275,6 @@ RSpec.describe UsersHelper, feature_category: :user_management do
       end
     end
 
-    context 'with a deactivated user' do
-      it "returns the deactivated badge" do
-        deactivated = create(:user, :deactivated)
-
-        badges = helper.user_badges_in_admin_section(deactivated)
-
-        expect(filter_ee_badges(badges)).to match_array([text: s_('AdminUsers|Deactivated'), variant: "danger"])
-      end
-    end
-
     context 'with an external user' do
       it 'returns the external badge' do
         external_user = create(:user, external: true)
@@ -551,7 +541,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
 
       it 'contains resend confirmation e-mail text' do
         expect(user_email_help_text).to include _('Resend confirmation e-mail')
-        expect(user_email_help_text).to match(/Please click the link in the confirmation email before continuing. It was sent to.*#{user.unconfirmed_email}/)
+        expect(user_email_help_text).to match /Please click the link in the confirmation email before continuing. It was sent to.*#{user.unconfirmed_email}/
       end
     end
   end
@@ -623,7 +613,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
         allow(helper).to receive(:current_user).and_return(nil)
       end
 
-      it 'executes no queries', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444713' do
+      it 'executes no queries' do
         sample = ActiveRecord::QueryRecorder.new do
           helper.load_max_project_member_accesses(projects)
         end
@@ -637,7 +627,7 @@ RSpec.describe UsersHelper, feature_category: :user_management do
         allow(helper).to receive(:current_user).and_return(user)
       end
 
-      it 'preloads ProjectPolicy#lookup_access_level! and UsersHelper#max_member_project_member_access for current_user in two queries', :aggregate_failures, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/446111' do
+      it 'preloads ProjectPolicy#lookup_access_level! and UsersHelper#max_member_project_member_access for current_user in two queries', :aggregate_failures do
         preload_queries = ActiveRecord::QueryRecorder.new do
           helper.load_max_project_member_accesses(projects)
         end

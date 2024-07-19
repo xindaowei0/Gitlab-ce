@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Users
-  class CreditCardValidation < MainClusterwide::ApplicationRecord
+  class CreditCardValidation < ApplicationRecord
     include IgnorableColumns
 
     RELEASE_DAY = Date.new(2021, 5, 17)
@@ -23,10 +23,6 @@ module Users
     }
 
     validates :zuora_payment_method_xid, length: { maximum: 50 }, uniqueness: true, allow_nil: true
-
-    validates :stripe_setup_intent_xid, length: { maximum: 255 }, allow_nil: true
-    validates :stripe_payment_method_xid, length: { maximum: 255 }, allow_nil: true
-    validates :stripe_card_fingerprint, length: { maximum: 255 }, allow_nil: true
 
     validates :last_digits_hash, length: { maximum: 44 }
     validates :holder_name_hash, length: { maximum: 44 }

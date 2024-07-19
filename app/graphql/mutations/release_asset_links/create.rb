@@ -11,17 +11,17 @@ module Mutations
       authorize :create_release
 
       argument :project_path, GraphQL::Types::ID,
-        required: true,
-        description: 'Full path of the project the asset link is associated with.'
+               required: true,
+               description: 'Full path of the project the asset link is associated with.'
 
       argument :tag_name, GraphQL::Types::String,
-        required: true, as: :tag,
-        description: "Name of the associated release's tag."
+               required: true, as: :tag,
+               description: "Name of the associated release's tag."
 
       field :link,
-        Types::ReleaseAssetLinkType,
-        null: true,
-        description: 'Asset link after mutation.'
+            Types::ReleaseAssetLinkType,
+            null: true,
+            description: 'Asset link after mutation.'
 
       def resolve(project_path:, tag:, **link_attrs)
         project = authorized_find!(project_path)
@@ -32,7 +32,9 @@ module Mutations
           return { link: nil, errors: [message] }
         end
 
-        raise_resource_not_available_error! unless Ability.allowed?(current_user, :update_release, release)
+        unless Ability.allowed?(current_user, :update_release, release)
+          raise_resource_not_available_error!
+        end
 
         result = ::Releases::Links::CreateService
           .new(release, current_user, link_attrs)

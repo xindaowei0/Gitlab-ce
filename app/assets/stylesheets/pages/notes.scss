@@ -22,7 +22,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 @mixin outline-comment() {
   margin: $gl-padding $gl-padding 0;
   border: 1px solid $border-color;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 }
 
 .issuable-discussion:not(.incident-timeline-events),
@@ -46,9 +46,13 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     .gl-dark & {
       background: var(--gray-10);
     }
-
+    
     .gl-dark .modal-body & {
       background: var(--gray-50, $gray-50);
+    }
+
+    &.note-comment {
+      top: 30px;
     }
   }
 }
@@ -81,7 +85,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
       height: 2rem;
     }
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-avatar {
       border-color: var(--gray-50, $gray-50);
     }
@@ -379,7 +382,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
         text-transform: lowercase;
       }
 
-      // stylelint-disable-next-line gitlab/no-gl-class
       a:not(.gl-link) {
         color: $blue-600;
       }
@@ -496,7 +498,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     margin-left: 2.5rem;
 
     &:hover {
-      background-color: $gray-10;
+      background-color: $gray-light;
     }
   }
 
@@ -637,8 +639,8 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
   .diff-grid-comments:last-child {
     .notes-content {
       border-bottom-width: 0;
-      border-bottom-left-radius: $gl-border-radius-base-inner;
-      border-bottom-right-radius: $gl-border-radius-base-inner;
+      border-bottom-left-radius: #{$border-radius-default - 1px};
+      border-bottom-right-radius: #{$border-radius-default - 1px};
     }
   }
 }
@@ -663,7 +665,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
     .discussion-form {
       width: 100%;
-      background-color: $gray-10;
+      background-color: $gray-light;
       padding: 0;
     }
 
@@ -790,7 +792,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 .note-header-info {
   min-width: 0;
   padding-left: $gl-padding-8;
-  word-break: break-word;
 
   &.discussion {
     padding-bottom: 0;
@@ -825,12 +826,10 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     text-decoration: underline;
   }
 
-  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-label-link:hover {
     text-decoration: none;
     color: inherit;
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-label-text:last-of-type {
       text-decoration: underline;
     }
@@ -843,7 +842,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
 .discussion-actions {
   float: right;
-  color: $gray-200;
+  color: $gray-darkest;
 
   @include media-breakpoint-down(xs) {
     width: 100%;
@@ -900,6 +899,17 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 .more-actions-dropdown {
   width: 180px;
   min-width: 180px;
+}
+
+.note-actions-item {
+  margin-left: 12px;
+  display: flex;
+  align-items: center;
+
+  &.more-actions {
+    // compensate for narrow icon
+    margin-left: 10px;
+  }
 }
 
 .discussion-toggle-button {
@@ -980,7 +990,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 }
 
 .disabled-comment {
-  background-color: $gray-10;
+  background-color: $gray-light;
   border-radius: $border-radius-base;
   border: 1px solid $border-color;
   color: $note-disabled-comment-color;
@@ -1009,7 +1019,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     padding: 0 8px !important;
     box-shadow: none !important;
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-button-loading-indicator {
       margin-right: 0 !important;
     }
@@ -1127,9 +1136,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
   position: relative;
 
   .system-note-image {
-    @apply gl-flex;
-    @apply gl-justify-center;
-    @apply gl-items-center;
+    @include gl--flex-center;
     top: 14px;
     width: 22px;
     height: 22px;

@@ -88,7 +88,7 @@ export default {
           message: __('Failed to load error details from Sentry.'),
         }),
       result(res) {
-        if (res.data?.project?.sentryErrors?.detailedError) {
+        if (res.data.project?.sentryErrors?.detailedError) {
           this.$apollo.queries.error.stopPolling();
           this.setStatus(this.error.status);
         } else {
@@ -315,7 +315,7 @@ export default {
           </gl-sprintf>
         </div>
         <div>
-          <div class="gl-hidden md:gl-inline-flex">
+          <div class="gl-display-none gl-md-display-inline-flex">
             <gl-button
               :loading="updatingIgnoreStatus"
               data-testid="update-ignore-status-btn"
@@ -371,8 +371,8 @@ export default {
           <gl-disclosure-dropdown
             block
             :toggle-text="__('Options')"
-            toggle-class="md:gl-hidden"
-            placement="bottom-end"
+            toggle-class="gl-md-display-none"
+            placement="right"
             :disabled="issueUpdateInProgress"
             :items="dropdownItems"
           />

@@ -15,19 +15,13 @@ RSpec.describe 'Batch diffs', :js, feature_category: :code_review_workflow do
     visit diffs_project_merge_request_path(merge_request.project, merge_request)
     wait_for_requests
 
-    within(get_first_diff) do
-      click_diff_line(find_by_testid('left-side', match: :first))
-    end
-
+    click_diff_line(get_first_diff.find('[data-testid="left-side"]', match: :first))
     page.within get_first_diff.find('.js-discussion-note-form') do
       fill_in('note_note', with: 'First Line Comment')
       click_button('Add comment now')
     end
 
-    within(get_second_diff) do
-      click_diff_line(find_by_testid('left-side', match: :first))
-    end
-
+    click_diff_line(get_second_diff.find('[data-testid="left-side"]', match: :first))
     page.within get_second_diff.find('.js-discussion-note-form') do
       fill_in('note_note', with: 'Last Line Comment')
       click_button('Add comment now')
@@ -90,7 +84,7 @@ RSpec.describe 'Batch diffs', :js, feature_category: :code_review_workflow do
   context 'when user switches view styles' do
     before do
       find('.js-show-diff-settings').click
-      find_by_testid('listbox-item-parallel').click
+      click_button 'Side-by-side'
 
       wait_for_requests
     end

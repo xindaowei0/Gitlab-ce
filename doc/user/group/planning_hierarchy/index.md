@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Planning hierarchies are an integral part of breaking down your work in GitLab.
 To understand how you can use epics and issues together in hierarchies, remember the following:
@@ -28,10 +28,7 @@ portfolio management, see
 With epics, you can achieve the following hierarchy:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-accTitle: Hierarchies with epics
-accDescr: Use epics to link projects, issues, and groups
     Group_epic --> Project1_Issue1
     Group_epic --> Project1_Issue2
     Group_epic --> Project2_Issue1
@@ -41,7 +38,7 @@ accDescr: Use epics to link projects, issues, and groups
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 With the addition of [multi-level epics](../epics/manage_epics.md#multi-level-child-epics) and up to
 seven levels of nested epics, you can achieve the following hierarchy:
@@ -51,7 +48,6 @@ Image below was generated with the following Mermaid code.
 Attached as an image because a rendered diagram doesn't look clear on the docs page.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 classDiagram
   direction TD
   class Epic

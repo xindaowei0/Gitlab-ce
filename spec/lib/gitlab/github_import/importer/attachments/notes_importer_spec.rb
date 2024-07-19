@@ -9,7 +9,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Attachments::NotesImporter, featu
 
   let(:client) { instance_double(Gitlab::GithubImport::Client) }
 
-  describe '#sequential_import', :clean_gitlab_redis_shared_state do
+  describe '#sequential_import', :clean_gitlab_redis_cache do
     let_it_be(:note) { create(:note, project: project) }
 
     let_it_be(:note_with_attachment) do
@@ -33,7 +33,7 @@ RSpec.describe Gitlab::GithubImport::Importer::Attachments::NotesImporter, featu
       expect(project.notes).to receive(:id_not_in).with([]).and_return(stubbed_collection)
       expect(stubbed_collection).to receive(:user).and_return(stubbed_collection)
       expect(stubbed_collection)
-        .to receive(:select).with(:id, :note)
+        .to receive(:select).with(:id, :note, :system, :noteable_type)
         .and_return(stubbed_collection)
 
       importer.sequential_import

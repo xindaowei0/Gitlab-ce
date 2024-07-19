@@ -6,7 +6,7 @@
 # For a list of all options, see https://vale.sh/docs/topics/styles/
 extends: conditional
 message: "Instead of uppercase for '%s', use lowercase or backticks (`) if possible. Otherwise, ask a Technical Writer to add this word or acronym to the rule's exception list."
-link: https://docs.gitlab.com/ee/development/documentation/testing/vale.html#vale-uppercase-acronym-test
+link: https://docs.gitlab.com/ee/development/documentation/testing.html#vale-uppercase-acronym-test
 level: suggestion
 ignorecase: false
 # Ensures that the existence of 'first' implies the existence of 'second'.
@@ -53,6 +53,7 @@ exceptions:
   - CVS
   - CVSS
   - CWE
+  - DAG
   - DAST
   - DDL
   - DHCP
@@ -103,7 +104,6 @@ exceptions:
   - GPU
   - GUI
   - HAML
-  - HAR
   - HDD
   - HEAD
   - HIPAA
@@ -185,12 +185,10 @@ exceptions:
   - RHEL
   - RPC
   - RPM
-  - RPO
   - RPS
   - RSA
   - RSS
   - RTC
-  - RTO
   - RVM
   - SAAS
   - SAML
@@ -206,7 +204,6 @@ exceptions:
   - SDK
   - SELF
   - SEO
-  - SES
   - SFTP
   - SHA
   - SKI
@@ -256,7 +253,6 @@ exceptions:
   - VCS
   - VPC
   - VPN
-  - WAF
   - WEBP
   - WIP
   - WSL

@@ -19,7 +19,7 @@ module ContainerRegistry
       clear_authorization_header: true,
       limit: 3,
       cookies: [],
-      callback: ->(response_env, request_env) do
+      callback: -> (response_env, request_env) do
         request_env.request_headers.delete(::FaradayMiddleware::FollowRedirects::AUTH_HEADER)
 
         redirect_to = request_env.url
@@ -56,10 +56,6 @@ module ContainerRegistry
         vendor: version ? 'gitlab' : 'other',
         db_enabled: ::Gitlab::Utils.to_boolean(db_enabled, default: false)
       }
-    end
-
-    def connected?
-      !registry_info.empty?
     end
 
     def repository_tags(name, page_size: DEFAULT_TAGS_PAGE_SIZE)
