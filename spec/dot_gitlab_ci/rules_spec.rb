@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
-require 'fast_spec_helper'
+# NOTE: removed from fast_spec_helper because it has slow logic the top describe scope, and thus
+#       slows everything down when attempting to run an entire suite of all fast_spec_helper specs for
+#       regression testing of fast_spec_helper changes. If we avoided running the slow logic (e.g. RspecParameterized)
+#       we can move this back to fast_spec_helper and add the :uses_fast_spec_helper_but_runs_slow tag.
+# require 'fast_spec_helper'
+require 'spec_helper'
 
 PatternsList = Struct.new(:name, :patterns)
 

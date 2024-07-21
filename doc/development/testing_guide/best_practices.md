@@ -663,7 +663,7 @@ find_field _('Checkbox label'), checked: true
 find_field _('Checkbox label'), unchecked: true
 
 # acceptable when finding a element that is not a button, link, or field
-find_by_testid('element')
+find('[data-testid="element"]')
 ```
 
 ##### Matchers
@@ -869,6 +869,13 @@ WARNING:
 To verify that code and its specs are well-isolated from Rails, run the spec
 individually via `bin/rspec`. Don't use `bin/spring rspec` as it loads
 `spec_helper` automatically.
+
+#### Maintaining fast_spec_helper specs
+
+There is a utility script `scripts/run-fast-specs.sh` which can be used to run
+all specs which use `fast_spec_helper`, in various ways. This script is useful
+to help identify `fast_spec_helper` specs which have problems, such as not
+running successfully in isolation. See the script for more details.
 
 ### `subject` and `let` variables
 

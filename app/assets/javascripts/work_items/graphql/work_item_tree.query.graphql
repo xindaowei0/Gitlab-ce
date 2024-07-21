@@ -1,6 +1,6 @@
 #import "./work_item_hierarchy.fragment.graphql"
 
-query workItemTreeQuery($id: WorkItemID!, $pageSize: Int = 100, $endCursor: String) {
+query workItemTreeQuery($id: WorkItemID!, $pageSize: Int = 1000) {
   workItem(id: $id) {
     ...WorkItemHierarchy
   }

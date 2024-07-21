@@ -53,14 +53,12 @@ function run_fp {
 function run_rspec_fast {
   printf "\n\n${BBlue}Running backend RSpec fast specs${Color_Off}\n\n"
 
-  # NOTE: We do not use `--tag rd_fast` here, because `rd_fast_spec_helper` has a check to ensure that all the
-  #       files which require it are tagged with `rd_fast`.
-
   files_for_fast=()
 
   while IFS= read -r file; do
       files_for_fast+=("$file")
-  done < <(find spec ee/spec -path '**/remote_development/*_spec.rb' -exec grep -lE 'require_relative.*rd_fast_spec_helper' {} +)
+#  done < <(find spec ee/spec -path '**/remote_development/*_spec.rb' -exec grep -lE 'require .fast_spec_helper' {} +)
+  done < <(git ls-files -- '**/remote_development/*_spec.rb' | xargs grep -lE 'require .fast_spec_helper')
 
   bin/rspec "${files_for_fast[@]}"
 }
