@@ -101,15 +101,48 @@ RSpec.describe Admin::BroadcastMessagesHelper, feature_category: :notifications 
     end
   end
 
-  describe '#broadcast_message' do
-    let(:current_broadcast_message) { build(:broadcast_message, message: 'Current Message') }
+  describe '#broadcast_banner' do
+    let(:current_broadcast_message) do
+      build(:broadcast_message,
+        dismissable: true,
+        message: 'Current banner')
+    end
 
     it 'returns nil when no current message' do
-      expect(helper.broadcast_message(nil)).to be_nil
+      expect(helper.broadcast_banner(nil)).to be_nil
     end
 
     it 'includes the current message' do
-      expect(helper.broadcast_message(current_broadcast_message)).to include 'Current Message'
+      expect(helper.broadcast_banner(current_broadcast_message)).to include 'Current banner'
+    end
+
+    it 'includes data-dismissal-path' do
+      expect(helper.broadcast_banner(current_broadcast_message))
+        .to have_css("[data-dismissal-path='#{broadcast_message_dismissals_path}']")
+    end
+
+    context 'when current user is not available' do
+      before do
+        allow(helper).to receive(:current_user).and_return(nil)
+      end
+
+      it 'does not include dismissal-path' do
+        expect(helper.broadcast_banner(current_broadcast_message)).not_to have_css('[data-dismissal-path]')
+      end
+    end
+  end
+
+  describe '#broadcast_notification' do
+    let(:current_broadcast_message) do
+      build(:broadcast_message, broadcast_type: 'notification', message: 'Current notification')
+    end
+
+    it 'returns nil when no current message' do
+      expect(helper.broadcast_notification(nil)).to be_nil
+    end
+
+    it 'includes the current message' do
+      expect(helper.broadcast_notification(current_broadcast_message)).to include 'Current notification'
     end
   end
 

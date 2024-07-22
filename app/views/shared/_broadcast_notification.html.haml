@@ -1,0 +1,23 @@
+- content = render_broadcast_message(message)
+- dismissal_path = current_user ? broadcast_message_dismissals_path : nil
+
+.gl-broadcast-message.broadcast-notification-message.gl-mt-3{ role: "alert", class: "js-broadcast-notification-#{message.id}", data: { testid: 'broadcast-notification-container' } }
+  .gl-broadcast-message-content
+    .gl-broadcast-message-icon
+      = sprite_icon('bullhorn', css_class: 'vertical-align-text-top')
+    - if content.present?
+      %h2.gl-sr-only
+        = s_("Admin message")
+      = content
+    - else
+      = yield
+  = render Pajamas::ButtonComponent.new(category: :tertiary,
+    icon: 'close',
+    size: :small,
+    button_options: { class: 'js-dismiss-current-broadcast-notification',
+      'aria-label': _('Close'),
+      data: { id: message.id,
+        expire_date: message.ends_at.iso8601,
+        cookie_key: Users::BroadcastMessageDismissal.get_cookie_key(message.id),
+        dismissal_path: dismissal_path,
+        testid: 'close-button' } })

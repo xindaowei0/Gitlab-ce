@@ -23,10 +23,22 @@ module Admin
       not_hidden_messages.last
     end
 
-    def broadcast_message(message, opts = {})
+    def broadcast_banner(message)
       return unless message.present?
 
-      render "shared/broadcast_message", { message: message, **opts }
+      content = render_broadcast_message(message)
+      dismissal_path = current_user ? broadcast_message_dismissals_path : nil
+
+      render Pajamas::BroadcastBannerComponent.new(message: content, id: message.id, theme: message.theme,
+        dismissable: message.dismissable?, expire_date: message.ends_at.iso8601,
+        cookie_key: Users::BroadcastMessageDismissal.get_cookie_key(message.id),
+        dismissal_path: dismissal_path)
+    end
+
+    def broadcast_notification(message, opts = {})
+      return unless message.present?
+
+      render "shared/broadcast_notification", { message: message, **opts }
     end
 
     def broadcast_message_status(broadcast_message)
