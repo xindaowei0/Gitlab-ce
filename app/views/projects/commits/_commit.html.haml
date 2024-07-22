@@ -23,7 +23,7 @@
 - toggle_commit_message = _("Toggle commit description")
 - add_page_specific_style 'page_bundles/commit_description'
 
-%li{ class: ["commit flex-row", ("js-toggle-container" if collapsible)], id: "commit-#{commit.short_id}" }
+%li{ class: ["commit flex-row gl-px-5 gl-py-4", ("js-toggle-container" if collapsible)], id: "commit-#{commit.short_id}" }
   .avatar-cell.gl-hidden.sm:gl-block
     = author_avatar(commit, size: 40, has_tooltip: false)
 

@@ -78,7 +78,7 @@ export default {
         id="commit-message"
         ref="commitMessage"
         v-model="message"
-        class="apply-suggestions-input-min-width"
+        class="gl-min-w-96"
         :placeholder="defaultCommitMessage"
         submit-on-enter
         data-testid="commit-message-field"
