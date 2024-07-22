@@ -221,7 +221,7 @@ export default {
         {{ s__('Metrics|Validating query') }}
       </span>
       <slot v-if="!queryValidateInFlight" name="valid-feedback">
-        <span class="form-text cgreen">
+        <span class="form-text gl-text-green-600">
           {{ validQueryMsg }}
         </span>
       </slot>

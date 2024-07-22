@@ -103,7 +103,7 @@ export default {
     </span>
     <span v-if="file.changed || file.tempFile" v-once class="diff-changed-stats">
       <span v-if="showDiffStats">
-        <span class="cgreen bold">
+        <span class="gl-text-green-600 bold">
           <gl-icon name="file-addition" class="align-text-top" /> {{ file.addedLines }}
         </span>
         <span class="cred bold ml-1">

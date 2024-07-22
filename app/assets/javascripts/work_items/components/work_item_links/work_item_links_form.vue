@@ -4,7 +4,8 @@ import { __, s__, sprintf } from '~/locale';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTokenInput from '../shared/work_item_token_input.vue';
 import { addHierarchyChild } from '../../graphql/cache_utils';
-import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
+import groupWorkItemTypesQuery from '../../graphql/group_work_item_types.query.graphql';
+import projectWorkItemTypesQuery from '../../graphql/project_work_item_types.query.graphql';
 import updateWorkItemHierarchyMutation from '../../graphql/update_work_item_hierarchy.mutation.graphql';
 import createWorkItemMutation from '../../graphql/create_work_item.mutation.graphql';
 import {
@@ -87,7 +88,7 @@ export default {
   apollo: {
     workItemTypes: {
       query() {
-        return namespaceWorkItemTypesQuery;
+        return this.isGroup ? groupWorkItemTypesQuery : projectWorkItemTypesQuery;
       },
       variables() {
         return {
