@@ -1494,6 +1494,9 @@ msgstr ""
 msgid "'%{lock_path}' is locked in Git LFS by @%{lock_user_name}"
 msgstr ""
 
+msgid "'%{property}' is required"
+msgstr ""
+
 msgid "'%{source}' is not a import source"
 msgstr ""
 
@@ -63903,6 +63906,9 @@ msgid "must not contain commonly used combinations of words and letters"
 msgstr ""
 
 msgid "must only contain letters, digits, forward-slash, underscore, hyphen or period"
+msgstr ""
+
+msgid "must satisfy one of the following requirements: %{requirements}"
 msgstr ""
 
 msgid "my-awesome-group"

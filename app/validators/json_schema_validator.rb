@@ -30,10 +30,7 @@ class JsonSchemaValidator < ActiveModel::EachValidator
 
     if options[:detail_errors]
       validator.validate(value).each do |error|
-        message = format(
-          _("'%{data_pointer}' must be a valid '%{type}'"),
-          data_pointer: error['data_pointer'], type: error['type']
-        )
+        message = format_error_message(error)
         record.errors.add(attribute, message)
       end
     else
@@ -44,6 +41,42 @@ class JsonSchemaValidator < ActiveModel::EachValidator
   private
 
   attr_reader :base_directory
+
+  def format_error_message(error)
+    case error['type']
+    when 'required'
+      format_required_error(error)
+    when 'oneOf'
+      format_one_of_error(error)
+    else
+      format(
+        _("'%{data_pointer}' must be a valid '%{type}'"),
+        data_pointer: error['data_pointer'], type: error['type']
+      )
+    end
+  end
+
+  def format_required_error(error)
+    missing_property = error['details']['missing_keys'].first
+    format(
+      _("'%{property}' is required"),
+      property: missing_property
+    )
+  end
+
+  def format_one_of_error(error)
+    schema_options = error['schema']['oneOf']
+    required_props = schema_options.flat_map { |option| option['required'] }.uniq
+
+    format(
+      _("must satisfy one of the following requirements: %{requirements}"),
+      requirements: format_requirements(required_props)
+    )
+  end
+
+  def format_requirements(required_props)
+    required_props.map { |prop| "'#{prop}' must be present" }.join(', or ')
+  end
 
   def valid_schema?(value)
     validator.valid?(value)
