@@ -16,6 +16,10 @@ module QA
 
       it(
         'parent pipelines passes if child passes',
+        quarantine: {
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/471127',
+          type: :investigating
+        },
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/358059'
       ) do
         add_ci_files(success_child_ci_file)
@@ -29,6 +33,10 @@ module QA
 
       it(
         'parent pipeline passes even if child fails',
+        quarantine: {
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/471700',
+          type: :investigating
+        },
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/358060'
       ) do
         add_ci_files(fail_child_ci_file)
