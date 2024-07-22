@@ -42,7 +42,7 @@ export default {
   <gl-badge
     v-gl-tooltip="tooltip"
     v-gl-resize-observer="onResize"
-    class="gl-display-inline-block gl-max-w-full gl-text-truncate"
+    class="gl-display-inline-block gl-overflow-hidden"
     :variant="$options.RUNNER_TAG_BADGE_VARIANT"
   >
     {{ tag }}
