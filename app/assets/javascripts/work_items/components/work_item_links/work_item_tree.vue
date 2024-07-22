@@ -1,7 +1,6 @@
 <script>
-import { GlToggle, GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
+import { GlToggle, GlLoadingIcon } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
-import { createAlert } from '~/alert';
 import {
   FORM_TYPES,
   WIDGET_TYPE_HIERARCHY,
@@ -17,7 +16,6 @@ import {
 } from '../../constants';
 import { findHierarchyWidgets } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
-import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
@@ -34,12 +32,9 @@ export default {
     WidgetWrapper,
     WorkItemLinksForm,
     WorkItemChildrenWrapper,
-    WorkItemChildrenLoadMore,
     WorkItemTreeActions,
     GlToggle,
     GlLoadingIcon,
-    GlIcon,
-    GlTooltip,
   },
   inject: ['hasSubepicsFeature'],
   props: {
@@ -85,16 +80,6 @@ export default {
       required: false,
       default: () => [],
     },
-    showRolledUpWeight: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    rolledUpWeight: {
-      type: Number,
-      required: false,
-      default: 0,
-    },
   },
   data() {
     return {
@@ -104,7 +89,6 @@ export default {
       childType: null,
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
-      fetchNextPageInProgress: false,
     };
   },
   apollo: {
@@ -114,7 +98,6 @@ export default {
         return {
           id: this.workItemId,
           pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
-          endCursor: '',
         };
       },
       skip() {
@@ -182,15 +165,6 @@ export default {
     showEmptyMessage() {
       return !this.isShownAddForm && this.children.length === 0 && !this.isLoadingChildren;
     },
-    pageInfo() {
-      return this.hierarchyWidget?.pageInfo;
-    },
-    endCursor() {
-      return this.pageInfo?.endCursor || '';
-    },
-    hasNextPage() {
-      return this.pageInfo?.hasNextPage;
-    },
   },
   methods: {
     genericActionItems(workItem) {
@@ -222,26 +196,6 @@ export default {
     showModal({ event, child }) {
       this.$emit('show-modal', { event, modalWorkItem: child });
     },
-    async fetchNextPage() {
-      if (this.hasNextPage && !this.fetchNextPageInProgress) {
-        this.fetchNextPageInProgress = true;
-        try {
-          await this.$apollo.queries.hierarchyWidget.fetchMore({
-            variables: {
-              endCursor: this.endCursor,
-            },
-          });
-        } catch (error) {
-          createAlert({
-            message: s__('Hierarchy|Something went wrong while fetching children.'),
-            captureError: true,
-            error,
-          });
-        } finally {
-          this.fetchNextPageInProgress = false;
-        }
-      }
-    },
   },
   i18n: {
     showLabelsLabel: I18N_WORK_ITEM_SHOW_LABELS,
@@ -259,20 +213,6 @@ export default {
   >
     <template #header>
       {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].title }}
-      <span
-        v-if="showRolledUpWeight"
-        ref="weightData"
-        data-testid="rollup-weight"
-        class="gl-font-normal gl-ml-3 gl-display-flex gl-align-items-center gl-cursor-help gl-gap-2 gl-text-secondary"
-      >
-        <gl-icon name="weight" class="gl-text-secondary" />
-        <span data-testid="weight-value" class="gl-font-sm">{{ rolledUpWeight }}</span>
-        <gl-tooltip :target="() => $refs.weightData">
-          <span class="gl-font-bold">
-            {{ __('Weight') }}
-          </span>
-        </gl-tooltip>
-      </span>
     </template>
     <template #header-right>
       <gl-toggle
@@ -317,6 +257,7 @@ export default {
           @addChild="$emit('addChild')"
         />
         <work-item-children-wrapper
+          v-if="!isLoadingChildren"
           :children="children"
           :can-update="canUpdateChildren"
           :full-path="fullPath"
@@ -327,14 +268,7 @@ export default {
           @error="error = $event"
           @show-modal="showModal"
         />
-        <gl-loading-icon v-if="isLoadingChildren && !fetchNextPageInProgress" size="md" />
-        <work-item-children-load-more
-          v-if="hasNextPage"
-          data-testid="work-item-load-more"
-          class="gl-ml-4 gl-pl-1"
-          :fetch-next-page-in-progress="fetchNextPageInProgress"
-          @fetch-next-page="fetchNextPage"
-        />
+        <gl-loading-icon v-else size="md" />
       </div>
     </template>
   </widget-wrapper>

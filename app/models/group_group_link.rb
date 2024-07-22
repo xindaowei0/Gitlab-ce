@@ -12,7 +12,15 @@ class GroupGroupLink < ApplicationRecord
   validates :shared_with_group, presence: true
   validates :group_access, inclusion: { in: Gitlab::Access.all_values }, presence: true
 
+  has_many :group_members, through: :shared_with_group
+
   scope :non_guests, -> { where('group_access > ?', Gitlab::Access::GUEST) }
+
+  scope :with_elevated_guests, -> do
+    non_guests.or(where(group_access: ::Gitlab::Access::GUEST).merge(MemberRole.occupies_seat))
+      .left_outer_joins(:member_role)
+  end
+
   scope :for_shared_groups, ->(group_ids) { where(shared_group_id: group_ids) }
 
   scope :with_owner_or_maintainer_access, -> do
