@@ -22523,6 +22523,16 @@ Returns [`GroupDataTransfer`](#groupdatatransfer).
 | <a id="groupdatatransferfrom"></a>`from` | [`Date`](#date) | Retain egress data for one year. Data for the current month will increase dynamically as egress occurs. |
 | <a id="groupdatatransferto"></a>`to` | [`Date`](#date) | End date for the data. |
 
+##### `Group.dependencyVulnerabilities`
+
+Returns [`[Dependency!]!`](#dependency).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupdependencyvulnerabilitiesname"></a>`name` | [`String`](#string) | Name of the dependency. |
+
 ##### `Group.descendantGroups`
 
 List of descendant groups of this group.
