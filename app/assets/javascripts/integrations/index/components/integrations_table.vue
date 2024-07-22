@@ -108,14 +108,7 @@ export default {
 </script>
 
 <template>
-  <gl-table
-    :items="filteredIntegrations"
-    :fields="fields"
-    :empty-text="emptyText"
-    show-empty
-    fixed
-    class="gl-mb-0"
-  >
+  <gl-table :items="filteredIntegrations" :fields="fields" :empty-text="emptyText" show-empty fixed>
     <template #cell(active)="{ item }">
       <gl-icon
         v-if="item.configured"
