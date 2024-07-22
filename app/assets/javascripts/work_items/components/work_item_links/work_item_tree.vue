@@ -191,6 +191,9 @@ export default {
     hasNextPage() {
       return this.pageInfo?.hasNextPage;
     },
+    shouldRolledUpWeightBeVisible() {
+      return this.showRolledUpWeight && this.rolledUpWeight > 0;
+    },
   },
   methods: {
     genericActionItems(workItem) {
@@ -260,7 +263,7 @@ export default {
     <template #header>
       {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].title }}
       <span
-        v-if="showRolledUpWeight"
+        v-if="shouldRolledUpWeightBeVisible"
         ref="weightData"
         data-testid="rollup-weight"
         class="gl-font-normal gl-ml-3 gl-display-flex gl-align-items-center gl-cursor-help gl-gap-2 gl-text-secondary"
