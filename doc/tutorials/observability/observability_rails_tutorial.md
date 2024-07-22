@@ -97,10 +97,10 @@ To create an application:
 
 1. Find your group ID:
    1. On the left sidebar, select **Search or go to** and find the top-level group with the `animal` project. For example, if your project URL is `https://gitlab.com/tankui/observability/animal`, the top-level group is `tanuki`.
-   1. On the group overview page, in the upper-right corner, select **Actions** (**{ellipsis_v}**).
+   1. On the group overview page, in the upper-right corner, select **Actions ({ellipsis_v})**.
    1. Select **Copy group ID**. Save the copied ID for later.
 1. Find your project ID:
-   1. On the `animal` project overview page, in the upper-right corner, select **Actions** (**{ellipsis_v}**).
+   1. On the `animal` project overview page, in the upper-right corner, select **Actions ({ellipsis_v})**.
    1. Select **Copy project ID**. Save the copied ID for later.
 
 1. Edit `.env` and add the following code:
@@ -126,11 +126,11 @@ To view exported traces:
 1. In the `animals` project, on the left sidebar, select **Monitor > Traces**.
    If everything is working correctly, you should see a trace for each controller action.
 
-   ![Metrics UI](img/rails_metrics_ui.png)
+   ![Metrics UI](img/metrics_ui.png)
 
 1. Optional. Select a trace to view its span.
 
-   ![Traces UI](img/rails_single_trace.png)
+   ![Traces UI](img/single_trace.png)
 
 Congratulations! You successfully created an application, configured it to use GitLab Observability features, and examined the traces the application created. You can continue to experiment with this toy application, or try configuring a more complex application to export traces.
 

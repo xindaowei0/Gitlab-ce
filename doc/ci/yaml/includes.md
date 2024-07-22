@@ -17,15 +17,11 @@ You can use [`include`](index.md#include) to include external YAML files in your
 To include a single configuration file, use `include` by itself with a single file
 with either of these syntax options:
 
-- On the same line:
-
-  ```yaml
+- ```yaml
   include: 'my-config.yml'
   ```
 
-- As a single item in an array:
-
-  ```yaml
+- ```yaml
   include:
     - 'my-config.yml'
   ```

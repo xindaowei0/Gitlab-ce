@@ -5688,19 +5688,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '#clone' do
     let_it_be(:user) { create(:user) }
 
-    context 'when build execution config is given' do
-      let(:build_execution_config) { create(:ci_builds_execution_configs, pipeline: pipeline) }
-
-      it 'clones the config id' do
-        build = create(:ci_build, pipeline: pipeline, execution_config: build_execution_config)
-
-        new_build = build.clone(current_user: user)
-        new_build.save!
-
-        expect(new_build.execution_config_id).to eq(build_execution_config.id)
-      end
-    end
-
     context 'when given new job variables' do
       context 'when the cloned build has an action' do
         it 'applies the new job variables' do
@@ -6002,18 +5989,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     it 'is prefixed with static string and partition id' do
       ci_build.ensure_token
       expect(ci_build.token).to match(/^glcbt-64_[\w-]{20}$/)
-    end
-  end
-
-  describe '#source' do
-    it 'defaults to the pipeline source name' do
-      expect(build.source).to eq(build.pipeline.source)
-    end
-
-    it 'returns the associated source name when present' do
-      create(:ci_build_source, build: build, source: 'scan_execution_policy')
-
-      expect(build.source).to eq('scan_execution_policy')
     end
   end
 end
