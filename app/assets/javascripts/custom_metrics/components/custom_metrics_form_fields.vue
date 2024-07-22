@@ -226,7 +226,7 @@ export default {
         </span>
       </slot>
       <slot v-if="!queryValidateInFlight" name="invalid-feedback">
-        <span class="form-text cred">
+        <span class="form-text gl-text-red-500">
           {{ invalidQueryMsg }}
         </span>
       </slot>
