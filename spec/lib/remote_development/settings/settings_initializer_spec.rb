@@ -24,7 +24,11 @@ RSpec.describe RemoteDevelopment::Settings::SettingsInitializer,
           :project_cloner_image,
           :tools_injector_image,
           :full_reconciliation_interval_seconds,
-          :partial_reconciliation_interval_seconds
+          :partial_reconciliation_interval_seconds,
+          :unlimited_quota,
+          :network_policy_egress_default,
+          :default_resources_per_workspace_container,
+          :max_resources_per_workspace_default
         ],
         settings: hash_including(default_max_hours_before_termination: 24),
         setting_types: {
@@ -34,7 +38,11 @@ RSpec.describe RemoteDevelopment::Settings::SettingsInitializer,
           max_hours_before_termination_limit: Integer,
           partial_reconciliation_interval_seconds: Integer,
           project_cloner_image: String,
-          tools_injector_image: String
+          tools_injector_image: String,
+          unlimited_quota: Integer,
+          network_policy_egress_default: Array,
+          default_resources_per_workspace_container: Hash,
+          max_resources_per_workspace_default: Hash
         },
         env_var_prefix: "GITLAB_REMOTE_DEVELOPMENT",
         env_var_failed_message_class: RemoteDevelopment::Settings::Messages::SettingsEnvironmentVariableOverrideFailed
