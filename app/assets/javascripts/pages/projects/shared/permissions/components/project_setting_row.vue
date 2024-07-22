@@ -16,15 +16,23 @@ export default {
       required: false,
       default: null,
     },
+    locked: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
 };
 </script>
 
 <template>
   <div class="project-feature-row">
-    <label v-if="label" class="label-bold">
-      {{ label }}
-    </label>
+    <div class="gl-display-flex">
+      <label v-if="label" class="label-bold" :class="{ 'text-muted': locked }">
+        {{ label }}
+      </label>
+      <slot name="label-icon"></slot>
+    </div>
     <div>
       <span v-if="helpText" class="text-muted"> {{ helpText }} </span>
       <span v-if="helpPath"

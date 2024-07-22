@@ -423,7 +423,8 @@ module ProjectsHelper
       environmentsHelpPath: help_page_path('ci/environments/index'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags'),
       releasesHelpPath: help_page_path('user/project/releases/index'),
-      infrastructureHelpPath: help_page_path('user/infrastructure/index')
+      infrastructureHelpPath: help_page_path('user/infrastructure/index'),
+      duoHelpPath: help_page_path('user/ai_features')
     }
   end
 
@@ -900,6 +901,39 @@ module ProjectsHelper
     end
 
     ERB::Util.html_escape(message) % { strong_start: strong_start, strong_end: strong_end, project_name: project.name, group_name: project.group ? project.group.name : nil }
+  end
+
+  def project_permissions_data(project, target_form_id = nil)
+    data = visibility_confirm_modal_data(project, target_form_id)
+    settings_path_helper = ->(locked_ancestor) { edit_group_path(locked_ancestor) }
+    cascading_settings_data = cascading_namespace_settings_project_tooltip_data(:duo_features_enabled, project.group, settings_path_helper)
+
+    data.merge!(
+      {
+        cascading_settings_data: cascading_settings_data
+      }
+    )
+  end
+
+  def cascading_namespace_settings_project_tooltip_data(attribute, group, settings_path_helper)
+    data = Gitlab::Json.parse(cascading_namespace_settings_tooltip_data(attribute, group, settings_path_helper)[:tooltip_data])
+
+    locked_by_ancestor = data[:locked_by_ancestor]
+
+    unless locked_by_ancestor
+      locked_by_group = @project.project_setting.duo_features_enabled_locked?
+
+      if locked_by_group
+        data[:locked_by_ancestor] = locked_by_group
+        data[:ancestor_namespace] = {
+          full_name: @project.name,
+          path: edit_group_path(@project.group)
+        }
+      end
+    end
+
+    Gitlab::Json.dump(data)
+    data.to_json
   end
 
   def visibility_confirm_modal_data(project, target_form_id = nil)

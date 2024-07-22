@@ -10443,6 +10443,9 @@ msgstr ""
 msgid "CascadingSettings|Enforce for all subgroups"
 msgstr ""
 
+msgid "CascadingSettings|Lock tooltip button"
+msgstr ""
+
 msgid "CascadingSettings|Setting cannot be changed"
 msgstr ""
 

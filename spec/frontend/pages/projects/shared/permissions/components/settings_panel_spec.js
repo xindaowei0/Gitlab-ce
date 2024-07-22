@@ -78,6 +78,7 @@ describe('Settings Panel', () => {
       propsData,
       provide: {
         glFeatures,
+        cascadingSettingsData: [],
       },
       stubs,
     });
