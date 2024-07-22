@@ -41604,6 +41604,9 @@ msgstr ""
 msgid "ProjectSettings|Add badges to display information about this project."
 msgstr ""
 
+msgid "ProjectSettings|Add topic"
+msgstr ""
+
 msgid "ProjectSettings|Additional options"
 msgstr ""
 
@@ -41632,6 +41635,9 @@ msgid "ProjectSettings|Analytics Dashboards"
 msgstr ""
 
 msgid "ProjectSettings|Anyone can pull packages with a package manager API."
+msgstr ""
+
+msgid "ProjectSettings|Assign topics"
 msgstr ""
 
 msgid "ProjectSettings|Auto-close referenced issues on default branch"
@@ -41689,6 +41695,9 @@ msgid "ProjectSettings|Contact an admin to change this setting."
 msgstr ""
 
 msgid "ProjectSettings|Container registry"
+msgstr ""
+
+msgid "ProjectSettings|Create project topic"
 msgstr ""
 
 msgid "ProjectSettings|Cube API URL"
@@ -41880,10 +41889,16 @@ msgstr ""
 msgid "ProjectSettings|Monitor the health of your project and respond to incidents."
 msgstr ""
 
+msgid "ProjectSettings|New topic name"
+msgstr ""
+
 msgid "ProjectSettings|No merge commits are created."
 msgstr ""
 
 msgid "ProjectSettings|Note: The container registry is always visible when a project is public and the container registry is set to '%{access_level_description}'"
+msgstr ""
+
+msgid "ProjectSettings|Nothing found…"
 msgstr ""
 
 msgid "ProjectSettings|Only commits that include a %{code_block_start}Signed-off-by:%{code_block_end} element can be pushed to this repository."
@@ -41949,7 +41964,7 @@ msgstr ""
 msgid "ProjectSettings|Roll out new features without redeploying with feature flags."
 msgstr ""
 
-msgid "ProjectSettings|Search for topic"
+msgid "ProjectSettings|Search topics"
 msgstr ""
 
 msgid "ProjectSettings|Security and compliance"

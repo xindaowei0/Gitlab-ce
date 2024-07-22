@@ -1,20 +1,20 @@
 import { GlAvatarLabeled, GlTokenSelector, GlToken } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
-import TopicsTokenSelector from '~/projects/settings/topics/components/topics_token_selector.vue';
+import TopicsSelector from '~/projects/settings/topics/components/topics_selector.vue';
 
 const mockTopics = [
   { id: 1, name: 'topic1', title: 'Topic 1', avatarUrl: 'avatar.com/topic1.png' },
   { id: 2, name: 'GitLab', title: 'GitLab', avatarUrl: 'avatar.com/GitLab.png' },
 ];
 
-describe('TopicsTokenSelector', () => {
+describe('TopicsSelector', () => {
   let wrapper;
   let div;
   let input;
 
   const createComponent = (selected) => {
-    wrapper = mount(TopicsTokenSelector, {
+    wrapper = mount(TopicsSelector, {
       attachTo: div,
       propsData: {
         selected,
