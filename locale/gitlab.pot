@@ -1556,6 +1556,12 @@ msgstr ""
 msgid "(Unlimited compute minutes)"
 msgstr ""
 
+msgid "(banned)"
+msgstr ""
+
+msgid "(blocked)"
+msgstr ""
+
 msgid "(check progress)"
 msgstr ""
 
@@ -1587,6 +1593,9 @@ msgid "(required)"
 msgstr ""
 
 msgid "(revoked)"
+msgstr ""
+
+msgid "(this user)"
 msgstr ""
 
 msgid "(we need your current password to confirm your changes)"
@@ -8182,6 +8191,15 @@ msgstr ""
 msgid "BillingPlans|10000 compute minutes"
 msgstr ""
 
+msgid "BillingPlans|100GB transfer per month"
+msgstr ""
+
+msgid "BillingPlans|10GB transfer per month"
+msgstr ""
+
+msgid "BillingPlans|250GB storage"
+msgstr ""
+
 msgid "BillingPlans|400 CI/CD minutes per month"
 msgstr ""
 
@@ -8195,6 +8213,15 @@ msgid "BillingPlans|50,000 CI/CD minutes per month"
 msgstr ""
 
 msgid "BillingPlans|50000 compute minutes"
+msgstr ""
+
+msgid "BillingPlans|500GB transfer per month"
+msgstr ""
+
+msgid "BillingPlans|50GB storage"
+msgstr ""
+
+msgid "BillingPlans|5GB storage"
 msgstr ""
 
 msgid "BillingPlans|@%{user_name} you are currently using the %{plan_name}."
@@ -12849,9 +12876,6 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
 msgstr ""
 
-msgid "CodeSuggestions|trial"
-msgstr ""
-
 msgid "CodeownersValidation|An error occurred while loading the validation errors. Please try again later."
 msgstr ""
 
@@ -13639,9 +13663,6 @@ msgid "ComplianceReport|Compliance pipelines are deprecated"
 msgstr ""
 
 msgid "ComplianceReport|Create a new framework"
-msgstr ""
-
-msgid "ComplianceReport|Create policy"
 msgstr ""
 
 msgid "ComplianceReport|Dismiss"
@@ -20774,13 +20795,7 @@ msgstr ""
 msgid "Environment|Unauthorized to access %{resourceType} from this environment."
 msgstr ""
 
-msgid "Environment|Unavailable"
-msgstr ""
-
 msgid "Environment|Unhealthy"
-msgstr ""
-
-msgid "Environment|Unknown"
 msgstr ""
 
 msgid "Environment|You don't have permission to view all the namespaces in the cluster. If a namespace is not shown, you can still enter its name to select it."
@@ -22169,9 +22184,6 @@ msgid "Favicon will be removed. Are you sure?"
 msgstr ""
 
 msgid "Feature Flags"
-msgstr ""
-
-msgid "Feature disabled"
 msgstr ""
 
 msgid "Feature flag status"
@@ -23729,9 +23741,6 @@ msgstr ""
 msgid "GitLab Duo Pro seats"
 msgstr ""
 
-msgid "GitLab Duo didn't find any reviewable files. Code Review request skipped."
-msgstr ""
-
 msgid "GitLab Enterprise Edition"
 msgstr ""
 
@@ -23772,9 +23781,6 @@ msgid "GitLab account request rejected"
 msgstr ""
 
 msgid "GitLab commit"
-msgstr ""
-
-msgid "GitLab container registry API not supported"
 msgstr ""
 
 msgid "GitLab detected an attempt to sign in to your %{host} account using an incorrect verification code"
@@ -25459,6 +25465,9 @@ msgstr ""
 msgid "GroupSettings|An experiment is a feature that is in the process of being developed. It is not production-ready. We encourage users to try experimental features and provide feedback. %{link_start}Learn more%{link_end}."
 msgstr ""
 
+msgid "GroupSettings|Analytics"
+msgstr ""
+
 msgid "GroupSettings|Analytics Dashboards"
 msgstr ""
 
@@ -25499,6 +25508,9 @@ msgid "GroupSettings|Choose a group path that does not start with a dash or end 
 msgstr ""
 
 msgid "GroupSettings|Choose the merge request checks for projects in this group. This setting overrides the same settings configured on each project in this group."
+msgstr ""
+
+msgid "GroupSettings|Configure analytics features for this group."
 msgstr ""
 
 msgid "GroupSettings|Configure limits on the number of repositories users can download, clone, or fork in a given time."
@@ -26707,6 +26719,9 @@ msgstr ""
 msgid "IdentityVerification|Enter a valid code."
 msgstr ""
 
+msgid "IdentityVerification|For added security, you'll need to verify your identity in a few quick steps."
+msgstr ""
+
 msgid "IdentityVerification|For added security, you'll need to verify your identity."
 msgstr ""
 
@@ -26837,9 +26852,6 @@ msgid "IdentityVerification|We've sent a verification code to %{email}"
 msgstr ""
 
 msgid "IdentityVerification|We've sent a verification code to +%{phoneNumber}"
-msgstr ""
-
-msgid "IdentityVerification|You are signed in as %{username}. For added security, you'll need to verify your identity in a few quick steps."
 msgstr ""
 
 msgid "IdentityVerification|You will receive a text containing a code. Standard charges may apply."
@@ -29354,7 +29366,7 @@ msgstr ""
 msgid "JiraCloudApp|Copy and paste your JSM Service ID here. Use comma (,) to separate multiple IDs."
 msgstr ""
 
-msgid "JiraCloudApp|GitLab for Jira Cloud app"
+msgid "JiraCloudApp|GitLab For Jira Cloud app"
 msgstr ""
 
 msgid "JiraCloudApp|Jira Service Management"
@@ -29366,7 +29378,7 @@ msgstr ""
 msgid "JiraCloudApp|Sync development information to Jira in real time."
 msgstr ""
 
-msgid "JiraCloudApp|This integration is enabled automatically when a group is linked in the GitLab for Jira Cloud app and cannot be enabled or disabled through this form. %{jira_doc_link_start}Learn more.%{link_end}"
+msgid "JiraCloudApp|You must configure GitLab For Jira before enabling this integration. %{jira_doc_link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "JiraCloudApp|cannot have more than %{limit} service IDs"
@@ -31660,12 +31672,6 @@ msgstr ""
 msgid "ManualOrdering|Couldn't save the order of the issues"
 msgstr ""
 
-msgid "ManualVariables|There are no manually-specified variables for this pipeline"
-msgstr ""
-
-msgid "ManualVariables|When you %{helpPageUrlStart}run a pipeline manually%{helpPageUrlEnd}, you can specify additional CI/CD variables to use in that pipeline run."
-msgstr ""
-
 msgid "Manually link this issue by adding it to the linked issue section of the %{linkStart}originating vulnerability%{linkEnd}."
 msgstr ""
 
@@ -32203,6 +32209,9 @@ msgstr ""
 msgid "MemberRole|Change role"
 msgstr ""
 
+msgid "MemberRole|Could not check guest overage."
+msgstr ""
+
 msgid "MemberRole|Could not fetch available permissions."
 msgstr ""
 
@@ -32296,9 +32305,6 @@ msgstr ""
 msgid "MemberRole|Permissions"
 msgstr ""
 
-msgid "MemberRole|Reverted to LDAP group sync settings. The role will be updated after the next LDAP sync."
-msgstr ""
-
 msgid "MemberRole|Role"
 msgstr ""
 
@@ -32341,9 +32347,6 @@ msgstr ""
 msgid "MemberRole|The Reporter role is suitable for team members who need to stay informed about a project or group but do not actively contribute code."
 msgstr ""
 
-msgid "MemberRole|This member is an LDAP user. Changing their role will override the settings from the LDAP group sync."
-msgstr ""
-
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
 msgstr ""
 
@@ -32351,9 +32354,6 @@ msgid "MemberRole|To delete custom role, remove role from all group members."
 msgstr ""
 
 msgid "MemberRole|Update role"
-msgstr ""
-
-msgid "MemberRole|Use LDAP sync role"
 msgstr ""
 
 msgid "MemberRole|View permissions"
@@ -33597,9 +33597,6 @@ msgid_plural "MlModelRegistry|%d versions"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "MlModelRegistry|(Optional)"
-msgstr ""
-
 msgid "MlModelRegistry|Add a model"
 msgstr ""
 
@@ -33814,6 +33811,9 @@ msgid "MlModelRegistry|No logged parameters"
 msgstr ""
 
 msgid "MlModelRegistry|No registered versions"
+msgstr ""
+
+msgid "MlModelRegistry|Optional"
 msgstr ""
 
 msgid "MlModelRegistry|Package creation failed"
@@ -36208,9 +36208,6 @@ msgstr ""
 msgid "Observability|Monitor your applications with GitLab Observability."
 msgstr ""
 
-msgid "Observability|Sorry, there is no usage data for the selected period"
-msgstr ""
-
 msgid "Observability|Sorry, your filter produced no results"
 msgstr ""
 
@@ -36218,9 +36215,6 @@ msgid "Observability|To widen your search, change or remove filters above"
 msgstr ""
 
 msgid "Observability|Tracing, Metrics & Logs"
-msgstr ""
-
-msgid "Observability|Try selecting a different period."
 msgstr ""
 
 msgid "Observability|Usage by day"
@@ -39150,9 +39144,6 @@ msgstr ""
 msgid "Pipelines|The GitLab CI configuration could not be updated."
 msgstr ""
 
-msgid "Pipelines|The visualization in this tab will be %{linkStart}removed%{linkEnd}. Instead, view %{codeStart}needs%{codeEnd} relationships with the %{strongStart}Job dependency%{strongEnd} option in the %{strongStart}Pipeline%{strongEnd} tab."
-msgstr ""
-
 msgid "Pipelines|There are currently no finished pipelines."
 msgstr ""
 
@@ -39223,9 +39214,6 @@ msgid "Pipelines|Unable to create pipeline"
 msgstr ""
 
 msgid "Pipelines|Unable to validate CI/CD configuration. See the %{linkStart}GitLab CI/CD troubleshooting guide%{linkEnd} for more details."
-msgstr ""
-
-msgid "Pipelines|Upcoming visualization change"
 msgstr ""
 
 msgid "Pipelines|Update Trigger"
@@ -41649,7 +41637,7 @@ msgstr ""
 msgid "ProjectSettings|Build, test, and deploy your changes. Does not apply to project integrations."
 msgstr ""
 
-msgid "ProjectSettings|Change the location of dashboards?"
+msgid "ProjectSettings|By default the current project is used."
 msgstr ""
 
 msgid "ProjectSettings|Checkbox is visible and selected by default."
@@ -41692,6 +41680,9 @@ msgid "ProjectSettings|Container registry"
 msgstr ""
 
 msgid "ProjectSettings|Cube API URL"
+msgstr ""
+
+msgid "ProjectSettings|Custom dashboard projects"
 msgstr ""
 
 msgid "ProjectSettings|Data sources"
@@ -42003,7 +41994,7 @@ msgstr ""
 msgid "ProjectSettings|Storage name:"
 msgstr ""
 
-msgid "ProjectSettings|Store configuration files for custom dashboards and visualizations. By default the current project is used."
+msgid "ProjectSettings|Store configuration files for custom dashboards and visualizations."
 msgstr ""
 
 msgid "ProjectSettings|Submit changes to be merged upstream."
@@ -54199,6 +54190,9 @@ msgstr ""
 msgid "This command is used for troubleshooting jobs and can only be invoked from a failed job log page."
 msgstr ""
 
+msgid "This command is used for troubleshooting jobs and can only be invoked from a job log page."
+msgstr ""
+
 msgid "This comment changed after you started editing it. Review the %{startTag}updated comment%{endTag} to ensure information is not lost."
 msgstr ""
 
@@ -54326,9 +54320,6 @@ msgid "This field is required"
 msgstr ""
 
 msgid "This field is required."
-msgstr ""
-
-msgid "This file was linked in the page URL and will appear as the first one in the list"
 msgstr ""
 
 msgid "This file was modified for readability, and can't accept suggestions. Edit it directly."
@@ -56045,12 +56036,6 @@ msgstr ""
 msgid "Trending"
 msgstr ""
 
-msgid "Trial end date"
-msgstr ""
-
-msgid "Trial start date"
-msgstr ""
-
 msgid "TrialDiscoverPage|A single application eliminates complex integrations, data checkpoints, and toolchain maintenance, resulting in greater productivity and lower cost."
 msgstr ""
 
@@ -56753,6 +56738,9 @@ msgid "Unlocking discussion"
 msgstr ""
 
 msgid "Unlocks the discussion."
+msgstr ""
+
+msgid "Unpin the file"
 msgstr ""
 
 msgid "Unreachable"
@@ -57746,13 +57734,16 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
-msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions made by %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}."
+msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions made by %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}. Review details to approve or reject the reassignment. Learn more about reassignments"
 msgstr ""
 
-msgid "UserMapping|Accept reassignments only from users that you trust. Reassignment of contributions is permanent. Accepting these reassignments might cause contributions to be incorrectly attributed to you."
+msgid "UserMapping|Approve Contributions Reassignment"
 msgstr ""
 
 msgid "UserMapping|Approve reassignment"
+msgstr ""
+
+msgid "UserMapping|Approve reassignment of contributions from %{source_username} on %{source_hostname} to you on %{destination_group}"
 msgstr ""
 
 msgid "UserMapping|Awaiting reassignment"
@@ -57761,19 +57752,19 @@ msgstr ""
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
-msgid "UserMapping|Import details:"
-msgstr ""
-
-msgid "UserMapping|Imported from: %{source_hostname}"
-msgstr ""
-
-msgid "UserMapping|Imported to: %{destination_group}"
-msgstr ""
-
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
-msgid "UserMapping|Learn more about reassignments"
+msgid "UserMapping|Migrated from: %{source_hostname}"
+msgstr ""
+
+msgid "UserMapping|Migrated to: %{destination_group}"
+msgstr ""
+
+msgid "UserMapping|Migration details:"
+msgstr ""
+
+msgid "UserMapping|Migration to: %{destination_group}"
 msgstr ""
 
 msgid "UserMapping|Notification email sent."
@@ -57815,7 +57806,10 @@ msgstr ""
 msgid "UserMapping|Reassigned to"
 msgstr ""
 
-msgid "UserMapping|Reassigned to: %{reassign_to_name} (%{reassign_to_username})"
+msgid "UserMapping|Reassigned to user: %{reassign_to_name} (%{reassign_to_username})"
+msgstr ""
+
+msgid "UserMapping|Reassigned to user: %{reassign_to_username}"
 msgstr ""
 
 msgid "UserMapping|Reassigning"
@@ -57872,10 +57866,13 @@ msgstr ""
 msgid "UserMapping|There was a problem resending notification email."
 msgstr ""
 
-msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. %{strong_open}If you don't recognize this request, %{report_link_start}report abuse%{report_link_end}.%{strong_close}"
+msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. If you don't recognize this request, you can safely ignore this email or %{report_link_start}report abuse%{report_link_end}."
 msgstr ""
 
-msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, report abuse (%{report_link})."
+msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, you can safely ignore this email or report abuse (%{report_link})."
+msgstr ""
+
+msgid "UserMapping|You have reassignments from a GitLab migration waiting for review."
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -60241,9 +60238,6 @@ msgstr ""
 msgid "Work in progress limit: %{wipLimit}"
 msgstr ""
 
-msgid "Work item not supported"
-msgstr ""
-
 msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
@@ -60437,9 +60431,6 @@ msgid "WorkItem|Linked item removed"
 msgstr ""
 
 msgid "WorkItem|Linked items"
-msgstr ""
-
-msgid "WorkItem|Load more"
 msgstr ""
 
 msgid "WorkItem|Magenta"

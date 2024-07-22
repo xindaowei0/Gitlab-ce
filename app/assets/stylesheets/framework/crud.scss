@@ -1,6 +1,5 @@
 .crud-body:has(.gl-table) {
-  margin-block: -1px;
-  margin-inline: 0;
+  margin: 0;
 
   // Table adjustments
   @mixin new-card-table-adjustments {
