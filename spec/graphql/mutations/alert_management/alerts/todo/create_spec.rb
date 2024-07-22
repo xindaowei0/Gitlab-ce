@@ -2,17 +2,20 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::AlertManagement::Alerts::Todo::Create do
-  subject(:mutation) { described_class.new(object: project, context: { current_user: current_user }, field: nil) }
+RSpec.describe Mutations::AlertManagement::Alerts::Todo::Create, feature_category: :api do
+  include GraphqlHelpers
 
   let_it_be(:alert) { create(:alert_management_alert) }
   let_it_be(:project) { alert.project }
 
   let(:current_user) { project.first_owner }
-
   let(:args) { { project_path: project.full_path, iid: alert.iid } }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:gql_context) { GraphQL::Query::Context.new(query: query, values: { current_user: current_user }) }
 
   specify { expect(described_class).to require_graphql_authorizations(:update_alert_management_alert) }
+
+  subject(:mutation) { described_class.new(object: project, context: gql_context, field: nil) }
 
   describe '#resolve' do
     subject(:resolve) { mutation.resolve(args) }

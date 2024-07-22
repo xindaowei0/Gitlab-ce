@@ -2,12 +2,16 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Boards::Update do
+RSpec.describe Mutations::Boards::Update, feature_category: :api do
+  include GraphqlHelpers
+
   let_it_be(:project) { create(:project) }
   let_it_be(:user) { create(:user) }
   let_it_be(:board) { create(:board, project: project) }
 
-  let(:mutation) { described_class.new(object: nil, context: { current_user: user }, field: nil) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
+  let(:mutation) { described_class.new(object: nil, context: context, field: nil) }
   let(:mutated_board) { subject[:board] }
 
   let(:mutation_params) do

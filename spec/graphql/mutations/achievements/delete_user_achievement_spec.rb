@@ -11,9 +11,12 @@ RSpec.describe Mutations::Achievements::DeleteUserAchievement, feature_category:
   let_it_be(:achievement) { create(:achievement, namespace: group) }
   let_it_be(:user_achievement) { create(:user_achievement, achievement: achievement) }
 
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: current_user }) }
+
   describe '#resolve' do
     subject(:resolve_mutation) do
-      described_class.new(object: nil, context: { current_user: current_user }, field: nil).resolve(
+      described_class.new(object: nil, context: context, field: nil).resolve(
         user_achievement_id: user_achievement&.to_global_id
       )
     end

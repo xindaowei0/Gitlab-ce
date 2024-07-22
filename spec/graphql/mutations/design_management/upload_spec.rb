@@ -1,20 +1,23 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe Mutations::DesignManagement::Upload do
+RSpec.describe Mutations::DesignManagement::Upload, feature_category: :api do
   include DesignManagementTestHelpers
   include ConcurrentHelpers
+  include GraphqlHelpers
 
   let(:issue) { create(:issue) }
   let(:user) { issue.author }
   let(:project) { issue.project }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   subject(:mutation) do
-    described_class.new(object: nil, context: { current_user: user }, field: nil)
+    described_class.new(object: nil, context: context, field: nil)
   end
 
   def run_mutation(files_to_upload = files, project_path = project.full_path, iid = issue.iid)
-    mutation = described_class.new(object: nil, context: { current_user: user }, field: nil)
+    mutation = described_class.new(object: nil, context: context, field: nil)
     Gitlab::ExclusiveLease.skipping_transaction_check do
       mutation.resolve(project_path: project_path, iid: iid, files: files_to_upload)
     end

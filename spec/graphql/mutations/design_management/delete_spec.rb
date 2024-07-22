@@ -2,9 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::DesignManagement::Delete do
+RSpec.describe Mutations::DesignManagement::Delete, feature_category: :api do
   include DesignManagementTestHelpers
+  include GraphqlHelpers
 
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
   let(:issue) { create(:issue) }
   let(:current_designs) { issue.designs.current }
   let(:user) { issue.author }
@@ -14,14 +17,14 @@ RSpec.describe Mutations::DesignManagement::Delete do
   let(:design_c) { create(:design, :with_file, issue: issue) }
   let(:filenames) { [design_a, design_b, design_c].map(&:filename) }
 
-  let(:mutation) { described_class.new(object: nil, context: { current_user: user }, field: nil) }
+  let(:mutation) { described_class.new(object: nil, context: context, field: nil) }
 
   before do
     stub_const('Errors', Gitlab::Graphql::Errors, transfer_nested_constants: true)
   end
 
   def run_mutation
-    mutation = described_class.new(object: nil, context: { current_user: user }, field: nil)
+    mutation = described_class.new(object: nil, context: context, field: nil)
     mutation.resolve(project_path: project.full_path, iid: issue.iid, filenames: filenames)
   end
 

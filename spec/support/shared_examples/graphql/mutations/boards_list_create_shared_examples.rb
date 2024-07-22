@@ -7,7 +7,10 @@ RSpec.shared_examples 'board lists create mutation' do
 
   let_it_be(:user) { create(:user) }
 
-  let(:mutation) { described_class.new(object: nil, context: { current_user: user }, field: nil) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
+
+  let(:mutation) { described_class.new(object: nil, context: context, field: nil) }
   let(:list_create_params) { {} }
 
   subject { mutation.resolve(board_id: board.to_global_id, **list_create_params) }

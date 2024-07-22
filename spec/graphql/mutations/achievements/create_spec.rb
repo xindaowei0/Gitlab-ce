@@ -5,6 +5,9 @@ require 'spec_helper'
 RSpec.describe Mutations::Achievements::Create, feature_category: :user_profile do
   include GraphqlHelpers
 
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
+
   let_it_be(:user) { create(:user) }
 
   let(:group) { create(:group) }
@@ -14,7 +17,7 @@ RSpec.describe Mutations::Achievements::Create, feature_category: :user_profile 
 
   describe '#resolve' do
     subject(:resolve_mutation) do
-      described_class.new(object: nil, context: { current_user: user }, field: nil).resolve(
+      described_class.new(object: nil, context: context, field: nil).resolve(
         **valid_params,
         namespace_id: group.to_global_id
       )

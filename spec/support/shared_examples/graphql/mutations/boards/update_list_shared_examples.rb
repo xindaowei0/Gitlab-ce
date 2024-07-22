@@ -1,8 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.shared_examples 'update board list mutation' do
+  include GraphqlHelpers
+
   describe '#resolve' do
-    let(:mutation) { described_class.new(object: nil, context: { current_user: current_user }, field: nil) }
+    let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+    let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: current_user }) }
+    let(:mutation) { described_class.new(object: nil, context: context, field: nil) }
     let(:list_update_params) { { position: 1, collapsed: true } }
 
     subject { mutation.resolve(list: list, **list_update_params) }
