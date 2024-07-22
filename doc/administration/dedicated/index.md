@@ -12,7 +12,7 @@ DETAILS:
 **Offering:** GitLab Dedicated
 
 GitLab Dedicated is a single-tenant SaaS solution, fully managed and hosted by GitLab.
-GitLab Dedicated operators and tenant administrators use the Switchboard UI to configure and maintain their tenant environments.
+GitLab Dedicated operators and tenant administrators can use Switchboard to provision, configure, and maintain their tenant environments.
 
 For more information about this offering, see the [subscription page](../../subscriptions/gitlab_dedicated/index.md).
 
@@ -68,3 +68,4 @@ To get started with GitLab Dedicated, use Switchboard to:
 
 1. [Create your GitLab Dedicated instance](../../administration/dedicated/create_instance.md).
 1. [Configure your GitLab Dedicated instance](../../administration/dedicated/configure_instance.md).
+1. [Create a hosted runner](../../administration/dedicated/hosted_runners.md).
