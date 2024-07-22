@@ -24,6 +24,7 @@ import WorkloadDetails from '~/kubernetes_dashboard/components/workload_details.
 import KubernetesStatusBar from './kubernetes_status_bar.vue';
 import KubernetesAgentInfo from './kubernetes_agent_info.vue';
 import KubernetesTabs from './kubernetes_tabs.vue';
+import DeletePodModal from './delete_pod_modal.vue';
 
 export default {
   components: {
@@ -36,6 +37,7 @@ export default {
     GlLink,
     GlAlert,
     GlDrawer,
+    DeletePodModal,
   },
   inject: ['kasTunnelUrl'],
   props: {
@@ -104,6 +106,8 @@ export default {
       fluxApiError: '',
       selectedItem: {},
       showDetailsDrawer: false,
+      focusedElement: null,
+      podToDelete: {},
     };
   },
   computed: {
@@ -170,6 +174,7 @@ export default {
     openDetailsDrawer(item) {
       this.selectedItem = item;
       this.showDetailsDrawer = true;
+      this.focusedElement = document.activeElement;
       this.$nextTick(() => {
         this.$refs.drawer?.$el?.querySelector('button')?.focus();
       });
@@ -178,8 +183,14 @@ export default {
       this.showDetailsDrawer = false;
       this.selectedItem = {};
       this.$nextTick(() => {
-        this.$refs.status_bar?.$refs?.flux_status_badge?.$el?.focus();
+        this.focusedElement?.focus();
       });
+    },
+    deletePod(pod) {
+      this.podToDelete = pod;
+    },
+    closeModal() {
+      this.podToDelete = {};
     },
   },
   i18n: {
@@ -230,6 +241,13 @@ export default {
       @update-failed-state="handleFailedState"
       @show-resource-details="openDetailsDrawer"
       @remove-selection="closeDetailsDrawer"
+      @delete-pod="deletePod"
+    />
+
+    <delete-pod-modal
+      :pod="podToDelete"
+      :configuration="k8sAccessConfiguration"
+      @close="closeModal"
     />
 
     <gl-drawer
@@ -245,7 +263,7 @@ export default {
         </h2>
       </template>
       <template #default>
-        <workload-details v-if="hasSelectedItem" :item="selectedItem" />
+        <workload-details v-if="hasSelectedItem" :item="selectedItem" @delete-pod="deletePod" />
       </template>
     </gl-drawer>
   </div>
