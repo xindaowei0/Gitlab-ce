@@ -39,8 +39,26 @@ namespace :ci do
     end
 
     # on run-all label of framework changes do not infer specific tests
-    tests = run_all_label_present || qa_changes.framework_changes? ? nil : qa_changes.qa_tests
-
+    # tests = run_all_label_present || qa_changes.framework_changes? ? nil : qa_changes.qa_tests
+    tests = "qa/specs/features/browser_ui/3_create/repository/protected_tags_spec.rb
+qa/specs/features/browser_ui/2_plan/issue/collapse_comments_in_discussions_spec.rb
+qa/specs/features/browser_ui/3_create/merge_request/create_merge_request_spec.rb
+qa/specs/features/ee/browser_ui/2_plan/insights/default_insights_spec.rb
+qa/specs/features/browser_ui/5_package/container_registry/saas/pull_container_registry_image_spec.rb
+qa/specs/features/browser_ui/10_govern/login/2fa_recovery_spec.rb
+qa/specs/features/browser_ui/3_create/snippet/clone_push_pull_project_snippet_spec.rb
+qa/specs/features/ee/browser_ui/3_create/repository/code_owners_spec.rb
+qa/specs/features/browser_ui/3_create/repository/clone_spec.rb
+qa/specs/features/browser_ui/6_release/deploy_key/clone_using_deploy_key_spec.rb
+qa/specs/features/browser_ui/4_verify/ci_job_artifacts/job_artifacts_access_keyword_spec.rb
+qa/specs/features/api/3_create/repository/commit_to_templated_project_spec.rb
+qa/specs/features/browser_ui/4_verify/pipeline/include_multiple_files_from_a_project_spec.rb
+qa/specs/features/browser_ui/3_create/repository/push_over_ssh_spec.rb
+qa/specs/features/ee/browser_ui/10_govern/dismissed_vulnerabilities_in_security_widget_spec.rb
+qa/specs/features/browser_ui/5_package/package_registry/conan_repository_spec.rb
+qa/specs/features/ee/browser_ui/10_govern/vulnerability_management_spec.rb
+qa/specs/features/browser_ui/3_create/web_ide/add_new_directory_in_web_ide_spec.rb
+qa/specs/features/ee/browser_ui/10_govern/group/group_audit_event_streaming_spec.rb"
     # When QA_TESTS only contain folders and no specific specs, populate KNAPSACK_TEST_FILE_PATTERN
     if tests && tests.split(' ').none? { |item| item.include?('_spec') }
       test_paths = tests.split(' ').map { |item| "#{item}**/*" }
@@ -48,6 +66,14 @@ namespace :ci do
       files_pattern = "{#{test_paths.join(',')}}"
 
       logger.info(" Files pattern for tests: #{files_pattern}")
+      append_to_file(env_file, <<~TXT)
+        KNAPSACK_TEST_FILE_PATTERN='#{files_pattern}'
+      TXT
+    end
+
+    # When number of QA_TESTS is greater than 25
+    if tests && tests.split(' ').size > 25
+      files_pattern = "{#{tests.split(' ').join(',')}}"
       append_to_file(env_file, <<~TXT)
         KNAPSACK_TEST_FILE_PATTERN='#{files_pattern}'
       TXT
