@@ -27,8 +27,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     it { is_expected.to have_many(:alert_management_alerts).validate(false) }
     it { is_expected.to have_many(:resource_milestone_events) }
     it { is_expected.to have_many(:resource_state_events) }
-    it { is_expected.to have_and_belong_to_many(:prometheus_alert_events) }
-    it { is_expected.to have_many(:prometheus_alerts) }
     it { is_expected.to have_many(:issue_email_participants) }
     it { is_expected.to have_one(:email) }
     it { is_expected.to have_many(:timelogs).autosave(true) }
@@ -1027,32 +1025,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       let(:issue) { create(:issue, project: reusable_project) }
 
       it { is_expected.to be_falsey }
-    end
-  end
-
-  describe '#autoclose_by_merged_closing_merge_request?' do
-    subject { issue.autoclose_by_merged_closing_merge_request? }
-
-    context 'when issue belongs to a group' do
-      let(:issue) { build_stubbed(:issue, :group_level, namespace: build_stubbed(:group)) }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when issue belongs to a project' do
-      let(:issue) { build_stubbed(:issue, project: reusable_project) }
-
-      context 'when autoclose_referenced_issues is enabled for the project' do
-        it { is_expected.to eq(true) }
-      end
-
-      context 'when autoclose_referenced_issues is disabled for the project' do
-        before do
-          issue.project.update!(autoclose_referenced_issues: false)
-        end
-
-        it { is_expected.to eq(false) }
-      end
     end
   end
 

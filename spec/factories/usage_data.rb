@@ -38,8 +38,6 @@ FactoryBot.define do
       alert_bot_issues = create_list(:incident, 2, project: projects[0], author: Users::Internal.alert_bot)
       create_list(:incident, 2, project: projects[1], author: Users::Internal.alert_bot)
       issues = create_list(:issue, 4, project: projects[0])
-      create_list(:prometheus_alert, 2, project: projects[0])
-      create(:prometheus_alert, project: projects[1])
       create(:merge_request, :simple, :with_terraform_reports, source_project: projects[0])
       create(:merge_request, :rebased, :with_terraform_reports, source_project: projects[0])
       create(:merge_request, :simple, :with_terraform_reports, source_project: projects[1])

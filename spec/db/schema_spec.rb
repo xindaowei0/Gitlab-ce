@@ -314,11 +314,9 @@ RSpec.describe 'Database schema', feature_category: :database do
     'NotificationSetting' => %w[level],
     'Project' => %w[auto_cancel_pending_pipelines],
     'ProjectAutoDevops' => %w[deploy_strategy],
-    'PrometheusMetric' => %w[group],
     'ResourceLabelEvent' => %w[action],
     'User' => %w[layout dashboard project_view],
-    'Users::Callout' => %w[feature_name],
-    'PrometheusAlert' => %w[operator]
+    'Users::Callout' => %w[feature_name]
   }.freeze
 
   context 'for enums', :eager_load do
