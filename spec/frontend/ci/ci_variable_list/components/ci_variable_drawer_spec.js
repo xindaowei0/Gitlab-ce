@@ -22,6 +22,9 @@ import {
   EDIT_VARIABLE_ACTION,
   EVENT_ACTION,
   variableOptions,
+  VISIBILITY_HIDDEN,
+  VISIBILITY_MASKED,
+  VISIBILITY_VISIBLE,
   projectString,
   variableTypes,
 } from '~/ci/ci_variable_list/constants';
@@ -48,6 +51,7 @@ describe('CI Variable Drawer', () => {
 
   const defaultProps = {
     areEnvironmentsLoading: false,
+    areHiddenVariablesAvailable: true,
     areScopedVariablesAvailable: true,
     environments: mockEnvironments,
     hideEnvironmentScope: false,
@@ -91,11 +95,12 @@ describe('CI Variable Drawer', () => {
   const findExpandedCheckbox = () => wrapper.findByTestId('ci-variable-expanded-checkbox');
   const findFlagsDocsLink = () => wrapper.findByTestId('ci-variable-flags-docs-link');
   const findKeyField = () => wrapper.findComponent(GlFormCombobox);
-  const findMaskedRadioButtons = () => wrapper.findAllComponents(GlFormRadio);
-  const findMaskedRadioGroup = () => wrapper.findByTestId('ci-variable-masked');
+  const findVisibilityRadioButtons = () => wrapper.findAllComponents(GlFormRadio);
+  const findVisibilityRadioGroup = () => wrapper.findComponent(GlFormRadioGroup);
   const findProtectedCheckbox = () => wrapper.findByTestId('ci-variable-protected-checkbox');
   const findValueField = () => wrapper.findByTestId('ci-variable-value');
   const findValueLabel = () => wrapper.findByTestId('ci-variable-value-label');
+  const findHiddenVariableTip = () => wrapper.findByTestId('hidden-variable-tip');
   const findTitle = () => findDrawer().find('h2');
   const findTypeDropdown = () => wrapper.findComponent(GlFormSelect);
   const findVariablesPrecedenceDocsLink = () =>
@@ -194,31 +199,64 @@ describe('CI Variable Drawer', () => {
     });
 
     describe('visibility section', () => {
-      it('renders radio buttons for Variable masking', () => {
-        createComponent({ stubs: { GlFormRadioGroup, GlFormRadio } });
+      it('renders two radio buttons when areHiddenVariablesAvailable is false', () => {
+        createComponent({
+          props: { areHiddenVariablesAvailable: false },
+        });
 
-        expect(findMaskedRadioButtons()).toHaveLength(2);
+        expect(findVisibilityRadioButtons()).toHaveLength(2);
       });
 
-      describe('masked radio', () => {
+      it('renders three radio buttons when areHiddenVariablesAvailable is true', () => {
+        createComponent({
+          props: { areHiddenVariablesAvailable: true },
+        });
+
+        expect(findVisibilityRadioButtons()).toHaveLength(3);
+      });
+
+      describe('radio button behavior', () => {
         beforeEach(() => {
-          createComponent();
+          createComponent({ props: { areHiddenVariablesAvailable: true } });
         });
 
-        it('is false by default', () => {
-          expect(findMaskedRadioGroup().attributes('checked')).toBeUndefined();
+        it('is set to visible by default', () => {
+          expect(findVisibilityRadioGroup().attributes('checked')).toBe(VISIBILITY_VISIBLE);
         });
 
-        it('inherits value of selected variable when editing', () => {
-          createComponent({
-            props: {
-              selectedVariable: mockProjectVariableFileType,
-              mode: EDIT_VARIABLE_ACTION,
-            },
-          });
+        it.each`
+          description            | masked   | hidden   | expectedVisibility
+          ${'visible'}           | ${false} | ${false} | ${VISIBILITY_VISIBLE}
+          ${'masked'}            | ${true}  | ${false} | ${VISIBILITY_MASKED}
+          ${'masked and hidden'} | ${true}  | ${true}  | ${VISIBILITY_HIDDEN}
+        `(
+          'selects $description visibility when masked is $masked and hidden is $hidden',
+          async ({ masked, hidden, expectedVisibility }) => {
+            await createComponent({
+              props: {
+                selectedVariable: {
+                  ...mockProjectVariableFileType,
+                  ...{ masked, hidden },
+                },
+                mode: EDIT_VARIABLE_ACTION,
+              },
+            });
 
-          expect(findMaskedRadioGroup().attributes('checked')).toBe('true');
+            expect(findVisibilityRadioGroup().attributes('checked')).toBe(expectedVisibility);
+          },
+        );
+      });
+
+      it('is disabled when editing a hidden variable', () => {
+        createComponent({
+          props: {
+            areHiddenVariablesAvailable: true,
+            selectedVariable: { ...mockProjectVariable, hidden: true },
+            mode: EDIT_VARIABLE_ACTION,
+          },
         });
+
+        expect(findVisibilityRadioGroup().attributes('disabled')).toBe('true');
       });
     });
 
@@ -399,7 +437,7 @@ describe('CI Variable Drawer', () => {
             trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
             findKeyField().vm.$emit('input', 'NEW_VARIABLE');
             findValueField().vm.$emit('input', value);
-            findMaskedRadioGroup().vm.$emit('input', true);
+            findVisibilityRadioGroup().vm.$emit('change', VISIBILITY_MASKED);
           });
 
           itif(canSubmit)(`can submit when value is ${value}`, () => {
@@ -447,7 +485,7 @@ describe('CI Variable Drawer', () => {
       it('only sends the tracking event once', async () => {
         trackingSpy = mockTracking(undefined, wrapper.element, jest.spyOn);
         await findKeyField().vm.$emit('input', 'NEW_VARIABLE');
-        await findMaskedRadioGroup().vm.$emit('input', true);
+        await findVisibilityRadioGroup().vm.$emit('change', VISIBILITY_MASKED);
 
         expect(trackingSpy).toHaveBeenCalledTimes(0);
 
@@ -458,6 +496,36 @@ describe('CI Variable Drawer', () => {
         await findValueField().vm.$emit('input', 'dollar$ign');
 
         expect(trackingSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('when creating a hidden variable, value field behaves like a masked variable', async () => {
+        createComponent();
+
+        await findKeyField().vm.$emit('input', 'NEW_VARIABLE');
+        await findValueField().vm.$emit('input', '~v@lid:symbols.');
+        await findVisibilityRadioGroup().vm.$emit('change', VISIBILITY_HIDDEN);
+
+        expect(findHiddenVariableTip().exists()).toBe(false);
+        expect(findValueLabel().attributes('invalid-feedback')).toBe('');
+        expect(findConfirmBtn().attributes('disabled')).toBeUndefined();
+
+        await findValueField().vm.$emit('input', 'dollar$ign');
+
+        expect(findHiddenVariableTip().exists()).toBe(false);
+        expect(findValueLabel().attributes('invalid-feedback')).not.toBe('');
+        expect(findConfirmBtn().attributes('disabled')).toBeDefined();
+      });
+
+      it('when editing a hidden variable, value field is replaced with a hint', () => {
+        createComponent({
+          props: {
+            mode: EDIT_VARIABLE_ACTION,
+            selectedVariable: { ...mockProjectVariable, hidden: true },
+          },
+        });
+
+        expect(findValueField().exists()).toBe(false);
+        expect(findHiddenVariableTip().text()).toBe('The value is masked and hidden permanently.');
       });
     });
   });
@@ -499,18 +567,19 @@ describe('CI Variable Drawer', () => {
         await findKeyField().vm.$emit('input', 'NEW_VARIABLE');
         await findProtectedCheckbox().vm.$emit('input', false);
         await findExpandedCheckbox().vm.$emit('input', true);
-        await findMaskedRadioGroup().vm.$emit('input', true);
+        await findVisibilityRadioGroup().vm.$emit('change', VISIBILITY_MASKED); // set masked
         await findValueField().vm.$emit('input', 'NEW_VALUE');
 
         findConfirmBtn().vm.$emit('click');
 
-        expect(wrapper.emitted('add-variable')).toEqual([
+        expect(wrapper.emitted('add-variable')).toMatchObject([
           [
             {
               environmentScope: '*',
               description: 'NEW_DESCRIPTION',
               key: 'NEW_VARIABLE',
               masked: true,
+              hidden: false,
               protected: false,
               raw: false, // opposite of expanded
               value: 'NEW_VALUE',

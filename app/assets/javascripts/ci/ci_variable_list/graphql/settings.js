@@ -5,17 +5,25 @@ import {
 } from '~/lib/utils/common_utils';
 import { TYPENAME_CI_VARIABLE, TYPENAME_GROUP, TYPENAME_PROJECT } from '~/graphql_shared/constants';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { groupString, instanceString, projectString } from '../constants';
+import {
+  groupString,
+  instanceString,
+  projectString,
+  VISIBILITY_HIDDEN,
+  visibilityToAttributesMap,
+} from '../constants';
 import getProjectVariables from './queries/project_variables.query.graphql';
 import getGroupVariables from './queries/group_variables.query.graphql';
 import getAdminVariables from './queries/variables.query.graphql';
 
 const prepareVariableForApi = ({ variable, destroy = false }) => {
+  const isEditingHiddenVariable = variable.id && variable.visibility === VISIBILITY_HIDDEN;
   return {
     ...convertObjectPropsToSnakeCase(variable),
     id: getIdFromGraphQLId(variable?.id),
     variable_type: variable.variableType.toLowerCase(),
-    secret_value: variable.value,
+    secret_value: isEditingHiddenVariable ? undefined : variable.value,
+    ...visibilityToAttributesMap[variable.visibility],
     _destroy: destroy,
   };
 };

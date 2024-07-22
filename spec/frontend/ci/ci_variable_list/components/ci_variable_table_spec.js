@@ -128,6 +128,7 @@ describe('Ci variable table', () => {
         ${0}     | ${1}           | ${'Expanded'}
         ${1}     | ${0}           | ${'File'}
         ${1}     | ${1}           | ${'Masked'}
+        ${2}     | ${2}           | ${'Hidden'}
       `(
         'displays variable attribute $text for row $rowIndex',
         ({ rowIndex, attributeIndex, text }) => {
@@ -184,7 +185,7 @@ describe('Ci variable table', () => {
         ${0}     | ${1}           | ${'Masked'}
         ${0}     | ${2}           | ${'Expanded'}
         ${2}     | ${0}           | ${'File'}
-        ${2}     | ${1}           | ${'Protected'}
+        ${3}     | ${2}           | ${'Hidden'}
       `(
         'displays variable attribute $text for row $rowIndex',
         ({ rowIndex, attributeIndex, text }) => {
