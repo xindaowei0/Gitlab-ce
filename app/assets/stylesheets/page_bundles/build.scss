@@ -10,7 +10,7 @@
     border-radius: 2px 2px 0 0;
     color: var(--orange-600, $orange-600);
     background-color: var(--orange-50, $orange-50);
-    border: 1px solid var(--gl-border-color-default);
+    border: 1px solid var(--border-color, $border-color);
   }
 
   .top-bar {
@@ -42,9 +42,9 @@
   }
 
   .environment-information {
-    border: 1px solid var(--gl-border-color-default);
+    border: 1px solid var(--border-color, $border-color);
     padding: 8px $gl-padding 12px;
-    border-radius: $gl-border-radius-base;
+    border-radius: $border-radius-default;
   }
 
   .build-loader-animation {
@@ -171,7 +171,7 @@
   word-break: break-all;
   word-wrap: break-word;
   color: color-yiq($builds-log-bg);
-  border-radius: 0 0 $gl-border-radius-base $gl-border-radius-base;
+  border-radius: 0 0 $border-radius-default $border-radius-default;
   @include gl-min-h-8;
   background-color: $builds-log-bg;
 }
@@ -185,17 +185,17 @@
 }
 
 .job-log-line {
-  display: flex;
-  padding: 1px $gl-padding-8 1px $gl-padding-8;
+  padding: 1px $gl-padding-8 1px $job-log-line-padding;
   min-height: $gl-line-height-20;
 }
 
 .job-log-line-number {
   color: $gray-500;
-  padding-right: $gl-padding-8;
-  margin-right: $gl-padding-8;
+  padding: 0 1em 0 $gl-padding-8;
   min-width: $job-line-number-width;
+  margin-left: -$job-line-number-margin;
   user-select: none;
+  display: inline-block;
   text-align: right;
 
   &:hover,
@@ -203,19 +203,6 @@
   &:visited {
     text-decoration: underline;
     color: $gray-500;
-  }
-}
-
-.job-log-time {
-  padding-right: $gl-padding-8;
-  margin-right: $gl-padding-8;
-  color: $gray-500;
-  user-select: none;
-  flex-shrink: 0;
-
-  display: none;
-  @include media-breakpoint-up(sm) {
-    display: block;
   }
 }
 
@@ -229,7 +216,7 @@
   }
 
   .arrow {
-    left: 0;
+    margin-left: -$job-arrow-margin;
   }
 }
 

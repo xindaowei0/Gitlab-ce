@@ -1,4 +1,3 @@
-import { GlLoadingIcon } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
@@ -21,12 +20,8 @@ import { scrollUp } from '~/lib/utils/scroll_utils';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_IS,
-  TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
-  TOKEN_TYPE_LABEL,
-  TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_SEARCH_WITHIN,
-  TOKEN_TYPE_TYPE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import WorkItemsListApp from '~/work_items/list/components/work_items_list_app.vue';
@@ -38,7 +33,6 @@ jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
 
 describe('WorkItemsListApp component', () => {
-  /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
   let wrapper;
 
   Vue.use(VueApollo);
@@ -62,7 +56,6 @@ describe('WorkItemsListApp component', () => {
       provide: {
         fullPath: 'full/path',
         initialSort: CREATED_DESC,
-        isGroup: true,
         isSignedIn: true,
         workItemType: null,
         ...provide,
@@ -70,62 +63,44 @@ describe('WorkItemsListApp component', () => {
     });
   };
 
-  it('renders loading icon when initially fetching work items', () => {
+  it('renders IssuableList component', () => {
     mountComponent();
 
-    expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+    expect(findIssuableList().props()).toMatchObject({
+      currentTab: STATUS_OPEN,
+      error: '',
+      initialSortBy: CREATED_DESC,
+      issuables: [],
+      issuablesLoading: true,
+      namespace: 'work-items',
+      recentSearchesStorageKey: 'issues',
+      showWorkItemTypeIcon: true,
+      sortOptions,
+      tabs: WorkItemsListApp.issuableListTabs,
+    });
   });
 
-  describe('when work items are fetched', () => {
-    beforeEach(async () => {
-      mountComponent();
-      await waitForPromises();
-    });
+  it('renders tab counts', async () => {
+    mountComponent();
+    await waitForPromises();
 
-    it('renders IssuableList component', () => {
-      expect(findIssuableList().props()).toMatchObject({
-        currentTab: STATUS_OPEN,
-        error: '',
-        initialSortBy: CREATED_DESC,
-        namespace: 'work-items',
-        recentSearchesStorageKey: 'issues',
-        showWorkItemTypeIcon: true,
-        sortOptions,
-        tabs: WorkItemsListApp.issuableListTabs,
-      });
+    expect(cloneDeep(findIssuableList().props('tabCounts'))).toEqual({
+      all: 3,
+      closed: 1,
+      opened: 2,
     });
+  });
 
-    it('renders tab counts', () => {
-      expect(cloneDeep(findIssuableList().props('tabCounts'))).toEqual({
-        all: 3,
-        closed: 1,
-        opened: 2,
-      });
-    });
+  it('renders IssueCardStatistics component', () => {
+    mountComponent();
 
-    it('renders IssueCardStatistics component', () => {
-      expect(findIssueCardStatistics().exists()).toBe(true);
-    });
+    expect(findIssueCardStatistics().exists()).toBe(true);
+  });
 
-    it('renders IssueCardTimeInfo component', () => {
-      expect(findIssueCardTimeInfo().exists()).toBe(true);
-    });
+  it('renders IssueCardTimeInfo component', () => {
+    mountComponent();
 
-    it('renders work items', () => {
-      expect(findIssuableList().props('issuables')).toEqual(
-        groupWorkItemsQueryResponse.data.group.workItems.nodes,
-      );
-    });
-
-    it('calls query to fetch work items', () => {
-      expect(defaultQueryHandler).toHaveBeenCalledWith({
-        fullPath: 'full/path',
-        sort: CREATED_DESC,
-        state: STATUS_OPEN,
-        firstPageSize: 20,
-        types: [null],
-      });
-    });
+    expect(findIssueCardTimeInfo().exists()).toBe(true);
   });
 
   describe('pagination controls', () => {
@@ -147,30 +122,53 @@ describe('WorkItemsListApp component', () => {
     });
   });
 
-  describe('when workItemType is provided', () => {
-    it('filters work items by workItemType', () => {
-      const type = 'EPIC';
-      mountComponent({ provide: { workItemType: type } });
+  it('renders work items', async () => {
+    mountComponent();
+    await waitForPromises();
 
-      expect(defaultQueryHandler).toHaveBeenCalledWith({
-        fullPath: 'full/path',
-        sort: CREATED_DESC,
-        state: STATUS_OPEN,
-        firstPageSize: 20,
-        types: [type],
-      });
+    expect(findIssuableList().props('issuables')).toEqual(
+      groupWorkItemsQueryResponse.data.group.workItems.nodes,
+    );
+  });
+
+  it('fetches work items', () => {
+    mountComponent();
+
+    expect(defaultQueryHandler).toHaveBeenCalledWith({
+      fullPath: 'full/path',
+      sort: CREATED_DESC,
+      state: STATUS_OPEN,
+      firstPageSize: 20,
+      types: [null],
+    });
+  });
+
+  it('filters work items by workItemType', () => {
+    const type = 'EPIC';
+    mountComponent({
+      provide: {
+        workItemType: type,
+      },
+    });
+
+    expect(defaultQueryHandler).toHaveBeenCalledWith({
+      fullPath: 'full/path',
+      sort: CREATED_DESC,
+      state: STATUS_OPEN,
+      firstPageSize: 20,
+      types: [type],
     });
   });
 
   describe('when there is an error fetching work items', () => {
-    const message = 'Something went wrong when fetching work items. Please try again.';
-
     beforeEach(async () => {
       mountComponent({ queryHandler: jest.fn().mockRejectedValue(new Error('ERROR')) });
       await waitForPromises();
     });
 
     it('renders an error message', () => {
+      const message = 'Something went wrong when fetching work items. Please try again.';
+
       expect(findIssuableList().props('error')).toBe(message);
       expect(Sentry.captureException).toHaveBeenCalledWith(new Error('ERROR'));
     });
@@ -179,22 +177,7 @@ describe('WorkItemsListApp component', () => {
       findIssuableList().vm.$emit('dismiss-alert');
       await nextTick();
 
-      expect(wrapper.text()).not.toContain(message);
-    });
-  });
-
-  describe('watcher', () => {
-    describe('when eeCreatedWorkItemsCount is updated', () => {
-      it('refetches work items', async () => {
-        mountComponent();
-        await waitForPromises();
-
-        expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
-        await wrapper.setProps({ eeCreatedWorkItemsCount: 1 });
-
-        expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
-      });
+      expect(findIssuableList().props('error')).toBe('');
     });
   });
 
@@ -205,9 +188,6 @@ describe('WorkItemsListApp component', () => {
       username: 'root',
       avatar_url: 'avatar/url',
     };
-    const preloadedUsers = [
-      { ...mockCurrentUser, id: convertToGraphQLId(TYPENAME_USER, mockCurrentUser.id) },
-    ];
 
     beforeEach(() => {
       window.gon = {
@@ -216,35 +196,18 @@ describe('WorkItemsListApp component', () => {
         current_username: mockCurrentUser.username,
         current_user_avatar_url: mockCurrentUser.avatar_url,
       };
+      mountComponent();
     });
 
-    it('renders all tokens', async () => {
-      mountComponent();
-      await waitForPromises();
+    it('renders all tokens', () => {
+      const preloadedUsers = [
+        { ...mockCurrentUser, id: convertToGraphQLId(TYPENAME_USER, mockCurrentUser.id) },
+      ];
 
       expect(findIssuableList().props('searchTokens')).toMatchObject([
-        { type: TOKEN_TYPE_ASSIGNEE, preloadedUsers },
         { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
-        { type: TOKEN_TYPE_LABEL },
-        { type: TOKEN_TYPE_MILESTONE },
         { type: TOKEN_TYPE_SEARCH_WITHIN },
-        { type: TOKEN_TYPE_TYPE },
       ]);
-    });
-
-    describe('when workItemType is defined', () => {
-      it('renders all tokens except "Type"', async () => {
-        mountComponent({ provide: { workItemType: 'EPIC' } });
-        await waitForPromises();
-
-        expect(findIssuableList().props('searchTokens')).toMatchObject([
-          { type: TOKEN_TYPE_ASSIGNEE, preloadedUsers },
-          { type: TOKEN_TYPE_AUTHOR, preloadedUsers },
-          { type: TOKEN_TYPE_LABEL },
-          { type: TOKEN_TYPE_MILESTONE },
-          { type: TOKEN_TYPE_SEARCH_WITHIN },
-        ]);
-      });
     });
   });
 
@@ -265,7 +228,6 @@ describe('WorkItemsListApp component', () => {
     describe('when "filter" event is emitted by IssuableList', () => {
       it('fetches filtered work items', async () => {
         mountComponent();
-        await waitForPromises();
 
         findIssuableList().vm.$emit('filter', [
           { type: FILTERED_SEARCH_TERM, value: { data: 'find issues', operator: 'undefined' } },
@@ -308,20 +270,6 @@ describe('WorkItemsListApp component', () => {
       });
     });
 
-    describe('when "page-size-change" event is emitted by IssuableList', () => {
-      it('updates list with new page size', async () => {
-        mountComponent();
-        await waitForPromises();
-
-        findIssuableList().vm.$emit('page-size-change', 50);
-        await nextTick();
-
-        expect(defaultQueryHandler).toHaveBeenLastCalledWith(
-          expect.objectContaining({ firstPageSize: 50 }),
-        );
-      });
-    });
-
     describe('when "sort" event is emitted by IssuableList', () => {
       it.each(Object.keys(urlSortParams))(
         'updates to the new sort when payload is `%s`',
@@ -332,7 +280,6 @@ describe('WorkItemsListApp component', () => {
           } else {
             mountComponent();
           }
-          await waitForPromises();
 
           findIssuableList().vm.$emit('sort', sortKey);
           await waitForPromises();
@@ -344,10 +291,9 @@ describe('WorkItemsListApp component', () => {
       );
 
       describe('when user is signed in', () => {
-        it('calls mutation to save sort preference', async () => {
+        it('calls mutation to save sort preference', () => {
           const mutationMock = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse);
           mountComponent({ sortPreferenceMutationResponse: mutationMock });
-          await waitForPromises();
 
           findIssuableList().vm.$emit('sort', UPDATED_DESC);
 
@@ -359,7 +305,6 @@ describe('WorkItemsListApp component', () => {
             .fn()
             .mockResolvedValue(setSortPreferenceMutationResponseWithErrors);
           mountComponent({ sortPreferenceMutationResponse: mutationMock });
-          await waitForPromises();
 
           findIssuableList().vm.$emit('sort', UPDATED_DESC);
           await waitForPromises();
@@ -369,13 +314,12 @@ describe('WorkItemsListApp component', () => {
       });
 
       describe('when user is signed out', () => {
-        it('does not call mutation to save sort preference', async () => {
+        it('does not call mutation to save sort preference', () => {
           const mutationMock = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse);
           mountComponent({
             provide: { isSignedIn: false },
             sortPreferenceMutationResponse: mutationMock,
           });
-          await waitForPromises();
 
           findIssuableList().vm.$emit('sort', CREATED_DESC);
 

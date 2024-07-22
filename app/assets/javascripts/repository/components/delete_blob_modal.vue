@@ -217,7 +217,6 @@ export default {
       this.$refs.form.$el.submit();
     },
   },
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
   deleteLfsHelpPath: helpPagePath('topics/git/lfs/index', { anchor: 'removing-objects-from-lfs' }),
 };
 </script>
@@ -275,7 +274,6 @@ export default {
               v-model="form.fields['commit_message'].value"
               v-validation:[form.showValidation]
               name="commit_message"
-              no-resize
               data-testid="commit-message-field"
               :state="form.fields['commit_message'].state"
               :disabled="loading"

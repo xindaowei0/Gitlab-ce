@@ -248,7 +248,7 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
     let_it_be(:group) { create(:group, path: 'foo') }
 
     context 'as admin' do
-      let(:user) { create(:admin) }
+      let(:user) { create(:admin, :without_default_org) }
 
       before do
         visit new_group_path(parent_id: group.id, anchor: 'create-group-pane')
@@ -392,7 +392,7 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
     ]
 
     it 'saves new settings' do
-      within_testid('general-settings') do
+      page.within('.gs-general') do
         # Have to reset it to '' so it overwrites rather than appends
         fill_in('group_name', with: '')
         fill_in 'group_name', with: new_name
@@ -416,7 +416,7 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
     it 'removes group', :sidekiq_might_not_need_inline do
       expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
       expect(group.members.all.count).to be_zero
-      expect(page).to have_content "is being deleted"
+      expect(page).to have_content "scheduled for deletion"
     end
   end
 

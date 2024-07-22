@@ -53,35 +53,45 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
   describe '#last_published_at' do
     subject { repository.last_published_at }
 
-    context 'when the GitLab API is supported' do
-      before do
-        stub_container_registry_gitlab_api_support(supported: true)
-        expect(repository.gitlab_api_client).to receive(:repository_details).with(repository.path, sizing: :self).and_return(response)
+    context 'on GitLab.com', :saas do
+      context 'supports gitlab api' do
+        before do
+          stub_container_registry_gitlab_api_support(supported: true)
+          expect(repository.gitlab_api_client).to receive(:repository_details).with(repository.path, sizing: :self).and_return(response)
+        end
+
+        context 'with a size_bytes field' do
+          let(:timestamp_string) { '2024-04-30T06:07:36.225Z' }
+          let(:response) { { 'last_published_at' => timestamp_string } }
+
+          it { is_expected.to eq(DateTime.iso8601(timestamp_string)) }
+        end
+
+        context 'without a last_published_at field' do
+          let(:response) { { 'foo' => 'bar' } }
+
+          it { is_expected.to eq(nil) }
+        end
+
+        context 'with an invalid value for the last_published_at field' do
+          let(:response) { { 'last_published_at' => 'foobar' } }
+
+          it { is_expected.to eq(nil) }
+        end
       end
 
-      context 'with a size_bytes field' do
-        let(:timestamp_string) { '2024-04-30T06:07:36.225Z' }
-        let(:response) { { 'last_published_at' => timestamp_string } }
-
-        it { is_expected.to eq(DateTime.iso8601(timestamp_string)) }
-      end
-
-      context 'without a last_published_at field' do
-        let(:response) { { 'foo' => 'bar' } }
-
-        it { is_expected.to eq(nil) }
-      end
-
-      context 'with an invalid value for the last_published_at field' do
-        let(:response) { { 'last_published_at' => 'foobar' } }
+      context 'does not support gitlab api' do
+        before do
+          stub_container_registry_gitlab_api_support(supported: false)
+          expect(repository.gitlab_api_client).not_to receive(:repository_details)
+        end
 
         it { is_expected.to eq(nil) }
       end
     end
 
-    context 'when the GitLab API is not supported' do
+    context 'not on GitLab.com' do
       before do
-        stub_container_registry_gitlab_api_support(supported: false)
         expect(repository.gitlab_api_client).not_to receive(:repository_details)
       end
 
@@ -109,7 +119,6 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       context 'when Gitlab API is supported' do
         before do
           stub_container_registry_gitlab_api_support(supported: true)
-          allow(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(true)
         end
 
         shared_examples 'returning an instantiated tag from the API response' do
@@ -489,7 +498,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
     end
 
     before do
-      allow(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(true)
+      allow(repository).to receive(:migrated?).and_return(true)
     end
 
     it 'calls GitlabApiClient#tags and passes parameters' do
@@ -569,8 +578,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
             short_revision: expected_revision[0..8],
             created_at: DateTime.rfc3339(tags_response[index][:created_at].rfc3339),
             updated_at: DateTime.rfc3339(tags_response[index][:updated_at].rfc3339),
-            published_at: DateTime.rfc3339(tags_response[index][:published_at].rfc3339),
-            media_type: tags_response[index][:media_type]
+            published_at: DateTime.rfc3339(tags_response[index][:published_at].rfc3339)
           )
 
           Array(tag.referrers).each_with_index do |ref, ref_index|
@@ -584,13 +592,13 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       end
     end
 
-    context 'when the Gitlab API is is not supported' do
+    context 'calling on a non migrated repository' do
       before do
-        allow(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(false)
+        allow(repository).to receive(:migrated?).and_return(false)
       end
 
       it 'raises an Argument error' do
-        expect { repository.tags_page }.to raise_error(ArgumentError, _('GitLab container registry API not supported'))
+        expect { repository.tags_page }.to raise_error(ArgumentError, 'not a migrated repository')
       end
     end
   end
@@ -726,7 +734,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
   describe '#size' do
     subject { repository.size }
 
-    context 'when the Gitlab API is supported' do
+    context 'supports gitlab api' do
       before do
         expect(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(true)
         expect(repository.gitlab_api_client).to receive(:repository_details).with(repository.path, sizing: :self).and_return(response)
@@ -745,7 +753,7 @@ RSpec.describe ContainerRepository, :aggregate_failures, feature_category: :cont
       end
     end
 
-    context 'when the Gitlab API is not supported' do
+    context 'does not support gitlab api' do
       before do
         expect(repository.gitlab_api_client).to receive(:supports_gitlab_api?).and_return(false)
         expect(repository.gitlab_api_client).not_to receive(:repository_details)

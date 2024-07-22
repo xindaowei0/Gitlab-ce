@@ -299,7 +299,7 @@ RSpec.describe ApplicationHelper do
     end
 
     it 'changes if promo_host changes' do
-      allow(described_class).to receive(:promo_host).and_return('foobar.baz')
+      allow(helper).to receive(:promo_host).and_return('foobar.baz')
 
       is_expected.to eq('https://foobar.baz')
     end
@@ -871,7 +871,7 @@ RSpec.describe ApplicationHelper do
 
   describe 'stylesheet_link_tag_defer' do
     it 'uses media="all" in stylesheet' do
-      expect(helper.stylesheet_link_tag_defer('test')).to eq('<link rel="stylesheet" href="/stylesheets/test.css" media="all" />')
+      expect(helper.stylesheet_link_tag_defer('test')).to eq( '<link rel="stylesheet" href="/stylesheets/test.css" media="all" />')
     end
   end
 
