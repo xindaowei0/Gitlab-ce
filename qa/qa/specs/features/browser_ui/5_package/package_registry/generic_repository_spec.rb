@@ -62,6 +62,10 @@ module QA
       end
 
       it 'uploads a generic package and downloads it', :blocking,
+        quarantine: {
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/471673',
+          type: :investigating
+        },
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348017' do
         Page::Project::Menu.perform(&:go_to_package_registry)
 
