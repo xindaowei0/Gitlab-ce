@@ -26,11 +26,11 @@ import {
   WORK_ITEM_REFERENCE_CHAR,
   WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEM_TYPE_VALUE_EPIC,
-  WIDGET_TYPE_WEIGHT,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import { findHierarchyWidgetDefinition } from '../utils';
@@ -82,7 +82,7 @@ export default {
     WorkItemLoading,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature'],
+  inject: ['fullPath', 'isGroup', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature'],
   props: {
     isModal: {
       type: Boolean,
@@ -125,7 +125,9 @@ export default {
   },
   apollo: {
     workItem: {
-      query: workItemByIidQuery,
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+      },
       variables() {
         return {
           fullPath: this.workItemFullPath,
@@ -281,15 +283,6 @@ export default {
     },
     workItemNotes() {
       return this.isWidgetPresent(WIDGET_TYPE_NOTES);
-    },
-    workItemWeight() {
-      return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
-    },
-    showRolledUpWeight() {
-      return this.workItemWeight?.widgetDefinition?.rollUp;
-    },
-    rolledUpWeight() {
-      return this.workItemWeight?.rolledUpWeight;
     },
     workItemBodyClass() {
       return {
@@ -680,8 +673,6 @@ export default {
               :work-item-iid="workItemIid"
               :can-update="canUpdate"
               :can-update-children="canUpdateChildren"
-              :rolled-up-weight="rolledUpWeight"
-              :show-rolled-up-weight="showRolledUpWeight"
               :confidential="workItem.confidential"
               :allowed-child-types="allowedChildTypes"
               @show-modal="openInModal"

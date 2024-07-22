@@ -22,11 +22,10 @@ fragment WorkItemHierarchy on WorkItem {
     type
     ... on WorkItemWidgetHierarchy {
       type
-      hasChildren
       parent {
         id
       }
-      children(first: $pageSize, after: $endCursor) {
+      children(first: $pageSize) {
         pageInfo {
           ...PageInfo
         }
@@ -39,11 +38,6 @@ fragment WorkItemHierarchy on WorkItem {
             id
             name
             iconName
-          }
-          namespace {
-            id
-            fullPath
-            name
           }
           title
           state

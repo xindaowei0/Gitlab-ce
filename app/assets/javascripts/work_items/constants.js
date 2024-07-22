@@ -245,7 +245,7 @@ export const FORM_TYPES = {
 export const DEFAULT_PAGE_SIZE_ASSIGNEES = 10;
 export const DEFAULT_PAGE_SIZE_NOTES = 30;
 export const DEFAULT_PAGE_SIZE_EMOJIS = 100;
-export const DEFAULT_PAGE_SIZE_CHILD_ITEMS = 20;
+export const DEFAULT_PAGE_SIZE_CHILD_ITEMS = 1000;
 
 export const WORK_ITEM_NOTES_SORT_ORDER_KEY = 'sort_direction_work_item';
 
@@ -363,6 +363,3 @@ export const WORK_ITEM_REFERENCE_CHAR = '#';
 export const NEW_WORK_ITEM_IID = 'new-work-item-iid';
 
 export const NEW_WORK_ITEM_GID = 'gid://gitlab/WorkItem/new';
-
-export const NEW_EPIC_FEEDBACK_PROMPT_EXPIRY = '2024-11-01';
-export const FEATURE_NAME = 'work_item_epic_feedback';
