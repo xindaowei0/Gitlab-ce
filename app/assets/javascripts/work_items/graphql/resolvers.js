@@ -9,6 +9,7 @@ import {
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_DESCRIPTION,
+  WIDGET_TYPE_CRM_CONTACTS,
   NEW_WORK_ITEM_IID,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
@@ -25,6 +26,7 @@ export const updateNewWorkItemCache = (input, cache) => {
     confidential,
     labels,
     rolledUpDates,
+    crmContacts,
   } = input;
 
   const query = workItemByIidQuery;
@@ -70,6 +72,21 @@ export const updateNewWorkItemCache = (input, cache) => {
         );
 
         draftData.workspace.workItem.widgets[labelsWidgetIndex] = labelsWidget;
+      }
+
+      if (crmContacts) {
+        const crmContactsWidget = findWidget(
+          WIDGET_TYPE_CRM_CONTACTS,
+          draftData?.workspace?.workItem,
+        );
+
+        crmContactsWidget.contacts.nodes = crmContacts;
+
+        const crmContactsWidgetIndex = draftData.workspace.workItem.widgets.findIndex(
+          (widget) => widget.type === WIDGET_TYPE_CRM_CONTACTS,
+        );
+
+        draftData.workspace.workItem.widgets[crmContactsWidgetIndex] = crmContactsWidget;
       }
 
       if (rolledUpDates) {

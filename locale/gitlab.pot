@@ -35043,6 +35043,9 @@ msgstr ""
 msgid "No options found"
 msgstr ""
 
+msgid "No organization"
+msgstr ""
+
 msgid "No other labels with such name or description"
 msgstr ""
 
@@ -49198,6 +49201,9 @@ msgstr ""
 msgid "Select confidentiality"
 msgstr ""
 
+msgid "Select contacts"
+msgstr ""
+
 msgid "Select default branch"
 msgstr ""
 
@@ -60572,6 +60578,9 @@ msgid "WorkItem|Something went wrong when deleting the %{workItemType}. Please t
 msgstr ""
 
 msgid "WorkItem|Something went wrong when deleting the task. Please try again."
+msgstr ""
+
+msgid "WorkItem|Something went wrong when fetching CRM contacts. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching child items. Please refresh this page."
