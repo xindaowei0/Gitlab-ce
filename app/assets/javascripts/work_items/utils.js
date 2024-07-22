@@ -66,13 +66,14 @@ export const findHierarchyWidgetDefinition = (widgetDefinitions) =>
 
 const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemTypeId, isGroup }) => {
   const domain = gon.relative_url_root || '';
+  const isNewWorkItem = iid === NEW_WORK_ITEM_IID;
   const basePath = isGroup ? `groups/${fullPath}` : fullPath;
 
   const typeId =
     iid === NEW_WORK_ITEM_IID
       ? `work_item_type_id=${getIdFromGraphQLId(workItemTypeId)}`
       : `type_id=${iid}`;
-  return `${domain}/${basePath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&${typeId}`;
+  return `${domain}/${isNewWorkItem ? basePath : fullPath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&${typeId}`;
 };
 
 export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => ({
