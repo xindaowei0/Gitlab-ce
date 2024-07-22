@@ -110,14 +110,20 @@ module API
 
             render_api_error!('400 Bad Request', 400) if integration.nil?
 
-            result = ::Integrations::UpdateService.new(
-              current_user: current_user, integration: integration, attributes: params
-            ).execute
+            if Feature.enabled?(:integration_api_inheritance, type: :gitlab_com_derisk)
+              result = ::Integrations::UpdateService.new(
+                current_user: current_user, integration: integration, attributes: params
+              ).execute
 
-            if result.success?
+              if result.success?
+                present integration, with: Entities::ProjectIntegration
+              else
+                render_api_error!(result.message, 400)
+              end
+            elsif integration&.update(params)
               present integration, with: Entities::ProjectIntegration
             else
-              render_api_error!(result.message, 400)
+              render_api_error!('400 Bad Request', 400)
             end
           end
         end
