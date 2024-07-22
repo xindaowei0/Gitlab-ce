@@ -441,6 +441,7 @@ Layout/ClassStructure:
     - 'lib/gitlab/git/repository.rb'
     - 'lib/gitlab/git_access.rb'
     - 'lib/gitlab/gitaly_client/diff.rb'
+    - 'lib/gitlab/gitaly_client/diff_blob.rb'
     - 'lib/gitlab/gitaly_client/wiki_page.rb'
     - 'lib/gitlab/graphql/deprecations/deprecation.rb'
     - 'lib/gitlab/graphql/lazy.rb'
