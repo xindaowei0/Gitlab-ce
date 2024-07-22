@@ -12,7 +12,7 @@ import { TYPENAME_PROJECT } from '~/graphql_shared/constants';
 import { getPreferredLocales, s__ } from '~/locale';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { fetchPolicies } from '~/lib/graphql';
-import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
+import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
 import { newWorkItemFullPath } from '~/work_items/utils';
 import {
@@ -63,15 +63,30 @@ export default {
   },
   inject: ['fullPath'],
   props: {
-    workItemTypeName: {
+    description: {
       type: String,
       required: false,
-      default: null,
+      default: '',
     },
     hideFormTitle: {
       type: Boolean,
       required: false,
       default: false,
+    },
+    parentId: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    title: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    workItemTypeName: {
+      type: String,
+      required: false,
+      default: null,
     },
   },
   data() {
@@ -231,11 +246,11 @@ export default {
       return this.workItem?.author;
     },
     workItemTitle() {
-      return this.workItem?.title || '';
+      return this.workItem?.title || this.title;
     },
     workItemDescription() {
       const descriptionWidget = findWidget(WIDGET_TYPE_DESCRIPTION, this.workItem);
-      return descriptionWidget?.description;
+      return descriptionWidget?.description || this.description;
     },
     workItemRolledupDates() {
       return findWidget(WIDGET_TYPE_ROLLEDUP_DATES, this.workItem);
@@ -338,6 +353,12 @@ export default {
         };
       }
 
+      if (this.parentId) {
+        workItemCreateInput.hierarchyWidget = {
+          parentId: this.parentId,
+        };
+      }
+
       try {
         const response = await this.$apollo.mutate({
           mutation: createWorkItemMutation,
@@ -366,6 +387,10 @@ export default {
                 },
               },
             });
+
+            if (this.parentId) {
+              addHierarchyChild({ cache: store, id: this.parentId, workItem });
+            }
           },
         });
 
@@ -424,6 +449,7 @@ export default {
             <work-item-description
               edit-mode
               :autofocus="false"
+              :description="description"
               :full-path="fullPath"
               create-flow
               :show-buttons-below-field="false"

@@ -4,20 +4,27 @@ import Vue from 'vue';
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import TaskListItemActions from '~/issues/show/components/task_list_item_actions.vue';
 import eventHub from '~/issues/show/event_hub';
-import { deleteTaskListItem, insertNextToTaskListItemText } from '~/issues/show/utils';
+import {
+  deleteTaskListItem,
+  extractTaskTitleAndDescription,
+  insertNextToTaskListItemText,
+} from '~/issues/show/utils';
 import { isDragging } from '~/sortable/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { WORK_ITEM_TYPE_ENUM_ISSUE } from '../constants';
 
 const FULL_OPACITY = 'gl-opacity-10';
 const isCheckbox = (target) => target?.classList.contains('task-list-item-checkbox');
 
 export default {
+  WORK_ITEM_TYPE_ENUM_ISSUE,
   directives: {
     SafeHtml,
     GlTooltip: GlTooltipDirective,
   },
   components: {
+    CreateWorkItemModal: () => import('~/work_items/components/create_work_item_modal.vue'),
     GlButton,
   },
   mixins: [glFeatureFlagMixin()],
@@ -53,8 +60,11 @@ export default {
   },
   data() {
     return {
+      childDescription: '',
+      childTitle: '',
       hasTaskListItemActions: false,
       truncated: false,
+      visible: false,
       checkboxes: [],
     };
   },
@@ -81,9 +91,11 @@ export default {
     },
   },
   mounted() {
+    eventHub.$on('convert-task-list-item', this.convertTaskListItem);
     eventHub.$on('delete-task-list-item', this.deleteTaskListItem);
   },
   beforeDestroy() {
+    eventHub.$off('convert-task-list-item', this.convertTaskListItem);
     eventHub.$off('delete-task-list-item', this.deleteTaskListItem);
     this.removeAllPointerEventListeners();
   },
@@ -170,12 +182,29 @@ export default {
         this.pointerEventListeners.delete(listItem);
       });
     },
+    convertTaskListItem({ id, sourcepos }) {
+      if (this.workItemId !== id) {
+        return;
+      }
+      const { newDescription, taskDescription, taskTitle } = deleteTaskListItem(
+        this.descriptionText,
+        sourcepos,
+      );
+      const { title, description } = extractTaskTitleAndDescription(taskTitle, taskDescription);
+      this.childTitle = title;
+      this.childDescription = description;
+      this.visible = true;
+      this.newDescription = newDescription;
+    },
     deleteTaskListItem({ id, sourcepos }) {
       if (this.workItemId !== id) {
         return;
       }
       const { newDescription } = deleteTaskListItem(this.descriptionText, sourcepos);
       this.$emit('descriptionUpdated', newDescription);
+    },
+    handleWorkItemCreated() {
+      this.$emit('descriptionUpdated', this.newDescription);
     },
     toggleCheckboxes(event) {
       const { target } = event;
@@ -258,5 +287,15 @@ export default {
         </div>
       </div>
     </div>
+    <create-work-item-modal
+      :description="childDescription"
+      hide-button
+      :parent-id="workItemId"
+      :title="childTitle"
+      :visible="visible"
+      :work-item-type-name="$options.WORK_ITEM_TYPE_ENUM_ISSUE"
+      @hideModal="visible = false"
+      @workItemCreated="handleWorkItemCreated"
+    />
   </div>
 </template>

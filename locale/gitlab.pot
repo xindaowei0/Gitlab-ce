@@ -60352,7 +60352,7 @@ msgstr ""
 msgid "WorkItem|Comments only"
 msgstr ""
 
-msgid "WorkItem|Convert to task"
+msgid "WorkItem|Convert to child item"
 msgstr ""
 
 msgid "WorkItem|Converted to task"
