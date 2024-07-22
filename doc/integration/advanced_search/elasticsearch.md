@@ -361,7 +361,7 @@ Elasticsearch cluster.
 
 For GitLab instances with more than 50 GB of repository data, see [Index large instances efficiently](#index-large-instances-efficiently).
 
-### Index all projects
+### (Re)index the instance
 
 DETAILS:
 **Offering:** Self-managed
@@ -370,17 +370,16 @@ Prerequisites:
 
 - You must have administrator access to the instance.
 
-You can only use the **Index all projects** setting to perform
-initial indexing, not to re-create an index from scratch.
-To enable advanced search with **Index all projects**:
+You can use the **(Re)index the instance** setting to perform
+initial indexing and to re-create an index from scratch.
+To enable advanced search with **(Re)index the instance**:
 
 1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Select the **Elasticsearch indexing** checkbox, then select **Save changes**.
-1. Select **Index all projects**.
-1. Optional. Select **Check progress** to see the status of background jobs.
+1. Select **(Re)index the instance**.
 
-To index epics, group wikis, personal snippets, and users, you must use Rake tasks:
+To index epics, group wikis, personal snippets, and users, you can alternatively use Rake tasks:
 
 ```shell
 # Omnibus installations

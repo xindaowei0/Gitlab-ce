@@ -1550,13 +1550,13 @@ msgstr ""
 msgid "(No changes)"
 msgstr ""
 
+msgid "(Re)index the instance"
+msgstr ""
+
 msgid "(UTC %{offset})"
 msgstr ""
 
 msgid "(Unlimited compute minutes)"
-msgstr ""
-
-msgid "(check progress)"
 msgstr ""
 
 msgid "(deleted)"
@@ -27787,9 +27787,6 @@ msgstr ""
 msgid "Index"
 msgstr ""
 
-msgid "Index all projects"
-msgstr ""
-
 msgid "Index deletion is canceled"
 msgstr ""
 
@@ -39595,9 +39592,6 @@ msgid "Please copy, download, or print your recovery codes before proceeding."
 msgstr ""
 
 msgid "Please create a username with only alphanumeric characters."
-msgstr ""
-
-msgid "Please create an index before enabling indexing"
 msgstr ""
 
 msgid "Please enter a URL for the custom emoji."
