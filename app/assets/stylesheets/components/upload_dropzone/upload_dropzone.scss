@@ -13,7 +13,7 @@
 
 .upload-dropzone-border {
   border: 0;
-  @include dropzone-background($gray-400, 2);
+  @include dropzone-background($gl-action-neutral-border-color-default, 2);
   border-radius: $gl-border-radius-base;
 }
 
@@ -27,7 +27,7 @@
   &:focus-within,
   &:active {
     outline: none;
-    @include dropzone-background($blue-500);
+    @include dropzone-background($gl-action-confirm-border-color-default);
     color: $gl-text-color;
   }
 
@@ -38,13 +38,13 @@
   }
 
   &:hover {
-    border-color: $gray-300;
+    border-color: var(--gl-action-neutral-border-color-hover);
   }
 }
 
 .upload-dropzone-overlay {
-  background-color: $blue-50;
-  @include dropzone-background($blue-500);
+  background-color: var(--gl-action-confirm-background-color-hover);
+  @include dropzone-background($gl-action-confirm-border-color-default);
   top: 0;
   left: 0;
   pointer-events: none;
