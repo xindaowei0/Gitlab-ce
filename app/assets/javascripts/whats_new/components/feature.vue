@@ -48,7 +48,7 @@ export default {
       :data-track-property="feature.documentation_link"
     >
       <div
-        class="whats-new-item-image gl-bg-cover"
+        class="whats-new-item-image gl-bg-cover gl-border-subtle gl-h-31"
         :style="`background-image: url(${feature.image_url});`"
       >
         <span class="gl-sr-only">{{ feature.name }}</span>
@@ -57,7 +57,7 @@ export default {
     <gl-link
       :href="feature.documentation_link"
       target="_blank"
-      class="whats-new-item-title-link gl-block gl-mt-4 gl-mb-1"
+      class="gl-block gl-mt-4 gl-mb-1 !gl-text-inherit"
       data-track-action="click_whats_new_item"
       :data-track-label="feature.name"
       :data-track-property="feature.documentation_link"
