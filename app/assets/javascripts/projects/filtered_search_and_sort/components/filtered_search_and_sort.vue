@@ -16,7 +16,7 @@ import {
 } from '../constants';
 
 export default {
-  name: 'ProjectsExploreFilteredSearchAndSort',
+  name: 'ProjectsFilteredSearchAndSort',
   filteredSearch: {
     namespace: FILTERED_SEARCH_NAMESPACE,
     recentSearchesStorageKey: RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
@@ -25,7 +25,7 @@ export default {
   components: {
     FilteredSearchAndSort,
   },
-  inject: ['initialSort', 'programmingLanguages', 'starredExploreProjectsPath', 'exploreRootPath'],
+  inject: ['initialSort', 'programmingLanguages', 'pathsToExcludeSortOn'],
   computed: {
     filteredSearchTokens() {
       return [
@@ -81,8 +81,7 @@ export default {
       return this.queryAsObject?.[FILTERED_SEARCH_TERM_KEY] || '';
     },
     sortOptions() {
-      const mostStarredPathnames = [this.starredExploreProjectsPath, this.exploreRootPath];
-      if (mostStarredPathnames.includes(window.location.pathname)) {
+      if (this.pathsToExcludeSortOn.includes(window.location.pathname)) {
         return [];
       }
 
@@ -131,6 +130,10 @@ export default {
         queryObject.archived = this.queryAsObject.archived;
       }
 
+      if (this.queryAsObject.personal) {
+        queryObject.personal = this.queryAsObject.personal;
+      }
+
       this.visitUrlWithQueryObject(queryObject);
     },
   },
@@ -139,6 +142,7 @@ export default {
 
 <template>
   <filtered-search-and-sort
+    class="gl-w-full"
     :filtered-search-namespace="$options.filteredSearch.namespace"
     :filtered-search-tokens="filteredSearchTokens"
     :filtered-search-term-key="$options.filteredSearch.searchTermKey"

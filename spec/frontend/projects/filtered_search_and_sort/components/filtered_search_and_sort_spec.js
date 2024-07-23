@@ -8,10 +8,10 @@ import {
   SORT_OPTIONS,
   SORT_DIRECTION_ASC,
   SORT_DIRECTION_DESC,
-} from '~/projects/explore/constants';
+} from '~/projects/filtered_search_and_sort/constants';
 import { RECENT_SEARCHES_STORAGE_KEY_PROJECTS } from '~/filtered_search/recent_searches_storage_keys';
 import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
-import ProjectsExploreFilteredSearchAndSort from '~/projects/explore/components/filtered_search_and_sort.vue';
+import ProjectsExploreFilteredSearchAndSort from '~/projects/filtered_search_and_sort/components/filtered_search_and_sort.vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { visitUrl } from '~/lib/utils/url_utility';
@@ -36,8 +36,7 @@ describe('ProjectsExploreFilteredSearchAndSort', () => {
       { id: 6, name: 'Ruby', color: '#701516', created_at: '2023-09-19T14:42:01.493Z' },
       { id: 11, name: 'Shell', color: '#89e051', created_at: '2023-09-19T14:42:11.923Z' },
     ],
-    starredExploreProjectsPath: '/explore/projects/starred',
-    exploreRootPath: '/explore',
+    pathsToExcludeSortOn: ['/explore/projects/starred', '/explore'],
   };
 
   const createComponent = ({
@@ -148,13 +147,10 @@ describe('ProjectsExploreFilteredSearchAndSort', () => {
   });
 
   describe('when on the "Most starred" tab', () => {
-    it.each([defaultProvide.starredExploreProjectsPath, defaultProvide.exploreRootPath])(
-      'does not show sort dropdown',
-      (pathname) => {
-        createComponent({ pathname });
+    it.each(defaultProvide.pathsToExcludeSortOn)('does not show sort dropdown', (pathname) => {
+      createComponent({ pathname });
 
-        expect(findFilteredSearchAndSort().props('sortOptions')).toEqual([]);
-      },
-    );
+      expect(findFilteredSearchAndSort().props('sortOptions')).toEqual([]);
+    });
   });
 });

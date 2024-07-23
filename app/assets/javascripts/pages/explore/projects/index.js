@@ -1,3 +1,3 @@
-import { initProjectsExploreFilteredSearchAndSort } from '~/projects/explore';
+import { initProjectsFilteredSearchAndSort } from '~/projects/filtered_search_and_sort';
 
-initProjectsExploreFilteredSearchAndSort();
+initProjectsFilteredSearchAndSort();
