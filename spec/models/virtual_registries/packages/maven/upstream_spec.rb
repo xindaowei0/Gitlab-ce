@@ -88,6 +88,22 @@ RSpec.describe VirtualRegistries::Packages::Maven::Upstream, type: :model, featu
           end
         end
       end
+
+      context 'when url is updated' do
+        it 'resets the username and the password' do
+          upstream.update!(username: 'user', password: 'pwd')
+
+          expect(upstream.username).to eq('user')
+          expect(upstream.password).to eq('pwd')
+          expect(upstream.credentials).to eq('username' => 'user', 'password' => 'pwd')
+
+          upstream.update!(url: 'http://new_url.test')
+
+          expect(upstream.username).to eq(nil)
+          expect(upstream.password).to eq(nil)
+          expect(upstream.credentials).to eq('username' => nil, 'password' => nil)
+        end
+      end
     end
   end
 
