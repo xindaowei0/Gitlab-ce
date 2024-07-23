@@ -20,6 +20,7 @@ module Repositories
     # GET /foo/bar.git/info/refs?service=git-receive-pack (git push)
     def info_refs
       log_user_activity if upload_pack?
+      log_user_activity if receive_pack? && Feature.enabled?(:log_user_git_push_activity)
 
       render_ok
     end
@@ -41,11 +42,6 @@ module Repositories
       render plain: "Not found", status: :not_found
     end
 
-    # POST /foo/bar.git/ssh-receive-pack" (git push via SSH)
-    def ssh_receive_pack
-      render plain: "Not found", status: :not_found
-    end
-
     private
 
     def deny_head_requests
@@ -60,14 +56,15 @@ module Repositories
       git_command == 'git-upload-pack'
     end
 
+    def receive_pack?
+      git_command == 'git-receive-pack'
+    end
+
     def git_command
-      case action_name
-      when 'info_refs'
+      if action_name == 'info_refs'
         params[:service]
-      when 'ssh_upload_pack'
+      elsif action_name == 'ssh_upload_pack'
         'git-upload-pack'
-      when 'ssh_receive_pack'
-        'git-receive-pack'
       else
         action_name.dasherize
       end
@@ -101,7 +98,7 @@ module Repositories
 
       Onboarding::ProgressService.async(project.namespace_id).execute(action: :git_pull)
 
-      return if skip_fetch_statistics_increment?
+      return if Feature.enabled?(:disable_git_http_fetch_writes)
 
       Projects::FetchStatisticsIncrementService.new(project).execute
     end
@@ -139,14 +136,6 @@ module Repositories
 
       payload[:metadata] ||= {}
       payload[:metadata][:repository_storage] = project&.repository_storage
-    end
-
-    def skip_fetch_statistics_increment?
-      # Since disable_git_http_fetch_writes FF does not define a feature flag actor,
-      # it is currently not possible to increment the project statistics without enabling
-      # or disabling it for all projects. The allow_git_http_fetch_writes FF allow us to control this.
-      Feature.enabled?(:disable_git_http_fetch_writes) &&
-        Feature.disabled?(:allow_git_http_fetch_writes, project, type: :beta)
     end
   end
 end

@@ -24,13 +24,13 @@ In GitLab 15.4 and later, to configure push rules for a group:
 1. On the left sidebar, select **Settings > Repository**.
 1. Expand the **Pre-defined push rules** section.
 1. Select the settings you want.
-1. Select **Save push rules**.
+1. Select **Save Push Rules**.
 
 In GitLab 15.3 and earlier, to configure push rules for a group:
 
 1. On the left sidebar, select **Push rules**.
 1. Select the settings you want.
-1. Select **Save push rules**.
+1. Select **Save Push Rules**.
 
 The group's new subgroups have push rules set for them based on either:
 
@@ -80,6 +80,7 @@ To restrict group access by IP address:
 1. In the **Restrict access by IP address** text box, enter a list of IPv4 or IPv6
    address ranges in CIDR notation. This list:
    - Has no limit on the number of IP address ranges.
+   - Has a size limit of 1 GB.
    - Applies to both SSH or HTTP authorized IP address ranges. You cannot split
      this list by type of authorization.
 1. Select **Save changes**.
@@ -247,7 +248,7 @@ DETAILS:
 As a group Owner, you can prevent any new project membership for all
 projects in a group, allowing tighter control over project membership.
 
-For example, if you want to lock the group for an [audit event](../../administration/audit_event_reports.md),
+For example, if you want to lock the group for an [Audit Event](../../administration/audit_event_reports.md),
 you can guarantee that project membership cannot be modified during the audit.
 
 If group membership lock is enabled, the group Owner can still:
