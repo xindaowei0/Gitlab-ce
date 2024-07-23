@@ -62,6 +62,12 @@ RSpec.describe BulkImports::FileTransfer::ProjectConfig, feature_category: :impo
     end
   end
 
+  describe '#relation_included_keys' do
+    it 'returns included keys for relation' do
+      expect(subject.relation_included_keys('project')).to include('approvals_before_merge')
+    end
+  end
+
   describe '#tree_relation?' do
     context 'when it is a tree relation' do
       it 'returns true' do

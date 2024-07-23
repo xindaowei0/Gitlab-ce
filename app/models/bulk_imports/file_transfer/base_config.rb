@@ -25,6 +25,10 @@ module BulkImports
         attributes_finder.find_excluded_keys(relation)
       end
 
+      def relation_included_keys(relation)
+        attributes_finder.find_included_keys(relation)
+      end
+
       def export_path
         @export_path ||= Dir.mktmpdir('bulk_imports')
       end

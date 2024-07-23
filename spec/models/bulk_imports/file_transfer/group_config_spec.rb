@@ -55,6 +55,12 @@ RSpec.describe BulkImports::FileTransfer::GroupConfig, feature_category: :import
     end
   end
 
+  describe '#relation_included_keys' do
+    it 'returns included keys for relation' do
+      expect(subject.relation_included_keys('user')).to include('id')
+    end
+  end
+
   describe '#batchable_relation?' do
     context 'when relation is batchable' do
       it 'returns true' do

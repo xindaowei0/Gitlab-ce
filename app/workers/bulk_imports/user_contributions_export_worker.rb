@@ -39,7 +39,16 @@ module BulkImports
 
     def exports_still_processing?
       started_exports = portable.bulk_import_exports.for_status(BulkImports::Export::STARTED)
-      started_exports.any? || no_exports?
+      user_related_started_exports = started_exports.select { |export| user_related_export?(export) }
+      user_related_started_exports.any? || no_exports?
+    end
+
+    def user_related_export?(export)
+      (export.config.relation_included_keys(export.relation) & user_references).any?
+    end
+
+    def user_references
+      ::Gitlab::ImportExport::Base::RelationFactory::USER_REFERENCES
     end
 
     def re_enqueue
