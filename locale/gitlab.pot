@@ -1847,7 +1847,13 @@ msgstr ""
 msgid "403|Please contact your GitLab administrator to get permission."
 msgstr ""
 
-msgid "403|You don't have the permission to access this page."
+msgid "403|You don't have the permission to access this page"
+msgstr ""
+
+msgid "404|Application can't get access to some branch or commit in your repository. It may have been moved"
+msgstr ""
+
+msgid "404|Git Resource Not found"
 msgstr ""
 
 msgid "404|Make sure the address is correct and the page hasn't moved."
@@ -1866,6 +1872,18 @@ msgid "409|Please contact your GitLab administrator if you think this is a mista
 msgstr ""
 
 msgid "409|There was a conflict with your request."
+msgstr ""
+
+msgid "412|Page can't be loaded because of invalid parameters."
+msgstr ""
+
+msgid "412|Precondition failed"
+msgstr ""
+
+msgid "500|500: Encoding Error"
+msgstr ""
+
+msgid "500|Page can't be loaded because of an encoding error."
 msgstr ""
 
 msgid ":%{startLine} to %{endLine}"
