@@ -17,6 +17,8 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @apply gl-transition-[width,left,right];
+    transition: left $gl-transition-duration-medium,
+                right $gl-transition-duration-medium,
+                width $gl-transition-duration-medium;
   }
 }

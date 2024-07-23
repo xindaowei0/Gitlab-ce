@@ -50,7 +50,7 @@ To resolve this issue, disable the **Jira Connect Proxy URL** setting.
 
 - In GitLab 15.8 and later:
 
-  1. On the left sidebar, at the bottom, select **Admin area**.
+  1. On the left sidebar, at the bottom, select **Admin Area**.
   1. On the left sidebar, select **Settings > General**.
   1. Expand **GitLab for Jira App**.
   1. Clear the **Jira Connect Proxy URL** text box.
@@ -91,7 +91,7 @@ Depending on how you installed the app, you might want to check the following:
 - If you [installed the app from the official Atlassian Marketplace listing](jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace),
   switch between GitLab versions in the GitLab for Jira Cloud app:
 
-  <!-- markdownlint-disable MD044 -->
+<!-- markdownlint-disable MD044 -->
 
   1. In Jira, on the top bar, select **Apps > Manage your apps**.
   1. Expand **GitLab for Jira (gitlab.com)**.
@@ -103,7 +103,7 @@ Depending on how you installed the app, you might want to check the following:
   1. Select all checkboxes, then select **Next**.
   1. Enter your **GitLab instance URL**, then select **Save**.
 
-  <!-- markdownlint-enable MD044 -->
+<!-- markdownlint-enable MD044 -->
 
   If this method does not work, [submit a support ticket](https://support.gitlab.com/hc/en-us/requests/new) if you're a Premium or Ultimate customer.
   Provide your GitLab instance URL and Jira URL. GitLab Support can try to run the following scripts to resolve the issue:
@@ -221,11 +221,6 @@ For the second log, you might have one of the following scenarios:
   - `json.jira_status_code` and `json.jira_body` might contain the response received from the self-managed instance or a proxy in front of the instance.
   - If `json.jira_status_code` is `401 Unauthorized` and `json.jira_body` is `(empty)`:
     - [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance) might not be set to `https://gitlab.com`.
-    - The self-managed instance might be blocking outgoing connections. Ensure that your
-      self-managed instance can connect to both `connect-install-keys.atlassian.com`
-      and `gitlab.com`.
-    - The self-managed instance is unable to decrypt the JWT token from Jira. [From GitLab 16.11](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147234),
-      the [`exceptions_json.log`](../logs/index.md#exceptions_jsonlog) contains more information about the error.
     - If a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy) is in front of your self-managed instance,
       the `Host` header sent to the self-managed instance might not match the reverse proxy FQDN.
       Check the [Workhorse logs](../logs/index.md#workhorse-logs) on the self-managed instance:

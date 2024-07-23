@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', product_group: :remote_development do
+  RSpec.describe 'Create', product_group: :ide do
     describe 'Closing Web IDE' do
       let(:file_name) { 'file.txt' }
       let(:project) { create(:project, :with_readme, name: 'webide-close-with-unsaved-changes') }
@@ -10,12 +10,10 @@ module QA
         Flow::Login.sign_in
         project.visit!
         Page::Project::Show.perform(&:open_web_ide!)
-        Page::Project::WebIDE::VSCode.perform do |ide|
-          ide.wait_for_ide_to_load('README.md')
-        end
+        Page::Project::WebIDE::VSCode.perform(&:wait_for_ide_to_load)
       end
 
-      it 'shows an alert when there are unsaved changes', :blocking,
+      it 'shows an alert when there are unsaved changes',
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/411298' do
         Page::Project::WebIDE::VSCode.perform do |ide|
           ide.create_new_file(file_name)

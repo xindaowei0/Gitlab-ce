@@ -20,6 +20,7 @@ For more information, see the history.
 
 WARNING:
 This feature is considered [experimental](../../policy/experiment-beta-support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
+For GitLab 17.1 the feature has a deadline until 31 Aug 2024.
 
 DISCLAIMER:
 This page contains information related to upcoming products, features, and functionality.
@@ -45,7 +46,7 @@ When you use self-hosted models, you:
 
 You can connect supported models to LLM features. Model-specific prompts
 and GitLab Duo feature support is provided by the self-hosted models feature. For
-more information about this offering, see [subscriptions](../../subscriptions/self_managed/index.md) and the [Blueprint](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/custom_models/).
+more information about this offering, see [subscriptions](../../subscriptions/self_managed/index.md).
 
 ## Prerequisites
 

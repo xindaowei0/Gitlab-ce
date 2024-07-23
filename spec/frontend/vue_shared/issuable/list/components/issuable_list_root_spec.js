@@ -321,7 +321,7 @@ describe('IssuableListRoot component', () => {
 
   describe('PageSizeSelector component', () => {
     beforeEach(() => {
-      createComponent({ showPageSizeSelector: true });
+      createComponent({ showPageSizeChangeControls: true });
     });
 
     it('renders', () => {
