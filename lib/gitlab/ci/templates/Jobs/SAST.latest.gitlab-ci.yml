@@ -57,6 +57,8 @@ gitlab-advanced-sast:
       when: never
     - if: $SAST_EXCLUDED_ANALYZERS =~ /gitlab-advanced-sast/
       when: never
+    - if: $GITLAB_ADVANCED_SAST_ENABLED != 'true' && $GITLAB_ADVANCED_SAST_ENABLED != '1'
+      when: never
       # Add the job to merge request pipelines if there's an open merge request.
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
           $GITLAB_FEATURES =~ /\bsast_advanced\b/
@@ -64,6 +66,14 @@ gitlab-advanced-sast:
         - '**/*.py'
         - '**/*.go'
         - '**/*.java'
+        - '**/*.jsp'
+        - '**/*.js'
+        - '**/*.jsx'
+        - '**/*.ts'
+        - '**/*.tsx'
+        - '**/*.cjs'
+        - '**/*.mjs'
+        - '**/*.cs'
     - if: $CI_OPEN_MERGE_REQUESTS  # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
       when: never
     # If there's no open merge request, add it to a *branch* pipeline instead.
@@ -73,6 +83,14 @@ gitlab-advanced-sast:
         - '**/*.py'
         - '**/*.go'
         - '**/*.java'
+        - '**/*.jsp'
+        - '**/*.js'
+        - '**/*.jsx'
+        - '**/*.ts'
+        - '**/*.tsx'
+        - '**/*.cjs'
+        - '**/*.mjs'
+        - '**/*.cs'
 
 bandit-sast:
   extends: .sast-analyzer
@@ -190,6 +208,8 @@ semgrep-sast:
         - '**/*.jsx'
         - '**/*.ts'
         - '**/*.tsx'
+        - '**/*.cjs'
+        - '**/*.mjs'
         - '**/*.c'
         - '**/*.cc'
         - '**/*.cpp'
@@ -200,6 +220,7 @@ semgrep-sast:
         - '**/*.hpp'
         - '**/*.go'
         - '**/*.java'
+        - '**/*.jsp'
         - '**/*.cs'
         - '**/*.scala'
         - '**/*.sc'
@@ -208,8 +229,6 @@ semgrep-sast:
         - '**/*.m'
         - '**/*.rb'
         - '**/*.kt'
-        - '**/*.cjs'
-        - '**/*.mjs'
     - if: $CI_OPEN_MERGE_REQUESTS  # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
       when: never
     - if: $CI_COMMIT_BRANCH        # If there's no open merge request, add it to a *branch* pipeline instead.
@@ -219,6 +238,8 @@ semgrep-sast:
         - '**/*.jsx'
         - '**/*.ts'
         - '**/*.tsx'
+        - '**/*.cjs'
+        - '**/*.mjs'
         - '**/*.c'
         - '**/*.cc'
         - '**/*.cpp'
@@ -229,6 +250,7 @@ semgrep-sast:
         - '**/*.hpp'
         - '**/*.go'
         - '**/*.java'
+        - '**/*.jsp'
         - '**/*.cs'
         - '**/*.scala'
         - '**/*.sc'
@@ -237,8 +259,6 @@ semgrep-sast:
         - '**/*.m'
         - '**/*.rb'
         - '**/*.kt'
-        - '**/*.cjs'
-        - '**/*.mjs'
 
 sobelow-sast:
   extends: .sast-analyzer

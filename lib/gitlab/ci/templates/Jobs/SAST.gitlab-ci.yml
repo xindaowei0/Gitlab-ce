@@ -149,6 +149,8 @@ semgrep-sast:
         - '**/*.jsx'
         - '**/*.ts'
         - '**/*.tsx'
+        - '**/*.cjs'
+        - '**/*.mjs'
         - '**/*.c'
         - '**/*.cc'
         - '**/*.cpp'
@@ -159,6 +161,7 @@ semgrep-sast:
         - '**/*.hpp'
         - '**/*.go'
         - '**/*.java'
+        - '**/*.jsp'
         - '**/*.cs'
         - '**/*.scala'
         - '**/*.sc'
@@ -167,8 +170,6 @@ semgrep-sast:
         - '**/*.m'
         - '**/*.rb'
         - '**/*.kt'
-        - '**/*.cjs'
-        - '**/*.mjs'
 
 sobelow-sast:
   extends: .sast-analyzer
