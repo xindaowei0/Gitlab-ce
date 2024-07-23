@@ -3,7 +3,7 @@ import { GITLAB_WEB_IDE_FEEDBACK_ISSUE } from '~/ide/constants';
 import { initGitlabWebIDE } from '~/ide/init_gitlab_web_ide';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_action';
 import { createAndSubmitForm } from '~/lib/utils/create_and_submit_form';
-import { handleTracking } from '~/ide/lib/gitlab_web_ide/handle_tracking_event';
+import { handleTracking, handleUpdateUrl } from '~/ide/lib/gitlab_web_ide';
 import Tracking from '~/tracking';
 import { TEST_HOST } from 'helpers/test_constants';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -167,6 +167,7 @@ describe('ide/init_gitlab_web_ide', () => {
         handleStartRemote: expect.any(Function),
         handleTracking,
         telemetryEnabled,
+        handleUpdateUrl,
       });
     });
 
