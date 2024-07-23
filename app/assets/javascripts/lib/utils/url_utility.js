@@ -425,12 +425,19 @@ export function relativePathToAbsolute(path, basePath) {
 }
 
 /**
- * Checks if the provided URL is a safe URL (absolute http(s) or root-relative URL)
+ * Checks if the provided URL is a valid URL. Valid URLs are
+ * - absolute URLs (`http(s)://...`)
+ * - root-relative URLs (`/path/...`)
+ * - parsable by the `URL` constructor
+ * - has http or https protocol
+ *
+ * Relative URLs (`../path`), queries (`?...`), and hashes (`#...`) are not
+ * considered valid.
  *
  * @param {String} url that will be checked
  * @returns {Boolean}
  */
-export function isSafeURL(url) {
+export function isValidURL(url) {
   if (!isAbsoluteOrRootRelative(url)) {
     return false;
   }
@@ -450,7 +457,7 @@ export function isSafeURL(url) {
  * @returns {String}
  */
 export function sanitizeUrl(url) {
-  if (!isSafeURL(url)) {
+  if (!isValidURL(url)) {
     return 'about:blank';
   }
   return url;
@@ -736,7 +743,7 @@ export function visitUrl(destination, openWindow = false) {
     url = currentUrl.toString();
   }
 
-  if (!isSafeURL(url)) {
+  if (!isValidURL(url)) {
     throw new RangeError(`Only http and https protocols are allowed: ${url}`);
   }
 
