@@ -14,6 +14,16 @@ describe('Log scanner', () => {
     });
   });
 
+  it('scans a timestamped line', () => {
+    expect(
+      scanner.scan('2024-05-30T08:13:14.404803Z 00O Running with gitlab-runner 17.0.0 (44feccdf)'),
+    ).toEqual({
+      content: [{ style: [], text: 'Running with gitlab-runner 17.0.0 (44feccdf)' }],
+      sections: [],
+      time: '08:13:14Z',
+    });
+  });
+
   it('scans a line with spacing', () => {
     expect(scanner.scan('  on runner')).toEqual({
       content: [{ style: [], text: '  on runner' }],
@@ -43,6 +53,29 @@ describe('Log scanner', () => {
       ],
       sections: [],
     });
+  });
+
+  it('scans a section with timestamps', () => {
+    const lines = [
+      '2024-05-30T08:13:00.000000Z 00O section_start:1000:my_section\r',
+      '2024-05-30T08:14:00.000000Z 00O+header 1',
+      '2024-05-30T08:15:00.000000Z 00O line 1',
+      '2024-05-30T08:16:00.000000Z 00O line 2',
+      '2024-05-30T08:17:00.000000Z 00O section_end:1010:my_section\r',
+    ];
+
+    expect(lines.map((l) => scanner.scan(l))).toEqual([
+      null,
+      {
+        content: [{ style: [], text: 'header 1' }],
+        header: 'my_section',
+        sections: [],
+        time: '08:14:00Z',
+      },
+      { content: [{ style: [], text: 'line 1' }], sections: ['my_section'], time: '08:15:00Z' },
+      { content: [{ style: [], text: 'line 2' }], sections: ['my_section'], time: '08:16:00Z' },
+      { content: [{ duration: 10, section: 'my_section' }], sections: [], time: '08:17:00Z' },
+    ]);
   });
 
   it('scans a section with its duration', () => {

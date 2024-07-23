@@ -8,6 +8,20 @@ const SECTION_SEPARATOR = ':';
 const ANSI_CSI = '\u001b[';
 const CR_LINE_ENDING = '\r';
 
+// Runner timestamped log lines have a header in the format of:
+// - RFC3339Nano UTC timestamp
+// - 2-digit hex encoded stream ID
+// - A flag (O and E) representing stdout and stderr
+// - Append flag '+' (plus) if the line was a continuation of the last and ' ' (blank space) if not.
+const RUNNER_LOG_LINE_HEADER_REGEX =
+  /(\d{4}-[01][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]\.[0-9]{6}Z) [0-9a-f]{2}[EO][+ ]/;
+const RFC3339_DATETIME_LENGTH = 27;
+const RUNNER_LOG_LINE_METADATA_LENGTH = 5;
+const RUNNER_LOG_LINE_HEADER_LENGTH = RFC3339_DATETIME_LENGTH + RUNNER_LOG_LINE_METADATA_LENGTH;
+
+const DATE_PLUS_T_LENGTH = 11; // 2024-05-30T
+const TIME_WITH_DECIMALS_LENGTH = 8; // 00:00:00
+
 const parseSection = (input, offset) => {
   const from = offset;
   let to = offset;
@@ -75,13 +89,32 @@ const parseAnsi = (input, offset) => {
 export default class {
   constructor() {
     this.ansi = new AnsiEvaluator();
+    this.lines = [];
     this.content = [];
     this.sections = [];
+    this.timestamped = null;
   }
 
-  scan(input) {
+  scan(rawLine) {
     let start = 0;
     let offset = 0;
+    let time;
+    let input = rawLine;
+    let appendFlag = false;
+
+    // console.log(rawLine);
+
+    if (this.timestamped === null) {
+      this.timestamped = Boolean(input.match(RUNNER_LOG_LINE_HEADER_REGEX));
+    }
+
+    if (this.timestamped) {
+      time = `${input.slice(DATE_PLUS_T_LENGTH, DATE_PLUS_T_LENGTH + TIME_WITH_DECIMALS_LENGTH)}Z`;
+      appendFlag = input[RUNNER_LOG_LINE_HEADER_LENGTH - 1] === '+';
+      input = input.slice(RUNNER_LOG_LINE_HEADER_LENGTH);
+    }
+
+    // console.log(input);
 
     while (offset < input.length) {
       if (input.startsWith(ANSI_CSI, offset)) {
@@ -111,26 +144,47 @@ export default class {
 
     this.append(input.slice(start, offset));
 
-    const { content } = this;
-    this.content = [];
-
+    // this is the current section we are in
     const section = this.sections[this.sections.length - 1];
 
-    if (section?.start) {
-      section.start = false;
-      // returns a header line, which can toggle other lines
-      return {
-        header: section.name,
-        options: section.options,
-        sections: this.sections.map(({ name }) => name).slice(0, -1),
-        content,
-      };
+    if (appendFlag) {
+      const { content } = this;
+      this.content = [];
+
+      const lastLine = this.lines[this.lines.length - 1];
+
+      lastLine.content.push(...content);
+      lastLine.sections = this.sections.map(({ name }) => name).slice(0, -1);
+
+      if (section?.start) {
+        lastLine.header = section.name;
+        lastLine.options = section.options;
+        section.start = false;
+      }
+    } else {
+      const { content } = this;
+      this.content = [];
+
+      // end of section emits immediately
+      if (!section?.start) {
+        this.lines.push({
+          sections: this.sections.map(({ name }) => name),
+          content,
+          time,
+        });
+      } else {
+        this.lines.push({
+          header: section.name,
+          options: section.options,
+          sections: this.sections.map(({ name }) => name).slice(0, -1),
+          content,
+          time,
+        });
+        section.start = false;
+      }
     }
 
-    return {
-      sections: this.sections.map(({ name }) => name),
-      content,
-    };
+    // console.log(JSON.parse(JSON.stringify(this.lines)));
   }
 
   append(text) {

@@ -64,13 +64,11 @@ export async function fetchLogLines(path) {
   const iterableStream = getIterableFileStream(path);
   const lines = getLogStreamLines(iterableStream);
 
-  const res = [];
   const scanner = new Scanner();
 
   for await (const line of lines) {
-    const scanned = scanner.scan(line.text);
-    res.push(scanned);
+    scanner.scan(line);
   }
 
-  return res;
+  return scanner.lines;
 }

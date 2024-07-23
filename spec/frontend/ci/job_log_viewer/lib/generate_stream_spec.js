@@ -34,6 +34,28 @@ describe('generate stream', () => {
     expect(global.fetch).toHaveBeenCalledWith('/jobs/1/raw');
   });
 
+  it('fetches line', async () => {
+    mockFetchResponse(['line 1']);
+
+    expect(await fetchLogLines()).toEqual([
+      { content: [{ style: [], text: 'line 1' }], sections: [] },
+    ]);
+  });
+
+  it('fetches timestamped line', async () => {
+    mockFetchResponse([
+      '2024-05-30T08:13:14.404803Z 00O [0KRunning with gitlab-runner 17.0.0 (44feccdf)[0;m',
+    ]);
+
+    expect(await fetchLogLines()).toEqual([
+      {
+        content: [{ style: [], text: 'Running with gitlab-runner 17.0.0 (44feccdf)' }],
+        sections: [],
+        time: '08:13:14Z',
+      },
+    ]);
+  });
+
   it('fetches lines', async () => {
     mockFetchResponse(['line 1\nline 2']);
 
