@@ -59,7 +59,7 @@ You can use the [project access tokens API](../api/project_access_tokens.md) to
 programmatically take action, such as
 [rotating a project access token](../api/project_access_tokens.md#rotate-a-project-access-token).
 
-Project Owners and Maintainers with a direct membership receive an email when project access tokens are seven days or less from expiration. Inherited members do not receive an email.
+Project owners and maintainers receive an email when project access tokens are 7 days or less from expiration.
 
 ## Group access tokens
 
@@ -78,7 +78,7 @@ You can use the [group access tokens API](../api/group_access_tokens.md) to
 programmatically take action, such as
 [rotating a group access token](../api/group_access_tokens.md#rotate-a-group-access-token).
 
-All group owners with a direct membership receive an email when group access tokens are 7 days or less from expiration. Inherited members do not receive an email.
+All group owners receive an email when group access tokens are 7 days or less from expiration.
 
 ## Deploy tokens
 
@@ -92,7 +92,7 @@ Deploy tokens can be managed by project maintainers and owners.
 
 This is useful, for example, for cloning repositories to your Continuous Integration (CI) server. By using deploy keys, you don't have to set up a fake user account.
 
-Project maintainers and owners can add or enable a deploy key for a project repository.
+Project maintainers and owners can add or enable a deploy key for a project repository
 
 ## Runner authentication tokens
 
@@ -205,7 +205,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-1. On the left sidebar, at the bottom, select **Admin area**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
 1. Under **Feed token**, select the **Disable feed token** checkbox, then select **Save changes**.
@@ -382,8 +382,7 @@ If you are not aware of when your tokens expire because the dates have changed,
 you might have unexpected authentication failures when trying to sign into GitLab
 on that date.
 
-To manage this issue, you should upgrade to GitLab 17.2 or later, because these versions
-contain a [tool that assists with analyzing, extending, or remove token expiration dates](../administration/raketasks/tokens/index.md).
+To manage this issue, you can use [tool that assists with analyzing, extending, or remove token expiration dates](../administration/raketasks/tokens/index.md).
 
 If you cannot run the tool, you can also run scripts in self-managed instances to identify
 tokens that either:

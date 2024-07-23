@@ -9,7 +9,6 @@ prepare-as-if-foss-branch:
     - .as-if-foss-variables
   stage: prepare
   needs: []
-  timeout: 10m
   environment:
     name: "as-if-foss/${CI_MERGE_REQUEST_IID}"
     on_stop: delete-as-if-foss-branch
@@ -96,7 +95,6 @@ start-as-if-foss:
     ENABLE_GRAPHQL_SCHEMA_DUMP: $ENABLE_GRAPHQL_SCHEMA_DUMP
     ENABLE_JEST: $ENABLE_JEST
     ENABLE_JEST_INTEGRATION: $ENABLE_JEST_INTEGRATION
-    ENABLE_JEST_PREDICTIVE: $ENABLE_JEST_PREDICTIVE
     ENABLE_RSPEC_PREDICTIVE_PIPELINE_GENERATE: $ENABLE_RSPEC_PREDICTIVE_PIPELINE_GENERATE
     ENABLE_RSPEC_PREDICTIVE_TRIGGER: $ENABLE_RSPEC_PREDICTIVE_TRIGGER
     ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB: $ENABLE_RSPEC_PREDICTIVE_TRIGGER_SINGLE_DB
@@ -118,7 +116,6 @@ delete-as-if-foss-branch:
     name: alpine/git
     entrypoint: [""]
   stage: prepare
-  timeout: 10m
   needs:
     - prepare-as-if-foss-branch
   environment:

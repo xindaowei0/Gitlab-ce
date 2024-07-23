@@ -16,7 +16,6 @@ RSpec.describe Snippet, feature_category: :source_code_management do
   end
 
   describe 'associations' do
-    it { is_expected.to belong_to(:organization) }
     it { is_expected.to belong_to(:author).class_name('User') }
     it { is_expected.to belong_to(:project) }
     it { is_expected.to have_many(:notes).dependent(:destroy) }
@@ -516,15 +515,6 @@ RSpec.describe Snippet, feature_category: :source_code_management do
     it { is_expected.to match_array(snippet) }
   end
 
-  describe 'with loose foreign keys' do
-    context 'on organization_id' do
-      it_behaves_like 'cleanup by a loose foreign key' do
-        let_it_be(:parent) { create(:organization) }
-        let_it_be(:model) { create(:snippet, organization: parent) }
-      end
-    end
-  end
-
   describe '#participants' do
     let_it_be(:project) { create(:project, :public) }
     let_it_be(:snippet) { create(:snippet, content: 'foo', project: project) }
@@ -869,6 +859,18 @@ RSpec.describe Snippet, feature_category: :source_code_management do
       let_it_be(:snippet) { create(:project_snippet) }
 
       it { is_expected.to include(project_id: snippet.project.id) }
+    end
+
+    context 'when the flag is disabled' do
+      before do
+        stub_feature_flags(webhooks_static_snippet_hook_attrs: false)
+      end
+
+      it 'includes all snippet attributes' do
+        all_attributes = snippet.attributes.merge('url' => Gitlab::UrlBuilder.build(snippet))
+
+        is_expected.to match(all_attributes)
+      end
     end
   end
 

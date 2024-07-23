@@ -159,8 +159,6 @@
   - 1
 - - bulk_imports_transform_references
   - 1
-- - bulk_imports_user_contributions_export
-  - 1
 - - chaos
   - 2
 - - chat_notification
@@ -168,8 +166,6 @@
 - - ci_cancel_pipeline
   - 1
 - - ci_cancel_redundant_pipelines
-  - 1
-- - ci_click_house_finished_pipelines_sync
   - 1
 - - ci_delete_objects
   - 1
@@ -197,8 +193,6 @@
   - 1
 - - click_house_audit_event_partition_sync
   - 1
-- - click_house_buffer_sync
-  - 1
 - - click_house_ci_finished_builds_sync
   - 1
 - - cluster_agent
@@ -210,10 +204,6 @@
 - - compliance_management_merge_requests_compliance_violations
   - 1
 - - compliance_management_pending_status_check
-  - 1
-- - compliance_management_pipl_update_user_country_access_logs
-  - 1
-- - compliance_management_pipl_user_paid_status_check
   - 1
 - - compliance_management_project_framework_export_mailer
   - 1
@@ -339,10 +329,6 @@
   - 1
 - - export_csv
   - 1
-- - export_segmented_export
-  - 1
-- - export_segmented_export_finalisation
-  - 1
 - - external_service_reactive_caching
   - 1
 - - file_hook
@@ -405,8 +391,6 @@
   - 1
 - - import_issues_csv
   - 2
-- - import_load_placeholder_references
-  - 1
 - - import_refresh_import_jid
   - 1
 - - incident_management
@@ -432,8 +416,6 @@
 - - integrations_group_mention
   - 1
 - - integrations_irker
-  - 1
-- - integrations_propagate_integration_descendant
   - 1
 - - integrations_slack_event
   - 1
@@ -464,6 +446,10 @@
 - - ldap_group_sync
   - 2
 - - llm_completion
+  - 1
+- - llm_embedding_gitlab_documentation_create_db_embeddings_per_doc_file
+  - 1
+- - llm_embedding_gitlab_documentation_set_embeddings_on_the_record
   - 1
 - - llm_namespace_access_cache_reset
   - 1
@@ -509,6 +495,8 @@
   - 1
 - - merge_requests_notify_approvers
   - 1
+- - merge_requests_process_approval_auto_merge
+  - 1
 - - merge_requests_process_auto_merge_from_event
   - 1
 - - merge_requests_remove_user_approval_rules
@@ -526,8 +514,6 @@
 - - migrate_external_diffs
   - 1
 - - ml_experiment_tracking_associate_ml_candidate_to_package
-  - 1
-- - namespaces_cascade_duo_features_enabled
   - 1
 - - namespaces_free_user_cap_group_over_limit_notification
   - 1
@@ -552,8 +538,6 @@
 - - object_storage
   - 1
 - - onboarding_create_iterable_trigger
-  - 1
-- - onboarding_create_iterable_triggers
   - 1
 - - onboarding_issue_created
   - 1
@@ -596,8 +580,6 @@
 - - process_commit
   - 3
 - - product_analytics_initialize_snowplow_product_analytics
-  - 1
-- - product_analytics_move_funnels
   - 1
 - - product_analytics_post_push
   - 1
@@ -705,8 +687,6 @@
   - 1
 - - search_elastic_default_branch_changed
   - 1
-- - search_elastic_delete
-  - 1
 - - search_elastic_group_association_deletion
   - 1
 - - search_elastic_trigger_indexing
@@ -721,17 +701,9 @@
   - 1
 - - search_zoekt_delete_project
   - 1
-- - search_zoekt_delete_project_event
-  - 1
-- - search_zoekt_indexing_task
-  - 1
 - - search_zoekt_namespace_indexer
   - 1
-- - search_zoekt_namespace_initial_indexing
-  - 1
 - - search_zoekt_project_transfer
-  - 1
-- - security_create_security_policy_project
   - 1
 - - security_delete_orchestration_configuration
   - 1
@@ -817,8 +789,6 @@
   - 1
 - - upload_checksum
   - 1
-- - users_record_last_activity
-  - 1
 - - users_track_namespace_visits
   - 1
 - - vulnerabilities_mark_dropped_as_resolved
@@ -851,11 +821,7 @@
   - 1
 - - work_items_import_work_items_csv
   - 1
-- - work_items_rolledup_dates_bulk_update_handler
-  - 1
-- - work_items_rolledup_dates_update_milestone_related_work_item_dates_event_handler
-  - 1
-- - work_items_rolledup_dates_update_multiple_rolledup_dates
+- - work_items_rolledup_dates_update_parent_rolledup_dates_event_handler
   - 1
 - - work_items_rolledup_dates_update_rolledup_dates
   - 1
