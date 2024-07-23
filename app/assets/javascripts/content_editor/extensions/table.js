@@ -6,14 +6,14 @@ import { getMarkdownSource } from '../services/markdown_sourcemap';
 import { shouldRenderHTMLTable } from '../services/serialization_helpers';
 
 let alertShown = false;
-const onUpdate = debounce((editor) => {
+const onUpdate = debounce((editor, eventHub) => {
   if (alertShown) return;
 
   editor.state.doc.descendants((node) => {
     if (node.type.name === 'table' && node.attrs.isMarkdown && shouldRenderHTMLTable(node)) {
-      editor.emit('alert', {
+      eventHub.$emit('alert', {
         message: __(
-          'The content editor may change the markdown formatting style of the document, which may not match your original markdown style.',
+          'Tables containing block elements (like lists or blockquotes) are not supported in Markdown. They will be rendered as HTML.',
         ),
         variant: VARIANT_WARNING,
       });
@@ -28,6 +28,12 @@ const onUpdate = debounce((editor) => {
 }, 1000);
 
 export default Table.extend({
+  addOptions() {
+    return {
+      eventHub: null,
+    };
+  },
+
   addAttributes() {
     return {
       isMarkdown: {
@@ -38,6 +44,6 @@ export default Table.extend({
   },
 
   onUpdate({ editor }) {
-    onUpdate(editor);
+    onUpdate(editor, this.options.eventHub);
   },
 });
