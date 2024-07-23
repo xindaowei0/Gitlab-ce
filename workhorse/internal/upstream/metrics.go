@@ -23,16 +23,24 @@ var (
 			Name:      "geo_proxied_requests_total",
 			Help:      "A counter for Geo proxied requests through workhorse.",
 		},
-		[]string{"code", "method", "route"},
+		[]string{"code", "method", "route", "route_id", "backend_id"},
 	)
 
 	buildHandler = metrics.NewHandlerFactory(metrics.WithNamespace(namespace), metrics.WithLabels("route"))
 )
 
-func instrumentRoute(next http.Handler, _ string, regexpStr string) http.Handler {
-	return buildHandler(next, metrics.WithLabelValues(map[string]string{"route": regexpStr}))
+func instrumentRoute(next http.Handler, _ string, metadata routeMetadata) http.Handler {
+	return buildHandler(next, metrics.WithLabelValues(
+		map[string]string{
+			"route":      metadata.regexpStr,
+			"route_id":   metadata.routeID,
+			"backend_id": metadata.backendID}))
 }
 
-func instrumentGeoProxyRoute(next http.Handler, _ string, regexpStr string) http.Handler {
-	return promhttp.InstrumentHandlerCounter(httpGeoProxiedRequestsTotal.MustCurryWith(map[string]string{"route": regexpStr}), next)
+func instrumentGeoProxyRoute(next http.Handler, _ string, metadata routeMetadata) http.Handler {
+	return promhttp.InstrumentHandlerCounter(httpGeoProxiedRequestsTotal.MustCurryWith(map[string]string{
+		"route":      metadata.regexpStr,
+		"route_id":   metadata.routeID,
+		"backend_id": metadata.backendID}),
+		next)
 }
