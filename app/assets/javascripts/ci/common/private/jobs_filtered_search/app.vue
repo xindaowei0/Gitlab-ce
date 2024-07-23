@@ -73,6 +73,18 @@ export default {
                   value: { data: queryStringValue, operator: OPERATOR_IS },
                 },
               ];
+            case 'name':
+              if (!this.glFeatures.populateAndUseBuildNamesTable) {
+                return acc;
+              }
+
+              return [
+                ...acc,
+                {
+                  type: 'filtered-search-term',
+                  value: { data: queryStringValue },
+                },
+              ];
             default:
               return acc;
           }
@@ -91,7 +103,7 @@ export default {
 
 <template>
   <gl-filtered-search
-    :placeholder="s__('Jobs|Filter jobs')"
+    :placeholder="s__('Jobs|Search or filter jobs...')"
     :available-tokens="tokens"
     :value="filteredSearchValue"
     @submit="onSubmit"
