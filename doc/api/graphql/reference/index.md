@@ -561,6 +561,12 @@ Fields related to Instance Security Dashboard.
 
 Returns [`InstanceSecurityDashboard`](#instancesecuritydashboard).
 
+### `Query.instanceType`
+
+Current GitLab instance type.
+
+Returns [`InstanceTypeEnum!`](#instancetypeenum).
+
 ### `Query.integrationExclusions`
 
 DETAILS:
@@ -35143,6 +35149,15 @@ Import source.
 | <a id="importsourceuserstatuspending_reassignment"></a>`PENDING_REASSIGNMENT` | An import source user mapping that is pending reassignment. |
 | <a id="importsourceuserstatusreassignment_in_progress"></a>`REASSIGNMENT_IN_PROGRESS` | An import source user mapping that is reassignment in progress. |
 | <a id="importsourceuserstatusrejected"></a>`REJECTED` | An import source user mapping that is rejected. |
+
+### `InstanceTypeEnum`
+
+The type of GitLab Instance.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="instancetypeenumsaas"></a>`SAAS` | The instance is hosted on gitlab.com. |
+| <a id="instancetypeenumself_managed"></a>`SELF_MANAGED` | The instance is hosted on premise. |
 
 ### `IntegrationType`
 

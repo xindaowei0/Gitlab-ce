@@ -72,6 +72,9 @@ module Types
       null: true,
       resolver: Resolvers::GroupsResolver,
       description: "Find groups."
+    field :instance_type, Types::InstanceTypeEnum,
+      null: false,
+      description: "Current GitLab instance type."
     field :issue, Types::IssueType,
       null: true,
       description: 'Find an issue.' do
@@ -259,6 +262,16 @@ module Types
     def milestone(id:, lookahead:)
       preloads = [:releases] if lookahead.selects?(:releases)
       Gitlab::Graphql::Loaders::BatchModelLoader.new(id.model_class, id.model_id, preloads).find
+    end
+
+    def instance_type
+      # rubocop:disable Gitlab/AvoidGitlabInstanceChecks -- We are
+      # checking if we are on SAAS, not feature availabilities
+      return 'SELF_MANAGED' unless ::Gitlab.org_or_com?
+
+      # rubocop:enable Gitlab/AvoidGitlabInstanceChecks
+
+      'SAAS'
     end
 
     def container_repository(id:)

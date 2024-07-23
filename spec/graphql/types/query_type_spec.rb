@@ -62,6 +62,14 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
     end
   end
 
+  describe 'instance_type field' do
+    subject { described_class.fields['instance_type'] }
+    
+    it 'returns the instance type' do
+      is_expected.to have_non_null_graphql_type(Types::InstanceTypeEnum)
+    end
+  end
+
   describe 'issue field' do
     subject { described_class.fields['issue'] }
 
