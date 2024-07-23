@@ -1556,6 +1556,12 @@ msgstr ""
 msgid "(Unlimited compute minutes)"
 msgstr ""
 
+msgid "(banned)"
+msgstr ""
+
+msgid "(blocked)"
+msgstr ""
+
 msgid "(check progress)"
 msgstr ""
 
@@ -1587,6 +1593,9 @@ msgid "(required)"
 msgstr ""
 
 msgid "(revoked)"
+msgstr ""
+
+msgid "(this user)"
 msgstr ""
 
 msgid "(we need your current password to confirm your changes)"
@@ -2154,6 +2163,12 @@ msgid "AISummary|Generates a summary of all comments"
 msgstr ""
 
 msgid "AISummary|View summary"
+msgstr ""
+
+msgid "AI|An error occurred while explaining the code."
+msgstr ""
+
+msgid "AI|An error occurred while troubleshooting the failed job."
 msgstr ""
 
 msgid "AI|Apply AI-generated description"
@@ -8176,6 +8191,15 @@ msgstr ""
 msgid "BillingPlans|10000 compute minutes"
 msgstr ""
 
+msgid "BillingPlans|100GB transfer per month"
+msgstr ""
+
+msgid "BillingPlans|10GB transfer per month"
+msgstr ""
+
+msgid "BillingPlans|250GB storage"
+msgstr ""
+
 msgid "BillingPlans|400 CI/CD minutes per month"
 msgstr ""
 
@@ -8189,6 +8213,15 @@ msgid "BillingPlans|50,000 CI/CD minutes per month"
 msgstr ""
 
 msgid "BillingPlans|50000 compute minutes"
+msgstr ""
+
+msgid "BillingPlans|500GB transfer per month"
+msgstr ""
+
+msgid "BillingPlans|50GB storage"
+msgstr ""
+
+msgid "BillingPlans|5GB storage"
 msgstr ""
 
 msgid "BillingPlans|@%{user_name} you are currently using the %{plan_name}."
@@ -8426,9 +8459,6 @@ msgid "BillingPlans|per user"
 msgstr ""
 
 msgid "BillingPlan|Upgrade"
-msgstr ""
-
-msgid "Billings|Credit card has exceeded the daily verification limit. Use a different card or try again later."
 msgstr ""
 
 msgid "Billings|Error validating card details"
@@ -12844,9 +12874,6 @@ msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
-msgstr ""
-
-msgid "CodeSuggestions|trial"
 msgstr ""
 
 msgid "CodeownersValidation|An error occurred while loading the validation errors. Please try again later."
@@ -20771,13 +20798,7 @@ msgstr ""
 msgid "Environment|Unauthorized to access %{resourceType} from this environment."
 msgstr ""
 
-msgid "Environment|Unavailable"
-msgstr ""
-
 msgid "Environment|Unhealthy"
-msgstr ""
-
-msgid "Environment|Unknown"
 msgstr ""
 
 msgid "Environment|You don't have permission to view all the namespaces in the cluster. If a namespace is not shown, you can still enter its name to select it."
@@ -23726,9 +23747,6 @@ msgstr ""
 msgid "GitLab Duo Pro seats"
 msgstr ""
 
-msgid "GitLab Duo didn't find any reviewable files. Code Review request skipped."
-msgstr ""
-
 msgid "GitLab Enterprise Edition"
 msgstr ""
 
@@ -23769,9 +23787,6 @@ msgid "GitLab account request rejected"
 msgstr ""
 
 msgid "GitLab commit"
-msgstr ""
-
-msgid "GitLab container registry API not supported"
 msgstr ""
 
 msgid "GitLab detected an attempt to sign in to your %{host} account using an incorrect verification code"
@@ -25456,6 +25471,9 @@ msgstr ""
 msgid "GroupSettings|An experiment is a feature that is in the process of being developed. It is not production-ready. We encourage users to try experimental features and provide feedback. %{link_start}Learn more%{link_end}."
 msgstr ""
 
+msgid "GroupSettings|Analytics"
+msgstr ""
+
 msgid "GroupSettings|Analytics Dashboards"
 msgstr ""
 
@@ -25496,6 +25514,9 @@ msgid "GroupSettings|Choose a group path that does not start with a dash or end 
 msgstr ""
 
 msgid "GroupSettings|Choose the merge request checks for projects in this group. This setting overrides the same settings configured on each project in this group."
+msgstr ""
+
+msgid "GroupSettings|Configure analytics features for this group."
 msgstr ""
 
 msgid "GroupSettings|Configure limits on the number of repositories users can download, clone, or fork in a given time."
@@ -35154,6 +35175,9 @@ msgstr ""
 msgid "No user provided"
 msgstr ""
 
+msgid "No variables"
+msgstr ""
+
 msgid "No vulnerabilities present"
 msgstr ""
 
@@ -38283,9 +38307,6 @@ msgstr ""
 msgid "PerformanceBar|DOM Content Loaded"
 msgstr ""
 
-msgid "PerformanceBar|Debugging information"
-msgstr ""
-
 msgid "PerformanceBar|Download"
 msgstr ""
 
@@ -38310,9 +38331,6 @@ msgstr ""
 msgid "PerformanceBar|Gitaly calls"
 msgstr ""
 
-msgid "PerformanceBar|Host"
-msgstr ""
-
 msgid "PerformanceBar|Memory"
 msgstr ""
 
@@ -38328,9 +38346,6 @@ msgstr ""
 msgid "PerformanceBar|Redis calls"
 msgstr ""
 
-msgid "PerformanceBar|Request made from Canary"
-msgstr ""
-
 msgid "PerformanceBar|SQL queries"
 msgstr ""
 
@@ -38344,9 +38359,6 @@ msgid "PerformanceBar|Sort chronologically"
 msgstr ""
 
 msgid "PerformanceBar|Stats"
-msgstr ""
-
-msgid "PerformanceBar|There is no host information"
 msgstr ""
 
 msgid "PerformanceBar|Total duration"
@@ -41655,7 +41667,7 @@ msgstr ""
 msgid "ProjectSettings|Build, test, and deploy your changes. Does not apply to project integrations."
 msgstr ""
 
-msgid "ProjectSettings|Change the location of dashboards?"
+msgid "ProjectSettings|By default the current project is used."
 msgstr ""
 
 msgid "ProjectSettings|Checkbox is visible and selected by default."
@@ -41698,6 +41710,9 @@ msgid "ProjectSettings|Container registry"
 msgstr ""
 
 msgid "ProjectSettings|Cube API URL"
+msgstr ""
+
+msgid "ProjectSettings|Custom dashboard projects"
 msgstr ""
 
 msgid "ProjectSettings|Data sources"
@@ -42009,7 +42024,7 @@ msgstr ""
 msgid "ProjectSettings|Storage name:"
 msgstr ""
 
-msgid "ProjectSettings|Store configuration files for custom dashboards and visualizations. By default the current project is used."
+msgid "ProjectSettings|Store configuration files for custom dashboards and visualizations."
 msgstr ""
 
 msgid "ProjectSettings|Submit changes to be merged upstream."
@@ -52214,6 +52229,12 @@ msgstr ""
 msgid "SuperSonics|Cannot activate instance due to a connectivity issue"
 msgstr ""
 
+msgid "SuperSonics|Cloud licensing"
+msgstr ""
+
+msgid "SuperSonics|Cloud licensing is now available. It's an easier way to activate instances and manage subscriptions. Read more about it in our %{blogPostLinkStart}blog post%{blogPostLinkEnd}. Activation codes are available in the %{portalLinkStart}Customers Portal%{portalLinkEnd}."
+msgstr ""
+
 msgid "SuperSonics|Customers Portal"
 msgstr ""
 
@@ -54199,6 +54220,9 @@ msgstr ""
 msgid "This command is used for troubleshooting jobs and can only be invoked from a failed job log page."
 msgstr ""
 
+msgid "This command is used for troubleshooting jobs and can only be invoked from a job log page."
+msgstr ""
+
 msgid "This comment changed after you started editing it. Review the %{startTag}updated comment%{endTag} to ensure information is not lost."
 msgstr ""
 
@@ -56045,12 +56069,6 @@ msgstr ""
 msgid "Trending"
 msgstr ""
 
-msgid "Trial end date"
-msgstr ""
-
-msgid "Trial start date"
-msgstr ""
-
 msgid "TrialDiscoverPage|A single application eliminates complex integrations, data checkpoints, and toolchain maintenance, resulting in greater productivity and lower cost."
 msgstr ""
 
@@ -57746,13 +57764,16 @@ msgstr ""
 msgid "UserList|created %{timeago}"
 msgstr ""
 
-msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions made by %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}."
+msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions made by %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}. Review details to approve or reject the reassignment. Learn more about reassignments"
 msgstr ""
 
-msgid "UserMapping|Accept reassignments only from users that you trust. Reassignment of contributions is permanent. Accepting these reassignments might cause contributions to be incorrectly attributed to you."
+msgid "UserMapping|Approve Contributions Reassignment"
 msgstr ""
 
 msgid "UserMapping|Approve reassignment"
+msgstr ""
+
+msgid "UserMapping|Approve reassignment of contributions from %{source_username} on %{source_hostname} to you on %{destination_group}"
 msgstr ""
 
 msgid "UserMapping|Awaiting reassignment"
@@ -57761,19 +57782,19 @@ msgstr ""
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
-msgid "UserMapping|Import details:"
-msgstr ""
-
-msgid "UserMapping|Imported from: %{source_hostname}"
-msgstr ""
-
-msgid "UserMapping|Imported to: %{destination_group}"
-msgstr ""
-
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
-msgid "UserMapping|Learn more about reassignments"
+msgid "UserMapping|Migrated from: %{source_hostname}"
+msgstr ""
+
+msgid "UserMapping|Migrated to: %{destination_group}"
+msgstr ""
+
+msgid "UserMapping|Migration details:"
+msgstr ""
+
+msgid "UserMapping|Migration to: %{destination_group}"
 msgstr ""
 
 msgid "UserMapping|Notification email sent."
@@ -57815,7 +57836,10 @@ msgstr ""
 msgid "UserMapping|Reassigned to"
 msgstr ""
 
-msgid "UserMapping|Reassigned to: %{reassign_to_name} (%{reassign_to_username})"
+msgid "UserMapping|Reassigned to user: %{reassign_to_name} (%{reassign_to_username})"
+msgstr ""
+
+msgid "UserMapping|Reassigned to user: %{reassign_to_username}"
 msgstr ""
 
 msgid "UserMapping|Reassigning"
@@ -57872,10 +57896,13 @@ msgstr ""
 msgid "UserMapping|There was a problem resending notification email."
 msgstr ""
 
-msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. %{strong_open}If you don't recognize this request, %{report_link_start}report abuse%{report_link_end}.%{strong_close}"
+msgid "UserMapping|To learn more about reassignments, %{link_start}visit the docs%{link_end}. If you don't recognize this request, you can safely ignore this email or %{report_link_start}report abuse%{report_link_end}."
 msgstr ""
 
-msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, report abuse (%{report_link})."
+msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, you can safely ignore this email or report abuse (%{report_link})."
+msgstr ""
+
+msgid "UserMapping|You have reassignments from a GitLab migration waiting for review."
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
