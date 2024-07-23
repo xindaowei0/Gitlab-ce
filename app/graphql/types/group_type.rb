@@ -336,6 +336,12 @@ module Types
       method: :math_rendering_limits_enabled?,
       description: 'Indicates if math rendering limits are used for this group.'
 
+    field :prevent_delete,
+      GraphQL::Types::Boolean,
+      null: true,
+      method: :prevent_delete?,
+      description: 'Indicates if group is prevented from being deleted due to being linked to a subscription.'
+
     def label(title:)
       BatchLoader::GraphQL.for(title).batch(key: group) do |titles, loader, args|
         LabelsFinder
