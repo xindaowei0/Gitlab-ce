@@ -40,8 +40,9 @@ describe('WorkItemProjectsListbox', () => {
   const findRecentDropdownItems = () => findDropdown().find('ul').findAll('[role=option]');
   const findRecentDropdownItemAt = (index) => findRecentDropdownItems().at(index);
   const findAllDropdownItemsFor = (fullPath) => wrapper.findAllByTestId(`listbox-item-${fullPath}`);
+  const findDropdownToggle = () => wrapper.findByTestId('base-dropdown-toggle');
 
-  const createComponent = async (isGroup = true, fullPath = 'group-a') => {
+  const createComponent = async (isGroup = true, fullPath = 'group-a', selectedProject = null) => {
     wrapper = mountExtended(WorkItemProjectsListbox, {
       apolloProvider: createMockApollo([
         [namespaceProjectsForLinksWidgetQuery, namespaceProjectsFormLinksWidgetResolver],
@@ -49,6 +50,7 @@ describe('WorkItemProjectsListbox', () => {
       propsData: {
         fullPath,
         isGroup,
+        selectedProject,
       },
     });
 
@@ -86,7 +88,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[1][0]).toEqual(namespaceProjectsData[0]);
+      expect(emitted[0][0]).toEqual(namespaceProjectsData[0].fullPath);
     });
 
     it('renders recent projects if present', async () => {
@@ -117,7 +119,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[1][0]).toEqual(namespaceProjectsData[1]);
+      expect(emitted[0][0]).toEqual(namespaceProjectsData[1].fullPath);
     });
 
     it('supports filtering recent projects via search input', async () => {
@@ -144,7 +146,7 @@ describe('WorkItemProjectsListbox', () => {
 
   describe('project level work items', () => {
     beforeEach(async () => {
-      await createComponent(false, 'group-a/example-project-a');
+      await createComponent(false, 'group-a/example-project-a', 'group-a/example-project-a');
       gon.current_username = 'root';
     });
 
@@ -162,9 +164,7 @@ describe('WorkItemProjectsListbox', () => {
     it('auto-selects the current project', async () => {
       await nextTick();
 
-      const emitted = wrapper.emitted('selectProject');
-
-      expect(emitted[0][0]).toEqual(namespaceProjectsData[0]);
+      expect(findDropdownToggle().text()).toContain(namespaceProjectsData[0].nameWithNamespace);
     });
 
     it('supports selecting a project', async () => {
@@ -180,7 +180,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[1][0]).toEqual(namespaceProjectsData[1]);
+      expect(emitted[0][0]).toEqual(namespaceProjectsData[1].fullPath);
     });
 
     it('renders recent projects if present', async () => {
@@ -211,7 +211,7 @@ describe('WorkItemProjectsListbox', () => {
 
       const emitted = wrapper.emitted('selectProject');
 
-      expect(emitted[1][0]).toEqual(namespaceProjectsData[1]);
+      expect(emitted[0][0]).toEqual(namespaceProjectsData[1].fullPath);
     });
 
     it('supports filtering recent projects via search input', async () => {

@@ -1,4 +1,5 @@
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { convertToTitleCase } from '~/lib/utils/text_utility';
 import {
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_ASSIGNEES,
@@ -194,4 +195,11 @@ export const newWorkItemId = (workItemType) => {
 
   const workItemTypeLowercase = workItemType.split(' ').join('-').toLowerCase();
   return `${NEW_WORK_ITEM_GID}-${workItemTypeLowercase}`;
+};
+
+export const fullPathToName = (fullPath) => {
+  return fullPath
+    .split('/')
+    .map((word) => convertToTitleCase(word))
+    .join(' / ');
 };

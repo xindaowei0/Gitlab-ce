@@ -8,6 +8,7 @@ import AccessorUtilities from '~/lib/utils/accessor';
 import { getTopFrequentItems } from '~/super_sidebar/utils';
 import namespaceProjectsForLinksWidgetQuery from '../../graphql/namespace_projects_for_links_widget.query.graphql';
 import { SEARCH_DEBOUNCE, MAX_FREQUENT_PROJECTS } from '../../constants';
+import { fullPathToName } from '../../utils';
 
 export default {
   components: {
@@ -30,7 +31,7 @@ export default {
     },
     selectedProject: {
       required: false,
-      type: Object,
+      type: String,
       default: null,
     },
   },
@@ -38,8 +39,8 @@ export default {
     return {
       projects: [],
       frequentProjects: [],
-      selectedProjectFullPath: null,
       searchKey: '',
+      selectedProjectDetail: null,
     };
   },
   apollo: {
@@ -57,23 +58,39 @@ export default {
         return data.namespace?.projects?.nodes;
       },
       result() {
-        if (this.selectedProject === null) {
-          this.selectedProjectFullPath = this.fullPath;
+        if (!this.selectedProjectDetail) {
+          this.selectedProjectDetail = this.findSelectedProject(this.selectedProject);
         }
       },
       debounce: SEARCH_DEBOUNCE,
     },
   },
   computed: {
+    selectedProjectFullPath: {
+      get() {
+        return this.selectedProject;
+      },
+      set(value) {
+        this.$emit('selectProject', typeof value === 'string' ? value : value.fullPath);
+      },
+    },
+    projectsLoading() {
+      return this.$apollo.queries.projects.loading;
+    },
+    projectsSearchLoading() {
+      return this.projectsLoading && this.searchKey.length > 0;
+    },
     dropdownToggleText() {
-      if (this.selectedProject) {
+      if (this.selectedProjectDetail) {
         /** When selectedProject is fetched from localStorage
          * name_with_namespace doesn't exist. Therefore we rely on
          * namespace directly.
          * */
-        return this.selectedProject.nameWithNamespace || this.selectedProject.namespace;
+        return this.selectedProjectDetail.nameWithNamespace || this.selectedProjectDetail.namespace;
       }
-      return s__('WorkItem|Select a project');
+      return this.selectedProject
+        ? fullPathToName(this.selectedProject)
+        : s__('WorkItem|Select a project');
     },
     listItems() {
       const items = [];
@@ -123,9 +140,9 @@ export default {
     },
   },
   watch: {
-    selectedProjectFullPath(projectFullPath) {
-      const project = this.findSelectedProject(projectFullPath);
-      this.$emit('selectProject', project);
+    selectedProject(projectFullPath) {
+      this.selectedProjectDetail = this.findSelectedProject(projectFullPath);
+      this.$emit('selectProject', projectFullPath);
     },
   },
   methods: {
@@ -206,6 +223,8 @@ export default {
     is-check-centered
     :items="listItems"
     :toggle-text="dropdownToggleText"
+    :loading="projectsLoading && !projectsSearchLoading"
+    :searching="projectsSearchLoading"
     fluid-width
     class="gl-relative"
     @search="handleSearch"
