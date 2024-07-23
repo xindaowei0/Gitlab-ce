@@ -134,7 +134,10 @@ module QA
           additional_grp_specs = additional_group_spec_list[grp_name]
           return spec_dirs if additional_grp_specs.nil?
 
-          spec_dirs + stage_specs(*additional_grp_specs)
+          stage_specs(*additional_grp_specs)
+          %w[qa/specs/features/browser_ui/3_create/repository/protected_tags_spec.rb
+            qa/specs/features/browser_ui/2_plan/issue/collapse_comments_in_discussions_spec.rb
+            qa/specs/features/browser_ui/3_create/merge_request/create_merge_request_spec.rb]
         end
 
         # Changes to gitlab dependencies

@@ -6,12 +6,22 @@ include:
 
 # code pattern changes
 .code-pattern-changes: &code-pattern-changes
-  if: $MR_CODE_PATTERNS == "true"
+  if: $MR_CODE_PATTERNS == "true" && $SELECTIVE_EXECUTION != "true"
+
+# code pattern changes with selective execution enabled
+.code-pattern-with-selective-enabled-knapsack-set: &code-pattern-with-selective-enabled-knapsack-set
+  if: $MR_CODE_PATTERNS == "true" && $QA_TESTS != "" && $KNAPSACK_TEST_FILE_PATTERN != "" && $SELECTIVE_EXECUTION == "true"
+
+.code-pattern-with-selective-enabled-knapsack-unset: &code-pattern-with-selective-enabled-knapsack-unset
+  if: $MR_CODE_PATTERNS == "true" && $QA_TESTS != "" && $KNAPSACK_TEST_FILE_PATTERN == "" && $SELECTIVE_EXECUTION == "true"
 
 .rules:gdk:qa-selective:
   rules:
     - <<: *code-pattern-changes
       when: never
+    - <<: *code-pattern-with-selective-enabled-knapsack-set
+      when: never
+    - <<: *code-pattern-with-selective-enabled-knapsack-unset
     - !reference [.rules:test:qa-selective, rules]
     - if: $QA_SUITES =~ /Test::Instance::Blocking/
 
@@ -23,6 +33,9 @@ include:
       variables:
         QA_TESTS: ""
         KNAPSACK_TEST_FILE_PATTERN: ""
+    - <<: *code-pattern-with-selective-enabled-knapsack-unset
+      when: never
+    - <<: *code-pattern-with-selective-enabled-knapsack-set
     - !reference [.rules:test:qa-parallel, rules]
     - if: $QA_SUITES =~ /Test::Instance::Blocking/
     - !reference [.rules:test:manual, rules]
