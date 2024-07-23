@@ -22,8 +22,6 @@ module Import
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
     scope :by_statuses, ->(statuses) { where(status: statuses) }
-    scope :awaiting_reassignment, -> { where(status: [0, 1, 2, 3, 4]) }
-    scope :reassigned, -> { where(status: [5, 6]) }
 
     state_machine :status, initial: :pending_reassignment do
       state :pending_reassignment, value: 0
@@ -90,14 +88,6 @@ module Import
 
         reorder(sort_order[:order_by] => sort_order[:sort])
       end
-    end
-
-    def accepted_reassign_to_user
-      reassign_to_user if accepted_status?
-    end
-
-    def accepted_status?
-      reassignment_in_progress? || completed? || failed?
     end
 
     def reassignable_status?

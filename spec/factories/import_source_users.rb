@@ -14,16 +14,11 @@ FactoryBot.define do
     end
 
     trait :with_reassign_to_user do
-      with_placeholder_user
       reassign_to_user factory: :user
     end
 
     trait :with_reassigned_by_user do
       reassigned_by_user factory: :user
-    end
-
-    trait :pending_assignment do
-      status { 0 }
     end
 
     trait :awaiting_approval do
@@ -32,10 +27,6 @@ FactoryBot.define do
 
     trait :completed do
       status { 5 }
-    end
-
-    trait :keep_as_placeholder do
-      status { 6 }
     end
   end
 end
