@@ -573,6 +573,10 @@ git checkout -- <file>
   git rm <filename> --cache
   ```
 
+These commands remove the file from current branches, but do not expunge it from your repository's history.
+If you need to completely remove all traces of the file, past and present, from your repository, see
+[Remove blobs](../../user/project/repository/reducing_the_repo_size_using_git.md#remove-blobs).
+
 <!-- ## Troubleshooting
 
 Include any troubleshooting steps that you can foresee. If you know beforehand what issues

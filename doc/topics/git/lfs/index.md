@@ -181,6 +181,12 @@ To start tracking a file type in Git LFS:
 
 ## Stop tracking a file with Git LFS
 
+It's important to understand the differences between _untracking_ a file in Git LFS, and _deleting_ a file.
+If you stop tracking a file with Git LFS, it is not deleted, but remains part of your repository. If you need to
+_delete_ a file, but it is acceptable to keep the file in your repository's history, see
+[Remove a file](undo.md#remove-a-file). If you need to completely expunge all history, past and present,
+of a file, see [Delete sensitive information from commits](../undo.md#delete-sensitive-information-from-commits).
+
 Prerequisites:
 
 - You have downloaded and installed the appropriate version of the
@@ -188,7 +194,7 @@ Prerequisites:
 - You have installed the Git LFS pre-push hook by running `git lfs install`
   in the root directory of your repository.
 
-To stop tracking a single file in Git LFS:
+To stop tracking a file with Git LFS and keep it in your Git repository instead:
 
 1. Run the [`git lfs untrack`](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-untrack.adoc)
    command and provide the path to the file:
