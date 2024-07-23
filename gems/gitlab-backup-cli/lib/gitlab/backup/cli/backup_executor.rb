@@ -13,7 +13,7 @@ module Gitlab
       class BackupExecutor
         attr_reader :context, :metadata, :workdir, :archive_directory
 
-        # @param [Gitlab::Backup::Cli::SourceContext] context
+        # @param [Context::SourceContext|Context::OmnibusContext] context
         def initialize(context:)
           @context = context
           @metadata = build_metadata

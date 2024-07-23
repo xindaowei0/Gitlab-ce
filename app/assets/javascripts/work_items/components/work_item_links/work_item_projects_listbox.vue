@@ -6,7 +6,8 @@ import { __, s__ } from '~/locale';
 import { STORAGE_KEY } from '~/super_sidebar/constants';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { getTopFrequentItems } from '~/super_sidebar/utils';
-import namespaceProjectsForLinksWidgetQuery from '../../graphql/namespace_projects_for_links_widget.query.graphql';
+import groupProjectsForLinksWidgetQuery from '../../graphql/group_projects_for_links_widget.query.graphql';
+import relatedProjectsForLinksWidgetQuery from '../../graphql/related_projects_for_links_widget.query.graphql';
 import { SEARCH_DEBOUNCE, MAX_FREQUENT_PROJECTS } from '../../constants';
 
 export default {
@@ -45,7 +46,7 @@ export default {
   apollo: {
     projects: {
       query() {
-        return namespaceProjectsForLinksWidgetQuery;
+        return this.isGroup ? groupProjectsForLinksWidgetQuery : relatedProjectsForLinksWidgetQuery;
       },
       variables() {
         return {
@@ -54,7 +55,7 @@ export default {
         };
       },
       update(data) {
-        return data.namespace?.projects?.nodes;
+        return this.isGroup ? data.group?.projects?.nodes : data.project?.group?.projects?.nodes;
       },
       result() {
         if (this.selectedProject === null) {
@@ -77,14 +78,11 @@ export default {
     },
     listItems() {
       const items = [];
-      let frequent = [];
       if (this.frequentProjects.length > 0) {
-        frequent = this.frequentProjects.map((project) => {
+        const frequent = this.frequentProjects.map((project) => {
           return {
             text: project.name,
-            value: project.webUrl.startsWith('/')
-              ? project.webUrl.substring(1, project.webUrl.length)
-              : project.webUrl,
+            value: project.webUrl,
             namespace: project.namespace,
             avatarUrl: project.avatar_url,
           };
@@ -96,21 +94,15 @@ export default {
         });
       }
 
-      const frequentFullPaths = frequent.map((freq) => freq.value);
-
       if (this.projects.length > 0) {
-        const allProjects = this.projects
-          .filter((project) => {
-            return !frequentFullPaths.includes(project.fullPath);
-          })
-          .map((project) => {
-            return {
-              text: project.name,
-              value: project.fullPath,
-              namespace: project.namespace?.name,
-              avatarUrl: project.avatarUrl,
-            };
-          });
+        const allProjects = this.projects.map((project) => {
+          return {
+            text: project.name,
+            value: project.fullPath,
+            namespace: project.namespace?.name,
+            avatarUrl: project.avatarUrl,
+          };
+        });
 
         items.push({
           text: __('Projects'),
