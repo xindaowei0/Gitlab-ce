@@ -34,10 +34,12 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   desc "User owns the group's organization"
   condition(:organization_owner) do
-    owns_group_organization?
+    if @user.is_a?(User)
+      @user.owns_organization?(@subject.organization_id)
+    else
+      false
+    end
   end
-
-  rule { admin | organization_owner }.enable :admin_organization
 
   with_options scope: :subject, score: 0
   condition(:request_access_enabled) { @subject.request_access_enabled }
@@ -130,6 +132,10 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     @subject.allow_runner_registration_token?
   end
 
+  condition(:raise_admin_package_to_owner_enabled) do
+    Feature.enabled?(:raise_group_admin_package_permission_to_owner, @subject)
+  end
+
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
   end
@@ -174,7 +180,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :read_custom_emoji
     enable :read_counts
     enable :read_issue
-    enable :read_work_item
     enable :read_namespace
   end
 
@@ -256,18 +261,13 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :create_jira_connect_subscription
     enable :maintainer_access
     enable :read_upload
-    enable :admin_upload
     enable :destroy_upload
-    enable :admin_push_rules
   end
 
   rule { owner }.policy do
     enable :admin_group
     enable :admin_namespace
     enable :admin_group_member
-    enable :admin_package
-    enable :admin_runner
-    enable :admin_integrations
     enable :change_visibility_level
 
     enable :read_usage_quotas
@@ -293,7 +293,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :edit_billing
 
     enable :remove_group
-    enable :manage_merge_request_settings
   end
 
   rule { can?(:read_nested_project_resources) }.policy do
@@ -359,7 +358,11 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { dependency_proxy_access_allowed & dependency_proxy_available }
     .enable :read_dependency_proxy
 
-  rule { owner & dependency_proxy_available }.policy do
+  rule { maintainer & dependency_proxy_available & ~raise_admin_package_to_owner_enabled }.policy do
+    enable :admin_dependency_proxy
+  end
+
+  rule { owner & dependency_proxy_available & raise_admin_package_to_owner_enabled }.policy do
     enable :admin_dependency_proxy
   end
 
@@ -407,7 +410,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { ~runner_registration_token_enabled }.policy do
     prevent :register_group_runners
-    prevent :update_runners_registration_token
   end
 
   rule { migration_bot }.policy do
@@ -417,6 +419,9 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   # Should be matched with ProjectPolicy#read_internal_note
   rule { admin | reporter }.enable :read_internal_note
+
+  rule { maintainer & ~raise_admin_package_to_owner_enabled }.enable :admin_package
+  rule { owner & raise_admin_package_to_owner_enabled }.enable :admin_package
 
   rule { can?(:remove_group) }.enable :view_edit_page
 
@@ -432,6 +437,10 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   end
 
   private
+
+  def user_is_user?
+    user.is_a?(User)
+  end
 
   def group
     @subject
@@ -453,26 +462,9 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     resource_access_token_create_feature_available? && group.root_ancestor.namespace_settings.resource_access_token_creation_allowed?
   end
 
-  # TODO: Remove this when we rollout the feature flag packages_dependency_proxy_pass_token_to_policy
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/441588
   def valid_dependency_proxy_deploy_token
     @user.is_a?(DeployToken) && @user&.valid_for_dependency_proxy? && @user&.has_access_to_group?(@subject)
   end
-
-  # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
-  def owns_group_organization?
-    return false unless @user
-    return false unless user_is_user?
-    return false unless @subject.organization
-    # Ensure admins can't bypass admin mode.
-    return false if @user.admin? && !can?(:admin)
-
-    # Load the owners with a single query.
-    @subject.organization
-            .owner_user_ids
-            .include?(@user.id)
-  end
-  # rubocop:enable Cop/UserAdmin
 end
 
 GroupPolicy.prepend_mod_with('GroupPolicy')

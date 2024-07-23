@@ -16,7 +16,6 @@ FactoryBot.define do
     has_external_wiki { false }
 
     # Associations
-    organization { namespace&.organization }
     namespace
     creator { group ? association(:user) : namespace&.owner }
 
@@ -100,7 +99,6 @@ FactoryBot.define do
         name: evaluator.name,
         path: evaluator.path,
         parent: evaluator.namespace,
-        organization: evaluator.organization,
         shared_runners_enabled: evaluator.shared_runners_enabled,
         visibility_level: evaluator.visibility_level
       }
@@ -426,14 +424,6 @@ FactoryBot.define do
       end
     end
 
-    trait :fork_repository do
-      after(:create) do |project|
-        project.repository.raw.gitaly_repository_client.fork_repository(
-          project.forked_from_project.repository.raw
-        )
-      end
-    end
-
     trait :design_repo do
       after(:create) do |project|
         raise 'Failed to create design repository!' unless project.design_repository.create_if_not_exists
@@ -635,8 +625,14 @@ FactoryBot.define do
 
   trait :allow_runner_registration_token do
     after :create do |project|
-      create(:namespace_settings, namespace: project.namespace) unless project.namespace.namespace_settings
-      project.namespace.namespace_settings.update!(allow_runner_registration_token: true)
+      if project.namespace.namespace_settings.nil?
+        project.namespace.namespace_settings = create(:namespace_settings,
+          namespace: project.namespace,
+          allow_runner_registration_token: true
+        )
+      else
+        project.namespace.allow_runner_registration_token = true
+      end
     end
   end
 end

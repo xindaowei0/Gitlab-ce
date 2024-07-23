@@ -30,6 +30,7 @@ import createNotesStore from '~/notes/stores/modules';
 import diffsModule from '~/diffs/store/modules';
 import { SOMETHING_WENT_WRONG, SAVING_THE_COMMENT_FAILED } from '~/diffs/i18n';
 import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
+import { SET_PINNED_FILE_HASH } from '~/diffs/store/mutation_types';
 import { getDiffFileMock } from '../mock_data/diff_file';
 import diffFileMockDataUnreadable from '../mock_data/diff_file_unreadable';
 import diffsMockData from '../mock_data/merge_request_diffs';
@@ -70,7 +71,7 @@ function changeViewer(store, index, { automaticallyCollapsed, manuallyCollapsed,
   });
 }
 
-function forceHasDiff({ store, index = 0, inlineLines, parallelLines, expandable }) {
+function forceHasDiff({ store, index = 0, inlineLines, parallelLines, readableText }) {
   const file = store.state.diffs.diffFiles[index];
 
   Object.assign(file, {
@@ -78,10 +79,7 @@ function forceHasDiff({ store, index = 0, inlineLines, parallelLines, expandable
     parallel_diff_lines: parallelLines,
     blob: {
       ...file.blob,
-    },
-    viewer: {
-      ...file.viewer,
-      expandable,
+      readable_text: readableText,
     },
   });
 }
@@ -208,8 +206,8 @@ describe('DiffFile', () => {
     describe('during mount', () => {
       it.each`
         first    | last     | events                                                                 | file
-        ${false} | ${false} | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], expandable: true }}
-        ${true}  | ${true}  | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], expandable: true }}
+        ${false} | ${false} | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], readableText: true }}
+        ${true}  | ${true}  | ${[]}                                                                  | ${{ inlineLines: [], parallelLines: [], readableText: true }}
         ${true}  | ${false} | ${[EVT_PERF_MARK_FIRST_DIFF_FILE_SHOWN]}                               | ${false}
         ${false} | ${true}  | ${[EVT_PERF_MARK_DIFF_FILES_END]}                                      | ${false}
         ${true}  | ${true}  | ${[EVT_PERF_MARK_FIRST_DIFF_FILE_SHOWN, EVT_PERF_MARK_DIFF_FILES_END]} | ${false}
@@ -254,7 +252,7 @@ describe('DiffFile', () => {
 
     describe('after loading the diff', () => {
       it('indicates that it loaded the file', async () => {
-        forceHasDiff({ store, inlineLines: [], parallelLines: [], expandable: true });
+        forceHasDiff({ store, inlineLines: [], parallelLines: [], readableText: true });
         createComponent({
           file: store.state.diffs.diffFiles[0],
           first: true,
@@ -496,12 +494,12 @@ describe('DiffFile', () => {
       });
 
       describe('fetch collapsed diff', () => {
-        const prepFile = async (inlineLines, parallelLines, expandable) => {
+        const prepFile = async (inlineLines, parallelLines, readableText) => {
           forceHasDiff({
             store,
             inlineLines,
             parallelLines,
-            expandable,
+            readableText,
           });
 
           await nextTick();
@@ -516,28 +514,28 @@ describe('DiffFile', () => {
         });
 
         it.each`
-          inlineLines | parallelLines | expandable
+          inlineLines | parallelLines | readableText
           ${[1]}      | ${[1]}        | ${true}
           ${[]}       | ${[1]}        | ${true}
           ${[1]}      | ${[]}         | ${true}
           ${[1]}      | ${[1]}        | ${false}
           ${[]}       | ${[]}         | ${false}
         `(
-          'does not make a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, expandable: $expandable }',
-          async ({ inlineLines, parallelLines, expandable }) => {
-            await prepFile(inlineLines, parallelLines, expandable);
+          'does not make a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, readableText: $readableText }',
+          async ({ inlineLines, parallelLines, readableText }) => {
+            await prepFile(inlineLines, parallelLines, readableText);
 
             expect(wrapper.vm.requestDiff).not.toHaveBeenCalled();
           },
         );
 
         it.each`
-          inlineLines | parallelLines | expandable
+          inlineLines | parallelLines | readableText
           ${[]}       | ${[]}         | ${true}
         `(
-          'makes a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, expandable: $expandable }',
-          async ({ inlineLines, parallelLines, expandable }) => {
-            await prepFile(inlineLines, parallelLines, expandable);
+          'makes a request to fetch the diff for a diff file like { inline: $inlineLines, parallel: $parallelLines, readableText: $readableText }',
+          async ({ inlineLines, parallelLines, readableText }) => {
+            await prepFile(inlineLines, parallelLines, readableText);
 
             expect(wrapper.vm.requestDiff).toHaveBeenCalled();
           },
@@ -793,6 +791,15 @@ describe('DiffFile', () => {
           errorCallback,
         );
       });
+    });
+  });
+
+  describe('pinned file', () => {
+    it('passes down pinned prop', async () => {
+      createComponent();
+      store.commit(`diffs/${SET_PINNED_FILE_HASH}`, getReadableFile().file_hash);
+      await nextTick();
+      expect(wrapper.findComponent(DiffFileHeaderComponent).props('pinned')).toBe(true);
     });
   });
 });

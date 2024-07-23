@@ -21,7 +21,7 @@ class Projects::ArtifactsController < Projects::ApplicationController
 
   MAX_PER_PAGE = 20
 
-  feature_category :job_artifacts
+  feature_category :build_artifacts
 
   def index; end
 
@@ -115,9 +115,7 @@ class Projects::ArtifactsController < Projects::ApplicationController
   def extract_ref_name_and_path
     return unless params[:ref_name_and_path]
 
-    ref_extractor = ExtractsRef::RefExtractor.new(@project, {})
-
-    @ref_name, @path = ref_extractor.extract_ref(params[:ref_name_and_path])
+    @ref_name, @path = extract_ref(params[:ref_name_and_path])
   end
 
   def artifacts_params
@@ -189,7 +187,7 @@ class Projects::ArtifactsController < Projects::ApplicationController
   end
 
   def authorize_read_job_artifacts!
-    access_denied! unless can?(current_user, :read_job_artifacts, job_artifact)
+    return access_denied! unless can?(current_user, :read_job_artifacts, job_artifact)
   end
 end
 

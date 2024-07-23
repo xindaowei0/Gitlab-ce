@@ -126,13 +126,12 @@ export default {
     this.noteData.noteable_id = this.getNoteableData.id;
   },
   methods: {
-    ...mapActions('batchComments', ['publishReview', 'clearDrafts']),
+    ...mapActions('batchComments', ['publishReview']),
     repositionDropdown() {
       this.$refs.submitDropdown?.$refs.dropdown?.updatePopper();
     },
     async submitReview() {
       this.isSubmitting = true;
-      if (this.userLastNoteWatcher) this.userLastNoteWatcher();
 
       trackSavedUsingEditor(this.$refs.markdownEditor.isContentEditorActive, 'MergeRequest_review');
 
@@ -147,40 +146,24 @@ export default {
         this.noteData.reviewer_state = 'reviewed';
         this.noteData.approval_password = '';
 
-        if (note) {
-          this.userLastNoteWatcher = this.$watch(
-            'getCurrentUserLastNote',
-            () => {
-              if (note) {
-                window.location.hash = `note_${this.getCurrentUserLastNote.id}`;
-              }
-
-              window.mrTabs?.tabShown('show');
-
-              setTimeout(() => {
-                scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`));
-
-                this.clearDrafts();
-              });
-
-              this.userLastNoteWatcher();
-            },
-            { deep: true },
-          );
-        } else {
-          if (reviewerState === 'approved') {
-            window.mrTabs?.tabShown('show');
+        if (window.mrTabs && (note || reviewerState === 'approved')) {
+          if (note) {
+            window.location.hash = `note_${this.getCurrentUserLastNote.id}`;
           }
 
-          this.clearDrafts();
+          window.mrTabs.tabShown('show');
+
+          setTimeout(() =>
+            scrollToElement(document.getElementById(`note_${this.getCurrentUserLastNote.id}`)),
+          );
         }
       } catch (e) {
         if (e.data?.message) {
           createAlert({ message: e.data.message, captureError: true });
         }
-
-        this.isSubmitting = false;
       }
+
+      this.isSubmitting = false;
     },
     updateNote(note) {
       this.noteData.note = note;
@@ -206,7 +189,7 @@ export default {
 <template>
   <gl-disclosure-dropdown
     ref="submitDropdown"
-    placement="bottom-end"
+    placement="right"
     class="submit-review-dropdown"
     :class="{ 'submit-review-dropdown-animated': shouldAnimateReviewButton }"
     data-testid="submit-review-dropdown"
