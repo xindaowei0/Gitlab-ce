@@ -17,6 +17,8 @@ require 'spec_helper'
 # ***********************************************************************************************************
 RSpec.describe 'ci jobs dependency', feature_category: :tooling,
   quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/34040#note_1991033499' do
+  include ProjectForksHelper
+
   def sync_local_files_to_project(project, user, branch_name, files:)
     actions = []
 
@@ -40,7 +42,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
     end
 
     if actions.any?
-      puts "Syncing files to #{branch_name} branch"
+      puts "Syncing files to #{project.full_path} #{branch_name} branch"
       project.repository.commit_files(user, branch_name: branch_name, message: 'syncing', actions: actions)
     else
       puts "No file syncing needed"
@@ -60,9 +62,9 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
     file.end_with?('.yml') && %r{^\s*- component:.*CI_SERVER_}.match?(content) ? fake_job : content
   end
 
-  let_it_be(:group)   { create(:group, path: 'ci-org') }
-  let_it_be(:user)    { create(:user) }
-  let_it_be(:project) { create(:project, :empty_repo, group: group, path: 'ci') }
+  let_it_be(:group) { create(:group, path: 'gitlab-org') }
+  let_it_be(:gitlab_org_gitlab_project) { create(:project, :empty_repo, group: group, path: 'gitlab') }
+  let_it_be(:user) { create(:user) }
   let_it_be(:ci_glob) { Dir.glob("{.gitlab-ci.yml,.gitlab/**/*.yml}").freeze }
   let_it_be(:master_branch) { 'master' }
 
@@ -75,7 +77,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
     ]
   end
 
-  let(:create_pipeline_service) { Ci::CreatePipelineService.new(project, user, ref: master_branch) }
+  let(:create_pipeline_service) { Ci::CreatePipelineService.new(gitlab_org_gitlab_project, user, ref: master_branch) }
   let(:jobs) { pipeline.stages.flat_map { |s| s.statuses.map(&:name) } }
 
   around(:all) do |example|
@@ -83,10 +85,10 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
   end
 
   before_all do
-    project.add_developer(user)
+    gitlab_org_gitlab_project.add_developer(user)
 
     sync_local_files_to_project(
-      project,
+      gitlab_org_gitlab_project,
       user,
       master_branch,
       files: ci_glob
@@ -95,7 +97,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
 
   shared_examples 'master pipeline' do
     let(:content) do
-      project.repository.blob_at(master_branch, '.gitlab-ci.yml').data
+      gitlab_org_gitlab_project.repository.blob_at(master_branch, '.gitlab-ci.yml').data
     end
 
     subject(:pipeline) do
@@ -188,21 +190,61 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
     let(:mr_pipeline_variables_attributes_base) do
       [
         *gitlab_com_variables_attributes_base,
+        { key: 'CI_PIPELINE_SOURCE', value: 'merge_request_event' },
         { key: 'CI_MERGE_REQUEST_EVENT_TYPE', value: 'merged_result' },
         { key: 'CI_COMMIT_BRANCH', value: master_branch }
       ]
     end
 
+    let(:create_pipeline_service) { Ci::CreatePipelineService.new(target_project, user, ref: target_branch) }
+
+    let(:source_project) { gitlab_org_gitlab_project }
+    let(:target_project) { gitlab_org_gitlab_project }
     let(:source_branch) { "feature_branch_ci_#{SecureRandom.uuid}" }
     let(:target_branch) { master_branch }
 
     let(:merge_request) do
       create(:merge_request,
-        source_project: project,
+        source_project: source_project,
         source_branch: source_branch,
-        target_project: project,
+        target_project: target_project,
         target_branch: target_branch
       )
+    end
+
+    subject(:pipeline) do
+      create_pipeline_service
+        .execute(:push, dry_run: true, merge_request: merge_request, variables_attributes: variables_attributes)
+        .payload
+    end
+
+    before do
+      sync_local_files_to_project(
+        source_project,
+        user,
+        source_branch,
+        files: ci_glob
+      )
+
+      file_change_actions = changed_files.map do |file_path|
+        action = source_project.repository.blob_at(source_branch, file_path).nil? ? :create : :update
+        {
+          action: action,
+          file_path: file_path,
+          content: 'content'
+        }
+      end
+
+      source_project.repository.commit_files(
+        user,
+        branch_name: source_branch,
+        message: 'changes files',
+        actions: file_change_actions
+      )
+    end
+
+    after do
+      source_project.repository.delete_branch(source_branch)
     end
 
     shared_examples 'merge request pipeline' do
@@ -213,34 +255,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
         ]
       end
 
-      subject(:pipeline) do
-        create_pipeline_service
-          .execute(:push, dry_run: true, merge_request: merge_request, variables_attributes: variables_attributes)
-          .payload
-      end
-
-      before do
-        actions = changed_files.map do |file_path|
-          {
-            action: :create,
-            file_path: file_path,
-            content: 'content'
-          }
-        end
-
-        project.repository.commit_files(
-          user,
-          branch_name: source_branch,
-          message: 'changes files',
-          actions: actions
-        )
-      end
-
-      after do
-        project.repository.delete_branch(source_branch)
-      end
-
-      it "creates a valid pipeline with expected job" do
+      it "succeeds with expected job" do
         expect(pipeline.yaml_errors).to be nil
         expect(pipeline.status).to eq('created')
         # to confirm that the dependent job is actually created and rule out false positives
@@ -295,22 +310,76 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling,
     #   - <<: *if-default-refs
     #     changes: *code-backstage-patterns
     context 'when MR targeting a stable branch is changing keeps/' do
-      let(:target_branch)           { '16-10-stable-ee' }
-      let(:create_pipeline_service) { Ci::CreatePipelineService.new(project, user, ref: target_branch) }
-      let(:labels_string)           { '' }
-      let(:changed_files)           { ['keeps/quarantine-test.rb'] }
-      let(:expected_job_name)       { 'rspec-all frontend_fixture 1/7' }
+      let(:target_branch)     { '16-10-stable-ee' }
+      let(:labels_string)     { '' }
+      let(:changed_files)     { ['keeps/quarantine-test.rb'] }
+      let(:expected_job_name) { 'rspec-all frontend_fixture 1/7' }
 
       before do
         sync_local_files_to_project(
-          project,
+          target_project,
           user,
           target_branch,
           files: ci_glob
         )
       end
 
+      after do
+        target_project.repository.delete_branch(target_branch)
+      end
+
       it_behaves_like 'merge request pipeline'
+    end
+
+    context 'with fork project MRs' do
+      let_it_be(:fork_project_mr_source) { fork_project(gitlab_org_gitlab_project, user, repository: true) }
+      let(:source_project)    { fork_project_mr_source }
+      let(:target_project)    { gitlab_org_gitlab_project }
+
+      context 'when MR is created from a fork project master branch' do
+        let(:source_branch)     { master_branch }
+        let(:target_branch)     { master_branch }
+        let(:changed_files)     { ['package.json'] }
+        let(:expected_job_name) { 'rspec-all frontend_fixture 1/7' }
+        let(:labels_string)     { '' }
+
+        let(:variables_attributes) do
+          [
+            { key: 'CI_PIPELINE_SOURCE', value: 'merge_request_event' },
+            { key: 'CI_MERGE_REQUEST_EVENT_TYPE', value: 'merged_result' },
+            { key: 'CI_COMMIT_BRANCH', value: master_branch },
+            { key: 'CI_MERGE_REQUEST_LABELS', value: labels_string }
+          ]
+        end
+
+        it_behaves_like 'merge request pipeline'
+
+        context 'with merge train pipeline' do
+          let(:variables_attributes) do
+            [
+              { key: 'CI_SERVER_HOST', value: 'gitlab.com' },
+              { key: 'CI_PROJECT_NAMESPACE', value: 'gitlab-org' },
+              { key: 'CI_PIPELINE_SOURCE', value: 'merge_request_event' },
+              { key: 'CI_MERGE_REQUEST_EVENT_TYPE', value: 'merge_train' },
+              { key: 'CI_COMMIT_BRANCH', value: source_branch },
+              { key: 'CI_MERGE_REQUEST_LABELS', value: labels_string }
+            ]
+          end
+
+          subject(:pipeline) do
+            create_pipeline_service
+              .execute(:push, dry_run: true, merge_request: merge_request, variables_attributes: variables_attributes)
+              .payload
+          end
+
+          it 'succeeds with expected job' do
+            expect(pipeline.yaml_errors).to be nil
+            expect(pipeline.status).to eq('created')
+            expect(jobs).to include('pre-merge-checks')
+            expect(jobs).not_to include('upload-frontend-fixtures')
+          end
+        end
+      end
     end
   end
 end
