@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 class Projects::RunnersController < Projects::ApplicationController
-  before_action :authorize_read_runner!
-  before_action :authorize_admin_runner!, except: [:index, :show]
+  before_action :authorize_admin_build!
   before_action :authorize_create_runner!, only: [:new, :register]
   before_action :runner, only: [:edit, :update, :destroy, :pause, :resume, :show, :register]
 
@@ -30,7 +29,9 @@ class Projects::RunnersController < Projects::ApplicationController
   end
 
   def destroy
-    Ci::Runners::UnregisterRunnerService.new(@runner, current_user).execute if @runner.only_for?(project)
+    if @runner.only_for?(project)
+      Ci::Runners::UnregisterRunnerService.new(@runner, current_user).execute
+    end
 
     redirect_to project_runners_path(@project), status: :found
   end

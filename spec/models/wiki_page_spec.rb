@@ -1065,10 +1065,10 @@ RSpec.describe WikiPage, feature_category: :wiki do
   describe '#hook_attrs' do
     subject { build_wiki_page(container) }
 
-    it 'includes specific attributes' do
-      keys = subject.hook_attrs.keys
-      expect(keys).not_to include(:content)
-      expect(keys).to include(:version_id)
+    it 'adds absolute urls for images in the content' do
+      subject.attributes[:content] = 'test![WikiPage_Image](/uploads/abc/WikiPage_Image.png)'
+
+      expect(subject.hook_attrs['content']).to eq("test![WikiPage_Image](#{Settings.gitlab.url}/uploads/abc/WikiPage_Image.png)")
     end
   end
 

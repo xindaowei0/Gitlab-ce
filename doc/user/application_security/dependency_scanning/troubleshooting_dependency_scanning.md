@@ -60,7 +60,7 @@ affected. Read more in
 
 ### Getting warning message `gl-dependency-scanning-report.json: no matching files`
 
-For information on this, see the [general Application Security troubleshooting section](../../../user/application_security/troubleshooting_application_security.md#getting-warning-messages--reportjson-no-matching-files).
+For information on this, see the [general Application Security troubleshooting section](../../../ci/jobs/job_artifacts_troubleshooting.md#error-message-no-files-to-upload).
 
 ## `Error response from daemon: error processing tar file: docker-tar: relocation error`
 
@@ -71,7 +71,7 @@ affected. Read more in
 
 ## Dependency scanning jobs are running unexpectedly
 
-The [dependency scanning CI template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.gitlab-ci.yml)
+The [dependency scanning CI template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/Dependency-Scanning.gitlab-ci.yml)
 uses the [`rules:exists`](../../../ci/yaml/index.md#rulesexists)
 syntax. This directive is limited to 10000 checks and always returns `true` after reaching this
 number. Because of this, and depending on the number of files in your repository, a dependency
@@ -99,7 +99,10 @@ gemnasium-maven-dependency_scanning:
 
 ## Dependency Scanning job fails with message `strconv.ParseUint: parsing "0.0": invalid syntax`
 
-Docker-in-Docker is unsupported, and attempting to invoke it is the likely cause of this error.
+Invoking Docker-in-Docker is the likely cause of this error. Docker-in-Docker is:
+
+- Disabled by default in GitLab 13.0 and later.
+- Unsupported from GitLab 13.4 and later.
 
 To fix this error, disable Docker-in-Docker for dependency scanning. Individual
 `<analyzer-name>-dependency_scanning` jobs are created for each analyzer that runs in your CI/CD
@@ -135,9 +138,9 @@ and now must update your configuration to again get the latest patched versions 
 analyzers, edit your `.gitlab-ci.yml` file and either:
 
 - Set your `DS_MAJOR_VERSION` to match the latest version as seen in
-  [our current Dependency Scanning template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.gitlab-ci.yml#L17).
+  [our current Dependency Scanning template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/Dependency-Scanning.gitlab-ci.yml#L18).
 - If you hardcoded the `DS_ANALYZER_IMAGE` variable directly, change it to match the latest
-  line as found in our [current Dependency Scanning template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Dependency-Scanning.gitlab-ci.yml).
+  line as found in our [current Dependency Scanning template](https://gitlab.com/gitlab-org/gitlab/blob/master/lib/gitlab/ci/templates/Security/Dependency-Scanning.gitlab-ci.yml).
   The line number varies depending on which scanning job you edited.
 
   For example, the `gemnasium-maven-dependency_scanning` job pulls the latest
@@ -189,16 +192,11 @@ To avoid this error, follow [Poetry's configuration advice](https://python-poetr
 
 ## Error: Project has `<number>` unresolved dependencies
 
-The error message `Project has <number> unresolved dependencies` indicates a dependency resolution problem caused by your `gradle.build` or `gradle.build.kts` file.
-In GitLab 16.7 to 16.9, `gemnasium-maven` cannot continue processing when an unresolved dependency is encountered.
-Consult the [Gradle dependency resolution documentation](https://docs.gradle.org/current/userguide/dependency_resolution.html)
-for details on how to fix your `gradle.build` file.
-More details can be found in [epic 12361](https://gitlab.com/groups/gitlab-org/-/epics/12361)
-and [issue 437278](https://gitlab.com/gitlab-org/gitlab/-/issues/437278).
+The error message `Project has <number> unresolved dependencies` indicates a dependency resolution problem caused by your `gradle.build` or `gradle.build.kts` file. In the current release, `gemnasium-maven` cannot continue processing when an unresolved dependency is encountered. However, there is an [open epic](https://gitlab.com/groups/gitlab-org/-/epics/12361) to allow `gemnasium-maven` to recover from unresolved dependency errors and produce a dependency graph. Until this epic has been resolved, consult the [Gradle dependency resolution documentation](https://docs.gradle.org/current/userguide/dependency_resolution.html) for details on how to fix your `gradle.build` file.
 
 ## Setting build constraints when scanning Go projects
 
-Dependency scanning runs in a `linux/amd64` container. As a result, the build list generated
+Dependency scanning runs within a `linux/amd64` container. As a result, the build list generated
 for a Go project contains dependencies that are compatible with this environment. If your deployment environment is not
 `linux/amd64`, the final list of dependencies might contain additional incompatible
 modules. The dependency list might also omit modules that are only compatible with your deployment environment. To prevent
@@ -241,23 +239,3 @@ This has been resolved in `gemnasium-python` where `openssh-client` is pre-insta
 
 1. Use absolute paths (`/root/.ssh/known_hosts` instead of `~/.ssh/known_hosts`) when setting up keys and hosts.
 1. Add `UserKnownHostsFile` to your `ssh` config specifying the relevant `known_hosts` files, for example: `echo 'UserKnownHostsFile /tmp/.ssh/known_hosts' >> /etc/ssh/ssh_config`.
-
-## `ERROR: THESE PACKAGES DO NOT MATCH THE HASHES FROM THE REQUIREMENTS FILE`
-
-This error occurs when the hash for a package in a `requirements.txt` file does not match the hash of the downloaded package.
-As a security measure, `pip` will assume that the package has been tampered with and will refuse to install it.
-To remediate this, ensure that the hash contained in the requirements file is correct.
-For requirement files generated by [`pip-compile`](https://pip-tools.readthedocs.io/en/stable/), run `pip-compile --generate-hashes` to ensure that the hash is up to date.
-If using a `Pipfile.lock` generated by [`pipenv`](https://pipenv.pypa.io/), run `pipenv verify` to verify that the lock file contains the latest package hashes.
-
-## `ERROR: In --require-hashes mode, all requirements must have their versions pinned with ==`
-
-This error will occur if the requirements file was generated on a different platform than the one used by the GitLab Runner.
-Support for targeting other platforms is tracked in [issue 416376](https://gitlab.com/gitlab-org/gitlab/-/issues/416376).
-
-## Editable flags can cause dependency scanning for Python to hang
-
-If you use the [`-e/--editable`](https://pip.pypa.io/en/stable/cli/pip_install/#install-editable) flag in the `requirements.txt` file to target the current directory, you might encounter an issue that causes the Gemnasium Python dependency scanner to hang when it runs `pip3 download`.
-This command is required to build the target project.
-
-To resolve this issue, don't use the `-e/--editable` flag when you run dependency scanning for Python.

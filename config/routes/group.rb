@@ -10,7 +10,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       # These routes are legit and the cop rule will be improved in
       # https://gitlab.com/gitlab-org/gitlab/-/issues/230703
       get :edit, as: :edit_group # rubocop:disable Cop/PutGroupRoutesUnderScope
-      get :issues, as: :issues_group_calendar, action: :issues_calendar, constraints: ->(req) { req.format == :ics } # rubocop:disable Cop/PutGroupRoutesUnderScope
+      get :issues, as: :issues_group_calendar, action: :issues_calendar, constraints: lambda { |req| req.format == :ics } # rubocop:disable Cop/PutGroupRoutesUnderScope
       get :issues, as: :issues_group # rubocop:disable Cop/PutGroupRoutesUnderScope
       get :merge_requests, as: :merge_requests_group # rubocop:disable Cop/PutGroupRoutesUnderScope
       get :projects, as: :projects_group # rubocop:disable Cop/PutGroupRoutesUnderScope
@@ -21,9 +21,9 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       get :download_export, as: :download_export_group # rubocop:disable Cop/PutGroupRoutesUnderScope
       get :unfoldered_environment_names, as: :unfoldered_environment_names_group # rubocop:disable Cop/PutGroupRoutesUnderScope
 
+      # TODO: Remove as part of refactor in https://gitlab.com/gitlab-org/gitlab-foss/issues/49693
       get 'shared', action: :show, as: :group_shared # rubocop:disable Cop/PutGroupRoutesUnderScope
-      get 'inactive', action: :show, as: :group_inactive # rubocop:disable Cop/PutGroupRoutesUnderScope
-      get 'archived', to: redirect('groups/%{id}/-/inactive') # rubocop:disable Cop/PutGroupRoutesUnderScope
+      get 'archived', action: :show, as: :group_archived # rubocop:disable Cop/PutGroupRoutesUnderScope
     end
 
     get '/', action: :show, as: :group_canonical
@@ -86,8 +86,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
 
     resources :packages, only: [:index, :show]
 
-    resources :terraform_module_registry, only: [:index], as: :infrastructure_registry, controller: 'infrastructure_registry'
-    get :infrastructure_registry, to: redirect('groups/%{group_id}/-/terraform_module_registry')
+    resources :infrastructure_registry, only: [:index]
 
     resources :milestones, constraints: { id: %r{[^/]+} } do
       member do

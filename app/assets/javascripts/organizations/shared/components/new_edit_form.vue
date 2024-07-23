@@ -5,7 +5,6 @@ import { n__, s__, __ } from '~/locale';
 import { slugify } from '~/lib/utils/text_utility';
 import AvatarUploadDropzone from '~/vue_shared/components/upload_dropzone/avatar_upload_dropzone.vue';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
-import { RESTRICTED_TOOLBAR_ITEMS_BASIC_EDITING_ONLY } from '~/vue_shared/components/markdown/constants';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   FORM_FIELD_NAME,
@@ -36,9 +35,19 @@ export default {
   },
   formId: 'organization-form',
   markdownDocsPath: helpPagePath('user/organization/index', {
-    anchor: 'supported-markdown-for-organization-description',
+    anchor: 'organization-description-supported-markdown',
   }),
-  restrictedToolBarItems: RESTRICTED_TOOLBAR_ITEMS_BASIC_EDITING_ONLY,
+  restrictedToolBarItems: [
+    'code',
+    'quote',
+    'bullet-list',
+    'numbered-list',
+    'task-list',
+    'collapsible-section',
+    'table',
+    'attach-file',
+    'full-screen',
+  ],
   inject: ['organizationsPath', 'previewMarkdownPath'],
   props: {
     loading: {
@@ -185,7 +194,7 @@ export default {
       v-model="formValues"
       :form-id="$options.formId"
       :fields="fields"
-      class="gl-flex gl-flex-wrap gl-gap-x-5"
+      class="gl-display-flex gl-column-gap-5 gl-flex-wrap"
       @submit="$emit('submit', formValues)"
     >
       <template #input(path)="{ id, value, validation, input, blur }">
@@ -200,7 +209,7 @@ export default {
       <template #input(description)="{ id, value, input, blur }">
         <div class="gl-md-form-input-xl">
           <markdown-field
-            class="gl-mb-2"
+            class="organization-description gl-mb-2"
             :can-attach-file="false"
             :markdown-preview-path="previewMarkdownPath"
             :markdown-docs-path="$options.markdownDocsPath"
@@ -233,7 +242,7 @@ export default {
         />
       </template>
     </gl-form-fields>
-    <div class="gl-flex gl-gap-3">
+    <div class="gl-display-flex gl-gap-3">
       <gl-button
         type="submit"
         variant="confirm"

@@ -8,19 +8,20 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 
-import { WORK_ITEM_TYPE_VALUE_OBJECTIVE, DEFAULT_PAGE_SIZE_CHILD_ITEMS } from '../../constants';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '../../constants';
 import { findHierarchyWidgets } from '../../utils';
 import { addHierarchyChild, removeHierarchyChild } from '../../graphql/cache_utils';
 import reorderWorkItem from '../../graphql/reorder_work_item.mutation.graphql';
 import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
-import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemLinkChild from './work_item_link_child.vue';
 
 export default {
   components: {
     WorkItemLinkChild,
   },
+  inject: ['isGroup'],
   props: {
     fullPath: {
       type: String,
@@ -73,6 +74,7 @@ export default {
         fallbackOnBody: false,
         group: 'sortable-container',
         tag: 'ul',
+        'ghost-class': 'tree-item-drag-active',
         'data-parent-id': this.workItemId,
         value: this.children,
         delay: DRAG_DELAY,
@@ -96,7 +98,9 @@ export default {
           update: (cache) =>
             removeHierarchyChild({
               cache,
-              id: this.workItemId,
+              fullPath: this.fullPath,
+              iid: this.workItemIid,
+              isGroup: this.isGroup,
               workItem: child,
             }),
         });
@@ -127,7 +131,9 @@ export default {
           update: (cache) =>
             addHierarchyChild({
               cache,
-              id: this.workItemId,
+              fullPath: this.fullPath,
+              iid: this.workItemIid,
+              isGroup: this.isGroup,
               workItem: child,
             }),
         });
@@ -144,13 +150,13 @@ export default {
     },
     addWorkItemQuery({ iid }) {
       this.$apollo.addSmartQuery('prefetchedWorkItem', {
-        query: workItemByIidQuery,
+        query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
         variables: {
           fullPath: this.fullPath,
           iid,
         },
         update(data) {
-          return data.workspace.workItem;
+          return data.workspace.workItems.nodes[0];
         },
       });
     },
@@ -223,12 +229,12 @@ export default {
           update: (store) => {
             store.updateQuery(
               {
-                query: getWorkItemTreeQuery,
-                variables: { id: this.workItemId, pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS },
+                query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
+                variables: { fullPath: this.fullPath, iid: this.workItemIid },
               },
               (sourceData) =>
                 produce(sourceData, (draftData) => {
-                  const { widgets } = draftData.workItem;
+                  const { widgets } = draftData.workspace.workItems.nodes[0];
                   const hierarchyWidget = findHierarchyWidgets(widgets);
                   hierarchyWidget.children.nodes = updatedChildren;
                 }),

@@ -45,8 +45,8 @@ module SystemNoteService
     ::SystemNotes::IssuablesService.new(noteable: issuable, project: project, author: author).change_issuable_reviewers(old_reviewers)
   end
 
-  def request_review(issuable, project, author, user, has_unapproved)
-    ::SystemNotes::IssuablesService.new(noteable: issuable, project: project, author: author).request_review(user, has_unapproved)
+  def request_review(issuable, project, author, user)
+    ::SystemNotes::IssuablesService.new(noteable: issuable, project: project, author: author).request_review(user)
   end
 
   def change_issuable_contacts(issuable, project, author, added_count, removed_count)
@@ -381,10 +381,6 @@ module SystemNoteService
 
   def unapprove_mr(noteable, user)
     merge_requests_service(noteable, noteable.project, user).unapprove_mr
-  end
-
-  def requested_changes(noteable, user)
-    merge_requests_service(noteable, noteable.project, user).requested_changes
   end
 
   def change_alert_status(alert, author, reason = nil)

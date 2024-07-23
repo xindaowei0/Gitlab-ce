@@ -73,7 +73,7 @@ export default {
     isSlackIntegration() {
       return this.propsSource.type === INTEGRATION_FORM_TYPE_SLACK;
     },
-    isGoogleArtifactManagementIntegration() {
+    isGoogleCloudArtifactRegistryIntegration() {
       return this.propsSource.type === INTEGRATION_FORM_TYPE_GOOGLE_CLOUD_ARTIFACT_REGISTRY;
     },
     isGoogleCloudIAMIntegration() {
@@ -82,7 +82,7 @@ export default {
     showHelpHtml() {
       if (
         this.isSlackIntegration ||
-        this.isGoogleArtifactManagementIntegration ||
+        this.isGoogleCloudArtifactRegistryIntegration ||
         this.isGoogleCloudIAMIntegration
       ) {
         return this.helpHtml;

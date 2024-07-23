@@ -4,18 +4,18 @@ RSpec.describe QA::Tools::KnapsackReportUpdater do
   include QA::Support::Helpers::StubEnv
 
   let(:http_response) { instance_double("HTTPResponse", code: 200, body: {}.to_json) }
-  let(:logger) { instance_double("Logger", info: nil, warn: nil) }
+  let(:logger) { instance_double("Logger", info: nil) }
   let(:merged_report) { { spec_file: 0.0 } }
   let(:branch) { "qa-knapsack-master-report-update" }
 
-  def request_args(verb, path, payload)
+  def request_args(path, payload)
     {
-      method: verb,
+      method: :post,
       url: "https://gitlab.com/api/v4/projects/278964/#{path}",
       payload: payload,
       verify_ssl: false,
       headers: { "PRIVATE-TOKEN" => "token" }
-    }.compact
+    }
   end
 
   before do
@@ -27,8 +27,14 @@ RSpec.describe QA::Tools::KnapsackReportUpdater do
     stub_env("GITLAB_ACCESS_TOKEN", "token")
   end
 
-  def expect_mr_created
-    expect(RestClient::Request).to have_received(:execute).with(request_args(:post, "repository/commits", {
+  it "creates master report merge request", :aggregate_failures do
+    described_class.run
+
+    expect(RestClient::Request).to have_received(:execute).with(request_args("repository/branches", {
+      branch: branch,
+      ref: "master"
+    }))
+    expect(RestClient::Request).to have_received(:execute).with(request_args("repository/commits", {
       branch: branch,
       commit_message: "Update master_report.json for E2E tests",
       actions: [
@@ -39,7 +45,7 @@ RSpec.describe QA::Tools::KnapsackReportUpdater do
         }
       ]
     }))
-    expect(RestClient::Request).to have_received(:execute).with(request_args(:post, "merge_requests", {
+    expect(RestClient::Request).to have_received(:execute).with(request_args("merge_requests", {
       source_branch: branch,
       target_branch: "master",
       title: "Update master_report.json for E2E tests",
@@ -52,40 +58,5 @@ RSpec.describe QA::Tools::KnapsackReportUpdater do
         @gl-quality/qe-maintainers please review and merge.
       DESCRIPTION
     }))
-  end
-
-  context "without existing branch" do
-    it "creates master report merge request", :aggregate_failures do
-      described_class.run
-
-      expect(RestClient::Request).to have_received(:execute).with(request_args(:post, "repository/branches", {
-        branch: branch,
-        ref: "master"
-      })).once
-      expect_mr_created
-    end
-  end
-
-  context "with existing branch" do
-    before do
-      allow(RestClient::Request).to receive(:execute)
-        .with(request_args(:post, "repository/branches", { branch: branch, ref: "master" }))
-        .and_return(
-          instance_double("HTTPResponse", code: 403, body: { message: "Branch already exists" }.to_json),
-          http_response
-        )
-    end
-
-    it "recreates branch and creates master report merge request", :aggregate_failures do
-      described_class.run
-
-      expect(RestClient::Request).to have_received(:execute).with(
-        request_args(:post, "repository/branches", { branch: branch, ref: "master" })
-      ).twice
-      expect(RestClient::Request).to have_received(:execute).with(
-        request_args(:delete, "repository/branches/#{branch}", nil)
-      )
-      expect_mr_created
-    end
   end
 end

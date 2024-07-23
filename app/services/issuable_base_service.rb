@@ -5,8 +5,7 @@ class IssuableBaseService < ::BaseContainerService
 
   def available_callbacks
     [
-      Issuable::Callbacks::Milestone,
-      Issuable::Callbacks::TimeTracking
+      Issuable::Callbacks::Milestone
     ].freeze
   end
 
@@ -209,48 +208,26 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def handle_quick_actions(issuable)
-    merge_quick_actions_into_params!(issuable, params: params)
+    merge_quick_actions_into_params!(issuable)
   end
 
-  # Notes: When the description has been edited, then we need to sanitize and compare with
-  # the original description, removing any extra quick actions.
-  # If the description has not been edited, then just remove any quick actions
-  # in the current description.
-  def merge_quick_actions_into_params!(issuable, params:, only: nil)
-    interpret_params = quick_action_options
-    unedited_description = issuable.description
-    edited_description = params.fetch(:description, issuable.description)
+  def merge_quick_actions_into_params!(issuable, only: nil)
+    original_description = params.fetch(:description, issuable.description)
 
-    target_text = issuable.new_record? || params[:description] ? edited_description : unedited_description
-
-    # only set the original_text if we're editing the issuable
-    original_text = params[:description] && !issuable.new_record? ? unedited_description : nil
-
-    sanitized_description, sanitized_command_params = interpret_quick_actions(target_text, issuable, params: interpret_params, only: only, original_text: original_text)
-
-    unless issuable.new_record? || params[:description]
-      edited_description = unedited_description
-      sanitized_command_params = nil
-    end
+    description, command_params = QuickActions::InterpretService.new(
+      container: container,
+      current_user: current_user,
+      params: quick_action_options
+    ).execute(original_description, issuable, only: only)
 
     # Avoid a description already set on an issuable to be overwritten by a nil
-    params[:description] = sanitized_description if sanitized_description && sanitized_description != edited_description
+    params[:description] = description if description && description != original_description
 
-    params.merge!(sanitized_command_params) if sanitized_command_params
+    params.merge!(command_params)
   end
 
   def quick_action_options
     {}
-  end
-
-  def interpret_quick_actions(new_text, issuable, params:, only:, original_text: nil)
-    sanitized_new_text, new_command_params = QuickActions::InterpretService.new(
-      container: container,
-      current_user: current_user,
-      params: params
-    ).execute_with_original_text(new_text, issuable, only: only, original_text: original_text)
-
-    [sanitized_new_text, new_command_params]
   end
 
   def create(issuable, skip_system_notes: false)
@@ -276,7 +253,6 @@ class IssuableBaseService < ::BaseContainerService
     before_create(issuable)
 
     issuable_saved = issuable.with_transaction_returning_status do
-      @callbacks.each(&:before_create)
       transaction_create(issuable)
     end
 
@@ -301,7 +277,7 @@ class IssuableBaseService < ::BaseContainerService
   def set_crm_contacts(issuable, add_crm_contact_emails, remove_crm_contact_emails = [])
     return unless add_crm_contact_emails.present? || remove_crm_contact_emails.present?
 
-    ::Issues::SetCrmContactsService.new(container: project, current_user: current_user, params: { add_emails: add_crm_contact_emails, remove_emails: remove_crm_contact_emails }).execute(issuable)
+    ::Issues::SetCrmContactsService.new(project: project, current_user: current_user, params: { add_emails: add_crm_contact_emails, remove_emails: remove_crm_contact_emails }).execute(issuable)
   end
 
   def before_create(issuable)
@@ -373,7 +349,12 @@ class IssuableBaseService < ::BaseContainerService
 
         issuable.updated_by = current_user if should_touch
 
-        transaction_update(issuable, { save_with_touch: should_touch })
+        # `issuable` could create a ghost user when updating `last_edited_by`.
+        # Users::Internal.ghost will obtain an ExclusiveLease within this transaction.
+        # See issue: https://gitlab.com/gitlab-org/gitlab/-/issues/441526
+        Gitlab::ExclusiveLease.skipping_transaction_check do
+          transaction_update(issuable, { save_with_touch: should_touch })
+        end
       end
 
       if issuable_saved
@@ -408,15 +389,11 @@ class IssuableBaseService < ::BaseContainerService
   def transaction_update(issuable, opts = {})
     touch = opts[:save_with_touch] || false
 
-    issuable.save(touch: touch).tap do |saved|
-      @callbacks.each(&:after_save) if saved
-    end
+    issuable.save(touch: touch)
   end
 
   def transaction_create(issuable)
-    issuable.save.tap do |saved|
-      @callbacks.each(&:after_save) if saved
-    end
+    issuable.save
   end
 
   def update_task(issuable)
@@ -431,7 +408,7 @@ class IssuableBaseService < ::BaseContainerService
 
       before_update(issuable, skip_spam_check: true)
 
-      if issuable.with_transaction_returning_status { transaction_update_task(issuable) }
+      if issuable.with_transaction_returning_status { issuable.save }
         create_system_notes(issuable, old_labels: nil)
 
         handle_task_changes(issuable)
@@ -448,10 +425,6 @@ class IssuableBaseService < ::BaseContainerService
     end
 
     issuable
-  end
-
-  def transaction_update_task(issuable)
-    issuable.save
   end
 
   # Handle the `update_task` event sent from UI.  Attempts to update a specific
@@ -585,7 +558,6 @@ class IssuableBaseService < ::BaseContainerService
     associations[:description] = issuable.description
     associations[:reviewers] = issuable.reviewers.to_a if issuable.allows_reviewers?
     associations[:severity] = issuable.severity if issuable.supports_severity?
-    associations[:target_branch] = issuable.target_branch if issuable.is_a?(MergeRequest)
 
     if issuable.supports_escalation? && issuable.escalation_status
       associations[:escalation_status] = issuable.escalation_status.status_name

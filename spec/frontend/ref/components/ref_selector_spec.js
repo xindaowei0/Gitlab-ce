@@ -551,11 +551,11 @@ describe('Ref selector component', () => {
         });
 
         it("updates the v-model binding with the branch's name", async () => {
-          expect(findListbox().props('selected')).toBe('');
+          expect(wrapper.vm.value).toEqual('');
 
           await selectFirstBranch();
 
-          expect(findListbox().props('selected')).toBe(fixtures.branches[0].name);
+          expect(wrapper.vm.value).toEqual(fixtures.branches[0].name);
         });
       });
 
@@ -569,11 +569,11 @@ describe('Ref selector component', () => {
         });
 
         it("updates the v-model binding with the tag's name", async () => {
-          expect(findListbox().props('selected')).toBe('');
+          expect(wrapper.vm.value).toEqual('');
 
           await selectFirstTag();
 
-          expect(findListbox().props('selected')).toBe(fixtures.tags[0].name);
+          expect(wrapper.vm.value).toEqual(fixtures.tags[0].name);
         });
       });
 
@@ -587,11 +587,11 @@ describe('Ref selector component', () => {
         });
 
         it("updates the v-model binding with the commit's full SHA", async () => {
-          expect(findListbox().props('selected')).toBe('');
+          expect(wrapper.vm.value).toEqual('');
 
           await selectFirstCommit();
 
-          expect(findListbox().props('selected')).toBe(fixtures.commit.id);
+          expect(wrapper.vm.value).toEqual(fixtures.commit.id);
         });
       });
     });
@@ -692,7 +692,7 @@ describe('Ref selector component', () => {
   });
 
   describe('validation state', () => {
-    const invalidClass = '!gl-shadow-inner-1-red-500';
+    const invalidClass = 'gl-inset-border-1-red-500!';
     const isInvalidClassApplied = () => findListbox().props('toggleClass')[0][invalidClass];
 
     describe('valid state', () => {

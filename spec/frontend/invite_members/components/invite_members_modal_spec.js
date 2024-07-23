@@ -68,12 +68,11 @@ describe('InviteMembersModal', () => {
       property,
     });
 
-  const createComponent = (props = {}, stubs = {}, provide = {}) => {
+  const createComponent = (props = {}, stubs = {}) => {
     wrapper = shallowMountExtended(InviteMembersModal, {
       provide: {
         newProjectPath,
         name: propsData.name,
-        ...provide,
       },
       propsData: {
         usersLimitDataset: {},
@@ -112,9 +111,8 @@ describe('InviteMembersModal', () => {
     usersLimitDataset = {},
     activeTrialDataset = {},
     stubs = {},
-    provide = {},
   ) => {
-    createComponent({ usersLimitDataset, activeTrialDataset, isProject: false }, stubs, provide);
+    createComponent({ usersLimitDataset, activeTrialDataset, isProject: false }, stubs);
   };
 
   beforeEach(() => {
@@ -135,7 +133,6 @@ describe('InviteMembersModal', () => {
   const findUserLimitAlert = () => wrapper.findComponent(UserLimitNotification);
   const findAccordion = () => wrapper.findComponent(GlCollapse);
   const findErrorsIcon = () => wrapper.findComponent(GlIcon);
-  const findSeatOveragesAlert = () => wrapper.findByTestId('seat-overages-alert');
   const expectedErrorMessage = (index, errorType) => {
     const [username, message] = Object.entries(errorType.parsedMessage)[index];
     return `${username}: ${message}`;
@@ -831,28 +828,6 @@ describe('InviteMembersModal', () => {
 
           expect(Api.inviteGroupMembers).toHaveBeenCalledWith(propsData.id, singleUserPostData);
         });
-      });
-    });
-
-    describe('blocked seat overage error notifications', () => {
-      it('shows the notification alert when seat overage limit is reached and the purchase seats href is present', async () => {
-        createInviteMembersToGroupWrapper({}, {}, {}, { addSeatsHref: 'url_to_add_seats' });
-        await triggerMembersTokenSelect([user1]);
-        mockInvitationsApi(HTTP_STATUS_CREATED, invitationsApiResponse.ERROR_SEAT_LIMIT_REACHED);
-        clickInviteButton();
-        await waitForPromises();
-
-        expect(findSeatOveragesAlert().exists()).toBe(true);
-      });
-
-      it('does not show the notification alert when seat overage limit is reached and the purchase seats href is absent', async () => {
-        createInviteMembersToGroupWrapper();
-        await triggerMembersTokenSelect([user1]);
-        mockInvitationsApi(HTTP_STATUS_CREATED, invitationsApiResponse.ERROR_SEAT_LIMIT_REACHED);
-        clickInviteButton();
-        await waitForPromises();
-
-        expect(findSeatOveragesAlert().exists()).toBe(false);
       });
     });
   });

@@ -174,10 +174,6 @@ ci_variables:
   - table: projects
     column: project_id
     on_delete: async_delete
-country_access_logs:
-  - table: users
-    column: user_id
-    on_delete: async_delete
 dast_pre_scan_verifications:
   - table: ci_pipelines
     column: ci_pipeline_id
@@ -197,12 +193,20 @@ dast_scanner_profiles_builds:
   - table: p_ci_builds
     column: ci_build_id
     on_delete: async_delete
+dast_scanner_profiles_tags:
+  - table: tags
+    column: tag_id
+    on_delete: async_delete
 dast_site_profiles_builds:
   - table: ci_builds
     column: ci_build_id
     on_delete: async_delete
   - table: p_ci_builds
     column: ci_build_id
+    on_delete: async_delete
+dast_site_profiles_pipelines:
+  - table: ci_pipelines
+    column: ci_pipeline_id
     on_delete: async_delete
 deployment_clusters:
   - table: clusters
@@ -241,16 +245,6 @@ merge_request_metrics:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-merge_request_requested_changes:
-  - table: merge_requests
-    column: merge_request_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_delete
 merge_requests:
   - table: ci_pipelines
     column: head_pipeline_id
@@ -265,10 +259,6 @@ ml_candidates:
     on_delete: async_nullify
   - table: p_ci_builds
     column: ci_build_id
-    on_delete: async_nullify
-namespace_details:
-  - table: users
-    column: creator_id
     on_delete: async_nullify
 namespaces:
   - table: organizations
@@ -285,18 +275,6 @@ organization_users:
   - table: users
     column: user_id
     on_delete: async_delete
-p_ci_build_names:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_build_sources:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_build_tags:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_builds:
   - table: users
     column: user_id
@@ -307,10 +285,6 @@ p_ci_builds:
   - table: ci_runners
     column: runner_id
     on_delete: async_nullify
-p_ci_builds_execution_configs:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 p_ci_builds_metadata:
   - table: projects
     column: project_id
@@ -382,10 +356,6 @@ sbom_occurrences:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-sbom_sources:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 security_scans:
   - table: ci_builds
     column: build_id
@@ -393,10 +363,6 @@ security_scans:
   - table: p_ci_builds
     column: build_id
     on_delete: async_delete
-snippets:
-  - table: organizations
-    column: organization_id
-    on_delete: async_nullify
 terraform_state_versions:
   - table: ci_builds
     column: ci_build_id
@@ -411,10 +377,6 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
-vulnerability_export_parts:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 vulnerability_feedback:
   - table: ci_pipelines
     column: pipeline_id

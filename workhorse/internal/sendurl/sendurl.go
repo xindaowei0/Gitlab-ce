@@ -1,4 +1,3 @@
-// Package sendurl provides functionality for sending URLs.
 package sendurl
 
 import (
@@ -7,8 +6,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"sync"
-	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
@@ -36,15 +33,6 @@ type entryParams struct {
 	Method                string
 }
 
-type cacheKey struct {
-	requestTimeout  time.Duration
-	responseTimeout time.Duration
-	allowRedirects  bool
-}
-
-var httpClients sync.Map
-
-// SendURL represents the entry for sending a URL.
 var SendURL = &entry{"send-url:"}
 
 var rangeHeaderKeys = []string{
@@ -66,7 +54,7 @@ var preserveHeaderKeys = map[string]bool{
 	"Pragma":        true, // Support for HTTP 1.0 proxies
 }
 
-var httpClientNoRedirect = func(_ *http.Request, _ []*http.Request) error {
+var httpClientNoRedirect = func(req *http.Request, via []*http.Request) error {
 	return http.ErrUseLastResponse
 }
 
@@ -141,7 +129,9 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 	}
 
 	// execute new request
-	resp, err := cachedClient(params).Do(newReq)
+	var resp *http.Response
+	resp, err = newClient(params).Do(newReq)
+
 	if err != nil {
 		status := http.StatusInternalServerError
 
@@ -167,11 +157,7 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 	}
 	w.WriteHeader(resp.StatusCode)
 
-	defer func() {
-		if err = resp.Body.Close(); err != nil {
-			fmt.Printf("Error closing response body: %v\n", err)
-		}
-	}()
+	defer resp.Body.Close()
 
 	// Flushes the response right after it received.
 	// Important for streaming responses, where content delivered in chunks.
@@ -188,17 +174,7 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 	sendURLRequestsSucceeded.Inc()
 }
 
-func cachedClient(params entryParams) *http.Client {
-	key := cacheKey{
-		requestTimeout:  params.DialTimeout.Duration,
-		responseTimeout: params.ResponseHeaderTimeout.Duration,
-		allowRedirects:  params.AllowRedirects,
-	}
-	cachedClient, found := httpClients.Load(key)
-	if found {
-		return cachedClient.(*http.Client)
-	}
-
+func newClient(params entryParams) *http.Client {
 	var options []transport.Option
 
 	if params.DialTimeout.Duration != 0 {
@@ -211,11 +187,10 @@ func cachedClient(params entryParams) *http.Client {
 	client := &http.Client{
 		Transport: transport.NewRestrictedTransport(options...),
 	}
+
 	if !params.AllowRedirects {
 		client.CheckRedirect = httpClientNoRedirect
 	}
-
-	httpClients.Store(key, client)
 
 	return client
 }

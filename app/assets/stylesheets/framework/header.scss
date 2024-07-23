@@ -68,10 +68,6 @@
   left: 0;
   right: 0;
   background-color: $brand-charcoal;
-
-  @media (forced-colors: active) {
-    border-bottom: 1px solid;
-  }
 }
 
 .header-logged-out-nav {
@@ -86,7 +82,7 @@
   margin-left: -4px;
   height: 32px;
   width: auto;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 
   &:hover,
   &:focus {
@@ -112,7 +108,7 @@
   appearance: none;
   border: 0;
   background-color: transparent;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 }
 
 .header-logged-out-dropdown {
@@ -131,7 +127,7 @@
     display: inline-block;
     padding: 6px 8px;
     height: 32px;
-    border-radius: $gl-border-radius-base;
+    border-radius: $border-radius-default;
     color: $gray-100;
     font-weight: $gl-font-weight-normal;
     font-size: $gl-font-size;

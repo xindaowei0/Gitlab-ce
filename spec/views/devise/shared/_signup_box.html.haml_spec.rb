@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'devise/shared/_signup_box', feature_category: :system_access do
+RSpec.describe 'devise/shared/_signup_box' do
   let(:button_text) { '_button_text_' }
   let(:terms_path) { '_terms_path_' }
 

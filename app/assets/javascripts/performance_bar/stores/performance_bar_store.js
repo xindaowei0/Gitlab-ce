@@ -1,5 +1,5 @@
 import { mergeUrlParams } from '~/lib/utils/url_utility';
-import { sprintf, s__ } from '~/locale';
+import { __ } from '~/locale';
 
 export default class PerformanceBarStore {
   constructor() {
@@ -39,23 +39,15 @@ export default class PerformanceBarStore {
     const existingRequest = this.findRequest(requestId);
     existingRequest.queriesInBatch += 1;
 
-    const originalDisplayName = existingRequest.displayName;
+    const oldDisplayName = existingRequest.displayName;
     const regex = /\d+ queries batched/;
-    if (regex.test(originalDisplayName)) {
-      existingRequest.displayName = originalDisplayName.replace(
+    if (regex.test(oldDisplayName)) {
+      existingRequest.displayName = oldDisplayName.replace(
         regex,
-        sprintf(s__('PerformanceBar|%{queryCount} queries batched'), {
-          queryCount: existingRequest.queriesInBatch,
-        }),
+        `${existingRequest.queriesInBatch} queries batched`,
       );
     } else {
-      existingRequest.displayName = sprintf(
-        s__('PerformanceBar|%{originalDisplayName} [%{queryCount} queries batched]'),
-        {
-          originalDisplayName,
-          queryCount: existingRequest.queriesInBatch,
-        },
-      );
+      existingRequest.displayName += __(` [${existingRequest.queriesInBatch} queries batched]`);
     }
   }
 

@@ -100,11 +100,6 @@ export default {
       required: false,
       default: __('Search for this text'),
     },
-    showSearchButton: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
   },
   data() {
     return {
@@ -181,10 +176,9 @@ export default {
         this.updateSelectedSortValues();
       }
     },
-    recentSearchesStorageKey: {
-      handler: 'setupRecentSearch',
-      immediate: true,
-    },
+  },
+  created() {
+    if (this.recentSearchesStorageKey) this.setupRecentSearch();
   },
   methods: {
     /**
@@ -342,18 +336,15 @@ export default {
         sortDirectionAscending: false,
       };
     },
-    onInput(tokens) {
-      this.$emit('onInput', this.removeQuotesEnclosure(uniqueTokens(tokens)));
-    },
   },
 };
 </script>
 
 <template>
-  <div class="vue-filtered-search-bar-container gl-flex gl-min-w-0 max-sm:gl-flex-col sm:gl-gap-3">
+  <div class="vue-filtered-search-bar-container gl-md-display-flex gl-min-w-0">
     <gl-form-checkbox
       v-if="showCheckbox"
-      class="gl-self-center"
+      class="gl-align-self-center"
       :checked="checkboxChecked"
       @change="$emit('checked-input', $event)"
     >
@@ -375,14 +366,12 @@ export default {
       :no-recent-searches-text="__(`You don't have any recent searches`)"
       :search-text-option-label="searchTextOptionLabel"
       :show-friendly-text="showFriendlyText"
-      :show-search-button="showSearchButton"
       :terms-as-tokens="termsAsTokens"
       class="flex-grow-1"
       @history-item-selected="handleHistoryItemSelected"
       @clear="onClear"
       @clear-history="handleClearHistory"
       @submit="handleFilterSubmit"
-      @input="onInput"
     >
       <template #history-item="{ historyItem }">
         <template v-for="(token, index) in historyItem">
@@ -401,10 +390,7 @@ export default {
       :sort-options="transformedSortOptions"
       :sort-by="sortById"
       :is-ascending="sortDirectionAscending"
-      class="sort-dropdown-container max-sm:gl-w-full sm:!gl-m-0"
-      dropdown-class="gl-grow"
-      dropdown-toggle-class="gl-grow"
-      sort-direction-toggle-class="!gl-shrink !gl-grow-0"
+      class="sort-dropdown-container"
       @sortByChange="handleSortByChange"
       @sortDirectionChange="handleSortDirectionChange"
     />

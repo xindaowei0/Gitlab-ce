@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Create bidirectional mirrors to push and pull changes between two Git repositories."
 ---
 
 # Bidirectional mirroring
@@ -171,6 +170,8 @@ settings:
   by the mirroring account, rather than mapping to existing Perforce Helix users or the `unknown_git` user.
 - Use the `unknown_git` user as the commit author, if the GitLab user doesn't exist in
   Perforce Helix.
+
+Read about [Git Fusion settings on Perforce.com](https://www.perforce.com/manuals/git-fusion/Content/Git-Fusion/section_vss_bdw_w3.html#section_zdp_zz1_3l).
 
 ## Related topics
 

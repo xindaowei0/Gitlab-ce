@@ -40,9 +40,6 @@ To configure the bot in Telegram:
 
 ## Set up the Telegram integration in GitLab
 
-> - **Message thread ID** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/441097) in GitLab 16.11.
-> - **Hostname** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461313) in GitLab 17.1.
-
 After you invite the bot to a Telegram channel, you can configure GitLab to send notifications:
 
 1. To enable the integration:
@@ -50,20 +47,13 @@ After you invite the bot to a Telegram channel, you can configure GitLab to send
      1. On the left sidebar, select **Search or go to** and find your project or group.
      1. Select **Settings > Integrations**.
    - **For your instance:**
-     1. On the left sidebar, at the bottom, select **Admin area**.
+     1. On the left sidebar, at the bottom, select **Admin Area**.
      1. Select **Settings > Integrations**.
 1. Select **Telegram**.
 1. Under **Enable integration**, select the **Active** checkbox.
-1. Optional. In **Hostname**, enter the hostname of your [local bot API server](https://core.telegram.org/bots/api#using-a-local-bot-api-server).
-1. In **Token**, [paste the token value from the Telegram bot](#create-a-telegram-bot).
+1. In **New token**, [paste the token value from the Telegram bot](#create-a-telegram-bot).
 1. In the **Trigger** section, select the checkboxes for the GitLab events you want to receive in Telegram.
-1. In the **Notification settings** section:
-   - In **Channel identifier**, [paste the Telegram channel identifier](#configure-the-telegram-bot).
-   - Optional. In **Message thread ID**, paste the unique identifier for the target message thread (topic in a forum supergroup).
-   - Optional. Select the **Notify only broken pipelines** checkbox
-     to receive notifications for failed pipelines only.
-   - Optional. From the **Branches for which notifications are to be sent** dropdown list,
-     select the branches you want to receive notifications for.
+1. In **Channel identifier**, [paste the Telegram channel identifier](#configure-the-telegram-bot).
 1. Optional. Select **Test settings**.
 1. Select **Save changes**.
 

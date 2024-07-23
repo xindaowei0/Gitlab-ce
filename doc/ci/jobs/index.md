@@ -10,8 +10,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Jobs are fundamental elements of a GitLab CI/CD pipeline. Jobs are configured in the `.gitlab-ci.yml` file
-with a list of commands to run to accomplish tasks like building, testing, or deploying code.
+Pipeline configuration begins with jobs. Jobs are the most fundamental element of a `.gitlab-ci.yml` file.
 
 Jobs are:
 
@@ -63,7 +62,7 @@ You can filter the list by [job status](#the-order-of-jobs-in-a-pipeline).
 When a pipeline fails or is allowed to fail, there are several places where you
 can find the reason:
 
-- In the [pipeline graph](../pipelines/index.md#pipeline-details), in the pipeline details view.
+- In the [pipeline graph](../pipelines/index.md#visualize-pipelines), on the pipeline detail view.
 - In the pipeline widgets, in the merge requests and commit pages.
 - In the job views, in the global and detailed views of a job.
 
@@ -77,7 +76,7 @@ You can also see the reason it failed on the Job detail page.
 
 The order of jobs in a pipeline depends on the type of pipeline graph.
 
-- For [full pipeline graphs](../pipelines/index.md#pipeline-details), jobs are sorted by name.
+- For [full pipeline graphs](../pipelines/index.md#view-full-pipeline-graph), jobs are sorted by name.
 - For [pipeline mini graphs](../pipelines/index.md#pipeline-mini-graphs), jobs are sorted by status, and then by name.
 
 The job status order is:
@@ -99,24 +98,24 @@ For example:
 
 ## Job name limitations
 
+> - [Enabled 255-character job length on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/342800) in GitLab 14.5.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/344665) in GitLab 14.10. [Feature flag `ci_validate_job_length`](https://gitlab.com/gitlab-org/gitlab/-/issues/344665) removed.
+
 You can't use these keywords as job names:
 
 - `image`
 - `services`
 - `stages`
+- `types`
 - `before_script`
 - `after_script`
 - `variables`
 - `cache`
 - `include`
+- `true`
+- `false`
+- `nil`
 - `pages:deploy` configured for a `deploy` stage
-
-Additionally, these names are valid when quoted, but are
-not recommended as they can make pipeline configuration unclear:
-
-- `"true":`
-- `"false":`
-- `"nil":`
 
 Job names must be 255 characters or fewer.
 
@@ -127,7 +126,7 @@ If the same job name is used in one or more included files,
 
 ## Group jobs in a pipeline
 
-If you have many similar jobs, your [pipeline graph](../pipelines/index.md#pipeline-details) becomes long and hard
+If you have many similar jobs, your [pipeline graph](../pipelines/index.md#visualize-pipelines) becomes long and hard
 to read.
 
 You can automatically group similar jobs together. If the job names are formatted in a certain way,
@@ -139,7 +138,7 @@ jobs. Select to expand them.
 
 ![Grouped pipelines](img/pipeline_grouped_jobs_v14_2.png)
 
-To create a group of jobs, in the `.gitlab-ci.yml` file,
+To create a group of jobs, in the [`.gitlab-ci.yml` file](../index.md#the-gitlab-ciyml-file),
 separate each job name with a number and one of the following:
 
 - A slash (`/`), for example, `slash-test 1/3`, `slash-test 2/3`, `slash-test 3/3`.
@@ -177,6 +176,10 @@ evaluates the job names: `([\b\s:]+((\[.*\])|(\d+[\s:\/\\]+\d+))){1,3}\s*\z`.
 One or more `: [...]`, `X Y`, `X/Y`, or `X\Y` sequences are removed from the **end**
 of job names only. Matching substrings found at the beginning or in the middle of
 job names are not removed.
+
+In [GitLab 13.8 and earlier](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52644),
+the regular expression is `\d+[\s:\/\\]+\d+\s*`. [Feature flag](../../user/feature_flags.md)
+removed in [GitLab 13.11](https://gitlab.com/gitlab-org/gitlab/-/issues/322080).
 
 ## Hide jobs
 
@@ -263,11 +266,13 @@ In this example:
 
 ## Specifying variables when running manual jobs
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/30485) in GitLab 12.2.
+
 When running manual jobs you can supply additional job specific variables.
 
 You can do this from the job page of the manual job you want to run with
 additional variables. To access this page, select the **name** of the manual job in
-the pipeline view, *not* **Run** (**{play}**).
+the pipeline view, *not* the play (**{play}**) button.
 
 Define CI/CD variables here when you want to alter the execution of a job that uses
 [CI/CD variables](../variables/index.md).
@@ -296,6 +301,7 @@ For example, if you start rolling out new code and:
 
 ## Expand and collapse job log sections
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/14664) in GitLab 12.0.
 > - Support for output of multi-line command bash shell output [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/3486) in GitLab 16.5 behind the [GitLab Runner feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html), `FF_SCRIPT_SECTIONS`.
 
 Job logs are divided into sections that can be collapsed or expanded. Each section displays
@@ -303,22 +309,24 @@ the duration.
 
 In the following example:
 
-- Three sections have been collapsed and can be expanded.
+- Three sections are collapsed and can be expanded.
 - Three sections are expanded and can be collapsed.
 
 ![Collapsible sections](img/collapsible_log_v13_10.png)
 
 ### Custom collapsible sections
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-foss/-/issues/14664) in GitLab 12.0.
+
 You can create [collapsible sections in job logs](#expand-and-collapse-job-log-sections)
 by manually outputting special codes
-that GitLab uses to delimit collapsible sections:
+that GitLab uses to determine what sections to collapse:
 
 - Section start marker: `\e[0Ksection_start:UNIX_TIMESTAMP:SECTION_NAME\r\e[0K` + `TEXT_OF_SECTION_HEADER`
 - Section end marker: `\e[0Ksection_end:UNIX_TIMESTAMP:SECTION_NAME\r\e[0K`
 
-You must add these codes to the script section of the CI configuration.
-For example, using `echo`:
+You must add these codes to the script section of the CI configuration. For example,
+using `echo`:
 
 ```yaml
 job1:
@@ -328,21 +336,19 @@ job1:
     - echo -e "\e[0Ksection_end:`date +%s`:my_first_section\r\e[0K"
 ```
 
-The escape syntax may differ depending on the shell that your runner uses.
-For example if it is using Zsh, you may need to escape the special characters
-with `\\e` or `\\r`.
+Depending on the shell that your runner uses, for example if it is using Zsh, you may need to
+escape the special characters like so: `\\e` and `\\r`.
 
 In the example above:
 
-- `date +%s`: Command that produces the Unix timestamp (for example `1560896352`).
-- `my_first_section`: The name given to the section. The name can only be composed
-  of letters, numbers, and the `_`, `.`, or `-` characters.
-- `\r\e[0K`: Escape sequence that prevents the section markers from displaying in the
-  rendered (colored) job log. They are displayed when viewing the raw job log, accessed
-  in the upper-right corner of the job log by selecting **Show complete raw** (**{doc-text}**).
-  - `\r`: carriage return (returns the cursor to the start of the line).
-  - `\e[0K`: ANSI escape code to clear the line from the cursor position to the end of the line.
-    (`\e[K` alone does not work; the `0` must be included).
+- `date +%s`: The Unix timestamp (for example `1560896352`).
+- `my_first_section`: The name given to the section. The name can only be composed of
+  letters, numbers, and the `_`, `.`, or `-` characters.
+- `\r\e[0K`: Prevents the section markers from displaying in the rendered (colored)
+  job log, but they are displayed in the raw job log. To see them, in the upper-right corner
+  of the job log, select **Show complete raw** (**{doc-text}**).
+  - `\r`: carriage return.
+  - `\e[0K`: clear line ANSI escape sequence (`\e[K` does not work, the `0` must be included).
 
 Sample raw job log:
 
@@ -358,8 +364,7 @@ Sample job console log:
 
 #### Use a script to improve display of collapsible sections
 
-To remove the `echo` statements that create the section markers from the job output,
-you can move the job contents to a script file and invoke it from the job:
+To remove `echo` statements from the job output, you can move the job contents to a script file and invoke it from the job:
 
 1. Create a script that can handle the section headers. For example:
 
@@ -399,12 +404,14 @@ you can move the job contents to a script file and invoke it from the job:
 
 ### Pre-collapse sections
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/198413) in GitLab 13.5.
+
 You can make the job log automatically collapse collapsible sections by adding the `collapsed` option to the section start.
 Add `[collapsed=true]` after the section name and before the `\r`. The section end marker
 remains unchanged:
 
 - Section start marker with `[collapsed=true]`: `\e[0Ksection_start:UNIX_TIMESTAMP:SECTION_NAME[collapsed=true]\r\e[0K` + `TEXT_OF_SECTION_HEADER`
-- Section end marker (unchanged): `\e[0Ksection_end:UNIX_TIMESTAMP:SECTION_NAME\r\e[0K`
+- Section end marker: `\e[0Ksection_end:UNIX_TIMESTAMP:SECTION_NAME\r\e[0K`
 
 Add the updated section start text to the CI configuration. For example,
 using `echo`:

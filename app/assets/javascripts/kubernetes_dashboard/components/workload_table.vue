@@ -1,7 +1,6 @@
 <script>
 import { GlTable, GlBadge, GlPagination } from '@gitlab/ui';
 import { __ } from '~/locale';
-import PodLogsButton from '~/environments/environment_details/components/kubernetes/pod_logs_button.vue';
 import {
   WORKLOAD_STATUS_BADGE_VARIANTS,
   PAGE_SIZE,
@@ -13,7 +12,6 @@ export default {
     GlTable,
     GlBadge,
     GlPagination,
-    PodLogsButton,
   },
   props: {
     items: {
@@ -30,6 +28,11 @@ export default {
       default: PAGE_SIZE,
       required: false,
     },
+    rowClickable: {
+      type: Boolean,
+      default: true,
+      required: false,
+    },
   },
   data() {
     return {
@@ -41,14 +44,12 @@ export default {
       return this.fields.map((field) => {
         return {
           ...field,
-          sortable: field.sortable !== false,
+          sortable: true,
         };
       });
     },
-  },
-  watch: {
-    items() {
-      this.currentPage = 1;
+    tableRowClass() {
+      return this.rowClickable ? 'gl-hover-cursor-pointer' : '';
     },
   },
   methods: {
@@ -57,8 +58,6 @@ export default {
 
       if (selectedItem) {
         this.$emit('select-item', selectedItem);
-      } else {
-        this.$emit('remove-selection');
       }
     },
   },
@@ -77,8 +76,10 @@ export default {
       :per-page="pageSize"
       :current-page="currentPage"
       :empty-text="$options.i18n.emptyText"
-      hover
-      selectable
+      :tbody-tr-class="tableRowClass"
+      :hover="rowClickable"
+      :selectable="rowClickable"
+      :no-select-on-click="!rowClickable"
       select-mode="single"
       selected-variant="primary"
       show-empty
@@ -86,18 +87,12 @@ export default {
       @row-selected="selectItem"
     >
       <template #cell(status)="{ item: { status } }">
-        <gl-badge :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]" class="gl-ml-2">{{
-          status
-        }}</gl-badge>
-      </template>
-
-      <template #cell(logs)="{ item: { name, namespace, containers } }">
-        <pod-logs-button
-          v-if="containers"
-          :namespace="namespace"
-          :pod-name="name"
-          :containers="containers"
-        />
+        <gl-badge
+          :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]"
+          size="sm"
+          class="gl-ml-2"
+          >{{ status }}</gl-badge
+        >
       </template>
     </gl-table>
 

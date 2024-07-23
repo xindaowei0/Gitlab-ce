@@ -118,10 +118,8 @@ jest-snapshot-test-report.json
 *.local
 /config/vite.gdk.json
 
-# CSS compilation for cssbundling and tailwind
+# CSS compilation for cssbundling
 app/assets/builds/
-config/helpers/tailwind/all_utilities.haml
-config/helpers/tailwind/css_in_js.js
 
 # ruby-lsp
 .index.yml

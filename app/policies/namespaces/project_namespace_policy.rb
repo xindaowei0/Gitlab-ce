@@ -2,9 +2,8 @@
 
 module Namespaces
   class ProjectNamespacePolicy < Namespaces::GroupProjectNamespaceSharedPolicy
-    delegate(:project)
-
-    rule { can?(:read_project) }.enable :read_namespace
-    rule { ~can?(:read_project) }.prevent :read_namespace
+    # TODO: once https://gitlab.com/gitlab-org/gitlab/-/issues/364277 is solved, this
+    # should not be necessary anymore, and should be replaced with `delegate(:project)`.
+    delegate(:reload_project)
   end
 end

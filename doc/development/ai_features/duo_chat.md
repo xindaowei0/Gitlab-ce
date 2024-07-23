@@ -6,152 +6,61 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # GitLab Duo Chat
 
-GitLab Duo Chat aims to assist users with AI in ideation and creation tasks as well as in learning tasks across the entire Software Development Lifecycle (SDLC) to make them faster and more efficient.
+[Chat](../../user/gitlab_duo_chat.md) is a part of the [GitLab Duo](../../user/ai_features.md) offering.
 
-[Chat](../../user/gitlab_duo_chat.md) is a part of the [GitLab Duo](../../user/ai_features.md)
-offering.
+How Chat describes itself: "I am GitLab Duo Chat, an AI assistant focused on helping developers with DevSecOps,
+software development, source code, project management, CI/CD, and GitLab. Please feel free to engage me in these areas."
 
-Chat can answer different questions and perform certain tasks. It's done with
-the help of [prompts](glossary.md) and [tools](#adding-a-new-tool).
+Chat can answer different questions and perform certain tasks. It's done with the help of [prompts](glossary.md) and [tools](#adding-a-new-tool).
 
-To answer a user's question asked in the Chat interface, GitLab sends a
-[GraphQL request](https://gitlab.com/gitlab-org/gitlab/-/blob/4cfd0af35be922045499edb8114652ba96fcba63/ee/app/graphql/mutations/ai/action.rb)
-to the Rails backend. Rails backend sends then instructions to the Large
-Language Model (LLM) through the [AI Gateway](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/).
-
-## Which use cases lend themselves most to contributing to Chat?
-
-We aim to employ the Chat for all use cases and workflows that can benefit from a **conversational** interaction **between** **a user** and **an AI** that is driven by a large language model (LLM). Typically, these are:
-
-- **Creation and ideation** task as well as **Learning** tasks that are more effectively and more efficiently solved through iteration than through a one-shot interaction.
-- **Tasks** that are typically satisfiable with one-shot interactions but **that might need refinement or could turn into a conversation**.
-- Among the latter are tasks where the **AI may not get it right the first time but** where **users can easily course correct** by telling the AI more precisely what they need. For instance, "Explain this code" is a common question that most of the time would result in a satisfying answer, but sometimes the user may have additional questions.
-- **Tasks that benefit from the history of a conversation**, so neither the user nor the AI need to repeat themselves.
-
-The chat aims to be context aware and ultimately have access to all the resources in GitLab that the user has access to. Initially, this context was limited to the content of individual issues and epics, as well as GitLab documentation. Since then additional contexts have been added, such as code selection and code files. Currently, work is underway contributing vulnerability context and pipeline job context, so that users can ask questions about these contexts.
-
-To scale the context awareness and hence to scale creation, ideation, and learning use cases across the entire DevSecOps domain, the Duo Chat team welcomes contributions to the chat platform from other GitLab teams and the wider community. They are the experts for the use cases and workflows to accelerate.
-
-### Which use cases are better implemented as stand-alone AI features?
-
-Which use cases are better implemented as stand-alone AI features, or at least also as stand-alone AI features?
-
-- Narrowly scoped tasks that be can accelerated by deeply integrating AI into an existing workflow.
-- That can't benefit from conversations with AI.
-
-To make this more tangible, here is an example.
-
-Generating a commit message based on the changes is best implemented into the commit
-message writing workflow.
-
-- Without AI, commit message writing may take ten seconds.
-- When autopopulating an AI-generated commit message in the **Commit message** field in the IDE, this brings the task down to one second.
-
-Using Chat for commit message writing would probably take longer than writing the message oneself. The user would have to switch to the Chat window, type the request and then copy the result into the commit message field.
-
-That said, it does not mean that Chat can't write commit messages, nor that it would be prevented from doing so. If Chat has the commit context (which may be added at some point for reasons other than commit message writing), the user can certainly ask to do anything with this commit content, including writing a commit message. But users are certainly unlikely to do that with Chat as they would only loose time. Note: the resulting commit messages may be different if created from chat with a prompt written by the user vs. a static prompt behind a purpose-built commit message creation.
+To answer a user's question asked in the Chat interface, GitLab sends a [GraphQL request](https://gitlab.com/gitlab-org/gitlab/-/blob/4cfd0af35be922045499edb8114652ba96fcba63/ee/app/graphql/mutations/ai/action.rb) to the Rails backend.
+Rails backend sends then instructions to the Large Language Model (LLM) via the [AI Gateway](../../architecture/blueprints/ai_gateway/index.md).
 
 ## Set up GitLab Duo Chat
 
-To set up Duo Chat locally, go through the
-[general setup instructions for AI features](index.md).
+There is a difference in the setup for Saas and self-managed instances.
+We recommend to start with a process described for SaaS-only AI features.
+
+1. [Setup SaaS-only AI features](index.md#test-saas-only-ai-features-locally).
+1. [Setup self-managed AI features](index.md#test-ai-features-with-ai-gateway-locally).
 
 ## Working with GitLab Duo Chat
 
-Prompts are the most vital part of GitLab Duo Chat system. Prompts are the
-instructions sent to the LLM to perform certain tasks.
+Prompts are the most vital part of GitLab Duo Chat system. Prompts are the instructions sent to the LLM to perform certain tasks.
 
-The state of the prompts is the result of weeks of iteration. If you want to
-change any prompt in the current tool, you must put it behind a feature flag.
+The state of the prompts is the result of weeks of iteration. If you want to change any prompt in the current tool, you must put it behind a feature flag.
 
-If you have any new or updated prompts, ask members of Duo Chat team or AI Framework team to
-review, because they have significant experience with them.
+If you have any new or updated prompts, ask members of AI Framework team to review, because they have significant experience with them.
 
 ### Troubleshooting
 
-When working with Chat locally, you might run into an error. Most commons
-problems are documented in this section.
-If you find an undocumented issue, you should document it in this section after
-you find a solution.
+When working with Chat locally, you might run into an error. Most commons problems are documented in this section.
+If you find an undocumented issue, you should document it in this section after you find a solution.
 
-| Problem                                                               | Solution                                                                                                                                                                                                                                                                              |
-|-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| There is no Chat button in the GitLab UI.                             | Make sure your user is a part of a group with enabled experimental and beta features.                                                                                                                                                                                                 |
-| Chat replies with "Forbidden by auth provider" error.                 | Backend can't access LLMs. Make sure your [AI Gateway](index.md#required-install-ai-gateway) is set up correctly.                                                                                                                                                                                      |
-| Requests take too long to appear in UI                               | Consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`. Alternatively, you can bypass Sidekiq entirely. To do that temporary alter `Llm::CompletionWorker.perform_async` statements with `Llm::CompletionWorker.perform_inline` |
-| There is no chat button in GitLab UI when GDK is running on non-SaaS mode | You do not have cloud connector access token record or seat assigned. To create cloud connector access record, in rails console put following code: `CloudConnector::Access.new(data: { available_services: [{ name: "duo_chat", serviceStartTime: ":date_in_the_future" }] }).save`. |
+| Problem                                               | Solution |
+| ----------------------------------------------------- | -------- |
+| There is no Chat button in the GitLab UI.             | Make sure your user is a part of a group with enabled Experimental and Beta features. |
+| Chat replies with "Forbidden by auth provider" error. | Backend can't access LLMs. Make sure your [AI Gateway](index.md#test-ai-features-with-ai-gateway-locally) is setup correctly. |
+| Requests takes too long to appear in UI  | Consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`. Alternatively, you can bypass Sidekiq entirely. To do that temporary alter `Llm::CompletionWorker.perform_async` statements with `Llm::CompletionWorker.perform_inline` |
 
 ## Contributing to GitLab Duo Chat
 
-From the code perspective, Chat is implemented in the similar fashion as other
-AI features. Read more about GitLab [AI Abstraction layer](index.md#feature-development-abstraction-layer).
+From the code perspective, Chat is implemented in the similar fashion as other AI features. Read more about GitLab [AI Abstraction layer](index.md#abstraction-layer).
 
-The Chat feature uses a [zero-shot agent](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb)
-that includes a system prompt explaining how the large language model should
-interpret the question and provide an answer. The system prompt defines
-available tools that can be used to gather information to answer the user's
-question.
+The Chat feature uses a [zero-shot agent](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb) that includes a system prompt explaining how the large language model should interpret the question and provide an
+answer. The system prompt defines available tools that can be used to gather
+information to answer the user's question.
 
-The zero-shot agent receives the user's question and decides which tools to use
-to gather information to answer it. It then makes a request to the large
-language model, which decides if it can answer directly or if it needs to use
-one of the defined tools.
+The zero-shot agent receives the user's question and decides which tools to use to gather information to answer it.
+It then makes a request to the large language model, which decides if it can answer directly or if it needs to use one
+of the defined tools.
 
-The tools each have their own prompt that provides instructions to the large
-language model on how to use that tool to gather information. The tools are
-designed to be self-sufficient and avoid multiple requests back and forth to the
-large language model.
+The tools each have their own prompt that provides instructions to the large language model on how to use that tool to
+gather information. The tools are designed to be self-sufficient and avoid multiple requests back and forth to
+the large language model.
 
-After the tools have gathered the required information, it is returned to the
-zero-shot agent, which asks the large language model if enough information has
-been gathered to provide the final answer to the user's question.
-
-### Customizing interaction with GitLab Duo Chat
-
-You can customize user interaction with GitLab Duo Chat in several ways.
-
-#### Programmatically open GitLab Duo Chat
-
-To provide users with a more dynamic way to access GitLab Duo Chat, you can
-integrate functionality directly into their applications to open the GitLab Duo
-Chat interface. The following example shows how to open the GitLab Duo Chat
-drawer by using an event listener and the GitLab Duo Chat global state:
-
-```javascript
-import { duoChatGlobalState } from '~/super_sidebar/constants';
-myFancyToggleToOpenChat.addEventListener('click', () => {
-  duoChatGlobalState.isShown = true;
-});
-```
-
-#### Initiating GitLab Duo Chat with a pre-defined prompt
-
-In some scenarios, you may want to direct users towards a specific topic or
-query when they open GitLab Duo Chat. We have a utility function that will 
-open DuoChat drawer and send a command in a queue for DuoChat to execute on.
-This should trigger the loading state and the streaming with the given prompt.
-
-```javascript
-import { sendDuoChatCommand } from 'ee/ai/utils';
-[...]
-
-methods: {
-  openChatWithPrompt() {
-    sendDuoChatCommand(
-      {
-        question: '/feedback' // This is your prompt
-        resourceId: 'gid:://gitlab/WorkItem/1', // A unique ID to identify the action for streaming
-        variables: {} // Any additional graphql variables you want to pass to ee/app/assets/javascripts/ai/graphql/chat.mutation.graphql when executing the query
-      }
-    )
-  }
-}
-```
-
-Note that `sendDuoChatCommand` cannot be chained, meaning that you can send one command to DuoChat and have to wait until this action is done before sending a different command or the previous command might not work as expected.
-
-This enhancement allows for a more tailored user experience by guiding the
-conversation in GitLab Duo Chat towards predefined areas of interest or concern.
+After the tools have gathered the required information, it is returned to the zero-shot agent, which asks the large language
+model if enough information has been gathered to provide the final answer to the user's question.
 
 ### Adding a new tool
 
@@ -219,10 +128,10 @@ NOTE:
 Tracing is available in Development and Testing environment only.
 It's not available in Production environment.
 
-1. Access to [LangSmith](https://smith.langchain.com/) site and create an account (You can also be added to GitLab organization).
-1. Create [an API key](https://docs.smith.langchain.com/#create-an-api-key) (be careful where you create API key - they can be created in personal namespace or in GL namespace).
+1. Access to [LangSmith](https://smith.langchain.com/) site and create an account.
+1. Create [an API key](https://docs.smith.langchain.com/setup#create-an-api-key).
 1. Set the following environment variables in GDK. You can define it in `env.runit` or directly `export` in the terminal.
-
+    
     ```shell
     export LANGCHAIN_TRACING_V2=true
     export LANGCHAIN_API_KEY='<your-api-key>'
@@ -231,13 +140,7 @@ It's not available in Production environment.
     export GITLAB_RAILS_RACK_TIMEOUT=180 # Extending puma timeout for using LangSmith with Prompt Library as the evaluation tool.
     ```
 
-  Project name is the existing project in LangSmith or new one. It's enough to put new name in the environment variable -
-project will be created during request.
-
 1. Restart GDK.
-1. Ask any question to chat.
-1. Observe project in the LangSmith [page](https://smith.langchain.com/) > Projects > \[Project name\]. 'Runs' tab should contain
-   your last requests.
 
 ## Testing GitLab Duo Chat
 
@@ -269,8 +172,17 @@ To run the QA Evaluation test locally, the following environment variables
 must be exported:
 
 ```ruby
-ANTHROPIC_API_KEY='your-key' VERTEX_AI_PROJECT='your-project-id' REAL_AI_REQUEST=1 bundle exec rspec ee/spec/lib/gitlab/llm/completions/chat_real_requests_spec.rb
+export VERTEX_AI_EMBEDDINGS='true' # if using Vertex embeddings
+export ANTHROPIC_API_KEY='<key>' # can use dev value of Gitlab::CurrentSettings
+export VERTEX_AI_CREDENTIALS='<vertex-ai-credentials>' # can set as dev value of Gitlab::CurrentSettings.vertex_ai_credentials
+export VERTEX_AI_PROJECT='<vertex-project-name>' # can use dev value of Gitlab::CurrentSettings.vertex_ai_project
+
+REAL_AI_REQUEST=1 bundle exec rspec ee/spec/lib/gitlab/llm/completions/chat_real_requests_spec.rb
 ```
+
+When you update the test questions that require documentation embeddings,
+make sure you [generate a new fixture](index.md#use-embeddings-in-specs) and
+commit it together with the change.
 
 ## Testing with CI
 
@@ -365,9 +277,9 @@ run the `rspec-ee unit gitlab-duo-chat-qa` on the `master` the branch:
    run and then manually kick off this job by selecting the "Play" icon.
 
 When the test runs on `master`, the reporter script posts the generated report as an issue,
-saves the evaluations artifacts as a snippet, and updates the tracking issue in
+saves the evaluations artfacts as a snippet, and updates the tracking issue in
 [`GitLab-org/ai-powered/ai-framework/qa-evaluation#1`](https://gitlab.com/gitlab-org/ai-powered/ai-framework/qa-evaluation/-/issues/1)
-in the project [`GitLab-org/ai-powered/ai-framework/qa-evaluation`](https://gitlab.com/gitlab-org/ai-powered/ai-framework/qa-evaluation).
+in the project [`GitLab-org/ai-powered/ai-framework/qa-evaluation`](<https://gitlab.com/gitlab-org/ai-powered/ai-framework/qa-evaluation>).
 
 ## GraphQL Subscription
 
@@ -377,111 +289,12 @@ We therefore need to broadcast messages to multiple clients to keep them in sync
 1. All complete Chat messages (including messages from the user) are broadcasted with the `userId`, `aiAction: "chat"` as identifier.
 1. Chunks from streamed Chat messages and currently used tools are broadcasted with the `userId`, `resourceId`, and the `clientSubscriptionId` from the mutation as identifier.
 
-Examples of GraphQL Subscriptions in a Vue component:
-
-1. Complete Chat message
-
-   ```javascript
-   import aiResponseSubscription from 'ee/graphql_shared/subscriptions/ai_completion_response.subscription.graphql';
-   [...]
-
-   apollo: {
-    $subscribe: {
-      aiCompletionResponse: {
-        query: aiResponseSubscription,
-        variables() {
-          return {
-            userId, // for example "gid://gitlab/User/1"
-            aiAction: 'CHAT',
-          };
-        },
-        result({ data }) {
-          // handle data.aiCompletionResponse
-        },
-        error(err) {
-          // handle error
-        },
-      },
-    },
-   ```
-
-1. Streamed Chat message
-
-   ```javascript
-   import aiResponseSubscription from 'ee/graphql_shared/subscriptions/ai_completion_response.subscription.graphql';
-   [...]
-
-   apollo: {
-    $subscribe: {
-      aiCompletionResponseStream: {
-        query: aiResponseSubscription,
-        variables() {
-          return {
-            userId, // for example "gid://gitlab/User/1"
-            resourceId, // can be either a resourceId (on Issue, Epic, etc. items), or userId
-            clientSubscriptionId // randomly generated identifier for every message
-            htmlResponse: false, // important to bypass HTML processing on every chunk
-          };
-        },
-        result({ data }) {
-          // handle data.aiCompletionResponse
-        },
-        error(err) {
-          // handle error
-        },
-      },
-    },
-   ```
-
 Note that we still broadcast chat messages and currently used tools using the `userId` and `resourceId` as identifier.
 However, this is deprecated and should no longer be used. We want to remove `resourceId` on the subscription as part of [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/420296).
 
-### Duo Chat GraphQL queries
-
-1. [Set up GitLab Duo Chat](#set-up-gitlab-duo-chat)
-1. Visit [GraphQL explorer](../../api/graphql/index.md#interactive-graphql-explorer).
-1. Execute the `aiAction` mutation. Here is an example:
-
-   ```graphql
-   mutation {
-     aiAction(
-       input: {
-         chat: {
-           resourceId: "gid://gitlab/User/1",
-           content: "Hello"
-         }
-       }
-     ){
-       requestId
-       errors
-     }
-   }
-   ```
-
-1. Execute the following query to fetch the response:
-
-   ```graphql
-   query {
-     aiMessages {
-       nodes {
-         requestId
-         content
-         role
-         timestamp
-         chunkId
-         errors
-       }
-     }
-   }
-   ```
-
-If you can't fetch the response, check `graphql_json.log`,
-`sidekiq_json.log`, `llm.log` or `modelgateway_debug.log` if it contains error
-information.
-
 ## Testing GitLab Duo Chat in production-like environments
 
-GitLab Duo Chat is enabled in the [Staging](https://staging.gitlab.com/users/sign_in) and
+GitLab Duo Chat is enabled in the [Staging](https://staging.gitlab.com) and
 [Staging Ref](https://staging-ref.gitlab.com/) GitLab environments.
 
 Because GitLab Duo Chat is currently only available to members of groups in the
@@ -509,164 +322,11 @@ The analysis can contain any of the attributes defined in the latest [iglu schem
 
 ## How `access_duo_chat` policy works
 
-This table describes the requirements for the `access_duo_chat` policy to
-return `true` in different contexts.
+In the table below I present what requirements must be fulfilled so the `access_duo_chat` policy would return `true` in different
+contexts.
 
-| | GitLab.com | Dedicated or Self-managed | All instances |
-|----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------|
-| for user outside of project or group (`user.can?(:access_duo_chat)`)  | User need to belong to at least one group on Premium or Ultimate tier with `duo_features_enabled` group setting switched on | - Instance needs to be on Premium or Ultimate tier<br>- Instance needs to have `duo_features_enabled` setting switched on |  |
-| for user in group context (`user.can?(:access_duo_chat, group)`)     | - User needs to belong to at least one group on Premium or Ultimate tier with `experiment_and_beta_features` group setting switched on<br>- Root ancestor group of the group needs to be on Premium or Ultimate tier and the group must have `duo_features_enabled` setting switched on | - Instance needs to be on Premium or Ultimate tier<br>- Instance needs to have `duo_features_enabled` setting switched on | User must have at least _read_ permissions on the group |
-| for user in project context (`user.can?(:access_duo_chat, project)`) | - User needs to belong to at least one group on the Premium or Ultimate tier with `experiment_and_beta_features` group setting enabled<br>- Project root ancestor group needs to be on Premium or Ultimate tier and project must have `duo_features_enabled` setting switched on | - Instance need to be on Ultimate tier<br>- Instance needs to have `duo_features_enabled` setting switched on | User must to have at least _read_ permission on the project |
-
-## Running GitLab Duo Chat prompt experiments
-
-Before being merged, all prompt or model changes for GitLab Duo Chat should both:
-
-1. Be behind a feature flag *and*
-1. Be evaluated locally
-
-The type of local evaluation needed depends on the type of change. GitLab Duo
-Chat local evaluation using the Prompt Library is an effective way of measuring
-average correctness of responses to questions about issues and epics.
-
-Follow the
-[Prompt Library guide](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md#configuring-duo-chat-with-local-gdk)
-to evaluate GitLab Duo Chat changes locally. The prompt library documentation is
-the single source of truth and should be the most up-to-date.
-
-Please, see the video ([internal link](https://drive.google.com/file/d/1X6CARf0gebFYX4Rc9ULhcfq9LLLnJ_O-)) that covers the full setup.
-
-## How a Chat prompt is constructed
-
-All Chat requests are resolved with the GitLab GraphQL API. And, for now,
-prompts for 3rd party LLMs are hard-coded into the GitLab codebase.
-
-But if you want to make a change to a Chat prompt, it isn't as obvious as
-finding the string in a single file. Chat prompt construction is hard to follow
-because the prompt is put together over the course of many steps. Here is the
-flow of how we construct a Chat prompt:
-
-1. API request is made to the GraphQL AI Mutation; request contains user Chat
-   input.
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/676cca2ea68d87bcfcca02a148c354b0e4eabc97/ee/app/graphql/mutations/ai/action.rb#L6))
-1. GraphQL mutation calls `Llm::ExecuteMethodService#execute`
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/676cca2ea68d87bcfcca02a148c354b0e4eabc97/ee/app/graphql/mutations/ai/action.rb#L43))
-1. `Llm::ExecuteMethodService#execute` sees that the `chat` method was sent to
-   the GraphQL API and calls `Llm::ChatService#execute`
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/676cca2ea68d87bcfcca02a148c354b0e4eabc97/ee/app/services/llm/execute_method_service.rb#L36))
-1. `Llm::ChatService#execute` calls `schedule_completion_worker`, which is
-   defined in `Llm::BaseService` (the base class for `ChatService`)
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/676cca2ea68d87bcfcca02a148c354b0e4eabc97/ee/app/services/llm/base_service.rb#L72-87))
-1. `schedule_completion_worker` calls `Llm::CompletionWorker.perform_for`, which
-   asynchronously enqueues the job
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/676cca2ea68d87bcfcca02a148c354b0e4eabc97/ee/app/workers/llm/completion_worker.rb#L33))
-1. `Llm::CompletionWorker#perform` is called when the job runs. It deserializes
-   the user input and other message context and passes that over to
-   `Llm::Internal::CompletionService#execute`
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/676cca2ea68d87bcfcca02a148c354b0e4eabc97/ee/app/workers/llm/completion_worker.rb#L44))
-1. `Llm::Internal::CompletionService#execute` calls
-   `Gitlab::Llm::CompletionsFactory#completion!`, which pulls the `ai_action`
-   from original GraphQL request and initializes a new instance of
-   `Gitlab::Llm::Completions::Chat` and calls `execute` on it
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/55b8eb6ff869e61500c839074f080979cc60f9de/ee/lib/gitlab/llm/completions_factory.rb#L89))
-1. `Gitlab::Llm::Completions::Chat#execute` calls `Gitlab::Llm::Chain::Agents::ZeroShot::Executor`.
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/d539f64ce6c5bed72ab65294da3bcebdc43f68c6/ee/lib/gitlab/llm/completions/chat.rb#L128-134))
-1. `Gitlab::Llm::Chain::Agents::ZeroShot::Executor#execute` calls
-   `execute_streamed_request`, which calls `request`, a method defined in the
-   `AiDependent` concern
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/d539f64ce6c5bed72ab65294da3bcebdc43f68c6/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb#L85))
-1. (`*`) `AiDependent#request` pulls the base prompt from `provider_prompt_class.prompt`.
-   For Chat, the provider prompt class is `ZeroShot::Prompts::Anthropic`
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/4eb4ce67ccc0fe331ddcce3fcc53e0ec0f47cd76/ee/lib/gitlab/llm/chain/concerns/ai_dependent.rb#L44-46))
-1. (`*`) `ZeroShot::Prompts::Anthropic.prompt` pulls a base prompt and formats
-   it in the way that Anthropic expects it for the
-   [Text Completions API](https://docs.anthropic.com/claude/reference/complete_post)
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/4eb4ce67ccc0fe331ddcce3fcc53e0ec0f47cd76/ee/lib/gitlab/llm/chain/agents/zero_shot/prompts/anthropic.rb#L13-24))
-1. (`*`) As part of constructing the prompt for Anthropic,
-   `ZeroShot::Prompts::Anthropic.prompt` makes a call to the `base_prompt` class
-   method, which is defined in `ZeroShot::Prompts::Base`
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/4eb4ce67ccc0fe331ddcce3fcc53e0ec0f47cd76/ee/lib/gitlab/llm/chain/agents/zero_shot/prompts/base.rb#L10-19))
-1. (`*`) `ZeroShot::Prompts::Base.base_prompt` calls
-   `Utils::Prompt.no_role_text` and passes `prompt_version` to the method call.
-   The `prompt_version` option resolves to `PROMPT_TEMPLATE` from
-   `ZeroShot::Executor`
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb#L143))
-1. (`*`) `PROMPT_TEMPLATE` is where the tools available and definitions for each
-   tool are interpolated into the zero shot prompt using the `format` method.
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb#L200-237)
-1. (`*`) The `PROMPT_TEMPLATE` is interpolated into the `default_system_prompt`,
-   defined
-   [(here)](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/utils/prompt.rb#L54-73)
-   in the `ZeroShot::Prompts::Base.base_prompt` method call, and that whole big
-   prompt string is sent to `ai_request.request`
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/concerns/ai_dependent.rb#L19))
-1. `ai_request` is defined in `Llm::Completions::Chat` and evaluates to either
-   `AiGateway` or `Anthropic` depending on the presence of a feature flag. On
-   production, we use `AiGateway` so this documentation follows that codepath.
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/3cd5e5bb3059d6aa9505d21a59cba57fec356473/ee/lib/gitlab/llm/completions/chat.rb#L42)
-1. `ai_request.request` routes to `Llm::Chain::Requests::AiGateway#request`,
-   which calls `ai_client.stream`
-  ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/requests/ai_gateway.rb#L20-27))
-1. `ai_client.stream` routes to `Gitlab::Llm::AiGateway::Client#stream`, which
-   makes an API request to the AI Gateway `/v1/chat/agent` endpoint
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/ai_gateway/client.rb#L64-82))
-1. We've now made our first request to the AI Gateway. If the LLM says that the
-   answer to the first request is a final answer, we
-   [parse the answer](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/parsers/chain_of_thought_parser.rb)
-   and return it ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb#L47))
-1. (`*`) If the first answer is not final, the "thoughts" and "picked tools"
-   from the first LLM request are parsed and then the relevant tool class is
-   called.
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb#L56-65))
-1. The tool executor classes also include `Concerns::AiDependent` and use the
-   included `request` method similar to how `ZeroShot::Executor` does
-  ([example](https://gitlab.com/gitlab-org/gitlab/-/blob/70fca6dbec522cb2218c5dcee66caa908c84271d/ee/lib/gitlab/llm/chain/tools/identifier.rb#L8)).
-   The `request` method uses the same `ai_request` instance
-   that was injected into the `context` in `Llm::Completions::Chat`. For Chat,
-   this is `Gitlab::Llm::Chain::Requests::AiGateway`. So, essentially the same
-   request to the AI Gateway is put together but with a different
-   `prompt` / `PROMPT_TEMPLATE` than for the first request
-   ([Example tool prompt template](https://gitlab.com/gitlab-org/gitlab/-/blob/70fca6dbec522cb2218c5dcee66caa908c84271d/ee/lib/gitlab/llm/chain/tools/issue_identifier/executor.rb#L39-104))
-1. If the tool answer is not final, the response is added to `agent_scratchpad`
-   and the loop in `ZeroShot::Executor` starts again, adding the additional
-   context to the request. It loops to up to 10 times until a final answer is reached.
-
-(`*`) indicates that this step is part of the actual construction of the prompt
-
-## Interpreting GitLab Duo Chat error codes
-
-GitLab Duo Chat has error codes with specified meanings to assist in debugging.
-Currently, they are only logged, but in the future, they will be displayed on the UI.
-
-See the [GitLab Duo Chat troubleshooting documentation](../../user/gitlab_duo_chat/troubleshooting.md) for a list of all GitLab Duo Chat error codes.
-
-When developing for GitLab Duo Chat, please include these error codes when returning an error and [document them](../../user/gitlab_duo_chat/troubleshooting.md), especially for user-facing errors.
-
-### Error Code Format
-
-The error codes follow the format: `<Layer Identifier><Four-digit Series Number>`.
-
-For example:
-
-- `M1001`: A network communication error in the monolith layer.
-- `G2005`: A data formatting/processing error in the AI gateway layer.
-- `A3010`: An authentication or data access permissions error in a third-party API.
-
-### Error Code Layer Identifier
-
-| Code | Layer           |
-|------|-----------------|
-| M    | Monolith        |
-| G    | AI Gateway      |
-| A    | Third-party API |
-
-### Error Series
-
-| Series | Type                                                                         |
-|--------|------------------------------------------------------------------------------|
-| 1000   | Network communication errors                                                 |
-| 2000   | Data formatting/processing errors                                            |
-| 3000   | Authentication and/or data access permission errors                          |
-| 4000   | Code execution exceptions                                                    |
-| 5000   | Bad configuration or bad parameters errors                                   |
-| 6000   | Semantic or inference errors (the model does not understand or hallucinates) |
+|                                                                      | on SaaS                                                                                                                                                                  | on Self-managed                                                                                                                                                                      |
+|----------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| for user (`user.can?(:access_duo_chat)`)                             | User need to belong to at least one group on Ultimate tier and with `experiment_and_beta_features` group setting switched on                                             | Instance need to be on Ultimate tier and instance need to have `instance_level_ai_beta_features_enabled` setting switched on                                                         |
+| for user in group context (`user.can?(:access_duo_chat, group)`)     | User need to be a member of that group, root ancestor group of this group needs to be on Ultimate tier and with `experiment_and_beta_features` group setting switched on | Instance need to be on Ultimate tier and instance need to have `instance_level_ai_beta_features_enabled` setting switched on, user needs to have at least _read_ permission to group |
+| for user in project context (`user.can?(:access_duo_chat, project)`) | User need to be a member of that project, project needs to have root ancestor group on Ultimate tier and with `experiment_and_beta_features` group setting switched on   | Instance need to be on Ultimate tier and instance need to have `instance_level_ai_beta_features_enabled` setting switched on, user needs to have at least _read_ permission to project |

@@ -1,27 +1,93 @@
-import { CoreV1Api, AppsV1Api, Configuration } from '@gitlab/cluster-client';
+import {
+  CoreV1Api,
+  Configuration,
+  WatchApi,
+  EVENT_DATA,
+  EVENT_TIMEOUT,
+  EVENT_ERROR,
+} from '@gitlab/cluster-client';
 import {
   getK8sPods,
   watchWorkloadItems,
   handleClusterError,
   buildWatchPath,
-  mapWorkloadItem,
 } from '~/kubernetes_dashboard/graphql/helpers/resolver_helpers';
-import {
-  watchFluxKustomization,
-  watchFluxHelmRelease,
-} from '~/environments/graphql/resolvers/flux';
 import { humanizeClusterErrors } from '../../../helpers/k8s_integration_helper';
 import k8sPodsQuery from '../../queries/k8s_pods.query.graphql';
 import k8sServicesQuery from '../../queries/k8s_services.query.graphql';
-import k8sDeploymentsQuery from '../../queries/k8s_deployments.query.graphql';
-import { k8sResourceType } from './constants';
-import { k8sLogs } from './k8s_logs';
+import { updateConnectionStatus } from './k8s_connection_status';
+import { connectionStatus, k8sResourceType } from './constants';
+
+const mapServicesItems = (items) => {
+  return items.map((item) => {
+    const { type, clusterIP, externalIP, ports } = item.spec;
+    return {
+      metadata: item.metadata,
+      spec: {
+        type,
+        clusterIP: clusterIP || '-',
+        externalIP: externalIP || '-',
+        ports,
+      },
+    };
+  });
+};
 
 const watchServices = ({ configuration, namespace, client }) => {
-  const query = k8sServicesQuery;
-  const watchPath = buildWatchPath({ resource: 'services', namespace });
-  const queryField = k8sResourceType.k8sServices;
-  watchWorkloadItems({ client, query, configuration, namespace, watchPath, queryField });
+  const path = buildWatchPath({ resource: 'services', namespace });
+  const config = new Configuration(configuration);
+  const watcherApi = new WatchApi(config);
+
+  updateConnectionStatus(client, {
+    configuration,
+    namespace,
+    resourceType: k8sResourceType.k8sServices,
+    status: connectionStatus.connecting,
+  });
+
+  watcherApi
+    .subscribeToStream(path, { watch: true })
+    .then((watcher) => {
+      let result = [];
+
+      watcher.on(EVENT_DATA, (data) => {
+        result = mapServicesItems(data);
+
+        client.writeQuery({
+          query: k8sServicesQuery,
+          variables: { configuration, namespace },
+          data: { k8sServices: result },
+        });
+
+        updateConnectionStatus(client, {
+          configuration,
+          namespace,
+          resourceType: k8sResourceType.k8sServices,
+          status: connectionStatus.connected,
+        });
+      });
+
+      watcher.on(EVENT_TIMEOUT, () => {
+        updateConnectionStatus(client, {
+          configuration,
+          namespace,
+          resourceType: k8sResourceType.k8sServices,
+          status: connectionStatus.disconnected,
+        });
+      });
+
+      watcher.on(EVENT_ERROR, () => {
+        updateConnectionStatus(client, {
+          configuration,
+          namespace,
+          resourceType: k8sResourceType.k8sServices,
+          status: connectionStatus.disconnected,
+        });
+      });
+    })
+    .catch((err) => {
+      handleClusterError(err);
+    });
 };
 
 const watchPods = ({ configuration, namespace, client }) => {
@@ -31,45 +97,31 @@ const watchPods = ({ configuration, namespace, client }) => {
   watchWorkloadItems({ client, query, configuration, namespace, watchPath, queryField });
 };
 
-const watchDeployments = ({ configuration, namespace, client }) => {
-  const query = k8sDeploymentsQuery;
-  const watchPath = buildWatchPath({ resource: 'deployments', api: 'apis/apps/v1', namespace });
-  const queryField = k8sResourceType.k8sDeployments;
-
-  watchWorkloadItems({ client, query, configuration, namespace, watchPath, queryField });
-};
-
 export const kubernetesMutations = {
-  reconnectToCluster(_, { configuration, namespace, resourceTypeParam }, { client }) {
+  reconnectToCluster(_, { configuration, namespace, resourceType }, { client }) {
     const errors = [];
     try {
-      const { resourceType, connectionParams } = resourceTypeParam;
       if (resourceType === k8sResourceType.k8sServices) {
         watchServices({ configuration, namespace, client });
       }
       if (resourceType === k8sResourceType.k8sPods) {
         watchPods({ configuration, namespace, client });
       }
-      if (resourceType === k8sResourceType.fluxKustomizations) {
-        const { fluxResourcePath } = connectionParams;
-        watchFluxKustomization({ configuration, client, fluxResourcePath });
-      }
-      if (resourceType === k8sResourceType.fluxHelmReleases) {
-        const { fluxResourcePath } = connectionParams;
-        watchFluxHelmRelease({ configuration, client, fluxResourcePath });
-      }
     } catch (error) {
       errors.push(error);
     }
 
-    return { errors };
+    return errors;
   },
 };
 
 export const kubernetesQueries = {
   k8sPods(_, { configuration, namespace }, { client }) {
     const query = k8sPodsQuery;
-    return getK8sPods({ client, query, configuration, namespace });
+    const enableWatch = gon.features?.k8sWatchApi;
+    // TODO: Remove mapping function once the drawer with the pods details is added under the Kubernetes overview section
+    const mapPodItem = (item) => item;
+    return getK8sPods({ client, query, configuration, namespace, enableWatch, mapFn: mapPodItem });
   },
   k8sServices(_, { configuration, namespace }, { client }) {
     const coreV1Api = new CoreV1Api(new Configuration(configuration));
@@ -81,33 +133,11 @@ export const kubernetesQueries = {
       .then((res) => {
         const items = res?.items || [];
 
-        watchServices({ configuration, namespace, client });
-
-        return items.map(mapWorkloadItem);
-      })
-      .catch(async (err) => {
-        try {
-          await handleClusterError(err);
-        } catch (error) {
-          throw new Error(error.message);
+        if (gon.features?.k8sWatchApi) {
+          watchServices({ configuration, namespace, client });
         }
-      });
-  },
-  k8sDeployments(_, { configuration, namespace }, { client }) {
-    const appsV1Api = new AppsV1Api(new Configuration(configuration));
-    const deploymentsApi = namespace
-      ? appsV1Api.listAppsV1NamespacedDeployment({ namespace })
-      : appsV1Api.listAppsV1DeploymentForAllNamespaces();
 
-    return deploymentsApi
-      .then((res) => {
-        const items = res?.items || [];
-
-        watchDeployments({ configuration, namespace, client });
-
-        return items.map((item) => {
-          return { metadata: item.metadata, status: item.status || {} };
-        });
+        return mapServicesItems(items);
       })
       .catch(async (err) => {
         try {
@@ -133,5 +163,4 @@ export const kubernetesQueries = {
         }
       });
   },
-  k8sLogs,
 };
