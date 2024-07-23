@@ -8428,9 +8428,6 @@ msgstr ""
 msgid "BillingPlan|Upgrade"
 msgstr ""
 
-msgid "Billings|Credit card has exceeded the daily verification limit. Use a different card or try again later."
-msgstr ""
-
 msgid "Billings|Error validating card details"
 msgstr ""
 
@@ -35154,6 +35151,9 @@ msgstr ""
 msgid "No user provided"
 msgstr ""
 
+msgid "No variables"
+msgstr ""
+
 msgid "No vulnerabilities present"
 msgstr ""
 
@@ -52200,6 +52200,12 @@ msgid "SuperSonics|Buy subscription"
 msgstr ""
 
 msgid "SuperSonics|Cannot activate instance due to a connectivity issue"
+msgstr ""
+
+msgid "SuperSonics|Cloud licensing"
+msgstr ""
+
+msgid "SuperSonics|Cloud licensing is now available. It's an easier way to activate instances and manage subscriptions. Read more about it in our %{blogPostLinkStart}blog post%{blogPostLinkEnd}. Activation codes are available in the %{portalLinkStart}Customers Portal%{portalLinkEnd}."
 msgstr ""
 
 msgid "SuperSonics|Customers Portal"
