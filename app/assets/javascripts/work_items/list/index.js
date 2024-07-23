@@ -14,12 +14,10 @@ export const mountWorkItemsListApp = () => {
   Vue.use(VueApollo);
 
   const {
-    autocompleteAwardEmojisPath,
     fullPath,
     hasEpicsFeature,
     hasIssuableHealthStatusFeature,
     hasIssueWeightsFeature,
-    hasScopedLabelsFeature,
     initialSort,
     isSignedIn,
     showNewIssueLink,
@@ -35,12 +33,10 @@ export const mountWorkItemsListApp = () => {
     name: 'WorkItemsListRoot',
     apolloProvider,
     provide: {
-      autocompleteAwardEmojisPath,
       fullPath,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
-      hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       isGroup: true,
