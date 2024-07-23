@@ -50,18 +50,18 @@ module Ci
     end
 
     ##
-    # Add runner build tracking entry (used for queuing and for runner fleet dashboard).
+    # Add shared runner build tracking entry (used for queuing).
     #
     def track(build, transition)
-      return if build.runner.nil?
+      return unless build.shared_runner_build?
 
       raise InvalidQueueTransition unless transition.to == 'running'
 
       transition.within_transaction do
-        result = ::Ci::RunningBuild.upsert_build!(build)
+        result = ::Ci::RunningBuild.upsert_shared_runner_build!(build)
 
         unless result.empty?
-          metrics.increment_queue_operation(:shared_runner_build_new) if build.shared_runner_build?
+          metrics.increment_queue_operation(:shared_runner_build_new)
 
           result.rows.dig(0, 0)
         end
@@ -69,10 +69,11 @@ module Ci
     end
 
     ##
-    # Remove a runtime build tracking entry for a runner build (used for queuing and for runner fleet dashboard).
+    # Remove a runtime build tracking entry for a shared runner build (used for
+    # queuing).
     #
     def untrack(build, transition)
-      return if build.runner.nil?
+      return unless build.shared_runner_build?
 
       raise InvalidQueueTransition unless transition.from == 'running'
 
@@ -80,7 +81,7 @@ module Ci
         removed = build.all_runtime_metadata.delete_all
 
         if removed > 0
-          metrics.increment_queue_operation(:shared_runner_build_done) if build.shared_runner_build?
+          metrics.increment_queue_operation(:shared_runner_build_done)
 
           build.id
         end

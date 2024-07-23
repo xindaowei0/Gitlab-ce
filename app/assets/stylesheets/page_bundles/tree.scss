@@ -106,6 +106,10 @@
     tr {
       border-bottom: 1px solid var(--gray-50, $gray-50);
 
+      &:last-of-type {
+        border-bottom-color: transparent;
+      }
+
       td,
       th {
         line-height: 21px;
@@ -116,7 +120,7 @@
       }
 
       td {
-        border-color: var(--gl-border-color-default);
+        border-color: var(--border-color, $border-color);
       }
 
       &:hover:not(.tree-truncated-warning) {
@@ -132,15 +136,9 @@
       &.selected {
         td {
           background: var(--gray-50, $gray-50);
-          border-top: 1px solid var(--gl-border-color-default);
-          border-bottom: 1px solid var(--gl-border-color-default);
+          border-top: 1px solid var(--border-color, $border-color);
+          border-bottom: 1px solid var(--border-color, $border-color);
         }
-      }
-
-      &:last-of-type,
-      &:last-of-type td,
-      &:last-of-type:hover td {
-        border-bottom: 0;
       }
     }
   }

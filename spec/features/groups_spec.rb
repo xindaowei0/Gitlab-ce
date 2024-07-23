@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe 'Group', feature_category: :groups_and_projects do
-  let_it_be(:user) { create(:user) }
+  let(:user) { create(:user) }
 
   before do
     sign_in(user)
@@ -37,7 +37,7 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
       end
 
       context 'with current organization setting in middleware' do
-        let_it_be(:another_organization) { create(:organization, users: [user]) }
+        let_it_be(:another_organization) { create(:organization) }
 
         before_all do
           create(:organization, :default)
@@ -392,7 +392,7 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
     ]
 
     it 'saves new settings' do
-      within_testid('general-settings') do
+      page.within('.gs-general') do
         # Have to reset it to '' so it overwrites rather than appends
         fill_in('group_name', with: '')
         fill_in 'group_name', with: new_name
@@ -402,21 +402,21 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
       expect(page).to have_content 'successfully updated'
       expect(find('#group_name').value).to eq(new_name)
 
-      within_testid "breadcrumb-links" do
+      page.within ".breadcrumbs" do
         expect(page).to have_content new_name
       end
     end
 
     it 'focuses confirmation field on remove group' do
-      click_button('Delete group')
+      click_button('Remove group')
 
       expect(page).to have_selector '#confirm_name_input:focus'
     end
 
     it 'removes group', :sidekiq_might_not_need_inline do
-      expect { remove_with_confirm('Delete group', group.path) }.to change { Group.count }.by(-1)
+      expect { remove_with_confirm('Remove group', group.path) }.to change { Group.count }.by(-1)
       expect(group.members.all.count).to be_zero
-      expect(page).to have_content "is being deleted"
+      expect(page).to have_content "scheduled for deletion"
     end
   end
 
@@ -580,14 +580,6 @@ RSpec.describe 'Group', feature_category: :groups_and_projects do
 
           within_testid 'group-buttons' do
             expect(page).not_to have_link('New project')
-          end
-        end
-
-        it 'does not display the "New subgroup" button' do
-          visit group_path(group)
-
-          within_testid 'group-buttons' do
-            expect(page).not_to have_link('New subgroup')
           end
         end
       end

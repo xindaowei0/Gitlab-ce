@@ -43,7 +43,7 @@
     &.static-namespace {
       height: 35px;
       border-radius: 3px;
-      border: 1px solid var(--gl-border-color-default);
+      border: 1px solid var(--border-color, $border-color);
       max-width: 100%;
       flex-grow: 1;
     }
@@ -137,7 +137,7 @@
     padding: 16px 0;
 
     &:not(:first-child) {
-      border-top: 1px solid var(--gl-border-color-default);
+      border-top: 1px solid var(--border-color, $border-color);
     }
 
     .controls {
@@ -237,7 +237,7 @@
 .repository-languages-bar {
   height: 0.5rem;
   background-color: var(--white, $white);
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 
   .progress-bar {
     margin-right: 2px;
@@ -392,6 +392,10 @@
       margin-left: $gl-spacing-scale-3;
       margin-right: 0;
     }
+
+    .user-access-role {
+      line-height: $gl-line-height-14;
+    }
   }
 
   @include media-breakpoint-down(md) {
@@ -441,7 +445,7 @@
   .form-control {
     @include gl-font-monospace;
     background-color: var(--white, $white);
-    border-color: var(--gl-border-color-default);
+    border-color: var(--border-color, $border-color);
     font-size: 14px;
     margin-left: -1px;
     cursor: auto;
@@ -462,7 +466,6 @@
   }
 
   @media (min-width: $breakpoint-lg) {
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-card {
       width: calc(50% - 15px);
     }
@@ -473,7 +476,7 @@
   .form-control {
     min-width: 100px;
   }
-
+  
   &.form-group {
     @include media-breakpoint-up(sm) {
       margin-bottom: 0;
@@ -560,6 +563,6 @@
 }
 
 .projects-list .description p {
-  @apply gl-line-clamp-2 gl-whitespace-normal;
+  @include gl-line-clamp-2;
   margin-bottom: 0;
 }

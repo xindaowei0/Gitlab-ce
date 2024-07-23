@@ -118,13 +118,13 @@ RSpec.describe Ci::Stage, :models, feature_category: :continuous_integration do
     end
   end
 
-  describe '#start_cancel' do
+  describe '#canceling' do
     it 'transitions to canceling' do
       stage = create(:ci_stage, pipeline: pipeline, project: pipeline.project, status: 'running')
       create(:ci_build, :success, stage_id: stage.id)
       create(:ci_build, :running, stage_id: stage.id)
 
-      expect { stage.start_cancel }.to change { stage.status }.from('running').to('canceling')
+      expect { stage.canceling }.to change { stage.status }.from('running').to('canceling')
     end
   end
 
@@ -441,23 +441,25 @@ RSpec.describe Ci::Stage, :models, feature_category: :continuous_integration do
     end
   end
 
-  describe 'confirm_manual_job?' do
-    context 'when a stage has a `manual`-status playable job with manual_confirmation_message' do
+  describe 'routing table switch' do
+    context 'with ff disabled' do
       before do
-        create(:ci_build, :success, pipeline: pipeline, stage_id: stage.id)
-        create(:ci_build, :manual, :with_manual_confirmation, pipeline: pipeline, stage_id: stage.id)
+        stub_feature_flags(ci_partitioning_use_ci_stages_routing_table: false)
       end
 
-      it { expect(stage.confirm_manual_job?).to be_truthy }
+      it 'uses the legacy table' do
+        expect(described_class.table_name).to eq('ci_stages')
+      end
     end
 
-    context 'when a stage does not have a `manual`-status playable job' do
+    context 'with ff enabled' do
       before do
-        create(:ci_build, :success, pipeline: pipeline, stage_id: stage.id)
-        create(:ci_build, status: :skipped, pipeline: pipeline, stage_id: stage.id)
+        stub_feature_flags(ci_partitioning_use_ci_stages_routing_table: true)
       end
 
-      it { expect(stage.confirm_manual_job?).to be_falsy }
+      it 'uses the routing table' do
+        expect(described_class.table_name).to eq('p_ci_stages')
+      end
     end
   end
 end

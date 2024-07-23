@@ -51,7 +51,7 @@ export default {
     tokens() {
       return [
         {
-          icon: 'milestone',
+          icon: 'clock',
           title: TOKEN_TITLE_MILESTONE,
           type: TOKEN_TYPE_MILESTONE,
           token: MilestoneToken,

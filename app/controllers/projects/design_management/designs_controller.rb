@@ -9,7 +9,9 @@ class Projects::DesignManagement::DesignsController < Projects::ApplicationContr
   private
 
   def authorize_read_design!
-    access_denied! unless can?(current_user, :read_design, design)
+    unless can?(current_user, :read_design, design)
+      access_denied!
+    end
   end
 
   def design

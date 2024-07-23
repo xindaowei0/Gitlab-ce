@@ -17,10 +17,7 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       visit oauth_application_path(application)
 
       expect(page).to have_content("Application: #{application.name}")
-
-      within_testid 'breadcrumb-links' do
-        expect(find('li:last-of-type')).to have_link(application.name)
-      end
+      expect(find_by_testid('breadcrumb-current-link')).to have_link(application.name)
     end
 
     it 'deletes an application' do
@@ -83,7 +80,7 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       end
     end
 
-    it 'deletes an authorized application', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444512' do
+    it 'deletes an authorized application' do
       token
       visit oauth_applications_path
 
@@ -101,8 +98,7 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       end
     end
 
-    it 'deletes an anonymous authorized application',
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444513' do
+    it 'deletes an anonymous authorized application' do
       anonymous_token
       visit oauth_applications_path
 

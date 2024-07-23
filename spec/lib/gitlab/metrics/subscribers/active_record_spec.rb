@@ -107,9 +107,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           :db_ci_duration_s,
           :db_ci_replica_duration_s,
           :db_main_txn_duration_s,
-          :db_main_txn_max_duration_s,
-          :db_ci_txn_duration_s,
-          :db_ci_txn_max_duration_s
+          :db_ci_txn_duration_s
         )
       end
     end
@@ -125,8 +123,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           :db_primary_duration_s,
           :db_main_duration_s,
           :db_main_replica_duration_s,
-          :db_main_txn_duration_s,
-          :db_main_txn_max_duration_s
+          :db_main_txn_duration_s
         )
       end
 
@@ -134,8 +131,7 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
         expect(described_class.load_balancing_metric_duration_keys).not_to include(
           :db_ci_duration_s,
           :db_ci_replica_duration_s,
-          :db_ci_txn_duration_s,
-          :db_ci_txn_max_duration_s
+          :db_ci_txn_duration_s
         )
       end
     end
@@ -165,15 +161,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           .to change { ::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_payload[:db_main_txn_count] }.by(1)
           .and change { ::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_payload[:db_txn_count] }.by(1)
         expect(::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_payload[:db_main_txn_duration_s]).to be >= 0
-        expect(::Gitlab::Metrics::Subscribers::ActiveRecord.db_counter_payload[:db_main_txn_max_duration_s]).to be >= 0
-      end
-    end
-
-    shared_examples 'captures max transaction duration in request store' do
-      it do
-        subscriber.transaction(event)
-
-        expect(::Gitlab::SafeRequestStore[:txn_duration]['main']).to be >= 0
       end
     end
 
@@ -197,7 +184,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
       end
 
       it_behaves_like 'logs transaction info'
-      it_behaves_like 'captures max transaction duration in request store'
     end
 
     context 'when web transaction is available' do
@@ -222,7 +208,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
       end
 
       it_behaves_like 'logs transaction info'
-      it_behaves_like 'captures max transaction duration in request store'
     end
 
     context 'when background transaction is available' do
@@ -247,7 +232,6 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
       end
 
       it_behaves_like 'logs transaction info'
-      it_behaves_like 'captures max transaction duration in request store'
     end
   end
 
@@ -410,14 +394,14 @@ RSpec.describe Gitlab::Metrics::Subscribers::ActiveRecord do
           end
 
           it 'does not record DB role metrics' do
-            expect(transaction).not_to receive(:increment).with(:gitlab_transaction_db_primary_count_total, any_args)
-            expect(transaction).not_to receive(:increment).with(:gitlab_transaction_db_replica_count_total, any_args)
+            expect(transaction).not_to receive(:increment).with("gitlab_transaction_db_primary_count_total".to_sym, any_args)
+            expect(transaction).not_to receive(:increment).with("gitlab_transaction_db_replica_count_total".to_sym, any_args)
 
-            expect(transaction).not_to receive(:increment).with(:gitlab_transaction_db_primary_cached_count_total, any_args)
-            expect(transaction).not_to receive(:increment).with(:gitlab_transaction_db_replica_cached_count_total, any_args)
+            expect(transaction).not_to receive(:increment).with("gitlab_transaction_db_primary_cached_count_total".to_sym, any_args)
+            expect(transaction).not_to receive(:increment).with("gitlab_transaction_db_replica_cached_count_total".to_sym, any_args)
 
-            expect(transaction).not_to receive(:observe).with(:gitlab_sql_primary_duration_seconds, any_args)
-            expect(transaction).not_to receive(:observe).with(:gitlab_sql_replica_duration_seconds, any_args)
+            expect(transaction).not_to receive(:observe).with("gitlab_sql_primary_duration_seconds".to_sym, any_args)
+            expect(transaction).not_to receive(:observe).with("gitlab_sql_replica_duration_seconds".to_sym, any_args)
 
             subscriber.sql(event)
           end

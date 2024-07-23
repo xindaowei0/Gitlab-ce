@@ -1,19 +1,17 @@
 <script>
-import { GlAvatarsInline, GlAvatar, GlAvatarLink, GlTooltipDirective, GlBadge } from '@gitlab/ui';
+import { GlAvatarsInline, GlAvatar, GlAvatarLink, GlTooltipDirective } from '@gitlab/ui';
 import { n__ } from '~/locale';
-import { accessLevelsConfig } from './constants';
 
 const AVATAR_TOOLTIP_MAX_CHARS = 100;
 export const MAX_VISIBLE_AVATARS = 4;
-export const AVATAR_SIZE = 24;
+export const AVATAR_SIZE = 32;
 
 export default {
   name: 'ProtectionRow',
   AVATAR_TOOLTIP_MAX_CHARS,
   MAX_VISIBLE_AVATARS,
   AVATAR_SIZE,
-  accessLevelsConfig,
-  components: { GlAvatarsInline, GlAvatar, GlAvatarLink, GlBadge },
+  components: { GlAvatarsInline, GlAvatar, GlAvatarLink },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
@@ -38,10 +36,10 @@ export default {
       required: false,
       default: () => [],
     },
-    groups: {
-      type: Array,
+    approvalsRequired: {
+      type: Number,
       required: false,
-      default: () => [],
+      default: 0,
     },
     statusCheckUrl: {
       type: String,
@@ -57,8 +55,13 @@ export default {
         this.users.length - this.$options.MAX_VISIBLE_AVATARS,
       );
     },
-    usersAndGroups() {
-      return [...this.users, ...this.groups];
+    commaSeparateList() {
+      return this.accessLevels.length > 1;
+    },
+    approvalsRequiredTitle() {
+      return this.approvalsRequired
+        ? n__('%d approval required', '%d approvals required', this.approvalsRequired)
+        : null;
     },
   },
 };
@@ -66,18 +69,16 @@ export default {
 
 <template>
   <div
-    class="gl-mb-4 gl-flex gl-items-center gl-gap-7 gl-border-t-1 gl-border-gray-100"
-    :class="{ 'gl-pt-4 gl-border-t-solid': showDivider }"
+    class="gl-display-flex gl-align-items-center gl-border-gray-100 gl-mb-4 gl-pt-4 gl-border-t-1"
+    :class="{ 'gl-border-t-solid': showDivider }"
   >
-    <div class="gl-flex gl-w-full gl-items-center">
-      <div class="gl-basis-1/4">{{ title }}</div>
-
-      <div v-if="statusCheckUrl" class="gl-grow">{{ statusCheckUrl }}</div>
+    <div class="gl-display-flex gl-w-full gl-justify-content-space-between gl-align-items-center">
+      <div class="gl-mr-7 gl-w-quarter">{{ title }}</div>
 
       <gl-avatars-inline
-        v-if="usersAndGroups.length"
-        class="!gl-w-1/4"
-        :avatars="usersAndGroups"
+        v-if="users.length"
+        class="gl-w-quarter!"
+        :avatars="users"
         :collapsed="true"
         :max-visible="$options.MAX_VISIBLE_AVATARS"
         :avatar-size="$options.AVATAR_SIZE"
@@ -87,32 +88,30 @@ export default {
       >
         <template #avatar="{ avatar }">
           <gl-avatar-link
-            :key="avatar.name"
+            :key="avatar.username"
             v-gl-tooltip
             target="_blank"
             :href="avatar.webUrl"
             :title="avatar.name"
           >
-            <gl-avatar
-              :src="avatar.avatarUrl"
-              :label="avatar.name"
-              :entity-name="avatar.name"
-              :alt="avatar.name"
-              :size="$options.AVATAR_SIZE"
-            />
+            <gl-avatar :src="avatar.avatarUrl" :label="avatar.name" :size="$options.AVATAR_SIZE" />
           </gl-avatar-link>
         </template>
       </gl-avatars-inline>
 
-      <gl-badge
+      <div v-if="statusCheckUrl" class="gl-ml-7 gl-flex-grow-1">{{ statusCheckUrl }}</div>
+
+      <div
         v-for="(item, index) in accessLevels"
         :key="index"
-        class="gl-mr-2"
         data-testid="access-level"
-        :data-qa-role="$options.accessLevelsConfig[item].accessLevelLabel"
+        :data-qa-role="item.accessLevelDescription"
       >
-        {{ $options.accessLevelsConfig[item].accessLevelLabel }}
-      </gl-badge>
+        <span v-if="commaSeparateList && index > 0" data-testid="comma-separator">,</span>
+        {{ item.accessLevelDescription }}
+      </div>
+
+      <div class="gl-ml-7 gl-flex-grow-1">{{ approvalsRequiredTitle }}</div>
     </div>
   </div>
 </template>

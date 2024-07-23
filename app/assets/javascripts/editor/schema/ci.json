@@ -142,7 +142,7 @@
               },
               {
                 "type": "array",
-                "minItems": 1,
+                "minLength": 1,
                 "items": {
                   "type": "string"
                 }
@@ -237,16 +237,6 @@
             "on_success",
             "on_failure",
             "always"
-          ]
-        },
-        "access": {
-          "markdownDescription": "Configure who can access the artifacts. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#artifactsaccess).",
-          "default": "all",
-          "type": "string",
-          "enum": [
-            "none",
-            "developer",
-            "all"
           ]
         },
         "expire_in": {
@@ -880,49 +870,6 @@
         }
       ]
     },
-    "steps": {
-      "type": "array",
-      "items": {
-        "oneOf": [
-          {
-            "required": [
-              "step"
-            ]
-          },
-          {
-            "required": [
-              "script"
-            ]
-          }
-        ],
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Unique identifier for this step."
-          },
-          "step": {
-            "type": "string",
-            "description": "Reference to the step to invoke."
-          },
-          "env": {
-            "$ref": "#/definitions/globalVariables"
-          },
-          "inputs": {
-            "$ref": "#/definitions/inputs"
-          },
-          "script": {
-            "type": "string",
-            "description": "Shell script to evaluate."
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "name"
-        ],
-        "description": "A single step invocation."
-      }
-    },
     "optional_script": {
       "oneOf": [
         {
@@ -1001,7 +948,7 @@
           },
           {
             "type": "array",
-            "minItems": 1,
+            "minLength": 1,
             "items": {
               "type": "string"
             }
@@ -1053,7 +1000,7 @@
           },
           {
             "type": "array",
-            "minItems": 1,
+            "minLength": 1,
             "items": {
               "type": "string"
             }
@@ -1133,7 +1080,8 @@
               "additionalProperties": false
             }
           ]
-        }
+        },
+        "additionalProperties": false
       }
     },
     "jobVariables": {
@@ -1163,7 +1111,8 @@
               "additionalProperties": false
             }
           ]
-        }
+        },
+        "additionalProperties": false
       }
     },
     "rulesVariables": {
@@ -1176,7 +1125,8 @@
             "number",
             "string"
           ]
-        }
+        },
+        "additionalProperties": false
       }
     },
     "if": {
@@ -1215,60 +1165,11 @@
       ]
     },
     "exists": {
+      "type": "array",
       "markdownDescription": "Additional attributes will be provided to job if any of the provided paths matches an existing file in the repository. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#rulesexists).",
-      "anyOf": [
-        {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "paths"
-          ],
-          "properties": {
-            "paths": {
-              "type": "array",
-              "description": "List of file paths.",
-              "items": {
-                "type": "string"
-              }
-            },
-            "project": {
-              "type": "string",
-              "description": "Path of the project to search in."
-            }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "paths",
-            "project"
-          ],
-          "properties": {
-            "paths": {
-              "type": "array",
-              "description": "List of file paths.",
-              "items": {
-                "type": "string"
-              }
-            },
-            "project": {
-              "type": "string",
-              "description": "Path of the project to search in."
-            },
-            "ref": {
-              "type": "string",
-              "description": "Ref of the project to search in."
-            }
-          }
-        }
-      ]
+      "items": {
+        "type": "string"
+      }
     },
     "timeout": {
       "type": "string",
@@ -1361,7 +1262,7 @@
           "type": "integer",
           "description": "Creates N instances of the job that run in parallel.",
           "default": 0,
-          "minimum": 1,
+          "minimum": 2,
           "maximum": 200
         },
         {
@@ -1785,10 +1686,6 @@
           "$ref": "#/definitions/script",
           "markdownDescription": "Shell scripts executed by the Runner. The only required property of jobs. Be careful with special characters (e.g. `:`, `{`, `}`, `&`) and use single or double quotes to avoid issues. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#script)"
         },
-        "run": {
-          "$ref": "#/definitions/steps",
-          "markdownDescription": "Specifies a list of steps to execute in the job. The `run` keyword is an alternative to `script` and allows for more advanced job configuration. Each step is an object that defines a single task or command. Use either `run` or `script` in a job, but not both, otherwise the pipeline will error out."
-        },
         "stage": {
           "description": "Define what stage the job will run in.",
           "anyOf": [
@@ -1798,7 +1695,7 @@
             },
             {
               "type": "array",
-              "minItems": 1,
+              "minLength": 1,
               "items": {
                 "type": "string"
               }
@@ -1925,10 +1822,6 @@
         },
         "start_in": {
           "$ref": "#/definitions/start_in"
-        },
-        "manual_confirmation": {
-          "markdownDescription": "Describes the Custom confirmation message for a manual job [Learn More](https://docs.gitlab.com/ee/ci/yaml/#when).",
-          "type": "string"
         },
         "dependencies": {
           "type": "array",
@@ -2357,7 +2250,7 @@
           "properties": {
             "path_prefix": {
               "type": "string",
-              "markdownDescription": "The GitLab Pages URL path prefix used in this version of pages. The given value is converted to lowercase, shortened to 63 bytes, and everything except alphanumeric characters is replaced with a hyphen. Leading and trailing hyphens are not permitted."
+              "markdownDescription": "The GitLab Pages URL path prefix used in this version of pages."
             }
           }
         }
@@ -2391,7 +2284,7 @@
     },
     "tags": {
       "type": "array",
-      "minItems": 1,
+      "minLength": 1,
       "markdownDescription": "Used to select runners from the list of available runners. A runner must have all tags listed here to run the job. [Learn More](https://docs.gitlab.com/ee/ci/yaml/#tags).",
       "items": {
         "anyOf": [
@@ -2401,7 +2294,7 @@
           },
           {
             "type": "array",
-            "minItems": 1,
+            "minLength": 1,
             "items": {
               "type": "string"
             }

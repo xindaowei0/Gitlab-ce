@@ -198,27 +198,21 @@ module Gitlab
 
           reviewer_state = state.strip.presence
 
-          @execution_message[:submit_review] = if result[:status] == :success
-                                                 [_('Submitted the current review.')]
-                                               else
-                                                 [result[:message]]
-                                               end
-
           if reviewer_state === 'approve'
-            approval_success = ::MergeRequests::ApprovalService
+            ::MergeRequests::ApprovalService
               .new(project: quick_action_target.project, current_user: current_user)
               .execute(quick_action_target)
-
-            @execution_message[:submit_review] << if approval_success
-                                                    _('Approved the current merge request.')
-                                                  else
-                                                    _('Failed to approve the current merge request.')
-                                                  end
           elsif MergeRequestReviewer.states.key?(reviewer_state)
             ::MergeRequests::UpdateReviewerStateService
               .new(project: quick_action_target.project, current_user: current_user)
               .execute(quick_action_target, reviewer_state)
           end
+
+          @execution_message[:submit_review] = if result[:status] == :success
+                                                 _('Submitted the current review.')
+                                               else
+                                                 result[:message]
+                                               end
         end
 
         ########################################################################
@@ -275,6 +269,10 @@ module Gitlab
           success = ::MergeRequests::RemoveApprovalService.new(project: quick_action_target.project, current_user: current_user).execute(quick_action_target)
 
           next unless success
+
+          ::MergeRequests::UpdateReviewerStateService
+            .new(project: quick_action_target.project, current_user: current_user)
+            .execute(quick_action_target, "unreviewed")
 
           @execution_message[:unapprove] = _('Unapproved the current merge request.')
         end

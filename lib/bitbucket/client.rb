@@ -4,68 +4,8 @@ module Bitbucket
   class Client
     attr_reader :connection
 
-    PULL_REQUEST_VALUES = %w[
-      pagelen
-      size
-      page
-      next
-      previous
-      values.comment_count
-      values.task_count
-      values.type
-      values.id
-      values.title
-      values.description
-      values.state
-      values.merge_commit
-      values.close_source_branch
-      values.closed_by
-      values.author
-      values.reason
-      values.created_on
-      values.updated_on
-      values.destination
-      values.source
-      values.links
-      values.summary
-      values.reviewers
-      next
-    ].freeze
-
     def initialize(options = {})
       @connection = Connection.new(options)
-    end
-
-    # Fetches data from the Bitbucket API and yields a Page object for every page
-    # of data, without loading all of them into memory.
-    #
-    # method - The method name used for getting the data.
-    # representation_type - The representation type name used to wrap the result
-    # args - Arguments to pass to the method.
-    def each_page(method, representation_type, *args)
-      options =
-        if args.last.is_a?(Hash)
-          args.last
-        else
-          {}
-        end
-
-      loop do
-        parsed_response = fetch_data(method, *args)
-        object = Page.new(parsed_response, representation_type)
-
-        yield object
-
-        break unless object.next?
-
-        options[:next_url] = object.next
-
-        if args.last.is_a?(Hash)
-          args[-1] = options
-        else
-          args.push(options)
-        end
-      end
     end
 
     def last_issue(repo)
@@ -74,28 +14,22 @@ module Bitbucket
     end
 
     def issues(repo)
-      path = "/repositories/#{repo}/issues?sort=created_on"
+      path = "/repositories/#{repo}/issues"
       get_collection(path, :issue)
     end
 
     def issue_comments(repo, issue_id)
-      path = "/repositories/#{repo}/issues/#{issue_id}/comments?sort=created_on"
+      path = "/repositories/#{repo}/issues/#{issue_id}/comments"
       get_collection(path, :comment)
     end
 
-    def pull_requests(repo, options = {})
-      path = "/repositories/#{repo}/pullrequests?state=ALL&sort=created_on&fields=#{pull_request_values}"
-
-      if options[:raw]
-        path = options[:next_url] if options[:next_url]
-        connection.get(path)
-      else
-        get_collection(path, :pull_request)
-      end
+    def pull_requests(repo)
+      path = "/repositories/#{repo}/pullrequests?state=ALL"
+      get_collection(path, :pull_request)
     end
 
     def pull_request_comments(repo, pull_request)
-      path = "/repositories/#{repo}/pullrequests/#{pull_request}/comments?sort=created_on"
+      path = "/repositories/#{repo}/pullrequests/#{pull_request}/comments"
       get_collection(path, :pull_request_comment)
     end
 
@@ -110,7 +44,7 @@ module Bitbucket
     end
 
     def repos(filter: nil)
-      path = "/repositories?role=member&sort=created_on"
+      path = "/repositories?role=member"
       path += "&q=name~\"#{filter}\"" if filter
 
       get_collection(path, :repo)
@@ -123,28 +57,11 @@ module Bitbucket
       end
     end
 
-    def users(workspace_key, page_number: nil, limit: nil)
-      path = "/workspaces/#{workspace_key}/members"
-      get_collection(path, :user, page_number: page_number, limit: limit)
-    end
-
     private
 
-    def fetch_data(method, *args)
-      case method
-      when :pull_requests then pull_requests(*args)
-      else
-        raise ArgumentError, "Unknown data method #{method}"
-      end
-    end
-
-    def get_collection(path, type, page_number: nil, limit: nil)
-      paginator = Paginator.new(connection, path, type, page_number: page_number, limit: limit)
+    def get_collection(path, type)
+      paginator = Paginator.new(connection, path, type)
       Collection.new(paginator)
-    end
-
-    def pull_request_values
-      PULL_REQUEST_VALUES.join(',')
     end
   end
 end

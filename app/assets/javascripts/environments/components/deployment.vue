@@ -5,7 +5,6 @@ import {
   GlIcon,
   GlLink,
   GlLoadingIcon,
-  GlSprintf,
   GlTooltipDirective as GlTooltip,
   GlTruncate,
 } from '@gitlab/ui';
@@ -14,18 +13,17 @@ import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { createAlert } from '~/alert';
 import deploymentDetails from '../graphql/queries/deployment_details.query.graphql';
-import DeploymentStatusLink from './deployment_status_link.vue';
+import DeploymentStatusBadge from './deployment_status_badge.vue';
 import Commit from './commit.vue';
 
 export default {
   components: {
     ClipboardButton,
     Commit,
-    DeploymentStatusLink,
+    DeploymentStatusBadge,
     GlBadge,
     GlIcon,
     GlLink,
-    GlSprintf,
     GlTruncate,
     GlLoadingIcon,
     TimeAgoTooltip,
@@ -62,12 +60,6 @@ export default {
     },
     shortSha() {
       return this.commit?.shortId;
-    },
-    timeStamp() {
-      return this.deployment?.deployedAt ? __('Deployed %{timeago}') : __('Created %{timeago}');
-    },
-    displayTimeAgo() {
-      return this.deployment?.deployedAt || this.deployment?.createdAt;
     },
     createdAt() {
       return this.deployment?.createdAt;
@@ -182,12 +174,7 @@ export default {
     <div :class="$options.headerClasses">
       <div :class="$options.headerDetailsClasses">
         <div :class="$options.deploymentStatusClasses">
-          <deployment-status-link
-            v-if="status"
-            :deployment="deployment"
-            :deployment-job="deployable"
-            :status="status"
-          />
+          <deployment-status-badge v-if="status" :status="status" />
           <gl-badge v-if="needsApproval" variant="warning">
             {{ $options.i18n.needsApproval }}
           </gl-badge>
@@ -220,19 +207,10 @@ export default {
               size="small"
             />
           </div>
-          <time-ago-tooltip
-            v-if="displayTimeAgo"
-            :time="displayTimeAgo"
-            class="gl-display-flex"
-            data-testid="deployment-timestamp"
-          >
+          <time-ago-tooltip v-if="createdAt" :time="createdAt" class="gl-display-flex">
             <template #default="{ timeAgo }">
               <gl-icon name="calendar" class="gl-mr-2" />
-              <span class="gl-mr-2 gl-whitespace-nowrap">
-                <gl-sprintf :message="timeStamp">
-                  <template #timeago>{{ timeAgo }}</template>
-                </gl-sprintf>
-              </span>
+              <span class="gl-mr-2 gl-white-space-nowrap">{{ timeAgo }}</span>
             </template>
           </time-ago-tooltip>
         </div>

@@ -33,12 +33,11 @@ Although functionality has not changed, you should [reinstall the app](#reinstal
 ### From the project or group settings
 
 > - Installation at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
-> - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
 
 FLAG:
-On self-managed GitLab, by default this feature is available.
-To hide the feature, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`.
-On GitLab.com and GitLab Dedicated, this feature is available.
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`.
+On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
 
 To install the GitLab for Slack app from the project or group settings:
 
@@ -148,22 +147,19 @@ To configure Slack notifications:
 1. In the **Trigger** section:
    - Select the checkbox for each GitLab [event](#notification-events) you want to receive notifications for in Slack.
    - For each checkbox you select, enter the names of the Slack channels you want to receive notifications.
-     You can enter up to 10 channel names separated by commas (for example, `#channel-one, #channel-two`).
+   You can enter up to 10 channel names separated by commas (for example, `#channel-one, #channel-two`).
 
      NOTE:
      If the Slack channel is private, you must [add the GitLab for Slack app to the channel](#receive-notifications-to-a-private-channel).
 
 1. Optional. In the **Notification settings** section:
    - Select the **Notify only broken pipelines** checkbox
-     to receive notifications for failed pipelines only.
+   to receive notifications for failed pipelines only.
    - From the **Branches for which notifications are to be sent** dropdown list,
-     select the branches you want to receive notifications for. Notifications
-     for vulnerabilities are only triggered by the default branch, regardless
-     of the selected branches.
-     For more details, see [issue 469373](https://gitlab.com/gitlab-org/gitlab/-/issues/469373).
+   select the branches you want to receive notifications for.
    - For **Labels to be notified**, enter any or all of the labels a GitLab
-     issue, merge request, or comment must have to receive notifications for.
-     Leave blank to receive notifications for all events.
+   issue, merge request, or comment must have to receive notifications for.
+   Leave blank to receive notifications for all events.
 1. Optional. Select **Test settings**.
 1. Select **Save changes**.
 
@@ -193,18 +189,17 @@ The following GitLab events can trigger notifications in Slack:
 | [Group mention](#trigger-notifications-for-group-mentions) in public  | A group is mentioned in a public channel.                     |
 | [Group mention](#trigger-notifications-for-group-mentions) in private | A group is mentioned in a private channel.                    |
 | [Incident](../../../operations/incident_management/slack.md)          | An incident is created, closed, or reopened.                  |
-| [Vulnerability](../../application_security/vulnerabilities/index.md)  | A new, unique vulnerability is recorded on the default branch.|
+| [Vulnerability](../../application_security/vulnerabilities/index.md)  | A new, unique vulnerability is recorded.                      |
 | Alert                                                                 | A new, unique alert is recorded.                              |
 
 ### Trigger notifications for group mentions
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391526) in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`. Disabled by default.
-> - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147820) in GitLab 16.11.
 
 FLAG:
-On self-managed GitLab, by default this feature is available.
-To hide the feature, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`.
-On GitLab.com and GitLab Dedicated, this feature is available.
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `gitlab_for_slack_app_instance_and_group_level`.
+On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
 
 To trigger a [notification event](#notification-events) for a group mention, use `@<group_name>` in:
 

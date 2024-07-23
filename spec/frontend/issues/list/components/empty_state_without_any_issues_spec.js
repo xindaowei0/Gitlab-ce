@@ -3,6 +3,7 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import CsvImportExportButtons from '~/issuable/components/csv_import_export_buttons.vue';
 import EmptyStateWithoutAnyIssues from '~/issues/list/components/empty_state_without_any_issues.vue';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
+import { i18n } from '~/issues/list/constants';
 
 describe('EmptyStateWithoutAnyIssues component', () => {
   let wrapper;
@@ -14,14 +15,15 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
   const defaultProvide = {
     canCreateProjects: false,
+    emptyStateSvgPath: 'empty/state/svg/path',
     fullPath: 'full/path',
     isSignedIn: true,
+    jiraIntegrationPath: 'jira/integration/path',
     newIssuePath: 'new/issue/path',
     newProjectPath: 'new/project/path',
     showNewIssueLink: false,
     signInPath: 'sign/in/path',
     groupId: '',
-    isProject: false,
   };
 
   const findCsvImportExportButtons = () => wrapper.findComponent(CsvImportExportButtons);
@@ -29,12 +31,12 @@ describe('EmptyStateWithoutAnyIssues component', () => {
   const findGlEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findGlLink = () => wrapper.findComponent(GlLink);
   const findIssuesHelpPageLink = () =>
-    wrapper.findByRole('link', { name: 'Learn more about issues.' });
+    wrapper.findByRole('link', { name: i18n.noIssuesDescription });
   const findJiraDocsLink = () =>
     wrapper.findByRole('link', { name: 'Enable the Jira integration' });
   const findNewResourceDropdown = () => wrapper.findComponent(NewResourceDropdown);
-  const findNewIssueLink = () => wrapper.findByRole('link', { name: 'New issue' });
-  const findNewProjectLink = () => wrapper.findByRole('link', { name: 'New project' });
+  const findNewIssueLink = () => wrapper.findByRole('link', { name: i18n.newIssueLabel });
+  const findNewProjectLink = () => wrapper.findByRole('link', { name: i18n.newProjectLabel });
 
   const mountComponent = ({ props = {}, provide = {} } = {}) => {
     wrapper = mountExtended(EmptyStateWithoutAnyIssues, {
@@ -57,9 +59,10 @@ describe('EmptyStateWithoutAnyIssues component', () => {
       it('renders empty state', () => {
         mountComponent();
 
-        expect(findGlEmptyState().props('title')).toBe(
-          'Use issues to collaborate on ideas, solve problems, and plan work',
-        );
+        expect(findGlEmptyState().props()).toMatchObject({
+          title: i18n.noIssuesTitle,
+          svgPath: defaultProvide.emptyStateSvgPath,
+        });
       });
 
       describe('description', () => {
@@ -76,9 +79,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
             it('renders', () => {
               mountComponent({ provide: { canCreateProjects: true } });
 
-              expect(findGlEmptyState().text()).toContain(
-                'Issues exist in projects, so to create an issue, first create a project.',
-              );
+              expect(findGlEmptyState().text()).toContain(i18n.noGroupIssuesSignedInDescription);
             });
           });
 
@@ -87,7 +88,7 @@ describe('EmptyStateWithoutAnyIssues component', () => {
               mountComponent({ provide: { canCreateProjects: false } });
 
               expect(findGlEmptyState().text()).not.toContain(
-                'Issues exist in projects, so to create an issue, first create a project.',
+                i18n.noGroupIssuesSignedInDescription,
               );
             });
           });
@@ -181,17 +182,13 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
       it('shows Jira integration information', () => {
         const paragraphs = wrapper.findAll('p');
-        expect(paragraphs.at(1).text()).toContain('Using Jira for issue tracking?');
-        expect(paragraphs.at(2).text()).toMatchInterpolatedText(
-          'Enable the Jira integration to view your Jira issues in GitLab.',
-        );
-        expect(paragraphs.at(3).text()).toContain('This feature requires a Premium plan.');
+        expect(paragraphs.at(1).text()).toContain(i18n.jiraIntegrationTitle);
+        expect(paragraphs.at(2).text()).toMatchInterpolatedText(i18n.jiraIntegrationMessage);
+        expect(paragraphs.at(3).text()).toContain(i18n.jiraIntegrationSecondaryMessage);
       });
 
       it('renders Jira integration docs link', () => {
-        expect(findJiraDocsLink().attributes('href')).toBe(
-          '/help/integration/jira/issues#view-jira-issues',
-        );
+        expect(findJiraDocsLink().attributes('href')).toBe(defaultProvide.jiraIntegrationPath);
       });
     });
   });
@@ -203,15 +200,16 @@ describe('EmptyStateWithoutAnyIssues component', () => {
 
     it('renders empty state', () => {
       expect(findGlEmptyState().props()).toMatchObject({
-        title: 'Use issues to collaborate on ideas, solve problems, and plan work',
-        primaryButtonText: 'Register / Sign In',
+        title: i18n.noIssuesTitle,
+        svgPath: defaultProvide.emptyStateSvgPath,
+        primaryButtonText: i18n.noIssuesSignedOutButtonText,
         primaryButtonLink: defaultProvide.signInPath,
       });
     });
 
     it('renders issues docs link', () => {
       expect(findGlLink().attributes('href')).toBe(EmptyStateWithoutAnyIssues.issuesHelpPagePath);
-      expect(findGlLink().text()).toBe('Learn more about issues.');
+      expect(findGlLink().text()).toBe(i18n.noIssuesDescription);
     });
   });
 });

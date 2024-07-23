@@ -31,7 +31,7 @@ to deploy the documentation review app for your merge request.
 
 The `review-docs-deploy*` job triggers a cross project pipeline and builds the
 docs site with your changes. When the pipeline finishes, the review app URL
-appears in the merge request widget. Use the app to go to your changes.
+appears in the merge request widget. Use it to navigate to your changes.
 
 The `review-docs-cleanup` job is triggered automatically on merge. This job deletes the review app.
 
@@ -60,7 +60,7 @@ The following GitLab features are used among others:
 
 - [Manual jobs](../../ci/jobs/job_control.md#create-a-job-that-must-be-run-manually)
 - [Multi project pipelines](../../ci/pipelines/downstream_pipelines.md#multi-project-pipelines)
-- [Review apps](../../ci/review_apps/index.md)
+- [Review Apps](../../ci/review_apps/index.md)
 - [Artifacts](../../ci/yaml/index.md#artifacts)
 - [Merge request pipelines](../../ci/pipelines/merge_request_pipelines.md)
 

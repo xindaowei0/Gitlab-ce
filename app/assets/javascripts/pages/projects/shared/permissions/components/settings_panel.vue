@@ -1,7 +1,6 @@
 <script>
 import { GlButton, GlIcon, GlSprintf, GlLink, GlFormCheckbox, GlToggle } from '@gitlab/ui';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import settingsMixin from 'ee_else_ce/pages/projects/shared/permissions/mixins/settings_pannel_mixin';
 import { __, s__ } from '~/locale';
 import {
@@ -18,7 +17,6 @@ import {
   featureAccessLevelDescriptions,
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
-  duoHelpPath,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
@@ -75,9 +73,7 @@ export default {
     releasesHelpText: s__(
       'ProjectSettings|Combine git tags with release notes, release evidence, and assets to create a release.',
     ),
-    duoLabel: s__('ProjectSettings|GitLab Duo'),
-    duoHelpText: s__('ProjectSettings|Use AI-powered features in this project.'),
-    securityAndComplianceLabel: s__('ProjectSettings|Security and compliance'),
+    securityAndComplianceLabel: s__('ProjectSettings|Security and Compliance'),
     snippetsLabel: s__('ProjectSettings|Snippets'),
     wikiLabel: s__('ProjectSettings|Wiki'),
     pucWarningLabel: s__('ProjectSettings|Warn about Potentially Unwanted Characters'),
@@ -85,18 +81,12 @@ export default {
       'ProjectSettings|Highlight the usage of hidden unicode characters. These have innocent uses for right-to-left languages, but can also be used in potential exploits.',
     ),
     confirmButtonText: __('Save changes'),
-    emailsLabel: s__('ProjectSettings|Email notifications'),
-    showDiffPreviewLabel: s__('ProjectSettings|Include diff previews'),
-    showDiffPreviewHelpText: s__(
-      'ProjectSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews.',
-    ),
   },
   VISIBILITY_LEVEL_PRIVATE_INTEGER,
   VISIBILITY_LEVEL_INTERNAL_INTEGER,
   VISIBILITY_LEVEL_PUBLIC_INTEGER,
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
-  duoHelpPath,
   components: {
     CiCatalogSettings,
     ProjectFeatureSetting,
@@ -113,7 +103,7 @@ export default {
         'jh_component/pages/projects/shared/permissions/components/other_project_settings.vue'
       ),
   },
-  mixins: [settingsMixin, glFeatureFlagMixin()],
+  mixins: [settingsMixin],
 
   props: {
     requestCveAvailable: {
@@ -131,11 +121,6 @@ export default {
       required: true,
     },
     canDisableEmails: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canSetDiffPreviewInEmail: {
       type: Boolean,
       required: false,
       default: false,
@@ -170,16 +155,6 @@ export default {
       default: false,
     },
     requirementsAvailable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    licensedAiFeaturesAvailable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    duoFeaturesLocked: {
       type: Boolean,
       required: false,
       default: false,
@@ -305,10 +280,9 @@ export default {
       lfsEnabled: true,
       requestAccessEnabled: true,
       enforceAuthChecksOnUploads: true,
+      highlightChangesClass: false,
       emailsEnabled: true,
-      showDiffPreviewInEmail: true,
       cveIdRequestEnabled: true,
-      duoFeaturesEnabled: false,
       featureAccessLevelEveryone,
       featureAccessLevelMembers,
       featureAccessLevel,
@@ -408,17 +382,6 @@ export default {
     monitorOperationsFeatureAccessLevelOptions() {
       return this.featureAccessLevelOptions.filter(([value]) => value <= this.monitorAccessLevel);
     },
-    findDiffPreviewValue: {
-      get() {
-        return this.emailsEnabled && this.showDiffPreviewInEmail;
-      },
-      set(newValue) {
-        this.showDiffPreviewInEmail = newValue;
-      },
-    },
-    showDuoSettings() {
-      return this.licensedAiFeaturesAvailable && this.glFeatures.aiSettingsVueProject;
-    },
   },
 
   watch: {
@@ -501,6 +464,7 @@ export default {
           // When from Internal->Private narrow access for only members
           this.pagesAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
         }
+        this.highlightChanges();
       } else if (oldValue === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
         // if changing away from private, make enabled features more permissive
         if (this.issuesAccessLevel > featureAccessLevel.NOT_ENABLED)
@@ -535,6 +499,8 @@ export default {
           this.monitorAccessLevel = featureAccessLevel.EVERYONE;
         if (this.containerRegistryAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
           this.containerRegistryAccessLevel = featureAccessLevel.EVERYONE;
+
+        this.highlightChanges();
       } else if (
         value === VISIBILITY_LEVEL_PUBLIC_INTEGER &&
         this.packageRegistryAccessLevel === featureAccessLevel.EVERYONE
@@ -565,6 +531,13 @@ export default {
   },
 
   methods: {
+    highlightChanges() {
+      this.highlightChangesClass = true;
+      this.$nextTick(() => {
+        this.highlightChangesClass = false;
+      });
+    },
+
     visibilityAllowed(option) {
       return this.allowedVisibilityOptions.includes(option);
     },
@@ -601,7 +574,7 @@ export default {
           s__('ProjectSettings|Manage who can see the project in the public access directory.')
         "
       >
-        <div class="project-feature-controls gl-flex gl-items-center gl-my-3 gl-mx-0">
+        <div class="project-feature-controls gl-display-flex gl-align-items-center gl-my-3 gl-mx-0">
           <div class="select-wrapper gl-flex-grow-1">
             <select
               v-model="visibilityLevel"
@@ -638,14 +611,14 @@ export default {
         </div>
         <span
           v-if="!visibilityAllowed(visibilityLevel)"
-          class="gl-block gl-text-gray-500 gl-mt-2"
+          class="gl-display-block gl-text-gray-500 gl-mt-2"
           >{{
             s__(
               'ProjectSettings|Visibility options for this fork are limited by the current visibility of the source project.',
             )
           }}</span
         >
-        <span class="gl-block gl-text-gray-500 gl-mt-2">
+        <span class="gl-display-block gl-text-gray-500 gl-mt-2">
           <gl-sprintf :message="visibilityLevelDescription">
             <template #membersPageLink="{ content }">
               <gl-link class="gl-link" :href="membersPagePath">{{ content }}</gl-link>
@@ -653,10 +626,10 @@ export default {
           </gl-sprintf>
         </span>
         <div class="gl-mt-4">
-          <strong class="gl-block">{{ s__('ProjectSettings|Additional options') }}</strong>
+          <strong class="gl-display-block">{{ s__('ProjectSettings|Additional options') }}</strong>
           <label
             v-if="visibilityLevel !== $options.VISIBILITY_LEVEL_PRIVATE_INTEGER"
-            class="gl-leading-28 gl-font-normal gl-mb-0"
+            class="gl-line-height-28 gl-font-weight-normal gl-mb-0"
           >
             <input
               :value="requestAccessEnabled"
@@ -668,7 +641,7 @@ export default {
           </label>
           <label
             v-if="visibilityLevel !== $options.VISIBILITY_LEVEL_PUBLIC_INTEGER"
-            class="gl-leading-28 gl-font-normal gl-block gl-mb-0"
+            class="gl-line-height-28 gl-font-weight-normal gl-display-block gl-mb-0"
           >
             <input
               :value="enforceAuthChecksOnUploads"
@@ -677,7 +650,7 @@ export default {
             />
             <input v-model="enforceAuthChecksOnUploads" type="checkbox" />
             {{ s__('ProjectSettings|Require authentication to view media files') }}
-            <span class="gl-text-gray-500 gl-block gl-ml-5 -gl-mt-3">{{
+            <span class="gl-text-gray-500 gl-display-block gl-ml-5 gl-mt-n3">{{
               s__('ProjectSettings|Prevents direct linking to potentially sensitive media files')
             }}</span>
           </label>
@@ -685,6 +658,7 @@ export default {
       </project-setting-row>
     </div>
     <div
+      :class="{ 'highlight-changes': highlightChangesClass }"
       class="gl-border-1 gl-border-solid gl-border-t-none gl-border-gray-100 gl-mb-5 gl-py-3 gl-px-5 gl-bg-gray-10"
     >
       <project-setting-row
@@ -784,7 +758,7 @@ export default {
               "
             >
               <template #link="{ content }">
-                <span class="gl-display-block">
+                <span class="d-block">
                   <gl-link :href="lfsObjectsRemovalHelpPath" target="_blank">
                     {{ content }}
                   </gl-link>
@@ -796,11 +770,7 @@ export default {
         <project-setting-row
           ref="pipeline-settings"
           :label="$options.i18n.ciCdLabel"
-          :help-text="
-            s__(
-              'ProjectSettings|Build, test, and deploy your changes. Does not apply to project integrations.',
-            )
-          "
+          :help-text="s__('ProjectSettings|Build, test, and deploy your changes.')"
         >
           <project-feature-setting
             v-model="buildsAccessLevel"
@@ -1050,28 +1020,9 @@ export default {
           name="project[project_feature_attributes][releases_access_level]"
         />
       </project-setting-row>
-      <project-setting-row
-        v-if="showDuoSettings"
-        data-testid="duo-settings"
-        :label="$options.i18n.duoLabel"
-        :help-text="$options.i18n.duoHelpText"
-        :help-path="$options.duoHelpPath"
-      >
-        <gl-toggle
-          v-model="duoFeaturesEnabled"
-          class="gl-mt-2 gl-mb-4"
-          :disabled="duoFeaturesLocked"
-          :label="$options.i18n.duoLabel"
-          label-position="hidden"
-          name="project[project_setting_attributes][duo_features_enabled]"
-          data-testid="duo_features_enabled_toggle"
-        />
-      </project-setting-row>
     </div>
-
     <project-setting-row v-if="canDisableEmails" ref="email-settings" class="mb-3">
       <label class="js-emails-enabled">
-        <h5>{{ $options.i18n.emailsLabel }}</h5>
         <input
           :value="emailsEnabled"
           type="hidden"
@@ -1084,21 +1035,6 @@ export default {
           }}</template>
         </gl-form-checkbox>
       </label>
-      <project-setting-row
-        v-if="canSetDiffPreviewInEmail"
-        ref="enable-diff-preview-settings"
-        class="gl-px-7"
-      >
-        <input
-          :value="findDiffPreviewValue"
-          type="hidden"
-          name="project[project_setting_attributes][show_diff_preview_in_email]"
-        />
-        <gl-form-checkbox v-model="findDiffPreviewValue" :disabled="!emailsEnabled">
-          {{ $options.i18n.showDiffPreviewLabel }}
-          <template #help>{{ $options.i18n.showDiffPreviewHelpText }}</template>
-        </gl-form-checkbox>
-      </project-setting-row>
     </project-setting-row>
     <project-setting-row class="mb-3">
       <input

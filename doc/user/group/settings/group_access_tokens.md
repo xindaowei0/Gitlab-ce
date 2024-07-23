@@ -17,7 +17,7 @@ With group access tokens, you can use a single token to:
 You can use a group access token to authenticate:
 
 - With the [GitLab API](../../../api/rest/index.md#personalprojectgroup-access-tokens).
-- Authenticate with Git over HTTPS.
+- In [GitLab 14.2](https://gitlab.com/gitlab-org/gitlab/-/issues/330718) and later, authenticate with Git over HTTPS.
   Use:
 
   - Any non-blank value as a username.
@@ -46,6 +46,7 @@ configured for personal access tokens.
 
 ## Create a group access token using UI
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214045) in GitLab 14.7.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348660) in GitLab 15.3, default expiration of 30 days and default role of Guest is populated in the UI.
 > - Ability to create non-expiring group access tokens [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0.
 
@@ -73,7 +74,8 @@ A group access token is displayed. Save the group access token somewhere safe. A
 
 ## Create a group access token using Rails console
 
-If you are an administrator, you can create group access tokens in the Rails console:
+GitLab 14.6 and earlier doesn't support creating group access tokens using the UI
+or API. However, administrators can use a workaround:
 
 1. Run the following commands in a [Rails console](../../../administration/operations/rails_console.md):
 
@@ -109,46 +111,25 @@ If you are an administrator, you can create group access tokens in the Rails con
       - [Create a project pipeline](../../../api/pipelines.md#create-a-new-pipeline) in one of the group's projects.
       - [Create an issue](../../../api/issues.md#new-issue) in one of the group's projects.
 
-   1. Use the group token to [clone a group's project](../../../topics/git/clone.md#clone-with-https)
+   1. Use the group token to [clone a group's project](../../../gitlab-basics/start-using-git.md#clone-with-https)
       using HTTPS.
 
-## Revoke a group access token
+## Revoke a group access token using the UI
 
-> - Ability to view revoked tokens [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.3 [with a flag](../../../administration/feature_flags.md) named `retain_resource_access_token_user_after_revoke`. Disabled by default.
-
-You can use either the UI or the Rails console to revoke a group access token.
-
-In GitLab 17.3 and later, if you enable the `retain_resource_access_token_user_after_revoke`
-feature flag, you can view both active and inactive revoked group access tokens
-on the access tokens page. If you do not enable the feature flag, you can only view
-the active tokens. The inactive group access tokens table:
-
-- Contains:
-  - Existing tokens that have been revoked but have not yet expired. After these
-    tokens expire, they are no longer in the table.
-  - Tokens created after the feature flag was enabled that have been revoked.
-    These tokens remain in the table even after they have expired.
-
-- Does not contain:
-  - Tokens that have already expired or been revoked.
-  - Existing tokens that expire in the future or have not been revoked.
-
-### Use the UI
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/214045) in GitLab 14.7.
 
 To revoke a group access token:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Access Tokens**.
-1. Next to the group access token to revoke, select **Revoke** (**{remove}**).
+1. Next to the group access token to revoke, select **Revoke**  (**{remove}**).
 
-### Use the Rails console
+## Revoke a group access token using Rails console
 
-Prerequisites:
+GitLab 14.6 and earlier doesn't support revoking group access tokens using the UI
+or API. However, administrators can use a workaround.
 
-- You must be an administrator.
-
-To revoke a group access token, run the following command in a
-[Rails console](../../../administration/operations/rails_console.md):
+To revoke a group access token, run the following command in a [Rails console](../../../administration/operations/rails_console.md):
 
 ```ruby
 bot = User.find_by(username: 'group_109_bot') # the owner of the token you want to revoke
@@ -172,7 +153,6 @@ The scope determines the actions you can perform when you authenticate with a gr
 | `read_repository`  | Grants read access (pull) to all repositories within a group.                                                                                                                                                                                                                                              |
 | `write_repository` | Grants read and write access (pull and push) to all repositories within a group.                                                                                                                                                                                                                           |
 | `create_runner`    | Grants permission to create runners in a group.                                                                                                                                                                                                                                                            |
-| `manage_runner`    | Grants permission to manage runners in a group.                                                                                                                                                                                                                                                            |
 | `ai_features`      | Grants permission to perform API actions for GitLab Duo. This scope is designed to work with the GitLab Duo Plugin for JetBrains. For all other extensions, see scope requirements.                                                                                                          |
 | `k8s_proxy`        | Grants permission to perform Kubernetes API calls using the agent for Kubernetes in a group.                                                                                                                                                                                                               |
 
@@ -190,7 +170,7 @@ Even when creation is disabled, you can still use and revoke existing group acce
 
 ## Bot users for groups
 
-Bot users for groups are [GitLab-created non-billable users](../../../subscriptions/self_managed/index.md#billable-users).
+Bot users for groups are [GitLab-created service accounts](../../../subscriptions/self_managed/index.md#billable-users).
 Each time you create a group access token, a bot user is created and added to the group.
 These bot users are similar to
 [bot users for projects](../../project/settings/project_access_tokens.md#bot-users-for-projects), except they are added

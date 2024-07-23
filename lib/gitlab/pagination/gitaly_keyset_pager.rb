@@ -41,7 +41,9 @@ module Gitlab
         when TagsFinder
           true
         when ::Repositories::TreeFinder
-          true
+          Feature.enabled?(:repository_tree_gitaly_pagination, project)
+        else
+          false
         end
       end
 
@@ -54,7 +56,9 @@ module Gitlab
         when TagsFinder
           true
         when ::Repositories::TreeFinder
-          true
+          Feature.enabled?(:repository_tree_gitaly_pagination, project)
+        else
+          false
         end
       end
 
@@ -73,13 +77,13 @@ module Gitlab
 
           Gitlab::Pagination::OffsetHeaderBuilder.new(
             request_context: request_context, per_page: per_page, page: 1, next_page: 2,
-            total: total, total_pages: (total / per_page) + 1
+            total: total, total_pages: total / per_page + 1
           ).execute
         end
       end
 
       def apply_headers(records, next_cursor)
-        if records.count == params[:per_page] && next_cursor.present?
+        if records.count == params[:per_page]
           Gitlab::Pagination::Keyset::HeaderBuilder
             .new(request_context)
             .add_next_page_header(

@@ -10,93 +10,86 @@ module QA
       HTTP_STATUS_NO_CONTENT = 204
       HTTP_STATUS_ACCEPTED = 202
       HTTP_STATUS_PERMANENT_REDIRECT = 308
-      HTTP_STATUS_UNAUTHORIZED = 401
       HTTP_STATUS_NOT_FOUND = 404
       HTTP_STATUS_TOO_MANY_REQUESTS = 429
       HTTP_STATUS_SERVER_ERROR = 500
 
       def post(url, payload, args = {})
-        request_args = {
-          method: :post,
-          url: url,
-          payload: payload,
-          verify_ssl: false
-        }.merge(with_canary(args))
-
         with_retry_on_too_many_requests do
-          RestClient::Request.execute(request_args)
+          default_args = {
+            method: :post,
+            url: url,
+            payload: payload,
+            verify_ssl: false
+          }
+
+          RestClient::Request.execute(default_args.merge(with_canary(args)))
         rescue StandardError => e
           return_response_or_raise(e)
         end
       end
 
       def get(url, args = {})
-        request_args = {
-          method: :get,
-          url: url,
-          verify_ssl: false
-        }.merge(with_canary(args))
-
         with_retry_on_too_many_requests do
-          RestClient::Request.execute(request_args)
+          default_args = {
+            method: :get,
+            url: url,
+            verify_ssl: false
+          }
+
+          RestClient::Request.execute(default_args.merge(with_canary(args)))
         rescue StandardError => e
           return_response_or_raise(e)
         end
       end
 
       def patch(url, payload = nil, args = {})
-        request_args = {
-          method: :patch,
-          url: url,
-          payload: payload,
-          verify_ssl: false
-        }.merge(with_canary(args))
-
         with_retry_on_too_many_requests do
-          RestClient::Request.execute(request_args)
+          default_args = {
+            method: :patch,
+            url: url,
+            payload: payload,
+            verify_ssl: false
+          }
+
+          RestClient::Request.execute(default_args.merge(with_canary(args)))
         rescue StandardError => e
           return_response_or_raise(e)
         end
       end
 
       def put(url, payload = nil, args = {})
-        request_args = {
-          method: :put,
-          url: url,
-          payload: payload,
-          verify_ssl: false
-        }.merge(with_canary(args))
-
         with_retry_on_too_many_requests do
-          RestClient::Request.execute(request_args)
+          default_args = {
+            method: :put,
+            url: url,
+            payload: payload,
+            verify_ssl: false
+          }
+
+          RestClient::Request.execute(default_args.merge(with_canary(args)))
         rescue StandardError => e
           return_response_or_raise(e)
         end
       end
 
-      def delete(url, args = {})
-        request_args = {
-          method: :delete,
-          url: url,
-          verify_ssl: false
-        }.merge(with_canary(args))
-
+      def delete(url)
         with_retry_on_too_many_requests do
-          RestClient::Request.execute(request_args)
+          RestClient::Request.execute(
+            method: :delete,
+            url: url,
+            verify_ssl: false)
         rescue StandardError => e
           return_response_or_raise(e)
         end
       end
 
-      def head(url, args = {})
-        request_args = {
-          method: :head,
-          url: url,
-          verify_ssl: false
-        }.merge(with_canary(args))
-
+      def head(url)
         with_retry_on_too_many_requests do
-          RestClient::Request.execute(request_args)
+          RestClient::Request.execute(
+            method: :head,
+            url: url,
+            verify_ssl: false)
         rescue StandardError => e
           return_response_or_raise(e)
         end

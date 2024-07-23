@@ -49,9 +49,9 @@ Security incidents related to credentials exposure can vary in severity from low
 
 #### Event types
 
-- Review the available [audit events](../administration/audit_event_reports.md) for your group or namespace.
-- Adversaries may attempt to create tokens, SSH keys, or user accounts to maintain persistence. Look for [audit events](../user/compliance/audit_event_types.md) related to these activities.
-- Focus on CI-related [audit events](../user/compliance/audit_event_types.md#continuous-integration) to identify any modifications to CI/CD variables.
+- Review the available [audit events](../administration/audit_events.md) for your group or namespace.
+- Adversaries may attempt to create tokens, SSH keys, or user accounts to maintain persistence. Look for [audit events](../administration/audit_event_streaming/audit_event_types.md) related to these activities.
+- Focus on CI-related [audit events](../administration/audit_event_types.md#continuous-integration) to identify any modifications to CI/CD variables.
 - Review [job logs](../administration/job_logs.md) for any pipelines ran by an adversary
 
 ### Suspected compromised user account
@@ -68,7 +68,7 @@ If you suspect that a user account or bot account has been compromised, you shou
 
 #### Event types
 
-Review the [audit events](../administration/audit_event_reports.md) available to you to identify any suspicious account behavior. For example:
+Review the [audit events](../administration/audit_events.md) available to you to identify any suspicious account behavior. For example:
 
 - Suspicious sign-in events.
 - Creation or deletion of personal, project, and group access tokens.
@@ -100,7 +100,7 @@ Under normal circumstances, the `CI_JOB_TOKEN` is not displayed in the job logs.
 - Check if there are any recent modifications to the source code in the repo. You can check the commit history of the modified file to determine the actor who made the changes. If you suspect suspicious edits, investigate the user activity using the [suspected compromised user account guide](#suspected-compromised-user-account).
 - Any suspicious modification to any code that is called by that file can cause issues and should be investigated and may lead to exposed secrets.
 - Consider rotating the exposed secrets after determining the production impact of revocation.
-- Review [audit logs](../administration/audit_event_reports.md) available to you for any suspicious modifications to user and project settings.
+- Review [audit logs](../administration/audit_events.md) available to you for any suspicious modifications to user and project settings.
 
 ##### Secrets exposed through misconfigured GitLab CI/CD
 
@@ -128,7 +128,7 @@ It is important to [regularly update GitLab](../policy/maintenance.md), update y
 
 If you suspect that your GitLab instance has been compromised, you should:
 
-- Review the [audit events](../administration/audit_event_reports.md) available to you for suspicious account behavior.
+- Review the [audit events](../administration/audit_events.md) available to you for suspicious account behavior.
 - Review [all users](../administration/moderate_users.md) (including the Administrative root user), and follow the steps in the [suspected compromised user account guide](#suspected-compromised-user-account) if necessary.
 - Review the Credentials Inventory, if available to you.
 - Change any sensitive credentials, variables, tokens, and secrets. For example, those located in instance configuration, database, CI/CD pipelines, or elsewhere.
@@ -145,7 +145,7 @@ If you suspect that your GitLab instance has been compromised, you should:
 
 #### Event types
 
-Review [system access audit events](../user/compliance/audit_event_types.md#system-access) to determine any changes related to system settings, user permissions and user login events.
+Review [system access audit events](../administration/audit_event_types.md#system-access) to determine any changes related to system settings, user permissions and user login events.
 
 ### Misconfigured project or group settings
 
@@ -161,14 +161,14 @@ Security incidents can occur as a result of improperly configured project or gro
 
 If you suspect unauthorized modifications to project settings, consider taking the following steps:
 
-- Begin by reviewing the available [audit events](../administration/audit_event_reports.md) to identify the user responsible for the action.
+- Begin by reviewing the available [audit events](../administration/audit_events.md) to identify the user responsible for the action.
 - If the user account appears suspicious, follow the steps outlined in the [suspected compromised user account guide](#suspected-compromised-user-account).
 - Consider reverting the settings to their original state by referring to the audit events and consulting the project owners and maintainers for guidance.
 
 #### Event types
 
 - Audit logs can be filtered based on the `target_type` field. Based on the security incident context, apply a filter to this field to narrow down the scope.
-- Look for specific audit events of [compliance management](../user/compliance/audit_event_types.md#compliance-management) and [audit events of groups and projects](../user/compliance/audit_event_types.md#groups-and-projects).
+- Look for specific audit events of [compliance management](../administration/audit_event_types.md#compliance-management) and [audit events of groups and projects](../administration/audit_event_types.md#groups-and-projects).
 
 ### Engaging GitLab for assistance with a security incident
 

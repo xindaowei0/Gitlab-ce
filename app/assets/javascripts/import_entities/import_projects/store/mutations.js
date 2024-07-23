@@ -1,3 +1,4 @@
+import Vue from 'vue';
 import { STATUSES } from '../../constants';
 import * as types from './mutation_types';
 
@@ -128,14 +129,9 @@ export default {
       importTarget.targetNamespace === state.defaultTargetNamespace &&
       importTarget.newName === existingRepo.importSource.sanitizedName
     ) {
-      const importsCopy = { ...state.customImportTargets };
-      delete importsCopy[repoId];
-      state.customImportTargets = importsCopy;
+      Vue.delete(state.customImportTargets, repoId);
     } else {
-      state.customImportTargets = {
-        ...state.customImportTargets,
-        [repoId]: importTarget,
-      };
+      Vue.set(state.customImportTargets, repoId, importTarget);
     }
   },
 
