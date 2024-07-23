@@ -19488,7 +19488,37 @@ msgstr ""
 msgid "DuoCodeReview|I have encountered some issues while I was reviewing. Please try again later."
 msgstr ""
 
+msgid "DuoProDiscover|Access Chat from the GitLab UI or your preferred IDE."
+msgstr ""
+
+msgid "DuoProDiscover|Automates repetitive tasks and helps catch bugs early."
+msgstr ""
+
+msgid "DuoProDiscover|Chat from any location"
+msgstr ""
+
+msgid "DuoProDiscover|Code explanation"
+msgstr ""
+
+msgid "DuoProDiscover|Code refactoring"
+msgstr ""
+
+msgid "DuoProDiscover|Helps you understand code by explaining it in natural language."
+msgstr ""
+
+msgid "DuoProDiscover|Read documentation"
+msgstr ""
+
 msgid "DuoProDiscover|Ship software faster and more securely with AI integrated into your entire DevSecOps lifecycle."
+msgstr ""
+
+msgid "DuoProDiscover|Test Generation"
+msgstr ""
+
+msgid "DuoProDiscover|What's new in GitLab Duo Chat"
+msgstr ""
+
+msgid "DuoProDiscover|Work to improve existing code quality."
 msgstr ""
 
 msgid "DuoProTrial|Activate my trial"
