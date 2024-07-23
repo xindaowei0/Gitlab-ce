@@ -10,42 +10,45 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-[Deployment jobs](../jobs/index.md#deployment-jobs) are a specific kind of CI/CD
-job. They can be more sensitive than other jobs in a pipeline,
-and might need to be treated with extra care. GitLab has several features
-that help maintain deployment security and stability.
+Deployment jobs are a specific type of CI/CD job that can be more sensitive than other pipeline jobs. GitLab offers several features to help maintain deployment security and stability.
 
-You can:
+## Deployment safety features
 
-- Set appropriate roles to your project. See [Project members permissions](../../user/permissions.md#project-members-permissions)
-  for the different user roles GitLab supports and the permissions of each.
-- [Restrict write-access to a critical environment](#restrict-write-access-to-a-critical-environment)
-- [Prevent deployments during deploy freeze windows](#prevent-deployments-during-deploy-freeze-windows)
-- [Protect production secrets](#protect-production-secrets)
-- [Separate project for deployments](#separate-project-for-deployments)
+GitLab provides the following features to enhance deployment safety:
 
-If you are using a continuous deployment workflow and want to ensure that concurrent deployments to the same environment do not happen, you should enable the following options:
-
-- [Ensure only one deployment job runs at a time](#ensure-only-one-deployment-job-runs-at-a-time)
-- [Prevent outdated deployment jobs](#prevent-outdated-deployment-jobs)
+- Restricted write access to critical environments
+- Prevention of concurrent deployments
+- Deployment freezes
+- Protection of production secrets
+- Separate projects for deployments
+- Protection of CI/CD configuration files
+- Deployment approvals
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [How to secure your CD pipelines/workflow](https://www.youtube.com/watch?v=Mq3C1KveDc0).
+<!-- Video published on 2021-03-16 -->
 
 ## Restrict write access to a critical environment
 
-By default, environments can be modified by any team member that has at least the
-Developer role.
-If you want to restrict write access to a critical environment (for example a `production` environment),
-you can set up [protected environments](protected_environments.md).
+To restrict write access to a critical environment:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
+1. Expand **Protected environments**.
+1. Select **Protect an environment**.
+1. From the **Environment** dropdown list, select the environment you want to protect.
+1. Set the deployment access levels and the required approval rules.
+1. Select **Protect**.
+
+For more information, see [Protected environments](protected_environments.md).
 
 ## Ensure only one deployment job runs at a time
 
-Pipeline jobs in GitLab CI/CD run in parallel, so it's possible that two deployment
-jobs in two different pipelines attempt to deploy to the same environment at the same
-time. This is not desired behavior as deployments should happen sequentially.
+To ensure only one deployment job runs at a time:
 
-You can ensure only one deployment job runs at a time with the [`resource_group` keyword](../yaml/index.md#resource_group) in your `.gitlab-ci.yml`.
+1. Edit your `.gitlab-ci.yml` file.
+1. Add the `resource_group` keyword to your deployment job.
+1. Set a unique name for the resource group.
 
 For example:
 
@@ -55,123 +58,115 @@ deploy:
  resource_group: prod
 ```
 
-Example of a problematic pipeline flow **before** using the resource group:
+### Pipeline example
 
-1. `deploy` job in Pipeline-A starts running.
-1. `deploy` job in Pipeline-B starts running. *This is a concurrent deployment that could cause an unexpected result.*
-1. `deploy` job in Pipeline-A finished.
-1. `deploy` job in Pipeline-B finished.
+This configuration prevents concurrent deployments. Here's how the pipeline flow improves:
 
-The improved pipeline flow **after** using the resource group:
+Before using resource groups:
 
-1. `deploy` job in Pipeline-A starts running.
-1. `deploy` job in Pipeline-B attempts to start, but waits for the first `deploy` job to finish.
-1. `deploy` job in Pipeline-A finishes.
-1. `deploy` job in Pipeline-B starts running.
+1. The `deploy` job in Pipeline-A starts running.
+1. The `deploy` job in Pipeline-B starts running concurrently.
+1. The `deploy` job in Pipeline-A finishes.
+1. The `deploy` job in Pipeline-B finishes.
 
-For more information, see [Resource Group documentation](../resource_groups/index.md).
+After using resource groups:
+
+1. The `deploy` job in Pipeline-A starts running.
+1. The `deploy` job in Pipeline-B waits for Pipeline-A to finish.
+1. The `deploy` job in Pipeline-A finishes.
+1. The `deploy` job in Pipeline-B starts running.
 
 ## Prevent outdated deployment jobs
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/363328) in GitLab 15.5 to prevent outdated job runs.
+To prevent older deployment jobs from running when a newer deployment job starts:
 
-The effective execution order of pipeline jobs can vary from run to run, which
-could cause undesired behavior. For example, a [deployment job](../jobs/index.md#deployment-jobs)
-in a newer pipeline could finish before a deployment job in an older pipeline.
-This creates a race condition where the older deployment finishes later,
-overwriting the "newer" deployment.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
+1. Expand **General pipelines**.
+1. Select the **Prevent outdated deployment jobs** checkbox.
+1. Select **Save changes**.
 
-You can prevent older deployment jobs from running when a newer deployment
-job is started by enabling the [Prevent outdated deployment jobs](../pipelines/settings.md#prevent-outdated-deployment-jobs) feature.
+### Configure job retries for rollback deployments
 
-When an older deployment job starts, it fails and is labeled:
+To configure job retries for rollback deployments:
 
-- `failed outdated deployment job` in the pipeline view.
-- `The deployment job is older than the latest deployment, and therefore failed.`
-  when viewing the completed job.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
+1. Expand **General pipelines**.
+1. Select or clear the **Allow job retries for rollback deployments** checkbox.
+1. Select **Save changes**.
 
-When an older deployment job is manual, the **Run** (**{play}**) button is disabled with a message
-`This deployment job does not run automatically and must be started manually, but it's older than the latest deployment, and therefore can't run.`.
+### Pipeline example
 
-Job age is determined by the job start time, not the commit time, so a newer commit
-can be prevented in some circumstances.
+This feature improves pipeline flow as follows.
 
-### Job retries for rollback deployments
-
-> - Rollback via job retry [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378359) in GitLab 15.6.
-> - Job retries for rollback deployments checkbox [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/410427) in GitLab 16.3.
-
-You might need to quickly roll back to a stable, outdated deployment.
-By default, pipeline job retries for [deployment rollback](index.md#environment-rollback) are enabled.
-
-To disable pipeline retries, clear the **Allow job retries for rollback deployments** checkbox. You should disable pipeline retries in sensitive projects.
-
-When a rollback is required, you must run a new pipeline with a previous commit.
-
-### Example
-
-Example of a problematic pipeline flow **before** enabling Prevent outdated deployment jobs:
+Before enabling the feature:
 
 1. Pipeline-A is created on the default branch.
 1. Later, Pipeline-B is created on the default branch (with a newer commit SHA).
-1. The `deploy` job in Pipeline-B finishes first, and deploys the newer code.
-1. The `deploy` job in Pipeline-A finished later, and deploys the older code, **overwriting** the newer (latest) deployment.
+1. The `deploy` job in Pipeline-B finishes first and deploys the newer code.
+1. The `deploy` job in Pipeline-A finishes later and deploys the older code, overwriting the newer deployment.
 
-The improved pipeline flow **after** enabling Prevent outdated deployment jobs:
+After enabling the feature:
 
 1. Pipeline-A is created on the default branch.
 1. Later, Pipeline-B is created on the default branch (with a newer SHA).
-1. The `deploy` job in Pipeline-B finishes first, and deploys the newer code.
-1. The `deploy` job in Pipeline-A fails, so that it doesn't overwrite the deployment from the newer pipeline.
+1. The `deploy` job in Pipeline-B finishes first and deploys the newer code.
+1. The `deploy` job in Pipeline-A fails, preventing it from overwriting the deployment from the newer pipeline.
 
-## Prevent deployments during deploy freeze windows
+## Set up a deploy freeze
 
-If you want to prevent deployments for a particular period, for example during a planned
-vacation period when most employees are out, you can set up a [Deploy Freeze](../../user/project/releases/index.md#prevent-unintentional-releases-by-setting-a-deploy-freeze).
-During a deploy freeze period, no deployment can be executed. This is helpful to
-ensure that deployments do not happen unexpectedly.
+To set up a deploy freeze:
 
-The next configured deploy freeze is displayed at the top of the
-[environment deployments list](index.md#view-environments-and-deployments)
-page.
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Deployments > Freeze periods**.
+1. Select **New freeze period**.
+1. Enter the details for the freeze period.
+1. Select **Create freeze period**.
+
+For more information, see [Prevent unintentional releases by setting a deploy freeze](../../user/project/releases/index.md#prevent-unintentional-releases-by-setting-a-deploy-freeze).
 
 ## Protect production secrets
 
-Production secrets are needed to deploy successfully. For example, when deploying to the cloud,
-cloud providers require these secrets to connect to their services. In the project settings, you can
-define and protect CI/CD variables for these secrets. [Protected variables](../variables/index.md#protect-a-cicd-variable)
-are only passed to pipelines running on [protected branches](../../user/project/protected_branches.md)
-or [protected tags](../../user/project/protected_tags.md).
-The other pipelines don't get the protected variable. You can also
-[scope variables to specific environments](../variables/where_variables_can_be_used.md#variables-with-an-environment-scope).
-We recommend that you use protected variables on protected environments to make sure that the
-secrets aren't exposed unintentionally. You can also define production secrets on the
-[runner side](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information).
-This prevents other users with the Maintainer role from reading the secrets and makes sure
-that the runner only runs on protected branches.
+To protect production secrets:
 
-For more information, see [pipeline security](../pipelines/index.md#pipeline-security-on-protected-branches).
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
+1. Expand **Variables**.
+1. Select **Add variable**.
+1. Enter the details for your variable.
+1. Select the **Protect variable** checkbox.
+1. Optional. Select the **Mask variable** checkbox.
+1. Select **Add variable**.
 
-## Separate project for deployments
+For more information, see [Protect a CI/CD variable](../variables/index.md#protect-a-cicd-variable).
 
-All users with the Maintainer role for the project have access to production secrets. If you need to limit the number of users
-that can deploy to a production environment, you can create a separate project and configure a new
-permission model that isolates the CD permissions from the original project and prevents the
-original users with the Maintainer role for the project from accessing the production secret and CD configuration. You can
-connect the CD project to your development projects by using [multi-project pipelines](../pipelines/downstream_pipelines.md#multi-project-pipelines).
+## Use a separate project for deployments
+
+To use a separate project for deployments:
+
+1. Create a new project for your deployment configuration.
+1. Set up the necessary permissions for this new project.
+1. Configure [multi-project pipelines](../pipelines/downstream_pipelines.md#multi-project-pipelines) to connect your development projects to the deployment project.
 
 ## Protect `.gitlab-ci.yml` from change
 
-A `.gitlab-ci.yml` may contain rules to deploy an application to the production server. This
-deployment usually runs automatically after pushing a merge request. To prevent developers from
-changing the `.gitlab-ci.yml`, you can define it in a different repository. The configuration can
-reference a file in another project with a completely different set of permissions (similar to
-[separating a project for deployments](#separate-project-for-deployments)).
-In this scenario, the `.gitlab-ci.yml` is publicly accessible, but can only be edited by users with
-appropriate permissions in the other project.
+To protect your `.gitlab-ci.yml` file from unauthorized changes:
 
-For more information, see [Custom CI/CD configuration path](../pipelines/settings.md#specify-a-custom-cicd-configuration-file).
+1. Create a separate repository for your CI/CD configuration.
+1. In your main project, on the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > CI/CD**.
+1. Expand **General pipelines**.
+1. In the **Custom CI configuration path** text box, enter the path to your CI/CD configuration file in the separate repository.
+1. Select **Save changes**.
 
-## Require an approval before deploying
+For more information, see [Specify a custom CI/CD configuration file](../pipelines/settings.md#specify-a-custom-cicd-configuration-file).
 
-Before promoting a deployment to a production environment, cross-verifying it with a dedicated testing group is an effective way to ensure safety. For more information, see [Deployment Approvals](deployment_approvals.md).
+## Related topics
+
+- [Deployment jobs](../jobs/index.md#deployment-jobs)
+- [Project members permissions](../../user/permissions.md#project-members-permissions)
+- [Protected branches](../../user/project/protected_branches.md)
+- [Protected tags](../../user/project/protected_tags.md)
+- [Pipeline security](../pipelines/index.md#pipeline-security-on-protected-branches)
+- [Deployment approvals](deployment_approvals.md)

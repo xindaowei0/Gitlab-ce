@@ -375,7 +375,7 @@ To retry or roll back a deployment:
 NOTE:
 If you have [prevented outdated deployment jobs](deployment_safety.md#prevent-outdated-deployment-jobs) in your project,
 the rollback buttons might be hidden or disabled.
-In this case, see [job retries for rollback deployments](deployment_safety.md#job-retries-for-rollback-deployments).
+In this case, see [job retries for rollback deployments](deployment_safety.md#configure-job-retries-for-rollback-deployments).
 
 ### Environment URL
 
