@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Mutations::ContainerRepositories::Destroy, feature_category: :container_registry do
+  include GraphqlHelpers
   using RSpec::Parameterized::TableSyntax
 
   let_it_be_with_reload(:container_repository) { create(:container_repository) }
@@ -10,12 +11,14 @@ RSpec.describe Mutations::ContainerRepositories::Destroy, feature_category: :con
 
   let(:project) { container_repository.project }
   let(:id) { container_repository.to_global_id }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   specify { expect(described_class).to require_graphql_authorizations(:destroy_container_image) }
 
   describe '#resolve' do
     subject do
-      described_class.new(object: nil, context: { current_user: user }, field: nil)
+      described_class.new(object: nil, context: context, field: nil)
                      .resolve(id: id)
     end
 

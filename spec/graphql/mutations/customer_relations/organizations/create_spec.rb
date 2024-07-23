@@ -2,9 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::CustomerRelations::Organizations::Create do
+RSpec.describe Mutations::CustomerRelations::Organizations::Create, feature_category: :api do
+  include GraphqlHelpers
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   let(:valid_params) do
     attributes_for(:crm_organization,
@@ -17,7 +20,7 @@ RSpec.describe Mutations::CustomerRelations::Organizations::Create do
   describe 'create organizations mutation' do
     describe '#resolve' do
       subject(:resolve_mutation) do
-        described_class.new(object: nil, context: { current_user: user }, field: nil).resolve(
+        described_class.new(object: nil, context: context, field: nil).resolve(
           **valid_params,
           group_id: group.to_global_id
         )

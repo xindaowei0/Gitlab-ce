@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::ResolvesIssuable do
+RSpec.describe Mutations::ResolvesIssuable, feature_category: :api do
   include GraphqlHelpers
 
   let_it_be(:mutation_class) do
@@ -13,10 +13,10 @@ RSpec.describe Mutations::ResolvesIssuable do
 
   let_it_be(:project)  { create(:project, :empty_repo) }
   let_it_be(:user)     { create(:user) }
-  let_it_be(:context)  { { current_user: user } }
   let(:mutation) { mutation_class.new(object: nil, context: context, field: nil) }
   let(:parent) { issuable.project }
-
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
   let_it_be(:issue) { create(:issue, project: project) }
   let_it_be(:merge_request) { create(:merge_request, source_project: project) }
 

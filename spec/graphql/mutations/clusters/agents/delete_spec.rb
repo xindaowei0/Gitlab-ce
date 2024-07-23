@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Clusters::Agents::Delete do
+RSpec.describe Mutations::Clusters::Agents::Delete, feature_category: :api do
   include GraphqlHelpers
 
   subject(:mutation) { described_class.new(object: nil, context: context, field: nil) }
@@ -10,12 +10,8 @@ RSpec.describe Mutations::Clusters::Agents::Delete do
   let(:cluster_agent) { create(:cluster_agent) }
   let(:project) { cluster_agent.project }
   let(:user) { create(:user) }
-  let(:context) do
-    GraphQL::Query::Context.new(
-      query: query_double(schema: nil), # rubocop:disable RSpec/VerifiedDoubles
-      values: { current_user: user }
-    )
-  end
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   specify { expect(described_class).to require_graphql_authorizations(:admin_cluster) }
 

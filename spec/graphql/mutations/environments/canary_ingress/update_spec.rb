@@ -2,15 +2,18 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Environments::CanaryIngress::Update do
+RSpec.describe Mutations::Environments::CanaryIngress::Update, feature_category: :api do
+  include GraphqlHelpers
   let_it_be(:project) { create(:project) }
   let_it_be(:environment) { create(:environment, project: project) }
   let_it_be(:maintainer) { create(:user, maintainer_of: project) }
   let_it_be(:reporter) { create(:user, reporter_of: project) }
 
   let(:user) { maintainer }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
-  subject(:mutation) { described_class.new(object: nil, context: { current_user: user }, field: nil) }
+  subject(:mutation) { described_class.new(object: nil, context: context, field: nil) }
 
   describe '#resolve' do
     subject { mutation.resolve(id: environment_id, weight: weight) }

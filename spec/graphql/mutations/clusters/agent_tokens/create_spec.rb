@@ -2,20 +2,15 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Clusters::AgentTokens::Create do
+RSpec.describe Mutations::Clusters::AgentTokens::Create, feature_category: :api do
   include GraphqlHelpers
 
-  subject(:mutation) { described_class.new(object: nil, context: context, field: nil) }
-
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
   let_it_be(:cluster_agent) { create(:cluster_agent) }
   let_it_be(:user) { create(:user) }
 
-  let(:context) do
-    GraphQL::Query::Context.new(
-      query: query_double(schema: nil), # rubocop:disable RSpec/VerifiedDoubles
-      values: { current_user: user }
-    )
-  end
+  subject(:mutation) { described_class.new(object: nil, context: context, field: nil) }
 
   specify { expect(described_class).to require_graphql_authorizations(:create_cluster) }
 

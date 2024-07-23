@@ -9,6 +9,9 @@ RSpec.describe Mutations::ContainerRepositories::DestroyTags, feature_category: 
   using RSpec::Parameterized::TableSyntax
 
   let(:id) { repository.to_global_id }
+  let(:user) { create(:user) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   specify { expect(described_class).to require_graphql_authorizations(:destroy_container_image) }
 
@@ -16,7 +19,7 @@ RSpec.describe Mutations::ContainerRepositories::DestroyTags, feature_category: 
     let(:tags) { %w[A C D E] }
 
     subject do
-      described_class.new(object: nil, context: { current_user: user }, field: nil)
+      described_class.new(object: nil, context: context, field: nil)
                      .resolve(id: id, tag_names: tags)
     end
 

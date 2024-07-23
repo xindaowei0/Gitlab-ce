@@ -2,10 +2,12 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::CustomerRelations::Contacts::Create do
+RSpec.describe Mutations::CustomerRelations::Contacts::Create, feature_category: :api do
   include GraphqlHelpers
 
   let_it_be(:user) { create(:user) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   let(:group) { create(:group) }
   let(:not_found_or_does_not_belong) { 'The specified organization was not found or does not belong to this group' }
@@ -18,7 +20,7 @@ RSpec.describe Mutations::CustomerRelations::Contacts::Create do
 
   describe '#resolve' do
     subject(:resolve_mutation) do
-      described_class.new(object: nil, context: { current_user: user }, field: nil).resolve(
+      described_class.new(object: nil, context: context, field: nil).resolve(
         **valid_params,
         group_id: group.to_global_id
       )

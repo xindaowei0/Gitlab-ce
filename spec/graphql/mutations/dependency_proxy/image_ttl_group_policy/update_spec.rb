@@ -3,17 +3,20 @@
 require 'spec_helper'
 
 RSpec.describe Mutations::DependencyProxy::ImageTtlGroupPolicy::Update, feature_category: :virtual_registry do
+  include GraphqlHelpers
   using RSpec::Parameterized::TableSyntax
 
   let_it_be_with_reload(:group) { create(:group) }
   let_it_be(:user) { create(:user) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   let(:params) { { group_path: group.full_path } }
 
   specify { expect(described_class).to require_graphql_authorizations(:admin_dependency_proxy) }
 
   describe '#resolve' do
-    subject { described_class.new(object: group, context: { current_user: user }, field: nil).resolve(**params) }
+    subject { described_class.new(object: group, context: context, field: nil).resolve(**params) }
 
     shared_examples 'returning a success' do
       it 'returns the dependency proxy image ttl group policy with no errors' do

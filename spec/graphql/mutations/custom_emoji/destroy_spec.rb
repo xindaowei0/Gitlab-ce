@@ -2,13 +2,16 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::CustomEmoji::Destroy do
+RSpec.describe Mutations::CustomEmoji::Destroy, feature_category: :api do
+  include GraphqlHelpers
   let_it_be(:group) { create(:group) }
   let_it_be(:user) { create(:user) }
   let_it_be_with_reload(:custom_emoji) { create(:custom_emoji, group: group) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   let(:args) { { id: custom_emoji.to_global_id } }
-  let(:mutation) { described_class.new(object: nil, context: { current_user: user }, field: nil) }
+  let(:mutation) { described_class.new(object: nil, context: context, field: nil) }
 
   context 'field tests' do
     subject { described_class }

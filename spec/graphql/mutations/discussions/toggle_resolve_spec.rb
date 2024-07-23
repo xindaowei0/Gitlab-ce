@@ -2,15 +2,17 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Discussions::ToggleResolve do
+RSpec.describe Mutations::Discussions::ToggleResolve, feature_category: :api do
   include GraphqlHelpers
 
   subject(:mutation) do
-    described_class.new(object: nil, context: { current_user: user }, field: nil)
+    described_class.new(object: nil, context: context, field: nil)
   end
 
   let_it_be(:author) { create(:user) }
   let_it_be(:project) { create(:project, :repository) }
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   describe '#resolve' do
     subject do

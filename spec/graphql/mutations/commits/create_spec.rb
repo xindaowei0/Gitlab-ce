@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Commits::Create do
+RSpec.describe Mutations::Commits::Create, feature_category: :api do
   include GraphqlHelpers
 
   subject(:mutation) { described_class.new(object: nil, context: context, field: nil) }
@@ -10,13 +10,8 @@ RSpec.describe Mutations::Commits::Create do
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :public, :repository) }
   let_it_be(:group) { create(:group, :public) }
-
-  let(:context) do
-    GraphQL::Query::Context.new(
-      query: query_double(schema: nil), # rubocop:disable RSpec/VerifiedDoubles
-      values: { current_user: user }
-    )
-  end
+  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
+  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
 
   specify { expect(described_class).to require_graphql_authorizations(:push_code) }
 
