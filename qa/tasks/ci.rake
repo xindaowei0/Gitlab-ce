@@ -53,6 +53,14 @@ namespace :ci do
       TXT
     end
 
+    # When number of QA_TESTS is greater than 25
+    if tests && tests.split(' ').size > 25
+      files_pattern = "{#{tests.split(' ').join(',')}}"
+      append_to_file(env_file, <<~TXT)
+        KNAPSACK_TEST_FILE_PATTERN='#{files_pattern}'
+      TXT
+    end
+
     if run_all_label_present
       logger.info(" merge request has pipeline:run-all-e2e label, full test suite will be executed")
       append_to_file(env_file, "QA_RUN_ALL_E2E_LABEL=true\n")
@@ -69,7 +77,7 @@ namespace :ci do
     suites = QA::Tools::Ci::NonEmptySuites.new(tests).fetch
     append_to_file(env_file, <<~TXT)
       QA_SUITES='#{suites}'
-      QA_TESTS='#{tests}'
+      QA_TESTS='#{tests.tr("\n", '')}'
     TXT
 
     # check if mr contains feature flag changes
