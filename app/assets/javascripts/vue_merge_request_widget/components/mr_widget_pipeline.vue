@@ -17,26 +17,11 @@ import PipelineArtifacts from '~/ci/pipelines_page/components/pipelines_artifact
 import LegacyPipelineMiniGraph from '~/ci/pipeline_mini_graph/legacy_pipeline_mini_graph/legacy_pipeline_mini_graph.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
-import mergeRequestEventTypeQuery from '../queries/merge_request_event_type.query.graphql';
 import runPipelineMixin from '../mixins/run_pipeline';
+import { MT_MERGE_STRATEGY } from '../constants';
 
 export default {
   name: 'MRWidgetPipeline',
-  apollo: {
-    mergeRequestEventType: {
-      query: mergeRequestEventTypeQuery,
-      variables() {
-        return {
-          projectPath: this.targetProjectFullPath,
-          iid: `${this.iid}`,
-        };
-      },
-      skip() {
-        return !this.retargeted;
-      },
-      update: (d) => d.project?.mergeRequest?.pipelines?.nodes?.[0]?.mergeRequestEventType,
-    },
-  },
   components: {
     CiIcon,
     GlLink,
@@ -109,15 +94,15 @@ export default {
       required: false,
       default: false,
     },
-    targetProjectFullPath: {
+    detatchedPipeline: {
       type: String,
-      required: true,
+      required: false,
+      default: null,
     },
   },
   data() {
     return {
       isCreatingPipeline: false,
-      mergeRequestEventType: null,
     };
   },
   computed: {
@@ -185,7 +170,7 @@ export default {
       );
     },
     isMergeTrain() {
-      return Boolean(this.pipeline.flags?.merge_train_pipeline);
+      return this.mergeStrategy === MT_MERGE_STRATEGY;
     },
   },
   errorText: s__(
@@ -216,7 +201,7 @@ export default {
         }}
       </p>
       <gl-button
-        v-if="mergeRequestEventType"
+        v-if="detatchedPipeline"
         category="tertiary"
         variant="confirm"
         size="small"
@@ -264,7 +249,7 @@ export default {
                 {{ pipeline.details.status.label }}
               </p>
               <div
-                class="gl-align-items-center gl-inline-flex gl-flex-grow-1 gl-justify-content-space-between"
+                class="gl-align-items-center gl-display-inline-flex gl-flex-grow-1 gl-justify-content-space-between"
               >
                 <legacy-pipeline-mini-graph
                   v-if="pipeline.details.stages"

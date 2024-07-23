@@ -3,105 +3,145 @@ import {
   defaultMarkdownSerializer,
 } from '~/lib/prosemirror_markdown_serializer';
 import * as extensions from '../extensions';
-import codeSuggestion from './serializer/code_suggestion';
-import code from './serializer/code';
-import bold from './serializer/bold';
-import italic from './serializer/italic';
-import link from './serializer/link';
-import strike from './serializer/strike';
-import subscript from './serializer/subscript';
-import superscript from './serializer/superscript';
-import highlight from './serializer/highlight';
-import inlineDiff from './serializer/inline_diff';
-import mathInline from './serializer/math_inline';
-import htmlMark from './serializer/html_mark';
-import image from './serializer/image';
-import audio from './serializer/audio';
-import drawioDiagram from './serializer/drawio_diagram';
-import video from './serializer/video';
-import blockquote from './serializer/blockquote';
-import codeBlock from './serializer/code_block';
-import diagram from './serializer/diagram';
 import {
+  renderCodeBlock,
   renderHardBreak,
   renderTable,
   renderTableCell,
   renderTableRow,
+  openTag,
+  closeTag,
   renderOrderedList,
+  renderImage,
+  renderHeading,
+  renderBlockquote,
+  renderPlayable,
   renderHTMLNode,
+  renderContent,
   renderBulletList,
   renderReference,
   renderReferenceLabel,
   preserveUnchanged,
+  bold,
+  italic,
+  link,
+  code,
+  strike,
 } from './serialization_helpers';
-import descriptionList from './serializer/description_list';
-import descriptionItem from './serializer/description_item';
-import details from './serializer/details';
-import detailsContent from './serializer/details_content';
-import emoji from './serializer/emoji';
-import footnoteDefinition from './serializer/footnote_definition';
-import footnoteReference from './serializer/footnote_reference';
-import frontmatter from './serializer/frontmatter';
-import figure from './serializer/figure';
-import figureCaption from './serializer/figure_caption';
-import heading from './serializer/heading';
-import horizontalRule from './serializer/horizontal_rule';
-import listItem from './serializer/list_item';
-import loading from './serializer/loading';
 
 const defaultSerializerConfig = {
   marks: {
     [extensions.Bold.name]: bold,
     [extensions.Italic.name]: italic,
     [extensions.Code.name]: code,
-    [extensions.Subscript.name]: subscript,
-    [extensions.Superscript.name]: superscript,
-    [extensions.Highlight.name]: highlight,
-    [extensions.InlineDiff.name]: inlineDiff,
+    [extensions.Subscript.name]: { open: '<sub>', close: '</sub>', mixable: true },
+    [extensions.Superscript.name]: { open: '<sup>', close: '</sup>', mixable: true },
+    [extensions.Highlight.name]: { open: '<mark>', close: '</mark>', mixable: true },
+    [extensions.InlineDiff.name]: {
+      mixable: true,
+      open(_, mark) {
+        return mark.attrs.type === 'addition' ? '{+' : '{-';
+      },
+      close(_, mark) {
+        return mark.attrs.type === 'addition' ? '+}' : '-}';
+      },
+    },
     [extensions.Link.name]: link,
-    [extensions.MathInline.name]: mathInline,
+    [extensions.MathInline.name]: {
+      open: (...args) => `$${defaultMarkdownSerializer.marks.code.open(...args)}`,
+      close: (...args) => `${defaultMarkdownSerializer.marks.code.close(...args)}$`,
+      escape: false,
+    },
     [extensions.Strike.name]: strike,
     ...extensions.HTMLMarks.reduce(
       (acc, { name }) => ({
         ...acc,
-        [name]: htmlMark(name),
+        [name]: {
+          mixable: true,
+          open(state, node) {
+            return openTag(name, node.attrs);
+          },
+          close: closeTag(name),
+        },
       }),
       {},
     ),
   },
 
   nodes: {
-    [extensions.Audio.name]: audio,
-    [extensions.Blockquote.name]: blockquote,
+    [extensions.Audio.name]: preserveUnchanged({
+      render: renderPlayable,
+      inline: true,
+    }),
+    [extensions.Blockquote.name]: preserveUnchanged(renderBlockquote),
     [extensions.BulletList.name]: preserveUnchanged(renderBulletList),
-    [extensions.CodeBlockHighlight.name]: codeBlock,
-    [extensions.Diagram.name]: diagram,
-    [extensions.CodeSuggestion.name]: codeSuggestion,
-    [extensions.DrawioDiagram.name]: drawioDiagram,
-    [extensions.DescriptionList.name]: descriptionList,
-    [extensions.DescriptionItem.name]: descriptionItem,
-    [extensions.Details.name]: details,
-    [extensions.DetailsContent.name]: detailsContent,
-    [extensions.Emoji.name]: emoji,
-    [extensions.FootnoteDefinition.name]: footnoteDefinition,
-    [extensions.FootnoteReference.name]: footnoteReference,
-    [extensions.Frontmatter.name]: frontmatter,
-    [extensions.Figure.name]: figure,
-    [extensions.FigureCaption.name]: figureCaption,
+    [extensions.CodeBlockHighlight.name]: preserveUnchanged(renderCodeBlock),
+    [extensions.Diagram.name]: preserveUnchanged(renderCodeBlock),
+    [extensions.CodeSuggestion.name]: preserveUnchanged(renderCodeBlock),
+    [extensions.DrawioDiagram.name]: preserveUnchanged({
+      render: renderImage,
+      inline: true,
+    }),
+    [extensions.DescriptionList.name]: renderHTMLNode('dl', true),
+    [extensions.DescriptionItem.name]: (state, node, parent, index) => {
+      if (index === 1) state.ensureNewLine();
+      renderHTMLNode(node.attrs.isTerm ? 'dt' : 'dd')(state, node);
+      if (index === parent.childCount - 1) state.ensureNewLine();
+    },
+    [extensions.Details.name]: renderHTMLNode('details', true),
+    [extensions.DetailsContent.name]: (state, node, parent, index) => {
+      if (!index) renderHTMLNode('summary')(state, node);
+      else {
+        if (index === 1) state.ensureNewLine();
+        renderContent(state, node);
+        if (index === parent.childCount - 1) state.ensureNewLine();
+      }
+    },
+    [extensions.Emoji.name]: (state, node) => {
+      const { name } = node.attrs;
+
+      state.write(`:${name}:`);
+    },
+    [extensions.FootnoteDefinition.name]: preserveUnchanged((state, node) => {
+      state.write(`[^${node.attrs.identifier}]: `);
+      state.renderInline(node);
+      state.ensureNewLine();
+    }),
+    [extensions.FootnoteReference.name]: preserveUnchanged({
+      render: (state, node) => {
+        state.write(`[^${node.attrs.identifier}]`);
+      },
+      inline: true,
+    }),
+    [extensions.Frontmatter.name]: preserveUnchanged((state, node) => {
+      const { language } = node.attrs;
+      const syntax = {
+        toml: '+++',
+        json: ';;;',
+        yaml: '---',
+      }[language];
+
+      state.write(`${syntax}\n`);
+      state.text(node.textContent, false);
+      state.ensureNewLine();
+      state.write(syntax);
+      state.closeBlock(node);
+    }),
+    [extensions.Figure.name]: renderHTMLNode('figure'),
+    [extensions.FigureCaption.name]: renderHTMLNode('figcaption'),
     [extensions.HardBreak.name]: preserveUnchanged(renderHardBreak),
-    [extensions.Heading.name]: heading,
-    [extensions.HorizontalRule.name]: horizontalRule,
-    [extensions.Image.name]: image,
-    [extensions.ListItem.name]: listItem,
-    [extensions.Loading.name]: loading,
+    [extensions.Heading.name]: preserveUnchanged(renderHeading),
+    [extensions.HorizontalRule.name]: preserveUnchanged(
+      defaultMarkdownSerializer.nodes.horizontal_rule,
+    ),
+    [extensions.Image.name]: preserveUnchanged({
+      render: renderImage,
+      inline: true,
+    }),
+    [extensions.ListItem.name]: preserveUnchanged(defaultMarkdownSerializer.nodes.list_item),
+    [extensions.Loading.name]: () => {},
     [extensions.OrderedList.name]: preserveUnchanged(renderOrderedList),
     [extensions.Paragraph.name]: preserveUnchanged(defaultMarkdownSerializer.nodes.paragraph),
-    [extensions.HTMLComment.name]: (state, node) => {
-      state.write('<!--');
-      state.write(node.attrs.description || '');
-      state.write('-->');
-      state.closeBlock(node);
-    },
     [extensions.Reference.name]: renderReference,
     [extensions.ReferenceLabel.name]: renderReferenceLabel,
     [extensions.ReferenceDefinition.name]: preserveUnchanged({
@@ -146,7 +186,10 @@ const defaultSerializerConfig = {
       else renderBulletList(state, node);
     }),
     [extensions.Text.name]: defaultMarkdownSerializer.nodes.text,
-    [extensions.Video.name]: video,
+    [extensions.Video.name]: preserveUnchanged({
+      render: renderPlayable,
+      inline: true,
+    }),
     [extensions.WordBreak.name]: (state) => state.write('<wbr>'),
     ...extensions.HTMLNodes.reduce((serializers, htmlNode) => {
       return {

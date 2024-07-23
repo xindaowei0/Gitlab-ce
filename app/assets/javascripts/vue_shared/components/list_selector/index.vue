@@ -4,7 +4,7 @@ import { parseBoolean, convertObjectPropsToCamelCase } from '~/lib/utils/common_
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { createAlert } from '~/alert';
 import { __, sprintf } from '~/locale';
-import { ACCESS_LEVEL_REPORTER_INTEGER } from '~/access_level/constants';
+import { ACCESS_LEVEL_DEVELOPER_INTEGER } from '~/access_level/constants';
 import groupsAutocompleteQuery from '~/graphql_shared/queries/groups_autocomplete.query.graphql';
 import Api from '~/api';
 import { getProjects } from '~/rest_api';
@@ -60,12 +60,7 @@ export default {
       required: false,
       default: () => ({}),
     },
-    disableNamespaceDropdown: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isProjectScoped: {
+    isProjectOnlyNamespace: {
       type: Boolean,
       required: false,
       default: false,
@@ -74,7 +69,7 @@ export default {
   data() {
     return {
       searchValue: '',
-      isProjectNamespace: this.isProjectScoped ? 'true' : 'false',
+      isProjectNamespace: 'true',
       selected: [],
       items: [],
       isLoading: false,
@@ -85,7 +80,7 @@ export default {
       return CONFIG[this.type];
     },
     showNamespaceDropdown() {
-      return this.config.showNamespaceDropdown && !this.disableNamespaceDropdown;
+      return this.config.showNamespaceDropdown && !this.isProjectOnlyNamespace;
     },
     namespaceDropdownText() {
       return parseBoolean(this.isProjectNamespace)
@@ -159,7 +154,7 @@ export default {
       return Api.projectGroups(this.projectPath, {
         search,
         with_shared: true,
-        shared_min_access_level: ACCESS_LEVEL_REPORTER_INTEGER,
+        shared_min_access_level: ACCESS_LEVEL_DEVELOPER_INTEGER,
       }).then((data) =>
         data?.map((group) => ({
           text: group.full_name,
@@ -180,7 +175,6 @@ export default {
             value: group.name,
             ...group,
             id: getIdFromGraphQLId(group.id),
-            type: 'group',
           })),
         );
     },
@@ -240,16 +234,16 @@ export default {
     <template #header
       ><strong data-testid="list-selector-title"
         >{{ config.title }}
-        <span class="gl-ml-3 gl-text-gray-700"
+        <span class="gl-text-gray-700 gl-ml-3"
           ><gl-icon :name="config.icon" /> {{ selectedItems.length }}</span
         ></strong
       ></template
     >
 
-    <div class="gl-flex gl-gap-3" :class="{ 'gl-mb-4': selectedItems.length }">
+    <div class="gl-display-flex gl-gap-3" :class="{ 'gl-mb-4': selectedItems.length }">
       <gl-collapsible-listbox
         ref="results"
-        class="list-selector gl-block gl-grow"
+        class="list-selector gl-block gl-flex-grow-1"
         :items="filteredItems"
         @select="handleSelectItem"
         @shown="handleSearchInput"

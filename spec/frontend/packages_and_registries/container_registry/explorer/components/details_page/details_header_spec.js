@@ -175,7 +175,7 @@ describe('Details Header', () => {
       expect(findMenu().props()).toMatchObject({
         category: 'tertiary',
         icon: 'ellipsis_v',
-        placement: 'bottom-end',
+        placement: 'right',
         textSrOnly: true,
         noCaret: true,
         toggleText: 'More actions',
