@@ -25,18 +25,19 @@ describe('CI Icon component', () => {
   it('should render a span element and an icon', () => {
     createComponent();
 
+    expect(wrapper.attributes('size')).toBe('md');
     expect(findIcon().exists()).toBe(true);
   });
 
   describe.each`
-    showStatusText | showTooltip | expectedText | expectedTooltip
-    ${true}        | ${true}     | ${'Success'} | ${undefined}
-    ${true}        | ${false}    | ${'Success'} | ${undefined}
-    ${false}       | ${true}     | ${''}        | ${'Success'}
-    ${false}       | ${false}    | ${''}        | ${undefined}
+    showStatusText | showTooltip | expectedText | expectedTooltip | expectedAriaLabel
+    ${true}        | ${true}     | ${'Success'} | ${undefined}    | ${undefined}
+    ${true}        | ${false}    | ${'Success'} | ${undefined}    | ${undefined}
+    ${false}       | ${true}     | ${''}        | ${'Success'}    | ${'Success'}
+    ${false}       | ${false}    | ${''}        | ${undefined}    | ${'Success'}
   `(
     'when showStatusText is %{showStatusText} and showTooltip is %{showTooltip}',
-    ({ showStatusText, showTooltip, expectedText, expectedTooltip }) => {
+    ({ showStatusText, showTooltip, expectedText, expectedTooltip, expectedAriaLabel }) => {
       beforeEach(() => {
         createComponent({
           props: {
@@ -46,15 +47,15 @@ describe('CI Icon component', () => {
         });
       });
 
-      it(`aria-label is set`, () => {
-        expect(wrapper.attributes('aria-label')).toBe('Status: Success');
+      it(`aria-label is ${expectedAriaLabel}`, () => {
+        expect(wrapper.attributes('aria-label')).toBe(expectedAriaLabel);
       });
 
-      it(`text shown is ${expectedText}`, () => {
+      it(`text shown is ${expectedAriaLabel}`, () => {
         expect(wrapper.text()).toBe(expectedText);
       });
 
-      it(`tooltip shown is ${expectedTooltip}`, () => {
+      it(`tooltip shown is ${expectedAriaLabel}`, () => {
         expect(wrapper.attributes('title')).toBe(expectedTooltip);
       });
     },

@@ -2,7 +2,9 @@
 data_category: optional
 key_path: redis_hll_counters.deploy_token_packages.i_package_terraform_module_deploy_token_monthly
 description: Number of distinct users authorized via deploy token creating Terraform Module packages in recent 28 days
-product_group: package_registry
+product_section: ops
+product_stage: package
+product_group: package
 value_type: number
 status: active
 milestone: '13.11'

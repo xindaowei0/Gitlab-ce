@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require './spec/support/sidekiq_middleware'
-
 class Gitlab::Seeder::Users
   include ActionView::Helpers::NumberHelper
 
@@ -81,7 +79,7 @@ class Gitlab::Seeder::Users
           confirmed_at: DateTime.now,
           password: random_password
         ) do |user|
-          user.assign_personal_namespace(Organizations::Organization.default_organization)
+          user.assign_personal_namespace
         end
 
         print '.'

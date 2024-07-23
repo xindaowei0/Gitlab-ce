@@ -1,11 +1,14 @@
 <script>
 import {
-  GlCollapsibleListbox,
   GlIcon,
   GlFormInput,
+  GlDropdown,
+  GlDropdownItem,
+  GlSearchBoxByType,
   GlTooltipDirective as GlTooltip,
 } from '@gitlab/ui';
 import { cloneDeep, isEqual } from 'lodash';
+import Vue from 'vue';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 import { s__, __ } from '~/locale';
 import { mappingFields } from '../constants';
@@ -33,9 +36,11 @@ export default {
   i18n,
   mappingFields,
   components: {
-    GlCollapsibleListbox,
     GlIcon,
     GlFormInput,
+    GlDropdown,
+    GlDropdownItem,
+    GlSearchBoxByType,
   },
   directives: {
     GlTooltip,
@@ -81,28 +86,16 @@ export default {
     },
   },
   methods: {
-    setGitlabFields(index, field) {
-      const copy = [...this.gitlabFields];
-      copy[index] = field;
-      this.gitlabFields = copy;
-    },
-    setMapping(gitlabKey, mappingFieldLabel, valueKey = mappingFields.mapping) {
+    setMapping(gitlabKey, mappingKey, valueKey = mappingFields.mapping) {
       const fieldIndex = this.gitlabFields.findIndex((field) => field.name === gitlabKey);
-      const mappingField = this.mappingData[fieldIndex].mappingFields.find(
-        (field) => field.label === mappingFieldLabel,
-      );
-      const updatedField = {
-        ...this.gitlabFields[fieldIndex],
-        ...{ [valueKey]: mappingField.path },
-      };
-
-      this.setGitlabFields(fieldIndex, updatedField);
+      const updatedField = { ...this.gitlabFields[fieldIndex], ...{ [valueKey]: mappingKey } };
+      Vue.set(this.gitlabFields, fieldIndex, updatedField);
       this.$emit('onMappingUpdate', transformForSave(this.mappingData));
     },
     setSearchTerm(search = '', searchFieldKey, gitlabKey) {
       const fieldIndex = this.gitlabFields.findIndex((field) => field.name === gitlabKey);
       const updatedField = { ...this.gitlabFields[fieldIndex], ...{ [searchFieldKey]: search } };
-      this.setGitlabFields(fieldIndex, updatedField);
+      Vue.set(this.gitlabFields, fieldIndex, updatedField);
     },
     filterFields(searchTerm = '', fields) {
       const search = searchTerm.toLowerCase();
@@ -110,10 +103,8 @@ export default {
         field.displayLabel.replace('...', '').toLowerCase().includes(search),
       );
     },
-    dropdownItems(searchTerm, fields) {
-      return this.filterFields(searchTerm, fields).map((field) => {
-        return { text: field.displayLabel, value: field.label, tooltip: field.tooltip };
-      });
+    isSelected(fieldValue, mapping) {
+      return isEqual(fieldValue, mapping);
     },
     selectedValue(mapping) {
       return (
@@ -125,6 +116,9 @@ export default {
       const type = types.map((t) => capitalizeFirstCharacter(t.toLowerCase())).join(__(' or '));
 
       return `${label} (${type})`;
+    },
+    noResults(searchTerm, fields) {
+      return !this.filterFields(searchTerm, fields).length;
     },
   },
 };
@@ -156,7 +150,7 @@ export default {
     </div>
 
     <div v-for="gitlabField in mappingData" :key="gitlabField.name" class="gl-display-table-row">
-      <div class="gl-display-table-cell gl-py-3 gl-pr-3 gl-w-3/10 gl-align-middle">
+      <div class="gl-display-table-cell gl-py-3 gl-pr-3 gl-w-30p gl-vertical-align-middle">
         <gl-form-input
           aria-labelledby="gitlabFieldsHeader"
           disabled
@@ -164,7 +158,7 @@ export default {
         />
       </div>
 
-      <div class="gl-display-table-cell gl-pr-3 gl-align-middle">
+      <div class="gl-display-table-cell gl-pr-3 gl-vertical-align-middle">
         <div class="right-arrow gl-relative gl-w-full gl-bg-gray-400">
           <i
             class="right-arrow-head gl-absolute gl-border-solid gl-border-gray-400 gl-display-inline-block gl-p-2"
@@ -172,47 +166,66 @@ export default {
         </div>
       </div>
 
-      <div class="gl-display-table-cell gl-py-3 gl-pr-3 gl-w-3/10 gl-align-middle">
-        <gl-collapsible-listbox
-          :items="dropdownItems(gitlabField.searchTerm, gitlabField.mappingFields)"
-          :selected="selectedValue(gitlabField.mapping)"
-          :toggle-text="selectedValue(gitlabField.mapping)"
-          :header-text="$options.i18n.selectMappingKey"
-          :no-results-text="$options.i18n.noResults"
-          block
-          searchable
+      <div class="gl-display-table-cell gl-py-3 gl-pr-3 gl-w-30p gl-vertical-align-middle">
+        <gl-dropdown
           :disabled="!gitlabField.mappingFields.length"
           aria-labelledby="parsedFieldsHeader"
+          :text="selectedValue(gitlabField.mapping)"
           class="gl-w-full"
-          @select="setMapping(gitlabField.name, $event)"
-          @search="setSearchTerm($event, 'searchTerm', gitlabField.name)"
+          :header-text="$options.i18n.selectMappingKey"
         >
-          <template #list-item="{ item }">
-            <div v-gl-tooltip :title="item.tooltip">{{ item.text }}</div>
-          </template>
-        </gl-collapsible-listbox>
+          <gl-search-box-by-type @input="setSearchTerm($event, 'searchTerm', gitlabField.name)" />
+          <gl-dropdown-item
+            v-for="mappingField in filterFields(gitlabField.searchTerm, gitlabField.mappingFields)"
+            :key="`${mappingField.path}__mapping`"
+            v-gl-tooltip
+            :is-checked="isSelected(gitlabField.mapping, mappingField.path)"
+            is-check-item
+            :title="mappingField.tooltip"
+            @click="setMapping(gitlabField.name, mappingField.path)"
+          >
+            {{ mappingField.displayLabel }}
+          </gl-dropdown-item>
+          <gl-dropdown-item v-if="noResults(gitlabField.searchTerm, gitlabField.mappingFields)">
+            {{ $options.i18n.noResults }}
+          </gl-dropdown-item>
+        </gl-dropdown>
       </div>
 
-      <div class="gl-display-table-cell gl-py-3 gl-w-3/10">
-        <gl-collapsible-listbox
+      <div class="gl-display-table-cell gl-py-3 gl-w-30p">
+        <gl-dropdown
           v-if="Boolean(gitlabField.numberOfFallbacks)"
-          :items="dropdownItems(gitlabField.fallbackSearchTerm, gitlabField.mappingFields)"
-          :selected="selectedValue(gitlabField.fallback)"
-          :toggle-text="selectedValue(gitlabField.fallback)"
-          :header-text="$options.i18n.selectMappingKey"
-          :no-results-text="$options.i18n.noResults"
-          block
-          searchable
           :disabled="!gitlabField.mappingFields.length"
           aria-labelledby="fallbackFieldsHeader"
+          :text="selectedValue(gitlabField.fallback)"
           class="gl-w-full"
-          @select="setMapping(gitlabField.name, $event, $options.mappingFields.fallback)"
-          @search="setSearchTerm($event, 'fallbackSearchTerm', gitlabField.name)"
+          :header-text="$options.i18n.selectMappingKey"
         >
-          <template #list-item="{ item }">
-            <div v-gl-tooltip :title="item.tooltip">{{ item.text }}</div>
-          </template>
-        </gl-collapsible-listbox>
+          <gl-search-box-by-type
+            @input="setSearchTerm($event, 'fallbackSearchTerm', gitlabField.name)"
+          />
+          <gl-dropdown-item
+            v-for="mappingField in filterFields(
+              gitlabField.fallbackSearchTerm,
+              gitlabField.mappingFields,
+            )"
+            :key="`${mappingField.path}__fallback`"
+            v-gl-tooltip
+            :is-checked="isSelected(gitlabField.fallback, mappingField.path)"
+            is-check-item
+            :title="mappingField.tooltip"
+            @click="
+              setMapping(gitlabField.name, mappingField.path, $options.mappingFields.fallback)
+            "
+          >
+            {{ mappingField.displayLabel }}
+          </gl-dropdown-item>
+          <gl-dropdown-item
+            v-if="noResults(gitlabField.fallbackSearchTerm, gitlabField.mappingFields)"
+          >
+            {{ $options.i18n.noResults }}
+          </gl-dropdown-item>
+        </gl-dropdown>
       </div>
     </div>
   </div>

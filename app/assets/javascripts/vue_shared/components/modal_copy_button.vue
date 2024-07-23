@@ -2,7 +2,6 @@
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import ClipboardJS from 'clipboard';
 import { uniqueId } from 'lodash';
-import { __ } from '~/locale';
 import { BV_HIDE_TOOLTIP } from '~/lib/utils/constants';
 
 export default {
@@ -45,8 +44,7 @@ export default {
     },
     title: {
       type: String,
-      required: false,
-      default: __('Copy'),
+      required: true,
     },
     tooltipPlacement: {
       type: String,

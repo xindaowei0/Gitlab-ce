@@ -1,19 +1,21 @@
 ---
-stage: Monitor
+stage: Service Management
 group: Respond
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Escalation policies
+# Escalation Policies
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
-Escalation policies protect your company from missed critical alerts. Escalation policies contain
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4638) in GitLab 14.1.
+
+Escalation Policies protect your company from missed critical alerts. Escalation Policies contain
 time-boxed steps that automatically page the next responder in the escalation step if the responder
 in the previous step has not responded. You can create an escalation policy in the GitLab project
-where you manage [on-call schedules](oncall_schedules.md).
+where you manage [On-call schedules](oncall_schedules.md).
 
 ## Add an escalation policy
 
@@ -43,8 +45,6 @@ When configuring an escalation rule, you can designate who to page:
 
 When a notification is sent to a user through an on-call schedule or directly, a system note listing
 the paged users is created on the alert.
-
-The time specified for an escalation rule must be between 0 and 1440 minutes.
 
 ## Edit an escalation policy
 

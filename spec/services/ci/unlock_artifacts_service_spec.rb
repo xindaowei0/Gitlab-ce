@@ -120,6 +120,12 @@ RSpec.describe Ci::UnlockArtifactsService, feature_category: :continuous_integra
         let(:before_pipeline) { pipeline }
 
         it 'produces the expected SQL string' do
+          # To be removed when the ignored column id_convert_to_bigint for ci_pipelines is removed
+          # see https://gitlab.com/gitlab-org/gitlab/-/issues/397000
+          selected_columns =
+            Ci::Pipeline.column_names.map do |field|
+              Ci::Pipeline.connection.quote_table_name("#{Ci::Pipeline.table_name}.#{field}")
+            end.join(', ')
           expect(subject.squish).to eq <<~SQL.squish
             UPDATE
                 "ci_pipelines"
@@ -140,14 +146,14 @@ RSpec.describe Ci::UnlockArtifactsService, feature_category: :continuous_integra
                                 "base_and_descendants"
                             AS
                                 ((SELECT
-                                    "ci_pipelines".*
+                                    #{selected_columns}
                                 FROM
                                     "ci_pipelines"
                                 WHERE
                                     "ci_pipelines"."id" = #{before_pipeline.id})
                             UNION
                                 (SELECT
-                                    "ci_pipelines".*
+                                    #{selected_columns}
                                 FROM
                                     "ci_pipelines",
                                     "base_and_descendants",
@@ -202,7 +208,6 @@ RSpec.describe Ci::UnlockArtifactsService, feature_category: :continuous_integra
       subject { described_class.new(pipeline.project, pipeline.user).unlock_job_artifacts_query(pipeline_ids) }
 
       let(:builds_table) { Ci::Build.quoted_table_name }
-      let(:job_artifacts_table) { Ci::JobArtifact.quoted_table_name }
 
       context 'when given a single pipeline ID' do
         let(:pipeline_ids) { [older_pipeline.id] }
@@ -210,11 +215,11 @@ RSpec.describe Ci::UnlockArtifactsService, feature_category: :continuous_integra
         it 'produces the expected SQL string' do
           expect(subject.squish).to eq <<~SQL.squish
             UPDATE
-                #{job_artifacts_table}
+                "ci_job_artifacts"
             SET
                 "locked" = 0
             WHERE
-                #{job_artifacts_table}."job_id" IN
+                "ci_job_artifacts"."job_id" IN
                     (SELECT
                         #{builds_table}."id"
                     FROM
@@ -223,7 +228,7 @@ RSpec.describe Ci::UnlockArtifactsService, feature_category: :continuous_integra
                         #{builds_table}."type" = 'Ci::Build'
                         AND #{builds_table}."commit_id" = #{older_pipeline.id})
             RETURNING
-                (#{job_artifacts_table}."id")
+                ("ci_job_artifacts"."id")
           SQL
         end
       end
@@ -234,11 +239,11 @@ RSpec.describe Ci::UnlockArtifactsService, feature_category: :continuous_integra
         it 'produces the expected SQL string' do
           expect(subject.squish).to eq <<~SQL.squish
             UPDATE
-                #{job_artifacts_table}
+                "ci_job_artifacts"
             SET
                 "locked" = 0
             WHERE
-                #{job_artifacts_table}."job_id" IN
+                "ci_job_artifacts"."job_id" IN
                     (SELECT
                         #{builds_table}."id"
                     FROM
@@ -247,7 +252,7 @@ RSpec.describe Ci::UnlockArtifactsService, feature_category: :continuous_integra
                         #{builds_table}."type" = 'Ci::Build'
                         AND #{builds_table}."commit_id" IN (#{pipeline_ids.join(', ')}))
             RETURNING
-                (#{job_artifacts_table}."id")
+                ("ci_job_artifacts"."id")
           SQL
         end
       end

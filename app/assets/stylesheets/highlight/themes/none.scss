@@ -35,7 +35,7 @@
   .line-numbers,
   .diff-line-num,
   .code-search-line {
-    background-color: $gray-10;
+    background-color: $gray-light;
   }
 
   .diff-line-num,
@@ -149,7 +149,7 @@
         }
       }
 
-      &.new, &.new-nomappinginraw {
+      &.new:not(.hll), &.new-nomappinginraw:not(.hll) {
         background-color: $gray-50;
 
         &::before {
@@ -164,11 +164,6 @@
 
       &.match {
         @include match-line;
-      }
-
-      &.hll {
-        --highlight-border-color: #{$orange-200};
-        background-color: $orange-50;
       }
     }
   }

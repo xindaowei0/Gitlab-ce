@@ -8,7 +8,7 @@ RSpec.describe WorkItems::Widgets::LabelsService::CreateService, feature_categor
   let_it_be(:label1) { create(:label, project: project) }
   let_it_be(:label2) { create(:label, project: project) }
   let_it_be(:label3) { create(:label, project: project) }
-  let_it_be(:current_user) { create(:user, reporter_of: project) }
+  let_it_be(:current_user) { create(:user).tap { |user| project.add_reporter(user) } }
 
   let(:work_item) { create(:work_item, project: project, labels: [label1, label2]) }
   let(:widget) { work_item.widgets.find { |widget| widget.is_a?(WorkItems::Widgets::Labels) } }
@@ -33,6 +33,23 @@ RSpec.describe WorkItems::Widgets::LabelsService::CreateService, feature_categor
         it 'removes label params' do
           expect(service.prepare_create_params(params: params)).to be_nil
         end
+      end
+    end
+
+    context 'when widget does not exist in new type' do
+      let(:params) { {} }
+
+      before do
+        allow(service).to receive(:new_type_excludes_widget?).and_return(true)
+      end
+
+      it "sets label params as empty" do
+        expect(service.prepare_create_params(params: params)).to include(
+          {
+            add_label_ids: [],
+            label_ids: []
+          }
+        )
       end
     end
   end

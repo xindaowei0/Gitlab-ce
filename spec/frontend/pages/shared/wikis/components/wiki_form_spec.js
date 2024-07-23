@@ -1,23 +1,14 @@
 import { nextTick } from 'vue';
-import {
-  GlAlert,
-  GlButton,
-  GlFormInput,
-  GlFormGroup,
-  GlCollapsibleListbox,
-  GlFormCheckbox,
-} from '@gitlab/ui';
+import { GlAlert, GlButton, GlFormInput, GlFormGroup } from '@gitlab/ui';
 import { mount, shallowMount } from '@vue/test-utils';
 import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { mockTracking } from 'helpers/tracking_helper';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
 import WikiForm from '~/pages/shared/wikis/components/wiki_form.vue';
-import WikiTemplate from '~/pages/shared/wikis/components/wiki_template.vue';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { WIKI_FORMAT_LABEL, WIKI_FORMAT_UPDATED_ACTION } from '~/pages/shared/wikis/constants';
 import { DRAWIO_ORIGIN } from 'spec/test_constants';
-import { mockLocation, restoreLocation } from '../test_utils';
 
 jest.mock('~/emoji');
 jest.mock('~/lib/graphql');
@@ -29,8 +20,6 @@ describe('WikiForm', () => {
 
   const findForm = () => wrapper.find('form');
   const findTitle = () => wrapper.find('#wiki_title');
-  const findPath = () => wrapper.find('#wiki_path');
-  const findGeneratePathCheckbox = () => wrapper.findComponent(GlFormCheckbox);
   const findFormat = () => wrapper.find('#wiki_format');
   const findMessage = () => wrapper.find('#wiki_message');
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
@@ -38,9 +27,6 @@ describe('WikiForm', () => {
   const findCancelButton = () => wrapper.findByTestId('wiki-cancel-button');
   const findTitleHelpLink = () => wrapper.findByText('Learn more.');
   const findMarkdownHelpLink = () => wrapper.findByTestId('wiki-markdown-help-link');
-  const findTemplatesDropdown = () => wrapper.findComponent(WikiTemplate);
-
-  const getFormData = () => new FormData(findForm().element);
 
   const setFormat = (value) => {
     const format = findFormat();
@@ -73,15 +59,6 @@ describe('WikiForm', () => {
     path: '/project/path/-/wikis/home',
   };
 
-  const pageInfoWithFrontmatter = () => ({
-    frontMatter: { foo: 'bar', title: 'real page title' },
-    persisted: true,
-    lastCommitSha: 'abcdef123',
-    slug: 'foo/bar',
-    title: 'bar',
-    content: 'foo bar',
-  });
-
   const formatOptions = {
     Markdown: 'markdown',
     RDoc: 'rdoc',
@@ -93,25 +70,17 @@ describe('WikiForm', () => {
     persisted = false,
     pageInfo,
     glFeatures = { wikiSwitchBetweenContentEditorRawMarkdown: false },
-    provide = {},
-    templates = [],
+    provide = { drawioUrl: null },
   } = {}) {
     wrapper = extendedWrapper(
       mountFn(WikiForm, {
         provide: {
-          isEditingPath: true,
-          templates,
           formatOptions,
           glFeatures,
           pageInfo: {
             ...(persisted ? pageInfoPersisted : pageInfoNew),
             ...pageInfo,
           },
-          wikiUrl: '',
-          pageHeading: '',
-          csrfToken: '',
-          pagePersisted: false,
-          drawioUrl: null,
           ...provide,
         },
         stubs: {
@@ -159,112 +128,7 @@ describe('WikiForm', () => {
 
     expect(markdownEditor.props('formFieldProps')).toMatchObject({
       id: 'wiki_content',
-    });
-  });
-
-  it('empties the title field if random_title=true is set in the URL', () => {
-    mockLocation('http://gitlab.com/gitlab-org/gitlab/-/wikis/new?random_title=true');
-
-    createWrapper({ persisted: true, mountFn: mount });
-
-    expect(findTitle().element.value).toBe('');
-
-    restoreLocation();
-  });
-
-  describe('when wiki page is a template', () => {
-    beforeEach(() => {
-      mockLocation('http://gitlab.com/gitlab-org/gitlab/-/wikis/templates/abc');
-    });
-
-    afterEach(() => {
-      restoreLocation();
-    });
-
-    it('makes sure commit message includes "Create template" for a new page', async () => {
-      createWrapper({ persisted: false, mountFn: mount });
-
-      await findTitle().setValue('my page');
-
-      expect(findMessage().element.value).toBe('Create template my page');
-    });
-
-    it('makes sure commit message includes "Update template" for an existing page', async () => {
-      createWrapper({ persisted: true, mountFn: mount });
-
-      await findTitle().setValue('my page');
-
-      expect(findMessage().element.value).toBe('Update template my page');
-    });
-
-    it('does not show any help text for title', () => {
-      createWrapper({ persisted: true });
-
-      expect(wrapper.text()).not.toContain(
-        'You can move this page by adding the path to the beginning of the title.',
-      );
-      expect(wrapper.text()).not.toContain(
-        'You can specify the full path for the new file. We will automatically create any missing directories.',
-      );
-    });
-
-    it('does not show templates dropdown', () => {
-      createWrapper({ persisted: true });
-
-      expect(findTemplatesDropdown().exists()).toBe(false);
-    });
-
-    it('shows placeholder for title field', () => {
-      createWrapper({ persisted: true });
-
-      expect(findTitle().attributes('placeholder')).toBe('Template title');
-    });
-
-    it('disables file attachments', () => {
-      createWrapper({ persisted: true });
-
-      expect(findMarkdownEditor().props('disableAttachments')).toBe(true);
-    });
-  });
-
-  describe('templates dropdown', () => {
-    const templates = [
-      { title: 'Markdown template 1', format: 'markdown', path: '/project/path/-/wikis/template1' },
-      { title: 'Markdown template 2', format: 'markdown', path: '/project/path/-/wikis/template2' },
-      { title: 'Rdoc template', format: 'rdoc', path: '/project/path/-/wikis/template3' },
-      { title: 'Asciidoc template', format: 'asciidoc', path: '/project/path/-/wikis/template4' },
-      { title: 'Org template', format: 'org', path: '/project/path/-/wikis/template5' },
-    ];
-
-    it('shows the dropdown when page is not a template', () => {
-      createWrapper({ templates, mountFn: mount });
-
-      expect(findTemplatesDropdown().exists()).toBe(true);
-    });
-
-    it('does not show templates dropdown if no templates to show', () => {
-      createWrapper({ mountFn: mount });
-
-      expect(findTemplatesDropdown().exists()).toBe(false);
-    });
-
-    it.each`
-      format        | visibleTemplates
-      ${'markdown'} | ${['Markdown template 1', 'Markdown template 2']}
-      ${'rdoc'}     | ${['Rdoc template']}
-      ${'asciidoc'} | ${['Asciidoc template']}
-      ${'org'}      | ${['Org template']}
-    `('shows appropriate templates for format $format', async ({ format, visibleTemplates }) => {
-      createWrapper({ templates, mountFn: mount });
-
-      await setFormat(format);
-
-      expect(
-        findTemplatesDropdown()
-          .findComponent(GlCollapsibleListbox)
-          .props('items')
-          .map(({ text }) => text),
-      ).toEqual(visibleTemplates);
+      name: 'wiki[content]',
     });
   });
 
@@ -309,6 +173,8 @@ describe('WikiForm', () => {
     createWrapper({ mountFn: mount });
 
     await setFormat(format);
+
+    nextTick();
 
     expect(findMarkdownEditor().vm.$attrs['enable-preview']).toBe(enabled);
   });
@@ -361,18 +227,6 @@ describe('WikiForm', () => {
         await triggerFormSubmit();
       });
 
-      it('submits the content', () => {
-        expect([...getFormData().entries()]).toEqual([
-          ['authenticity_token', ''],
-          ['_method', 'put'],
-          ['wiki[last_commit_sha]', ''],
-          ['wiki[title]', 'My page'],
-          ['wiki[format]', 'markdown'],
-          ['wiki[content]', ' Lorem ipsum dolar sit! '],
-          ['wiki[message]', 'Update My page'],
-        ]);
-      });
-
       it('triggers wiki format tracking event', () => {
         expect(trackingSpy).toHaveBeenCalledWith(undefined, 'wiki_format_updated', {
           extra: {
@@ -402,8 +256,9 @@ describe('WikiForm', () => {
       title          | content        | buttonState   | disabledAttr
       ${'something'} | ${'something'} | ${'enabled'}  | ${false}
       ${''}          | ${'something'} | ${'disabled'} | ${true}
-      ${'something'} | ${''}          | ${'disabled'} | ${false}
+      ${'something'} | ${''}          | ${'disabled'} | ${true}
       ${''}          | ${''}          | ${'disabled'} | ${true}
+      ${'   '}       | ${'   '}       | ${'disabled'} | ${true}
     `(
       "when title='$title', content='$content', then the button is $buttonState'",
       async ({ title, content, disabledAttr }) => {
@@ -503,100 +358,6 @@ describe('WikiForm', () => {
       createWrapper();
 
       expect(findMarkdownEditor().props().drawioEnabled).toBe(false);
-    });
-  });
-
-  describe('when wiki_front_matter_title feature flag is enabled', () => {
-    beforeEach(() => {
-      createWrapper({
-        mountFn: mount,
-        pageInfo: pageInfoWithFrontmatter(),
-        provide: { glFeatures: { wikiFrontMatterTitle: true } },
-      });
-    });
-
-    it('shows the path field', () => {
-      expect(findPath().exists()).toBe(true);
-    });
-
-    it("retains page's frontmatter on form submit", async () => {
-      await findForm().trigger('submit');
-
-      expect([...getFormData().entries()]).toEqual([
-        ['authenticity_token', ''],
-        ['_method', 'put'],
-        ['wiki[last_commit_sha]', 'abcdef123'],
-        ['wiki[title]', 'foo/bar'],
-        ['wiki[format]', 'markdown'],
-        ['wiki[content]', '---\nfoo: bar\ntitle: real page title\n---\nfoo bar'],
-        ['wiki[message]', 'Update real page title'],
-      ]);
-    });
-
-    describe('if generate path from title is unchecked', () => {
-      it("saves page's title in frontmatter on submit", async () => {
-        await findTitle().setValue('new title');
-        await findForm().trigger('submit');
-
-        expect([...getFormData().entries()]).toEqual([
-          ['authenticity_token', ''],
-          ['_method', 'put'],
-          ['wiki[last_commit_sha]', 'abcdef123'],
-          ['wiki[title]', 'foo/bar'],
-          ['wiki[format]', 'markdown'],
-          ['wiki[content]', '---\nfoo: bar\ntitle: new title\n---\nfoo bar'],
-          ['wiki[message]', 'Update new title'],
-        ]);
-      });
-    });
-
-    describe('if generate path from title is checked', () => {
-      beforeEach(async () => {
-        await findGeneratePathCheckbox().vm.$emit('input', true);
-      });
-
-      it("does not save page's title in frontmatter on submit", async () => {
-        await findTitle().setValue('new title');
-        await findForm().trigger('submit');
-
-        expect([...getFormData().entries()]).toEqual([
-          ['authenticity_token', ''],
-          ['_method', 'put'],
-          ['wiki[last_commit_sha]', 'abcdef123'],
-          ['wiki[title]', 'new-title'],
-          ['wiki[format]', 'markdown'],
-          ['wiki[content]', '---\nfoo: bar\n---\nfoo bar'],
-          ['wiki[message]', 'Update new title'],
-        ]);
-      });
-    });
-  });
-
-  describe('when wiki_front_matter_title feature flag is disabled', () => {
-    beforeEach(() => {
-      createWrapper({
-        mountFn: mount,
-        pageInfo: pageInfoWithFrontmatter(),
-        provide: { glFeatures: { wikiFrontMatterTitle: false } },
-      });
-    });
-
-    it('does not show the path field', () => {
-      expect(findPath().exists()).toBe(false);
-    });
-
-    it("retains page's frontmatter on form submit", async () => {
-      await findForm().trigger('submit');
-
-      expect([...getFormData().entries()]).toEqual([
-        ['authenticity_token', ''],
-        ['_method', 'put'],
-        ['wiki[last_commit_sha]', 'abcdef123'],
-        ['wiki[title]', 'bar'],
-        ['wiki[format]', 'markdown'],
-        ['wiki[content]', '---\nfoo: bar\ntitle: real page title\n---\nfoo bar'],
-        ['wiki[message]', 'Update bar'],
-      ]);
     });
   });
 });

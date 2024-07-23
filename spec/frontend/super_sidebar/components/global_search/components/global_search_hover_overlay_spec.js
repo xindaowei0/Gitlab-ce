@@ -16,7 +16,7 @@ describe('SearchResultHoverLayover', () => {
     });
   };
 
-  const findOverlayMessage = () => wrapper.findByTestId('overlay-message');
+  const findOverlayMessage = () => wrapper.findByTestId('overlayMessage');
 
   describe('Render', () => {
     beforeEach(() => {

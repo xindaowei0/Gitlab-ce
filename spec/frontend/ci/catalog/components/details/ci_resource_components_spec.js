@@ -16,7 +16,7 @@ describe('CiResourceComponents', () => {
   let wrapper;
   let mockComponentsResponse;
 
-  const components = mockComponents.data.ciCatalogResource.versions.nodes[0].components.nodes;
+  const components = mockComponents.data.ciCatalogResource.latestVersion.components.nodes;
 
   const resourcePath = 'twitter/project-1';
 
@@ -38,7 +38,7 @@ describe('CiResourceComponents', () => {
 
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findCodeSnippetContainer = (i) => wrapper.findAllByTestId('copy-to-clipboard').at(i);
+  const findCopyToClipboardButton = (i) => wrapper.findAllByTestId('copy-to-clipboard').at(i);
   const findComponents = () => wrapper.findAllByTestId('component-section');
 
   beforeEach(() => {
@@ -112,20 +112,19 @@ describe('CiResourceComponents', () => {
         expect(findComponents()).toHaveLength(components.length);
       });
 
-      it('renders the component name', () => {
+      it('renders the component name and snippet', () => {
         components.forEach((component) => {
           expect(wrapper.text()).toContain(component.name);
+          expect(wrapper.text()).toContain(component.includePath);
         });
       });
 
-      it('renders the component code snippet', () => {
+      it('adds a copy-to-clipboard button', () => {
         components.forEach((component, i) => {
-          const codeSnippetContainer = findCodeSnippetContainer(i);
-          const expectedCodeSnippet = `include:
-  - component: ${component.includePath}`;
+          const button = findCopyToClipboardButton(i);
 
-          expect(codeSnippetContainer.exists()).toBe(true);
-          expect(codeSnippetContainer.text()).toContain(expectedCodeSnippet);
+          expect(button.props().icon).toBe('copy-to-clipboard');
+          expect(button.attributes('data-clipboard-text')).toContain(component.includePath);
         });
       });
 
@@ -136,9 +135,7 @@ describe('CiResourceComponents', () => {
           firstComponent.inputs.forEach((input) => {
             expect(findComponents().at(0).text()).toContain(input.name);
             expect(findComponents().at(0).text()).toContain(input.default);
-            expect(findComponents().at(0).text()).toContain(input.description);
             expect(findComponents().at(0).text()).toContain('Yes');
-            expect(findComponents().at(0).text()).toContain(input.type);
           });
         });
       });

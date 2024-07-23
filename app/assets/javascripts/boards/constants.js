@@ -46,6 +46,11 @@ export const formType = {
   edit: 'edit',
 };
 
+export const toggleFormEventPrefix = {
+  epic: 'toggle-epic-form-',
+  issue: 'toggle-issue-form-',
+};
+
 export const INCIDENT = 'INCIDENT';
 
 export const flashAnimationDuration = 2000;
@@ -123,7 +128,7 @@ export const listIssuablesQueries = {
       confidential: false,
       closedAt: null,
       dueDate: null,
-      emailsEnabled: true,
+      emailsDisabled: false,
       hidden: false,
       humanTimeEstimate: null,
       humanTotalTimeSpent: null,

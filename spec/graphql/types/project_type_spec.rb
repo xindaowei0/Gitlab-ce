@@ -18,7 +18,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       user_permissions id full_path path name_with_namespace
       name description description_html tag_list topics ssh_url_to_repo
       http_url_to_repo web_url star_count forks_count
-      created_at updated_at last_activity_at archived visibility
+      created_at last_activity_at archived visibility
       container_registry_enabled shared_runners_enabled
       lfs_enabled merge_requests_ff_only_enabled avatar_url
       issues_enabled merge_requests_enabled wiki_enabled
@@ -43,7 +43,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       incident_management_timeline_event_tags visible_forks inherited_ci_variables autocomplete_users
       ci_cd_settings detailed_import_status value_streams ml_models
       allows_multiple_merge_request_assignees allows_multiple_merge_request_reviewers is_forked
-      protectable_branches available_deploy_keys
+      protectable_branches
     ]
 
     expect(described_class).to include_graphql_fields(*expected_fields)
@@ -341,7 +341,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         :draft,
         :approved,
         :labels,
-        :label_name,
         :before,
         :after,
         :first,
@@ -350,20 +349,12 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         :merged_before,
         :created_after,
         :created_before,
-        :deployed_after,
-        :deployed_before,
-        :deployment_id,
         :updated_after,
         :updated_before,
         :author_username,
         :assignee_username,
-        :assignee_wildcard_id,
         :reviewer_username,
-        :reviewer_wildcard_id,
-        :review_state,
-        :review_states,
         :milestone_title,
-        :milestone_wildcard_id,
         :not,
         :sort
       )
@@ -480,7 +471,7 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
   end
 
   it_behaves_like 'a GraphQL type with labels' do
-    let(:labels_resolver_arguments) { [:search_term, :includeAncestorGroups, :searchIn] }
+    let(:labels_resolver_arguments) { [:search_term, :includeAncestorGroups] }
   end
 
   describe 'jira_imports' do
@@ -513,14 +504,14 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { described_class.fields['pipelineAnalytics'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::AnalyticsType) }
-    it { is_expected.to have_graphql_resolver(Resolvers::Ci::ProjectPipelineAnalyticsResolver) }
+    it { is_expected.to have_graphql_resolver(Resolvers::ProjectPipelineStatisticsResolver) }
   end
 
   describe 'jobs field' do
     subject { described_class.fields['jobs'] }
 
     it { is_expected.to have_graphql_type(Types::Ci::JobType.connection_type) }
-    it { is_expected.to have_graphql_arguments(:statuses, :with_artifacts, :name, :after, :before, :first, :last) }
+    it { is_expected.to have_graphql_arguments(:statuses, :with_artifacts) }
   end
 
   describe 'ci_template field' do
@@ -1154,7 +1145,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
     subject { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
 
     let_it_be(:current_user) { create(:user) }
-    let_it_be(:project) { create(:project, :empty_repo) }
 
     let(:query) do
       %(
@@ -1171,12 +1161,18 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
       subject.dig('data', 'project', 'protectableBranches')
     end
 
+    let_it_be(:project) { create(:project, :empty_repo) }
+
     before_all do
       project.add_maintainer(current_user)
     end
 
     describe 'an empty repository' do
-      let(:project) { create(:project, :empty_repo, maintainers: current_user) }
+      before_all do
+        project.repository.branch_names.each do |branch_name|
+          project.repository.delete_branch(branch_name)
+        end
+      end
 
       it 'returns an empty array' do
         expect(protectable_branches).to be_empty
@@ -1220,89 +1216,6 @@ RSpec.describe GitlabSchema.types['Project'], feature_category: :groups_and_proj
         it 'returns all the branch names' do
           expect(protectable_branches).to match_array(branch_names)
         end
-      end
-    end
-  end
-
-  describe 'available_deploy_keys' do
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            availableDeployKeys{
-              nodes{
-                id
-                title
-                user {
-                  username
-                }
-              }
-            }
-          }
-        }
-      )
-    end
-
-    subject { GitlabSchema.execute(query, context: { current_user: current_user }).as_json }
-
-    let_it_be(:project) { create :project }
-    let_it_be(:deploy_key) { create(:deploy_keys_project, :write_access, project: project).deploy_key }
-    let_it_be(:maintainer) { create(:user) }
-    let(:available_deploy_keys) { subject.dig('data', 'project', 'availableDeployKeys', 'nodes') }
-
-    context 'when there are deploy keys' do
-      before_all do
-        project.add_maintainer(maintainer)
-      end
-
-      context 'and the current user has access' do
-        let(:current_user) { maintainer }
-
-        it 'returns the deploy keys' do
-          expect(available_deploy_keys[0]).to include({
-            'id' => deploy_key.to_global_id.to_s,
-            'title' => deploy_key.title,
-            'user' => {
-              'username' => deploy_key.user.username
-            }
-          })
-        end
-      end
-
-      context 'and the current user does not have access' do
-        let(:current_user) { create(:user) }
-
-        it 'does not return any deploy keys' do
-          expect(available_deploy_keys).to be_nil
-        end
-      end
-    end
-  end
-
-  describe 'organization_edit_path' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:organization) { create(:organization) }
-    let(:query) do
-      %(
-        query {
-          project(fullPath: "#{project.full_path}") {
-            organizationEditPath
-          }
-        }
-      )
-    end
-
-    let(:response) { GitlabSchema.execute(query, context: { current_user: user }).as_json }
-
-    subject(:organization_edit_path) { response.dig('data', 'project', 'organizationEditPath') }
-
-    context 'when project has an organization associated with it' do
-      let_it_be(:project) { create(:project, :public, organization: organization) }
-
-      it 'returns edit path scoped to organization' do
-        expect(organization_edit_path).to eq(
-          "/-/organizations/#{organization.path}/projects/#{project.path_with_namespace}/edit"
-        )
       end
     end
   end

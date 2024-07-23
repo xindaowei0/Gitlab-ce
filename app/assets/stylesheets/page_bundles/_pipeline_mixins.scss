@@ -2,7 +2,7 @@
   display: inline-block;
   padding: 8px 10px 9px;
   width: 100%;
-  border: 1px solid var(--gl-border-color-default);
+  border: 1px solid var(--border-color, $border-color);
   border-radius: $border-radius;
   background-color: var(--white, $white);
 
@@ -21,12 +21,20 @@
  - mini graph in Commit widget pipeline
 */
 @mixin pipeline-graph-dropdown-menu() {
-  max-height: $gl-max-dropdown-max-height;
+  width: auto;
+  max-width: 400px;
+
+  // override dropdown.scss
+  &.dropdown-menu li button,
+  &.dropdown-menu li a.ci-action-icon-container {
+    padding: 0;
+    text-align: center;
+  }
 
   .ci-action-icon-container {
     position: absolute;
-    top: 4px;
-    right: 4px;
+    right: 11px;
+    top: 7px;
 
     &.ci-action-icon-wrapper {
       height: $ci-action-dropdown-button-size;
@@ -39,7 +47,6 @@
         background-color: var(--gray-50, $gray-50);
       }
 
-      // stylelint-disable-next-line gitlab/no-gl-class
       .gl-spinner,
       svg {
         width: $ci-action-dropdown-svg-size;
@@ -59,34 +66,34 @@
     padding: 0;
     max-height: 245px;
     overflow: auto;
+  }
 
-    li {
-      position: relative;
+  li {
+    position: relative;
 
-      // link to the build
-      .pipeline-job-item {
-        align-items: center;
-        clear: both;
-        display: flex;
-        font-weight: normal;
-        line-height: $line-height-base;
-        white-space: nowrap;
+    // link to the build
+    .pipeline-job-item {
+      align-items: center;
+      clear: both;
+      display: flex;
+      font-weight: normal;
+      line-height: $line-height-base;
+      white-space: nowrap;
 
-        // Match dropdown.scss for all `a` tags
-        &.non-details-job-component {
-          padding: $gl-padding-8 $gl-btn-horz-padding;
-        }
+      // Match dropdown.scss for all `a` tags
+      &.non-details-job-component {
+        padding: $gl-padding-8 $gl-btn-horz-padding;
       }
+    }
 
-      // ensure .pipeline-job-item has hover style when action-icon is hovered
-      &:hover > .pipeline-job-item,
-      &:hover > .ci-job-component > .pipeline-job-item,
-      .pipeline-job-item:hover,
-      .pipeline-job-item:focus {
-        outline: none;
-        text-decoration: none;
-        background-color: var(--gl-background-color-strong);
-      }
+    // ensure .pipeline-job-item has hover style when action-icon is hovered
+    &:hover > .pipeline-job-item,
+    &:hover > .ci-job-component > .pipeline-job-item,
+    .pipeline-job-item:hover,
+    .pipeline-job-item:focus {
+      outline: none;
+      text-decoration: none;
+      background-color: var(--gray-100, $gray-50);
     }
   }
 }

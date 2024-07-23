@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Billing examples.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -9,9 +9,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
-In accordance with [the GitLab Subscription Agreement](https://about.gitlab.com/terms/), GitLab reviews your seat usage and sends you an invoice for any overages.
+GitLab reviews your seat usage and sends you an invoice for any overages.
 This review can occur:
 
 - **Annually**. This process is also known as **the annual true-up process**. This process requires you to pay the full annual subscription fee

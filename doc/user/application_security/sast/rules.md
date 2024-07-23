@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, Self-managed
 
 GitLab SAST uses a set of [analyzers](analyzers.md) to scan code for potential vulnerabilities.
 Each analyzer processes the code then uses rules to find possible weaknesses in source code.
@@ -24,7 +24,7 @@ It combines:
 
 - the Semgrep open-source engine.
 - GitLab-managed detection rules.
-- GitLab proprietary technology for [vulnerability tracking](index.md#advanced-vulnerability-tracking).
+- GitLab proprietary technology for [vulnerability tracking](index.md#advanced-vulnerability-tracking) and [false positive detection](index.md#false-positive-detection).
 
 ### Other analyzers
 

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :clean_gitlab_redis_shared_state, feature_category: :importers do
+RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, feature_category: :importers do
   include RepoHelpers
 
   let_it_be(:project) do
@@ -14,24 +14,14 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
     )
   end
 
-  let_it_be(:repository) { project.repository }
-
   subject(:importer) { described_class.new(project) }
 
-  describe '#execute' do
+  describe '#execute', :clean_gitlab_redis_cache do
     let(:commit_sha) { 'aaaa1' }
-
-    let(:page_hash_1) do
-      { limit: 50, page_offset: 1 }
-    end
-
-    let(:page_hash_2) do
-      { limit: 50, page_offset: 2 }
-    end
 
     before do
       allow_next_instance_of(BitbucketServer::Client) do |client|
-        allow(client).to receive(:pull_requests).with('key', 'slug', page_hash_1).and_return(
+        allow(client).to receive(:pull_requests).with('key', 'slug', a_hash_including(limit: 50)).and_return(
           [
             BitbucketServer::Representation::PullRequest.new(
               {
@@ -57,9 +47,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
                 'toRef' => { 'latestCommit' => 'cccc2' }
               }
             )
-          ]
-        )
-        allow(client).to receive(:pull_requests).with('key', 'slug', page_hash_2).and_return(
+          ],
           []
         )
       end
@@ -72,39 +60,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
 
       expect(waiter).to be_an_instance_of(Gitlab::JobWaiter)
       expect(waiter.jobs_remaining).to eq(3)
-      expect(Gitlab::Cache::Import::Caching.read(importer.job_waiter_remaining_cache_key)).to eq('3')
       expect(Gitlab::Cache::Import::Caching.values_from_set(importer.already_processed_cache_key))
         .to match_array(%w[1 2 3])
-    end
-
-    context 'when page counter has been set' do
-      let(:page_hash_1) do
-        { limit: 50, page_offset: 2 }
-      end
-
-      let(:page_hash_2) do
-        { limit: 50, page_offset: 3 }
-      end
-
-      before do
-        expect_next_instance_of(Gitlab::Import::PageCounter) do |page_counter|
-          allow(page_counter).to receive(:current).and_return(2)
-          allow(page_counter).to receive(:set).with(3).and_call_original.once
-          allow(page_counter).to receive(:expire!).and_call_original.once
-        end
-      end
-
-      it 'resumes from the last page' do
-        expect(Gitlab::BitbucketServerImport::ImportPullRequestWorker).to receive(:perform_in).thrice
-
-        waiter = importer.execute
-
-        expect(waiter).to be_an_instance_of(Gitlab::JobWaiter)
-        expect(waiter.jobs_remaining).to eq(3)
-        expect(Gitlab::Cache::Import::Caching.read(importer.job_waiter_remaining_cache_key)).to eq('3')
-        expect(Gitlab::Cache::Import::Caching.values_from_set(importer.already_processed_cache_key))
-          .to match_array(%w[1 2 3])
-      end
     end
 
     context 'when pull request was already processed' do
@@ -119,7 +76,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
 
         expect(waiter).to be_an_instance_of(Gitlab::JobWaiter)
         expect(waiter.jobs_remaining).to eq(3)
-        expect(Gitlab::Cache::Import::Caching.read(importer.job_waiter_remaining_cache_key)).to eq('3')
       end
     end
 
@@ -132,7 +88,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
           'bbbb2:refs/keep-around/bbbb2'
         ]
 
-        expect(repository).to receive(:fetch_remote).with(
+        expect(project.repository).to receive(:fetch_remote).with(
           project.import_url,
           refmap: expected_refmap,
           prune: false
@@ -151,12 +107,23 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
             'bbbb2:refs/keep-around/bbbb2'
           ]
 
-          expect(repository).to receive(:fetch_remote).with(
+          expect(project.repository).to receive(:fetch_remote).with(
             project.import_url,
             refmap: expected_refmap,
             prune: false
           )
 
+          importer.execute
+        end
+      end
+
+      context 'when feature flag "fetch_commits_for_bitbucket_server" is disabled' do
+        before do
+          stub_feature_flags(fetch_commits_for_bitbucket_server: false)
+        end
+
+        it 'does not fetch anything' do
+          expect(project.repository).not_to receive(:fetch_remote)
           importer.execute
         end
       end
@@ -168,25 +135,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
         end
 
         it 'does not fetch anything' do
-          expect(repository).not_to receive(:fetch_remote)
-
-          importer.execute
-        end
-      end
-
-      context 'when fetch causes an unadvertised object error' do
-        let(:exception) do
-          Gitlab::Git::CommandError.new(
-            'Server does not allow request for unadvertised object 0731e4'
-          )
-        end
-
-        before do
-          allow(repository).to receive(:fetch_remote).and_raise(exception)
-        end
-
-        it 'does not log the exception' do
-          expect(Gitlab::Import::ImportFailureService).not_to receive(:track)
+          expect(project.repository).not_to receive(:fetch_remote)
 
           importer.execute
         end
@@ -196,7 +145,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestsImporter, :
         let(:exception) { ArgumentError.new('blank or empty URL') }
 
         before do
-          allow(repository).to receive(:fetch_remote).and_raise(exception)
+          allow(project.repository).to receive(:fetch_remote).and_raise(exception)
         end
 
         it 'rescues and logs the exception' do

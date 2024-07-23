@@ -30,8 +30,6 @@ export default function initInviteGroupsModal() {
     el,
     provide: {
       freeUsersLimit: parseInt(el.dataset.freeUsersLimit, 10),
-      overageMembersModalAvailable: parseBoolean(el.dataset.overageMembersModalAvailable),
-      hasGitlabSubscription: parseBoolean(el.dataset.hasGitlabSubscription),
     },
     render: (createElement) =>
       createElement(InviteGroupsModal, {

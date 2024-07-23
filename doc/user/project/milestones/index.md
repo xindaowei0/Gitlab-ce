@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Milestones in GitLab are a way to track issues and merge requests created to achieve a broader goal in a certain period of time.
 
@@ -49,7 +49,7 @@ In a group, GitLab displays milestones that belong to the group and all projects
 ### View milestones in a project with issues turned off
 
 If a project has issue tracking
-[turned off](../settings/index.md#configure-project-features-and-permissions),
+[turned off](../settings/project_features_permissions.md#configure-project-features-and-permissions),
 to get to the milestones page, enter its URL.
 
 To do so:
@@ -76,16 +76,17 @@ To do so:
 ### View milestone details
 
 To view more information about a milestone,
-in the **Milestones** page, select the title of the milestone you want to view.
+in the milestone list select the title of the milestone you want to view.
 
 The milestone view shows the title and description.
-The tabs below the title and description show the following:
 
-- **Issues**: Shows all issues assigned to the milestone. Issues are displayed in three columns named:
+There are also tabs below these that show the following:
+
+- **Issues**: Shows all issues assigned to the milestone. These are displayed in three columns named:
   - Unstarted Issues (open and unassigned)
   - Ongoing Issues (open and assigned)
   - Completed Issues (closed)
-- **Merge Requests**: Shows all merge requests assigned to the milestone. Merge requests are displayed in four columns named:
+- **Merge Requests**: Shows all merge requests assigned to the milestone. These are displayed in four columns named:
   - Work in progress (open and unassigned)
   - Waiting for merge (open and assigned)
   - Rejected (closed)
@@ -149,22 +150,6 @@ To edit a milestone:
 1. Edit the title, start date, due date, or description.
 1. Select **Save changes**.
 
-## Close a milestone
-
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/343889) the minimum user role from Developer to Reporter in GitLab 15.0.
-
-Prerequisites:
-
-- You must have at least the Reporter role for the project or group the milestone belongs to.
-
-To close a milestone:
-
-1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Plan > Milestones**.
-1. Either:
-   - Next to the milestone you want to close, select **Milestone actions** (**{ellipsis_v}**) > **Close**.
-   - Select the milestone title, and then select **Close**.
-
 ## Delete a milestone
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/343889) the minimum user role from Developer to Reporter in GitLab 15.0.
@@ -173,13 +158,12 @@ Prerequisites:
 
 - You must have at least the Reporter role for the project or group the milestone belongs to.
 
-To delete a milestone:
+To edit a milestone:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Plan > Milestones**.
-1. Either:
-   - Next to the milestone you want to delete, select **Milestone actions** (**{ellipsis_v}**) > **Delete**.
-   - Select the milestone title, and then select **Milestone actions** (**{ellipsis_v}**) > **Delete**.
+1. Select a milestone's title.
+1. In the upper-right corner, select **Milestone actions** (**{ellipsis_v}**) and then select **Delete**.
 1. Select **Delete milestone**.
 
 ## Promote a project milestone to a group milestone
@@ -205,7 +189,7 @@ To promote a project milestone:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan > Milestones**.
 1. Either:
-   - Next to the milestone you want to promote, select **Milestone actions** (**{ellipsis_v}**) > **Promote**.
+   - Select **Promote to Group Milestone** (**{level-up}**) next to the milestone you want to promote.
    - Select the milestone title, and then select **Milestone actions** (**{ellipsis_v}**) > **Promote**.
 1. Select **Promote Milestone**.
 
@@ -229,7 +213,7 @@ You can also use the `/assign` [quick action](../quick_actions.md) in a comment.
 
 ### Filters in list pages
 
-You can filter by both group and project milestones from the project and group issue/merge request list pages.
+From the project and group issue/merge request list pages, you can filter by both group and project milestones.
 
 ### Filters in issue boards
 

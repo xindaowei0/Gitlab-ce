@@ -47,12 +47,8 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
   end
 
   describe '#award_state_class' do
-    let_it_be(:upvote) { create(:award_emoji) }
+    let!(:upvote) { create(:award_emoji) }
     let(:awardable) { upvote.awardable }
-
-    before_all do
-      upvote.awardable.project.add_guest(upvote.user)
-    end
 
     before do
       allow(helper).to receive(:can?) do |*args|
@@ -212,11 +208,11 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         autocomplete_award_emojis_path: autocomplete_award_emojis_path,
         calendar_path: '#',
         can_bulk_update: 'true',
-        can_create_issue: 'true',
         can_edit: 'true',
         can_import_issues: 'true',
         email: current_user&.notification_email_or_default,
         emails_help_page_path: help_page_path('development/emails', anchor: 'email-namespace'),
+        empty_state_svg_path: '#',
         export_csv_path: export_csv_project_issues_path(project),
         full_path: project.full_path,
         has_any_issues: project_issues(project).exists?.to_s,
@@ -227,6 +223,7 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         is_project: 'true',
         is_public_visibility_restricted: Gitlab::CurrentSettings.restricted_visibility_levels ? 'false' : '',
         is_signed_in: current_user.present?.to_s,
+        jira_integration_path: help_page_url('integration/jira/issues', anchor: 'view-jira-issues'),
         markdown_help_path: help_page_path('user/markdown'),
         max_attachment_size: number_to_human_size(Gitlab::CurrentSettings.max_attachment_size.megabytes),
         new_issue_path: new_project_issue_path(project),
@@ -283,10 +280,12 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
         autocomplete_award_emojis_path: autocomplete_award_emojis_path,
         calendar_path: '#',
         can_create_projects: 'true',
+        empty_state_svg_path: '#',
         full_path: group.full_path,
         has_any_issues: false.to_s,
         has_any_projects: true.to_s,
         is_signed_in: current_user.present?.to_s,
+        jira_integration_path: help_page_url('integration/jira/issues', anchor: 'view-jira-issues'),
         new_project_path: new_project_path(namespace_id: group.id),
         rss_path: '#',
         sign_in_path: new_user_session_path,
@@ -331,6 +330,28 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
       }
 
       expect(helper.issues_form_data(project)).to include(expected)
+    end
+  end
+
+  describe '#issue_manual_ordering_class' do
+    context 'when sorting by relative position' do
+      before do
+        assign(:sort, 'relative_position')
+      end
+
+      it 'returns manual ordering class' do
+        expect(helper.issue_manual_ordering_class).to eq('manual-ordering')
+      end
+
+      context 'when manual sorting disabled' do
+        before do
+          allow(helper).to receive(:issue_repositioning_disabled?).and_return(true)
+        end
+
+        it 'returns nil' do
+          expect(helper.issue_manual_ordering_class).to eq(nil)
+        end
+      end
     end
   end
 
@@ -386,6 +407,31 @@ RSpec.describe IssuesHelper, feature_category: :team_planning do
     context 'when issue is not hidden' do
       it 'returns `false`' do
         expect(helper.issue_hidden?(issue)).to eq(false)
+      end
+    end
+  end
+
+  describe '#hidden_issue_icon' do
+    let_it_be(:mock_svg) { '<svg></svg>'.html_safe }
+
+    before do
+      allow(helper).to receive(:hidden_resource_icon).with(resource).and_return(mock_svg)
+    end
+
+    context 'when issue is hidden' do
+      let_it_be(:banned_user) { build(:user, :banned) }
+      let_it_be(:resource) { build(:issue, author: banned_user) }
+
+      it 'returns icon with tooltip' do
+        expect(helper.hidden_issue_icon(resource)).to eq(mock_svg)
+      end
+    end
+
+    context 'when issue is not hidden' do
+      let_it_be(:resource) { issue }
+
+      it 'returns `nil`' do
+        expect(helper.hidden_issue_icon(resource)).to be_nil
       end
     end
   end

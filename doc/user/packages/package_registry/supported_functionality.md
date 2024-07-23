@@ -13,7 +13,7 @@ and pulling packages, request forwarding, managing duplicates, and authenticatio
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Packages can be published to your project, group, or instance.
 
@@ -38,7 +38,7 @@ Packages can be published to your project, group, or instance.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Packages can be pulled from your project, group, or instance.
 
@@ -63,7 +63,7 @@ Packages can be pulled from your project, group, or instance.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Requests for packages not found in your GitLab project are forwarded to the public registry. For example, Maven Central, npmjs, or PyPI.
 
@@ -98,7 +98,7 @@ To reduce the associated security risks, before deleting a package you can:
 
 - Verify the package is not being actively used.
 - Disable request forwarding:
-  - Instance administrators can disable forwarding in the [**Continuous Integration** section](../../../administration/settings/continuous_integration.md#package-registry-configuration) of the Admin area.
+  - Instance administrators can disable forwarding in the [**Continuous Integration** section](../../../administration/settings/continuous_integration.md#package-registry-configuration) of the Admin Area.
   - Group owners can disable forwarding in the **Packages and Registries** section of the group settings.
 
 ## Importing packages from other repositories
@@ -126,7 +126,7 @@ You can use GitLab pipelines to import packages from other repositories, such as
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 By default, the GitLab package registry either allows or prevents duplicates based on the default of that specific package manager format.
 
@@ -151,7 +151,7 @@ By default, the GitLab package registry either allows or prevents duplicates bas
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 GitLab tokens are used to authenticate with the GitLab package registry.
 
@@ -178,7 +178,7 @@ The following tokens are supported:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 The following authentication protocols are supported:
 
@@ -205,7 +205,7 @@ The following authentication protocols are supported:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Hash values are used to ensure you are using the correct package. You can view these values in the user interface or with the [API](../../../api/packages.md).
 

@@ -233,11 +233,7 @@ module EventsHelper
     elsif event.snippet_note?
       gitlab_snippet_url(event.note_target, anchor: dom_id(event.target))
     elsif event.issue_note?
-      if event.project
-        project_issue_url(event.project, id: event.note_target, anchor: dom_id(event.target))
-      elsif event.group
-        group_work_item_url(event.group, event.note_target, anchor: dom_id(event.target))
-      end
+      project_issue_url(event.project, id: event.note_target, anchor: dom_id(event.target))
     elsif event.merge_request_note?
       project_merge_request_url(event.project, id: event.note_target, anchor: dom_id(event.target))
     elsif event.design_note?
@@ -249,24 +245,24 @@ module EventsHelper
 
   def event_wiki_title_html(event)
     capture do
-      concat content_tag(:span, "#{_('wiki page')} ", class: "event-target-type #{user_profile_activity_classes}")
+      concat content_tag(:span, _('wiki page'), class: "event-target-type gl-mr-2 #{user_profile_activity_classes}")
       concat link_to(
         event.target_title,
         event_wiki_page_target_url(event),
         title: event.target_title,
-        class: 'has-tooltip event-target-link'
+        class: 'has-tooltip event-target-link gl-mr-2'
       )
     end
   end
 
   def event_design_title_html(event)
     capture do
-      concat content_tag(:span, "#{_('design')} ", class: "event-target-type #{user_profile_activity_classes}")
+      concat content_tag(:span, _('design'), class: "event-target-type gl-mr-2 #{user_profile_activity_classes}")
       concat link_to(
         event.design.reference_link_text,
         design_url(event.design),
         title: event.target_title,
-        class: 'has-tooltip event-design event-target-link'
+        class: 'has-tooltip event-design event-target-link gl-mr-2'
       )
     end
   end
@@ -278,8 +274,8 @@ module EventsHelper
   def event_note_title_html(event)
     if event.note_target
       capture do
-        concat content_tag(:span, "#{event.note_target_type_name} ", class: "event-target-type #{user_profile_activity_classes}")
-        concat link_to(event.note_target_reference, event_note_target_url(event), title: event.target_title, class: 'has-tooltip event-target-link')
+        concat content_tag(:span, event.note_target_type_name, class: "event-target-type gl-mr-2 #{user_profile_activity_classes}")
+        concat link_to(event.note_target_reference, event_note_target_url(event), title: event.target_title, class: 'has-tooltip event-target-link gl-mr-2')
       end
     else
       content_tag(:strong, '(deleted)')
@@ -312,8 +308,8 @@ module EventsHelper
   def icon_for_profile_event(event)
     base_class = 'system-note-image'
 
-    classes = current_path?('users#activity') ? "#{event.action_name.parameterize}-icon gl-rounded-full gl-bg-gray-50 gl-leading-0" : "user-avatar"
-    content = current_path?('users#activity') ? icon_for_event(event.action_name, size: 14) : author_avatar(event, size: 32, css_class: 'gl-display-inline-block', project: event.project)
+    classes = current_path?('users#activity') ? "#{event.action_name.parameterize}-icon gl-rounded-full gl-bg-gray-50 gl-line-height-0" : "user-avatar"
+    content = current_path?('users#activity') ? icon_for_event(event.action_name, size: 14) : author_avatar(event, size: 32, css_class: 'gl-display-inline-block')
 
     tag.div(class: "#{base_class} #{classes}") { content }
   end
@@ -339,7 +335,7 @@ module EventsHelper
   end
 
   def user_profile_activity_classes
-    current_path?('users#activity') ? ' gl-font-semibold gl-text-black-normal' : ''
+    current_path?('users#activity') ? ' gl-font-weight-semibold gl-text-black-normal' : ''
   end
 
   private

@@ -18,8 +18,8 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
   shared_examples 'reference parsing' do
     %w[pre code a style].each do |elem|
       it "ignores valid references contained inside '#{elem}' element" do
-        act = "<#{elem}>milestone #{reference}</#{elem}>"
-        expect(reference_filter(act).to_html).to include act
+        exp = act = "<#{elem}>milestone #{reference}</#{elem}>"
+        expect(reference_filter(act).to_html).to eq exp
       end
     end
 
@@ -67,9 +67,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     end
 
     it 'ignores invalid milestone IIDs' do
-      act = "Milestone #{invalidate_reference(reference)}"
+      exp = act = "Milestone #{invalidate_reference(reference)}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -98,9 +98,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     end
 
     it 'ignores invalid milestone names' do
-      act = "Milestone #{Milestone.reference_prefix}#{milestone.name.reverse}"
+      exp = act = "Milestone #{Milestone.reference_prefix}#{milestone.name.reverse}"
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -124,9 +124,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     end
 
     it 'ignores invalid milestone names' do
-      act = %(Milestone #{Milestone.reference_prefix}"#{milestone.name.reverse}")
+      exp = act = %(Milestone #{Milestone.reference_prefix}"#{milestone.name.reverse}")
 
-      expect(reference_filter(act).to_html).to include act
+      expect(reference_filter(act).to_html).to eq exp
     end
   end
 
@@ -319,19 +319,7 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     it 'ignores invalid milestone names and escapes entities' do
       act = %(Milestone %"&lt;non valid&gt;")
 
-      expect(reference_filter(act).to_html).to include act
-    end
-  end
-
-  shared_examples 'absolute references' do
-    it 'supports absolute reference' do
-      absolute_reference = "/#{reference}"
-
-      result = reference_filter("See #{absolute_reference}")
-
-      expect(result.css('a').first.attr('href')).to eq(urls.milestone_url(milestone))
-      expect(result.css('a').first.attr('data-original')).to eq absolute_reference
-      expect(result.content).to eq "See %#{milestone.title}"
+      expect(reference_filter(act).to_html).to eq act
     end
   end
 
@@ -353,10 +341,6 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
       let(:resource) { milestone }
       let(:resource_text) { "#{resource.class.reference_prefix}#{resource.title}" }
     end
-
-    it_behaves_like 'absolute references' do
-      let(:reference) { milestone.to_reference(format: :iid, full: true) }
-    end
   end
 
   shared_context 'group milestones' do
@@ -371,10 +355,6 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
     it_behaves_like 'HTML text with references' do
       let(:resource) { milestone }
       let(:resource_text) { "#{resource.class.reference_prefix}#{resource.title}" }
-    end
-
-    it_behaves_like 'absolute references' do
-      let(:reference) { milestone.to_reference(format: :name, full: true) }
     end
 
     it 'does not support references by IID' do
@@ -427,13 +407,9 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
       end
 
       it 'ignores internal references' do
-        act = "See %#{milestone.iid}"
+        exp = act = "See %#{milestone.iid}"
 
-        expect(reference_filter(act, context).to_html).to include act
-      end
-
-      it_behaves_like 'absolute references' do
-        let(:reference) { "#{project.full_path}%#{milestone.iid}" }
+        expect(reference_filter(act, context).to_html).to eq exp
       end
     end
 
@@ -444,7 +420,7 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
         let(:sub_group) { create(:group, parent: group) }
         let(:sub_group_milestone) { create(:milestone, title: 'sub_group_milestone', group: sub_group) }
 
-        it 'links to valid references of subgroup and group milestones' do
+        it 'links to a valid reference of subgroup and group milestones' do
           [group_milestone, sub_group_milestone].each do |milestone|
             reference = "%#{milestone.title}"
 
@@ -453,24 +429,12 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
             expect(result.css('a').first.attr('href')).to eq(urls.milestone_url(milestone))
           end
         end
-
-        it 'links to valid absolute references of subgroup and group milestones' do
-          [group_milestone, sub_group_milestone].each do |milestone|
-            reference = "/#{milestone.group.full_path}%#{milestone.title}"
-
-            result = reference_filter("See #{reference}", { project: nil, group: sub_group })
-
-            expect(result.css('a').first.attr('href')).to eq(urls.milestone_url(milestone))
-            expect(result.css('a').first.attr('data-original')).to eq reference
-            expect(result.content).to eq "See %#{milestone.title}"
-          end
-        end
       end
 
       it 'ignores internal references' do
-        act = "See %#{group_milestone.iid}"
+        exp = act = "See %#{group_milestone.iid}"
 
-        expect(reference_filter(act, context).to_html).to include act
+        expect(reference_filter(act, context).to_html).to eq exp
       end
     end
 
@@ -484,36 +448,6 @@ RSpec.describe Banzai::Filter::References::MilestoneReferenceFilter, feature_cat
         expect(links.length).to eq(2)
         expect(links[0].attr('href')).to eq(urls.milestone_url(milestone))
         expect(links[1].attr('href')).to eq(urls.milestone_url(group_milestone))
-      end
-    end
-
-    context 'when referencing both project and group milestones using absolute references' do
-      let(:milestone) { create(:milestone, project: project) }
-      let(:group_milestone) { create(:milestone, title: 'group_milestone', group: project.group) }
-
-      it 'links to valid references' do
-        doc = reference_filter("See /#{milestone.to_reference(full: true)} and /#{group_milestone.to_reference(full: true)}", context)
-        links = doc.css('a')
-
-        expect(links.length).to eq(2)
-        expect(links[0].attr('href')).to eq(urls.milestone_url(milestone))
-        expect(links[1].attr('href')).to eq(urls.milestone_url(group_milestone))
-      end
-    end
-
-    context 'when referencing both group and subgroup milestones using absolute references' do
-      let(:subgroup) { create(:group, :public, parent: group) }
-      let(:group_milestone) { create(:milestone, title: 'group_milestone', group: group) }
-      let(:subgroup_milestone) { create(:milestone, title: 'subgroup_milestone', group: subgroup) }
-      let(:context) { { project: project, group: nil } }
-
-      it 'links to valid references' do
-        doc = reference_filter("See /#{group_milestone.to_reference(full: true)} and /#{subgroup_milestone.to_reference(full: true)}", context)
-        links = doc.css('a')
-
-        expect(links.length).to eq(2)
-        expect(links[0].attr('href')).to eq(urls.milestone_url(group_milestone))
-        expect(links[1].attr('href')).to eq(urls.milestone_url(subgroup_milestone))
       end
     end
   end

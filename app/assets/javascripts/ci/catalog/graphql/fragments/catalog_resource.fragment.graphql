@@ -1,32 +1,25 @@
 fragment CatalogResourceFields on CiCatalogResource {
   id
-  description
-  fullPath
+  webPath
   icon
   name
+  description
   starCount
-  last30DayUsageCount
-  starrersPath
-  verificationLevel
-  versions(first: 1) {
-    nodes {
-      id
-      components {
-        nodes {
-          id
-          name
-        }
-      }
-      name
-      path
-      createdAt
-      author {
+  latestVersion {
+    id
+    components {
+      nodes {
         id
         name
-        state
-        webUrl
       }
     }
+    name
+    path
+    releasedAt
+    author {
+      id
+      name
+      webUrl
+    }
   }
-  webPath
 }

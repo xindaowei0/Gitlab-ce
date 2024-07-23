@@ -8,70 +8,60 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381902) in GitLab 15.8, GitLab no longer automatically creates namespaces or groups that don't exist. GitLab also no longer falls back to using the user's personal namespace if the namespace or group name is taken.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388716) in GitLab 15.10, you no longer need to add any users to the parent group in GitLab to successfully import the **Require a pull request before merging - Allow specified actors to bypass required pull requests** branch protection rule.
-> - An **Imported** badge on some imported items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461208) in GitLab 17.2.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/378267) in GitLab 15.11, GitLab instances behind proxies no longer require `github.com` and `api.github.com` entries in the [allowlist for local requests](../../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
 
 You can import your GitHub projects from either GitHub.com or GitHub Enterprise. Importing projects does not
 migrate or import any types of groups or organizations from GitHub to GitLab.
-
-Imported issues, merge requests, comments, and events have an **Imported** badge in GitLab.
 
 The namespace is a user or group in GitLab, such as `gitlab.com/sidney-jones` or
 `gitlab.com/customer-success`.
 
 Using the GitLab UI, the GitHub importer always imports from the
 `github.com` domain. If you are importing from a self-hosted GitHub Enterprise Server domain, use the
-[GitLab Import API](#use-the-api) GitHub endpoint.
+[GitLab Import API](#use-the-rest-api) GitHub endpoint.
 
-You can change the target namespace and target repository name before you import.
+When importing projects:
+
+- If a user referenced in the project is not found in the GitLab database, the project creator is set as the author and
+  assignee. The project creator is usually the user that initiated the import process. A note on the issue mentioning the
+  original GitHub author is added.
+- Reviewers assigned to GitHub pull requests that do not exist in GitLab are not imported. In this case, the import
+  creates comments describing that non-existent users were added as reviewers and approvers. However, the actual
+  reviewer status and approval are not applied to the merge request in GitLab.
+- You can change the target namespace and target repository name before you import.
+- The organization the repository belongs to must not impose restrictions of a [third-party application access policy](https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions) on the GitLab instance you import to.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview of the import process, see [How to migrate from GitHub to GitLab including Actions](https://www.youtube.com/watch?v=0Id5oMl1Kqs).
 
 ## Prerequisites
 
-To import projects from GitHub, you must enable the
-[GitHub import source](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
-If that import source is not enabled, ask your GitLab administrator to enable it. The GitHub import source is enabled
-by default on GitLab.com.
-
-### Permissions and roles
-
 > - Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
 
-To use the GitHub importer, you must have:
+To import projects from GitHub:
 
-- Access to the GitHub project to import.
-- At least the Maintainer role on the destination GitLab group to import to.
-
-Also, the organization the GitHub repository belongs to must not impose restrictions of a
-[third-party application access policy](https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions)
-on the GitLab instance you import to.
-
-### Accounts for user contribution mapping
-
-For user contribution mapping between GitHub and GitLab to work:
-
+- [GitHub import source](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources)
+  must be enabled. If not enabled, ask your GitLab administrator to enable it. The GitHub import source is enabled
+  by default on GitLab.com.
+- You must have at least the Maintainer role on the destination group to import to.
 - Each GitHub author and assignee in the repository must have a
-  [public-facing email address](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address).
-- The GitHub user's email address must match their GitLab email address.
-- If a user's email address in GitHub is set as their secondary email address in GitLab, they must confirm it.
+  [public-facing email address](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address)
+  on GitHub that matches their GitLab email address (regardless of how the account was created). If their email address
+  from GitHub is set as their secondary email address in GitLab, they must confirm it.
 
-GitHub Enterprise does not require a public email address, so you might have to add it to existing accounts.
+  When issues and pull requests are being imported, the importer attempts to find their GitHub authors and assignees in
+  the database of the GitLab instance. Pull requests are called _merge requests_ in GitLab. For the importer to succeed,
+  matching email addresses are required.
+- GitHub accounts must have a GitHub public-facing email address so that all comments and contributions can be properly mapped to
+  the same user in GitLab. GitHub Enterprise does not require this field to be populated so you might have to add it on existing accounts.
+- For self-managed GitLab 15.10 and earlier, you must add `github.com` and `api.github.com` entries in the
+  [allowlist for local requests](../../../security/webhooks.md#allow-outbound-requests-to-certain-ip-addresses-and-domains).
 
-If the above requirements are not met, the importer can't map the particular user's contributions. In that case:
-
-- The project creator is set as the author and assignee of issues and merge requests. The project creator is usually the
-  user that initiated the import process. For some contributions that have a description or note such as pull requests,
-  issue, notes, the importer amends the text with details of who originally created the contribution.
-- Reviewers and approvals added on pull requests in GitHub cannot be imported. In this case, the importer creates comments
-  describing that non-existent users were added as reviewers and approvers. However, the actual reviewer status and
-  approval are not applied to the merge request in GitLab.
-
-## Known issues
+### Known issues
 
 - GitHub pull request comments (known as diff notes in GitLab) created before 2017 are imported in separate threads.
   This occurs because of a limitation of the GitHub API that doesn't include `in_reply_to_id` for comments before 2017.
@@ -79,9 +69,6 @@ If the above requirements are not met, the importer can't map the particular use
   repositories on GitHub Enterprise Server instances aren't imported.
 - Because of a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/418800), when importing projects that used
   [GitHub auto-merge](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request), the imported project in GitLab can have merge commits labeled "unverified" if the commit was signed with GitHub's internal GPG key.
-- GitLab [can't import](https://gitlab.com/gitlab-org/gitlab/-/issues/424046) GitHub Markdown image attachments that
-  were uploaded to private repositories before 2023-05-09. If you encounter this problem, would like to help us resolve the problem, and are willing to provide a sample repository
-  for us, please add a comment to [issue 424046](https://gitlab.com/gitlab-org/gitlab/-/issues/424046) and we'll contact you.
 
 ## Import your GitHub repository into GitLab
 
@@ -98,15 +85,13 @@ You can import your GitHub repository by either:
 
 - [Using GitHub OAuth](#use-github-oauth)
 - [Using a GitHub Personal Access Token](#use-a-github-personal-access-token)
-- [Using the API](#use-the-api)
-
-If importing from `github.com` you can use any method to import. Self-hosted GitHub Enterprise Server customers must use the API.
+- [Using the API](#use-the-rest-api)
 
 ### Use GitHub OAuth
 
 If you are importing to GitLab.com or to a self-managed GitLab that has GitHub OAuth [configured](../../../integration/github.md), you can use GitHub OAuth to import your repository.
 
-This method has an advantage over using a [Personal Access Token (PAT)](#use-a-github-personal-access-token)
+This method has an advantage over using a [Personal Access Token (PAT)](#use-a-github-personal-access-token) 
 because the backend exchanges the access token with the appropriate permissions.
 
 1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
@@ -121,12 +106,12 @@ these steps, sign out of your GitLab account and sign in again.
 
 To import your GitHub repository using a GitHub Personal Access Token:
 
-1. Generate a GitHub personal access token. Only **classic** personal access tokens are supported.
-   1. Go to <https://github.com/settings/tokens/new>.
-   1. In the **Note** field, enter a token description.
-   1. Select the `repo` scope.
-   1. Optional. To [import collaborators](#select-additional-items-to-import), or if your project has [Git LFS files](../../../topics/git/lfs/index.md), select the `read:org` scope.
-   1. Select **Generate token**.
+1. Generate a GitHub Personal Access Token:
+    1. Go to <https://github.com/settings/tokens/new>.
+    1. In the **Note** field, enter a token description.
+    1. Select the `repo` scope.
+    1. Optional. To [import collaborators](#select-additional-items-to-import), select the `read:org` scope.
+    1. Select **Generate token**.
 1. On the GitLab left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Import project** and then **GitHub**.
 1. Select **Authorize with GitHub**.
@@ -138,7 +123,7 @@ To use a different token to perform an import after previously performing
 these steps, sign out of your GitLab account and sign in again, or revoke the
 older token in GitHub.
 
-### Use the API
+### Use the REST API
 
 The [GitLab REST API](../../../api/import.md#import-repository-from-github) can be used to import a GitHub repository. It has some advantages over using the GitLab UI:
 
@@ -150,12 +135,12 @@ The REST API is limited to authenticating with GitLab Personal Access Tokens.
 
 To import your GitHub repository using the GitLab REST API:
 
-1. Generate a GitHub personal access token. Only **classic** personal access tokens are supported.
-   1. Go to <https://github.com/settings/tokens/new>.
-   1. In the **Note** field, enter a token description.
-   1. Select the `repo` scope.
-   1. Optional. To [import collaborators](#select-additional-items-to-import), or if your project has [Git LFS files](../../../topics/git/lfs/index.md), select the `read:org` scope.
-   1. Select **Generate token**.
+1. Generate a GitHub Personal Access Token:
+    1. Go to <https://github.com/settings/tokens/new>.
+    1. In the **Note** field, enter a token description.
+    1. Select the `repo` scope.
+    1. Optional. To [import collaborators](#select-additional-items-to-import), select the `read:org` scope.
+    1. Select **Generate token**.
 1. Use the [GitLab REST API](../../../api/import.md#import-repository-from-github) to import your GitHub repository.
 
 ### Filter repositories list
@@ -179,18 +164,19 @@ When the **Organization** tab is selected, you can further narrow down your sear
 > - Importing collaborators as an additional item was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398154) in GitLab 16.0.
 > - Feature flag `github_import_extended_events` was introduced in GitLab 16.8. Disabled by default. This flag improves the performance of imports but removes the **Import issue and pull request events** option.
 > - Feature flag `github_import_extended_events` was [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/435089) in GitLab 16.9.
-> - Improved import performance made [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435089) in GitLab 16.11. Feature flag `github_import_extended_events` removed.
 
 To make imports as fast as possible, the following items aren't imported from GitHub by default:
 
-- More than approximately 30,000 comments because of a [limitation of the GitHub API](troubleshooting_github_import.md#missing-comments).
+- Issue and pull request events. For example, _opened_ or _closed_, _renamed_, and _labeled_ or _unlabeled_.
+- More than approximately 30,000 comments because of a [limitation of the GitHub API](#missing-comments).
 - Markdown attachments from repository comments, release posts, issue descriptions, and pull request descriptions. These can include
   images, text, or binary attachments. If not imported, links in Markdown to attachments break after you remove the attachments from GitHub.
 
 You can choose to import these items, but this could significantly increase import time. To import these items, select the appropriate fields in the UI:
 
+- **Import issue and pull request events**. If the `github_import_extended_events` feature flag is enabled, this option is unavailable.
 - **Use alternative comments import method**. If importing GitHub projects with more than approximately 30,000 comments across all issues and pull requests, you should enable this method because of a
-  [limitation of the GitHub API](troubleshooting_github_import.md#missing-comments).
+  [limitation of the GitHub API](#missing-comments).
 - **Import Markdown attachments**.
 - **Import collaborators** (selected by default). Leaving it selected might result in new users using a seat in the group or namespace,
   and being granted permissions [as high as project owner](#collaborators-members). Only direct collaborators are imported.
@@ -238,7 +224,7 @@ Expand **Details** to see a list of [repository entities](#imported-data) that f
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Depending on your GitLab tier, [repository mirroring](../repository/mirror/index.md) can be set up to keep
 your imported repository in sync with its GitHub copy.
@@ -274,7 +260,7 @@ Increasing the number of Sidekiq workers does *not* reduce the time spent clonin
 
 ### Enable GitHub OAuth using a GitHub Enterprise Cloud OAuth App
 
-If you belong to a [GitHub Enterprise Cloud organization](https://docs.github.com/en/enterprise-cloud@latest/get-started/onboarding) you can configure your self-managed GitLab instance to obtain a higher [GitHub API rate limit](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2022-11-28#primary-rate-limit-for-authenticated-users).
+If you belong to a [GitHub Enterprise Cloud organization](https://docs.github.com/en/enterprise-cloud@latest/get-started/onboarding) you can configure your self-managed GitLab instance to obtain a higher [GitHub API rate limit](https://docs.github.com/en/rest/overview/rate-limits-for-the-rest-api?apiVersion=2022-11-28#primary-rate-limit-for-authenticated-users).
 
 GitHub API requests are usually subject to a rate limit of 5,000 requests per hour. Using the steps below, you obtain a higher 15,000 requests per hour rate limit, resulting in a faster overall import time.
 
@@ -375,7 +361,7 @@ These GitHub collaborator roles are mapped to these GitLab [member roles](../../
 | Admin       | Owner              |
 
 GitHub Enterprise Cloud has
-[custom repository roles](https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/about-custom-repository-roles).
+[custom repository roles](https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-peoples-access-to-your-organization-with-roles/about-custom-repository-roles).
 These roles aren't supported and cause partially completed imports.
 
 To import GitHub collaborators, you must have at least the Write role on the GitHub project. Otherwise collaborators import is skipped.
@@ -484,4 +470,98 @@ LoadModule ssl_module lib/httpd/modules/mod_ssl.so
   # response header Link is present
   Header edit* Link "https://GITHUB_ENTERPRISE_HOSTNAME" "https://PROXY_HOSTNAME"
 </VirtualHost>
+```
+
+## Troubleshooting
+
+### Manually continue a previously failed import process
+
+In some cases, the GitHub import process can fail to import the repository. This causes GitLab to abort the project import process and requires the
+repository to be imported manually. Administrators can manually import the repository for a failed import process:
+
+1. Open a Rails console.
+1. Run the following series of commands in the console:
+
+   ```ruby
+   project_id = <PROJECT_ID>
+   github_access_token =  <GITHUB_ACCESS_TOKEN>
+   github_repository_path = '<GROUP>/<REPOSITORY>'
+
+   github_repository_url = "https://#{github_access_token}@github.com/#{github_repository_path}.git"
+
+   # Find project by ID
+   project = Project.find(project_id)
+   # Set import URL and credentials
+   project.import_url = github_repository_url
+   project.import_type = 'github'
+   project.import_source = github_repository_path
+   project.save!
+   # Create an import state if the project was created manually and not from a failed import
+   project.create_import_state if project.import_state.blank?
+   # Set state to start
+   project.import_state.force_start
+
+   # Optional: If your import had certain optional stages selected or a timeout strategy
+   # set, you can reset them here. Below is an example.
+   # The params follow the format documented in the API:
+   # https://docs.gitlab.com/ee/api/import.html#import-repository-from-github
+   Gitlab::GithubImport::Settings
+   .new(project)
+   .write(
+     timeout_strategy: "optimistic",
+     optional_stages: {
+       single_endpoint_issue_events_import: true,
+       single_endpoint_notes_import: true,
+       attachments_import: true,
+       collaborators_import: true
+     }
+   )
+
+   # Trigger import from second step
+   Gitlab::GithubImport::Stage::ImportRepositoryWorker.perform_async(project.id)
+   ```
+
+### Errors when importing large projects
+
+The GitHub importer might encounter some errors when importing large projects.
+
+#### Missing comments
+
+The GitHub API has a limit that prevents more than approximately 30,000 notes or diff notes from being imported.
+When this limit is reached, the GitHub API instead returns the following error:
+
+```plaintext
+In order to keep the API fast for everyone, pagination is limited for this resource. Check the rel=last link relation in the Link response header to see how far back you can traverse.
+```
+
+For example, see [this GitHub API response](https://api.github.com/repositories/27193779/issues/comments?page=401&per_page=100).
+
+If you are importing GitHub projects with a large number of comments, you should select the **Use alternative comments import method**
+[additional item to import](#select-additional-items-to-import) checkbox. This setting makes the import process take longer because it increases the number of network requests
+required to perform the import.
+
+#### Reduce GitHub API request objects per page
+
+Some GitHub API endpoints might return a `500` or `502` error for project imports from large repositories.
+To reduce the chance of these errors, in the group project importing the data, enable the
+`github_importer_lower_per_page_limit` feature flag. When enabled, the flag reduces the
+page size from `100` to `50`.
+
+To enable this feature flag:
+
+1. Start a [Rails console](../../../administration/operations/rails_console.md#starting-a-rails-console-session).
+1. Run the following `enable` command:
+
+   ```ruby
+   group = Group.find_by_full_path('my/group/fullpath')
+
+   # Enable
+   Feature.enable(:github_importer_lower_per_page_limit, group)
+   ```
+
+To disable the feature flag, run this command:
+
+```ruby
+# Disable
+Feature.disable(:github_importer_lower_per_page_limit, group)
 ```

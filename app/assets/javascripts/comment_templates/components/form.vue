@@ -18,11 +18,7 @@ export default {
     MarkdownEditor,
   },
   mixins: [InternalEvents.mixin()],
-  inject: {
-    namespaceId: { default: undefined },
-    createMutation: { required: true },
-    updateMutation: { required: true },
-  },
+  inject: ['createMutation', 'updateMutation'],
   props: {
     id: {
       type: String,
@@ -97,7 +93,6 @@ export default {
         .mutate({
           mutation: this.id ? this.updateMutation : this.createMutation,
           variables: {
-            namespaceId: this.namespaceId,
             id: this.id,
             name: this.updateCommentTemplate.name,
             content: this.updateCommentTemplate.content,

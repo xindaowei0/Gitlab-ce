@@ -33,29 +33,18 @@ export const shouldRenderCommentButton = (isLoggedIn, isCommentButtonRendered) =
 
 export const hasDiscussions = (line) => line?.discussions?.length > 0;
 
+export const pinnedFileHref = (diffFile) => {
+  if (!window?.gon?.features?.pinnedFile) return '';
+  return `?pin=${diffFile.file_hash}`;
+};
+
+export const lineHref = (line, content) => {
+  if (!line || !line.line_code) return '';
+  return `${pinnedFileHref(content.diffFile)}#${line.line_code}`;
+};
+
 export const fileContentsId = (diffFile) => {
   return `diff-content-${diffFile.file_hash}`;
-};
-
-const createDiffUrl = (diffFile) => {
-  const url = new URL(window.location);
-  if (window?.gon?.features?.pinnedFile) {
-    url.searchParams.set('pin', diffFile.file_hash);
-  }
-  return url;
-};
-
-export const createFileUrl = (diffFile) => {
-  const url = createDiffUrl(diffFile);
-  url.hash = fileContentsId(diffFile);
-  return url;
-};
-
-export const lineHref = (line, diffFile) => {
-  if (!line || !line.line_code) return '';
-  const url = createDiffUrl(diffFile);
-  url.hash = line.line_code;
-  return url.toString();
 };
 
 export const lineCode = (line) => {
@@ -153,68 +142,62 @@ export const shouldShowCommentButton = (hover, context, meta, discussions) => {
   return hover && !context && !meta && !discussions;
 };
 
-export const mapParallel =
-  ({ diffFile, hasParallelDraftLeft, hasParallelDraftRight, draftsForLine }) =>
-  (line) => {
-    let { left, right } = line;
+export const mapParallel = (content) => (line) => {
+  let { left, right } = line;
 
-    // Dicussions/Comments
-    const hasExpandedDiscussionOnLeft =
-      left?.discussions?.length > 0 ? left?.discussionsExpanded : false;
-    const hasExpandedDiscussionOnRight =
-      right?.discussions?.length > 0 ? right?.discussionsExpanded : false;
+  // Dicussions/Comments
+  const hasExpandedDiscussionOnLeft =
+    left?.discussions?.length > 0 ? left?.discussionsExpanded : false;
+  const hasExpandedDiscussionOnRight =
+    right?.discussions?.length > 0 ? right?.discussionsExpanded : false;
 
-    const renderCommentRow =
-      hasExpandedDiscussionOnLeft ||
-      hasExpandedDiscussionOnRight ||
-      left?.hasForm ||
-      right?.hasForm;
+  const renderCommentRow =
+    hasExpandedDiscussionOnLeft || hasExpandedDiscussionOnRight || left?.hasForm || right?.hasForm;
 
-    if (left) {
-      left = {
-        ...left,
-        renderDiscussion: hasExpandedDiscussionOnLeft,
-        hasDraft: hasParallelDraftLeft(diffFile.file_hash, line),
-        lineDrafts: draftsForLine(diffFile.file_hash, line, 'left'),
-        hasCommentForm: left.hasForm,
-        isConflictMarker:
-          line.left.type === CONFLICT_MARKER_OUR || line.left.type === CONFLICT_MARKER_THEIR,
-        emptyCellClassMap: { conflict_our: line.right?.type === CONFLICT_THEIR },
-        addCommentTooltip: addCommentTooltip(line.left),
-      };
-    }
-    if (right) {
-      right = {
-        ...right,
-        renderDiscussion: Boolean(
-          hasExpandedDiscussionOnRight && right.type && right.type !== EXPANDED_LINE_TYPE,
-        ),
-        hasDraft: hasParallelDraftRight(diffFile.file_hash, line),
-        lineDrafts: draftsForLine(diffFile.file_hash, line, 'right'),
-        hasCommentForm: Boolean(right.hasForm && right.type && right.type !== EXPANDED_LINE_TYPE),
-        emptyCellClassMap: { conflict_their: line.left?.type === CONFLICT_OUR },
-        addCommentTooltip: addCommentTooltip(line.right),
-      };
-    }
-
-    return {
-      ...line,
-      left,
-      right,
-      isMatchLineLeft: isMatchLine(left?.type),
-      isMatchLineRight: isMatchLine(right?.type),
-      isContextLineLeft: isContextLine(left?.type),
-      isContextLineRight: isContextLine(right?.type),
-      hasDiscussionsLeft: hasDiscussions(left),
-      hasDiscussionsRight: hasDiscussions(right),
-      lineHrefOld: lineHref(left, diffFile),
-      lineHrefNew: lineHref(right, diffFile),
-      lineCode: lineCode(line),
-      isMetaLineLeft: isMetaLine(left?.type),
-      isMetaLineRight: isMetaLine(right?.type),
-      draftRowClasses: left?.hasDraft || right?.hasDraft ? '' : 'js-temp-notes-holder',
-      renderCommentRow,
-      commentRowClasses:
-        hasDiscussions(left) || hasDiscussions(right) ? '' : 'js-temp-notes-holder',
+  if (left) {
+    left = {
+      ...left,
+      renderDiscussion: hasExpandedDiscussionOnLeft,
+      hasDraft: content.hasParallelDraftLeft(content.diffFile.file_hash, line),
+      lineDrafts: content.draftsForLine(content.diffFile.file_hash, line, 'left'),
+      hasCommentForm: left.hasForm,
+      isConflictMarker:
+        line.left.type === CONFLICT_MARKER_OUR || line.left.type === CONFLICT_MARKER_THEIR,
+      emptyCellClassMap: { conflict_our: line.right?.type === CONFLICT_THEIR },
+      addCommentTooltip: addCommentTooltip(line.left),
     };
+  }
+  if (right) {
+    right = {
+      ...right,
+      renderDiscussion: Boolean(
+        hasExpandedDiscussionOnRight && right.type && right.type !== EXPANDED_LINE_TYPE,
+      ),
+      hasDraft: content.hasParallelDraftRight(content.diffFile.file_hash, line),
+      lineDrafts: content.draftsForLine(content.diffFile.file_hash, line, 'right'),
+      hasCommentForm: Boolean(right.hasForm && right.type && right.type !== EXPANDED_LINE_TYPE),
+      emptyCellClassMap: { conflict_their: line.left?.type === CONFLICT_OUR },
+      addCommentTooltip: addCommentTooltip(line.right),
+    };
+  }
+
+  return {
+    ...line,
+    left,
+    right,
+    isMatchLineLeft: isMatchLine(left?.type),
+    isMatchLineRight: isMatchLine(right?.type),
+    isContextLineLeft: isContextLine(left?.type),
+    isContextLineRight: isContextLine(right?.type),
+    hasDiscussionsLeft: hasDiscussions(left),
+    hasDiscussionsRight: hasDiscussions(right),
+    lineHrefOld: lineHref(left, content),
+    lineHrefNew: lineHref(right, content),
+    lineCode: lineCode(line),
+    isMetaLineLeft: isMetaLine(left?.type),
+    isMetaLineRight: isMetaLine(right?.type),
+    draftRowClasses: left?.hasDraft || right?.hasDraft ? '' : 'js-temp-notes-holder',
+    renderCommentRow,
+    commentRowClasses: hasDiscussions(left) || hasDiscussions(right) ? '' : 'js-temp-notes-holder',
   };
+};

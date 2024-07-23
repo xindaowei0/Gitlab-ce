@@ -862,8 +862,8 @@ export const stages = [
           has_details: true,
           details_path: '/gitlab-org/gitlab-shell/-/jobs/458',
           illustration: {
-            image: 'illustrations/empty-state/empty-job-manual-md.svg',
-            size: '',
+            image: 'illustrations/manual_action.svg',
+            size: 'svg-content svg-394',
             title: 'This job requires a manual action',
             content:
               'This job depends on a user to trigger its process. Often they are used to deploy code to production environments',
@@ -896,8 +896,8 @@ export const stages = [
               has_details: true,
               details_path: '/gitlab-org/gitlab-shell/-/jobs/458',
               illustration: {
-                image: 'illustrations/empty-state/empty-job-manual-md.svg',
-                size: '',
+                image: 'illustrations/manual_action.svg',
+                size: 'svg-content svg-394',
                 title: 'This job requires a manual action',
                 content:
                   'This job depends on a user to trigger its process. Often they are used to deploy code to production environments',
@@ -1508,7 +1508,8 @@ export const mockJobLog = [
         offset: 415,
         content: [
           {
-            text: 'Using docker image sha256:55106bf6ba7f452c38d01ea760affc6ceb67d4b60068ffadab98d1b7b007668c for ruby:2.7 with digest ruby@sha256:23d08a4bae1a12ee3fce017f83204fcf9a02243443e4a516e65e5ff73810a449 ...',
+            text:
+              'Using docker image sha256:55106bf6ba7f452c38d01ea760affc6ceb67d4b60068ffadab98d1b7b007668c for ruby:2.7 with digest ruby@sha256:23d08a4bae1a12ee3fce017f83204fcf9a02243443e4a516e65e5ff73810a449 ...',
           },
         ],
         section: 'prepare-executor',
@@ -1604,7 +1605,8 @@ export const mockJobLog = [
         offset: 1327,
         content: [
           {
-            text: 'Using docker image sha256:55106bf6ba7f452c38d01ea760affc6ceb67d4b60068ffadab98d1b7b007668c for ruby:2.7 with digest ruby@sha256:23d08a4bae1a12ee3fce017f83204fcf9a02243443e4a516e65e5ff73810a449 ...',
+            text:
+              'Using docker image sha256:55106bf6ba7f452c38d01ea760affc6ceb67d4b60068ffadab98d1b7b007668c for ruby:2.7 with digest ruby@sha256:23d08a4bae1a12ee3fce017f83204fcf9a02243443e4a516e65e5ff73810a449 ...',
           },
         ],
         section: 'step-script',

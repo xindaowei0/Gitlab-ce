@@ -15,7 +15,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   after_action :verify_known_sign_in
 
   protect_from_forgery except: [:failure] + AuthHelper.saml_providers, with: :exception, prepend: true
-  before_action :log_saml_response, only: [:saml]
 
   feature_category :system_access
 
@@ -47,14 +46,12 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   # the number of failed sign in attempts
   def failure
     update_login_counter_metric(failed_strategy.name, 'failed')
-    log_saml_response if params['SAMLResponse']
 
-    username = params[:username].to_s
-    if username.present? && AuthHelper.form_based_provider?(failed_strategy.name)
-      user = User.find_by_login(username)
+    if params[:username].present? && AuthHelper.form_based_provider?(failed_strategy.name)
+      user = User.find_by_login(params[:username])
 
       user&.increment_failed_attempts!
-      log_failed_login(username, failed_strategy.name)
+      log_failed_login(params[:username], failed_strategy.name)
     end
 
     super
@@ -165,9 +162,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
         redirect_identity_exists
       end
     else
-      Namespace.with_disabled_organization_validation do
-        sign_in_user_flow(auth_module::User)
-      end
+      sign_in_user_flow(auth_module::User)
     end
   end
 
@@ -257,7 +252,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     message = [_("Signing in using your %{label} account without a pre-existing GitLab account is not allowed.") % { label: label }]
 
     if Gitlab::CurrentSettings.allow_signup?
-      message << (_("Create a GitLab account first, and then connect it to your %{label} account.") % { label: label })
+      message << _("Create a GitLab account first, and then connect it to your %{label} account.") % { label: label }
     end
 
     flash[:alert] = message.join(' ')
@@ -375,7 +370,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def onboarding_status
-    Onboarding::Status.new(request.env.fetch('omniauth.params', {}).deep_symbolize_keys, session, @user)
+    Onboarding::Status.new(params.to_unsafe_h.deep_symbolize_keys, session, @user)
   end
   strong_memoize_attr :onboarding_status
 
@@ -390,10 +385,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     else
       session.delete(:provider_2FA)
     end
-  end
-
-  def log_saml_response
-    ParameterFilters::SamlResponse.log(params['SAMLResponse'].dup)
   end
 end
 

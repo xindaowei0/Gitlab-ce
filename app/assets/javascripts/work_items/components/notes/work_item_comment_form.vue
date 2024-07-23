@@ -42,10 +42,6 @@ export default {
       type: String,
       required: true,
     },
-    fullPath: {
-      type: String,
-      required: true,
-    },
     ariaLabel: {
       type: String,
       required: true,
@@ -103,11 +99,6 @@ export default {
       required: false,
       default: false,
     },
-    workItemIid: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -142,12 +133,10 @@ export default {
     getWorkItemData() {
       return {
         confidential: this.isWorkItemConfidential,
-        // eslint-disable-next-line local-rules/require-valid-help-page-path
         confidential_issues_docs_path: helpPagePath(this.workItemDocPath, {
           anchor: this.workItemDocConfidentialAnchor,
         }),
         discussion_locked: this.isDiscussionLocked,
-        // eslint-disable-next-line local-rules/require-valid-help-page-path
         locked_discussion_docs_path: helpPagePath(this.workItemDocPath, {
           anchor: this.workItemDocLockedAnchor,
         }),
@@ -246,10 +235,8 @@ export default {
             v-if="isNewDiscussion"
             class="gl-ml-3"
             :work-item-id="workItemId"
-            :work-item-iid="workItemIid"
             :work-item-state="workItemState"
             :work-item-type="workItemType"
-            :full-path="fullPath"
             :has-comment="Boolean(commentText.length)"
             can-update
             @submit-comment="$emit('submitForm', { commentText, isNoteInternal })"

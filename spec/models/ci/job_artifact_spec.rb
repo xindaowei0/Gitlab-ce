@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
+RSpec.describe Ci::JobArtifact, feature_category: :build_artifacts do
   let(:artifact) { create(:ci_job_artifact, :archive) }
 
   describe "Associations" do
@@ -24,7 +24,7 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
   it_behaves_like 'UpdateProjectStatistics', :with_counter_attribute do
     let_it_be(:job, reload: true) { create(:ci_build) }
 
-    subject { build(:ci_job_artifact, :archive, job: job, size: ci_artifact_fixture_size) }
+    subject { build(:ci_job_artifact, :archive, job: job, size: 107464) }
   end
 
   describe 'after_create_commit callback' do
@@ -179,22 +179,6 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
     end
   end
 
-  describe 'none_access?' do
-    subject { artifact.none_access? }
-
-    context 'when job artifact created by default' do
-      let!(:artifact) { create(:ci_job_artifact) }
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when job artifact created as none access' do
-      let!(:artifact) { create(:ci_job_artifact, :none) }
-
-      it { is_expected.to be_truthy }
-    end
-  end
-
   describe '.file_types_for_report' do
     it 'returns the report file types for the report type' do
       expect(described_class.file_types_for_report(:test)).to match_array(%w[junit])
@@ -227,7 +211,7 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
 
     it 'returns a list of erasable file types' do
       all_types = described_class.file_types.keys
-      erasable_types = all_types - Enums::Ci::JobArtifact.non_erasable_file_types
+      erasable_types = all_types - described_class::NON_ERASABLE_FILE_TYPES
 
       expect(subject).to contain_exactly(*erasable_types)
     end
@@ -445,7 +429,7 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
     let(:artifact) { create(:ci_job_artifact, :archive, project: project) }
 
     it 'sets the size from the file size' do
-      expect(artifact.size).to eq(ci_artifact_fixture_size)
+      expect(artifact.size).to eq(107464)
     end
   end
 
@@ -474,7 +458,7 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
   describe 'validates file format' do
     subject { artifact }
 
-    Enums::Ci::JobArtifact.type_and_format_pairs.except(:trace).each do |file_type, file_format|
+    described_class::TYPE_AND_FORMAT_PAIRS.except(:trace).each do |file_type, file_format|
       context "when #{file_type} type with #{file_format} format" do
         let(:artifact) { build(:ci_job_artifact, file_type: file_type, file_format: file_format) }
 
@@ -495,6 +479,26 @@ RSpec.describe Ci::JobArtifact, feature_category: :job_artifacts do
             it { is_expected.not_to be_valid }
           end
         end
+      end
+    end
+  end
+
+  describe 'validates DEFAULT_FILE_NAMES' do
+    subject { described_class::DEFAULT_FILE_NAMES }
+
+    described_class.file_types.each do |file_type, _|
+      it "expects #{file_type} to be included" do
+        is_expected.to include(file_type.to_sym)
+      end
+    end
+  end
+
+  describe 'validates TYPE_AND_FORMAT_PAIRS' do
+    subject { described_class::TYPE_AND_FORMAT_PAIRS }
+
+    described_class.file_types.each do |file_type, _|
+      it "expects #{file_type} to be included" do
+        expect(described_class.file_formats).to include(subject[file_type.to_sym])
       end
     end
   end

@@ -2,14 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Manage Git access to projects by adding CA certificates to your top-level group, instead of individual groups."
 ---
 
 # Manage group's SSH certificates
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com
+**Offering:** SaaS
 
 Manage Git access to the projects by sharing public Certified Authority (`CA`) files in your organization's top-level group.
 
@@ -23,7 +22,7 @@ To temporarily grant Git access to your projects, you can use SSH certificates.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 16.9.
 
 FLAG:
-On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
+On GitLab.com, this feature is available.
 
 Prerequisites:
 
@@ -70,7 +69,7 @@ The user certificates can only be used to access the projects within the top-lev
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/426235) in GitLab 16.9.
 
 FLAG:
-On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
+On GitLab.com, this feature is available.
 
 You can enforce usage of SSH certificates and forbid users from authenticating using SSH
 keys and access tokens.

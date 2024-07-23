@@ -23,7 +23,6 @@ RSpec.describe WebHook, feature_category: :webhooks do
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:url) }
-    it { is_expected.to validate_length_of(:custom_webhook_template).is_at_most(4096) }
 
     describe 'url_variables' do
       it { is_expected.to allow_value({}).for(:url_variables) }
@@ -55,38 +54,6 @@ RSpec.describe WebHook, feature_category: :webhooks do
       it { is_expected.not_to allow_value({ 'MY__SECRET' => 'foo' }).for(:url_variables) }
       it { is_expected.not_to allow_value({ 'x-_y' => 'foo' }).for(:url_variables) }
       it { is_expected.not_to allow_value({ 'x..y' => 'foo' }).for(:url_variables) }
-    end
-
-    describe 'custom_headers' do
-      it { is_expected.to allow_value({}).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'foo' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'FOO' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'MY_TOKEN' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'foo2' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'x' => 'y' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'x' => ('a' * 2048) }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'foo' => 'bar', 'bar' => 'baz' }).for(:custom_headers) }
-      it { is_expected.to allow_value((1..20).to_h { ["k#{_1}", 'value'] }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'MY-TOKEN' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'my_secr3t-token' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'x-y-z' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'x_y_z' => 'bar' }).for(:custom_headers) }
-      it { is_expected.to allow_value({ 'f.o.o' => 'bar' }).for(:custom_headers) }
-
-      it { is_expected.not_to allow_value([]).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'foo' => 1 }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'bar' => :baz }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'bar' => nil }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'foo' => '' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'foo' => ('a' * 2049) }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'has spaces' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ '' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ '1foo' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value((1..21).to_h { ["k#{_1}", 'value'] }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'MY--TOKEN' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'MY__SECRET' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'x-_y' => 'foo' }).for(:custom_headers) }
-      it { is_expected.not_to allow_value({ 'x..y' => 'foo' }).for(:custom_headers) }
     end
 
     describe 'url' do
@@ -319,40 +286,6 @@ RSpec.describe WebHook, feature_category: :webhooks do
       end
     end
 
-    describe 'before_validation :reset_custom_headers' do
-      subject(:hook) { build_stubbed(:project_hook, :url_variables, project: project, url: 'http://example.com/{abc}', custom_headers: { test: 'blub' }) }
-
-      it 'resets custom headers if url changed' do
-        hook.url = 'http://example.com/new-hook'
-
-        expect(hook).to be_valid
-        expect(hook.custom_headers).to eq({})
-      end
-
-      it 'resets custom headers if url and url variables changed' do
-        hook.url = 'http://example.com/{something}'
-        hook.url_variables = { 'something' => 'testing-around' }
-
-        expect(hook).to be_valid
-        expect(hook.custom_headers).to eq({})
-      end
-
-      it 'does not reset custom headers if url stayed the same' do
-        hook.url = 'http://example.com/{abc}'
-
-        expect(hook).to be_valid
-        expect(hook.custom_headers).to eq({ test: 'blub' })
-      end
-
-      it 'does not reset custom headers if url and url variables changed and evaluate to the same url' do
-        hook.url = 'http://example.com/{def}'
-        hook.url_variables = { 'def' => 'supers3cret' }
-
-        expect(hook).to be_valid
-        expect(hook.custom_headers).to eq({ test: 'blub' })
-      end
-    end
-
     it "only consider these branch filter strategies are valid" do
       expected_valid_types = %w[all_branches regex wildcard]
       expect(described_class.branch_filter_strategies.keys).to contain_exactly(*expected_valid_types)
@@ -362,7 +295,7 @@ RSpec.describe WebHook, feature_category: :webhooks do
   describe 'encrypted attributes' do
     subject { described_class.attr_encrypted_attributes.keys }
 
-    it { is_expected.to contain_exactly(:token, :url, :url_variables, :custom_headers) }
+    it { is_expected.to contain_exactly(:token, :url, :url_variables) }
   end
 
   describe 'execute' do
@@ -414,40 +347,40 @@ RSpec.describe WebHook, feature_category: :webhooks do
   end
 
   describe '#next_backoff' do
-    before do
-      hook.backoff_count = backoff_count
-    end
-
     context 'when there was no last backoff' do
-      let(:backoff_count) { 0 }
+      before do
+        hook.backoff_count = 0
+      end
 
-      it 'is the initial value' do
+      it 'is 10 minutes' do
         expect(hook.next_backoff).to eq(WebHooks::AutoDisabling::INITIAL_BACKOFF)
       end
     end
 
     context 'when we have backed off once' do
-      let(:backoff_count) { 1 }
+      before do
+        hook.backoff_count = 1
+      end
 
       it 'is twice the initial value' do
         expect(hook.next_backoff).to eq(2 * WebHooks::AutoDisabling::INITIAL_BACKOFF)
       end
     end
 
-    context 'when the next backoff is just before the max backoff limit' do
-      let(:backoff_count) { WebHooks::AutoDisabling::MAX_BACKOFF_COUNT - 1 }
-
-      it 'is an exponential of the initial backoff' do
-        expect(hook.next_backoff).to eq((2**backoff_count) * WebHooks::AutoDisabling::INITIAL_BACKOFF)
+    context 'when we have backed off 3 times' do
+      before do
+        hook.backoff_count = 3
       end
 
-      it 'is not yet capped at the max limit' do
-        expect(hook.next_backoff).to be < WebHooks::AutoDisabling::MAX_BACKOFF
+      it 'grows exponentially' do
+        expect(hook.next_backoff).to eq(2 * 2 * 2 * WebHooks::AutoDisabling::INITIAL_BACKOFF)
       end
     end
 
-    describe 'when next_backoff has reached the MAX_BACKOFF limit' do
-      let(:backoff_count) { WebHooks::AutoDisabling::MAX_BACKOFF_COUNT }
+    context 'when the previous backoff was large' do
+      before do
+        hook.backoff_count = 8 # last value before MAX_BACKOFF
+      end
 
       it 'does not exceed the max backoff value' do
         expect(hook.next_backoff).to eq(WebHooks::AutoDisabling::MAX_BACKOFF)
@@ -540,6 +473,12 @@ RSpec.describe WebHook, feature_category: :webhooks do
           expect(hook.interpolated_url).to eq 'http://example.com/%abc/resource?token=%xyz'
         end
       end
+    end
+  end
+
+  describe '#update_last_failure' do
+    it 'is a method of this class' do
+      expect { described_class.new(project: project).update_last_failure }.not_to raise_error
     end
   end
 

@@ -16,9 +16,6 @@
 #     filter_group_ids: array of integers - only include groups from the specified list of ids
 #     include_parent_descendants: boolean (defaults to false) - includes descendant groups when
 #                                 filtering by parent. The parent param must be present.
-#     include_parent_shared_groups: boolean (defaults to false) - includes shared groups of a parent group
-#                                 when filtering by parent.
-#                                 Both parent and include_parent_descendants params must be present.
 #     include_ancestors: boolean (defaults to true)
 #     organization: Scope the groups to the Organizations::Organization
 #
@@ -40,8 +37,7 @@ class GroupsFinder < UnionFinder
   def execute
     # filtered_groups can contain an array of scopes, so these
     # are combined into a single query using UNION.
-    groups = find_union(filtered_groups, Group)
-    sort(groups).with_route
+    find_union(filtered_groups, Group).with_route.order_id_desc
   end
 
   private
@@ -58,6 +54,7 @@ class GroupsFinder < UnionFinder
     return [Group.all] if current_user&.can_read_all_resources? && all_available?
 
     groups = [
+      membership_groups,
       authorized_groups,
       public_groups
     ].compact
@@ -79,6 +76,12 @@ class GroupsFinder < UnionFinder
       .self_and_descendants
   end
   # rubocop: enable CodeReuse/ActiveRecord
+
+  def membership_groups
+    return unless current_user
+
+    current_user.groups.self_and_descendants
+  end
 
   def authorized_groups
     return unless current_user
@@ -104,7 +107,6 @@ class GroupsFinder < UnionFinder
     groups = by_custom_attributes(groups)
     groups = filter_group_ids(groups)
     groups = exclude_group_ids(groups)
-    groups = by_visibility(groups)
     by_search(groups)
   end
 
@@ -115,33 +117,17 @@ class GroupsFinder < UnionFinder
     groups.in_organization(organization)
   end
 
-  def by_visibility(groups)
-    return groups unless params[:visibility]
-
-    groups.by_visibility_level(params[:visibility])
-  end
-
+  # rubocop: disable CodeReuse/ActiveRecord
   def by_parent(groups)
     return groups unless params[:parent]
 
-    if include_parent_descendants?
-      by_parent_descendants(groups, params[:parent])
+    if params.fetch(:include_parent_descendants, false)
+      groups.id_in(params[:parent].descendants)
     else
-      by_parent_children(groups, params[:parent])
+      groups.where(parent: params[:parent])
     end
   end
-
-  def by_parent_descendants(groups, parent)
-    if include_parent_shared_groups?
-      groups.descendants_with_shared_with_groups(parent)
-    else
-      groups.id_in(parent.descendants)
-    end
-  end
-
-  def by_parent_children(groups, parent)
-    groups.by_parent(parent)
-  end
+  # rubocop: enable CodeReuse/ActiveRecord
 
   def filter_group_ids(groups)
     return groups unless params[:filter_group_ids]
@@ -159,20 +145,6 @@ class GroupsFinder < UnionFinder
     return groups unless params[:search].present?
 
     groups.search(params[:search], include_parents: params[:parent].blank?)
-  end
-
-  def sort(groups)
-    return groups.order_id_desc unless params[:sort]
-
-    groups.sort_by_attribute(params[:sort])
-  end
-
-  def include_parent_shared_groups?
-    params.fetch(:include_parent_shared_groups, false)
-  end
-
-  def include_parent_descendants?
-    params.fetch(:include_parent_descendants, false)
   end
 
   def min_access_level?

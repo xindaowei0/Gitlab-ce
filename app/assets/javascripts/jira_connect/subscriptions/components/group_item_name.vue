@@ -19,7 +19,7 @@ export default {
 
 <template>
   <div class="gl-display-flex gl-align-items-center">
-    <gl-icon name="folder" class="gl-mr-3" />
+    <gl-icon name="folder-o" class="gl-mr-3" />
     <div class="gl-display-none gl-flex-shrink-0 gl-sm-display-flex gl-mr-3">
       <gl-avatar
         :size="32"
@@ -30,7 +30,7 @@ export default {
     </div>
 
     <div>
-      <span class="gl-mr-3 gl-text-gray-900! gl-font-bold">
+      <span class="gl-mr-3 gl-text-gray-900! gl-font-weight-bold">
         {{ group.full_name }}
       </span>
       <div v-if="group.description">

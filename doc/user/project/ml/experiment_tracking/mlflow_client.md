@@ -8,16 +8,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8560) in GitLab 15.11 as an [experiment](../../../../policy/experiment-beta-support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `ml_experiment_tracking`. Disabled by default.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8560) in GitLab 15.11 as an [Experiment](../../../../policy/experiment-beta-support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `ml_experiment_tracking`. Disabled by default.
 
 NOTE:
-Model registry and model experiment tracking are [experiments](../../../../policy/experiment-beta-support.md).
+Model registry and model experiment tracking are [Experiments](../../../../policy/experiment-beta-support.md).
 Provide feedback [for model experiment tracking](https://gitlab.com/gitlab-org/gitlab/-/issues/381660). Provide feedback for [model registry](https://gitlab.com/gitlab-org/gitlab/-/epics/9423).
 
-[MLflow](https://mlflow.org/) is a popular open source tool for Machine Learning experiment tracking.
+[MLflow](https://mlflow.org/) is a popular open source tool for Machine Learning Experiment Tracking.
 GitLab [Model experiment tracking](index.md) and GitLab
 [Model registry](../model_registry/index.md) are compatible with the MLflow client. The setup requires minimal changes to existing code.
 
@@ -59,7 +59,6 @@ Runs are registered as candidates, which can be explored by selecting an experim
 ### Associating a candidate to a CI/CD job
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119454) in GitLab 16.1.
-> - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/9423) to beta in GitLab 17.1.
 
 If your training code is being run from a CI/CD job, GitLab can use that information to enhance
 candidate metadata. To associate a candidate to a CI/CD job:
@@ -129,13 +128,13 @@ client.delete_registered_model(model_name)
 
 ### Logging candidates to a model
 
-Every model has an associated experiment with the same name prefixed by `[model]`.
-To log a candidate/run to the model, use the experiment passing the correct name:
+Every model has an associated experiment with the same name. To log a candidate/run to the model,
+use the experiment with the name of the model:
 
 ```python
 client = MlflowClient()
 model_name = '<your_model_name>'
-exp = client.get_experiment_by_name(f"[model]{model_name}")
+exp = client.get_experiment_by_name(model_name)
 run = client.create_run(exp.experiment_id)
 ```
 
@@ -158,8 +157,8 @@ must follow [SemVer](https://semver.org/) format.
 client = MlflowClient()
 model_name = '<your_model_name>'
 version = '<your_version>'
-tags = { "gitlab.version": version }
-client.create_model_version(model_name, version, description=description, tags=tags)
+tags = { "gitlab.version" = version }
+client.create_model)version(model_name, version, description=description, tags=tags)
 ```
 
 **Notes**

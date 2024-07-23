@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can import your existing repositories by providing the Git URL. You can't import GitLab issues and merge requests
 this way. Other methods provide more complete import methods.
@@ -23,8 +23,6 @@ If the repository is too large, the import can timeout.
   must be enabled. If not enabled, ask your GitLab administrator to enable it. The Repository by URL import source is enabled
   by default on GitLab.com.
 - At least the Maintainer role on the destination group to import to.
-- If importing a private repository, an access token for authenticated access to the source repository might be required
-  instead of a password.
 
 ## Import project by URL
 
@@ -32,8 +30,7 @@ If the repository is too large, the import can timeout.
 1. Select **Import project**.
 1. Select **Repository by URL**.
 1. Enter a **Git repository URL**.
-1. Complete the remaining fields. A username and password (or access token) is required for imports from private
-   repositories.
+1. Complete the remaining fields.
 1. Select **Create project**.
 
 Your newly created project is displayed.

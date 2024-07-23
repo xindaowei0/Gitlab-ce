@@ -61,7 +61,7 @@ RSpec.describe ProjectPresenter do
           allow(presenter).to receive(:can?).with(nil, :download_code, project).and_return(false)
           allow(presenter).to receive(:can?).with(nil, :read_issue, project).and_call_original
 
-          expect(presenter.default_view).to eq('projects/issues')
+          expect(presenter.default_view).to eq('projects/issues/issues')
         end
 
         it 'returns activity if user can read neither wiki nor issues' do
@@ -163,7 +163,7 @@ RSpec.describe ProjectPresenter do
           allow(presenter).to receive(:can?).with(user, :read_issue, project).and_return(true)
           allow(presenter).to receive(:can?).with(user, :read_wiki, project).and_return(false)
 
-          expect(presenter.default_view).to eq('projects/issues')
+          expect(presenter.default_view).to eq('projects/issues/issues')
         end
       end
 
@@ -266,12 +266,6 @@ RSpec.describe ProjectPresenter do
           label: a_string_including('0'),
           link: nil
         )
-      end
-    end
-
-    describe '#pages_anchor_data' do
-      it 'does not return pages url' do
-        expect(presenter.pages_anchor_data).to be_nil
       end
     end
   end
@@ -413,24 +407,6 @@ RSpec.describe ProjectPresenter do
 
         it { expect(presenter.terraform_states_anchor_data).to match(expected_result) }
       end
-
-      context 'terraform warning icon' do
-        let(:label) { presenter.terraform_states_anchor_data.label }
-        let(:title) do
-          Regexp.quote(s_('Terraform|Support for periods (`.`) in Terraform state names might break existing states.'))
-        end
-
-        let(:expected) do
-          %r{<span title="#{title}" class=".+" data-toggle="tooltip"><svg .+ data-testid="error-icon">.+</svg></span>}
-        end
-
-        it 'is present' do
-          allow(project.terraform_states).to receive(:exists?).and_return(true)
-          allow(presenter).to receive(:can?).with(user, :read_terraform_state, project).and_return(true)
-
-          expect(label).to match(expected)
-        end
-      end
     end
 
     describe '#tags_anchor_data' do
@@ -444,13 +420,18 @@ RSpec.describe ProjectPresenter do
     end
 
     describe '#new_file_anchor_data' do
+      before do
+        stub_feature_flags(project_overview_reorg: false)
+      end
+
       it 'returns new file data if user can push' do
         project.add_developer(user)
 
         expect(presenter.new_file_anchor_data).to have_attributes(
           is_link: false,
           label: a_string_including("New file"),
-          link: presenter.project_new_blob_path(project, 'master')
+          link: presenter.project_new_blob_path(project, 'master'),
+          class_modifier: 'btn-dashed'
         )
       end
 
@@ -741,38 +722,6 @@ RSpec.describe ProjectPresenter do
         it { expect(presenter.wiki_anchor_data).to match(expected_result) }
       end
     end
-
-    describe '#pages_anchor_data' do
-      using RSpec::Parameterized::TableSyntax
-
-      let(:anchor_goto_pages) do
-        have_attributes(
-          is_link: false,
-          label: a_string_ending_with('GitLab Pages'),
-          link: Gitlab::Pages::UrlBuilder
-          .new(project)
-          .pages_url(with_unique_domain: true),
-          class_modifier: 'btn-default'
-        )
-      end
-
-      where(:pages_deployed, :read_pages_content, :expected_result) do
-        true  | true  | ref(:anchor_goto_pages)
-        true  | false | nil
-        false | true  | nil
-        false | false | nil
-      end
-
-      with_them do
-        before do
-          allow(project).to receive(:pages_deployed?).and_return(pages_deployed)
-          allow(presenter).to receive(:can?).with(user, :read_pages_content,
-            project).and_return(read_pages_content)
-        end
-
-        it { expect(presenter.pages_anchor_data).to match(expected_result) }
-      end
-    end
   end
 
   describe '#statistics_buttons' do
@@ -798,6 +747,7 @@ RSpec.describe ProjectPresenter do
     subject(:empty_repo_statistics_buttons) { presenter.empty_repo_statistics_buttons }
 
     before do
+      stub_feature_flags(project_overview_reorg: false)
       allow(project).to receive(:auto_devops_enabled?).and_return(false)
     end
 

@@ -3,29 +3,18 @@ import API from '~/api';
 import Tracking from './tracking';
 import { LOAD_INTERNAL_EVENTS_SELECTOR, SERVICE_PING_SCHEMA } from './constants';
 import { Tracker } from './tracker';
-import {
-  InternalEventHandler,
-  createInternalEventPayload,
-  validateAdditionalProperties,
-} from './utils';
-
-const elementsWithBinding = new WeakMap();
+import { InternalEventHandler, createInternalEventPayload } from './utils';
 
 const InternalEvents = {
   /**
    *
    * @param {string} event
-   * @param {Object} additionalProperties - Object containing additional data for the event tracking.
-   * Supports `value`(number), `property`(string), and `label`(string) as keys.
    * @param {string} category - The category of the event. This is optional and
    * defaults to the page name where the event was triggered. It's advised not to use
    * this parameter for new events unless absolutely necessary.
-   *
    */
-  trackEvent(event, additionalProperties = {}, category = undefined) {
-    validateAdditionalProperties(additionalProperties);
-
-    API.trackInternalEvent(event, additionalProperties);
+  trackEvent(event, category = undefined) {
+    API.trackInternalEvent(event);
     Tracking.event(category, event, {
       context: {
         schema: SERVICE_PING_SCHEMA,
@@ -34,9 +23,8 @@ const InternalEvents = {
           data_source: 'redis_hll',
         },
       },
-      ...additionalProperties,
     });
-    this.trackBrowserSDK(event, additionalProperties);
+    this.trackBrowserSDK(event);
   },
   /**
    * Returns an implementation of this class in the form of
@@ -45,8 +33,8 @@ const InternalEvents = {
   mixin() {
     return {
       methods: {
-        trackEvent(event, additionalProperties = {}, category = undefined) {
-          InternalEvents.trackEvent(event, additionalProperties, category);
+        trackEvent(event, category = undefined) {
+          InternalEvents.trackEvent(event, category);
         },
       },
     };
@@ -54,30 +42,23 @@ const InternalEvents = {
   /**
    * Attaches event handlers for data-attributes powered events.
    *
-   * @param {HTMLElement} parent - element containing data-attributes to which the event listener
-   * will be attached.
-   * @returns {Function|null} A dispose function that can be called to remove the event listener and
-   * unmark the element, or null if no event handler was attached.
+   * @param {HTMLElement} parent - element containing data-attributes
+   * @returns {Object} handler - object containing name of the event and its corresponding function
    */
   bindInternalEventDocument(parent = document) {
-    if (!Tracker.enabled() || elementsWithBinding.has(parent)) {
-      return null;
+    if (!Tracker.enabled() || parent.internalEventsTrackingBound) {
+      return [];
     }
 
-    elementsWithBinding.set(parent, true);
+    // eslint-disable-next-line no-param-reassign
+    parent.internalEventsTrackingBound = true;
 
-    const eventName = 'click';
-    const eventFunc = (e) => InternalEventHandler(e, this.trackEvent.bind(this));
-
-    parent.addEventListener(eventName, eventFunc);
-
-    const dispose = () => {
-      elementsWithBinding.delete(parent);
-
-      parent.removeEventListener(eventName, eventFunc);
+    const handler = {
+      name: 'click',
+      func: (e) => InternalEventHandler(e, this.trackEvent.bind(this)),
     };
-
-    return dispose;
+    parent.addEventListener(handler.name, handler.func);
+    return handler;
   },
   /**
    * Attaches internal event handlers for load events.
@@ -92,9 +73,9 @@ const InternalEvents = {
     const loadEvents = parent.querySelectorAll(LOAD_INTERNAL_EVENTS_SELECTOR);
 
     loadEvents.forEach((element) => {
-      const { event, additionalProperties = {} } = createInternalEventPayload(element);
-      if (event) {
-        this.trackEvent(event, additionalProperties);
+      const action = createInternalEventPayload(element);
+      if (action) {
+        this.trackEvent(action);
       }
     });
 
@@ -114,24 +95,13 @@ const InternalEvents = {
   /**
    * track events for Product Analytics
    * @param {string} event
-   * @param {Object} additionalProperties - Object containing additional data for the event tracking.
-   * Supports `value`(number), `property`(string), and `label`(string) as keys.
-   *
    */
-  trackBrowserSDK(event, additionalProperties = {}) {
+  trackBrowserSDK(event) {
     if (!Tracker.enabled()) {
       return;
     }
 
-    const { data = {} } = { ...window.gl?.snowplowStandardContext };
-
-    const trackedAttributes = {
-      project_id: data?.project_id,
-      namespace_id: data?.namespace_id,
-      ...additionalProperties,
-    };
-
-    window.glClient?.track(event, trackedAttributes);
+    window.glClient?.track(event);
   },
 };
 

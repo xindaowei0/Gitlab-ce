@@ -99,9 +99,7 @@ export default {
         return participantsQueries[this.issuableType].query;
       },
       skip() {
-        return (
-          Boolean(participantsQueries[this.issuableType].skipQuery) || !this.isEditing || !this.iid
-        );
+        return Boolean(participantsQueries[this.issuableType].skipQuery) || !this.isEditing;
       },
       variables() {
         return {
@@ -311,7 +309,7 @@ export default {
 <template>
   <gl-dropdown ref="dropdown" :text="text" @toggle="$emit('toggle')" @shown="focusSearch">
     <template #header>
-      <p class="gl-font-bold gl-text-center gl-mt-2 gl-mb-4">{{ headerText }}</p>
+      <p class="gl-font-weight-bold gl-text-center gl-mt-2 gl-mb-4">{{ headerText }}</p>
       <gl-dropdown-divider />
       <gl-search-box-by-type
         ref="search"
@@ -336,7 +334,7 @@ export default {
             data-testid="unassign"
             @click.native.capture.stop="unassign"
           >
-            <span :class="selectedIsEmpty ? 'gl-pl-0' : 'gl-pl-6'" class="gl-font-bold">{{
+            <span :class="selectedIsEmpty ? 'gl-pl-0' : 'gl-pl-6'" class="gl-font-weight-bold">{{
               $options.i18n.unassigned
             }}</span>
           </gl-dropdown-item>

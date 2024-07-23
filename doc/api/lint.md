@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 ## Validate the CI/CD configuration for a namespace
 
@@ -39,7 +39,7 @@ Example responses:
   ```json
   {
     "valid": true,
-    "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+    "merged_yaml": "---\n:test_job:\n  :script: echo 1\n",
     "errors": [],
     "warnings": []
   }
@@ -50,7 +50,7 @@ Example responses:
   ```json
   {
     "valid": false,
-    "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+    "merged_yaml": "---\n:test_job:\n  :script: echo 1\n",
     "errors": [
       "jobs config should contain at least one visible job"
     ],
@@ -61,10 +61,9 @@ Example responses:
 ## Validate a project's CI configuration
 
 > - `sha` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369212) in GitLab 16.5.
-> - `sha` and `ref` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143098) to `content_ref` and `dry_run_ref` in GitLab 16.10.
 
-Checks if a project's `.gitlab-ci.yml` configuration in a given ref (the
-`content_ref` parameter, by default `HEAD` of the project's default branch) is valid.
+Checks if a project’s `.gitlab-ci.yml` configuration in a given ref (the
+`sha` parameter, by default `HEAD` of the project’s default branch) is valid.
 This endpoint uses all namespace specific data available, including variables
 and local includes.
 
@@ -74,12 +73,10 @@ GET /projects/:id/ci/lint
 
 | Attribute      | Type    | Required | Description |
 |----------------|---------|----------|-------------|
-| `content_ref`  | string  | No       | The CI/CD configuration content is taken from this commit SHA, branch or tag. Defaults to the SHA of the head of the project's default branch when not set. |
-| `dry_run_ref`  | string  | No       | When `dry_run` is `true`, sets the branch or tag context to use to validate the CI/CD YAML configuration. Defaults to the project's default branch when not set. |
 | `dry_run`      | boolean | No       | Run pipeline creation simulation, or only do static check. |
 | `include_jobs` | boolean | No       | If the list of jobs that would exist in a static check or pipeline simulation should be included in the response. Default: `false`. |
-| `ref`          | string  | No       | (Deprecated) When `dry_run` is `true`, sets the branch or tag context to use to validate the CI/CD YAML configuration. Defaults to the project's default branch when not set. Use `dry_run_ref` instead. |
-| `sha`          | string  | No       | (Deprecated) The CI/CD configuration content is taken from this commit SHA, branch or tag. Defaults to the SHA of the head of the project's default branch when not set. Use `content_ref` instead. |
+| `ref`          | string  | No       | When `dry_run` is `true`, sets the branch or tag context to use to validate the CI/CD YAML configuration. Defaults to the project's default branch when not set. |
+| `sha`          | string  | No       | The CI/CD configuration content is taken from this commit SHA, branch or tag. Defaults to the SHA of the head of the project's default branch when not set. |
 
 Example request:
 
@@ -94,7 +91,7 @@ Example responses:
 ```json
 {
   "valid": true,
-  "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+  "merged_yaml": "---\n:test_job:\n  :script: echo 1\n",
   "errors": [],
   "warnings": []
 }
@@ -105,7 +102,7 @@ Example responses:
 ```json
 {
   "valid": false,
-  "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+  "merged_yaml": "---\n:test_job:\n  :script: echo 1\n",
   "errors": [
     "jobs config should contain at least one visible job"
   ],
@@ -150,7 +147,7 @@ GitLab API using `curl` and `jq` in a one-line command:
 
 ```shell
 jq --null-input --arg yaml "$(<example-gitlab-ci.yml)" '.content=$yaml' \
-| curl "https://gitlab.com/api/v4/projects/:id/ci/lint?include_merged_yaml=true" \
+| curl "https://gitlab.com/api/v4/ci/lint?include_merged_yaml=true" \
 --header 'Content-Type: application/json' \
 --data @-
 ```
@@ -167,24 +164,24 @@ jq --raw-output '.merged_yaml | fromjson' <your_input_here>
 Example input:
 
 ```json
-{"status":"valid","errors":[],"merged_yaml":"---\n.api_test:\n  rules:\n  - if: $CI_PIPELINE_SOURCE==\"merge_request_event\"\n    changes:\n    - src/api/*\ndeploy:\n  rules:\n  - when: manual\n    allow_failure: true\n  extends:\n  - \".api_test\"\n  script:\n  - echo \"hello world\"\n"}
+{"status":"valid","errors":[],"merged_yaml":"---\n:.api_test:\n  :rules:\n  - :if: $CI_PIPELINE_SOURCE==\"merge_request_event\"\n    :changes:\n    - src/api/*\n:deploy:\n  :rules:\n  - :when: manual\n    :allow_failure: true\n  :extends:\n  - \".api_test\"\n  :script:\n  - echo \"hello world\"\n"}
 ```
 
 Becomes:
 
 ```yaml
-.api_test:
-  rules:
-  - if: $CI_PIPELINE_SOURCE=="merge_request_event"
-    changes:
+:.api_test:
+  :rules:
+  - :if: $CI_PIPELINE_SOURCE=="merge_request_event"
+    :changes:
     - src/api/*
-deploy:
-  rules:
-  - when: manual
-    allow_failure: true
-  extends:
+:deploy:
+  :rules:
+  - :when: manual
+    :allow_failure: true
+  :extends:
   - ".api_test"
-  script:
+  :script:
   - echo "hello world"
 ```
 
@@ -197,7 +194,7 @@ With a one-line command, you can:
 
 ```shell
 jq --null-input --arg yaml "$(<example-gitlab-ci.yml)" '.content=$yaml' \
-| curl "https://gitlab.com/api/v4/projects/:id/ci/lint?include_merged_yaml=true" \
+| curl "https://gitlab.com/api/v4/ci/lint?include_merged_yaml=true" \
 --header 'Content-Type: application/json' --data @- \
 | jq --raw-output '.merged_yaml | fromjson'
 ```

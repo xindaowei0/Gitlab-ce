@@ -8,64 +8,52 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS
+**Status:** Beta
 
-> - Introduced in GitLab 15.4 as an [experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
-> - `cube_api_proxy` changed to reference only the [product analytics API](../../api/product_analytics.md) in GitLab 15.6.
+> - Introduced in GitLab 15.4 as an [Experiment](../../policy/experiment-beta-support.md#experiment) feature [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
+> - `cube_api_proxy` revised to only reference the [Product Analytics API](../../api/product_analytics.md) in GitLab 15.6.
 > - `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
 > - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
 > - Snowplow integration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/398253) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `product_analytics_snowplow_support`. Disabled by default.
 > - Snowplow integration feature flag `product_analytics_snowplow_support` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130228) in GitLab 16.4.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/414865) from GitLab self-managed to GitLab.com in 16.7.
-> - Enabled in GitLab 16.7 as a [beta](../../policy/experiment-beta-support.md#beta) feature.
-> - `product_analytics_dashboards` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/398653) by default in GitLab 16.11.
-> - [Enabled on self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/444345) in GitLab 16.11.
-> - Feature flag `product_analytics_dashboards` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454059) in GitLab 17.1.
+> - Enabled in GitLab 16.7 as a [Beta](../../policy/experiment-beta-support.md#beta) feature.
 
-The product analytics feature empowers you to track user behavior and gain insights into how your
-applications are used and how users interact with your product.
-By using the data collected with product analytics in GitLab, you can better understand your users,
-identify friction points in funnels, make data-driven product decisions, and ultimately build better
-products that drive user engagement and business growth.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview of the product analytics setup and functionality,
-watch the [Product Analytics walkthrough videos](https://www.youtube.com/playlist?list=PL05JrBw4t0Kqfb4oLOFKkXxNrBJzDQ3sL&feature=shared).
-
-For more information about the vision and development of product analytics, see the [group direction page](https://about.gitlab.com/direction/monitor/product-analytics/).
-To leave feedback about product analytics bugs or functionality:
+This page is a work in progress, and we're updating the information as we add more features.
+For more information, see the [group direction page](https://about.gitlab.com/direction/monitor/product-analytics/).
+To leave feedback about Product Analytics bugs or functionality:
 
 - Comment on [issue 391970](https://gitlab.com/gitlab-org/gitlab/-/issues/391970).
 - Create an issue with the `group::product analytics` label.
 
 ## How product analytics works
 
-Product analytics uses the following tools:
+Product analytics uses several tools:
 
-- [**Snowplow**](https://docs.snowplow.io/docs/) - A developer-first engine for collecting behavioral data and passing it through to ClickHouse.
+- [**Snowplow**](https://docs.snowplow.io/docs) - A developer-first engine for collecting behavioral data, and passing it through to ClickHouse.
 - [**ClickHouse**](../../integration/clickhouse.md) - A database suited to store, query, and retrieve analytical data.
-- [**Cube**](https://cube.dev/docs/product/introduction) - A universal semantic layer that provides an API to run queries against the data stored in ClickHouse.
+- [**Cube**](https://cube.dev/docs/) - A universal semantic layer that provides an API to run queries against the data stored in ClickHouse.
 
 The following diagram illustrates the product analytics flow:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
+---
+title: Product Analytics flow
+---
 flowchart TB
-accTitle: Product Analytics flow
-accDescr: How data is collected, processed, and visualized in dashboards.
-
     subgraph Event collection
         A([SDK]) --Send user data--> B[Snowplow Collector]
-        B --Pass data--> C[Snowplow Enricher]
+        B --Pass data through--> C[Snowplow Enricher]
     end
     subgraph Data warehouse
         C --Transform and enrich data--> D([ClickHouse])
     end
-    subgraph Data visualization
-        F([Dashboards with panels/visualizations])
+    subgraph Data visualization with dashboards
+        E([Dashboards]) --Generated from the YAML definition--> F[Panels/Visualizations]
         F --Request data--> G[Product Analytics API]
         G --Run Cube queries with pre-aggregations--> H[Cube]
-        H --Get data--> D
+        H --Get data from database--> D
         D --Return results--> H
         H --Transform data to be rendered--> G
         G --Return data--> F
@@ -76,70 +64,32 @@ accDescr: How data is collected, processed, and visualized in dashboards.
 
 > - Introduced in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `cube_api_proxy`. Disabled by default.
 > - Moved behind a [flag](../../administration/feature_flags.md) named `product_analytics_admin_settings` in GitLab 15.7. Disabled by default.
-> - Feature flag `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
-> - Feature flag `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
-> - Feature flag `product_analytics_admin_settings` [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/385602) by default in GitLab 16.11.
-> - Feature flag `product_analytics_admin_settings` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454342) in GitLab 17.1.
+> - `cube_api_proxy` removed and replaced with `product_analytics_internal_preview` in GitLab 15.10.
+> - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
 
-To track events in your project's applications,
-you must enable and configure product analytics.
-
-### Product analytics provider
-
-Your GitLab instance connects to a product analytics provider.
-A product analytics provider is the collection of services required to receive,
-process, store and query your analytics data.
-
-::Tabs
-
-:::TabTitle GitLab-managed provider
-
-DETAILS:
-**Offering:** GitLab.com
-
-On GitLab.com, if you signed up for beta, you can use a GitLab-managed provider offered only in the Google Cloud Platform zone `us-central-1`.
-To sign up, contact the GitLab [sales team](https://about.gitlab.com/sales/).
-
-If GitLab manages your product analytics provider, then your analytics data is retained for one year.
-You can request to delete your data at any time by [contacting support](https://about.gitlab.com/support/#contact-support).
-
-:::TabTitle Self-managed provider
-
->[Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117804) in GitLab 16.0.
-
-A self-managed product analytics provider is a deployed instance of the
-[product analytics Helm charts](https://gitlab.com/gitlab-org/analytics-section/product-analytics/helm-charts).
-
-On GitLab.com, the self-managed provider details are defined in [project-level settings](#project-level-settings).
-
-On GitLab self-managed and GitLab Dedicated, you must define the self-managed analytics provider in [instance-level settings](#instance-level-settings).
-If you need different providers for different projects, you can define additional analytics providers in [project-level settings](#project-level-settings).
-
-::EndTabs
-
-### Instance-level settings
-
-**Offering:** Self-managed, GitLab Dedicated
+To track events in your project's applications on GitLab.com,
+you must enable and configure Product Analytics.
 
 Prerequisites:
 
-- You must have administrator access for the instance.
+- You must be an Owner of the group you wish to enable Product Analytics for.
+
+### Group-level settings
 
 NOTE:
-These instance-level settings are required to enable product analytics on GitLab self-managed and GitLab Dedicated,
-and cascade to all projects by default.
+These group-level settings are available for top-level groups and cascade to all projects that belong to the group.
 
-To enable product analytics on your instance:
-
-1. On the left sidebar, at the bottom, select **Admin area**.
-1. Select **Settings > Analytics**.
-1. Enter the configuration values.
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Settings > General**.
+1. Expand the **Permissions and group features** section.
+1. Check **Use Experiment and Beta features** checkbox.
+1. Check **Use product analytics** checkbox.
 1. Select **Save changes**.
 
 ### Project-level settings
 
-If you want to have a product analytics instance with a different configuration for your project,
-you can override the instance-level settings defined by the administrator on a per-project basis.
+You can override the instance-level settings defined by the administrator on a per-project basis. This allows you to
+have a different configured product analytics instance for your project.
 
 Prerequisites:
 
@@ -148,16 +98,10 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Analytics**.
-1. Expand **Data sources** and enter the configuration values.
+1. Expand **Configure** and enter the configuration values.
 1. Select **Save changes**.
 
 ## Onboard a GitLab project
-
-> - Minimum required role [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154089/) in GitLab 17.1.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project or group the project belongs to.
 
 Onboarding a GitLab project means preparing it to receive events that are used for product analytics.
 
@@ -166,51 +110,23 @@ To onboard a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Analyze > Analytics dashboards**.
 1. Under **Product analytics**, select **Set up**.
-
-Then continue with the setup depending on the provider type.
-
-::Tabs
-
-:::TabTitle GitLab-managed provider
-
-Prerequisites:
-
-- You must have access to the [GitLab-managed provider](#product-analytics-provider).
-
-1. Select the **I agree to event collection and processing in this region** checkbox.
-1. Select **Connect GitLab-managed provider**.
-1. Remove already configured project-level settings for a self-managed provider:
-   1. Select **Go to analytics settings**.
-   1. Expand **Data sources** and remove the configuration values.
-   1. Select **Save changes**.
-   1. Select **Analyze > Analytics dashboards**.
-   1. Under **Product analytics**, select **Set up**.
-   1. Select **Connect GitLab-managed provider**.
-
-Your instance is being created, and the project onboarded.
-
-:::TabTitle Self-managed provider
-
-1. Select **Connect your own provider**.
-1. Configure project-level settings for your self-managed provider:
-   1. Select **Go to analytics settings**.
-   1. Expand **Data sources** and enter the configuration values.
-   1. Select **Save changes**.
-   1. Select **Analyze > Analytics dashboards**.
-   1. Under **Product analytics**, select **Set up**.
-   1. Select **Connect your own provider**.
-
-Your instance is being created, and the project onboarded.
-
-::EndTabs
+1. Select **Set up product analytics**.
+   Your instance is being created, and the project onboarded.
 
 ## Instrument your application
 
-You can instrument code to collect data by using [tracking SDKs](instrumentation/index.md).
+To instrument code to collect data, use one or more of the existing SDKs:
+
+- [Browser SDK](instrumentation/browser_sdk.md)
+- [Ruby SDK](https://gitlab.com/gitlab-org/analytics-section/product-analytics/gl-application-sdk-rb)
+- [Python SDK](https://gitlab.com/gitlab-org/analytics-section/product-analytics/gl-application-sdk-python)
+- [Node SDK](https://gitlab.com/gitlab-org/analytics-section/product-analytics/gl-application-sdk-node)
+- [.NET SDK](https://gitlab.com/gitlab-org/analytics-section/product-analytics/gl-application-sdk-dotnet)
 
 ## Product analytics dashboards
 
 > - Introduced in GitLab 15.5 [with a flag](../../administration/feature_flags.md) named `product_analytics_internal_preview`. Disabled by default.
+> - `product_analytics_internal_preview` replaced with `product_analytics_dashboards` in GitLab 15.11.
 
 Product analytics dashboards are a subset of dashboards under [Analytics dashboards](../analytics/analytics_dashboards.md).
 
@@ -238,40 +154,27 @@ The autofill approach has both benefits and limitations.
   - Data exports have rows for the entire date range, making data analysis easier.
 - Limitations:
   - The `day` [granularity](https://cube.dev/docs/product/apis-integrations/rest-api/query-format) must be used.
-    All other granularities are not supported.
+  All other granularities are not supported.
   - Only date ranges defined by the [`inDateRange`](https://cube.dev/docs/product/apis-integrations/rest-api/query-format#indaterange) filter are filled.
     - The date selector in the UI already uses this filter.
   - The filling of data ignores the query-defined limit. If you set a limit of 10 data points over 20 days, it
-    returns 20 data points, with the missing data filled by `0`. [Issue 417231](https://gitlab.com/gitlab-org/gitlab/-/issues/417231) proposes a solution to this limitation.
+  returns 20 data points, with the missing data filled by `0`.
+
+[Issue 417231](https://gitlab.com/gitlab-org/gitlab/-/issues/417231) proposes a solution to this limitation.
 
 ## Funnel analysis
 
 Use funnel analysis to understand the flow of users through your application, and where
 users drop out of a predefined flow (for example, a checkout process or ticket purchase).
 
-Each project can define an unlimited number of funnels.
-Like dashboards, funnels are defined with the GitLab YAML schema
-and stored in the `.gitlab/analytics/funnels/` directory of a project repository.
-If a repository has a custom dashboards pointer project that points to another repository,
-funnels must be defined in the pointer project.
+Each product can also define an unlimited number of funnels.
+Like dashboards, funnels are defined using the GitLab YAML schema, and stored in the `.gitlab/analytics/funnels/` directory of a project repository.
 
-### Create a funnel dashboard
-
-To create a funnel dashboard, you must first create a funnel definition file and a visualization.
-Each funnel must have a custom visualization defined for it.
-When funnel definitions and visualizations are ready,
-you can [create a custom dashboard](../analytics/analytics_dashboards.md#create-a-custom-dashboard)
-to visualize funnel analysis behavior.
-
-#### Create a funnel definition
-
-1. In the `.gitlab/analytics/` directory, create a directory named `funnels`.
-1. In the new `.gitlab/analytics/funnels` directory, create a funnel definition YAML file.
-
-Funnel definitions must include the key `seconds_to_convert` and an array of `steps`.
+Funnel definitions must include the keys `name` and `seconds_to_convert`, and an array of `steps`.
 
 | Key                  | Description                                              |
 |----------------------|----------------------------------------------------------|
+| `name`               | The name of the funnel.                                  |
 | `seconds_to_convert` | The number of seconds a user has to complete the funnel. |
 | `steps`              | An array of funnel steps.                                |
 
@@ -283,9 +186,12 @@ Each step must include the keys `name`, `target`, and `action`.
 | `action` | The action performed. (Only `pageview` is supported.)                          |
 | `target` | The target of the step. (Because only `pageview` is supported, this should be a path.) |
 
+### Example funnel definition
+
 The following example defines a funnel that tracks users who completed a purchase within one hour by going through three target pages:
 
 ```yaml
+name: completed_purchase
 seconds_to_convert: 3600
 steps:
   - name: view_page_1
@@ -299,50 +205,10 @@ steps:
     action: 'pageview'
 ```
 
-#### Create a funnel visualization
-
-To create funnel visualizations, follow the steps for [defining a chart visualization](../analytics/analytics_dashboards.md#define-a-chart-visualization).
-Funnel visualizations support the measure `count` and the dimension `step`.
-
-The following example defines a column chart that visualizes the number of users who reached different steps in a funnel:
-
-```yaml
-version: 1
-type: ColumnChart
-data:
-  type: cube_analytics
-  query:
-    measures:
-      - FUNNEL_NAME.count
-    dimensions:
-      - FUNNEL_NAME.step
-    limit: 100
-    timezone: UTC
-    timeDimensions: []
-options:
-  xAxis:
-    name: Step
-    type: category
-  yAxis:
-    name: Total
-    type: value
-```
-
-NOTE:
-The funnel name defined in the YAML definition is converted to a slug that can be referenced in visualization definitions.
-For example, the funnel name `Successful Conversions` is converted to `successful_conversions`.
-
 ### Query a funnel
 
 You can [query the funnel data with the REST API](../../api/product_analytics.md#send-query-request-to-cube).
 To do this, you can use the example query body below, where you need to replace `FUNNEL_NAME` with your funnel's name.
-
-NOTE:
-The name of a funnel is generated from the filename of the funnel definition YAML file,
-by separating words with underscores and removing special characters.
-For example, for a funnel definition file in `.gitlab/analytics/funnels/Successful Conversions.yaml`
-the funnel name is `successful_conversions`.
-This funnel name can be referenced in visualization definitions.
 
 NOTE:
 The `afterDate` filter is not supported. Use `beforeDate` or `inDateRange`.
@@ -354,7 +220,7 @@ The `afterDate` filter is not supported. Use `beforeDate` or `inDateRange`.
         "FUNNEL_NAME.count"
       ],
       "order": {
-        "FUNNEL_NAME.count": "desc"
+        "completed_purchase.count": "desc"
       },
       "filters": [
         {
@@ -431,18 +297,10 @@ To view product analytics usage quota:
 1. Select **Settings > Usage quota**.
 1. Select the **Product analytics** tab.
 
-The tab displays the monthly totals for the group and a breakdown of usage per project.
+The tab displays the monthly totals for the group, and a breakdown of usage per project.
 The current month displays events counted to date.
 
 The usage quota excludes projects that are not onboarded with product analytics.
-
-## Best practices
-
-- Define key metrics and goals from the start. Decide what questions you want to answer so you know how to use collected data.
-- Use event data from all stages of the user journey. This data provides a comprehensive view of the user experience.
-- Build dashboards aligned with team needs. Different teams need different data insights.
-- Review dashboards regularly. This way, you can verify customer outcomes, identify trends in data, and update visualizations.
-- Export raw data periodically. Dashboards provide only an overview of a subset of data, so you should export the data for a deeper analysis.
 
 ## Troubleshooting
 
@@ -450,7 +308,3 @@ The usage quota excludes projects that are not onboarded with product analytics.
 
 Check your [instrumentation details](#enable-product-analytics),
 and make sure product analytics is enabled and set up correctly.
-
-### Access to product analytics is restricted
-
-Check that you are connected to a [product analytics provider](#product-analytics-provider).

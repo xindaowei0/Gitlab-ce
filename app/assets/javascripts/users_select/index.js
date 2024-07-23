@@ -257,7 +257,7 @@ function UsersSelect(currentUser, els, options = {}) {
         )} <% } %>`,
       );
       assigneeTemplate = template(
-        `<% if (username) { %> <a class="author-link gl-font-bold" href="/<%- username %>"> <% if( avatar ) { %> <img width="32" class="avatar avatar-inline s32" alt="" src="<%- avatar %>"> <% } %> <span class="author"><%- name %></span> <span class="username"> @<%- username %> </span> </a> <% } else { %> <span class="no-value assign-yourself">
+        `<% if (username) { %> <a class="author-link gl-font-weight-bold" href="/<%- username %>"> <% if( avatar ) { %> <img width="32" class="avatar avatar-inline s32" alt="" src="<%- avatar %>"> <% } %> <span class="author"><%- name %></span> <span class="username"> @<%- username %> </span> </a> <% } else { %> <span class="no-value assign-yourself">
       ${sprintf(s__('UsersSelect|No assignee - %{openingTag} assign yourself %{closingTag}'), {
         openingTag: '<a href="#" class="js-assign-yourself">',
         closingTag: '</a>',
@@ -296,13 +296,7 @@ function UsersSelect(currentUser, els, options = {}) {
               })
               .map((input) => {
                 const userId = parseInt(input.value, 10);
-                const {
-                  avatarUrl,
-                  avatar_url,
-                  name,
-                  username,
-                  can_merge: canMerge,
-                } = input.dataset;
+                const { avatarUrl, avatar_url, name, username, canMerge } = input.dataset;
                 return {
                   avatar_url: avatarUrl || avatar_url || gon.default_avatar_url,
                   id: userId,
@@ -440,8 +434,6 @@ function UsersSelect(currentUser, els, options = {}) {
             this.processData(inputValue, users, callback);
           }
 
-          deprecatedJQueryDropdown.filter.clear();
-
           if (this.multiSelect) {
             return getMultiSelectDropdownTitle(selected, $(el).hasClass('is-active'));
           }
@@ -454,7 +446,6 @@ function UsersSelect(currentUser, els, options = {}) {
             return selected.name;
           }
           $dropdown.find('.dropdown-toggle-text').addClass('is-default');
-
           return defaultLabel;
         },
         defaultLabel,
@@ -721,7 +712,7 @@ UsersSelect.prototype.renderRow = function (
       <a href="#" class="dropdown-menu-user-link gl-display-flex! gl-align-items-center ${linkClasses}" ${tooltipAttributes}>
         ${this.renderRowAvatar(issuableType, user, img)}
         <span class="gl-display-flex gl-flex-direction-column gl-overflow-hidden">
-          <strong class="dropdown-menu-user-full-name gl-font-bold">
+          <strong class="dropdown-menu-user-full-name gl-font-weight-bold">
             ${escape(user.name)}
             ${busyBadge}
           </strong>

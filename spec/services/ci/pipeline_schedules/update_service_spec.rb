@@ -14,15 +14,10 @@ RSpec.describe Ci::PipelineSchedules::UpdateService, feature_category: :continuo
       key: 'foo', value: 'foovalue', pipeline_schedule: pipeline_schedule)
   end
 
-  let_it_be_with_reload(:repository) { project.repository }
-
   before_all do
     project.add_maintainer(user)
     project.add_owner(project_owner)
     project.add_reporter(reporter)
-    repository.add_branch(project.creator, 'patch-x', 'master')
-    repository.add_branch(project.creator, 'ambiguous', 'master')
-    repository.add_tag(project.creator, 'ambiguous', 'master')
 
     pipeline_schedule.reload
   end
@@ -44,11 +39,10 @@ RSpec.describe Ci::PipelineSchedules::UpdateService, feature_category: :continuo
     end
 
     context 'when user has permission' do
-      let(:ref) { 'patch-x' }
       let(:params) do
         {
           description: 'updated_desc',
-          ref: ref,
+          ref: 'patch-x',
           active: false,
           cron: '*/1 * * * *',
           variables_attributes: [
@@ -63,36 +57,12 @@ RSpec.describe Ci::PipelineSchedules::UpdateService, feature_category: :continuo
         expect do
           service.execute
           pipeline_schedule.reload
-        end.to change { pipeline_schedule.description }
-                 .from('pipeline schedule').to('updated_desc')
-                 .and change { pipeline_schedule.ref }
-                        .from("#{Gitlab::Git::BRANCH_REF_PREFIX}master")
-                        .to("#{Gitlab::Git::BRANCH_REF_PREFIX}patch-x")
-                        .and change {
-                          pipeline_schedule.active
-                        }.from(true).to(false)
-                         .and change {
-                           pipeline_schedule.cron
-                         }.from('0 1 * * *').to('*/1 * * * *')
-                          .and change {
-                            pipeline_schedule.variables.last.key
-                          }.from('foo').to('bar')
-                           .and change {
-                             pipeline_schedule.variables.last.value
-                           }.from('foovalue').to('barvalue')
-      end
-
-      context 'when the ref is ambiguous' do
-        let(:ref) { 'ambiguous' }
-
-        it 'returns ambiguous ref error' do
-          result = service.execute
-
-          expect(result).to be_a(ServiceResponse)
-          expect(result.error?).to be(true)
-          expect(result.message).to match_array(['Ref is ambiguous'])
-          expect(result.payload.errors.full_messages).to match_array(['Ref is ambiguous'])
-        end
+        end.to change { pipeline_schedule.description }.from('pipeline schedule').to('updated_desc')
+          .and change { pipeline_schedule.ref }.from('master').to('patch-x')
+          .and change { pipeline_schedule.active }.from(true).to(false)
+          .and change { pipeline_schedule.cron }.from('0 1 * * *').to('*/1 * * * *')
+          .and change { pipeline_schedule.variables.last.key }.from('foo').to('bar')
+          .and change { pipeline_schedule.variables.last.value }.from('foovalue').to('barvalue')
       end
 
       context 'when the new branch is protected', :request_store do

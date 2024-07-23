@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import { GlDisclosureDropdown } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
-import api from '~/api';
 import MRSecurityWidget from '~/vue_merge_request_widget/extensions/security_reports/mr_widget_security_reports.vue';
 import Widget from '~/vue_merge_request_widget/components/widget/widget.vue';
 import securityReportMergeRequestDownloadPathsQuery from '~/vue_merge_request_widget/extensions/security_reports/graphql/security_report_merge_request_download_paths.query.graphql';
@@ -32,7 +31,6 @@ describe('vue_merge_request_widget/extensions/security_reports/mr_widget_securit
 
   describe('with data', () => {
     beforeEach(async () => {
-      jest.spyOn(api, 'trackRedisCounterEvent').mockImplementation(() => {});
       createComponent();
       await waitForPromises();
     });
@@ -46,7 +44,8 @@ describe('vue_merge_request_widget/extensions/security_reports/mr_widget_securit
         content: {
           learnMorePath:
             '/help/user/application_security/index#view-security-scan-information-in-merge-requests',
-          text: 'New vulnerabilities are vulnerabilities that the security scan detects in the merge request that are different to existing vulnerabilities in the default branch.',
+          text:
+            'New vulnerabilities are vulnerabilities that the security scan detects in the merge request that are different to existing vulnerabilities in the default branch.',
         },
         options: {
           title: 'Security scan results',
@@ -107,7 +106,6 @@ describe('vue_merge_request_widget/extensions/security_reports/mr_widget_securit
 
   describe('without data', () => {
     beforeEach(() => {
-      jest.spyOn(api, 'trackRedisCounterEvent').mockImplementation(() => {});
       createComponent({ mockResponse: { data: { project: { id: 'project-id' } } } });
     });
 

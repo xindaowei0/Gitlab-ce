@@ -29,8 +29,8 @@ module CycleAnalyticsHelpers
 
   def select_event_label(sel)
     page.within(sel) do
-      find('[data-testid="base-dropdown-toggle"]').click
-      page.find('[data-testid="base-dropdown-menu"]').all(".gl-new-dropdown-item")[1].click
+      find('.dropdown-toggle').click
+      page.find(".dropdown-menu").all(".dropdown-item")[1].click
     end
   end
 
@@ -63,7 +63,7 @@ module CycleAnalyticsHelpers
   def save_value_stream(custom_value_stream_name)
     fill_in 'create-value-stream-name', with: custom_value_stream_name
 
-    click_button(_('New value stream'))
+    page.find_button(s_('CreateValueStreamForm|Create value stream')).click
     wait_for_requests
   end
 
@@ -73,7 +73,7 @@ module CycleAnalyticsHelpers
 
   def create_custom_value_stream(custom_value_stream_name)
     toggle_value_stream_dropdown
-    find_by_testid('create-value-stream-option').click
+    page.find_button(_('Create new Value Stream')).click
 
     add_custom_stage_to_form
     save_value_stream(custom_value_stream_name)

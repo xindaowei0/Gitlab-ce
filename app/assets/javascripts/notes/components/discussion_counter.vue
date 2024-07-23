@@ -42,15 +42,15 @@ export default {
       'resolvableDiscussionsCount',
       'unresolvedDiscussionsCount',
       'allResolvableDiscussions',
-      'allVisibleDiscussionsExpanded',
     ]),
     allResolved() {
       return this.unresolvedDiscussionsCount === 0;
     },
+    allExpanded() {
+      return this.allResolvableDiscussions.every((discussion) => discussion.expanded);
+    },
     toggleThreadsLabel() {
-      return !this.allVisibleDiscussionsExpanded
-        ? __('Show all comments')
-        : __('Hide all comments');
+      return this.allExpanded ? __('Collapse all threads') : __('Expand all threads');
     },
     nextUnresolvedDiscussionShortcutKey() {
       return shouldDisableShortcuts() ? null : keysFor(MR_NEXT_UNRESOLVED_DISCUSSION)[0];
@@ -85,7 +85,7 @@ export default {
       const options = [
         {
           text: this.toggleThreadsLabel,
-          action: this.toggleAllVisibleDiscussions,
+          action: this.handleExpandDiscussions,
           extraAttrs: {
             'data-testid': 'toggle-all-discussions-btn',
           },
@@ -109,7 +109,13 @@ export default {
     },
   },
   methods: {
-    ...mapActions(['toggleAllVisibleDiscussions']),
+    ...mapActions(['setExpandDiscussions']),
+    handleExpandDiscussions() {
+      this.setExpandDiscussions({
+        discussionIds: this.allResolvableDiscussions.map((discussion) => discussion.id),
+        expanded: !this.allExpanded,
+      });
+    },
   },
 };
 </script>
@@ -138,7 +144,7 @@ export default {
           icon="ellipsis_v"
           size="small"
           category="tertiary"
-          placement="bottom-end"
+          placement="right"
           no-caret
           :title="__('Thread options')"
           :aria-label="__('Thread options')"
@@ -179,7 +185,7 @@ export default {
             icon="ellipsis_v"
             size="small"
             category="tertiary"
-            placement="bottom-end"
+            placement="right"
             no-caret
             :title="__('Thread options')"
             :aria-label="__('Thread options')"

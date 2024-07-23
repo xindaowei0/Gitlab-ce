@@ -10,22 +10,18 @@ module Ci
     class Resource < ::ApplicationRecord
       include PgFullTextSearchable
       include Gitlab::VisibilityLevel
-      include Sortable
-      include EachBatch
 
       self.table_name = 'catalog_resources'
 
       belongs_to :project
       has_many :components, class_name: 'Ci::Catalog::Resources::Component', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
-      has_many :component_usages, class_name: 'Ci::Catalog::Resources::Components::Usage',
-        foreign_key: :catalog_resource_id, inverse_of: :catalog_resource
       has_many :versions, class_name: 'Ci::Catalog::Resources::Version', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
       has_many :sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', foreign_key: :catalog_resource_id,
         inverse_of: :catalog_resource
 
-      enum verification_level: VerifiedNamespace::VERIFICATION_LEVELS
+      enum verification_level: { unverified: 0, gitlab: 1 }
 
       scope :for_projects, ->(project_ids) { where(project_id: project_ids) }
 
@@ -39,23 +35,10 @@ module Ci
       scope :order_by_name_asc, -> { reorder(arel_table[:name].asc.nulls_last) }
       scope :order_by_latest_released_at_desc, -> { reorder(arel_table[:latest_released_at].desc.nulls_last) }
       scope :order_by_latest_released_at_asc, -> { reorder(arel_table[:latest_released_at].asc.nulls_last) }
-      scope :order_by_star_count, ->(direction) do
-        build_keyset_order_on_joined_column(
-          scope: joins(:project),
-          attribute_name: 'project_star_count',
-          column: Project.arel_table[:star_count],
-          direction: direction,
-          nullable: :nulls_last
-        )
-      end
-
-      # The usage counts are updated daily by Ci::Catalog::Resources::AggregateLast30DayUsageWorker
-      scope :order_by_last_30_day_usage_count_desc, -> { reorder(last_30_day_usage_count: :desc) }
-      scope :order_by_last_30_day_usage_count_asc, -> { reorder(last_30_day_usage_count: :asc) }
 
       delegate :avatar_path, :star_count, :full_path, to: :project
 
-      enum state: { unpublished: 0, published: 1 }
+      enum state: { draft: 0, published: 1 }
 
       before_create :sync_with_project
 
@@ -101,6 +84,7 @@ module Ci
         update!(latest_released_at: versions.latest&.released_at)
       end
 
+      # Required for Gitlab::VisibilityLevel module
       def visibility_level_field
         :visibility_level
       end

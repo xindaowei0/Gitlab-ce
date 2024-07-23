@@ -1,7 +1,9 @@
 ---
 key_path: redis_hll_counters.work_items.users_updating_work_item_iteration_weekly
 description: Unique users updating a work item's iteration
-product_group: project_management
+product_section: team planning
+product_stage: dev
+product_group: plan
 value_type: number
 status: active
 milestone: "15.5"

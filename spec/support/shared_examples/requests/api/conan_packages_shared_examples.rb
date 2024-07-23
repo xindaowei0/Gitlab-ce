@@ -217,7 +217,7 @@ end
 RSpec.shared_examples 'handling validation error for package' do
   context 'with validation error' do
     before do
-      allow_next_instance_of(::Packages::Conan::Package) do |instance|
+      allow_next_instance_of(Packages::Package) do |instance|
         instance.errors.add(:base, 'validation error')
 
         allow(instance).to receive(:valid?).and_return(false)
@@ -593,11 +593,7 @@ RSpec.shared_examples 'delete package endpoint' do
       project.add_maintainer(user)
     end
 
-    it 'triggers an internal event' do
-      expect { subject }
-        .to trigger_internal_events('delete_package_from_registry')
-          .with(user: user, project: project, property: 'user', label: 'conan', category: 'InternalEventTracking')
-    end
+    it_behaves_like 'a package tracking event', 'API::ConanPackages', 'delete_package'
 
     it 'deletes a package' do
       expect { subject }.to change { Packages::Package.count }.from(2).to(1)

@@ -66,9 +66,9 @@ RSpec.describe 'Gcp Cluster', :js, feature_category: :deployment_management do
       context 'when user destroys the cluster' do
         before do
           click_link 'Advanced Settings'
-          find_by_testid('remove-integration-button').click
+          find('[data-testid="remove-integration-button"]').click
           fill_in 'confirm_cluster_name_input', with: cluster.name
-          find_by_testid('remove-integration-modal-button').click
+          find('[data-testid="remove-integration-modal-button"]').click
           click_link 'Certificate'
         end
 
@@ -115,7 +115,7 @@ RSpec.describe 'Gcp Cluster', :js, feature_category: :deployment_management do
     end
 
     it 'user does not see the offer' do
-      within_testid('third-party-offers-settings') do
+      page.within('.as-third-party-offers') do
         click_button 'Expand'
         check 'Do not display content for customer experience improvement and offers from third parties'
         click_button 'Save changes'

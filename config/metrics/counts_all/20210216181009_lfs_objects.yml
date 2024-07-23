@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.lfs_objects
 description: Count of lfs objects
-product_group: source_code
+product_section: ops
+product_stage: create
+product_group: create
 value_type: number
 status: active
 time_frame: all

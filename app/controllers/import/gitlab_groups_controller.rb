@@ -13,21 +13,14 @@ class Import::GitlabGroupsController < ApplicationController
       return redirect_to new_group_path(anchor: 'import-group-pane'), alert: s_('GroupImport|Unable to process group import file')
     end
 
-    group_data = group_params
-      .except(:file)
-      .merge(
-        visibility_level: closest_allowed_visibility_level,
-        import_export_upload: ImportExportUpload.new(import_file: group_params[:file])
-      )
-      .with_defaults(organization_id: Current.organization_id)
+    group_data = group_params.except(:file).merge(
+      visibility_level: closest_allowed_visibility_level,
+      import_export_upload: ImportExportUpload.new(import_file: group_params[:file])
+    )
 
-    response = Namespace.with_disabled_organization_validation do
-      ::Groups::CreateService.new(current_user, group_data).execute
-    end
+    group = ::Groups::CreateService.new(current_user, group_data).execute
 
-    group = response[:group]
-
-    if response.success?
+    if group.persisted?
       if Groups::ImportExport::ImportService.new(group: group, user: current_user).async_execute
         redirect_to(
           group_path(group),

@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.operations_dashboard_default_dashboard
 description: Active users with enabled operations dashboard
-product_group: respond
+product_section: ops
+product_stage: monitor
+product_group: monitor
 value_type: number
 status: active
 time_frame: all

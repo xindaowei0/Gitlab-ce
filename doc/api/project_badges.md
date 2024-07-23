@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 ## Placeholder tokens
 
@@ -20,13 +20,8 @@ DETAILS:
 - **%{project_title}**: Replaced by the project title.
 - **%{project_name}**: Replaced by the project name.
 - **%{project_id}**: Replaced by the project ID.
-- **%{project_namespace}**: Replaced by the project's namespace full path.
-- **%{group_name}**: Replaced by the project's group name.
-- **%{gitlab_server}**: Replaced by the project's server name.
-- **%{gitlab_pages_domain}**: Replaced by the project's domain name.
 - **%{default_branch}**: Replaced by the project default branch.
-- **%{commit_sha}**: Replaced by the project's last commit SHA.
-- **%{latest_tag}**: Replaced by the project's last tag.
+- **%{commit_sha}**: Replaced by the last project's commit SHA.
 
 <!-- vale gitlab.Spelling = YES -->
 

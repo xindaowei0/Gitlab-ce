@@ -106,7 +106,7 @@ The current stages are:
 - `post-test`: This stage includes jobs that build reports or gather data from
   the `test` stage's jobs (for example, coverage, Knapsack metadata, and so on).
 - `review`: This stage includes jobs that build the CNG images, deploy them, and
-  run end-to-end tests against review apps (see [review apps](../testing_guide/review_apps.md) for details).
+  run end-to-end tests against Review Apps (see [Review Apps](../testing_guide/review_apps.md) for details).
   It also includes Docs Review App jobs.
 - `qa`: This stage includes jobs that perform QA tasks against the Review App
   that is deployed in stage `review`.
@@ -181,8 +181,6 @@ that are scoped to a single [configuration keyword](../../ci/yaml/index.md#job-k
 | `.use-pg14-ee` | Same as `.use-pg14` but also use an `elasticsearch` service (see [`.gitlab/ci/global.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml) for the specific version of the service). |
 | `.use-pg15` | Allows a job to use the `postgres` 15, `redis`, and `rediscluster` services (see [`.gitlab/ci/global.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml) for the specific versions of the services). |
 | `.use-pg15-ee` | Same as `.use-pg15` but also use an `elasticsearch` service (see [`.gitlab/ci/global.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml) for the specific version of the service). |
-| `.use-pg16` | Allows a job to use the `postgres` 16, `redis`, and `rediscluster` services (see [`.gitlab/ci/global.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml) for the specific versions of the services). |
-| `.use-pg16-ee` | Same as `.use-pg16` but also use an `elasticsearch` service (see [`.gitlab/ci/global.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/global.gitlab-ci.yml) for the specific version of the service). |
 | `.use-kaniko` | Allows a job to use the `kaniko` tool to build Docker images. |
 | `.as-if-foss` | Simulate the FOSS project by setting the `FOSS_ONLY='1'` CI/CD variable. |
 | `.use-docker-in-docker` | Allows a job to use Docker in Docker. For more details, see the [handbook about CI/CD configuration](https://handbook.gitlab.com/handbook/engineering/gitlab-repositories/#cicd-configuration). |
@@ -227,6 +225,9 @@ and included in `rules` definitions via [YAML anchors](../../ci/yaml/yaml_optimi
 | `if-dot-com-gitlab-org-schedule`                             | Limits jobs creation to scheduled pipelines for the `gitlab-org` group on GitLab.com. | |
 | `if-dot-com-gitlab-org-master`                               | Limits jobs creation to the `master` or `main` branch for the `gitlab-org` group on GitLab.com. | |
 | `if-dot-com-gitlab-org-merge-request`                        | Limits jobs creation to merge requests for the `gitlab-org` group on GitLab.com. | |
+| `if-dot-com-gitlab-org-and-security-tag`                     | Limits job creation to tags for the `gitlab-org` and `gitlab-org/security` groups on GitLab.com. | |
+| `if-dot-com-gitlab-org-and-security-merge-request`           | Limit jobs creation to merge requests for the `gitlab-org` and `gitlab-org/security` groups on GitLab.com. | |
+| `if-dot-com-gitlab-org-and-security-tag`                     | Limit jobs creation to tags for the `gitlab-org` and `gitlab-org/security` groups on GitLab.com. | |
 | `if-dot-com-ee-schedule`                                     | Limits jobs to scheduled pipelines for the `gitlab-org/gitlab` project on GitLab.com. | |
 
 <!-- vale gitlab.Substitutions = YES -->
@@ -438,7 +439,7 @@ For this scenario, you have to:
 
 Additionally, `scripts/utils.sh` is always downloaded from the API when this pattern is used (this file contains the code for `.fast-no-clone-job`).
 
-### Runner tags
+#### Runner tags
 
 On GitLab.com, both unprivileged and privileged runners are
 available. For projects in the `gitlab-org` group and forks of those
@@ -459,87 +460,3 @@ no matching runners are available.
 
 See [the GitLab Repositories handbook page](https://handbook.gitlab.com/handbook/engineering/gitlab-repositories/#cicd-configuration)
 for more information.
-
-### Using the `gitlab` Ruby gem in the canonical project
-
-When calling `require 'gitlab'` in the canonical project, it will require the `lib/gitlab.rb` file when `$LOAD_PATH` has `lib`, which happens when we're loading the application (`config/application.rb`) or tests (`spec/spec_helper.rb`).
-
-This means we're not able to load the `gitlab` gem under the above conditions and even if we can, the constant name will conflict, breaking internal assumptions and causing random errors.
-If you are working on a script that is using [the `gitlab` Ruby gem](https://github.com/NARKOZ/gitlab), you will need to take a few precautions:
-
-#### 1 - Conditional require of the gem
-
-To avoid potential conflicts, only require the `gitlab` gem if the `Gitlab` constant isn't defined:
-
-```ruby
-# Bad
-require 'gitlab'
-
-# Good
-if Object.const_defined?(:RSpec)
-  # Ok, we're testing, we know we're going to stub `Gitlab`, so we just ignore
-else
-  require 'gitlab'
-
-  if Gitlab.singleton_class.method_defined?(:com?)
-    abort 'lib/gitlab.rb is loaded, and this means we can no longer load the client and we cannot proceed'
-  end
-end
-```
-
-#### 2 - Mock the `gitlab` gem entirely in your specs
-
-In your specs, `require 'gitlab'` will reference the `lib/gitlab.rb` file:
-
-```ruby
-# Bad
-allow(GitLab).to receive(:a_method).and_return(...)
-
-# Good
-client = double('GitLab')
-# In order to easily stub the client, consider using a method to return the client.
-# We can then stub the method to return our fake client, which we can further stub its methods.
-#
-# This is the pattern followed below
-let(:instance) { described_class.new }
-
-allow(instance).to receive(:gitlab).and_return(client)
-allow(client).to receive(:a_method).and_return(...)
-```
-
-In case you need to query jobs for instance, the following snippet will be useful:
-
-```ruby
-# Bad
-allow(GitLab).to receive(:pipeline_jobs).and_return(...)
-
-# Good
-#
-# rubocop:disable RSpec/VerifiedDoubles -- We do not load the Gitlab client directly
-client = double('GitLab')
-allow(instance).to receive(:gitlab).and_return(client)
-
-jobs = ['job1', 'job2']
-allow(client).to yield_jobs(:pipeline_jobs, jobs)
-
-def yield_jobs(api_method, jobs)
-  messages = receive_message_chain(api_method, :auto_paginate)
-
-  jobs.inject(messages) do |stub, job_name|
-    stub.and_yield(double(name: job_name))
-  end
-end
-# rubocop:enable RSpec/VerifiedDoubles
-```
-
-#### 3 - Do not call your script with `bundle exec`
-
-Executing with `bundle exec` will change the `$LOAD_PATH` for Ruby, and it will load `lib/gitlab.rb` when calling `require 'gitlab'`:
-
-```shell
-# Bad
-bundle exec scripts/my-script.rb
-
-# Good
-scripts/my-script.rb
-```

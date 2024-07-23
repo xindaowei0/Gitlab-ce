@@ -140,7 +140,7 @@ const isBoardsOrMR = /((projects|groups):boards:show|projects:merge_requests:)/.
   document.body.dataset.page,
 );
 if (!isBoardsOrMR && (bootstrapBreakpoint === 'sm' || bootstrapBreakpoint === 'xs')) {
-  const $rightSidebar = $('.js-right-sidebar[data-auto-collapse]');
+  const $rightSidebar = $('aside.right-sidebar');
   const $layoutPage = $('.layout-page');
 
   if ($rightSidebar.length > 0) {
@@ -227,7 +227,7 @@ requestIdleCallback(deferredInitialisation);
 
 // initialize hiding of tooltip after clicking on dropdown's links and buttons
 document
-  .querySelectorAll('a[data-toggle="dropdown"], button[data-toggle="dropdown"], a.has-tooltip')
+  .querySelectorAll('a[data-toggle="dropdown"], button[data-toggle="dropdown"]')
   .forEach((element) => {
     element.addEventListener('click', () => tooltips.hide(element));
   });

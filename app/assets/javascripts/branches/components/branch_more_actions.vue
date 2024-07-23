@@ -45,11 +45,6 @@ export default {
     deleteBranch: s__('Branches|Delete branch'),
     deleteProtectedBranch: s__('Branches|Delete protected branch'),
   },
-  data() {
-    return {
-      isDropdownVisible: false,
-    };
-  },
   computed: {
     deleteBranchText() {
       return this.isProtectedBranch
@@ -85,9 +80,6 @@ export default {
 
       return items;
     },
-    moreActionsTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.toggleText : '';
-    },
   },
   methods: {
     openModal() {
@@ -99,28 +91,23 @@ export default {
         merged: this.merged,
       });
     },
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
-    },
   },
 };
 </script>
 
 <template>
   <gl-disclosure-dropdown
-    v-gl-tooltip.top.viewport="moreActionsTooltip"
+    v-gl-tooltip.hover.top="{
+      title: $options.i18n.toggleText,
+      boundary: 'viewport',
+    }"
     :items="dropdownItems"
     :toggle-text="$options.i18n.toggleText"
     icon="ellipsis_v"
     category="tertiary"
-    placement="bottom-end"
+    placement="right"
     data-testid="branch-more-actions"
     text-sr-only
     no-caret
-    @shown="showDropdown"
-    @hidden="hideDropdown"
   />
 </template>

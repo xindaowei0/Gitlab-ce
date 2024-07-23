@@ -73,21 +73,12 @@ module Groups
         end
       end
 
-      transfer_labels
       remove_paid_features_for_projects(old_root_ancestor_id)
       post_update_hooks(@updated_project_ids, old_root_ancestor_id)
       propagate_integrations
       update_pending_builds
 
       true
-    end
-
-    def transfer_labels
-      @group.all_projects.each_batch(of: 10) do |projects|
-        projects.each do |project|
-          Labels::TransferService.new(current_user, @group, project).execute
-        end
-      end
     end
 
     # Overridden in EE
@@ -147,7 +138,7 @@ module Groups
 
     def transfer_to_subgroup?
       @new_parent_group && \
-        @group.self_and_descendants.pluck_primary_key.include?(@new_parent_group.id)
+      @group.self_and_descendants.pluck_primary_key.include?(@new_parent_group.id)
     end
 
     def valid_policies?
@@ -293,7 +284,7 @@ module Groups
 
     def update_integrations
       @group.integrations.with_default_settings.delete_all
-      Integration.create_from_default_integrations(@group, :group_id)
+      Integration.create_from_active_default_integrations(@group, :group_id)
     end
 
     def propagate_integrations
@@ -307,7 +298,10 @@ module Groups
     end
 
     def pending_builds_params
-      ::Ci::PendingBuild.namespace_transfer_params(group)
+      {
+        namespace_traversal_ids: group.traversal_ids,
+        namespace_id: group.id
+      }
     end
 
     def update_crm_objects(was_root_group)

@@ -4,7 +4,7 @@ module Gitlab
   module Sanitizers
     class Exif
       # these tags are not removed from the image
-      ALLOWLISTED_TAGS = %w[
+      WHITELISTED_TAGS = %w[
         ResolutionUnit
         XResolution
         YResolution
@@ -43,8 +43,8 @@ module Gitlab
         MIMEType
       ].freeze
 
-      ALLOWED_TAGS = ALLOWLISTED_TAGS + IGNORED_TAGS
-      EXCLUDE_PARAMS = ALLOWLISTED_TAGS.map { |tag| "-#{tag}" }
+      ALLOWED_TAGS = WHITELISTED_TAGS + IGNORED_TAGS
+      EXCLUDE_PARAMS = WHITELISTED_TAGS.map { |tag| "-#{tag}" }
       ALLOWED_MIME_TYPES = %w[image/jpeg image/tiff].freeze
 
       attr_reader :logger
@@ -56,7 +56,7 @@ module Gitlab
       # rubocop: disable CodeReuse/ActiveRecord
       def batch_clean(start_id: nil, stop_id: nil, dry_run: true, sleep_time: nil, uploader: nil, since: nil)
         relation = Upload.where('lower(path) like ? or lower(path) like ? or lower(path) like ?',
-          '%.jpg', '%.jpeg', '%.tiff')
+                                '%.jpg', '%.jpeg', '%.tiff')
         relation = relation.where(uploader: uploader) if uploader
         relation = relation.where('created_at > ?', since) if since
 
