@@ -173,7 +173,7 @@ export default {
       :title="$options.modal.title"
       :action-primary="actionPrimary"
       :action-secondary="$options.modal.actionSecondary"
-      size="lg"
+      size="sm"
       @primary="create"
       @secondary="resetModal"
     >

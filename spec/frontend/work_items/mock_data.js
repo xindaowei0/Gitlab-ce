@@ -1846,12 +1846,6 @@ export const mockHierarchyChildren = [
       iconName: 'issue-type-objective',
       __typename: 'WorkItemType',
     },
-    namespace: {
-      __typename: 'Project',
-      id: '1',
-      fullPath: 'test-objective-project-path',
-      name: 'Project name',
-    },
     title: 'Objective 2',
     state: 'OPEN',
     confidential: false,
@@ -4410,19 +4404,6 @@ export const namespaceProjectsList = {
             avatarUrl: null,
             nameWithNamespace: 'Group A / Example project B',
             fullPath: 'group-a/example-project-b',
-            namespace: {
-              id: 'gid://gitlab/Group/1',
-              name: 'Group A',
-              __typename: 'Namespace',
-            },
-            __typename: 'Project',
-          },
-          {
-            id: 'gid://gitlab/Project/3',
-            name: 'Example project C',
-            avatarUrl: null,
-            nameWithNamespace: 'Group A / Example project C',
-            fullPath: 'group-a/example-project-c',
             namespace: {
               id: 'gid://gitlab/Group/1',
               name: 'Group A',

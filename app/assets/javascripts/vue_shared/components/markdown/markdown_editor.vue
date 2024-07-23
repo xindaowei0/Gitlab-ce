@@ -119,11 +119,6 @@ export default {
       required: false,
       default: () => ({}),
     },
-    restrictedToolBarItems: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     const editingMode =
@@ -144,9 +139,7 @@ export default {
       return this.autofocus && !this.autofocused ? 'end' : false;
     },
     markdownFieldRestrictedToolBarItems() {
-      const restrictAttachments = this.disableAttachments ? ['attach-file'] : [];
-
-      return [...this.restrictedToolBarItems, ...restrictAttachments];
+      return this.disableAttachments ? ['attach-file'] : [];
     },
   },
   watch: {
