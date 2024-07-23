@@ -29,6 +29,7 @@ import {
   WIDGET_TYPE_DESCRIPTION,
   NEW_WORK_ITEM_IID,
 } from '../constants';
+import groupWorkItemByIidQuery from './group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import getWorkItemTreeQuery from './work_item_tree.query.graphql';
 
@@ -172,7 +173,7 @@ export const addHierarchyChild = ({ cache, id, workItem }) => {
         (child) => child.id === workItem?.id,
       );
       if (!existingChild) {
-        findHierarchyWidgetChildren(draftState?.workItem).unshift(workItem);
+        findHierarchyWidgetChildren(draftState?.workItem).push(workItem);
       }
     }),
   });
@@ -199,9 +200,9 @@ export const removeHierarchyChild = ({ cache, id, workItem }) => {
   });
 };
 
-export const updateParent = ({ cache, fullPath, iid, workItem }) => {
+export const updateParent = ({ cache, query, fullPath, iid, workItem }) => {
   const queryArgs = {
-    query: workItemByIidQuery,
+    query,
     variables: { fullPath, iid },
   };
   const sourceData = cache.readQuery(queryArgs);
@@ -221,6 +222,7 @@ export const updateParent = ({ cache, fullPath, iid, workItem }) => {
 };
 
 export const setNewWorkItemCache = async (
+  isGroup,
   fullPath,
   widgetDefinitions,
   workItemType,
@@ -316,18 +318,9 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_WEIGHT) {
-        const weightWidgetData = widgetDefinitions.find(
-          (definition) => definition.type === WIDGET_TYPE_WEIGHT,
-        );
-
         widgets.push({
           type: 'WEIGHT',
           weight: null,
-          rolledUpWeight: 0,
-          widgetDefinition: {
-            editable: weightWidgetData?.editable,
-            rollUp: weightWidgetData?.rollUp,
-          },
           __typename: 'WorkItemWidgetWeight',
         });
       }
@@ -435,7 +428,7 @@ export const setNewWorkItemCache = async (
   const newWorkItemPath = newWorkItemFullPath(fullPath, workItemType);
 
   cacheProvider.clients.defaultClient.cache.writeQuery({
-    query: workItemByIidQuery,
+    query: isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
     variables: {
       fullPath: newWorkItemPath,
       iid: NEW_WORK_ITEM_IID,

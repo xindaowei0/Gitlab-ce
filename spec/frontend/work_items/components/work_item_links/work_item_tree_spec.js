@@ -1,10 +1,9 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlLoadingIcon, GlToggle, GlIcon } from '@gitlab/ui';
+import { GlLoadingIcon, GlToggle } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { createAlert } from '~/alert';
 import WidgetWrapper from '~/work_items/components/widget_wrapper.vue';
 import WorkItemTree from '~/work_items/components/work_item_links/work_item_tree.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
@@ -23,12 +22,9 @@ import {
 } from '~/work_items/constants';
 import {
   workItemHierarchyTreeResponse,
-  workItemHierarchyPaginatedTreeResponse,
   workItemHierarchyTreeEmptyResponse,
   workItemHierarchyNoUpdatePermissionResponse,
 } from '../../mock_data';
-
-jest.mock('~/alert');
 
 Vue.use(VueApollo);
 
@@ -47,8 +43,6 @@ describe('WorkItemTree', () => {
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
   const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
   const findTreeActions = () => wrapper.findComponent(WorkItemTreeActions);
-  const findRolledUpWeight = () => wrapper.findByTestId('rollup-weight');
-  const findRolledUpWeightValue = () => wrapper.findByTestId('weight-value');
 
   const createComponent = async ({
     workItemType = 'Objective',
@@ -59,8 +53,6 @@ describe('WorkItemTree', () => {
     canUpdateChildren = true,
     hasSubepicsFeature = true,
     workItemHierarchyTreeHandler = workItemHierarchyTreeResponseHandler,
-    showRolledUpWeight = false,
-    rolledUpWeight = 0,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemTree, {
       propsData: {
@@ -72,8 +64,6 @@ describe('WorkItemTree', () => {
         confidential,
         canUpdate,
         canUpdateChildren,
-        showRolledUpWeight,
-        rolledUpWeight,
       },
       apolloProvider: createMockApollo([[getWorkItemTreeQuery, workItemHierarchyTreeHandler]]),
       provide: {
@@ -217,46 +207,6 @@ describe('WorkItemTree', () => {
     });
   });
 
-  describe('pagination', () => {
-    const findWorkItemChildrenLoadMore = () => wrapper.findByTestId('work-item-load-more');
-    let workItemTreeQueryHandler;
-
-    beforeEach(async () => {
-      workItemTreeQueryHandler = jest
-        .fn()
-        .mockResolvedValue(workItemHierarchyPaginatedTreeResponse);
-
-      await createComponent({
-        workItemHierarchyTreeHandler: workItemTreeQueryHandler,
-      });
-    });
-
-    it('shows work-item-children-load-more component when hasNextPage is true and node is expanded', () => {
-      const loadMore = findWorkItemChildrenLoadMore();
-      expect(loadMore.exists()).toBe(true);
-      expect(loadMore.props('fetchNextPageInProgress')).toBe(false);
-    });
-
-    it('queries next page children when work-item-children-load-more emits "fetch-next-page"', async () => {
-      findWorkItemChildrenLoadMore().vm.$emit('fetch-next-page');
-      await waitForPromises();
-
-      expect(workItemTreeQueryHandler).toHaveBeenCalled();
-    });
-
-    it('shows alert message when fetching next page fails', async () => {
-      jest.spyOn(wrapper.vm.$apollo.queries.hierarchyWidget, 'fetchMore').mockRejectedValueOnce({});
-      findWorkItemChildrenLoadMore().vm.$emit('fetch-next-page');
-      await waitForPromises();
-
-      expect(createAlert).toHaveBeenCalledWith({
-        captureError: true,
-        error: expect.any(Object),
-        message: 'Something went wrong while fetching children.',
-      });
-    });
-  });
-
   it('emits `addChild` event when form emits `addChild` event', async () => {
     createComponent();
 
@@ -297,32 +247,5 @@ describe('WorkItemTree', () => {
         expect(findTreeActions().exists()).toBe(visible);
       },
     );
-  });
-
-  describe('rollup data', () => {
-    describe('rolledUp weight', () => {
-      it.each`
-        showRolledUpWeight | rolledUpWeight | expected
-        ${false}           | ${0}           | ${'rollup weight is not displayed'}
-        ${false}           | ${10}          | ${'rollup weight is not displayed'}
-        ${true}            | ${0}           | ${'rollup weight is displayed'}
-        ${true}            | ${10}          | ${'rollup weight is displayed'}
-      `(
-        'When showRolledUpWeight is $showRolledUpWeight and rolledUpWeight is $rolledUpWeight, $expected',
-        ({ showRolledUpWeight, rolledUpWeight }) => {
-          createComponent({ showRolledUpWeight, rolledUpWeight });
-
-          expect(findRolledUpWeight().exists()).toBe(showRolledUpWeight);
-        },
-      );
-
-      it('should show the correct value when rolledUpWeight is visible', () => {
-        createComponent({ showRolledUpWeight: true, rolledUpWeight: 10 });
-
-        expect(findRolledUpWeight().exists()).toBe(true);
-        expect(findRolledUpWeight().findComponent(GlIcon).props('name')).toBe('weight');
-        expect(findRolledUpWeightValue().text()).toBe('10');
-      });
-    });
   });
 });

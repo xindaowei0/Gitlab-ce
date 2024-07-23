@@ -98,7 +98,7 @@ export const MR_FILTER_OPTIONS = [
   {
     text: __('Edits'),
     value: 'edits',
-    systemNoteIcons: ['pencil', 'todo-done'],
+    systemNoteIcons: ['pencil', 'task-done'],
   },
   {
     text: __('Labels'),
