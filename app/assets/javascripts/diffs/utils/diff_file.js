@@ -149,3 +149,9 @@ export function stats(file) {
     valid,
   };
 }
+
+export function filterPinnedFileParam(href) {
+  const url = new URL(href);
+  url.searchParams.delete('pin');
+  return url.toString();
+}
