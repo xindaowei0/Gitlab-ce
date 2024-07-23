@@ -33042,9 +33042,6 @@ msgstr ""
 msgid "Metric"
 msgstr ""
 
-msgid "Metric:"
-msgstr ""
-
 msgid "MetricChart|Please select a metric"
 msgstr ""
 
@@ -63539,9 +63536,6 @@ msgid "mrWidget|A new merge train has started and this merge request is the firs
 msgstr ""
 
 msgid "mrWidget|Added to the merge train by %{merge_author}"
-msgstr ""
-
-msgid "mrWidget|Added to the merge train. There are %{mergeTrainPosition} merge requests waiting to be merged"
 msgstr ""
 
 msgid "mrWidget|An error occurred while removing your approval."
