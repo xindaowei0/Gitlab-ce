@@ -3,57 +3,95 @@ import Scanner from '~/ci/job_log_viewer/lib/scanner';
 describe('Log scanner', () => {
   let scanner;
 
+  const scanLines = (lines) => {
+    for (const l of lines) {
+      scanner.scan(l);
+    }
+  };
+
   beforeEach(() => {
     scanner = new Scanner();
   });
 
   it('scans a line', () => {
-    expect(scanner.scan('line')).toEqual({
-      content: [{ style: [], text: 'line' }],
-      sections: [],
-    });
+    scanner.scan('line');
+
+    expect(scanner.lines).toEqual([
+      {
+        content: [{ style: [], text: 'line' }],
+        sections: [],
+      },
+    ]);
   });
 
   it('scans a line with spacing', () => {
-    expect(scanner.scan('  on runner')).toEqual({
-      content: [{ style: [], text: '  on runner' }],
-      sections: [],
-    });
+    scanner.scan('  on runner');
+
+    expect(scanner.lines).toEqual([
+      {
+        content: [{ style: [], text: '  on runner' }],
+        sections: [],
+      },
+    ]);
   });
 
   it('scans a line with a style', () => {
-    expect(scanner.scan('\u001b[1;41mline 2\u001b[0;m')).toEqual({
-      content: [
-        {
-          text: 'line 2',
-          style: ['xterm-bg-9', 'term-bold'],
-        },
-      ],
-      sections: [],
-    });
+    scanner.scan('\u001b[1;41mline 2\u001b[0;m');
+
+    expect(scanner.lines).toEqual([
+      {
+        content: [
+          {
+            text: 'line 2',
+            style: ['xterm-bg-9', 'term-bold'],
+          },
+        ],
+        sections: [],
+      },
+    ]);
   });
 
   it('scans a line with styles', () => {
-    expect(scanner.scan('\u001b[32;1mline 1\u001b[0;m')).toEqual({
-      content: [
-        {
-          text: 'line 1',
-          style: ['xterm-fg-10', 'term-bold'],
-        },
-      ],
-      sections: [],
-    });
+    scanner.scan('\u001b[32;1mline 1\u001b[0;m');
+
+    expect(scanner.lines).toEqual([
+      {
+        content: [
+          {
+            text: 'line 1',
+            style: ['xterm-fg-10', 'term-bold'],
+          },
+        ],
+        sections: [],
+      },
+    ]);
+  });
+
+  it('scans line that shows progress with CR char', () => {
+    scanner.scan('Progress 1...\rProgress 2...\rDone!');
+
+    expect(scanner.lines).toEqual([
+      {
+        content: [
+          {
+            text: 'Done!',
+            style: [],
+          },
+        ],
+        sections: [],
+      },
+    ]);
   });
 
   it('scans a section with its duration', () => {
-    const lines = [
+    scanLines([
       'section_start:1000:my_section\rheader 1',
       'line 1',
       'line 2',
       'section_end:1010:my_section',
-    ];
+    ]);
 
-    expect(lines.map((l) => scanner.scan(l))).toEqual([
+    expect(scanner.lines).toEqual([
       {
         content: [{ style: [], text: 'header 1' }],
         header: 'my_section',
@@ -66,13 +104,13 @@ describe('Log scanner', () => {
   });
 
   it('scans a section with options', () => {
-    const lines = [
+    scanLines([
       'section_start:1000:my_section[key1=value1,key2=value2]\rheader 1',
       'line 1',
       'section_end:1010:my_section',
-    ];
+    ]);
 
-    expect(lines.map((l) => scanner.scan(l))).toEqual([
+    expect(scanner.lines).toEqual([
       {
         content: [{ style: [], text: 'header 1' }],
         header: 'my_section',
@@ -85,7 +123,7 @@ describe('Log scanner', () => {
   });
 
   it('scans a sub section with their durations', () => {
-    const lines = [
+    scanLines([
       'section_start:1010:my_section\rheader 1',
       'line 1',
       'section_start:1020:my_sub_section\rheader 2',
@@ -93,9 +131,9 @@ describe('Log scanner', () => {
       'section_end:1030:my_sub_section',
       'line 3',
       'section_end:1040:my_section',
-    ];
+    ]);
 
-    expect(lines.map((l) => scanner.scan(l))).toEqual([
+    expect(scanner.lines).toEqual([
       {
         content: [{ style: [], text: 'header 1' }],
         header: 'my_section',

@@ -75,6 +75,7 @@ const parseAnsi = (input, offset) => {
 export default class {
   constructor() {
     this.ansi = new AnsiEvaluator();
+    this.lines = [];
     this.content = [];
     this.sections = [];
   }
@@ -119,22 +120,25 @@ export default class {
     if (section?.start) {
       section.start = false;
       // returns a header line, which can toggle other lines
-      return {
+      this.lines.push({
         header: section.name,
         options: section.options,
         sections: this.sections.map(({ name }) => name).slice(0, -1),
         content,
-      };
+      });
+    } else {
+      this.lines.push({
+        sections: this.sections.map(({ name }) => name),
+        content,
+      });
     }
-
-    return {
-      sections: this.sections.map(({ name }) => name),
-      content,
-    };
   }
 
-  append(text) {
-    if (text.length === 0) {
+  append(line) {
+    const parts = line.split(CR_LINE_ENDING).filter(Boolean);
+    const text = parts[parts.length - 1];
+
+    if (!text) {
       return;
     }
 
