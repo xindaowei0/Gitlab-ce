@@ -190,6 +190,7 @@
     "portal-vue": "^2.1.7",
     "postcss": "^8.4.35",
     "postcss-custom-properties": "^13.3.12",
+    "postcss-hex-format": "^1.0.0",
     "prettier": "^3.3.2",
     "prosemirror-markdown": "1.11.2",
     "raphael": "^2.2.7",

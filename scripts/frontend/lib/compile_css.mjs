@@ -5,6 +5,7 @@ import autoprefixer from 'autoprefixer';
 import postcss from 'postcss';
 import postcssCustomProperties from 'postcss-custom-properties';
 import postcssGlobalData from '@csstools/postcss-global-data';
+import postcssHexFormat from 'postcss-hex-format';
 import { compile, Logger } from 'sass';
 import glob from 'glob';
 /* eslint-disable import/extensions */
@@ -193,6 +194,7 @@ function createPostCSSProcessors() {
         files: [path.join(ROOT_PATH, 'node_modules/@gitlab/ui/src/tokens/build/css/tokens.css')],
       }),
       postcssCustomProperties({ preserve: false }),
+      postcssHexFormat({ length: 'long', case: 'lower' }),
       autoprefixer(),
     ]),
     default: postcss([autoprefixer()]),
