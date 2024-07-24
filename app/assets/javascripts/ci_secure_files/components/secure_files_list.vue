@@ -236,7 +236,6 @@ export default {
           sort-by="key"
           sort-direction="asc"
           stacked="md"
-          table-class="text-secondary"
           show-empty
           :empty-text="$options.i18n.noFilesMessage"
         >

@@ -14,7 +14,7 @@ exports[`Repository table row component renders a symlink table row 1`] = `
       title="test"
     >
       <file-icon-stub
-        class="mr-1 position-relative text-secondary"
+        class="mr-1 position-relative gl-text-secondary"
         cssclasses="position-relative file-icon"
         filemode="120000"
         filename="test"
@@ -71,7 +71,7 @@ exports[`Repository table row component renders table row 1`] = `
       title="test"
     >
       <file-icon-stub
-        class="mr-1 position-relative text-secondary"
+        class="mr-1 position-relative gl-text-secondary"
         cssclasses="position-relative file-icon"
         filemode=""
         filename="test"
@@ -128,7 +128,7 @@ exports[`Repository table row component renders table row for path with special 
       title="test"
     >
       <file-icon-stub
-        class="mr-1 position-relative text-secondary"
+        class="mr-1 position-relative gl-text-secondary"
         cssclasses="position-relative file-icon"
         filemode=""
         filename="test"

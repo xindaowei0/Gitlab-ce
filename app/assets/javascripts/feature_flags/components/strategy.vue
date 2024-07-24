@@ -184,7 +184,7 @@ export default {
             class="gl-mr-3"
             @add="addEnvironment"
           />
-          <span v-if="appliesToAllEnvironments" class="text-secondary gl-mt-3 mt-md-0 ml-md-3">
+          <span v-if="appliesToAllEnvironments" class="gl-text-secondary gl-mt-3 mt-md-0 ml-md-3">
             {{ $options.i18n.allEnvironments }}
           </span>
           <div v-else class="gl-display-flex gl-align-items-center gl-flex-wrap">

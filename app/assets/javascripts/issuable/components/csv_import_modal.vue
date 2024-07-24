@@ -71,7 +71,7 @@ export default {
       >
         <input id="file" type="file" name="file" accept=".csv,text/csv" />
       </gl-form-group>
-      <p class="text-secondary">
+      <p class="gl-text-secondary">
         {{ $options.i18n.helpText }}
         {{ maxFileSizeText }}
       </p>

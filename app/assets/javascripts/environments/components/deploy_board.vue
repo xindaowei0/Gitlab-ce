@@ -148,12 +148,12 @@ export default {
               <span ref="percentage" class="gl-text-center text-plain gl-font-lg"
                 >{{ deployBoardData.completion }}%</span
               >
-              <span class="text text-center text-secondary">{{ __('Complete') }}</span>
+              <span class="text gl-text-center gl-text-secondary">{{ __('Complete') }}</span>
             </span>
           </section>
 
           <section class="deploy-board-instances">
-            <div class="gl-font-base text-secondary">
+            <div class="gl-font-base gl-text-secondary">
               <span class="deploy-board-instances-text"
                 >{{ instanceTitle }} ({{ instanceCount }})</span
               >

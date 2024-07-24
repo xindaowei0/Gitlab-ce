@@ -109,7 +109,7 @@ export default {
     </div>
     <span
       v-if="!selectedLabels.length"
-      class="text-secondary hide-collapsed"
+      class="gl-text-secondary hide-collapsed"
       data-testid="empty-placeholder"
     >
       <slot></slot>

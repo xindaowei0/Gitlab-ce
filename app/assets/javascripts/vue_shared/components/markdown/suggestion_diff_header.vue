@@ -149,10 +149,10 @@ export default {
     </gl-badge>
     <div
       v-else-if="isApplying"
-      class="text-secondary gl-flex gl-items-center"
+      class="gl-flex gl-items-center gl-text-secondary"
       data-testid="applying-badge"
     >
-      <gl-loading-icon size="sm" class="gl-mr-3 gl-items-center gl-justify-center" />
+      <gl-loading-icon size="sm" class="gl-items-center gl-justify-center gl-mr-3" />
       <span>{{ applyingSuggestionsMessage }}</span>
     </div>
     <div v-else-if="isLoggedIn" class="gl-flex gl-items-center">

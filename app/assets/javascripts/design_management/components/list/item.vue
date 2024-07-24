@@ -159,7 +159,7 @@ export default {
         <gl-icon
           v-else-if="showImageErrorIcon"
           name="media-broken"
-          class="text-secondary"
+          class="gl-text-secondary"
           :size="32"
         />
         <img

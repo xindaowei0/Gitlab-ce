@@ -63,10 +63,10 @@ export default {
         v-if="truncatedNamespace"
         data-testid="project-namespace"
         :title="projectNameWithNamespace"
-        class="text-secondary text-truncate"
+        class="gl-text-secondary gl-truncate"
       >
         {{ truncatedNamespace }}
-        <span v-if="truncatedNamespace" class="text-secondary">/&nbsp;</span>
+        <span>/&nbsp;</span>
       </div>
       <div
         v-safe-html="highlightedProjectName"

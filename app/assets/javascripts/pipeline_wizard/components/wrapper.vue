@@ -171,7 +171,7 @@ export default {
   <div class="row gl-mt-8">
     <main class="col-md-6 gl-pr-8">
       <header class="gl-mb-5">
-        <h3 class="text-secondary gl-mt-0" data-testid="step-count">
+        <h3 class="gl-text-secondary gl-mt-0" data-testid="step-count">
           {{ sprintf($options.i18n.stepNofN, { currentStep, stepCount }) }}
         </h3>
         <gl-progress-bar :value="progress" />
@@ -208,7 +208,7 @@ export default {
       <div
         class="gl-border-1 gl-border-gray-100 gl-border-solid border-radius-default gl-bg-gray-10"
       >
-        <h6 class="gl-p-2 gl-px-4 text-secondary" data-testid="editor-header">
+        <h6 class="gl-p-2 gl-px-4 gl-text-secondary" data-testid="editor-header">
           {{ sprintf($options.i18n.draft, { filename }) }}
         </h6>
         <div class="gl-relative gl-overflow-hidden">

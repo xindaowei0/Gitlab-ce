@@ -228,7 +228,7 @@ export default {
           :submodule="isSubmodule"
           :loading="path === loadingPath"
           css-classes="position-relative file-icon"
-          class="mr-1 position-relative text-secondary"
+          class="mr-1 position-relative gl-text-secondary"
         /><span class="position-relative">{{ fullPath }}</span>
       </component>
       <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
