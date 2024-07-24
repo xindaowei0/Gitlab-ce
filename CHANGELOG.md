@@ -10820,25 +10820,6 @@ No changes.
 - [Add schema_version in the commits index mapping](gitlab-org/gitlab@e75b94903b69e1e1588e251217926882875555a8) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123435)) **GitLab Enterprise Edition**
 - [Allow to set labels for Redis calls](gitlab-org/gitlab@8ccfff9e2d250eb22afaa7d0243e707b536a5436) ([merge request](gitlab-org/gitlab!122340))
 
-## 16.1.7 (2024-07-23)
-
-### Added (1 change)
-
-- [Add Rake task to show token expiration info](https://gitlab.com/gitlab-org/gitlab/-/commit/2cf8f8fd9a150d7fa7cee48a71218e9095504b20) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159414))
-
-### Fixed (1 change)
-
-- [Update an expired test certificate](https://gitlab.com/gitlab-org/gitlab/-/commit/a77d096190bb805624c2748a73bd8b5b65ca7252) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/156403))
-
-### Changed (2 changes)
-
-- [Add a banner informing about token expiration](https://gitlab.com/gitlab-org/gitlab/-/commit/c42702ce6f92ee069c34bf40e932fe549ec6f26f) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158476))
-- [Do not enqueue PAT expiry enforcement migration](https://gitlab.com/gitlab-org/gitlab/-/commit/2d2d1f29000179c0bddde32a6b5d2ad20871ec7d) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153448))
-
-### Other (1 change)
-
-- [Clear instance value](https://gitlab.com/gitlab-org/gitlab/-/commit/7d007c04790b027d4f7656258d5c57012d0ccfe9) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160238))
-
 ## 16.1.6 (2024-01-11)
 
 ### Security (1 change)
@@ -11854,25 +11835,6 @@ No changes.
 - [Remove use_traversal_ids_for_ancestor_scopes feature flag](gitlab-org/gitlab@f65d0b8212759de7686d4b02f8c45fea615c52a3) ([merge request](gitlab-org/gitlab!120559))
 - [Migrate custom CSS to utility classes](gitlab-org/gitlab@a67999317bec111d523c763fc865665d4ded0aaf) ([merge request](gitlab-org/gitlab!120745)) **GitLab Enterprise Edition**
 - [Remove the vsa_group_and_project_parity FF](gitlab-org/gitlab@d090818bdedb0e220928d8e456cf36c8bce81f42) ([merge request](gitlab-org/gitlab!120727)) **GitLab Enterprise Edition**
-
-## 16.0.9 (2024-07-23)
-
-### Added (1 change)
-
-- [Add Rake task to show token expiration info](https://gitlab.com/gitlab-org/gitlab/-/commit/f04aa7edd7e6ecb314773e442562c6a5c5b61b24) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159446))
-
-### Fixed (1 change)
-
-- [Update an expired test certificate](https://gitlab.com/gitlab-org/gitlab/-/commit/0db081c4ab3d6815a7e7dc9055c6f65d97b0282e) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/156404))
-
-### Changed (2 changes)
-
-- [Add a banner informing about token expiration](https://gitlab.com/gitlab-org/gitlab/-/commit/fe1ec68618cebb9fbb028603f427922453b4bd18) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158477))
-- [Do not enqueue PAT expiry enforcement migration](https://gitlab.com/gitlab-org/gitlab/-/commit/7682e84b661ba1398578f49d9a48a0e19cece0bc) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153435))
-
-### Other (1 change)
-
-- [Clear instance value](https://gitlab.com/gitlab-org/gitlab/-/commit/6f192dc0715fab237697d8f9cc5ac01b9cf43974) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160237))
 
 ## 16.0.8 (2023-08-01)
 
