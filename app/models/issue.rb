@@ -58,6 +58,7 @@ class Issue < ApplicationRecord
 
   # prevent caching this column by rails, as we want to easily remove it after the backfilling
   ignore_column :tmp_epic_id, remove_with: '16.11', remove_after: '2024-03-31'
+  ignore_column :imported, remove_with: '17.2', remove_after: '2024-07-22'
 
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
@@ -97,9 +98,7 @@ class Issue < ApplicationRecord
   has_one :sentry_issue
   has_one :alert_management_alert, class_name: 'AlertManagement::Alert'
   has_one :incident_management_issuable_escalation_status, class_name: 'IncidentManagement::IssuableEscalationStatus'
-  has_and_belongs_to_many :prometheus_alert_events, join_table: :issues_prometheus_alert_events # rubocop: disable Rails/HasAndBelongsToMany
   has_many :alert_management_alerts, class_name: 'AlertManagement::Alert', inverse_of: :issue, validate: false
-  has_many :prometheus_alerts, through: :prometheus_alert_events
   has_many :issue_customer_relations_contacts, class_name: 'CustomerRelations::IssueContact', inverse_of: :issue
   has_many :customer_relations_contacts, through: :issue_customer_relations_contacts, source: :contact, class_name: 'CustomerRelations::Contact', inverse_of: :issues
   has_many :incident_management_timeline_events, class_name: 'IncidentManagement::TimelineEvent', foreign_key: :issue_id, inverse_of: :incident
@@ -117,7 +116,7 @@ class Issue < ApplicationRecord
   validates :confidential, inclusion: { in: [true, false], message: 'must be a boolean' }
 
   validate :allowed_work_item_type_change, on: :update, if: :work_item_type_id_changed?
-  validate :due_date_after_start_date, if: :validate_due_date?
+  validate :due_date_after_start_date
   validate :parent_link_confidentiality
 
   alias_attribute :external_author, :service_desk_reply_to
@@ -179,7 +178,6 @@ class Issue < ApplicationRecord
   scope :preload_routables, -> { preload(project: [:route, { namespace: :route }]) }
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
-  scope :with_prometheus_alert_events, -> { joins(:issues_prometheus_alert_events) }
   scope :with_api_entity_associations, -> {
     preload(:work_item_type, :timelogs, :closed_by, :assignees, :author, :labels, :issuable_severity,
       namespace: [{ parent: :route }, :route], milestone: { project: [:route, { namespace: :route }] },
@@ -768,12 +766,6 @@ class Issue < ApplicationRecord
     project_id.blank?
   end
 
-  def autoclose_by_merged_closing_merge_request?
-    return false if group_level?
-
-    project.autoclose_referenced_issues
-  end
-
   private
 
   def project_level_readable_by?(user)
@@ -890,10 +882,6 @@ class Issue < ApplicationRecord
       'issue_links.target_id as issue_link_source_id',
       'issue_links.created_at as issue_link_created_at',
       'issue_links.updated_at as issue_link_updated_at'])
-  end
-
-  def validate_due_date?
-    true
   end
 end
 
