@@ -122,19 +122,18 @@ export default {
       <gl-icon
         v-if="upstreamPipeline"
         :class="$options.arrowStyles"
-        name="arrow-right"
+        name="long-arrow"
         data-testid="upstream-arrow-icon"
       />
       <pipeline-stages
         :is-merge-train="isMergeTrain"
-        :pipeline-etag="pipelineEtag"
         :stages="pipelineStages"
         @miniGraphStageClick="$emit('miniGraphStageClick')"
       />
       <gl-icon
         v-if="hasDownstreamPipelines"
         :class="$options.arrowStyles"
-        name="arrow-right"
+        name="long-arrow"
         data-testid="downstream-arrow-icon"
       />
       <downstream-pipelines

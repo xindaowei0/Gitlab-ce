@@ -303,7 +303,7 @@ export default {
 
         <gl-disclosure-dropdown
           data-testid="snippets-more-actions-dropdown"
-          placement="bottom-end"
+          placement="right"
           block
           @shown="onShowDropdown"
           @hidden="onHideDropdown"

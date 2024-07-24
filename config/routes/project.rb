@@ -483,7 +483,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           resources :models, only: [:index, :show, :destroy, :new], controller: 'models', param: :model_id do
             resources :versions, only: [:show], controller: 'model_versions', param: :model_version_id
           end
-          post :preview_markdown
         end
 
         namespace :service_desk do
@@ -671,6 +670,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         post :unarchive
         post :housekeeping
         post :toggle_star
+        post :preview_markdown, as: :preview_markdown_deprecated
         post :export
         post :remove_export
         post :generate_new_export
