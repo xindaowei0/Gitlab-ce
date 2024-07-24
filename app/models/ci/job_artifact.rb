@@ -108,6 +108,10 @@ module Ci
       end
     end
 
+    def self._returning_columns_for_insert
+      ['id']
+    end
+
     def self.of_report_type(report_type)
       file_types = file_types_for_report(report_type)
 

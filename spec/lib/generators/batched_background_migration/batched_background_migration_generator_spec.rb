@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'spec_helper'
-require 'rails/generators/testing/behaviour'
+require 'rails/generators/testing/behavior'
 require 'rails/generators/testing/assertions'
 
 RSpec.describe BatchedBackgroundMigration::BatchedBackgroundMigrationGenerator, feature_category: :database do

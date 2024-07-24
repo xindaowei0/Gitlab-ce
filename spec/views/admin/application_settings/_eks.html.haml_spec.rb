@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe 'admin/application_settings/_eks' do
   let_it_be(:admin) { create(:admin) }
 
-  let(:page) { Capybara::Node::Simple.new(rendered) }
+  let(:page) { Capybara::Node::Simple.new(rendered.html) }
 
   before do
     assign(:application_setting, application_setting)

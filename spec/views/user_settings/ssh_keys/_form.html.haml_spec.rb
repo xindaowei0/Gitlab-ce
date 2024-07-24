@@ -7,7 +7,7 @@ RSpec.describe 'user_settings/ssh_keys/_form.html.haml', feature_category: :syst
 
   let_it_be(:key) { Key.new }
 
-  let(:page) { Capybara::Node::Simple.new(rendered) }
+  let(:page) { Capybara::Node::Simple.new(rendered.html) }
 
   before do
     assign(:key, key)

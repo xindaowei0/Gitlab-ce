@@ -111,6 +111,14 @@ module LooseForeignKeys
             CleanerService
           end
 
+        # rubocop:disable Rails/Output -- TODO: test
+        p '-' * 100
+        p loose_foreign_key_definition
+        p base_model
+        p base_models_for_gitlab_schema
+        p '-' * 100
+        # rubocop:enable Rails/Output -- TODO: test
+
         cleaner = klass.new(
           loose_foreign_key_definition: loose_foreign_key_definition,
           connection: base_model.connection,

@@ -28,6 +28,12 @@ class CommitStatus < Ci::ApplicationRecord
   query_constraints :id, :partition_id
   partitionable scope: :pipeline, partitioned: true
 
+  # The id value is auto-populated but via custom function which is not recognized by Rails
+  # This method explicitly states that id column is auto-populated
+  def self._returning_columns_for_insert
+    ['id']
+  end
+
   belongs_to :user
   belongs_to :project
   belongs_to :pipeline, ->(build) { in_partition(build) }, class_name: 'Ci::Pipeline', foreign_key: :commit_id, inverse_of: :statuses, partition_foreign_key: :partition_id

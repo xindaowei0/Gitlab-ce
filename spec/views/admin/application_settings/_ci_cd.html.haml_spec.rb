@@ -24,7 +24,7 @@ RSpec.describe 'admin/application_settings/_ci_cd' do
 
   let_it_be(:default_plan_limits) { create(:plan_limits, :default_plan, **limits_attributes) }
 
-  let(:page) { Capybara::Node::Simple.new(rendered) }
+  let(:page) { Capybara::Node::Simple.new(rendered.html) }
 
   before do
     assign(:application_setting, application_setting)

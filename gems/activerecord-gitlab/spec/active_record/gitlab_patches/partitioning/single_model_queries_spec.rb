@@ -8,7 +8,7 @@ RSpec.describe 'ActiveRecord::GitlabPatches::Partitioning::Associations::SingleM
   it 'creates using id and partition_id' do
     create_statement = <<~SQL.squish
       INSERT INTO \"jobs\" (\"pipeline_id\", \"partition_id\")
-      VALUES (#{pipeline.id}, #{pipeline.partition_id})
+      VALUES (#{pipeline.id}, #{pipeline.partition_id}) RETURNING "id"
     SQL
 
     result = QueryRecorder.log do

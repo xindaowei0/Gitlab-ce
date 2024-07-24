@@ -27,7 +27,7 @@ module Database
     def self.btree_index_struct(index)
       BTREE_INDEX_STRUCT.new(
         index.name,
-        Array.wrap(index.columns).map do |column|
+        (Array.wrap(index.columns) + Array.wrap(index.include)).map do |column|
           # https://apidock.com/rails/ActiveRecord/ConnectionAdapters/PostgreSQL/SchemaStatements/indexes
           # asc is the default order
           column_order = index.orders.is_a?(Symbol) ? index.orders : (index.orders[column] || :asc)

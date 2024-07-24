@@ -38,7 +38,7 @@ RSpec.describe 'ActionMailer::MailDeliveryJob', :sidekiq_mailers, feature_catego
 
     it 'checks for shard instance and sets Sidekiq redis pool' do
       expect(Gitlab::SidekiqSharding::Router)
-        .to receive(:route).with(ActionMailer::MailDeliveryJob).ordered.and_call_original
+        .to receive(:route).with(ActiveJob::QueueAdapters::SidekiqAdapter::JobWrapper).ordered.and_call_original
       expect(Sidekiq::Client).to receive(:via).ordered.and_call_original
 
       mailer_class.test_mail.deliver_later

@@ -241,6 +241,12 @@ module Ci
         ActiveModel::Name.new(self, nil, 'job')
       end
 
+      # The id value is auto-populated but via custom function which is not recognized by Rails
+      # This method explicitly states that id column is auto-populated
+      def _returning_columns_for_insert
+        ['id']
+      end
+
       def with_preloads
         preload(:job_artifacts_archive, :job_artifacts, :tags, project: [:namespace])
       end

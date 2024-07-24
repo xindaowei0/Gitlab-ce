@@ -257,7 +257,9 @@ module Gitlab
       return unless db_config
 
       db_config_name = db_config.name.delete_suffix(LoadBalancing::LoadBalancer::REPLICA_SUFFIX)
-      primary_model = self.database_base_models.fetch(db_config_name.to_sym)
+      primary_model = self.database_base_models[db_config_name.to_sym]
+
+      return unless primary_model
 
       self.schemas_to_base_models.select do |_, child_models|
         child_models.any? do |child_model|
@@ -282,7 +284,8 @@ module Gitlab
       return unless connection.respond_to?(:pool) &&
         connection.pool.respond_to?(:db_config)
 
-      connection.pool.db_config
+      db_config = connection.pool.db_config
+      db_config unless db_config.is_a?(ActiveRecord::ConnectionAdapters::NullPool::NullConfig)
     end
 
     # At the moment, the connection can only be retrieved by
@@ -353,11 +356,7 @@ module Gitlab
 
           ::Gitlab::Database::Metrics.subtransactions_increment(self.name) if transaction_type == :sub_transaction
 
-          payload = { connection: connection, transaction_type: transaction_type }
-
-          ActiveSupport::Notifications.instrument('transaction.active_record', payload) do
-            super(**options, &block)
-          end
+          super(**options, &block)
         end
 
         private

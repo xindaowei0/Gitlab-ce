@@ -4,12 +4,12 @@ module Gitlab
   module Patch
     module RedisCacheStore
       # We will try keep patched code explicit and matching the original signature in
-      # https://github.com/rails/rails/blob/v6.1.7.2/activesupport/lib/active_support/cache/redis_cache_store.rb#L361
-      def read_multi_mget(*names) # rubocop:disable Style/ArgumentsForwarding
+      # https://github.com/rails/rails/blob/7.1.1/activesupport/lib/active_support/cache/redis_cache_store.rb#L320
+      def read_multi_entries(names, **options) # rubocop:disable Style/ArgumentsForwarding
         return super unless enable_rails_cache_pipeline_patch?
         return super unless use_patched_mget?
 
-        patched_read_multi_mget(*names) # rubocop:disable Style/ArgumentsForwarding
+        patched_read_multi_mget(names, **options) # rubocop:disable Style/ArgumentsForwarding
       end
 
       # `delete_multi_entries` in Rails runs a multi-key `del` command
@@ -22,11 +22,29 @@ module Gitlab
         end
       end
 
+      # `write_multi_entries` in Rails runs multi-key writes
+      # patch will run pipelined single-key for Redis Cluster compatibility
+      def write_multi_entries(entries, expires_in: nil, race_condition_ttl: nil, **options)
+        return super unless enable_rails_cache_pipeline_patch?
+        return if entries.empty?
+
+        failsafe :write_multi_entries do
+          entries.each_slice(pipeline_batch_size) do |subset|
+            redis.with do |conn|
+              conn.pipelined do |pipeline|
+                subset.each do |key, entry|
+                  write_entry(key, entry, **options.merge({ pipeline: pipeline }))
+                end
+              end
+            end
+          end
+        end
+      end
+
       # Copied from https://github.com/rails/rails/blob/v6.1.6.1/activesupport/lib/active_support/cache/redis_cache_store.rb
       # re-implements `read_multi_mget` using a pipeline of `get`s rather than an `mget`
       #
-      def patched_read_multi_mget(*names)
-        options = names.extract_options!
+      def patched_read_multi_mget(names, **options)
         options = merged_options(options)
         return {} if names == []
 
@@ -64,6 +82,10 @@ module Gitlab
 
           ::Gitlab::Redis::ClusterUtil.cluster?(conn.default_store)
         end
+      end
+
+      def pipeline_batch_size
+        @pipeline_batch_size ||= [ENV['GITLAB_REDIS_CLUSTER_PIPELINE_BATCH_LIMIT'].to_i, 1000].max
       end
     end
   end

@@ -22,7 +22,7 @@ module ActionDispatch
 
         routes.sort_by!(&:precedence)
 
-        routes.map! do |r|
+        routes.each do |r|
           match_data = r.path.match(path_info)
           path_parameters = {}
 
@@ -41,10 +41,9 @@ module ActionDispatch
             val = match_data[i + 1]
             path_parameters[name.to_sym] = Utils.unescape_uri(val) if val
           end
-          [match_data, path_parameters, r]
-        end.compact!
 
-        routes
+          yield [match_data, path_parameters, r]
+        end
       end
     end
   end

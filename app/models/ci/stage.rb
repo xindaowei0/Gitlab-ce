@@ -137,6 +137,10 @@ module Ci
       end
     end
 
+    def self._returning_columns_for_insert
+      ['id']
+    end
+
     # rubocop: disable Metrics/CyclomaticComplexity -- breaking apart hurts readability, consider refactoring issue #439268
     def set_status(new_status)
       retry_optimistic_lock(self, name: 'ci_stage_set_status') do

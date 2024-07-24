@@ -51,7 +51,7 @@ RSpec.describe 'projects/tags/index.html.haml' do
 
   context 'build stats' do
     let(:tag) { 'v1.0.0' }
-    let(:page) { Capybara::Node::Simple.new(rendered) }
+    let(:page) { Capybara::Node::Simple.new(rendered.html) }
 
     it 'shows build status or placeholder when pipelines present' do
       create(:ci_pipeline,
