@@ -506,12 +506,11 @@ describe('WikiForm', () => {
     });
   });
 
-  describe('when wiki_front_matter_title feature flag is enabled', () => {
+  describe('path field', () => {
     beforeEach(() => {
       createWrapper({
         mountFn: mount,
         pageInfo: pageInfoWithFrontmatter(),
-        provide: { glFeatures: { wikiFrontMatterTitle: true } },
       });
     });
 
@@ -569,34 +568,6 @@ describe('WikiForm', () => {
           ['wiki[message]', 'Update new title'],
         ]);
       });
-    });
-  });
-
-  describe('when wiki_front_matter_title feature flag is disabled', () => {
-    beforeEach(() => {
-      createWrapper({
-        mountFn: mount,
-        pageInfo: pageInfoWithFrontmatter(),
-        provide: { glFeatures: { wikiFrontMatterTitle: false } },
-      });
-    });
-
-    it('does not show the path field', () => {
-      expect(findPath().exists()).toBe(false);
-    });
-
-    it("retains page's frontmatter on form submit", async () => {
-      await findForm().trigger('submit');
-
-      expect([...getFormData().entries()]).toEqual([
-        ['authenticity_token', ''],
-        ['_method', 'put'],
-        ['wiki[last_commit_sha]', 'abcdef123'],
-        ['wiki[title]', 'bar'],
-        ['wiki[format]', 'markdown'],
-        ['wiki[content]', '---\nfoo: bar\ntitle: real page title\n---\nfoo bar'],
-        ['wiki[message]', 'Update bar'],
-      ]);
     });
   });
 });
