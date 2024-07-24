@@ -298,7 +298,7 @@ class Project < ApplicationRecord
     inverse_of: :project
 
   has_one :import_state, autosave: true, class_name: 'ProjectImportState', inverse_of: :project
-  has_many :import_export_uploads, dependent: :destroy, inverse_of: :project # rubocop:disable Cop/ActiveRecordDependent -- Previously was has_one association, dependent: :destroy to be removed in a separate issue and cascade FK will be added
+  has_one :import_export_upload, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :relation_import_trackers, class_name: 'Projects::ImportExport::RelationImportTracker', inverse_of: :project
   has_many :export_jobs, class_name: 'ProjectExportJob'
   has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :project
@@ -1425,7 +1425,7 @@ class Project < ApplicationRecord
     sha ||= commit(ref)&.sha
     return ci_pipelines.none unless sha
 
-    ci_pipelines.newest_first(ref: ref, sha: sha)
+    ci_pipelines.newest_first(ref: ref, sha: sha, limit: 100)
   end
 
   def latest_pipeline(ref = default_branch, sha = nil)
@@ -2343,7 +2343,7 @@ class Project < ApplicationRecord
 
   def after_import
     repository.expire_content_cache
-    repository.remove_prohibited_refs
+    repository.remove_prohibited_branches
     wiki.repository.expire_content_cache
 
     DetectRepositoryLanguagesWorker.perform_async(id)
@@ -2421,75 +2421,61 @@ class Project < ApplicationRecord
     import_export_shared.archive_path
   end
 
-  def export_status(user)
-    if regeneration_in_progress?(user)
+  def export_status
+    if regeneration_in_progress?
       :regeneration_in_progress
-    elsif export_enqueued?(user)
+    elsif export_enqueued?
       :queued
-    elsif export_in_progress?(user)
+    elsif export_in_progress?
       :started
-    elsif export_file_exists?(user)
+    elsif export_file_exists?
       :finished
-    elsif export_failed?(user)
+    elsif export_failed?
       :failed
     else
       :none
     end
   end
 
-  def export_in_progress?(user)
+  def export_in_progress?
     strong_memoize(:export_in_progress) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :started }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :started }).execute.present?
     end
   end
 
-  def export_enqueued?(user)
+  def export_enqueued?
     strong_memoize(:export_enqueued) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :queued }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :queued }).execute.present?
     end
   end
 
-  def export_failed?(user)
+  def export_failed?
     strong_memoize(:export_failed) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :failed }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :failed }).execute.present?
     end
   end
 
-  def regeneration_in_progress?(user)
-    (export_enqueued?(user) || export_in_progress?(user)) && export_file_exists?(user)
+  def regeneration_in_progress?
+    (export_enqueued? || export_in_progress?) && export_file_exists?
   end
 
   def remove_exports
-    import_export_uploads.each do |import_export_upload|
-      next unless import_export_upload.export_file_exists?
-
-      import_export_upload.remove_export_file!
-      import_export_upload.save unless import_export_upload.destroyed?
-    end
-  end
-
-  def remove_export_for_user(user)
-    import_export_upload = import_export_upload_by_user(user)
-    return unless import_export_upload&.export_file_exists?
+    return unless export_file_exists?
 
     import_export_upload.remove_export_file!
     import_export_upload.save unless import_export_upload.destroyed?
   end
 
-  def import_export_upload_by_user(user)
-    import_export_uploads.find_by(user_id: user.id)
+  def export_file_exists?
+    import_export_upload&.export_file_exists?
   end
 
-  def export_file_exists?(user)
-    import_export_upload_by_user(user)&.export_file_exists?
+  def export_archive_exists?
+    import_export_upload&.export_archive_exists?
   end
 
-  def export_archive_exists?(user)
-    import_export_upload_by_user(user)&.export_archive_exists?
-  end
-
-  def export_file(user)
-    import_export_upload_by_user(user)&.export_file
+  def export_file
+    import_export_upload&.export_file
   end
 
   def full_path_slug

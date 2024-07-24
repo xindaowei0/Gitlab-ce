@@ -871,13 +871,9 @@ export const workItemDevelopmentNodes = [
   },
 ];
 
-export const workItemDevelopmentFragmentResponse = (
-  nodes = workItemDevelopmentNodes,
-  willAutoCloseByMergeRequest = false,
-) => {
+export const workItemDevelopmentFragmentResponse = (nodes = workItemDevelopmentNodes) => {
   return {
     type: 'DEVELOPMENT',
-    willAutoCloseByMergeRequest,
     closingMergeRequests: {
       nodes,
       __typename: 'WorkItemClosingMergeRequestConnection',
