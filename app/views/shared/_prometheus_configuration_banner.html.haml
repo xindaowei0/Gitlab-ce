@@ -9,7 +9,7 @@
     = s_('PrometheusService|To use a Prometheus installed on a cluster, deactivate the manual configuration.')
 - else
   - if integration.prometheus_available?
-    %p.text-success.gl-mt-3
+    %p.gl-text-success.gl-mt-3
       = s_('PrometheusService|You have a cluster with the Prometheus integration enabled.')
     = link_button_to s_('PrometheusService|Manage clusters'), project_clusters_path(project)
   - else
