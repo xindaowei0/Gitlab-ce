@@ -2,8 +2,10 @@ import { flatMap } from 'lodash';
 import { Node } from '@tiptap/core';
 import { Editor } from '@tiptap/vue-2';
 import { nextTick } from 'vue';
+import { builders } from 'prosemirror-test-builder';
 import waitForPromises from 'helpers/wait_for_promises';
 import * as builtInExtensions from '~/content_editor/extensions';
+import MarkdownSerializer from '~/content_editor/services/markdown_serializer';
 
 export const DEFAULT_WAIT_TIMEOUT = 100;
 
@@ -228,3 +230,14 @@ export const createTiptapEditor = (extensions = []) => {
     extensions: [...flatMap(otherExtensions), ...extensions],
   });
 };
+
+export const tiptapEditor = createTiptapEditor([builtInExtensions.Sourcemap]);
+const b = builders(tiptapEditor.schema);
+
+export { b as builders };
+
+export const serializeWithOptions = (options, ...content) =>
+  new MarkdownSerializer().serialize({ doc: b.doc(...content) }, options);
+
+export const serialize = (...content) =>
+  new MarkdownSerializer().serialize({ doc: b.doc(...content) });
