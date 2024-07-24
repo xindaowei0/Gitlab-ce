@@ -281,6 +281,28 @@ $dark-il: #de935f;
     background-color: $dark-pre-hll-bg !important;
   }
 
+  // mark lines via mark_multiple_lines
+  pre.dark code {
+    .selected-inline-section-marker {
+      background: #1d3043 !important;
+    }
+
+    .inline-section-marker {
+      background: $dark-pre-hll-bg;
+    }
+  }
+
+  .file-holder div.code.dark {
+    .selected-inline-number-mark {
+      color: $gray-200;
+    }
+
+    .unselected-inline-number-mark {
+      color: $gray-600;
+    }
+  }
+
+
   // Search result highlight
   span.highlight_word {
     background-color: $dark-highlight-bg !important;
