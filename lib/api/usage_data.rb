@@ -104,9 +104,7 @@ module API
           .fetch(:additional_properties, Gitlab::InternalEvents::DEFAULT_ADDITIONAL_PROPERTIES)
           .symbolize_keys
 
-        unless Gitlab::Tracking::AiTracking.track_via_code_suggestions?(event_name, current_user)
-          Gitlab::Tracking::AiTracking.track_event(event_name, additional_properties.merge(user: current_user))
-        end
+        Gitlab::Tracking::AiTracking.track_event(event_name, additional_properties.merge(user: current_user))
 
         internal_event_additional_props = additional_properties
           .slice(*Gitlab::InternalEvents::ALLOWED_ADDITIONAL_PROPERTIES.keys)
