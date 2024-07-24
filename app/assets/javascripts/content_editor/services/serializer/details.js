@@ -1,4 +1,4 @@
-import { renderHTMLNode } from './html_node';
+import { renderHTMLNode } from '../serialization_helpers';
 
 const details = renderHTMLNode('details', true);
 

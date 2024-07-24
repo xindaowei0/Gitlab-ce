@@ -1,5 +1,4 @@
-import { renderContent } from '../serialization_helpers';
-import { renderHTMLNode } from './html_node';
+import { renderContent, renderHTMLNode } from '../serialization_helpers';
 
 const detailsContent = (state, node, parent, index) => {
   if (!index) renderHTMLNode('summary')(state, node);
