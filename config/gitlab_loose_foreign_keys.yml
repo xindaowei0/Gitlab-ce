@@ -386,6 +386,13 @@ sbom_sources:
   - table: organizations
     column: organization_id
     on_delete: async_delete
+security_findings:
+  - table: vulnerability_scanners
+    column: scanner_id
+    on_delete: async_delete
+  - table: security_scans
+    column: scan_id
+    on_delete: async_delete
 security_scans:
   - table: ci_builds
     column: build_id
