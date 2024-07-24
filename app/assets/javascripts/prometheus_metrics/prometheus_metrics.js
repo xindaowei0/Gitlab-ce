@@ -98,7 +98,9 @@ export default class PrometheusMetrics {
         false,
       );
       this.$monitoredMetricsEmpty.empty();
-      this.$monitoredMetricsEmpty.append(`<p class="text-tertiary">${emptyCommonMetricsText}</p>`);
+      this.$monitoredMetricsEmpty.append(
+        `<p class="gl-text-tertiary">${emptyCommonMetricsText}</p>`,
+      );
       this.showMonitoringMetricsPanelState(PANEL_STATE.EMPTY);
     } else {
       const metricsCountText = sprintf(

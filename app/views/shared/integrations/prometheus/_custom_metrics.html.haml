@@ -20,8 +20,8 @@
           = gl_loading_icon(inline: true, css_class: 'metrics-load-spinner')
           = s_('PrometheusService|Finding custom metrics...')
       .empty-metrics.hidden.js-empty-custom-metrics
-        %p.text-tertiary.m-3.js-no-active-integration-text.hidden
+        %p.gl-text-tertiary.m-3.js-no-active-integration-text.hidden
           = s_('PrometheusService|Enable Prometheus to define custom metrics, using either option above')
-        %p.text-tertiary.m-3.js-new-metric-text.hidden
+        %p.gl-text-tertiary.m-3.js-new-metric-text.hidden
           = s_('PrometheusService|No custom metrics have been created. Create one using the button above')
       %ul.list-unstyled.metrics-list.hidden.js-custom-metrics-list
