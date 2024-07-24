@@ -562,6 +562,7 @@ class Project < ApplicationRecord
       delegate :inbound_job_token_scope_enabled, :inbound_job_token_scope_enabled=
       delegate :allow_fork_pipelines_to_run_in_parent_project, :allow_fork_pipelines_to_run_in_parent_project=
       delegate :separated_caches, :separated_caches=
+      delegate :ci_id_token_sub_claim_components, :ci_id_token_sub_claim_components=
     end
   end
 
