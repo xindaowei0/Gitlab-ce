@@ -19,7 +19,6 @@ module Import
     belongs_to :namespace
 
     validates :namespace_id, :import_type, :source_hostname, :source_user_identifier, :status, presence: true
-    validates :placeholder_user_id, presence: true, unless: :completed?
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
     scope :by_statuses, ->(statuses) { where(status: statuses) }
@@ -107,6 +106,10 @@ module Import
 
     def cancelable_status?
       awaiting_approval? || rejected?
+    end
+
+    def assignee
+      accepted_status? ? reassign_to_user : placeholder_user
     end
   end
 end

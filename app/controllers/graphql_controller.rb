@@ -187,15 +187,10 @@ class GraphqlController < ApplicationController
   def disable_query_limiting
     return unless Gitlab::QueryLimiting.enabled_for_env?
 
-    disable_reference = request.headers[DISABLE_SQL_QUERY_LIMIT_HEADER]
-    return unless disable_reference
+    disable_issue = request.headers[DISABLE_SQL_QUERY_LIMIT_HEADER]
+    return unless disable_issue
 
-    disable_issue, new_threshold = disable_reference.split(';')
-    if new_threshold
-      Gitlab::QueryLimiting.disable!(disable_issue, new_threshold: new_threshold&.to_i)
-    else
-      Gitlab::QueryLimiting.disable!(disable_issue)
-    end
+    Gitlab::QueryLimiting.disable!(disable_issue)
   end
 
   def set_user_last_activity

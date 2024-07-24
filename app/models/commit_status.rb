@@ -4,6 +4,7 @@ class CommitStatus < Ci::ApplicationRecord
   include Ci::Partitionable
   include Ci::HasStatus
   include Importable
+  include Import::HasPlaceholderUserReferences
   include AfterCommitQueue
   include Presentable
   include BulkInsertableAssociations

@@ -70,7 +70,9 @@ module BulkImports
             pipeline: BulkImports::Common::Pipelines::EntityFinisher,
             stage: 4
           }
-        }.merge(project_entities_pipeline)
+        }
+        .merge(project_entities_pipeline)
+        .merge(importer_user_mapping)
       end
 
       def project_entities_pipeline
@@ -79,6 +81,19 @@ module BulkImports
             project_entities: {
               pipeline: BulkImports::Groups::Pipelines::ProjectEntitiesPipeline,
               stage: 2
+            }
+          }
+        else
+          {}
+        end
+      end
+
+      def importer_user_mapping
+        if Import::BulkImports::EphemeralData.new(bulk_import.id).importer_user_mapping_enabled?
+          {
+            members: {
+              pipeline: Import::BulkImports::Common::Pipelines::MemberSourceUsersPipeline,
+              stage: 1
             }
           }
         else

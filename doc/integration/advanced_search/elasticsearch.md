@@ -361,7 +361,7 @@ Elasticsearch cluster.
 
 For GitLab instances with more than 50 GB of repository data, see [Index large instances efficiently](#index-large-instances-efficiently).
 
-### Index the instance
+### Index all projects
 
 DETAILS:
 **Offering:** Self-managed
@@ -370,34 +370,28 @@ Prerequisites:
 
 - You must have administrator access to the instance.
 
-You can use **Index the instance** to perform initial indexing
-or re-create an index from scratch.
-
-To enable advanced search with this setting:
+You can only use the **Index all projects** setting to perform
+initial indexing, not to re-create an index from scratch.
+To enable advanced search with **Index all projects**:
 
 1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Search**.
 1. Select the **Elasticsearch indexing** checkbox, then select **Save changes**.
-1. Select **Index the instance**.
+1. Select **Index all projects**.
+1. Optional. Select **Check progress** to see the status of background jobs.
 
-To index specific data, you can use the following Rake tasks:
+To index epics, group wikis, personal snippets, and users, you must use Rake tasks:
 
 ```shell
 # Omnibus installations
 sudo gitlab-rake gitlab:elastic:index_epics
-sudo gitlab-rake gitlab:elastic:index_work_items
 sudo gitlab-rake gitlab:elastic:index_group_wikis
-sudo gitlab-rake gitlab:elastic:index_namespaces
-sudo gitlab-rake gitlab:elastic:index_projects
 sudo gitlab-rake gitlab:elastic:index_snippets
 sudo gitlab-rake gitlab:elastic:index_users
 
 # Installations from source
 bundle exec rake gitlab:elastic:index_epics RAILS_ENV=production
-bundle exec rake gitlab:elastic:index_work_items RAILS_ENV=production
 bundle exec rake gitlab:elastic:index_group_wikis RAILS_ENV=production
-bundle exec rake gitlab:elastic:index_namespaces RAILS_ENV=production
-bundle exec rake gitlab:elastic:index_projects RAILS_ENV=production
 bundle exec rake gitlab:elastic:index_snippets RAILS_ENV=production
 bundle exec rake gitlab:elastic:index_users RAILS_ENV=production
 ```
@@ -1189,6 +1183,7 @@ To handle these queue groups on two nodes:
 
    ```ruby
    sidekiq['enable'] = true
+   sidekiq['queue_selector'] = false
 
    sidekiq['routing_rules'] = [
       ["feature_category=global_search", "global_search"],
@@ -1203,13 +1198,6 @@ To handle these queue groups on two nodes:
    sidekiq['max_concurrency'] = 20
    ```
 
-   If you are using GitLab 16.11 and earlier, explicitly disable any
-   [queue selectors](../../administration/sidekiq/processing_specific_job_classes.md#queue-selectors-deprecated):
-
-   ```ruby
-   sidekiq['queue_selector'] = false
-   ```
-
 1. Save the file and [reconfigure GitLab](../../administration/restart_gitlab.md)
    for the changes to take effect.
 
@@ -1217,6 +1205,7 @@ To handle these queue groups on two nodes:
 
    ```ruby
    sidekiq['enable'] = true
+   sidekiq['queue_selector'] = false
 
    sidekiq['routing_rules'] = [
       ["feature_category=global_search", "global_search"],
@@ -1229,13 +1218,6 @@ To handle these queue groups on two nodes:
 
    sidekiq['min_concurrency'] = 20
    sidekiq['max_concurrency'] = 20
-   ```
-
-   If you are using GitLab 16.11 and earlier, explicitly disable any
-   [queue selectors](../../administration/sidekiq/processing_specific_job_classes.md#queue-selectors-deprecated):
-
-   ```ruby
-   sidekiq['queue_selector'] = false
    ```
 
 1. On all other Rails and Sidekiq nodes, ensure that `sidekiq['routing_rules']` is the same as above.

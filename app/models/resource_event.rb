@@ -3,6 +3,7 @@
 class ResourceEvent < ApplicationRecord
   include Gitlab::Utils::StrongMemoize
   include Importable
+  include Import::HasPlaceholderUserReferences
   include IssueResourceEvent
   include WorkItemResourceEvent
 

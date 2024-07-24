@@ -2,6 +2,7 @@
 
 class MergeRequestReviewer < ApplicationRecord
   include MergeRequestReviewerState
+  include Import::HasPlaceholderUserReferences
   include BulkInsertSafe # must be included _last_ i.e. after any other concerns
 
   belongs_to :merge_request

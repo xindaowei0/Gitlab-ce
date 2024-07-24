@@ -141,8 +141,21 @@ module BulkImports
           finisher: {
             pipeline: BulkImports::Common::Pipelines::EntityFinisher,
             stage: 6
-          }
+          }.merge(importer_user_mapping)
         }
+      end
+
+      def importer_user_mapping
+        if Import::BulkImports::EphemeralData.new(bulk_import.id).importer_user_mapping_enabled?
+          {
+            members: {
+              pipeline: Import::BulkImports::Common::Pipelines::MemberSourceUsersPipeline,
+              stage: 1
+            }
+          }
+        else
+          {}
+        end
       end
     end
   end

@@ -11,42 +11,35 @@ module Gitlab
         @source_hostname = source_hostname
       end
 
-      def find_or_create_internal_user(source_name:, source_username:, source_user_identifier:)
-        @source_name = source_name
-        @source_username = source_username
-        @source_user_identifier = source_user_identifier
-
-        internal_user = find_internal_user
-        return internal_user if internal_user
-
-        in_lock(lock_key(source_user_identifier), sleep_sec: 2.seconds) do |retried|
-          if retried
-            internal_user = find_internal_user
-            next internal_user if internal_user
-          end
-
-          create_source_user_mapping
-        end
-      end
-
-      private
-
-      attr_reader :namespace, :import_type, :source_hostname, :source_name, :source_username, :source_user_identifier
-
-      def find_internal_user
-        source_user = ::Import::SourceUser.find_source_user(
+      def find_source_user(source_user_identifier)
+        ::Import::SourceUser.find_source_user(
           source_user_identifier: source_user_identifier,
           namespace: namespace,
           source_hostname: source_hostname,
           import_type: import_type
         )
-
-        return unless source_user
-
-        source_user.accepted_reassign_to_user || source_user.placeholder_user
       end
 
-      def create_source_user_mapping
+      def find_or_create_source_user(source_name:, source_username:, source_user_identifier:, use_import_user: false)
+        source_user = find_source_user(source_user_identifier)
+
+        return source_user if source_user
+
+        in_lock(lock_key(source_user_identifier), sleep_sec: 2.seconds) do |retried|
+          if retried
+            source_user = find_source_user(source_user_identifier)
+            next source_user if source_user
+          end
+
+          create_source_user_mapping(source_name, source_username, source_user_identifier, use_import_user)
+        end
+      end
+
+      private
+
+      attr_reader :namespace, :import_type, :source_hostname
+
+      def create_source_user_mapping(source_name, source_username, source_user_identifier, use_import_user)
         ::Import::SourceUser.transaction do
           import_source_user = ::Import::SourceUser.new(
             namespace: namespace,
@@ -57,15 +50,18 @@ module Gitlab
             source_hostname: source_hostname
           )
 
-          internal_user = create_placeholder_user
-          import_source_user.placeholder_user = internal_user
+          import_source_user.placeholder_user = if use_import_user
+                                                  import_user
+                                                else
+                                                  create_placeholder_user(source_name, source_username)
+                                                end
 
           import_source_user.save!
           import_source_user
         end
       end
 
-      def create_placeholder_user
+      def create_placeholder_user(source_name, source_username)
         # If limit is reached, get import user instead, but that's not implemented yet
         Gitlab::Import::PlaceholderUserCreator.new(
           import_type: import_type,
@@ -73,6 +69,10 @@ module Gitlab
           source_name: source_name,
           source_username: source_username
         ).execute
+      end
+
+      def import_user
+        @import_user ||= Gitlab::Import::ImportUserCreator.new(portable: namespace).execute
       end
 
       def lock_key(source_user_identifier)

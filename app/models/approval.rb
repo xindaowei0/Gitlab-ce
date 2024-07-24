@@ -3,6 +3,7 @@
 class Approval < ApplicationRecord
   include CreatedAtFilterable
   include Importable
+  include Import::HasPlaceholderUserReferences
   include ShaAttribute
 
   belongs_to :user

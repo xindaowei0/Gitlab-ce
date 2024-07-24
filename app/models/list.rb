@@ -3,6 +3,7 @@
 class List < ApplicationRecord
   include Boards::Listable
   include Importable
+  include Import::HasPlaceholderUserReferences
 
   belongs_to :board
   belongs_to :label

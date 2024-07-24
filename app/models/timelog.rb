@@ -6,6 +6,7 @@ class Timelog < ApplicationRecord
   MAX_TOTAL_TIME_SPENT = 31557600.seconds.to_i # a year
 
   include Importable
+  include Import::HasPlaceholderUserReferences
   include Sortable
 
   before_save :set_project

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class MergeRequestAssignee < ApplicationRecord
+  include Import::HasPlaceholderUserReferences
   include EachBatch
 
   belongs_to :merge_request, touch: true

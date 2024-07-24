@@ -85,6 +85,10 @@ module BulkImports
         )
         bulk_import.create_configuration!(credentials.slice(:url, :access_token))
 
+        if Feature.enabled?(:importer_user_mapping, current_user)
+          ::Import::BulkImports::EphemeralData.new(bulk_import.id).enable_importer_user_mapping
+        end
+
         Array.wrap(params).each do |entity_params|
           track_access_level(entity_params)
 

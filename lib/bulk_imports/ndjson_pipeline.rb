@@ -46,7 +46,9 @@ module BulkImports
             importable: portable
           )
 
-          saver.execute
+          saver.execute do |persisted_objects|
+            push_placeholder_references(persisted_objects)
+          end
 
           capture_invalid_subrelations(saver.invalid_subrelations)
         else
@@ -85,6 +87,8 @@ module BulkImports
           end
         end
 
+        create_import_source_users(relation_key, relation_hash)
+
         yield(relation_key, relation_hash)
       end
 
@@ -119,7 +123,11 @@ module BulkImports
       end
 
       def members_mapper
-        @members_mapper ||= BulkImports::UsersMapper.new(context: context)
+        @members_mapper ||= if EphemeralData.new(context.bulk_import_id).importer_user_mapping?
+                              SourceUsersMapper.new(context: context)
+                            else
+                              UsersMapper.new(context: context)
+                            end
       end
 
       def portable_class_sym
@@ -141,6 +149,53 @@ module BulkImports
             subrelation: record.class.to_s
           )
         end
+      end
+
+      def source_user_mapper
+        @source_user_mapper ||= Gitlab::Import::SourceUserMapper.new(
+          namespace: context.portable.root_ancestor,
+          import_type: Import::SOURCE_DIRECT_TRANSFER,
+          source_hostname: context.configuration.source_hostname
+        )
+      end
+
+      # Creates an Import::SourceUser for each source_user_identifier found in the relation_hash
+      # and associate it with the ImportUser
+      def create_import_source_users(_relation_key, relation_hash)
+        relation_factory::USER_REFERENCES.each do |reference|
+          next unless relation_hash[reference]
+
+          # TODO: Add cache
+          source_user_mapper.find_or_create_source_user(
+            source_name: nil,
+            source_username: nil,
+            source_user_identifier: relation_hash[reference],
+            use_import_user: true
+          )
+        end
+      end
+
+      def push_placeholder_references(persisted_objects)
+        persisted_objects.each do |persisted_object|
+          next unless persisted_object.respond_to?(:placeholder_user_references)
+
+          persisted_object.placeholder_user_references.each do |attribute, source_user_identifier|
+            # TODO: Add cache
+            source_user = source_user_mapper.find_source_user(source_user_identifier)
+
+            ::Import::PlaceholderReferences::PushService.from_record(
+              import_source: ::Import::SOURCE_DIRECT_TRANSFER,
+              import_uid: context.bulk_import_id,
+              record: persisted_object,
+              user_reference_column: attribute.to_sym,
+              source_user: source_user
+            ).execute
+          end
+        end
+      end
+
+      def importer_user_mapping_enabled?
+        Import::BulkImports::EphemeralData.new(context.bulk_import_id).importer_user_mapping_enabled?
       end
     end
 

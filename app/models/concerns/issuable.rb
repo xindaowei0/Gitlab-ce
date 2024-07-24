@@ -19,6 +19,7 @@ module Issuable
   include Awardable
   include Taskable
   include Importable
+  include Import::HasPlaceholderUserReferences
   include Transitionable
   include Editable
   include AfterCommitQueue

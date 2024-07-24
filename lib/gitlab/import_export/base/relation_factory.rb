@@ -192,6 +192,10 @@ module Gitlab
             existing_or_new_object.imported_from = @import_source
           end
 
+          if existing_or_new_object.respond_to?(:placeholder_user_references)
+            existing_or_new_object.placeholder_user_references = @original_user
+          end
+
           existing_or_new_object
         rescue ActiveRecord::RecordNotUnique
           # as the operation is not atomic, retry in the unlikely scenario an INSERT is

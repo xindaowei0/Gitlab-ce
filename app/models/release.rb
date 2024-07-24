@@ -4,6 +4,7 @@ class Release < ApplicationRecord
   include Presentable
   include CacheMarkdownField
   include Importable
+  include Import::HasPlaceholderUserReferences
   include Gitlab::Utils::StrongMemoize
   include EachBatch
   include FromUnion

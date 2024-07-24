@@ -37,13 +37,7 @@ namespace :gitlab do
 
     tmp_namespace_path = "tmp-project-import-#{Time.now.to_i}"
     puts "Creating temporary namespace #{tmp_namespace_path}"
-    tmp_namespace = Namespace.create!(
-      owner: admin,
-      name: tmp_namespace_path,
-      path: tmp_namespace_path,
-      type: Namespaces::UserNamespace.sti_name,
-      organization: tmp_organization
-    )
+    tmp_namespace = Namespace.create!(owner: admin, name: tmp_namespace_path, path: tmp_namespace_path, type: Namespaces::UserNamespace.sti_name)
 
     templates = if template_names.empty?
                   Gitlab::ProjectTemplate.all
@@ -105,7 +99,7 @@ namespace :gitlab do
       project.reset
 
       Projects::ImportExport::ExportService.new(project, admin).execute
-      downloader.call(project.export_file(admin), template.archive_path)
+      downloader.call(project.export_file, template.archive_path)
 
       unless Projects::DestroyService.new(project, admin).execute
         puts "Failed to destroy project #{template.name} (but namespace will be cleaned up later)"

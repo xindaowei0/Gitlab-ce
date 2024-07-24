@@ -16,7 +16,7 @@ module Gitlab
 
         BATCH_SIZE = 100
 
-        attr_reader :invalid_subrelations
+        attr_reader :invalid_subrelations, :valid_records
 
         # @param relation_object [Object] Object of a project/group, e.g. an issue
         # @param relation_key [String] Name of the object association to group/project, e.g. :issues
@@ -38,12 +38,14 @@ module Gitlab
           @invalid_subrelations = []
         end
 
-        def execute
+        def execute(&block)
           move_subrelations
 
           relation_object.save!
 
-          save_subrelations
+          yield [relation_object] if block
+
+          save_subrelations(&block)
         end
 
         private
@@ -51,7 +53,7 @@ module Gitlab
         attr_reader :relation_object, :relation_key, :relation_definition, :importable, :collection_subrelations
 
         # rubocop:disable GitlabSecurity/PublicSend
-        def save_subrelations
+        def save_subrelations(&block)
           collection_subrelations.each_pair do |relation_name, records|
             records.each_slice(BATCH_SIZE) do |batch|
               valid_records, invalid_records = batch.partition { |record| record.valid? }
@@ -67,10 +69,16 @@ module Gitlab
               invalid_records.each do |invalid_record|
                 relation_object.public_send(relation_name) << invalid_record
 
-                invalid_subrelations << invalid_record unless invalid_record.persisted?
+                if invalid_record.persisted?
+                  valid_records << invalid_record
+                else
+                  invalid_subrelations << invalid_record
+                end
               end
 
-              relation_object.save
+              relation_object.save.tap do
+                yield valid_records if block
+              end
             end
           end
         end

@@ -6,6 +6,7 @@ class Deployment < ApplicationRecord
   include AfterCommitQueue
   include UpdatedAtFilterable
   include Importable
+  include Import::HasPlaceholderUserReferences
   include Gitlab::Utils::StrongMemoize
   include FastDestroyAll
   include EachBatch

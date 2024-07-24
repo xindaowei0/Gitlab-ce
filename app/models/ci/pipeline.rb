@@ -4,8 +4,8 @@ module Ci
   class Pipeline < Ci::ApplicationRecord
     include Ci::Partitionable
     include Ci::HasStatus
-    include Ci::HasCompletionReason
     include Importable
+    include Import::HasPlaceholderUserReferences
     include AfterCommitQueue
     include Presentable
     include Gitlab::Allowable
