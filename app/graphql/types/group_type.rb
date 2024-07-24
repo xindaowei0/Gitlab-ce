@@ -166,6 +166,12 @@ module Types
       description: 'Packages of the group. This field can only be resolved for one group in any single request.',
       resolver: Resolvers::GroupPackagesResolver
 
+    field :dependencies_names,
+          type: [Types::GroupDependencyType],
+          resolver: Resolvers::GroupDependencyResolver,
+          description: 'Dependencies of the group.',
+          null: true
+
     field :dependency_proxy_setting,
       Types::DependencyProxy::GroupSettingType,
       null: true,
