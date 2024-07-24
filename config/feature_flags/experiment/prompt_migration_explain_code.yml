@@ -1,0 +1,9 @@
+---
+name: prompt_migration_explain_code
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.2'
+group: group::custom models
+type: experiment
+default_enabled: false
