@@ -7,7 +7,7 @@ value_type: number
 status: active
 time_frame: all
 data_source: database
-instrumentation_class: IssuesCreatedFromAlertsMetric
+instrumentation_class: IssuesWithAlertManagementAlertsMetric
 distribution:
 - ce
 - ee

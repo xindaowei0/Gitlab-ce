@@ -435,6 +435,10 @@ Dangerfile
 /spec/models/onboarding/
 /app/services/onboarding/
 /spec/services/onboarding/
+/ee/app/components/namespaces/free_user_cap/
+/ee/spec/components/namespaces/free_user_cap/
+/ee/app/models/namespaces/free_user_cap/
+/ee/spec/models/namespaces/free_user_cap/
 /app/controllers/registrations_controller.rb
 /spec/controllers/registrations_controller_spec.rb
 /app/controllers/registrations/
@@ -583,13 +587,11 @@ lib/gitlab/checks/**
 /doc/administration/package_information/ @axil
 /doc/administration/packages/ @marcel.amirault
 /doc/administration/packages/index.md @phillipwells
-/doc/administration/pages/ @msedlakjakubowski
 /doc/administration/polling.md @axil
 /doc/administration/postgresql/ @lciutacu
 /doc/administration/raketasks/ @axil
 /doc/administration/raketasks/ldap.md @jglassman1
 /doc/administration/raketasks/praefect.md @eread
-/doc/administration/raketasks/tokens/ @jglassman1
 /doc/administration/read_only_gitlab.md @axil
 /doc/administration/redis/ @axil
 /doc/administration/reference_architectures/ @axil
@@ -644,7 +646,6 @@ lib/gitlab/checks/**
 /doc/administration/troubleshooting/ @axil
 /doc/administration/uploads.md @axil
 /doc/administration/user_settings.md @jglassman1
-/doc/administration/wikis/ @msedlakjakubowski
 /doc/api/access_requests.md @jglassman1
 /doc/api/admin_sidekiq_queues.md @axil
 /doc/api/api_resources.md @eread
@@ -705,7 +706,6 @@ lib/gitlab/checks/**
 /doc/api/group_releases.md @phillipwells
 /doc/api/group_repository_storage_moves.md @ashrafkhamis
 /doc/api/group_ssh_certificates.md @msedlakjakubowski
-/doc/api/group_wikis.md @msedlakjakubowski
 /doc/api/groups.md @lciutacu
 /doc/api/import.md @eread
 /doc/api/index.md @eread
@@ -738,8 +738,6 @@ lib/gitlab/checks/**
 /doc/api/openapi/ @eread
 /doc/api/packages.md @phillipwells
 /doc/api/packages/ @phillipwells
-/doc/api/pages.md @msedlakjakubowski
-/doc/api/pages_domains.md @msedlakjakubowski
 /doc/api/personal_access_tokens.md @jglassman1
 /doc/api/pipeline_schedules.md @marcel.amirault @lyspin
 /doc/api/pipeline_triggers.md @marcel.amirault @lyspin
@@ -802,7 +800,6 @@ lib/gitlab/checks/**
 /doc/api/vulnerabilities.md @rdickenson
 /doc/api/vulnerability_exports.md @rdickenson
 /doc/api/vulnerability_findings.md @rdickenson
-/doc/api/wikis.md @msedlakjakubowski
 /doc/ci/ @marcel.amirault @lyspin
 /doc/ci/chatops/ @phillipwells
 /doc/ci/cloud_deployment/ @phillipwells
@@ -902,7 +899,6 @@ lib/gitlab/checks/**
 /doc/tutorials/dependency_scanning.md @rdickenson @phillipwells
 /doc/tutorials/export_sbom.md @rdickenson @phillipwells
 /doc/tutorials/fuzz_testing/ @rdickenson @phillipwells
-/doc/tutorials/hugo/ @msedlakjakubowski
 /doc/tutorials/idea_management/ @msedlakjakubowski
 /doc/tutorials/install_gitlab_single_node/ @axil
 /doc/tutorials/issue_triage/ @msedlakjakubowski
@@ -918,7 +914,6 @@ lib/gitlab/checks/**
 /doc/tutorials/update_commit_messages/ @msedlakjakubowski
 /doc/tutorials/website_project_with_analytics/ @lciutacu
 /doc/update/ @axil
-/doc/user/ @msedlakjakubowski
 /doc/user/analytics/ @lciutacu
 /doc/user/analytics/ci_cd_analytics.md @phillipwells
 /doc/user/application_security/ @rdickenson @phillipwells
@@ -928,11 +923,13 @@ lib/gitlab/checks/**
 /doc/user/application_security/security_dashboard/ @rdickenson
 /doc/user/application_security/vulnerabilities/ @rdickenson
 /doc/user/application_security/vulnerability_report/ @rdickenson
+/doc/user/asciidoc.md @msedlakjakubowski
 /doc/user/clusters/ @phillipwells
 /doc/user/compliance/ @eread
 /doc/user/compliance/license_approval_policies.md @rdickenson
 /doc/user/compliance/license_scanning_of_cyclonedx_files/ @rdickenson @phillipwells
 /doc/user/discussions/ @aqualls
+/doc/user/emoji_reactions.md @msedlakjakubowski
 /doc/user/enterprise_user/ @jglassman1
 /doc/user/get_started/get_started_managing_code.md @msedlakjakubowski
 /doc/user/get_started/get_started_managing_infrastructure.md @phillipwells
@@ -965,7 +962,9 @@ lib/gitlab/checks/**
 /doc/user/infrastructure/ @phillipwells
 /doc/user/infrastructure/clusters/manage/management_project_applications/ @phillipwells
 /doc/user/infrastructure/clusters/manage/management_project_applications/runner.md @ashrafkhamis
+/doc/user/markdown.md @msedlakjakubowski
 /doc/user/namespace/ @lciutacu
+/doc/user/okrs.md @msedlakjakubowski
 /doc/user/operations_dashboard/ @phillipwells
 /doc/user/organization/ @lciutacu
 /doc/user/packages/ @phillipwells
@@ -977,6 +976,7 @@ lib/gitlab/checks/**
 /doc/user/profile/achievements.md @lciutacu
 /doc/user/profile/comment_templates.md @aqualls
 /doc/user/profile/contributions_calendar.md @lciutacu
+/doc/user/project/ @msedlakjakubowski
 /doc/user/project/badges.md @lciutacu
 /doc/user/project/clusters/ @phillipwells
 /doc/user/project/code_intelligence.md @aqualls
@@ -1028,9 +1028,11 @@ lib/gitlab/checks/**
 /doc/user/public_access.md @lciutacu
 /doc/user/reserved_names.md @lciutacu
 /doc/user/search/ @ashrafkhamis
+/doc/user/snippets.md @msedlakjakubowski
 /doc/user/ssh.md @jglassman1
 /doc/user/ssh_troubleshooting.md @jglassman1
 /doc/user/storage_management_automation.md @fneill
+/doc/user/tasks.md @msedlakjakubowski
 /doc/user/usage_quotas.md @fneill
 /doc/user/workspace/ @ashrafkhamis
 # End rake-managed-docs-block
@@ -1398,8 +1400,8 @@ lib/gitlab/checks/**
 # Verify Frontend, optional approvals
 ^[Verify frontend] @gitlab-org/ci-cd/verify/frontend
 /**/javascripts/ci/
-/**/javascripts/token_access/
-/**/javascripts/admin/application_settings/runner_token_expiration/
+/**/javascripts/token_access/ 
+/**/javascripts/admin/application_settings/runner_token_expiration/ 
 /**/javascripts/editor/schema/ci.json
 /app/**/ci/*.haml
 /app/views/projects/artifacts/
@@ -1483,22 +1485,11 @@ ee/lib/ee/api/entities/project.rb
 /ee/app/models/concerns/audit_events/
 /config/audit_events/types/type_schema.json
 
-# Fulfillment::Utilization
-^[Usage Quotas] @gitlab-org/fulfillment/utilization/fe
-/**/javascripts/usage_quotas/
-
-^[Storage Statistics] @gitlab-org/fulfillment/utilization/be
-/app/models/namespace/root_storage_statistics.rb
-/ee/app/models/ee/namespace/root_storage_statistics.rb
-/app/models/project_statistics.rb
-/ee/app/models/ee/project_statistics.rb
-
-^[Free User Cap] @gitlab-org/fulfillment/utilization/engineers
-/ee/app/components/namespaces/free_user_cap/
-/ee/spec/components/namespaces/free_user_cap/
-/ee/app/models/namespaces/free_user_cap/
-/ee/spec/models/namespaces/free_user_cap/
-# END Fulfillment::Utilization
+^[Fulfillment::Utilization] @sheldonled @aalakkad @kpalchyk
+/ee/app/assets/javascripts/usage_quotas/components/
+/ee/app/assets/javascripts/usage_quotas/seats/
+/ee/app/assets/javascripts/usage_quotas/storage/
+/**/javascripts/usage_quotas/pipelines/
 
 ^[Manage::Foundations] @gitlab-org/manage/foundations/engineering
 /lib/sidebars/
@@ -1553,7 +1544,7 @@ ee/lib/ee/api/entities/project.rb
 /ee/app/models/concerns/identity_verifiable.rb
 /ee/config/routes/identity_verification.rb
 
-[Deploy:Environments - KAS Version Maintainers] @project_278964_bot6 @gitlab-org/maintainers/kas-version-maintainers @gitlab-org/maintainers/rails-backend @gitlab-org/delivery
+[Deploy:Environments - KAS Version Maintainers] @gitlab-org/maintainers/kas-version-maintainers
 /GITLAB_KAS_VERSION
 
 ^[DiffMatchPatch gem]
@@ -1562,6 +1553,12 @@ ee/lib/ee/api/entities/project.rb
 ^[Gitlab Housekeeper gem] @DylanGriffith @rymai @tigerwnz
 /gems/gitlab-housekeeper/
 /keeps/
+
+^[Storage Statistics] @jagood @suraj_tripathy @vij
+/app/models/namespace/root_storage_statistics.rb
+/ee/app/models/ee/namespace/root_storage_statistics.rb
+/app/models/project_statistics.rb
+/ee/app/models/ee/project_statistics.rb
 
 # JiHu GitLab rules. See https://gitlab.com/gitlab-jh/gitlab-jh-enablement/-/issues/213#note_1024367528
 
