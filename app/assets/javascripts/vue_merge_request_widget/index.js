@@ -47,6 +47,8 @@ export default () => {
       ),
       commitPathTemplate: gl.mrWidgetData.commit_path_template,
       dismissalDescriptions,
+      pipelineEtag: gl.mrWidgetData.pipeline_etag,
+      pipelineIid: gl.mrWidgetData.pipeline_iid.toString(),
     },
     ...MrWidgetOptions,
     apolloProvider,

@@ -1,5 +1,10 @@
 import { SUCCESS } from '~/vue_merge_request_widget/components/deployment/constants';
 
+export const defaultProvide = {
+  pipelineEtag: '/api/graphql:pipelines/sha/a3cf305c10be3fafdd89b12cb1c389e6bde45875',
+  pipelineIid: '12',
+};
+
 export const mockDownstreamPipelinesRest = ({ includeSourceJobRetried = true } = {}) => [
   {
     id: 632,
@@ -369,6 +374,8 @@ export default {
   merge_trains_enabled: true,
   merge_trains_count: 3,
   merge_train_index: 1,
+  pipeline_etag: '/api/graphql:pipelines/sha/a3cf305c10be3fafdd89b12cb1c389e6bde45875',
+  pipeline_iid: 12,
   security_reports_docs_path: 'security-reports-docs-path',
   sast_comparison_path: '/sast_comparison_path',
   secret_detection_comparison_path: '/secret_detection_comparison_path',
@@ -421,6 +428,7 @@ export const mockStore = {
     ref: {},
   },
   targetBranch: 'target-branch',
+  targetProjectFullPath: '/group2/project2',
   sourceBranch: 'source-branch',
   sourceBranchLink: 'source-branch-link',
   deployments: [

@@ -7,7 +7,7 @@ import ArtifactsApp from '~/vue_merge_request_widget/components/artifacts_list_a
 import DeploymentList from '~/vue_merge_request_widget/components/deployment/deployment_list.vue';
 import MrWidgetPipeline from '~/vue_merge_request_widget/components/mr_widget_pipeline.vue';
 import MrWidgetPipelineContainer from '~/vue_merge_request_widget/components/mr_widget_pipeline_container.vue';
-import { mockStore } from '../mock_data';
+import { defaultProvide, mockStore } from '../mock_data';
 
 describe('MrWidgetPipelineContainer', () => {
   let wrapper;
@@ -19,6 +19,9 @@ describe('MrWidgetPipelineContainer', () => {
         propsData: {
           mr: { ...mockStore },
           ...props,
+        },
+        provide: {
+          ...defaultProvide,
         },
       }),
     );

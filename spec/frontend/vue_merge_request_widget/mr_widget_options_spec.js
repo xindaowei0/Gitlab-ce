@@ -39,7 +39,12 @@ import mergeChecksSubscription from '~/vue_merge_request_widget/queries/merge_ch
 import MRWidgetStore from 'ee_else_ce/vue_merge_request_widget/stores/mr_widget_store';
 
 import { faviconDataUrl, overlayDataUrl } from '../lib/utils/mock_data';
-import mockData, { mockDeployment, mockMergePipeline, mockPostMergeDeployments } from './mock_data';
+import mockData, {
+  defaultProvide,
+  mockDeployment,
+  mockMergePipeline,
+  mockPostMergeDeployments,
+} from './mock_data';
 
 jest.mock('~/api.js');
 
@@ -132,6 +137,9 @@ describe('MrWidgetOptions', () => {
 
     wrapper = mountFn(MrWidgetOptions, {
       propsData: { mrData },
+      provide: {
+        ...defaultProvide,
+      },
       data() {
         return {
           loading: false,
