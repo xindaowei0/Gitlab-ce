@@ -302,6 +302,8 @@ class Member < ApplicationRecord
 
   scope :with_static_role, -> { where(member_role_id: nil) }
 
+  scope :dormant, ->(cutoff = 90.days.ago) { where('last_activity_on < ? OR (last_activity_on IS NULL AND created_at < ?)', cutoff, 7.days.ago) }
+
   before_validation :set_member_namespace_id, on: :create
   before_validation :generate_invite_token, on: :create, if: ->(member) { member.invite_email.present? && !member.invite_accepted_at? }
 

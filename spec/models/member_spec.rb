@@ -823,6 +823,38 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         expect(group.members.excluding_users(active_group_member.user_id)).not_to include active_group_member
       end
     end
+
+    describe '.dormant', :freeze_time do
+      let_it_be(:dormant_group_member_1) { create(:group_member, group: group, last_activity_on: 91.days.ago) }
+      let_it_be(:dormant_group_member_2) { create(:group_member, group: group, last_activity_on: nil, created_at: 18.days.ago) }
+      let_it_be(:dormant_group_member_3) { create(:group_member, group: group, last_activity_on: 101.days.ago) }
+      let_it_be(:dormant_project_member_1) { create(:project_member, project: project, last_activity_on: 91.days.ago) }
+      let_it_be(:dormant_project_member_2) { create(:project_member, project: project, last_activity_on: nil, created_at: 18.days.ago) }
+
+      let_it_be(:active_group_member) { create(:group_member, group: group, last_activity_on: 1.hour.ago) }
+      let_it_be(:active_project_member) { create(:project_member, project: project, last_activity_on: 1.hour.ago) }
+
+      context 'with no cut off date passed to scope' do
+        it 'returns member records dormant for over 90 days' do
+          expect(described_class.dormant).to contain_exactly(
+            dormant_group_member_1,
+            dormant_group_member_2,
+            dormant_group_member_3,
+            dormant_project_member_1,
+            dormant_project_member_2
+          )
+        end
+      end
+
+      context 'with a cut off date passed to scope' do
+        it 'returns member records dormant for the given cut off date' do
+          expect(described_class.dormant(100.days.ago)).to contain_exactly(
+            dormant_group_member_2,
+            dormant_group_member_3
+          )
+        end
+      end
+    end
   end
 
   describe 'Delegate methods' do
