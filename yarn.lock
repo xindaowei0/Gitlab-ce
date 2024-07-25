@@ -1359,10 +1359,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.109.0.tgz#af953d8114768343034f1f02bc8e2d93eb613c65"
   integrity sha512-MmBTsco2LIh/l16iJQy6R98YDOlE3C++AE0Z1+KCpAX/3+fLAmULx2sWp+JnmM0ws8J0LaeLN6+vWiPaEWA16Q==
 
-"@gitlab/ui@86.15.0":
-  version "86.15.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-86.15.0.tgz#750233e4446cf97920104fc38da79f867f7950a3"
-  integrity sha512-w8EQnrmwvkUbGpK6dXvOFe5MHs4FkxwhKyypaFxQ6YNlsK190GQ1oPG7A2annG/oXnGZHklQQ7BY2ZteLrOMQA==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7422412861/artifacts/raw/gitlab-ui.cuddyz-token-selector-support-new-button-always.tgz":
+  version "87.1.1"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7422412861/artifacts/raw/gitlab-ui.cuddyz-token-selector-support-new-button-always.tgz#85bc1a626f20115adeaf12b3c15955f1c866db1d"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
