@@ -1,5 +1,5 @@
 <script>
-import { GlTableLite } from '@gitlab/ui';
+import { GlTableLite, GlBadge } from '@gitlab/ui';
 import Commit from '~/vue_shared/components/commit.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import DeploymentStatusLink from '~/environments/components/deployment_status_link.vue';
@@ -17,12 +17,24 @@ export default {
     TimeAgoTooltip,
     DeploymentStatusLink,
     GlTableLite,
+    GlBadge,
   },
   props: {
     deployments: {
       type: Array,
       required: true,
     },
+  },
+  methods: {
+    badgeVariant(item) {
+      return item.isRollback ? "warning" : "neutral"
+    },
+    badgeIcon(item) {
+      return item.isRollback ? "clear-all" : "dash-circle"
+    },
+    badgeText(item) {
+      return item.isRollback ? "Yes" : "No"
+    }
   },
   tableFields: ENVIRONMENT_DETAILS_TABLE_FIELDS,
 };
@@ -34,6 +46,11 @@ export default {
     </template>
     <template #cell(status)="{ item }">
       <deployment-status-link :deployment="item" :deployment-job="item.job" :status="item.status" />
+    </template>
+    <template #cell(isRollback)="{ item }">
+      <gl-badge :variant="badgeVariant(item)" :icon="badgeIcon(item)">
+        {{ badgeText(item) }}
+      </gl-badge>
     </template>
     <template #cell(id)="{ item }">
       <strong data-testid="deployment-id">{{ item.id }}</strong>

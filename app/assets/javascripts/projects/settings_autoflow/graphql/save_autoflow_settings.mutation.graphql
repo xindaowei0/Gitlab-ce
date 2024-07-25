@@ -1,0 +1,16 @@
+mutation saveAutoflowSetting($content: String, $projectPath: ID!) {
+  commitCreate(
+    input: {
+      projectPath: $projectPath
+      branch: "master"
+      message: "Update autoflow settings"
+      actions: { action: UPDATE, content: $content, filePath: ".gitlab/flow.py" }
+    }
+  ) {
+    content
+    commit {
+      sha
+    }
+    errors
+  }
+}

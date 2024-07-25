@@ -12,6 +12,13 @@ export const ENVIRONMENT_DETAILS_TABLE_FIELDS = [
     thClass: 'gl-border-t-none!',
   },
   {
+    key: 'isRollback',
+    label: __('Rollback'),
+    columnClass: 'gl-w-10p',
+    tdClass: 'gl-vertical-align-middle!',
+    thClass: 'gl-border-t-none!',
+  },
+  {
     key: 'id',
     label: __('ID'),
     columnClass: 'gl-w-1/20',

@@ -1,0 +1,13 @@
+query AutoflowConfig($fullPath: ID!) {
+  project(fullPath: $fullPath) {
+    id
+    repository {
+      blobs(paths: [".gitlab/flow.py"], ref: "master") {
+        nodes {
+          id
+          rawBlob
+        }
+      }
+    }
+  }
+}

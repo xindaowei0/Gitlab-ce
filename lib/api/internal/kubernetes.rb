@@ -65,6 +65,20 @@ module API
           end
         end
 
+        namespace 'kubernetes/repository_info' do
+          get '/' do
+            project = find_project(params[:id])
+
+            status 200
+            {
+              project_id: project.id,
+              gitaly_info: gitaly_info(project),
+              gitaly_repository: gitaly_repository(project),
+              default_branch: project.default_branch_or_main
+            }
+          end
+        end
+
         namespace 'kubernetes/agent_configuration' do
           desc 'POST agent configuration' do
             detail 'Store configuration for an agent'

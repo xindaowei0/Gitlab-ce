@@ -58,6 +58,7 @@ module Issues
         Onboarding::ProgressService.new(project.namespace).execute(action: :issue_auto_closed)
       end
 
+      Clusters::Agents::NotifyIssueClosedWorker.perform_async(issue.id)
       Milestones::ClosedIssuesCountService.new(issue.milestone).delete_cache if issue.milestone
 
       issue

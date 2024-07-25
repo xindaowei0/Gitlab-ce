@@ -47,6 +47,11 @@ module Types
       Types::TimeType,
       description: 'When the deployment finished.'
 
+    field :is_rollback,
+      GraphQL::Types::Boolean,
+      description: 'If deployment is a rollback.',
+      calls_gitaly: true
+
     field :status,
       Types::DeploymentStatusEnum,
       description: 'Status of the deployment.'

@@ -137,5 +137,6 @@ export const convertToDeploymentTableRow = (deploymentNode, environment) => {
     rollback: getRollbackActionFromDeploymentNode(deploymentNode, environment),
     deploymentApproval: getDeploymentApprovalFromDeploymentNode(deploymentNode, environment),
     webPath: deploymentNode.webPath || '',
+    isRollback: deploymentNode.isRollback,
   };
 };

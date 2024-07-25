@@ -116,6 +116,7 @@ module Issues
       super
 
       GraphqlTriggers.work_item_updated(issue)
+      Clusters::Agents::NotifyIssueCreatedWorker.perform_async(issue.id, 'update')
     end
 
     def handle_date_changes(issue)

@@ -27,5 +27,9 @@ module Deployments
     def web_path
       project_environment_deployment_path(project, environment, deployment)
     end
+
+    def is_rollback
+      rollback?
+    end
   end
 end

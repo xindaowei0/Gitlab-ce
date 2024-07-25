@@ -74,6 +74,7 @@ query getEnvironmentDetails(
           }
           createdAt
           finishedAt
+          isRollback
         }
       }
     }

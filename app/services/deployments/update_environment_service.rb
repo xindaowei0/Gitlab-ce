@@ -31,6 +31,7 @@ module Deployments
         renew_external_url
         renew_auto_stop_in
         renew_deployment_tier
+        notify_to_autoflow
         environment.fire_state_event(action)
 
         if environment.save
@@ -99,6 +100,28 @@ module Deployments
       if (tier = deployable.environment_tier_from_options)
         environment.tier = tier
       end
+    end
+
+    def notify_to_autoflow
+      Gitlab::Kas::Client.new.send_json_event(
+        project: deployment.project,
+        id: deployment.id.to_s,
+        type: 'com.gitlab.events.deployment_finished',
+        data: {
+          "deployment_id": deployment.id,
+          "deployment_iid": deployment.iid,
+          "deployment_finished_at": deployment.finished_at,
+          "environment_name": deployment.environment.name,
+          "environment_id": deployment.environment_id,
+          "job_id": deployment.deployable_id,
+          "job_name": deployment.deployable.name,
+          "project_id": deployment.project_id,
+          "is_rollback": deployment.rollback?,
+          "user_id": deployment.deployed_by.id,
+          "deployment_context_title": "CVE-1234-5678 - production deployment",
+          "deployment_context_description": "The details of CVE-1234-5678",
+        }
+      )
     end
   end
 end

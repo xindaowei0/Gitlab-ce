@@ -38,6 +38,10 @@ module MergeRequests
       execute_external_hooks(merge_request, merge_data)
       execute_group_mention_hooks(merge_request, merge_data) if action == 'open'
 
+      merge_request.merge_requests_closing_issues.each do |mrci|
+        Clusters::Agents::NotifyIssueCreatedWorker.perform_async(mrci.issue_id, 'update')
+      end
+
       enqueue_jira_connect_messages_for(merge_request)
     end
 

@@ -363,6 +363,11 @@ class Deployment < ApplicationRecord
     deployed_by == user
   end
 
+  def rollback?
+    sha == previous_deployment&.sha ||
+      project.repository.ancestor?(sha, previous_deployment&.sha)
+  end
+
   def link_merge_requests(relation)
     # NOTE: relation.select will perform column deduplication,
     # when id == environment_id it will outputs 2 columns instead of 3

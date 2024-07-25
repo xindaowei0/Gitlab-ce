@@ -16,6 +16,7 @@ class NewNoteWorker # rubocop:disable Scalability/IdempotentWorker
   # old `NewNoteWorker` jobs (can remove later)
   def perform(note_id, _params = {})
     if note = Note.find_by_id(note_id)
+      Clusters::Agents::NotifyNoteCreatedWorker.perform_async(note_id)
       NotificationService.new.new_note(note) unless note.skip_notification?
       Notes::PostProcessService.new(note).execute
     else
