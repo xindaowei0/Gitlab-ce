@@ -31,4 +31,36 @@ RSpec.describe Groups::GroupMembersController, feature_category: :groups_and_pro
 
     it_behaves_like 'request_accessable'
   end
+
+  describe 'GET /groups/*group_id/-/group_members/bulk_reassignment_file' do
+    let_it_be(:membershipable) do
+      create(:group, :public).tap do |group|
+        group.add_owner(user)
+      end
+    end
+
+    subject(:request) do
+      get bulk_reassignment_file_group_group_members_path(group_id: membershipable)
+    end
+
+    context 'when not signed in' do
+      it 'forbids access to the endpoint' do
+        request
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+    end
+
+    context 'when signed in' do
+      before do
+        sign_in(user)
+      end
+
+      it 'responds with CSV data' do
+        request
+
+        expect(response).to have_gitlab_http_status(:success)
+      end
+    end
+  end
 end

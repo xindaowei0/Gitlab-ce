@@ -1,0 +1,6 @@
+Source host,Import type,Source user name,Source username,GitLab username,GitLab email
+example.com,github,Alice Alison,alice,alice-gl,alice@example.com
+example.com,github,Bob Bobson,bob,,bob@example.com
+example.com,github,Carl Calson,carl,carl-gl,
+example.com,github,Denise Denison,denise,denise-gl,denise@example.com
+example.com,github,Eric Ericson,eric,eric-gl,eric@example.com

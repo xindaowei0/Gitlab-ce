@@ -4,9 +4,9 @@ module ImportCsv
   class BaseService
     include Gitlab::Utils::StrongMemoize
 
-    def initialize(user, project, csv_io)
+    def initialize(user, import_target, csv_io)
       @user = user
-      @project = project
+      @import_target = import_target
       @csv_io = csv_io
       @results = { success: 0, error_lines: [], parse_error: false, preprocess_errors: {} }
     end
@@ -26,7 +26,7 @@ module ImportCsv
 
     private
 
-    attr_reader :user, :project, :csv_io, :results
+    attr_reader :user, :import_target, :csv_io, :results
 
     def attributes_for(row)
       raise NotImplementedError
@@ -60,7 +60,7 @@ module ImportCsv
       with_csv_lines.each do |row, line_no|
         attributes = attributes_for(row)
 
-        if create_object(attributes)&.persisted?
+        if process_line(attributes)
           results[:success] += 1
         else
           results[:error_lines].push(line_no)
@@ -71,6 +71,11 @@ module ImportCsv
       results[:error_lines].push(e.line_number) if e.respond_to?(:line_number)
     rescue PreprocessError
       results[:parse_error] = false
+    end
+
+    # @return A truthy value if successful
+    def process_line(attributes)
+      create_object(attributes)&.persisted?
     end
 
     def with_csv_lines
@@ -105,7 +110,7 @@ module ImportCsv
     def create_object(attributes)
       # default_params can be extracted into a method if we need
       # to support creation of objects that belongs to groups.
-      default_params = { container: project,
+      default_params = { container: import_target,
                          current_user: user,
                          params: attributes,
                          perform_spam_check: false }

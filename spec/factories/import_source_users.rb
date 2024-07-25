@@ -26,6 +26,10 @@ FactoryBot.define do
       status { 1 }
     end
 
+    trait :rejected do
+      status { 3 }
+    end
+
     trait :completed do
       status { 5 }
     end

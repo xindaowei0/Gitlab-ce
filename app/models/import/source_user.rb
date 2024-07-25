@@ -3,6 +3,7 @@
 module Import
   class SourceUser < ApplicationRecord
     include Gitlab::SQL::Pattern
+    include EachBatch
 
     self.table_name = 'import_source_users'
 
