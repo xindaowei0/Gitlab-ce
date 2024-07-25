@@ -205,7 +205,6 @@ RSpec.configure do |config|
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
-  config.include DisableNamespaceOrganizationValidationHelper
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
@@ -340,6 +339,9 @@ RSpec.configure do |config|
       # Experimental merge request dashboard
       stub_feature_flags(merge_request_dashboard: false)
 
+      # We want this this FF disabled by default
+      stub_feature_flags(synced_epic_work_item_editable: false)
+
       # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
       # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this.
       stub_feature_flags(your_work_projects_vue: false)
@@ -462,9 +464,6 @@ RSpec.configure do |config|
 
     # Re-enable query limiting in case it was disabled
     Gitlab::QueryLimiting.enable!
-
-    # Reset ActiveSupport::CurrentAttributes models
-    ActiveSupport::CurrentAttributes.reset_all
   end
 
   config.before(:example, :mailer) do
