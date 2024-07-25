@@ -211,6 +211,32 @@ e2e-test-pipeline-generate:
       - '*-pipeline.yml'
       - "${CI_PROJECT_DIR}/qa_tests_vars.env"
 
+pre-trigger-e2e-package-and-test-ee:
+  extends:
+    - .predictive-job
+    - .qa:rules:package-and-test-ee # This job should always run before e2e:package-and-test-ee
+  stage: prepare
+  image: alpine:latest
+  before_script:
+    - apk add jq curl
+  script:
+    |
+    # Add label to the merge request to ensure we run E2E omnibus
+    # TODO: Change to another label (e.g. "need-to-run-e2e-omnibus")
+    curl --silent --output /dev/null --request PUT --data "add_labels=pipeline:run-all-e2e" \
+      --header "Private-Token: $PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE" \
+      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests/${CI_MERGE_REQUEST_IID}"
+
+    headers="Private-Token: $PROJECT_TOKEN_FOR_CI_SCRIPTS_API_USAGE"
+    url="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/merge_requests/${CI_MERGE_REQUEST_IID}"
+
+    if curl --silent --request GET --header "${headers}" "${url}" | jq -e '.merge_when_pipeline_succeeds == true'; then
+      echo "MR is set to auto-merge: running E2E Omnibus child pipeline"
+    else
+      echo "MR is NOT set to auto-merge: skipping E2E Omnibus child pipeline"
+      # TODO: Find out how to actually skip `e2e:package-and-test-ee` child pipeline
+    fi
+
 # This is the manual start of the chain of E2E jobs
 # After playing this, it'll follow up with:
 # follow-up:compile-production-assets -> follow-up:build-assets-image --\
