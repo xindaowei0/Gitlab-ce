@@ -14,7 +14,7 @@ import { mergeUrlParams, getLocationHash, getParameterValues } from '~/lib/utils
 import notesEventHub from '~/notes/event_hub';
 import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
 import { sortTree } from '~/ide/stores/utils';
-import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
+import { containsSensitiveToken, confirmSensitiveAction } from '~/lib/utils/secret_detection';
 import { isCollapsed } from '~/diffs/utils/diff_file';
 import {
   INLINE_DIFF_VIEW_TYPE,
@@ -67,6 +67,7 @@ import {
   getNoteFormData,
   convertExpandLines,
   idleCallback,
+  allDiscussionWrappersExpanded,
   prepareLineForRenamedFile,
   parseUrlHashAsFileHash,
   isUrlHashNoteLink,
@@ -583,11 +584,11 @@ export const loadCollapsedDiff = ({ commit, getters, state }, { file, params = {
  * @param {Object} discussion
  */
 export const toggleFileDiscussion = ({ commit }, discussion) => {
-  commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, { discussion });
+  commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, discussion);
 };
 
-export const toggleFileDiscussionWrappers = ({ commit, getters }, diff) => {
-  const discussionWrappersExpanded = getters.diffHasExpandedDiscussions(diff);
+export const toggleFileDiscussionWrappers = ({ commit }, diff) => {
+  const discussionWrappersExpanded = allDiscussionWrappersExpanded(diff);
   const lineCodesWithDiscussions = new Set();
   const lineHasDiscussion = (line) => Boolean(line?.discussions.length);
   const registerDiscussionLine = (line) => lineCodesWithDiscussions.add(line.line_code);
@@ -603,17 +604,6 @@ export const toggleFileDiscussionWrappers = ({ commit, getters }, diff) => {
       });
     });
   }
-
-  if (diff.discussions.length) {
-    diff.discussions.forEach((discussion) => {
-      if (discussion.position?.position_type === FILE_DIFF_POSITION_TYPE) {
-        commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, {
-          discussion,
-          expandedOnDiff: !discussionWrappersExpanded,
-        });
-      }
-    });
-  }
 };
 
 export const saveDiffDiscussion = async ({ state, dispatch }, { note, formData }) => {
@@ -624,9 +614,11 @@ export const saveDiffDiscussion = async ({ state, dispatch }, { note, formData }
     ...formData,
   });
 
-  const confirmSubmit = await detectAndConfirmSensitiveTokens({ content: note });
-  if (!confirmSubmit) {
-    return null;
+  if (containsSensitiveToken(note)) {
+    const confirmed = await confirmSensitiveAction();
+    if (!confirmed) {
+      return null;
+    }
   }
 
   return dispatch('saveNote', postData, { root: true })

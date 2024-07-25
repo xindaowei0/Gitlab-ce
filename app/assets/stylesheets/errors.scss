@@ -13,8 +13,11 @@
 @import '@gitlab/ui/src/scss/utility-mixins/index';
 @import '@gitlab/ui/src/components/base/button/button';
 
+$body-color: #666;
+$header-color: #456;
+
 body {
-  color: $gl-text-color-subtle;
+  color: $body-color;
   text-align: center;
   font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   margin: auto;
@@ -25,19 +28,20 @@ h1 {
   font-size: 56px;
   line-height: 100px;
   font-weight: 400;
-  color: $gl-text-color-default;
+  color: $header-color;
 }
 
 h2 {
   font-size: 24px;
-  line-height: $gl-line-height-24;
+  color: $body-color;
+  line-height: 1.5em;
 }
 
 h3 {
-  color: $gl-text-color-default;
+  color: $header-color;
   font-size: 20px;
   font-weight: 400;
-  line-height: $gl-line-height-28;
+  line-height: 28px;
 }
 
 img {
@@ -48,7 +52,7 @@ img {
 
 a {
   text-decoration: none;
-  color: $gl-text-color-link;
+  color: $blue-600;
 }
 
 .page-container {

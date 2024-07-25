@@ -3,7 +3,6 @@
 #import "~/work_items/graphql/milestone.fragment.graphql"
 #import "~/work_items/graphql/timelog.fragment.graphql"
 #import "ee_else_ce/work_items/graphql/work_item_metadata_widgets.fragment.graphql"
-#import "ee_else_ce/work_items/graphql/work_item_metadata_widgets_extras.fragment.graphql"
 
 fragment WorkItemWidgets on WorkItemWidget {
   type
@@ -14,10 +13,6 @@ fragment WorkItemWidgets on WorkItemWidget {
     lastEditedBy {
       name
       webPath
-    }
-    taskCompletionStatus {
-      completedCount
-      count
     }
   }
   ... on WorkItemWidgetAssignees {
@@ -70,6 +65,34 @@ fragment WorkItemWidgets on WorkItemWidget {
         iconName
       }
     }
+    children {
+      nodes {
+        id
+        iid
+        confidential
+        workItemType {
+          id
+          name
+          iconName
+        }
+        title
+        state
+        createdAt
+        closedAt
+        webUrl
+        reference(full: true)
+        namespace {
+          fullPath
+        }
+        widgets {
+          ... on WorkItemWidgetHierarchy {
+            type
+            hasChildren
+          }
+          ...WorkItemMetadataWidgets
+        }
+      }
+    }
   }
   ... on WorkItemWidgetMilestone {
     milestone {
@@ -111,7 +134,6 @@ fragment WorkItemWidgets on WorkItemWidget {
           reference(full: true)
           widgets {
             ...WorkItemMetadataWidgets
-            ...WorkItemMetadataWidgetsExtras
           }
         }
       }
@@ -119,7 +141,6 @@ fragment WorkItemWidgets on WorkItemWidget {
   }
   ... on WorkItemWidgetDevelopment {
     type
-    willAutoCloseByMergeRequest
     closingMergeRequests {
       nodes {
         fromMrDescription
