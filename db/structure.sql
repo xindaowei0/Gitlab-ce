@@ -13531,7 +13531,8 @@ CREATE TABLE notes (
     id bigint NOT NULL,
     namespace_id bigint,
     imported_from smallint DEFAULT 0 NOT NULL,
-    CONSTRAINT check_1244cbd7d0 CHECK ((noteable_type IS NOT NULL))
+    CONSTRAINT check_1244cbd7d0 CHECK ((noteable_type IS NOT NULL)),
+    CONSTRAINT check_8fd7763725 CHECK ((namespace_id IS NOT NULL))
 );
 
 CREATE SEQUENCE notes_id_seq
