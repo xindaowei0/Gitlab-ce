@@ -10,7 +10,7 @@
     border-radius: 2px 2px 0 0;
     color: var(--orange-600, $orange-600);
     background-color: var(--orange-50, $orange-50);
-    border: 1px solid var(--gl-border-color-default);
+    border: 1px solid var(--border-color, $border-color);
   }
 
   .top-bar {
@@ -42,7 +42,7 @@
   }
 
   .environment-information {
-    border: 1px solid var(--gl-border-color-default);
+    border: 1px solid var(--border-color, $border-color);
     padding: 8px $gl-padding 12px;
     border-radius: $gl-border-radius-base;
   }
@@ -61,7 +61,7 @@
 
   .header-content {
     a {
-      color: var(--gl-text-color-heading);
+      color: var(--gl-text-color, $gl-text-color);
 
       &:hover {
         color: var(--blue-600, $blue-600);
@@ -212,11 +212,6 @@
   color: $gray-500;
   user-select: none;
   flex-shrink: 0;
-
-  display: none;
-  @include media-breakpoint-up(sm) {
-    display: block;
-  }
 }
 
 .job-log-line-header {

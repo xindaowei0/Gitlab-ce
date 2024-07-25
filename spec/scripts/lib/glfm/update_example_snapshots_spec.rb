@@ -28,7 +28,7 @@ require_relative '../../../../scripts/lib/glfm/update_example_snapshots'
 # Also, the textual content of the individual fixture file entries is also crafted to help
 # indicate which scenarios which they are covering.
 # rubocop:disable RSpec/MultipleMemoizedHelpers
-RSpec.describe Glfm::UpdateExampleSnapshots, '#process', :uses_fast_spec_helper_but_runs_slow, feature_category: :team_planning do
+RSpec.describe Glfm::UpdateExampleSnapshots, '#process', feature_category: :team_planning do
   subject { described_class.new }
 
   # GLFM input files
@@ -262,11 +262,11 @@ RSpec.describe Glfm::UpdateExampleSnapshots, '#process', :uses_fast_spec_helper_
     <<~YAML
       ---
       06_01_00__api_request_overrides__group_upload_link__001:
-        api_request_override_path: /groups/glfm_group/-/preview_markdown
+        api_request_override_path: /groups/glfm_group/preview_markdown
       06_02_00__api_request_overrides__project_repo_link__001:
-        api_request_override_path: /glfm_group/glfm_project/-/preview_markdown
+        api_request_override_path: /glfm_group/glfm_project/preview_markdown
       06_03_00__api_request_overrides__project_snippet_ref__001:
-        api_request_override_path: /glfm_group/glfm_project/-/preview_markdown
+        api_request_override_path: /glfm_group/glfm_project/preview_markdown
       06_04_00__api_request_overrides__personal_snippet_ref__001:
         api_request_override_path: /-/snippets/preview_markdown
       06_05_00__api_request_overrides__project_wiki_link__001:
