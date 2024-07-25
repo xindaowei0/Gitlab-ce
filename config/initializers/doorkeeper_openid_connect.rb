@@ -34,6 +34,7 @@ Doorkeeper::OpenidConnect.configure do
       o.claim(:name, response: [:id_token, :user_info]) { |user| user.name }
       o.claim(:nickname, response: [:id_token, :user_info]) { |user| user.username }
       o.claim(:preferred_username, response: [:id_token, :user_info]) { |user| user.username }
+      o.claim(:namespace_path, response: [:id_token, :user_info]) { |user| user.namespace_path }
 
       # Check whether the application has access to the email scope, and grant
       # access to the user's primary email address if so, otherwise their
