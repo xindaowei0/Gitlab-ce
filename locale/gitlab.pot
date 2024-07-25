@@ -5970,12 +5970,6 @@ msgstr ""
 msgid "Analytics|Add visualizations"
 msgstr ""
 
-msgid "Analytics|An error occurred while loading data"
-msgstr ""
-
-msgid "Analytics|An error occurred while loading the %{visualizationTitle} visualization."
-msgstr ""
-
 msgid "Analytics|Analytics dashboards"
 msgstr ""
 
