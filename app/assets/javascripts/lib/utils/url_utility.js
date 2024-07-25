@@ -451,6 +451,26 @@ export function isValidURL(url) {
 }
 
 /**
+ * Checks if the provided string is any URL
+ *
+ * @param {String} urlString that will be checked
+ * @returns {Boolean}
+ */
+export function isUrl(urlString) {
+  if (typeof urlString !== 'string') {
+    return false;
+  }
+
+  try {
+    // eslint-disable-next-line no-new
+    new URL(urlString);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
  * Returns the sanitized url when not safe
  *
  * @param {String} url

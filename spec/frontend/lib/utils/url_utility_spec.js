@@ -793,6 +793,44 @@ describe('URL utility', () => {
     });
   });
 
+  describe('isUrl', () => {
+    it.each([
+      'http://example.com',
+      'http://wow.example.com',
+      'http://example.com/blah_blah_(test)',
+      'http://userid@example.com',
+      'http://userid:password@example.com',
+      'http://userid:password@example.com:8080',
+      'http://example.com:8080',
+      'http://192.168.1.1/',
+      'ftp://foo.bar/baz',
+      'http://example.customtld/?q=Test%20URL-encoded%20stuff',
+      'custom-protocol://example.com',
+    ])('returns "true" for valid URL "%s"', (url) => {
+      expect(urlUtils.isUrl(url)).toBe(true);
+    });
+
+    it.each([
+      'http://',
+      'http://??',
+      'http://??/',
+      '/',
+      '//',
+      'foo.com',
+      'http:// example.com',
+      'asdasdasd',
+      1234,
+      false,
+      null,
+      undefined,
+      new Map(),
+      {},
+      [],
+    ])('returns "false" for invalid URL "%s"', (url) => {
+      expect(urlUtils.isUrl(url)).toBe(false);
+    });
+  });
+
   describe('sanitizeUrl', () => {
     it.each(validURLs)('returns the url for %s', (url) => {
       expect(urlUtils.sanitizeUrl(url)).toBe(url);
