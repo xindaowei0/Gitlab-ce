@@ -55,6 +55,18 @@ RSpec.describe Members::ActivityService, :clean_gitlab_redis_shared_state, featu
         end
 
         it_behaves_like 'updates last_activity_on'
+
+        context 'with multiple memberships in the hierarchy' do
+          let_it_be(:sub_group) { create(:group, parent: namespace) }
+          let_it_be(:sub_group_member) { sub_group.add_developer(user) }
+
+          it 'updates all matching memberships' do
+            expect(execute).to be_success
+
+            expect(member.reload.last_activity_on).to eq Date.today
+            expect(sub_group_member.reload.last_activity_on).to eq Date.today
+          end
+        end
       end
 
       context 'when last activity was today' do
@@ -73,6 +85,18 @@ RSpec.describe Members::ActivityService, :clean_gitlab_redis_shared_state, featu
         end
 
         it_behaves_like 'updates last_activity_on'
+
+        context 'with multiple memberships in the hierarchy' do
+          let_it_be(:project_2) { create(:project, namespace: namespace) }
+          let_it_be(:project_2_member) { project_2.add_developer(user) }
+
+          it 'updates all matching memberships' do
+            expect(execute).to be_success
+
+            expect(member.reload.last_activity_on).to eq Date.today
+            expect(project_2_member.reload.last_activity_on).to eq Date.today
+          end
+        end
       end
 
       context 'when last activity was today' do
