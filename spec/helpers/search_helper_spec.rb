@@ -471,6 +471,18 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         resource_results(term, scope: scope)
       end
     end
+
+    context 'when global_search_users_tab feature flag is disabled' do
+      before do
+        stub_feature_flags(global_search_users_tab: false)
+      end
+
+      it 'returns results only if the term is more than or equal to Gitlab::Search::Params::MIN_TERM_LENGTH' do
+        results = resource_results('use')
+
+        expect(results.size).to eq(0)
+      end
+    end
   end
 
   describe 'scope_specific_results' do
@@ -508,6 +520,18 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     context 'when scope is unknown' do
       it 'does not return any results' do
         expect(scope_specific_results('sea', 'other')).to eq([])
+      end
+    end
+
+    context 'when global_search_users_tab feature flag is disabled' do
+      before do
+        stub_feature_flags(global_search_users_tab: false)
+      end
+
+      it 'returns results only for the specific scope' do
+        results = scope_specific_results('sea', 'users')
+
+        expect(results.size).to eq(0)
       end
     end
   end
