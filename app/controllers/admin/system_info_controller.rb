@@ -26,6 +26,7 @@ class Admin::SystemInfoController < Admin::ApplicationController
     'fusectl',
     'hugetlbfs',
     'mqueue',
+    'nsfs',
     'proc',
     'pstore',
     'rpc_pipefs',
