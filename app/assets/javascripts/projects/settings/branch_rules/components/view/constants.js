@@ -1,4 +1,4 @@
-import { s__ } from '~/locale';
+import { s__, __ } from '~/locale';
 import {
   ACCESS_LEVEL_NO_ACCESS_INTEGER,
   ACCESS_LEVEL_DEVELOPER_INTEGER,
@@ -25,12 +25,19 @@ export const I18N = {
   approvalsDescription: s__(
     'BranchRules|Approvals to ensure separation of duties for new merge requests. %{linkStart}Learn more.%{linkEnd}',
   ),
+  addStatusCheck: s__('BranchRules|Add status check'),
   statusChecksTitle: s__('BranchRules|Status checks'),
   statusChecksDescription: s__(
     'BranchRules|Check for a status response in merge requests. Failures do not block merges. %{linkStart}Learn more.%{linkEnd}',
   ),
   statusChecksLinkTitle: s__('BranchRules|Manage in status checks'),
   statusChecksHeader: s__('BranchRules|Status checks (%{total})'),
+  statusCheckForm: {
+    serviceNameLabel: s__('StatusChecks|Service name'),
+    serviceNameDescription: s__('StatusChecks|Examples: QA, Security.'),
+    apiLabel: s__('StatusChecks| API to check'),
+    apiDescription: s__('StatusChecks|Invoke an external API as part of the pipeline process.'),
+  },
   allowedToPushHeader: s__('BranchRules|Allowed to push and merge (%{total})'),
   allowedToMergeHeader: s__('BranchRules|Allowed to merge (%{total})'),
   allowForcePushLabel: s__('BranchRules|Allow force push'),
@@ -74,6 +81,8 @@ export const I18N = {
   allowedToPushEmptyState: s__('BranchRules|No one is allowed to push and merge changes.'),
   allowedToMergeEmptyState: s__('BranchRules|No one is allowed to merge changes.'),
   statusChecksEmptyState: s__('BranchRules|No status checks have been added.'),
+  editButton: __('Edit'),
+  deleteButton: __('Delete'),
 };
 
 export const EDIT_RULE_MODAL_ID = 'editRuleModal';

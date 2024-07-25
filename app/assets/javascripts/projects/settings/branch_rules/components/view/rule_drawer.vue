@@ -9,6 +9,7 @@ import {
   ACCESS_LEVEL_ADMIN_INTEGER,
   ACCESS_LEVEL_NO_ACCESS_INTEGER,
 } from '~/access_level/constants';
+import StatusChecksForm from './status_checks/status_checks_form.vue';
 import { projectUsersOptions, accessLevelsConfig } from './constants';
 
 export default {
@@ -25,6 +26,7 @@ export default {
     GlFormCheckbox,
     ItemsSelector: () =>
       import('ee_component/projects/settings/branch_rules/components/view/items_selector.vue'),
+    StatusChecksForm,
   },
   props: {
     isOpen: {
@@ -43,7 +45,13 @@ export default {
     },
     roles: {
       type: Array,
-      required: true,
+      required: false,
+      default: () => [],
+    },
+    statusChecks: {
+      type: Array,
+      required: false,
+      default: () => [],
     },
     title: {
       type: String,
@@ -154,7 +162,7 @@ export default {
         {{ __('Cancel') }}
       </gl-button>
     </template>
-    <template #default>
+    <template v-if="roles.length" #default>
       <gl-form-group class="gl-border-none">
         <gl-form-checkbox v-model="isAdminSelected" @change="isRuleUpdated = true">
           {{ $options.accessLevelsConfig[$options.ACCESS_LEVEL_ADMIN_INTEGER].accessLevelLabel }}
@@ -189,6 +197,9 @@ export default {
           @change="handleRuleDataUpdate('updatedGroups', $event)"
         />
       </gl-form-group>
+    </template>
+    <template v-else-if="statusChecks.length" #default>
+      <status-checks-form :status-checks="statusChecks" />
     </template>
   </gl-drawer>
 </template>

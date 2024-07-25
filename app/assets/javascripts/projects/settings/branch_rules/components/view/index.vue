@@ -26,9 +26,11 @@ import editBranchRuleMutation from 'ee_else_ce/projects/settings/branch_rules/mu
 import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
 import { getAccessLevels, getAccessLevelInputFromEdges } from '../../../utils';
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
+import StatusChecksTable from './status_checks/status_checks_table.vue';
 import Protection from './protection.vue';
 import RuleDrawer from './rule_drawer.vue';
 import ProtectionToggle from './protection_toggle.vue';
+
 import {
   I18N,
   ALL_BRANCHES_WILDCARD,
@@ -69,6 +71,7 @@ export default {
     GlButton,
     BranchRuleModal,
     RuleDrawer,
+    StatusChecksTable,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
@@ -129,6 +132,7 @@ export default {
       isRuleUpdating: false,
       isAllowForcePushLoading: false,
       isCodeOwnersLoading: false,
+      isStatusChecksDrawerOpen: false,
     };
   },
   computed: {
@@ -297,6 +301,12 @@ export default {
           toastMessage: s__('BranchRules|Allowed to push and merge updated'),
         });
       }
+    },
+    openStatusChecksDrawer() {
+      this.isStatusChecksDrawerOpen = true;
+    },
+    closeStatusChecksDrawer() {
+      this.isStatusChecksDrawerOpen = false;
     },
     editBranchRule({ name = this.branchRule.name, branchProtection = null, toastMessage = '' }) {
       this.$apollo
@@ -508,15 +518,32 @@ export default {
           </template>
         </gl-sprintf>
 
-        <protection
-          data-testid="status-checks-content"
-          class="gl-mt-3"
-          :header="statusChecksHeader"
-          :header-link-title="$options.i18n.statusChecksLinkTitle"
-          :header-link-href="statusChecksPath"
-          :status-checks="statusChecks"
-          :empty-state-copy="$options.i18n.statusChecksEmptyState"
-        />
+        <template v-if="glFeatures.editBranchRules">
+          <status-checks-table
+            :status-checks="statusChecks"
+            data-testid="status-checks-table"
+            @add="openStatusChecksDrawer"
+            @edit="openStatusChecksDrawer(item)"
+          />
+          <rule-drawer
+            :is-open="isStatusChecksDrawerOpen"
+            :title="s__('BranchRules|Add status check')"
+            :is-loading="false"
+            :status-checks="statusChecks"
+            @close="closeStatusChecksDrawer"
+          />
+        </template>
+        <template v-else>
+          <protection
+            data-testid="status-checks-content"
+            class="gl-mt-3"
+            :header="statusChecksHeader"
+            :header-link-title="$options.i18n.statusChecksLinkTitle"
+            :header-link-href="statusChecksPath"
+            :status-checks="statusChecks"
+            :empty-state-copy="$options.i18n.statusChecksEmptyState"
+          />
+        </template>
       </template>
       <!-- EE end -->
       <gl-modal
