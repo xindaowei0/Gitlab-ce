@@ -6,6 +6,8 @@ class GroupGroupLink < ApplicationRecord
   belongs_to :shared_group, class_name: 'Group', foreign_key: :shared_group_id
   belongs_to :shared_with_group, class_name: 'Group', foreign_key: :shared_with_group_id
 
+  has_many :shared_with_group_members, through: :shared_with_group, source: :group_members
+
   validates :shared_group, presence: true
   validates :shared_group_id, uniqueness: { scope: [:shared_with_group_id],
                                             message: N_('The group has already been shared with this group') }

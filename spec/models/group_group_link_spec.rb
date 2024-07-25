@@ -32,6 +32,7 @@ RSpec.describe GroupGroupLink do
   describe 'relations' do
     it { is_expected.to belong_to(:shared_group) }
     it { is_expected.to belong_to(:shared_with_group) }
+    it { is_expected.to have_many(:shared_with_group_members).through(:shared_with_group) }
   end
 
   describe 'scopes' do
