@@ -387,6 +387,15 @@ rspec-ee unit clickhouse:
     - .rspec-base-pg14-clickhouse23
     - .rails:rules:ee-only-clickhouse-changes
 
+rspec ci-config-validation:
+  extends:
+    - .rspec-base-pg14
+    - .rails:rules:rspec-ci-config-validation
+  stage: test
+  script:
+    - !reference [.base-script, script]
+    - rspec_section rspec_ci_config_validation
+
 gitlab:clickhouse:rollback:main:
   extends:
     - .rspec-base

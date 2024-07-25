@@ -145,6 +145,11 @@ function rspec_db_library_code() {
   rspec_simple_job_with_retry "--tag ~click_house -- ${db_files}"
 }
 
+function rspec_ci_config_validation() {
+  local ci_test_files="spec/dot_gitlab_ci/"
+
+  rspec_simple_job_with_retry " --tag ci_config_validation -- ${ci_test_files}"
+}
 # Below is the list of options (https://linuxcommand.org/lc3_man_pages/seth.html)
 #
 #   allexport    same as -a
