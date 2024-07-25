@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Todos::MarkDone do
+RSpec.describe Mutations::Todos::MarkDone, feature_category: :ApiHelpers do
   include GraphqlHelpers
 
   let_it_be(:project) { create(:project) }
@@ -16,7 +16,7 @@ RSpec.describe Mutations::Todos::MarkDone do
 
   let_it_be(:other_user_todo) { create(:todo, user: other_user, author: author, state: :pending) }
 
-  let(:mutation) { described_class.new(object: nil, context: { current_user: current_user }, field: nil) }
+  let(:mutation) { described_class.new(object: nil, context: query_context, field: nil) }
 
   specify { expect(described_class).to require_graphql_authorizations(:update_todo) }
 

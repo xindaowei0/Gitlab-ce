@@ -2,12 +2,14 @@
 
 require 'spec_helper'
 
-RSpec.describe Mutations::Pages::MarkOnboardingComplete do
+RSpec.describe Mutations::Pages::MarkOnboardingComplete, feature_category: :api do
+  include GraphqlHelpers
+
   let_it_be(:project) { create(:project, :public, :repository) }
   let_it_be(:developer) { create(:user, developer_of: project) }
   let_it_be(:owner) { create(:user, owner_of: project) }
 
-  let(:mutation) { described_class.new(object: nil, context: { current_user: current_user }, field: nil) }
+  let(:mutation) { described_class.new(object: nil, context: query_context, field: nil) }
 
   let(:mutation_arguments) do
     {
