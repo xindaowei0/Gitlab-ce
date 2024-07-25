@@ -15,6 +15,10 @@ export const mockDownstreamPipelinesGraphql = () => ({
         label: 'passed',
         __typename: 'DetailedStatus',
       },
+      sourceJob: {
+        retried: false,
+        __typename: 'CiJob',
+      },
       __typename: 'Pipeline',
     },
     {
@@ -32,6 +36,10 @@ export const mockDownstreamPipelinesGraphql = () => ({
         label: 'passed',
         __typename: 'DetailedStatus',
       },
+      sourceJob: {
+        retried: false,
+        __typename: 'CiJob',
+      },
       __typename: 'Pipeline',
     },
     {
@@ -48,6 +56,10 @@ export const mockDownstreamPipelinesGraphql = () => ({
         icon: 'status_success',
         label: 'passed',
         __typename: 'DetailedStatus',
+      },
+      sourceJob: {
+        retried: true,
+        __typename: 'CiJob',
       },
       __typename: 'Pipeline',
     },
@@ -259,12 +271,12 @@ export const mockPipelineMiniGraphQueryResponse = {
 };
 
 export const mockPMGQueryNoDownstreamResponse = {
-  ...mockPipelineMiniGraphQueryResponse,
+  ...mockPipelineMiniGraphQueryResponse.data.project.pipeline,
   downstream: { nodes: [] },
 };
 
 export const mockPMGQueryNoUpstreamResponse = {
-  ...mockPipelineMiniGraphQueryResponse,
+  ...mockPipelineMiniGraphQueryResponse.data.project.pipeline,
   upstream: null,
 };
 
@@ -305,6 +317,9 @@ export const downstreamPipelines = [
       icon: 'status_success',
       label: 'passed',
     },
+    sourceJob: {
+      retried: false,
+    },
   },
   {
     id: 'gid://gitlab/Ci::Pipeline/611',
@@ -318,6 +333,9 @@ export const downstreamPipelines = [
       detailsPath: '/hello',
       icon: 'status_success',
       label: 'passed',
+    },
+    sourceJob: {
+      retried: false,
     },
   },
   {
@@ -333,6 +351,9 @@ export const downstreamPipelines = [
       icon: 'status_success',
       label: 'passed',
     },
+    sourceJob: {
+      retried: false,
+    },
   },
   {
     id: 'gid://gitlab/Ci::Pipeline/610',
@@ -346,6 +367,9 @@ export const downstreamPipelines = [
       detailsPath: '/hello',
       icon: 'status_success',
       label: 'passed',
+    },
+    sourceJob: {
+      retried: false,
     },
   },
 ];

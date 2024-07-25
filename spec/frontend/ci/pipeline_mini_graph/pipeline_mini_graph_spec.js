@@ -110,9 +110,10 @@ describe('PipelineMiniGraph', () => {
         expect(findUpstream().exists()).toBe(true);
       });
 
-      it('does not render upstream if not available', () => {
+      it('does not render upstream if not available', async () => {
         pipelineMiniGraphResponse.mockResolvedValue(mockPMGQueryNoUpstreamResponse);
-        expect(findUpstream().exists()).toBe(true);
+        await createComponent();
+        expect(findUpstream().exists()).toBe(false);
       });
     });
 
@@ -128,9 +129,14 @@ describe('PipelineMiniGraph', () => {
         });
       });
 
-      it('does not render downstream if not available', () => {
+      it('keeps the latest downstream pipelines', () => {
+        expect(findDownstream().props('pipelines')).toHaveLength(2);
+      });
+
+      it('does not render downstream if not available', async () => {
         pipelineMiniGraphResponse.mockResolvedValue(mockPMGQueryNoDownstreamResponse);
-        expect(findUpstream().exists()).toBe(true);
+        await createComponent();
+        expect(findDownstream().exists()).toBe(false);
       });
     });
   });
