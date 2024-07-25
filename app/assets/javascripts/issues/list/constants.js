@@ -11,6 +11,7 @@ import {
   OPERATOR_OR,
   OPERATOR_AFTER,
   OPERATOR_BEFORE,
+  TOKEN_TYPE_APPROVER,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_REVIEWER,
   TOKEN_TYPE_AUTHOR,
@@ -186,6 +187,16 @@ export const filtersMap = {
     [URL_PARAM]: {
       [undefined]: {
         [NORMAL_FILTER]: 'search',
+      },
+    },
+  },
+  [TOKEN_TYPE_APPROVER]: {
+    [API_PARAM]: {
+      [NORMAL_FILTER]: 'approver',
+    },
+    [URL_PARAM]: {
+      [OPERATOR_IS]: {
+        [NORMAL_FILTER]: 'approver',
       },
     },
   },
