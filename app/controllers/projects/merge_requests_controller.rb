@@ -109,6 +109,9 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   def rapid_diffs
     return render_404 unless ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
 
+    @diffs_length = @merge_request.diffs.diff_files.count
+    @diffs_streaming_offset = 5
+
     show_merge_request
   end
 

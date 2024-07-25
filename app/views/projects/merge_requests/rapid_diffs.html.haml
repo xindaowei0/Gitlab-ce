@@ -2,4 +2,7 @@
 - add_page_specific_style 'page_bundles/merge_request_rapid_diffs'
 
 = render 'page'
-= render RapidDiffs::DiffFileComponent.with_collection(@merge_request.diffs.diff_files, parallel_view: diff_view == :parallel)
+- if diffs_stream_url
+  %div{ data: { diffs_stream_url: diffs_stream_url } }
+= render RapidDiffs::DiffFileComponent.with_collection(first_diffs_slice, parallel_view: diff_view == :parallel)
+#stream-container

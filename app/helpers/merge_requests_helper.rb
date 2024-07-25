@@ -428,6 +428,17 @@ module MergeRequestsHelper
       ]
     }
   end
+
+  def first_diffs_slice
+    @merge_request.diffs(max_files: @diffs_streaming_offset).diff_files
+  end
+
+  def diffs_stream_url
+    offset = @diffs_streaming_offset + 1
+    return if offset > @diffs_length
+
+    diffs_stream_namespace_project_merge_request_path(offset: offset)
+  end
 end
 
 MergeRequestsHelper.prepend_mod_with('MergeRequestsHelper')
