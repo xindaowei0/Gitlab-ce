@@ -1,5 +1,11 @@
 import { removeLastSlashInUrlPath, removeUrlProtocol } from '~/lib/utils/url_utility';
-import { findChildWithMark, openTag, closeTag, getMarkText } from '../serialization_helpers';
+import {
+  findChildWithMark,
+  openTag,
+  closeTag,
+  getMarkText,
+  preserveUnchangedMark,
+} from '../serialization_helpers';
 
 const LINK_HTML = 'linkHtml';
 const LINK_MARKDOWN = 'linkMarkdown';
@@ -73,7 +79,7 @@ const linkType = (sourceMarkdown) => {
   return LINK_HTML;
 };
 
-const link = {
+const link = preserveUnchangedMark({
   open(state, mark, parent) {
     if (isAutoLink(mark, parent)) {
       return isBracketAutoLink(mark.attrs.sourceMarkdown) ? '<' : '';
@@ -139,6 +145,6 @@ const link = {
       title ? ` ${state.quote(title)}` : ''
     })`;
   },
-};
+});
 
 export default link;

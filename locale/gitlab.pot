@@ -16,9 +16,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-msgid " %{link_start}Learn More%{link_end}."
-msgstr ""
-
 msgid " %{start} to %{end}"
 msgstr ""
 
@@ -3140,10 +3137,10 @@ msgstr ""
 msgid "Add comment to review"
 msgstr ""
 
-msgid "Add commit messages as comments to Asana tasks."
+msgid "Add commit messages as comments to Asana tasks. %{docs_link}"
 msgstr ""
 
-msgid "Add commit messages as comments to Pivotal Tracker stories."
+msgid "Add commit messages as comments to Pivotal Tracker stories. %{docs_link}"
 msgstr ""
 
 msgid "Add customer relation contacts"
@@ -3484,40 +3481,28 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|AI-powered features"
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
-msgstr ""
-
-msgid "AdminAiPoweredFeatures|%{feature_name}"
-msgstr ""
-
-msgid "AdminAiPoweredFeatures|AI vendor"
+msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled or linked to a cloud-based or self-hosted model."
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|AI-powered features"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Choose the AI model to use with %{feature_name}."
+msgid "AdminAiPoweredFeatures|Choose the AI model for %{feature_name} feature"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Disabled"
+msgid "AdminAiPoweredFeatures|Disables %{feature_name} for the instance."
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Model provider"
+msgid "AdminAiPoweredFeatures|Edit %{feature_name}"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Self-hosted model"
+msgid "AdminAiPoweredFeatures|Enables %{feature_name} empowered by a GitLab AI Vendor. The model must be configured for the instance."
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Turn off"
+msgid "AdminAiPoweredFeatures|Enables %{feature_name} empowered by a Self-Hosted model"
 msgstr ""
 
-msgid "AdminAiPoweredFeatures|Turn off %{feature_name} for the instance."
-msgstr ""
-
-msgid "AdminAiPoweredFeatures|Turn on %{feature_name}, powered by a GitLab-selected AI Vendor. The model must be configured for the instance."
-msgstr ""
-
-msgid "AdminAiPoweredFeatures|Turn on %{feature_name}, powered by a self-hosted model."
+msgid "AdminAiPoweredFeatures|Model Provider"
 msgstr ""
 
 msgid "AdminArea|%{billable_users_link_start}Learn more%{billable_users_link_end} about what defines a billable user"
@@ -8011,7 +7996,7 @@ msgstr ""
 msgid "BambooService|Run CI/CD pipelines with Atlassian Bamboo."
 msgstr ""
 
-msgid "BambooService|Run CI/CD pipelines with Atlassian Bamboo. You must set up automatic revision labeling and a repository trigger in Bamboo."
+msgid "BambooService|Run CI/CD pipelines with Atlassian Bamboo. You must set up automatic revision labeling and a repository trigger in Bamboo. %{docs_link}"
 msgstr ""
 
 msgid "BambooService|User with API access to the Bamboo server."
@@ -15006,7 +14991,7 @@ msgstr ""
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
 msgstr ""
 
-msgid "Control which projects can use CI/CD job tokens to authenticate with this project."
+msgid "Control which CI/CD job tokens can be used to authenticate with this project."
 msgstr ""
 
 msgid "Converts item to %{type}. Widgets not supported in new type are removed."
@@ -20498,6 +20483,9 @@ msgstr ""
 msgid "Environments|Auto stops %{autoStopAt}"
 msgstr ""
 
+msgid "Environments|Cancel"
+msgstr ""
+
 msgid "Environments|Clean up"
 msgstr ""
 
@@ -25477,9 +25465,6 @@ msgstr ""
 msgid "GroupSettings| %{link_start}What do experiment and beta mean?%{link_end}"
 msgstr ""
 
-msgid "GroupSettings|'%{name}' has been scheduled for removal on %{date}."
-msgstr ""
-
 msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}."
 msgstr ""
 
@@ -28294,7 +28279,7 @@ msgstr ""
 msgid "Integrations|Send notifications about project events to Unify Circuit."
 msgstr ""
 
-msgid "Integrations|Send notifications about project events to a Unify Circuit conversation."
+msgid "Integrations|Send notifications about project events to a Unify Circuit conversation. %{docs_link}"
 msgstr ""
 
 msgid "Integrations|Standard"
@@ -28962,6 +28947,9 @@ msgstr ""
 msgid "IssueTracker|Use Bugzilla as this project's issue tracker."
 msgstr ""
 
+msgid "IssueTracker|Use Bugzilla as this project's issue tracker. %{docs_link}"
+msgstr ""
+
 msgid "IssueTracker|Use ClickUp as this project's issue tracker. %{docs_link}"
 msgstr ""
 
@@ -28971,7 +28959,13 @@ msgstr ""
 msgid "IssueTracker|Use IBM Engineering Workflow Management as this project's issue tracker."
 msgstr ""
 
+msgid "IssueTracker|Use IBM Engineering Workflow Management as this project's issue tracker. %{docs_link}"
+msgstr ""
+
 msgid "IssueTracker|Use JetBrains YouTrack as this project's issue tracker."
+msgstr ""
+
+msgid "IssueTracker|Use JetBrains YouTrack as this project's issue tracker. %{docs_link}"
 msgstr ""
 
 msgid "IssueTracker|Use Phorge as this project's issue tracker."
@@ -28980,7 +28974,7 @@ msgstr ""
 msgid "IssueTracker|Use Phorge as this project's issue tracker. %{link_start}Learn more.%{link_end}"
 msgstr ""
 
-msgid "IssueTracker|Use Redmine as the issue tracker."
+msgid "IssueTracker|Use Redmine as the issue tracker. %{docs_link}"
 msgstr ""
 
 msgid "IssueTracker|Use Redmine as this project's issue tracker."
@@ -29978,9 +29972,6 @@ msgstr ""
 msgid "Jobs|Raw text search is not currently supported for the jobs filtered search feature. Please use the available search tokens."
 msgstr ""
 
-msgid "Jobs|Search or filter jobs..."
-msgstr ""
-
 msgid "Jobs|Stage"
 msgstr ""
 
@@ -30332,9 +30323,6 @@ msgstr ""
 msgid "Kubernetes deployment not found"
 msgstr ""
 
-msgid "KubernetesDashboard|Actions"
-msgstr ""
-
 msgid "KubernetesDashboard|Age"
 msgstr ""
 
@@ -30368,7 +30356,7 @@ msgstr ""
 msgid "KubernetesDashboard|Dashboard"
 msgstr ""
 
-msgid "KubernetesDashboard|Delete pod"
+msgid "KubernetesDashboard|Delete Pod"
 msgstr ""
 
 msgid "KubernetesDashboard|Deployment"
@@ -31838,21 +31826,6 @@ msgid "Marks to do as done."
 msgstr ""
 
 msgid "Match not found; try refining your search query."
-msgstr ""
-
-msgid "MatrixIntegration|Leave blank to use your current token."
-msgstr ""
-
-msgid "MatrixIntegration|New token"
-msgstr ""
-
-msgid "MatrixIntegration|Send notifications about project events to Matrix."
-msgstr ""
-
-msgid "MatrixIntegration|Send notifications about project events to Matrix. %{link_start}Learn More%{link_end}."
-msgstr ""
-
-msgid "MatrixIntegration|Unique authentication token."
 msgstr ""
 
 msgid "Mattermost"
@@ -43320,6 +43293,9 @@ msgstr ""
 msgid "PumbleIntegration|Send notifications about project events to Pumble."
 msgstr ""
 
+msgid "PumbleIntegration|Send notifications about project events to Pumble. %{docs_link}"
+msgstr ""
+
 msgid "Purchase more minutes"
 msgstr ""
 
@@ -45266,7 +45242,7 @@ msgstr ""
 msgid "Run CI/CD pipelines for external repositories"
 msgstr ""
 
-msgid "Run CI/CD pipelines with Jenkins when you push to a repository, or when a merge request is created, updated, or merged."
+msgid "Run CI/CD pipelines with Jenkins when you push to a repository, or when a merge request is created, updated, or merged. %{docs_link}"
 msgstr ""
 
 msgid "Run CI/CD pipelines with Jenkins."
@@ -49423,6 +49399,9 @@ msgstr ""
 msgid "Send notifications about project events to Mattermost channels."
 msgstr ""
 
+msgid "Send notifications about project events to Mattermost channels. %{docs_link}"
+msgstr ""
+
 msgid "Send notifications about project events to a Discord channel. %{docs_link}"
 msgstr ""
 
@@ -51354,6 +51333,9 @@ msgstr ""
 msgid "SquashTmIntegration|Update Squash TM requirements when GitLab issues are modified."
 msgstr ""
 
+msgid "SquashTmIntegration|Update Squash TM requirements when GitLab issues are modified. %{docs_link}"
+msgstr ""
+
 msgid "Stack trace"
 msgstr ""
 
@@ -52718,6 +52700,9 @@ msgstr ""
 msgid "TelegramIntegration|Send notifications about project events to Telegram."
 msgstr ""
 
+msgid "TelegramIntegration|Send notifications about project events to Telegram. %{docs_link}"
+msgstr ""
+
 msgid "TelegramIntegration|Unique authentication token."
 msgstr ""
 
@@ -53154,9 +53139,6 @@ msgstr ""
 msgid "The Issue Tracker is the place to add things that need to be improved or solved in a project. You can register or sign in to create issues for this project."
 msgstr ""
 
-msgid "The Matrix access token (for example, `syt-zyx57W2v1u123ew11`)."
-msgstr ""
-
 msgid "The Mattermost token."
 msgstr ""
 
@@ -53444,6 +53426,9 @@ msgid "The invitation could not be declined."
 msgstr ""
 
 msgid "The invitation has already been accepted."
+msgstr ""
+
+msgid "The invitation is not valid"
 msgstr ""
 
 msgid "The invitation was successfully resent."
@@ -56713,9 +56698,6 @@ msgstr ""
 msgid "Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`)."
 msgstr ""
 
-msgid "Unique identifier for the target room (in the format `!qPKKM111FFKKsfoCVy:matrix.org`)."
-msgstr ""
-
 msgid "Units|d"
 msgstr ""
 
@@ -57827,9 +57809,6 @@ msgstr ""
 msgid "UserMapping|Pending approval"
 msgstr ""
 
-msgid "UserMapping|Placeholder %{name} (@%{username}) kept as placeholder."
-msgstr ""
-
 msgid "UserMapping|Placeholder user"
 msgstr ""
 
@@ -57863,12 +57842,6 @@ msgstr ""
 msgid "UserMapping|Reassigning"
 msgstr ""
 
-msgid "UserMapping|Reassignment approved"
-msgstr ""
-
-msgid "UserMapping|Reassignment cancelled"
-msgstr ""
-
 msgid "UserMapping|Reassignment details:"
 msgstr ""
 
@@ -57879,9 +57852,6 @@ msgid "UserMapping|Reassignment has not started."
 msgstr ""
 
 msgid "UserMapping|Reassignment in progress."
-msgstr ""
-
-msgid "UserMapping|Reassignment rejected"
 msgstr ""
 
 msgid "UserMapping|Reassignment status"
@@ -57911,18 +57881,6 @@ msgstr ""
 msgid "UserMapping|Select user"
 msgstr ""
 
-msgid "UserMapping|The invitation could not be accepted."
-msgstr ""
-
-msgid "UserMapping|The invitation could not be declined."
-msgstr ""
-
-msgid "UserMapping|The invitation is not valid"
-msgstr ""
-
-msgid "UserMapping|The reassignment has been cancelled by the group owner."
-msgstr ""
-
 msgid "UserMapping|There was a problem cancelling placeholder user reassignment."
 msgstr ""
 
@@ -57939,12 +57897,6 @@ msgid "UserMapping|To learn more about reassignments, %{link_start}visit the doc
 msgstr ""
 
 msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, report abuse (%{report_link})."
-msgstr ""
-
-msgid "UserMapping|You have approved the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}. Reassignment processing is in progress. You&#39;ll have access to the group soon."
-msgstr ""
-
-msgid "UserMapping|You have rejected the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}."
 msgstr ""
 
 msgid "UserProfile|%{count} %{file}"
@@ -59521,6 +59473,9 @@ msgstr ""
 msgid "WebexTeamsService|Send notifications about project events to Webex Teams."
 msgstr ""
 
+msgid "WebexTeamsService|Send notifications about project events to a Webex Teams conversation. %{docs_link}"
+msgstr ""
+
 msgid "WebexTeamsService|Webex Teams"
 msgstr ""
 
@@ -60391,6 +60346,9 @@ msgstr ""
 msgid "WorkItem|Child items"
 msgstr ""
 
+msgid "WorkItem|Child objectives and key results"
+msgstr ""
+
 msgid "WorkItem|Child removal reverted"
 msgstr ""
 
@@ -60538,7 +60496,7 @@ msgstr ""
 msgid "WorkItem|No child items are currently assigned. Use child items to break down this issue into smaller parts."
 msgstr ""
 
-msgid "WorkItem|No child items are currently assigned. Use child items to break down work into smaller parts."
+msgid "WorkItem|No epics or issues are currently assigned."
 msgstr ""
 
 msgid "WorkItem|No iteration"
@@ -60551,6 +60509,12 @@ msgid "WorkItem|No matching results"
 msgstr ""
 
 msgid "WorkItem|No milestone"
+msgstr ""
+
+msgid "WorkItem|No objectives or key results are currently assigned."
+msgstr ""
+
+msgid "WorkItem|No tasks are currently assigned. Use tasks to break down this issue into smaller parts."
 msgstr ""
 
 msgid "WorkItem|None"
@@ -60710,6 +60674,9 @@ msgid "WorkItem|Task deleted"
 msgstr ""
 
 msgid "WorkItem|Task reverted"
+msgstr ""
+
+msgid "WorkItem|Tasks"
 msgstr ""
 
 msgid "WorkItem|Teal"

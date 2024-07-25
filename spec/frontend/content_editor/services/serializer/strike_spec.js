@@ -1,4 +1,4 @@
-import { serialize, builders } from '../../serialization_utils';
+import { serialize, builders, source } from '../../serialization_utils';
 
 const { paragraph, strike } = builders;
 
@@ -7,11 +7,20 @@ it('correctly serializes strikethrough', () => {
 });
 
 it.each`
-  strikeTag
-  ${'s'}
-  ${'strike'}
-`('correctly serializes strikethrough with "$strikeTag" tag', ({ strikeTag }) => {
-  expect(serialize(paragraph(strike({ htmlTag: strikeTag }, 'deleted content')))).toBe(
-    `<${strikeTag}>deleted content</${strikeTag}>`,
+  attrs                          | tagName
+  ${{ sourceTagName: 's' }}      | ${'s'}
+  ${{ sourceTagName: 'strike' }} | ${'strike'}
+  ${{ sourceTagName: 'del' }}    | ${'del'}
+  ${{ htmlTag: 's' }}            | ${'s'}
+  ${{ htmlTag: 'strike' }}       | ${'strike'}
+`('correctly serializes strikethrough with a attrs $attrs', ({ attrs, tagName }) => {
+  expect(serialize(paragraph(strike(attrs, 'deleted content')))).toBe(
+    `<${tagName}>deleted content</${tagName}>`,
+  );
+});
+
+it('correctly serializes strikethrough with sourcemap', () => {
+  expect(serialize(paragraph(strike(source('~~deleted\ncontent~~'), 'deleted content')))).toBe(
+    '~~deleted\ncontent~~',
   );
 });

@@ -54,8 +54,7 @@ def extract_standard_context(event)
       user_id: context["data"]["user_id"],
       namespace_id: context["data"]["namespace_id"],
       project_id: context["data"]["project_id"],
-      plan: context["data"]["plan"],
-      extra: context["data"]["extra"]
+      plan: context["data"]["plan"]
     }
   end
   {}
@@ -76,8 +75,7 @@ def generate_snowplow_table
     'plan',
     'Label',
     'Property',
-    'Value',
-    'Extra'
+    'Value'
   ]
 
   rows << :separator
@@ -95,8 +93,7 @@ def generate_snowplow_table
       standard_context[:plan],
       event['event']['se_label'],
       event['event']['se_property'],
-      event['event']['se_value'],
-      standard_context[:extra]
+      event['event']['se_value']
     ]
 
     row.map! { |value| red(value) } if event['rawEvent']['parameters']['dtm'].to_i > @initial_max_timestamp
