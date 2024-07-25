@@ -14,8 +14,8 @@ import DeployKeyItem from '~/vue_shared/components/list_selector/deploy_key_item
 import groupsAutocompleteQuery from '~/graphql_shared/queries/groups_autocomplete.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { ACCESS_LEVEL_REPORTER_INTEGER } from '~/access_level/constants';
-import { USERS_RESPONSE_MOCK, GROUPS_RESPONSE_MOCK } from './mock_data';
+import { ACCESS_LEVEL_DEVELOPER_INTEGER } from '~/access_level/constants';
+import { USERS_RESPONSE_MOCK, GROUPS_RESPONSE_MOCK, SUBGROUPS_RESPONSE_MOCK } from './mock_data';
 
 jest.mock('~/alert');
 jest.mock('~/rest_api', () => ({
@@ -42,6 +42,13 @@ describe('List Selector spec', () => {
   const GROUPS_MOCK_PROPS = {
     projectPath: 'some/project/path',
     type: 'groups',
+  };
+
+  const GROUP_ID_MOCK_PROPS = {
+    projectPath: 'some/project/path',
+    type: 'groups',
+    groupId: 1,
+    isProjectOnlyNamespace: true,
   };
 
   const DEPLOY_KEYS_MOCK_PROPS = {
@@ -83,6 +90,7 @@ describe('List Selector spec', () => {
   beforeEach(() => {
     jest.spyOn(Api, 'projectUsers').mockResolvedValue(USERS_RESPONSE_MOCK);
     jest.spyOn(Api, 'projectGroups').mockResolvedValue(GROUPS_RESPONSE_MOCK.data.groups.nodes);
+    jest.spyOn(Api, 'groupSubgroups').mockResolvedValue(SUBGROUPS_RESPONSE_MOCK);
   });
 
   describe('empty state', () => {
@@ -119,9 +127,9 @@ describe('List Selector spec', () => {
     });
 
     describe('namespace dropdown rendering', () => {
-      beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, disableNamespaceDropdown: true }));
+      beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, isProjectOnlyNamespace: true }));
 
-      it('does not render namespace dropdown with disableNamespaceDropdown prop', () => {
+      it('does not render namespace dropdown with isProjectOnlyNamespace prop', () => {
         expect(findNamespaceDropdown().exists()).toBe(false);
       });
     });
@@ -175,15 +183,6 @@ describe('List Selector spec', () => {
       expect(findNamespaceDropdown().props('items').length).toBe(2);
     });
 
-    it('does not render namespace dropdown with disableNamespaceDropdown prop set to true', () => {
-      createComponent({
-        ...GROUPS_MOCK_PROPS,
-        disableNamespaceDropdown: true,
-      });
-
-      expect(findNamespaceDropdown().exists()).toBe(false);
-    });
-
     describe('searching', () => {
       const searchResponse = GROUPS_RESPONSE_MOCK.data.groups.nodes.map((group) => ({
         ...group,
@@ -230,7 +229,6 @@ describe('List Selector spec', () => {
               name: 'Flightjs',
               text: 'Flightjs',
               value: 'Flightjs',
-              type: 'group',
             },
           ],
         ]);
@@ -246,11 +244,6 @@ describe('List Selector spec', () => {
       };
 
       beforeEach(async () => {
-        createComponent({
-          ...GROUPS_MOCK_PROPS,
-          isProjectScoped: true,
-        });
-
         findNamespaceDropdown().vm.$emit('select', 'true');
         await emitSearchInput();
       });
@@ -267,7 +260,7 @@ describe('List Selector spec', () => {
       it('calls query with correct variables when Search box receives an input', () => {
         expect(Api.projectGroups).toHaveBeenCalledWith(USERS_MOCK_PROPS.projectPath, {
           search,
-          shared_min_access_level: ACCESS_LEVEL_REPORTER_INTEGER,
+          shared_min_access_level: ACCESS_LEVEL_DEVELOPER_INTEGER,
           with_shared: true,
         });
       });
@@ -287,6 +280,31 @@ describe('List Selector spec', () => {
         expect(wrapper.emitted('select')).toMatchObject([
           [{ ...firstSearchResult, value: 'Flightjs' }],
         ]);
+      });
+    });
+
+    describe('it calls subroups endpoint once group id is passed', () => {
+      const searchResponse = SUBGROUPS_RESPONSE_MOCK.data;
+
+      beforeEach(() => createComponent({ ...GROUP_ID_MOCK_PROPS }));
+
+      const emitSearchInput = async () => {
+        findSearchBox().vm.$emit('input', search);
+        await waitForPromises();
+        await waitForPromises();
+        await waitForPromises();
+      };
+
+      beforeEach(() => emitSearchInput());
+
+      it('calls query with correct variables when Search box receives an input', () => {
+        expect(Api.groupSubgroups).toHaveBeenCalledWith(1, search);
+      });
+
+      it('renders a dropdown for the search results', () => {
+        expect(findSearchResultsDropdown().props()).toMatchObject({
+          items: searchResponse,
+        });
       });
     });
 

@@ -187,15 +187,10 @@ class GraphqlController < ApplicationController
   def disable_query_limiting
     return unless Gitlab::QueryLimiting.enabled_for_env?
 
-    disable_reference = request.headers[DISABLE_SQL_QUERY_LIMIT_HEADER]
-    return unless disable_reference
+    disable_issue = request.headers[DISABLE_SQL_QUERY_LIMIT_HEADER]
+    return unless disable_issue
 
-    disable_issue, new_threshold = disable_reference.split(';')
-    if new_threshold
-      Gitlab::QueryLimiting.disable!(disable_issue, new_threshold: new_threshold&.to_i)
-    else
-      Gitlab::QueryLimiting.disable!(disable_issue)
-    end
+    Gitlab::QueryLimiting.disable!(disable_issue)
   end
 
   def set_user_last_activity
@@ -242,6 +237,7 @@ class GraphqlController < ApplicationController
   def execute_query
     variables = build_variables(permitted_params[:variables])
     operation_name = permitted_params[:operationName]
+
     GitlabSchema.execute(query, variables: variables, context: context, operation_name: operation_name)
   end
 
@@ -290,7 +286,7 @@ class GraphqlController < ApplicationController
   def authorize_access_api!
     if current_user.nil? &&
         request_authenticator.authentication_token_present?
-      return render_error('Invalid token', status: :unauthorized)
+      render_error('Invalid token', status: :unauthorized)
     end
 
     return if can?(current_user, :access_api)
@@ -326,8 +322,6 @@ class GraphqlController < ApplicationController
   end
 
   def execute_introspection_query
-    context[:introspection] = true
-
     if introspection_query_can_use_cache?
       # Context for caching: https://gitlab.com/gitlab-org/gitlab/-/issues/409448
       Rails.cache.fetch(

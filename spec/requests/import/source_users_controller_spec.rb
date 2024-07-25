@@ -6,7 +6,7 @@ RSpec.describe Import::SourceUsersController, feature_category: :importers do
   shared_examples 'it requires feature flag' do
     context 'when :improved_user_mapping is disabled' do
       it 'returns 404' do
-        stub_feature_flags(importer_user_mapping: false)
+        stub_feature_flags(bulk_import_user_mapping: false)
 
         subject
 
@@ -25,9 +25,7 @@ RSpec.describe Import::SourceUsersController, feature_category: :importers do
     end
   end
 
-  let_it_be_with_reload(:source_user) do
-    create(:import_source_user, :with_reassign_to_user, :with_reassigned_by_user, :awaiting_approval)
-  end
+  let_it_be_with_reload(:source_user) { create(:import_source_user, :with_reassign_to_user, :awaiting_approval) }
 
   describe 'POST /accept' do
     let(:path) { accept_import_source_user_path(source_user) }
@@ -97,44 +95,6 @@ RSpec.describe Import::SourceUsersController, feature_category: :importers do
 
         expect(response).to redirect_to(root_path)
         expect(flash[:alert]).to match(/could not be declined/)
-      end
-    end
-
-    it_behaves_like 'it requires feature flag'
-    it_behaves_like 'it requires the user to be signed in'
-  end
-
-  describe 'GET /show' do
-    let(:path) { import_source_user_path(source_user) }
-
-    subject(:show_invite) { get path }
-
-    context 'when signed in' do
-      before do
-        sign_in(source_user.reassign_to_user)
-      end
-
-      it 'returns a 200 response' do
-        show_invite
-
-        expect(response).to have_gitlab_http_status(:success)
-      end
-
-      it 'shows the reassignment invite only to reassign_to_user' do
-        source_user.update!(reassign_to_user: create(:user))
-
-        show_invite
-
-        expect(response).to have_gitlab_http_status(:not_found)
-      end
-
-      it 'is only valid to source users awaiting approval' do
-        source_user.accept!
-
-        show_invite
-
-        expect(response).to redirect_to(root_path)
-        expect(flash[:alert]).to match(/The invitation is not valid/)
       end
     end
 

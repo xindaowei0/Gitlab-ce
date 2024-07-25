@@ -112,43 +112,18 @@ If you are an administrator, you can create group access tokens in the Rails con
    1. Use the group token to [clone a group's project](../../../topics/git/clone.md#clone-with-https)
       using HTTPS.
 
-## Revoke a group access token
-
-> - Ability to view revoked tokens [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.3 [with a flag](../../../administration/feature_flags.md) named `retain_resource_access_token_user_after_revoke`. Disabled by default.
-
-You can use either the UI or the Rails console to revoke a group access token.
-
-In GitLab 17.3 and later, if you enable the `retain_resource_access_token_user_after_revoke`
-feature flag, you can view both active and inactive revoked group access tokens
-on the access tokens page. If you do not enable the feature flag, you can only view
-the active tokens. The inactive group access tokens table:
-
-- Contains:
-  - Existing tokens that have been revoked but have not yet expired. After these
-    tokens expire, they are no longer in the table.
-  - Tokens created after the feature flag was enabled that have been revoked.
-    These tokens remain in the table even after they have expired.
-
-- Does not contain:
-  - Tokens that have already expired or been revoked.
-  - Existing tokens that expire in the future or have not been revoked.
-
-### Use the UI
+## Revoke a group access token using the UI
 
 To revoke a group access token:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Access Tokens**.
-1. Next to the group access token to revoke, select **Revoke** (**{remove}**).
+1. Next to the group access token to revoke, select **Revoke**  (**{remove}**).
 
-### Use the Rails console
+## Revoke a group access token using Rails console
 
-Prerequisites:
-
-- You must be an administrator.
-
-To revoke a group access token, run the following command in a
-[Rails console](../../../administration/operations/rails_console.md):
+If you are a GitLab administrator, you can revoke a group access token.
+Run this command in a [Rails console](../../../administration/operations/rails_console.md):
 
 ```ruby
 bot = User.find_by(username: 'group_109_bot') # the owner of the token you want to revoke
@@ -190,7 +165,7 @@ Even when creation is disabled, you can still use and revoke existing group acce
 
 ## Bot users for groups
 
-Bot users for groups are [GitLab-created non-billable users](../../../subscriptions/self_managed/index.md#billable-users).
+Bot users for groups are [GitLab-created service accounts](../../../subscriptions/self_managed/index.md#billable-users).
 Each time you create a group access token, a bot user is created and added to the group.
 These bot users are similar to
 [bot users for projects](../../project/settings/project_access_tokens.md#bot-users-for-projects), except they are added

@@ -9,7 +9,6 @@ class Note < ApplicationRecord
 
   include Notes::ActiveRecord
   include Notes::Discussion
-
   include Gitlab::Utils::StrongMemoize
   include Participable
   include Mentionable
@@ -28,6 +27,9 @@ class Note < ApplicationRecord
   include Sortable
   include EachBatch
   include Spammable
+  include IgnorableColumns
+
+  ignore_column :imported, remove_with: '17.2', remove_after: '2024-07-22'
 
   cache_markdown_field :note, pipeline: :note, issuable_reference_expansion_enabled: true
 
@@ -91,7 +93,7 @@ class Note < ApplicationRecord
   accepts_nested_attributes_for :note_metadata
 
   validates :project, presence: true, if: :for_project_noteable?
-  validates :namespace, presence: true
+  validates :namespace, presence: true, unless: :for_abuse_report?
 
   # Attachments are deprecated and are handled by Markdown uploader
   validates :attachment, file_size: { maximum: :max_attachment_size }
@@ -103,7 +105,6 @@ class Note < ApplicationRecord
   validate :ensure_noteable_can_have_confidential_note
   validate :ensure_note_type_can_be_confidential
   validate :ensure_confidentiality_not_changed, on: :update
-  validate :ensure_confidentiality_discussion_compliance
 
   validate unless: [:for_commit?, :importing?, :skip_project_check?] do |note|
     unless note.noteable.try(:project) == note.project
@@ -132,11 +133,8 @@ class Note < ApplicationRecord
   scope :inc_note_diff_file, -> { includes(:note_diff_file) }
   scope :with_api_entity_associations, -> { preload(:note_diff_file, :author) }
   scope :inc_relations_for_view, ->(noteable = nil) do
-    relations = [
-      { project: :group }, { author: :status }, :updated_by, :resolved_by,
-      :award_emoji, :note_metadata, :suggestions,
-      { system_note_metadata: { description_version: [:issue, :merge_request] } }
-    ]
+    relations = [{ project: :group }, { author: :status }, :updated_by, :resolved_by,
+      :award_emoji, :note_metadata, { system_note_metadata: :description_version }, :suggestions]
 
     if noteable.nil? || DiffNote.noteable_types.include?(noteable.class.name)
       relations += [:note_diff_file, :diff_note_positions]

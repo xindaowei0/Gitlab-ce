@@ -51,10 +51,12 @@
         = render partial: 'shared/ci_catalog_badge', locals: { href: explore_catalog_path(project.catalog_resource), css_class: 'gl-mt-2' }
 
       - if explore_projects_tab? && project_license_name(project)
-        %span.gl-inline-flex.gl-align-items-center.gl-mr-3
+        %span.gl-display-inline-flex.gl-align-items-center.gl-mr-3
           = sprite_icon('scale', size: 14, css_class: 'gl-mr-2')
           = project_license_name(project)
 
+      - if !explore_projects_tab?
+        = render_if_exists 'compliance_management/compliance_framework/compliance_framework_badge', project: project, additional_classes: 'gl-ml-3!'
   - c.with_body do
     .project-controls{ data: { testid: 'project_controls'} }
       .gl-display-flex.gl-align-items-center.gl-gap-2.gl-mb-2.gl-justify-content-space-between.gl-flex-wrap
@@ -69,7 +71,7 @@
               = badge_count(project.forks_count)
           - if show_count?(disabled: !merge_requests, compact_mode: compact_mode)
             = link_to project_merge_requests_path(project), class: "#{css_metadata_classes} merge-requests", title: _('Merge requests'), data: { container: 'body', placement: 'top' } do
-              = sprite_icon('merge-request', size: 14, css_class: 'gl-mr-2')
+              = sprite_icon('git-merge', size: 14, css_class: 'gl-mr-2')
               = badge_count(project.open_merge_requests_count)
           - if show_count?(disabled: !issues, compact_mode: compact_mode)
             = link_to project_issues_path(project), class: "#{css_metadata_classes} issues", title: _('Issues'), data: { container: 'body', placement: 'top' } do

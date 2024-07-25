@@ -4,10 +4,6 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::SidekiqMiddleware::DuplicateJobs::Strategies::UntilExecuted do
   it_behaves_like 'deduplicating jobs when scheduling', :until_executed do
-    before do
-      allow(fake_duplicate_job).to receive(:strategy).and_return(:until_executed)
-    end
-
     describe '#perform' do
       let(:proc) { -> {} }
 
@@ -16,8 +12,6 @@ RSpec.describe Gitlab::SidekiqMiddleware::DuplicateJobs::Strategies::UntilExecut
         allow(fake_duplicate_job).to receive(:scheduled?) { false }
         allow(fake_duplicate_job).to receive(:options) { {} }
         allow(fake_duplicate_job).to receive(:should_reschedule?) { false }
-        allow(fake_duplicate_job).to receive(:idempotency_key).and_return('abc123')
-        allow(fake_duplicate_job).to receive(:reschedulable?).and_return(false)
       end
 
       it 'deletes the lock after executing' do
