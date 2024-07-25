@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class MergeRequest < ApplicationRecord
-  extend Gitlab::Cache::RequestCache
-
   include AtomicInternalId
   include IidRoutes
   include Issuable
@@ -27,7 +25,8 @@ class MergeRequest < ApplicationRecord
   include Todoable
   include Spammable
 
-  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.4', remove_after: '2024-08-14'
+  ignore_column :imported, remove_with: '17.2', remove_after: '2024-07-22'
+  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.1', remove_after: '2024-06-14'
 
   extend ::Gitlab::Utils::Override
 
@@ -907,11 +906,6 @@ class MergeRequest < ApplicationRecord
       merge_request_diff.modified_paths(fallback_on_overflow: fallback_on_overflow)
     end
   end
-
-  def changed_paths
-    project.repository.find_changed_paths(commits, merge_commit_diff_mode: :all_parents)
-  end
-  request_cache(:changed_paths) { [id, diff_head_sha] }
 
   def new_paths
     diffs.diff_files.map(&:new_path)

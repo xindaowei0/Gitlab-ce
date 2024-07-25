@@ -355,7 +355,7 @@ the container registry by themselves, follow the steps below.
 In GitLab, tokens for the container registry expire every five minutes.
 To increase the token duration:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > CI/CD**.
 1. Expand **Container Registry**.
 1. For the **Authorization token duration (minutes)**, update the value.
@@ -1606,7 +1606,7 @@ project or branch name. Special characters can include:
 To get around this, you can [change the group path](../../user/group/manage.md#change-a-groups-path),
 [change the project path](../../user/project/working_with_projects.md#rename-a-repository) or change the
 branch name. Another option is to create a [push rule](../../user/project/repository/push_rules.md) to prevent
-this error for the entire instance.
+this at the instance level.
 
 ### Image push errors
 
