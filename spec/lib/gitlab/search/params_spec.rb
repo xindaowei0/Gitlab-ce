@@ -207,4 +207,31 @@ RSpec.describe Gitlab::Search::Params, feature_category: :global_search do
       end
     end
   end
+
+  describe 'converts not params' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:input, :expected_key, :expected_value) do
+      { not: { source_branch: 'good-bye' } }              | 'not_source_branch' | 'good-bye'
+      { not: { label_name: %w[hello-world labelName] } }  | 'not_label_name'    | %w[hello-world labelName]
+      { label_name: %w[hello-world labelName] }           | 'label_name'        | %w[hello-world labelName]
+      { source_branch: 'foo-bar' }                        | 'source_branch'     | 'foo-bar'
+    end
+
+    let(:params) { { group_id: 123, search: search }.merge(input) }
+
+    with_them do
+      it 'transforms param' do
+        expect(search_params[expected_key]).to eq(expected_value)
+      end
+    end
+
+    context 'when not param is not a hash' do
+      let(:params) { { group_id: 123, search: search, not: 'test' } }
+
+      it 'ignores the not param and removes it from params' do
+        expect(search_params['not']).to be_nil
+      end
+    end
+  end
 end
