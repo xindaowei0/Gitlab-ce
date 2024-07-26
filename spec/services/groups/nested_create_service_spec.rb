@@ -3,7 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Groups::NestedCreateService, feature_category: :groups_and_projects do
-  let(:user) { create(:user) }
+  let_it_be(:user) { create(:user) }
+  let_it_be(:organization) { create(:organization, users: [user]) }
 
   subject(:service) { described_class.new(user, params) }
 
@@ -29,7 +30,7 @@ RSpec.describe Groups::NestedCreateService, feature_category: :groups_and_projec
   end
 
   describe 'with subgroups' do
-    let(:params) { { group_path: 'a-group/a-sub-group' } }
+    let(:params) { { organization_id: organization.id, group_path: 'a-group/a-sub-group' } }
 
     describe "#execute" do
       it 'returns the group if it already existed' do
