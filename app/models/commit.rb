@@ -15,6 +15,8 @@ class Commit
   include ::Gitlab::Utils::StrongMemoize
   include ActsAsPaginatedDiff
   include CacheMarkdownField
+  include ::Ai::Model
+  include GlobalID::Identification
 
   participant :author
   participant :committer
@@ -592,6 +594,14 @@ class Commit
     excluded = exclude_tipped ? tipping_tags : []
 
     repository.tag_names_contains(id, limit: limit, exclude_refs: excluded) || []
+  end
+
+  def resource_parent
+    project
+  end
+
+  def to_gid
+    ::Gitlab::GlobalId.build(id: id, model_name: self.class.name)
   end
 
   private
