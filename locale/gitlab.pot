@@ -260,11 +260,6 @@ msgid_plural "%d epics"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d exporter"
-msgid_plural "%d exporters"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d failed security job"
 msgid_plural "%d failed security jobs"
 msgstr[0] ""
@@ -347,11 +342,6 @@ msgstr[1] ""
 
 msgid "%d merge requests"
 msgid_plural "%d merge requests"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d metric"
-msgid_plural "%d metrics"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -32227,6 +32217,9 @@ msgstr ""
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr ""
 
+msgid "MemberRole|(%{count} of %{total} permissions added)"
+msgstr ""
+
 msgid "MemberRole|Actions"
 msgstr ""
 
@@ -32266,7 +32259,13 @@ msgstr ""
 msgid "MemberRole|Custom role"
 msgstr ""
 
+msgid "MemberRole|Custom role created on %{dateTime}"
+msgstr ""
+
 msgid "MemberRole|Custom roles"
+msgstr ""
+
+msgid "MemberRole|Default"
 msgstr ""
 
 msgid "MemberRole|Delete custom role?"
@@ -32353,6 +32352,12 @@ msgstr ""
 msgid "MemberRole|Role successfully deleted."
 msgstr ""
 
+msgid "MemberRole|Role type"
+msgstr ""
+
+msgid "MemberRole|Role was not found."
+msgstr ""
+
 msgid "MemberRole|Save role"
 msgstr ""
 
@@ -32387,6 +32392,9 @@ msgid "MemberRole|This member is an LDAP user. Changing their role will override
 msgstr ""
 
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
+msgstr ""
+
+msgid "MemberRole|This role is available by default and cannot be changed."
 msgstr ""
 
 msgid "MemberRole|To delete custom role, remove role from all group members."
@@ -42449,9 +42457,6 @@ msgstr ""
 msgid "PrometheusAlerts|is less than"
 msgstr ""
 
-msgid "PrometheusService|%{exporters} with %{metrics} were found"
-msgstr ""
-
 msgid "PrometheusService|Active"
 msgstr ""
 
@@ -42503,9 +42508,6 @@ msgstr ""
 msgid "PrometheusService|New metric"
 msgstr ""
 
-msgid "PrometheusService|No %{docsUrlStart}common metrics%{docsUrlEnd} were found"
-msgstr ""
-
 msgid "PrometheusService|No custom metrics have been created. Create one using the button above"
 msgstr ""
 
@@ -42522,9 +42524,6 @@ msgid "PrometheusService|The Prometheus API base URL."
 msgstr ""
 
 msgid "PrometheusService|The contents of the credentials.json file of your service account."
-msgstr ""
-
-msgid "PrometheusService|These metrics will only be monitored after your first deployment to an environment"
 msgstr ""
 
 msgid "PrometheusService|To set up automatic monitoring, add the environment variable %{variable} to exporter's queries."

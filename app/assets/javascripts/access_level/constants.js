@@ -20,9 +20,10 @@ const ACCESS_LEVEL_OWNER = __('Owner');
 
 export const BASE_ROLES = [
   {
+    id: ACCESS_LEVEL_MINIMAL_ACCESS_INTEGER,
     value: 'MINIMAL_ACCESS',
+    name: ACCESS_LEVEL_MINIMAL_ACCESS,
     text: ACCESS_LEVEL_MINIMAL_ACCESS,
-    accessLevel: ACCESS_LEVEL_MINIMAL_ACCESS_INTEGER,
     memberRoleId: null,
     occupiesSeat: false,
     description: s__(
@@ -30,9 +31,10 @@ export const BASE_ROLES = [
     ),
   },
   {
+    id: ACCESS_LEVEL_GUEST_INTEGER,
     value: 'GUEST',
+    name: ACCESS_LEVEL_GUEST,
     text: ACCESS_LEVEL_GUEST,
-    accessLevel: ACCESS_LEVEL_GUEST_INTEGER,
     memberRoleId: null,
     occupiesSeat: false,
     description: s__(
@@ -40,9 +42,10 @@ export const BASE_ROLES = [
     ),
   },
   {
+    id: ACCESS_LEVEL_REPORTER_INTEGER,
     value: 'REPORTER',
+    name: ACCESS_LEVEL_REPORTER,
     text: ACCESS_LEVEL_REPORTER,
-    accessLevel: ACCESS_LEVEL_REPORTER_INTEGER,
     memberRoleId: null,
     occupiesSeat: true,
     description: s__(
@@ -50,9 +53,10 @@ export const BASE_ROLES = [
     ),
   },
   {
+    id: ACCESS_LEVEL_DEVELOPER_INTEGER,
     value: 'DEVELOPER',
+    name: ACCESS_LEVEL_DEVELOPER,
     text: ACCESS_LEVEL_DEVELOPER,
-    accessLevel: ACCESS_LEVEL_DEVELOPER_INTEGER,
     memberRoleId: null,
     occupiesSeat: true,
     description: s__(
@@ -60,9 +64,10 @@ export const BASE_ROLES = [
     ),
   },
   {
+    id: ACCESS_LEVEL_MAINTAINER_INTEGER,
     value: 'MAINTAINER',
+    name: ACCESS_LEVEL_MAINTAINER,
     text: ACCESS_LEVEL_MAINTAINER,
-    accessLevel: ACCESS_LEVEL_MAINTAINER_INTEGER,
     memberRoleId: null,
     occupiesSeat: true,
     description: s__(
@@ -70,9 +75,10 @@ export const BASE_ROLES = [
     ),
   },
   {
+    id: ACCESS_LEVEL_OWNER_INTEGER,
     value: 'OWNER',
+    name: ACCESS_LEVEL_OWNER,
     text: ACCESS_LEVEL_OWNER,
-    accessLevel: ACCESS_LEVEL_OWNER_INTEGER,
     memberRoleId: null,
     occupiesSeat: true,
     description: s__(
