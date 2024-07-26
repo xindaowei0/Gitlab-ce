@@ -1,7 +1,28 @@
 # frozen_string_literal: true
 
-RSpec.shared_examples 'renders usage overview metrics' do |has_data: true|
+RSpec.shared_examples 'renders usage overview metrics' do |is_project: true|
   let(:usage_overview) { find_by_testid('panel-usage-overview') }
+  let_it_be(:usage_overview_metrics) do
+    [
+      ['groups', _('Groups'), '5'],
+      ['projects', _('Projects'), '10'],
+      ['users', _('Users'), '100'],
+      ['issues', _('Issues'), '1,500'],
+      ['merge_requests', _('Merge requests'), '1,000'],
+      ['pipelines', _('Pipelines'), '2,000']
+    ]
+  end
+
+  let_it_be(:supported_project_metrics) { %w[issues merge_requests pipelines] }
+  let_it_be(:available_usage_overview_metrics) do
+    if is_project
+      usage_overview_metrics.reject do |metric, _, _|
+        supported_project_metrics.exclude? metric
+      end
+    else
+      usage_overview_metrics
+    end
+  end
 
   it 'renders the metrics panel' do
     expect(usage_overview).to be_visible
@@ -10,14 +31,7 @@ RSpec.shared_examples 'renders usage overview metrics' do |has_data: true|
 
   it 'renders each of the available metrics' do
     within usage_overview do
-      [
-        ['groups', _('Groups'), has_data ? '5' : '-'],
-        ['projects', _('Projects'), has_data ? '10' : '-'],
-        ['users', _('Users'), has_data ? '100' : '-'],
-        ['issues', _('Issues'), has_data ? '1,500' : '-'],
-        ['merge_requests', _('Merge requests'), has_data ? '1,000' : '-'],
-        ['pipelines', _('Pipelines'), has_data ? '2,000' : '-']
-      ].each do |id, name, value|
+      available_usage_overview_metrics.each do |id, name, value|
         stat = find_by_testid("usage-overview-metric-#{id}")
         expect(stat).to be_visible
         expect(stat).to have_content name
