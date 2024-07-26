@@ -2,8 +2,8 @@
 
 module VirtualRegistries
   module Packages
-    module Policies
-      class GroupPolicy < ::BasePolicy
+    module Maven
+      class RegistryPolicy < ::BasePolicy
         include CrudPolicyHelpers
 
         delegate(:group) { @subject.group }

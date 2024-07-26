@@ -34,6 +34,22 @@ module VirtualRegistries
         after_validation :reset_credentials, if: -> { persisted? && url_changed? }
         before_save :write_credentials
 
+        def url_for(path)
+          full_url = [url, path].join('/')
+          uri = Addressable::URI.parse(full_url)
+          uri.path = uri.path.squeeze('/')
+
+          uri.to_s
+        end
+
+        def headers
+          return {} unless username && password
+
+          authorization = ActionController::HttpAuthentication::Basic.encode_credentials(username, password)
+
+          { Authorization: authorization }
+        end
+
         private
 
         def read_credentials

@@ -1,0 +1,9 @@
+---
+name: virtual_registry_maven
+feature_issue_url: https://gitlab.com/groups/gitlab-org/-/epics/14137
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.3'
+group: group::package registry
+type: wip
+default_enabled: false

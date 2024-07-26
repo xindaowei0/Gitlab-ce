@@ -2,19 +2,19 @@
 
 require 'spec_helper'
 
-RSpec.describe VirtualRegistries::Packages::Policies::GroupPolicy, feature_category: :virtual_registry do
+RSpec.describe VirtualRegistries::Packages::Maven::RegistryPolicy, feature_category: :virtual_registry do
   include_context 'GroupPolicy context'
   using RSpec::Parameterized::TableSyntax
 
   let_it_be(:subgroup) { create(:group, parent: group, visibility_level: group.visibility_level) }
-  let(:policy_subject) { ::VirtualRegistries::Packages::Policies::Group.new(group) }
+  let_it_be(:policy_subject) { create(:virtual_registries_packages_maven_registry, group: group) }
 
   subject { described_class.new(current_user, policy_subject) }
 
   describe 'read_virtual_registry' do
     where(:group_visibility, :current_user, :allowed?) do
       'PUBLIC' | nil                    | false
-      'PUBLIC' | ref(:non_group_member) | true
+      'PUBLIC' | ref(:non_group_member) | false
       'PUBLIC' | ref(:guest)            | true
       'PUBLIC' | ref(:reporter)         | true
       'PUBLIC' | ref(:developer)        | true
@@ -22,7 +22,7 @@ RSpec.describe VirtualRegistries::Packages::Policies::GroupPolicy, feature_categ
       'PUBLIC' | ref(:owner)            | true
 
       'INTERNAL' | nil                    | false
-      'INTERNAL' | ref(:non_group_member) | true
+      'INTERNAL' | ref(:non_group_member) | false
       'INTERNAL' | ref(:guest)            | true
       'INTERNAL' | ref(:reporter)         | true
       'INTERNAL' | ref(:developer)        | true
