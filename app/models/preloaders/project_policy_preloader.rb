@@ -8,7 +8,7 @@ module Preloaders
     end
 
     def execute
-      return if projects.is_a?(ActiveRecord::NullRelation)
+      return if projects.none?
 
       ActiveRecord::Associations::Preloader.new(
         records: projects,
