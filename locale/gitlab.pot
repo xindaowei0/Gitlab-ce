@@ -260,11 +260,6 @@ msgid_plural "%d epics"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d exporter"
-msgid_plural "%d exporters"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d failed security job"
 msgid_plural "%d failed security jobs"
 msgstr[0] ""
@@ -347,11 +342,6 @@ msgstr[1] ""
 
 msgid "%d merge requests"
 msgid_plural "%d merge requests"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d metric"
-msgid_plural "%d metrics"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -6885,6 +6875,12 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
+msgid "Approved by others"
+msgstr ""
+
+msgid "Approved by you"
+msgstr ""
+
 msgid "Approved members will use an additional seat in your subscription, which may override your user cap."
 msgid_plural "Approved members will use an additional %d seats in your subscription, which may override your user cap."
 msgstr[0] ""
@@ -7283,6 +7279,9 @@ msgid "Assigned to %{assignee}"
 msgstr ""
 
 msgid "Assigned to me"
+msgstr ""
+
+msgid "Assigned to you"
 msgstr ""
 
 msgid "Assignee"
@@ -19062,6 +19061,9 @@ msgid "Disable for this project"
 msgstr ""
 
 msgid "Disable group runners"
+msgstr ""
+
+msgid "Disable personal access tokens"
 msgstr ""
 
 msgid "Disable two-factor authentication"
@@ -33045,16 +33047,13 @@ msgstr ""
 msgid "Merged %{timeAgo} by"
 msgstr ""
 
-msgid "Merged as assignee (1 week ago)"
-msgstr ""
-
-msgid "Merged as reviewer (1 week ago)"
-msgstr ""
-
 msgid "Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes."
 msgstr ""
 
 msgid "Merged by"
+msgstr ""
+
+msgid "Merged recently"
 msgstr ""
 
 msgid "Merged this merge request."
@@ -42449,9 +42448,6 @@ msgstr ""
 msgid "PrometheusAlerts|is less than"
 msgstr ""
 
-msgid "PrometheusService|%{exporters} with %{metrics} were found"
-msgstr ""
-
 msgid "PrometheusService|Active"
 msgstr ""
 
@@ -42503,9 +42499,6 @@ msgstr ""
 msgid "PrometheusService|New metric"
 msgstr ""
 
-msgid "PrometheusService|No %{docsUrlStart}common metrics%{docsUrlEnd} were found"
-msgstr ""
-
 msgid "PrometheusService|No custom metrics have been created. Create one using the button above"
 msgstr ""
 
@@ -42522,9 +42515,6 @@ msgid "PrometheusService|The Prometheus API base URL."
 msgstr ""
 
 msgid "PrometheusService|The contents of the credentials.json file of your service account."
-msgstr ""
-
-msgid "PrometheusService|These metrics will only be monitored after your first deployment to an environment"
 msgstr ""
 
 msgid "PrometheusService|To set up automatic monitoring, add the environment variable %{variable} to exporter's queries."
@@ -45081,9 +45071,6 @@ msgstr ""
 msgid "Review time is the amount of time since the first comment in a merge request."
 msgstr ""
 
-msgid "Reviewed"
-msgstr ""
-
 msgid "Reviewer"
 msgid_plural "%d Reviewers"
 msgstr[0] ""
@@ -45105,9 +45092,6 @@ msgid "Reviewing"
 msgstr ""
 
 msgid "Reviewing (merge request !%{mergeRequestId})"
-msgstr ""
-
-msgid "Reviews approved"
 msgstr ""
 
 msgid "Reviews requested"
@@ -59278,7 +59262,7 @@ msgstr ""
 msgid "Waiting for merge (open and assigned)"
 msgstr ""
 
-msgid "Waiting for reviewers"
+msgid "Waiting for others"
 msgstr ""
 
 msgid "Want to see the data? Please ask an administrator for access."
@@ -62125,9 +62109,6 @@ msgid "Your work"
 msgstr ""
 
 msgid "Your work items are being imported. Once finished, you'll receive a confirmation email."
-msgstr ""
-
-msgid "Yours approved"
 msgstr ""
 
 msgid "You’re about to permanently delete the %{issuableType} ‘%{strongOpen}%{issuableTitle}%{strongClose}’. To avoid data loss, consider %{strongOpen}closing this %{issuableType}%{strongClose} instead. Once deleted, it cannot be undone or recovered."
