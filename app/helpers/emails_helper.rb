@@ -57,6 +57,8 @@ module EmailsHelper
     end
   end
 
+  module_function :sanitize_name
+
   def password_reset_token_valid_time
     valid_hours = Devise.reset_password_within / 60 / 60
     if valid_hours >= 24

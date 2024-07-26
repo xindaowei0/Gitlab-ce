@@ -1,0 +1,9 @@
+%tr
+  %td.text-content
+    %h2.invite-header
+      = reminder_salutation(@reminder_index, format: :html)
+    %p.invite-body
+      = reminder_body(member, @reminder_index, format: :html)
+    %p.invite-actions
+      = link_to s_('InviteReminderEmail|Accept invitation'), invite_url(@token), class: 'invite-btn-join'
+      = link_to s_('InviteReminderEmail|Decline invitation'), decline_invite_url(@token), class: 'invite-btn-decline'

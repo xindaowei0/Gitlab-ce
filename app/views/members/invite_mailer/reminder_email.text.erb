@@ -1,0 +1,6 @@
+<%= reminder_salutation(@reminder_index) %>
+
+<%= reminder_body(member, @reminder_index) %>
+
+<%= s_('InviteReminderEmail|Accept invitation: %{invite_url}') % { invite_url: invite_url(@token) } %>
+<%= s_('InviteReminderEmail|Decline invitation: %{decline_url}') % { decline_url: decline_invite_url(@token) } %>

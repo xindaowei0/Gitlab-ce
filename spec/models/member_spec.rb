@@ -1208,15 +1208,18 @@ RSpec.describe Member, feature_category: :groups_and_projects do
   end
 
   describe '#send_invitation_reminder' do
-    subject { member.send_invitation_reminder(0) }
+    subject(:send_invitation_reminder) { member.send_invitation_reminder(0) }
 
     context 'an invited group member' do
       let!(:member) { create(:group_member, :invited) }
 
-      it 'sends a reminder' do
-        expect_any_instance_of(NotificationService).to receive(:invite_member_reminder).with(member, member.raw_invite_token, 0)
+      it 'enqueues a reminder email' do
+        allow(Members::InviteMailer).to receive(:reminder_email).and_call_original
 
-        subject
+        expect do
+          send_invitation_reminder
+          expect(Members::InviteMailer).to have_received(:reminder_email).with(member, member.raw_invite_token, 0)
+        end.to have_enqueued_mail(Members::InviteMailer, :reminder_email)
       end
     end
 
@@ -1225,13 +1228,13 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       before do
         member.instance_variable_set(:@raw_invite_token, nil)
-        allow_any_instance_of(NotificationService).to receive(:invite_member_reminder)
+        allow(Members::InviteMailer).to receive(:reminder_email).and_call_original
       end
 
       it 'generates a new token' do
         expect(member).to receive(:generate_invite_token!)
 
-        subject
+        send_invitation_reminder
       end
     end
 
@@ -1239,9 +1242,9 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       let!(:member) { create(:group_member) }
 
       it 'does not send a reminder' do
-        expect_any_instance_of(NotificationService).not_to receive(:invite_member_reminder)
+        expect(Members::InviteMailer).not_to receive(:reminder_email)
 
-        subject
+        send_invitation_reminder
       end
     end
   end
