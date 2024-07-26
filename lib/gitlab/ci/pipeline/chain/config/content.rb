@@ -34,9 +34,16 @@ module Gitlab
                   pipeline_source: @command.source, pipeline_source_bridge: @command.bridge,
                   triggered_for_branch: @pipeline.branch?,
                   ref: @pipeline.ref,
-                  has_pipeline_execution_policies: @command.pipeline_execution_policies.present?
+                  has_pipeline_execution_policies: @command.pipeline_execution_policies.present?,
+                  has_overriding_pipeline_execution_policies: has_overriding_pipeline_execution_policies?
                 )
               end
+            end
+
+            def has_overriding_pipeline_execution_policies?
+              return unless @command.pipeline_execution_policies.present?
+
+              !!@command.pipeline_execution_policies.any?(&:strategy_override_project_ci?)
             end
           end
         end

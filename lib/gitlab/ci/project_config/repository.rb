@@ -41,3 +41,5 @@ module Gitlab
     end
   end
 end
+
+Gitlab::Ci::ProjectConfig::Repository.prepend_mod

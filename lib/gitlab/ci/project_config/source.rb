@@ -6,9 +6,11 @@ module Gitlab
       class Source
         include Gitlab::Utils::StrongMemoize
 
+        # rubocop: disable Metrics/ParameterLists -- Most parameters are optional
         def initialize(
           project:, sha:, custom_content: nil, pipeline_source: nil, pipeline_source_bridge: nil,
-          triggered_for_branch: false, ref: nil, has_pipeline_execution_policies: nil)
+          triggered_for_branch: false, ref: nil, has_pipeline_execution_policies: nil,
+          has_overriding_pipeline_execution_policies: nil)
           @project = project
           @sha = sha
           @custom_content = custom_content
@@ -17,7 +19,9 @@ module Gitlab
           @triggered_for_branch = triggered_for_branch
           @ref = ref
           @has_pipeline_execution_policies = has_pipeline_execution_policies
+          @has_overriding_pipeline_execution_policies = has_overriding_pipeline_execution_policies
         end
+        # rubocop: enable Metrics/ParameterLists
 
         def exists?
           strong_memoize(:exists) do
@@ -44,7 +48,8 @@ module Gitlab
 
         private
 
-        attr_reader :project, :sha, :custom_content, :pipeline_source, :pipeline_source_bridge
+        attr_reader :project, :sha, :custom_content, :pipeline_source, :pipeline_source_bridge, :triggered_for_branch,
+          :ref, :has_pipeline_execution_policies, :has_overriding_pipeline_execution_policies
 
         def ci_config_path
           @ci_config_path ||= project.ci_config_path_or_default
