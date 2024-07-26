@@ -23,6 +23,7 @@ module GpgKeys
 
       return unless integration&.activated?
 
+      key.externally_verified_at = Time.current
       integration.execute({ key_id: key.primary_keyid, committer_email: key.user.email })
 
       key.externally_verified = true
