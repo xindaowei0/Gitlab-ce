@@ -14,8 +14,8 @@ import {
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 
-const updateWidget = (draftData, widgetType, newData, nodePath) => {
-  if (!newData) return;
+const updateWidget = (draftData, widgetType, newData, nodePath, allowNullValue) => {
+  if (!allowNullValue && !newData) return;
 
   const widget = findWidget(widgetType, draftData.workspace.workItem);
   set(widget, nodePath, newData);
@@ -70,31 +70,36 @@ export const updateNewWorkItemCache = (input, cache) => {
           widgetType: WIDGET_TYPE_HEALTH_STATUS,
           newData: healthStatus,
           nodePath: 'healthStatus',
+          allowNullValue: true,
         },
         {
           widgetType: WIDGET_TYPE_ASSIGNEES,
           newData: assignees,
           nodePath: 'assignees.nodes',
+          allowNullValue: false,
         },
         {
           widgetType: WIDGET_TYPE_LABELS,
           newData: labels,
           nodePath: 'labels.nodes',
+          allowNullValue: false,
         },
         {
           widgetType: WIDGET_TYPE_COLOR,
           newData: color,
           nodePath: 'color',
+          allowNullValue: false,
         },
         {
           widgetType: WIDGET_TYPE_DESCRIPTION,
           newData: description,
           nodePath: 'description',
+          allowNullValue: false,
         },
       ];
 
-      widgetUpdates.forEach(({ widgetType, newData, nodePath }) => {
-        updateWidget(draftData, widgetType, newData, nodePath);
+      widgetUpdates.forEach(({ widgetType, newData, nodePath, allowNullValue }) => {
+        updateWidget(draftData, widgetType, newData, nodePath, allowNullValue);
       });
 
       updateRolledUpDatesWidget(draftData, rolledUpDates);
