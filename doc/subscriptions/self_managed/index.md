@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Billable users, renewal and upgrade info.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -38,10 +38,13 @@ Prorated charges are not possible without a quarterly usage report.
 
 ## View user totals
 
-View the lists of users in your instance:
+View the amount of users in your instance to determine if they exceed the amount
+paid for in your subscription.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Users**.
+
+The lists of users are displayed.
 
 ### Billable users
 
@@ -55,7 +58,7 @@ A user is not counted as a billable user if:
 - They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) on self-managed Ultimate subscriptions or any GitLab.com subscriptions.
 - They have only the [Guest or Minimal Access roles on an Ultimate subscription](#free-guest-users).
 - They do not have project or group memberships on an Ultimate subscription.
-- The account is a GitLab-created account:
+- The account is a GitLab-created service account:
   - [Ghost User](../../user/profile/account/delete_account.md#associated-records).
   - Bots such as:
     - [Support Bot](../../user/project/service_desk/configure.md#support-bot-user).
@@ -63,7 +66,7 @@ A user is not counted as a billable user if:
     - [Bot users for groups](../../user/group/settings/group_access_tokens.md#bot-users-for-groups).
     - Other [internal users](../../development/internal_users.md#internal-users).
 
-The amount of **Billable users** is reported once a day in the Admin area.
+The amount of **Billable users** is reported once a day in the Admin Area.
 
 ### Maximum users
 
@@ -133,7 +136,7 @@ GitLab has several features which can help you manage the number of users:
 Subscription data can be automatically synchronized between your self-managed instance and GitLab.
 To enable subscription data synchronization you must have:
 
-- GitLab Enterprise Edition (EE).
+- GitLab Enterprise Edition (EE), version 14.1 or later.
 - Connection to the internet, and must not have an offline environment.
 - [Activated](../../administration/license.md) your instance with an activation code.
 
@@ -144,7 +147,7 @@ When your instance is activated, and data is synchronized, the following process
 - Subscription updates, such as adding more seats or upgrading a GitLab tier.
 
 At approximately 03:00 UTC, a daily synchronization job sends subscription data to the Customers
-Portal. For this reason, updates and renewals might not apply immediately.
+Portal. For this reason, updates and renewals may not apply immediately.
 
 The data is sent securely through an encrypted HTTPS connection to `customers.gitlab.com` on port
 `443`. If the job fails, it retries up to 12 times over approximately 17 hours.
@@ -216,19 +219,13 @@ Example of a license sync request:
 }
 ```
 
-### Manually synchronize subscription data
-
-Prerequisites:
-
-- GitLab Enterprise Edition (EE).
-- Connection to the internet, and must not have an offline environment.
-- [Activated](../../administration/license.md) your instance with an activation code.
+### Manually synchronize your subscription details
 
 You can manually synchronize your subscription details at any time.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Subscription**.
-1. In the **Subscription details** section, select **Sync** (**{retry}**).
+1. In the **Subscription details** section, select **Sync subscription details**.
 
 A job is queued. When the job finishes, the subscription details are updated.
 
@@ -236,7 +233,7 @@ A job is queued. When the job finishes, the subscription details are updated.
 
 If you are an administrator, you can view the status of your subscription:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Subscription**.
 
 The **Subscription** page includes the following details:
@@ -258,7 +255,7 @@ It also displays the following information:
 
 If you are an administrator, you can export your license usage into a CSV:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Subscription**.
 1. In the upper-right corner, select **Export license usage file**.
 
@@ -318,7 +315,7 @@ is the number of _maximum users_ that exceed the users in subscription for the c
 You must pay for this number of users either before renewal, or at the time of renewal. This is
 called the _true up_ process.
 
-To view the number of users over subscription go to the **Admin area**.
+To view the number of users over subscription go to the **Admin Area**.
 
 ##### Users over subscription example
 
@@ -407,10 +404,11 @@ If you have difficulty during the renewal process, contact the
 
 #### Renew for fewer seats
 
-There are two options to renew a subscription for fewer seats, as long as the seat total is equal to or greater than the billable user quantity at the time of renewal:
+There are several options to renew a subscription for fewer seats, as long as the seat total is equal to or greater than the billable user quantity at the time of renewal:
 
-- [Manually renew](#renew-subscription-manually) within 15 days of subscription renewal date, and **specify the desired seat quantity** on the renewal page.
-- Work with the Sales team to renew your subscription. To avoid auto-renewing at a higher seat quantity while you work with Sales, [cancel your subscription](#enable-or-disable-automatic-subscription-renewal).
+1. [Turn off auto-renewal](#enable-or-disable-automatic-subscription-renewal) to avoid renewing at a higher seat quantity.
+1. [Manually renew](#renew-subscription-manually) within 15 days of subscription renewal date, and specify the desired seat quantity.
+1. Work with the Sales team to renew your subscription.
 
 ## Upgrade your subscription tier
 
@@ -454,19 +452,12 @@ an expiration message is displayed to all administrators.
 For GitLab self-managed instances, you have a 14-day grace period
 before this occurs.
 
-For example, if a license has a start date of January 1, 2024 and an end date of January 1, 2025:
-
-- It expires at 11:59:59 PM UTC December 31, 2024.
-- It is considered expired from 12:00:00 AM UTC January 1, 2025.
-- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
-- Your instance becomes read-only at 12:00:00 AM UTC January 15, 2025.
-
 - To resume functionality, activate a new license.
 - To fall back to Free features, delete the expired license.
 
 ## Activate a license file or key
 
-If you have a license file or key, you can activate it [in the Admin area](../../administration/license_file.md#activate-gitlab-ee-with-a-license-file-or-key).
+If you have a license file or key, you can activate it [in the Admin Area](../../administration/license_file.md#activate-gitlab-ee-with-a-license-file-or-key).
 
 ## Contact Support
 
@@ -502,14 +493,6 @@ If your credit card is declined when purchasing a GitLab subscription, possible 
 
 Check with your financial institution to confirm if any of these reasons apply. If they don't
 apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
-
-### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
-
-You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing a GitLab subscription.
-
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
-
-To resolve this issue, wait a few minutes and try the purchase process again.
 
 ### Check daily and historical billable users
 

@@ -4,7 +4,6 @@ module Ci
   class Pipeline < Ci::ApplicationRecord
     include Ci::Partitionable
     include Ci::HasStatus
-    include Ci::HasCompletionReason
     include Importable
     include AfterCommitQueue
     include Presentable
@@ -18,6 +17,9 @@ module Ci
     include UpdatedAtFilterable
     include EachBatch
     include FastDestroyAll::Helpers
+
+    include IgnorableColumns
+    ignore_column :id_convert_to_bigint, remove_with: '16.3', remove_after: '2023-08-22'
 
     MAX_OPEN_MERGE_REQUESTS_REFS = 4
 
@@ -50,7 +52,6 @@ module Ci
     alias_method :jobs_git_ref, :git_ref
 
     belongs_to :project, inverse_of: :all_pipelines
-    belongs_to :project_mirror, primary_key: :project_id, foreign_key: :project_id, inverse_of: :pipelines
     belongs_to :user
     belongs_to :auto_canceled_by, class_name: 'Ci::Pipeline', inverse_of: :auto_canceled_pipelines
     belongs_to :pipeline_schedule, class_name: 'Ci::PipelineSchedule'
@@ -166,7 +167,6 @@ module Ci
     validates :status, presence: { unless: :importing? }
     validate :valid_commit_sha, unless: :importing?
     validates :source, exclusion: { in: %w[unknown], unless: :importing? }, on: :create
-    validates :project, presence: true, on: :create
 
     after_create :keep_around_commits, unless: :importing?
     after_commit :track_ci_pipeline_created_event, on: :create, if: :internal_pipeline?
@@ -282,7 +282,6 @@ module Ci
 
       after_transition any => UNLOCKABLE_STATUSES do |pipeline|
         pipeline.run_after_commit do
-          Ci::PipelineFinishedWorker.perform_async(pipeline.id)
           Ci::Refs::UnlockPreviousPipelinesWorker.perform_async(pipeline.ci_ref_id)
         end
       end
@@ -577,9 +576,7 @@ module Ci
 
     def self.current_partition_value(project = nil)
       Gitlab::SafeRequestStore.fetch(:ci_current_partition_value) do
-        if Feature.enabled?(:ci_partitioning_automation, project)
-          Ci::Partition.current&.id || NEXT_PARTITION_VALUE
-        elsif Feature.enabled?(:ci_current_partition_value_102, project)
+        if Feature.enabled?(:ci_current_partition_value_102, project)
           NEXT_PARTITION_VALUE
         elsif Feature.enabled?(:ci_current_partition_value_101, project)
           SECOND_PARTITION_VALUE
@@ -834,8 +831,8 @@ module Ci
 
     # Like #drop!, but does not persist the pipeline nor trigger any state
     # machine callbacks.
-    def set_failed(failure_reason)
-      self.failure_reason = failure_reason.to_s
+    def set_failed(drop_reason)
+      self.failure_reason = drop_reason.to_s
       self.status = 'failed'
     end
 
@@ -1238,9 +1235,7 @@ module Ci
     end
 
     def modified_paths_since(compare_to_sha)
-      strong_memoize_with(:modified_paths_since, compare_to_sha) do
-        project.repository.diff_stats(project.repository.merge_base(compare_to_sha, sha), sha).paths
-      end
+      project.repository.diff_stats(project.repository.merge_base(compare_to_sha, sha), sha).paths
     end
 
     def all_worktree_paths

@@ -1,6 +1,6 @@
 ---
 stage: Create
-group: Remote Development
+group: IDE
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use the Web IDE to edit multiple files in the GitLab UI, stage commits, and create merge requests."
 ---
@@ -262,7 +262,7 @@ To uninstall an extension in the Web IDE:
 
 ## Related topics
 
-- [GitLab Duo Chat in the Web IDE](../../gitlab_duo_chat/index.md#use-gitlab-duo-chat-in-the-web-ide)
+- [GitLab Duo Chat in the Web IDE](../../gitlab_duo_chat.md#use-gitlab-duo-chat-in-the-web-ide)
 
 ## Troubleshooting
 
@@ -280,15 +280,3 @@ As a workaround:
    or modify the `"editor.fontFamily"` setting.
 
 For more information, see [VS Code issue 80170](https://github.com/microsoft/vscode/issues/80170).
-
-### Report a problem
-
-To report a problem, [create a new issue](https://gitlab.com/gitlab-org/gitlab-web-ide/-/issues/new)
-with the following information:
-
-- The error message
-- The full error details
-- How often the problem occurs
-- Steps to reproduce the problem
-
-If you're on a paid tier, you can also [contact Support](https://about.gitlab.com/support/#contact-support) for help.

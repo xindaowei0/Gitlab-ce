@@ -1,10 +1,8 @@
 <script>
 import { GlCard, GlIcon, GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
 import { parseBoolean, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { createAlert } from '~/alert';
 import { __, sprintf } from '~/locale';
-import { ACCESS_LEVEL_REPORTER_INTEGER } from '~/access_level/constants';
 import groupsAutocompleteQuery from '~/graphql_shared/queries/groups_autocomplete.query.graphql';
 import Api from '~/api';
 import { getProjects } from '~/rest_api';
@@ -50,26 +48,11 @@ export default {
       required: false,
       default: false,
     },
-    usersQueryOptions: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    disableNamespaceDropdown: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isProjectScoped: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       searchValue: '',
-      isProjectNamespace: this.isProjectScoped ? 'true' : 'false',
+      isProjectNamespace: 'true',
       selected: [],
       items: [],
       isLoading: false,
@@ -78,9 +61,6 @@ export default {
   computed: {
     config() {
       return CONFIG[this.type];
-    },
-    showNamespaceDropdown() {
-      return this.config.showNamespaceDropdown && !this.disableNamespaceDropdown;
     },
     namespaceDropdownText() {
       return parseBoolean(this.isProjectNamespace)
@@ -128,38 +108,17 @@ export default {
       }
     },
     async fetchUsersBySearchTerm(search) {
-      const users = await Api.projectUsers(this.projectPath, search, this.usersQueryOptions);
-
-      return users?.map((user) => ({
-        text: user.name,
-        value: user.username,
-        ...this.convertToCamelCase(user),
-      }));
-    },
-    async fetchGroupsBySearchTerm(search) {
-      let groups = [];
+      let users = [];
       if (parseBoolean(this.isProjectNamespace)) {
-        groups = await this.fetchProjectGroups(search);
+        users = await Api.projectUsers(this.projectPath, search);
       } else {
-        groups = await this.fetchAllGroups(search);
+        const groupMembers = await Api.groupMembers(this.groupPath, { query: search });
+        users = groupMembers?.data || [];
       }
 
-      return groups;
+      return users?.map((user) => ({ text: user.name, value: user.username, ...user }));
     },
-    fetchProjectGroups(search) {
-      return Api.projectGroups(this.projectPath, {
-        search,
-        with_shared: true,
-        shared_min_access_level: ACCESS_LEVEL_REPORTER_INTEGER,
-      }).then((data) =>
-        data?.map((group) => ({
-          text: group.full_name,
-          value: group.name,
-          ...this.convertToCamelCase(group),
-        })),
-      );
-    },
-    fetchAllGroups(search) {
+    fetchGroupsBySearchTerm(search) {
       return this.$apollo
         .query({
           query: groupsAutocompleteQuery,
@@ -169,9 +128,8 @@ export default {
           data?.groups.nodes.map((group) => ({
             text: group.fullName,
             value: group.name,
-            ...group,
-            id: getIdFromGraphQLId(group.id),
             type: 'group',
+            ...group,
           })),
         );
     },
@@ -220,16 +178,16 @@ export default {
     <template #header
       ><strong data-testid="list-selector-title"
         >{{ config.title }}
-        <span class="gl-ml-3 gl-text-gray-700"
+        <span class="gl-text-gray-700 gl-ml-3"
           ><gl-icon :name="config.icon" /> {{ selectedItems.length }}</span
         ></strong
       ></template
     >
 
-    <div class="gl-flex gl-gap-3" :class="{ 'gl-mb-4': selectedItems.length }">
+    <div class="gl-display-flex gl-gap-3" :class="{ 'gl-mb-4': selectedItems.length }">
       <gl-collapsible-listbox
         ref="results"
-        class="list-selector gl-block gl-grow"
+        class="list-selector gl-display-block gl-flex-grow-1"
         :items="filteredItems"
         @select="handleSelectItem"
         @shown="handleSearchInput"
@@ -252,11 +210,10 @@ export default {
       </gl-collapsible-listbox>
 
       <gl-collapsible-listbox
-        v-if="showNamespaceDropdown"
+        v-if="config.showNamespaceDropdown"
         v-model="isProjectNamespace"
         :toggle-text="namespaceDropdownText"
         :items="$options.namespaceOptions"
-        data-testid="namespace-dropdown"
         @select="handleSelectNamespace"
       />
     </div>

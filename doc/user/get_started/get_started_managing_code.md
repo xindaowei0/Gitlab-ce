@@ -2,7 +2,6 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Learn about the GitLab tools for building, tracking, and delivering the code for your project."
 ---
 
 # Get started managing code
@@ -59,7 +58,7 @@ For details, see:
 
 - [Create a file in the repository from the UI](../project/repository/index.md#add-a-file-from-the-ui)
 - [Open a file in the Web IDE](../project/web_ide/index.md#from-a-file-or-directory)
-- [Create a remote development environment with workspaces](../workspace/index.md)
+- [Create a remote development environment](../project/remote_development/connect_machine.md)
 - [Available editor extensions](../../editor_extensions/index.md)
 - [Use Code Suggestions to write code more quickly](../project/repository/code_suggestions/index.md)
 
@@ -104,7 +103,7 @@ For details, see:
 
 - [Request a review of your merge request](../project/merge_requests/reviews/index.md#request-a-review)
 - [Add suggestions to a merge request](../project/merge_requests/reviews/suggestions.md#create-suggestions)
-- [Merge request approvals](../project/merge_requests/approvals/index.md)
+- [How approvals work](../project/merge_requests/approvals/index.md#how-approvals-work)
 
 ## Step 5: Merge the merge request
 

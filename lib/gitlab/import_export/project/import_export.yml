@@ -122,7 +122,6 @@ tree:
         - label:
           - :priorities
     - :service_desk_setting
-    - :user_contributions
   group_members:
     - :user
 
@@ -147,10 +146,6 @@ included_attributes:
     - :id
     - :public_email
     - :username
-  user_contributions:
-    - :public_email
-    - :username
-    - :name
   author:
     - :name
   approvals:
@@ -849,7 +844,7 @@ excluded_attributes:
     - :max_artifacts_size
     - :marked_for_deletion_at
     - :marked_for_deletion_by_user_id
-    - :compliance_framework_settings
+    - :compliance_framework_setting
     - :show_default_award_emojis
     - :warn_about_potentially_unwanted_characters
     - :enforce_auth_checks_on_uploads
@@ -1072,7 +1067,6 @@ excluded_attributes:
   epic_issue:
     - :epic_id
     - :issue_id
-    - :namespace_id
   system_note_metadata:
     - :description_version_id
     - :note_id

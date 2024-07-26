@@ -101,9 +101,6 @@ module Types
     field :starred_projects,
       description: 'Projects starred by the user.',
       resolver: Resolvers::UserStarredProjectsResolver
-    field :contributed_projects,
-      description: 'Projects the user has contributed to.',
-      resolver: Resolvers::Projects::UserContributedProjectsResolver
     field :namespace,
       type: Types::NamespaceType,
       null: true,
@@ -172,18 +169,6 @@ module Types
       type: ::GraphQL::Types::String,
       null: true,
       description: 'Bio of the user.'
-
-    field :active,
-      type: ::GraphQL::Types::Boolean,
-      null: true,
-      method: :active?,
-      description: 'Indicates if the user is active.'
-
-    field :human,
-      type: ::GraphQL::Types::Boolean,
-      null: true,
-      method: :human?,
-      description: 'Indicates if the user is a regular user.'
 
     field :linkedin,
       type: ::GraphQL::Types::String,

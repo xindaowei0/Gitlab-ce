@@ -29,25 +29,8 @@ function run_rubocop {
   files_for_rubocop=()
   while IFS= read -r -d '' file; do
     files_for_rubocop+=("$file")
-  done < <(find app lib spec ee/app ee/lib ee/spec \( -path '**/remote_development/*.rb' -o -path '**/gitlab/fp/*.rb' \) -print0)
-  files_for_rubocop+=(
-      "spec/support/matchers/invoke_rop_steps.rb"
-      "spec/support/railway_oriented_programming.rb"
-      "spec/support_specs/matchers/result_matchers_spec.rb"
-  )
+  done < <(find . -path './**/remote_development/*.rb' -print0)
   REVEAL_RUBOCOP_TODO=${REVEAL_RUBOCOP_TODO:-1} bundle exec rubocop --parallel --force-exclusion --no-server "${files_for_rubocop[@]}"
-}
-
-function run_fp {
-  printf "\n\n${BBlue}Running backend RSpec FP specs${Color_Off}\n\n"
-
-  files_for_fp=()
-
-  while IFS= read -r file; do
-      files_for_fp+=("$file")
-  done < <(find spec/lib/gitlab/fp -path '**/*_spec.rb')
-
-  bin/rspec "${files_for_fp[@]}"
 }
 
 function run_rspec_fast {
@@ -57,10 +40,9 @@ function run_rspec_fast {
   #       files which require it are tagged with `rd_fast`.
 
   files_for_fast=()
-
   while IFS= read -r file; do
       files_for_fast+=("$file")
-  done < <(find spec ee/spec -path '**/remote_development/*_spec.rb' -exec grep -lE 'require_relative.*rd_fast_spec_helper' {} +)
+  done < <(find ee/spec -path '**/remote_development/*_spec.rb' -exec grep -lE 'require_relative.*rd_fast_spec_helper' {} +)
 
   bin/rspec "${files_for_fast[@]}"
 }
@@ -75,13 +57,14 @@ function run_rspec_rails {
   files_for_rails=()
   while IFS= read -r file; do
       files_for_rails+=("$file")
-  done < <(find spec ee/spec -path '**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep -v '/features/')
+  done < <(find ee/spec -path '**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep -v '/features/')
 
   files_for_rails+=(
       "ee/spec/graphql/types/query_type_spec.rb"
       "ee/spec/graphql/types/subscription_type_spec.rb"
       "ee/spec/requests/api/internal/kubernetes_spec.rb"
       "spec/graphql/types/subscription_type_spec.rb"
+      "spec/lib/result_spec.rb"
       "spec/support_specs/matchers/result_matchers_spec.rb"
   )
 
@@ -112,7 +95,6 @@ function main {
   [ -z "${SKIP_RUBOCOP}" ] && run_rubocop
 
   # Test sections are sorted roughly in increasing order of execution time.
-  [ -z "${SKIP_FP}" ] && run_fp
   [ -z "${SKIP_FAST}" ] && run_rspec_fast
   [ -z "${SKIP_JEST}" ] && run_jest
   [ -z "${SKIP_RAILS}" ] && run_rspec_rails
