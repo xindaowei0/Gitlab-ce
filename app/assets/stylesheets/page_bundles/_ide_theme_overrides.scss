@@ -338,8 +338,7 @@
   }
 
   // todo: remove this block after all primary/info buttons have been migrated to gl-button
-  .btn-primary:not(.gl-button),
-  .btn-info:not(.gl-button) {
+  .btn-primary:not(.gl-button) {
     background-color: var(--ide-btn-primary-background, $blue-500);
     border-color: var(--ide-btn-primary-border, $blue-600) !important;
 
@@ -421,7 +420,7 @@
     @include ide-gl-button(success, $green-500, $green-600, $green-800, $green-600, $green-800, $green-800, $green-900);
   }
 
-  .btn-info.gl-button.gl-button,
+  .gl-button.gl-button,
   .btn-primary.gl-button.gl-button {
     @include ide-gl-button(primary, $blue-500, $blue-600, $blue-800, $blue-600, $blue-800, $blue-800, $blue-900);
   }
