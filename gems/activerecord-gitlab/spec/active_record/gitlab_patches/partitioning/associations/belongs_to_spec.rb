@@ -28,7 +28,7 @@ RSpec.describe 'ActiveRecord::GitlabPatches::Partitioning::Associations::Belongs
 
   it 'saves records using partition_id' do
     create_statement = <<~SQL.squish
-      INSERT INTO \"pipelines\" (\"partition_id\") VALUES (#{job.partition_id})
+      INSERT INTO \"pipelines\" (\"partition_id\") VALUES (#{job.partition_id}) RETURNING "id"
     SQL
 
     result = QueryRecorder.log do
@@ -40,7 +40,7 @@ RSpec.describe 'ActiveRecord::GitlabPatches::Partitioning::Associations::Belongs
 
   it 'creates records using partition_id' do
     create_statement = <<~SQL.squish
-      INSERT INTO \"pipelines\" (\"partition_id\") VALUES (#{job.partition_id})
+      INSERT INTO \"pipelines\" (\"partition_id\") VALUES (#{job.partition_id}) RETURNING "id"
     SQL
 
     result = QueryRecorder.log do

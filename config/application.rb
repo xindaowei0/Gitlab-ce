@@ -29,6 +29,9 @@ module Gitlab
     #
     # To switch a setting to the new default value, we just need to delete the specific line here.
 
+    # Rails Edge
+    config.active_support.cache_format_version = 7.0 # New default is 7.1
+
     # Rails 7.0
     config.action_controller.raise_on_open_redirects = false
     config.action_dispatch.return_only_request_media_type_on_content_type = true
@@ -37,7 +40,6 @@ module Gitlab
     config.active_record.automatic_scope_inversing = nil # New default is true
     config.active_record.verify_foreign_keys_for_fixtures = nil # New default is true
     config.active_record.partial_inserts = true # New default is false
-    config.active_support.cache_format_version = nil # New default is 7.0
     config.active_support.disable_to_s_conversion = false # New default is true
     config.active_support.executor_around_test_case = nil # New default is true
     config.active_support.isolation_level = nil # New default is thread
@@ -61,7 +63,6 @@ module Gitlab
     # Rails 5.0
     config.action_controller.per_form_csrf_tokens = false
     config.action_controller.forgery_protection_origin_check = false
-    ActiveSupport.to_time_preserves_timezone = false
 
     require_dependency Rails.root.join('lib/gitlab')
     require_dependency Rails.root.join('lib/gitlab/action_cable/config')
@@ -87,6 +88,7 @@ module Gitlab
     require_dependency Rails.root.join('lib/gitlab/runtime')
     require_dependency Rails.root.join('lib/gitlab/patch/database_config')
     require_dependency Rails.root.join('lib/gitlab/patch/redis_cache_store')
+    require_dependency Rails.root.join('lib/gitlab/patch/next_redis_cache_store')
     require_dependency Rails.root.join('lib/gitlab/exceptions_app')
 
     config.exceptions_app = Gitlab::ExceptionsApp.new(Gitlab.jh? ? Rails.root.join('jh/public') : Rails.public_path)
@@ -119,7 +121,13 @@ module Gitlab
 
     config.generators.templates.push("#{config.root}/generator_templates")
 
-    foss_eager_load_paths = config.eager_load_paths.dup.freeze
+    foss_eager_load_paths =
+      if NextRails.next?
+        config.all_eager_load_paths.dup.freeze
+      else
+        config.eager_load_paths.dup.freeze
+      end
+
     load_paths = ->(dir:) do
       ext_paths = foss_eager_load_paths.each_with_object([]) do |path, memo|
         ext_path = config.root.join(dir, Pathname.new(path).relative_path_from(config.root))
@@ -530,7 +538,12 @@ module Gitlab
     end
 
     # Use caching across all environments
-    ActiveSupport::Cache::RedisCacheStore.prepend(Gitlab::Patch::RedisCacheStore)
+    if NextRails.next?
+      ActiveSupport::Cache::RedisCacheStore.prepend(Gitlab::Patch::NextRedisCacheStore)
+    else
+      ActiveSupport::Cache::RedisCacheStore.prepend(Gitlab::Patch::RedisCacheStore)
+    end
+
     config.cache_store = :redis_cache_store, Gitlab::Redis::Cache.active_support_config
 
     config.active_job.queue_adapter = :sidekiq

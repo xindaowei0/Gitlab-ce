@@ -29,7 +29,8 @@ RSpec.describe 'ActiveRecord::GitlabPatches::Partitioning::Associations::HasOne'
 
   it 'saves records using partition_id' do
     create_statement = <<~SQL.squish
-      INSERT INTO \"metadata\" (\"job_id\", \"partition_id\") VALUES (#{job.id}, #{job.partition_id})
+      INSERT INTO \"metadata\" (\"job_id\", \"partition_id\")
+      VALUES (#{job.id}, #{job.partition_id}) RETURNING "id"
     SQL
 
     result = QueryRecorder.log do
@@ -41,7 +42,8 @@ RSpec.describe 'ActiveRecord::GitlabPatches::Partitioning::Associations::HasOne'
 
   it 'creates records using partition_id' do
     create_statement = <<~SQL.squish
-      INSERT INTO \"metadata\" (\"job_id\", \"partition_id\") VALUES (#{job.id}, #{job.partition_id})
+      INSERT INTO \"metadata\" (\"job_id\", \"partition_id\")
+      VALUES (#{job.id}, #{job.partition_id}) RETURNING "id"
     SQL
 
     result = QueryRecorder.log do
@@ -56,12 +58,12 @@ RSpec.describe 'ActiveRecord::GitlabPatches::Partitioning::Associations::HasOne'
 
     statement1 = <<~SQL.squish
       INSERT INTO \"jobs\" (\"pipeline_id\", \"partition_id\", \"name\")
-      VALUES (#{pipeline.id}, #{pipeline.partition_id}, 'test')
+      VALUES (#{pipeline.id}, #{pipeline.partition_id}, 'test') RETURNING "id"
     SQL
 
     statement2 = <<~SQL.squish
       INSERT INTO \"metadata\" (\"job_id\", \"partition_id\", \"test_flag\")
-      VALUES (#{job.id}, #{job.partition_id}, 1)
+      VALUES (#{job.id}, #{job.partition_id}, 1) RETURNING "id"
     SQL
 
     insert_statements = [statement1, statement2]
@@ -82,7 +84,8 @@ RSpec.describe 'ActiveRecord::GitlabPatches::Partitioning::Associations::HasOne'
     SQL
 
     statement2 = <<~SQL.squish
-      INSERT INTO \"metadata\" (\"job_id\", \"partition_id\", \"test_flag\") VALUES (#{job.id}, #{job.partition_id}, 1)
+      INSERT INTO \"metadata\" (\"job_id\", \"partition_id\", \"test_flag\")
+      VALUES (#{job.id}, #{job.partition_id}, 1) RETURNING "id"
     SQL
 
     update_statements = [statement1, statement2]

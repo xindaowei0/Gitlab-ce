@@ -122,6 +122,13 @@ class Issue < ApplicationRecord
 
   alias_attribute :external_author, :service_desk_reply_to
 
+  # Rails 7.1 doesn't recognize alias attribute as an attribute method
+  # Let's redefine this method to fix Gitlab::ImportExport::AttributeCleaner
+  # It should be investigated whether it's a wrong behavior in Rails
+  def self.attribute_method?(attribute)
+    attribute.to_s == 'external_author' || super
+  end
+
   pg_full_text_searchable columns: [{ name: 'title', weight: 'A' }, { name: 'description', weight: 'B' }]
 
   scope :project_level, -> { where.not(project_id: nil) }
@@ -227,7 +234,7 @@ class Issue < ApplicationRecord
   # e.g:
   #
   #   .by_project_id_and_iid({project_id: 1, iid: 2})
-  #   .by_project_id_and_iid([]) # returns ActiveRecord::NullRelation
+  #   .by_project_id_and_iid([]) # returns Issue.none
   #   .by_project_id_and_iid([
   #     {project_id: 1, iid: 1},
   #     {project_id: 2, iid: 1},

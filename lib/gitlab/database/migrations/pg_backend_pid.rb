@@ -7,6 +7,19 @@ module Gitlab
         module MigratorPgBackendPid
           extend ::Gitlab::Utils::Override
 
+          override :with_advisory_lock
+          def with_advisory_lock
+            Gitlab::Database::Migrations::PgBackendPid.say(connection)
+
+            super
+          ensure
+            Gitlab::Database::Migrations::PgBackendPid.say(connection)
+          end
+        end
+
+        module NextMigratorPgBackendPid
+          extend ::Gitlab::Utils::Override
+
           override :with_advisory_lock_connection
           def with_advisory_lock_connection
             super do |conn|
@@ -20,7 +33,11 @@ module Gitlab
         end
 
         def self.patch!
-          ActiveRecord::Migrator.prepend(MigratorPgBackendPid)
+          if NextRails.next?
+            ActiveRecord::Migrator.prepend(NextMigratorPgBackendPid)
+          else
+            ActiveRecord::Migrator.prepend(MigratorPgBackendPid)
+          end
         end
 
         def self.say(conn)

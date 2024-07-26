@@ -46,9 +46,9 @@ Rails.application.configure do
   # ViewComponent & Lookbook previews
   config.view_component.default_preview_layout = "component_preview"
   config.view_component.preview_route = "/-/view_component/previews"
-  config.lookbook.preview_paths = ["#{config.root}/spec/components/previews"]
   # Push preview path now to prevent FrozenError during initialzer
   config.autoload_paths.push("#{config.root}/spec/components/previews")
+  config.lookbook.preview_paths = ["#{config.root}/spec/components/previews"]
 
   config.lookbook.page_paths = ["#{config.root}/spec/components/docs"]
   config.lookbook.preview_params_options_eval = true
@@ -68,7 +68,12 @@ Rails.application.configure do
   config.action_mailer.raise_delivery_errors = true
   # Don't make a mess when bootstrapping a development environment
   config.action_mailer.perform_deliveries = (ENV['BOOTSTRAP'] != '1')
-  config.action_mailer.preview_path = GitlabEdition.path_glob('app/mailers/previews')
+
+  if NextRails.next?
+    config.action_mailer.preview_paths = [GitlabEdition.path_glob('app/mailers/previews')]
+  else
+    config.action_mailer.preview_path = GitlabEdition.path_glob('app/mailers/previews')
+  end
 
   config.eager_load = false
 
