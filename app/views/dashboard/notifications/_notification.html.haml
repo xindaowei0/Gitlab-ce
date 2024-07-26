@@ -1,0 +1,9 @@
+= render Pajamas::CardComponent.new(card_options: {class: 'gl-mb-4'}) do |c|
+  - c.with_header do
+    %strong= notification.subject
+  - c.with_body do
+    -# Render HTML in iframe to avoid side effects from any app stylesheets.
+    -# Premailer already did the work and all needed styles are inlined.
+    %iframe.gl-w-full{ srcdoc: notification.body, frameborder: 0, height: 500 }
+  - c.with_footer do
+    = l notification.created_at, format: :short

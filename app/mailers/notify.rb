@@ -45,6 +45,35 @@ class Notify < ApplicationMailer
   layout :determine_layout
 
   after_action :check_rate_limit
+  after_action :check_user_preference_for_delivery_method # TODO: in rails 7.1 this would be a before_deliver
+
+  def check_user_preference_for_delivery_method
+    # TODO: Actually check user preference, and either:
+    # - send as email (what it did before)
+    # - send as email and ui notification (what it does now)
+    # - send as ui notification only
+
+    doc = Nokogiri::HTML(mail.html_part.body.decoded)
+
+    # Remove all comments
+    doc.xpath('//comment()').remove
+
+    # Take only notification content, not header and footer with logos
+    content = doc.at('.content').to_html
+
+    email = Array(mail.header['To']).first.to_s
+    # TODO: Support multiple recipient emails in "To" header?
+    user = User.find_by_any_email(email)
+
+    Users::Notification.create(
+      subject: mail.header['Subject'],
+      body: content,
+      user_id: user.id
+    )
+  rescue StandardError => e
+    # Nothing that happens here should be able to break sending the actual email.
+    # TODO: Error logging
+  end
 
   def test_email(recipient_email, subject, body)
     mail_with_locale(

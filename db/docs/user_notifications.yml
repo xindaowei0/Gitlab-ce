@@ -1,0 +1,10 @@
+---
+table_name: user_notifications
+classes:
+  - Users::Notification
+# feature_categories:
+#   - insider_threat
+description: User notifications
+# introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115258
+milestone: '17.4'
+gitlab_schema: gitlab_main_cell

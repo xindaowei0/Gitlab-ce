@@ -316,6 +316,7 @@ class User < MainClusterwide::ApplicationRecord
   has_many :reviewed_member_approvals, class_name: 'Members::MemberApproval', foreign_key: 'reviewed_by_id'
 
   has_many :broadcast_message_dismissals, class_name: 'Users::BroadcastMessageDismissal'
+  has_many :notifications, class_name: 'Users::Notification'
 
   #
   # Validations

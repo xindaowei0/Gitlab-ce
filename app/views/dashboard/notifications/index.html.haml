@@ -1,0 +1,18 @@
+- page_title _('Notifications')
+
+.gl-flex
+  %h1.gl-grow
+    = page_title
+  .align-self-center
+    = render Pajamas::ButtonComponent.new(href: destroy_all_dashboard_notifications_url, method: :delete) do
+      Delete all
+
+- if @notifications.any?
+  -# TODO: Check if we need this:
+  -# = universal_stylesheet_link_tag 'mailers/mailer_client_specific'
+
+  - @notifications.each do |n|
+    = render 'notification', notification: n
+
+- else
+  %i No notifications.

@@ -7,6 +7,12 @@ resource :dashboard, controller: 'dashboard', only: [] do
   get :activity
 
   scope module: :dashboard do
+    resources :notifications, only: [:index] do
+      collection do
+        delete :destroy_all
+      end
+    end
+
     resources :milestones, only: [:index]
     resources :labels, only: [:index]
 
