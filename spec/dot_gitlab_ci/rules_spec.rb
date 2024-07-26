@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
-# NOTE: Do not remove the parentheses from this require statement!
-#       They are necessary so it doesn't match the regex in `scripts/run-fast-specs.sh`,
-#       and make the "fast" portion of that suite run slow.
-require('fast_spec_helper') # NOTE: Do not remove the parentheses from this require statement!
+require 'fast_spec_helper'
 
 PatternsList = Struct.new(:name, :patterns)
 
@@ -230,8 +227,6 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
         'Gemfile.checksum',
         'gems/error_tracking_open_api/.openapi-generator/FILES',
         'gems/error_tracking_open_api/.openapi-generator/VERSION',
-        'gems/openbao_client/.openapi-generator/FILES',
-        'gems/openbao_client/.openapi-generator/VERSION',
         'Guardfile',
         'INSTALLATION_TYPE',
         'lib/gitlab/background_migration/.rubocop.yml',

@@ -7,7 +7,7 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { __ } from '~/locale';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import WorkItemParent from '~/work_items/components/work_item_parent.vue';
-import { updateParent } from '~/work_items/graphql/cache_utils';
+import { removeHierarchyChild } from '~/work_items/graphql/cache_utils';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import groupWorkItemsQuery from '~/work_items/graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
@@ -23,7 +23,7 @@ import {
 
 jest.mock('~/sentry/sentry_browser_wrapper');
 jest.mock('~/work_items/graphql/cache_utils', () => ({
-  updateParent: jest.fn(),
+  removeHierarchyChild: jest.fn(),
 }));
 
 describe('WorkItemParent component', () => {
@@ -337,10 +337,11 @@ describe('WorkItemParent component', () => {
         },
       });
 
-      expect(updateParent).toHaveBeenCalledWith({
+      expect(removeHierarchyChild).toHaveBeenCalledWith({
         cache: expect.anything(Object),
         fullPath: mockFullPath,
         iid: undefined,
+        isGroup: false,
         workItem: { id: 'gid://gitlab/WorkItem/1' },
       });
     });
@@ -372,10 +373,11 @@ describe('WorkItemParent component', () => {
           },
         },
       });
-      expect(updateParent).toHaveBeenCalledWith({
+      expect(removeHierarchyChild).toHaveBeenCalledWith({
         cache: expect.anything(Object),
         fullPath: mockFullPath,
         iid: '1',
+        isGroup: false,
         workItem: { id: 'gid://gitlab/WorkItem/1' },
       });
     });
