@@ -260,11 +260,6 @@ msgid_plural "%d epics"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d exporter"
-msgid_plural "%d exporters"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d failed security job"
 msgid_plural "%d failed security jobs"
 msgstr[0] ""
@@ -347,11 +342,6 @@ msgstr[1] ""
 
 msgid "%d merge requests"
 msgid_plural "%d merge requests"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d metric"
-msgid_plural "%d metrics"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -12738,10 +12728,10 @@ msgstr ""
 msgid "Code Coverage: %{coveragePercentage}%{percentSymbol}"
 msgstr ""
 
-msgid "Code Coverage| Empty code coverage data"
+msgid "Code Coverage|Couldn't fetch the code coverage data"
 msgstr ""
 
-msgid "Code Coverage|Couldn't fetch the code coverage data"
+msgid "Code Coverage|No code coverage data"
 msgstr ""
 
 msgid "Code Owner"
@@ -12762,9 +12752,6 @@ msgstr ""
 msgid "Code Review"
 msgstr ""
 
-msgid "Code Review Analytics displays a table of open merge requests considered to be in code review. There are currently no merge requests in review for this project and/or filters."
-msgstr ""
-
 msgid "Code block"
 msgstr ""
 
@@ -12772,6 +12759,9 @@ msgid "Code completion test failed: %{error}"
 msgstr ""
 
 msgid "Code completion test was successful"
+msgstr ""
+
+msgid "Code coverage results are not yet available. Try again later."
 msgstr ""
 
 msgid "Code coverage statistics for %{ref} %{start_date} - %{end_date}"
@@ -19062,6 +19052,9 @@ msgid "Disable for this project"
 msgstr ""
 
 msgid "Disable group runners"
+msgstr ""
+
+msgid "Disable personal access tokens"
 msgstr ""
 
 msgid "Disable two-factor authentication"
@@ -29105,9 +29098,6 @@ msgstr ""
 msgid "It seems like the Dependency Scanning job ran successfully, but no dependencies have been detected in your project."
 msgstr ""
 
-msgid "It seems that there is currently no available data for code coverage"
-msgstr ""
-
 msgid "It's you"
 msgstr ""
 
@@ -35017,6 +35007,9 @@ msgid "No more than %{max_issues} issues can be updated at the same time"
 msgstr ""
 
 msgid "No more than %{max_work_items} work items can be modified at the same time."
+msgstr ""
+
+msgid "No open merge requests"
 msgstr ""
 
 msgid "No options found"
@@ -42449,9 +42442,6 @@ msgstr ""
 msgid "PrometheusAlerts|is less than"
 msgstr ""
 
-msgid "PrometheusService|%{exporters} with %{metrics} were found"
-msgstr ""
-
 msgid "PrometheusService|Active"
 msgstr ""
 
@@ -42503,9 +42493,6 @@ msgstr ""
 msgid "PrometheusService|New metric"
 msgstr ""
 
-msgid "PrometheusService|No %{docsUrlStart}common metrics%{docsUrlEnd} were found"
-msgstr ""
-
 msgid "PrometheusService|No custom metrics have been created. Create one using the button above"
 msgstr ""
 
@@ -42522,9 +42509,6 @@ msgid "PrometheusService|The Prometheus API base URL."
 msgstr ""
 
 msgid "PrometheusService|The contents of the credentials.json file of your service account."
-msgstr ""
-
-msgid "PrometheusService|These metrics will only be monitored after your first deployment to an environment"
 msgstr ""
 
 msgid "PrometheusService|To set up automatic monitoring, add the environment variable %{variable} to exporter's queries."
@@ -53716,6 +53700,9 @@ msgstr ""
 msgid "There are no open merge requests"
 msgstr ""
 
+msgid "There are no open merge requests for this project that match the selected filters. Create a merge request or adjust the filters to view merge requests that require code review."
+msgstr ""
+
 msgid "There are no open requirements"
 msgstr ""
 
@@ -61396,9 +61383,6 @@ msgid "You don't have any applications."
 msgstr ""
 
 msgid "You don't have any authorized applications."
-msgstr ""
-
-msgid "You don't have any open merge requests"
 msgstr ""
 
 msgid "You don't have any recent searches"
