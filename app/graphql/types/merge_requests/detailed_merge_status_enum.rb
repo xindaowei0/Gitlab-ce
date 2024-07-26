@@ -57,6 +57,9 @@ module Types
       value 'APPROVALS_SYNCING',
         value: :approvals_syncing,
         description: 'Merge request approvals currently syncing.'
+      value 'LOCKED_PATHS',
+        value: :locked_paths,
+        description: 'Merge request includes locked paths.'
     end
   end
 end
