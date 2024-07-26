@@ -1264,19 +1264,6 @@ RSpec.describe API::Ci::Pipelines, feature_category: :continuous_integration do
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['status']).to eq('canceling')
         end
-
-        context 'when ci_canceling_status is disabled' do
-          before do
-            stub_feature_flags(ci_canceling_status: false)
-          end
-
-          it 'cancels builds', :sidekiq_inline do
-            post api("/projects/#{project.id}/pipelines/#{pipeline.id}/cancel", user)
-
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response['status']).to eq('canceled')
-          end
-        end
       end
     end
 
