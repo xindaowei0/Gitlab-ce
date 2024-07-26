@@ -28,10 +28,16 @@ module Gitlab
 
             commits.each do |commit|
               signature = commit.signature
-              if !signature.verified?
+              unless signature.verified?
                 raise ::Gitlab::GitAccess::ForbiddenError, "Signature of the commit #{commit.sha} is not verified"
-              elsif !reverified_with_integration?(signature.gpg_key)
+              end
+
+              # Find the key that was added after the signature was cached previously
+              key = signature.gpg_key || commit.gpg_commit.using_keychain(&:itself)
+              if !reverified_with_integration?(key)
                 raise ::Gitlab::GitAccess::ForbiddenError, "GPG Key used to sign commit #{commit.sha} is not verified"
+              elsif signature.gpg_key.blank?
+                signature.update!(gpg_key: key)
               end
             end
           end

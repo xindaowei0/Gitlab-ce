@@ -96,25 +96,57 @@ RSpec.describe Gitlab::Checks::Integrations::BeyondIdentityCheck, feature_catego
         end
       end
 
-      context 'when key verification by integrations is stale' do
-        let!(:gpg_key) do
-          create :gpg_key, externally_verified: externally_verified,
-            updated_at: (described_class::INTEGRATION_VERIFICATION_PERIOD + 1.day).ago
-        end
-
+      context 'when the signature is verified' do
         before do
-          allow(Integrations::BeyondIdentity).to receive(:for_instance).and_return([beyond_identity_integration])
+          allow_next_instances_of(CommitSignatures::GpgSignature, 3) do |signature|
+            allow(signature).to receive(:verified?).and_return(true)
+            allow(signature).to receive(:gpg_key).and_return(gpg_key)
+          end
         end
 
-        context 'and the signature is verified' do
+        context 'and key was deleted' do
           before do
+            gpg_key.destroy!
             allow_next_instances_of(CommitSignatures::GpgSignature, 3) do |signature|
               allow(signature).to receive(:verified?).and_return(true)
-              allow(signature).to receive(:gpg_key).and_return(gpg_key)
+              allow(signature).to receive(:gpg_key).and_return(nil)
             end
           end
 
+          it 'raises an error without calling integrations' do
+            expect(GpgKeys::ValidateIntegrationsService).not_to receive(:new)
+            expect { check.validate! }
+            .to raise_error(::Gitlab::GitAccess::ForbiddenError,
+              'GPG Key used to sign commit f0a5ed60d24c98ec6d00ac010c1f3f01ee0a8373 is not verified')
+          end
+
+          context 'and the key is added again' do
+            let(:new_gpg_key) { create :gpg_key, externally_verified: true }
+            let(:signature) { project.commit('f0a5ed60d24c98ec6d00ac010c1f3f01ee0a8373').signature }
+
+            before do
+              new_gpg_key.update_column(:fingerprint, 'A328467F793DBC6033FEA1B9EDD30D2BEB691AC9')
+              allow(beyond_identity_integration).to receive(:execute)
+            end
+
+            it 'does not raise an error' do
+              expect { check.validate! }.not_to raise_error
+              expect(signature.gpg_key).to eq(new_gpg_key)
+            end
+          end
+        end
+
+        context 'and key verification by integrations is stale' do
+          let!(:gpg_key) do
+            create :gpg_key, externally_verified: externally_verified,
+              updated_at: (described_class::INTEGRATION_VERIFICATION_PERIOD + 1.day).ago
+          end
+
           let(:externally_verified) { true }
+
+          before do
+            allow(Integrations::BeyondIdentity).to receive(:for_instance).and_return([beyond_identity_integration])
+          end
 
           context 'and the key is not verified' do
             let(:externally_verified) { false }

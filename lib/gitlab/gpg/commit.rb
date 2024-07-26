@@ -10,12 +10,6 @@ module Gitlab
         end
       end
 
-      private
-
-      def signature_class
-        CommitSignatures::GpgSignature
-      end
-
       def using_keychain
         Gitlab::Gpg.using_tmp_keychain do
           # first we need to get the fingerprint from the signature to query the gpg
@@ -38,6 +32,12 @@ module Gitlab
 
           yield gpg_key
         end
+      end
+
+      private
+
+      def signature_class
+        CommitSignatures::GpgSignature
       end
 
       def verified_signature
