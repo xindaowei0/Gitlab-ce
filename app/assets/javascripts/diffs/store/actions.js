@@ -14,13 +14,15 @@ import { mergeUrlParams, getLocationHash, getParameterValues } from '~/lib/utils
 import notesEventHub from '~/notes/event_hub';
 import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
 import { sortTree } from '~/ide/stores/utils';
-import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
+import { containsSensitiveToken, confirmSensitiveAction } from '~/lib/utils/secret_detection';
 import { isCollapsed } from '~/diffs/utils/diff_file';
 import {
+  PARALLEL_DIFF_VIEW_TYPE,
   INLINE_DIFF_VIEW_TYPE,
   DIFF_VIEW_COOKIE_NAME,
   MR_TREE_SHOW_KEY,
   TREE_LIST_STORAGE_KEY,
+  TREE_LIST_WIDTH_STORAGE_KEY,
   OLD_LINE_KEY,
   NEW_LINE_KEY,
   TYPE_KEY,
@@ -67,6 +69,7 @@ import {
   getNoteFormData,
   convertExpandLines,
   idleCallback,
+  allDiscussionWrappersExpanded,
   prepareLineForRenamedFile,
   parseUrlHashAsFileHash,
   isUrlHashNoteLink,
@@ -472,19 +475,24 @@ export const renderFileForDiscussionId = ({ commit, rootState, state }, discussi
   }
 };
 
-export const setDiffViewType = ({ commit }, diffViewType) => {
-  commit(types.SET_DIFF_VIEW_TYPE, diffViewType);
+export const setInlineDiffViewType = ({ commit }) => {
+  commit(types.SET_DIFF_VIEW_TYPE, INLINE_DIFF_VIEW_TYPE);
 
-  setCookie(DIFF_VIEW_COOKIE_NAME, diffViewType);
-  const url = mergeUrlParams({ view: diffViewType }, window.location.href);
+  setCookie(DIFF_VIEW_COOKIE_NAME, INLINE_DIFF_VIEW_TYPE);
+  const url = mergeUrlParams({ view: INLINE_DIFF_VIEW_TYPE }, window.location.href);
   historyPushState(url);
 
-  queueRedisHllEvents([
-    TRACKING_CLICK_DIFF_VIEW_SETTING,
-    diffViewType === INLINE_DIFF_VIEW_TYPE
-      ? TRACKING_DIFF_VIEW_INLINE
-      : TRACKING_DIFF_VIEW_PARALLEL,
-  ]);
+  queueRedisHllEvents([TRACKING_CLICK_DIFF_VIEW_SETTING, TRACKING_DIFF_VIEW_INLINE]);
+};
+
+export const setParallelDiffViewType = ({ commit }) => {
+  commit(types.SET_DIFF_VIEW_TYPE, PARALLEL_DIFF_VIEW_TYPE);
+
+  setCookie(DIFF_VIEW_COOKIE_NAME, PARALLEL_DIFF_VIEW_TYPE);
+  const url = mergeUrlParams({ view: PARALLEL_DIFF_VIEW_TYPE }, window.location.href);
+  historyPushState(url);
+
+  queueRedisHllEvents([TRACKING_CLICK_DIFF_VIEW_SETTING, TRACKING_DIFF_VIEW_PARALLEL]);
 };
 
 export const showCommentForm = ({ commit }, { lineCode, fileHash }) => {
@@ -583,11 +591,11 @@ export const loadCollapsedDiff = ({ commit, getters, state }, { file, params = {
  * @param {Object} discussion
  */
 export const toggleFileDiscussion = ({ commit }, discussion) => {
-  commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, { discussion });
+  commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, discussion);
 };
 
-export const toggleFileDiscussionWrappers = ({ commit, getters }, diff) => {
-  const discussionWrappersExpanded = getters.diffHasExpandedDiscussions(diff);
+export const toggleFileDiscussionWrappers = ({ commit }, diff) => {
+  const discussionWrappersExpanded = allDiscussionWrappersExpanded(diff);
   const lineCodesWithDiscussions = new Set();
   const lineHasDiscussion = (line) => Boolean(line?.discussions.length);
   const registerDiscussionLine = (line) => lineCodesWithDiscussions.add(line.line_code);
@@ -603,17 +611,6 @@ export const toggleFileDiscussionWrappers = ({ commit, getters }, diff) => {
       });
     });
   }
-
-  if (diff.discussions.length) {
-    diff.discussions.forEach((discussion) => {
-      if (discussion.position?.position_type === FILE_DIFF_POSITION_TYPE) {
-        commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, {
-          discussion,
-          expandedOnDiff: !discussionWrappersExpanded,
-        });
-      }
-    });
-  }
 };
 
 export const saveDiffDiscussion = async ({ state, dispatch }, { note, formData }) => {
@@ -624,9 +621,11 @@ export const saveDiffDiscussion = async ({ state, dispatch }, { note, formData }
     ...formData,
   });
 
-  const confirmSubmit = await detectAndConfirmSensitiveTokens({ content: note });
-  if (!confirmSubmit) {
-    return null;
+  if (containsSensitiveToken(note)) {
+    const confirmed = await confirmSensitiveAction();
+    if (!confirmed) {
+      return null;
+    }
   }
 
   return dispatch('saveNote', postData, { root: true })
@@ -764,6 +763,10 @@ export const setShowWhitespace = async (
 
 export const toggleFileFinder = ({ commit }, visible) => {
   commit(types.TOGGLE_FILE_FINDER_VISIBLE, visible);
+};
+
+export const cacheTreeListWidth = (_, size) => {
+  localStorage.setItem(TREE_LIST_WIDTH_STORAGE_KEY, size);
 };
 
 export const receiveFullDiffError = ({ commit }, filePath) => {

@@ -13,6 +13,7 @@ import EditedAt from '~/issues/show/components/edited.vue';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
 import NoteHeader from '~/notes/components/note_header.vue';
 import { i18n, TRACKING_CATEGORY_SHOW } from '../../constants';
+import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
 import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
 import updateWorkItemNoteMutation from '../../graphql/notes/update_work_item_note.mutation.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
@@ -36,6 +37,7 @@ export default {
     EditedAt,
   },
   mixins: [Tracking.mixin()],
+  inject: ['isGroup'],
   props: {
     fullPath: {
       type: String,
@@ -177,7 +179,9 @@ export default {
   },
   apollo: {
     workItem: {
-      query: workItemByIidQuery,
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+      },
       variables() {
         return {
           fullPath: this.fullPath,
@@ -185,7 +189,7 @@ export default {
         };
       },
       update(data) {
-        return data.workspace?.workItem ?? {};
+        return data.workspace?.workItems?.nodes[0] ?? {};
       },
       skip() {
         return !this.workItemIid;
@@ -326,7 +330,6 @@ export default {
         :work-item-id="workItemId"
         :autofocus="isEditing"
         :is-work-item-confidential="isWorkItemConfidential"
-        :full-path="fullPath"
         class="gl-pl-3 gl-mt-3"
         @cancelEditing="isEditing = false"
         @submitForm="updateNote"
@@ -340,9 +343,9 @@ export default {
             :note-url="note.url"
             :is-internal-note="note.internal"
           >
-            <span v-if="note.createdAt" class="gl-hidden sm:gl-inline">&middot;</span>
+            <span v-if="note.createdAt" class="d-none d-sm-inline">&middot;</span>
           </note-header>
-          <div class="gl-inline-flex">
+          <div class="gl-display-inline-flex">
             <note-actions
               :full-path="fullPath"
               :show-award-emoji="hasAwardEmojiPermission"

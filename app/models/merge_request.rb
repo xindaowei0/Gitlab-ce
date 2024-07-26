@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class MergeRequest < ApplicationRecord
-  extend Gitlab::Cache::RequestCache
-
   include AtomicInternalId
   include IidRoutes
   include Issuable
@@ -27,7 +25,7 @@ class MergeRequest < ApplicationRecord
   include Todoable
   include Spammable
 
-  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.4', remove_after: '2024-08-14'
+  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.1', remove_after: '2024-06-14'
 
   extend ::Gitlab::Utils::Override
 
@@ -98,7 +96,6 @@ class MergeRequest < ApplicationRecord
 
   has_many :merge_requests_closing_issues,
     class_name: 'MergeRequestsClosingIssues',
-    inverse_of: :merge_request,
     dependent: :delete_all # rubocop:disable Cop/ActiveRecordDependent
 
   has_many :cached_closes_issues, through: :merge_requests_closing_issues, source: :issue
@@ -195,7 +192,7 @@ class MergeRequest < ApplicationRecord
       transition locked: :opened
     end
 
-    before_transition any => [:opened, :merged] do |merge_request|
+    before_transition any => :opened do |merge_request|
       merge_request.merge_jid = nil
     end
 
@@ -330,19 +327,19 @@ class MergeRequest < ApplicationRecord
   scope :by_commit_sha, ->(sha) do
     where('EXISTS (?)', MergeRequestDiff.select(1).where('merge_requests.latest_merge_request_diff_id = merge_request_diffs.id').by_commit_sha(sha)).reorder(nil)
   end
-  scope :by_merge_commit_sha, ->(sha) do
+  scope :by_merge_commit_sha, -> (sha) do
     where(merge_commit_sha: sha)
   end
-  scope :by_squash_commit_sha, ->(sha) do
+  scope :by_squash_commit_sha, -> (sha) do
     where(squash_commit_sha: sha)
   end
-  scope :by_merged_commit_sha, ->(sha) do
+  scope :by_merged_commit_sha, -> (sha) do
     where(merged_commit_sha: sha)
   end
-  scope :by_merged_or_merge_or_squash_commit_sha, ->(sha) do
+  scope :by_merged_or_merge_or_squash_commit_sha, -> (sha) do
     from_union([by_squash_commit_sha(sha), by_merge_commit_sha(sha), by_merged_commit_sha(sha)])
   end
-  scope :by_related_commit_sha, ->(sha) do
+  scope :by_related_commit_sha, -> (sha) do
     from_union(
       [
         by_commit_sha(sha),
@@ -352,11 +349,11 @@ class MergeRequest < ApplicationRecord
       ]
     )
   end
-  scope :by_latest_merge_request_diffs, ->(merge_request_diffs) do
+  scope :by_latest_merge_request_diffs, -> (merge_request_diffs) do
     where(latest_merge_request_diff_id: merge_request_diffs)
   end
   scope :join_project, -> { joins(:target_project) }
-  scope :join_metrics, ->(target_project_id = nil) do
+  scope :join_metrics, -> (target_project_id = nil) do
     # Do not join the relation twice
     return self if self.arel.join_sources.any? { |join| join.left.try(:name).eql?(MergeRequest::Metrics.table_name) }
 
@@ -393,14 +390,30 @@ class MergeRequest < ApplicationRecord
   end
   scope :by_target_branch, ->(branch_name) { where(target_branch: branch_name) }
   scope :order_by_metric, ->(metric, direction) do
-    order = order_by_metric_column(metric, direction)
+    column_expression = MergeRequest::Metrics.arel_table[metric]
+    column_expression_with_direction = direction == 'ASC' ? column_expression.asc : column_expression.desc
+
+    order = Gitlab::Pagination::Keyset::Order.build(
+      [
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: "merge_request_metrics_#{metric}",
+          column_expression: column_expression,
+          order_expression: column_expression_with_direction.nulls_last,
+          reversed_order_expression: column_expression_with_direction.reverse.nulls_first,
+          order_direction: direction,
+          nullable: :nulls_last,
+          distinct: false,
+          add_to_projections: true
+        ),
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'merge_request_metrics_id',
+          order_expression: MergeRequest::Metrics.arel_table[:id].desc,
+          add_to_projections: true
+        )
+      ])
+
     order.apply_cursor_conditions(join_metrics).order(order)
   end
-  scope :reorder_by_metric, ->(metric, direction) do
-    order = order_by_metric_column(metric, direction)
-    order.apply_cursor_conditions(join_metrics).reorder(order)
-  end
-
   scope :order_merged_at_asc, -> { order_by_metric(:merged_at, 'ASC') }
   scope :order_merged_at_desc, -> { order_by_metric(:merged_at, 'DESC') }
   scope :order_closed_at_asc, -> { order_by_metric(:latest_closed_at, 'ASC') }
@@ -416,13 +429,13 @@ class MergeRequest < ApplicationRecord
   end
   scope :preload_author, -> { preload(:author) }
   scope :preload_approved_by_users, -> { preload(:approved_by_users) }
-  scope :preload_metrics, ->(relation) { preload(metrics: relation) }
+  scope :preload_metrics, -> (relation) { preload(metrics: relation) }
   scope :preload_project_and_latest_diff, -> { preload(:source_project, :latest_merge_request_diff) }
   scope :preload_latest_diff_commit, -> { preload(latest_merge_request_diff: { merge_request_diff_commits: [:commit_author, :committer] }) }
   scope :preload_milestoneish_associations, -> { preload_routables.preload(:assignees, :labels) }
 
   scope :with_web_entity_associations, -> do
-    preload(:author, :labels, target_project: [:project_feature, { group: [:route, :parent], namespace: :route }])
+    preload(:author, :labels, target_project: [:project_feature, group: [:route, :parent], namespace: :route])
   end
 
   scope :with_auto_merge_enabled, -> do
@@ -443,11 +456,12 @@ class MergeRequest < ApplicationRecord
     where(reviewers_subquery.exists.not)
   end
 
-  scope :review_requested_to, ->(user, states = nil) do
-    scope = reviewers_subquery.where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
-    scope = scope.where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states)) if states
-
-    where(scope.exists)
+  scope :review_requested_to, ->(user) do
+    where(
+      reviewers_subquery
+        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
+        .exists
+    )
   end
 
   scope :no_review_requested_to, ->(user) do
@@ -456,14 +470,6 @@ class MergeRequest < ApplicationRecord
         .where(Arel::Table.new("#{to_ability_name}_reviewers")[:user_id].eq(user.id))
         .exists
         .not
-    )
-  end
-
-  scope :review_states, ->(states) do
-    where(
-      reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
-        .exists
     )
   end
 
@@ -509,29 +515,6 @@ class MergeRequest < ApplicationRecord
 
   def self.reference_prefix
     '!'
-  end
-
-  def self.order_by_metric_column(metric, direction)
-    column_expression = MergeRequest::Metrics.arel_table[metric]
-    column_expression_with_direction = direction == 'ASC' ? column_expression.asc : column_expression.desc
-
-    Gitlab::Pagination::Keyset::Order.build(
-      [
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: "merge_request_metrics_#{metric}",
-          column_expression: column_expression,
-          order_expression: column_expression_with_direction.nulls_last,
-          reversed_order_expression: column_expression_with_direction.reverse.nulls_first,
-          order_direction: direction,
-          nullable: :nulls_last,
-          add_to_projections: true
-        ),
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: 'merge_request_metrics_id',
-          order_expression: MergeRequest::Metrics.arel_table[:id].desc,
-          add_to_projections: true
-        )
-      ])
   end
 
   # Returns the top 100 target branches
@@ -695,13 +678,13 @@ class MergeRequest < ApplicationRecord
     [:assignees, :reviewers] + super
   end
 
-  def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
-    strong_memoize_with(:committers, with_merge_commits, lazy, include_author_when_signed) do
-      commits.committers(
-        with_merge_commits: with_merge_commits,
-        lazy: lazy,
-        include_author_when_signed: include_author_when_signed
-      )
+  def committers(with_merge_commits: false, lazy: false)
+    strong_memoize_with(:committers, with_merge_commits, lazy) do
+      if Feature.enabled?(:lazy_merge_request_committers, project)
+        commits.committers(with_merge_commits: with_merge_commits, lazy: lazy)
+      else
+        commits.committers(with_merge_commits: with_merge_commits)
+      end
     end
   end
 
@@ -822,7 +805,7 @@ class MergeRequest < ApplicationRecord
   def merge_participants
     participants = [author]
 
-    if auto_merge_enabled? && participants.exclude?(merge_user)
+    if auto_merge_enabled? && !participants.include?(merge_user)
       participants << merge_user
     end
 
@@ -907,11 +890,6 @@ class MergeRequest < ApplicationRecord
       merge_request_diff.modified_paths(fallback_on_overflow: fallback_on_overflow)
     end
   end
-
-  def changed_paths
-    project.repository.find_changed_paths(commits, merge_commit_diff_mode: :all_parents)
-  end
-  request_cache(:changed_paths) { [id, diff_head_sha] }
 
   def new_paths
     diffs.diff_files.map(&:new_path)
@@ -1109,7 +1087,7 @@ class MergeRequest < ApplicationRecord
     return true unless reviewers.size > MAX_NUMBER_OF_ASSIGNEES_OR_REVIEWERS
 
     errors.add :reviewers,
-      ->(_object, _data) { self.class.max_number_of_assignees_or_reviewers_message }
+      -> (_object, _data) { self.class.max_number_of_assignees_or_reviewers_message }
   end
 
   def merge_ongoing?
@@ -1144,7 +1122,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def create_merge_request_diff
-    fetch_ref!
+    fetch_ref! unless skip_fetch_ref
 
     # n+1: https://gitlab.com/gitlab-org/gitlab/-/issues/19377
     Gitlab::GitalyClient.allow_n_plus_1_calls do
@@ -1257,17 +1235,18 @@ class MergeRequest < ApplicationRecord
   alias_method :wip_title, :draft_title
 
   def skipped_mergeable_checks(options = {})
-    merge_when_checks_pass_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS || options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_ADD_TO_MERGE_TRAIN_WHEN_CHECKS_PASS
+    merge_when_checks_pass_strat = options[:auto_merge_strategy] == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
+
+    skip_additional_checks = merge_when_checks_pass_strat &&
+      ::Feature.enabled?(:additional_merge_when_checks_ready, project)
 
     {
       skip_ci_check: options.fetch(:auto_merge_requested, false),
       skip_approved_check: merge_when_checks_pass_strat,
-      skip_draft_check: merge_when_checks_pass_strat,
-      skip_blocked_check: merge_when_checks_pass_strat,
-      skip_discussions_check: merge_when_checks_pass_strat,
-      skip_external_status_check: merge_when_checks_pass_strat,
-      skip_requested_changes_check: merge_when_checks_pass_strat,
-      skip_jira_check: merge_when_checks_pass_strat
+      skip_draft_check: skip_additional_checks,
+      skip_blocked_check: skip_additional_checks,
+      skip_discussions_check: skip_additional_checks,
+      skip_external_status_check: skip_additional_checks
     }
   end
 
@@ -1278,8 +1257,6 @@ class MergeRequest < ApplicationRecord
   # skip_approved_check
   # skip_blocked_check
   # skip_external_status_check
-  # skip_requested_changes_check
-  # skip_jira_check
   def mergeable?(check_mergeability_retry_lease: false, skip_rebase_check: false, **mergeable_state_check_params)
     return false unless mergeable_state?(**mergeable_state_check_params)
 
@@ -1318,8 +1295,6 @@ class MergeRequest < ApplicationRecord
   # skip_approved_check
   # skip_blocked_check
   # skip_external_status_check
-  # skip_requested_changes_check
-  # skip_jira_check
   def mergeable_state?(**params)
     results = check_mergeability_states(checks: self.class.mergeable_state_checks, **params)
 
@@ -1375,15 +1350,7 @@ class MergeRequest < ApplicationRecord
   def auto_merge_strategy
     return unless auto_merge_enabled?
 
-    merge_params['auto_merge_strategy'] || default_auto_merge_strategy
-  end
-
-  def default_auto_merge_strategy
-    if Feature.enabled?(:merge_when_checks_pass, project)
-      AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
-    else
-      AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS
-    end
+    merge_params['auto_merge_strategy'] || AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS
   end
 
   def auto_merge_strategy=(strategy)
@@ -1450,36 +1417,13 @@ class MergeRequest < ApplicationRecord
     return if closed? || merged?
 
     transaction do
-      merge_requests_closing_issues.from_mr_description.delete_all
-      issues_to_close_ids = closes_issues(current_user).reject { |issue| issue.is_a?(ExternalIssue) }.map(&:id)
+      self.merge_requests_closing_issues.delete_all
 
-      # These might have been created manually from the work item interface
-      issue_ids_to_update = merge_requests_closing_issues
-        .where(from_mr_description: false, issue_id: issues_to_close_ids)
-        .pluck(:issue_id)
+      closes_issues(current_user).each do |issue|
+        next if issue.is_a?(ExternalIssue)
 
-      if issue_ids_to_update.any?
-        merge_requests_closing_issues.where(issue_id: issue_ids_to_update).update_all(from_mr_description: true)
+        self.merge_requests_closing_issues.create!(issue: issue)
       end
-
-      issue_ids_to_create = issues_to_close_ids - issue_ids_to_update
-      next if issue_ids_to_create.empty?
-
-      now = Time.zone.now
-      new_associations = issue_ids_to_create.map do |issue_id|
-        MergeRequestsClosingIssues.new(
-          issue_id: issue_id,
-          merge_request_id: id,
-          from_mr_description: true,
-          created_at: now,
-          updated_at: now
-        )
-      end
-
-      # We can't skip validations here in bulk insert as we don't have a unique constraint on the DB.
-      # We can skip validations once we have validated the unique constraint
-      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
-      MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
     end
   end
 
@@ -1515,18 +1459,6 @@ class MergeRequest < ApplicationRecord
     ext.analyze("#{title}\n#{description}")
 
     ext.issues - visible_closing_issues_for(current_user)
-  end
-
-  def related_issues(user)
-    visible_notes = user.can?(:read_internal_note, project) ? notes : notes.not_internal
-
-    messages = [title, description, *visible_notes.pluck(:note)]
-    messages += commits.map(&:safe_message) if merge_request_diff.persisted?
-
-    ext = Gitlab::ReferenceExtractor.new(project, user)
-    ext.analyze(messages.join("\n"))
-
-    ext.issues
   end
 
   def target_project_path
@@ -1598,9 +1530,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def default_squash_commit_message(user: nil)
-    squash_commit_message = ::Gitlab::MergeRequests::MessageGenerator.new(merge_request: self, current_user: user).squash_commit_message.presence
+    if self.target_project.squash_commit_template.present?
+      return ::Gitlab::MergeRequests::MessageGenerator.new(merge_request: self, current_user: user).squash_commit_message
+    end
 
-    squash_commit_message || title
+    title
   end
 
   # Returns the oldest multi-line commit
@@ -1653,13 +1587,8 @@ class MergeRequest < ApplicationRecord
     project.only_allow_merge_if_all_discussions_are_resolved?(inherit_group_setting: true)
   end
 
-  def has_ci_enabled?
-    has_ci? || project.has_ci?
-  end
-
   def mergeable_ci_state?
-    # When using MWCP auto merge strategy, the ci must be mergeable, regardless of the project setting
-    return true unless only_allow_merge_if_pipeline_succeeds? || (auto_merge_strategy == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS && has_ci_enabled?)
+    return true unless only_allow_merge_if_pipeline_succeeds?
     return false unless diff_head_pipeline
 
     return true if project.allow_merge_on_skipped_pipeline?(inherit_group_setting: true) && diff_head_pipeline.skipped?
@@ -2227,12 +2156,8 @@ class MergeRequest < ApplicationRecord
     merge_request_reviewers.where(user_id: user_ids)
   end
 
-  def create_requested_changes(user)
-    # Overridden in EE
-  end
-
-  def destroy_requested_changes(user)
-    # Overridden in EE
+  def has_changes_requested?
+    merge_request_reviewers.exists?(state: :requested_changes)
   end
 
   def batch_update_reviewer_state(user_ids, state)
@@ -2306,37 +2231,28 @@ class MergeRequest < ApplicationRecord
     merge_request_diff.get_patch_id_sha
   end
 
-  def diff_head_pipeline_considered_in_progress?
+  def auto_merge_available_when_pipeline_succeeds?
     pipeline = diff_head_pipeline
-    return false unless pipeline
+    return unless pipeline
 
-    # We allow auto-merge on blocked pipelines when "Pipelines must succeed" is
-    # enabled, because in that case the pipeline blocks the merge. When
-    # "Pipelines must succeed" is disabled, immediate merges are neither blocked
-    # nor discouraged on blocked pipelines, so auto merge should not wait for
-    # the pipeline to finish.
-    if only_allow_merge_if_pipeline_succeeds?
+    if auto_merge_when_incomplete_pipeline_succeeds_enabled?
       !pipeline.complete?
     else
-      pipeline.active? || pipeline.created?
+      pipeline.active?
     end
   end
 
-  def temporarily_unapproved?
-    false
-  end
+  private
 
-  def has_jira_issue_keys?
-    return false unless project&.jira_integration&.reference_pattern
+  attr_accessor :skip_fetch_ref
 
-    Atlassian::JiraIssueKeyExtractor.has_keys?(
-      title,
-      description,
-      custom_regex: project.jira_integration.reference_pattern
+  def auto_merge_when_incomplete_pipeline_succeeds_enabled?
+    Feature.enabled?(
+      :auto_merge_when_incomplete_pipeline_succeeds,
+      Project.actor_from_id(target_project_id),
+      type: :gitlab_com_derisk
     )
   end
-
-  private
 
   def check_mergeability_states(checks:, execute_all: false, **params)
     execute_merge_checks(

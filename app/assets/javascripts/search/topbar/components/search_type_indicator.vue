@@ -28,7 +28,7 @@ export default {
   },
   i18n: {
     zoekt_enabled: s__(
-      'GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled.',
+      'GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled',
     ),
     zoekt_disabled: s__(
       'GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is disabled since %{ref_elem} is not the default branch. %{docs_link}',
@@ -47,21 +47,17 @@ export default {
     ...mapState(['searchType', 'defaultBranchName', 'query', 'searchLevel', 'query']),
     ...mapGetters(['currentScope']),
     zoektHelpUrl() {
-      // eslint-disable-next-line local-rules/require-valid-help-page-path
       return helpPagePath(ZOEKT_HELP_PAGE);
     },
     zoektSyntaxHelpUrl() {
-      // eslint-disable-next-line local-rules/require-valid-help-page-path
       return helpPagePath(ZOEKT_HELP_PAGE, {
         anchor: ZOEKT_HELP_PAGE_SYNTAX_ANCHOR,
       });
     },
     advancedSearchHelpUrl() {
-      // eslint-disable-next-line local-rules/require-valid-help-page-path
       return helpPagePath(ADVANCED_SEARCH_HELP_PAGE);
     },
     advancedSearchSyntaxHelpUrl() {
-      // eslint-disable-next-line local-rules/require-valid-help-page-path
       return helpPagePath(ADVANCED_SEARCH_HELP_PAGE, {
         anchor: ADVANCED_SEARCH_SYNTAX_HELP_ANCHOR,
       });
@@ -123,19 +119,19 @@ export default {
 </script>
 
 <template>
-  <div class="gl-inline gl-text-gray-600">
-    <div v-if="isBasicSearch" data-testid="basic"></div>
-    <div v-else-if="isEnabled" :data-testid="`${searchTypeTestId}-enabled`" class="gl-inline">
+  <div class="gl-text-gray-600">
+    <div v-if="isBasicSearch" data-testid="basic">&nbsp;</div>
+    <div v-else-if="isEnabled" :data-testid="`${searchTypeTestId}-enabled`">
       <gl-sprintf :message="enabledMessage">
         <template #link="{ content }">
-          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }}</gl-link>
+          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }} </gl-link>
         </template>
       </gl-sprintf>
     </div>
-    <div v-else :data-testid="`${searchTypeTestId}-disabled`" class="gl-inline">
+    <div v-else :data-testid="`${searchTypeTestId}-disabled`">
       <gl-sprintf :message="disabledMessage">
         <template #link="{ content }">
-          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }}</gl-link>
+          <gl-link :href="helpUrl" target="_blank" data-testid="docs-link">{{ content }} </gl-link>
         </template>
         <template #ref_elem>
           <code v-gl-tooltip :title="query.repository_ref">{{ query.repository_ref }}</code>

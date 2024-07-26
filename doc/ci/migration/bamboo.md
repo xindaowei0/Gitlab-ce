@@ -1,6 +1,6 @@
 ---
 stage: Verify
-group: Pipeline Execution
+group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -39,7 +39,7 @@ single-tenant SaaS service.
 
 ### Agents vs Runners
 
-Bamboo uses [agents](https://confluence.atlassian.com/bamboo/configuring-agents-289277172.html)
+Bamboo uses [agents](https://confluence.atlassian.com/confeval/development-tools-evaluator-resources/bamboo/bamboo-remote-agents-and-local-agents)
 to run builds and deployments. Agents can be local agents running on the Bamboo server or
 remote agents running external to the server.
 
@@ -81,7 +81,7 @@ Bamboo Specs can also be [repository-stored](https://confluence.atlassian.com/ba
 
 #### `.gitlab-ci.yml` configuration file
 
-GitLab, by default, uses a `.gitlab-ci.yml` file for CI/CD configuration.
+GitLab, by default, uses a [`.gitlab-ci.yml` file](../index.md#the-gitlab-ciyml-file) for CI/CD configuration.
 Alternatively, [Auto DevOps](../../topics/autodevops/index.md) can automatically build,
 test, and deploy your application without a manually configured `.gitlab-ci.yml` file.
 
@@ -334,8 +334,8 @@ based on scope:
 
 - Build-specific variables which are evaluated at build time. For example `${bamboo.planKey}`.
 - System variables inherited from the Bamboo instance or system environment.
-- Global variables defined for the entire instance and accessible to every plan.
-- Project variables specific to a project and accessible by plans in the same project.
+- Global variables defined at the instance level and accessible to every plan.
+- Project variables defined at the project level and accessible by plans in the same project.
 - Plan variables specific to a plan.
 
 You can access variables in Bamboo using the format `${system.variableName}` for System variables

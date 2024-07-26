@@ -1,7 +1,6 @@
 <script>
-import { GlTable, GlBadge, GlPagination, GlDisclosureDropdown } from '@gitlab/ui';
+import { GlTable, GlBadge, GlPagination } from '@gitlab/ui';
 import { __ } from '~/locale';
-import PodLogsButton from '~/environments/environment_details/components/kubernetes/pod_logs_button.vue';
 import {
   WORKLOAD_STATUS_BADGE_VARIANTS,
   PAGE_SIZE,
@@ -13,8 +12,6 @@ export default {
     GlTable,
     GlBadge,
     GlPagination,
-    PodLogsButton,
-    GlDisclosureDropdown,
   },
   props: {
     items: {
@@ -42,14 +39,9 @@ export default {
       return this.fields.map((field) => {
         return {
           ...field,
-          sortable: field.sortable !== false,
+          sortable: true,
         };
       });
-    },
-  },
-  watch: {
-    items() {
-      this.currentPage = 1;
     },
   },
   methods: {
@@ -62,22 +54,9 @@ export default {
         this.$emit('remove-selection');
       }
     },
-    getActions(item) {
-      const actions = item.actions || [];
-      return actions.map((action) => {
-        return {
-          text: action.text,
-          extraAttrs: { class: action.class },
-          action: () => {
-            this.$emit(action.name, item);
-          },
-        };
-      });
-    },
   },
   i18n: {
     emptyText: __('No results found'),
-    actions: __('Actions'),
   },
   WORKLOAD_STATUS_BADGE_VARIANTS,
 };
@@ -100,30 +79,12 @@ export default {
       @row-selected="selectItem"
     >
       <template #cell(status)="{ item: { status } }">
-        <gl-badge :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]" class="gl-ml-2">{{
-          status
-        }}</gl-badge>
-      </template>
-
-      <template #cell(logs)="{ item: { name, namespace, containers } }">
-        <pod-logs-button
-          v-if="containers"
-          :namespace="namespace"
-          :pod-name="name"
-          :containers="containers"
-        />
-      </template>
-
-      <template #cell(actions)="{ item }">
-        <gl-disclosure-dropdown
-          v-if="item.actions"
-          :title="$options.i18n.actions"
-          :items="getActions(item)"
-          text-sr-only
-          category="tertiary"
-          no-caret
-          icon="ellipsis_v"
-        />
+        <gl-badge
+          :variant="$options.WORKLOAD_STATUS_BADGE_VARIANTS[status]"
+          size="sm"
+          class="gl-ml-2"
+          >{{ status }}</gl-badge
+        >
       </template>
     </gl-table>
 

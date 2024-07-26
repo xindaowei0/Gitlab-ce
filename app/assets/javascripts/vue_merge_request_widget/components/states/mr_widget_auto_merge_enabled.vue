@@ -130,7 +130,14 @@ export default {
 };
 </script>
 <template>
-  <state-container status="scheduled" :is-loading="loading" :actions="actions" is-collapsible>
+  <state-container
+    status="scheduled"
+    :is-loading="loading"
+    :actions="actions"
+    is-collapsible
+    :collapsed="mr.mergeDetailsCollapsed"
+    @toggle="() => mr.toggleMergeDetails()"
+  >
     <template #loading>
       <gl-skeleton-loader :width="334" :height="24">
         <rect x="0" y="0" width="24" height="24" rx="4" />
