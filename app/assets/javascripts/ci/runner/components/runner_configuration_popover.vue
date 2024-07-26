@@ -10,8 +10,7 @@ export default {
     GlSprintf,
     HelpPopover,
   },
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
-  runnerEntryHelpPath: helpPagePath('/runner/configuration/advanced-configuration.md', {
+  runnerEntryHelpPath: helpPagePath('configuration/advanced-configuration', {
     anchor: 'the-runners-section',
   }),
 };
