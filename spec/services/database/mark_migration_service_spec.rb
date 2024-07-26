@@ -28,8 +28,8 @@ RSpec.describe Database::MarkMigrationService, feature_category: :database do
 
     it 'marks the migration as successful' do
       expect { execute }
-        .to change { ActiveRecord::SchemaMigration.where(version: version).count }
-        .by(1)
+        .to change { connection.schema_migration.versions }
+        .by([version.to_s])
 
       is_expected.to be_success
     end
@@ -42,7 +42,7 @@ RSpec.describe Database::MarkMigrationService, feature_category: :database do
 
       it 'does not insert records' do
         expect { execute }
-          .not_to change { ActiveRecord::SchemaMigration.where(version: version).count }
+          .not_to change { connection.schema_migration.versions }
       end
     end
 
@@ -56,7 +56,7 @@ RSpec.describe Database::MarkMigrationService, feature_category: :database do
 
       it 'does not insert records' do
         expect { execute }
-          .not_to change { ActiveRecord::SchemaMigration.where(version: version).count }
+          .not_to change { connection.schema_migration.versions }
       end
     end
 

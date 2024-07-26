@@ -18,5 +18,14 @@ module PartitionedTable
 
       @partitioning_strategy = strategy_class.new(self, partitioning_key, **kwargs)
     end
+
+    # This PR assigns auto populated columns: https://github.com/rails/rails/pull/48241
+    # However, a column is identified as auto-populated if it contains default value with nextval function.
+    # The id column of partitioned tables is auto-populated via a trigger
+    # and it's not identified as an auto-populated column by Rails.
+    # Let's explicitly return [primary_key] in a function that expects a list of auto-populated columns
+    def _returning_columns_for_insert
+      [primary_key]
+    end
   end
 end

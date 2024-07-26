@@ -126,6 +126,18 @@ class ApplicationRecord < ActiveRecord::Base
     end
   end
 
+  def self.null_relation?
+    return super if NextRails.next?
+
+    is_a?(ActiveRecord::NullRelation)
+  end
+
+  def self.composite_primary_key?
+    return super if NextRails.next?
+
+    false
+  end
+
   # This method has been removed in Rails 7.1
   # However, application relies on it in case-when usages with objects wrapped in presenters
   def self.===(object)

@@ -17,6 +17,10 @@ class GroupDeployKey < Key
     super.without('usage_type')
   end
 
+  def self.attributes_to_define_after_schema_loads
+    super.without('usage_type')
+  end
+
   def type
     'DeployKey'
   end
