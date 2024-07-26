@@ -8,6 +8,7 @@ require 'coverband'
 Coverband.configure do |config|
   config.store = Coverband::Adapters::RedisStore.new(Gitlab::Redis::SharedState.redis)
   config.background_reporting_sleep_seconds = 1
+  config.defer_eager_loading_data = true
   config.reporting_wiggle = nil # Since this is not run in production disable wiggle and report every second.
   config.ignore += %w[spec/.* lib/tasks/.*
     config/application.rb config/boot.rb config/initializers/.* db/post_migrate/.*
