@@ -306,7 +306,10 @@ class Namespace < ApplicationRecord
     # https://gitlab.com/gitlab-org/gitlab/-/blob/5d34e3488faa3982d30d7207773991c1e0b6368a/app/assets/javascripts/gfm_auto_complete.js#L68 and
     # https://gitlab.com/gitlab-org/gitlab/-/blob/5d34e3488faa3982d30d7207773991c1e0b6368a/app/assets/javascripts/gfm_auto_complete.js#L1053
     def gfm_autocomplete_search(query)
-      without_project_namespaces
+      # Use a CTE to materialize the namespaces before filtering by name to prevent a query plan flip
+      cte = Gitlab::SQL::CTE.new(:namespaces_to_search, without_project_namespaces)
+
+      unscoped.with(cte.to_arel).from(cte.alias_to(arel_table))
         .allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/420046")
         .joins(:route)
         .where(
