@@ -93,14 +93,9 @@ Do not use **Add new**.
 
 ## Admin area
 
-To describe this area of the UI, use **Admin** area. The UI button is **Admin**.
+Use sentence case for **Admin area**. The UI uses title case.
 
-Do not use:
-
-- **Admin area** (with both words as bold)
-- **Admin Area** (with **Area** capitalized)
-- **administrator area**
-- or other variants
+Do not use **administrator area**, **administration area**, or other variants.
 
 ## Admin Mode
 

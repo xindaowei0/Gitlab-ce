@@ -63,7 +63,6 @@ class Project < ApplicationRecord
   BoardLimitExceeded = Class.new(StandardError)
   ExportLimitExceeded = Class.new(StandardError)
 
-  EPOCH_CACHE_EXPIRATION = 30.days
   STATISTICS_ATTRIBUTE = 'repositories_count'
   UNKNOWN_IMPORT_URL = 'http://unknown.git'
   # Hashed Storage versions handle rolling out new storage to project and dependents models:
@@ -238,7 +237,6 @@ class Project < ApplicationRecord
   has_one :jira_cloud_app_integration, class_name: 'Integrations::JiraCloudApp'
   has_one :mattermost_integration, class_name: 'Integrations::Mattermost'
   has_one :mattermost_slash_commands_integration, class_name: 'Integrations::MattermostSlashCommands'
-  has_one :matrix_integration, class_name: 'Integrations::Matrix'
   has_one :microsoft_teams_integration, class_name: 'Integrations::MicrosoftTeams'
   has_one :mock_ci_integration, class_name: 'Integrations::MockCi'
   has_one :mock_monitoring_integration, class_name: 'Integrations::MockMonitoring'
@@ -300,7 +298,7 @@ class Project < ApplicationRecord
     inverse_of: :project
 
   has_one :import_state, autosave: true, class_name: 'ProjectImportState', inverse_of: :project
-  has_many :import_export_uploads, dependent: :destroy, inverse_of: :project # rubocop:disable Cop/ActiveRecordDependent -- Previously was has_one association, dependent: :destroy to be removed in a separate issue and cascade FK will be added
+  has_one :import_export_upload, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :relation_import_trackers, class_name: 'Projects::ImportExport::RelationImportTracker', inverse_of: :project
   has_many :export_jobs, class_name: 'ProjectExportJob'
   has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :project
@@ -2345,7 +2343,7 @@ class Project < ApplicationRecord
 
   def after_import
     repository.expire_content_cache
-    repository.remove_prohibited_refs
+    repository.remove_prohibited_branches
     wiki.repository.expire_content_cache
 
     DetectRepositoryLanguagesWorker.perform_async(id)
@@ -2423,75 +2421,61 @@ class Project < ApplicationRecord
     import_export_shared.archive_path
   end
 
-  def export_status(user)
-    if regeneration_in_progress?(user)
+  def export_status
+    if regeneration_in_progress?
       :regeneration_in_progress
-    elsif export_enqueued?(user)
+    elsif export_enqueued?
       :queued
-    elsif export_in_progress?(user)
+    elsif export_in_progress?
       :started
-    elsif export_file_exists?(user)
+    elsif export_file_exists?
       :finished
-    elsif export_failed?(user)
+    elsif export_failed?
       :failed
     else
       :none
     end
   end
 
-  def export_in_progress?(user)
+  def export_in_progress?
     strong_memoize(:export_in_progress) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :started }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :started }).execute.present?
     end
   end
 
-  def export_enqueued?(user)
+  def export_enqueued?
     strong_memoize(:export_enqueued) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :queued }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :queued }).execute.present?
     end
   end
 
-  def export_failed?(user)
+  def export_failed?
     strong_memoize(:export_failed) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :failed }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :failed }).execute.present?
     end
   end
 
-  def regeneration_in_progress?(user)
-    (export_enqueued?(user) || export_in_progress?(user)) && export_file_exists?(user)
+  def regeneration_in_progress?
+    (export_enqueued? || export_in_progress?) && export_file_exists?
   end
 
   def remove_exports
-    import_export_uploads.each do |import_export_upload|
-      next unless import_export_upload.export_file_exists?
-
-      import_export_upload.remove_export_file!
-      import_export_upload.save unless import_export_upload.destroyed?
-    end
-  end
-
-  def remove_export_for_user(user)
-    import_export_upload = import_export_upload_by_user(user)
-    return unless import_export_upload&.export_file_exists?
+    return unless export_file_exists?
 
     import_export_upload.remove_export_file!
     import_export_upload.save unless import_export_upload.destroyed?
   end
 
-  def import_export_upload_by_user(user)
-    import_export_uploads.find_by(user_id: user.id)
+  def export_file_exists?
+    import_export_upload&.export_file_exists?
   end
 
-  def export_file_exists?(user)
-    import_export_upload_by_user(user)&.export_file_exists?
+  def export_archive_exists?
+    import_export_upload&.export_archive_exists?
   end
 
-  def export_archive_exists?(user)
-    import_export_upload_by_user(user)&.export_archive_exists?
-  end
-
-  def export_file(user)
-    import_export_upload_by_user(user)&.export_file
+  def export_file
+    import_export_upload&.export_file
   end
 
   def full_path_slug
@@ -3373,35 +3357,7 @@ class Project < ApplicationRecord
     false
   end
 
-  def lfs_file_locks_changed_epoch
-    get_epoch_from(lfs_file_locks_changed_epoch_cache_key)
-  end
-
-  def refresh_lfs_file_locks_changed_epoch
-    refresh_epoch_cache(lfs_file_locks_changed_epoch_cache_key)
-  end
-
   private
-
-  def with_redis(&block)
-    Gitlab::Redis::Cache.with(&block)
-  end
-
-  def lfs_file_locks_changed_epoch_cache_key
-    "project:#{id}:lfs_file_locks_changed_epoch"
-  end
-
-  def get_epoch_from(cache_key)
-    with_redis { |redis| redis.get(cache_key) }&.to_i || refresh_epoch_cache(cache_key)
-  end
-
-  def refresh_epoch_cache(cache_key)
-    # %s = seconds since the Unix Epoch
-    # %L = milliseconds of the second
-    Time.current.strftime('%s%L').to_i.tap do |epoch|
-      with_redis { |redis| redis.set(cache_key, epoch, ex: EPOCH_CACHE_EXPIRATION) }
-    end
-  end
 
   # overridden in EE
   def project_group_links_with_preload

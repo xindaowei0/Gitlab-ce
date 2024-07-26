@@ -1228,18 +1228,14 @@ class Repository
     @cache ||= Gitlab::RepositoryCache.new(self)
   end
 
-  def remove_prohibited_refs
+  def remove_prohibited_branches
     return unless exists?
 
-    patterns = [Gitlab::Git::BRANCH_REF_PREFIX, Gitlab::Git::TAG_REF_PREFIX]
+    prohibited_branches = raw_repository.branch_names.select { |name| name.match(Gitlab::Git::COMMIT_ID) }
 
-    prohibited_refs = raw_repository.list_refs(patterns).select do |ref|
-      ref.name.match(Gitlab::Git::SHA_LIKE_REF)
-    end
+    return if prohibited_branches.blank?
 
-    return if prohibited_refs.blank?
-
-    raw_repository.delete_refs(*prohibited_refs.map(&:name))
+    prohibited_branches.each { |name| raw_repository.delete_branch(name) }
   end
 
   def get_patch_id(old_revision, new_revision)
