@@ -9,5 +9,9 @@ module Integrations
     def push_events_data
       Gitlab::DataBuilder::Push.sample_data
     end
+
+    def project_events_data
+      Gitlab::HookData::ProjectBuilder.new(project).build(:create)
+    end
   end
 end
