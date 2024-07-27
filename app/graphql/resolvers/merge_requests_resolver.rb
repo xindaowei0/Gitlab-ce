@@ -33,6 +33,20 @@ module Resolvers
         description: 'Filter by reviewer presence. Incompatible with reviewerUsername.'
     end
 
+    argument :approved_by, GraphQL::Types::String,
+      required: false,
+      as: :approved_by_usernames,
+      description: 'Username of the approver.'
+
+    argument :merged_by, GraphQL::Types::String,
+      required: false,
+      as: :merge_user_username,
+      description: 'Username of the merger.'
+
+    argument :my_reaction_emoji, GraphQL::Types::String,
+      required: false,
+      description: 'Filter by your reaction emoji.'
+
     argument :iids, [GraphQL::Types::String],
       required: false,
       description: 'Array of IIDs of merge requests, for example `[1, 2]`.'

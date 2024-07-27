@@ -240,6 +240,64 @@ RSpec.describe Resolvers::MergeRequestsResolver, feature_category: :code_review_
       end
     end
 
+    context 'with merged_by argument' do
+      let(:username) { other_user.username }
+
+      before do
+        merge_request_1.metrics.update!(merged_by: other_user)
+      end
+
+      it 'returns merge requests merged by user' do
+        result = resolve_mr(project, merged_by: username)
+
+        expect(result).to contain_exactly(merge_request_1)
+      end
+
+      it 'does not return anything' do
+        result = resolve_mr(project, merged_by: "cool_guy_123")
+
+        expect(result).to be_empty
+      end
+    end
+
+    context 'with approved_by argument' do
+      let(:username) { other_user.username }
+
+      before do
+        merge_request_1.approvals.create!(user: other_user)
+      end
+
+      it 'returns merge requests approved by user' do
+        result = resolve_mr(project, approved_by: username)
+
+        expect(result).to contain_exactly(merge_request_1)
+      end
+
+      it 'does not return anything' do
+        result = resolve_mr(project, approved_by: "cool_guy_123")
+
+        expect(result).to be_empty
+      end
+    end
+
+    context 'with my_reaction_emoji argument' do
+      before do
+        merge_request_1.award_emoji.create!(name: "poop", user: current_user)
+      end
+
+      it 'returns merge requests with a reaction emoji set by user' do
+        result = resolve_mr(project, my_reaction_emoji: "poop")
+
+        expect(result).to contain_exactly(merge_request_1)
+      end
+
+      it 'does not return anything' do
+        result = resolve_mr(project, my_reaction_emoji: "thumbsup")
+
+        expect(result).to be_empty
+      end
+    end
+
     context 'when filtering by the merge request deployments' do
       let_it_be(:gstg) { create(:environment, project: project, name: 'gstg') }
       let_it_be(:gprd) { create(:environment, project: project, name: 'gprd') }
