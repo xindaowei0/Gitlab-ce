@@ -7,12 +7,18 @@ import { GlTab, GlTabs } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
+import setWindowLocation from 'helpers/set_window_location_helper';
 
 import PlaceholdersTabApp from '~/members/placeholders/components/app.vue';
 import PlaceholdersTable from '~/members/placeholders/components/placeholders_table.vue';
 import importSourceUsersQuery from '~/members/placeholders/graphql/queries/import_source_users.query.graphql';
 import { MEMBERS_TAB_TYPES } from '~/members/constants';
-import { mockSourceUsersQueryResponse, mockSourceUsers, pagination } from '../mock_data';
+import {
+  mockSourceUsersQueryResponse,
+  mockSourceUsersFailedStatusResponse,
+  mockSourceUsers,
+  pagination,
+} from '../mock_data';
 
 Vue.use(Vuex);
 Vue.use(VueApollo);
@@ -60,6 +66,7 @@ describe('PlaceholdersTabApp', () => {
   const findTabs = () => wrapper.findComponent(GlTabs);
   const findTabAt = (index) => wrapper.findAllComponents(GlTab).at(index);
   const findPlaceholdersTable = () => wrapper.findComponent(PlaceholdersTable);
+  const findPlaceholdersTabApp = () => wrapper.findComponent(PlaceholdersTabApp);
 
   it('renders tabs', () => {
     createComponent();
@@ -206,6 +213,24 @@ describe('PlaceholdersTabApp', () => {
           }),
         );
       });
+    });
+  });
+
+  describe('correctly filters users', () => {
+    beforeEach(async () => {
+      const filteredMockResponse = jest
+        .fn()
+        .mockResolvedValue(mockSourceUsersFailedStatusResponse());
+      createComponent({ queryHandler: filteredMockResponse });
+      await waitForPromises();
+    });
+
+    it('when the url includes the query param failed', async () => {
+      setWindowLocation('?status=failed');
+      await nextTick();
+      const sourceUsersInTab = findPlaceholdersTabApp().vm.sourceUsers.nodes;
+      expect(sourceUsersInTab.length).toBe(1);
+      expect(sourceUsersInTab[0].status).toBe('FAILED');
     });
   });
 });

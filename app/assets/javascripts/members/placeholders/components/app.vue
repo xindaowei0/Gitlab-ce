@@ -4,6 +4,11 @@ import { mapState } from 'vuex';
 import { GlBadge, GlTab, GlTabs } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { s__, sprintf } from '~/locale';
+import { getParameterByName } from '../../../lib/utils/url_utility';
+import {
+  PLACEHOLDER_STATUS_FAILED,
+  QUERY_PARAM_FAILED,
+} from '../../../import_entities/import_groups/constants';
 
 import importSourceUsersQuery from '../graphql/queries/import_source_users.query.graphql';
 import PlaceholdersTable from './placeholders_table.vue';
@@ -36,11 +41,17 @@ export default {
     sourceUsers: {
       query: importSourceUsersQuery,
       variables() {
-        return {
+        const variables = {
           fullPath: this.group.path,
           ...this.cursor,
           [this.cursor.before ? 'last' : 'first']: DEFAULT_PAGE_SIZE,
         };
+
+        if (this.statusParamValue === QUERY_PARAM_FAILED) {
+          variables.statuses = [PLACEHOLDER_STATUS_FAILED];
+        }
+
+        return variables;
       },
       update(data) {
         return data.namespace?.importSourceUsers;
@@ -63,6 +74,9 @@ export default {
     },
     pageInfo() {
       return this.sourceUsers?.pageInfo || {};
+    },
+    statusParamValue() {
+      return getParameterByName('status');
     },
   },
 
