@@ -1,9 +1,12 @@
 description: "Go to preferences from home page"
 category: default
 action: click_go_to_preferences
+label_description: "`home_page`"
+property_description: ""
+value_description: ""
 extra_properties:
 identifiers:
-product_group: analytics_instrumentation
+product_group: ""
 milestone:
 introduced_by_url:
 distributions:
@@ -13,6 +16,3 @@ tiers:
 - free
 - premium
 - ultimate
-additional_properties:
-  label:
-    description: "`home_page`"

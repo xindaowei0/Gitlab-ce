@@ -94,10 +94,6 @@ module QA
         enabled?(ENV['COVERBAND_ENABLED'], default: false)
       end
 
-      def selective_execution_improved_enabled?
-        enabled?(ENV['SELECTIVE_EXECUTION_IMPROVED'], default: false)
-      end
-
       def schedule_type
         ENV['SCHEDULE_TYPE']
       end
@@ -263,10 +259,6 @@ module QA
 
       def use_selenoid?
         enabled?(ENV['USE_SELENOID'], default: false)
-      end
-
-      def use_sha256_repository_object_storage
-        enabled?(ENV['QA_USE_SHA256_REPOSITORY_OBJECT_STORAGE'], default: false)
       end
 
       def save_all_videos?
@@ -751,7 +743,7 @@ module QA
       def enabled?(value, default: true)
         return default if value.nil?
 
-        value.to_s.match?(/^(true|yes|1)$/i)
+        (value.to_s =~ /^(false|no|0)$/i) != 0
       end
     end
   end

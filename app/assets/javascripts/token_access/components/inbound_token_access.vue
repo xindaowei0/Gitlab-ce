@@ -3,14 +3,13 @@ import {
   GlAlert,
   GlButton,
   GlCard,
-  GlForm,
-  GlFormGroup,
+  GlFormInput,
   GlLink,
   GlIcon,
   GlLoadingIcon,
   GlSprintf,
+  GlToggle,
   GlTooltipDirective,
-  GlFormRadioGroup,
 } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, s__, n__, sprintf } from '~/locale';
@@ -22,54 +21,38 @@ import inboundRemoveGroupCIJobTokenScopeMutation from '../graphql/mutations/inbo
 import inboundUpdateCIJobTokenScopeMutation from '../graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
 import inboundGetCIJobTokenScopeQuery from '../graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
 import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '../graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
-import GroupsAndProjectsListbox from './groups_and_projects_listbox.vue';
 import TokenAccessTable from './token_access_table.vue';
 
 export default {
   i18n: {
-    radioGroupTitle: s__('CICD|Authorized groups and projects'),
-    radioGroupDescription: s__(
-      `CICD|Select the groups and projects authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}.`,
+    toggleLabelTitle: s__('CICD|Limit access %{italicStart}to%{italicEnd} this project'),
+    toggleDescription: s__(
+      `CICD|Allow access to this project from authorized groups or projects by adding them to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}.`,
     ),
-    cardHeaderTitle: s__('CICD|CI/CD job token allowlist'),
-    cardHeaderDescription: s__(
-      `CICD|Ensure only groups and projects with members authorized to access sensitive project data are added to the allowlist.`,
-    ),
+    cardHeaderTitle: s__('CICD|Groups and projects with access'),
     settingDisabledMessage: s__(
-      'CICD|Access unrestricted, so users with sufficient permissions in this project can authenticate with a job token generated in any other project.',
+      'CICD|Access unrestricted, so users with sufficient permissions in this project can authenticate with a job token generated in any other project. Enable this setting to restrict authentication to only job tokens generated in the groups and projects in the allowlist below.',
     ),
     addGroupOrProject: __('Add group or project'),
     add: __('Add'),
     cancel: __('Cancel'),
-    addProjectPlaceholder: __('Pick a group or project'),
+    addProjectPlaceholder: __(
+      'Paste group path (i.e. gitlab-org) or project path (i.e. gitlab-org/gitlab)',
+    ),
     projectsFetchError: __('There was a problem fetching the projects'),
     scopeFetchError: __('There was a problem fetching the job token scope value'),
-    projectInScopeError: s__('CICD|Target project is already in the job token scope.'),
-    saveButtonTitle: __('Save Changes'),
   },
-  inboundJobTokenScopeOptions: [
-    {
-      value: false,
-      text: s__('CICD|All groups and projects'),
-    },
-    {
-      value: true,
-      text: s__('CICD|Only this project and any groups and projects in the allowlist'),
-    },
-  ],
   components: {
     GlAlert,
     GlButton,
     GlCard,
-    GlForm,
-    GlFormGroup,
+    GlFormInput,
     GlLink,
     GlIcon,
     GlLoadingIcon,
     GlSprintf,
-    GroupsAndProjectsListbox,
+    GlToggle,
     TokenAccessTable,
-    GlFormRadioGroup,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -89,9 +72,6 @@ export default {
       },
       update({ project }) {
         return project.ciCdSettings.inboundJobTokenScopeEnabled;
-      },
-      result({ data }) {
-        this.projectName = data?.project?.name;
       },
       error() {
         createAlert({ message: this.$options.i18n.scopeFetchError });
@@ -121,11 +101,9 @@ export default {
   data() {
     return {
       inboundJobTokenScopeEnabled: null,
-      isUpdating: false,
       groupsAndProjectsWithAccess: [],
       groupOrProjectPath: '',
       projectCount: 0,
-      projectName: '',
       groupCount: 0,
       isAddFormVisible: false,
     };
@@ -133,11 +111,6 @@ export default {
   computed: {
     isGroupOrProjectPathEmpty() {
       return this.groupOrProjectPath === '';
-    },
-    isGroupOrProjectPathInScope() {
-      return this.groupsAndProjectsWithAccess.some(
-        (item) => item.fullPath === this.groupOrProjectPath,
-      );
     },
     ciJobTokenHelpPage() {
       return helpPagePath('ci/jobs/ci_job_token#control-job-token-access-to-your-project');
@@ -161,8 +134,6 @@ export default {
   },
   methods: {
     async updateCIJobTokenScope() {
-      this.isUpdating = true;
-
       try {
         const {
           data: {
@@ -181,17 +152,9 @@ export default {
         if (errors.length) {
           throw new Error(errors[0]);
         }
-
-        const toastMessage = sprintf(
-          __("CI/CD job token permissions for '%{projectName}' were successfully updated."),
-          { projectName: this.projectName },
-        );
-        this.$toast.show(toastMessage);
       } catch (error) {
         this.inboundJobTokenScopeEnabled = !this.inboundJobTokenScopeEnabled;
         createAlert({ message: error.message });
-      } finally {
-        this.isUpdating = false;
       }
     },
     async addGroupOrProject() {
@@ -256,9 +219,6 @@ export default {
         this.getGroupsAndProjects();
       }
     },
-    setGroupOrProjectPath(path) {
-      this.groupOrProjectPath = path;
-    },
     clearGroupOrProjectPath() {
       this.groupOrProjectPath = '';
       this.isAddFormVisible = false;
@@ -273,54 +233,47 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-mt-5">
-    <gl-loading-icon v-if="$apollo.loading" size="lg" />
+  <div>
+    <gl-loading-icon v-if="$apollo.loading" size="lg" class="gl-mt-5" />
     <template v-else>
-      <gl-form-radio-group
+      <gl-toggle
         v-model="inboundJobTokenScopeEnabled"
-        :options="$options.inboundJobTokenScopeOptions"
-        stacked
+        :label="$options.i18n.toggleLabelTitle"
+        class="gl-mt-5"
+        @change="updateCIJobTokenScope"
       >
-        <template #first>
-          <div class="gl-mb-2 gl-font-bold">
-            {{ $options.i18n.radioGroupTitle }}
-          </div>
-          <div class="gl-mb-3">
-            <gl-sprintf :message="$options.i18n.radioGroupDescription">
-              <template #link="{ content }">
-                <gl-link :href="ciJobTokenHelpPage" class="inline-link" target="_blank">{{
-                  content
-                }}</gl-link>
-              </template>
-            </gl-sprintf>
-          </div>
+        <template #label>
+          <gl-sprintf :message="$options.i18n.toggleLabelTitle">
+            <template #italic="{ content }">
+              <i>{{ content }}</i>
+            </template>
+          </gl-sprintf>
         </template>
-      </gl-form-radio-group>
+        <template #description>
+          <gl-sprintf :message="$options.i18n.toggleDescription" class="gl-text-secondary">
+            <template #link="{ content }">
+              <gl-link :href="ciJobTokenHelpPage" class="inline-link" target="_blank">{{
+                content
+              }}</gl-link>
+            </template>
+          </gl-sprintf>
+        </template>
+      </gl-toggle>
 
       <gl-alert
         v-if="!inboundJobTokenScopeEnabled"
         variant="warning"
-        class="gl-my-3"
+        class="gl-mt-6"
         :dismissible="false"
         :show-icon="false"
       >
         {{ $options.i18n.settingDisabledMessage }}
       </gl-alert>
 
-      <gl-button
-        variant="confirm"
-        class="gl-mt-3"
-        data-testid="save-ci-job-token-scope-changes-btn"
-        :loading="isUpdating"
-        @click="updateCIJobTokenScope"
-      >
-        {{ $options.i18n.saveButtonTitle }}
-      </gl-button>
-
       <div>
         <gl-card
           class="gl-new-card"
-          header-class="gl-new-card-header gl-border-bottom-0 gl-flex-wrap gl-md-flex-nowrap"
+          header-class="gl-new-card-header gl-border-bottom-0"
           body-class="gl-new-card-body gl-px-0"
         >
           <template #header>
@@ -346,9 +299,8 @@ export default {
                   {{ projectCount }}
                 </span>
               </div>
-              <p class="gl-text-secondary">{{ $options.i18n.cardHeaderDescription }}</p>
             </div>
-            <div class="gl-new-card-actions gl-w-full gl-md-w-auto gl-text-right">
+            <div class="gl-new-card-actions">
               <gl-button
                 v-if="!isAddFormVisible"
                 size="small"
@@ -360,33 +312,23 @@ export default {
           </template>
 
           <div v-if="isAddFormVisible" class="gl-new-card-add-form gl-m-3">
-            <strong>{{ $options.i18n.addGroupOrProject }}</strong>
-            <gl-form @submit.prevent="addGroupOrProject">
-              <gl-form-group
-                :state="!isGroupOrProjectPathInScope"
-                :invalid-feedback="$options.projectInScopeError"
-                data-testid="group-or-project-form-group"
+            <h4 class="gl-mt-0">{{ $options.i18n.addGroupOrProject }}</h4>
+            <gl-form-input
+              v-model="groupOrProjectPath"
+              :placeholder="$options.i18n.addProjectPlaceholder"
+            />
+            <div class="gl-display-flex gl-mt-5">
+              <gl-button
+                variant="confirm"
+                :disabled="isGroupOrProjectPathEmpty"
+                class="gl-mr-3"
+                data-testid="add-project-btn"
+                @click="addGroupOrProject"
               >
-                <groups-and-projects-listbox
-                  :placeholder="$options.i18n.addProjectPlaceholder"
-                  :is-valid="!isGroupOrProjectPathInScope"
-                  :value="groupOrProjectPath"
-                  @select="setGroupOrProjectPath"
-                />
-              </gl-form-group>
-              <div class="gl-display-flex gl-mt-5">
-                <gl-button
-                  variant="confirm"
-                  :disabled="isGroupOrProjectPathEmpty || isGroupOrProjectPathInScope"
-                  class="gl-mr-3"
-                  data-testid="add-project-btn"
-                  @click="addGroupOrProject"
-                >
-                  {{ $options.i18n.add }}
-                </gl-button>
-                <gl-button @click="clearGroupOrProjectPath">{{ $options.i18n.cancel }}</gl-button>
-              </div>
-            </gl-form>
+                {{ $options.i18n.add }}
+              </gl-button>
+              <gl-button @click="clearGroupOrProjectPath">{{ $options.i18n.cancel }}</gl-button>
+            </div>
           </div>
 
           <token-access-table :items="groupsAndProjectsWithAccess" @removeItem="removeItem" />

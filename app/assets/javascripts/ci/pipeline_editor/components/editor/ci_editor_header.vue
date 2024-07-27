@@ -12,7 +12,7 @@ import {
 
 export default {
   i18n: {
-    browseCatalog: __('CI/CD Catalog'),
+    browseCatalog: __('Browse CI/CD Catalog'),
     help: __('Help'),
     jobAssistant: s__('JobAssistant|Job assistant'),
   },
@@ -67,7 +67,7 @@ export default {
     <gl-button
       :href="ciCatalogPath"
       size="small"
-      icon="catalog-checkmark"
+      icon="external-link"
       target="_blank"
       data-testid="catalog-repo-link"
       @click="trackCatalogBrowsing"
