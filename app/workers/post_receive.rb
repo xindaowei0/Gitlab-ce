@@ -9,6 +9,7 @@ class PostReceive
 
   sidekiq_options retry: 3
   include Gitlab::Experiment::Dsl
+  include ::Gitlab::ExclusiveLeaseHelpers
 
   feature_category :source_code_management
   urgency :high
@@ -18,6 +19,7 @@ class PostReceive
 
   def perform(gl_repository, identifier, changes, push_options = {})
     container, project, repo_type = Gitlab::GlRepository.parse(gl_repository)
+    @project = project
 
     if container.nil? || (container.is_a?(ProjectSnippet) && project.nil?)
       log("Triggered hook for non-existing gl_repository \"#{gl_repository}\"")
@@ -60,7 +62,7 @@ class PostReceive
     changes = post_received.changes
 
     # We only need to expire certain caches once per push
-    expire_caches(post_received, project.repository)
+    expire_caches(post_received, project.repository, :project)
     enqueue_project_cache_update(post_received, project)
 
     process_ref_changes(project, user, push_options: push_options, changes: changes)
@@ -73,7 +75,7 @@ class PostReceive
     return false unless user
 
     # We only need to expire certain caches once per push
-    expire_caches(post_received, wiki.repository)
+    expire_caches(post_received, wiki.repository, :wiki)
     wiki.repository.expire_statistics_caches
 
     ::Git::WikiPushService.new(wiki, user, changes: post_received.changes).execute
@@ -86,7 +88,7 @@ class PostReceive
 
     replicate_snippet_changes(snippet)
 
-    expire_caches(post_received, snippet.repository)
+    expire_caches(post_received, snippet.repository, :snippet)
     snippet.touch
     Snippets::UpdateStatisticsService.new(snippet).execute
   end
@@ -97,7 +99,7 @@ class PostReceive
     return false unless user
 
     replicate_design_management_repository_changes(design_management_repository)
-    expire_caches(post_received, design_management_repository.repository)
+    expire_caches(post_received, design_management_repository.repository, :design_management)
   end
 
   def replicate_snippet_changes(snippet)
@@ -109,10 +111,50 @@ class PostReceive
   end
 
   # Expire the repository status, branch, and tag cache once per push.
-  def expire_caches(post_received, repository)
+  def expire_caches(post_received, repository, repository_type)
     repository.expire_status_cache if repository.empty?
-    repository.expire_branches_cache if post_received.includes_branches?
-    repository.expire_caches_for_tags if post_received.includes_tags?
+    expire_branch_cache(repository, repository_type) if post_received.includes_branches?
+    expire_tag_cache(repository, repository_type) if post_received.includes_tags?
+  end
+
+  def expire_branch_cache(repository, repository_type)
+    repository.expire_branches_cache
+
+    # Consider the scenario where multiple pushes happen in close succession:
+    #
+    # 1. Job 1 expires cache.
+    # 2. Job 1 starts computing branch list.
+    # 3. Job 2 starts.
+    # 4. Job 2 expires cache (no-op because nothing is there).
+    # 5. Job 1 finishes computing branch list, persists cache.
+    # 6. Job 2 reads from stale cache instead of loading a fresh branch list.
+    #
+    # To avoid this, atomically expire and refresh the branch name cache
+    # so that tasks such as pipeline creation will find the branch.
+    if Feature.enabled?(:post_receive_sync_refresh_cache, @project)
+      in_lock(lease_key(:branch, repository_type), ttl: 1.minute) do
+        repository.expire_branch_names_cache
+        repository.branch_names
+      end
+    end
+  rescue Gitlab::ExclusiveLeaseHelpers::FailedToObtainLockError
+  end
+
+  def expire_tag_cache(repository, repository_type)
+    repository.expire_caches_for_tags
+
+    if Feature.enabled?(:post_receive_sync_refresh_cache, @project)
+      in_lock(lease_key(:tag, repository_type), ttl: 1.minute) do
+        repository.expire_tag_names_cache
+        repository.tag_names
+      end
+    end
+  rescue Gitlab::ExclusiveLeaseHelpers::FailedToObtainLockError
+  end
+
+  def lease_key(ref_type, repository_type)
+    # Snippets may not have an associated project
+    "post_receive:#{@project&.id}:#{ref_type}#{repository_type}"
   end
 
   # Schedule an update for the repository size and commit count if necessary.

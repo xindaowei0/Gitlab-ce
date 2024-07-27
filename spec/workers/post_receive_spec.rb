@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe PostReceive, feature_category: :source_code_management do
+RSpec.describe PostReceive, :clean_gitlab_redis_shared_state, feature_category: :source_code_management do
   include AfterNextHelpers
 
   let(:changes) do
@@ -507,7 +507,7 @@ RSpec.describe PostReceive, feature_category: :source_code_management do
     end
 
     it 'expires cache' do
-      expect_next(described_class).to receive(:expire_caches).with(anything, project.design_management_repository.repository)
+      expect_next(described_class).to receive(:expire_caches).with(anything, project.design_management_repository.repository, :design_management)
 
       perform
     end
