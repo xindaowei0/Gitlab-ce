@@ -50,3 +50,5 @@ class Email < MainClusterwide::ApplicationRecord
     User.where(email: email).where.not(id: user_id).exists?
   end
 end
+
+Email.prepend_mod
