@@ -935,6 +935,7 @@ export const workItemResponseFactory = ({
   developmentItems = workItemDevelopmentFragmentResponse(),
   color = '#1068bf',
   editableWeightWidget = true,
+  healthStatus = 'onTrack',
 } = {}) => ({
   data: {
     workItem: {
@@ -1129,7 +1130,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetHealthStatus',
               type: 'HEALTH_STATUS',
-              healthStatus: 'onTrack',
+              healthStatus,
             }
           : { type: 'MOCK TYPE' },
         notesWidgetPresent
