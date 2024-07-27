@@ -29,16 +29,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
 
   let(:mutation_response) { graphql_mutation_response(:work_item_update) }
 
-  shared_examples 'request with error' do |message|
-    it 'ignores update and returns an error' do
-      post_graphql_mutation(mutation, current_user: current_user)
-
-      expect(response).to have_gitlab_http_status(:success)
-      expect(mutation_response['workItem']).to be_nil
-      expect(mutation_response['errors'].first).to include(message)
-    end
-  end
-
   context 'the user is not allowed to update a work item' do
     let(:current_user) { create(:user) }
 
@@ -370,16 +360,16 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let(:input) { { 'descriptionWidget' => { 'description' => "/remove_due_date" } } }
 
           before do
-            (work_item.dates_source || work_item.build_dates_source)
-              .update!(due_date: due_date)
+            work_item.update!(due_date: due_date)
           end
 
           it 'updates start and due date' do
-            expect { post_graphql_mutation(mutation, current_user: current_user) }
-              .to change { work_item.reload.due_date }.from(due_date).to(nil)
-              .and change { work_item.dates_source&.due_date }.from(due_date).to(nil)
-              .and not_change { work_item.start_date }
-              .and not_change { work_item.dates_source&.start_date }
+            expect do
+              post_graphql_mutation(mutation, current_user: current_user)
+              work_item.reload
+            end.to not_change(work_item, :start_date).and(
+              change(work_item, :due_date).from(due_date).to(nil)
+            )
 
             expect(response).to have_gitlab_http_status(:success)
             expect(mutation_response['workItem']['widgets']).to include({
@@ -451,8 +441,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
 
       context 'when dates were already set for the work item' do
         before do
-          (work_item.dates_source || work_item.build_dates_source)
-            .update!(start_date: start_date, due_date: due_date)
+          work_item.update!(start_date: start_date, due_date: due_date)
         end
 
         context 'when updating only start date' do
@@ -460,12 +449,13 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             { 'startAndDueDateWidget' => { 'startDate' => nil } }
           end
 
-          it 'allows setting a single date to null', :aggregate_failures do
-            expect { post_graphql_mutation(mutation, current_user: current_user) }
-              .to change { work_item.reload.start_date }.from(start_date).to(nil)
-              .and change { work_item.dates_source.start_date }.from(start_date).to(nil)
-              .and not_change { work_item.due_date }.from(due_date)
-              .and not_change { work_item.dates_source.due_date }.from(due_date)
+          it 'allows setting a single date to null' do
+            expect do
+              post_graphql_mutation(mutation, current_user: current_user)
+              work_item.reload
+            end.to change(work_item, :start_date).from(start_date).to(nil).and(
+              not_change(work_item, :due_date).from(due_date)
+            )
           end
         end
 
@@ -475,11 +465,12 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           end
 
           it 'allows setting a single date to null' do
-            expect { post_graphql_mutation(mutation, current_user: current_user) }
-              .to change { work_item.reload.due_date }.from(due_date).to(nil)
-              .and change { work_item.dates_source.due_date }.from(due_date).to(nil)
-              .and not_change { work_item.start_date }.from(start_date)
-              .and not_change { work_item.dates_source.start_date }.from(start_date)
+            expect do
+              post_graphql_mutation(mutation, current_user: current_user)
+              work_item.reload
+            end.to change(work_item, :due_date).from(due_date).to(nil).and(
+              not_change(work_item, :start_date).from(start_date)
+            )
           end
         end
       end
@@ -570,10 +561,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
         let_it_be(:invalid_parent) { create(:work_item, :task, project: project) }
 
         context 'when parent work item type is invalid' do
-          let(:error) do
-            "#{invalid_parent.to_reference} cannot be added: it's not allowed to add this type of parent item"
-          end
-
+          let(:error) { "#{work_item.to_reference} cannot be added: is not allowed to add this type of parent" }
           let(:input) do
             { 'hierarchyWidget' => { 'parentId' => invalid_parent.to_global_id.to_s }, 'title' => 'new title' }
           end
@@ -732,7 +720,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
 
         let(:input) { { 'hierarchyWidget' => { 'childrenIds' => children_ids } } }
         let(:error) do
-          "#{invalid_child.to_reference} cannot be added: it's not allowed to add this type of parent item"
+          "#{invalid_child.to_reference} cannot be added: is not allowed to add this type of parent"
         end
 
         context 'when child work item type is invalid' do
@@ -895,19 +883,17 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             let(:description) { "Updating work item\n/type issue\n/due tomorrow\n/title Foo" }
 
             it 'updates the work item type and other attributes' do
-              tomorrow = 1.day.from_now.to_date
-
-              expect { post_graphql_mutation(mutation, current_user: current_user) }
-                .to change { work_item.reload.work_item_type.base_type }.from('task').to('issue')
-                .and change { work_item.dates_source&.due_date }.to(tomorrow)
-                .and change { work_item.due_date }.to(tomorrow)
+              expect do
+                post_graphql_mutation(mutation, current_user: current_user)
+                work_item.reload
+              end.to change { work_item.work_item_type.base_type }.from('task').to('issue')
 
               expect(response).to have_gitlab_http_status(:success)
               expect(mutation_response['workItem']['workItemType']['name']).to eq('Issue')
               expect(mutation_response['workItem']['title']).to eq('Foo')
               expect(mutation_response['workItem']['widgets']).to include(
                 'type' => 'START_AND_DUE_DATE',
-                'dueDate' => Date.tomorrow.iso8601,
+                'dueDate' => Date.tomorrow.strftime('%Y-%m-%d'),
                 'startDate' => nil
               )
             end
@@ -920,8 +906,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             let(:error_msg) { 'Work item type cannot be changed to issue when linked to a parent issue.' }
 
             it 'does not update the work item type' do
-              expect { post_graphql_mutation(mutation, current_user: current_user) }
-                .not_to change { work_item.reload.work_item_type.base_type }
+              expect do
+                post_graphql_mutation(mutation, current_user: current_user)
+                work_item.reload
+              end.not_to change { work_item.work_item_type.base_type }
 
               expect(response).to have_gitlab_http_status(:success)
               expect(mutation_response['errors']).to include(error_msg)
@@ -930,20 +918,18 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
 
           context 'when new type does not support a widget' do
             before do
-              (work_item.dates_source || work_item.build_dates_source)
-                .update!(start_date: Date.current, due_date: Date.tomorrow)
-
+              work_item.update!(start_date: Date.current, due_date: Date.tomorrow)
               WorkItems::Type.default_by_type(:issue).widget_definitions
                 .find_by_widget_type(:start_and_due_date).update!(disabled: true)
             end
 
             it 'updates the work item type and clear widget attributes' do
-              expect { post_graphql_mutation(mutation, current_user: current_user) }
-                .to change { work_item.reload.work_item_type.base_type }.from('task').to('issue')
-                .and change { work_item.due_date }.to(nil)
-                .and change { work_item.dates_source&.due_date }.to(nil)
-                .and change { work_item.start_date }.to(nil)
-                .and change { work_item.dates_source&.start_date }.to(nil)
+              expect do
+                post_graphql_mutation(mutation, current_user: current_user)
+                work_item.reload
+              end.to change { work_item.work_item_type.base_type }.from('task').to('issue')
+                 .and change { work_item.start_date }.to(nil)
+                 .and change { work_item.start_date }.to(nil)
 
               expect(response).to have_gitlab_http_status(:success)
               expect(mutation_response['workItem']['workItemType']['name']).to eq('Issue')
@@ -1409,6 +1395,18 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       end
 
       context 'when user can award work item' do
+        shared_examples 'request with error' do |message|
+          it 'ignores update and returns an error' do
+            expect do
+              update_work_item
+            end.not_to change(AwardEmoji, :count)
+
+            expect(response).to have_gitlab_http_status(:success)
+            expect(mutation_response['workItem']).to be_nil
+            expect(mutation_response['errors'].first).to include(message)
+          end
+        end
+
         shared_examples 'request that removes emoji' do
           it "updates work item's award emoji" do
             expect do
@@ -1599,6 +1597,16 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
     end
 
     context 'with time tracking widget input', time_travel_to: "2024-02-20" do
+      shared_examples 'request with error' do |message|
+        it 'ignores update and returns an error' do
+          post_graphql_mutation(mutation, current_user: current_user)
+
+          expect(response).to have_gitlab_http_status(:success)
+          expect(mutation_response['workItem']).to be_nil
+          expect(mutation_response['errors'].first).to include(message)
+        end
+      end
+
       shared_examples 'mutation updating work item with time tracking data' do
         it 'updates time tracking' do
           expect do
@@ -1772,73 +1780,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
               'type' => 'TIME_TRACKING'
             )
           end
-        end
-      end
-    end
-
-    context 'with CRM contacts widget input' do
-      let(:fields) do
-        <<~FIELDS
-          workItem {
-            widgets {
-              ... on WorkItemWidgetCrmContacts {
-                type
-                contacts {
-                  nodes {
-                    id
-                    firstName
-                  }
-                }
-              }
-            }
-          }
-          errors
-        FIELDS
-      end
-
-      let_it_be(:contact) { create(:contact, group: project.group) }
-
-      shared_examples 'mutation updating work item contacts' do
-        it 'updates contacts' do
-          expect do
-            post_graphql_mutation(mutation, current_user: current_user)
-            mutation_work_item.reload
-          end.to change { mutation_work_item.customer_relations_contacts.to_a }.from([]).to([
-            contact
-          ])
-
-          expect(mutation_response['workItem']['widgets']).to include(
-            'contacts' => {
-              'nodes' => [
-                {
-                  'id' => expected_result[:id],
-                  'firstName' => expected_result[:first_name]
-                }
-              ]
-            },
-            'type' => 'CRM_CONTACTS'
-          )
-        end
-      end
-
-      context 'when updating the contacts' do
-        context 'when mutating the work item' do
-          let(:input) do
-            {
-              'crmContactsWidget' => {
-                'contactIds' => [global_id_of(contact)]
-              }
-            }
-          end
-
-          let(:expected_result) do
-            {
-              id: global_id_of(contact).to_s,
-              first_name: contact.first_name
-            }
-          end
-
-          it_behaves_like 'mutation updating work item contacts'
         end
       end
     end

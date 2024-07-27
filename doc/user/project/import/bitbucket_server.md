@@ -13,7 +13,6 @@ DETAILS:
 > - Ability to re-import projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23905) in GitLab 15.9.
 > - Ability to import reviewers [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416611) in GitLab 16.3.
 > - Support for pull request approval imports [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135256) in GitLab 16.7.
-> - An **Imported** badge on some imported items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461211) in GitLab 17.2.
 
 Import your projects from Bitbucket Server to GitLab.
 
@@ -50,14 +49,12 @@ To import your Bitbucket repositories:
 
 - Repository description
 - Git repository data
-- Pull requests, including comments, user mentions, reviewers, and merge events
+- Pull requests
+- Pull request comments, user mentions, reviewers, approvals, and merge events
 - LFS objects
 
-When importing:
-
-- Repository public access is retained. If a repository is private in Bitbucket, it's created as private in GitLab as
-  well.
-- Imported merge requests and comments have an **Imported** badge in GitLab.
+When importing, repository public access is retained. If a repository is private in Bitbucket, it's
+created as private in GitLab as well.
 
 When closed or merged pull requests are imported, commit SHAs that do not exist in the repository are fetched from the Bitbucket server
 to make sure pull requests have commits tied to them:
@@ -74,8 +71,6 @@ The following items aren't imported:
 - Attachments in Markdown
 - Task lists
 - Emoji reactions
-- Pull request approvals
-- Approval rules for pull requests
 
 ## Items that are imported but changed
 
@@ -92,19 +87,16 @@ The following items are changed when they are imported:
 
 > - Importing approvals by email address or username [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23586) in GitLab 16.7.
 > - Matching user mentions with GitLab users [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433008) in GitLab 16.8.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153041) to import approvals only by email address in GitLab 17.1.
 
 FLAG:
 On self-managed GitLab, matching user mentions with GitLab users is not available. To make it available per user,
 an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `bitbucket_server_import_stage_import_users`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 
-When issues and pull requests are importing, the importer tries to match a Bitbucket Server user's email address
-with a confirmed email address in the GitLab user database. If no such user is found:
-
-- The project creator is used instead. The importer appends a note in the comment to mark the original creator.
-- For pull request reviewers, no reviewer is assigned.
-- For pull request approvers, no approval is added.
+When issues and pull requests are importing, the importer tries to find the author's email address
+with a confirmed email address in the GitLab user database. If no such user is available, the
+project creator is set as the author. The importer appends a note in the comment to mark the
+original creator.
 
 `@mentions` on pull request descriptions and notes are matched to user profiles on a Bitbucket Server by using the user's email address.
 If a user with the same email address is not found on GitLab, the `@mention` is made static.
@@ -115,8 +107,14 @@ If the project is public, GitLab only matches users who are invited to the proje
 The importer creates any new namespaces (groups) if they don't exist. If the namespace is taken, the
 repository imports under the namespace of the user who started the import process.
 
+The importer attempts to find:
+
+- Reviewers by their email address in the GitLab user database. If they don't exist in GitLab, they are not added as reviewers to a merge request.
+- Approvers by username or email. If they don't exist in GitLab, the approval is not added to a merge request.
+
 ### User assignment by username
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/218609) in GitLab 13.4 [with a flag](../../../administration/feature_flags.md) named `bitbucket_server_user_mapping_by_username`. Disabled by default.
 > - Not recommended for production use.
 
 FLAG:
@@ -124,12 +122,14 @@ On self-managed GitLab and GitLab.com, by default this feature is not available.
 available, an administrator can [enable the feature flag](../../../administration/feature_flags.md)
 named `bitbucket_server_user_mapping_by_username`. This feature is not ready for production use.
 
-With this feature enabled, user email address matching is disabled.
-Instead, the importer matches users in the GitLab user database with the Bitbucket Server user's:
+With this feature enabled, the importer tries to find a user in the GitLab user database with the
+author's:
 
 - `username`
 - `slug`
 - `displayName`
+
+If no user matches these properties, the project creator is set as the author.
 
 ## Troubleshooting
 

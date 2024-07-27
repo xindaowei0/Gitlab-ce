@@ -7,7 +7,7 @@ import { mountExtended } from 'helpers/vue_test_utils_helper';
 import MembersApp from '~/members/components/app.vue';
 import MembersTabs from '~/members/components/members_tabs.vue';
 import {
-  MEMBERS_TAB_TYPES,
+  MEMBER_TYPES,
   TAB_QUERY_PARAM_VALUES,
   ACTIVE_TAB_QUERY_PARAM_NAME,
   FILTERED_SEARCH_TOKEN_GROUPS_WITH_INHERITED_PERMISSIONS,
@@ -23,7 +23,7 @@ describe('MembersTabs', () => {
   const createComponent = ({ totalItems = 10, provide = {} } = {}) => {
     const store = new Vuex.Store({
       modules: {
-        [MEMBERS_TAB_TYPES.user]: {
+        [MEMBER_TYPES.user]: {
           namespaced: true,
           state: {
             pagination: {
@@ -35,7 +35,7 @@ describe('MembersTabs', () => {
             },
           },
         },
-        [MEMBERS_TAB_TYPES.group]: {
+        [MEMBER_TYPES.group]: {
           namespaced: true,
           state: {
             pagination: {
@@ -49,7 +49,7 @@ describe('MembersTabs', () => {
             },
           },
         },
-        [MEMBERS_TAB_TYPES.invite]: {
+        [MEMBER_TYPES.invite]: {
           namespaced: true,
           state: {
             pagination: {
@@ -62,7 +62,7 @@ describe('MembersTabs', () => {
             },
           },
         },
-        [MEMBERS_TAB_TYPES.accessRequest]: {
+        [MEMBER_TYPES.accessRequest]: {
           namespaced: true,
           state: {
             pagination: {
@@ -122,7 +122,7 @@ describe('MembersTabs', () => {
 
       expect(tabs[0].text()).toBe('Members  10');
       expect(tabs[1].text()).toBe('Groups  10');
-      expect(tabs[2].text()).toBe('Pending invitations  10');
+      expect(tabs[2].text()).toBe('Invited  10');
       expect(tabs[3].text()).toBe('Access requests  10');
       expect(findActiveTab().text()).toContain('Members');
     });
@@ -132,10 +132,10 @@ describe('MembersTabs', () => {
 
       const membersApps = wrapper.findAllComponents(MembersApp).wrappers;
 
-      expect(membersApps[0].props('namespace')).toBe(MEMBERS_TAB_TYPES.user);
-      expect(membersApps[1].props('namespace')).toBe(MEMBERS_TAB_TYPES.group);
-      expect(membersApps[2].props('namespace')).toBe(MEMBERS_TAB_TYPES.invite);
-      expect(membersApps[3].props('namespace')).toBe(MEMBERS_TAB_TYPES.accessRequest);
+      expect(membersApps[0].props('namespace')).toBe(MEMBER_TYPES.user);
+      expect(membersApps[1].props('namespace')).toBe(MEMBER_TYPES.group);
+      expect(membersApps[2].props('namespace')).toBe(MEMBER_TYPES.invite);
+      expect(membersApps[3].props('namespace')).toBe(MEMBER_TYPES.accessRequest);
 
       expect(membersApps[1].props('tabQueryParamValue')).toBe(TAB_QUERY_PARAM_VALUES.group);
       expect(membersApps[2].props('tabQueryParamValue')).toBe(TAB_QUERY_PARAM_VALUES.invite);
@@ -149,7 +149,7 @@ describe('MembersTabs', () => {
 
       expect(findTabByText('Members')).not.toBeUndefined();
       expect(findTabByText('Groups')).toBeUndefined();
-      expect(findTabByText('Pending invitations')).toBeUndefined();
+      expect(findTabByText('Invited')).toBeUndefined();
       expect(findTabByText('Access requests')).toBeUndefined();
     });
 
@@ -179,14 +179,14 @@ describe('MembersTabs', () => {
   });
 
   describe('when `canManageMembers` is `false`', () => {
-    it('shows all tabs except `Pending invitations` and `Access requests`', async () => {
+    it('shows all tabs except `Invited` and `Access requests`', async () => {
       await createComponent({
         provide: { canManageMembers: false, canManageAccessRequests: false },
       });
 
       expect(findTabByText('Members')).not.toBeUndefined();
       expect(findTabByText('Groups')).not.toBeUndefined();
-      expect(findTabByText('Pending invitations')).toBeUndefined();
+      expect(findTabByText('Invited')).toBeUndefined();
       expect(findTabByText('Access requests')).toBeUndefined();
     });
   });

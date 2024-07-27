@@ -77,14 +77,10 @@ increase this value if you have more **secondary** sites.
 Be sure to restart PostgreSQL for this to take effect. See the
 [PostgreSQL replication setup](../../setup/database.md#postgresql-replication) guide for more details.
 
-### Message: `replication slot "geo_secondary_my_domain_com" does not exist`
+### Message: `FATAL:  could not start WAL streaming: ERROR:  replication slot "geo_secondary_my_domain_com" does not exist`?
 
-This error occurs when PostgreSQL does not have a replication slot for the
-**secondary** site by that name:
-
-```plaintext
-FATAL:  could not start WAL streaming: ERROR:  replication slot "geo_secondary_my_domain_com" does not exist
-```
+This occurs when PostgreSQL does not have a replication slot for the
+**secondary** site by that name.
 
 You may want to rerun the [replication process](../../setup/database.md) on the **secondary** site .
 
@@ -147,13 +143,7 @@ sudo gitlab-ctl reconfigure
 To help us resolve this problem, consider commenting on
 [the issue](https://gitlab.com/gitlab-org/gitlab/-/issues/4489).
 
-### Message: `server certificate for "PostgreSQL" does not match host name`
-
-If you see this error:
-
-```plaintext
-FATAL:  could not connect to the primary server: server certificate for "PostgreSQL" does not match host name
-```
+### Message: `FATAL:  could not connect to the primary server: server certificate for "PostgreSQL" does not match host name`
 
 This happens because the PostgreSQL certificate that the Linux package automatically creates contains
 the Common Name `PostgreSQL`, but the replication is connecting to a different host and GitLab attempts to use
@@ -192,11 +182,14 @@ This happens when you have added IP addresses without a subnet mask in `postgres
 To fix this, add the subnet mask in `/etc/gitlab/gitlab.rb` under `postgresql['md5_auth_cidr_addresses']`
 to respect the CIDR format (for example, `10.0.0.1/32`).
 
-### Message: `Found data in the gitlabhq_production database`
+### Message: `Found data in the gitlabhq_production database!` when running `gitlab-ctl replicate-geo-database`
 
-If you receive the error `Found data in the gitlabhq_production database!` when running
-`gitlab-ctl replicate-geo-database`, data was detected in the `projects` table. When one or more projects are detected, the operation
+This happens if data is detected in the `projects` table. When one or more projects are detected, the operation
 is aborted to prevent accidental data loss. To bypass this message, pass the `--force` option to the command.
+
+In GitLab 13.4, a seed project is added when GitLab is first installed. This makes it necessary to pass `--force` even
+on a new Geo secondary site. There is an [issue to account for seed projects](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5618)
+when checking the database.
 
 ### Message: `FATAL:  could not map anonymous shared memory: Cannot allocate memory`
 
@@ -292,14 +285,14 @@ to enact the following, basic troubleshooting steps:
 
     ```ruby
     model_record = Packages::PackageFile.find(id)
-    model_record.replicator.sync
+    model_record.replicator.send(:download)
     ```
 
   - Resync a package file, synchronously, given a registry ID:
 
     ```ruby
     registry = Geo::PackageFileRegistry.find(registry_id)
-    registry.replicator.sync
+    registry.replicator.send(:download)
     ```
 
   - Resync a package file, asynchronously, given a registry ID.
@@ -324,14 +317,14 @@ to enact the following, basic troubleshooting steps:
 
     ```ruby
     model_record = Geo::SnippetRepositoryRegistry.find(id)
-    model_record.replicator.sync
+    model_record.replicator.sync_repository
     ```
 
   - Resync a snippet repository, synchronously, given a registry ID
 
     ```ruby
     registry = Geo::SnippetRepositoryRegistry.find(registry_id)
-    registry.replicator.sync
+    registry.replicator.sync_repository
     ```
 
   - Resync a snippet repository, asynchronously, given a registry ID.
@@ -353,7 +346,7 @@ to enact the following, basic troubleshooting steps:
 #### Resync and reverify multiple components
 
 NOTE:
-There is an [issue to implement this functionality in the **Admin** area UI](https://gitlab.com/gitlab-org/gitlab/-/issues/364729).
+There is an [issue to implement this functionality in the Admin Area UI](https://gitlab.com/gitlab-org/gitlab/-/issues/364729).
 
 WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
@@ -387,6 +380,8 @@ This iterates over all package files on the secondary, looking at the
 and then calculate this value on the secondary to check if they match. This
 does not change anything in the UI.
 
+For GitLab 14.4 and later:
+
 ```ruby
 # Run on secondary
 status = {}
@@ -394,6 +389,28 @@ status = {}
 Packages::PackageFile.find_each do |package_file|
   primary_checksum = package_file.verification_checksum
   secondary_checksum = Packages::PackageFile.sha256_hexdigest(package_file.file.path)
+  verification_status = (primary_checksum == secondary_checksum)
+
+  status[verification_status.to_s] ||= []
+  status[verification_status.to_s] << package_file.id
+end
+
+# Count how many of each value we get
+status.keys.each {|key| puts "#{key} count: #{status[key].count}"}
+
+# See the output in its entirety
+status
+```
+
+For GitLab 14.3 and earlier:
+
+```ruby
+# Run on secondary
+status = {}
+
+Packages::PackageFile.find_each do |package_file|
+  primary_checksum = package_file.verification_checksum
+  secondary_checksum = Packages::PackageFile.hexdigest(package_file.file.path)
   verification_status = (primary_checksum == secondary_checksum)
 
   status[verification_status.to_s] ||= []
@@ -500,55 +517,13 @@ to start again from scratch, there are a few steps that can help you:
    gitlab-ctl tail sidekiq
    ```
 
-1. Clear Gitaly/Gitaly Cluster data.
-
-   ::Tabs
-
-   :::TabTitle Gitaly
+1. Rename repository storage folders and create new ones. If you are not concerned about possible orphaned directories and files, you can skip this step.
 
    ```shell
    mv /var/opt/gitlab/git-data/repositories /var/opt/gitlab/git-data/repositories.old
-   sudo gitlab-ctl reconfigure
+   mkdir -p /var/opt/gitlab/git-data/repositories
+   chown git:git /var/opt/gitlab/git-data/repositories
    ```
-
-   :::TabTitle Gitaly Cluster
-
-   1. Optional. Disable the Praefect internal load balancer.
-   1. Stop Praefect on each Praefect server:
-
-      ```shell
-      sudo gitlab-ctl stop praefect
-      ```
-
-   1. Reset the Praefect database:
-
-      ```shell
-      sudo /opt/gitlab/embedded/bin/psql -U praefect -d template1 -h localhost -c "DROP DATABASE praefect_production WITH (FORCE);"
-      sudo /opt/gitlab/embedded/bin/psql -U praefect -d template1 -h localhost -c "CREATE DATABASE praefect_production WITH OWNER=praefect ENCODING=UTF8;"
-      ```
-
-   1. Rename/delete repository data from each Gitaly node:
-
-      ```shell
-      sudo mv /var/opt/gitlab/git-data/repositories /var/opt/gitlab/git-data/repositories.old
-      sudo gitlab-ctl reconfigure
-      ```
-
-   1. On your Praefect deploy node run reconfigure to set up the database:
-
-      ```shell
-      sudo gitlab-ctl reconfigure
-      ```
-
-   1. Start Praefect on each Praefect server:
-
-      ```shell
-      sudo gitlab-ctl start praefect
-      ```
-
-   1. Optional. If you disabled it, reactivate the Praefect internal load balancer.
-
-   ::EndTabs
 
    NOTE:
    You may want to remove the `/var/opt/gitlab/git-data/repositories.old` in the future

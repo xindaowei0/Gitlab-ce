@@ -57,18 +57,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       it { is_expected.to match_array(["'test'"]) }
     end
 
-    context 'when exclude_refs is provided' do
-      let(:opts) { { exclude_refs: ['master'] } }
-
-      it { is_expected.not_to include('master') }
-    end
-
-    context 'with limit + exclude_refs options' do
-      let(:opts) { { limit: 1, exclude_refs: ["'test'"] } }
-
-      it { is_expected.to match_array(["2-mb-file"]) }
-    end
-
     describe 'when storage is broken', :broken_storage do
       it 'raises a storage error' do
         expect_to_raise_storage_error do
@@ -90,18 +78,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       let(:opts) { { limit: 1 } }
 
       it { is_expected.to match_array(['v1.1.0']) }
-    end
-
-    context 'when exclude_refs is provided' do
-      let(:opts) { { exclude_refs: ['v1.1.0'] } }
-
-      it { is_expected.not_to include('v1.1.0') }
-    end
-
-    context 'with limit + exclude_refs options' do
-      let(:opts) { { limit: 1, exclude_refs: ["v1.1.0"] } }
-
-      it { is_expected.to match_array(["v1.1.1"]) }
     end
   end
 
@@ -407,6 +383,26 @@ RSpec.describe Repository, feature_category: :source_code_management do
     context 'when neither the all flag nor a ref are specified' do
       it 'returns every commit from default branch' do
         expect(repository.commits(nil, limit: 60).size).to eq(37)
+      end
+    end
+
+    context 'when Gitaly raises a CommandError error' do
+      let(:error_message) { 'Boom' }
+
+      before do
+        expect(Gitlab::Git::Commit).to receive(:where).and_raise(Gitlab::Git::CommandError, error_message)
+      end
+
+      it 're-raises an error' do
+        expect { repository.commits('master', limit: 60) }.to raise_error(Gitlab::Git::CommandError, error_message)
+      end
+
+      context 'when error contains "listing commits failed" message' do
+        let(:error_message) { 'listing commits failed' }
+
+        it 'returns an empty collection' do
+          expect(repository.commits('master', limit: 60).to_a).to eq([])
+        end
       end
     end
 
@@ -1601,6 +1597,27 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
+  describe "#gitlab_ci_yml", :use_clean_rails_memory_store_caching do
+    let(:project) { create(:project, :repository) }
+
+    it 'returns valid file' do
+      files = [TestBlob.new('file'), TestBlob.new('.gitlab-ci.yml'), TestBlob.new('copying')]
+      expect(repository.tree).to receive(:blobs).and_return(files)
+
+      expect(repository.gitlab_ci_yml.path).to eq('.gitlab-ci.yml')
+    end
+
+    it 'returns nil if not exists' do
+      expect(repository.tree).to receive(:blobs).and_return([])
+      expect(repository.gitlab_ci_yml).to be_nil
+    end
+
+    it 'returns nil for empty repository' do
+      allow(repository).to receive(:root_ref).and_raise(Gitlab::Git::Repository::NoRepository)
+      expect(repository.gitlab_ci_yml).to be_nil
+    end
+  end
+
   describe "#jenkinsfile?" do
     let_it_be(:project) { create(:project, :repository) }
 
@@ -2498,6 +2515,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
           :license_blob,
           :license_gitaly,
           :gitignore,
+          :gitlab_ci_yml,
           :branch_names,
           :tag_names,
           :branch_count,
@@ -2613,34 +2631,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       expect(repository).to receive(:repository_event).with(:create_repository)
 
       repository.after_create
-    end
-
-    context 'when repository is attached to a personal snippet' do
-      let(:repository) { create(:personal_snippet).repository }
-
-      it 'does not raise an error for onboarding considerations' do
-        expect { repository.after_create }.not_to raise_error
-      end
-    end
-
-    context 'when namespace is onboarded', :sidekiq_inline do
-      before do
-        ::Onboarding::Progress.onboard(project.namespace)
-      end
-
-      it 'records the onboarding progress' do
-        repository.after_create
-
-        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(true)
-      end
-    end
-
-    context 'when namespace is not onboarded', :sidekiq_inline do
-      it 'does not record the onboarding progress' do
-        repository.after_create
-
-        expect(::Onboarding::Progress.completed?(project.namespace, :git_write)).to eq(false)
-      end
     end
   end
 
@@ -3782,6 +3772,11 @@ RSpec.describe Repository, feature_category: :source_code_management do
         repository.change_head(branch)
       end
 
+      it 'copies the gitattributes' do
+        expect(repository).to receive(:copy_gitattributes).with(branch)
+        repository.change_head(branch)
+      end
+
       it 'reloads the default branch' do
         expect(repository.container).to receive(:reload_default_branch)
         repository.change_head(branch)
@@ -3810,88 +3805,63 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#remove_prohibited_refs' do
-    context "when repository contains allowed and prohibited ref names" do
-      let(:mutable_project) { create(:project, :repository) }
-      let(:repository) { mutable_project.repository }
-      let(:raw_repository) { repository.raw }
-      let(:commit_id) { raw_repository.commit.id }
-      let(:prohibited_name) { '37fd3601be4c25497a39fa2e6a206e09e759d597' }
-      let(:prohibited_hex_64_name) { '5f50b1461c836081ed677f05e08d10dc7dc68631fa5767bc3e3946349b348275' }
-      let(:allowed_basic_name) { 'some-tag-name' }
-      let(:allowed_non_hex_40_name) { '37fd3601be4c25497a39fa2e6a206e09e759d59s' }
+  describe '#remove_prohibited_branches' do
+    let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759d597' }
 
-      before do
-        raw_repository.add_tag(prohibited_name, user: user, target: commit_id)
-        raw_repository.add_branch(prohibited_name, user: user, target: commit_id)
+    before do
+      allow(repository.raw_repository).to receive(:branch_names).and_return([branch_name])
+    end
 
-        raw_repository.add_tag(allowed_basic_name, user: user, target: commit_id)
-        raw_repository.add_branch(allowed_basic_name, user: user, target: commit_id)
+    shared_examples 'deletes the branch' do
+      it 'deletes prohibited branch' do
+        expect(repository.raw_repository).to receive(:delete_branch).with(branch_name)
 
-        raw_repository.add_tag(prohibited_hex_64_name, user: user, target: commit_id)
-        raw_repository.add_branch(prohibited_hex_64_name, user: user, target: commit_id)
-
-        raw_repository.add_tag(allowed_non_hex_40_name, user: user, target: commit_id)
-        raw_repository.add_branch(allowed_non_hex_40_name, user: user, target: commit_id)
-      end
-
-      it 'only deletes prohibited refs' do
-        # Check everything exists before calling `remove_prohibited_refs`.
-        expect(repository.find_branch(allowed_basic_name)).not_to be_nil
-        expect(repository.find_tag(allowed_basic_name)).not_to be_nil
-
-        expect(repository.find_branch(prohibited_hex_64_name)).not_to be_nil
-        expect(repository.find_tag(prohibited_hex_64_name)).not_to be_nil
-
-        expect(repository.find_branch(allowed_non_hex_40_name)).not_to be_nil
-        expect(repository.find_tag(allowed_non_hex_40_name)).not_to be_nil
-
-        expect(repository.find_branch(prohibited_name)).not_to be_nil
-        expect(repository.find_tag(prohibited_name)).not_to be_nil
-
-        repository.remove_prohibited_refs
-
-        # Check allowed refs were not deleted.
-        expect(repository.find_branch(allowed_basic_name)).not_to be_nil
-        expect(repository.find_tag(allowed_basic_name)).not_to be_nil
-
-        expect(repository.find_branch(allowed_non_hex_40_name)).not_to be_nil
-        expect(repository.find_tag(allowed_non_hex_40_name)).not_to be_nil
-
-        # Check prohibited refs were deleted.
-        expect(repository.find_branch(prohibited_name)).to be_nil
-        expect(repository.find_tag(prohibited_name)).to be_nil
-
-        expect(repository.find_branch(prohibited_hex_64_name)).to be_nil
-        expect(repository.find_tag(prohibited_hex_64_name)).to be_nil
+        repository.remove_prohibited_branches
       end
     end
 
-    context "when repository contains no prohibited ref names" do
-      let(:mutable_project) { create(:project, :repository) }
-      let(:repository) { mutable_project.repository }
-      let(:raw_repository) { repository.raw }
-      let(:commit_id) { raw_repository.commit.id }
-      let(:allowed_basic_name) { 'some-tag-name' }
+    shared_examples 'does not delete branch' do
+      it 'returns without removing the branch' do
+        expect(repository.raw_repository).not_to receive(:delete_branch)
 
-      before do
-        raw_repository.add_tag(allowed_basic_name, user: user, target: commit_id)
-        raw_repository.add_branch(allowed_basic_name, user: user, target: commit_id)
+        repository.remove_prohibited_branches
+      end
+    end
+
+    context 'when branch name is hexadecmal and 40-characters long' do
+      include_examples 'deletes the branch'
+    end
+
+    context 'when branch name is hexadecmal and 64-characters long' do
+      let(:branch_name) { '5f50b1461c836081ed677f05e08d10dc7dc68631fa5767bc3e3946349b348275' }
+
+      include_examples 'deletes the branch'
+    end
+
+    context 'when branch name is 40-characters long but not hexadecimal' do
+      let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759d59s' }
+
+      include_examples 'does not delete branch'
+    end
+
+    context 'when branch name is hexadecimal' do
+      context 'when branch name is less than 40-characters long' do
+        let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759d' }
+
+        include_examples 'does not delete branch'
       end
 
-      it 'does not delete any branches' do
-        expect(repository.raw).not_to receive(:delete_refs)
+      context 'when branch name is more than 40-characters long' do
+        let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759dfdfd' }
 
-        expect { repository.remove_prohibited_refs }
-          .not_to change { raw_repository.branch_count }
+        include_examples 'does not delete branch'
       end
+    end
 
-      it 'does not delete any tags' do
-        expect(repository.raw).not_to receive(:delete_refs)
+    context 'when prohibited branch does not exist' do
+      let(:branch_name) { 'main' }
 
-        expect { repository.remove_prohibited_refs }
-          .not_to change { raw_repository.tag_count }
-      end
+      include_examples 'does not delete branch'
     end
 
     context 'when raw repository does not exist' do
@@ -3899,10 +3869,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
         allow(repository).to receive(:exists?).and_return(false)
       end
 
-      it "does not attempt to find prohibited refs" do
-        expect(repository.raw).not_to receive(:list_refs)
-        repository.remove_prohibited_refs
-      end
+      include_examples 'does not delete branch'
     end
   end
 
@@ -3989,7 +3956,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#object_pool' do
     let_it_be(:primary_project) { create(:project, :empty_repo) }
-    let_it_be(:forked_project) { create(:project, :fork_repository, forked_from_project: primary_project) }
+    let_it_be(:forked_project) { create(:project, :empty_repo) }
 
     let(:repository) { primary_project.repository }
 
@@ -4227,30 +4194,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       let(:attrs) { [] }
 
       it { expect { file_attributes }.to raise_error(ArgumentError) }
-    end
-  end
-
-  describe '#commit_files' do
-    let(:project) { create(:project, :empty_repo) }
-
-    it 'calls UserCommitFiles RPC' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-        expect(client).to receive(:user_commit_files).with(
-          user, 'extra-branch', 'commit message', [],
-          'author email', 'author name', nil, nil, true, nil, false
-        )
-      end
-
-      repository.commit_files(
-        user,
-        branch_name: 'extra-branch',
-        message: 'commit message',
-        author_name: 'author name',
-        author_email: 'author email',
-        actions: [],
-        force: true,
-        sign: false
-      )
     end
   end
 end

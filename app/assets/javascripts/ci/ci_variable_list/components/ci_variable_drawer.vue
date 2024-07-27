@@ -15,8 +15,6 @@ import {
   GlModal,
   GlModalDirective,
   GlSprintf,
-  GlFormRadio,
-  GlFormRadioGroup,
 } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
 import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
@@ -57,19 +55,16 @@ export const i18n = {
   expandedField: s__('CiVariables|Expand variable reference'),
   expandedDescription: EXPANDED_VARIABLES_NOTE,
   flags: __('Flags'),
-  visibility: __('Visibility'),
   flagsLinkTitle: FLAG_LINK_TITLE,
   key: __('Key'),
   keyFeedback: s__("CiVariables|A variable key can only contain letters, numbers, and '_'."),
   keyHelpText: s__(
     'CiVariables|You can use CI/CD variables with the same name in different places, but the variables might overwrite each other. %{linkStart}What is the order of precedence for variables?%{linkEnd}',
   ),
-  maskedField: s__('CiVariables|Masked'),
-  visibleField: s__('CiVariables|Visible'),
+  maskedField: s__('CiVariables|Mask variable'),
   maskedDescription: s__(
-    'CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements.',
+    'CiVariables|Variable will be masked in job logs. Requires values to meet regular expression requirements.',
   ),
-  visibleDescription: s__('CiVariables|Can be seen in job logs.'),
   maskedValueMinLengthValidationText: s__(
     'CiVariables|The value must have at least %{charsAmount} characters.',
   ),
@@ -117,8 +112,6 @@ export default {
     GlLink,
     GlModal,
     GlSprintf,
-    GlFormRadio,
-    GlFormRadioGroup,
   },
   directives: {
     GlModalDirective,
@@ -423,8 +416,8 @@ export default {
         label-for="ci-variable-type"
         class="gl-border-none"
         :class="{
-          '-gl-mb-5': !hideEnvironmentScope,
-          '-gl-mb-1': hideEnvironmentScope,
+          'gl-mb-n5': !hideEnvironmentScope,
+          'gl-mb-n1': hideEnvironmentScope,
         }"
       >
         <gl-form-select
@@ -435,7 +428,7 @@ export default {
       </gl-form-group>
       <gl-form-group
         v-if="!hideEnvironmentScope"
-        class="gl-border-none -gl-mb-5"
+        class="gl-border-none gl-mb-n5"
         label-for="ci-variable-env"
         data-testid="environment-scope"
       >
@@ -471,26 +464,9 @@ export default {
           readonly
         />
       </gl-form-group>
-      <gl-form-group class="gl-border-none -gl-mb-3">
+      <gl-form-group class="gl-border-none gl-mb-n8">
         <template #label>
-          <div class="-gl-mb-3">
-            {{ $options.i18n.visibility }}
-          </div>
-        </template>
-        <gl-form-radio-group v-model="variable.masked" data-testid="ci-variable-masked">
-          <gl-form-radio :value="false" data-testid="ci-variable-visible-radio">
-            {{ $options.i18n.visibleField }}
-            <template #help> {{ $options.i18n.visibleDescription }} </template>
-          </gl-form-radio>
-          <gl-form-radio :value="true" data-testid="ci-variable-masked-radio">
-            {{ $options.i18n.maskedField }}
-            <template #help> {{ $options.i18n.maskedDescription }} </template>
-          </gl-form-radio>
-        </gl-form-radio-group>
-      </gl-form-group>
-      <gl-form-group class="gl-border-none -gl-mb-8">
-        <template #label>
-          <div class="gl-display-flex gl-align-items-center -gl-mb-3">
+          <div class="gl-display-flex gl-align-items-center gl-mb-n3">
             <span class="gl-mr-2">
               {{ $options.i18n.flags }}
             </span>
@@ -511,6 +487,10 @@ export default {
             {{ $options.i18n.protectedDescription }}
           </p>
         </gl-form-checkbox>
+        <gl-form-checkbox v-model="variable.masked" data-testid="ci-variable-masked-checkbox">
+          {{ $options.i18n.maskedField }}
+          <p class="gl-text-secondary">{{ $options.i18n.maskedDescription }}</p>
+        </gl-form-checkbox>
         <gl-form-checkbox
           data-testid="ci-variable-expanded-checkbox"
           :checked="isExpanded"
@@ -529,7 +509,7 @@ export default {
       <gl-form-group
         label-for="ci-variable-description"
         :label="$options.i18n.description"
-        class="gl-border-none -gl-mb-5"
+        class="gl-border-none gl-mb-n5"
         data-testid="ci-variable-description-label"
         :description="$options.i18n.descriptionHelpText"
         optional
@@ -545,7 +525,7 @@ export default {
         v-model="variable.key"
         :token-list="$options.awsTokenList"
         :label-text="$options.i18n.key"
-        class="gl-border-none gl-pb-0! -gl-mb-5"
+        class="gl-border-none gl-pb-0! gl-mb-n5"
         data-testid="ci-variable-key"
       />
       <p
@@ -568,7 +548,7 @@ export default {
       <gl-form-group
         :label="$options.i18n.value"
         label-for="ci-variable-value"
-        class="gl-border-none -gl-mb-2"
+        class="gl-border-none gl-mb-n2"
         data-testid="ci-variable-value-label"
         :invalid-feedback="maskedValidationIssuesText"
         :state="isValueValid"
@@ -577,7 +557,7 @@ export default {
           id="ci-variable-value"
           v-model="variable.value"
           :spellcheck="false"
-          class="gl-border-none !gl-font-monospace"
+          class="gl-border-none gl-font-monospace!"
           rows="5"
           :no-resize="false"
           data-testid="ci-variable-value"

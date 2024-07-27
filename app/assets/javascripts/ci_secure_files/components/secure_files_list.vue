@@ -49,6 +49,10 @@ export default {
     uploadLabel: __('Upload File'),
     uploadingLabel: __('Uploading...'),
     noFilesMessage: __('There are no secure files yet.'),
+    pagination: {
+      next: __('Next'),
+      prev: __('Prev'),
+    },
     uploadErrorMessages: {
       duplicate: __('A file with this name already exists.'),
       tooLarge: __('File too large. Secure Files must be less than %{limit} MB.'),
@@ -79,18 +83,18 @@ export default {
     {
       key: 'name',
       label: __('File name'),
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'created_at',
       label: __('Uploaded date'),
-      tdClass: '!gl-align-middle',
+      tdClass: 'gl-vertical-align-middle!',
     },
     {
       key: 'actions',
       label: __('Actions'),
       thClass: 'gl-text-right',
-      tdClass: 'gl-text-right !gl-align-middle',
+      tdClass: 'gl-text-right gl-vertical-align-middle!',
     },
   ],
   computed: {
@@ -234,6 +238,7 @@ export default {
           stacked="md"
           table-class="text-secondary"
           show-empty
+          no-sort-reset
           :empty-text="$options.i18n.noFilesMessage"
         >
           <template #table-busy>
@@ -277,6 +282,8 @@ export default {
       v-model="page"
       :per-page="$options.DEFAULT_PER_PAGE"
       :total-items="totalItems"
+      :next-text="$options.i18n.pagination.next"
+      :prev-text="$options.i18n.pagination.prev"
       align="center"
       class="gl-mt-5"
     />

@@ -21,8 +21,6 @@ import SnippetCodeDropdown from '~/vue_shared/components/code_dropdown/snippet_c
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { createAlert, VARIANT_DANGER, VARIANT_SUCCESS } from '~/alert';
 import { VISIBILITY_LEVEL_PUBLIC_STRING } from '~/visibility_level/constants';
-import { TYPE_SNIPPET } from '~/import/constants';
-import ImportedBadge from '~/vue_shared/components/imported_badge.vue';
 import DeleteSnippetMutation from '../mutations/delete_snippet.mutation.graphql';
 
 export const i18n = {
@@ -43,12 +41,11 @@ export default {
     GlSprintf,
     GlModal,
     GlAlert,
-    GlButton,
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     GlDisclosureDropdownItem,
     TimeAgoTooltip,
-    ImportedBadge,
+    GlButton,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -106,7 +103,7 @@ export default {
           ? __('Snippets with non-text files can only be edited via Git.')
           : undefined,
         extraAttrs: {
-          class: 'sm:!gl-hidden',
+          class: 'gl-sm-display-none!',
         },
       };
     },
@@ -249,17 +246,16 @@ export default {
     },
   },
   i18n,
-  TYPE_SNIPPET,
 };
 </script>
 <template>
   <div>
     <div
-      class="gl-flex gl-align-items-flex-start gl-flex-direction-column gl-sm-flex-direction-row gl-gap-3 gl-pt-3"
+      class="gl-display-flex gl-align-items-flex-start gl-flex-direction-column gl-sm-flex-direction-row gl-gap-3 gl-pt-3"
     >
       <span
         v-if="snippet.hidden"
-        class="gl-bg-orange-50 gl-text-orange-600 gl-h-6 gl-w-6 gl-rounded-base gl-leading-24 gl-text-center gl-mt-2"
+        class="gl-bg-orange-50 gl-text-orange-600 gl-h-6 gl-w-6 gl-rounded-base gl-line-height-24 gl-text-center gl-mt-2"
       >
         <gl-icon
           v-gl-tooltip.bottom
@@ -278,14 +274,14 @@ export default {
 
       <div
         v-if="hasPersonalSnippetActions"
-        class="gl-flex gl-align-self-center gl-gap-3 gl-w-full gl-sm-w-auto gl-flex-direction-column gl-sm-flex-direction-row"
+        class="gl-display-flex gl-align-self-center gl-gap-3 gl-w-full gl-sm-w-auto gl-flex-direction-column gl-sm-flex-direction-row"
       >
         <gl-button
           v-if="snippet.userPermissions.updateSnippet"
           :href="editItem.href"
           :title="editItem.title"
           :disabled="editItem.disabled"
-          class="gl-hidden sm:gl-inline-block"
+          class="gl-display-none gl-sm-display-inline-block"
           data-testid="snippet-action-button"
           :data-qa-action="editItem.text"
         >
@@ -303,7 +299,7 @@ export default {
 
         <gl-disclosure-dropdown
           data-testid="snippets-more-actions-dropdown"
-          placement="bottom-end"
+          placement="right"
           block
           @shown="onShowDropdown"
           @hidden="onHideDropdown"
@@ -311,8 +307,8 @@ export default {
           <template #toggle>
             <div class="gl-w-full gl-min-h-7">
               <gl-button
-                class="sm:!gl-hidden gl-new-dropdown-toggle gl-w-full"
-                button-text-classes="gl-flex gl-justify-content-space-between gl-w-full"
+                class="gl-sm-display-none! gl-new-dropdown-toggle gl-w-full"
+                button-text-classes="gl-display-flex gl-justify-content-space-between gl-w-full"
                 category="secondary"
                 tabindex="0"
               >
@@ -321,7 +317,7 @@ export default {
               </gl-button>
               <gl-button
                 v-gl-tooltip="showDropdownTooltip"
-                class="gl-hidden sm:!gl-flex gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret"
+                class="gl-display-none gl-sm-display-flex! gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret"
                 category="tertiary"
                 icon="ellipsis_v"
                 :aria-label="$options.i18n.snippetAction"
@@ -349,9 +345,9 @@ export default {
     <div
       class="detail-page-header gl-flex-direction-column gl-md-flex-direction-row gl-p-0 gl-mb-5"
     >
-      <div class="gl-flex gl-items-baseline">
+      <div class="gl-display-flex gl-align-items-baseline">
         <div
-          class="has-tooltip gl-flex gl-align-self-baseline gl-mt-3 gl-mr-2"
+          class="has-tooltip gl-display-flex gl-align-self-baseline gl-mt-3 gl-mr-2"
           data-testid="snippet-container"
           :title="snippetVisibilityLevelDescription"
           data-container="body"
@@ -359,14 +355,7 @@ export default {
           <span class="gl-sr-only">{{ snippetVisibilityLevelDescription }}</span>
           <gl-icon :name="visibilityLevelIcon" :size="14" class="gl-relative gl-top-1" />
         </div>
-
-        <imported-badge
-          v-if="snippet.imported"
-          :importable-type="$options.TYPE_SNIPPET"
-          class="gl-mr-2"
-        />
-
-        <div data-testid="authored-message" class="gl-leading-20">
+        <div data-testid="authored-message" class="gl-line-height-20">
           <gl-sprintf :message="authoredMessage">
             <template #timeago>
               <time-ago-tooltip
@@ -376,7 +365,7 @@ export default {
               />
             </template>
             <template #author>
-              <a :href="snippet.author.webUrl" class="gl-font-bold">
+              <a :href="snippet.author.webUrl" class="gl-font-weight-bold">
                 {{ snippet.author.name }}
               </a>
             </template>
