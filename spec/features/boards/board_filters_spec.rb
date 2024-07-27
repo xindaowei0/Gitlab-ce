@@ -21,6 +21,10 @@ RSpec.describe 'Issue board filters', :js, feature_category: :team_planning do
   let(:filter_first_suggestion) { find('.gl-filtered-search-suggestion-list').first('.gl-filtered-search-suggestion') }
   let(:filter_submit) { find('.gl-search-box-by-click-search-button') }
 
+  before_all do
+    create(:callout, feature_name: :board_add_new_column_trigger_popover, user: user)
+  end
+
   context 'for a project board' do
     let_it_be(:board) { create(:board, project: project) }
 
@@ -48,12 +52,12 @@ RSpec.describe 'Issue board filters', :js, feature_category: :team_planning do
       end
     end
 
-    describe 'filters by assignee', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/351426' do
+    describe 'filters by assignee' do
       before do
         set_filter('assignee')
       end
 
-      it_behaves_like 'loads all the users when opened' do
+      it_behaves_like 'loads all the users when opened', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/351426' do
         let(:issue) { issue_2 }
       end
     end

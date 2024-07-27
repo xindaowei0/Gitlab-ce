@@ -17,8 +17,6 @@ All of the project's components (such as issues, merge requests, pipelines, and 
 move with the transferred project.
 The project's [path also changes](../repository/index.md#what-happens-when-a-repository-path-changes), so make sure to update the URLs to the project components where necessary.
 
-New project-level labels are created for issues and merge requests if matching group labels don't already exist in the target namespace.
-
 WARNING:
 Errors during the transfer process may lead to data loss of the project's components or dependencies of end users.
 
@@ -35,7 +33,7 @@ Prerequisites:
 
   - Update the package scope with the new root namespace path, and publish it again to the project.
   - Republish the package to the project without updating the root namespace path, which causes the package to no longer follow the naming convention.
-    If you republish the package without updating the root namespace path, it will not be available for the [instance endpoint](../../../user/packages/npm_registry/index.md#install-from-an-instance).
+    If you republish the package without updating the root namespace path, it will not be available at the [instance level endpoint](../../../user/packages/npm_registry/index.md#install-from-the-instance-level).
 
 To transfer a project:
 

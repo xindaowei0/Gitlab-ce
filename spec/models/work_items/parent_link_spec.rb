@@ -61,8 +61,8 @@ RSpec.describe WorkItems::ParentLink, feature_category: :portfolio_management do
       end
 
       context 'with nested ancestors' do
-        let_it_be(:type1) { create(:work_item_type, :non_default) }
-        let_it_be(:type2) { create(:work_item_type, :non_default) }
+        let_it_be(:type1) { create(:work_item_type, namespace: project.namespace) }
+        let_it_be(:type2) { create(:work_item_type, namespace: project.namespace) }
         let_it_be(:item1) { create(:work_item, work_item_type: type1, project: project) }
         let_it_be(:item2) { create(:work_item, work_item_type: type2, project: project) }
         let_it_be(:item3) { create(:work_item, work_item_type: type2, project: project) }
@@ -104,7 +104,7 @@ RSpec.describe WorkItems::ParentLink, feature_category: :portfolio_management do
             link = build(:parent_link, work_item_parent: item4, work_item: item3)
 
             expect(link).not_to be_valid
-            expect(link.errors[:work_item]).to include("it's already present in this item's hierarchy")
+            expect(link.errors[:work_item]).to include('is already present in ancestors')
           end
         end
       end

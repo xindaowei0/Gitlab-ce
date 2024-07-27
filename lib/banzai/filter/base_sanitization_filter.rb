@@ -49,8 +49,6 @@ module Banzai
           allowlist[:attributes][:all].delete('name')
           allowlist[:attributes]['a'].push('name')
 
-          allowlist[:attributes]['a'].push('data-wikilink')
-
           allowlist[:attributes]['img'].push('data-diagram')
           allowlist[:attributes]['img'].push('data-diagram-src')
 
@@ -72,10 +70,6 @@ module Banzai
 
       private
 
-      def render_timeout
-        SANITIZATION_RENDER_TIMEOUT
-      end
-
       # If sanitization times out, we can not return partial un-sanitized results.
       # It's ok to allow any following filters to run since this is safe HTML.
       def returned_timeout_value
@@ -84,7 +78,7 @@ module Banzai
 
       class << self
         def remove_rel
-          ->(env) do
+          lambda do |env|
             if env[:node_name] == 'a'
               # we allow rel="license" to support the Rel-license microformat
               # http://microformats.org/wiki/rel-license

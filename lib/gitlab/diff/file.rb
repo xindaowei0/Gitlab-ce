@@ -184,8 +184,8 @@ module Gitlab
           lines = { added: [], removed: [] }
 
           diff_lines.each do |line|
-            lines[:added] << line if line.added? && !line.meta?
-            lines[:removed] << line if line.removed? && !line.meta?
+            lines[:added] << line if line.added?
+            lines[:removed] << line if line.removed?
 
             next unless line.type == 'match'
 
@@ -355,11 +355,6 @@ module Gitlab
         return @rich_viewer if defined?(@rich_viewer)
 
         @rich_viewer = rich_viewer_class&.new(self)
-      end
-
-      # This is going to be updated with viewer components
-      def view_component_viewer
-        has_renderable? ? rendered.viewer : viewer
       end
 
       def alternate_viewer

@@ -204,7 +204,7 @@ export default {
             />
           </div>
         </gl-form-group>
-        <p class="gl-ml-3 gl-align-self-end gl-leading-32">{{ __('UTC') }}</p>
+        <p class="gl-ml-3 gl-align-self-end gl-line-height-32">{{ __('UTC') }}</p>
       </div>
     </div>
     <gl-form-group>
@@ -240,7 +240,6 @@ export default {
               class="note-textarea-rounded-bottom js-gfm-input js-autosize markdown-area !gl-font-monospace"
               data-testid="input-note"
               dir="auto"
-              no-resize
               data-supports-quick-actions="false"
               :aria-label="$options.i18n.description"
               aria-describedby="timeline-form-hint"
@@ -251,7 +250,7 @@ export default {
             <div id="timeline-form-hint" class="gl-sr-only">{{ $options.i18n.hint }}</div>
             <div
               aria-hidden="true"
-              class="gl-absolute gl-text-gray-500 gl-text-sm gl-right-4 gl-bottom-2"
+              class="gl-absolute gl-text-gray-500 gl-font-sm gl-line-height-14 gl-right-4 gl-bottom-3"
             >
               {{ timelineTextRemainingCount }}
             </div>
