@@ -59,7 +59,6 @@ When using spring and guard together, use `SPRING=1 bundle exec guard` instead t
 - Try to follow the [Four-Phase Test](https://thoughtbot.com/blog/four-phase-test) pattern, using newlines
   to separate phases.
 - Use `Gitlab.config.gitlab.host` rather than hard coding `'localhost'`.
-- For literal URLs in tests, use `example.com`, `gitlab.example.com`. This will ensure that we do not utilize any real URLs.
 - Don't assert against the absolute value of a sequence-generated attribute (see
   [Gotchas](../gotchas.md#do-not-assert-against-the-absolute-value-of-a-sequence-generated-attribute)).
 - Avoid using `expect_any_instance_of` or `allow_any_instance_of` (see
@@ -870,13 +869,6 @@ WARNING:
 To verify that code and its specs are well-isolated from Rails, run the spec
 individually via `bin/rspec`. Don't use `bin/spring rspec` as it loads
 `spec_helper` automatically.
-
-#### Maintaining fast_spec_helper specs
-
-There is a utility script `scripts/run-fast-specs.sh` which can be used to run
-all specs which use `fast_spec_helper`, in various ways. This script is useful
-to help identify `fast_spec_helper` specs which have problems, such as not
-running successfully in isolation. See the script for more details.
 
 ### `subject` and `let` variables
 
