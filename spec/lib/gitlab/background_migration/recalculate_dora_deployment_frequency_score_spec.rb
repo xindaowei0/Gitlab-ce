@@ -53,7 +53,7 @@ RSpec.describe Gitlab::BackgroundMigration::RecalculateDoraDeploymentFrequencySc
 
     let!(:low_performance_score_2) do
       # score with no daily metrics
-      performance_scores.create!(project_id: project.id, date: 240.days.ago.beginning_of_month,
+      performance_scores.create!(project_id: project.id, date: 270.days.ago.beginning_of_month,
         deployment_frequency: 30)
     end
 
