@@ -44,6 +44,10 @@ class SearchController < ApplicationController
     update_scope_for_code_search
   end
 
+  before_action only: :show do
+    push_frontend_feature_flag(:zoekt_multimatch_frontend, current_user)
+  end
+
   rescue_from ActiveRecord::QueryCanceled, with: :render_timeout
 
   layout 'search'
@@ -65,6 +69,7 @@ class SearchController < ApplicationController
 
     @search_level = @search_service_presenter.level
     @search_type = search_type
+    @search_multimatch_frontend = Feature.enabled?(:zoekt_multimatch_frontend, current_user)
 
     @global_search_duration_s = Benchmark.realtime do
       @scope = @search_service_presenter.scope
