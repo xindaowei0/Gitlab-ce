@@ -132,6 +132,10 @@ module API
           project.auto_devops.nil? ? 'continuous' : project.auto_devops.deploy_strategy
         end
         expose :ci_push_repository_for_job_token_allowed, documentation: { type: 'boolean' }
+        # Secret push protection
+        expose :pre_receive_secret_detection_enabled, documentation: { type: 'boolean' } do |project|
+          project.security_setting.pre_receive_secret_detection_enabled
+        end
       end
 
       expose :ci_config_path, documentation: { type: 'string', example: '' }, if: ->(project, options) { Ability.allowed?(options[:current_user], :read_code, project) }
