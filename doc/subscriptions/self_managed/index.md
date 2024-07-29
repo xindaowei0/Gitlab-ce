@@ -17,7 +17,7 @@ After you subscribe to GitLab, you can manage the details of your self-managed s
 
 To subscribe to GitLab for a GitLab self-managed installation:
 
-1. Go to the [Pricing page](https://about.gitlab.com/pricing/) and select a self-managed plan. You are redirected to the [Customers Portal](https://customers.gitlab.com/) to complete your purchase.
+1. Go to the [Customers Portal](https://customers.gitlab.com/) and purchase a GitLab self-managed plan.
 1. After purchase, an activation code is sent to the email address associated with the Customers Portal account.
    You must [add this code to your GitLab instance](../../administration/license.md).
 
@@ -298,7 +298,7 @@ tool for renewing and modifying your subscription. Before going ahead with renew
 sign in and go to **Billing account settings**. Verify or update:
 
 - The credit card on file under the **Payment methods** section.
-- Subscription and billing contact details in the **Company information** section.
+- The invoice contact details in the **Company information** section.
 
 NOTE:
 Contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293)
@@ -370,21 +370,21 @@ You should follow these steps during renewal:
    If you need to change your [GitLab tier](https://about.gitlab.com/pricing/), contact our sales team with [the sales contact form](https://about.gitlab.com/sales/) for assistance as this can't be done in the Customers Portal.
 
 1. In the first box, enter the total number of user licenses you'll need for the upcoming year. Be sure this number is at least **equal to, or greater than** the number of billable users in the system at the time of performing the renewal.
-1. If applicable, enter the number of [users over subscription](#users-over-subscription) in the second box for the user overage incurred in your previous subscription term.
+1. Enter the number of [users over subscription](#users-over-subscription) in the second box for the user overage incurred in your previous subscription term.
 1. Review your renewal details and complete the payment process.
-1. An activation code for the renewal term is available on the [Subscriptions & purchases](https://customers.gitlab.com/subscriptions) page on the relevant subscription card. Select **Copy activation code** to get a copy.
+1. An activation code for the renewal term is available on the [Manage Purchases](https://customers.gitlab.com/subscriptions) page on the relevant subscription card. Select **Copy activation code** to get a copy.
 1. [Add the activation code](../../administration/license.md) to your instance.
 
-An invoice is generated for the renewal and available for viewing or download on the [Invoices](https://customers.gitlab.com/invoices) page. If you have difficulty during the renewal process, contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293) for assistance.
+An invoice is generated for the renewal and available for viewing or download on the [View invoices](https://customers.gitlab.com/receipts) page. If you have difficulty during the renewal process, contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293) for assistance.
 
 ### Automatic subscription renewal
 
-When a subscription is set to auto-renew, it renews automatically on the expiration date (at midnight UTC) without a gap in available service. Subscriptions purchased through the Customers Portal are set to auto-renew by default.
+When a subscription is set to auto-renew, it renews automatically on the expiration date (at midnight UTC) without a gap in available service. Subscriptions purchased through Customers Portal are set to auto-renew by default.
 
 The number of user licenses is adjusted to fit the [number of billable users in your instance](#view-user-totals) at the time of renewal, if that number is higher than the current subscription quantity. Before auto-renewal you should [prepare for the renewal](#prepare-for-renewal-by-reviewing-your-account) at least 2 days before the renewal date, so that your changes synchronize to GitLab in time for your renewal. To auto-renew your subscription,
 you must have enabled the [synchronization of subscription data](#subscription-data-synchronization).
 
-You can view and download your renewal invoice on the Customers Portal [Invoices](https://customers.gitlab.com/invoices) page. If your account has a [saved credit card](../customers_portal.md#change-your-payment-method), the card is charged for the invoice amount. If we are unable to process a payment or the auto-renewal fails for any other reason, you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
+You can view and download your renewal invoice on the Customers Portal [View invoices](https://customers.gitlab.com/receipts) page. If your account has a [saved credit card](../customers_portal.md#change-your-payment-method), the card is charged for the invoice amount. If we are unable to process a payment or the auto-renewal fails for any other reason, you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
 
 #### Email notifications
 
@@ -417,27 +417,33 @@ There are two options to renew a subscription for fewer seats, as long as the se
 To upgrade your [GitLab tier](https://about.gitlab.com/pricing/):
 
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Upgrade plan** on the relevant subscription card.
+1. Select **Upgrade** on the relevant subscription card.
+1. Select the desired upgrade.
 1. Confirm the active form of payment, or add a new form of payment.
-1. Select the **I accept the Privacy Statement and Terms of Service** checkbox.
-1. Select **Upgrade subscription**.
+1. Select the **I accept the Privacy Policy and Terms of Service** checkbox.
+1. Select **Purchase**.
 
 The following is emailed to you:
 
 - A payment receipt. You can also access this information in the Customers Portal under
-  [**Invoices**](https://customers.gitlab.com/invoices).
+  [**View invoices**](https://customers.gitlab.com/receipts).
+- A new activation code for your license.
 
-The new tier takes effect on the next subscription sync, or you can [synchronize your subscription manually](#manually-synchronize-subscription-data)
-to upgrade right away.
+[Add the activation code](../../administration/license.md) to your instance.
+The new tier takes effect when the new license is activated.
 
 ## Add or change the contacts for your subscription
 
-Contacts can manage subscriptions and billing account settings.
+Contacts can renew a subscription, cancel a subscription, or transfer the subscription to a different namespace.
 
 For information about how to transfer ownership of the Customers Portal account to another person, see
 [Change profile owner information](../customers_portal.md#change-profile-owner-information).
 
-To add another contact for your subscription, see [Add a secondary contact](../customers_portal.md#add-a-secondary-contact).
+To add a secondary contact for your subscription:
+
+1. Ensure an account exists in the
+   [Customers Portal](https://customers.gitlab.com/customers/sign_in) for the user you want to add.
+1. [Create a ticket with the Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293). Include any relevant material in your request.
 
 ## Subscription expiry
 
@@ -445,17 +451,15 @@ When your license expires, GitLab locks down features, like Git pushes
 and issue creation. Then, your instance becomes read-only and
 an expiration message is displayed to all administrators.
 
-Licenses expire at the start of the expiration date, 00:00 server time.
-
 For GitLab self-managed instances, you have a 14-day grace period
 before this occurs.
 
 For example, if a license has a start date of January 1, 2024 and an end date of January 1, 2025:
 
-- It expires at 11:59:59 PM server time December 31, 2024.
-- It is considered expired from 12:00:00 AM server time January 1, 2025.
-- The grace period of 14 days starts at 12:00:00 AM server time January 1, 2025 and ends at 11:59:59 PM server time January 14, 2025.
-- Your instance becomes read-only at 12:00:00 AM server time January 15, 2025.
+- It expires at 11:59:59 PM UTC December 31, 2024.
+- It is considered expired from 12:00:00 AM UTC January 1, 2025.
+- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
+- Your instance becomes read-only at 12:00:00 AM UTC January 15, 2025.
 
 - To resume functionality, activate a new license.
 - To fall back to Free features, delete the expired license.

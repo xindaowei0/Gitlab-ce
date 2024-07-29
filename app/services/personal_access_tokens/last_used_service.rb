@@ -20,7 +20,9 @@ module PersonalAccessTokens
 
       with_lease do
         ::Gitlab::Database::LoadBalancing::Session.without_sticky_writes do
-          @personal_access_token.update_column(:last_used_at, Time.zone.now)
+          @personal_access_token.update_columns(
+            last_used_at: Time.zone.now,
+            last_used_ip: Gitlab::IpAddressState.current)
         end
       end
     end
