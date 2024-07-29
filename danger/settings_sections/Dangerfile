@@ -1,0 +1,66 @@
+# frozen_string_literal: true
+
+return if helper.stable_branch?
+
+markdown(<<~MARKDOWN)
+## this is a test
+
+123.
+
+MARKDOWN
+
+data_testids = /testiMcTest/
+
+def filter_changed_lines(files, pattern)
+  files_with_lines = {}
+  files.each do |file|
+    next if file.start_with?('spec/', 'ee/spec/', 'qa/')
+
+    testid_changed_lines = helper.changed_lines(file).select { |line| line =~ pattern }
+    next unless testid_changed_lines.any?
+
+    files_with_lines[file] = testid_changed_lines
+  end
+
+  files_with_lines
+end
+
+changed_code_files = helper.changed_files(/\.(vue|haml|js|rb)$/)
+
+return if changed_code_files.empty?
+
+lines_with_testids = filter_changed_lines(changed_code_files, data_testids)
+
+return if lines_with_testids.empty?
+
+if lines_with_testids.any?
+  markdown(<<~MARKDOWN)
+    ### `testid` selectors
+
+    The following changed lines in this MR contain `testid` selectors:
+
+  MARKDOWN
+
+  lines_with_testids.each do |file, lines|
+    markdown(<<~MARKDOWN)
+      #### `#{file}`
+
+      ```shell
+      #{lines.join("\n")}
+      ```
+
+    MARKDOWN
+  end
+
+  markdown(<<~MARKDOWN)
+    If the `e2e:package-and-test` job in the `qa` stage has run automatically, please ensure the tests are passing.
+    If the job has not run, please start the `manual:e2e-test-pipeline-generate` job in the `prepare` stage and ensure the tests in `follow-up:e2e:package-and-test-ee` pipeline are passing.
+
+    For the list of known failures please refer to [the latest pipeline triage issue](https://gitlab.com/gitlab-org/quality/pipeline-triage/-/issues).
+
+    If your changes are under a feature flag, please check our [Testing with feature flags](https://docs.gitlab.com/ee/development/testing_guide/end_to_end/feature_flags.html#automatic-test-execution-when-a-feature-flag-definition-changes) documentation for instructions.
+
+  MARKDOWN
+
+  warn "This merge request contains lines with testid selectors. Please ensure `e2e:package-and-test` job is run."
+end
