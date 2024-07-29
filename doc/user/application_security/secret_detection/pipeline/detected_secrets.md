@@ -39,7 +39,7 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | Databricks API token                                               | Databricks API token                          | dapi, databricks                      |
 | DigitalOcean OAuth Access Token                                    | digitalocean-access-token                     | doo_v1_                               |
 | DigitalOcean OAuth Refresh Token                                   | digitalocean-refresh-token                    | dor_v1_                               |
-| DigitalOcean Personal Access Token                                 | digitalocean-pat                              | dop_v1_                               |
+| DigitalOcean personal access token                                 | digitalocean-pat                              | dop_v1_                               |
 | Discord API key                                                    | Discord API key                               | discord                               |
 | Discord client ID                                                  | Discord client ID                             | discord                               |
 | Discord client secret                                              | Discord client secret                         | discord                               |
@@ -68,14 +68,14 @@ This table lists the secrets detected by [pipeline secret detection](index.md).
 | GitLab Feed token                                                  | gitlab_feed_token_v2                          | glft                                  |
 | GitLab Incoming email token                                        | gitlab_incoming_email_token                   | glimt                                 |
 | GitLab OAuth Application Secrets                                   | gitlab_oauth_app_secret                       | gloas                                 |
-| GitLab Personal Access Token                                       | gitlab_personal_access_token                  | glpat                                 |
+| GitLab personal access token                                       | gitlab_personal_access_token                  | glpat                                 |
 | GitLab Pipeline Trigger Token                                      | gitlab_pipeline_trigger_token                 | glptt                                 |
 | GitLab Runner Authentication Token                                 | gitlab_runner_auth_token                      | glrt                                  |
 | GitLab Runner Registration Token                                   | gitlab_runner_registration_token              | GR1348941                             |
 | GitLab SCIM token                                                  | gitlab_scim_oauth_token                       | glsoat                                |
 | GitHub App Token                                                   | GitHub App Token                              | ghu_, ghs_                            |
 | GitHub OAuth Access Token                                          | GitHub OAuth Access Token                     | gho_                                  |
-| GitHub Personal Access Token                                       | GitHub Personal Access Token                  | ghp_                                  |
+| GitHub personal access token                                       | GitHub personal access token                  | ghp_                                  |
 | GitHub Refresh Token                                               | GitHub Refresh Token                          | ghr_                                  |
 | GoCardless API token                                               | GoCardless API token                          | gocardless                            |
 | Google (GCP) Service-account                                       | Google (GCP) Service-account                  | service_account                       |

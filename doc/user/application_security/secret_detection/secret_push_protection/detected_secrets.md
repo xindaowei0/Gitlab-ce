@@ -25,13 +25,13 @@ This table lists the secrets detected by [secret push protection](index.md).
 | GitLab Feed Token                                                  | gitlab_feed_token_v2                   | glft                               |
 | GitLab Incoming email token                                        | gitlab_incoming_email_token            | glimt                              |
 | GitLab OAuth Application Secrets                                   | gitlab_oauth_app_secret                | gloas                              |
-| GitLab Personal Access Token                                       | gitlab_personal_access_token           | glpat                              |
+| GitLab personal access token                                       | gitlab_personal_access_token           | glpat                              |
 | GitLab Pipeline Trigger Token                                      | gitlab_pipeline_trigger_token          | glptt                              |
 | GitLab Runner Authentication Token                                 | gitlab_runner_auth_token               | glrt                               |
 | GitLab Runner Registration Token                                   | gitlab_runner_registration_token       | GR1348941                          |
 | GitHub App Token                                                   | GitHub App Token                       | ghu_, ghs_                         |
 | GitHub OAuth Access Token                                          | GitHub OAuth Access Token              | gho_                               |
-| GitHub Personal Access Token                                       | GitHub Personal Access Token           | ghp_                               |
+| GitHub personal access token                                       | GitHub personal access token           | ghp_                               |
 | GitHub Refresh Token                                               | GitHub Refresh Token                   | ghr_                               |
 | Google (GCP) Service-account                                       | Google (GCP) Service-account           | service_account                    |
 | Grafana API token                                                  | Grafana API token                      | grafana                            |

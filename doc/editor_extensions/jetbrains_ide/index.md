@@ -49,7 +49,7 @@ To integrate GitLab for JetBrains with the 1Password CLI:
 1. Open the 1Password item.
 1. [Copy the secret reference](https://developer.1password.com/docs/cli/secret-references/#step-1-copy-secret-references).
 
-   If you use the `gitlab` 1Password shell plugin, the token is stored as a password under `"op://Private/GitLab Personal Access Token/token"`.
+   If you use the `gitlab` 1Password shell plugin, the token is stored as a password under `"op://Private/GitLab personal access token/token"`.
 
 From the IDE:
 

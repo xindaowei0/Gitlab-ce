@@ -42,7 +42,7 @@ different but the content is the same.
 remote: PUSH BLOCKED: Secrets detected in code changes
 remote: Secret push protection found the following secrets in commit: 37e54de5e78c31d9e3c3821fd15f7069e3d375b6
 remote:
-remote: -- test.txt:2 GitLab Personal Access Token
+remote: -- test.txt:2 GitLab personal access token
 remote:
 remote: To push your changes you must remove the identified secrets.
 ```

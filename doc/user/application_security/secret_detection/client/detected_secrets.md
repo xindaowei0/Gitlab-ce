@@ -24,7 +24,7 @@ This table lists the secrets detected by [client-side secret detection](index.md
 | GitLab Feature Flags Client Token | glffct   |
 | GitLab Incoming Mail Token        | glimt    |
 | GitLab OAuth Application Secret   | gloas    |
-| GitLab Personal Access Token      | glpat    |
+| GitLab personal access token      | glpat    |
 | GitLab Pipeline Trigger Token     | glptt    |
 | GitLab Runner Token               | glrt     |
 | GitLab SCIM OAuth Access Token    | glsoat   |

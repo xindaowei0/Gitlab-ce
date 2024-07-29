@@ -411,7 +411,7 @@ entry.
 - [Remove search_merge_request_query_builder FF](https://gitlab.com/gitlab-org/gitlab/-/commit/f3326fa520bfff0751a1821f3c70277e50b1946d) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158135)) **GitLab Enterprise Edition**
 - [Move merge request files now shown warning to diff panel](https://gitlab.com/gitlab-org/gitlab/-/commit/39f82a3a72ddd33f9f2be15342588f5266d66994) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157597))
 - [Notify Admin re: the hierarchy limits in displaying Group(s) statistics](https://gitlab.com/gitlab-org/gitlab/-/commit/47cea8c39958630931cfa294b280eb433cafa64b) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155554))
-- [Allow filtering Resource Access Tokens by state in the REST API](https://gitlab.com/gitlab-org/gitlab/-/commit/c78720efd9285328a5a653820ed3509a0b29e41b) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158155))
+- [Allow filtering Resource access tokens by state in the REST API](https://gitlab.com/gitlab-org/gitlab/-/commit/c78720efd9285328a5a653820ed3509a0b29e41b) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158155))
 - [Add `seats_in_use` to GitlabSubscriptionHistory trarcked attributes](https://gitlab.com/gitlab-org/gitlab/-/commit/a2b3e7bdd7123e46836c4df94efcfcfe84151e07) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157311)) **GitLab Enterprise Edition**
 - [Sets elaticsearch_issue_upsert flag as default enabled](https://gitlab.com/gitlab-org/gitlab/-/commit/9b81c92337a7d933b221f2a9b253ec6633834b34) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158194)) **GitLab Enterprise Edition**
 - [Add placeholder data to member tabs](https://gitlab.com/gitlab-org/gitlab/-/commit/6b4f5fae5a564da827b00f47c4de69be52ae1248) ([merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158569))
@@ -7658,7 +7658,7 @@ No changes.
 - [Boilerplate for /-/ml/models/{model_id}](gitlab-org/gitlab@1995f12860bcba5f2c2758fe71a46f4fec9aeee3) ([merge request](gitlab-org/gitlab!133991))
 - [Remove the server_side_frecent_namespaces feature flag](gitlab-org/gitlab@19e89ed7483da931be3227ab00d16a041628bcfa) ([merge request](gitlab-org/gitlab!133830))
 - [Add container scanning properties](gitlab-org/gitlab@8c780a41b47515bc89f4341153ab2ee9ff8ed276) ([merge request](gitlab-org/gitlab!134004))
-- [Add "Manage Project Access Tokens" custom permission](gitlab-org/gitlab@ff70f0d2da50b10e0da6ca6cb900309ded42fd47) ([merge request](gitlab-org/gitlab!132342)) **GitLab Enterprise Edition**
+- [Add "Manage Project access tokens" custom permission](gitlab-org/gitlab@ff70f0d2da50b10e0da6ca6cb900309ded42fd47) ([merge request](gitlab-org/gitlab!132342)) **GitLab Enterprise Edition**
 - [Create notes for new issuable links in async job](gitlab-org/gitlab@593c625f040c8880e3db2ed6910a8d72007e3c21) ([merge request](gitlab-org/gitlab!133107))
 - [Prevent delete protected branches via security policies](gitlab-org/gitlab@d3a48362d978666d8f94f89fd8cba94a3401712a) ([merge request](gitlab-org/gitlab!132365)) **GitLab Enterprise Edition**
 - [Support HTML in merge request review AI summary](gitlab-org/gitlab@ea9952f5c7c853adff1b8175279f5c314a62f18f) ([merge request](gitlab-org/gitlab!131048))
@@ -10540,7 +10540,7 @@ No changes.
 - [Use Markdown editor in Milestone descriptions](gitlab-org/gitlab@3db4e2960aebe87b0c5f67bbf9ad9c87c9b9d483) ([merge request](gitlab-org/gitlab!123130))
 - [This MR adds more options branch type](gitlab-org/gitlab@0632fc3c18f5f5bda0895f3e6bcb98aef50cbe3d) ([merge request](gitlab-org/gitlab!124618)) **GitLab Enterprise Edition**
 - [Move notification settings into single column card layout](gitlab-org/gitlab@f475c6b2f5062da41ad12ae945b519b9bd6e8a8a) ([merge request](gitlab-org/gitlab!125613))
-- [Move Access Tokens settings to one column](gitlab-org/gitlab@2151ec964c0a31c598da48768db13d66511484d8) ([merge request](gitlab-org/gitlab!125377))
+- [Move access tokens settings to one column](gitlab-org/gitlab@2151ec964c0a31c598da48768db13d66511484d8) ([merge request](gitlab-org/gitlab!125377))
 - [Return deploy key title when humanizing access levels](gitlab-org/gitlab@5b5bdc3af9f4439690f19e42c756883cecd85a87) ([merge request](gitlab-org/gitlab!126033))
 - [Rename GitLab Chat to GitLab Duo Chat](gitlab-org/gitlab@be7c18416db312430f00c04e8723442f110ebd1b) ([merge request](gitlab-org/gitlab!125667))
 - [Simplify markdown form header](gitlab-org/gitlab@9fdcd3074beeb965d0a537c74d72b64165bb1221) ([merge request](gitlab-org/gitlab!123628))

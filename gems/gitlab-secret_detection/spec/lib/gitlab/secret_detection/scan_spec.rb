@@ -15,7 +15,7 @@ RSpec.describe Gitlab::SecretDetection::Scan, feature_category: :secret_detectio
       "rules" => [
         {
           "id" => "gitlab_personal_access_token",
-          "description" => "GitLab Personal Access Token",
+          "description" => "GitLab personal access token",
           "regex" => "\bglpat-[0-9a-zA-Z_-]{20}\b",
           "tags" => %w[gitlab revocation_type],
           "keywords" => ["glpat"]

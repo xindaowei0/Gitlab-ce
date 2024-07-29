@@ -2,7 +2,7 @@
 # See the README.md of the secrets analyzer for more info: https://gitlab.com/gitlab-org/security-products/analyzers/secrets/-/blob/master/README.md#syncing-tags
 title = "gitleaks config"
 [[rules]]
-description = "GitLab Personal Access Token"
+description = "GitLab personal access token"
 id = "gitlab_personal_access_token"
 keywords = ["glpat"]
 regex = "\\bglpat-[0-9a-zA-Z_\\-]{20}\\b"
@@ -56,8 +56,8 @@ keywords = ["AKIA"]
 regex = "\\bAKIA[0-9A-Z]{16}\\b"
 tags = ["aws", "revocation_type", "gitlab_blocking"]
 [[rules]]
-description = "Github Personal Access Token"
-id = "Github Personal Access Token"
+description = "Github personal access token"
+id = "Github personal access token"
 keywords = ["ghp_"]
 regex = "ghp_[0-9a-zA-Z]{36}"
 tags = ["gitlab_blocking"]
