@@ -1,6 +1,6 @@
 ---
 stage: AI-powered
-group: AI Framework
+group: AI Model Validation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -117,7 +117,7 @@ Prerequisites:
 To turn off GitLab Duo for an instance:
 
 <!-- vale gitlab.Substitutions = NO -->
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**
 1. Expand **AI-powered features**.
 1. Clear the **Use Duo features** checkbox.

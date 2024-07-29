@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 require 'spec_helper'
 
 RSpec.describe Packages::CreateDependencyService, feature_category: :package_registry do
@@ -26,7 +27,7 @@ RSpec.describe Packages::CreateDependencyService, feature_category: :package_reg
 
       it 'creates dependencies and links' do
         expect(Packages::Dependency)
-            .to receive(:ids_for_package_names_and_version_patterns)
+            .to receive(:ids_for_package_project_id_names_and_version_patterns)
             .once
             .and_call_original
 
@@ -42,7 +43,7 @@ RSpec.describe Packages::CreateDependencyService, feature_category: :package_reg
 
         it 'creates dependencies and links' do
           expect(Packages::Dependency)
-            .to receive(:ids_for_package_names_and_version_patterns)
+            .to receive(:ids_for_package_project_id_names_and_version_patterns)
             .exactly(4).times
             .and_call_original
 
@@ -65,7 +66,7 @@ RSpec.describe Packages::CreateDependencyService, feature_category: :package_reg
               call_count.times { original_bulk_insert.call(table, rows, return_ids: return_ids, disable_quote: disable_quote, on_conflict: on_conflict) }
             end.twice
           expect(Packages::Dependency)
-            .to receive(:ids_for_package_names_and_version_patterns)
+            .to receive(:ids_for_package_project_id_names_and_version_patterns)
             .twice
             .and_call_original
 
@@ -78,16 +79,28 @@ RSpec.describe Packages::CreateDependencyService, feature_category: :package_reg
       end
 
       context 'with existing dependencies' do
-        let(:other_package) { create(:npm_package) }
-
         before do
           described_class.new(other_package, dependencies).execute
         end
 
-        it 'reuses them' do
-          expect { subject }
-            .to not_change { Packages::Dependency.count }
-            .and change { Packages::DependencyLink.count }.by(1)
+        context 'in the same project' do
+          let(:other_package) { create(:npm_package, project: package.project) }
+
+          it 'reuses them' do
+            expect { subject }
+              .to not_change { Packages::Dependency.count }
+              .and change { Packages::DependencyLink.count }.by(1)
+          end
+        end
+
+        context 'in the different project' do
+          let(:other_package) { create(:npm_package) }
+
+          it 'does not reuse them' do
+            expect { subject }
+              .to change { Packages::Dependency.count }.by(1)
+              .and change { Packages::DependencyLink.count }.by(1)
+          end
         end
       end
 
@@ -98,7 +111,7 @@ RSpec.describe Packages::CreateDependencyService, feature_category: :package_reg
 
         it 'creates dependencies and links' do
           expect(Packages::Dependency)
-              .to receive(:ids_for_package_names_and_version_patterns)
+              .to receive(:ids_for_package_project_id_names_and_version_patterns)
               .once
               .and_call_original
 

@@ -62,7 +62,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:catalog_resource_sync_events).class_name('Ci::Catalog::Resources::SyncEvent') }
     it { is_expected.to have_one(:microsoft_teams_integration) }
     it { is_expected.to have_one(:mattermost_integration) }
-    it { is_expected.to have_one(:matrix_integration) }
     it { is_expected.to have_one(:hangouts_chat_integration) }
     it { is_expected.to have_one(:telegram_integration) }
     it { is_expected.to have_one(:unify_circuit_integration) }
@@ -199,7 +198,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.to have_many(:incident_hooks_integrations).class_name('Integration') }
     it { is_expected.to have_many(:relation_import_trackers).class_name('Projects::ImportExport::RelationImportTracker') }
     it { is_expected.to have_many(:all_protected_branches).class_name('ProtectedBranch') }
-    it { is_expected.to have_many(:import_export_uploads).dependent(:destroy) }
 
     # GitLab Pages
     it { is_expected.to have_many(:pages_domains) }
@@ -707,18 +705,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.not_to allow_value('/test/foo').for(:ci_config_path) }
     it { is_expected.to validate_presence_of(:creator) }
     it { is_expected.to validate_presence_of(:namespace) }
-    it { is_expected.to validate_presence_of(:organization) }
     it { is_expected.to validate_presence_of(:repository_storage) }
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
     it { is_expected.to validate_length_of(:suggestion_commit_message).is_at_most(255) }
-
-    context 'when require_organization feature is disabled' do
-      before do
-        stub_feature_flags(require_organization: false)
-      end
-
-      it { is_expected.not_to validate_presence_of(:organization) }
-    end
 
     it 'validates name is case-sensitively unique within the scope of namespace_id' do
       project = create(:project)
@@ -2271,19 +2260,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       projects = described_class.sort_by_attribute(:storage_size_desc)
 
       expect(projects).to eq([project2, project3, project1])
-    end
-  end
-
-  describe '.by_not_in_root_id' do
-    let_it_be(:group1) { create(:group) }
-    let_it_be(:group2) { create(:group) }
-    let_it_be(:group1_project) { create(:project, namespace: group1) }
-    let_it_be(:group2_project) { create(:project, namespace: group2) }
-    let_it_be(:subgroup_project) { create(:project, namespace: create(:group, parent: group1)) }
-
-    it 'returns correct namespaces' do
-      expect(described_class.by_not_in_root_id(group1.id)).to contain_exactly(group2_project)
-      expect(described_class.by_not_in_root_id(group2.id)).to contain_exactly(group1_project, subgroup_project)
     end
   end
 
@@ -5413,13 +5389,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#remove_export' do
-    let(:project) { create(:project) }
-    let(:export_file) { fixture_file_upload('spec/fixtures/project_export.tar.gz') }
-    let(:export) { create(:import_export_upload, project: project, export_file: export_file) }
+    let(:project) { create(:project, :with_export) }
 
     before do
-      export
-
       allow_next_instance_of(ProjectExportWorker) do |job|
         allow(job).to receive(:jid).and_return(SecureRandom.hex(8))
       end
@@ -5428,42 +5400,19 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it 'removes the export' do
       project.remove_exports
 
-      expect(project.export_file_exists?(export.user)).to be_falsey
-    end
-  end
-
-  describe '#remove_export_for_user' do
-    let(:project) { create(:project) }
-    let(:export_file) { fixture_file_upload('spec/fixtures/project_export.tar.gz') }
-    let(:user) { create(:user) }
-    let(:export) { create(:import_export_upload, project: project, export_file: export_file, user: user) }
-
-    before do
-      export
-
-      allow_next_instance_of(ProjectExportWorker) do |job|
-        allow(job).to receive(:jid).and_return(SecureRandom.hex(8))
-      end
-    end
-
-    it 'removes the export' do
-      project.remove_export_for_user(user)
-
-      expect(project.export_file_exists?(export.user)).to be_falsey
+      expect(project.export_file_exists?).to be_falsey
     end
   end
 
   context 'with export' do
-    let(:project) { create(:project) }
-    let(:export_file) { fixture_file_upload('spec/fixtures/project_export.tar.gz') }
-    let!(:export) { create(:import_export_upload, project: project, export_file: export_file) }
+    let(:project) { create(:project, :with_export) }
 
     it '#export_file_exists? returns true' do
-      expect(project.export_file_exists?(export.user)).to be true
+      expect(project.export_file_exists?).to be true
     end
 
     it '#export_archive_exists? returns false' do
-      expect(project.export_archive_exists?(export.user)).to be true
+      expect(project.export_archive_exists?).to be true
     end
   end
 
@@ -6108,7 +6057,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it 'runs the correct hooks' do
       expect(project.repository).to receive(:expire_content_cache).ordered
-      expect(project.repository).to receive(:remove_prohibited_refs).ordered
+      expect(project.repository).to receive(:remove_prohibited_branches).ordered
       expect(project.wiki.repository).to receive(:expire_content_cache)
       expect(import_state).to receive(:finish)
       expect(project).to receive(:reset_counters_and_iids)
@@ -7957,10 +7906,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#export_in_progress?' do
     let(:project) { build(:project) }
-    let!(:project_export_job) { create(:project_export_job, project: project, user: project.creator) }
+    let!(:project_export_job) { create(:project_export_job, project: project) }
 
     context 'when project export is enqueued' do
-      it { expect(project.export_in_progress?(project_export_job.user)).to be false }
+      it { expect(project.export_in_progress?).to be false }
     end
 
     context 'when project export is in progress' do
@@ -7968,7 +7917,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project_export_job.start!
       end
 
-      it { expect(project.export_in_progress?(project_export_job.user)).to be true }
+      it { expect(project.export_in_progress?).to be true }
     end
 
     context 'when project export is completed' do
@@ -7976,16 +7925,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         finish_job(project_export_job)
       end
 
-      it { expect(project.export_in_progress?(project_export_job.user)).to be false }
+      it { expect(project.export_in_progress?).to be false }
     end
   end
 
   describe '#export_status' do
     let(:project) { build(:project) }
-    let!(:project_export_job) { create(:project_export_job, project: project, user: project.creator) }
+    let!(:project_export_job) { create(:project_export_job, project: project) }
 
     context 'when project export is enqueued' do
-      it { expect(project.export_status(project.creator)).to eq :queued }
+      it { expect(project.export_status).to eq :queued }
     end
 
     context 'when project export is failed' do
@@ -7993,7 +7942,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project_export_job.fail_op!
       end
 
-      it { expect(project.export_status(project.creator)).to eq :failed }
+      it { expect(project.export_status).to eq :failed }
     end
 
     context 'when project export is in progress' do
@@ -8001,7 +7950,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         project_export_job.start!
       end
 
-      it { expect(project.export_status(project.creator)).to eq :started }
+      it { expect(project.export_status).to eq :started }
     end
 
     context 'when project export is completed' do
@@ -8010,36 +7959,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         allow(project).to receive(:export_file_exists?).and_return(true)
       end
 
-      it { expect(project.export_status(project.creator)).to eq :finished }
+      it { expect(project.export_status).to eq :finished }
     end
 
     context 'when project export is being regenerated' do
-      let!(:new_project_export_job) { create(:project_export_job, project: project, user: project.creator) }
+      let!(:new_project_export_job) { create(:project_export_job, project: project) }
 
       before do
         finish_job(project_export_job)
         allow(project).to receive(:export_file_exists?).and_return(true)
       end
 
-      it { expect(project.export_status(new_project_export_job.user)).to eq :regeneration_in_progress }
-    end
-  end
-
-  describe '#import_export_upload_by_user' do
-    let(:project) { create(:project) }
-    let(:user) { create(:user) }
-    let!(:import_export_upload) { create(:import_export_upload, project: project, user: user) }
-
-    it 'returns the import_export_upload' do
-      expect(project.import_export_upload_by_user(user)).to eq import_export_upload
-    end
-
-    context 'when import_export_upload does not exist for user' do
-      let(:import_export_upload) { create(:import_export_upload, project: project) }
-
-      it 'returns nil' do
-        expect(project.import_export_upload_by_user(user)).to be nil
-      end
+      it { expect(project.export_status).to eq :regeneration_in_progress }
     end
   end
 
@@ -9581,50 +9512,5 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     let_it_be(:project) { create(:project) }
 
     it { expect(project.merge_trains_enabled?).to eq(false) }
-  end
-
-  describe '#lfs_file_locks_changed_epoch', :clean_gitlab_redis_cache do
-    let(:project) { build(:project, id: 1) }
-    let(:epoch) { Time.current.strftime('%s%L').to_i }
-
-    it 'returns a cached epoch value in milliseconds', :aggregate_failures, :freeze_time do
-      cold_cache_control = RedisCommands::Recorder.new do
-        expect(project.lfs_file_locks_changed_epoch).to eq epoch
-      end
-
-      expect(cold_cache_control.by_command('get').count).to eq 1
-      expect(cold_cache_control.by_command('set').count).to eq 1
-
-      warm_cache_control = RedisCommands::Recorder.new do
-        expect(project.lfs_file_locks_changed_epoch).to eq epoch
-      end
-
-      expect(warm_cache_control.by_command('get').count).to eq 1
-      expect(warm_cache_control.by_command('set').count).to eq 0
-    end
-  end
-
-  describe '#refresh_lfs_file_locks_changed_epoch' do
-    let(:project) { build(:project, id: 1) }
-    let(:original_time) { Time.current }
-    let(:refresh_time) { original_time + 1.second }
-    let(:original_epoch) { original_time.strftime('%s%L').to_i }
-    let(:refreshed_epoch) { original_epoch + 1.second.in_milliseconds }
-
-    it 'refreshes the cache and returns the new epoch value', :aggregate_failures, :freeze_time do
-      expect(project.lfs_file_locks_changed_epoch).to eq(original_epoch)
-
-      travel_to(refresh_time)
-
-      expect(project.lfs_file_locks_changed_epoch).to eq(original_epoch)
-
-      control = RedisCommands::Recorder.new do
-        expect(project.refresh_lfs_file_locks_changed_epoch).to eq(refreshed_epoch)
-      end
-      expect(control.by_command('get').count).to eq 0
-      expect(control.by_command('set').count).to eq 1
-
-      expect(project.lfs_file_locks_changed_epoch).to eq(refreshed_epoch)
-    end
   end
 end
