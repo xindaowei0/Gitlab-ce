@@ -1456,8 +1456,12 @@ class MergeRequest < ApplicationRecord
     return if closed? || merged?
 
     transaction do
+      issue_ids_existing = merge_requests_closing_issues
+        .from_mr_description
+        .pluck(:issue_id)
       merge_requests_closing_issues.from_mr_description.delete_all
       issues_to_close_ids = closes_issues(current_user).reject { |issue| issue.is_a?(ExternalIssue) }.map(&:id)
+      issue_ids_deleted = issue_ids_existing - issues_to_close_ids
 
       # These might have been created manually from the work item interface
       issue_ids_to_update = merge_requests_closing_issues
@@ -1486,6 +1490,10 @@ class MergeRequest < ApplicationRecord
       # We can skip validations once we have validated the unique constraint
       # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
       MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
+
+      WorkItem.id_in(issue_ids_deleted + issues_to_close_ids).find_each(batch_size: 100) do |work_item|
+        GraphqlTriggers.work_item_updated(work_item)
+      end
     end
   end
 
