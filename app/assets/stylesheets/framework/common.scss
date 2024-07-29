@@ -70,6 +70,8 @@
 }
 
 /** COLORS **/
+.cgray { color: $gl-text-color; }
+.clgray { color: $gray-200; }
 .cgreen { color: $green-600; }
 .cdark { color: $gray-800; }
 
@@ -84,6 +86,11 @@
 
 .text-tertiary {
   color: $gl-text-color-tertiary;
+}
+
+.text-primary,
+.text-primary:hover {
+  color: $brand-primary;
 }
 
 .text-success,
