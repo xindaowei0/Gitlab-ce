@@ -148,10 +148,6 @@ RSpec.configure do |config|
     metadata[:type] = :feature
   end
 
-  config.define_derived_metadata(file_path: %r{spec/dot_gitlab_ci/}) do |metadata|
-    metadata[:ci_config_validation] = true
-  end
-
   config.include LicenseHelpers
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
@@ -162,6 +158,7 @@ RSpec.configure do |config|
   config.include StubGitlabCalls
   config.include NextFoundInstanceOf
   config.include NextInstanceOf
+  config.include TestEnv
   config.include FileReadHelpers
   config.include Database::MultipleDatabasesHelpers
   config.include Database::WithoutCheckConstraint
@@ -209,7 +206,6 @@ RSpec.configure do |config|
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
-  config.include DisableNamespaceOrganizationValidationHelper
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
@@ -343,10 +339,6 @@ RSpec.configure do |config|
 
       # Experimental merge request dashboard
       stub_feature_flags(merge_request_dashboard: false)
-
-      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
-      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this.
-      stub_feature_flags(your_work_projects_vue: false)
     else
       unstub_all_feature_flags
     end
@@ -399,11 +391,6 @@ RSpec.configure do |config|
     example.run if config.inclusion_filter[:quarantine] || !ENV['CI']
   end
 
-  config.around(:example, :ci_config_validation) do |example|
-    # Skip tests for ci config validation unless we explicitly focus on them or not in CI
-    example.run if config.inclusion_filter[:ci_config_validation] || !ENV['CI']
-  end
-
   config.around(:example, :request_store) do |example|
     ::Gitlab::SafeRequestStore.ensure_request_store { example.run }
   end
@@ -450,6 +437,7 @@ RSpec.configure do |config|
         skip_jobs: false # We're not skipping jobs for inline tests
       ).call(chain)
 
+      chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, ::Gitlab::QueryLimiting::SidekiqMiddleware
       chain.insert_after ::Gitlab::SidekiqMiddleware::RequestStoreMiddleware, IsolatedRequestStore
 
       example.run
@@ -471,9 +459,6 @@ RSpec.configure do |config|
 
     # Re-enable query limiting in case it was disabled
     Gitlab::QueryLimiting.enable!
-
-    # Reset ActiveSupport::CurrentAttributes models
-    ActiveSupport::CurrentAttributes.reset_all
   end
 
   config.before(:example, :mailer) do
@@ -518,8 +503,6 @@ RSpec.configure do |config|
     STRING
 
     config.around(:each, spec_type) do |example|
-      next example.run if example.metadata[:migration_with_transaction]
-
       self.class.use_transactional_tests = false
 
       if DbCleaner.all_connection_classes.any? { |klass| klass.connection.transaction_open? }

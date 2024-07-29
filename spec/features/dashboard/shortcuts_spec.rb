@@ -60,7 +60,8 @@ RSpec.describe 'Dashboard shortcuts', :js, feature_category: :shared do
 
       find('body').send_keys([:shift, 'S'])
 
-      expect(page).to have_content('There are no snippets found')
+      find('.nothing-here-block')
+      expect(page).to have_content('No snippets found')
 
       find('body').send_keys([:shift, 'P'])
 

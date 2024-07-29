@@ -130,9 +130,6 @@ Other merge requests can now be added to the train.
 
 ## Add a merge request to a merge train
 
-> - Auto-merge for merge trains [introduced](https://gitlab.com/groups/gitlab-org/-/epics/10874) in GitLab 17.2 [with a flag](../../administration/feature_flags.md) named `merge_when_checks_pass_merge_train`. Disabled by default.
-> - Auto-merge for merge trains [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/470667) on GitLab.com in GitLab 17.2.
-
 Prerequisites:
 
 - You must have [permissions](../../user/permissions.md) to merge or push to the target branch.
@@ -145,7 +142,7 @@ To add a merge request to a merge train:
    - When a pipeline is running, [**Set to auto-merge**](../../user/project/merge_requests/auto_merge.md).
 
 The merge request's merge train status displays under the pipeline widget with a
-message similar to `This merge request is 2 of 3 in queue.`
+message similar to `Added to the merge train. There are 2 merge requests waiting to be merged.`
 
 Each merge train can run a maximum of twenty pipelines in parallel. If you add more than
 twenty merge requests to the merge train, the extra merge requests are queued, waiting

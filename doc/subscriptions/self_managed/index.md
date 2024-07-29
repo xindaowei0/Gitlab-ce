@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Billable users, renewal and upgrade info.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -17,7 +17,7 @@ After you subscribe to GitLab, you can manage the details of your self-managed s
 
 To subscribe to GitLab for a GitLab self-managed installation:
 
-1. Go to the [Pricing page](https://about.gitlab.com/pricing/) and select a self-managed plan. You are redirected to the [Customers Portal](https://customers.gitlab.com/) to complete your purchase.
+1. Go to the [Customers Portal](https://customers.gitlab.com/) and purchase a GitLab self-managed plan.
 1. After purchase, an activation code is sent to the email address associated with the Customers Portal account.
    You must [add this code to your GitLab instance](../../administration/license.md).
 
@@ -38,10 +38,13 @@ Prorated charges are not possible without a quarterly usage report.
 
 ## View user totals
 
-View the lists of users in your instance:
+View the amount of users in your instance to determine if they exceed the amount
+paid for in your subscription.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Users**.
+
+The lists of users are displayed.
 
 ### Billable users
 
@@ -55,7 +58,7 @@ A user is not counted as a billable user if:
 - They have only the [Minimal Access role](../../user/permissions.md#users-with-minimal-access) on self-managed Ultimate subscriptions or any GitLab.com subscriptions.
 - They have only the [Guest or Minimal Access roles on an Ultimate subscription](#free-guest-users).
 - They do not have project or group memberships on an Ultimate subscription.
-- The account is a GitLab-created account:
+- The account is a GitLab-created service account:
   - [Ghost User](../../user/profile/account/delete_account.md#associated-records).
   - Bots such as:
     - [Support Bot](../../user/project/service_desk/configure.md#support-bot-user).
@@ -63,7 +66,7 @@ A user is not counted as a billable user if:
     - [Bot users for groups](../../user/group/settings/group_access_tokens.md#bot-users-for-groups).
     - Other [internal users](../../development/internal_users.md#internal-users).
 
-The amount of **Billable users** is reported once a day in the **Admin** area.
+The amount of **Billable users** is reported once a day in the Admin Area.
 
 ### Maximum users
 
@@ -133,7 +136,7 @@ GitLab has several features which can help you manage the number of users:
 Subscription data can be automatically synchronized between your self-managed instance and GitLab.
 To enable subscription data synchronization you must have:
 
-- GitLab Enterprise Edition (EE).
+- GitLab Enterprise Edition (EE), version 14.1 or later.
 - Connection to the internet, and must not have an offline environment.
 - [Activated](../../administration/license.md) your instance with an activation code.
 
@@ -144,7 +147,7 @@ When your instance is activated, and data is synchronized, the following process
 - Subscription updates, such as adding more seats or upgrading a GitLab tier.
 
 At approximately 03:00 UTC, a daily synchronization job sends subscription data to the Customers
-Portal. For this reason, updates and renewals might not apply immediately.
+Portal. For this reason, updates and renewals may not apply immediately.
 
 The data is sent securely through an encrypted HTTPS connection to `customers.gitlab.com` on port
 `443`. If the job fails, it retries up to 12 times over approximately 17 hours.
@@ -216,19 +219,13 @@ Example of a license sync request:
 }
 ```
 
-### Manually synchronize subscription data
-
-Prerequisites:
-
-- GitLab Enterprise Edition (EE).
-- Connection to the internet, and must not have an offline environment.
-- [Activated](../../administration/license.md) your instance with an activation code.
+### Manually synchronize your subscription details
 
 You can manually synchronize your subscription details at any time.
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Subscription**.
-1. In the **Subscription details** section, select **Sync** (**{retry}**).
+1. In the **Subscription details** section, select **Sync subscription details**.
 
 A job is queued. When the job finishes, the subscription details are updated.
 
@@ -236,7 +233,7 @@ A job is queued. When the job finishes, the subscription details are updated.
 
 If you are an administrator, you can view the status of your subscription:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Subscription**.
 
 The **Subscription** page includes the following details:
@@ -258,7 +255,7 @@ It also displays the following information:
 
 If you are an administrator, you can export your license usage into a CSV:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Subscription**.
 1. In the upper-right corner, select **Export license usage file**.
 
@@ -298,7 +295,7 @@ tool for renewing and modifying your subscription. Before going ahead with renew
 sign in and go to **Billing account settings**. Verify or update:
 
 - The credit card on file under the **Payment methods** section.
-- Subscription and billing contact details in the **Company information** section.
+- The invoice contact details in the **Company information** section.
 
 NOTE:
 Contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293)
@@ -318,7 +315,7 @@ is the number of _maximum users_ that exceed the users in subscription for the c
 You must pay for this number of users either before renewal, or at the time of renewal. This is
 called the _true up_ process.
 
-To view the number of users over subscription go to the **Admin area**.
+To view the number of users over subscription go to the **Admin Area**.
 
 ##### Users over subscription example
 
@@ -370,21 +367,21 @@ You should follow these steps during renewal:
    If you need to change your [GitLab tier](https://about.gitlab.com/pricing/), contact our sales team with [the sales contact form](https://about.gitlab.com/sales/) for assistance as this can't be done in the Customers Portal.
 
 1. In the first box, enter the total number of user licenses you'll need for the upcoming year. Be sure this number is at least **equal to, or greater than** the number of billable users in the system at the time of performing the renewal.
-1. If applicable, enter the number of [users over subscription](#users-over-subscription) in the second box for the user overage incurred in your previous subscription term.
+1. Enter the number of [users over subscription](#users-over-subscription) in the second box for the user overage incurred in your previous subscription term.
 1. Review your renewal details and complete the payment process.
-1. An activation code for the renewal term is available on the [Subscriptions & purchases](https://customers.gitlab.com/subscriptions) page on the relevant subscription card. Select **Copy activation code** to get a copy.
+1. An activation code for the renewal term is available on the [Manage Purchases](https://customers.gitlab.com/subscriptions) page on the relevant subscription card. Select **Copy activation code** to get a copy.
 1. [Add the activation code](../../administration/license.md) to your instance.
 
-An invoice is generated for the renewal and available for viewing or download on the [Invoices](https://customers.gitlab.com/invoices) page. If you have difficulty during the renewal process, contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293) for assistance.
+An invoice is generated for the renewal and available for viewing or download on the [View invoices](https://customers.gitlab.com/receipts) page. If you have difficulty during the renewal process, contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293) for assistance.
 
 ### Automatic subscription renewal
 
-When a subscription is set to auto-renew, it renews automatically on the expiration date (at midnight UTC) without a gap in available service. Subscriptions purchased through the Customers Portal are set to auto-renew by default.
+When a subscription is set to auto-renew, it renews automatically on the expiration date (at midnight UTC) without a gap in available service. Subscriptions purchased through Customers Portal are set to auto-renew by default.
 
 The number of user licenses is adjusted to fit the [number of billable users in your instance](#view-user-totals) at the time of renewal, if that number is higher than the current subscription quantity. Before auto-renewal you should [prepare for the renewal](#prepare-for-renewal-by-reviewing-your-account) at least 2 days before the renewal date, so that your changes synchronize to GitLab in time for your renewal. To auto-renew your subscription,
 you must have enabled the [synchronization of subscription data](#subscription-data-synchronization).
 
-You can view and download your renewal invoice on the Customers Portal [Invoices](https://customers.gitlab.com/invoices) page. If your account has a [saved credit card](../customers_portal.md#change-your-payment-method), the card is charged for the invoice amount. If we are unable to process a payment or the auto-renewal fails for any other reason, you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
+You can view and download your renewal invoice on the Customers Portal [View invoices](https://customers.gitlab.com/receipts) page. If your account has a [saved credit card](../customers_portal.md#change-your-payment-method), the card is charged for the invoice amount. If we are unable to process a payment or the auto-renewal fails for any other reason, you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
 
 #### Email notifications
 
@@ -417,27 +414,33 @@ There are two options to renew a subscription for fewer seats, as long as the se
 To upgrade your [GitLab tier](https://about.gitlab.com/pricing/):
 
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Upgrade plan** on the relevant subscription card.
+1. Select **Upgrade** on the relevant subscription card.
+1. Select the desired upgrade.
 1. Confirm the active form of payment, or add a new form of payment.
-1. Select the **I accept the Privacy Statement and Terms of Service** checkbox.
-1. Select **Upgrade subscription**.
+1. Select the **I accept the Privacy Policy and Terms of Service** checkbox.
+1. Select **Purchase**.
 
 The following is emailed to you:
 
 - A payment receipt. You can also access this information in the Customers Portal under
-  [**Invoices**](https://customers.gitlab.com/invoices).
+  [**View invoices**](https://customers.gitlab.com/receipts).
+- A new activation code for your license.
 
-The new tier takes effect on the next subscription sync, or you can [synchronize your subscription manually](#manually-synchronize-subscription-data)
-to upgrade right away.
+[Add the activation code](../../administration/license.md) to your instance.
+The new tier takes effect when the new license is activated.
 
 ## Add or change the contacts for your subscription
 
-Contacts can manage subscriptions and billing account settings.
+Contacts can renew a subscription, cancel a subscription, or transfer the subscription to a different namespace.
 
 For information about how to transfer ownership of the Customers Portal account to another person, see
 [Change profile owner information](../customers_portal.md#change-profile-owner-information).
 
-To add another contact for your subscription, see [Add a secondary contact](../customers_portal.md#add-a-secondary-contact).
+To add a secondary contact for your subscription:
+
+1. Ensure an account exists in the
+   [Customers Portal](https://customers.gitlab.com/customers/sign_in) for the user you want to add.
+1. [Create a ticket with the Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293). Include any relevant material in your request.
 
 ## Subscription expiry
 
@@ -445,24 +448,22 @@ When your license expires, GitLab locks down features, like Git pushes
 and issue creation. Then, your instance becomes read-only and
 an expiration message is displayed to all administrators.
 
-Licenses expire at the start of the expiration date, 00:00 server time.
-
 For GitLab self-managed instances, you have a 14-day grace period
 before this occurs.
 
 For example, if a license has a start date of January 1, 2024 and an end date of January 1, 2025:
 
-- It expires at 11:59:59 PM server time December 31, 2024.
-- It is considered expired from 12:00:00 AM server time January 1, 2025.
-- The grace period of 14 days starts at 12:00:00 AM server time January 1, 2025 and ends at 11:59:59 PM server time January 14, 2025.
-- Your instance becomes read-only at 12:00:00 AM server time January 15, 2025.
+- It expires at 11:59:59 PM UTC December 31, 2024.
+- It is considered expired from 12:00:00 AM UTC January 1, 2025.
+- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
+- Your instance becomes read-only at 12:00:00 AM UTC January 15, 2025.
 
 - To resume functionality, activate a new license.
 - To fall back to Free features, delete the expired license.
 
 ## Activate a license file or key
 
-If you have a license file or key, you can activate it [in the **Admin** area](../../administration/license_file.md#activate-gitlab-ee-with-a-license-file-or-key).
+If you have a license file or key, you can activate it [in the Admin Area](../../administration/license_file.md#activate-gitlab-ee-with-a-license-file-or-key).
 
 ## Contact Support
 
@@ -498,14 +499,6 @@ If your credit card is declined when purchasing a GitLab subscription, possible 
 
 Check with your financial institution to confirm if any of these reasons apply. If they don't
 apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
-
-### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
-
-You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing a GitLab subscription.
-
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
-
-To resolve this issue, wait a few minutes and try the purchase process again.
 
 ### Check daily and historical billable users
 

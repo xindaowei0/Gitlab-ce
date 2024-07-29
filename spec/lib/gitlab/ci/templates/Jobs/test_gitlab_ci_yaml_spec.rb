@@ -63,7 +63,8 @@ RSpec.describe 'Jobs/Test.gitlab-ci.yml', feature_category: :continuous_integrat
       context 'on master' do
         it 'has no jobs' do
           expect(build_names).to be_empty
-          expect(pipeline.errors.full_messages).to match_array([Ci::Pipeline.rules_failure_message])
+          expect(pipeline.errors.full_messages).to match_array(['Pipeline will not run for the selected trigger. ' \
+            'The rules configuration prevented any jobs from being added to the pipeline.'])
         end
       end
 
@@ -72,7 +73,8 @@ RSpec.describe 'Jobs/Test.gitlab-ci.yml', feature_category: :continuous_integrat
 
         it 'has no jobs' do
           expect(build_names).to be_empty
-          expect(pipeline.errors.full_messages).to match_array([Ci::Pipeline.rules_failure_message])
+          expect(pipeline.errors.full_messages).to match_array(['Pipeline will not run for the selected trigger. ' \
+            'The rules configuration prevented any jobs from being added to the pipeline.'])
         end
       end
 
@@ -81,7 +83,8 @@ RSpec.describe 'Jobs/Test.gitlab-ci.yml', feature_category: :continuous_integrat
 
         it 'has no jobs' do
           expect(build_names).to be_empty
-          expect(pipeline.errors.full_messages).to match_array([Ci::Pipeline.rules_failure_message])
+          expect(pipeline.errors.full_messages).to match_array(['Pipeline will not run for the selected trigger. ' \
+            'The rules configuration prevented any jobs from being added to the pipeline.'])
         end
       end
     end

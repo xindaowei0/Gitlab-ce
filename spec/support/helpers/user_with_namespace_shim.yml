@@ -140,7 +140,7 @@
 - ee/spec/lib/gitlab/geo_spec.rb
 - ee/spec/lib/gitlab/graphql/aggregations/security_orchestration_policies/lazy_dast_profile_aggregate_spec.rb
 - ee/spec/lib/gitlab/llm/stage_check_spec.rb
-- ee/spec/lib/gitlab/llm/chain/tools/embeddings_completion_spec.rb
+- ee/spec/lib/gitlab/llm/tanuki_bot_spec.rb
 - ee/spec/lib/gitlab/search/zoekt/client_spec.rb
 - ee/spec/lib/gitlab/subscription_portal/clients/graphql_spec.rb
 - ee/spec/lib/sidebars/groups/menus/analytics_menu_spec.rb
@@ -871,6 +871,8 @@
 - spec/requests/api/maven_packages_spec.rb
 - spec/requests/api/merge_request_approvals_spec.rb
 - spec/requests/api/merge_requests_spec.rb
+- spec/requests/api/metrics/dashboard/annotations_spec.rb
+- spec/requests/api/metrics/user_starred_dashboards_spec.rb
 - spec/requests/api/namespaces_spec.rb
 - spec/requests/api/notes_spec.rb
 - spec/requests/api/project_events_spec.rb

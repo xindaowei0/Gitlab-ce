@@ -919,14 +919,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     end
   end
 
-  describe '.with_static_role' do
-    let_it_be(:membership_without_custom_role) { create(:group_member) }
-
-    subject { described_class.with_static_role }
-
-    it { is_expected.to contain_exactly(membership_without_custom_role) }
-  end
-
   describe '.with_group_group_sharing_access' do
     let_it_be(:shared_group) { create(:group) }
     let_it_be(:invited_group) { create(:group) }
@@ -1277,7 +1269,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
   end
 
   context 'for updating organization_users' do
-    let_it_be(:group) { create(:group) }
+    let_it_be(:group) { create(:group, :with_organization) }
     let_it_be(:user) { create(:user) }
     let(:member) { create(:group_member, source: group, user: user) }
 
@@ -1359,6 +1351,12 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       context 'when member is an invite' do
         let(:member) { create(:group_member, :invited, source: group, user: nil) }
+
+        it_behaves_like 'does not create an organization_user entry'
+      end
+
+      context 'when organization does not exist' do
+        let(:member) { create(:group_member, user: user) }
 
         it_behaves_like 'does not create an organization_user entry'
       end

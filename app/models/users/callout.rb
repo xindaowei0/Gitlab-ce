@@ -33,7 +33,7 @@ module Users
       pipeline_needs_hover_tip: 30,
       web_ide_ci_environments_guidance: 31,
       security_configuration_upgrade_banner: 32,
-      # 33 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159243
+      cloud_licensing_subscription_activation_banner: 33, # EE-only
       trial_status_reminder_d14: 34,             # EE-only
       trial_status_reminder_d3: 35,              # EE-only
       security_configuration_devops_alert: 36,   # EE-only
@@ -90,8 +90,7 @@ module Users
       # 88 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152999
       # 89 removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/152981
       deployment_approvals_empty_state: 90,
-      period_in_terraform_state_name_alert: 91,
-      work_item_epic_feedback: 92 # EE-only
+      period_in_terraform_state_name_alert: 91
     }
 
     validates :feature_name,
