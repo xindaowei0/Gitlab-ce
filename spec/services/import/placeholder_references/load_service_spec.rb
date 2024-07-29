@@ -265,9 +265,7 @@ RSpec.describe Import::PlaceholderReferences::LoadService, feature_category: :im
     end
 
     def set_members_count
-      Gitlab::Cache::Import::Caching.with_redis do |redis|
-        redis.scard(Gitlab::Cache::Import::Caching.cache_key_for(cache_key))
-      end
+      Gitlab::Cache::Import::Caching.set_count(cache_key)
     end
 
     def cache_key

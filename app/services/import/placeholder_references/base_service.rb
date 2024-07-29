@@ -19,7 +19,7 @@ module Import
       end
 
       def cache_key
-        @cache_key ||= [:'placeholder-reference', import_source, import_uid].join(':')
+        @cache_key ||= PlaceholderReferences.cache_key(import_source, import_uid)
       end
 
       def logger
