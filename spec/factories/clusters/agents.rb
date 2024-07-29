@@ -10,5 +10,9 @@ FactoryBot.define do
     trait :in_group do
       project factory: [:project, :in_group]
     end
+
+    trait :receptive do
+      connection_mode { :incoming }
+    end
   end
 end

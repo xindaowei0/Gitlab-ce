@@ -3,11 +3,13 @@
 require 'spec_helper'
 
 RSpec.describe Clusters::Agents::CreateService, feature_category: :deployment_management do
-  subject(:service) { described_class.new(project, user, { name: name }) }
+  subject(:service) { described_class.new(project, user, params) }
+
+  let_it_be(:project) { create(:project, :public) }
+  let_it_be(:user) { create(:user) }
 
   let(:name) { 'some-agent' }
-  let(:project) { create(:project, :public, :repository) }
-  let(:user) { create(:user) }
+  let(:params) { { name: name } }
 
   describe '#execute' do
     context 'without user permissions' do
@@ -20,7 +22,7 @@ RSpec.describe Clusters::Agents::CreateService, feature_category: :deployment_ma
     end
 
     context 'with user permissions' do
-      before do
+      before_all do
         project.add_maintainer(user)
       end
 
@@ -39,6 +41,7 @@ RSpec.describe Clusters::Agents::CreateService, feature_category: :deployment_ma
         new_agent = service.execute[:cluster_agent]
 
         expect(new_agent.name).to eq(name)
+        expect(new_agent.connection_mode).to eq('outgoing')
         expect(new_agent.created_by_user).to eq(user)
       end
 
@@ -52,6 +55,43 @@ RSpec.describe Clusters::Agents::CreateService, feature_category: :deployment_ma
           expect(response.message).to eq(
             ["Name can contain only lowercase letters, digits, and '-', but cannot start or end with '-'"]
           )
+        end
+      end
+
+      context 'when creating a receptive agent' do
+        let(:params) do
+          {
+            name: name,
+            connection_mode: 'incoming'
+          }
+        end
+
+        it 'returns success status', :aggregate_failures do
+          response = service.execute
+
+          expect(response.status).to eq(:success)
+          expect(response.message).to be_nil
+        end
+
+        it 'returns agent values', :aggregate_failures do
+          new_agent = service.execute[:cluster_agent]
+
+          expect(new_agent.name).to eq(name)
+          expect(new_agent.connection_mode).to eq('incoming')
+          expect(new_agent.created_by_user).to eq(user)
+        end
+
+        context 'when receptive agents are disabled' do
+          before do
+            stub_feature_flags(cluster_agent_incoming_connections: false)
+          end
+
+          it 'returns an error status', :aggregate_failures do
+            response = service.execute
+
+            expect(response.status).to eq(:error)
+            expect(response.message).to eq('Receptive agents are disabled for this GitLab instance')
+          end
         end
       end
     end

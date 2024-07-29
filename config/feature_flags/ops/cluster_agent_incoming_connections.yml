@@ -1,0 +1,9 @@
+---
+name: cluster_agent_incoming_connections
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/463427
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.3'
+group: group::environments
+type: ops
+default_enabled: false

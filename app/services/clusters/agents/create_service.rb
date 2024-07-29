@@ -8,6 +8,12 @@ module Clusters
 
         agent = ::Clusters::Agent.new(name: params[:name], project: project, created_by_user: current_user)
 
+        if params[:connection_mode] == 'incoming'
+          return error_incoming_connections_disabled unless incoming_connections_enabled?
+
+          agent.connection_mode = 'incoming'
+        end
+
         if agent.save
           ServiceResponse.new(status: :success, payload: { cluster_agent: agent }, reason: :created)
         else
@@ -19,6 +25,16 @@ module Clusters
 
       def cluster_agent_permissions?
         current_user.can?(:admin_pipeline, project) && current_user.can?(:create_cluster, project)
+      end
+
+      def incoming_connections_enabled?
+        Feature.enabled?(:cluster_agent_incoming_connections, project)
+      end
+
+      def error_incoming_connections_disabled
+        ServiceResponse.error(
+          message: s_('ClusterAgent|Receptive agents are disabled for this GitLab instance')
+        )
       end
 
       def error_no_permissions
