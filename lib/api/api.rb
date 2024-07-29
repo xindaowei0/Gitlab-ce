@@ -60,6 +60,13 @@ module API
     version 'v4', using: :path
 
     before do
+      ::Current.organization = Gitlab::Current::Organization.new(
+        params: {},
+        user: current_user
+      ).organization
+    end
+
+    before do
       header['X-Frame-Options'] = 'SAMEORIGIN'
       header['X-Content-Type-Options'] = 'nosniff'
 
