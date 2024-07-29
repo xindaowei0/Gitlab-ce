@@ -94,6 +94,14 @@
     word-break: keep-all;
   }
 
+  mark {
+    background-color: var(--orange-100);
+    padding: 0;
+    outline: $gl-spacing-scale-1/2 solid var(--orange-100);
+    border-radius: $gl-spacing-scale-1;
+    color: var(--gl-text-color-default);
+  }
+
   h1 {
     font-size: 1.75em;
     font-weight: $gl-font-weight-bold;
