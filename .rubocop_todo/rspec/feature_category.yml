@@ -3933,6 +3933,7 @@ RSpec/FeatureCategory:
     - 'spec/rubocop/cop/database/rescue_statement_timeout_spec.rb'
     - 'spec/rubocop/cop/default_scope_spec.rb'
     - 'spec/rubocop/cop/destroy_all_spec.rb'
+    - 'spec/rubocop/cop/struct_new_keyword_init_spec.rb'
     - 'spec/rubocop/cop/file_decompression_spec.rb'
     - 'spec/rubocop/cop/filename_length_spec.rb'
     - 'spec/rubocop/cop/gemspec/avoid_executing_git_spec.rb'
