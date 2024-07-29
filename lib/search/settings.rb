@@ -1,25 +1,19 @@
 # frozen_string_literal: true
 
 module Search
-  class ProjectSettings
+  class Settings
     include Rails.application.routes.url_helpers
 
-    attr_reader :project
-
-    def initialize(project)
-      @project = project
-    end
-
-    def all
-      general_settings.concat(
-        repository_settings,
-        merge_request_settings,
-        ci_cd_settings,
-        monitor_settings
+    def for_project(project)
+      project_general_settings(project).concat(
+        project_repository_settings(project),
+        project_merge_request_settings(project),
+        project_ci_cd_settings(project),
+        project_monitor_settings(project)
       )
     end
 
-    def general_settings
+    def project_general_settings(project)
       [
         { text: _("Naming, topics, avatar"), href: edit_project_path(project, anchor: 'js-general-settings') },
         { text: _("Visibility, project features, permissions"),
@@ -30,7 +24,7 @@ module Search
       ]
     end
 
-    def repository_settings
+    def project_repository_settings(project)
       [
         { text: _("Branch defaults"),
           href: project_settings_repository_path(project, anchor: 'branch-defaults-settings') },
@@ -45,14 +39,14 @@ module Search
       ]
     end
 
-    def merge_request_settings
+    def project_merge_request_settings(project)
       [
         { text: _("Merge requests"),
           href: project_settings_merge_requests_path(project, anchor: 'js-merge-request-settings') }
       ]
     end
 
-    def ci_cd_settings
+    def project_ci_cd_settings(project)
       [
         { text: _("General pipelines"),
           href: project_settings_ci_cd_path(project, anchor: 'js-general-pipeline-settings') },
@@ -70,7 +64,7 @@ module Search
       ]
     end
 
-    def monitor_settings
+    def project_monitor_settings(project)
       [
         { text: _("Error tracking"),
           href: project_settings_operations_path(project, anchor: 'js-error-tracking-settings') },
@@ -83,4 +77,4 @@ module Search
   end
 end
 
-Search::ProjectSettings.prepend_mod
+Search::Settings.prepend_mod
