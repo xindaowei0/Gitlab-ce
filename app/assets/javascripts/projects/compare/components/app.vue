@@ -8,6 +8,7 @@ import {
   GlSprintf,
   GlLink,
 } from '@gitlab/ui';
+import PageHeading from '~/vue_shared/components/page_heading.vue';
 import csrf from '~/lib/utils/csrf';
 import { joinPaths } from '~/lib/utils/url_utility';
 import {
@@ -28,6 +29,7 @@ export default {
     GlIcon,
     GlLink,
     GlSprintf,
+    PageHeading,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -123,19 +125,20 @@ export default {
 <template>
   <form ref="form" class="js-signature-container" method="POST" :action="projectCompareIndexPath">
     <input :value="$options.csrf.token" type="hidden" name="authenticity_token" />
-    <h1 class="gl-font-size-h1 gl-mt-4">{{ $options.i18n.title }}</h1>
-    <p>
-      <gl-sprintf :message="$options.i18n.subtitle">
-        <template #bold="{ content }">
-          <strong>{{ content }}</strong>
-        </template>
-        <template #link="{ content }">
-          <gl-link target="_blank" :href="$options.docsLink" data-testid="help-link">{{
-            content
-          }}</gl-link>
-        </template>
-      </gl-sprintf>
-    </p>
+    <page-heading :heading="$options.i18n.title">
+      <template #description>
+        <gl-sprintf :message="$options.i18n.subtitle">
+          <template #bold="{ content }">
+            <strong>{{ content }}</strong>
+          </template>
+          <template #link="{ content }">
+            <gl-link target="_blank" :href="$options.docsLink" data-testid="help-link">{{
+              content
+            }}</gl-link>
+          </template>
+        </gl-sprintf>
+      </template>
+    </page-heading>
     <div class="gl-lg-flex-direction-row lg:gl-flex gl-align-items-center compare-revision-cards">
       <revision-card
         data-testid="sourceRevisionCard"
