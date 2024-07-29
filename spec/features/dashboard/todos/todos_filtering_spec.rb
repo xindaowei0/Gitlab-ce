@@ -64,6 +64,12 @@ RSpec.describe 'Dashboard > User filters todos', :js, feature_category: :team_pl
   end
 
   context 'Author filter' do
+    it 'passes axe automated accessibility testing' do
+      click_button 'Author'
+
+      expect(page).to be_axe_clean.within('#content-body')
+    end
+
     it 'filters by author' do
       click_button 'Author'
 
@@ -131,6 +137,12 @@ RSpec.describe 'Dashboard > User filters todos', :js, feature_category: :team_pl
       create(:todo, :build_failed, user: user_1, author: user_2, project: project_2, target: merge_request)
       create(:todo, :marked, user: user_1, author: user_2, project: project_1, target: issue1)
       create(:todo, :review_requested, user: user_1, author: user_2, project: project_2, target: merge_request)
+    end
+
+    it 'passes axe automated accessibility testing' do
+      click_button 'Action'
+
+      expect(page).to be_axe_clean.within('#content-body')
     end
 
     it 'filters by Assigned' do
