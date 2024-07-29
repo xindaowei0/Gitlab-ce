@@ -33878,9 +33878,15 @@ LLMs supported by the self-hosted model features.
 
 | Value | Description |
 | ----- | ----------- |
-| <a id="aiacceptedselfhostedmodelscodegemma"></a>`CODEGEMMA` | CodeGemma 2b or 7b model. |
-| <a id="aiacceptedselfhostedmodelsmistral"></a>`MISTRAL` | Mistral7B model from Mistral AI. |
-| <a id="aiacceptedselfhostedmodelsmixtral"></a>`MIXTRAL` | Mixtral8x22B model from Mistral AI. |
+| <a id="aiacceptedselfhostedmodelscodegemma2b"></a>`CODEGEMMA2B` | CodeGemma 2b: Suitable for code completion. |
+| <a id="aiacceptedselfhostedmodelscodegemma7b"></a>`CODEGEMMA7B` | CodeGemma 7b: Suitable for code completion. |
+| <a id="aiacceptedselfhostedmodelscodegemma7b_it"></a>`CODEGEMMA7B_IT` | CodeGemma 7b-it: Suitable for code generation. |
+| <a id="aiacceptedselfhostedmodelscodestral_22b"></a>`CODESTRAL_22B` | Codestral 22B: Suitable for code completion and code generation. |
+| <a id="aiacceptedselfhostedmodelscode_llama_13b"></a>`CODE_LLAMA_13B` | Code-Llama 13b: Suitable for code generation. |
+| <a id="aiacceptedselfhostedmodelscode_llama_13b_code"></a>`CODE_LLAMA_13B_CODE` | Code-Llama 13b-code: Suitable for code completion. |
+| <a id="aiacceptedselfhostedmodelsmistral_7b"></a>`MISTRAL_7B` | Mistral 7B: Suitable for code generation and duo chat. |
+| <a id="aiacceptedselfhostedmodelsmixtral_8x22b"></a>`MIXTRAL_8X22B` | Mixtral 8x22B: Suitable for code generation and duo chat. |
+| <a id="aiacceptedselfhostedmodelsmixtral_8x7b"></a>`MIXTRAL_8X7B` | Mixtral 8x7B: Suitable for code generation and duo chat. |
 
 ### `AiAction`
 
