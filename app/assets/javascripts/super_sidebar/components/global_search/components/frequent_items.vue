@@ -65,7 +65,7 @@ export default {
           // The text field satsifies GlDisclosureDropdownItem's prop
           // validator, and the href field ensures it renders a link.
           text: item.name,
-          href: item.webUrl,
+          href: '/' + item.fullPath,
           extraAttrs: {
             'data-track-action': TRACKING_CLICK_COMMAND_PALETTE_ITEM,
             'data-track-label': item.id,

@@ -5,5 +5,6 @@ query CurrentUserFrecentProjects {
     namespace: nameWithNamespace
     webUrl
     avatarUrl
+    fullPath
   }
 }
