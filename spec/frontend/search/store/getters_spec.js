@@ -159,15 +159,15 @@ describe('Global Search Store Getters', () => {
       expect(getters.unappliedNewLabels(state).map(({ key }) => key)).toStrictEqual(['6', '73']);
     });
   });
-  describe('hasProjectContext', () => {
+  describe('showArchived', () => {
     it('returns true project_id is NOT in query', () => {
       state.query.project_id = undefined;
-      expect(getters.hasProjectContext(state)).toBe(true);
+      expect(getters.showArchived(state)).toBe(true);
     });
 
     it('returns false project_id is in query', () => {
       state.query.project_id = 'test';
-      expect(getters.hasProjectContext(state)).toBe(false);
+      expect(getters.showArchived(state)).toBe(false);
     });
   });
 });
