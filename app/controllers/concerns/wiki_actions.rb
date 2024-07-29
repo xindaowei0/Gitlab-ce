@@ -33,7 +33,7 @@ module WikiActions
     before_action :load_sidebar, except: [:pages]
 
     before_action do
-      push_frontend_feature_flag(:preserve_markdown, container)
+      push_frontend_feature_flag(:preserve_unchanged_markdown, @group)
     end
 
     before_action only: [:show, :edit, :update] do
