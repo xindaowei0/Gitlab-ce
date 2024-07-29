@@ -23,7 +23,11 @@
 }
 
 .cluster-button-container:focus-within {
-  @include gl-focus;
+  .cluster-delete-button{
+    box-shadow: inset 0 0 0 2px var(--gl-focus-ring-outer-color), 
+                inset 0 0 0 3px var(--gl-focus-ring-inner-color), 
+                inset 0 0 0 1px var(--gl-focus-ring-inner-color)!important;
+  }
 }
 
 .select-agent-dropdown {

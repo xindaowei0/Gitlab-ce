@@ -3,6 +3,7 @@ fragment ClusterAgentFragment on ClusterAgent {
   name
   webPath
   createdAt
+  userAccessConfig
   connections {
     nodes {
       metadata {
