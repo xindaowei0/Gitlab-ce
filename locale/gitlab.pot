@@ -260,6 +260,11 @@ msgid_plural "%d epics"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d exporter"
+msgid_plural "%d exporters"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d failed security job"
 msgid_plural "%d failed security jobs"
 msgstr[0] ""
@@ -342,6 +347,11 @@ msgstr[1] ""
 
 msgid "%d merge requests"
 msgid_plural "%d merge requests"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d metric"
+msgid_plural "%d metrics"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1439,10 +1449,10 @@ msgstr ""
 msgid "%{user} created a merge request: %{mr_link}"
 msgstr ""
 
-msgid "%{user} created an %{type}: %{issue_link}"
+msgid "%{user} created an epic: %{epic_link}"
 msgstr ""
 
-msgid "%{user} created an epic: %{epic_link}"
+msgid "%{user} created an issue: %{issue_link}"
 msgstr ""
 
 msgid "%{user} user’s menu"
@@ -1834,49 +1844,28 @@ msgstr ""
 msgid "30+ contributions"
 msgstr ""
 
-msgid "403|403: You do not have the permission to access this page"
-msgstr ""
-
 msgid "403|Please contact your GitLab administrator to get permission."
 msgstr ""
 
-msgid "404|404: Git resource not found"
+msgid "403|You don't have the permission to access this page."
 msgstr ""
 
-msgid "404|404: Page not found"
-msgstr ""
-
-msgid "404|Application cannot get access to a branch or commit in your repository. It might have been moved"
-msgstr ""
-
-msgid "404|Make sure the address is correct and the page has not moved."
+msgid "404|Make sure the address is correct and the page hasn't moved."
 msgstr ""
 
 msgid "404|Not found"
 msgstr ""
 
-msgid "404|Please contact your GitLab administrator if you think this is a mistake."
+msgid "404|Page Not Found"
 msgstr ""
 
-msgid "409|409: There was a conflict with your request"
+msgid "404|Please contact your GitLab administrator if you think this is a mistake."
 msgstr ""
 
 msgid "409|Please contact your GitLab administrator if you think this is a mistake."
 msgstr ""
 
-msgid "412|412: Precondition failed"
-msgstr ""
-
-msgid "412|Page cannot be loaded because of invalid parameters."
-msgstr ""
-
-msgid "422: Sign-in using %{provider} auth failed"
-msgstr ""
-
-msgid "500|500: Encoding error"
-msgstr ""
-
-msgid "500|Page cannot be loaded because of an encoding error."
+msgid "409|There was a conflict with your request."
 msgstr ""
 
 msgid ":%{startLine} to %{endLine}"
@@ -3750,13 +3739,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|API token (if needed)"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Add self-hosted language models to use as backups for GitLab Duo features."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Add self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|An API key is set"
@@ -9675,6 +9658,9 @@ msgstr ""
 msgid "BroadcastMessages|Your message here"
 msgstr ""
 
+msgid "Browse CI/CD Catalog"
+msgstr ""
+
 msgid "Browse Directory"
 msgstr ""
 
@@ -12752,10 +12738,10 @@ msgstr ""
 msgid "Code Coverage: %{coveragePercentage}%{percentSymbol}"
 msgstr ""
 
-msgid "Code Coverage|Couldn't fetch the code coverage data"
+msgid "Code Coverage| Empty code coverage data"
 msgstr ""
 
-msgid "Code Coverage|No code coverage data"
+msgid "Code Coverage|Couldn't fetch the code coverage data"
 msgstr ""
 
 msgid "Code Owner"
@@ -12776,6 +12762,9 @@ msgstr ""
 msgid "Code Review"
 msgstr ""
 
+msgid "Code Review Analytics displays a table of open merge requests considered to be in code review. There are currently no merge requests in review for this project and/or filters."
+msgstr ""
+
 msgid "Code block"
 msgstr ""
 
@@ -12783,9 +12772,6 @@ msgid "Code completion test failed: %{error}"
 msgstr ""
 
 msgid "Code completion test was successful"
-msgstr ""
-
-msgid "Code coverage results are not yet available. Try again later."
 msgstr ""
 
 msgid "Code coverage statistics for %{ref} %{start_date} - %{end_date}"
@@ -15444,9 +15430,6 @@ msgid "Create a merge request"
 msgstr ""
 
 msgid "Create a merge request branch target."
-msgstr ""
-
-msgid "Create a merge request, or edit your criteria and try again."
 msgstr ""
 
 msgid "Create a new %{codeStart}.gitlab-ci.yml%{codeEnd} file at the root of the repository to get started."
@@ -19081,9 +19064,6 @@ msgstr ""
 msgid "Disable group runners"
 msgstr ""
 
-msgid "Disable personal access tokens"
-msgstr ""
-
 msgid "Disable two-factor authentication"
 msgstr ""
 
@@ -19490,9 +19470,6 @@ msgstr ""
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr ""
 
-msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
-msgstr ""
-
 msgid "DuoChat|Ask a question about GitLab"
 msgstr ""
 
@@ -19518,12 +19495,6 @@ msgid "DuoChat|Use AI to answer questions about things like:"
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
-msgstr ""
-
-msgid "DuoChat|group"
-msgstr ""
-
-msgid "DuoChat|project"
 msgstr ""
 
 msgid "DuoCodeReview|Hey :wave: I'm starting to review your merge request and I will let you know when I'm finished."
@@ -26742,6 +26713,15 @@ msgstr ""
 msgid "IdentityVerification|Country or region"
 msgstr ""
 
+msgid "IdentityVerification|Didn't receive a code?"
+msgstr ""
+
+msgid "IdentityVerification|Didn't receive a code? %{codeLinkStart}Send a new code%{codeLinkEnd} or %{phoneLinkStart}enter a new phone number%{phoneLinkEnd}"
+msgstr ""
+
+msgid "IdentityVerification|Didn't receive a code? Send a new code in %{timer} or %{phoneLinkStart}enter a new phone number%{phoneLinkEnd}"
+msgstr ""
+
 msgid "IdentityVerification|Email update is only offered once."
 msgstr ""
 
@@ -26758,18 +26738,6 @@ msgid "IdentityVerification|For added security, you'll need to verify your ident
 msgstr ""
 
 msgid "IdentityVerification|GitLab will not charge or store your payment information, it will only be used for verification."
-msgstr ""
-
-msgid "IdentityVerification|Having trouble? %{codeLinkStart}Send a new code%{codeLinkEnd}, %{phoneLinkStart}enter a new phone number%{phoneLinkEnd}, or %{supportLinkStart}contact support%{supportLinkEnd}."
-msgstr ""
-
-msgid "IdentityVerification|Having trouble? %{resendLinkStart}Send a new code%{resendLinkEnd} or %{supportLinkStart}contact support%{supportLinkEnd}."
-msgstr ""
-
-msgid "IdentityVerification|Having trouble? %{supportLinkStart}Contact support%{supportLinkEnd}."
-msgstr ""
-
-msgid "IdentityVerification|Having trouble? Send a new code in %{timer}, %{phoneLinkStart}enter a new phone number%{phoneLinkEnd}, or %{supportLinkStart}contact support%{supportLinkEnd}."
 msgstr ""
 
 msgid "IdentityVerification|Help us keep GitLab secure"
@@ -26815,6 +26783,9 @@ msgid "IdentityVerification|Resend code"
 msgstr ""
 
 msgid "IdentityVerification|Select country or region"
+msgstr ""
+
+msgid "IdentityVerification|Send a new code"
 msgstr ""
 
 msgid "IdentityVerification|Send code"
@@ -29132,6 +29103,9 @@ msgid "It must have a header row and at least two columns: the first column is t
 msgstr ""
 
 msgid "It seems like the Dependency Scanning job ran successfully, but no dependencies have been detected in your project."
+msgstr ""
+
+msgid "It seems that there is currently no available data for code coverage"
 msgstr ""
 
 msgid "It's you"
@@ -33113,6 +33087,9 @@ msgstr ""
 msgid "Metric"
 msgstr ""
 
+msgid "Metric:"
+msgstr ""
+
 msgid "MetricChart|Please select a metric"
 msgstr ""
 
@@ -35042,9 +35019,6 @@ msgstr ""
 msgid "No more than %{max_work_items} work items can be modified at the same time."
 msgstr ""
 
-msgid "No open merge requests"
-msgstr ""
-
 msgid "No options found"
 msgstr ""
 
@@ -35598,9 +35572,6 @@ msgstr ""
 msgid "Notify|%{strong_open}%{user_name}%{strong_close} updated the custom email address credentials for the Service Desk of %{project_link_start}%{project_name}%{project_link_end} and triggered the verification process."
 msgstr ""
 
-msgid "Notify|%{type} was %{issue_status} by %{updated_by}"
-msgstr ""
-
 msgid "Notify|%{update_at_start} Last update at %{update_at_mid} %{last_update_at} %{update_at_end}"
 msgstr ""
 
@@ -35707,6 +35678,9 @@ msgid "Notify|Incorrect verification token:"
 msgstr ""
 
 msgid "Notify|Invalid credentials:"
+msgstr ""
+
+msgid "Notify|Issue was %{issue_status} by %{updated_by}"
 msgstr ""
 
 msgid "Notify|Issue was moved to another project."
@@ -42475,13 +42449,67 @@ msgstr ""
 msgid "PrometheusAlerts|is less than"
 msgstr ""
 
+msgid "PrometheusService|%{exporters} with %{metrics} were found"
+msgstr ""
+
 msgid "PrometheusService|Active"
+msgstr ""
+
+msgid "PrometheusService|Auto configuration settings are used unless you override their values here."
+msgstr ""
+
+msgid "PrometheusService|Common metrics"
+msgstr ""
+
+msgid "PrometheusService|Common metrics are automatically monitored based on a library of metrics from popular exporters."
+msgstr ""
+
+msgid "PrometheusService|Configure GitLab to query a Prometheus installed in one of your clusters."
+msgstr ""
+
+msgid "PrometheusService|Custom metrics"
+msgstr ""
+
+msgid "PrometheusService|Custom metrics require Prometheus installed on a cluster with environment scope \"*\" OR a manually configured Prometheus to be available."
+msgstr ""
+
+msgid "PrometheusService|Enable Prometheus to define custom metrics, using either option above"
+msgstr ""
+
+msgid "PrometheusService|Finding and configuring metrics..."
+msgstr ""
+
+msgid "PrometheusService|Finding custom metrics..."
 msgstr ""
 
 msgid "PrometheusService|IAP_CLIENT_ID.apps.googleusercontent.com"
 msgstr ""
 
+msgid "PrometheusService|Manage clusters"
+msgstr ""
+
+msgid "PrometheusService|Manual configuration"
+msgstr ""
+
+msgid "PrometheusService|Metrics"
+msgstr ""
+
+msgid "PrometheusService|Missing environment variable"
+msgstr ""
+
 msgid "PrometheusService|Monitor application health with Prometheus metrics and dashboards"
+msgstr ""
+
+msgid "PrometheusService|New metric"
+msgstr ""
+
+msgid "PrometheusService|No %{docsUrlStart}common metrics%{docsUrlEnd} were found"
+msgstr ""
+
+msgid "PrometheusService|No custom metrics have been created. Create one using the button above"
+msgstr ""
+
+msgid "PrometheusService|Prometheus cluster integration"
 msgstr ""
 
 msgid "PrometheusService|Select this checkbox to override the auto configuration settings with your own settings."
@@ -42494,6 +42522,21 @@ msgid "PrometheusService|The Prometheus API base URL."
 msgstr ""
 
 msgid "PrometheusService|The contents of the credentials.json file of your service account."
+msgstr ""
+
+msgid "PrometheusService|These metrics will only be monitored after your first deployment to an environment"
+msgstr ""
+
+msgid "PrometheusService|To set up automatic monitoring, add the environment variable %{variable} to exporter's queries."
+msgstr ""
+
+msgid "PrometheusService|To use a Prometheus installed on a cluster, deactivate the manual configuration."
+msgstr ""
+
+msgid "PrometheusService|Waiting for your first deployment to an environment to find common metrics"
+msgstr ""
+
+msgid "PrometheusService|You have a cluster with the Prometheus integration enabled."
 msgstr ""
 
 msgid "PrometheusService|https://prometheus.example.com/"
@@ -50205,6 +50248,9 @@ msgid "Sign-in page"
 msgstr ""
 
 msgid "Sign-in restrictions"
+msgstr ""
+
+msgid "Sign-in using %{provider} auth failed"
 msgstr ""
 
 msgid "Sign-out page URL"
@@ -60177,9 +60223,6 @@ msgstr ""
 msgid "WorkItems|An error occurred while fetching children"
 msgstr ""
 
-msgid "WorkItems|Ancestors not available"
-msgstr ""
-
 msgid "WorkItem|%{count} more assignees"
 msgstr ""
 
@@ -60223,9 +60266,6 @@ msgid "WorkItem|All activity"
 msgstr ""
 
 msgid "WorkItem|Ancestor"
-msgstr ""
-
-msgid "WorkItem|Ancestor not available"
 msgstr ""
 
 msgid "WorkItem|Apricot"
@@ -60649,12 +60689,6 @@ msgid "WorkItem|Work items"
 msgstr ""
 
 msgid "WorkItem|Yes, close %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|You don't have the necessary permission to view the ancestor."
-msgstr ""
-
-msgid "WorkItem|You don't have the necessary permission to view the ancestors."
 msgstr ""
 
 msgid "WorkItem|You're only seeing %{boldStart}other activity%{boldEnd} in the feed. To add a comment, switch to one of the following options."
@@ -61362,6 +61396,9 @@ msgid "You don't have any applications."
 msgstr ""
 
 msgid "You don't have any authorized applications."
+msgstr ""
+
+msgid "You don't have any open merge requests"
 msgstr ""
 
 msgid "You don't have any recent searches"
