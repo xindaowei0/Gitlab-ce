@@ -56967,6 +56967,9 @@ msgstr ""
 msgid "UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total."
 msgstr ""
 
+msgid "UsageQuotas|Health check failed"
+msgstr ""
+
 msgid "UsageQuotas|Namespace transfer data used"
 msgstr ""
 
