@@ -1,0 +1,17 @@
+{
+  "description": "CI Header",
+  "type": "object",
+  "properties": {
+    "spec": {
+      "type": "object",
+      "properties": {
+        "inputs": {
+          "$ref": "inputs.json"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
+
