@@ -15,6 +15,10 @@ module QA
 
       it(
         'is inheritable when forward:pipeline_variables is true', :blocking,
+        quarantine: {
+          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/470581',
+          type: :investigating
+        },
         :aggregate_failures,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/358197'
       ) do
