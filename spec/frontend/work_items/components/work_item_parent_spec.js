@@ -234,7 +234,7 @@ describe('WorkItemParent component', () => {
       expect(findCollapsibleListbox().exists()).toBe(true);
       expect(findCollapsibleListbox().props()).toMatchObject({
         items: [],
-        headerText: 'Assign parent',
+        headerText: 'Select parent',
         category: 'primary',
         loading: false,
         isCheckCentered: true,
@@ -244,7 +244,7 @@ describe('WorkItemParent component', () => {
         noResultsText: 'No matching results',
         toggleText: 'None',
         searchPlaceholder: 'Search',
-        resetButtonLabel: 'Unassign',
+        resetButtonLabel: 'Clear',
       });
     });
     it('shows loading while searching', async () => {
