@@ -61,13 +61,19 @@ class Projects::TreeController < Projects::ApplicationController
   end
 
   def assign_dir_vars
-    @branch_name = params[:branch_name]
+    params.require([:branch_name, :dir_name, :commit_message])
 
-    @dir_name = File.join(@path, params[:dir_name])
+    @branch_name = permitted_params[:branch_name]
+
+    @dir_name = File.join(@path, permitted_params[:dir_name])
     @commit_params = {
       file_path: @dir_name,
-      commit_message: params[:commit_message]
+      commit_message: permitted_params[:commit_message]
     }
+  end
+
+  def permitted_params
+    params.permit(:branch_name, :dir_name, :commit_message)
   end
 end
 

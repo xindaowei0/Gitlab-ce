@@ -209,12 +209,11 @@ RSpec.describe Projects::TreeController, feature_category: :source_code_manageme
   end
 
   describe '#create_dir' do
+    subject { post :create_dir, params: params }
+
     let(:create_merge_request) { nil }
-
-    render_views
-
-    before do
-      post :create_dir, params: {
+    let(:params) do
+      {
         namespace_id: project.namespace.to_param,
         project_id: project,
         id: 'master',
@@ -224,6 +223,8 @@ RSpec.describe Projects::TreeController, feature_category: :source_code_manageme
         create_merge_request: create_merge_request
       }
     end
+
+    render_views
 
     context 'successful creation' do
       let(:path) { 'files/new_dir' }
@@ -282,6 +283,24 @@ RSpec.describe Projects::TreeController, feature_category: :source_code_manageme
         expect(subject)
             .to redirect_to("/#{project.full_path}/-/tree/master")
         expect(flash[:alert]).to eq('A file with this name already exists')
+      end
+
+      [:branch_name, :dir_name, :commit_message].each do |required_param|
+        context "when #{required_param} is missing" do
+          let(:params) { super().except(required_param) }
+
+          it 'raises a missing parameter exception' do
+            expect { subject }.to raise_error(ActionController::ParameterMissing)
+          end
+        end
+
+        context "when #{required_param} is empty" do
+          let(:params) { super().merge(required_param => nil) }
+
+          it 'raises a missing parameter exception' do
+            expect { subject }.to raise_error(ActionController::ParameterMissing)
+          end
+        end
       end
     end
   end
