@@ -16721,7 +16721,8 @@ CREATE TABLE remote_development_agent_configs (
     default_max_hours_before_termination smallint DEFAULT 24 NOT NULL,
     max_hours_before_termination_limit smallint DEFAULT 120 NOT NULL,
     CONSTRAINT check_72947a4495 CHECK ((char_length(gitlab_workspaces_proxy_namespace) <= 63)),
-    CONSTRAINT check_9f5cd54d1c CHECK ((char_length(dns_zone) <= 256))
+    CONSTRAINT check_9f5cd54d1c CHECK ((char_length(dns_zone) <= 256)),
+    CONSTRAINT check_max_hours_before_termination_limit_less_than_pat_expiry CHECK ((max_hours_before_termination_limit <= 8760))
 );
 
 CREATE SEQUENCE remote_development_agent_configs_id_seq
@@ -19938,6 +19939,7 @@ CREATE TABLE workspaces (
     url_prefix text,
     url_query_string text,
     dns_zone text,
+    max_hours_before_termination_limit smallint DEFAULT 8760 NOT NULL,
     CONSTRAINT check_15543fb0fa CHECK ((char_length(name) <= 64)),
     CONSTRAINT check_157d5f955c CHECK ((char_length(namespace) <= 64)),
     CONSTRAINT check_2b401b0034 CHECK ((char_length(deployment_resource_version) <= 64)),
@@ -19951,7 +19953,8 @@ CREATE TABLE workspaces (
     CONSTRAINT check_d7ed376e49 CHECK ((char_length(editor) <= 256)),
     CONSTRAINT check_dc58d56169 CHECK ((char_length(devfile_path) <= 2048)),
     CONSTRAINT check_eb32879a3d CHECK ((char_length(devfile) <= 65535)),
-    CONSTRAINT check_ffa8cad434 CHECK ((char_length(url_prefix) <= 256))
+    CONSTRAINT check_ffa8cad434 CHECK ((char_length(url_prefix) <= 256)),
+    CONSTRAINT check_max_hours_before_termination_limit_less_than_pat_expiry CHECK ((max_hours_before_termination_limit <= 8760))
 );
 
 CREATE SEQUENCE workspaces_id_seq
