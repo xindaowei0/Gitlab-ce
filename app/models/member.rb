@@ -423,6 +423,8 @@ class Member < ApplicationRecord
         if column_name == 'access_level'
           args = [group_group_link_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
+        elsif column_name == 'member_role_id'
+          member_role_id(group_group_link_table, arel_table)
         else
           arel_table[column_name]
         end
@@ -431,6 +433,12 @@ class Member < ApplicationRecord
 
     def smallest_value_arel(args, column_alias)
       Arel::Nodes::As.new(Arel::Nodes::NamedFunction.new('LEAST', args), Arel::Nodes::SqlLiteral.new(column_alias))
+    end
+
+    def member_role_id(group_group_link_table, members_table)
+      Arel::Nodes::Case.new
+        .when(members_table[:access_level].gteq(group_group_link_table[:group_access])).then(group_group_link_table[:member_role_id])
+        .else(members_table[:member_role_id])
     end
   end
 

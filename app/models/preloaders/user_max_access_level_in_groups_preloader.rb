@@ -10,10 +10,11 @@ module Preloaders
     end
 
     def execute
-      preload_with_traversal_ids
+      alter_direct_memberships_to_make_it_act_like_memberships_in_shared_groups
+      # preload_with_traversal_ids
     end
 
-    private
+    # private
 
     def preload_with_traversal_ids
       # Diagrammatic representation of this step:
