@@ -66,5 +66,19 @@ RSpec.describe Packages::Rpm::RepositoryFile, type: :model, feature_category: :p
 
       it { is_expected.to contain_exactly(pending_destruction_repository_package_file) }
     end
+
+    # TODO: change me
+    describe '.installable' do
+      subject { package.installable_package_files }
+
+      it 'does not include non-displayable packages', :aggregate_failures do
+        is_expected.to include(default_package_file)
+        is_expected.not_to include(pending_destruction_package_file)
+      end
+    end
+  end
+
+  describe '.installable_statuses' do
+    it_behaves_like 'installable statuses'
   end
 end

@@ -10,7 +10,7 @@ module Packages
 
     included do
       scope :with_status, ->(status) { where(status: status) }
-      scope :installable, -> { with_status(const_get(:INSTALLABLE_STATUSES, false)) }
+      scope :installable, -> { with_status(installable_statuses) }
     end
   end
 end
