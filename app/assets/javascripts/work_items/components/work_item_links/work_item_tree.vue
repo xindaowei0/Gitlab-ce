@@ -5,7 +5,7 @@ import { createAlert } from '~/alert';
 import {
   FORM_TYPES,
   WIDGET_TYPE_HIERARCHY,
-  WORK_ITEMS_TREE_TEXT,
+  WORK_ITEMS_TREE_TEXT_MAP,
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
@@ -26,7 +26,7 @@ import WorkItemTreeActions from './work_item_tree_actions.vue';
 
 export default {
   FORM_TYPES,
-  WORK_ITEMS_TREE_TEXT,
+  WORK_ITEMS_TREE_TEXT_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
@@ -105,7 +105,6 @@ export default {
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
       fetchNextPageInProgress: false,
-      workItem: null,
     };
   },
   apollo: {
@@ -124,7 +123,6 @@ export default {
       update({ workItem = {} }) {
         const { children } = findHierarchyWidgets(workItem.widgets);
         this.$emit('childrenLoaded', Boolean(children?.count));
-        this.workItem = workItem;
         return children || {};
       },
       error() {
@@ -193,12 +191,6 @@ export default {
     hasNextPage() {
       return this.pageInfo?.hasNextPage;
     },
-    workItemNamespaceName() {
-      return this.workItem?.namespace.fullName;
-    },
-    shouldRolledUpWeightBeVisible() {
-      return this.showRolledUpWeight && this.rolledUpWeight !== null;
-    },
   },
   methods: {
     genericActionItems(workItem) {
@@ -266,9 +258,9 @@ export default {
     @dismissAlert="error = undefined"
   >
     <template #header>
-      {{ $options.WORK_ITEMS_TREE_TEXT.title }}
+      {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].title }}
       <span
-        v-if="shouldRolledUpWeightBeVisible"
+        v-if="showRolledUpWeight"
         ref="weightData"
         data-testid="rollup-weight"
         class="gl-font-normal gl-ml-3 gl-display-flex gl-align-items-center gl-cursor-help gl-gap-2 gl-text-secondary"
@@ -306,7 +298,7 @@ export default {
       <div class="gl-new-card-content gl-px-0">
         <div v-if="showEmptyMessage" data-testid="tree-empty">
           <p class="gl-new-card-empty">
-            {{ $options.WORK_ITEMS_TREE_TEXT.empty }}
+            {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].empty }}
           </p>
         </div>
         <work-item-links-form
@@ -314,7 +306,6 @@ export default {
           ref="wiLinksForm"
           data-testid="add-tree-form"
           :full-path="fullPath"
-          :full-name="workItemNamespaceName"
           :issuable-gid="workItemId"
           :work-item-iid="workItemIid"
           :form-type="formType"

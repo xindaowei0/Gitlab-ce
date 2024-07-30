@@ -73,24 +73,27 @@ RSpec.describe StageEntity, feature_category: :continuous_integration do
       end
     end
 
-    context 'with a skipped stage ' do
-      let(:stage) { create(:ci_stage, status: 'skipped') }
+    context 'with a skipped build' do
+      let(:stage) { create(:ci_stage) }
+      let!(:build) { create(:ci_build, :skipped, stage_id: stage.id) }
+
+      it 'does not contain play_all_manual' do
+        expect(subject[:status][:action]).not_to be_present
+      end
+    end
+
+    context 'with a scheduled build ' do
+      let(:stage) { create(:ci_stage) }
+      let!(:build) { create(:ci_build, :scheduled, stage_id: stage.id) }
 
       it 'contains play_all_manual' do
         expect(subject[:status][:action]).to be_present
       end
     end
 
-    context 'with a scheduled stage ' do
-      let(:stage) { create(:ci_stage, status: 'scheduled') }
-
-      it 'contains play_all_manual' do
-        expect(subject[:status][:action]).to be_present
-      end
-    end
-
-    context 'with a manual stage ' do
-      let(:stage) { create(:ci_stage, status: 'manual') }
+    context 'with a manual build' do
+      let(:stage) { create(:ci_stage) }
+      let!(:build) { create(:ci_build, :manual, stage_id: stage.id) }
 
       it 'contains play_all_manual' do
         expect(subject[:status][:action]).to be_present

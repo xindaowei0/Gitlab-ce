@@ -514,7 +514,7 @@ export default {
           @action="track('click_dropdown')"
         >
           <template #list-item>
-            <span class="gl-text-danger">
+            <span class="text-danger">
               {{ deleteButtonText }}
             </span>
           </template>

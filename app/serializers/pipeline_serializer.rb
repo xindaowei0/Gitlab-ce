@@ -35,11 +35,11 @@ class PipelineSerializer < BaseSerializer
       :pipeline_metadata,
       :cancelable_statuses,
       :retryable_builds,
-      :stages,
       :trigger_requests,
       :user,
       (:latest_statuses if preload_statuses),
       {
+        stages: [builds: :metadata],
         manual_actions: :metadata,
         scheduled_actions: :metadata,
         failed_builds: %i[project metadata],

@@ -403,7 +403,23 @@ RSpec.describe Ci::Stage, :models, feature_category: :continuous_integration do
     end
   end
 
-  it_behaves_like 'manual playable stage', :ci_stage
+  describe '#manual_playable?' do
+    let_it_be(:stage) { create(:ci_stage) }
+
+    subject { stage.manual_playable? }
+
+    context 'when build is manual' do
+      let_it_be(:build) { create(:ci_build, :manual, stage_id: stage.id) }
+
+      it { is_expected.to be_truthy }
+    end
+
+    context 'when build is scheduled' do
+      let_it_be(:build) { create(:ci_build, :scheduled, stage_id: stage.id) }
+
+      it { is_expected.to be_truthy }
+    end
+  end
 
   context 'loose foreign key on ci_stages.project_id' do
     it_behaves_like 'cleanup by a loose foreign key' do

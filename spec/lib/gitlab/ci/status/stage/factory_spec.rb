@@ -3,9 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Ci::Status::Stage::Factory, feature_category: :continuous_integration do
-  let(:user) { create(:user) }
-  let(:project) { create(:project) }
-  let(:pipeline) { create(:ci_empty_pipeline, project: project) }
+  let_it_be(:user) { create(:user) }
+  let_it_be(:project) { create(:project) }
+  let_it_be(:pipeline) { create(:ci_empty_pipeline, project: project) }
 
   let(:stage) { create(:ci_stage, pipeline: pipeline) }
 
@@ -17,7 +17,7 @@ RSpec.describe Gitlab::Ci::Status::Stage::Factory, feature_category: :continuous
     subject.fabricate!
   end
 
-  before do
+  before_all do
     project.add_developer(user)
   end
 
@@ -61,14 +61,11 @@ RSpec.describe Gitlab::Ci::Status::Stage::Factory, feature_category: :continuous
   end
 
   context 'when stage has manual builds' do
-    (Ci::HasStatus::BLOCKED_STATUS + ['skipped']).each do |core_status|
-      context "when status is #{core_status}" do
-        let(:stage) { create(:ci_stage, pipeline: pipeline, status: core_status) }
+    let(:stage) { create(:ci_stage, pipeline: pipeline) }
+    let!(:build) { create(:ci_build, :manual, pipeline: pipeline, stage_id: stage.id) }
 
-        it 'fabricates a play manual status' do
-          expect(status).to be_a(Gitlab::Ci::Status::Stage::PlayManual)
-        end
-      end
+    it 'fabricates a play manual status' do
+      expect(status).to be_a(Gitlab::Ci::Status::Stage::PlayManual)
     end
   end
 end

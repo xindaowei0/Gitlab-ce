@@ -106,9 +106,8 @@ describe('~/environments/environment_details/components/kubernetes/kubernetes_po
       const actions = [
         {
           name: 'delete-pod',
-          text: 'Delete pod',
+          text: 'Delete Pod',
           icon: 'remove',
-          variant: 'danger',
           class: '!gl-text-red-500',
         },
       ];

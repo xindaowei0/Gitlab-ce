@@ -871,13 +871,9 @@ export const workItemDevelopmentNodes = [
   },
 ];
 
-export const workItemDevelopmentFragmentResponse = (
-  nodes = workItemDevelopmentNodes,
-  willAutoCloseByMergeRequest = false,
-) => {
+export const workItemDevelopmentFragmentResponse = (nodes = workItemDevelopmentNodes) => {
   return {
     type: 'DEVELOPMENT',
-    willAutoCloseByMergeRequest,
     closingMergeRequests: {
       nodes,
       __typename: 'WorkItemClosingMergeRequestConnection',
@@ -935,8 +931,6 @@ export const workItemResponseFactory = ({
   developmentItems = workItemDevelopmentFragmentResponse(),
   color = '#1068bf',
   editableWeightWidget = true,
-  hasParent = false,
-  healthStatus = 'onTrack',
 } = {}) => ({
   data: {
     workItem: {
@@ -1131,7 +1125,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetHealthStatus',
               type: 'HEALTH_STATUS',
-              healthStatus,
+              healthStatus: 'onTrack',
             }
           : { type: 'MOCK TYPE' },
         notesWidgetPresent
@@ -1157,7 +1151,6 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
               hasChildren: true,
-              hasParent,
               children: {
                 nodes: [
                   {
@@ -1835,7 +1828,6 @@ export const workItemHierarchyTreeEmptyResponse = {
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Project name',
       },
       widgets: [
         {
@@ -1948,7 +1940,6 @@ export const workItemHierarchyTreeResponse = {
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Project name',
       },
       widgets: [
         {
@@ -2047,7 +2038,6 @@ export const changeIndirectWorkItemParentMutationResponse = {
           {
             __typename: 'WorkItemWidgetHierarchy',
             type: 'HIERARCHY',
-            hasParent: false,
             parent: null,
             hasChildren: false,
             children: {
@@ -2118,7 +2108,6 @@ export const changeWorkItemParentMutationResponse = {
           {
             __typename: 'WorkItemWidgetHierarchy',
             type: 'HIERARCHY',
-            hasParent: false,
             parent: null,
             hasChildren: false,
             children: {
@@ -4573,7 +4562,6 @@ export const createWorkItemQueryResponse = {
             type: 'HIERARCHY',
             hasChildren: false,
             parent: null,
-            hasParent: false,
             children: {
               nodes: [],
               __typename: 'WorkItemConnection',

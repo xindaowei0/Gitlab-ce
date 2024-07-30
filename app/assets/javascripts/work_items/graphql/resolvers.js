@@ -11,7 +11,6 @@ import {
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_DESCRIPTION,
   NEW_WORK_ITEM_IID,
-  CLEAR_VALUE,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 
@@ -20,14 +19,6 @@ const updateWidget = (draftData, widgetType, newData, nodePath) => {
 
   const widget = findWidget(widgetType, draftData.workspace.workItem);
   set(widget, nodePath, newData);
-};
-
-const updateHealthStatusWidget = (draftData, healthStatus) => {
-  if (!healthStatus) return;
-
-  const newValue = healthStatus === CLEAR_VALUE ? null : healthStatus;
-  const widget = findWidget(WIDGET_TYPE_HEALTH_STATUS, draftData.workspace.workItem);
-  set(widget, 'healthStatus', newValue);
 };
 
 const updateRolledUpDatesWidget = (draftData, rolledUpDates) => {
@@ -76,6 +67,11 @@ export const updateNewWorkItemCache = (input, cache) => {
     produce(sourceData, (draftData) => {
       const widgetUpdates = [
         {
+          widgetType: WIDGET_TYPE_HEALTH_STATUS,
+          newData: healthStatus,
+          nodePath: 'healthStatus',
+        },
+        {
           widgetType: WIDGET_TYPE_ASSIGNEES,
           newData: assignees,
           nodePath: 'assignees.nodes',
@@ -102,7 +98,6 @@ export const updateNewWorkItemCache = (input, cache) => {
       });
 
       updateRolledUpDatesWidget(draftData, rolledUpDates);
-      updateHealthStatusWidget(draftData, healthStatus);
 
       if (title) draftData.workspace.workItem.title = title;
       if (confidential !== undefined) draftData.workspace.workItem.confidential = confidential;

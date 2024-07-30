@@ -25,7 +25,8 @@ RSpec.describe Gitlab::Ci::Status::Stage::PlayManual, feature_category: :continu
   end
 
   describe '#action_path' do
-    let(:stage) { create(:ci_stage, status: 'manual') }
+    let_it_be(:stage) { create(:ci_stage) }
+    let_it_be(:build) { create(:ci_build, :manual, stage_id: stage.id) }
     let(:pipeline) { stage.pipeline }
     let(:play_manual) { stage.detailed_status(create(:user)) }
 
@@ -67,30 +68,32 @@ RSpec.describe Gitlab::Ci::Status::Stage::PlayManual, feature_category: :continu
   end
 
   describe '.matches?' do
+    let_it_be_with_reload(:stage) { create(:ci_stage) }
+
     let(:user) { double('user') }
 
     subject { described_class.matches?(stage, user) }
 
-    context 'when stage is skipped' do
-      let(:stage) { create(:ci_stage, status: :skipped) }
+    context 'when build is skipped' do
+      let_it_be(:build) { create(:ci_build, stage_id: stage.id, status: :skipped) }
+
+      it { is_expected.to be_falsey }
+    end
+
+    context 'when build is manual' do
+      let_it_be(:build) { create(:ci_build, :manual, stage_id: stage.id) }
 
       it { is_expected.to be_truthy }
     end
 
-    context 'when stage is manual' do
-      let(:stage) { create(:ci_stage, status: :manual) }
+    context 'when build is scheduled' do
+      let_it_be(:build) { create(:ci_build, :scheduled, stage_id: stage.id) }
 
       it { is_expected.to be_truthy }
     end
 
-    context 'when stage is scheduled' do
-      let(:stage) { create(:ci_stage, status: :scheduled) }
-
-      it { is_expected.to be_truthy }
-    end
-
-    context 'when stage is success' do
-      let(:stage) { create(:ci_stage, status: :success) }
+    context 'when build is success' do
+      let_it_be(:build) { create(:ci_build, stage_id: stage.id, status: :success) }
 
       context 'and does not have manual builds' do
         it { is_expected.to be_falsy }

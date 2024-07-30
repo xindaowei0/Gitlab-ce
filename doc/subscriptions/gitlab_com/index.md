@@ -79,11 +79,7 @@ which must be paid at your next [reconciliation](../quarterly_reconciliation.md)
 
 A top-level group can be [changed](../../user/group/manage.md#change-a-groups-path) like any other group.
 
-### Billable users
-
-Billable users count toward the number of subscription seats purchased in your subscription.
-
-A user is not counted as a billable user if:
+Every user is included in seat usage, with the following exceptions:
 
 - Users who are pending approval.
 - Members with the [Guest role on an Ultimate subscription](#free-guest-users).
@@ -542,14 +538,3 @@ To view purchases in the Customers Portal, in the **Manage Purchases** page, you
 must be a contact in your organization for the subscription.
 
 To be added as a contact, [create a ticket with the GitLab Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
-
-### Error: `Subscription not allowed to add ...`
-
-You might get the error `Subscription not allowed to add ...` when purchasing subscription add-ons, such as additional seats, compute minutes, storage, or GitLab Duo Pro.
-
-This issue occurs when you have an active subscription that:
-
-- Was [purchased through a reseller](../customers_portal.md#customers-that-purchased-through-a-reseller).
-- Is a multi-year subscription.
-
-To resolve this issue, contact your [GitLab sales representative](https://about.gitlab.com/sales/) to assist you with the purchase.

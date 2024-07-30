@@ -210,9 +210,9 @@ In the example below, the `production` stage has a job with a manual action:
 
 #### Start all manual jobs in a stage
 
-If a stage contains only manual jobs, you can start all the jobs at the same time
-by selecting **Run all manual** (**{play}**) above the stage. If the stage contains
-non-manual jobs, the option is not displayed.
+If a stage contains one or more manual jobs, you can start all the jobs at the same time
+by selecting **Play all manual** (**{play}**) above the stage. If the stage contains
+non-manual jobs, clicking **Play all manual** will only start the manual jobs.
 
 ### Skip a pipeline
 

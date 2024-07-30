@@ -191,8 +191,9 @@ module Ci
         .fabricate!
     end
 
+    # This method may raise N+1
     def manual_playable?
-      blocked? || skipped?
+      builds.any?(&:playable?)
     end
 
     # We only check jobs that are played by `Ci::PlayManualStageService`.

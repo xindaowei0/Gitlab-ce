@@ -51,9 +51,9 @@ If secret push protection does not detect any secrets in your commits, no messag
 
 ## Enable secret push protection
 
-On GitLab Dedicated and Self-managed instances, secret push protection must be enabled for the entire instance and then you must enable it per project.
+On GitLab Dedicated and Self-managed instances, secret push protection must be enabled at the instance level and then you must enable it per project.
 
-On GitLab.com, this setting has been enabled for the entire instance. You must enable it per project.
+On GitLab.com, this setting has been enabled at the instance level. You must enable it per project.
 
 ### Allow the use of secret push protection in your GitLab instance
 
@@ -67,9 +67,9 @@ Prerequisites:
 - You must be an administrator for your GitLab instance.
 
 1. Sign in to your GitLab instance as an administrator.
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Security and compliance**.
-1. Under **Secret detection**, select or clear **Allow secret push protection**.
+1. Under **Secret Detection**, select or clear **Allow secret push protection**.
 
 ### Enable secret push protection in a project
 

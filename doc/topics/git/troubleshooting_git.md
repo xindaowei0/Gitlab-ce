@@ -243,9 +243,9 @@ To help identify the underlying issue:
   To learn about MTR and how to read its output, see the Cloudflare article
   [What is My Traceroute (MTR)?](https://www.cloudflare.com/en-gb/learning/network-layer/what-is-mtr/).
 
-## Error: transfer closed with outstanding read data remaining
+## `git clone` over HTTP fails with `transfer closed with outstanding read data remaining` error
 
-Sometimes, when cloning old or large repositories, the following error is shown when running `git clone` over HTTP:
+Sometimes, when cloning old or large repositories, the following error is thrown:
 
 ```plaintext
 error: RPC failed; curl 18 transfer closed with outstanding read data remaining
@@ -355,7 +355,7 @@ The bug was reported [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issu
 ## Error on Git fetch: "HTTP Basic: Access Denied"
 
 If you receive an `HTTP Basic: Access denied` error when using Git over HTTP(S),
-refer to the [two-factor authentication troubleshooting guide](../../user/profile/account/two_factor_authentication_troubleshooting.md).
+refer to the [two-factor authentication troubleshooting guide](../../user/profile/account/two_factor_authentication.md#troubleshooting).
 
 ## `401` errors logged during successful `git clone`
 

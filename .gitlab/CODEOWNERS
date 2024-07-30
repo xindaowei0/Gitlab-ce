@@ -1,6 +1,6 @@
 # When adding a group as a code owner, make sure to invite the group to the
 # project here: https://gitlab.com/gitlab-org/gitlab/-/project_members
-# As described in https://docs.gitlab.com/ee/user/project/codeowners/index.html
+# As described in https://docs.gitlab.com/ee/user/project/code_owners.html
 
 * @gitlab-org/maintainers/rails-backend @gitlab-org/maintainers/frontend @gitlab-org/maintainers/database @gl-quality/qe-maintainers @gl-quality/tooling-maintainers @gitlab-org/delivery @gitlab-org/maintainers/cicd-templates @gitlab-org/tw-leadership @gitlab-org/maintainers/kas-version-maintainers
 
@@ -215,13 +215,13 @@ Dangerfile
 /ee/app/assets/javascripts/pages/projects/licenses/**
 /ee/app/assets/javascripts/pages/projects/pipelines/licenses/**
 /ee/app/assets/javascripts/pages/projects/pipelines/show/license_report.js
-/ee/app/assets/javascripts/vue_merge_request_widget/widgets/license_compliance/**
+/ee/app/assets/javascripts/vue_merge_request_widget/extensions/license_compliance/**
 /ee/app/assets/javascripts/vue_shared/license_compliance/**
 /ee/app/views/projects/licenses/**
 /ee/spec/frontend/approvals/components/license_compliance/**
 /ee/spec/frontend/approvals/stores/modules/license_compliance/**
 /ee/spec/frontend/license_compliance/**
-/ee/spec/frontend/vue_merge_request_widget/widgets/license_compliance/**
+/ee/spec/frontend/vue_merge_request_widget/extensions/license_compliance/**
 /ee/spec/frontend/vue_shared/license_compliance/**
 
 /ee/app/assets/javascripts/approvals/components/security_orchestration/**
@@ -332,7 +332,7 @@ Dangerfile
 /ee/lib/gitlab/code_owners.rb
 /ee/lib/gitlab/code_owners/
 /ee/spec/lib/gitlab/code_owners/
-/doc/user/project/codeowners/
+/doc/user/project/code_owners.md
 
 [Merge Requests backend] @code-review-be/engineers
 /app/controllers/projects/merge_requests_controller.rb
@@ -435,6 +435,10 @@ Dangerfile
 /spec/models/onboarding/
 /app/services/onboarding/
 /spec/services/onboarding/
+/ee/app/components/namespaces/free_user_cap/
+/ee/spec/components/namespaces/free_user_cap/
+/ee/app/models/namespaces/free_user_cap/
+/ee/spec/models/namespaces/free_user_cap/
 /app/controllers/registrations_controller.rb
 /spec/controllers/registrations_controller_spec.rb
 /app/controllers/registrations/
@@ -1225,6 +1229,7 @@ lib/gitlab/checks/**
 /ee/app/models/ee/project_authorization.rb
 /ee/app/models/scim_oauth_access_token.rb
 /ee/app/serializers/scim_oauth_access_token_entity.rb
+/ee/app/services/arkose/token_verification_service.rb
 /ee/app/services/ee/auth/
 /ee/app/services/ee/personal_access_tokens/
 /ee/app/services/ee/resource_access_tokens/
@@ -1397,8 +1402,8 @@ lib/gitlab/checks/**
 # Verify Frontend, optional approvals
 ^[Verify frontend] @gitlab-org/ci-cd/verify/frontend
 /**/javascripts/ci/
-/**/javascripts/token_access/
-/**/javascripts/admin/application_settings/runner_token_expiration/
+/**/javascripts/token_access/ 
+/**/javascripts/admin/application_settings/runner_token_expiration/ 
 /**/javascripts/editor/schema/ci.json
 /app/**/ci/*.haml
 /app/views/projects/artifacts/
@@ -1482,22 +1487,11 @@ ee/lib/ee/api/entities/project.rb
 /ee/app/models/concerns/audit_events/
 /config/audit_events/types/type_schema.json
 
-# Fulfillment::Utilization
-^[Usage Quotas] @gitlab-org/fulfillment/utilization/fe
-/**/javascripts/usage_quotas/
-
-^[Storage Statistics] @gitlab-org/fulfillment/utilization/be
-/app/models/namespace/root_storage_statistics.rb
-/ee/app/models/ee/namespace/root_storage_statistics.rb
-/app/models/project_statistics.rb
-/ee/app/models/ee/project_statistics.rb
-
-^[Free User Cap] @gitlab-org/fulfillment/utilization/engineers
-/ee/app/components/namespaces/free_user_cap/
-/ee/spec/components/namespaces/free_user_cap/
-/ee/app/models/namespaces/free_user_cap/
-/ee/spec/models/namespaces/free_user_cap/
-# END Fulfillment::Utilization
+^[Fulfillment::Utilization] @sheldonled @aalakkad @kpalchyk
+/ee/app/assets/javascripts/usage_quotas/components/
+/ee/app/assets/javascripts/usage_quotas/seats/
+/ee/app/assets/javascripts/usage_quotas/storage/
+/**/javascripts/usage_quotas/pipelines/
 
 ^[Manage::Foundations] @gitlab-org/manage/foundations/engineering
 /lib/sidebars/
@@ -1546,22 +1540,11 @@ ee/lib/ee/api/entities/project.rb
 /ee/spec/frontend/**/remote_development/
 
 [Identity Verification] @gitlab-org/modelops/anti-abuse/identity-verification-approvers
-/app/controllers/concerns/verifies_with_email.rb
-/app/models/concerns/require_email_verification.rb
-/app/services/users/email_verification/
-/ee/app/controllers/concerns/arkose/
-/ee/app/controllers/phone_verification/
+/ee/app/controllers/users/registrations_identity_verification_controller.rb
 /ee/app/controllers/users/base_identity_verification_controller.rb
 /ee/app/controllers/users/identity_verification_controller.rb
-/ee/app/controllers/users/registrations_identity_verification_controller.rb
 /ee/app/models/concerns/identity_verifiable.rb
-/ee/app/services/arkose/
-/ee/app/services/phone_verification/
-/ee/app/services/users/email_verification/
-/ee/app/workers/arkose/
 /ee/config/routes/identity_verification.rb
-/ee/lib/arkose/
-/ee/lib/telesign/
 
 [Deploy:Environments - KAS Version Maintainers] @project_278964_bot6 @gitlab-org/maintainers/kas-version-maintainers @gitlab-org/maintainers/rails-backend @gitlab-org/delivery
 /GITLAB_KAS_VERSION
@@ -1572,6 +1555,12 @@ ee/lib/ee/api/entities/project.rb
 ^[Gitlab Housekeeper gem] @DylanGriffith @rymai @tigerwnz
 /gems/gitlab-housekeeper/
 /keeps/
+
+^[Storage Statistics] @jagood @suraj_tripathy @vij
+/app/models/namespace/root_storage_statistics.rb
+/ee/app/models/ee/namespace/root_storage_statistics.rb
+/app/models/project_statistics.rb
+/ee/app/models/ee/project_statistics.rb
 
 # JiHu GitLab rules. See https://gitlab.com/gitlab-jh/gitlab-jh-enablement/-/issues/213#note_1024367528
 
