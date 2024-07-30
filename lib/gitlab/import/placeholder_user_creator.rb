@@ -19,9 +19,7 @@ module Gitlab
         )
 
         user.assign_personal_namespace(Organizations::Organization.default_organization)
-        Namespace.with_disabled_organization_validation do
-          user.save!
-        end
+        user.save!
         user
       end
 

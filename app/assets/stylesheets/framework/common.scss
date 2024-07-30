@@ -70,8 +70,19 @@
 }
 
 /** COLORS **/
+.cgray { color: $gl-text-color; }
+.clgray { color: $gray-200; }
+.cred { color: $red-500; }
 .cgreen { color: $green-600; }
 .cdark { color: $gray-800; }
+
+.fwhite { fill: $white; }
+.fgray { fill: $gray-500; }
+
+.text-plain,
+.text-plain:hover {
+  color: $gl-text-color;
+}
 
 .text-secondary {
   color: $gl-text-color-secondary;
@@ -81,9 +92,24 @@
   color: $gl-text-color-tertiary;
 }
 
+.text-primary,
+.text-primary:hover {
+  color: $brand-primary;
+}
+
 .text-success,
 .text-success:hover {
   color: $brand-success;
+}
+
+.text-danger,
+.text-danger:hover {
+  color: $brand-danger;
+}
+
+.text-danger-muted,
+.text-danger-muted:hover {
+  color: $red-300;
 }
 
 .text-warning,
@@ -126,6 +152,10 @@
   margin-bottom: 12px;
   font-weight: $gl-font-weight-normal;
   line-height: 24px;
+}
+
+.bold {
+  font-weight: $gl-font-weight-bold;
 }
 
 .tab-content {
@@ -480,6 +510,10 @@ li.note {
     }
   }
 }
+
+.gl-font-sm { font-size: $gl-font-size-small; }
+.gl-font-lg { font-size: $gl-font-size-large; }
+.gl-font-base { font-size: $gl-font-size-14; }
 
 .gl-font-size-0 { font-size: 0; }
 .gl-font-size-28 { font-size: $gl-font-size-28; }
