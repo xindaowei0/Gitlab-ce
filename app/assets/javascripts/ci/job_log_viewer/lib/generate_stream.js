@@ -59,7 +59,19 @@ export async function fetchLogLines(path) {
 
   for await (const line of lines) {
     const scanned = scanner.scan(line);
-    res.push(scanned);
+
+    if (scanned) {
+      if (scanned.append) {
+        const last = res[res.length - 1];
+
+        last.content = [...last.content, ...scanned.content];
+        last.time = scanned.time; // time is updated by most recent line
+
+        res[res.length - 1] = last;
+      } else {
+        res.push(scanned);
+      }
+    }
   }
 
   return res;

@@ -34,6 +34,26 @@ describe('generate stream', () => {
     expect(global.fetch).toHaveBeenCalledWith('/jobs/1/raw');
   });
 
+  it('fetches line', async () => {
+    mockFetchResponse(['line 1']);
+
+    expect(await fetchLogLines()).toEqual([
+      { content: [{ style: [], text: 'line 1' }], sections: [] },
+    ]);
+  });
+
+  it('fetches timestamped line', async () => {
+    mockFetchResponse(['2024-01-01T01:02:03.123456Z 00O line 1']);
+
+    expect(await fetchLogLines()).toEqual([
+      {
+        content: [{ style: [], text: 'line 1' }],
+        sections: [],
+        timestamp: '2024-01-01T01:02:03.123456Z',
+      },
+    ]);
+  });
+
   it('fetches lines', async () => {
     mockFetchResponse(['line 1\nline 2']);
 
