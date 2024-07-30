@@ -83,9 +83,7 @@ export default {
       </gl-link>
     </div>
     <div class="text-secondary suggestion-footer">
-      <span ref="state">
-        <gl-icon :name="stateIconName" :class="stateIconClass" class="gl-cursor-help" />
-      </span>
+      <gl-icon ref="state" :name="stateIconName" :class="stateIconClass" class="gl-cursor-help" />
       <gl-tooltip :target="() => $refs.state" placement="bottom">
         <span class="gl-block">
           <span class="gl-font-bold"> {{ stateTitle }} </span>

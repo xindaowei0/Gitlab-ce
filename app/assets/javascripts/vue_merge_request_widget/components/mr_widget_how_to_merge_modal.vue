@@ -121,9 +121,8 @@ export default {
   <gl-modal
     ref="modal"
     modal-id="modal-merge-info"
-    :title="$options.i18n.title"
-    :no-enforce-focus="true"
     no-focus-on-show
+    :title="$options.i18n.title"
     no-fade
     hide-footer
   >
