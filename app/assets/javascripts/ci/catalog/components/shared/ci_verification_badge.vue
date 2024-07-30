@@ -65,7 +65,7 @@ export default {
         {{ $options.verificationLevelOptions[verificationLevel].badgeText }}
       </span>
     </span>
-    <gl-popover :target="popoverTarget" triggers="hover focus">
+    <gl-popover :target="popoverTarget" triggers="hover focus" placement="right">
       <div class="gl-display-flex gl-flex-direction-column gl-gap-4">
         <span>
           <gl-sprintf :message="$options.verificationLevelOptions[verificationLevel].popoverText">
