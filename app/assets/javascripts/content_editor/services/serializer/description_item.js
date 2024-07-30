@@ -1,4 +1,4 @@
-import { renderHTMLNode } from './html_node';
+import { renderHTMLNode } from '../serialization_helpers';
 
 const descriptionItem = (state, node, parent, index) => {
   if (index === 1) state.ensureNewLine();

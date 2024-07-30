@@ -3,8 +3,7 @@ export default {
   props: {
     heading: {
       type: String,
-      required: false,
-      default: '',
+      required: true,
     },
     description: {
       type: String,

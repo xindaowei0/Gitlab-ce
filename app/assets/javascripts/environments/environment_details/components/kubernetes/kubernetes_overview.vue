@@ -21,7 +21,6 @@ import {
   KUSTOMIZATIONS_RESOURCE_TYPE,
 } from '~/environments/constants';
 import WorkloadDetails from '~/kubernetes_dashboard/components/workload_details.vue';
-import eventHub from '~/environments/event_hub';
 import KubernetesStatusBar from './kubernetes_status_bar.vue';
 import KubernetesAgentInfo from './kubernetes_agent_info.vue';
 import KubernetesTabs from './kubernetes_tabs.vue';
@@ -107,7 +106,6 @@ export default {
       fluxApiError: '',
       selectedItem: {},
       showDetailsDrawer: false,
-      focusedElement: null,
       podToDelete: {},
     };
   },
@@ -175,7 +173,6 @@ export default {
     openDetailsDrawer(item) {
       this.selectedItem = item;
       this.showDetailsDrawer = true;
-      this.focusedElement = document.activeElement;
       this.$nextTick(() => {
         this.$refs.drawer?.$el?.querySelector('button')?.focus();
       });
@@ -183,9 +180,8 @@ export default {
     closeDetailsDrawer() {
       this.showDetailsDrawer = false;
       this.selectedItem = {};
-      eventHub.$emit('closeDetailsDrawer');
       this.$nextTick(() => {
-        this.focusedElement?.focus();
+        this.$refs.status_bar?.$refs?.flux_status_badge?.$el?.focus();
       });
     },
     onDeletePod(pod) {
@@ -265,7 +261,7 @@ export default {
         </h2>
       </template>
       <template #default>
-        <workload-details v-if="hasSelectedItem" :item="selectedItem" @delete-pod="onDeletePod" />
+        <workload-details v-if="hasSelectedItem" :item="selectedItem" />
       </template>
     </gl-drawer>
   </div>
