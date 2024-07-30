@@ -15,8 +15,9 @@ module Gitlab
     #   )
     #   ```
     class Keep
-      def initialize(logger: nil)
+      def initialize(logger: nil, filter_identifiers: nil)
         @logger = logger || Logger.new(nil)
+        @filter_identifiers = filter_identifiers
       end
 
       # The each_change method must update local working copy files and yield a Change object which describes the

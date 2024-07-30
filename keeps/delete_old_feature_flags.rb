@@ -7,6 +7,9 @@ require_relative '../config/environment'
 require_relative 'helpers/groups'
 require_relative 'helpers/milestones'
 require_relative 'helpers/git_diff_parser'
+require_relative 'helpers/ask_claude'
+require 'gitlab/json'
+require 'tempfile'
 
 module Keeps
   # This is an implementation of a ::Gitlab::Housekeeper::Keep. This keep will locate any feature flag definition file
@@ -48,16 +51,22 @@ module Keeps
         milestone: feature_flag.milestone,
         milestones_ago: CUTOFF_MILESTONE_OLD)
 
+      return unless feature_flag.default_enabled
+
       change = ::Gitlab::Housekeeper::Change.new
       change.changelog_type = 'removed'
       change.title = "Delete the `#{feature_flag.name}` feature flag"
       change.identifiers = [self.class.name.demodulize, feature_flag.name]
 
       FileUtils.rm(feature_flag.path)
-
       change.changed_files = [feature_flag.path]
 
-      apply_patch_and_cleanup(feature_flag, change)
+      applied = apply_patch_or_ask_ai(feature_flag, change)
+
+      unless applied
+        change.abort!
+        return change
+      end
 
       # rubocop:disable Gitlab/DocUrl -- Not running inside rails application
       change.description = <<~MARKDOWN
@@ -132,22 +141,46 @@ module Keeps
       # git grep returns error status if nothing is found
     end
 
-    def apply_patch_and_cleanup(feature_flag, change)
-      return unless patch_exists?(feature_flag)
+    def ai_patch(feature_flag, change)
+      files_mentioning_feature_flag(feature_flag.name).each do |file|
+        user_message = <<~MARKDOWN
+        Your job is to remove old feature flags from Ruby code. The feature flag has already been enabled and any references to it should be removed and any dead code paths that are only used when the feature flag is disabled should also be removed.
 
+          The feature flag is called is called `#{feature_flag.name}`. Feature flags are checked using `Feature.enabled?(:#{feature_flag.name})` and stubbed in tests using `stub_feature_flag`. If you see code that does not use the feature flag you should return the code unchanged exactly as it was. Branches of tests that have stubbed the feature flag as disabled should be entirely removed.
+
+          The code referencing the feature flag is in a file named `#{file}` and the full file referencing the feature flag is below:
+          MARKDOWN
+
+        applied = ai_helper.ask_for_and_apply_patch(user_message, file)
+        return false unless applied
+
+        change.changed_files << file
+      end
+    end
+
+    def apply_patch_or_ask_ai(feature_flag, change)
+      if patch_exists?(feature_flag)
+        apply_patch(feature_flag, change)
+      else
+        ai_patch(feature_flag, change)
+      end
+    end
+
+    def apply_patch(feature_flag, change)
       change.changed_files << patch_path(feature_flag)
       change.changed_files += extract_changed_files_from_patch(feature_flag)
 
-      apply_patch(feature_flag)
+      begin
+        Gitlab::Housekeeper::Shell.execute('git', 'apply', patch_path(feature_flag))
+      rescue ::Gitlab::Housekeeper::Shell::Error
+        return false
+      end
+
       FileUtils.rm(patch_path(feature_flag))
     end
 
     def patch_exists?(feature_flag)
       File.file?(patch_path(feature_flag))
-    end
-
-    def apply_patch(feature_flag)
-      Gitlab::Housekeeper::Shell.execute('git', 'apply', patch_path(feature_flag))
     end
 
     def patch_path(feature_flag)
@@ -167,7 +200,7 @@ module Keeps
 
       return unless rollout_issue && rollout_issue[:assignees]
 
-      rollout_issue[:assignees]
+      rollout_issue[:assignees].map { |a| a[:username] }
     end
 
     def get_rollout_issue(rollout_issue_url)
@@ -208,6 +241,24 @@ module Keeps
 
     def git_diff_parser_helper
       @git_diff_parser_helper ||= ::Keeps::Helpers::GitDiffParser.new
+    end
+
+    def ai_helper
+      ::Keeps::Helpers::AskClaude.new
+    end
+
+    def files_mentioning_feature_flag(feature_flag_name)
+      Gitlab::Housekeeper::Shell.execute(
+        'git',
+        'grep',
+        '--name-only',
+        '-i',
+        "feature.*#{feature_flag_name}",
+        '--',
+        *(GREP_IGNORE.map { |path| ":^#{path}" })
+      ).split("\n").filter do |file|
+        file.end_with?('.rb')
+      end
     end
   end
 end

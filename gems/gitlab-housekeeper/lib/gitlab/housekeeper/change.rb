@@ -15,7 +15,8 @@ module Gitlab
         :changelog_ee,
         :mr_web_url,
         :push_options,
-        :non_housekeeper_changes
+        :non_housekeeper_changes,
+        :aborted
       attr_reader :assignees,
         :reviewers
 
@@ -25,6 +26,7 @@ module Gitlab
         @reviewers = []
         @non_housekeeper_changes = []
         @push_options = PushOptions.new
+        @aborted = false
       end
 
       def assignees=(assignees)
@@ -33,6 +35,14 @@ module Gitlab
 
       def reviewers=(reviewers)
         @reviewers = Array(reviewers)
+      end
+
+      def abort!
+        @aborted = true
+      end
+
+      def aborted?
+        @aborted
       end
 
       def mr_description

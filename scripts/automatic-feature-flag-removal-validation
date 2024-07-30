@@ -1,0 +1,90 @@
+#!/usr/bin/env ruby
+require 'httparty'
+require 'json'
+
+SAMPLE_MRS = {
+  api_caching_branches: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96748',
+  update_changelog_logic: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146610',
+  ci_rate_limit_downstream_pipelines: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146112',
+  ref_extract_sha256: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146355',
+  dynamic_empty_tree_id: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146609',
+  convert_to_ticket_quick_action: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146492',
+  use_primary_for_update_computations: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146287',
+  resolve_organization_groups: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146320',
+  cached_conflicts_with_types: 'https://gitlab.com/gitlab-org/gitlab/-/merge_requests/146738',
+}
+
+def fetch_mr(mr_iid)
+  url = "https://gitlab.com/api/v4/projects/gitlab-org%2Fgitlab/merge_requests/#{mr_iid}"
+  response = HTTParty.get(url)
+  response.parsed_response
+end
+
+def files_changed_by_commit(commit_sha)
+  # Use local git cli to fetch diff from commit_sha
+
+  `git diff --name-only #{commit_sha} #{commit_sha}~`.split("\n")
+end
+
+def file_content_in_sha(commit_sha, file_name)
+  # Use local git cli to fetch file content from commit_sha
+
+  `git show #{commit_sha}:#{file_name}`
+end
+
+def get_mr_details(mr_url)
+  mr_iid = mr_url.match(/\/merge_requests\/(\d+)/)[1]
+
+  mr = fetch_mr(mr_iid)
+
+  refs = mr['diff_refs']
+
+  title = mr['title']
+  branch = mr['source_branch']
+  parent_sha = refs['base_sha']
+  final_commit = refs['head_sha']
+  merge_commit = mr['merge_commit_sha']
+  changed_files = files_changed_by_commit(merge_commit)
+  p changed_files
+  file_changes = changed_files.filter_map do |file|
+    next unless file.end_with?('.rb')
+
+    p file
+    {
+      file: file,
+      after: file_content_in_sha(final_commit, file)
+    }
+  end
+
+  {
+    title: title,
+    mr_url: mr_url,
+    parent_sha: parent_sha,
+    file_changes: file_changes,
+  }
+end
+
+score = 0
+total = 0
+
+SAMPLE_MRS.each do |feature_flag_name, mr_url|
+  mr_details = get_mr_details(mr_url)
+  p mr_details
+
+  # TODO: Run the housekeeper against parent_sha
+  #housekeeper_branch_name = ::Gitlab::Housekeeper::Runner.new(dry_run: true, keeps: [::Keeps::DeleteOldFeatureFlags], fitler_identifiers: feature_flag_name.to_s)
+  housekeeper_branch_name = 'master'
+
+  mr_details[:file_changes].each do |file|
+    total += 1
+    file_content_in_housekeeper = file_content_in_sha(housekeeper_branch_name, file[:file])
+    p file_content_in_housekeeper
+    p file[:after]
+
+    score += 1 if file_content_in_housekeeper == file[:after]
+  end
+
+  break
+end
+
+puts "Result is #{score}/#{total}"
