@@ -581,8 +581,6 @@ RSpec/NamedSubject:
     - 'ee/spec/models/ee/user_spec.rb'
     - 'ee/spec/models/ee/vulnerability_spec.rb'
     - 'ee/spec/models/ee/work_items/parent_link_spec.rb'
-    - 'ee/spec/models/embedding/application_record_spec.rb'
-    - 'ee/spec/models/embedding/schema_migration_spec.rb'
     - 'ee/spec/models/environment_spec.rb'
     - 'ee/spec/models/epic_issue_spec.rb'
     - 'ee/spec/models/epic_spec.rb'
