@@ -1,0 +1,15 @@
+export const PROTECTED_BRANCH_FROM_DETAILS_PAGE = 'protected_branch_from_details_page';
+export const DELETED_BRANCH_RULE_FROM_DETAILS_PAGE = 'deleted_branch_rule_from_details_page';
+export const CHANGED_BRANCH_RULE_TARGET_FROM_DETAILS_PAGE =
+  'changed_branch_rule_target_from_details_page';
+export const CHANGED_ALLOWED_TO_MERGE_FROM_DETAILS_PAGE =
+  'changed_allowed_to_merge_from_details_page';
+export const CHANGED_ALLOWED_TO_PUSH_AND_MERGE_FROM_DETAILS_PAGE =
+  'changed_allowed_to_push_and_merge_from_details_page';
+export const CHANGED_ALLOW_FORCE_PUSH_FROM_DETAILS_PAGE =
+  'changed_allow_force_push_from_details_page';
+export const CHANGED_REQUIRE_CODEOWNER_APPROVAL_FROM_DETAILS_PAGE =
+  'changed_require_codeowner_approval_from_details_page';
+export const CHANGED_MERGE_REQUEST_APPROVALS_FROM_DETAILS_PAGE =
+  'changed_merge_request_approvals_from_details_page';
+export const CHANGED_STATUS_CHECKS_FROM_DETAILS_PAGE = 'changed_status_checks_from_details_page';

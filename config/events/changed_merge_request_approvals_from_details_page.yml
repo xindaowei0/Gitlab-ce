@@ -1,0 +1,17 @@
+---
+description: User changes Merge request approvals from Branch Rule Details page
+internal_events: true
+action: changed_merge_request_approvals_from_details_page
+identifiers:
+- project
+- namespace
+- user
+product_group: source_code
+milestone: '17.3'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160591
+distributions:
+- ee
+tiers:
+- free
+- premium
+- ultimate

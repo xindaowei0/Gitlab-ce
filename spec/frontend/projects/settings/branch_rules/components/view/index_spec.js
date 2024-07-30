@@ -9,6 +9,7 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { createAlert } from '~/alert';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
+import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import RuleView from '~/projects/settings/branch_rules/components/view/index.vue';
 import RuleDrawer from '~/projects/settings/branch_rules/components/view/rule_drawer.vue';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
@@ -71,6 +72,7 @@ describe('View branch rules', () => {
     .mockResolvedValue(protectableBranchesMockResponse);
   const errorHandler = jest.fn().mockRejectedValue('error');
   const showToast = jest.fn();
+  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = async ({
     glFeatures = { editBranchRules: true },
@@ -339,6 +341,13 @@ describe('View branch rules', () => {
         input: { id: 'gid://gitlab/Projects/BranchRule/1' },
       });
       expect(util.visitUrl).toHaveBeenCalledWith('/-/settings/repository#branch_rules');
+    });
+
+    it('emits a tracking event when branch rule is deleted', async () => {
+      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
+      findDeleteRuleModal().vm.$emit('ok');
+      await waitForPromises();
+      expect(trackEventSpy).toHaveBeenCalledWith('deleted_branch_rule_from_details_page');
     });
 
     it('if error happens it shows an alert', async () => {

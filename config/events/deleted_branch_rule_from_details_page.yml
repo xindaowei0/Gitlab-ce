@@ -1,0 +1,18 @@
+---
+description: User deletes the rule from Branch Rule Details page
+internal_events: true
+action: deleted_branch_rule_from_details_page
+identifiers:
+- project
+- namespace
+- user
+product_group: source_code
+milestone: '17.3'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160591
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate

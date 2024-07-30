@@ -12,6 +12,7 @@ import {
 } from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { sprintf, n__, s__ } from '~/locale';
+import { InternalEvents } from '~/tracking';
 import {
   getParameterByName,
   mergeUrlParams,
@@ -26,6 +27,7 @@ import editBranchRuleMutation from 'ee_else_ce/projects/settings/branch_rules/mu
 import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
 import { getAccessLevels, getAccessLevelInputFromEdges } from '../../../utils';
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
+import { DELETED_BRANCH_RULE_FROM_DETAILS_PAGE } from '../../tracking/constants';
 import Protection from './protection.vue';
 import RuleDrawer from './rule_drawer.vue';
 import ProtectionToggle from './protection_toggle.vue';
@@ -241,6 +243,7 @@ export default {
                 captureError: true,
               });
             }
+            InternalEvents.trackEvent(DELETED_BRANCH_RULE_FROM_DETAILS_PAGE);
             visitUrl(this.branchRulesPath);
           },
         )
