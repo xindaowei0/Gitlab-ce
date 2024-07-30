@@ -249,5 +249,19 @@ then
 else
   # shellcheck disable=2059
   printf "\n${COLOR_GREEN}INFO: Linting passed.${COLOR_RESET}\n"
+fi
+
+# shellcheck disable=2059
+printf "${COLOR_GREEN}INFO: lychee looking for broken internal links or anchors...${COLOR_RESET}\n"
+run_locally_or_in_container 'lychee' "--offline --include-fragments" "doc"
+
+if [ "$ERRORCODE" -ne 0 ]
+then
+  # shellcheck disable=2059
+  printf "\n${COLOR_RED}ERROR: broken links or anchors found! Review the log carefully to see full listing.${COLOR_RESET}\n"
+  exit 1
+else
+  # shellcheck disable=2059
+  printf "\n${COLOR_GREEN}INFO: lychee found no broken links or anchors.${COLOR_RESET}\n"
   exit 0
 fi
