@@ -84,6 +84,50 @@ RSpec.describe 'UserAchievements', feature_category: :user_profile do
     end
   end
 
+  context 'when show_on_profile is false' do
+    let_it_be(:hidden_user_achievement) do
+      create(:user_achievement, achievement: achievement, user: user, show_on_profile: false)
+    end
+
+    let(:include_hidden) { false }
+    let(:userquery_fields) do
+      "userAchievements(includeHidden: #{include_hidden}) { nodes { id } }"
+    end
+
+    let(:query) do
+      graphql_query_for('user', { username: user.username }, userquery_fields)
+    end
+
+    context 'when includeHidden is true' do
+      let(:include_hidden) { true }
+
+      context 'when current_user is achievement owner' do
+        it 'returns also hidden achievements' do
+          expect(graphql_data_at(:user, :userAchievements, :nodes)).to contain_exactly(
+            a_graphql_entity_for(non_revoked_achievement1),
+            a_graphql_entity_for(hidden_user_achievement)
+          )
+        end
+      end
+
+      context 'when current_user is not the achievement owner' do
+        let(:current_user) { create(:user) }
+
+        it 'does not return hidden achievements' do
+          expect(graphql_data_at(:user, :userAchievements, :nodes)).to contain_exactly(
+            a_graphql_entity_for(non_revoked_achievement1)
+          )
+        end
+      end
+    end
+
+    it 'does not return hidden achievements' do
+      expect(graphql_data_at(:user, :userAchievements, :nodes)).to contain_exactly(
+        a_graphql_entity_for(non_revoked_achievement1)
+      )
+    end
+  end
+
   it 'can lookahead to eliminate N+1 queries', :use_clean_rails_memory_store_caching do
     control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
       post_graphql(query, current_user: user)

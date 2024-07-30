@@ -53,6 +53,11 @@ module Types
         GraphQL::Types::Int,
         null: true,
         description: 'Priority of the user achievement.'
+
+      field :show_on_profile,
+        GraphQL::Types::Boolean,
+        null: false,
+        description: 'Whether the achievement is shown on the profile or not.'
     end
   end
 end
