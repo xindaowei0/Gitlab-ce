@@ -14253,6 +14253,9 @@ msgstr ""
 msgid "ContainerRegistry|-- tags"
 msgstr ""
 
+msgid "ContainerRegistry|A protection rule exists for this container repository."
+msgstr ""
+
 msgid "ContainerRegistry|Add protection rule"
 msgstr ""
 
@@ -40167,9 +40170,6 @@ msgid "Prioritize"
 msgstr ""
 
 msgid "Prioritize label"
-msgstr ""
-
-msgid "Prioritized"
 msgstr ""
 
 msgid "Prioritized labels"

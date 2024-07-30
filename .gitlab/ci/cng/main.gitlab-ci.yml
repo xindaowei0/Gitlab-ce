@@ -69,6 +69,8 @@ include:
     CACHE_BUSTER: "false"
     # link component version shas to current project instead of default CI_PIPELINE_CREATED_AT which forces rebuilds on each pipeline run
     CONTAINER_VERSION_SUFFIX: "${CI_PROJECT_NAME}"
+    # use larger runner for complex rails build jobs
+    RAILS_BUILD_RUNNER_TAG: saas-linux-large-amd64
   trigger:
     project: '${CI_PROJECT_NAMESPACE}/$[[ inputs.cng_path ]]'
     branch: $TRIGGER_BRANCH
