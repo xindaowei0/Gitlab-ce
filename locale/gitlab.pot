@@ -40169,9 +40169,6 @@ msgstr ""
 msgid "Prioritize label"
 msgstr ""
 
-msgid "Prioritized"
-msgstr ""
-
 msgid "Prioritized labels"
 msgstr ""
 
@@ -63689,6 +63686,9 @@ msgid "mrWidget|Your merge request is almost ready!"
 msgstr ""
 
 msgid "mrWidget|Your password"
+msgstr ""
+
+msgid "must be 254 characters or less."
 msgstr ""
 
 msgid "must be a boolean value"
