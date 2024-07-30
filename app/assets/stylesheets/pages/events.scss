@@ -5,66 +5,64 @@
 .event-item {
   font-size: $gl-font-size;
   padding: $gl-padding 0 $gl-padding $gl-spacing-scale-8;
-  border-bottom: 1px solid $gray-50;
-  color: $gl-text-color-secondary;
+  border-bottom: 1px solid var(--gray-50);
+  color: var(--gl-text-secondary);
   position: relative;
   line-height: $gl-line-height-20;
 
   .system-note-image {
     position: absolute;
     left: 0;
-
-    svg {
-      fill: $gl-text-color-secondary;
-    }
   }
 
   .system-note-image-inline {
+    position: relative;
+    top: $gl-spacing-scale-1;
+  }
+
+  .system-note-image-inline,
+  .system-note-image {
     svg {
-      fill: $gl-text-color-secondary;
+      fill: var(--gl-status-neutral-icon-color-default);
     }
   }
 
   .system-note-image,
   .system-note-image-inline {
-    &.opened-icon,
-    &.created-icon {
-      svg {
-        fill: $green-300;
-      }
+    &.opened-icon svg,
+    &.created-icon svg {
+      fill: var(--gl-status-success-icon-color-default);
     }
 
     &.closed-icon svg {
-      fill: $red-300;
+      fill: var(--gl-status-danger-icon-color-default);
     }
 
     &.accepted-icon svg {
-      fill: $blue-300;
+      fill: var(--gl-status-info-icon-color-default);
     }
 
     &.commented-on-icon svg {
-      fill: $blue-600;
+      fill: var(--gl-status-info-icon-color-default);
     }
   }
 
   .event-user-info {
     margin-bottom: $gl-padding-4;
 
-    .author-name {
-      a {
-        color: $gl-text-color;
-        font-weight: $gl-font-weight-bold;
-      }
+    .author-name a {
+      color: var(--gl-text-primary);
+      font-weight: $gl-font-weight-bold;
     }
   }
 
-  .event-title .event-title-block::first-letter {
+  .event-type::first-letter {
     text-transform: capitalize;
   }
 
   .event-body {
     margin-top: $gl-padding-4;
-    color: $gl-text-color;
+    color: var(--gl-text-primary);
 
     .event-note {
       word-wrap: break-word;
@@ -73,7 +71,7 @@
         font-size: $gl-font-size;
 
         .badge.badge-pill {
-          color: $gl-text-color;
+          color: var(--gl-text-primary);
         }
 
         iframe.twitter-share-button {
@@ -87,9 +85,9 @@
 
       pre {
         border: 0;
-        background: $gray-10;
+        background: var(--gray-10);
         border-radius: 0;
-        color: $gray-500;
+        color: var(--gl-text-secondary);
         overflow: hidden;
       }
 
@@ -106,7 +104,7 @@
     }
 
     .event-note-icon {
-      color: $gray-500;
+      color: var(--gl-text-secondary);
       float: left;
       font-size: $gl-font-size;
       margin-right: 5px;
@@ -138,7 +136,7 @@
         }
 
         a {
-          color: $blue-600;
+          color: var(--gl-text-color-link);
         }
       }
     }
