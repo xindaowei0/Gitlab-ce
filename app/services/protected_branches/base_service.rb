@@ -17,6 +17,7 @@ module ProtectedBranches
     end
 
     def refresh_cache
+      project_or_group.reset
       CacheService.new(@project_or_group, @current_user, @params).refresh
     rescue StandardError => e
       Gitlab::ErrorTracking.track_exception(e)

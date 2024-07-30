@@ -31,6 +31,12 @@ RSpec.describe ProtectedBranches::CreateService, feature_category: :compliance_m
         service.execute
       end
 
+      it 'reloads the entity after creating the protected branch' do
+        expect(entity).to receive(:reset)
+
+        service.execute
+      end
+
       context 'when protecting a branch with a name that contains HTML tags' do
         let(:name) { 'foo<b>bar<\b>' }
 
