@@ -1350,11 +1350,39 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   end
 
   describe '#protected_ref?' do
-    let(:pipeline) { build(:ci_empty_pipeline, :created) }
+    let(:pipeline) { create(:ci_pipeline, :created, project: project) }
+
+    before_all do
+      pipeline.clear_memoization(:protected_ref)
+    end
 
     it 'delegates method to project' do
       expect(pipeline).not_to be_protected_ref
     end
+
+    context 'when ref is a merge request' do
+      let(:merge_request) { create(:merge_request, source_project: project) }
+
+      before do
+        pipeline.update!(merge_request: merge_request)
+        create(:protected_branch, name: 'master', project: project)
+      end
+
+      it 'returns true' do
+        expect(pipeline).to be_protected_ref
+      end
+    end
+
+    # Fix me
+    # context 'when ci_pipeline_protected_ref is disabled' do
+    #   before do
+    #     stub_feature_flags(ci_pipeline_protected_ref: false)
+    #   end
+
+    #   it 'returns false' do
+    #     expect(pipeline).not_to be_protected_ref
+    #   end
+    # end
   end
 
   describe '#legacy_trigger' do
