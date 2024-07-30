@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class MergeRequest < ApplicationRecord
-  extend Gitlab::Cache::RequestCache
-
   include AtomicInternalId
   include IidRoutes
   include Issuable
@@ -837,12 +835,6 @@ class MergeRequest < ApplicationRecord
     compare.present? ? compare.raw_diffs(*args) : merge_request_diff.raw_diffs(*args)
   end
 
-  def diffs_for_streaming(diff_options = {})
-    diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-
-    diff.diffs(diff_options)
-  end
-
   def diffs(diff_options = {})
     if compare
       # When saving MR diffs, `expanded` is implicitly added (because we need
@@ -913,11 +905,6 @@ class MergeRequest < ApplicationRecord
       merge_request_diff.modified_paths(fallback_on_overflow: fallback_on_overflow)
     end
   end
-
-  def changed_paths
-    project.repository.find_changed_paths(commits, merge_commit_diff_mode: :all_parents)
-  end
-  request_cache(:changed_paths) { [id, diff_head_sha] }
 
   def new_paths
     diffs.diff_files.map(&:new_path)

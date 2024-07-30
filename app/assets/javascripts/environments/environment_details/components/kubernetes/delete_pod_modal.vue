@@ -21,14 +21,6 @@ export default {
       required: true,
       type: Object,
     },
-    agentId: {
-      required: true,
-      type: String,
-    },
-    environmentId: {
-      required: true,
-      type: String,
-    },
   },
   data() {
     return {
@@ -84,7 +76,7 @@ export default {
       'Environments|Are you sure you want to delete %{podName}? This action cannot be undone.',
     ),
     buttonPrimary: s__('Environments|Delete pod'),
-    buttonCancel: __('Cancel'),
+    buttonCancel: s__('Environments|Cancel'),
     success: s__('Environments|Pod deleted successfully'),
     error: __('Error: '),
   },
@@ -92,12 +84,7 @@ export default {
 };
 </script>
 <template>
-  <gl-modal
-    v-model="visible"
-    :modal-id="$options.DELETE_POD_MODAL_ID"
-    :aria-label="$options.i18n.buttonPrimary"
-    @hide="hideModal"
-  >
+  <gl-modal v-model="visible" :modal-id="$options.DELETE_POD_MODAL_ID" @hide="hideModal">
     <template #modal-title>
       <gl-sprintf :message="$options.i18n.title">
         <template #podName>
@@ -120,9 +107,6 @@ export default {
         variant="danger"
         category="primary"
         data-testid="delete-pod-button"
-        data-event-tracking="click_delete_pod"
-        :data-event-label="agentId"
-        :data-event-property="environmentId"
         @click="deletePod"
         >{{ $options.i18n.buttonPrimary }}
       </gl-button>
