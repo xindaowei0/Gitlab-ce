@@ -141,7 +141,7 @@ export default {
     widgetName: {
       type: String,
       required: true,
-      // see https://docs.gitlab.com/ee/development/fe_guide/merge_request_widgets.html#add-new-widgets
+      // see https://docs.gitlab.com/ee/development/fe_guide/merge_request_widget_extensions.html#add-new-widgets
       validator: (val) => val.startsWith(WIDGET_PREFIX),
     },
     telemetry: {
@@ -393,7 +393,7 @@ export default {
     </div>
     <div
       v-if="!isCollapsed || contentError"
-      class="gl-relative gl-bg-gray-10 gl-border-t"
+      class="gl-relative gl-bg-gray-10"
       data-testid="widget-extension-collapsed-section"
     >
       <div v-if="isLoadingExpandedContent" class="report-block-container gl-text-center">

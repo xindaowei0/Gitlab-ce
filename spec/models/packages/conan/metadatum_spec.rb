@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Packages::Conan::Metadatum, type: :model, feature_category: :package_registry do
+RSpec.describe Packages::Conan::Metadatum, type: :model do
   using RSpec::Parameterized::TableSyntax
 
   describe 'relationships' do
@@ -11,8 +11,6 @@ RSpec.describe Packages::Conan::Metadatum, type: :model, feature_category: :pack
 
   describe 'validations' do
     let(:fifty_one_characters) { 'f_a' * 17 }
-    let(:thirty_three_characters) { 'a' * 33 }
-    let(:seventeen_characters) { 'a' * 17 }
 
     it { is_expected.to validate_presence_of(:package) }
     it { is_expected.to validate_presence_of(:package_username) }
@@ -49,41 +47,6 @@ RSpec.describe Packages::Conan::Metadatum, type: :model, feature_category: :pack
       it { is_expected.not_to allow_value("my@channel").for(:package_channel) }
     end
 
-    describe '#architecture' do
-      it { is_expected.to validate_length_of(:architecture).is_at_most(32) }
-      it { is_expected.not_to allow_value(thirty_three_characters).for(:architecture) }
-    end
-
-    describe '#os' do
-      it { is_expected.to validate_length_of(:os).is_at_most(32) }
-      it { is_expected.not_to allow_value(thirty_three_characters).for(:os) }
-    end
-
-    describe '#build_type' do
-      it { is_expected.to validate_length_of(:build_type).is_at_most(32) }
-      it { is_expected.not_to allow_value(thirty_three_characters).for(:build_type) }
-    end
-
-    describe '#compiler' do
-      it { is_expected.to validate_length_of(:compiler).is_at_most(32) }
-      it { is_expected.not_to allow_value(thirty_three_characters).for(:compiler) }
-    end
-
-    describe '#compiler_libcxx' do
-      it { is_expected.to validate_length_of(:compiler_libcxx).is_at_most(32) }
-      it { is_expected.not_to allow_value(thirty_three_characters).for(:compiler_libcxx) }
-    end
-
-    describe '#compiler_cppstd' do
-      it { is_expected.to validate_length_of(:compiler_cppstd).is_at_most(32) }
-      it { is_expected.not_to allow_value(thirty_three_characters).for(:compiler_cppstd) }
-    end
-
-    describe '#compiler_version' do
-      it { is_expected.to validate_length_of(:compiler_version).is_at_most(16) }
-      it { is_expected.not_to allow_value(seventeen_characters).for(:compiler_version) }
-    end
-
     describe '#username_channel_none_values' do
       let_it_be(:package) { create(:conan_package) }
 
@@ -105,6 +68,16 @@ RSpec.describe Packages::Conan::Metadatum, type: :model, feature_category: :pack
         end
 
         it { is_expected.to eq(valid) }
+      end
+    end
+
+    describe '#conan_package_type' do
+      it 'will not allow a package with a different package_type' do
+        package = build('package')
+        conan_metadatum = build('conan_metadatum', package: package)
+
+        expect(conan_metadatum).not_to be_valid
+        expect(conan_metadatum.errors.to_a).to include('Package type must be Conan')
       end
     end
   end

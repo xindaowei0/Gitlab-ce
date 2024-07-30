@@ -79,11 +79,7 @@ which must be paid at your next [reconciliation](../quarterly_reconciliation.md)
 
 A top-level group can be [changed](../../user/group/manage.md#change-a-groups-path) like any other group.
 
-### Billable users
-
-Billable users count toward the number of subscription seats purchased in your subscription.
-
-A user is not counted as a billable user if:
+Every user is included in seat usage, with the following exceptions:
 
 - Users who are pending approval.
 - Members with the [Guest role on an Ultimate subscription](#free-guest-users).
@@ -306,13 +302,6 @@ When your subscription expires, you can continue to use paid features of GitLab 
 On the 15th day, paid features are no longer available. You can
 continue to use free features.
 
-For example, if a subscription has a start date of January 1, 2024 and an end date of January 1, 2025:
-
-- It expires at 11:59:59 PM UTC December 31, 2024.
-- It is considered expired from 12:00:00 AM UTC January 1, 2025.
-- The grace period of 14 days starts at 12:00:00 AM UTC January 1, 2025 and ends at 11:59:59 PM UTC January 14, 2025.
-- Paid features are no longer available as of 12:00:00 AM UTC January 15, 2025.
-
 To resume paid feature functionality, purchase a new subscription.
 
 ## Renew your GitLab.com subscription
@@ -383,10 +372,11 @@ If you have difficulty during the renewal process, contact the
 
 #### Renew for fewer seats
 
-There are two options to renew a subscription for fewer seats, as long as the seat total is equal to or greater than the billable user quantity at the time of renewal:
+There are several options to renew a subscription for fewer seats, as long as the seat total is equal to or greater than the billable user quantity at the time of renewal:
 
-- [Manually renew](#renew-or-change-a-gitlabcom-subscription) within 15 days of subscription renewal date, and **specify the desired seat quantity** on the renewal page. To reduce billable user quantity, [remove users from your group](#remove-users-from-your-subscription).
-- Work with the Sales team to renew your subscription. To avoid auto-renewing at a higher seat quantity while you work with Sales, [cancel your subscription](#enable-or-disable-automatic-subscription-renewal).
+1. [Turn off auto-renewal](#enable-or-disable-automatic-subscription-renewal) to avoid renewing at a higher seat quantity.
+1. [Manually renew](#renew-or-change-a-gitlabcom-subscription) within 15 days of subscription renewal date, and specify the desired seat quantity.
+1. Work with the Sales team to renew your subscription.
 
 ## Add or change the contacts for your subscription
 
@@ -406,26 +396,28 @@ To add a secondary contact for your subscription:
 Compute is the resource consumed when running [pipelines](../../ci/pipelines/index.md)
 on GitLab instance runners.
 
-Refer to [Compute usage](../../ci/pipelines/compute_minutes.md)
+Refer to [Compute usage](../../ci/pipelines/cicd_minutes.md)
 for more information.
 
 ### Purchase additional compute minutes
 
-You can [purchase additional compute minutes](../../ci/pipelines/compute_minutes.md#purchase-additional-compute-minutes)
+You can [purchase additional compute minutes](../../ci/pipelines/cicd_minutes.md#purchase-additional-compute-minutes)
 for your personal or group namespace. Compute minutes are a **one-time purchase**, so they do not renew.
 
-## Add-on subscription for additional Storage
+## Add-on subscription for additional Storage and Transfer
 
 NOTE:
+Free namespaces are subject to a 5 GB storage and 10 GB transfer [soft limit](https://about.gitlab.com/pricing/). Once all storage is available to view in the usage quota workflow, GitLab will automatically enforce the namespace storage limit and the project limit is removed. This change is announced separately. The storage and transfer add-on can be purchased to increase the limits.
+
 Projects have a free storage quota of 10 GB. To exceed this quota you must first
-[purchase one or more storage subscription units](#purchase-more-storage). Each unit provides 10 GB of additional
+[purchase one or more storage subscription units](#purchase-more-storage-and-transfer). Each unit provides 10 GB of additional
 storage per namespace. A storage subscription is renewed annually. For more details, see
 [Usage Quotas](../../user/usage_quotas.md).
 
 When the amount of purchased storage reaches zero, all projects over the free storage quota are
 locked. Projects can only be unlocked by purchasing more storage subscription units.
 
-### Purchase more storage
+### Purchase more storage and transfer
 
 Prerequisites:
 
@@ -523,14 +515,6 @@ If your credit card is declined when purchasing a GitLab subscription, possible 
 Check with your financial institution to confirm if any of these reasons apply. If they don't
 apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
 
-### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
-
-You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing a GitLab subscription.
-
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
-
-To resolve this issue, wait a few minutes and try the purchase process again.
-
 ### Unable to link subscription to namespace
 
 If you cannot link a subscription to your namespace, ensure that you have the Owner role
@@ -542,14 +526,3 @@ To view purchases in the Customers Portal, in the **Manage Purchases** page, you
 must be a contact in your organization for the subscription.
 
 To be added as a contact, [create a ticket with the GitLab Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
-
-### Error: `Subscription not allowed to add ...`
-
-You might get the error `Subscription not allowed to add ...` when purchasing subscription add-ons, such as additional seats, compute minutes, storage, or GitLab Duo Pro.
-
-This issue occurs when you have an active subscription that:
-
-- Was [purchased through a reseller](../customers_portal.md#customers-that-purchased-through-a-reseller).
-- Is a multi-year subscription.
-
-To resolve this issue, contact your [GitLab sales representative](https://about.gitlab.com/sales/) to assist you with the purchase.

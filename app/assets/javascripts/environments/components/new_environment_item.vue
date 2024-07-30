@@ -195,7 +195,7 @@ export default {
         class="gl-min-w-0 gl-mr-4 gl-display-flex gl-align-items-center"
       >
         <gl-button
-          class="gl-mr-4 gl-min-w-fit"
+          class="gl-mr-4 gl-min-w-fit-content"
           :icon="icon"
           :aria-label="label"
           size="small"
@@ -206,7 +206,7 @@ export default {
           v-gl-tooltip
           :href="environment.environmentPath"
           class="gl-text-blue-500 gl-text-truncate"
-          :class="{ 'gl-font-bold': visible }"
+          :class="{ 'gl-font-weight-bold': visible }"
           :title="name"
         >
           {{ displayName }}
@@ -223,7 +223,7 @@ export default {
         <p v-if="canShowAutoStopDate" class="gl-font-sm gl-text-gray-700 gl-mr-5 gl-mb-0">
           <gl-sprintf :message="$options.i18n.autoStopIn">
             <template #time>
-              <time-ago-tooltip :time="environment.autoStopAt" css-class="gl-font-bold" />
+              <time-ago-tooltip :time="environment.autoStopAt" css-class="gl-font-weight-bold" />
             </template>
           </gl-sprintf>
         </p>
@@ -257,7 +257,7 @@ export default {
             no-caret
             icon="ellipsis_v"
             category="secondary"
-            placement="bottom-end"
+            placement="right"
             :toggle-text="__('More actions')"
           >
             <rollback
@@ -320,8 +320,9 @@ export default {
           >
             <template #approval>
               <environment-approval
-                :required-approval-count="environment.requiredApprovalCount"
-                :deployment-web-path="upcomingDeployment.webPath"
+                :deployment-iid="upcomingDeploymentIid"
+                :environment="environment"
+                @change="$emit('change')"
               />
             </template>
           </deployment>

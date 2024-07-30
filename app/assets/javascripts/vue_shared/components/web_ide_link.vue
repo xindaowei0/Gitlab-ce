@@ -57,11 +57,6 @@ export default {
       required: false,
       default: false,
     },
-    needsToForkWithWebIde: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     gitpodEnabled: {
       type: Boolean,
       required: false,
@@ -226,7 +221,7 @@ export default {
     webIdeAction() {
       if (!this.showWebIdeButton) return null;
 
-      const handleOptions = this.needsToForkWithWebIde
+      const handleOptions = this.needsToFork
         ? {
             handle: () => {
               if (this.disableForkModal) {
@@ -373,7 +368,7 @@ export default {
               <span
                 class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-mb-2"
               >
-                <span data-testid="action-primary-text" class="gl-font-bold">{{
+                <span data-testid="action-primary-text" class="gl-font-weight-bold">{{
                   action.text
                 }}</span>
                 <kbd v-if="action.shortcut && !shortcutsDisabled" class="flat">{{

@@ -234,13 +234,13 @@ describe('PackageTitle', () => {
 
   describe('badge "protected"', () => {
     const createComponentForBadgeProtected = async ({
-      packageEntityProtectionRuleExists = true,
+      packageEntityPackageProtectionRuleExists = true,
       glFeaturesPackagesProtectedPackages = true,
     } = {}) => {
       await createComponent(
         {
           ...packageWithTags,
-          protectionRuleExists: packageEntityProtectionRuleExists,
+          packageProtectionRuleExists: packageEntityPackageProtectionRuleExists,
         },
         {
           ...defaultProvide,
@@ -274,7 +274,9 @@ describe('PackageTitle', () => {
 
     describe('when no protection rule exists for the given package', () => {
       it('does not show badge', () => {
-        createComponentForBadgeProtected({ packageEntityProtectionRuleExists: false });
+        createComponentForBadgeProtected({
+          packageEntityPackageProtectionRuleExists: false,
+        });
 
         expect(findBadgeProtected().exists()).toBe(false);
       });

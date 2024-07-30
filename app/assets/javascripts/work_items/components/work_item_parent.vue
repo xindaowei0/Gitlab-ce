@@ -1,13 +1,5 @@
 <script>
-import {
-  GlButton,
-  GlForm,
-  GlLink,
-  GlLoadingIcon,
-  GlCollapsibleListbox,
-  GlIcon,
-  GlPopover,
-} from '@gitlab/ui';
+import { GlButton, GlForm, GlLink, GlLoadingIcon, GlCollapsibleListbox } from '@gitlab/ui';
 import { debounce } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
@@ -15,18 +7,16 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__ } from '~/locale';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 
-import { updateParent } from '../graphql/cache_utils';
+import { removeHierarchyChild } from '../graphql/cache_utils';
 import groupWorkItemsQuery from '../graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '../graphql/project_work_items.query.graphql';
 import {
   I18N_WORK_ITEM_ERROR_UPDATING,
   sprintfWorkItem,
   SUPPORTED_PARENT_TYPE_MAP,
-  WORK_ITEM_TYPE_VALUE_ISSUE,
 } from '../constants';
 
 export default {
-  name: 'WorkItemParent',
   inputId: 'work-item-parent-listbox-value',
   noWorkItemId: 'no-work-item-id',
   i18n: {
@@ -45,8 +35,6 @@ export default {
     GlLink,
     GlForm,
     GlCollapsibleListbox,
-    GlIcon,
-    GlPopover,
   },
   inject: ['fullPath', 'isGroup'],
   props: {
@@ -69,16 +57,6 @@ export default {
       required: false,
       default: false,
     },
-    groupPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    hasParent: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -92,8 +70,8 @@ export default {
     };
   },
   computed: {
-    isIssue() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE;
+    hasParent() {
+      return this.parent !== null;
     },
     isLoading() {
       return this.$apollo.queries.availableWorkItems.loading;
@@ -127,19 +105,16 @@ export default {
   apollo: {
     availableWorkItems: {
       query() {
-        // TODO: Remove the this.isIssue check once issues are migrated to work items
-        return this.isGroup || this.isIssue ? groupWorkItemsQuery : projectWorkItemsQuery;
+        return this.isGroup ? groupWorkItemsQuery : projectWorkItemsQuery;
       },
       variables() {
-        // TODO: Remove the this.isIssue check once issues are migrated to work items
         return {
-          fullPath: this.isIssue ? this.groupPath : this.fullPath,
+          fullPath: this.fullPath,
           searchTerm: this.search,
           types: this.parentType,
           in: this.search ? 'TITLE' : undefined,
           iid: null,
           isNumber: false,
-          includeAncestors: true,
         };
       },
       skip() {
@@ -186,10 +161,11 @@ export default {
             },
           },
           update: (cache) =>
-            updateParent({
+            removeHierarchyChild({
               cache,
               fullPath: this.fullPath,
               iid: this.oldParent?.iid,
+              isGroup: this.isGroup,
               workItem: { id: this.workItemId },
             }),
         });
@@ -266,57 +242,49 @@ export default {
           >{{ __('Apply') }}</gl-button
         >
       </div>
-      <gl-collapsible-listbox
-        id="$options.inputId"
-        ref="input"
-        class="work-item-sidebar-dropdown gl-block"
-        data-testid="work-item-parent-listbox"
-        block
-        searchable
-        start-opened
-        is-check-centered
-        category="primary"
-        fluid-width
-        positioning-strategy="fixed"
-        :searching="isLoading"
-        :header-text="$options.i18n.assignParentLabel"
-        :no-results-text="$options.i18n.noMatchingResults"
-        :loading="updateInProgress"
-        :items="workItems"
-        :toggle-text="listboxText"
-        :selected="localSelectedItem"
-        :reset-button-label="$options.i18n.unAssign"
-        @reset="unassignParent"
-        @search="debouncedSearchKeyUpdate"
-        @select="handleItemClick"
-        @shown="onListboxShown"
-        @hidden="onListboxHide"
-      >
-        <template #list-item="{ item }">
-          <div @click="handleItemClick(item.value, $event)">
-            {{ item.text }}
-          </div>
-        </template>
-      </gl-collapsible-listbox>
+      <div>
+        <!-- wrapper for the form input so the borders fit inside the sidebar -->
+        <div class="gl-pr-2 gl-relative">
+          <gl-collapsible-listbox
+            id="$options.inputId"
+            ref="input"
+            class="gl-display-block"
+            data-testid="work-item-parent-listbox"
+            block
+            searchable
+            start-opened
+            is-check-centered
+            category="primary"
+            fluid-width
+            :searching="isLoading"
+            :header-text="$options.i18n.assignParentLabel"
+            :no-results-text="$options.i18n.noMatchingResults"
+            :loading="updateInProgress"
+            :items="workItems"
+            :toggle-text="listboxText"
+            :selected="localSelectedItem"
+            :reset-button-label="$options.i18n.unAssign"
+            @reset="unassignParent"
+            @search="debouncedSearchKeyUpdate"
+            @select="handleItemClick"
+            @shown="onListboxShown"
+            @hidden="onListboxHide"
+          >
+            <template #list-item="{ item }">
+              <div @click="handleItemClick(item.value, $event)">
+                {{ item.text }}
+              </div>
+            </template>
+          </gl-collapsible-listbox>
+        </div>
+      </div>
     </gl-form>
     <template v-else-if="hasParent">
       <gl-link
-        v-if="parent"
         data-testid="work-item-parent-link"
         class="gl-link gl-text-gray-900 gl-display-inline-block gl-max-w-full gl-whitespace-nowrap gl-text-overflow-ellipsis gl-overflow-hidden"
         :href="parent.webUrl"
         >{{ listboxText }}</gl-link
-      >
-      <span v-else id="parent-not-available" class="gl-cursor-help">
-        <gl-popover triggers="hover focus" placement="bottom" :target="'parent-not-available'">
-          <span>{{
-            s__(`WorkItem|You don't have the necessary permission to view the ancestor.`)
-          }}</span>
-        </gl-popover>
-        <gl-icon name="eye-slash" class="gl-mr-2 !gl-text-gray-600" />
-        <span data-testid="ancestor-not-available">{{
-          s__('WorkItem|Ancestor not available')
-        }}</span></span
       >
     </template>
     <template v-else>

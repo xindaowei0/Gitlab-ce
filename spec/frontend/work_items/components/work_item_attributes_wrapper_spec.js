@@ -7,10 +7,16 @@ import WorkItemLabels from '~/work_items/components/work_item_labels.vue';
 import WorkItemMilestone from '~/work_items/components/work_item_milestone.vue';
 import WorkItemParent from '~/work_items/components/work_item_parent.vue';
 import WorkItemTimeTracking from '~/work_items/components/work_item_time_tracking.vue';
-import WorkItemDevelopment from '~/work_items/components/work_item_development/work_item_development.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemAttributesWrapper from '~/work_items/components/work_item_attributes_wrapper.vue';
-import { workItemResponseFactory } from '../mock_data';
+import {
+  workItemResponseFactory,
+  taskType,
+  objectiveType,
+  keyResultType,
+  issueType,
+  epicType,
+} from '../mock_data';
 
 describe('WorkItemAttributesWrapper component', () => {
   let wrapper;
@@ -24,18 +30,15 @@ describe('WorkItemAttributesWrapper component', () => {
   const findWorkItemParent = () => wrapper.findComponent(WorkItemParent);
   const findWorkItemTimeTracking = () => wrapper.findComponent(WorkItemTimeTracking);
   const findWorkItemParticipants = () => wrapper.findComponent(Participants);
-  const findWorkItemDevelopment = () => wrapper.findComponent(WorkItemDevelopment);
 
   const createComponent = ({
     workItem = workItemQueryResponse.data.workItem,
-    workItemsAlpha = false,
-    groupPath = '',
+    workItemsBeta = true,
   } = {}) => {
     wrapper = shallowMount(WorkItemAttributesWrapper, {
       propsData: {
         fullPath: 'group/project',
         workItem,
-        groupPath,
       },
       provide: {
         hasIssueWeightsFeature: true,
@@ -43,16 +46,14 @@ describe('WorkItemAttributesWrapper component', () => {
         hasOkrsFeature: true,
         hasIssuableHealthStatusFeature: true,
         projectNamespace: 'namespace',
-        hasSubepicsFeature: true,
         glFeatures: {
-          workItemsAlpha,
+          workItemsBeta,
         },
       },
       stubs: {
         WorkItemWeight: true,
         WorkItemIteration: true,
         WorkItemHealthStatus: true,
-        WorkItemParent: true,
       },
     });
   };
@@ -139,22 +140,30 @@ describe('WorkItemAttributesWrapper component', () => {
   });
 
   describe('parent widget', () => {
-    it(`renders parent component`, async () => {
-      const response = workItemResponseFactory();
-      createComponent({ workItem: response.data.workItem });
+    describe.each`
+      description                            | workItemType     | exists
+      ${'when work item type is task'}       | ${taskType}      | ${true}
+      ${'when work item type is objective'}  | ${objectiveType} | ${true}
+      ${'when work item type is key result'} | ${keyResultType} | ${true}
+      ${'when work item type is issue'}      | ${issueType}     | ${true}
+      ${'when work item type is epic'}       | ${epicType}      | ${true}
+    `('$description', ({ workItemType, exists }) => {
+      it(`${exists ? 'renders' : 'does not render'} parent component`, async () => {
+        const response = workItemResponseFactory({ workItemType });
+        createComponent({ workItem: response.data.workItem });
+
+        await waitForPromises();
+
+        expect(findWorkItemParent().exists()).toBe(exists);
+      });
+    });
+
+    it('renders WorkItemParent when workItemsBeta enabled', async () => {
+      createComponent();
 
       await waitForPromises();
 
       expect(findWorkItemParent().exists()).toBe(true);
-    });
-
-    it.each([true, false])(`renders parent component with hasParent %s`, async (hasParent) => {
-      const response = workItemResponseFactory({ hasParent });
-      createComponent({ workItem: response.data.workItem });
-
-      await waitForPromises();
-
-      expect(findWorkItemParent().props('hasParent')).toBe(hasParent);
     });
 
     it('emits an error event to the wrapper', async () => {
@@ -194,34 +203,6 @@ describe('WorkItemAttributesWrapper component', () => {
       createComponent({ workItem: response.data.workItem });
 
       expect(findWorkItemParticipants().exists()).toBe(exists);
-    });
-  });
-
-  describe('development widget', () => {
-    describe('when `workItesMvc2` FF is off', () => {
-      it.each`
-        description                                               | developmentWidgetPresent | exists
-        ${'does not render when widget is returned from API'}     | ${true}                  | ${false}
-        ${'does not render when widget is not returned from API'} | ${false}                 | ${false}
-      `('$description', ({ developmentWidgetPresent, exists }) => {
-        const response = workItemResponseFactory({ developmentWidgetPresent });
-        createComponent({ workItem: response.data.workItem, workItemsAlpha: false });
-
-        expect(findWorkItemDevelopment().exists()).toBe(exists);
-      });
-    });
-
-    describe('when `workItesMvc2` FF is on', () => {
-      it.each`
-        description                                               | developmentWidgetPresent | exists
-        ${'renders when widget is returned from API'}             | ${true}                  | ${true}
-        ${'does not render when widget is not returned from API'} | ${false}                 | ${false}
-      `('$description', ({ developmentWidgetPresent, exists }) => {
-        const response = workItemResponseFactory({ developmentWidgetPresent });
-        createComponent({ workItem: response.data.workItem, workItemsAlpha: true });
-
-        expect(findWorkItemDevelopment().exists()).toBe(exists);
-      });
     });
   });
 });

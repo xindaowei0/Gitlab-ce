@@ -18,7 +18,7 @@ to DAST version 5, see the [migration guide](proxy_based_to_browser_based_migrat
 
 The DAST proxy-based analyzer can be added to your [GitLab CI/CD](../../../ci/index.md) pipeline.
 This helps you discover vulnerabilities in web applications that do not use JavaScript heavily. For applications that do,
-see the [DAST browser-based analyzer](browser/index.md).
+see the [DAST browser-based analyzer](browser_based.md).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a video walkthrough, see [How to set up Dynamic Application Security Testing (DAST) with GitLab](https://youtu.be/EiFE1QrUQfk?si=6rpgwgUpalw3ByiV).
@@ -181,7 +181,7 @@ To configure DAST using the UI:
 1. Do one of the following:
    1. To copy the snippet to your clipboard, select **Copy code only**.
    1. To add the snippet to your project's `.gitlab-ci.yml` file, select
-      **Copy code and open `.gitlab-ci.yml` file**. The pipeline editor opens.
+      **Copy code and open `.gitlab-ci.yml` file**. The Pipeline Editor opens.
       1. Paste the snippet into the `.gitlab-ci.yml` file.
       1. Select the **Validate** tab, then select **Validate pipeline**.
          The message **Simulation completed successfully** indicates the file is valid.

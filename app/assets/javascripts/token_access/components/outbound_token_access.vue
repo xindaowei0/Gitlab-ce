@@ -8,10 +8,9 @@ import {
   GlLoadingIcon,
   GlSprintf,
   GlToggle,
-  GlTooltipDirective,
 } from '@gitlab/ui';
 import { createAlert } from '~/alert';
-import { __, s__, n__, sprintf } from '~/locale';
+import { __, s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import addProjectCIJobTokenScopeMutation from '../graphql/mutations/add_project_ci_job_token_scope.mutation.graphql';
@@ -21,7 +20,7 @@ import getCIJobTokenScopeQuery from '../graphql/queries/get_ci_job_token_scope.q
 import getProjectsWithCIJobTokenScopeQuery from '../graphql/queries/get_projects_with_ci_job_token_scope.query.graphql';
 import TokenAccessTable from './token_access_table.vue';
 
-// Note: This component will be removed in 18.0, as the outbound access token is getting deprecated
+// Note: This component will be removed in 17.0, as the outbound access token is getting deprecated
 export default {
   i18n: {
     toggleLabelTitle: s__(
@@ -40,14 +39,24 @@ export default {
     projectsFetchError: __('There was a problem fetching the projects'),
     scopeFetchError: __('There was a problem fetching the job token scope value'),
     outboundTokenAlertDeprecationMessage: s__(
-      `CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and scheduled for removal in the 18.0 milestone. Use the %{boldStart}Authorized groups and projects%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}`,
+      `CICD|The %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}from%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting is deprecated and will be removed in the 18.0 milestone. Use the %{boldStart}Limit access %{boldEnd}%{italicAndBoldStart}to%{italicAndBoldEnd}%{boldStart} this project%{boldEnd} setting and allowlist instead. %{linkStart}How do I do this?%{linkEnd}`,
     ),
     disableToggleWarning: s__('CICD|Disabling this feature is a permanent change.'),
   },
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
   deprecationDocumentationLink: helpPagePath('ci/jobs/ci_job_token', {
     anchor: 'limit-your-projects-job-token-access',
   }),
+  fields: [
+    {
+      key: 'fullPath',
+      label: __('Project that can be accessed'),
+    },
+    {
+      key: 'actions',
+      label: '',
+      tdClass: 'gl-text-right',
+    },
+  ],
   components: {
     GlAlert,
     GlButton,
@@ -58,9 +67,6 @@ export default {
     GlSprintf,
     GlToggle,
     TokenAccessTable,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagMixin()],
   inject: {
@@ -110,19 +116,10 @@ export default {
       return this.targetProjectPath === '';
     },
     ciJobTokenHelpPage() {
-      // eslint-disable-next-line local-rules/require-valid-help-page-path
       return helpPagePath('ci/jobs/ci_job_token#limit-your-projects-job-token-access');
     },
     disableTokenToggle() {
       return !this.jobTokenScopeEnabled;
-    },
-    projectCountTooltip() {
-      return sprintf(
-        n__('%{count} project has access', '%{count} projects have access', this.projects.length),
-        {
-          count: this.projects.length,
-        },
-      );
     },
   },
   methods: {
@@ -268,13 +265,13 @@ export default {
       <div>
         <gl-card
           class="gl-new-card"
-          header-class="gl-new-card-header gl-border-b-0"
+          header-class="gl-new-card-header"
           body-class="gl-new-card-body gl-px-0"
         >
           <template #header>
             <div class="gl-new-card-title-wrapper">
               <h5 class="gl-new-card-title">{{ $options.i18n.cardHeaderTitle }}</h5>
-              <span v-gl-tooltip :title="projectCountTooltip" class="gl-new-card-count">
+              <span class="gl-new-card-count">
                 <gl-icon name="project" class="gl-mr-2" />
                 {{ projects.length }}
               </span>
@@ -283,7 +280,11 @@ export default {
               <gl-button size="small" disabled>{{ $options.i18n.addProject }}</gl-button>
             </div>
           </template>
-          <token-access-table :items="projects" @removeItem="removeProject" />
+          <token-access-table
+            :items="projects"
+            :table-fields="$options.fields"
+            @removeItem="removeProject"
+          />
         </gl-card>
       </div>
     </template>
