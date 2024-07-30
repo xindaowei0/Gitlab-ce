@@ -314,7 +314,22 @@ RSpec.shared_examples 'process nuget download content request' do |user_type, st
 
     it_behaves_like 'returning response status', status
 
-    it_behaves_like 'a package tracking event', 'API::NugetPackages', 'pull_package'
+    it 'triggers an internal event' do
+      args = { project: project, label: 'nuget', category: 'InternalEventTracking' }
+
+      if auth.nil?
+        args[:property] = 'guest'
+      elsif auth == :deploy_token
+        args[:property] = 'deploy_token'
+      else
+        args[:user] = user
+        args[:property] = 'user'
+      end
+
+      expect { subject }
+        .to trigger_internal_events('push_package_to_registry')
+          .with(**args)
+    end
 
     it_behaves_like 'bumping the package last downloaded at field'
 

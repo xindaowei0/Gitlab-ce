@@ -96,7 +96,7 @@ RSpec.describe Packages::CreateEventService, feature_category: :package_registry
     end
 
     context 'when using non-internal events' do
-      let(:event_name) { 'push_package' }
+      let(:event_name) { 'push_symbol_package' }
 
       shared_examples 'redis package unique event creation' do
         it 'tracks the event' do
