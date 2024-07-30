@@ -3,8 +3,9 @@
 RSpec.describe QA::Specs::Helpers::FastQuarantine do
   include QA::Support::Helpers::StubEnv
 
+  let(:quarantine_file) {"fast_quarantine-gitlab.txt"}
   let(:response) { instance_double(RestClient::Response, code: 200, body: fq_contents) }
-  let(:fq_path) { File.join(QA::Runtime::Path.qa_root, "tmp", "fast_quarantine-gitlab.txt") }
+  let(:fq_path) { File.join(QA::Runtime::Path.qa_root, "tmp", quarantine_file) }
   let(:fq_contents) { "fast_quarantine_contents" }
 
   before do
@@ -27,6 +28,20 @@ RSpec.describe QA::Specs::Helpers::FastQuarantine do
     expect(RestClient::Request).to have_received(:execute).with(
       method: :get,
       url: "https://gitlab-org.gitlab.io/quality/engineering-productivity/fast-quarantine/rspec/fast_quarantine-gitlab.txt",
+      verify_ssl: true
+    )
+  end
+
+
+  it "configures with 'RSPEC_FAST_QUARANTINE_FILE'" do
+    quarantine_file = 'fast_quarantine-dedicated.txt'
+    ENV['RSPEC_FAST_QUARANTINE_FILE'] = quarantine_file
+    
+    expect(RSpec).to have_received(:configure)
+    expect(File).to have_received(:write).with(fq_path, fq_contents)
+    expect(RestClient::Request).to have_received(:execute).with(
+      method: :get,
+      url: "https://gitlab-org.gitlab.io/quality/engineering-productivity/fast-quarantine/rspec/#{quarantine_file}",
       verify_ssl: true
     )
   end

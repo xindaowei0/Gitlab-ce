@@ -26,6 +26,7 @@ module QA
         def initialize
           @logger = Runtime::Logger.logger
           @fq_filename = "fast_quarantine-gitlab.txt"
+          @fq_download_filename = ENV['RSPEC_FAST_QUARANTINE_FILE'] || @fq_filename
         end
 
         # Fetch and save fast quarantine file
@@ -56,7 +57,7 @@ module QA
         def download_fast_quarantine
           logger.debug("  downloading fast quarantine file")
           response = get(
-            "https://gitlab-org.gitlab.io/quality/engineering-productivity/fast-quarantine/rspec/#{fq_filename}",
+            "https://gitlab-org.gitlab.io/quality/engineering-productivity/fast-quarantine/rspec/#{fq_download_filename}",
             verify_ssl: true
           )
           raise "Failed to download fast quarantine file: #{response.code}" if response.code != HTTP_STATUS_OK
