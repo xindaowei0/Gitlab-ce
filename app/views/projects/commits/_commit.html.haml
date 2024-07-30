@@ -77,6 +77,7 @@
       .js-commit-pipeline-status{ data: { endpoint: pipelines_project_commit_path(project, commit.id, ref: ref) } }
 
       .commit-sha-group.btn-group.gl-hidden.sm:gl-flex
+        = @blob
         .label.label-monospace.monospace
           = commit.short_id
         = clipboard_button(text: commit.id, category: :primary, size: :medium, title: _("Copy commit SHA"))
