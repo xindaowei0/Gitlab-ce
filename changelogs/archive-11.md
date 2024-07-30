@@ -10,7 +10,7 @@
 
 ### Security (9 changes)
 
-- Restrict slash commands to users who can log in.
+- Restrict slash commands to users who can sign in.
 - Patch XSS issue in wiki links.
 - Filter merge request params on the new merge request page.
 - Fix Server Side Request Forgery mitigation bypass.

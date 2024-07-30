@@ -98,7 +98,7 @@ All URIs are relative to *http://localhost*
 | [**ldap_delete_user**](AuthApi.md#ldap_delete_user) | **DELETE** /auth/{ldap_mount_path}/users/{name} | Manage users allowed to authenticate. |
 | [**ldap_list_groups**](AuthApi.md#ldap_list_groups) | **GET** /auth/{ldap_mount_path}/groups | Manage additional groups for users allowed to authenticate. |
 | [**ldap_list_users**](AuthApi.md#ldap_list_users) | **GET** /auth/{ldap_mount_path}/users | Manage users allowed to authenticate. |
-| [**ldap_login**](AuthApi.md#ldap_login) | **POST** /auth/{ldap_mount_path}/login/{username} | Log in with a username and password. |
+| [**ldap_login**](AuthApi.md#ldap_login) | **POST** /auth/{ldap_mount_path}/login/{username} | Sign in with a username and password. |
 | [**ldap_read_auth_configuration**](AuthApi.md#ldap_read_auth_configuration) | **GET** /auth/{ldap_mount_path}/config |  |
 | [**ldap_read_group**](AuthApi.md#ldap_read_group) | **GET** /auth/{ldap_mount_path}/groups/{name} | Manage additional groups for users allowed to authenticate. |
 | [**ldap_read_user**](AuthApi.md#ldap_read_user) | **GET** /auth/{ldap_mount_path}/users/{name} | Manage users allowed to authenticate. |
@@ -107,8 +107,8 @@ All URIs are relative to *http://localhost*
 | [**radius_configure**](AuthApi.md#radius_configure) | **POST** /auth/{radius_mount_path}/config |  |
 | [**radius_delete_user**](AuthApi.md#radius_delete_user) | **DELETE** /auth/{radius_mount_path}/users/{name} | Manage users allowed to authenticate. |
 | [**radius_list_users**](AuthApi.md#radius_list_users) | **GET** /auth/{radius_mount_path}/users | Manage users allowed to authenticate. |
-| [**radius_login**](AuthApi.md#radius_login) | **POST** /auth/{radius_mount_path}/login | Log in with a username and password. |
-| [**radius_login_with_username**](AuthApi.md#radius_login_with_username) | **POST** /auth/{radius_mount_path}/login/{urlusername} | Log in with a username and password. |
+| [**radius_login**](AuthApi.md#radius_login) | **POST** /auth/{radius_mount_path}/login | Sign in with a username and password. |
+| [**radius_login_with_username**](AuthApi.md#radius_login_with_username) | **POST** /auth/{radius_mount_path}/login/{urlusername} | Sign in with a username and password. |
 | [**radius_read_configuration**](AuthApi.md#radius_read_configuration) | **GET** /auth/{radius_mount_path}/config |  |
 | [**radius_read_user**](AuthApi.md#radius_read_user) | **GET** /auth/{radius_mount_path}/users/{name} | Manage users allowed to authenticate. |
 | [**radius_write_user**](AuthApi.md#radius_write_user) | **POST** /auth/{radius_mount_path}/users/{name} | Manage users allowed to authenticate. |
@@ -135,7 +135,7 @@ All URIs are relative to *http://localhost*
 | [**token_write_role**](AuthApi.md#token_write_role) | **POST** /auth/token/roles/{role_name} |  |
 | [**userpass_delete_user**](AuthApi.md#userpass_delete_user) | **DELETE** /auth/{userpass_mount_path}/users/{username} | Manage users allowed to authenticate. |
 | [**userpass_list_users**](AuthApi.md#userpass_list_users) | **GET** /auth/{userpass_mount_path}/users | Manage users allowed to authenticate. |
-| [**userpass_login**](AuthApi.md#userpass_login) | **POST** /auth/{userpass_mount_path}/login/{username} | Log in with a username and password. |
+| [**userpass_login**](AuthApi.md#userpass_login) | **POST** /auth/{userpass_mount_path}/login/{username} | Sign in with a username and password. |
 | [**userpass_read_user**](AuthApi.md#userpass_read_user) | **GET** /auth/{userpass_mount_path}/users/{username} | Manage users allowed to authenticate. |
 | [**userpass_reset_password**](AuthApi.md#userpass_reset_password) | **POST** /auth/{userpass_mount_path}/users/{username}/password | Reset user&#39;s password. |
 | [**userpass_update_policies**](AuthApi.md#userpass_update_policies) | **POST** /auth/{userpass_mount_path}/users/{username}/policies | Update the policies associated with the username. |

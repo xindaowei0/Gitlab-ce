@@ -196,7 +196,7 @@ GitLab [bills you for the overage](../quarterly_reconciliation.md).
 
 To add seats to a subscription:
 
-1. Log in to the [Customers Portal](https://customers.gitlab.com/).
+1. Sign in to the [Customers Portal](https://customers.gitlab.com/).
 1. Go to the **Manage Purchases** page.
 1. Select **Add more seats** on the relevant subscription card.
 1. Enter the number of additional users.
@@ -326,7 +326,7 @@ To renew your subscription:
 
 Before you renew your subscription:
 
-1. Log in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
+1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
 1. On the left sidebar, select **Billing account settings**.
 1. Under **Payment methods**, verify or update the credit card on file.
 1. Scroll down to the **Company information** section to verify or update the invoice contact details.

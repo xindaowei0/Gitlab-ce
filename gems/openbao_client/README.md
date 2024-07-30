@@ -169,7 +169,7 @@ Class | Method | HTTP request | Description
 *OpenbaoClient::AuthApi* | [**ldap_delete_user**](docs/AuthApi.md#ldap_delete_user) | **DELETE** /auth/{ldap_mount_path}/users/{name} | Manage users allowed to authenticate.
 *OpenbaoClient::AuthApi* | [**ldap_list_groups**](docs/AuthApi.md#ldap_list_groups) | **GET** /auth/{ldap_mount_path}/groups | Manage additional groups for users allowed to authenticate.
 *OpenbaoClient::AuthApi* | [**ldap_list_users**](docs/AuthApi.md#ldap_list_users) | **GET** /auth/{ldap_mount_path}/users | Manage users allowed to authenticate.
-*OpenbaoClient::AuthApi* | [**ldap_login**](docs/AuthApi.md#ldap_login) | **POST** /auth/{ldap_mount_path}/login/{username} | Log in with a username and password.
+*OpenbaoClient::AuthApi* | [**ldap_login**](docs/AuthApi.md#ldap_login) | **POST** /auth/{ldap_mount_path}/login/{username} | Sign in with a username and password.
 *OpenbaoClient::AuthApi* | [**ldap_read_auth_configuration**](docs/AuthApi.md#ldap_read_auth_configuration) | **GET** /auth/{ldap_mount_path}/config | 
 *OpenbaoClient::AuthApi* | [**ldap_read_group**](docs/AuthApi.md#ldap_read_group) | **GET** /auth/{ldap_mount_path}/groups/{name} | Manage additional groups for users allowed to authenticate.
 *OpenbaoClient::AuthApi* | [**ldap_read_user**](docs/AuthApi.md#ldap_read_user) | **GET** /auth/{ldap_mount_path}/users/{name} | Manage users allowed to authenticate.
@@ -178,8 +178,8 @@ Class | Method | HTTP request | Description
 *OpenbaoClient::AuthApi* | [**radius_configure**](docs/AuthApi.md#radius_configure) | **POST** /auth/{radius_mount_path}/config | 
 *OpenbaoClient::AuthApi* | [**radius_delete_user**](docs/AuthApi.md#radius_delete_user) | **DELETE** /auth/{radius_mount_path}/users/{name} | Manage users allowed to authenticate.
 *OpenbaoClient::AuthApi* | [**radius_list_users**](docs/AuthApi.md#radius_list_users) | **GET** /auth/{radius_mount_path}/users | Manage users allowed to authenticate.
-*OpenbaoClient::AuthApi* | [**radius_login**](docs/AuthApi.md#radius_login) | **POST** /auth/{radius_mount_path}/login | Log in with a username and password.
-*OpenbaoClient::AuthApi* | [**radius_login_with_username**](docs/AuthApi.md#radius_login_with_username) | **POST** /auth/{radius_mount_path}/login/{urlusername} | Log in with a username and password.
+*OpenbaoClient::AuthApi* | [**radius_login**](docs/AuthApi.md#radius_login) | **POST** /auth/{radius_mount_path}/login | Sign in with a username and password.
+*OpenbaoClient::AuthApi* | [**radius_login_with_username**](docs/AuthApi.md#radius_login_with_username) | **POST** /auth/{radius_mount_path}/login/{urlusername} | Sign in with a username and password.
 *OpenbaoClient::AuthApi* | [**radius_read_configuration**](docs/AuthApi.md#radius_read_configuration) | **GET** /auth/{radius_mount_path}/config | 
 *OpenbaoClient::AuthApi* | [**radius_read_user**](docs/AuthApi.md#radius_read_user) | **GET** /auth/{radius_mount_path}/users/{name} | Manage users allowed to authenticate.
 *OpenbaoClient::AuthApi* | [**radius_write_user**](docs/AuthApi.md#radius_write_user) | **POST** /auth/{radius_mount_path}/users/{name} | Manage users allowed to authenticate.
@@ -206,7 +206,7 @@ Class | Method | HTTP request | Description
 *OpenbaoClient::AuthApi* | [**token_write_role**](docs/AuthApi.md#token_write_role) | **POST** /auth/token/roles/{role_name} | 
 *OpenbaoClient::AuthApi* | [**userpass_delete_user**](docs/AuthApi.md#userpass_delete_user) | **DELETE** /auth/{userpass_mount_path}/users/{username} | Manage users allowed to authenticate.
 *OpenbaoClient::AuthApi* | [**userpass_list_users**](docs/AuthApi.md#userpass_list_users) | **GET** /auth/{userpass_mount_path}/users | Manage users allowed to authenticate.
-*OpenbaoClient::AuthApi* | [**userpass_login**](docs/AuthApi.md#userpass_login) | **POST** /auth/{userpass_mount_path}/login/{username} | Log in with a username and password.
+*OpenbaoClient::AuthApi* | [**userpass_login**](docs/AuthApi.md#userpass_login) | **POST** /auth/{userpass_mount_path}/login/{username} | Sign in with a username and password.
 *OpenbaoClient::AuthApi* | [**userpass_read_user**](docs/AuthApi.md#userpass_read_user) | **GET** /auth/{userpass_mount_path}/users/{username} | Manage users allowed to authenticate.
 *OpenbaoClient::AuthApi* | [**userpass_reset_password**](docs/AuthApi.md#userpass_reset_password) | **POST** /auth/{userpass_mount_path}/users/{username}/password | Reset user's password.
 *OpenbaoClient::AuthApi* | [**userpass_update_policies**](docs/AuthApi.md#userpass_update_policies) | **POST** /auth/{userpass_mount_path}/users/{username}/policies | Update the policies associated with the username.

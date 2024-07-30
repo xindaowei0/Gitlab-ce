@@ -5,7 +5,7 @@
 | Name | Type | Description | Notes |
 | ---- | ---- | ----------- | ----- |
 | **jwt** | **String** | The signed JWT to validate. | [optional] |
-| **role** | **String** | The role to log in against. | [optional] |
+| **role** | **String** | The role to sign in against. | [optional] |
 
 ## Example
 
