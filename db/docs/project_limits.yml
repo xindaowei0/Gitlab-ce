@@ -1,0 +1,10 @@
+---
+table_name: project_limits
+classes:
+- ProjectLimit
+feature_categories:
+- vulnerability_management
+description: Store limits for projects. Currently will hold the maximum number of vulnerabilities a project is allowed to contain
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab-foss/-/merge_requests/TBD
+milestone: '17.3'
+gitlab_schema: gitlab_main
