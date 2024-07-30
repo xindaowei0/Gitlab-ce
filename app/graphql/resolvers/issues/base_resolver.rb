@@ -45,6 +45,12 @@ module Resolvers
       argument :crm_organization_id, GraphQL::Types::String,
         required: false,
         description: 'ID of an organization assigned to the issues.'
+      argument :due_after, Types::TimeType,
+        required: false,
+        description: 'Issues due after this date.'
+      argument :due_before, Types::TimeType,
+        required: false,
+        description: 'Issues due before this date.'
       argument :iid, GraphQL::Types::String,
         required: false,
         description: 'IID of the issue. For example, "1".'

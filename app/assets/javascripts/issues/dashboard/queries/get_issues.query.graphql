@@ -27,6 +27,8 @@ query getDashboardIssues(
   $createdBefore: Time
   $closedAfter: Time
   $closedBefore: Time
+  $dueAfter: Time
+  $dueBefore: Time
 ) {
   issues(
     search: $search
@@ -52,6 +54,8 @@ query getDashboardIssues(
     createdBefore: $createdBefore
     closedAfter: $closedAfter
     closedBefore: $closedBefore
+    dueAfter: $dueAfter
+    dueBefore: $dueBefore
   ) @persist {
     nodes {
       __persist

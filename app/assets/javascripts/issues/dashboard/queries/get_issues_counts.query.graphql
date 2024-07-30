@@ -16,6 +16,8 @@ query getDashboardIssuesCount(
   $createdBefore: Time
   $closedAfter: Time
   $closedBefore: Time
+  $dueAfter: Time
+  $dueBefore: Time
 ) {
   openedIssues: issues(
     state: opened
@@ -36,6 +38,8 @@ query getDashboardIssuesCount(
     createdBefore: $createdBefore
     closedAfter: $closedAfter
     closedBefore: $closedBefore
+    dueAfter: $dueAfter
+    dueBefore: $dueBefore
   ) {
     count
   }
@@ -58,6 +62,8 @@ query getDashboardIssuesCount(
     createdBefore: $createdBefore
     closedAfter: $closedAfter
     closedBefore: $closedBefore
+    dueAfter: $dueAfter
+    dueBefore: $dueBefore
   ) {
     count
   }
@@ -80,6 +86,8 @@ query getDashboardIssuesCount(
     createdBefore: $createdBefore
     closedAfter: $closedAfter
     closedBefore: $closedBefore
+    dueAfter: $dueAfter
+    dueBefore: $dueBefore
   ) {
     count
   }
