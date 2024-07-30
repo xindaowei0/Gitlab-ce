@@ -36,7 +36,7 @@ RSpec.describe Projects::PipelineHelper do
   end
 
   describe '#js_pipeline_header_data' do
-    subject(:pipeline_header_data) { helper.js_pipeline_header_data(project, pipeline) }
+    subject(:pipeline_header_data) { helper.js_pipeline_header_data(project, pipeline, user) }
 
     it 'returns pipeline header data' do
       expect(pipeline_header_data).to include({
