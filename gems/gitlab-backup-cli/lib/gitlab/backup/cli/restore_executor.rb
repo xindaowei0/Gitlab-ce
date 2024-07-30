@@ -56,6 +56,8 @@ module Gitlab
 
             Gitlab::Backup::Cli::Output.success("Finished restoration of #{task.human_name}! (#{duration.in_seconds}s)")
           end
+
+          reconfigure
         end
 
         def read_metadata!
@@ -82,6 +84,14 @@ module Gitlab
           yield
 
           ActiveSupport::Duration.build(Time.now - start)
+        end
+
+        def reconfigure
+          # context?
+          Gitlab::Backup::Cli::Output.info("Running 'gitlab-ctl reconfigure' to restore user permissions on restored data.")
+
+          # container_name = ...
+          shell "docker exec #{container_name} bash -c 'gitlab-ctl reconfigure'"
         end
       end
     end
