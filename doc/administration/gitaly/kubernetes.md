@@ -26,7 +26,7 @@ masks the problem by:
 
 1. Upgrading the Gitaly binary in-place.
 1. Performing a graceful reload.
-
+ 
 The same approach doesn't fit a container-based lifecycle where a container or pod needs to fully shutdown and start as a new container or pod.
 
 Gitaly Cluster (Praefect) solves the data and service high-availability aspect by replicating data across instances. However, Gitaly Cluster is unsuited to run in Kubernetes
@@ -60,9 +60,9 @@ service disruption and helps set expectations. You should use maintenance window
 - Gitaly configuration changes.
 - Kubernetes node maintenance windows. For example, upgrades and patching. Isolating Gitaly into its own dedicated node pool might help.
 
-#### Use `PriorityClass`
+#### Use [PriorityClass](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass)
 
-Use [PriorityClass](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass) to assign Gitaly pods higher priority compared to other pods, to help with node saturation pressure, eviction priority, and scheduling latency:
+Assign Gitaly pods higher priority compared to other pods, to help with node saturation pressure, eviction priority, and scheduling latency:
 
 1. Create a priority class:
 
@@ -109,7 +109,7 @@ Pod termination raises two important concerns:
 - Data/Repository corruption
 - Service disruption
 
-This section focuses on reducing the scope of impact and protecting the service as a whole.
+This section focuses on reducing the blast radius and protecting the service as a whole.
 
 #### Constrain Git processes resource usage
 

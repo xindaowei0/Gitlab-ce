@@ -187,7 +187,8 @@
     "VulnerabilityDetailNamedList",
     "VulnerabilityDetailTable",
     "VulnerabilityDetailText",
-    "VulnerabilityDetailUrl"
+    "VulnerabilityDetailUrl",
+    "VulnerabilityDetailCodeFlows"
   ],
   "VulnerabilityLocation": [
     "VulnerabilityLocationClusterImageScanning",

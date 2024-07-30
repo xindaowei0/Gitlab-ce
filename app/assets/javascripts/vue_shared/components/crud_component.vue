@@ -37,11 +37,6 @@ export default {
       isFormVisible: false,
     };
   },
-  computed: {
-    displayedCount() {
-      return this.icon && !this.count ? '0' : this.count;
-    },
-  },
   methods: {
     toggleForm() {
       this.isFormVisible = !this.isFormVisible;
@@ -69,12 +64,12 @@ export default {
           >
             {{ title }}
             <span
-              v-if="displayedCount"
+              v-if="count"
               class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-secondary"
               data-testid="crud-count"
             >
-              <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
-              {{ displayedCount }}
+              <gl-icon v-if="icon" :name="icon" />
+              {{ count }}
             </span>
           </h2>
           <p

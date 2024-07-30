@@ -21,11 +21,9 @@ import {
   KUSTOMIZATIONS_RESOURCE_TYPE,
 } from '~/environments/constants';
 import WorkloadDetails from '~/kubernetes_dashboard/components/workload_details.vue';
-import eventHub from '~/environments/event_hub';
 import KubernetesStatusBar from './kubernetes_status_bar.vue';
 import KubernetesAgentInfo from './kubernetes_agent_info.vue';
 import KubernetesTabs from './kubernetes_tabs.vue';
-import DeletePodModal from './delete_pod_modal.vue';
 
 export default {
   components: {
@@ -38,7 +36,6 @@ export default {
     GlLink,
     GlAlert,
     GlDrawer,
-    DeletePodModal,
   },
   inject: ['kasTunnelUrl'],
   props: {
@@ -107,8 +104,6 @@ export default {
       fluxApiError: '',
       selectedItem: {},
       showDetailsDrawer: false,
-      focusedElement: null,
-      podToDelete: {},
     };
   },
   computed: {
@@ -175,7 +170,6 @@ export default {
     openDetailsDrawer(item) {
       this.selectedItem = item;
       this.showDetailsDrawer = true;
-      this.focusedElement = document.activeElement;
       this.$nextTick(() => {
         this.$refs.drawer?.$el?.querySelector('button')?.focus();
       });
@@ -183,16 +177,9 @@ export default {
     closeDetailsDrawer() {
       this.showDetailsDrawer = false;
       this.selectedItem = {};
-      eventHub.$emit('closeDetailsDrawer');
       this.$nextTick(() => {
-        this.focusedElement?.focus();
+        this.$refs.status_bar?.$refs?.flux_status_badge?.$el?.focus();
       });
-    },
-    onDeletePod(pod) {
-      this.podToDelete = pod;
-    },
-    onCloseModal() {
-      this.podToDelete = {};
     },
   },
   i18n: {
@@ -243,13 +230,6 @@ export default {
       @update-failed-state="handleFailedState"
       @show-resource-details="openDetailsDrawer"
       @remove-selection="closeDetailsDrawer"
-      @delete-pod="onDeletePod"
-    />
-
-    <delete-pod-modal
-      :pod="podToDelete"
-      :configuration="k8sAccessConfiguration"
-      @close="onCloseModal"
     />
 
     <gl-drawer
@@ -265,7 +245,7 @@ export default {
         </h2>
       </template>
       <template #default>
-        <workload-details v-if="hasSelectedItem" :item="selectedItem" @delete-pod="onDeletePod" />
+        <workload-details v-if="hasSelectedItem" :item="selectedItem" />
       </template>
     </gl-drawer>
   </div>

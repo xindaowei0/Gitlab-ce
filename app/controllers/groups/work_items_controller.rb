@@ -31,7 +31,7 @@ module Groups
     private
 
     def namespace_work_items_enabled?
-      group&.namespace_work_items_enabled?(current_user)
+      group&.namespace_work_items_enabled?
     end
 
     def show_params
