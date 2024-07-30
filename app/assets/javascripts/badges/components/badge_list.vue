@@ -136,8 +136,8 @@ export default {
             <gl-button
               v-gl-modal.edit-badge-modal
               :disabled="item.isDeleting"
-              class="gl-mr-3"
               variant="default"
+              category="tertiary"
               icon="pencil"
               size="medium"
               :aria-label="__('Edit')"
@@ -147,7 +147,7 @@ export default {
             <gl-button
               v-gl-modal.delete-badge-modal
               :disabled="item.isDeleting"
-              category="secondary"
+              category="tertiary"
               variant="danger"
               icon="remove"
               size="medium"
