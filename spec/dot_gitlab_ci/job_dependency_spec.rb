@@ -234,13 +234,6 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
     end
 
     before do
-      sync_local_files_to_project(
-        source_project,
-        user,
-        source_branch,
-        files: ci_glob
-      )
-
       file_change_actions = changed_files.map do |file_path|
         action = source_project.repository.blob_at(source_branch, file_path).nil? ? :create : :update
         {
@@ -316,11 +309,61 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
     context 'when MR labeled with `pipeline:expedite pipeline::expedited` is changing keeps/quarantine-test.rb' do
       let(:ci_merge_request_labels_string) { 'pipeline:expedite pipeline::expedited' }
       let(:changed_files) { ['keeps/quarantine-test.rb'] }
-      let(:expected_job_name) { 'rails-production-server-boot-puma-cng' }
+      let(:expected_job_name) { 'setup-test-env' }
 
       it_behaves_like 'merge request pipeline'
 
       it_behaves_like 'merge train pipeline'
+    end
+
+    context 'when MR labeled with `pipeline::tier-1`' do
+      let(:ci_merge_request_labels_string) { 'pipeline::tier-1' }
+      let(:changed_files) { ['keeps/quarantine-test.rb'] }
+      let(:expected_job_name) { 'pipeline-tier-1' }
+
+      it_behaves_like 'merge request pipeline'
+    end
+
+    context 'when MR labeled with `pipeline::tier-2`' do
+      let(:ci_merge_request_labels_string) { 'pipeline::tier-2' }
+      let(:changed_files) { ['keeps/quarantine-test.rb'] }
+
+      it_behaves_like 'merge request pipeline'
+    end
+
+    context 'when MR labeled with `pipeline::tier-3` and `pipeline:mr-approved`' do
+      let(:ci_merge_request_labels_string) { 'pipeline::tier-3 pipeline:mr-approved' }
+      let(:changed_files) { ['keeps/quarantine-test.rb'] }
+      let(:expected_job_name) { 'pipeline-tier-3' }
+
+      it_behaves_like 'merge request pipeline'
+    end
+
+    context 'when MR labeled with `pipeline:run-as-if-foss` is changing keeps/quarantine-test.rb' do
+      let(:ci_merge_request_labels_string) { 'pipeline:run-as-if-foss' }
+      let(:changed_files) { ['keeps/quarantine-test.rb'] }
+      let(:expected_job_name) { 'start-as-if-foss' }
+
+      let(:mr_pipeline_variables_attributes) do
+        [
+          *variables_attributes_base,
+          { key: 'CI_MERGE_REQUEST_EVENT_TYPE', value: ci_merge_request_event_type },
+          { key: 'CI_MERGE_REQUEST_LABELS', value: ci_merge_request_labels_string },
+          { key: 'AS_IF_FOSS_TOKEN', value: 'foss token' }
+        ]
+      end
+
+      it_behaves_like 'merge request pipeline'
+
+      it_behaves_like 'merge train pipeline'
+    end
+
+    context 'when MR is created from "release-tools/update-gitaly" source branch' do
+      let(:source_branch) { 'release-tools/update-gitaly' }
+      let(:changed_files) { ['GITALY_SERVER_VERSION'] }
+      let(:expected_job_name) { 'update-gitaly-binaries-cache' }
+
+      it_behaves_like 'merge request pipeline'
     end
 
     # Reminder, we are NOT verifying the CI config from the remote stable branch
