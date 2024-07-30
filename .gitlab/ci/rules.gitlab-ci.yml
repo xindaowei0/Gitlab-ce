@@ -1967,6 +1967,7 @@
       changes: *db-patterns
     - <<: *if-merge-request
       changes: *decomposed-db-models-patterns
+    - if: '$THIS_VARIABLE_DOES_NOT_EXIST == "true"'
 
 .rails:rules:single-db-ee:
   rules:
