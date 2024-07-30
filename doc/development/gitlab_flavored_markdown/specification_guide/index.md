@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Knowledge
+stage: Create
+group: IDE
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 description: "Specification guide for GitLab Flavored Markdown (GLFM)."
 ---
@@ -252,7 +252,7 @@ because of this comprehensive style.
 
 Regarding the terminology used for Markdown snapshot testing:
 
-<!-- vale gitlab.InclusiveLanguage = NO -->
+<!-- vale gitlab.InclusionCultural = NO -->
 
 1. The Markdown snapshot tests can be considered a form of the
    [Golden Master Testing approach](https://www.google.com/search?q=golden+master+testing),
@@ -286,7 +286,7 @@ Regarding the terminology used for Markdown snapshot testing:
    it simpler and more understandable to have everything under the `glfm_specification` directory
    rather than splitting these files into the `spec/fixtures` directory.
 
-<!-- vale gitlab.InclusiveLanguage = YES -->
+<!-- vale gitlab.InclusionCultural = YES -->
 
 See also the section on [normalization](#normalization) below, which is an important concept used
 in the Markdown snapshot testing.

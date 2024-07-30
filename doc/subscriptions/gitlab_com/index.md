@@ -79,11 +79,7 @@ which must be paid at your next [reconciliation](../quarterly_reconciliation.md)
 
 A top-level group can be [changed](../../user/group/manage.md#change-a-groups-path) like any other group.
 
-### Billable users
-
-Billable users count toward the number of subscription seats purchased in your subscription.
-
-A user is not counted as a billable user if:
+Every user is included in seat usage, with the following exceptions:
 
 - Users who are pending approval.
 - Members with the [Guest role on an Ultimate subscription](#free-guest-users).
@@ -414,18 +410,20 @@ for more information.
 You can [purchase additional compute minutes](../../ci/pipelines/compute_minutes.md#purchase-additional-compute-minutes)
 for your personal or group namespace. Compute minutes are a **one-time purchase**, so they do not renew.
 
-## Add-on subscription for additional Storage
+## Add-on subscription for additional Storage and Transfer
 
 NOTE:
+Free namespaces are subject to a 5 GB storage and 10 GB transfer [soft limit](https://about.gitlab.com/pricing/). Once all storage is available to view in the usage quota workflow, GitLab will automatically enforce the namespace storage limit and the project limit is removed. This change is announced separately. The storage and transfer add-on can be purchased to increase the limits.
+
 Projects have a free storage quota of 10 GB. To exceed this quota you must first
-[purchase one or more storage subscription units](#purchase-more-storage). Each unit provides 10 GB of additional
+[purchase one or more storage subscription units](#purchase-more-storage-and-transfer). Each unit provides 10 GB of additional
 storage per namespace. A storage subscription is renewed annually. For more details, see
 [Usage Quotas](../../user/usage_quotas.md).
 
 When the amount of purchased storage reaches zero, all projects over the free storage quota are
 locked. Projects can only be unlocked by purchasing more storage subscription units.
 
-### Purchase more storage
+### Purchase more storage and transfer
 
 Prerequisites:
 
@@ -523,14 +521,6 @@ If your credit card is declined when purchasing a GitLab subscription, possible 
 Check with your financial institution to confirm if any of these reasons apply. If they don't
 apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
 
-### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
-
-You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing a GitLab subscription.
-
-This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
-
-To resolve this issue, wait a few minutes and try the purchase process again.
-
 ### Unable to link subscription to namespace
 
 If you cannot link a subscription to your namespace, ensure that you have the Owner role
@@ -542,14 +532,3 @@ To view purchases in the Customers Portal, in the **Manage Purchases** page, you
 must be a contact in your organization for the subscription.
 
 To be added as a contact, [create a ticket with the GitLab Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
-
-### Error: `Subscription not allowed to add ...`
-
-You might get the error `Subscription not allowed to add ...` when purchasing subscription add-ons, such as additional seats, compute minutes, storage, or GitLab Duo Pro.
-
-This issue occurs when you have an active subscription that:
-
-- Was [purchased through a reseller](../customers_portal.md#customers-that-purchased-through-a-reseller).
-- Is a multi-year subscription.
-
-To resolve this issue, contact your [GitLab sales representative](https://about.gitlab.com/sales/) to assist you with the purchase.

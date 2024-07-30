@@ -21,7 +21,7 @@ export default {
   i18n,
   links: {
     alertInfoMessageLink: helpPagePath('ci/yaml/index.html', { anchor: 'release' }),
-    alertInfoPublishLink: helpPagePath('ci/components/index', { anchor: 'publish-a-new-release' }),
+    alertInfoPublishLink: helpPagePath('ci/components/index', { anchor: 'release-a-component' }),
   },
   components: {
     GlAlert,

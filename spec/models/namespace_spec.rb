@@ -90,7 +90,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to validate_presence_of(:path) }
     it { is_expected.to validate_length_of(:path).is_at_most(255) }
     it { is_expected.to validate_presence_of(:owner) }
-    it { is_expected.to validate_presence_of(:organization) }
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
 
     context 'validating the parent of a namespace' do
@@ -436,16 +435,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     let_it_be(:namespace1sub) { create(:group, name: 'Sub Namespace', path: 'sub-namespace', parent: namespace1) }
     let_it_be(:namespace2sub) { create(:group, name: 'Sub Namespace', path: 'sub-namespace', parent: namespace2) }
 
-    describe '.without_deleted' do
-      before do
-        namespace1.namespace_details.update!(pending_delete: true)
-      end
-
-      it 'does not include namespace marked as deleted' do
-        expect(described_class.without_deleted).to contain_exactly(namespace, namespace2, namespace1sub, namespace2sub)
-      end
-    end
-
     describe '.by_parent' do
       it 'includes correct namespaces' do
         expect(described_class.by_parent(namespace1.id)).to match_array([namespace1sub])
@@ -460,14 +449,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         expect(described_class.by_root_id(namespace2.id)).to match_array([namespace2, namespace2sub])
         expect(described_class.by_root_id(namespace1sub.id)).to be_empty
         expect(described_class.by_root_id(nil)).to be_empty
-      end
-    end
-
-    describe '.by_not_in_root_id' do
-      it 'returns correct namespaces' do
-        expect(described_class.by_not_in_root_id(namespace1.id)).to contain_exactly(namespace, namespace2, namespace2sub)
-        expect(described_class.by_not_in_root_id(namespace2.id)).to contain_exactly(namespace, namespace1, namespace1sub)
-        expect(described_class.by_not_in_root_id(namespace1sub.id)).to match_array(described_class.all)
       end
     end
 
@@ -569,8 +550,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to delegate_method(:math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:lock_math_rendering_limits_enabled?).to(:namespace_settings) }
     it { is_expected.to delegate_method(:add_creator).to(:namespace_details) }
-    it { is_expected.to delegate_method(:pending_delete).to(:namespace_details) }
-    it { is_expected.to delegate_method(:pending_delete=).to(:namespace_details).with_arguments(:args) }
 
     it do
       is_expected.to delegate_method(:prevent_sharing_groups_outside_hierarchy=).to(:namespace_settings)
@@ -701,78 +680,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::Linear) }
     it { is_expected.to include_module(Namespaces::Traversal::RecursiveScopes) }
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
-  end
-
-  context 'when feature flag require_organization is disabled', :request_store do
-    before do
-      stub_feature_flags(require_organization: false)
-    end
-
-    it 'does not require organization' do
-      namespace.organization = nil
-
-      expect(namespace.valid?).to eq(true)
-    end
-
-    describe '.with_disabled_organization_validation' do
-      it 'does not require organization' do
-        namespace.organization = nil
-
-        Namespace.with_disabled_organization_validation do
-          expect(namespace.valid?).to eq(true)
-        end
-      end
-
-      context 'with nested calls' do
-        it 'validation will not be re-enabled' do
-          result = []
-          Namespace.with_disabled_organization_validation do
-            result << described_class.new.require_organization?
-            Namespace.with_disabled_organization_validation do
-              result << described_class.new.require_organization?
-            end
-            result << described_class.new.require_organization?
-          end
-
-          expect(result.any?(true)).to be false
-          expect(described_class.new.require_organization?).to be false
-        end
-      end
-    end
-  end
-
-  context 'when feature flag require_organization is enabled', :request_store do
-    it 'does require organization' do
-      namespace.organization = nil
-
-      expect(namespace.valid?).to eq(false)
-    end
-
-    describe '.with_disabled_organization_validation' do
-      it 'does not require organization' do
-        namespace.organization = nil
-
-        Namespace.with_disabled_organization_validation do
-          expect(namespace.valid?).to eq(true)
-        end
-      end
-
-      context 'with nested calls' do
-        it 'only last call will re-enable the validation' do
-          result = []
-          Namespace.with_disabled_organization_validation do
-            result << described_class.new.require_organization?
-            Namespace.with_disabled_organization_validation do
-              result << described_class.new.require_organization?
-            end
-            result << described_class.new.require_organization?
-          end
-
-          expect(result.any?(true)).to be false
-          expect(described_class.new.require_organization?).to be true
-        end
-      end
-    end
   end
 
   describe '#traversal_ids' do

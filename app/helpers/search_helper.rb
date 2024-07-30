@@ -50,11 +50,11 @@ module SearchHelper
 
   def scope_specific_results(term, scope)
     case scope&.to_sym
-    when :projects
+    when :project
       projects_autocomplete(term)
-    when :users
+    when :user
       users_autocomplete(term)
-    when :issues
+    when :issue
       recent_issues_autocomplete(term)
     else
       []
@@ -262,21 +262,21 @@ module SearchHelper
   # Autocomplete results for settings pages, for admins
   def default_autocomplete_admin
     [
-      { category: "Jump to", label: _("Admin area / Dashboard"), url: admin_root_path }
+      { category: "Jump to", label: _("Admin Area / Dashboard"), url: admin_root_path }
     ]
   end
 
   # Autocomplete results for internal help pages
   def help_autocomplete
     [
-      { category: "Help", label: _("API Help"),                     url: help_page_path("api/index") },
-      { category: "Help", label: _("Markdown Help"),                url: help_page_path("user/markdown") },
-      { category: "Help", label: _("Permissions Help"),             url: help_page_path("user/permissions") },
-      { category: "Help", label: _("Public Access Help"),           url: help_page_path("user/public_access") },
-      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/index") },
-      { category: "Help", label: _("SSH Keys Help"),                url: help_page_path("user/ssh") },
-      { category: "Help", label: s_("Webhooks|System hooks help"),  url: help_page_path("administration/system_hooks") },
-      { category: "Help", label: _("Webhooks Help"),                url: help_page_path("user/project/integrations/webhooks") }
+      { category: "Help", label: _("API Help"),           url: help_page_path("api/index") },
+      { category: "Help", label: _("Markdown Help"),      url: help_page_path("user/markdown") },
+      { category: "Help", label: _("Permissions Help"),   url: help_page_path("user/permissions") },
+      { category: "Help", label: _("Public Access Help"), url: help_page_path("user/public_access") },
+      { category: "Help", label: _("Rake Tasks Help"),    url: help_page_path("raketasks/index") },
+      { category: "Help", label: _("SSH Keys Help"),      url: help_page_path("user/ssh") },
+      { category: "Help", label: _("System Hooks Help"),  url: help_page_path("administration/system_hooks") },
+      { category: "Help", label: _("Webhooks Help"),      url: help_page_path("user/project/integrations/webhooks") }
     ]
   end
 
@@ -370,11 +370,7 @@ module SearchHelper
   end
 
   def users_autocomplete(term, limit = 5)
-    unless current_user &&
-        Ability.allowed?(current_user, :read_users_list) &&
-        Feature.enabled?(:global_search_users_tab, current_user, type: :ops)
-      return []
-    end
+    return [] unless current_user && Ability.allowed?(current_user, :read_users_list)
 
     ::SearchService
       .new(current_user, { scope: 'users', per_page: limit, search: term })
@@ -445,7 +441,7 @@ module SearchHelper
       link_to search_path(search_params) do
         concat label
         concat ' '
-        concat gl_badge_tag(count, { class: badge_class, data: badge_data })
+        concat gl_badge_tag(count, { size: :sm }, { class: badge_class, data: badge_data })
       end
     end
   end
@@ -485,7 +481,6 @@ module SearchHelper
     opts =
       {
         id: "filtered-search-#{type}",
-        'aria-label': _('Add search filter'),
         placeholder: placeholder,
         data: {
           'username-params' => UserSerializer.new.represent(@users)

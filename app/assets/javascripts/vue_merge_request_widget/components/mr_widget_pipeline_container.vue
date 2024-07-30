@@ -93,7 +93,7 @@ export default {
       :retargeted="mr.retargeted"
       :target-project-id="mr.targetProjectId"
       :iid="mr.iid"
-      :target-project-full-path="mr.targetProjectFullPath"
+      :detatched-pipeline="mr.detatchedPipeline"
     />
     <template #footer>
       <div v-if="mr.exposedArtifactsPath" class="js-exposed-artifacts">

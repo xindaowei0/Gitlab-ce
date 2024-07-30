@@ -33,8 +33,6 @@ Any other group items are **not** migrated.
 
 Group items that are migrated to the destination GitLab instance include:
 
-<!-- vale gitlab.OutdatedVersions = NO -->
-
 | Group item           | Introduced in                                                               |
 |:---------------------|:----------------------------------------------------------------------------|
 | Badges               | [GitLab 13.11](https://gitlab.com/gitlab-org/gitlab/-/issues/292431)        |
@@ -60,8 +58,6 @@ Group items that are migrated to the destination GitLab instance include:
 1. Group Labels cannot retain any associated Label Priorities during import. These labels will need to be re-prioritized manually
    once the relevant Project is migrated to the destination instance.
 1. See [Memberships](index.md#memberships).
-
-<!-- vale gitlab.OutdatedVersions = YES -->
 
 ### Excluded items
 
@@ -104,8 +100,6 @@ initiate project-only migrations using the [API](../../../api/bulk_imports.md).
 
 Project items that are migrated to the destination GitLab instance include:
 
-<!-- vale gitlab.OutdatedVersions = NO -->
-
 | Project item                            | Introduced in                                                              |
 |:----------------------------------------|:---------------------------------------------------------------------------|
 | Projects                                | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/issues/267945)        |
@@ -135,8 +129,6 @@ Project items that are migrated to the destination GitLab instance include:
 | Uploads                                 | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339401)        |
 | Wikis                                   | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/345923)        |
 
-<!-- vale gitlab.OutdatedVersions = YES -->
-
 **Footnotes:**
 
 1. Imported branches respect the [default branch protection settings](../../project/protected_branches.md)
@@ -147,8 +139,6 @@ Project items that are migrated to the destination GitLab instance include:
 
 Issue-related project items that are migrated to the destination GitLab instance include:
 
-<!-- vale gitlab.OutdatedVersions = NO -->
-
 | Issue-related project item      | Introduced in                                                              |
 |:--------------------------------|:---------------------------------------------------------------------------|
 | Issue iterations                | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/96184) |
@@ -158,40 +148,23 @@ Issue-related project items that are migrated to the destination GitLab instance
 | Merge request URL references    | [GitLab 15.6](https://gitlab.com/gitlab-org/gitlab/-/issues/267947)        |
 | Time tracking                   | [GitLab 14.4](https://gitlab.com/gitlab-org/gitlab/-/issues/267946)        |
 
-<!-- vale gitlab.OutdatedVersions = YES -->
-
 ### Merge request-related items
 
 Merge request-related project items that are migrated to the destination GitLab instance include:
-
-<!-- vale gitlab.OutdatedVersions = NO -->
 
 | Merge request-related project item      | Introduced in                                                       |
 |:----------------------------------------|:--------------------------------------------------------------------|
 | Multiple merge request assignees        | [GitLab 15.3](https://gitlab.com/gitlab-org/gitlab/-/issues/339520) |
 | Merge request reviewers                 | [GitLab 15.3](https://gitlab.com/gitlab-org/gitlab/-/issues/339520) |
-| Merge request approvers<sup>1</sup>     | [GitLab 15.3](https://gitlab.com/gitlab-org/gitlab/-/issues/339520) |
+| Merge request approvers                 | [GitLab 15.3](https://gitlab.com/gitlab-org/gitlab/-/issues/339520) |
 | Merge request resource state events     | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/issues/291983) |
 | Merge request resource milestone events | [GitLab 15.4](https://gitlab.com/gitlab-org/gitlab/-/issues/291983) |
 | Issue URL references                    | [GitLab 15.6](https://gitlab.com/gitlab-org/gitlab/-/issues/267947) |
 | Time tracking                           | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339403) |
 
-<!-- vale gitlab.OutdatedVersions = YES -->
-
-**Footnotes:**
-
-1. Includes the list of approvers for specific merge requests and includes systems notes that mention the approvals.
-   Also includes the following items that are related to merge request approvals:
-
-   - [Approvals for protected branches](../../project/merge_requests/approvals/rules.md#approvals-for-protected-branches).
-   - The list of [users that can approve merge requests](../../project/merge_requests/approvals/rules.md#add-an-approval-rule)
-     except in cases where a group was added as an approver.
-
 ### Setting-related items
 
 Setting-related project items that are migrated to the destination GitLab instance include:
-
-<!-- vale gitlab.OutdatedVersions = NO -->
 
 | Setting-related project item | Introduced in                                                              |
 |:-----------------------------|:---------------------------------------------------------------------------|
@@ -199,8 +172,6 @@ Setting-related project items that are migrated to the destination GitLab instan
 | Container expiration policy  | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75653) |
 | Project properties           | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75898) |
 | Service Desk                 | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/75653) |
-
-<!-- vale gitlab.OutdatedVersions = YES -->
 
 ### Excluded items
 
@@ -215,7 +186,6 @@ Some project items are excluded from migration because they either:
   - Webhooks
 - Are not supported:
   - Agents
-  - Approval rules, except for those [mentioned above](#merge-request-related-items).
   - Container Registry
   - Environments
   - Feature flags

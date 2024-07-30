@@ -11,9 +11,6 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
 Project access tokens are similar to passwords, except you can [limit access to resources](#scopes-for-a-project-access-token),
 select a limited role, and provide an expiry date.
 
-NOTE:
-Actual access to a project is controlled by a combination of [roles and permissions](../../permissions.md), and the [token scopes](#scopes-for-a-project-access-token).
-
 Use a project access token to authenticate:
 
 - With the [GitLab API](../../../api/rest/index.md#personalprojectgroup-access-tokens).
@@ -70,28 +67,11 @@ A project access token is displayed. Save the project access token somewhere saf
 
 ## Revoke a project access token
 
-> - Ability to view revoked tokens [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.3 [with a flag](../../../administration/feature_flags.md) named `retain_resource_access_token_user_after_revoke`. Disabled by default.
-
 To revoke a project access token:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Access Tokens**.
 1. Next to the project access token to revoke, select **Revoke** (**{remove}**).
-
-In GitLab 17.3 and later, if you enable the `retain_resource_access_token_user_after_revoke`
-feature flag, you can view both active and inactive revoked project access tokens
-on the access tokens page. If you do not enable the feature flag, you can only view
-the active tokens. The inactive project access tokens table:
-
-- Contains:
-  - Existing tokens that have been revoked but have not yet expired. After these
-    tokens expire, they are no longer in the table.
-  - Tokens created after the feature flag was enabled that have been revoked.
-    These tokens remain in the table even after they have expired.
-
-- Does not contain:
-  - Tokens that have already expired or been revoked.
-  - Existing tokens that expire in the future or have not been revoked.
 
 ## Scopes for a project access token
 
@@ -129,12 +109,7 @@ Even when creation is disabled, you can still use and revoke existing project ac
 
 ## Bot users for projects
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `retain_resource_access_token_user_after_revoke`. Disabled by default. When enabled new bot users are made members with no expiry date and, when the token is later revoked or expires, the bot user is retained. It is not deleted and its records are not moved to the Ghost User.
-
-FLAG:
-The behavior of the bot user after the project access token is revoked is controlled by a feature flag. For more information, see the history.
-
-Bot users for projects are [GitLab-created non-billable users](../../../subscriptions/self_managed/index.md#billable-users).
+Bot users for projects are [GitLab-created service accounts](../../../subscriptions/self_managed/index.md#billable-users).
 Each time you create a project access token, a bot user is created and added to the project.
 This user is not a billable user, so it does not count toward the license limit.
 
@@ -149,7 +124,7 @@ API calls made with a project access token are associated with the corresponding
 
 Bot users for projects:
 
-- Are included in a project's member list but cannot be modified. The membership expires when the token expires.
+- Are included in a project's member list but cannot be modified.
 - Cannot be added to any other project.
 - Can have a maximum role of Owner for a project. For more information, see
   [Create a project access token](../../../api/project_access_tokens.md#create-a-project-access-token).

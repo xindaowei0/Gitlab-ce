@@ -4,8 +4,6 @@
 module InternalEventsCli
   module Helpers
     module Files
-      MAX_FILENAME_LENGTH = 100
-
       def prompt_to_save_file(filepath, content)
         cli.say <<~TEXT.chomp
           #{format_info('Preparing to generate definition with these attributes:')}
@@ -44,10 +42,7 @@ module InternalEventsCli
       def write_to_file(filepath, content, verb)
         File.write(filepath, content)
 
-        file_saved_message(verb, filepath).tap do |message|
-          cli.say message
-          cli.global.reload_definitions
-        end
+        file_saved_message(verb, filepath).tap { |message| cli.say message }
       end
     end
   end

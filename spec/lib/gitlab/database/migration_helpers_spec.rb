@@ -2990,30 +2990,18 @@ RSpec.describe Gitlab::Database::MigrationHelpers, feature_category: :database d
   end
 
   describe '#lock_tables' do
-    subject(:recorder) do
-      ActiveRecord::QueryRecorder.new { statement }
+    let(:lock_statement) do
+      /LOCK TABLE ci_builds, ci_pipelines IN ACCESS EXCLUSIVE MODE/
     end
 
-    let(:statement) { model.lock_tables(:ci_builds, :ci_pipelines) }
+    subject(:recorder) do
+      ActiveRecord::QueryRecorder.new do
+        model.lock_tables(:ci_builds, :ci_pipelines)
+      end
+    end
 
     it 'locks the tables' do
-      expect(recorder.log).to include(/LOCK TABLE "ci_builds", "ci_pipelines" IN ACCESS EXCLUSIVE MODE/)
-    end
-
-    context 'when only is provided' do
-      let(:statement) { model.lock_tables(:p_ci_builds, only: true) }
-
-      it 'locks the tables' do
-        expect(recorder.log).to include(/LOCK TABLE ONLY "p_ci_builds" IN ACCESS EXCLUSIVE MODE/)
-      end
-    end
-
-    context 'when nowait is provided' do
-      let(:statement) { model.lock_tables(:p_ci_builds, nowait: true) }
-
-      it 'locks the tables' do
-        expect(recorder.log).to include(/LOCK TABLE "p_ci_builds" IN ACCESS EXCLUSIVE MODE NOWAIT/)
-      end
+      expect(recorder.log).to include(lock_statement)
     end
   end
 end

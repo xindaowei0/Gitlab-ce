@@ -142,12 +142,10 @@ export default {
     getWorkItemData() {
       return {
         confidential: this.isWorkItemConfidential,
-        // eslint-disable-next-line local-rules/require-valid-help-page-path
         confidential_issues_docs_path: helpPagePath(this.workItemDocPath, {
           anchor: this.workItemDocConfidentialAnchor,
         }),
         discussion_locked: this.isDiscussionLocked,
-        // eslint-disable-next-line local-rules/require-valid-help-page-path
         locked_discussion_docs_path: helpPagePath(this.workItemDocPath, {
           anchor: this.workItemDocLockedAnchor,
         }),
@@ -217,7 +215,7 @@ export default {
             @keydown.esc.stop="cancelEditing"
           />
         </comment-field-layout>
-        <div class="note-form-actions" data-testid="work-item-comment-form-actions">
+        <div class="note-form-actions">
           <gl-form-checkbox
             v-if="isNewDiscussion"
             v-model="isNoteInternal"

@@ -49,7 +49,7 @@ exports[`Comment templates list item component renders list item 1`] = `
           </span>
         </button>
         <div
-          class="!gl-w-31 gl-new-dropdown-panel"
+          class="gl-new-dropdown-panel gl-w-31!"
           data-testid="base-dropdown-menu"
           id="reference-1"
         >
@@ -111,7 +111,7 @@ exports[`Comment templates list item component renders list item 1`] = `
     </div>
   </div>
   <div
-    class="-gl-mt-5 gl-font-monospace gl-font-sm gl-whitespace-pre-line"
+    class="-gl-mt-5 gl-font-monospace gl-font-sm gl-white-space-pre-line"
   >
     /assign_reviewer
   </div>

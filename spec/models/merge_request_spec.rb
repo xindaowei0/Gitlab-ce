@@ -1286,21 +1286,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       )
     end
 
-    it 'works with work item references', :aggregate_failures do
-      work_item_url = Gitlab::Routing.url_helpers.project_work_item_url(issue.project, issue)
-      commit = double('commit1', safe_message: "Fixes #{work_item_url}")
-      allow(subject).to receive(:commits).and_return([commit])
-
-      expect { subject.cache_merge_request_closes_issues!(subject.author) }.to change {
-        subject.merge_requests_closing_issues.count
-      }.by(1)
-      expect(subject.merge_requests_closing_issues.last).to have_attributes(
-        issue: issue,
-        merge_request_id: subject.id,
-        from_mr_description: true
-      )
-    end
-
     it 'updates existing records if they were not created from MR description' do
       existing_association = create(
         :merge_requests_closing_issues,
@@ -1385,8 +1370,8 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
           .not_to change(subject.merge_requests_closing_issues, :count)
       end
 
-      it 'caches issues from another project with issues enabled even if autoclose_referenced_issues is disabled' do
-        project = create(:project, :public, issues_enabled: true, autoclose_referenced_issues: false)
+      it 'caches issues from another project with issues enabled' do
+        project = create(:project, :public, issues_enabled: true)
         issue = create(:issue, project: project)
         commit = double('commit1', safe_message: "Fixes #{issue.to_reference(full: true)}")
         allow(subject).to receive(:commits).and_return([commit])
@@ -1757,46 +1742,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
     end
   end
 
-  describe '#changed_paths' do
-    let(:commits) { [double(:commit)] }
-    let(:changed_paths) { [double(:changed_path, path: 'path.rb')] }
-    let(:merge_request) { build(:merge_request, id: 1, project: project) }
-
-    before do
-      allow(merge_request).to receive(:commits).and_return(commits)
-    end
-
-    it 'fetches the changed paths from gitaly' do
-      expect(project.repository)
-        .to receive(:find_changed_paths).with(commits, merge_commit_diff_mode: :all_parents)
-        .once.and_return(changed_paths)
-      expect(merge_request.changed_paths).to eq(changed_paths)
-    end
-
-    it 'uses a cache', :request_store do
-      expect(project.repository).to receive(:find_changed_paths).once
-
-      2.times { merge_request.changed_paths }
-    end
-
-    it 'uses a different cache for different MRs', :request_store do
-      merge_request_2 = build(:merge_request, id: 2, project: project)
-      expect(project.repository).to receive(:find_changed_paths).twice
-      merge_request.changed_paths
-      merge_request_2.changed_paths
-    end
-
-    it 'invalidates the cache when the diff_head_sha changes', :request_store do
-      expect(project.repository).to receive(:find_changed_paths).twice
-
-      2.times { merge_request.changed_paths }
-
-      allow(merge_request).to receive(:diff_head_sha).and_return('new_sha')
-
-      2.times { merge_request.changed_paths }
-    end
-  end
-
   describe '#new_paths' do
     let(:merge_request) do
       create(:merge_request, source_branch: 'expand-collapse-files', target_branch: 'master')
@@ -1887,13 +1832,13 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       expect(subject.closes_issues).to be_empty
     end
 
-    it 'does not ignore referenced issues when auto-close is disabled' do
+    it 'ignores referenced issues when auto-close is disabled' do
       subject.project.update!(autoclose_referenced_issues: false)
 
       allow(subject.project).to receive(:default_branch)
         .and_return(subject.target_branch)
 
-      expect(subject.closes_issues).to contain_exactly(issue0, issue1)
+      expect(subject.closes_issues).to be_empty
     end
   end
 
@@ -2277,36 +2222,12 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
     let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
 
-    it { is_expected.to eq('merge_when_checks_pass') }
-
-    context 'when merge_when_checks_pass is false' do
-      before do
-        stub_feature_flags(merge_when_checks_pass: false)
-      end
-
-      it { is_expected.to eq('merge_when_pipeline_succeeds') }
-    end
+    it { is_expected.to eq('merge_when_pipeline_succeeds') }
 
     context 'when auto merge is disabled' do
       let(:merge_request) { create(:merge_request) }
 
       it { is_expected.to be_nil }
-    end
-  end
-
-  describe '#default_auto_merge_strategy' do
-    subject { merge_request.default_auto_merge_strategy }
-
-    let(:merge_request) { create(:merge_request, :merge_when_pipeline_succeeds) }
-
-    it { is_expected.to eq(AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS) }
-
-    context 'when merge_when_checks_pass feature flag is off' do
-      before do
-        stub_feature_flags(merge_when_checks_pass: false)
-      end
-
-      it { is_expected.to eq(AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS) }
     end
   end
 
@@ -5131,8 +5052,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       context 'when transaction is not committed' do
         it_behaves_like 'transition not triggering mergeRequestMergeStatusUpdated GraphQL subscription' do
           def transition!
-            subject
-
             MergeRequest.transaction do
               super
 
@@ -6881,51 +6800,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       with_them do
         it { is_expected.to be expected }
-      end
-    end
-  end
-
-  describe '#diffs_for_streaming' do
-    let(:base_diff) do
-      instance_double(
-        MergeRequestDiff,
-        diffs: ['base diff']
-      )
-    end
-
-    let(:head_diff) do
-      instance_double(
-        MergeRequestDiff,
-        diffs: ['HEAD diff']
-      )
-    end
-
-    let(:merge_request) { build_stubbed(:merge_request) }
-    let(:diffable_merge_ref?) { false }
-
-    before do
-      allow(merge_request)
-        .to receive(:diffable_merge_ref?)
-        .and_return(diffable_merge_ref?)
-
-      allow(merge_request)
-        .to receive(:merge_request_diff)
-        .and_return(base_diff)
-
-      allow(merge_request)
-        .to receive(:merge_head_diff)
-        .and_return(head_diff)
-    end
-
-    it 'returns diffs from base diff' do
-      expect(merge_request.diffs_for_streaming).to eq(['base diff'])
-    end
-
-    context 'when HEAD diff is diffable' do
-      let(:diffable_merge_ref?) { true }
-
-      it 'returns diffs from HEAD diff' do
-        expect(merge_request.diffs_for_streaming).to eq(['HEAD diff'])
       end
     end
   end
