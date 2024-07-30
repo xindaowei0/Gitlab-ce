@@ -555,7 +555,7 @@ To access the CI/CD Catalog and view the published components that are available
 1. Select **CI/CD Catalog**.
 
 Alternatively, if you are already in the [pipeline editor](../pipeline_editor/index.md)
-in your project, you can select **CI/CD Catalog**.
+in your project, you can select **Browse CI/CD Catalog**.
 
 Visibility of components in the CI/CD catalog follows the component source project's
 [visibility setting](../../user/public_access.md). Components with source projects set to:
@@ -600,7 +600,6 @@ However, publishing a component's releases in the catalog makes it discoverable 
 
 Prerequisites:
 
-- You must have at least the Maintainer role in the project.
 - The project must:
   - Be set as a [catalog project](#set-a-component-project-as-a-catalog-project).
   - Have a [project description](../../user/project/working_with_projects.md#edit-project-name-description-and-avatar) defined.
