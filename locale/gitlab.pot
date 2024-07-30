@@ -14253,6 +14253,9 @@ msgstr ""
 msgid "ContainerRegistry|-- tags"
 msgstr ""
 
+msgid "ContainerRegistry|A protection rule exists for this container repository."
+msgstr ""
+
 msgid "ContainerRegistry|Add protection rule"
 msgstr ""
 
@@ -34979,6 +34982,9 @@ msgstr ""
 msgid "No groups found"
 msgstr ""
 
+msgid "No groups or projects found"
+msgstr ""
+
 msgid "No issues found"
 msgstr ""
 
@@ -40167,9 +40173,6 @@ msgid "Prioritize"
 msgstr ""
 
 msgid "Prioritize label"
-msgstr ""
-
-msgid "Prioritized"
 msgstr ""
 
 msgid "Prioritized labels"
@@ -53601,10 +53604,10 @@ msgstr ""
 msgid "There are no GPG keys with access to your account."
 msgstr ""
 
-msgid "There are no SSH keys associated with this account."
+msgid "There are no SSH keys associated with this account"
 msgstr ""
 
-msgid "There are no SSH keys with access to your account."
+msgid "There are no SSH keys with access to your account"
 msgstr ""
 
 msgid "There are no approval rules for the given `represent_as` parameter. Use a valid User/Group/Role name instead."
@@ -54669,9 +54672,6 @@ msgid "This user has no active %{accessTokenTypePlural}."
 msgstr ""
 
 msgid "This user has no identities"
-msgstr ""
-
-msgid "This user has no personal projects."
 msgstr ""
 
 msgid "This user has previously committed to the %{name} project."
