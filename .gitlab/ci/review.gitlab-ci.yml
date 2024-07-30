@@ -95,6 +95,7 @@ start-review-app-pipeline:
       - RUBY_VERSION_DEFAULT
       - RUBY_VERSION_NEXT
       - RUBY_VERSION
+      - GIT_VERSION
       - BUILD_OS
       - OS_VERSION
       - DOCKER_VERSION
