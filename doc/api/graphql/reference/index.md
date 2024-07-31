@@ -7858,7 +7858,7 @@ Input type: `ProjectSetComplianceFrameworkInput`
 
 ### `Mutation.projectSetContinuousVulnerabilityScanning`
 
-Enable/disable Continuous Vulnerability Scanning for the given project.
+**Deprecated** in GitLab 17.3. CVS has been enabled permanently. See https://gitlab.com/groups/gitlab-org/-/epics/11474 for more information.
 
 Input type: `ProjectSetContinuousVulnerabilityScanningInput`
 
