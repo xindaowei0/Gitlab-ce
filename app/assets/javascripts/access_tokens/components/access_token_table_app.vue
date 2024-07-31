@@ -108,65 +108,61 @@ export default {
 <template>
   <dom-element-listener :selector="$options.FORM_SELECTOR" @[$options.EVENT_SUCCESS]="onSuccess">
     <div>
-      <div
-        class="gl-new-card-body gl-px-0 gl-overflow-x-auto gl-bg-gray-10 gl-border-l gl-border-r gl-border-b gl-rounded-bottom-base gl-mb-5 gl-md-mb-0"
+      <gl-table
+        data-testid="active-tokens"
+        :empty-text="noActiveTokensMessage"
+        :fields="filteredFields"
+        :items="activeAccessTokens"
+        :per-page="$options.PAGE_SIZE"
+        :current-page="currentPage"
+        :sort-compare="sortingChanged"
+        show-empty
+        stacked="sm"
       >
-        <gl-table
-          data-testid="active-tokens"
-          :empty-text="noActiveTokensMessage"
-          :fields="filteredFields"
-          :items="activeAccessTokens"
-          :per-page="$options.PAGE_SIZE"
-          :current-page="currentPage"
-          :sort-compare="sortingChanged"
-          show-empty
-          stacked="sm"
-        >
-          <template #cell(createdAt)="{ item: { createdAt } }">
-            <user-date :date="createdAt" />
-          </template>
+        <template #cell(createdAt)="{ item: { createdAt } }">
+          <user-date :date="createdAt" />
+        </template>
 
-          <template #head(lastUsedAt)="{ label }">
-            <span>{{ label }}</span>
-            <gl-link :href="$options.lastUsedHelpLink"
-              ><gl-icon name="question-o" class="gl-ml-2" /><span class="gl-sr-only">{{
-                s__('AccessTokens|The last time a token was used')
-              }}</span></gl-link
-            >
-          </template>
+        <template #head(lastUsedAt)="{ label }">
+          <span>{{ label }}</span>
+          <gl-link :href="$options.lastUsedHelpLink"
+            ><gl-icon name="question-o" class="gl-ml-2" /><span class="gl-sr-only">{{
+              s__('AccessTokens|The last time a token was used')
+            }}</span></gl-link
+          >
+        </template>
 
-          <template #cell(lastUsedAt)="{ item: { lastUsedAt } }">
-            <time-ago-tooltip v-if="lastUsedAt" :time="lastUsedAt" />
-            <template v-else> {{ $options.i18n.emptyField }}</template>
-          </template>
+        <template #cell(lastUsedAt)="{ item: { lastUsedAt } }">
+          <time-ago-tooltip v-if="lastUsedAt" :time="lastUsedAt" />
+          <template v-else> {{ $options.i18n.emptyField }}</template>
+        </template>
 
-          <template #cell(expiresAt)="{ item: { expiresAt, expired, expiresSoon } }">
-            <template v-if="expiresAt">
-              <span v-if="expired" class="gl-text-danger">{{ $options.i18n.expired }}</span>
-              <time-ago-tooltip v-else :class="{ 'text-warning': expiresSoon }" :time="expiresAt" />
-            </template>
-            <span v-else v-gl-tooltip :title="$options.i18n.tokenValidity">{{
-              $options.i18n.emptyField
-            }}</span>
+        <template #cell(expiresAt)="{ item: { expiresAt, expired, expiresSoon } }">
+          <template v-if="expiresAt">
+            <span v-if="expired" class="gl-text-danger">{{ $options.i18n.expired }}</span>
+            <time-ago-tooltip v-else :class="{ 'text-warning': expiresSoon }" :time="expiresAt" />
           </template>
+          <span v-else v-gl-tooltip :title="$options.i18n.tokenValidity">{{
+            $options.i18n.emptyField
+          }}</span>
+        </template>
 
-          <template #cell(action)="{ item: { name, revokePath } }">
-            <gl-button
-              v-if="revokePath"
-              category="tertiary"
-              :title="$options.i18n.revokeButton"
-              :aria-label="$options.i18n.revokeButton"
-              :data-confirm="modalMessage(name)"
-              data-confirm-btn-variant="danger"
-              data-testid="revoke-button"
-              data-method="put"
-              :href="revokePath"
-              icon="remove"
-              class="has-tooltip"
-            />
-          </template>
-        </gl-table>
-      </div>
+        <template #cell(action)="{ item: { name, revokePath } }">
+          <gl-button
+            v-if="revokePath"
+            category="tertiary"
+            :title="$options.i18n.revokeButton"
+            :aria-label="$options.i18n.revokeButton"
+            :data-confirm="modalMessage(name)"
+            data-confirm-btn-variant="danger"
+            data-testid="revoke-button"
+            data-method="put"
+            :href="revokePath"
+            icon="remove"
+            class="has-tooltip"
+          />
+        </template>
+      </gl-table>
       <gl-pagination
         v-if="showPagination"
         v-model="currentPage"
