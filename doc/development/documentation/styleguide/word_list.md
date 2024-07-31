@@ -910,6 +910,7 @@ the following are the names of GitLab Duo features:
 
 - GitLab Duo Chat
 - GitLab Duo Code Suggestions
+- GitLab Duo Suggested Reviewers
 - GitLab Duo Value stream forecasting
 - GitLab Duo Discussion summary
 - GitLab Duo Merge request summary
@@ -983,12 +984,6 @@ Use **GitLab self-managed** to refer to the product offering. It refers to a Git
 ## GitLab.com
 
 Use **GitLab.com** to refer to the URL or product offering. GitLab.com is the instance that's managed by GitLab.
-
-## group access token
-
-Use sentence case for **group access token**.
-
-Capitalize the first word when you refer to the UI.
 
 ## guide
 
@@ -1581,9 +1576,7 @@ Permissions are not the same as [**access levels**](#access-level).
 
 ## personal access token
 
-Use sentence case for **personal access token**.
-
-Capitalize the first word when you refer to the UI.
+Use lowercase for **personal access token**.
 
 ## please
 
@@ -1594,7 +1587,7 @@ see the [Microsoft Style Guide](https://learn.microsoft.com/en-us/style-guide/a-
 
 ## Premium
 
-Use **Premium**, in uppercase, for the subscription tier. When you refer to **Premium**
+Use **Premium**, in uppercase, for the subscription tier.  When you refer to **Premium**
 in the context of other subscription tiers, follow [the subscription tier](#subscription-tier) guidance.
 
 ## preferences
@@ -1620,12 +1613,6 @@ Use **press** when talking about keyboard keys. For example:
 ## profanity
 
 Do not use profanity. Doing so may negatively affect other users and contributors, which is contrary to the GitLab value of [Diversity, Inclusion, and Belonging](https://handbook.gitlab.com/handbook/values/#diversity-inclusion).
-
-## project access token
-
-Use sentence case for **project access token**.
-
-Capitalize the first word when you refer to the UI.
 
 ## provision
 
@@ -1979,7 +1966,7 @@ To describe tiers:
 
 ## Suggested Reviewers
 
-Use title case for **Suggested Reviewers**.
+Use title case for **Suggested Reviewers**. On first mention on a page, use **GitLab Duo Suggested Reviewers**.
 
 **Suggested Reviewers** should always be plural, and is capitalized even if it's generic.
 

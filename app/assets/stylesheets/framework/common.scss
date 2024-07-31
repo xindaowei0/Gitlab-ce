@@ -70,8 +70,15 @@
 }
 
 /** COLORS **/
+.cgray { color: $gl-text-color; }
+.clgray { color: $gray-200; }
 .cgreen { color: $green-600; }
 .cdark { color: $gray-800; }
+
+.text-plain,
+.text-plain:hover {
+  color: $gl-text-color;
+}
 
 .text-secondary {
   color: $gl-text-color-secondary;
@@ -84,6 +91,16 @@
 .text-success,
 .text-success:hover {
   color: $brand-success;
+}
+
+.text-danger,
+.text-danger:hover {
+  color: $brand-danger;
+}
+
+.text-danger-muted,
+.text-danger-muted:hover {
+  color: $red-300;
 }
 
 .text-warning,
