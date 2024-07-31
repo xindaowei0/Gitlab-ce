@@ -166,6 +166,13 @@ domains:
       - portfolio_management
       - code_review_workflow
 
+  Licenses:
+    description: Managing self-managed licenses
+    feature_categories:
+      - seat_cost_management
+      - plan_provisioning
+      - subscription_management
+
   Members:
     description: Layer related to mapping users to groups and projects via membership
     feature_categories:
