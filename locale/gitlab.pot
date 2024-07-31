@@ -6326,6 +6326,9 @@ msgstr ""
 msgid "Any milestone"
 msgstr ""
 
+msgid "Any user who is added or requests access in excess of the cap must be approved by an admin"
+msgstr ""
+
 msgid "App ID"
 msgstr ""
 
@@ -28539,6 +28542,9 @@ msgstr ""
 msgid "Invitation declined"
 msgstr ""
 
+msgid "Invitations do not require admin approval"
+msgstr ""
+
 msgid "Invite \"%{email}\" by email"
 msgstr ""
 
@@ -47253,6 +47259,9 @@ msgid "SearchToken|Reviewer"
 msgstr ""
 
 msgid "Searching by both author and message is currently not supported."
+msgstr ""
+
+msgid "Seat controls"
 msgstr ""
 
 msgid "Seats"
