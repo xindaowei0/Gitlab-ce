@@ -353,11 +353,12 @@ module MergeRequestsHelper
   end
 
   def merge_request_dashboard_enabled?(current_user)
-    current_user.merge_request_dashboard_enabled?
+    current_user.merge_request_dashboard_enabled? && request.env['PATH_INFO'] != merge_requests_search_dashboard_path
   end
 
-  def merge_request_dashboard_data
+  def merge_request_dashboard_data(current_user)
     {
+      switch_dashboard_path: merge_request_dashboard_enabled?(current_user) ? merge_requests_search_dashboard_path : merge_requests_dashboard_path,
       lists: [
         {
           title: _('Open'),
