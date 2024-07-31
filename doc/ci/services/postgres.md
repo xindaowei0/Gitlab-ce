@@ -16,6 +16,8 @@ do this with the Docker and Shell executors of GitLab Runner.
 
 ## Use PostgreSQL with the Docker executor
 
+NOTE:
+
 To pass variables set in the GitLab UI to service containers, you must [define the variables](../variables/index.md#define-a-cicd-variable-in-the-ui).
 You must define your variables as either Group or Project, then call the variables in your job as shown in the following workaround.
 
@@ -46,7 +48,7 @@ The workaround is to set your variables in [GitLab CI/CD variables](../variables
         POSTGRES_DB: $POSTGRES_DB
         POSTGRES_USER: $POSTGRES_USER
         POSTGRES_PASSWORD: $POSTGRES_PASSWORD
-        POSTGRES_HOST_AUTH_METHOD: trust
+       POSTGRES_HOST_AUTH_METHOD: trust
    ```
 
    For more information about using `postgres` for the `Host`, see [How services are linked to the job](../services/index.md#how-services-are-linked-to-the-job).

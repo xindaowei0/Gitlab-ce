@@ -23,12 +23,11 @@ In the Free tier of GitLab.com, user limits do not apply to users in:
 
 - Public top-level groups
 - Paid tiers
+- Self-managed Free tier
 - [Community programs](https://about.gitlab.com/community/):
   - GitLab for Open Source
   - GitLab for Education
-  - GitLab for Startups
-
-[Self-managed subscriptions](../subscriptions/self_managed/index.md) do not have user limits on the Free tier. You can also [talk to an expert](https://page.gitlab.com/usage_limits_help.html) for more information about your options.
+  - GitLab for Startups users
 
 NOTE:
 Personal namespaces are public by default and are excluded from the user limit.
@@ -96,7 +95,7 @@ top-level namespace.
 
 NOTE:
 If you previously purchased a subscription and the 5-user limit was applied to a group,
-ensure that [your subscription is linked](../subscriptions/gitlab_com/index.md#change-the-linked-group)
+ensure that [your subscription is linked](../subscriptions/gitlab_com/index.md#change-the-linked-namespace)
 to the correct top-level namespace, or that it has been
 linked to your Customers Portal account.
 

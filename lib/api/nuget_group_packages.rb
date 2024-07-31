@@ -30,7 +30,7 @@ module API
       include ::Gitlab::Utils::StrongMemoize
 
       def project_or_group
-        find_authorized_group!(action: required_permission)
+        find_authorized_group!
       end
 
       def project_or_group_without_auth
@@ -55,16 +55,7 @@ module API
       end
 
       def required_permission
-        if allow_anyone_to_pull_public_packages?
-          :read_package_within_public_registries
-        else
-          :read_group
-        end
-      end
-
-      def allow_anyone_to_pull_public_packages?
-        options[:path].first.in?(%w[index *package_version]) &&
-          ::Feature.enabled?(:allow_anyone_to_pull_public_nuget_packages_on_group_level, project_or_group_without_auth)
+        :read_group
       end
     end
 

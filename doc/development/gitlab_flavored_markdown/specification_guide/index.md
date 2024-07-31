@@ -1,8 +1,7 @@
 ---
-stage: Plan
-group: Knowledge
+stage: Create
+group: IDE
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: "Specification guide for GitLab Flavored Markdown (GLFM)."
 ---
 
 <!-- vale gitlab.GitLabFlavoredMarkdown = NO -->
@@ -252,7 +251,7 @@ because of this comprehensive style.
 
 Regarding the terminology used for Markdown snapshot testing:
 
-<!-- vale gitlab.InclusiveLanguage = NO -->
+<!-- vale gitlab.InclusionCultural = NO -->
 
 1. The Markdown snapshot tests can be considered a form of the
    [Golden Master Testing approach](https://www.google.com/search?q=golden+master+testing),
@@ -286,7 +285,7 @@ Regarding the terminology used for Markdown snapshot testing:
    it simpler and more understandable to have everything under the `glfm_specification` directory
    rather than splitting these files into the `spec/fixtures` directory.
 
-<!-- vale gitlab.InclusiveLanguage = YES -->
+<!-- vale gitlab.InclusionCultural = YES -->
 
 See also the section on [normalization](#normalization) below, which is an important concept used
 in the Markdown snapshot testing.
@@ -517,9 +516,9 @@ specification and testing infrastructure:
 
 1. There is an official specification and single source of truth for how GLFM should render Markdown to HTML.
    This source of truth is represented by three Markdown files:
-   1. [`ghfm_spec_v_?.??.md`](#github-flavored-markdown-specification) for the CommonMark + GFM examples.
-   1. [`glfm_official_specification.md`](#glfm_official_specificationmd) for the GLFM official examples.
-   1. [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd) for the GLFM internal extensions.
+    1. [`ghfm_spec_v_?.??.md`](#github-flavored-markdown-specification) for the CommonMark + GFM examples.
+    1. [`glfm_official_specification.md`](#glfm_official_specificationmd) for the GLFM official examples.
+    1. [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd) for the GLFM internal extensions.
 1. This official specification meets these requirements:
    1. The specification is a strict superset of the GitHub Flavored Markdown
       (GFM) specification, just as
@@ -1099,11 +1098,11 @@ allows control over other aspects of the snapshot example generation process.
 ```yaml
 ---
 08_01_00__examples_using_internal_extensions__markdown_preview_api_request_overrides__001:
-  api_request_override_path: /groups/glfm_group/-/preview_markdown
+  api_request_override_path: /groups/glfm_group/preview_markdown
 08_01_00__examples_using_internal_extensions__markdown_preview_api_request_overrides__002:
-  api_request_override_path: /glfm_group/glfm_project/-/preview_markdown
+  api_request_override_path: /glfm_group/glfm_project/preview_markdown
 08_01_00__examples_using_internal_extensions__markdown_preview_api_request_overrides__003:
-  api_request_override_path: /glfm_group/glfm_project/-/preview_markdown
+  api_request_override_path: /glfm_group/glfm_project/preview_markdown
 08_01_00__examples_using_internal_extensions__markdown_preview_api_request_overrides__004:
   api_request_override_path: /-/snippets/preview_markdown
 08_01_00__examples_using_internal_extensions__markdown_preview_api_request_overrides__005:
@@ -1404,7 +1403,7 @@ This section describes how the scripts can be used to manage the GLFM specificat
 
 1. If you are working on an in-progress feature or bug, make any necessary manual updates to the [input specification files](#input-specification-files). This may include:
    1. Updating the canonical Markdown or HTML examples in
-      [`glfm_official_specification.md`](#glfm_official_specificationmd) or [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd).
+   [`glfm_official_specification.md`](#glfm_official_specificationmd) or [`glfm_internal_extensions.md`](#glfm_internal_extensionsmd).
    1. Updating `glfm_specification/input/gitlab_flavored_markdown/glfm_example_status.yml` to reflect the current status of the examples or tests.
 1. Run [`update-specification.rb`](#update-specificationrb-script) to update the `spec.txt` to reflect any changes which were made to the [input specification files](#input-specification-files).
 1. Visually inspect and confirm any resulting changes to the [output specification files](#output-specification-files).

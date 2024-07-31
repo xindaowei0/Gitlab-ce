@@ -12,13 +12,10 @@ import {
   OPERATOR_AFTER,
   OPERATOR_BEFORE,
   TOKEN_TYPE_ASSIGNEE,
-  TOKEN_TYPE_REVIEWER,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_CONFIDENTIAL,
   TOKEN_TYPE_CONTACT,
-  TOKEN_TYPE_DRAFT,
   TOKEN_TYPE_EPIC,
-  TOKEN_TYPE_GROUP,
   TOKEN_TYPE_HEALTH,
   TOKEN_TYPE_ITERATION,
   TOKEN_TYPE_LABEL,
@@ -26,8 +23,6 @@ import {
   TOKEN_TYPE_MY_REACTION,
   TOKEN_TYPE_ORGANIZATION,
   TOKEN_TYPE_RELEASE,
-  TOKEN_TYPE_SOURCE_BRANCH,
-  TOKEN_TYPE_TARGET_BRANCH,
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_WEIGHT,
   TOKEN_TYPE_SEARCH_WITHIN,
@@ -81,7 +76,7 @@ export const WEIGHT_DESC = 'WEIGHT_DESC';
 export const API_PARAM = 'apiParam';
 export const URL_PARAM = 'urlParam';
 export const NORMAL_FILTER = 'normalFilter';
-export const WILDCARD_FILTER = 'wildcardFilter';
+export const SPECIAL_FILTER = 'specialFilter';
 export const ALTERNATIVE_FILTER = 'alternativeFilter';
 
 export const ISSUES_VIEW_TYPE_KEY = 'issuesViewType';
@@ -93,19 +88,47 @@ export const CLOSED_MOVED = __('Closed (moved)');
 
 export const i18n = {
   actionsLabel: __('Actions'),
+  calendarLabel: __('Subscribe to calendar'),
   closed: CLOSED,
   closedMoved: CLOSED_MOVED,
   confidentialNo: __('No'),
   confidentialYes: __('Yes'),
   downvotes: __('Downvotes'),
+  editIssues: __('Bulk edit'),
   errorFetchingCounts: __('An error occurred while getting issue counts'),
   errorFetchingIssues: __('An error occurred while loading issues'),
+  importIssues: __('Import issues'),
   issueRepositioningMessage: __(
     'Issues are being rebalanced at the moment, so manual reordering is disabled.',
   ),
+  jiraIntegrationMessage: s__(
+    'JiraService|%{jiraDocsLinkStart}Enable the Jira integration%{jiraDocsLinkEnd} to view your Jira issues in GitLab.',
+  ),
+  jiraIntegrationSecondaryMessage: s__('JiraService|This feature requires a Premium plan.'),
+  jiraIntegrationTitle: s__('JiraService|Using Jira for issue tracking?'),
+  newIssueLabel: __('New issue'),
+  newProjectLabel: __('New project'),
+  noClosedIssuesTitle: __('There are no closed issues'),
+  noGroupIssuesSignedInDescription: __(
+    'Issues exist in projects, so to create an issue, first create a project.',
+  ),
+  noOpenIssuesDescription: __('To keep this project going, create a new issue'),
+  noOpenIssuesTitle: __('There are no open issues'),
+  noIssuesDescription: __('Learn more about issues.'),
+  noIssuesTitle: __('Use issues to collaborate on ideas, solve problems, and plan work'),
+  noIssuesSignedOutButtonText: __('Register / Sign In'),
+  noSearchNoFilterTitle: __('Please select at least one filter to see results'),
+  noSearchResultsDescription: __('To widen your search, change or remove filters above'),
+  noSearchResultsTitle: __('Sorry, your filter produced no results'),
+  relatedMergeRequests: __('Related merge requests'),
+  reorderError: __('An error occurred while reordering issues.'),
+  deleteError: __('An error occurred while deleting an issuable.'),
+  rssLabel: __('Subscribe to RSS feed'),
   upvotes: __('Upvotes'),
   titles: __('Titles'),
   descriptions: __('Descriptions'),
+  listLabel: __('List'),
+  gridLabel: __('Grid'),
 };
 
 export const urlSortParams = {
@@ -136,7 +159,7 @@ export const urlSortParams = {
   [BLOCKING_ISSUES_DESC]: 'blocking_issues_desc',
 };
 
-export const wildcardFilterValues = [
+export const specialFilterValues = [
   FILTER_NONE,
   FILTER_ANY,
   FILTER_CURRENT,
@@ -199,10 +222,10 @@ export const filtersMap = {
         [NORMAL_FILTER]: 'author_username',
       },
       [OPERATOR_NOT]: {
-        [NORMAL_FILTER]: 'not[author_username][]',
+        [NORMAL_FILTER]: 'not[author_username]',
       },
       [OPERATOR_OR]: {
-        [ALTERNATIVE_FILTER]: 'or[author_username][]',
+        [ALTERNATIVE_FILTER]: 'or[author_username]',
       },
     },
   },
@@ -219,77 +242,48 @@ export const filtersMap = {
   [TOKEN_TYPE_ASSIGNEE]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'assigneeUsernames',
-      [WILDCARD_FILTER]: 'assigneeWildcardId',
-      [ALTERNATIVE_FILTER]: 'assigneeId',
+      [SPECIAL_FILTER]: 'assigneeId',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'assignee_username[]',
-        [WILDCARD_FILTER]: 'assignee_id',
+        [SPECIAL_FILTER]: 'assignee_id',
         [ALTERNATIVE_FILTER]: 'assignee_username',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[assignee_username][]',
-        [ALTERNATIVE_FILTER]: 'not[assignee_username]',
       },
       [OPERATOR_OR]: {
         [NORMAL_FILTER]: 'or[assignee_username][]',
       },
     },
   },
-  [TOKEN_TYPE_GROUP]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'fullPath',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'group_path',
-      },
-    },
-  },
-  [TOKEN_TYPE_REVIEWER]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'reviewerUsername',
-      [WILDCARD_FILTER]: 'reviewerWildcardId',
-      [ALTERNATIVE_FILTER]: 'reviewerId',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'reviewer_username',
-        [WILDCARD_FILTER]: 'reviewer_id',
-        [ALTERNATIVE_FILTER]: 'reviewer_username',
-      },
-      [OPERATOR_NOT]: {
-        [NORMAL_FILTER]: 'not[reviewer_username]',
-      },
-    },
-  },
   [TOKEN_TYPE_MILESTONE]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'milestoneTitle',
-      [WILDCARD_FILTER]: 'milestoneWildcardId',
+      [SPECIAL_FILTER]: 'milestoneWildcardId',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'milestone_title',
-        [WILDCARD_FILTER]: 'milestone_title',
+        [SPECIAL_FILTER]: 'milestone_title',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[milestone_title]',
-        [WILDCARD_FILTER]: 'not[milestone_title]',
+        [SPECIAL_FILTER]: 'not[milestone_title]',
       },
     },
   },
   [TOKEN_TYPE_LABEL]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'labelName',
-      [WILDCARD_FILTER]: 'labelName',
+      [SPECIAL_FILTER]: 'labelName',
       [ALTERNATIVE_FILTER]: 'labelNames',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'label_name[]',
-        [WILDCARD_FILTER]: 'label_name[]',
+        [SPECIAL_FILTER]: 'label_name[]',
         [ALTERNATIVE_FILTER]: 'label_name',
       },
       [OPERATOR_NOT]: {
@@ -297,26 +291,6 @@ export const filtersMap = {
       },
       [OPERATOR_OR]: {
         [ALTERNATIVE_FILTER]: 'or[label_name][]',
-      },
-    },
-  },
-  [TOKEN_TYPE_SOURCE_BRANCH]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'sourceBranches',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'source_branches[]',
-      },
-    },
-  },
-  [TOKEN_TYPE_TARGET_BRANCH]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'targetBranches',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'target_branches[]',
       },
     },
   },
@@ -336,12 +310,12 @@ export const filtersMap = {
   [TOKEN_TYPE_RELEASE]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'releaseTag',
-      [WILDCARD_FILTER]: 'releaseTagWildcardId',
+      [SPECIAL_FILTER]: 'releaseTagWildcardId',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'release_tag',
-        [WILDCARD_FILTER]: 'release_tag',
+        [SPECIAL_FILTER]: 'release_tag',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[release_tag]',
@@ -351,12 +325,12 @@ export const filtersMap = {
   [TOKEN_TYPE_MY_REACTION]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'myReactionEmoji',
-      [WILDCARD_FILTER]: 'myReactionEmoji',
+      [SPECIAL_FILTER]: 'myReactionEmoji',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'my_reaction_emoji',
-        [WILDCARD_FILTER]: 'my_reaction_emoji',
+        [SPECIAL_FILTER]: 'my_reaction_emoji',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[my_reaction_emoji]',
@@ -373,43 +347,31 @@ export const filtersMap = {
       },
     },
   },
-  [TOKEN_TYPE_DRAFT]: {
-    [API_PARAM]: {
-      [NORMAL_FILTER]: 'draft',
-    },
-    [URL_PARAM]: {
-      [OPERATOR_IS]: {
-        [NORMAL_FILTER]: 'draft',
-      },
-    },
-  },
   [TOKEN_TYPE_ITERATION]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'iterationId',
-      [WILDCARD_FILTER]: 'iterationWildcardId',
-      [ALTERNATIVE_FILTER]: 'iterationCadenceId',
+      [SPECIAL_FILTER]: 'iterationWildcardId',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'iteration_id',
-        [WILDCARD_FILTER]: 'iteration_id',
-        [ALTERNATIVE_FILTER]: 'iteration_cadence_id',
+        [SPECIAL_FILTER]: 'iteration_id',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[iteration_id]',
-        [WILDCARD_FILTER]: 'not[iteration_id]',
+        [SPECIAL_FILTER]: 'not[iteration_id]',
       },
     },
   },
   [TOKEN_TYPE_EPIC]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'epicId',
-      [WILDCARD_FILTER]: 'epicWildcardId',
+      [SPECIAL_FILTER]: 'epicId',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'epic_id',
-        [WILDCARD_FILTER]: 'epic_id',
+        [SPECIAL_FILTER]: 'epic_id',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[epic_id]',
@@ -419,12 +381,12 @@ export const filtersMap = {
   [TOKEN_TYPE_WEIGHT]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'weight',
-      [WILDCARD_FILTER]: 'weightWildcardId',
+      [SPECIAL_FILTER]: 'weight',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'weight',
-        [WILDCARD_FILTER]: 'weight',
+        [SPECIAL_FILTER]: 'weight',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[weight]',
@@ -434,12 +396,12 @@ export const filtersMap = {
   [TOKEN_TYPE_HEALTH]: {
     [API_PARAM]: {
       [NORMAL_FILTER]: 'healthStatusFilter',
-      [WILDCARD_FILTER]: 'healthStatusFilter',
+      [SPECIAL_FILTER]: 'healthStatusFilter',
     },
     [URL_PARAM]: {
       [OPERATOR_IS]: {
         [NORMAL_FILTER]: 'health_status',
-        [WILDCARD_FILTER]: 'health_status',
+        [SPECIAL_FILTER]: 'health_status',
       },
       [OPERATOR_NOT]: {
         [NORMAL_FILTER]: 'not[health_status]',

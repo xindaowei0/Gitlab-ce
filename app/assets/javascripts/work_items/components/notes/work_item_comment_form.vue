@@ -10,19 +10,6 @@ import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
 
-const DOCS_WORK_ITEM_LOCKED_TASKS_PATH = helpPagePath('user/tasks.html', {
-  anchor: 'lock-discussion',
-});
-const DOCS_WORK_ITEM_CONFIDENTIAL_TASKS_PATH = helpPagePath('user/tasks.html', {
-  anchor: 'confidential-tasks',
-});
-const DOCS_WORK_ITEM_LOCKED_OKRS_PATH = helpPagePath('user/okrs.html', {
-  anchor: 'lock-discussion',
-});
-const DOCS_WORK_ITEM_CONFIDENTIAL_OKRS_PATH = helpPagePath('user/okrs.html', {
-  anchor: 'confidential-okrs',
-});
-
 export default {
   i18n: {
     internal: s__('Notes|Make this an internal note'),
@@ -52,10 +39,6 @@ export default {
       required: true,
     },
     workItemType: {
-      type: String,
-      required: true,
-    },
-    fullPath: {
       type: String,
       required: true,
     },
@@ -116,11 +99,6 @@ export default {
       required: false,
       default: false,
     },
-    workItemIid: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -141,22 +119,27 @@ export default {
     commentButtonTextComputed() {
       return this.isNoteInternal ? this.$options.i18n.addInternalNote : this.commentButtonText;
     },
-    docsLinks() {
+    workItemDocPath() {
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_TASK ? 'user/tasks.html' : 'user/okrs.html';
+    },
+    workItemDocConfidentialAnchor() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_TASK
-        ? {
-            confidential_issues_docs_path: DOCS_WORK_ITEM_CONFIDENTIAL_TASKS_PATH,
-            locked_discussion_docs_path: DOCS_WORK_ITEM_LOCKED_TASKS_PATH,
-          }
-        : {
-            confidential_issues_docs_path: DOCS_WORK_ITEM_CONFIDENTIAL_OKRS_PATH,
-            locked_discussion_docs_path: DOCS_WORK_ITEM_LOCKED_OKRS_PATH,
-          };
+        ? 'confidential-tasks'
+        : 'confidential-okrs';
+    },
+    workItemDocLockedAnchor() {
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_TASK ? 'locked-tasks' : 'locked-okrs';
     },
     getWorkItemData() {
       return {
         confidential: this.isWorkItemConfidential,
+        confidential_issues_docs_path: helpPagePath(this.workItemDocPath, {
+          anchor: this.workItemDocConfidentialAnchor,
+        }),
         discussion_locked: this.isDiscussionLocked,
-        ...this.docsLinks,
+        locked_discussion_docs_path: helpPagePath(this.workItemDocPath, {
+          anchor: this.workItemDocLockedAnchor,
+        }),
       };
     },
     workItemTypeKey() {
@@ -223,7 +206,7 @@ export default {
             @keydown.esc.stop="cancelEditing"
           />
         </comment-field-layout>
-        <div class="note-form-actions" data-testid="work-item-comment-form-actions">
+        <div class="note-form-actions">
           <gl-form-checkbox
             v-if="isNewDiscussion"
             v-model="isNoteInternal"
@@ -252,10 +235,8 @@ export default {
             v-if="isNewDiscussion"
             class="gl-ml-3"
             :work-item-id="workItemId"
-            :work-item-iid="workItemIid"
             :work-item-state="workItemState"
             :work-item-type="workItemType"
-            :full-path="fullPath"
             :has-comment="Boolean(commentText.length)"
             can-update
             @submit-comment="$emit('submitForm', { commentText, isNoteInternal })"

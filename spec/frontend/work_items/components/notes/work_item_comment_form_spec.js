@@ -47,15 +47,10 @@ describe('Work item comment form component', () => {
     isNewDiscussion = false,
     workItemState = STATE_OPEN,
     workItemType = 'Task',
-    isGroup = false,
   } = {}) => {
     wrapper = shallowMount(WorkItemCommentForm, {
-      provide: {
-        isGroup,
-      },
       propsData: {
         fullPath: 'test-project-path',
-        workItemIid: '1',
         workItemState,
         workItemId,
         workItemType,
@@ -101,7 +96,7 @@ describe('Work item comment form component', () => {
         confidential: false,
         confidential_issues_docs_path: '/help/user/tasks.html#confidential-tasks',
         discussion_locked: false,
-        locked_discussion_docs_path: '/help/user/tasks.html#lock-discussion',
+        locked_discussion_docs_path: '/help/user/tasks.html#locked-tasks',
       },
       noteableType: 'Task',
     });

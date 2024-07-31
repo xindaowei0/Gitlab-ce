@@ -8,9 +8,14 @@ import {
   GlEmptyState,
 } from '@gitlab/ui';
 import { DEFAULT_PER_PAGE } from '~/api';
+import { NEXT, PREV } from '~/vue_shared/components/pagination/constants';
 import { isCurrentUser } from '~/lib/utils/common_utils';
 
 export default {
+  i18n: {
+    prev: PREV,
+    next: NEXT,
+  },
   components: {
     GlAvatarLabeled,
     GlAvatarLink,
@@ -82,7 +87,7 @@ export default {
     :title="emptyStateTitle"
   />
   <div v-else>
-    <div class="-gl-my-3 -gl-mx-3 gl-display-flex gl-flex-wrap">
+    <div class="gl-my-n3 gl-mx-n3 gl-display-flex gl-flex-wrap">
       <div v-for="user in users" :key="user.id" class="gl-p-3 gl-w-full gl-md-w-half gl-lg-w-25p">
         <gl-avatar-link
           :href="user.web_url"
@@ -107,6 +112,8 @@ export default {
       :value="page"
       :total-items="totalItems"
       :per-page="perPage"
+      :prev-text="$options.i18n.prev"
+      :next-text="$options.i18n.next"
       @input="$emit('pagination-input', $event)"
     />
   </div>

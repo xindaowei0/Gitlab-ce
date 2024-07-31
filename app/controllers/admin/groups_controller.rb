@@ -38,13 +38,11 @@ class Admin::GroupsController < Admin::ApplicationController
   end
 
   def create
-    response = ::Groups::CreateService.new(current_user,
-      group_params.with_defaults(organization_id: Current.organization_id)).execute
+    response = ::Groups::CreateService.new(current_user, group_params).execute
     @group = response[:group]
 
     if response.success?
-      redirect_to [:admin, @group],
-        notice: format(_('Group %{group_name} was successfully created.'), group_name: @group.name)
+      redirect_to [:admin, @group], notice: format(_('Group %{group_name} was successfully created.'), group_name: @group.name)
     else
       render "new"
     end
@@ -67,9 +65,9 @@ class Admin::GroupsController < Admin::ApplicationController
   def destroy
     Groups::DestroyService.new(@group, current_user).async_execute
 
-    flash[:toast] = format(_("Group '%{group_name}' is being deleted."), group_name: @group.full_name)
-
-    redirect_to admin_groups_path, status: :found
+    redirect_to admin_groups_path,
+      status: :found,
+      alert: format(_('Group %{group_name} was scheduled for deletion.'), group_name: @group.name)
   end
 
   private
@@ -105,10 +103,9 @@ class Admin::GroupsController < Admin::ApplicationController
       :enabled_git_access_protocol,
       :project_creation_level,
       :subgroup_creation_level,
-      :organization_id,
-      { admin_note_attributes: [
+      admin_note_attributes: [
         :note
-      ] }
+      ]
     ]
   end
 end

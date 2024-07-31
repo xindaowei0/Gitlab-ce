@@ -189,15 +189,7 @@ module QA
           element.to_s.underline.bright
         end
 
-        # Log message for has_element? and has_no_element? methods
-        #
-        # @param [String] method the method name
-        # @param [Symbol, String, QA::Page::Element] name the name of the element
-        # @param [Boolean] found the result of the method
-        # @param [Hash] kwargs
         def log_has_element_or_not(method, name, found, **kwargs)
-          name = name.name if name.is_a? QA::Page::Element
-
           msg = ["#{method} :#{name}"]
           msg << %(with text "#{kwargs[:text]}") if kwargs[:text]
           msg << "class: #{kwargs[:class]}" if kwargs[:class]
@@ -214,16 +206,9 @@ module QA
           result = yield
           ending = kwargs.fetch(:ending_time, Time.now)
           duration = (ending - starting).round(3)
-          location = caller_locations(1, 1).first
-          CodeRuntimeTracker.record_method_call(
-            name: location.label,
-            runtime: duration,
-            filename: location.path,
-            call_arg: param_info.is_a?(QA::Page::Element) ? param_info.name : param_info
-          )
-
           if duration > kwargs.fetch(:log_slow_threshold, 0.5)
-            Runtime::Logger.warn("Potentially Slow Code '#{location.label} #{param_info}' took #{duration}s")
+            caller_method_name = caller_locations(1, 1).first.label
+            QA::Runtime::Logger.warn("Potentially Slow Code '#{caller_method_name} #{param_info}' took #{duration}s")
           end
 
           result
