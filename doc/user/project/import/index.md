@@ -93,7 +93,7 @@ For more information, see the history.
 This feature is available for internal testing only, it is not ready for production use.
 
 Migrating data usually requires careful configuration of both the source and destination instances beforehand. For
-example, for [direct transfer migration](../../group/import/direct_transfer_migrations.md#user-accounts).
+example, for [direct transfer migration](../../group/import/direct_transfer_migrations.md#user-accounts-and-membership-mapping).
 
 With user contribution and membership mapping you can assign imported contributions to users on the destination after migration. This
 approach requires less preparation and allows for users to have different email addresses in different systems.

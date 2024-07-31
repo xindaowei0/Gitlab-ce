@@ -68,9 +68,25 @@ GitLab 16.8.
   - For [a whole instance](../../../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects).
   - For [specific groups](../index.md#specify-who-can-add-projects-to-a-group).
 
-### User accounts
+### User accounts and membership mapping
 
-To ensure GitLab maps users and their contributions correctly:
+> - Importing of shared and inherited shared members was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129017) in GitLab 16.3.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148220) in GitLab 16.11, shared and inherited shared members are no longer imported as direct members if they are already shared or inherited shared members of the imported group or project.
+
+Users are never created during a migration. Instead, contributions and membership of users on the source instance are
+mapped to users on the destination instance:
+
+- All [direct and indirect](../../../user/project/members/index.md#membership-types) members are mapped.
+- Indirect members are mapped as [direct members](../../project/members/index.md#membership-types) if:
+  - They are not already an indirect member of the target namespace.
+  - They are an indirect member, but have a lower [permission](../../../user/permissions.md).
+
+NOTE:
+There is a [known issue](index.md#known-issues) affecting the transfer of shared memberships.
+
+#### Configure users on destination instance
+
+To ensure GitLab maps users and their contributions correctly between the source and destination instances:
 
 1. Create the required users on the destination GitLab instance. You can create users with the API only on self-managed instances because it requires
    administrator access. When migrating to GitLab.com or a self-managed GitLab instance you can:
