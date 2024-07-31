@@ -464,7 +464,7 @@ DETAILS:
 If an issue is [blocked by another issue](issues/related_issues.md#blocking-issues), an icon appears next to its title to indicate its blocked
 status.
 
-When you hover over the blocked icon (**{issue-block}**), a detailed information popover is displayed.
+When you hover over the blocked icon (**{entity-blocked}**), a detailed information popover is displayed.
 
 ![Blocked issues](img/issue_boards_blocked_icon_v17_1.png)
 
