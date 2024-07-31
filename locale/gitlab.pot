@@ -2782,9 +2782,6 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Personal / project / group access token expiration"
-msgstr ""
-
 msgid "AccessTokens|Personal Access Tokens"
 msgstr ""
 
@@ -2807,9 +2804,6 @@ msgid "AccessTokens|They are the only accepted password when you have Two-Factor
 msgstr ""
 
 msgid "AccessTokens|Token name"
-msgstr ""
-
-msgid "AccessTokens|When enabled, a user will be required to enter in an expiration date when creating an access token. Changes will not affect existing token expiration dates. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
 msgstr ""
 
 msgid "AccessTokens|You can also use personal access tokens to authenticate against Git over HTTP."
@@ -7866,6 +7860,9 @@ msgstr ""
 msgid "Average per day: %{average}"
 msgstr ""
 
+msgid "Awaiting review"
+msgstr ""
+
 msgid "Awaiting user signup"
 msgstr ""
 
@@ -12774,6 +12771,9 @@ msgid "Code Quality scans found %{degradation} and %{improvement}."
 msgstr ""
 
 msgid "Code Quality scans found %{findings}."
+msgstr ""
+
+msgid "Code Review"
 msgstr ""
 
 msgid "Code block"
@@ -19496,9 +19496,6 @@ msgstr ""
 msgid "DuoChat|Ask a question about GitLab"
 msgstr ""
 
-msgid "DuoChat|Delete all messages in this conversation."
-msgstr ""
-
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
 msgstr ""
 
@@ -19509,9 +19506,6 @@ msgid "DuoChat|Give feedback"
 msgstr ""
 
 msgid "DuoChat|How to use GitLab"
-msgstr ""
-
-msgid "DuoChat|Reset conversation and ignore the previous messages."
 msgstr ""
 
 msgid "DuoChat|The issue, epic, or code you're viewing"
@@ -20093,6 +20087,12 @@ msgid "Enable GitLab Error Tracking"
 msgstr ""
 
 msgid "Enable GitLab Prometheus metrics endpoint"
+msgstr ""
+
+msgid "Enable Gitpod"
+msgstr ""
+
+msgid "Enable Gitpod?"
 msgstr ""
 
 msgid "Enable Invisible Captcha during sign up"
@@ -23884,6 +23884,9 @@ msgstr ""
 msgid "GitLab group: %{source_link}"
 msgstr ""
 
+msgid "GitLab has redesigned the left sidebar to address customer feedback. View details in %{blog_link_start}this blog post%{link_end}. Here's how to %{issues_link_start}file an issue%{link_end} with the GitLab product team."
+msgstr ""
+
 msgid "GitLab informs you if a new version is available. %{link_start}What information does GitLab Inc. collect?%{link_end}"
 msgstr ""
 
@@ -24218,6 +24221,9 @@ msgid "Gitpod|Gitpod URL"
 msgstr ""
 
 msgid "Gitpod|The URL to your Gitpod instance configured to read your GitLab projects, such as https://gitpod.example.com."
+msgstr ""
+
+msgid "Gitpod|To use Gitpod you must first enable the feature in the integrations section of your %{linkStart}user preferences%{linkEnd}."
 msgstr ""
 
 msgid "Gitpod|To use the integration, each user must also enable Gitpod on their GitLab account. %{help_link_start}How do I enable it?%{help_link_end}"
@@ -32729,6 +32735,9 @@ msgstr ""
 msgid "Merge Request"
 msgstr ""
 
+msgid "Merge Request Analytics"
+msgstr ""
+
 msgid "Merge Requests"
 msgstr ""
 
@@ -33032,9 +33041,6 @@ msgstr ""
 msgid "MergeRequests|started a thread on commit %{linkStart}%{commitDisplay}%{linkEnd}"
 msgstr ""
 
-msgid "MergeRequest|Awaiting review"
-msgstr ""
-
 msgid "MergeRequest|Can't fetch the diff needed to update this view. Please reload this page."
 msgstr ""
 
@@ -33069,18 +33075,6 @@ msgid "MergeRequest|No files found"
 msgstr ""
 
 msgid "MergeRequest|Reviewed by @%{username} but not yet approved"
-msgstr ""
-
-msgid "MergeRequest|Reviewer approved changes"
-msgstr ""
-
-msgid "MergeRequest|Reviewer commented"
-msgstr ""
-
-msgid "MergeRequest|Reviewer requested changes"
-msgstr ""
-
-msgid "MergeRequest|Reviewer started review"
 msgstr ""
 
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
@@ -44626,6 +44620,9 @@ msgstr ""
 msgid "Repository"
 msgstr ""
 
+msgid "Repository Analytics"
+msgstr ""
+
 msgid "Repository Graph"
 msgstr ""
 
@@ -45078,6 +45075,15 @@ msgid "Reviewer"
 msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Reviewer approved changes"
+msgstr ""
+
+msgid "Reviewer commented"
+msgstr ""
+
+msgid "Reviewer requested changes"
+msgstr ""
 
 msgid "Reviewers"
 msgstr ""
@@ -48401,9 +48407,6 @@ msgid "SecurityOrchestration|YAML"
 msgstr ""
 
 msgid "SecurityOrchestration|You already have the maximum %{maximumAllowed} %{policyType} %{instance}."
-msgstr ""
-
-msgid "SecurityOrchestration|You can select this option only once."
 msgstr ""
 
 msgid "SecurityOrchestration|You can't change the default branch because its protection is enforced by one or more %{security_policies_link_start}security policies%{security_policies_link_end}. %{learn_more_link_start}Learn more%{learn_more_link_end}."
@@ -52474,7 +52477,7 @@ msgstr ""
 msgid "TagsPage|Deleting the %{strongStart}%{tagName}%{strongEnd} tag cannot be undone."
 msgstr ""
 
-msgid "TagsPage|Do you want to create a release with the new tag? You can do that in the %{link_start}new release page%{link_end}."
+msgid "TagsPage|Do you want to create a release with the new tag? You can do that in the %{link_start}New release page%{link_end}."
 msgstr ""
 
 msgid "TagsPage|Edit release"
@@ -57796,7 +57799,7 @@ msgstr ""
 msgid "UserMapping|The invitation could not be declined."
 msgstr ""
 
-msgid "UserMapping|The invitation is no longer valid."
+msgid "UserMapping|The invitation is not valid"
 msgstr ""
 
 msgid "UserMapping|The reassignment has been cancelled by the group owner."
