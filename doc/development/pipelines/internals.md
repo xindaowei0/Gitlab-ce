@@ -239,7 +239,6 @@ and included in `rules` definitions via [YAML anchors](../../ci/yaml/yaml_optimi
 | `ci-build-images-patterns`   | Only create job for CI configuration-related changes related to the `build-images` stage. |
 | `ci-review-patterns`         | Only create job for CI configuration-related changes related to the `review` stage. |
 | `ci-qa-patterns`             | Only create job for CI configuration-related changes related to the `qa` stage. |
-| `yaml-lint-patterns`         | Only create job for YAML-related changes.                                |
 | `docs-patterns`              | Only create job for docs-related changes.                                |
 | `frontend-dependency-patterns` | Only create job when frontend dependencies are updated (for example, `package.json`, and `yarn.lock`) changes. |
 | `frontend-patterns-for-as-if-foss`  | Only create job for frontend-related changes that have impact on FOSS. |

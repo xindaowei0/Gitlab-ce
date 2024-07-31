@@ -227,10 +227,6 @@
   - "scripts/trigger-build.rb"
   - "{,ee/,jh/}{bin,config}/**/*.rb"
 
-.ci-templates-patterns: &ci-templates-patterns
-  - ".gitlab/ci/static-analysis.gitlab-ci.yml"
-  - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
-
 .ci-qa-patterns: &ci-qa-patterns
   - ".gitlab-ci.yml"
   - ".gitlab/ci/frontend.gitlab-ci.yml"
@@ -257,19 +253,6 @@
   - "GITALY_SERVER_VERSION"
   - "lib/gitlab/setup_helper.rb"
 
-.yaml-lint-patterns: &yaml-lint-patterns
-  - "**/*.{yml,yaml}{,.*}"
-
-.lint-pipeline-yaml-patterns: &lint-pipeline-yaml-patterns
-  - ".gitlab-ci.yml"
-  - ".gitlab/ci/**/*.yml"
-  - "lib/gitlab/ci/templates/**/*.yml"
-  - "data/deprecations/**/*.yml"
-  - "data/whats_new/**/*.yml"
-
-.lint-metrics-yaml-patterns: &lint-metrics-yaml-patterns
-  - "config/metrics/**/*.yml"
-
 .docs-patterns: &docs-patterns
   - ".gitlab/ci/docs.gitlab-ci.yml"
   - ".gitlab/route-map.yml"
@@ -278,26 +261,9 @@
   - "scripts/lint-doc.sh"
   - "scripts/lint/check_mermaid.mjs"
 
-.docs-blueprints-patterns: &docs-blueprints-patterns
-  - "doc/architecture/blueprints/**/*"
-  - "scripts/lint-docs-blueprints.rb"
-  - ".gitlab/ci/docs.gitlab-ci.yml"
-
-.docs-deprecations-and-removals-patterns: &docs-deprecations-and-removals-patterns
-  - "doc/update/deprecations.md"
-  - "data/deprecations/**/*"
-  - "tooling/docs/**/*"
-  - "lib/tasks/gitlab/docs/compile_deprecations.rake"
-
-.bundler-patterns: &bundler-patterns
-  - '{Gemfile.lock,*/Gemfile.lock,*/*/Gemfile.lock}'
-
 .nodejs-patterns: &nodejs-patterns
   - '{package.json,*/package.json,*/*/package.json}'
   - '{yarn.lock,*/yarn.lock,*/*/yarn.lock}'
-
-.python-patterns: &python-patterns
-  - '{Pipfile,*/Pipfile,*/*/Pipfile}'
 
 .dependency-patterns: &dependency-patterns
   - '{Gemfile.lock,*/Gemfile.lock,*/*/Gemfile.lock}'
@@ -347,16 +313,6 @@
 .lib-gitlab-patterns: &lib-gitlab-patterns
   - "{,ee/,jh/}lib/{,ee/,jh/}gitlab/**/*"
 
-# Patterns to match pure Ruby code
-.ruby-patterns: &ruby-patterns
-  - "**/Rakefile"
-  - "**/Dangerfile"
-  - "**/Gemfile"
-  - "**/Guardfile"
-  - "**/*.rake"
-  - "**/*.rb"
-  - "**/*.ru"
-
 # Backend patterns + .ci-patterns
 .backend-patterns: &backend-patterns
   - "{,jh/}Gemfile{,.lock}"
@@ -375,14 +331,6 @@
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
-
-.search-backend-patterns: &search-backend-patterns
-  - "{,jh/}Gemfile.lock"
-  - "GITLAB_ELASTICSEARCH_INDEXER_VERSION"
-  # List explicitly all the app/ dirs that are backend (i.e. all except app/assets).
-  - "{,ee/,jh/}{app/channels,app/components,app/controllers,app/finders,app/graphql,app/helpers,app/mailers,app/models,app/policies,app/presenters,app/serializers,app/services,app/uploaders,app/validators,app/views,app/workers}/**/*"
-  - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
-  - "{,ee/,jh/}spec/**/*"
 
 # Redis patterns
 .redis-patterns: &redis-patterns
@@ -428,16 +376,6 @@
   # Test-gap from https://gitlab.com/gitlab-org/quality/engineering-productivity/team/-/issues/275
   - "{,ee/,jh/}lib/tasks/gitlab/seed/*.rake"
 
-# DB backup patterns
-.db-backup-patterns: &db-backup-patterns
-  - "lib/backup/**/*"
-  - "lib/tasks/gitlab/backup.rake"
-
-.db-library-patterns: &db-library-patterns
-  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database/**/*"
-  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database{,_spec}.rb"
-  - "{,ee/,jh/}spec/support/helpers/database/**/*"
-
 .backstage-patterns: &backstage-patterns
   - "Dangerfile"
   - "danger/**/*"
@@ -456,12 +394,6 @@
 # for the reasons why we only match those patterns.
 .frontend-predictive-patterns: &frontend-predictive-patterns
   - "{,ee/,jh/}{app/assets/javascripts,spec/frontend}/**/*"
-
-# Frontend view patterns + .qa-patterns
-.frontend-qa-patterns: &frontend-qa-patterns
-  - "{,ee/,jh/}{app/assets,app/components,app/helpers,app/presenters,app/views}/**/*"
-  # QA changes
-  - "{,jh/}qa/**/*"
 
 # Code patterns + .ci-patterns
 .code-patterns: &code-patterns
@@ -657,30 +589,12 @@
   - ".gitlab/ci/static-analysis.gitlab-ci.yml"
   - "config/feature_categories.yml"  # Used by RSpec/FeatureCategory
 
-.danger-patterns: &danger-patterns
-  - "Dangerfile"
-  - "danger/**/*"
-  - "tooling/danger/**/*"
-
 .core-backend-patterns: &core-backend-patterns
   - "{,jh/}Gemfile{,.lock}"
   - "{,ee/,jh/}config/**/*.rb"
 
-.core-frontend-patterns: &core-frontend-patterns
-  - "{package.json,yarn.lock}"
-  - "babel.config.js"
-  - "jest.config.{base,integration,unit}.js"
-  - "config/helpers/**/*.js"
-  - "vendor/assets/javascripts/**/*"
-
 .feature-flag-development-config-patterns: &feature-flag-development-config-patterns
   - "{,ee/,jh/}config/feature_flags/**/*.yml"
-
-.glfm-patterns: &glfm-patterns
-  - ".gitlab/ci/rules.gitlab-ci.yml"
-  - "glfm_specification/**/*"
-  - "scripts/glfm/**/*"
-  - "scripts/lib/glfm/**/*"
 
 .gdk-component-patterns: &gdk-component-patterns
   - qa/gdk/**/*
@@ -709,12 +623,6 @@
   - "lib/gitlab/audit/type/definition.rb"
   - "ee/lib/ee/gitlab/audit/type/definition.rb"
 
-.custom-roles-patterns: &custom-roles-patterns
-  - "ee/config/custom_abilities/*.yml"
-  - "doc/user/custom_roles/abilities.md"
-  - "tooling/custom_roles/docs/templates/custom_abilities.md.erb"
-  - "ee/{lib/,spec/}tasks/gitlab/custom_roles/*"
-
 .cng-orchestrator-patterns: &cng-orchestrator-patterns
   - qa/gems/gitlab-cng/**/*.rb
 
@@ -732,7 +640,13 @@
   rules:
     - !reference [".rails:rules:default-branch-schedule-nightly--code-backstage-ee-only", rules]
     - <<: *if-merge-request-labels-group-global-search
-      changes: *search-backend-patterns
+      changes:
+        - "{,jh/}Gemfile.lock"
+        - "GITLAB_ELASTICSEARCH_INDEXER_VERSION"
+        # List explicitly all the app/ dirs that are backend (i.e. all except app/assets).
+        - "{,ee/,jh/}{app/channels,app/components,app/controllers,app/finders,app/graphql,app/helpers,app/mailers,app/models,app/policies,app/presenters,app/serializers,app/services,app/uploaders,app/validators,app/views,app/workers}/**/*"
+        - "{,ee/,jh/}{bin,config,db,elastic,gems,generator_templates,lib}/**/*"
+        - "{,ee/,jh/}spec/**/*"
     - <<: *if-merge-request-labels-group-global-search
       changes: *ci-patterns
 
@@ -1120,7 +1034,9 @@
 .ci-templates:rules:shellcheck:
   rules:
     - <<: *if-default-refs
-      changes: *ci-templates-patterns
+      changes:
+        - ".gitlab/ci/static-analysis.gitlab-ci.yml"
+        - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
     - <<: *if-default-refs
       changes:
         - scripts/lint_templates_bash.rb
@@ -1167,12 +1083,19 @@
 .docs:rules:docs-blueprints-lint:
   rules:
     - <<: *if-default-refs
-      changes: *docs-blueprints-patterns
+      changes:
+        - "doc/architecture/blueprints/**/*"
+        - "scripts/lint-docs-blueprints.rb"
+        - ".gitlab/ci/docs.gitlab-ci.yml"
 
 .docs:rules:deprecations-and-removals:
   rules:
     - <<: *if-default-refs
-      changes: *docs-deprecations-and-removals-patterns
+      changes:
+        - "doc/update/deprecations.md"
+        - "data/deprecations/**/*"
+        - "tooling/docs/**/*"
+        - "lib/tasks/gitlab/docs/compile_deprecations.rake"
 
 ##################
 # GLFM rules     #
@@ -1196,7 +1119,11 @@
     # If any of the files that are DIRECTLY related to generating or managing the GLFM specification change,
     # run `glfm-verify` to get quick feedback on any needed updates, even if the MR is not yet approved
     - <<: *if-default-refs
-      changes: *glfm-patterns
+      changes:
+        - ".gitlab/ci/rules.gitlab-ci.yml"
+        - "glfm_specification/**/*"
+        - "scripts/glfm/**/*"
+        - "scripts/lib/glfm/**/*"
     # Otherwise do not run `glfm-verify` if the MR is not approved
     - <<: *if-merge-request-not-approved
       when: never
@@ -1226,7 +1153,14 @@
     - <<: *if-not-ee
       when: never
     - <<: *if-default-refs
-      changes: *audit-events-patterns
+      changes:
+        - "{,ee/}config/audit_events/types/*.yml"
+        - "doc/user/compliance/audit_event_types.md"
+        - "tooling/audit_events/docs/templates/audit_event_types.md.erb"
+        - "lib/tasks/gitlab/audit_event_types/audit_event_types.rake"
+        - "lib/tasks/gitlab/audit_event_types/check_docs_task.rb"
+        - "lib/gitlab/audit/type/definition.rb"
+        - "ee/lib/ee/gitlab/audit/type/definition.rb"
 
 ############################
 # Custom roles rules  #
@@ -1236,7 +1170,11 @@
     - <<: *if-not-ee
       when: never
     - <<: *if-default-refs
-      changes: *custom-roles-patterns
+      changes:
+        - "ee/config/custom_abilities/*.yml"
+        - "doc/user/custom_roles/abilities.md"
+        - "tooling/custom_roles/docs/templates/custom_abilities.md.erb"
+        - "ee/{lib/,spec/}tasks/gitlab/custom_roles/*"
 
 ##################
 # Frontend rules #
@@ -2026,7 +1964,9 @@
       when: never
     - <<: *if-merge-request-labels-run-all-rspec
     - <<: *if-default-refs
-      changes: *db-backup-patterns
+      changes:
+        - "lib/backup/**/*"
+        - "lib/tasks/gitlab/backup.rake"
     - <<: *if-merge-request-not-approved
       when: never
     - <<: *if-default-refs
@@ -2352,7 +2292,10 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-default-refs
-      changes: *db-library-patterns
+      changes:
+        - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database/**/*"
+        - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database{,_spec}.rb"
+        - "{,ee/,jh/}spec/support/helpers/database/**/*"
     - <<: *if-merge-request-labels-run-all-rspec
 
 .rails:rules:ee-mr-and-default-branch-only:
@@ -2713,7 +2656,8 @@
     # Run Dependency Scanning on master until https://gitlab.com/gitlab-org/gitlab/-/issues/361657 is resolved
     - <<: *if-default-branch-refs
     - <<: *if-default-refs
-      changes: *python-patterns
+      changes:
+        - "{Pipfile,*/Pipfile,*/*/Pipfile}"
 
 .reports:rules:test-dast:
   rules:
@@ -2900,7 +2844,10 @@
 .review:rules:danger-local:
   rules:
     - <<: *if-merge-request
-      changes: *danger-patterns
+      changes:
+        - "Dangerfile"
+        - "danger/**/*"
+        - "tooling/danger/**/*"
 
 ###############
 # Setup rules #
@@ -2986,7 +2933,14 @@
 .preflight:rules:ruby_syntax:
   rules:
     - <<: *if-default-refs
-      changes: *ruby-patterns
+      changes:
+        - "**/Rakefile"
+        - "**/Dangerfile"
+        - "**/Gemfile"
+        - "**/Guardfile"
+        - "**/*.rake"
+        - "**/*.rb"
+        - "**/*.ru"
 
 .preflight:rules:no-ee-check:
   rules:
@@ -3078,17 +3032,24 @@
 .yaml-lint:rules:
   rules:
     - <<: *if-default-refs
-      changes: *yaml-lint-patterns
+      changes:
+        - "**/*.{yml,yaml}{,.*}"
 
 .lint-pipeline-yaml:rules:
   rules:
     - <<: *if-default-refs
-      changes: *lint-pipeline-yaml-patterns
+      changes:
+        - ".gitlab-ci.yml"
+        - ".gitlab/ci/**/*.yml"
+        - "lib/gitlab/ci/templates/**/*.yml"
+        - "data/deprecations/**/*.yml"
+        - "data/whats_new/**/*.yml"
 
 .lint-metrics-yaml:rules:
   rules:
     - <<: *if-default-refs
-      changes: *lint-metrics-yaml-patterns
+      changes:
+        - "config/metrics/**/*.yml"
 
 ####################
 # as-if-foss rules #
