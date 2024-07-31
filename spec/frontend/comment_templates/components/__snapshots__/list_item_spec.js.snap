@@ -1,11 +1,9 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Comment templates list item component renders list item 1`] = `
-<li
-  class="gl-px-5! gl-py-4!"
->
+<li>
   <div
-    class="gl-display-flex"
+    class="gl-flex"
   >
     <h6
       class="gl-mr-3 gl-my-0"
@@ -87,7 +85,7 @@ exports[`Comment templates list item component renders list item 1`] = `
                 tabindex="0"
               >
                 <button
-                  class="gl-new-dropdown-item-content gl-text-red-500!"
+                  class="!gl-text-danger gl-new-dropdown-item-content"
                   data-testid="comment-template-delete-btn"
                   tabindex="-1"
                   type="button"
@@ -111,7 +109,7 @@ exports[`Comment templates list item component renders list item 1`] = `
     </div>
   </div>
   <div
-    class="-gl-mt-5 gl-font-monospace gl-font-sm gl-whitespace-pre-line"
+    class="-gl-mt-6 gl-font-monospace gl-line-clamp-6 gl-text-sm gl-whitespace-pre-line"
   >
     /assign_reviewer
   </div>

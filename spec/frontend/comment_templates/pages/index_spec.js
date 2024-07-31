@@ -1,6 +1,6 @@
 import Vue from 'vue';
-import { mount } from '@vue/test-utils';
 import VueApollo from 'vue-apollo';
+import { mountExtended } from 'helpers/vue_test_utils_helper';
 import savedRepliesResponse from 'test_fixtures/graphql/comment_templates/saved_replies.query.graphql.json';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -22,7 +22,7 @@ function createMockApolloProvider(response) {
 function createComponent(options = {}) {
   const { mockApollo } = options;
 
-  return mount(IndexPage, {
+  return mountExtended(IndexPage, {
     apolloProvider: mockApollo,
     provide: {
       fetchAllQuery: savedRepliesQuery,
@@ -54,6 +54,6 @@ describe('Comment templates index page component', () => {
 
     await waitForPromises();
 
-    expect(wrapper.find('[data-testid="title"]').text()).toContain('2');
+    expect(wrapper.findByTestId('crud-count').text()).toContain('2');
   });
 });
