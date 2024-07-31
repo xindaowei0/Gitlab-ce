@@ -38,8 +38,6 @@ RSpec.describe API::NugetGroupPackages, feature_category: :package_registry do
     end
 
     describe 'GET /api/v4/groups/:id/-/packages/nuget/metadata/*package_name/index' do
-      let(:url) { "/groups/#{target.id}/-/packages/nuget/metadata/#{package_name}/index.json" }
-
       it_behaves_like 'handling nuget metadata requests with package name',
         example_names_with_status:
         {
@@ -47,14 +45,12 @@ RSpec.describe API::NugetGroupPackages, feature_category: :package_registry do
           anonymous_requests_status: :unauthorized,
           guest_requests_example_name: 'rejects nuget packages access',
           guest_requests_status: :not_found
-        }
-
-      it_behaves_like 'allows anyone to pull public nuget packages on group level'
+        } do
+        let(:url) { "/groups/#{target.id}/-/packages/nuget/metadata/#{package_name}/index.json" }
+      end
     end
 
     describe 'GET /api/v4/groups/:id/-/packages/nuget/metadata/*package_name/*package_version' do
-      let(:url) { "/groups/#{target.id}/-/packages/nuget/metadata/#{package_name}/#{package.version}.json" }
-
       it_behaves_like 'handling nuget metadata requests with package name and package version',
         example_names_with_status:
         {
@@ -62,9 +58,9 @@ RSpec.describe API::NugetGroupPackages, feature_category: :package_registry do
           anonymous_requests_status: :unauthorized,
           guest_requests_example_name: 'rejects nuget packages access',
           guest_requests_status: :not_found
-        }
-
-      it_behaves_like 'allows anyone to pull public nuget packages on group level'
+        } do
+        let(:url) { "/groups/#{target.id}/-/packages/nuget/metadata/#{package_name}/#{package.version}.json" }
+      end
     end
 
     describe 'GET /api/v4/groups/:id/-/packages/nuget/query' do

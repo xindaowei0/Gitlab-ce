@@ -151,14 +151,6 @@ RSpec.describe Integration, feature_category: :integrations do
       it 'returns the right group integration' do
         expect(described_class.for_group(group)).to contain_exactly(jira_group_integration)
       end
-
-      context 'when there is an instance specific integration' do
-        let!(:beyond_identity_integration) { create(:beyond_identity_integration, instance: false, group: group) }
-
-        it 'includes the instance specific integration' do
-          expect(described_class.for_group(group)).to include(jira_group_integration, beyond_identity_integration)
-        end
-      end
     end
 
     shared_examples 'hook scope' do |hook_type|
@@ -1314,24 +1306,8 @@ RSpec.describe Integration, feature_category: :integrations do
   describe '.integration_names' do
     subject { described_class.integration_names }
 
-    it { is_expected.to include(*described_class::INTEGRATION_NAMES - ['jira_cloud_app']) }
+    it { is_expected.to include(*described_class::INTEGRATION_NAMES) }
     it { is_expected.to include('gitlab_slack_application') }
-
-    context 'when instance is configured for Jira Cloud app' do
-      before do
-        stub_application_setting(jira_connect_application_key: 'mock_app_oauth_key')
-      end
-
-      it { is_expected.to include('jira_cloud_app') }
-
-      context 'when the enable_jira_connect_configuration flag is disabled' do
-        before do
-          stub_feature_flags(enable_jira_connect_configuration: false)
-        end
-
-        it { is_expected.not_to include('jira_cloud_app') }
-      end
-    end
 
     context 'when Rails.env is not test' do
       before do
@@ -1690,7 +1666,7 @@ RSpec.describe Integration, feature_category: :integrations do
   end
 
   describe '#async_execute' do
-    let(:integration) { build(:jenkins_integration, id: 123) }
+    let(:integration) { described_class.new(id: 123) }
     let(:data) { { object_kind: 'build' } }
     let(:serialized_data) { data.deep_stringify_keys }
     let(:supported_events) { %w[push build] }
@@ -1712,18 +1688,6 @@ RSpec.describe Integration, feature_category: :integrations do
 
       it 'does not queue a worker' do
         expect(Integrations::ExecuteWorker).not_to receive(:perform_async)
-
-        async_execute
-      end
-
-      it 'writes a log' do
-        expect(Gitlab::IntegrationsLogger).to receive(:info).with(
-          hash_including(
-            message: 'async_execute did nothing due to event not being supported',
-            integration_class: 'Integrations::Jenkins',
-            event: 'build'
-          )
-        ).and_call_original
 
         async_execute
       end

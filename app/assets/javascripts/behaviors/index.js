@@ -5,6 +5,7 @@ import initCopyToClipboard from './copy_to_clipboard';
 import installGlEmojiElement from './gl_emoji';
 import initCopyAsGFM from './markdown/copy_as_gfm';
 import './quick_submit';
+import './requires_input';
 import { initToastMessages } from './toasts';
 import { initGlobalAlerts } from './global_alerts';
 import './shortcuts';

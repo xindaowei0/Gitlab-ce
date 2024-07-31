@@ -54,6 +54,7 @@
   bottom: 0;
   left: 0;
   right: 0;
+  border-top: 1px solid $gray-100;
 }
 
 .user-calendar-activities {
@@ -96,7 +97,6 @@
       padding-left: 40px;
     }
 
-    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-label-scoped {
       --label-inset-border: inset 0 0 0 1px currentColor;
     }

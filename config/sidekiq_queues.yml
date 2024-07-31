@@ -169,8 +169,6 @@
   - 1
 - - ci_cancel_redundant_pipelines
   - 1
-- - ci_click_house_finished_pipelines_sync
-  - 1
 - - ci_delete_objects
   - 1
 - - ci_initialize_pipelines_iid_sequence
@@ -210,10 +208,6 @@
 - - compliance_management_merge_requests_compliance_violations
   - 1
 - - compliance_management_pending_status_check
-  - 1
-- - compliance_management_pipl_update_user_country_access_logs
-  - 1
-- - compliance_management_pipl_user_paid_status_check
   - 1
 - - compliance_management_project_framework_export_mailer
   - 1
@@ -405,8 +399,6 @@
   - 1
 - - import_issues_csv
   - 2
-- - import_load_placeholder_references
-  - 1
 - - import_refresh_import_jid
   - 1
 - - incident_management
@@ -464,6 +456,10 @@
 - - ldap_group_sync
   - 2
 - - llm_completion
+  - 1
+- - llm_embedding_gitlab_documentation_create_db_embeddings_per_doc_file
+  - 1
+- - llm_embedding_gitlab_documentation_set_embeddings_on_the_record
   - 1
 - - llm_namespace_access_cache_reset
   - 1
@@ -568,6 +564,8 @@
 - - package_metadata_global_advisory_scan
   - 1
 - - package_repositories
+  - 1
+- - packages_composer_cache_update
   - 1
 - - pages
   - 1
@@ -695,8 +693,6 @@
   - 1
 - - sbom_process_transfer_events
   - 1
-- - sbom_process_vulnerabilities
-  - 1
 - - sbom_reports
   - 1
 - - sbom_sync_archived_status
@@ -704,8 +700,6 @@
 - - sbom_sync_project_traversal_ids
   - 1
 - - search_elastic_default_branch_changed
-  - 1
-- - search_elastic_delete
   - 1
 - - search_elastic_group_association_deletion
   - 1
@@ -721,8 +715,6 @@
   - 1
 - - search_zoekt_delete_project
   - 1
-- - search_zoekt_delete_project_event
-  - 1
 - - search_zoekt_indexing_task
   - 1
 - - search_zoekt_namespace_indexer
@@ -730,8 +722,6 @@
 - - search_zoekt_namespace_initial_indexing
   - 1
 - - search_zoekt_project_transfer
-  - 1
-- - security_create_security_policy_project
   - 1
 - - security_delete_orchestration_configuration
   - 1
@@ -816,8 +806,6 @@
 - - update_project_statistics
   - 1
 - - upload_checksum
-  - 1
-- - users_record_last_activity
   - 1
 - - users_track_namespace_visits
   - 1
