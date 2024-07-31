@@ -100,23 +100,20 @@ export async function startIde(options) {
     return;
   }
 
-  const oAuthCallbackDomainMismatchApp = new OAuthCallbackDomainMismatchErrorApp(
-    ideElement,
-    ideElement.dataset.callbackUrls,
-  );
+  const useNewWebIde = parseBoolean(ideElement.dataset.useNewWebIde);
+
+  if (!useNewWebIde) {
+    resetServiceWorkersPublicPath();
+    initLegacyWebIDE(ideElement, options);
+  }
+
+  const oAuthCallbackDomainMismatchApp = new OAuthCallbackDomainMismatchErrorApp(ideElement);
 
   if (oAuthCallbackDomainMismatchApp.isVisitingFromNonRegisteredOrigin()) {
     oAuthCallbackDomainMismatchApp.renderError();
     return;
   }
 
-  const useNewWebIde = parseBoolean(ideElement.dataset.useNewWebIde);
-
-  if (useNewWebIde) {
-    const { initGitlabWebIDE } = await import('./init_gitlab_web_ide');
-    initGitlabWebIDE(ideElement);
-  } else {
-    resetServiceWorkersPublicPath();
-    initLegacyWebIDE(ideElement, options);
-  }
+  const { initGitlabWebIDE } = await import('./init_gitlab_web_ide');
+  initGitlabWebIDE(ideElement);
 }
