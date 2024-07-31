@@ -646,7 +646,6 @@ RSpec/BeforeAllRoleAssignment:
     - 'ee/spec/services/work_items/widgets/iteration_service/update_service_spec.rb'
     - 'ee/spec/services/work_items/widgets/progress_service/update_service_spec.rb'
     - 'ee/spec/services/work_items/widgets/status_service/update_service_spec.rb'
-    - 'ee/spec/services/work_items/widgets/weight_service/update_service_spec.rb'
     - 'ee/spec/support/shared_contexts/gitlab_team_member_shared_context.rb'
     - 'ee/spec/support/shared_contexts/project_approval_rules_shared_context.rb'
     - 'ee/spec/support/shared_examples/controllers/projects/license_scanning_report_comparison_shared_examples.rb'
