@@ -10,12 +10,13 @@ module Gitlab
         class Interpolator
           attr_reader :config, :args, :variables, :errors
 
-          def initialize(config, args, variables)
+          def initialize(config, args, variables, metadata: {})
             @config = config
             @args = args.to_h
             @variables = variables
             @errors = []
             @interpolated = false
+            @metadata = metadata
           end
 
           def valid?
@@ -44,10 +45,10 @@ module Gitlab
                 _('Given inputs not defined in the `spec` section of the included configuration file'))
             end
 
-            return @result ||= config.content unless config.has_header?
+            return @result ||= config.content unless interpolation_needed?
 
-            return @errors.concat(header.errors) unless header.valid?
-            return @errors.concat(inputs.errors) unless inputs.valid?
+            return @errors.concat(header.errors) if config.has_header? && !header.valid?
+            return @errors.concat(inputs.errors) if config.has_header? && !inputs.valid?
             return @errors.concat(context.errors) unless context.valid?
             return @errors.concat(template.errors) unless template.valid?
 
@@ -61,6 +62,15 @@ module Gitlab
           end
 
           private
+
+          attr_reader :metadata
+
+          def interpolation_needed?
+            config.has_header? || (
+              Feature.enabled?(:ci_remove_header_presence_check, metadata[:context_project]) &&
+              metadata[:type] == :component
+            )
+          end
 
           def inputs_without_header?
             args.any? && !config.has_header?
@@ -83,6 +93,8 @@ module Gitlab
           end
 
           def inputs
+            return {} unless config.has_header?
+
             @inputs ||= Inputs.new(spec, args)
           end
 

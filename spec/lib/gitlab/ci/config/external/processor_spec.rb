@@ -565,5 +565,63 @@ RSpec.describe Gitlab::Ci::Config::External::Processor, feature_category: :pipel
         end
       end
     end
+
+    context 'when ci_remove_header_presence_check is enabled' do
+      before do
+        stub_feature_flags(ci_remove_header_presence_check: true)
+      end
+
+      context 'when fetching a component with no header' do
+        let(:values) do
+          {
+            include: { component: "#{Gitlab.config.gitlab.host}/#{another_project.full_path}/component-x@master" }
+          }
+        end
+
+        let(:other_project_files) do
+          {
+            '/templates/component-x/template.yml' => <<~YAML
+            component_x_job:
+              script: $[[ inputs.script ]]
+            YAML
+          }
+        end
+
+        before do
+          another_project.add_developer(user)
+        end
+
+        it 'interpolates the content' do
+          expect { processor.perform }.to raise_error(
+            described_class::IncludeError, /unknown interpolation key: `script`/
+          )
+        end
+      end
+
+      context 'when fetching any non-component with no header' do
+        let(:values) do
+          {
+            include: { local: 'included.yml' }
+          }
+        end
+
+        let(:project_files) do
+          {
+            'included.yml' => <<~YAML
+            component_x_job:
+              script: $[[ inputs.script ]]
+            YAML
+          }
+        end
+
+        it 'does not interpolate the content' do
+          expect(processor.perform).to eq({
+            component_x_job: {
+              script: '$[[ inputs.script ]]'
+            }
+          })
+        end
+      end
+    end
   end
 end

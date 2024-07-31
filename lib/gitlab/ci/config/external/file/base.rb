@@ -48,7 +48,7 @@ module Gitlab
 
             def metadata
               {
-                context_project: context.project&.full_path,
+                context_project: context.project,
                 context_sha: context.sha
               }
             end
@@ -115,7 +115,7 @@ module Gitlab
             def content_result
               context.logger.instrument(:config_file_fetch_content_hash) do
                 ::Gitlab::Ci::Config::Yaml::Loader.new(
-                  content, inputs: content_inputs, variables: context.variables
+                  content, inputs: content_inputs, variables: context.variables, metadata: metadata
                 ).load
               end
             end

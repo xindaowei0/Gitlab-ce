@@ -10,10 +10,11 @@ module Gitlab
           AVAILABLE_TAGS = [Config::Yaml::Tags::Reference].freeze
           MAX_DOCUMENTS = 2
 
-          def initialize(content, inputs: {}, variables: [])
+          def initialize(content, inputs: {}, variables: [], metadata: {})
             @content = content
             @inputs = inputs
             @variables = variables
+            @metadata = metadata
           end
 
           def load
@@ -21,7 +22,7 @@ module Gitlab
 
             return yaml_result unless yaml_result.valid?
 
-            interpolator = Interpolation::Interpolator.new(yaml_result, inputs, variables)
+            interpolator = Interpolation::Interpolator.new(yaml_result, inputs, variables, metadata: metadata)
 
             interpolator.interpolate!
 
@@ -42,7 +43,7 @@ module Gitlab
 
           private
 
-          attr_reader :content, :inputs, :variables
+          attr_reader :content, :inputs, :variables, :metadata
 
           def load_yaml!
             ensure_custom_tags
