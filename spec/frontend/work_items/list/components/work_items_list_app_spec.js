@@ -65,6 +65,8 @@ describe('WorkItemsListApp component', () => {
       provide: {
         autocompleteAwardEmojisPath: 'autocomplete/award/emojis/path',
         fullPath: 'full/path',
+        hasOkrsFeature: true,
+        hasQualityManagementFeature: true,
         initialSort: CREATED_DESC,
         isGroup: true,
         isSignedIn: true,

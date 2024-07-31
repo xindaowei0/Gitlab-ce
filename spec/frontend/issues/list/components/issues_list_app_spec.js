@@ -58,6 +58,8 @@ import { joinPaths } from '~/lib/utils/url_utility';
 import {
   WORK_ITEM_TYPE_ENUM_INCIDENT,
   WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_TASK,
   WORK_ITEM_TYPE_ENUM_TEST_CASE,
 } from '~/work_items/constants';
@@ -117,6 +119,8 @@ describe('CE IssuesListApp component', () => {
     hasIssuableHealthStatusFeature: true,
     hasIssueWeightsFeature: true,
     hasIterationsFeature: true,
+    hasOkrsFeature: true,
+    hasQualityManagementFeature: true,
     hasScopedLabelsFeature: true,
     initialEmail: 'email@example.com',
     initialSort: CREATED_DESC,
@@ -1044,12 +1048,14 @@ describe('CE IssuesListApp component', () => {
       wrapper = mountComponent();
     });
 
-    it('fetches issue, incident, test case, and task types', () => {
+    it('fetches default work item types', () => {
       const types = [
         WORK_ITEM_TYPE_ENUM_ISSUE,
         WORK_ITEM_TYPE_ENUM_INCIDENT,
-        WORK_ITEM_TYPE_ENUM_TEST_CASE,
         WORK_ITEM_TYPE_ENUM_TASK,
+        WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+        WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+        WORK_ITEM_TYPE_ENUM_TEST_CASE,
       ];
 
       expect(mockIssuesQueryResponse).toHaveBeenCalledWith(expect.objectContaining({ types }));
