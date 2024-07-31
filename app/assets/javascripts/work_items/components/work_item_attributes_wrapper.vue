@@ -136,9 +136,6 @@ export default {
     workItemDevelopment() {
       return this.isWidgetPresent(WIDGET_TYPE_DEVELOPMENT) && this.glFeatures.workItemsAlpha;
     },
-    hasParent() {
-      return this.workItemHierarchy?.hasParent;
-    },
   },
   methods: {
     isWidgetPresent(type) {
@@ -259,6 +256,8 @@ export default {
     <template v-if="workItemHealthStatus">
       <work-item-health-status
         class="gl-mb-5"
+        :health-status="workItemHealthStatus.healthStatus"
+        :can-update="canUpdate"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
@@ -282,7 +281,6 @@ export default {
         :work-item-id="workItem.id"
         :work-item-type="workItemType"
         :parent="workItemParent"
-        :has-parent="hasParent"
         :group-path="groupPath"
         @error="$emit('error', $event)"
       />

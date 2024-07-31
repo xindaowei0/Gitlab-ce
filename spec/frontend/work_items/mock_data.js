@@ -935,8 +935,6 @@ export const workItemResponseFactory = ({
   developmentItems = workItemDevelopmentFragmentResponse(),
   color = '#1068bf',
   editableWeightWidget = true,
-  hasParent = false,
-  healthStatus = 'onTrack',
 } = {}) => ({
   data: {
     workItem: {
@@ -1131,7 +1129,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetHealthStatus',
               type: 'HEALTH_STATUS',
-              healthStatus,
+              healthStatus: 'onTrack',
             }
           : { type: 'MOCK TYPE' },
         notesWidgetPresent
@@ -1157,7 +1155,6 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
               hasChildren: true,
-              hasParent,
               children: {
                 nodes: [
                   {
@@ -1835,7 +1832,6 @@ export const workItemHierarchyTreeEmptyResponse = {
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Project name',
       },
       widgets: [
         {
@@ -1948,7 +1944,6 @@ export const workItemHierarchyTreeResponse = {
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Project name',
       },
       widgets: [
         {
@@ -2047,7 +2042,6 @@ export const changeIndirectWorkItemParentMutationResponse = {
           {
             __typename: 'WorkItemWidgetHierarchy',
             type: 'HIERARCHY',
-            hasParent: false,
             parent: null,
             hasChildren: false,
             children: {
@@ -2118,7 +2112,6 @@ export const changeWorkItemParentMutationResponse = {
           {
             __typename: 'WorkItemWidgetHierarchy',
             type: 'HIERARCHY',
-            hasParent: false,
             parent: null,
             hasChildren: false,
             children: {
@@ -4286,10 +4279,6 @@ export const groupWorkItemsQueryResponse = {
             closedAt: '',
             confidential: true,
             createdAt: '2020-01-23T12:34:56Z',
-            namespace: {
-              id: 'full-path-epic-id',
-              fullPath: 'full-path',
-            },
             reference: 'javascriptjs/js#23',
             state: 'OPEN',
             title: 'a group level work item',
@@ -4577,7 +4566,6 @@ export const createWorkItemQueryResponse = {
             type: 'HIERARCHY',
             hasChildren: false,
             parent: null,
-            hasParent: false,
             children: {
               nodes: [],
               __typename: 'WorkItemConnection',

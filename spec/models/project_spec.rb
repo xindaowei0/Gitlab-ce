@@ -707,18 +707,9 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it { is_expected.not_to allow_value('/test/foo').for(:ci_config_path) }
     it { is_expected.to validate_presence_of(:creator) }
     it { is_expected.to validate_presence_of(:namespace) }
-    it { is_expected.to validate_presence_of(:organization) }
     it { is_expected.to validate_presence_of(:repository_storage) }
     it { is_expected.to validate_numericality_of(:max_artifacts_size).only_integer.is_greater_than(0) }
     it { is_expected.to validate_length_of(:suggestion_commit_message).is_at_most(255) }
-
-    context 'when require_organization feature is disabled' do
-      before do
-        stub_feature_flags(require_organization: false)
-      end
-
-      it { is_expected.not_to validate_presence_of(:organization) }
-    end
 
     it 'validates name is case-sensitively unique within the scope of namespace_id' do
       project = create(:project)
@@ -2271,19 +2262,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       projects = described_class.sort_by_attribute(:storage_size_desc)
 
       expect(projects).to eq([project2, project3, project1])
-    end
-  end
-
-  describe '.by_not_in_root_id' do
-    let_it_be(:group1) { create(:group) }
-    let_it_be(:group2) { create(:group) }
-    let_it_be(:group1_project) { create(:project, namespace: group1) }
-    let_it_be(:group2_project) { create(:project, namespace: group2) }
-    let_it_be(:subgroup_project) { create(:project, namespace: create(:group, parent: group1)) }
-
-    it 'returns correct namespaces' do
-      expect(described_class.by_not_in_root_id(group1.id)).to contain_exactly(group2_project)
-      expect(described_class.by_not_in_root_id(group2.id)).to contain_exactly(group1_project, subgroup_project)
     end
   end
 

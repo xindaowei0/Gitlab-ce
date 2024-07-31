@@ -135,9 +135,6 @@
 .if-merge-request-labels-run-without-gitaly-transactions: &if-merge-request-labels-run-without-gitaly-transactions
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /run-without-gitaly-transactions/'
 
-.if-merge-request-labels-skip-ci-validation: &if-merge-request-labels-skip-ci-validation
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:skip-ci-validation/'
-
 .if-security-merge-request: &if-security-merge-request
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_PROJECT_NAMESPACE == "gitlab-org/security"'
 
@@ -696,10 +693,6 @@
   - GITLAB_SHELL_VERSION
   - GITALY_SERVER_VERSION
 
-.ruby-version-patterns: &ruby-version-patterns
-  - ".ruby-version"
-  - ".tool-versions"
-
 .audit-events-patterns: &audit-events-patterns
   - "{,ee/}config/audit_events/types/*.yml"
   - "doc/user/compliance/audit_event_types.md"
@@ -1009,9 +1002,6 @@
     - <<: *if-force-ci
       when: manual
     # The rest is included to be consistent with .qa:rules:e2e:test-on-gdk
-    # Run tests automatically for MRs that touch Ruby version files
-    - <<: *if-merge-request
-      changes: *ruby-version-patterns
     # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
       changes: *qa-patterns
@@ -1606,9 +1596,6 @@
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
       allow_failure: true
-    # Run tests automatically for MRs that touch Ruby version files
-    - <<: *if-merge-request
-      changes: *ruby-version-patterns
      # Run tests automatically for MRs that touch GITALY_SERVER_VERSION
     - <<: *if-merge-request
       changes: *gitaly-patterns
@@ -1680,9 +1667,6 @@
   rules:
     - !reference [".qa:rules:package-and-test-never-run", rules]
     - <<: *if-merge-request-labels-run-all-e2e
-    # Run tests automatically for MRs that touch Ruby version files
-    - <<: *if-merge-request
-      changes: *ruby-version-patterns
     # Run tests automatically for MRs that touch QA files
     - <<: *if-merge-request
       changes: *qa-patterns
@@ -2385,16 +2369,6 @@
     - if: '$START_AS_IF_FOSS == "true"'
     - !reference ['.rails:rules:ee-and-foss-integration', rules]
     - !reference ['.rails:rules:ee-and-foss-migration', rules]
-
-.rails:rules:rspec-ci-config-validation:
-  rules:
-    - <<: *if-merge-request-labels-skip-ci-validation
-      when: never
-    - <<: *if-merge-request
-      changes:
-        - "{,jh/}.gitlab-ci.yml"
-        - "{,jh/}.gitlab/ci/**/*"
-        - "spec/dot_gitlab_ci/**/*"
 
 .rails:rules:detect-tests:
   rules:

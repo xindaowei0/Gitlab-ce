@@ -432,6 +432,12 @@ table {
     width: 100%;
     margin-bottom: 10px;
 
+    .btn-success {
+      flex-grow: 1;
+      flex-shrink: 0;
+      width: auto;
+    }
+
     .dropdown-toggle {
       flex-grow: 0;
       flex-shrink: 1;

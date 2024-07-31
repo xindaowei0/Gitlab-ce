@@ -60,41 +60,22 @@ describe('GlobalSearch BlobsFilters', () => {
     });
   });
 
-  describe.each`
-    searchType              | hasProjectContent | isShown
-    ${SEARCH_TYPE_BASIC}    | ${true}           | ${false}
-    ${SEARCH_TYPE_BASIC}    | ${false}          | ${false}
-    ${SEARCH_TYPE_ADVANCED} | ${true}           | ${false}
-    ${SEARCH_TYPE_ADVANCED} | ${false}          | ${false}
-    ${SEARCH_TYPE_ZOEKT}    | ${true}           | ${true}
-    ${SEARCH_TYPE_ZOEKT}    | ${false}          | ${false}
-  `('sidebar blobs fork filter:', ({ searchType, hasProjectContent, isShown }) => {
-    beforeEach(() => {
-      defaultGetters.hasProjectContext = () => hasProjectContent;
-      createComponent({ searchType });
-    });
-
-    it(`does ${isShown ? '' : 'not '}render ForksFilter when search_type ${searchType} and hasProjectContent ${hasProjectContent}}`, () => {
-      expect(findForksFilter().exists()).toBe(isShown);
-    });
+  it('renders ArchivedFilter', () => {
+    expect(findArchivedFilter().exists()).toBe(true);
   });
 
-  describe.each`
-    searchType              | hasProjectContent | isShown
-    ${SEARCH_TYPE_BASIC}    | ${true}           | ${true}
-    ${SEARCH_TYPE_BASIC}    | ${false}          | ${false}
-    ${SEARCH_TYPE_ADVANCED} | ${true}           | ${true}
-    ${SEARCH_TYPE_ADVANCED} | ${false}          | ${false}
-    ${SEARCH_TYPE_ZOEKT}    | ${true}           | ${true}
-    ${SEARCH_TYPE_ZOEKT}    | ${false}          | ${false}
-  `('sidebar blobs archived filter:', ({ searchType, hasProjectContent, isShown }) => {
+  describe('hasProjectContext getter', () => {
     beforeEach(() => {
-      defaultGetters.hasProjectContext = () => hasProjectContent;
-      createComponent({ searchType });
+      defaultGetters.hasProjectContext = () => false;
+      createComponent();
     });
 
-    it(`does ${isShown ? '' : 'not '}render ArchivedFilter when search_type ${searchType} and hasProjectContent ${hasProjectContent}}`, () => {
-      expect(findArchivedFilter().exists()).toBe(isShown);
+    it('hides archived filter', () => {
+      expect(findArchivedFilter().exists()).toBe(false);
+    });
+
+    it('hides forks filter', () => {
+      expect(findForksFilter().exists()).toBe(false);
     });
   });
 });
