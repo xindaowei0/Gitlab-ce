@@ -105,7 +105,6 @@ export default {
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
       fetchNextPageInProgress: false,
-      workItem: null,
     };
   },
   apollo: {
@@ -124,7 +123,6 @@ export default {
       update({ workItem = {} }) {
         const { children } = findHierarchyWidgets(workItem.widgets);
         this.$emit('childrenLoaded', Boolean(children?.count));
-        this.workItem = workItem;
         return children || {};
       },
       error() {
@@ -192,12 +190,6 @@ export default {
     },
     hasNextPage() {
       return this.pageInfo?.hasNextPage;
-    },
-    workItemNamespaceName() {
-      return this.workItem?.namespace.fullName;
-    },
-    shouldRolledUpWeightBeVisible() {
-      return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
   },
   methods: {
@@ -268,7 +260,7 @@ export default {
     <template #header>
       {{ $options.WORK_ITEMS_TREE_TEXT.title }}
       <span
-        v-if="shouldRolledUpWeightBeVisible"
+        v-if="showRolledUpWeight"
         ref="weightData"
         data-testid="rollup-weight"
         class="gl-font-normal gl-ml-3 gl-display-flex gl-align-items-center gl-cursor-help gl-gap-2 gl-text-secondary"
@@ -314,7 +306,6 @@ export default {
           ref="wiLinksForm"
           data-testid="add-tree-form"
           :full-path="fullPath"
-          :full-name="workItemNamespaceName"
           :issuable-gid="workItemId"
           :work-item-iid="workItemIid"
           :form-type="formType"

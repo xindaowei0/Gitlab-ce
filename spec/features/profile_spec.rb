@@ -78,6 +78,8 @@ RSpec.describe 'Profile account page', :js, feature_category: :user_profile do
 
     accept_gl_confirm
 
+    expect(page).to have_content('Feed token was successfully reset')
+
     within_testid('feed-token-container') do
       click_button('Click to reveal')
 

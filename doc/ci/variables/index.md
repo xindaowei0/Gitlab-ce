@@ -292,7 +292,7 @@ Prerequisites:
 
 To mask a variable:
 
-1. For the group, project, or in the **Admin** area, select **Settings > CI/CD**.
+1. For the group, project, or in the Admin area, select **Settings > CI/CD**.
 1. Expand **Variables**.
 1. Next to the variable you want to protect, select **Edit**.
 1. Select the **Mask variable** checkbox.
@@ -709,7 +709,7 @@ which variables take precedence.
 
 The order of precedence for variables is (from highest to lowest):
 
-1. [Scan Execution Policies variables](../../user/application_security/policies/scan_execution_policies.md).
+1. [Scan Execution Policies variables](../../user/application_security/policies/scan-execution-policies.md).
 1. Pipeline variables. These variables all have the same precedence:
    - [Variables passed to downstream pipelines](../pipelines/downstream_pipelines.md#pass-cicd-variables-to-a-downstream-pipeline).
    - [Trigger variables](../triggers/index.md#pass-cicd-variables-in-the-api-call).

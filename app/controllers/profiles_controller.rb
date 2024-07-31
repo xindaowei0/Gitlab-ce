@@ -24,11 +24,9 @@ class ProfilesController < Profiles::ApplicationController
   end
 
   def reset_feed_token
-    Users::UpdateService.new(current_user, user: @user).execute! do |user|
-      user.reset_feed_token!
-    end
+    service = Users::ResetFeedTokenService.new(current_user, user: @user).execute!
 
-    flash[:notice] = s_('Profiles|Feed token was successfully reset')
+    service.success? ? flash[:notice] = service.message : flash[:alert] = service.message
 
     redirect_to user_settings_personal_access_tokens_path
   end

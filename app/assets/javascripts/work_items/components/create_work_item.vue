@@ -425,6 +425,7 @@ export default {
               edit-mode
               :autofocus="false"
               :full-path="fullPath"
+              create-flow
               :show-buttons-below-field="false"
               :work-item-id="$options.NEW_WORK_ITEM_GID"
               :work-item-iid="$options.NEW_WORK_ITEM_IID"
@@ -467,6 +468,7 @@ export default {
             <template v-if="workItemLabels">
               <work-item-labels
                 class="gl-mb-5 js-labels"
+                create-flow
                 :can-update="canUpdate"
                 :full-path="fullPath"
                 :work-item-id="workItem.id"
@@ -493,6 +495,8 @@ export default {
             <template v-if="workItemHealthStatus">
               <work-item-health-status
                 class="gl-mb-5"
+                :health-status="workItemHealthStatus.healthStatus"
+                :can-update="canUpdate"
                 :work-item-id="workItem.id"
                 :work-item-iid="workItem.iid"
                 :work-item-type="selectedWorkItemTypeName"
