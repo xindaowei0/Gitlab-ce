@@ -726,7 +726,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
     it 'has the correct matching line' do
       expect(subject).to contain_exactly("#{ref}:encoding/CHANGELOG\u00001\u0000#{content}\n",
-        "#{ref}:anotherfile\u00001\u0000#{content}\n")
+                                         "#{ref}:anotherfile\u00001\u0000#{content}\n")
     end
   end
 
@@ -740,8 +740,8 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'returns matched files' do
         expect(result).to contain_exactly('files/ruby/popen.rb',
-          'files/ruby/regex.rb',
-          'files/ruby/version_info.rb')
+                                          'files/ruby/regex.rb',
+                                          'files/ruby/version_info.rb')
       end
     end
 
@@ -750,7 +750,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       it 'raises error' do
         expect { result }.to raise_error(GRPC::InvalidArgument,
-          /missing argument to repetition operator: `*`/)
+                                         /missing argument to repetition operator: `*`/)
       end
     end
 
@@ -1231,9 +1231,9 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
           expect(service)
             .to receive(:list_blobs)
             .with(expected_newrevs,
-              limit: Gitlab::Git::Repository::REV_LIST_COMMIT_LIMIT,
-              with_paths: true,
-              dynamic_timeout: nil)
+                  limit: Gitlab::Git::Repository::REV_LIST_COMMIT_LIMIT,
+                  with_paths: true,
+                  dynamic_timeout: nil)
             .once
             .and_call_original
         end
@@ -1528,7 +1528,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         it "returns the number of commits in the whole repository" do
           options = { all: true }
 
-          expect(repository.count_commits(options)).to eq(325)
+          expect(repository.count_commits(options)).to eq(322)
         end
       end
 
@@ -1649,36 +1649,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
         expect(names).to match_array(["'test'", "branch-merged", "flatten-dir", "improve/awesome", "merge-test"])
       end
-    end
-  end
-
-  describe '#diff_blobs' do
-    let(:gitaly_diff_client) { double('Gitlab::GitalyClient::DiffService') }
-
-    # SHAs used are from https://gitlab.com/gitlab-org/gitlab-test.
-    let(:left_blob) { '1e292f8fedd741b75372e19097c76d327140c312' }
-    let(:right_blob) { 'ddd0f15ae83993f5cb66a927a28673882e99100b' }
-
-    let(:blob_pairs) do
-      [
-        Gitaly::DiffBlobsRequest::BlobPair.new(
-          left_blob: left_blob,
-          right_blob: right_blob
-        )
-      ]
-    end
-
-    before do
-      allow(repository).to receive(:gitaly_diff_client).and_return(gitaly_diff_client)
-      allow(gitaly_diff_client).to receive(:diff_blobs)
-
-      repository.diff_blobs(blob_pairs)
-    end
-
-    it 'passes the values to the diff client' do
-      expect(gitaly_diff_client)
-        .to have_received(:diff_blobs)
-        .with(blob_pairs)
     end
   end
 
@@ -2022,8 +1992,8 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
         expect(Gitlab::GitalyClient)
           .to receive(:call)
           .and_raise(new_detailed_error(GRPC::Core::StatusCodes::NOT_FOUND,
-            "tag was not found",
-            Gitaly::FindTagError.new(tag_not_found: Gitaly::ReferenceNotFoundError.new)))
+                                        "tag was not found",
+                                        Gitaly::FindTagError.new(tag_not_found: Gitaly::ReferenceNotFoundError.new)))
       end
 
       it_behaves_like 'a nonexistent tag'
@@ -2283,8 +2253,8 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
     def merge_to_ref
       repository.merge_to_ref(user,
-        source_sha: left_sha, branch: right_branch, target_ref: target_ref,
-        message: 'Merge message', first_parent_ref: first_parent_ref)
+          source_sha: left_sha, branch: right_branch, target_ref: target_ref,
+          message: 'Merge message', first_parent_ref: first_parent_ref)
     end
 
     it 'generates a commit in the target_ref' do
@@ -3011,12 +2981,6 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
       it 'returns an empty set' do
         expect(generated_files).to eq Set.new
       end
-    end
-  end
-
-  describe '#gitaly_diff_client' do
-    it 'instantiates a new DiffService class' do
-      expect(repository.gitaly_diff_client).to be_a(Gitlab::GitalyClient::DiffService)
     end
   end
 end

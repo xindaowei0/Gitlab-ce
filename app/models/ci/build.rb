@@ -63,13 +63,6 @@ module Ci
     has_many :report_results, class_name: 'Ci::BuildReportResult', foreign_key: :build_id, inverse_of: :build
     has_one :namespace, through: :project
 
-    has_one :build_source,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::BuildSource',
-      foreign_key: :build_id,
-      inverse_of: :build,
-      partition_foreign_key: :partition_id
-
     # Projects::DestroyService destroys Ci::Pipelines, which use_fast_destroy on :job_artifacts
     # before we delete builds. By doing this, the relation should be empty and not fire any
     # DELETE queries when the Ci::Build is destroyed. The next step is to remove `dependent: :destroy`.
@@ -150,13 +143,6 @@ module Ci
     scope :eager_load_job_artifacts, -> { includes(:job_artifacts) }
     scope :eager_load_tags, -> { includes(:tags) }
     scope :eager_load_for_archiving_trace, -> { preload(:project, :pending_state) }
-    scope :eager_load_for_api, -> do
-      preload(
-        :job_artifacts_archive, :job_artifacts, :runner, :tags, :runner_manager, :metadata,
-        pipeline: :project,
-        user: [:user_preference, :user_detail, :followees]
-      )
-    end
 
     scope :eager_load_everything, -> do
       includes(
@@ -201,11 +187,9 @@ module Ci
     scope :with_coverage, -> { where.not(coverage: nil) }
     scope :without_coverage, -> { where(coverage: nil) }
     scope :with_coverage_regex, -> { where.not(coverage_regex: nil) }
-    scope :id_before, ->(id) { where(arel_table[:id].lt(id)) }
-    scope :id_after, ->(id) { where(arel_table[:id].gt(id)) }
 
-    scope :in_merge_request, ->(merge_request_id) do
-      joins(:pipeline).where(Ci::Pipeline.arel_table[:merge_request_id].eq(merge_request_id))
+    scope :in_merge_request, ->(merge_request) do
+      joins(:pipeline).where(Ci::Pipeline.arel_table[:merge_request_id].eq(merge_request))
     end
 
     scope :with_job_artifacts, -> { joins(:job_artifacts) }
@@ -247,11 +231,11 @@ module Ci
 
       def clone_accessors
         %i[pipeline project ref tag options name
-          allow_failure stage stage_idx trigger_request
-          yaml_variables when environment coverage_regex
-          description tag_list protected needs_attributes
-          job_variables_attributes resource_group scheduling_type
-          ci_stage partition_id id_tokens interruptible execution_config_id].freeze
+           allow_failure stage stage_idx trigger_request
+           yaml_variables when environment coverage_regex
+           description tag_list protected needs_attributes
+           job_variables_attributes resource_group scheduling_type
+           ci_stage partition_id id_tokens interruptible].freeze
       end
 
       def supported_keyset_orderings
@@ -403,8 +387,8 @@ module Ci
       end
     end
 
-    def self.ids_in_merge_request(merge_request_id)
-      in_merge_request(merge_request_id).pluck(:id)
+    def self.ids_in_merge_request(merge_request_ids)
+      in_merge_request(merge_request_ids).pluck(:id)
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -857,8 +841,8 @@ module Ci
 
     def steps
       [Gitlab::Ci::Build::Step.from_commands(self),
-        Gitlab::Ci::Build::Step.from_release(self),
-        Gitlab::Ci::Build::Step.from_after_script(self)].compact
+       Gitlab::Ci::Build::Step.from_release(self),
+       Gitlab::Ci::Build::Step.from_after_script(self)].compact
     end
 
     def runtime_hooks
@@ -1148,11 +1132,6 @@ module Ci
       (::Time.current - queued_at).seconds.to_i
     end
     strong_memoize_attr :time_in_queue_seconds
-
-    def source
-      build_source&.source || pipeline.source
-    end
-    strong_memoize_attr :source
 
     protected
 

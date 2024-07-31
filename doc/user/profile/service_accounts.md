@@ -30,13 +30,6 @@ Service account users with a personal access token have the same abilities as a 
 This includes interacting with [registries](../packages/index.md) and using the personal access
 token for [Git operations](personal_access_tokens.md#clone-repository-using-personal-access-token).
 
-[Rate limits](../../security/rate_limits.md) apply to service accounts:
-
-- On GitLab.com, there are [GitLab.com-specific rate limits](../gitlab_com/index.md#gitlabcom-specific-rate-limits).
-- On self-managed GitLab and GitLab Dedicated, there are both:
-  - [Configurable rate limits](../../security/rate_limits.md#configurable-limits).
-  - [Non-configurable rate limits](../../security/rate_limits.md#non-configurable-limits).
-
 ## Create a service account
 
 The number of service accounts you can create is restricted by the number of service
@@ -57,8 +50,6 @@ Prerequisites:
 1. [Create a service account](../../api/groups.md#create-service-account-user).
 
    This service account is associated only with your top-level group.
-
-1. [List all service account users](../../api/groups.md#list-service-account-users).
 
 1. [Create a personal access token](../../api/groups.md#create-personal-access-token-for-service-account-user)
    for the service account user.
@@ -82,8 +73,6 @@ Prerequisites:
 
    This service account is associated with the entire instance, not a specific group
    or project in the instance.
-
-1. [List all service account users](../../api/users.md#list-service-account-users).
 
 1. [Create a personal access token](../../api/users.md#create-a-personal-access-token)
    for the service account user.
@@ -146,34 +135,13 @@ Prerequisites:
 
 Use the groups API to [rotate the personal access token](../../api/groups.md#rotate-a-personal-access-token-for-service-account-user) for a service account user.
 
-### Revoke a personal access token
-
-Prerequisites:
-
-- You must be signed in as the service account user.
-
-To revoke a personal access token, use the [personal access tokens API](../../api/personal_access_tokens.md#revoke-a-personal-access-token). You can use either of the following methods:
-
-- Use a [personal access token ID](../../api/personal_access_tokens.md#using-a-personal-access-token-id-1). The token used to perform the revocation must have the [`admin_mode`](personal_access_tokens.md#personal-access-token-scopes) scope.
-- Use a [request header](../../api/personal_access_tokens.md#using-a-request-header-1). The token used to perform the request is revoked.
-
 ### Delete a service account
-
-#### GitLab.com
-
-Prerequisites:
-
-- You must have the Owner role in a top-level group.
-
-To delete a service account, [use the groups API to delete the service account user](../../api/groups.md#delete-service-account-user).
-
-#### Self-managed GitLab
 
 Prerequisites:
 
 - You must be an administrator for the instance the service account is associated with.
 
-To delete a service account, [use the users API to delete the service account user](../../api/users.md#user-deletion).
+To delete a service account, [use the API to delete the service account user](../../api/users.md#user-deletion).
 
 ### Disable a service account
 
@@ -190,6 +158,8 @@ If you are not an administrator for the instance or group a service account is a
    ```
 
    For more information, see the [API documentation on removing a member from a group or project](../../api/members.md#remove-a-member-from-a-group-or-project).
+
+1. Revoke the personal access token by using the [API](../../api/personal_access_tokens.md#revoke-a-personal-access-token).
 
 ## Related topics
 

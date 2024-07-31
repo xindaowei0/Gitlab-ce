@@ -2,7 +2,6 @@
 issues:
 - subscriptions
 - award_emoji
-- own_award_emoji
 - author
 - assignees
 - updated_by
@@ -20,15 +19,7 @@ issues:
 - sentry_issue
 - issuable_severity
 - label_links
-- own_label_links
 - labels
-- own_labels
-- own_notes
-- own_resource_state_events
-- own_resource_label_events
-- own_description_versions
-- own_events
-- sync_object
 - last_edited_by
 - todos
 - user_agent_detail
@@ -87,9 +78,7 @@ work_item_type:
 - widget_definitions
 - enabled_widget_definitions
 - child_restrictions
-- parent_restrictions
 - allowed_child_types_by_name
-- allowed_parent_types_by_name
 events:
 - author
 - project
@@ -137,7 +126,6 @@ commit_notes:
 label_links:
 - target
 - label
-- own_label
 label:
 - subscriptions
 - project
@@ -171,7 +159,6 @@ snippets:
 - snippet_repository
 - statistics
 - repository_storage_moves
-- organization
 releases:
 - author
 - project
@@ -227,6 +214,7 @@ merge_requests:
 - merge_request_context_commit_diff_files
 - events
 - merge_requests_closing_issues
+- merge_requests_closing_issues_closes_work_item
 - cached_closes_issues
 - metrics
 - timelogs
@@ -277,6 +265,7 @@ merge_request_diff:
 - merge_request_diff_detail
 - merge_request_diff_files
 - merge_request_diff_llm_summary
+- merge_request_review_llm_summaries
 merge_request_diff_commits:
 - merge_request_diff
 - commit_author
@@ -361,7 +350,6 @@ ci_pipelines:
 - build_trace_chunks
 - pipeline_metadata
 - build_execution_configs
-- project_mirror
 pipeline_metadata:
 - project
 - pipeline
@@ -460,7 +448,6 @@ builds:
 - job_annotations
 - job_artifacts_annotations
 - project_mirror
-- build_source
 bridges:
 - user
 - pipeline
@@ -600,7 +587,6 @@ project:
 - google_play_integration
 - pipelines_email_integration
 - mattermost_slash_commands_integration
-- matrix_integration
 - slack_slash_commands_integration
 - harbor_integration
 - irker_integration
@@ -622,7 +608,6 @@ project:
 - teamcity_integration
 - pushover_integration
 - jira_integration
-- jira_cloud_app_integration
 - zentao_integration
 # dingtalk_integration JiHu-specific, see https://jihulab.com/gitlab-cn/gitlab/-/merge_requests/417
 - dingtalk_integration
@@ -652,14 +637,12 @@ project:
 - notes
 - snippets
 - hooks
-- all_protected_branches
 - protected_branches
 - protected_tags
 - project_members
 - project_repository
 - users
 - maintainers
-- owners_and_maintainers
 - requesters
 - namespace_members
 - namespace_requesters
@@ -776,7 +759,6 @@ project:
 - self_managed_prometheus_alert_events
 - software_license_policies
 - software_licenses
-- custom_software_licenses
 - project_registry
 - packages
 - package_files
@@ -813,8 +795,8 @@ project:
 - export_jobs
 - daily_build_group_report_results
 - jira_imports
-- compliance_framework_settings
-- compliance_management_frameworks
+- compliance_framework_setting
+- compliance_management_framework
 - metrics_users_starred_dashboards
 - alert_management_alerts
 - repository_storage_moves
@@ -879,10 +861,6 @@ project:
 - security_policy_project_linked_namespaces
 - relation_import_trackers
 - saved_replies
-- security_policy_project_links
-- security_policies
-- approval_policy_rule_project_links
-- approval_policy_rules
 award_emoji:
 - awardable
 - user
@@ -1026,7 +1004,6 @@ design_versions: *version
 epic:
 - subscriptions
 - award_emoji
-- own_award_emoji
 - description_versions
 - author
 - assignee
@@ -1035,15 +1012,7 @@ epic:
 - milestone
 - notes
 - label_links
-- own_label_links
 - labels
-- own_labels
-- own_notes
-- own_resource_state_events
-- own_resource_label_events
-- own_description_versions
-- own_events
-- sync_object
 - todos
 - metrics
 - group
@@ -1065,7 +1034,6 @@ epic:
 - boards_epic_user_preferences
 - epic_board_positions
 - work_item
-- own_subscriptions
 epic_issue:
 - epic
 - issue
@@ -1139,7 +1107,6 @@ approval_rules:
   - approval_project_rules_users
   - approval_project_rules_protected_branches
   - scan_result_policy_read
-  - approval_policy_rules
 approval_project_rules_users:
   - user
   - approval_project_rule

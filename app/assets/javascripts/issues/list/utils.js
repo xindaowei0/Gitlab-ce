@@ -1,6 +1,4 @@
 import produce from 'immer';
-import { TYPENAME_ITERATIONS_CADENCE } from '~/graphql_shared/constants';
-import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
@@ -11,7 +9,6 @@ import {
   OPERATOR_AFTER,
   OPERATORS_TO_GROUP,
   TOKEN_TYPE_ASSIGNEE,
-  TOKEN_TYPE_REVIEWER,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_DRAFT,
   TOKEN_TYPE_CONFIDENTIAL,
@@ -21,8 +18,6 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_HEALTH,
   TOKEN_TYPE_LABEL,
-  TOKEN_TYPE_EPIC,
-  TOKEN_TYPE_WEIGHT,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import { DEFAULT_PAGE_SIZE } from '~/vue_shared/issuable/list/constants';
 import {
@@ -60,8 +55,8 @@ import {
   PRIORITY_ASC,
   PRIORITY_DESC,
   RELATIVE_POSITION_ASC,
-  WILDCARD_FILTER,
-  wildcardFilterValues,
+  SPECIAL_FILTER,
+  specialFilterValues,
   TITLE_ASC,
   TITLE_DESC,
   UPDATED_ASC,
@@ -288,16 +283,12 @@ export function groupMultiSelectFilterTokens(filterTokensToGroup, tokenDefs) {
 export const isNotEmptySearchToken = (token) =>
   !(token.type === FILTERED_SEARCH_TERM && !token.value.data);
 
-export const isAssigneeIdParam = (type, data) => {
-  return (
+export const isSpecialFilter = (type, data) => {
+  const isAssigneeIdParam =
     type === TOKEN_TYPE_ASSIGNEE &&
     isPositiveInteger(data) &&
-    getParameterByName(PARAM_ASSIGNEE_ID) === data
-  );
-};
-
-export const isIterationCadenceIdParam = (type, data) => {
-  return type === TOKEN_TYPE_ITERATION && data?.includes('&');
+    getParameterByName(PARAM_ASSIGNEE_ID) === data;
+  return specialFilterValues.includes(data) || isAssigneeIdParam;
 };
 
 const getFilterType = ({ type, value: { data, operator } }) => {
@@ -305,38 +296,27 @@ const getFilterType = ({ type, value: { data, operator } }) => {
   const isUnionedLabel = type === TOKEN_TYPE_LABEL && operator === OPERATOR_OR;
   const isAfter = operator === OPERATOR_AFTER;
 
-  if (
-    isUnionedAuthor ||
-    isUnionedLabel ||
-    isAssigneeIdParam(type, data) ||
-    isIterationCadenceIdParam(type, data) ||
-    isAfter
-  ) {
+  if (isUnionedAuthor || isUnionedLabel || isAfter) {
     return ALTERNATIVE_FILTER;
   }
-  if (wildcardFilterValues.includes(data)) {
-    return WILDCARD_FILTER;
+  if (isSpecialFilter(type, data)) {
+    return SPECIAL_FILTER;
   }
-
   return NORMAL_FILTER;
 };
 
-const wildcardTokens = [
-  TOKEN_TYPE_ASSIGNEE,
-  TOKEN_TYPE_EPIC,
-  TOKEN_TYPE_HEALTH,
-  TOKEN_TYPE_ITERATION,
-  TOKEN_TYPE_MILESTONE,
-  TOKEN_TYPE_RELEASE,
-  TOKEN_TYPE_REVIEWER,
-  TOKEN_TYPE_WEIGHT,
-];
+const wildcardTokens = [TOKEN_TYPE_ITERATION, TOKEN_TYPE_MILESTONE, TOKEN_TYPE_RELEASE];
 
 const isWildcardValue = (tokenType, value) =>
-  wildcardTokens.includes(tokenType) && wildcardFilterValues.includes(value);
+  wildcardTokens.includes(tokenType) && specialFilterValues.includes(value);
+
+const isHealthStatusSpecialFilter = (tokenType, value) =>
+  tokenType === TOKEN_TYPE_HEALTH && specialFilterValues.includes(value);
 
 const requiresUpperCaseValue = (tokenType, value) =>
-  tokenType === TOKEN_TYPE_TYPE || isWildcardValue(tokenType, value);
+  tokenType === TOKEN_TYPE_TYPE ||
+  isWildcardValue(tokenType, value) ||
+  isHealthStatusSpecialFilter(tokenType, value);
 
 const formatData = (token) => {
   if (requiresUpperCaseValue(token.type, token.value.data)) {
@@ -348,14 +328,6 @@ const formatData = (token) => {
 
   return token.value.data;
 };
-
-function fullIterationCadenceId(id) {
-  if (!id) {
-    return null;
-  }
-
-  return convertToGraphQLId(TYPENAME_ITERATIONS_CADENCE, getIdFromGraphQLId(id));
-}
 
 export const convertToApiParams = (filterTokens) => {
   const params = new Map();
@@ -374,21 +346,7 @@ export const convertToApiParams = (filterTokens) => {
       obj = params;
     }
     const data = formatData(token);
-    if (isIterationCadenceIdParam(token.type, token.value.data)) {
-      const [iteration, cadence] = data.split('&');
-      const cadenceId = fullIterationCadenceId(cadence);
-      const iterationWildCardId = iteration.toUpperCase();
-      obj.set(apiField, obj.has(apiField) ? [obj.get(apiField), cadenceId].flat() : cadenceId);
-      const secondApiField = filtersMap[token.type][API_PARAM][WILDCARD_FILTER];
-      obj.set(
-        secondApiField,
-        obj.has(secondApiField)
-          ? [obj.get(secondApiField), iterationWildCardId].flat()
-          : iterationWildCardId,
-      );
-    } else {
-      obj.set(apiField, obj.has(apiField) ? [obj.get(apiField), data].flat() : data);
-    }
+    obj.set(apiField, obj.has(apiField) ? [obj.get(apiField), data].flat() : data);
   });
 
   if (not.size) {
@@ -421,17 +379,13 @@ export const convertToSearchQuery = (filterTokens) =>
     .map((token) => token.value.data)
     .join(' ') || undefined;
 
-export function findWidget(type, workItem) {
+function findWidget(type, workItem) {
   return workItem?.widgets?.find((widget) => widget.type === type);
 }
 
-export function mapWorkItemWidgetsToIssueFields(issuesList, workItem, isBoard = false) {
+export function mapWorkItemWidgetsToIssueFields(issuesList, workItem) {
   return produce(issuesList, (draftData) => {
-    const activeList = isBoard
-      ? draftData.project.board.lists.nodes[0].issues.nodes
-      : draftData.project.issues.nodes;
-
-    const activeItem = activeList.find((issue) => issue.iid === workItem.iid);
+    const activeItem = draftData.project.issues.nodes.find((issue) => issue.iid === workItem.iid);
 
     Object.keys(WORK_ITEM_TO_ISSUE_MAP).forEach((type) => {
       const currentWidget = findWidget(type, workItem);

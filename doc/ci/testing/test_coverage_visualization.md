@@ -54,7 +54,7 @@ of times the line was checked by tests.
 
 Uploading a test coverage report does not enable:
 
-- [Test coverage results in merge requests](code_coverage.md#view-code-coverage-results-in-the-merge-request).
+- [Test coverage results in merge requests](code_coverage.md#view-code-coverage-results-in-the-mr).
 - [Code coverage history](code_coverage.md#view-history-of-project-code-coverage).
 
 You must configure these separately.
@@ -74,6 +74,8 @@ pipeline waits for the manual job before continuing and is not considered comple
 The visualization cannot be displayed if the blocking manual job did not run.
 
 ### Data expiration
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/321323) in GitLab 13.12, the latest data is kept regardless of expiry time.
 
 By default, the data used to draw the visualization on the merge request expires **one week** after creation.
 

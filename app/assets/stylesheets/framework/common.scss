@@ -4,7 +4,6 @@
   --system-header-height: 0px;
   --header-height: 0px;
   --top-bar-height: 0px;
-  --broadcast-message-height: 0px;
   --system-footer-height: 0px;
   --mr-review-bar-height: 0px;
 
@@ -70,8 +69,19 @@
 }
 
 /** COLORS **/
+.cgray { color: $gl-text-color; }
+.clgray { color: $gray-200; }
+.cred { color: $red-500; }
 .cgreen { color: $green-600; }
 .cdark { color: $gray-800; }
+
+.fwhite { fill: $white; }
+.fgray { fill: $gray-500; }
+
+.text-plain,
+.text-plain:hover {
+  color: $gl-text-color;
+}
 
 .text-secondary {
   color: $gl-text-color-secondary;
@@ -79,6 +89,26 @@
 
 .text-tertiary {
   color: $gl-text-color-tertiary;
+}
+
+.text-primary,
+.text-primary:hover {
+  color: $brand-primary;
+}
+
+.text-success,
+.text-success:hover {
+  color: $brand-success;
+}
+
+.text-danger,
+.text-danger:hover {
+  color: $brand-danger;
+}
+
+.text-danger-muted,
+.text-danger-muted:hover {
+  color: $red-300;
 }
 
 .text-warning,
@@ -89,6 +119,10 @@
 .text-info,
 .text-info:hover {
   color: $brand-info;
+}
+
+.bg-gray-light {
+  background-color: $gray-light;
 }
 
 .bg-white {
@@ -123,6 +157,10 @@
   line-height: 24px;
 }
 
+.bold {
+  font-weight: $gl-font-weight-bold;
+}
+
 .tab-content {
   overflow: visible;
   @include media-breakpoint-down(sm) {
@@ -146,7 +184,7 @@ pre {
 
 hr {
   margin: 1.5rem 0;
-  border-top: 1px solid $gray-50;
+  border-top: 1px solid $gray-darker;
 }
 
 .str-truncated {
@@ -294,7 +332,7 @@ li.note {
   margin-bottom: $gl-padding;
 
   hr {
-    border-color: $gray-50;
+    border-color: $gray-darker;
   }
 }
 
@@ -331,14 +369,14 @@ li.note {
     clip: auto;
     text-decoration: none;
     color: $gl-text-color;
-    background: $gray-10;
+    background: $gray-light;
     z-index: 1;
   }
 }
 
 .bordered-box {
   border: 1px solid $border-color;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 }
 
 .tooltip {
@@ -476,6 +514,10 @@ li.note {
   }
 }
 
+.gl-font-sm { font-size: $gl-font-size-small; }
+.gl-font-lg { font-size: $gl-font-size-large; }
+.gl-font-base { font-size: $gl-font-size-14; }
+
 .gl-font-size-0 { font-size: 0; }
 .gl-font-size-28 { font-size: $gl-font-size-28; }
 .gl-font-size-42 { font-size: $gl-font-size-42; }
@@ -498,6 +540,12 @@ li.note {
   color: $gl-text-color-secondary;
   cursor: text;
 }
+
+/**
+🚨 Do not use these classes — they clash with the Gitlab UI design system and will be removed. 🚨
+See https://gitlab.com/gitlab-org/gitlab/issues/36857 for more details.
+**/
+.gl-line-height-14 { line-height: $gl-line-height-14; }
 
 // --- moved from labels.scss when moving to page_bundles ---
 // Fix scoped label padding in cases where old markdown uses the old label structure */

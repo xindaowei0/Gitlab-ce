@@ -28,8 +28,7 @@
   needs:
     # If the job extending this also defines `needs`, make sure to update
     # its `needs` to include `clone-gitlab-repo` because it'll be overridden.
-    - job: clone-gitlab-repo
-      optional: true # Optional so easier to switch in between
+    - clone-gitlab-repo
 
 .production:
   variables:
@@ -67,9 +66,7 @@
     - ${TMP_TEST_FOLDER}/gitaly/_build/bin/
     - ${TMP_TEST_FOLDER}/gitaly/_build/deps/git/install/
     - ${TMP_TEST_FOLDER}/gitaly/config.toml
-    - ${TMP_TEST_FOLDER}/gitaly/config.toml.transactions
     - ${TMP_TEST_FOLDER}/gitaly/gitaly2.config.toml
-    - ${TMP_TEST_FOLDER}/gitaly/gitaly2.config.toml.transactions
     - ${TMP_TEST_FOLDER}/gitaly/internal/
     - ${TMP_TEST_FOLDER}/gitaly/run/
     - ${TMP_TEST_FOLDER}/gitaly/run2/
@@ -312,8 +309,8 @@
 .ai-gateway-variables:
   variables:
     AIGW_AUTH__BYPASS_EXTERNAL: true
-    AIGW_GOOGLE_CLOUD_PLATFORM__PROJECT: $VERTEX_AI_PROJECT
-    AIGW_GOOGLE_CLOUD_PLATFORM__SERVICE_ACCOUNT_JSON_KEY: $VERTEX_AI_CREDENTIALS
+    AIGW_VERTEX_TEXT_MODEL__PROJECT: $VERTEX_AI_PROJECT
+    AIGW_VERTEX_TEXT_MODEL__JSON_KEY: $VERTEX_AI_CREDENTIALS
     AIGW_FASTAPI__DOCS_URL: "/docs"
     AIGW_FASTAPI__OPENAPI_URL: "/openapi.json"
     AIGW_FASTAPI__API_PORT: 5052
@@ -322,7 +319,7 @@
 
 .ai-gateway-services:
   services:
-    - name: registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:v1.12.0
+    - name: registry.gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/model-gateway:latest
       alias: ai-gateway
 
 .use-pg13:
@@ -451,7 +448,7 @@
 .os1-services:
   services:
     - !reference [.zoekt-services, services]
-    - name: opensearchproject/opensearch:1.3.18
+    - name: opensearchproject/opensearch:1.3.5
       alias: elasticsearch
       command: ["bin/opensearch", "-E", "discovery.type=single-node", "-E", "plugins.security.disabled=true", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
 
@@ -490,7 +487,7 @@
 .os2-services:
   services:
     - !reference [.zoekt-services, services]
-    - name: opensearchproject/opensearch:2.15.0
+    - name: opensearchproject/opensearch:2.2.1
       alias: elasticsearch
       command: ["bin/opensearch", "-E", "discovery.type=single-node", "-E", "plugins.security.disabled=true", "-E", "cluster.routing.allocation.disk.threshold_enabled=false"]
 

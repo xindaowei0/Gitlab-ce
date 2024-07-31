@@ -16,10 +16,9 @@ import { TYPENAME_CI_BUILD, TYPENAME_COMMIT_STATUS } from '~/graphql_shared/cons
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { JOB_GRAPHQL_ERRORS } from '~/ci/constants';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { visitUrl } from '~/lib/utils/url_utility';
+import { redirectTo } from '~/lib/utils/url_utility'; // eslint-disable-line import/no-deprecated
 import { s__ } from '~/locale';
 import { reportToSentry } from '~/ci/utils';
-import { confirmJobConfirmationMessage } from '~/ci/pipeline_details/graph/utils';
 import GetJob from '../graphql/queries/get_job.query.graphql';
 import playJobWithVariablesMutation from '../graphql/mutations/job_play_with_variables.mutation.graphql';
 import retryJobWithVariablesMutation from '../graphql/mutations/job_retry_with_variables.mutation.graphql';
@@ -76,15 +75,6 @@ export default {
       type: Number,
       required: true,
     },
-    jobName: {
-      type: String,
-      required: true,
-    },
-    confirmationMessage: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   clearBtnSharedClasses: ['gl-flex-grow-0 gl-flex-basis-0 gl-m-0! gl-ml-3!'],
   inputTypes: {
@@ -139,7 +129,7 @@ export default {
         : this.$options.i18n.runButtonText;
     },
     variableSettings() {
-      return helpPagePath('ci/variables/index', { anchor: 'for-a-project' });
+      return helpPagePath('ci/variables/index', { anchor: 'add-a-cicd-variable-to-a-project' });
     },
   },
   methods: {
@@ -201,21 +191,10 @@ export default {
       return `${this.$options.inputTypes[type]}-${id}`;
     },
     navigateToJob(path) {
-      visitUrl(path);
+      redirectTo(path); // eslint-disable-line import/no-deprecated
     },
-    async runJob() {
+    runJob() {
       this.runBtnDisabled = true;
-      if (this.confirmationMessage !== null) {
-        const confirmed = await confirmJobConfirmationMessage(
-          this.jobName,
-          this.confirmationMessage,
-        );
-
-        if (!confirmed) {
-          this.runBtnDisabled = false;
-          return;
-        }
-      }
 
       if (this.isRetryable) {
         this.retryJob();
@@ -312,8 +291,8 @@ export default {
           v-if="isRetryable"
           data-testid="cancel-btn"
           @click="$emit('hideManualVariablesForm')"
-          >{{ $options.i18n.cancel }}
-        </gl-button>
+          >{{ $options.i18n.cancel }}</gl-button
+        >
         <gl-button
           variant="confirm"
           category="primary"

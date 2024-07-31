@@ -36,15 +36,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.concurrent_bitbucket_server_import_jobs_limit).to eq(100) }
     it { expect(setting.nuget_skip_metadata_url_validation).to eq(false) }
     it { expect(setting.silent_admin_exports_enabled).to eq(false) }
-    it { expect(setting.group_api_limit).to eq(400) }
-    it { expect(setting.group_projects_api_limit).to eq(600) }
-    it { expect(setting.group_shared_groups_api_limit).to eq(60) }
-    it { expect(setting.groups_api_limit).to eq(200) }
-    it { expect(setting.project_api_limit).to eq(400) }
-    it { expect(setting.projects_api_limit).to eq(2000) }
-    it { expect(setting.user_contributed_projects_api_limit).to eq(100) }
-    it { expect(setting.user_projects_api_limit).to eq(300) }
-    it { expect(setting.user_starred_projects_api_limit).to eq(100) }
   end
 
   describe 'USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS' do
@@ -234,12 +225,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           container_registry_expiration_policies_worker_capacity
           decompress_archive_file_timeout
           dependency_proxy_ttl_group_policy_worker_capacity
-          downstream_pipeline_trigger_limit_per_project_user_sha
           gitlab_shell_operation_limit
-          group_api_limit
-          group_projects_api_limit
-          group_shared_groups_api_limit
-          groups_api_limit
           inactive_projects_min_size_mb
           issues_create_limit
           jobs_per_stage_page_size
@@ -254,19 +240,16 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           package_registry_cleanup_policies_worker_capacity
           packages_cleanup_package_file_worker_capacity
           pipeline_limit_per_project_user_sha
-          project_api_limit
-          projects_api_limit
           projects_api_rate_limit_unauthenticated
           raw_blob_request_limit
           search_rate_limit
           search_rate_limit_unauthenticated
+          session_expire_delay
           sidekiq_job_limiter_compression_threshold_bytes
           sidekiq_job_limiter_limit_bytes
           terminal_max_session_time
-          user_contributed_projects_api_limit
-          user_projects_api_limit
-          user_starred_projects_api_limit
           users_get_by_id_limit
+          downstream_pipeline_trigger_limit_per_project_user_sha
         ]
       end
 
@@ -293,47 +276,40 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     context 'for non-null integer attributes starting from 1' do
       where(:attribute) do
         %i[
-          bulk_import_concurrent_pipeline_batch_limit
-          code_suggestions_api_rate_limit
-          concurrent_bitbucket_import_jobs_limit
-          concurrent_bitbucket_server_import_jobs_limit
-          concurrent_github_import_jobs_limit
+          max_attachment_size
+          max_artifacts_size
           container_registry_token_expire_delay
           housekeeping_optimize_repository_period
-          max_artifacts_size
-          max_attachment_size
-          max_yaml_depth
-          max_yaml_size_bytes
-          namespace_aggregation_schedule_lease_duration_in_seconds
-          project_jobs_api_rate_limit
-          session_expire_delay
+          bulk_import_concurrent_pipeline_batch_limit
           snippet_size_limit
-          throttle_authenticated_api_period_in_seconds
-          throttle_authenticated_api_requests_per_period
-          throttle_authenticated_deprecated_api_period_in_seconds
-          throttle_authenticated_deprecated_api_requests_per_period
-          throttle_authenticated_files_api_period_in_seconds
-          throttle_authenticated_files_api_requests_per_period
-          throttle_authenticated_git_lfs_period_in_seconds
-          throttle_authenticated_git_lfs_requests_per_period
-          throttle_authenticated_packages_api_period_in_seconds
-          throttle_authenticated_packages_api_requests_per_period
-          throttle_authenticated_web_period_in_seconds
-          throttle_authenticated_web_requests_per_period
-          throttle_protected_paths_period_in_seconds
-          throttle_protected_paths_requests_per_period
-          throttle_unauthenticated_api_period_in_seconds
+          max_yaml_size_bytes
+          max_yaml_depth
+          namespace_aggregation_schedule_lease_duration_in_seconds
           throttle_unauthenticated_api_requests_per_period
-          throttle_unauthenticated_deprecated_api_period_in_seconds
-          throttle_unauthenticated_deprecated_api_requests_per_period
-          throttle_unauthenticated_files_api_period_in_seconds
-          throttle_unauthenticated_files_api_requests_per_period
-          throttle_unauthenticated_git_http_period_in_seconds
-          throttle_unauthenticated_git_http_requests_per_period
-          throttle_unauthenticated_packages_api_period_in_seconds
-          throttle_unauthenticated_packages_api_requests_per_period
-          throttle_unauthenticated_period_in_seconds
+          throttle_unauthenticated_api_period_in_seconds
           throttle_unauthenticated_requests_per_period
+          throttle_unauthenticated_period_in_seconds
+          throttle_unauthenticated_packages_api_requests_per_period
+          throttle_unauthenticated_packages_api_period_in_seconds
+          throttle_unauthenticated_files_api_requests_per_period
+          throttle_unauthenticated_files_api_period_in_seconds
+          throttle_unauthenticated_deprecated_api_requests_per_period
+          throttle_unauthenticated_deprecated_api_period_in_seconds
+          throttle_authenticated_api_requests_per_period
+          throttle_authenticated_api_period_in_seconds
+          throttle_authenticated_git_lfs_requests_per_period
+          throttle_authenticated_git_lfs_period_in_seconds
+          throttle_authenticated_web_requests_per_period
+          throttle_authenticated_web_period_in_seconds
+          throttle_authenticated_packages_api_requests_per_period
+          throttle_authenticated_packages_api_period_in_seconds
+          throttle_authenticated_files_api_requests_per_period
+          throttle_authenticated_files_api_period_in_seconds
+          throttle_authenticated_deprecated_api_requests_per_period
+          throttle_authenticated_deprecated_api_period_in_seconds
+          throttle_protected_paths_requests_per_period
+          throttle_protected_paths_period_in_seconds
+          project_jobs_api_rate_limit
         ]
       end
 
@@ -434,7 +410,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
             [
               'must be a valid relative or absolute URL. ' \
               'Please check your Grafana URL setting in ' \
-              'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
+              'Admin Area > Settings > Metrics and profiling > Metrics - Grafana'
             ])
         end
       end
@@ -448,7 +424,7 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
             [
               'is blocked: Only allowed schemes are http, https. Please check your ' \
               'Grafana URL setting in ' \
-              'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
+              'Admin Area > Settings > Metrics and profiling > Metrics - Grafana'
             ])
         end
       end
@@ -1695,40 +1671,5 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
   context 'ascii max includes' do
     it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_greater_than_or_equal_to(0) }
     it { is_expected.to validate_numericality_of(:asciidoc_max_includes).only_integer.is_less_than_or_equal_to(64) }
-  end
-
-  describe 'after_commit callback' do
-    before do
-      allow(setting).to receive(:reset_deletion_warning_redis_key)
-    end
-
-    context 'when inactive_projects_delete_after_months changes' do
-      it 'calls reset_deletion_warning_redis_key' do
-        setting.update!(inactive_projects_delete_after_months: 6)
-        expect(setting).to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
-
-    context 'when delete_inactive_projects changes from true to false' do
-      it 'calls reset_deletion_warning_redis_key' do
-        setting.update!(delete_inactive_projects: true)
-        setting.update!(delete_inactive_projects: false)
-        expect(setting).to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
-
-    context 'when delete_inactive_projects changes from false to true' do
-      it 'does not call reset_deletion_warning_redis_key' do
-        setting.update!(delete_inactive_projects: true)
-        expect(setting).not_to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
-
-    context 'when there are no relevant changes' do
-      it 'does not call reset_deletion_warning_redis_key' do
-        setting.update!(default_artifacts_expire_in: 30)
-        expect(setting).not_to have_received(:reset_deletion_warning_redis_key)
-      end
-    end
   end
 end

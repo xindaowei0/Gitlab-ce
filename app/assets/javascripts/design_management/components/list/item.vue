@@ -129,7 +129,7 @@ export default {
       params: { id: filename },
       query: $route.query,
     }"
-    class="card gl-cursor-pointer gl-text-default hover:gl-text-default js-design-list-item design-list-item gl-mb-0"
+    class="card gl-cursor-pointer text-plain js-design-list-item design-list-item gl-mb-0"
   >
     <div
       class="card-body gl-p-0 gl-display-flex gl-align-items-center gl-justify-content-center gl-overflow-hidden gl-relative gl-rounded-top-base"
@@ -166,7 +166,7 @@ export default {
           v-show="showImage"
           :src="imageLink"
           :alt="filename"
-          class="gl-block gl-mx-auto gl-max-w-full gl-max-h-full gl-w-auto design-img"
+          class="gl-display-block gl-mx-auto gl-max-w-full gl-max-h-full gl-w-auto design-img"
           :data-testid="`design-img-${id}`"
           @load="onImageLoad"
           @error="onImageError"
@@ -180,7 +180,7 @@ export default {
       >
         <span
           v-gl-tooltip
-          class="gl-font-semibold str-truncated-100"
+          class="gl-font-weight-semibold str-truncated-100"
           :data-testid="`design-img-filename-${id}`"
           :title="filename"
           >{{ filename }}</span

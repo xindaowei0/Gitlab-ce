@@ -8,34 +8,15 @@ module Groups
       push_frontend_feature_flag(:notifications_todos_buttons)
       push_force_frontend_feature_flag(:work_items, group&.work_items_feature_flag_enabled?)
       push_force_frontend_feature_flag(:work_items_beta, group&.work_items_beta_feature_flag_enabled?)
-      push_force_frontend_feature_flag(:work_items_alpha, group&.work_items_alpha_feature_flag_enabled?)
-      push_force_frontend_feature_flag(:namespace_level_work_items, namespace_work_items_enabled?)
-      push_force_frontend_feature_flag(:create_group_level_work_items,
-        group&.create_group_level_work_items_feature_flag_enabled?)
+      push_force_frontend_feature_flag(:work_items_mvc_2, group&.work_items_mvc_2_feature_flag_enabled?)
     end
 
     def index
-      not_found unless namespace_work_items_enabled?
+      not_found unless Feature.enabled?(:namespace_level_work_items, group)
     end
 
     def show
-      not_found unless namespace_work_items_enabled?
-
-      # the work_items/:iid route renders a Vue app that takes care of the show and new pages.
-      return if show_params[:iid] == 'new'
-
-      @work_item = ::WorkItems::WorkItemsFinder.new(current_user, group_id: group.id)
-        .execute.with_work_item_type.find_by_iid(show_params[:iid])
-    end
-
-    private
-
-    def namespace_work_items_enabled?
-      group&.namespace_work_items_enabled?(current_user)
-    end
-
-    def show_params
-      params.permit(:iid)
+      not_found unless Feature.enabled?(:namespace_level_work_items, group)
     end
   end
 end

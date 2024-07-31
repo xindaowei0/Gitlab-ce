@@ -21,7 +21,7 @@ RSpec.describe 'User creates branch', :js, feature_category: :source_code_manage
   shared_examples 'renders not found page' do
     specify do
       expect(page).to have_title('Not Found')
-      expect(page).to have_content('Page not found')
+      expect(page).to have_content('Page Not Found')
     end
   end
 
@@ -36,13 +36,13 @@ RSpec.describe 'User creates branch', :js, feature_category: :source_code_manage
     end
 
     it 'renders the breadcrumbs' do
-      within_testid('breadcrumb-links') do
-        expect(page).to have_content("#{project.creator.name} #{project.name} Branches New branch")
+      within('.breadcrumbs') do
+        expect(page).to have_content("#{project.creator.name} #{project.name} Branches New Branch")
 
         expect(page).to have_link(project.creator.name, href: user_path(project.creator))
         expect(page).to have_link(project.name, href: project_path(project))
         expect(page).to have_link('Branches', href: project_branches_path(project))
-        expect(page).to have_link('New branch', href: new_project_branch_path(project))
+        expect(page).to have_link('New Branch', href: new_project_branch_path(project))
       end
     end
   end
@@ -108,7 +108,7 @@ RSpec.describe 'User creates branch', :js, feature_category: :source_code_manage
             click_button("Create branch")
 
             expect(page).to have_content('Branch name is invalid')
-            expect(page).to have_content("Branch name cannot contain spaces")
+            expect(page).to have_content("can't contain spaces")
             expect(page).to have_selector('.js-branch-name.gl-border-red-500')
           end
         end
