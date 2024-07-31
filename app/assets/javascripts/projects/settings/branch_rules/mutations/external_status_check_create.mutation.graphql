@@ -1,0 +1,16 @@
+mutation createStatusCheck(
+  $branchRuleId: ProjectsBranchRuleID!
+  $name: String!
+  $externalUrl: String!
+) {
+  branchRuleExternalStatusCheckCreate(
+    input: { branchRuleId: $branchRuleId, name: $name, externalUrl: $externalUrl }
+  ) {
+    externalStatusCheck {
+      id
+      name
+      externalUrl
+    }
+    errors
+  }
+}

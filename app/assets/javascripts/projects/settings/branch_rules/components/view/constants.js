@@ -1,4 +1,4 @@
-import { s__ } from '~/locale';
+import { s__, __ } from '~/locale';
 import {
   ACCESS_LEVEL_NO_ACCESS_INTEGER,
   ACCESS_LEVEL_DEVELOPER_INTEGER,
@@ -25,12 +25,25 @@ export const I18N = {
   approvalsDescription: s__(
     'BranchRules|Approvals to ensure separation of duties for new merge requests. %{linkStart}Learn more.%{linkEnd}',
   ),
+  addStatusCheck: s__('BranchRules|Add status check'),
   statusChecksTitle: s__('BranchRules|Status checks'),
   statusChecksDescription: s__(
     'BranchRules|Check for a status response in merge requests. Failures do not block merges. %{linkStart}Learn more.%{linkEnd}',
   ),
   statusChecksLinkTitle: s__('BranchRules|Manage in status checks'),
   statusChecksHeader: s__('BranchRules|Status checks (%{total})'),
+  statusChecksSuccessMessage: s__('BranchRules|Status checks created'),
+  statusCheckForm: {
+    serviceNameLabel: s__('StatusChecks|Service name'),
+    serviceNameDescription: s__('StatusChecks|Examples: QA, Security, Performance.'),
+    apiLabel: s__('StatusChecks|API to check'),
+    apiDescription: s__('StatusChecks|Invoke an external API as part of the pipeline process.'),
+    nameTaken: __('Name is already taken.'),
+    nameMissing: __('Please provide a name.'),
+    urlTaken: s__('StatusCheck|External API is already in use by another status check.'),
+    invalidUrl: __('Please provide a valid URL.'),
+  },
+  createStatusCheckError: s__('StatusChecks|Something went wrong while creating status check.'),
   allowedToPushHeader: s__('BranchRules|Allowed to push and merge (%{total})'),
   allowedToMergeHeader: s__('BranchRules|Allowed to merge (%{total})'),
   allowForcePushLabel: s__('BranchRules|Allow force push'),
@@ -74,6 +87,10 @@ export const I18N = {
   allowedToPushEmptyState: s__('BranchRules|No one is allowed to push and merge changes.'),
   allowedToMergeEmptyState: s__('BranchRules|No one is allowed to merge changes.'),
   statusChecksEmptyState: s__('BranchRules|No status checks have been added.'),
+  editButton: __('Edit'),
+  deleteButton: __('Delete'),
+  saveChanges: __('Save changes'),
+  cancel: __('Cancel'),
 };
 
 export const EDIT_RULE_MODAL_ID = 'editRuleModal';
@@ -81,6 +98,9 @@ export const EDIT_RULE_MODAL_ID = 'editRuleModal';
 export const BRANCH_PARAM_NAME = 'branch';
 
 export const ALL_BRANCHES_WILDCARD = '*';
+
+export const URL_TAKEN_SERVER_ERROR = 'External url has already been taken';
+export const NAME_TAKEN_SERVER_ERROR = 'Name has already been taken';
 
 export const REQUIRED_ICON = 'check-circle-filled';
 export const NOT_REQUIRED_ICON = 'status-failed';

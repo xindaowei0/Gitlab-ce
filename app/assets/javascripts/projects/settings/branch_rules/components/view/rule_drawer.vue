@@ -9,7 +9,7 @@ import {
   ACCESS_LEVEL_ADMIN_INTEGER,
   ACCESS_LEVEL_NO_ACCESS_INTEGER,
 } from '~/access_level/constants';
-import { projectUsersOptions, accessLevelsConfig } from './constants';
+import { projectUsersOptions, accessLevelsConfig, I18N } from './constants';
 
 export default {
   DRAWER_Z_INDEX,
@@ -18,6 +18,7 @@ export default {
   ACCESS_LEVEL_DEVELOPER_INTEGER,
   ACCESS_LEVEL_MAINTAINER_INTEGER,
   ACCESS_LEVEL_ADMIN_INTEGER,
+  i18n: I18N,
   components: {
     GlDrawer,
     GlButton,
@@ -43,8 +44,10 @@ export default {
     },
     roles: {
       type: Array,
-      required: true,
+      required: false,
+      default: () => [],
     },
+
     title: {
       type: String,
       required: true,
@@ -148,10 +151,10 @@ export default {
         data-testid="save-allowed-to-merge"
         @click="editRule()"
       >
-        {{ __('Save changes') }}
+        {{ $options.i18n.saveChanges }}
       </gl-button>
       <gl-button variant="confirm" category="secondary" @click="$emit('close')">
-        {{ __('Cancel') }}
+        {{ $options.i18n.cancel }}
       </gl-button>
     </template>
     <template #default>

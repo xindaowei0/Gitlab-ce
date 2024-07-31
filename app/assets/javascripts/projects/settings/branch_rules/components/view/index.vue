@@ -26,9 +26,11 @@ import editBranchRuleMutation from 'ee_else_ce/projects/settings/branch_rules/mu
 import deleteBranchRuleMutation from '../../mutations/branch_rule_delete.mutation.graphql';
 import { getAccessLevels, getAccessLevelInputFromEdges } from '../../../utils';
 import BranchRuleModal from '../../../components/branch_rule_modal.vue';
+import StatusChecks from './status_checks/status_checks.vue';
 import Protection from './protection.vue';
 import RuleDrawer from './rule_drawer.vue';
 import ProtectionToggle from './protection_toggle.vue';
+
 import {
   I18N,
   ALL_BRANCHES_WILDCARD,
@@ -63,6 +65,7 @@ export default {
     GlButton,
     BranchRuleModal,
     RuleDrawer,
+    StatusChecks,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
@@ -337,6 +340,9 @@ export default {
           this.isCodeOwnersLoading = false;
         });
     },
+    saveStatusChecksChanges() {
+      // TODO: add mutations to save status check changes
+    },
   },
 };
 </script>
@@ -501,8 +507,18 @@ export default {
             </gl-link>
           </template>
         </gl-sprintf>
+        <status-checks
+          v-if="glFeatures.editBranchRules"
+          :branch-rule-id="branchRule.id"
+          :status-checks="statusChecks"
+          :project-path="projectPath"
+          data-testid="status-checks-content"
+          class="gl-mt-3"
+          @saveChanges="saveStatusChecksChanges"
+        />
 
         <protection
+          v-else
           data-testid="status-checks-content"
           class="gl-mt-3"
           :header="statusChecksHeader"
