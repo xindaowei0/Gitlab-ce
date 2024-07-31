@@ -2,14 +2,16 @@ import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import VueApollo from 'vue-apollo';
-import { shallowMount } from '@vue/test-utils';
 import { GlTab, GlTabs } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
+import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
 import PlaceholdersTabApp from '~/members/placeholders/components/app.vue';
 import PlaceholdersTable from '~/members/placeholders/components/placeholders_table.vue';
+import CsvUploadModal from '~/members/placeholders/components/csv_upload_modal.vue';
 import importSourceUsersQuery from '~/members/placeholders/graphql/queries/import_source_users.query.graphql';
 import { MEMBERS_TAB_TYPES } from '~/members/constants';
 import { mockSourceUsersQueryResponse, mockSourceUsers, pagination } from '../mock_data';
@@ -46,20 +48,30 @@ describe('PlaceholdersTabApp', () => {
 
     mockApollo = createMockApollo([[importSourceUsersQuery, queryHandler]]);
 
-    wrapper = shallowMount(PlaceholdersTabApp, {
+    wrapper = shallowMountExtended(PlaceholdersTabApp, {
       apolloProvider: mockApollo,
       store,
       provide: {
         group: mockGroup,
       },
+      directives: {
+        GlModal: createMockDirective('gl-modal'),
+      },
       mocks: { $toast },
-      stubs: { GlTab },
+      stubs: {
+        GlTabs: stubComponent(GlTabs, {
+          template: RENDER_ALL_SLOTS_TEMPLATE,
+        }),
+        GlTab,
+      },
     });
   };
 
   const findTabs = () => wrapper.findComponent(GlTabs);
   const findTabAt = (index) => wrapper.findAllComponents(GlTab).at(index);
   const findPlaceholdersTable = () => wrapper.findComponent(PlaceholdersTable);
+  const findReassignCsvButton = () => wrapper.findByTestId('reassign-csv-button');
+  const findModal = () => wrapper.findComponent(CsvUploadModal);
 
   it('renders tabs', () => {
     createComponent();
@@ -206,6 +218,28 @@ describe('PlaceholdersTabApp', () => {
           }),
         );
       });
+    });
+  });
+
+  describe('reassign CSV button', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('renders the button and the modal', () => {
+      createComponent();
+
+      expect(findReassignCsvButton().exists()).toBe(true);
+      expect(findModal().exists()).toBe(true);
+    });
+
+    it('checks that modal is bound to the button', () => {
+      const UPLOAD_CSV_PLACEHOLDERS_MODAL_ID = 'upload-placeholders-csv-modal';
+      const buttonModalDirective = getBinding(findReassignCsvButton().element, 'gl-modal');
+      const modalId = findModal().props('modalId');
+
+      expect(buttonModalDirective.value).toBe(UPLOAD_CSV_PLACEHOLDERS_MODAL_ID);
+      expect(modalId).toBe(UPLOAD_CSV_PLACEHOLDERS_MODAL_ID);
     });
   });
 });

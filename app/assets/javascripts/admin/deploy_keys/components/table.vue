@@ -199,9 +199,11 @@ export default {
     class="gl-mt-5"
   >
     <template #actions>
-      <gl-button size="small" :href="createPath" data-testid="new-deploy-key-button">{{
-        $options.i18n.newDeployKeyButtonText
-      }}</gl-button>
+      <div class="gl-new-card-actions">
+        <gl-button size="small" :href="createPath" data-testid="new-deploy-key-button">{{
+          $options.i18n.newDeployKeyButtonText
+        }}</gl-button>
+      </div>
     </template>
 
     <gl-table

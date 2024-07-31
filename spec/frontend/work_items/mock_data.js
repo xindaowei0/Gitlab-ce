@@ -936,7 +936,6 @@ export const workItemResponseFactory = ({
   color = '#1068bf',
   editableWeightWidget = true,
   hasParent = false,
-  healthStatus = 'onTrack',
 } = {}) => ({
   data: {
     workItem: {
@@ -1131,7 +1130,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetHealthStatus',
               type: 'HEALTH_STATUS',
-              healthStatus,
+              healthStatus: 'onTrack',
             }
           : { type: 'MOCK TYPE' },
         notesWidgetPresent

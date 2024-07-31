@@ -31,6 +31,7 @@ export const initMembersApp = (el, options) => {
     canApproveAccessRequests,
     namespaceUserLimit,
     availableRoles,
+    reassignmentCsvDownloadPath,
     ...vuexStoreAttributes
   } = parseDataAttributes(el);
 
@@ -69,6 +70,7 @@ export const initMembersApp = (el, options) => {
       canApproveAccessRequests,
       namespaceUserLimit,
       availableRoles,
+      reassignmentCsvDownloadPath,
       group: {
         name: groupName,
         path: groupPath,

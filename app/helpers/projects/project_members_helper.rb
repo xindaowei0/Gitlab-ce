@@ -31,7 +31,9 @@ module Projects::ProjectMembersHelper
       group_name: project.group&.name,
       group_path: project.group&.full_path,
       can_approve_access_requests: true, # true for CE, overridden in EE
-      available_roles: available_project_roles(project)
+      available_roles: available_project_roles(project),
+      # reassignment_csv_download_path: bulk_reassignment_file_group_group_members_path
+      reassignment_csv_download_path: 'foo/bar'
     }
   end
 
