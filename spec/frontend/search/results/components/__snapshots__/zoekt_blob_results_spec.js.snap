@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ZoektBlobResults when component loads normally renders component properly 1`] = `
+<div
+  class="false gl-flex gl-flex-col gl-justify-center"
+>
+  <div
+    class="gl-relative"
+  />
+  <gl-pagination-stub
+    align="left"
+    class="gl-mx-auto"
+    ellipsistext="…"
+    labelfirstpage="Go to first page"
+    labellastpage="Go to last page"
+    labelnextpage="Go to next page"
+    labelpage="Go to page %{page}"
+    labelprevpage="Go to previous page"
+    limits="[object Object]"
+    nexttext="Next"
+    perpage="20"
+    prevtext="Previous"
+    totalitems="0"
+    value="1"
+  />
+</div>
+`;

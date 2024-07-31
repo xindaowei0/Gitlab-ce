@@ -6,12 +6,14 @@ import { initSearchSort } from './sort';
 import createStore from './store';
 import { initTopbar } from './topbar';
 import { initBlobRefSwitcher } from './under_topbar';
+import { SEARCH_TYPE_ZOEKT, SCOPE_BLOB } from './sidebar/constants/index';
+import { initZoektBlobResult } from './results/index';
 
 const sidebarInitState = () => {
   const el = document.getElementById('js-search-sidebar');
   if (!el) return {};
 
-  const { navigationJson, searchType, searchLevel, groupInitialJson, projectInitialJson } =
+  const { navigationJson, searchType, searchLevel, groupInitialJson, projectInitialJson, ref } =
     el.dataset;
 
   const navigationJsonParsed = JSON.parse(navigationJson);
@@ -24,6 +26,7 @@ const sidebarInitState = () => {
     searchLevel,
     groupInitialJsonParsed,
     projectInitialJsonParsed,
+    ref,
   };
 };
 
@@ -47,6 +50,7 @@ export const initSearchApp = () => {
     searchLevel,
     groupInitialJsonParsed: groupInitialJson,
     projectInitialJsonParsed: projectInitialJson,
+    ref,
   } = sidebarInitState() || {};
 
   const { defaultBranchName } = topBarInitState() || {};
@@ -59,6 +63,7 @@ export const initSearchApp = () => {
     groupInitialJson,
     projectInitialJson,
     defaultBranchName,
+    repositoryRef: ref,
   });
 
   initTopbar(store);
@@ -67,4 +72,12 @@ export const initSearchApp = () => {
 
   setHighlightClass(query.search); // Code Highlighting
   initBlobRefSwitcher(); // Code Search Branch Picker
+
+  if (
+    searchType === SEARCH_TYPE_ZOEKT &&
+    store.getters.currentScope === SCOPE_BLOB &&
+    gon.features.zoektMultimatchFrontend
+  ) {
+    initZoektBlobResult(store);
+  }
 };

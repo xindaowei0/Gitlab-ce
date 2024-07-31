@@ -1,0 +1,23 @@
+---
+description: User clics show more or show less button on the multimatch results page
+internal_events: true
+action: click_blob_results_show_more_less
+identifiers:
+- project
+- namespace
+- user
+additional_properties:
+  label:
+    description: file name this buton belongs to
+  property:
+    description: shows detail of an action taken
+product_group: global_search
+milestone: '17.3'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/160959?diff_id=1078504108
+distributions:
+- ce
+- ee
+tiers:
+- free
+- premium
+- ultimate
