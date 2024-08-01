@@ -467,15 +467,6 @@ FactoryBot.define do
     google_play_protected_refs { true }
   end
 
-  factory :matrix_integration, class: 'Integrations::Matrix' do
-    project
-    type { 'Integrations::Matrix' }
-    active { true }
-
-    token { 'syt-zyx57W2v1u123ew11' }
-    room { '!qPKKM111FFKKsfoCVy:matrix.org' }
-  end
-
   factory :squash_tm_integration, class: 'Integrations::SquashTm' do
     project
     active { true }
@@ -493,13 +484,6 @@ FactoryBot.define do
     token { '123456:ABC-DEF1234' }
     room { '@channel' }
     thread { nil }
-  end
-
-  factory :jira_cloud_app_integration, class: 'Integrations::JiraCloudApp' do
-    project
-    active { true }
-    type { 'Integrations::JiraCloudApp' }
-    jira_cloud_app_service_ids { 'b:YXJpOmNsb3VkOmdyYXBoOjpzZXJ2aWNlLzI=' }
   end
 
   # this is for testing storing values inside properties, which is deprecated and will be removed in

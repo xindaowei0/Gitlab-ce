@@ -7,7 +7,6 @@ RSpec.describe RemoteDevelopment::Settings::ReconciliationIntervalSecondsValidat
 
   let(:context) do
     {
-      requested_setting_names: [:full_reconciliation_interval_seconds, :partial_reconciliation_interval_seconds],
       settings: {
         full_reconciliation_interval_seconds: loaded_full_reconciliation_interval_seconds,
         partial_reconciliation_interval_seconds: loaded_partial_reconciliation_interval_seconds
@@ -24,7 +23,7 @@ RSpec.describe RemoteDevelopment::Settings::ReconciliationIntervalSecondsValidat
 
   context "when partial_reconciliation_interval_seconds and full_reconciliation_interval_seconds is valid" do
     it "return an ok Result containing the original context which was passed" do
-      expect(result).to eq(Gitlab::Fp::Result.ok(context))
+      expect(result).to eq(Result.ok(context))
     end
   end
 
@@ -68,18 +67,6 @@ RSpec.describe RemoteDevelopment::Settings::ReconciliationIntervalSecondsValidat
           expect(error_details).to eq("Full reconciliation interval must be greater than zero")
         end
       end
-    end
-  end
-
-  context "when requested_setting_names does not include full_reconciliation_interval_seconds" do
-    let(:context) do
-      {
-        requested_setting_names: [:some_other_setting]
-      }
-    end
-
-    it "returns an ok result with the original context" do
-      expect(result).to be_ok_result(context)
     end
   end
 end

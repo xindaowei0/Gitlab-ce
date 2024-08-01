@@ -69,9 +69,6 @@
     },
     "remove_project": {
       "type": "boolean"
-    },
-    "read_runners": {
-      "type": "boolean"
     }
   }
 }
