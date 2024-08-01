@@ -70,8 +70,10 @@ import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_ro
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import NewResourceDropdown from '~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue';
+import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import { WORK_ITEM_TYPE_ENUM_OBJECTIVE } from '~/work_items/constants';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
+import GitlabExperiment from '~/experimentation/components/gitlab_experiment.vue';
 import {
   CREATED_DESC,
   defaultTypeTokenOptions,
@@ -148,6 +150,7 @@ export default {
     IssueCardTimeInfo,
     NewResourceDropdown,
     LocalStorageSync,
+    GitlabExperiment,
     WorkItemDrawer,
   },
   directives: {
@@ -514,10 +517,10 @@ export default {
       return tokens;
     },
     showPaginationControls() {
-      return !this.isLoading && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
+      return this.issues.length > 0 && (this.pageInfo.hasNextPage || this.pageInfo.hasPreviousPage);
     },
-    showPageSizeSelector() {
-      return this.issues.length > 0;
+    showPageSizeControls() {
+      return this.currentTabCount > DEFAULT_PAGE_SIZE;
     },
     sortOptions() {
       return getSortOptions({
@@ -774,9 +777,10 @@ export default {
     toggleBulkEditSidebar(showBulkEditSidebar) {
       this.showBulkEditSidebar = showBulkEditSidebar;
     },
-    handlePageSizeChange(pageSize) {
-      this.pageSize = pageSize;
-      this.pageParams = getInitialPageParams(pageSize);
+    handlePageSizeChange(newPageSize) {
+      const pageParam = getParameterByName(PARAM_LAST_PAGE_SIZE) ? 'lastPageSize' : 'firstPageSize';
+      this.pageParams[pageParam] = newPageSize;
+      this.pageSize = newPageSize;
       scrollUp();
 
       this.$router.push({ query: this.urlParams });
@@ -863,9 +867,23 @@ export default {
       this.$apollo.queries.issues.refetch();
       this.$apollo.queries.issuesCounts.refetch();
     },
-    deleteIssuable() {
-      this.activeIssuable = null;
-      this.refetchIssuables();
+    deleteIssuable({ workItemId }) {
+      this.$apollo
+        .mutate({
+          mutation: deleteWorkItemMutation,
+          variables: { input: { id: workItemId } },
+        })
+        .then(({ data }) => {
+          if (data.workItemDelete.errors?.length) {
+            throw new Error(data.workItemDelete.errors[0]);
+          }
+          this.activeIssuable = null;
+          this.refetchIssuables();
+        })
+        .catch((error) => {
+          this.issuesError = __('An error occurred while deleting an issuable.');
+          Sentry.captureException(error);
+        });
     },
     updateIssuableEmojis(workItem) {
       const client = this.$apollo.provider.clients.defaultClient;
@@ -892,8 +910,7 @@ export default {
       @work-item-updated="updateIssuablesCache"
       @work-item-emoji-updated="updateIssuableEmojis"
       @addChild="refetchIssuables"
-      @deleteWorkItemError="issuesError = __('An error occurred while deleting an issuable.')"
-      @workItemDeleted="deleteIssuable"
+      @deleteWorkItem="deleteIssuable"
       @promotedToObjective="promoteToObjective"
     />
     <issuable-list
@@ -920,7 +937,7 @@ export default {
       show-filtered-search-friendly-text
       sync-filter-and-sort
       use-keyset-pagination
-      :show-page-size-selector="showPageSizeSelector"
+      :show-page-size-change-controls="showPageSizeControls"
       :has-next-page="pageInfo.hasNextPage"
       :has-previous-page="pageInfo.hasPreviousPage"
       :is-grid-view="isGridView"
@@ -997,8 +1014,6 @@ export default {
             :toggle-text="$options.i18n.actionsLabel"
             text-sr-only
             data-testid="issues-list-more-actions-dropdown"
-            toggle-class="!gl-m-0 gl-h-full"
-            class="!gl-w-7"
           >
             <csv-import-export-buttons
               v-if="showCsvButtons"
@@ -1044,13 +1059,18 @@ export default {
       :export-csv-path-with-query="exportCsvPathWithQuery"
       :show-csv-buttons="showCsvButtons"
       :show-new-issue-dropdown="showNewIssueDropdown"
+      :show-issuable-by-email="showIssuableByEmail"
     />
 
-    <issuable-by-email
-      v-if="showIssuableByEmail"
-      class="gl-text-center gl-pt-5 gl-pb-7"
-      data-track-action="click_email_issue_project_issues_empty_list_page"
-      data-track-label="email_issue_project_issues_empty_list"
-    />
+    <gitlab-experiment v-if="showIssuableByEmail" name="issues_mrs_empty_state">
+      <template #control>
+        <issuable-by-email
+          class="gl-text-center gl-pt-5 gl-pb-7"
+          data-track-action="click_email_issue_project_issues_empty_list_page"
+          data-track-label="email_issue_project_issues_empty_list"
+          data-track-experiment="issues_mrs_empty_state"
+        />
+      </template>
+    </gitlab-experiment>
   </div>
 </template>

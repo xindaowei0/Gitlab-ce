@@ -92,7 +92,7 @@ If neither approach fixes the error, you may need a different internet service p
 **If pushing over SSH**, first check your SSH configuration as 'Broken pipe'
 errors can sometimes be caused by underlying issues with SSH (such as
 authentication). Make sure that SSH is correctly configured by following the
-instructions in the [SSH troubleshooting](../../user/ssh_troubleshooting.md#password-prompt-with-git-clone) documentation.
+instructions in the [SSH troubleshooting](../../user/ssh.md#password-prompt-with-git-clone) documentation.
 
 If you're a GitLab administrator with server access, you can also prevent
 session timeouts by configuring SSH `keep-alive` on the client or the server.
@@ -168,21 +168,7 @@ This error usually indicates that SSH daemon's `MaxStartups` value is throttling
 SSH connections. This setting specifies the maximum number of concurrent, unauthenticated
 connections to the SSH daemon. This affects users with proper authentication
 credentials (SSH keys) because every connection is 'unauthenticated' in the
-beginning. The [default value](https://man.openbsd.org/sshd_config#MaxStartups) is `10`.
-
-This can be verified by examining the host's [`sshd`](https://en.wikibooks.org/wiki/OpenSSH/Logging_and_Troubleshooting#Server_Logs)
-logs. For systems in the Debian family, refer to `/var/log/auth.log`, and for RHEL derivatives,
-check `/var/log/secure` for the following errors:
-
-```plaintext
-sshd[17242]: error: beginning MaxStartups throttling
-sshd[17242]: drop connection #1 from [CLIENT_IP]:52114 on [CLIENT_IP]:22 past MaxStartups
-```
-
-The absence of this error suggests that the SSH daemon is not limiting connections,
-indicating that the underlying issue may be network-related.
-
-### Increase the number of unauthenticated concurrent SSH connections
+beginning. The default value is `10`.
 
 Increase `MaxStartups` on the GitLab server
 by adding or modifying the value in `/etc/ssh/sshd_config`:
@@ -226,26 +212,9 @@ remote: Calculating new repository size... (cancelled after 729ms)
 This could be used to further investigate what operation is performing poorly
 and provide GitLab with more information on how to improve the service.
 
-### Error: Operation timed out
+## `git clone` over HTTP fails with `transfer closed with outstanding read data remaining` error
 
-If you encounter an error like this when using Git, it usually indicates a network issue:
-
-```shell
-ssh: connect to host gitlab.com port 22: Operation timed out
-fatal: Could not read from remote repository
-```
-
-To help identify the underlying issue:
-
-- Connect through a different network (for example, switch from Wi-Fi to cellular data) to rule out
-  local network or firewall issues.
-- Run this bash command to gather `traceroute` and `ping` information: `mtr -T -P 22 <gitlab_server>.com`.
-  To learn about MTR and how to read its output, see the Cloudflare article
-  [What is My Traceroute (MTR)?](https://www.cloudflare.com/en-gb/learning/network-layer/what-is-mtr/).
-
-## Error: transfer closed with outstanding read data remaining
-
-Sometimes, when cloning old or large repositories, the following error is shown when running `git clone` over HTTP:
+Sometimes, when cloning old or large repositories, the following error is thrown:
 
 ```plaintext
 error: RPC failed; curl 18 transfer closed with outstanding read data remaining
@@ -317,7 +286,7 @@ too small, the error persists.
 Modifying the server is not always an option, and introduces more potential risk.
 Attempt local changes first.
 
-## Password expired error on Git fetch with SSH for LDAP user
+## Password expired error on Git fetch via SSH for LDAP user
 
 If `git fetch` returns this `HTTP 403 Forbidden` error on a self-managed instance of
 GitLab, the password expiration date (`users.password_expires_at`) for this user in the
@@ -355,11 +324,11 @@ The bug was reported [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issu
 ## Error on Git fetch: "HTTP Basic: Access Denied"
 
 If you receive an `HTTP Basic: Access denied` error when using Git over HTTP(S),
-refer to the [two-factor authentication troubleshooting guide](../../user/profile/account/two_factor_authentication_troubleshooting.md).
+refer to the [two-factor authentication troubleshooting guide](../../user/profile/account/two_factor_authentication.md#troubleshooting).
 
 ## `401` errors logged during successful `git clone`
 
-When cloning a repository with HTTP, the
+When cloning a repository via HTTP, the
 [`production_json.log`](../../administration/logs/index.md#production_jsonlog) file
 may show an initial status of `401` (unauthorized), quickly followed by a `200`.
 

@@ -50,11 +50,6 @@ export default {
       required: false,
       default: null,
     },
-    workItemIid: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -130,10 +125,10 @@ export default {
   <router-link
     :to="{
       name: $options.DESIGN_ROUTE_NAME,
-      params: { iid: workItemIid, id: filename },
+      params: { id: filename },
       query: $route.query,
     }"
-    class="card gl-cursor-pointer gl-text-default hover:gl-text-default js-design-list-item design-list-item gl-mb-0"
+    class="card gl-cursor-pointer text-plain js-design-list-item design-list-item gl-mb-0"
   >
     <div
       class="card-body gl-p-0 gl-flex gl-items-center gl-justify-content-center gl-overflow-hidden gl-relative gl-rounded-top-base"

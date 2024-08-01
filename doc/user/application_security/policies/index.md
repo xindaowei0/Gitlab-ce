@@ -27,11 +27,10 @@ Compliance teams can:
 
 The following policy types are available:
 
-- [Scan execution policy](scan_execution_policies.md). Enforce security scans, either as part of the
+- [Scan execution policy](scan-execution-policies.md). Enforce security scans, either as part of the
   pipeline or on a specified schedule.
 - [Merge request approval policy](scan-result-policies.md). Enforce project-level settings and
   approval rules based on scan results.
-- [Pipeline execution policy](pipeline_execution_policies.md). Enforce CI/CD jobs as part of project pipelines.
 
 ## Security policy project
 
@@ -71,7 +70,7 @@ GitLab SaaS users may enforce policies against their top-level group or across s
 The following example illustrates two groups and their structure:
 
 - Alpha group contains two subgroups, each of which contains multiple projects.
-- Security and compliance group contains two policies.
+- Security and Compliance group contains two policies.
 
 **Alpha** group (contains code projects)
 
@@ -85,7 +84,7 @@ The following example illustrates two groups and their structure:
   - Project L
   - Project M
 
-**Security and compliance** group (contains security policy projects)
+**Security and Compliance** group (contains security policy projects)
 
 - Security Policy Management
 - Security Policy Management - security policy project
@@ -346,7 +345,7 @@ The workaround is to amend your group or instance push rules to allow branches f
 - Merge request approval policies created at the group or subgroup level can take some time to apply
   to all the merge requests in the group.
 - Scheduled scan execution policies run with a minimum 15 minute cadence. Learn more
-  [about the schedule rule type](../policies/scan_execution_policies.md#schedule-rule-type).
+  [about the schedule rule type](../policies/scan-execution-policies.md#schedule-rule-type).
 - When scheduling pipelines, keep in mind that CRON scheduling is based on UTC on GitLab SaaS and is
   based on your server time for self managed instances. When testing new policies, it may appear
   pipelines are not running properly when in fact they are scheduled in your server's time zone.

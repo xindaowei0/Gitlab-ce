@@ -95,8 +95,7 @@ production: &base
 
     ## Date & Time settings
     # Uncomment and customize if you want to change the default time zone of GitLab application.
-    # To see all available time zones in a valid format, run `timedatectl list-timezones`
-    # on a Linux host, or 'TZInfo::Timezone.all_identifiers' in a Rails console.
+    # To see all available zones, run `bundle exec rake time:zones:all RAILS_ENV=production`
     # time_zone: 'UTC'
 
     ## Email settings
@@ -603,10 +602,6 @@ production: &base
     # Periodically clean up stale runner machines.
     ci_runners_stale_machines_cleanup_worker:
       cron: "36 * * * *"
-
-    # Periodically queue syncing of finished pipelines from p_ci_finished_pipeline_ch_sync_events to ClickHouse
-    ci_click_house_finished_pipelines_sync_worker:
-      cron: "*/4 * * * *"
 
   # GitLab EE only jobs. These jobs are automatically enabled for an EE
   # installation, and ignored for a CE installation.

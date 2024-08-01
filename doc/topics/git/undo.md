@@ -4,7 +4,7 @@ group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Undo changes
+# Undo changes by using Git
 
 Git provides options for undoing changes. The method for undoing a change depends on whether the change is unstaged, staged, committed, or pushed.
 
@@ -357,42 +357,6 @@ Experiment locally before you push to the remote repository.
 git rebase -i commit-id
 ```
 
-### Redact text
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-Permanently delete sensitive or confidential information that was accidentally committed, ensuring
-it's no longer accessible in your repository's history.
-Replaces a list of strings with `***REMOVED***`.
-
-Alternatively, to completely delete specific files from a repository, see
-[Remove blobs](../../user/project/repository/reducing_the_repo_size_using_git.md#remove-blobs).
-
-Prerequisites:
-
-- You must have the Owner role for the instance.
-
-To redact text from your repository:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Repository**.
-1. Expand **Repository maintenance**.
-1. Select **Redact text**.
-1. On the drawer, enter the text to redact.
-   You can use regex and glob patterns.
-1. Select **Redact matching strings**.
-1. On the confirmation dialog, enter your project path.
-1. Select **Yes, redact matching strings**.
-1. On the left sidebar, select **Settings > General**.
-1. Expand **Advanced**.
-1. Select **Run housekeeping**.
-
 ### Delete sensitive information from commits
 
 You can use Git to delete sensitive information from your past commits. However,
@@ -573,10 +537,16 @@ git checkout -- <file>
   git rm <filename> --cache
   ```
 
-## Related topics
+<!-- ## Troubleshooting
 
-- [`git blame`](../../user/project/repository/files/git_blame.md)
-- [Cherry-pick](../../user/project/merge_requests/cherry_pick_changes.md)
-- [Git history](../../user/project/repository/files/git_history.md)
-- [Revert an existing commit](../../user/project/merge_requests/revert_changes.md#revert-a-commit)
-- [Squash and merge](../../user/project/merge_requests/squash_and_merge.md)
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
+
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->
+
+<!-- Identifiers, in alphabetical order -->

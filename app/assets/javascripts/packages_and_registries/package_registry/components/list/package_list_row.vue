@@ -89,7 +89,10 @@ export default {
       return Boolean(this.packageEntity.tags?.nodes?.length);
     },
     showBadgeProtected() {
-      return this.glFeatures.packagesProtectedPackages && this.packageEntity.protectionRuleExists;
+      return (
+        Boolean(this.glFeatures.packagesProtectedPackages) &&
+        Boolean(this.packageEntity.protectionRuleExists)
+      );
     },
     nonDefaultRow() {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;
@@ -154,6 +157,7 @@ export default {
             v-gl-tooltip="{ title: $options.i18n.badgeProtectedTooltipText }"
             class="gl-ml-2"
             icon-size="sm"
+            size="sm"
             variant="neutral"
           >
             {{ __('protected') }}

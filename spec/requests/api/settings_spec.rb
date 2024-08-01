@@ -99,7 +99,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(json_response['concurrent_github_import_jobs_limit']).to eq(1000)
       expect(json_response['concurrent_bitbucket_import_jobs_limit']).to eq(100)
       expect(json_response['concurrent_bitbucket_server_import_jobs_limit']).to eq(100)
-      expect(json_response['require_personal_access_token_expiry']).to eq(true)
     end
   end
 
@@ -225,8 +224,7 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
             downstream_pipeline_trigger_limit_per_project_user_sha: 300,
             concurrent_github_import_jobs_limit: 2,
             concurrent_bitbucket_import_jobs_limit: 2,
-            concurrent_bitbucket_server_import_jobs_limit: 2,
-            require_personal_access_token_expiry: false
+            concurrent_bitbucket_server_import_jobs_limit: 2
           }
 
         expect(response).to have_gitlab_http_status(:ok)
@@ -316,7 +314,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
         expect(json_response['concurrent_github_import_jobs_limit']).to be(2)
         expect(json_response['concurrent_bitbucket_import_jobs_limit']).to be(2)
         expect(json_response['concurrent_bitbucket_server_import_jobs_limit']).to be(2)
-        expect(json_response['require_personal_access_token_expiry']).to be(false)
       end
     end
 
@@ -329,24 +326,6 @@ RSpec.describe API::Settings, 'Settings', :do_not_mock_admin_mode_setting, featu
       expect(response).to have_gitlab_http_status(:ok)
       expect(json_response['default_branch_protection']).to eq(Gitlab::Access::PROTECTION_DEV_CAN_MERGE)
       expect(ApplicationSetting.first.default_branch_protection_defaults).to eq(expected_update)
-    end
-
-    context 'when default_branch_protection_defaults is set to No one' do
-      it "updates default_branch_protection_defaults" do
-        put api("/application/settings", admin),
-          params: {
-            default_branch_protection_defaults: {
-              allowed_to_push: [{ access_level: 0 }],
-              allowed_to_merge: [{ access_level: 0 }]
-            }
-          }
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['default_branch_protection_defaults']).to eq(
-          "allowed_to_merge" => [{ "access_level" => 0 }],
-          "allowed_to_push" => [{ "access_level" => 0 }]
-        )
-      end
     end
 
     it "supports legacy performance_bar_allowed_group_id" do

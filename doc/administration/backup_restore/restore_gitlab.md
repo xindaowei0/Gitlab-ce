@@ -153,17 +153,6 @@ sudo gitlab-rake gitlab:lfs:check
 sudo gitlab-rake gitlab:uploads:check
 ```
 
-After the restore is completed, it's recommended to generate database statistics to improve the database performance and avoid inconsistencies in the UI:
-
-1. Enter the [database console](https://docs.gitlab.com/omnibus/settings/database.html#connecting-to-the-postgresql-database).
-1. Run the following:
-
-   ```sql
-   SET STATEMENT_TIMEOUT=0 ; ANALYZE VERBOSE;
-   ```
-
-There are ongoing discussions about integrating the command into the restore command, see [issue 276184](https://gitlab.com/gitlab-org/gitlab/-/issues/276184) for more details.
-
 ## Restore for Docker image and GitLab Helm chart installations
 
 For GitLab installations using the Docker image or the GitLab Helm chart on a
@@ -376,11 +365,6 @@ To exclude specific tasks:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86896) in GitLab 15.0.
 
-WARNING:
-GitLab 17.1 and earlier are [affected by a race condition](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158412) that can cause data loss. The problem affects
-repositories that have been forked and use GitLab [object pools](../repository_storage_paths.md#hashed-object-pools). To avoid data loss, **only restore backups by using GitLab
-17.2 or later**.
-
 When using [multiple repository storages](../repository_storage_paths.md),
 repositories from specific repository storages can be restored separately
 using the `REPOSITORIES_STORAGES` option. The option accepts a comma-separated list of
@@ -403,11 +387,6 @@ For example:
 ### Restore specific repositories
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88094) in GitLab 15.1.
-
-WARNING:
-GitLab 17.1 and earlier are [affected by a race condition](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158412) that can cause data loss. The problem affects
-repositories that have been forked and use GitLab [object pools](../repository_storage_paths.md#hashed-object-pools). To avoid data loss, **only restore backups by using GitLab
-17.2 or later**.
 
 You can restore specific repositories using the `REPOSITORIES_PATHS` and the `SKIP_REPOSITORIES_PATHS` options.
 Both options accept a comma-separated list of project and group paths. If you
