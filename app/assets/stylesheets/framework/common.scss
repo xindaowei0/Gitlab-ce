@@ -81,6 +81,11 @@
   color: $gl-text-color-tertiary;
 }
 
+.text-success,
+.text-success:hover {
+  color: $brand-success;
+}
+
 .text-warning,
 .text-warning:hover {
   color: $brand-warning;
