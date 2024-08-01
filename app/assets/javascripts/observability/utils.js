@@ -43,6 +43,15 @@ export const periodToDate = (timePeriod) => {
   return { min: new Date(maxMs - minMs), max: new Date(maxMs) };
 };
 
+export const periodToDateRange = (timePeriod) => {
+  const { min, max } = periodToDate(timePeriod);
+  return {
+    startDate: min,
+    endDate: max,
+    value: CUSTOM_DATE_RANGE_OPTION,
+  };
+};
+
 /**
  * Validates the date range query parameters and returns an object with the validated date range.
  *
