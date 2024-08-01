@@ -2100,6 +2100,16 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response).to be_a Hash
       end
+
+      context 'when async is requested' do
+        it 'creates the merge request async' do
+          expect(MergeRequests::CreatePipelineWorker).to receive(:perform_async)
+
+          post api("/projects/#{project.id}/merge_requests/#{merge_request_iid}/pipelines", authenticated_user), params: { async: true }
+
+          expect(response).to have_gitlab_http_status(:accepted)
+        end
+      end
     end
 
     context 'when unauthorized' do
