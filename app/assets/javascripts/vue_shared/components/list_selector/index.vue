@@ -1,13 +1,11 @@
 <script>
 import { GlCard, GlIcon, GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
 import { parseBoolean, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { createAlert } from '~/alert';
 import { __, sprintf } from '~/locale';
-import { ACCESS_LEVEL_REPORTER_INTEGER } from '~/access_level/constants';
-import groupsAutocompleteQuery from '~/graphql_shared/queries/groups_autocomplete.query.graphql';
 import Api from '~/api';
 import { getProjects } from '~/rest_api';
+import { fetchProjectGroups, fetchAllGroups } from '~/vue_shared/components/list_selector/utils';
 import { CONFIG } from './constants';
 
 const I18N = {
@@ -139,41 +137,12 @@ export default {
     async fetchGroupsBySearchTerm(search) {
       let groups = [];
       if (parseBoolean(this.isProjectNamespace)) {
-        groups = await this.fetchProjectGroups(search);
+        groups = await fetchProjectGroups(this.projectPath, search);
       } else {
-        groups = await this.fetchAllGroups(search);
+        groups = await fetchAllGroups(this.$apollo, search);
       }
 
       return groups;
-    },
-    fetchProjectGroups(search) {
-      return Api.projectGroups(this.projectPath, {
-        search,
-        with_shared: true,
-        shared_min_access_level: ACCESS_LEVEL_REPORTER_INTEGER,
-      }).then((data) =>
-        data?.map((group) => ({
-          text: group.full_name,
-          value: group.name,
-          ...this.convertToCamelCase(group),
-        })),
-      );
-    },
-    fetchAllGroups(search) {
-      return this.$apollo
-        .query({
-          query: groupsAutocompleteQuery,
-          variables: { search },
-        })
-        .then(({ data }) =>
-          data?.groups.nodes.map((group) => ({
-            text: group.fullName,
-            value: group.name,
-            ...group,
-            id: getIdFromGraphQLId(group.id),
-            type: 'group',
-          })),
-        );
     },
     fetchDeployKeysBySearchTerm() {
       // TODO - implement API request (follow-up)
