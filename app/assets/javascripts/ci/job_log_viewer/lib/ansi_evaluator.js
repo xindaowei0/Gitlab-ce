@@ -123,23 +123,23 @@ export class AnsiEvaluator {
     29: () => this.#disableStyle('cross'),
 
     30: () => this.#setFg(0),
-    31: () => this.#setFg(9),
-    32: () => this.#setFg(10),
-    33: () => this.#setFg(11),
-    34: () => this.#setFg(12),
-    35: () => this.#setFg(13),
-    36: () => this.#setFg(14),
-    37: () => this.#setFg(15),
+    31: () => this.#setFg(1),
+    32: () => this.#setFg(2),
+    33: () => this.#setFg(3),
+    34: () => this.#setFg(4),
+    35: () => this.#setFg(5),
+    36: () => this.#setFg(6),
+    37: () => this.#setFg(7),
     39: () => this.#setFg(null),
 
     40: () => this.#setBg(0),
-    41: () => this.#setBg(9),
-    42: () => this.#setBg(10),
-    43: () => this.#setBg(11),
-    44: () => this.#setBg(12),
-    45: () => this.#setBg(13),
-    46: () => this.#setBg(14),
-    47: () => this.#setBg(15),
+    41: () => this.#setBg(1),
+    42: () => this.#setBg(2),
+    43: () => this.#setBg(3),
+    44: () => this.#setBg(4),
+    45: () => this.#setBg(5),
+    46: () => this.#setBg(6),
+    47: () => this.#setBg(7),
     49: () => this.#setBg(null),
 
     90: () => this.#setFg(8),
@@ -170,7 +170,7 @@ export class AnsiEvaluator {
 
   #disableStyle(flag) {
     // eslint-disable-next-line no-bitwise
-    this.styleMask &= STYLES_MAP[flag];
+    this.styleMask &= ~STYLES_MAP[flag];
   }
 
   #setFg(color) {
