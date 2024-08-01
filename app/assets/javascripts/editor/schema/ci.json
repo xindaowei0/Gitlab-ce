@@ -780,6 +780,19 @@
                 }
               ]
             },
+            "gitlab_secret_manager": {
+              "type": "object",
+              "markdownDescription": "Defines the secret version to be fetched from Gitlab Secret Manager. Name refers to the secret name in Gitlab secret manager.",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
             "gcp_secret_manager": {
               "type": "object",
               "markdownDescription": "Defines the secret version to be fetched from GCP Secret Manager. Name refers to the secret name in GCP secret manager. Version refers to the desired secret version (defaults to 'latest').",
@@ -844,10 +857,18 @@
               "required": [
                 "gcp_secret_manager"
               ]
+            },
+            {
+              "required": [
+                "gitlab_secret_manager"
+              ]
             }
           ],
           "dependencies": {
             "gcp_secret_manager": [
+              "token"
+            ],
+            "gitlab_secret_manager": [
               "token"
             ]
           },
