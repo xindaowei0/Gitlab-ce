@@ -137,25 +137,20 @@ export default {
     stacked="md"
   >
     <template #cell(name)="{ item }">
-      <div
-        class="gl-display-flex gl-align-items-center gl-justify-content-end gl-md-justify-content-start"
-        data-testid="terraform-states-table-name"
-      >
+      <div data-testid="terraform-states-table-name">
         <p class="gl-m-0 gl-text-gray-900">
           {{ item.name }}
         </p>
 
         <div v-if="item.loadingLock" class="gl-mx-3">
-          <p class="gl-display-flex gl-justify-content-start gl-align-items-baseline gl-m-0">
+          <p>
             <gl-loading-icon size="sm" class="gl-pr-1" />
             {{ loadingLockText(item) }}
           </p>
         </div>
 
         <div v-else-if="item.loadingRemove" class="gl-mx-3">
-          <p
-            class="gl-display-flex gl-justify-content-start gl-align-items-baseline gl-m-0 gl-text-red-500"
-          >
+          <p>
             <gl-loading-icon size="sm" class="gl-pr-1" />
             {{ $options.i18n.removing }}
           </p>
@@ -188,10 +183,7 @@ export default {
     </template>
 
     <template #cell(pipeline)="{ item }">
-      <div
-        data-testid="terraform-states-table-pipeline"
-        class="md:gl-flex gl-align-items-center gl-gap-3"
-      >
+      <div data-testid="terraform-states-table-pipeline" class="gl-flex gl-gap-3 gl-items-center">
         <gl-link v-if="pipelineID(item)" :href="pipelinePath(item)">
           #{{ pipelineID(item) }}
         </gl-link>
@@ -240,11 +232,7 @@ export default {
         variant="danger"
         @dismiss="row.toggleDetails"
       >
-        <span
-          v-for="errorMessage in row.item.errorMessages"
-          :key="errorMessage"
-          class="gl-display-flex gl-justify-content-start"
-        >
+        <span v-for="errorMessage in row.item.errorMessages" :key="errorMessage">
           {{ errorMessage }}
         </span>
       </gl-alert>
