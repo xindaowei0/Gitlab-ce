@@ -33,6 +33,7 @@ import {
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
+  TOKEN_TYPE_DUE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   WORK_ITEM_TYPE_ENUM_INCIDENT,
@@ -491,6 +492,20 @@ export const filtersMap = {
       },
       [OPERATOR_BEFORE]: {
         [NORMAL_FILTER]: 'closed_before',
+      },
+    },
+  },
+  [TOKEN_TYPE_DUE]: {
+    [API_PARAM]: {
+      [NORMAL_FILTER]: 'dueBefore',
+      [ALTERNATIVE_FILTER]: 'dueAfter',
+    },
+    [URL_PARAM]: {
+      [OPERATOR_AFTER]: {
+        [ALTERNATIVE_FILTER]: 'due_after',
+      },
+      [OPERATOR_BEFORE]: {
+        [NORMAL_FILTER]: 'due_before',
       },
     },
   },

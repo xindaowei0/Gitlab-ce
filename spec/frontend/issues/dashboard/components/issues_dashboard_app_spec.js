@@ -44,6 +44,7 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
+  TOKEN_TYPE_DUE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import {
@@ -384,6 +385,7 @@ describe('IssuesDashboardApp component', () => {
         { type: TOKEN_TYPE_CLOSED },
         { type: TOKEN_TYPE_CONFIDENTIAL },
         { type: TOKEN_TYPE_CREATED },
+        { type: TOKEN_TYPE_DUE },
         { type: TOKEN_TYPE_LABEL },
         { type: TOKEN_TYPE_MILESTONE },
         { type: TOKEN_TYPE_MY_REACTION },

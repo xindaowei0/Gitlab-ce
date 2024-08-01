@@ -24,6 +24,8 @@ query getIssuesCount(
   $createdBefore: Time
   $closedAfter: Time
   $closedBefore: Time
+  $dueAfter: Time
+  $dueBefore: Time
 ) {
   group(fullPath: $fullPath) @skip(if: $isProject) {
     id
@@ -51,6 +53,8 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
+      dueAfter: $dueAfter
+      dueBefore: $dueBefore
     ) {
       count
     }
@@ -78,6 +82,8 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
+      dueAfter: $dueAfter
+      dueBefore: $dueBefore
     ) {
       count
     }
@@ -105,6 +111,8 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
+      dueAfter: $dueAfter
+      dueBefore: $dueBefore
     ) {
       count
     }
@@ -136,6 +144,8 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
+      dueAfter: $dueAfter
+      dueBefore: $dueBefore
     ) {
       count
     }
@@ -164,6 +174,8 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
+      dueAfter: $dueAfter
+      dueBefore: $dueBefore
     ) {
       count
     }
@@ -192,6 +204,8 @@ query getIssuesCount(
       createdBefore: $createdBefore
       closedAfter: $closedAfter
       closedBefore: $closedBefore
+      dueAfter: $dueAfter
+      dueBefore: $dueBefore
     ) {
       count
     }
