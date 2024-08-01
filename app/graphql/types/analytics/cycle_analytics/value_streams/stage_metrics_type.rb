@@ -22,6 +22,24 @@ module Types
             ::Types::Analytics::CycleAnalytics::MetricType,
             description: 'Median duration in seconds.'
 
+          field :items
+            ::Types::IssuableType.connection_type,
+            description: 'Items related to the stage.'
+            # TODO - Use beta?
+            # TODO - Should be on EE?
+
+          # TODO - temporary
+          # Reuse logic from app/graphql/resolvers/analytics/cycle_analytics/value_streams/stage_metrics_resolver.rb
+          def items
+            params = Gitlab::Analytics::CycleAnalytics::RequestParams.new(
+              namespace: object.namespace,
+              current_user: current_user,
+              **formatted_args.compact
+            )
+
+            Gitlab::Analytics::CycleAnalytics::DataCollector.new(stage: object, params: params.to_data_collector_params)
+          end
+
           def count
             {
               value: object.count,
