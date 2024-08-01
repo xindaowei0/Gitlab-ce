@@ -15,7 +15,6 @@ describe('buildClient', () => {
 
   const tracingUrl = 'https://example.com/tracing';
   const tracingAnalyticsUrl = 'https://example.com/tracing/analytics';
-  const provisioningUrl = 'https://example.com/provisioning';
   const servicesUrl = 'https://example.com/services';
   const operationsUrl = 'https://example.com/services/$SERVICE_NAME$/operations';
   const metricsUrl = 'https://example.com/metrics';
@@ -29,7 +28,6 @@ describe('buildClient', () => {
   const apiConfig = {
     tracingUrl,
     tracingAnalyticsUrl,
-    provisioningUrl,
     servicesUrl,
     operationsUrl,
     metricsUrl,
@@ -71,77 +69,6 @@ describe('buildClient', () => {
           [param]: undefined,
         }),
       ).toThrow(e);
-    });
-  });
-
-  describe('isObservabilityEnabled', () => {
-    it('returns true if requests succeedes', async () => {
-      axiosMock.onGet(provisioningUrl).reply(200, {
-        status: 'ready',
-      });
-
-      const enabled = await client.isObservabilityEnabled();
-
-      expect(enabled).toBe(true);
-    });
-
-    it('returns false if response is 404', async () => {
-      axiosMock.onGet(provisioningUrl).reply(404);
-
-      const enabled = await client.isObservabilityEnabled();
-
-      expect(enabled).toBe(false);
-    });
-
-    // we currently ignore the 'status' payload and just check if the request was successful
-    // We might improve this as part of https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/2315
-    it('returns true for any status', async () => {
-      axiosMock.onGet(provisioningUrl).reply(200, {
-        status: 'not ready',
-      });
-
-      const enabled = await client.isObservabilityEnabled();
-
-      expect(enabled).toBe(true);
-    });
-
-    it('throws in case of any non-404 error', async () => {
-      axiosMock.onGet(provisioningUrl).reply(500);
-
-      const e = 'Request failed with status code 500';
-      await expect(client.isObservabilityEnabled()).rejects.toThrow(e);
-      expectErrorToBeReported(new Error(e));
-    });
-
-    it('throws in case of unexpected response', async () => {
-      axiosMock.onGet(provisioningUrl).reply(200, {});
-
-      const e = 'Failed to check provisioning';
-      await expect(client.isObservabilityEnabled()).rejects.toThrow(e);
-      expectErrorToBeReported(new Error(e));
-    });
-  });
-
-  describe('enableObservability', () => {
-    it('makes a PUT request to the provisioning URL', async () => {
-      let putConfig;
-      axiosMock.onPut(provisioningUrl).reply((config) => {
-        putConfig = config;
-        return [200];
-      });
-
-      await client.enableObservability();
-
-      expect(putConfig.withCredentials).toBe(true);
-    });
-
-    it('reports an error if the req fails', async () => {
-      axiosMock.onPut(provisioningUrl).reply(401);
-
-      const e = 'Request failed with status code 401';
-
-      await expect(client.enableObservability()).rejects.toThrow(e);
-      expectErrorToBeReported(new Error(e));
     });
   });
 
@@ -339,11 +266,11 @@ describe('buildClient', () => {
           });
           expect(getQueryParam()).toContain(
             'gt[duration_nano]=100000000&lt[duration_nano]=1000000000' +
-              '&operation=op&not[operation]=not-op' +
-              '&service_name=service&not[service_name]=not-service' +
-              '&trace_id=trace-id&not[trace_id]=not-trace-id' +
-              '&attr_name=name1&attr_value=value1' +
-              '&status=ok&not[status]=error',
+            '&operation=op&not[operation]=not-op' +
+            '&service_name=service&not[service_name]=not-service' +
+            '&trace_id=trace-id&not[trace_id]=not-trace-id' +
+            '&attr_name=name1&attr_value=value1' +
+            '&status=ok&not[status]=error',
           );
         });
 
@@ -532,11 +459,11 @@ describe('buildClient', () => {
           });
           expect(getQueryParam()).toContain(
             'gt[duration_nano]=100000000&lt[duration_nano]=1000000000' +
-              '&operation=op&not[operation]=not-op' +
-              '&service_name=service&not[service_name]=not-service' +
-              '&trace_id=trace-id&not[trace_id]=not-trace-id' +
-              '&attr_name=name1&attr_value=value1' +
-              '&status=ok&not[status]=error',
+            '&operation=op&not[operation]=not-op' +
+            '&service_name=service&not[service_name]=not-service' +
+            '&trace_id=trace-id&not[trace_id]=not-trace-id' +
+            '&attr_name=name1&attr_value=value1' +
+            '&status=ok&not[status]=error',
           );
         });
 
@@ -877,10 +804,10 @@ describe('buildClient', () => {
           });
           expect(getQueryParam()).toBe(
             'mname=name&mtype=type' +
-              '&attrs=attr_1,eq,foo' +
-              '&attrs=attr_1,neq,bar' +
-              '&attrs=attr_2,re,foo' +
-              '&attrs=attr_2,nre,bar',
+            '&attrs=attr_1,eq,foo' +
+            '&attrs=attr_1,neq,bar' +
+            '&attrs=attr_2,re,foo' +
+            '&attrs=attr_2,nre,bar',
           );
         });
 
@@ -1229,15 +1156,15 @@ describe('buildClient', () => {
           });
           expect(getQueryParam()).toEqual(
             `service_name=serviceName&not[service_name]=serviceName2` +
-              `&severity_name=info&not[severity_name]=warning` +
-              `&severity_number=9&not[severity_number]=10` +
-              `&trace_id=traceId` +
-              `&span_id=spanId` +
-              `&fingerprint=fingerprint` +
-              `&trace_flags=1&not[trace_flags]=2` +
-              `&log_attr_name=attr&log_attr_value=bar` +
-              `&res_attr_name=res&res_attr_value=foo` +
-              `&body=some-search`,
+            `&severity_name=info&not[severity_name]=warning` +
+            `&severity_number=9&not[severity_number]=10` +
+            `&trace_id=traceId` +
+            `&span_id=spanId` +
+            `&fingerprint=fingerprint` +
+            `&trace_flags=1&not[trace_flags]=2` +
+            `&log_attr_name=attr&log_attr_value=bar` +
+            `&res_attr_name=res&res_attr_value=foo` +
+            `&body=some-search`,
           );
         });
 
@@ -1401,15 +1328,15 @@ describe('buildClient', () => {
           });
           expect(getQueryParam()).toEqual(
             `service_name=serviceName&not[service_name]=serviceName2` +
-              `&severity_name=info&not[severity_name]=warning` +
-              `&severity_number=9&not[severity_number]=10` +
-              `&trace_id=traceId` +
-              `&span_id=spanId` +
-              `&fingerprint=fingerprint` +
-              `&trace_flags=1&not[trace_flags]=2` +
-              `&log_attr_name=attr&log_attr_value=bar` +
-              `&res_attr_name=res&res_attr_value=foo` +
-              `&body=some-search`,
+            `&severity_name=info&not[severity_name]=warning` +
+            `&severity_number=9&not[severity_number]=10` +
+            `&trace_id=traceId` +
+            `&span_id=spanId` +
+            `&fingerprint=fingerprint` +
+            `&trace_flags=1&not[trace_flags]=2` +
+            `&log_attr_name=attr&log_attr_value=bar` +
+            `&res_attr_name=res&res_attr_value=foo` +
+            `&body=some-search`,
           );
         });
 

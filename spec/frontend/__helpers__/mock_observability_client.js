@@ -2,7 +2,6 @@ import { buildClient } from '~/observability/client';
 
 export function createMockClient() {
   const mockClient = buildClient({
-    provisioningUrl: 'provisioning-url',
     tracingUrl: 'tracing-url',
     tracingAnalyticsUrl: 'tracing-analytics-url',
     servicesUrl: 'services-url',
