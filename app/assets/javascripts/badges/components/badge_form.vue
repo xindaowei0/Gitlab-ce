@@ -1,5 +1,6 @@
 <script>
-import { GlLoadingIcon, GlFormInput, GlFormGroup, GlButton } from '@gitlab/ui';
+import { GlButton, GlForm, GlFormFields, GlSprintf, GlLoadingIcon } from '@gitlab/ui';
+import { formValidators } from '@gitlab/ui/dist/utils';
 import { escape, debounce } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState } from 'vuex';
@@ -9,6 +10,7 @@ import { s__, sprintf } from '~/locale';
 import createEmptyBadge from '../empty_badge';
 import { PLACEHOLDERS } from '../constants';
 import Badge from './badge.vue';
+import SupportedPlaceholders from './supported_placeholders.vue';
 
 const badgePreviewDelayInMilliseconds = 1500;
 
@@ -17,9 +19,11 @@ export default {
   components: {
     Badge,
     GlButton,
+    GlForm,
+    GlFormFields,
+    GlSprintf,
     GlLoadingIcon,
-    GlFormInput,
-    GlFormGroup,
+    SupportedPlaceholders,
   },
   directives: {
     SafeHtml,
@@ -35,20 +39,8 @@ export default {
       default: false,
     },
   },
-  data() {
-    return {
-      wasValidated: false,
-    };
-  },
   computed: {
-    ...mapState([
-      'badgeInAddForm',
-      'badgeInEditForm',
-      'docsUrl',
-      'isRendering',
-      'isSaving',
-      'renderedBadge',
-    ]),
+    ...mapState(['badgeInAddForm', 'badgeInEditForm', 'isRendering', 'isSaving', 'renderedBadge']),
     badge() {
       if (this.isEditing) {
         return this.badgeInEditForm;
@@ -76,51 +68,9 @@ export default {
     renderedLinkUrl() {
       return this.renderedBadge ? this.renderedBadge.renderedLinkUrl : '';
     },
-    name: {
-      get() {
-        return this.badge ? this.badge.name : '';
-      },
-      set(name) {
-        const badge = this.badge || createEmptyBadge();
-        this.updateBadgeInForm({
-          ...badge,
-          name,
-        });
-      },
-    },
-    imageUrl: {
-      get() {
-        return this.badge ? this.badge.imageUrl : '';
-      },
-      set(imageUrl) {
-        const badge = this.badge || createEmptyBadge();
-        this.updateBadgeInForm({
-          ...badge,
-          imageUrl,
-        });
-      },
-    },
-    linkUrl: {
-      get() {
-        return this.badge ? this.badge.linkUrl : '';
-      },
-      set(linkUrl) {
-        const badge = this.badge || createEmptyBadge();
-        this.updateBadgeInForm({
-          ...badge,
-          linkUrl,
-        });
-      },
-    },
     badgeImageUrlExample() {
       const exampleUrl =
         'https://example.gitlab.com/%{project_path}/badges/%{default_branch}/pipeline.svg';
-      return sprintf(s__('Badges|Example: %{exampleUrl}'), {
-        exampleUrl,
-      });
-    },
-    badgeLinkUrlExample() {
-      const exampleUrl = 'https://example.gitlab.com/%{project_path}';
       return sprintf(s__('Badges|Example: %{exampleUrl}'), {
         exampleUrl,
       });
@@ -132,6 +82,22 @@ export default {
       return this.isEditing ? s__('Badges|Save changes') : s__('Badges|Add badge');
     },
   },
+  watch: {
+    'badge.linkUrl': function (value) {
+      if (!value) {
+        return;
+      }
+
+      this.debouncedPreview();
+    },
+    'badge.imageUrl': function (value) {
+      if (!value) {
+        return;
+      }
+
+      this.debouncedPreview();
+    },
+  },
   mounted() {
     // declared here to make it cancel-able
     this.debouncedPreview = debounce(function search() {
@@ -140,18 +106,16 @@ export default {
   },
   methods: {
     ...mapActions(['addBadge', 'renderBadge', 'saveBadge', 'stopEditing', 'updateBadgeInForm']),
-    updatePreview() {
-      this.debouncedPreview();
+    onFormFieldsInput(fieldValues) {
+      const badge = this.badge || createEmptyBadge();
+      this.updateBadgeInForm({
+        ...badge,
+        ...fieldValues,
+      });
     },
     onSubmit() {
       this.debouncedPreview.cancel();
       this.renderBadge();
-
-      const form = this.$el;
-      if (!form.checkValidity()) {
-        this.wasValidated = true;
-        return Promise.resolve();
-      }
 
       if (this.isEditing) {
         return this.saveBadge()
@@ -160,7 +124,6 @@ export default {
               message: s__('Badges|Badge saved.'),
               variant: VARIANT_INFO,
             });
-            this.wasValidated = false;
           })
           .catch((error) => {
             createAlert({
@@ -200,70 +163,88 @@ export default {
       }
     },
   },
-  safeHtmlConfig: { ALLOW_TAGS: ['a', 'code'] },
+  PLACEHOLDERS,
+  fields: {
+    name: {
+      label: s__('Badges|Name'),
+      validators: [formValidators.required(s__('Badges|Badge name is required.'))],
+      inputAttrs: {
+        width: {
+          lg: 'xl',
+        },
+      },
+    },
+    linkUrl: {
+      label: s__('Badges|Link'),
+      validators: [formValidators.required(s__('Badges|Badge link is required.'))],
+      inputAttrs: {
+        width: {
+          lg: 'xl',
+        },
+      },
+    },
+    imageUrl: {
+      label: s__('Badges|Badge image URL'),
+      validators: [formValidators.required(s__('Badges|Badge image URL is required.'))],
+      inputAttrs: {
+        width: {
+          lg: 'xl',
+        },
+      },
+    },
+  },
+  formId: 'new-badge-form',
+  i18n: {
+    example: s__('Badges|Example: %{exampleUrl}'),
+    supportedVariables: s__(
+      'Badges|Supported %{docsLinkStart}variables%{docsLinkEnd}: %{placeholders}',
+    ),
+  },
+  linkExampleUrl: 'https://example.gitlab.com/%{project_path}',
+  imageExampleUrl:
+    'https://example.gitlab.com/%{project_path}/badges/%{default_branch}/pipeline.svg',
 };
 </script>
 
 <template>
-  <form
-    ref="form"
-    :class="{ 'was-validated': wasValidated }"
-    class="gl-mt-3 gl-mb-3 needs-validation"
-    novalidate
-    @submit.prevent.stop="onSubmit"
-  >
-    <gl-form-group :label="s__('Badges|Name')" label-for="badge-name" class="gl-max-w-48">
-      <gl-form-input id="badge-name" v-model="name" data-testid="badge-name-field" />
-    </gl-form-group>
+  <gl-form :id="$options.formId">
+    <gl-form-fields
+      :values="badge"
+      :form-id="$options.formId"
+      :fields="$options.fields"
+      @input="onFormFieldsInput"
+      @submit="onSubmit"
+    >
+      <template #group(linkUrl)-label-description>
+        <supported-placeholders />
+      </template>
 
-    <div class="form-group">
-      <label for="badge-link-url" class="label-bold">{{ s__('Badges|Link') }}</label>
-      <p v-safe-html:[$options.safeHtmlConfig]="helpText"></p>
-      <input
-        id="badge-link-url"
-        v-model="linkUrl"
-        data-testid="badge-link-url-field"
-        type="URL"
-        class="form-control gl-form-input gl-max-w-80"
-        required
-        @input="updatePreview"
-      />
-      <div class="invalid-feedback">{{ s__('Badges|Enter a valid URL') }}</div>
-      <span class="form-text text-muted">{{ badgeLinkUrlExample }}</span>
-    </div>
+      <template #group(linkUrl)-description>
+        <gl-sprintf :message="$options.i18n.example">
+          <template #exampleUrl>{{ $options.linkExampleUrl }}</template>
+        </gl-sprintf>
+      </template>
 
-    <div class="form-group">
-      <label for="badge-image-url" class="label-bold">{{ s__('Badges|Badge image URL') }}</label>
-      <p v-safe-html:[$options.safeHtmlConfig]="helpText"></p>
-      <input
-        id="badge-image-url"
-        v-model="imageUrl"
-        data-testid="badge-image-url-field"
-        type="URL"
-        class="form-control gl-form-input gl-max-w-80"
-        required
-        @input="updatePreview"
-      />
-      <div class="invalid-feedback">{{ s__('Badges|Enter a valid URL') }}</div>
-      <span class="form-text text-muted">{{ badgeImageUrlExample }}</span>
-    </div>
+      <template #group(imageUrl)-label-description>
+        <supported-placeholders />
+      </template>
 
-    <div class="form-group">
-      <label for="badge-preview">{{ s__('Badges|Badge image preview') }}</label>
-      <badge
-        v-show="renderedBadge && !isRendering"
-        id="badge-preview"
-        :image-url="renderedImageUrl"
-        :link-url="renderedLinkUrl"
-      />
-      <p v-show="isRendering">
-        <gl-loading-icon size="sm" :inline="true" />
+      <template #group(imageUrl)-description>
+        <gl-sprintf :message="$options.i18n.example">
+          <template #exampleUrl>{{ $options.imageExampleUrl }}</template>
+        </gl-sprintf>
+      </template>
+    </gl-form-fields>
+    <div class="gl-mb-5">
+      <p class="gl-mt-0 gl-mb-3 gl-font-bold gl-text-strong">
+        {{ s__('Badges|Badge image preview') }}
       </p>
-      <p v-show="!renderedBadge && !isRendering" class="gl-text-subtle">
+      <gl-loading-icon v-if="isRendering" size="sm" :inline="true" />
+      <badge v-else-if="renderedBadge" :image-url="renderedImageUrl" :link-url="renderedLinkUrl" />
+      <p v-else class="gl-text-subtle gl-m-0">
         {{ s__('Badges|No image to preview') }}
       </p>
     </div>
-
     <div v-if="!inModal" class="form-group" data-testid="action-buttons">
       <gl-button
         :loading="isSaving"
@@ -279,5 +260,5 @@ export default {
         {{ __('Cancel') }}
       </gl-button>
     </div>
-  </form>
+  </gl-form>
 </template>

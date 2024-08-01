@@ -1,7 +1,7 @@
 export default () => ({
   apiEndpointUrl: null,
-  badgeInAddForm: null,
-  badgeInEditForm: null,
+  badgeInAddForm: {},
+  badgeInEditForm: {},
   badgeInModal: null,
   badges: [],
   docsUrl: null,
