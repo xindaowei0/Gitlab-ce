@@ -1,7 +1,7 @@
 # redis://[:password@]host[:port][/db-number][?option=value]
 # more details: http://www.iana.org/assignments/uri-schemes/prov/redis
 development:
-  url: redis://:mynewpassword@development-host:6379/99
+  url: redis://redis-user:mynewpassword@development-host:6379/99
   sentinels:
     -
       host: development-replica1
@@ -10,7 +10,7 @@ development:
       host: development-replica2
       port: 26379 # point to sentinel, not to redis port
 test:
-  url: redis://:mynewpassword@test-host:6379/99
+  url: redis://redis-user:mynewpassword@test-host:6379/99
   sentinels:
     -
       host: test-replica1
@@ -19,7 +19,7 @@ test:
       host: test-replica2
       port: 26379 # point to sentinel, not to redis port
 production:
-  url: redis://:mynewpassword@production-host:6379/99
+  url: redis://redis-user:mynewpassword@production-host:6379/99
   sentinels:
     -
       host: production-replica1

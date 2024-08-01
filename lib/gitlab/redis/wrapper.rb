@@ -226,6 +226,9 @@ module Gitlab
         else
           redis_hash = ::Redis::Store::Factory.extract_host_options_from_uri(redis_url)
           redis_hash[:ssl] = true if redis_hash[:scheme] == 'rediss'
+          # Workaround until https://github.com/redis-store/redis-store/pull/373 is available
+          redis_hash[:username] = redis_uri.user if redis_uri.user
+
           # order is important here, sentinels must be after the connection keys.
           # {url: ..., port: ..., sentinels: [...]}
           redis_hash.merge(config)
