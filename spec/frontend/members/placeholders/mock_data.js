@@ -84,26 +84,6 @@ export const mockSourceUsersQueryResponse = ({ pageInfo = {} } = {}) => ({
   },
 });
 
-export const mockSourceUsersFailedStatusResponse = {
-  data: {
-    namespace: {
-      __typename: 'Namespace',
-      id: 'gid://gitlab/Group/1',
-      importSourceUsers: {
-        __typename: 'ImportSourceUserConnection',
-        nodes: [mockSourceUsers[4]],
-        pageInfo: {
-          __typename: 'PageInfo',
-          hasNextPage: false,
-          hasPreviousPage: false,
-          startCursor: '',
-          endCursor: '',
-        },
-      },
-    },
-  },
-};
-
 export const mockReassignMutationResponse = {
   data: {
     importSourceUserReassign: {

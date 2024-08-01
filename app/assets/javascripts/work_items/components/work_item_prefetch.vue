@@ -14,11 +14,6 @@ export default {
       type: String,
       required: true,
     },
-    workItemFullPath: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -32,7 +27,7 @@ export default {
       },
       variables() {
         return {
-          fullPath: this.workItemFullPath || this.fullPath,
+          fullPath: this.fullPath,
           iid: this.workItemIid,
         };
       },
