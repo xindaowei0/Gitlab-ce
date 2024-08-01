@@ -14,7 +14,6 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, sprintf } from '~/locale';
 import { limitedCounterWithDelimiter } from '~/lib/utils/text_utility';
 import { queryToObject } from '~/lib/utils/url_utility';
-import { reportToSentry } from '~/ci/utils';
 import deletePipelineScheduleMutation from '../graphql/mutations/delete_pipeline_schedule.mutation.graphql';
 import playPipelineScheduleMutation from '../graphql/mutations/play_pipeline_schedule.mutation.graphql';
 import takeOwnershipMutation from '../graphql/mutations/take_ownership.mutation.graphql';
@@ -34,7 +33,6 @@ const defaultPagination = {
 };
 
 export default {
-  name: 'PipelineSchedules',
   i18n: {
     schedulesFetchError: s__('PipelineSchedules|There was a problem fetching pipeline schedules.'),
     scheduleDeleteError: s__(
@@ -114,8 +112,8 @@ export default {
           planLimit: ciPipelineSchedules,
         };
       },
-      error(error) {
-        this.reportError(this.$options.i18n.schedulesFetchError, error);
+      error() {
+        this.reportError(this.$options.i18n.schedulesFetchError);
       },
     },
   },
@@ -218,11 +216,9 @@ export default {
     },
   },
   methods: {
-    reportError(errorMessage, error) {
+    reportError(error) {
       this.hasError = true;
-      this.errorMessage = errorMessage;
-
-      reportToSentry(this.$options.name, error);
+      this.errorMessage = error;
     },
     setDeleteModal(id) {
       this.showDeleteModal = true;
@@ -254,8 +250,8 @@ export default {
           this.$apollo.queries.schedules.refetch();
           this.$toast.show(this.$options.i18n.deleteSuccess);
         }
-      } catch (error) {
-        this.reportError(this.$options.i18n.scheduleDeleteError, error);
+      } catch {
+        this.reportError(this.$options.i18n.scheduleDeleteError);
       }
     },
     async takeOwnership() {
@@ -285,8 +281,8 @@ export default {
             this.$toast.show(toastMsg);
           }
         }
-      } catch (error) {
-        this.reportError(this.$options.i18n.takeOwnershipError, error);
+      } catch {
+        this.reportError(this.$options.i18n.takeOwnershipError);
       }
     },
     async playPipelineSchedule(id) {
@@ -305,10 +301,9 @@ export default {
         } else {
           this.playSuccess = true;
         }
-      } catch (error) {
+      } catch {
         this.playSuccess = false;
-
-        this.reportError(this.$options.i18n.schedulePlayError, error);
+        this.reportError(this.$options.i18n.schedulePlayError);
       }
     },
     resetPagination() {

@@ -241,6 +241,7 @@ export default {
           mutation: updateNewWorkItemMutation,
           variables: {
             input: {
+              isGroup: this.isGroup,
               workItemType: this.workItemType,
               fullPath: this.fullPath,
               assignees: this.localAssignees,
@@ -273,7 +274,6 @@ export default {
           return;
         }
         this.track('updated_assignees');
-        this.$emit('assigneesUpdated', localAssigneeIds);
       } catch {
         this.throwUpdateError();
       } finally {

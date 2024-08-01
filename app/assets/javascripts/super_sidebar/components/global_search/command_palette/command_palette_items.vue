@@ -160,29 +160,19 @@ export default {
     this.$emit('updated');
   },
   methods: {
-    fetchSettings() {
-      let settingsUrl = null;
-      const projectId = this.searchContext.project?.id;
-      const groupId = this.searchContext.group?.id;
-
+    async fetchSettings() {
+      const projectId = this.searchContext.project.id;
       if (projectId) {
-        settingsUrl = `${this.settingsPath}?project_id=${projectId}`;
-      } else if (groupId) {
-        settingsUrl = `${this.settingsPath}?group_id=${groupId}`;
-      } else {
-        this.settings = [];
-        return;
+        await axios
+          .get(`${this.settingsPath}?project_id=${projectId}`)
+          .then((response) => {
+            this.settings = response.data;
+          })
+          .catch((e) => {
+            logError(e);
+            this.settings = [];
+          });
       }
-
-      axios
-        .get(settingsUrl)
-        .then((response) => {
-          this.settings = response.data;
-        })
-        .catch((e) => {
-          logError(e);
-          this.settings = [];
-        });
     },
     filterBySearchQuery(items, key = 'keywords') {
       return fuzzaldrinPlus.filter(items, this.searchQuery, { key });

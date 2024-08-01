@@ -62,10 +62,7 @@ export default {
       return this.isExpanded ? 'chevron-up' : 'chevron-down';
     },
     computedLinkClasses() {
-      return {
-        [NAV_ITEM_LINK_ACTIVE_CLASS]: this.isActive,
-        'with-mouse-over-flyout': this.isMouseOverFlyout,
-      };
+      return this.isActive ? NAV_ITEM_LINK_ACTIVE_CLASS : null;
     },
     isActive() {
       return !this.isExpanded && this.item.is_active;
