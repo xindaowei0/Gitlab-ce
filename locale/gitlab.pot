@@ -31275,7 +31275,7 @@ msgstr ""
 msgid "Licenses|Acceptable license to be used in the project"
 msgstr ""
 
-msgid "Licenses|Drag your license file here or %{linkStart}click to upload%{linkEnd}."
+msgid "Licenses|Drag your license file here or %{linkStart}select to upload%{linkEnd}."
 msgstr ""
 
 msgid "Licenses|Drop your license file to start the upload."
@@ -41051,6 +41051,9 @@ msgid "Profiles|Your name was automatically set based on your %{provider_label} 
 msgstr ""
 
 msgid "Profiles|https://website.com"
+msgstr ""
+
+msgid "Profiles|must contain only a bluesky did:plc identifier."
 msgstr ""
 
 msgid "Profiles|username"
@@ -55972,6 +55975,9 @@ msgid "TransferProject|You don't have permission to transfer this project."
 msgstr ""
 
 msgid "Tree view"
+msgstr ""
+
+msgid "Trend"
 msgstr ""
 
 msgid "Trending"
