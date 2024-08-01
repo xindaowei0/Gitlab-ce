@@ -1,6 +1,6 @@
 ---
 stage: Create
-group: Remote Development
+group: IDE
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure your GitLab workspaces to manage your GitLab development environments."
 ---
@@ -55,8 +55,11 @@ Prerequisites:
 
 To create a workspace:
 
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Edit > New workspace**.
+1. On the left sidebar, select **Search or go to**.
+1. Select **Your work**.
+1. Select **Workspaces**.
+1. Select **New workspace**.
+1. From the **Project** dropdown list, select a project with a [devfile](index.md#devfile).
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace.
@@ -82,13 +85,6 @@ Prerequisites:
 - You must have a TCP load balancer that points to the [GitLab workspaces proxy](set_up_workspaces_proxy.md).
 
 To connect to a workspace with an SSH client:
-
-1. Get the name of the workspace:
-
-   1. On the left sidebar, select **Search or go to**.
-   1. Select **Your work**.
-   1. Select **Workspaces**.
-   1. Copy the name of the workspace you want to connect to.
 
 1. Run this command:
 
@@ -162,17 +158,3 @@ The following error message might appear in the agent's log:
 This issue occurs when an agent instance cannot renew its leadership lease, which results
 in the shutdown of leader-only modules including the `remote_development` module.
 To resolve this issue, restart the agent instance.
-
-### No cluster agents available when creating workspaces
-
-When creating a workspace in a project, one of the following errors might occur:
-
-- `You can't create a workspace for this project` when you attempt to create the workspace from **Workspaces** on the left sidebar.
-- `To set up this feature, contact your administrator.` when you attempt to create the workspace in a specific project using the `Edit` function.
-- An expected agent is not be present in the list of available agents.
-
-Possible reasons for this error are:
-
-- The user does not have at least Developer role for the workspace project and/or the agent project. To resolve this issue, ask the respective group or project owner to grant you access.
-- The parent groups of the workspace project may not have any allowed agents. To resolve this issue, verify that the expected agents are allowed under the Workspace settings for any of the parent groups. To verify, you must have the Maintainer or Owner role for the group. If the agents are not allowed, you must [allow a cluster agent for Workspaces in a group](gitlab_agent_configuration.md#allow-a-cluster-agent-for-workspaces-in-a-group).
-- The remote development module in the agent is disabled. To resolve this issue, please enable workspaces for this agent. Please refer to the [remote development module settings](gitlab_agent_configuration.md#enabled) on how this can be done.

@@ -452,84 +452,6 @@ Example response:
 NOTE:
 To distinguish between a project in the group and a project shared to the group, the `namespace` attribute can be used. When a project has been shared to the group, its `namespace` differs from the group the request is being made for.
 
-## List a group's shared groups
-
-Get a list of groups where the given group has been invited. When accessed without authentication, only public shared groups are returned.
-
-By default, this request returns 20 results at a time because the API results [are paginated](rest/index.md#pagination).
-
-Parameters:
-
-| Attribute                             | Type              | Required | Description |
-| ------------------------------------- | ----------------- | -------- | ---------- |
-| `id`                                  | integer/string    | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
-| `skip_groups`                         | array of integers | no       | Skip the specified group IDs |
-| `search`                              | string            | no       | Return the list of authorized groups matching the search criteria |
-| `order_by`                            | string            | no       | Order groups by `name`, `path`, `id`, or `similarity`. Default is `name` |
-| `sort`                                | string            | no       | Order groups in `asc` or `desc` order. Default is `asc` |
-| `visibility`                          | string            | no       | Limit to groups with `public`, `internal`, or `private` visibility. |
-| `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified [role (`access_level`)](members.md#roles) |
-| `with_custom_attributes`              | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
-
-```plaintext
-GET /groups/:id/groups/shared
-```
-
-Example response:
-
-```json
-[
-  {
-    "id": 101,
-    "web_url": "http://gitlab.example.com/groups/some_path",
-    "name": "group1",
-    "path": "some_path",
-    "description": "",
-    "visibility": "public",
-    "share_with_group_lock": "false",
-    "require_two_factor_authentication": "false",
-    "two_factor_grace_period": 48,
-    "project_creation_level": "maintainer",
-    "auto_devops_enabled": "nil",
-    "subgroup_creation_level": "maintainer",
-    "emails_disabled": "false",
-    "emails_enabled": "true",
-    "mentions_disabled": "nil",
-    "lfs_enabled": "true",
-    "math_rendering_limits_enabled": "true",
-    "lock_math_rendering_limits_enabled": "false",
-    "default_branch": "nil",
-    "default_branch_protection": 2,
-    "default_branch_protection_defaults": {
-        "allowed_to_push": [
-          {
-              "access_level": 30
-          }
-        ],
-        "allow_force_push": "true",
-        "allowed_to_merge": [
-          {
-              "access_level": 30
-          }
-        ],
-        "developer_can_initial_push": "false",
-        "code_owner_approval_required": "false"
-    },
-    "avatar_url": "http://gitlab.example.com/uploads/-/system/group/avatar/101/banana_sample.gif",
-    "request_access_enabled": "true",
-    "full_name": "group1",
-    "full_path": "some_path",
-    "created_at": "2024-06-06T09:39:30.056Z",
-    "parent_id": "nil",
-    "organization_id": 1,
-    "shared_runners_setting": "enabled",
-    "ldap_cn": "nil",
-    "ldap_access": "nil",
-    "wiki_access_level": "enabled"
-  }
-]
-```
-
 ## List a group's shared projects
 
 Get a list of projects shared to this group. When accessed without authentication, only public shared projects are returned.
@@ -1323,7 +1245,7 @@ Parameters:
 The response is `202 Accepted` if the user has authorization.
 
 NOTE:
-A GitLab.com group can't be deleted if it is linked to a subscription. To delete such a group, first [link the subscription](../subscriptions/gitlab_com/index.md#change-the-linked-group) with a different group.
+A GitLab.com group can't be deleted if it is linked to a subscription. To delete such a group, first [link the subscription](../subscriptions/gitlab_com/index.md#change-the-linked-namespace) with a different group.
 
 ## Restore group marked for deletion
 
@@ -1703,111 +1625,14 @@ Example response:
 }
 ```
 
-## Markdown uploads
-
-Markdown uploads are files uploaded to a group that can be referenced in Markdown text in an epic or wiki page.
-
-### List uploads
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
-
-Get all uploads of the group sorted by `created_at` in descending order.
-
-You must have at least the Maintainer role to use this endpoint.
-
-```plaintext
-GET /groups/:id/uploads
-```
-
-| Attribute | Type              | Required | Description |
-|-----------|-------------------|----------|-------------|
-| `id`      | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding). |
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/uploads"
-```
-
-Returned object:
-
-```json
-[
-  {
-    "id": 1,
-    "size": 1024,
-    "filename": "image.png",
-    "created_at":"2024-06-20T15:53:03.067Z",
-    "uploaded_by": {
-      "id": 18,
-      "name" : "Alexandra Bashirian",
-      "username" : "eileen.lowe"
-    }
-  },
-  {
-    "id": 2,
-    "size": 512,
-    "filename": "other-image.png",
-    "created_at":"2024-06-19T15:53:03.067Z",
-    "uploaded_by": null
-  }
-]
-```
-
-### Download an uploaded file
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
-
-You must have at least the Maintainer role to use this endpoint.
-
-```plaintext
-GET /groups/:id/uploads/:upload_id
-```
-
-| Attribute   | Type              | Required | Description |
-|-------------|-------------------|----------|-------------|
-| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding). |
-| `upload_id` | integer           | Yes      | The ID of the upload. |
-
-Example request:
-
-```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/uploads/1"
-```
-
-### Delete an uploaded file
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/157066) in GitLab 17.2.
-
-You must have at least the Maintainer role to use this endpoint.
-
-```plaintext
-DELETE /groups/:id/uploads/:upload_id
-```
-
-| Attribute   | Type              | Required | Description |
-|-------------|-------------------|----------|-------------|
-| `id`        | integer or string | Yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding). |
-| `upload_id` | integer           | Yes      | The ID of the upload. |
-
-Example request:
-
-```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/5/uploads/1"
-```
-
 ## Hooks
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Also called Group hooks and Webhooks.
-These are different from [system hooks](system_hooks.md) that are system wide and [project hooks](projects.md#hooks) that are limited to one project.
-
-Prerequisites:
-
-- You must be an Administrator or have the Owner role for the group.
+Also called Group Hooks and Webhooks.
+These are different from [System Hooks](system_hooks.md) that are system wide and [Project Hooks](projects.md#hooks) that are limited to one project.
 
 ### List group hooks
 
@@ -1843,7 +1668,6 @@ GET /groups/:id/hooks/:hook_id
   "group_id": 3,
   "push_events": true,
   "push_events_branch_filter": "",
-  "branch_filter_strategy": "wildcard",
   "issues_events": true,
   "confidential_issues_events": true,
   "merge_requests_events": true,
@@ -1873,271 +1697,6 @@ GET /groups/:id/hooks/:hook_id
 }
 ```
 
-### Get group hook events
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151048) in GitLab 17.3.
-
-Get a list of events for a specific group hook in the past 7 days from start date.
-
-```plaintext
-GET /groups/:id/hooks/:hook_id/events
-```
-
-| Attribute | Type              | Required | Description                                                                                                                                                                                 |
-|-----------|-------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`      | integer/string | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding).                                                                                                          |
-| `hook_id` | integer           | Yes      | The ID of a project hook.                                                                                                                                                                   |
-| `status` | integer or string | No | The response status code of the events, for example: `200` or `500`. You can search by status category: `successful` (200-299), `client_failure` (400-499), and `server_failure` (500-599). |
-| `page`             | integer | No | Page to retrieve. Defaults to `1`.                                                                                                                                                          |
-| `per_page`         | integer | No | Number of records to return per page. Defaults to `20`.                                                                                                                                     |
-
-```json
-[
-  {
-    "id": 1,
-    "url": "https://example.net/",
-    "trigger": "push_hooks",
-    "request_headers": {
-      "Content-Type": "application/json",
-      "User-Agent": "GitLab/17.1.0-pre",
-      "X-Gitlab-Event": "Push Hook",
-      "X-Gitlab-Webhook-UUID": "3c5c0404-c866-44bc-a5f6-452bb1bfc76e",
-      "X-Gitlab-Instance": "https://gitlab.example.com",
-      "X-Gitlab-Event-UUID": "9cebe914-4827-408f-b014-cfa23a47a35f",
-      "X-Gitlab-Token": "[REDACTED]"
-    },
-    "request_data": {
-      "object_kind": "push",
-      "event_name": "push"
-    }
-      "after": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "ref": "refs/heads/master",
-      "ref_protected": true,
-      "checkout_sha": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "message": null,
-      "user_id": 1,
-      "user_name": "Administrator",
-      "user_username": "root",
-      "user_email": null,
-      "user_avatar": "https://www.gravatar.com/avatar/13efe0d4559475ba84ecc802061febbdea6e224fcbffd7ec7da9cd431845299c?s=80&d=identicon",
-      "project_id": 7,
-      "project": {
-        "id": 7,
-        "name": "Flight",
-        "description": "Incidunt ea ab officia a veniam.",
-        "web_url": "https://gitlab.example.com/flightjs/Flight",
-        "avatar_url": null,
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "namespace": "Flightjs",
-        "visibility_level": 10,
-        "path_with_namespace": "flightjs/Flight",
-        "default_branch": "master",
-        "ci_config_path": null,
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "http_url": "https://gitlab.example.com/flightjs/Flight.git"
-      },
-      "commits": [
-        {
-          "id": "f15b32277d2c55c6c595845a87109b09c913c556",
-          "message": "v1.5.2\n",
-          "title": "v1.5.2",
-          "timestamp": "2017-06-19T14:39:53-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/f15b32277d2c55c6c595845a87109b09c913c556",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "message": "Merge pull request #378 from flightjs/alunny/publish_lib\n\npublish lib and index to npm",
-          "title": "Merge pull request #378 from flightjs/alunny/publish_lib",
-          "timestamp": "2017-06-16T10:26:39-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "author": {
-            "name": "angus croll",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "468abc807a2b2572f43e72c743b76cee6db24025",
-          "message": "publish lib and index to npm\n",
-          "title": "publish lib and index to npm",
-          "timestamp": "2017-06-16T10:23:04-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/468abc807a2b2572f43e72c743b76cee6db24025",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        }
-      ],
-      "total_commits_count": 3,
-      "push_options": {},
-      "repository": {
-        "name": "Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "description": "Incidunt ea ab officia a veniam.",
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "visibility_level": 10
-      }
-    },
-    "response_headers": {
-      "Date": "Sun, 26 May 2024 03:03:17 GMT",
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Length": "16",
-      "Connection": "close",
-      "X-Powered-By": "Express",
-      "Access-Control-Allow-Origin": "*",
-      "X-Pd-Status": "sent to primary"
-    },
-    "response_body": "{\"success\":true}",
-    "execution_duration": 1.0906479999999874,
-    "response_status": "200"
-  },
-  {
-    "id": 2,
-    "url": "https://example.net/",
-    "trigger": "push_hooks",
-    "request_headers": {
-      "Content-Type": "application/json",
-      "User-Agent": "GitLab/17.1.0-pre",
-      "X-Gitlab-Event": "Push Hook",
-      "X-Gitlab-Webhook-UUID": "a753eedb-1d72-4549-9ca7-eac8ea8e50dd",
-      "X-Gitlab-Instance": "https://gitlab.example.com:3000",
-      "X-Gitlab-Event-UUID": "842d7c3e-3114-4396-8a95-66c084d53cb1",
-      "X-Gitlab-Token": "[REDACTED]"
-    },
-    "request_data": {
-      "object_kind": "push",
-      "event_name": "push",
-      "before": "468abc807a2b2572f43e72c743b76cee6db24025",
-      "after": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "ref": "refs/heads/master",
-      "ref_protected": true,
-      "checkout_sha": "f15b32277d2c55c6c595845a87109b09c913c556",
-      "message": null,
-      "user_id": 1,
-      "user_name": "Administrator",
-      "user_username": "root",
-      "user_email": null,
-      "user_avatar": "https://www.gravatar.com/avatar/13efe0d4559475ba84ecc802061febbdea6e224fcbffd7ec7da9cd431845299c?s=80&d=identicon",
-      "project_id": 7,
-      "project": {
-        "id": 7,
-        "name": "Flight",
-        "description": "Incidunt ea ab officia a veniam.",
-        "web_url": "https://gitlab.example.com/flightjs/Flight",
-        "avatar_url": null,
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "namespace": "Flightjs",
-        "visibility_level": 10,
-        "path_with_namespace": "flightjs/Flight",
-        "default_branch": "master",
-        "ci_config_path": null,
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "http_url": "https://gitlab.example.com/flightjs/Flight.git"
-      },
-      "commits": [
-        {
-          "id": "f15b32277d2c55c6c595845a87109b09c913c556",
-          "message": "v1.5.2\n",
-          "title": "v1.5.2",
-          "timestamp": "2017-06-19T14:39:53-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/f15b32277d2c55c6c595845a87109b09c913c556",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "message": "Merge pull request #378 from flightjs/alunny/publish_lib\n\npublish lib and index to npm",
-          "title": "Merge pull request #378 from flightjs/alunny/publish_lib",
-          "timestamp": "2017-06-16T10:26:39-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/8749d49930866a4871fa086adbd7d2057fcc3ebb",
-          "author": {
-            "name": "angus croll",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        },
-        {
-          "id": "468abc807a2b2572f43e72c743b76cee6db24025",
-          "message": "publish lib and index to npm\n",
-          "title": "publish lib and index to npm",
-          "timestamp": "2017-06-16T10:23:04-07:00",
-          "url": "https://gitlab.example.com/flightjs/Flight/-/commit/468abc807a2b2572f43e72c743b76cee6db24025",
-          "author": {
-            "name": "Andrew Lunny",
-            "email": "[REDACTED]"
-          },
-          "added": [],
-          "modified": [
-            "package.json"
-          ],
-          "removed": []
-        }
-      ],
-      "total_commits_count": 3,
-      "push_options": {},
-      "repository": {
-        "name": "Flight",
-        "url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "description": "Incidunt ea ab officia a veniam.",
-        "homepage": "https://gitlab.example.com/flightjs/Flight",
-        "git_http_url": "https://gitlab.example.com/flightjs/Flight.git",
-        "git_ssh_url": "ssh://git@gitlab.example.com:2222/flightjs/Flight.git",
-        "visibility_level": 10
-      }
-    },
-    "response_headers": {
-      "Date": "Sun, 26 May 2024 03:03:19 GMT",
-      "Content-Type": "application/json; charset=utf-8",
-      "Content-Length": "16",
-      "Connection": "close",
-      "X-Powered-By": "Express",
-      "Access-Control-Allow-Origin": "*",
-      "X-Pd-Status": "sent to primary"
-    },
-    "response_body": "{\"success\":true}",
-    "execution_duration": 1.0716120000000728,
-    "response_status": "200"
-  }
-]
-```
-
 ### Add group hook
 
 Adds a hook to a specified group.
@@ -2154,7 +1713,6 @@ POST /groups/:id/hooks
 | `description`                | string         | no       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1) |
 | `push_events`                | boolean        | no       | Trigger hook on push events |
 | `push_events_branch_filter`  | string         | no       | Trigger hook on push events for matching branches only |
-| `branch_filter_strategy`     | string         | no       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches` |
 | `issues_events`              | boolean        | no       | Trigger hook on issues events |
 | `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issues events |
 | `merge_requests_events`      | boolean        | no       | Trigger hook on merge requests events |
@@ -2191,7 +1749,6 @@ PUT /groups/:id/hooks/:hook_id
 | `description`                | string         | no       | Description of the hook ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/460887) in GitLab 17.1). |
 | `push_events`                | boolean        | no       | Trigger hook on push events. |
 | `push_events_branch_filter`  | string         | no       | Trigger hook on push events for matching branches only. |
-| `branch_filter_strategy`     | string         | no       | Filter push events by branch. Possible values are `wildcard` (default), `regex`, and `all_branches`. |
 | `issues_events`              | boolean        | no       | Trigger hook on issues events. |
 | `confidential_issues_events` | boolean        | no       | Trigger hook on confidential issues events. |
 | `merge_requests_events`      | boolean        | no       | Trigger hook on merge requests events. |
@@ -2284,13 +1841,13 @@ DELETE /groups/:id/hooks/:hook_id/custom_headers/:key
 
 On success, this endpoint returns the response code `204 No Content`.
 
-## Group audit events
+## Group Audit Events
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Group audit events can be accessed via the [Group audit events API](audit_events.md#group-audit-events)
+Group audit events can be accessed via the [Group Audit Events API](audit_events.md#group-audit-events)
 
 ## Sync group with LDAP
 
@@ -2625,7 +2182,7 @@ DELETE /groups/:id/share/:group_id
 | `id`      | integer/string | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
 | `group_id` | integer | yes | The ID of the group to share with |
 
-## Push rules
+## Push Rules
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -2791,69 +2348,3 @@ DELETE /groups/:id/push_rule
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
 | `id` | integer/string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
-
-## Revoke Token
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371117) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `group_agnostic_token_revocation`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-Revoke a token, if it has access to the group or any of its subgroups
-and projects. If the token is revoked, or was already revoked, its
-details are returned in the response.
-
-The following criteria must be met:
-
-- The group must be a top-level group.
-- You must have the Owner role in the group.
-- The token type is one of:
-  - Personal Access Token
-  - Group Access Token
-  - Project Access Token
-  - Group Deploy Token
-
-Additional token types may be supported at a later date.
-
-```plaintext
-POST /groups/:id/tokens/revoke
-```
-
-| Attribute   | Type           | Required               | Description |
-|-------------|----------------|------------------------|-------------|
-| `id`        | integer or string | Yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding). |
-| `token` | string | Yes  | The plaintext token. |
-
-If successful, returns [`200 OK`](rest/index.md#status-codes) and
-a JSON representation of the token. The attributes returned will vary by
-token type.
-
-Example request
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --header "Content-Type: application/json" \
-  --data '{"token":"glpat-EXAMPLE"}' \
-  --url "https://gitlab.example.com/api/v4/groups/63/tokens/revoke"
-```
-
-Example response:
-
-```json
-{
-    "id": 9,
-    "name": "my-subgroup-deploytoken",
-    "username": "gitlab+deploy-token-9",
-    "expires_at": null,
-    "scopes":
-    [
-        "read_repository",
-        "read_package_registry",
-        "write_package_registry"
-    ],
-    "revoked": true,
-    "expired": false
-}
-```

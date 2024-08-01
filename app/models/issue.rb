@@ -58,6 +58,7 @@ class Issue < ApplicationRecord
 
   # prevent caching this column by rails, as we want to easily remove it after the backfilling
   ignore_column :tmp_epic_id, remove_with: '16.11', remove_after: '2024-03-31'
+  ignore_column :imported, remove_with: '17.2', remove_after: '2024-07-22'
 
   belongs_to :project
   belongs_to :namespace, inverse_of: :issues
@@ -117,7 +118,7 @@ class Issue < ApplicationRecord
   validates :confidential, inclusion: { in: [true, false], message: 'must be a boolean' }
 
   validate :allowed_work_item_type_change, on: :update, if: :work_item_type_id_changed?
-  validate :due_date_after_start_date, if: :validate_due_date?
+  validate :due_date_after_start_date
   validate :parent_link_confidentiality
 
   alias_attribute :external_author, :service_desk_reply_to
@@ -286,12 +287,6 @@ class Issue < ApplicationRecord
 
   class << self
     extend ::Gitlab::Utils::Override
-
-    def in_namespaces_with_cte(namespaces)
-      cte = Gitlab::SQL::CTE.new(:namespace_ids, namespaces.select(:id))
-
-      where('issues.namespace_id IN (SELECT id FROM namespace_ids)').with(cte.to_arel)
-    end
 
     override :order_upvotes_desc
     def order_upvotes_desc
@@ -761,17 +756,7 @@ class Issue < ApplicationRecord
   def has_widget?(widget)
     widget_class = WorkItems::Widgets.const_get(widget.to_s.camelize, false)
 
-    work_item_type.widget_classes(resource_parent).include?(widget_class)
-  end
-
-  def group_level?
-    project_id.blank?
-  end
-
-  def autoclose_by_merged_closing_merge_request?
-    return false if group_level?
-
-    project.autoclose_referenced_issues
+    work_item_type.widgets(resource_parent).include?(widget_class)
   end
 
   private
@@ -886,14 +871,10 @@ class Issue < ApplicationRecord
 
   def linked_issues_select
     self.class.select(['issues.*', 'issue_links.id AS issue_link_id',
-      'issue_links.link_type as issue_link_type_value',
-      'issue_links.target_id as issue_link_source_id',
-      'issue_links.created_at as issue_link_created_at',
-      'issue_links.updated_at as issue_link_updated_at'])
-  end
-
-  def validate_due_date?
-    true
+                       'issue_links.link_type as issue_link_type_value',
+                       'issue_links.target_id as issue_link_source_id',
+                       'issue_links.created_at as issue_link_created_at',
+                       'issue_links.updated_at as issue_link_updated_at'])
   end
 end
 
