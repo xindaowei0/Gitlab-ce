@@ -467,6 +467,8 @@
   - 1
 - - llm_namespace_access_cache_reset
   - 1
+- - llm_vertex_ai_access_token_refresh
+  - 1
 - - mail_scheduler
   - 2
 - - mailers
@@ -754,8 +756,6 @@
 - - security_scan_execution_policies_rule_schedule
   - 1
 - - security_scan_result_policies_add_approvers_to_rules
-  - 1
-- - security_scan_result_policies_fallback_behavior_tracking
   - 1
 - - security_scan_result_policies_sync_any_merge_request_approval_rules
   - 1
