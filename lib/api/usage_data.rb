@@ -9,6 +9,10 @@ module API
     feature_category :service_ping
 
     namespace 'usage_data' do
+      before do
+        forbidden!('Invalid CSRF token is provided') unless verified_request?
+      end
+
       resource :service_ping do
         allow_access_with_scope :read_service_ping
 
@@ -42,14 +46,14 @@ module API
         detail 'This feature was introduced in GitLab 13.4.'
         success code: 200
         failure [
-          { code: 401, message: 'Unauthorized' },
+          { code: 403, message: 'Invalid CSRF token is provided' },
           { code: 404, message: 'Not found' }
         ]
         tags %w[usage_data]
       end
       params do
         requires :event, type: String, desc: 'The event name that should be tracked',
-          documentation: { example: 'i_quickactions_page' }
+                         documentation: { example: 'i_quickactions_page' }
       end
       post 'increment_counter' do
         event_name = params[:event]
@@ -62,14 +66,14 @@ module API
       desc 'Track usage data event for the current user' do
         success code: 200
         failure [
-          { code: 401, message: 'Unauthorized' },
+          { code: 403, message: 'Invalid CSRF token is provided' },
           { code: 404, message: 'Not found' }
         ]
         tags %w[usage_data]
       end
       params do
         requires :event, type: String, desc: 'The event name that should be tracked',
-          documentation: { example: 'i_quickactions_page' }
+                         documentation: { example: 'i_quickactions_page' }
       end
       post 'increment_unique_users', urgency: :low do
         event_name = params[:event]
@@ -83,7 +87,7 @@ module API
         detail 'This feature was introduced in GitLab 16.2.'
         success code: 200
         failure [
-          { code: 401, message: 'Unauthorized' },
+          { code: 403, message: 'Invalid CSRF token is provided' },
           { code: 404, message: 'Not found' }
         ]
         tags %w[usage_data]
@@ -95,18 +99,13 @@ module API
           documentation: { example: 1234 }
         optional :project_id, type: Integer, desc: 'Project ID',
           documentation: { example: 1234 }
-        optional :additional_properties, type: Hash, desc: 'Additional properties to be tracked',
-          documentation: { example: { label: 'login_button', value: 1 } }
       end
       post 'track_event', urgency: :low do
         event_name = params[:event]
         namespace_id = params[:namespace_id]
         project_id = params[:project_id]
-        additional_properties = params.fetch(:additional_properties, {}).symbolize_keys
-
-        unless Gitlab::Tracking::AiTracking.track_via_code_suggestions?(event_name, current_user)
-          Gitlab::Tracking::AiTracking.track_event(event_name, additional_properties.merge(user: current_user))
-        end
+        default_additional_properties = Gitlab::InternalEvents::DEFAULT_ADDITIONAL_PROPERTIES
+        additional_properties = params.fetch(:additional_properties, default_additional_properties)
 
         track_event(
           event_name,
@@ -114,7 +113,7 @@ module API
           user: current_user,
           namespace_id: namespace_id,
           project_id: project_id,
-          additional_properties: additional_properties
+          additional_properties: additional_properties.symbolize_keys
         )
 
         status :ok
@@ -124,7 +123,7 @@ module API
         detail 'This feature was introduced in GitLab 13.11.'
         success code: 200
         failure [
-          { code: 401, message: 'Unauthorized' },
+          { code: 403, message: 'Invalid CSRF token is provided' },
           { code: 404, message: 'Not found' }
         ]
         produces ['application/yaml']

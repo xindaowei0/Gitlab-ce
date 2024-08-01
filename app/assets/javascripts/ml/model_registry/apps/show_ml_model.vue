@@ -1,5 +1,5 @@
 <script>
-import { GlBadge, GlTab, GlTabs } from '@gitlab/ui';
+import { GlTab, GlTabs, GlBadge } from '@gitlab/ui';
 import VueRouter from 'vue-router';
 import { n__, s__, sprintf } from '~/locale';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
@@ -8,7 +8,6 @@ import { MODEL_ENTITIES } from '~/ml/model_registry/constants';
 import ModelVersionList from '~/ml/model_registry/components/model_version_list.vue';
 import CandidateList from '~/ml/model_registry/components/candidate_list.vue';
 import ModelDetail from '~/ml/model_registry/components/model_detail.vue';
-import ModelVersionCreate from '~/ml/model_registry/components/model_version_create.vue';
 import ActionsDropdown from '~/ml/model_registry/components/actions_dropdown.vue';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
@@ -59,7 +58,6 @@ export default {
     MetadataItem,
     LoadOrErrorOrShow,
     DeleteModel,
-    ModelVersionCreate,
   },
   router: new VueRouter({
     routes,
@@ -68,9 +66,6 @@ export default {
     return {
       mlflowTrackingUrl: this.mlflowTrackingUrl,
       projectPath: this.projectPath,
-      canWriteModelRegistry: this.canWriteModelRegistry,
-      maxAllowedFileSize: this.maxAllowedFileSize,
-      latestVersion: this.latestVersion,
     };
   },
   props: {
@@ -97,15 +92,6 @@ export default {
     mlflowTrackingUrl: {
       type: String,
       required: true,
-    },
-    maxAllowedFileSize: {
-      type: Number,
-      required: true,
-    },
-    latestVersion: {
-      type: String,
-      required: false,
-      default: null,
     },
   },
   apollo: {
@@ -191,9 +177,10 @@ export default {
             <metadata-item icon="machine-learning" :text="versionsCountLabel" />
           </template>
 
+          <template #sub-header>
+            {{ description }}
+          </template>
           <template #right-actions>
-            <model-version-create v-if="canWriteModelRegistry" :model-gid="modelGid" />
-
             <actions-dropdown>
               <delete-disclosure-dropdown-item
                 v-if="canWriteModelRegistry"
@@ -212,20 +199,17 @@ export default {
 
         <load-or-error-or-show :is-loading="isLoading" :error-message="errorMessage">
           <gl-tabs class="gl-mt-4" :value="tabIndex">
-            <gl-tab
-              :title="s__('MlModelRegistry|Model card')"
-              @click="goTo($options.ROUTE_DETAILS)"
-            />
+            <gl-tab :title="s__('MlModelRegistry|Details')" @click="goTo($options.ROUTE_DETAILS)" />
             <gl-tab @click="goTo($options.ROUTE_VERSIONS)">
               <template #title>
                 {{ s__('MlModelRegistry|Versions') }}
-                <gl-badge class="gl-tab-counter-badge">{{ versionCount }}</gl-badge>
+                <gl-badge size="sm" class="gl-tab-counter-badge">{{ versionCount }}</gl-badge>
               </template>
             </gl-tab>
             <gl-tab @click="goTo($options.ROUTE_CANDIDATES)">
               <template #title>
                 {{ s__('MlModelRegistry|Version candidates') }}
-                <gl-badge class="gl-tab-counter-badge">{{ candidateCount }}</gl-badge>
+                <gl-badge size="sm" class="gl-tab-counter-badge">{{ candidateCount }}</gl-badge>
               </template>
             </gl-tab>
 

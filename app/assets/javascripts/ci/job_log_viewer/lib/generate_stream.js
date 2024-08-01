@@ -19,30 +19,25 @@ async function* getIterableFileStream(path) {
 }
 
 /**
- * Obtains lines as an async iterable
- * from a binary stream.
+ * Obtains stream lines as an async iterable
+ *
+ * NOTE: This code wrongly assumes each chunk has no cut lines.
+ * Large logs may contain several chunk and this may effectively
+ * split some lines in two.
  */
 async function* getLogStreamLines(stream) {
   const textDecoder = new TextDecoder();
 
-  let chunkRemainder = '';
-
   for await (const chunk of stream) {
     const decodedChunk = textDecoder.decode(chunk);
     const lines = decodedChunk.split('\n');
-
-    lines[0] = chunkRemainder + lines[0];
-    chunkRemainder = lines.pop() || '';
-
     for (const line of lines) {
       if (line.trim() !== '') {
-        yield line;
+        yield {
+          text: line,
+        };
       }
     }
-  }
-
-  if (chunkRemainder.trim() !== '') {
-    yield chunkRemainder;
   }
 }
 
@@ -58,7 +53,7 @@ export async function fetchLogLines(path) {
   const scanner = new Scanner();
 
   for await (const line of lines) {
-    const scanned = scanner.scan(line);
+    const scanned = scanner.scan(line.text);
     res.push(scanned);
   }
 

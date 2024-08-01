@@ -61,11 +61,11 @@ export const getGroupTransferLocations = (groupId, params = {}) => {
   return axios.get(url, { params: { ...defaultParams, ...params } });
 };
 
-export const getGroupMembers = (groupId, inherited = false, params = {}) => {
+export const getGroupMembers = (groupId, inherited = false) => {
   const path = inherited ? GROUP_ALL_MEMBERS_PATH : GROUP_MEMBERS_PATH;
   const url = buildApiUrl(path).replace(':id', groupId);
 
-  return axios.get(url, { params });
+  return axios.get(url);
 };
 
 export const createGroup = (params) => {

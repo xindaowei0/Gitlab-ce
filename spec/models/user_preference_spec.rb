@@ -22,7 +22,7 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       using RSpec::Parameterized::TableSyntax
 
       where(color: [
-        '#000000',
+              '#000000',
               '#123456',
               '#abcdef',
               '#AbCdEf',
@@ -35,7 +35,7 @@ RSpec.describe UserPreference, feature_category: :user_profile do
               '#fff',
               '#fFf',
               ''
-      ])
+            ])
 
       with_them do
         it { is_expected.to allow_value(color).for(:diffs_deletion_color) }
@@ -43,14 +43,14 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       end
 
       where(color: [
-        '#1',
+              '#1',
               '#12',
               '#1234',
               '#12345',
               '#1234567',
               '123456',
               '#12345x'
-      ])
+            ])
 
       with_them do
         it { is_expected.not_to allow_value(color).for(:diffs_deletion_color) }
@@ -84,16 +84,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         is_expected
           .to define_enum_for(:extensions_marketplace_opt_in_status).with_values(unset: 0, enabled: 1, disabled: 2)
       end
-    end
-
-    describe 'organization_groups_projects_display' do
-      it 'is set to 0 by default' do
-        pref = described_class.new
-
-        expect(pref.organization_groups_projects_display).to eq('projects')
-      end
-
-      it { is_expected.to define_enum_for(:organization_groups_projects_display).with_values(projects: 0, groups: 1) }
     end
 
     describe 'user belongs to the home organization' do

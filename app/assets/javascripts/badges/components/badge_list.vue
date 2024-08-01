@@ -116,7 +116,7 @@ export default {
           <label v-gl-tooltip class="label-bold str-truncated mb-0" :title="item.name">{{
             item.name
           }}</label>
-          <gl-badge>{{ badgeKindText(item) }}</gl-badge>
+          <gl-badge size="sm">{{ badgeKindText(item) }}</gl-badge>
         </template>
 
         <template #cell(badge)="{ item }">
@@ -165,6 +165,10 @@ export default {
         v-model="currentPage"
         :per-page="$options.PAGE_SIZE"
         :total-items="badges.length"
+        :prev-text="__('Prev')"
+        :next-text="__('Next')"
+        :label-next-page="__('Go to next page')"
+        :label-prev-page="__('Go to previous page')"
         align="center"
         class="gl-mt-5"
       />

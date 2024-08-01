@@ -246,29 +246,11 @@
   :weight: 1
   :idempotent: false
   :tags: []
-- :name: cronjob:ci_catalog_resources_aggregate_last30_day_usage
-  :worker_name: Ci::Catalog::Resources::AggregateLast30DayUsageWorker
-  :feature_category: :pipeline_composition
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:ci_catalog_resources_process_sync_events
   :worker_name: Ci::Catalog::Resources::ProcessSyncEventsWorker
   :feature_category: :pipeline_composition
   :has_external_dependencies: false
   :urgency: :high
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: cronjob:ci_click_house_finished_pipelines_sync_cron
-  :worker_name: Ci::ClickHouse::FinishedPipelinesSyncCronWorker
-  :feature_category: :fleet_visibility
-  :has_external_dependencies: false
-  :urgency: :low
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
@@ -282,18 +264,9 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:ci_partitioning
-  :worker_name: Ci::PartitioningWorker
-  :feature_category: :ci_scaling
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:ci_pipeline_artifacts_expire_artifacts
   :worker_name: Ci::PipelineArtifacts::ExpireArtifactsWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -338,7 +311,7 @@
   :tags: []
 - :name: cronjob:ci_schedule_unlock_pipelines_in_queue_cron
   :worker_name: Ci::ScheduleUnlockPipelinesInQueueCronWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -374,7 +347,7 @@
   :tags: []
 - :name: cronjob:ci_update_locked_unknown_artifacts
   :worker_name: Ci::UpdateLockedUnknownArtifactsWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :throttled
   :resource_boundary: :unknown
@@ -482,7 +455,7 @@
   :tags: []
 - :name: cronjob:dependency_proxy_cleanup_dependency_proxy
   :worker_name: DependencyProxy::CleanupDependencyProxyWorker
-  :feature_category: :virtual_registry
+  :feature_category: :dependency_proxy
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -491,7 +464,7 @@
   :tags: []
 - :name: cronjob:dependency_proxy_image_ttl_group_policy
   :worker_name: DependencyProxy::ImageTtlGroupPolicyWorker
-  :feature_category: :virtual_registry
+  :feature_category: :dependency_proxy
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -518,7 +491,7 @@
   :tags: []
 - :name: cronjob:expire_build_artifacts
   :worker_name: ExpireBuildArtifactsWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -662,7 +635,7 @@
   :tags: []
 - :name: cronjob:object_storage_delete_stale_direct_uploads
   :worker_name: ObjectStorage::DeleteStaleDirectUploadsWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -680,6 +653,15 @@
   :tags: []
 - :name: cronjob:packages_cleanup_package_registry
   :worker_name: Packages::CleanupPackageRegistryWorker
+  :feature_category: :package_registry
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: cronjob:packages_composer_cache_cleanup
+  :worker_name: Packages::Composer::CacheCleanupWorker
   :feature_category: :package_registry
   :has_external_dependencies: false
   :urgency: :low
@@ -779,7 +761,7 @@
   :tags: []
 - :name: cronjob:projects_schedule_refresh_build_artifacts_size_statistics
   :worker_name: Projects::ScheduleRefreshBuildArtifactsSizeStatisticsWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -1013,7 +995,7 @@
   :tags: []
 - :name: dependency_proxy:purge_dependency_proxy_cache
   :worker_name: PurgeDependencyProxyCacheWorker
-  :feature_category: :virtual_registry
+  :feature_category: :dependency_proxy
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -1022,7 +1004,7 @@
   :tags: []
 - :name: dependency_proxy_blob:dependency_proxy_cleanup_blob
   :worker_name: DependencyProxy::CleanupBlobWorker
-  :feature_category: :virtual_registry
+  :feature_category: :dependency_proxy
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -1031,7 +1013,7 @@
   :tags: []
 - :name: dependency_proxy_manifest:dependency_proxy_cleanup_manifest
   :worker_name: DependencyProxy::CleanupManifestWorker
-  :feature_category: :virtual_registry
+  :feature_category: :dependency_proxy
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -1551,26 +1533,8 @@
   :weight: 2
   :idempotent: true
   :tags: []
-- :name: jira_connect:integrations_jira_connect_remove_branch
-  :worker_name: Integrations::JiraConnect::RemoveBranchWorker
-  :feature_category: :integrations
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
 - :name: jira_connect:jira_connect_forward_event
   :worker_name: JiraConnect::ForwardEventWorker
-  :feature_category: :integrations
-  :has_external_dependencies: true
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-- :name: jira_connect:jira_connect_jira_cloud_app_deactivation
-  :worker_name: JiraConnect::JiraCloudAppDeactivationWorker
   :feature_category: :integrations
   :has_external_dependencies: true
   :urgency: :low
@@ -2048,7 +2012,7 @@
   :tags: []
 - :name: pipeline_creation:ci_external_pull_requests_create_pipeline
   :worker_name: Ci::ExternalPullRequests::CreatePipelineWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :cpu
@@ -2057,7 +2021,7 @@
   :tags: []
 - :name: pipeline_creation:create_pipeline
   :worker_name: CreatePipelineWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :cpu
@@ -2066,7 +2030,7 @@
   :tags: []
 - :name: pipeline_creation:merge_requests_create_pipeline
   :worker_name: MergeRequests::CreatePipelineWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :cpu
@@ -2075,7 +2039,7 @@
   :tags: []
 - :name: pipeline_creation:run_pipeline_schedule
   :worker_name: RunPipelineScheduleWorker
-  :feature_category: :pipeline_composition
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2172,6 +2136,15 @@
   :weight: 5
   :idempotent: false
   :tags: []
+- :name: pipeline_processing:build_success
+  :worker_name: BuildSuccessWorker
+  :feature_category: :continuous_integration
+  :has_external_dependencies: false
+  :urgency: :high
+  :resource_boundary: :unknown
+  :weight: 5
+  :idempotent: false
+  :tags: []
 - :name: pipeline_processing:ci_build_finished
   :worker_name: Ci::BuildFinishedWorker
   :feature_category: :continuous_integration
@@ -2208,26 +2181,8 @@
   :weight: 5
   :idempotent: true
   :tags: []
-- :name: pipeline_processing:ci_pipeline_finished
-  :worker_name: Ci::PipelineFinishedWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :cpu
-  :weight: 5
-  :idempotent: true
-  :tags: []
 - :name: pipeline_processing:ci_resource_groups_assign_resource_from_resource_group
   :worker_name: Ci::ResourceGroups::AssignResourceFromResourceGroupWorker
-  :feature_category: :continuous_delivery
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 5
-  :idempotent: true
-  :tags: []
-- :name: pipeline_processing:ci_resource_groups_assign_resource_from_resource_group_worker_v2
-  :worker_name: Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2
   :feature_category: :continuous_delivery
   :has_external_dependencies: false
   :urgency: :low
@@ -2793,15 +2748,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: bulk_imports_user_contributions_export
-  :worker_name: BulkImports::UserContributionsExportWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :memory
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: chat_notification
   :worker_name: ChatNotificationWorker
   :feature_category: :integrations
@@ -2829,15 +2775,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: ci_click_house_finished_pipelines_sync
-  :worker_name: Ci::ClickHouse::FinishedPipelinesSyncWorker
-  :feature_category: :fleet_visibility
-  :has_external_dependencies: true
-  :urgency: :throttled
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: ci_delete_objects
   :worker_name: Ci::DeleteObjectsWorker
   :feature_category: :continuous_integration
@@ -2858,7 +2795,7 @@
   :tags: []
 - :name: ci_job_artifacts_expire_project_build_artifacts
   :worker_name: Ci::JobArtifacts::ExpireProjectBuildArtifactsWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -2894,7 +2831,7 @@
   :tags: []
 - :name: ci_unlock_pipelines_in_queue
   :worker_name: Ci::UnlockPipelinesInQueueWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3191,7 +3128,7 @@
   :tags: []
 - :name: google_cloud_fetch_google_ip_list
   :worker_name: GoogleCloud::FetchGoogleIpListWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3252,15 +3189,6 @@
   :weight: 2
   :idempotent: true
   :tags: []
-- :name: import_load_placeholder_references
-  :worker_name: Import::LoadPlaceholderReferencesWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: import_refresh_import_jid
   :worker_name: Gitlab::Import::RefreshImportJidWorker
   :feature_category: :importers
@@ -3314,15 +3242,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-- :name: integrations_propagate_integration_descendant
-  :worker_name: Integrations::PropagateIntegrationDescendantWorker
-  :feature_category: :integrations
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
 - :name: integrations_slack_event
   :worker_name: Integrations::SlackEventWorker
@@ -3434,7 +3353,7 @@
   :tags: []
 - :name: merge
   :worker_name: MergeWorker
-  :feature_category: :code_review_workflow
+  :feature_category: :source_code_management
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :unknown
@@ -3497,7 +3416,7 @@
   :tags: []
 - :name: merge_requests_delete_source_branch
   :worker_name: MergeRequests::DeleteSourceBranchWorker
-  :feature_category: :code_review_workflow
+  :feature_category: :source_code_management
   :has_external_dependencies: false
   :urgency: :high
   :resource_boundary: :unknown
@@ -3660,6 +3579,15 @@
 - :name: onboarding_user_added
   :worker_name: Onboarding::UserAddedWorker
   :feature_category: :onboarding
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: packages_composer_cache_update
+  :worker_name: Packages::Composer::CacheUpdateWorker
+  :feature_category: :package_registry
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3884,7 +3812,7 @@
   :tags: []
 - :name: projects_refresh_build_artifacts_size_statistics
   :worker_name: Projects::RefreshBuildArtifactsSizeStatisticsWorker
-  :feature_category: :job_artifacts
+  :feature_category: :build_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4124,15 +4052,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-- :name: users_record_last_activity
-  :worker_name: Users::RecordLastActivityWorker
-  :feature_category: :seat_cost_management
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
 - :name: users_track_namespace_visits
   :worker_name: Users::TrackNamespaceVisitsWorker

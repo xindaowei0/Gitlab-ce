@@ -107,10 +107,8 @@ module Keeps
         FileUtils.rm_f(migration_data[:file])
         change.changed_files << migration_data[:file]
 
-        if File.exist?(migration_data[:spec_file])
-          FileUtils.rm_f(migration_data[:spec_file])
-          change.changed_files << migration_data[:spec_file]
-        end
+        FileUtils.rm_f(migration_data[:spec_file])
+        change.changed_files << migration_data[:spec_file]
       rescue StandardError => e
         warn "Error deleting #{version} migration and spec: #{e}"
         nil

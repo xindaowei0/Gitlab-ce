@@ -186,8 +186,7 @@ ProjectMember:
 User:
 - id
 - username
-- name
-- public_email
+- email
 MergeRequest:
 - id
 - target_branch
@@ -1012,7 +1011,6 @@ Epic:
 EpicIssue:
   - id
   - relative_position
-  - namespace_id
 SystemNoteMetadata:
   - id
   - commit_count

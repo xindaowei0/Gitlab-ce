@@ -14,13 +14,12 @@ export default {
     },
     count: {
       type: Number,
-      required: false,
-      default: null,
+      required: true,
     },
   },
   data() {
     return {
-      open: true,
+      open: this.count > 0,
     };
   },
   computed: {
@@ -65,7 +64,7 @@ export default {
         @click="toggleOpen"
       />
       <strong>{{ title }}</strong>
-      <gl-badge class="gl-ml-3" variant="neutral">{{ count }}</gl-badge>
+      <gl-badge class="gl-ml-3" variant="neutral" size="sm">{{ count }}</gl-badge>
     </header>
     <div v-if="open" class="gl-mt-3" data-testid="section-content">
       <slot></slot>
