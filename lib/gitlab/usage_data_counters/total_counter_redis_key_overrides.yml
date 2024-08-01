@@ -111,3 +111,4 @@
 '{event_counters}_view_productivity_analytics': USAGE_PRODUCTIVITY_ANALYTICS_VIEWS
 '{event_counters}_view_wiki_page': USAGE_WIKI_PAGES_VIEW
 '{event_counters}_web_ide_viewed': WEB_IDE_VIEWS_COUNT
+new: OLD
