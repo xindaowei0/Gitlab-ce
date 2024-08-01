@@ -47,7 +47,16 @@ module Gitlab
 
       def to_html
         @changes.map do |op, text|
-          %(<span class="#{html_class_names(op)}">#{ERB::Util.html_escape(text)}</span>)
+          text = ERB::Util.html_escape(text)
+
+          case op
+          when :insert
+            text.gsub!("\n", "↵\n")
+          when :delete
+            text.tr!("\n", '↵')
+          end
+
+          %(<span class="#{html_class_names(op)}">#{text}</span>)
         end.join.html_safe
       end
 
