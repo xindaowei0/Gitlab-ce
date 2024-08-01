@@ -137,7 +137,6 @@ the page is rendered to HTML. There can be only **one** level 1 heading per page
 - Do not skip a level. For example: `##` > `####`.
 - Leave one blank line before and after the topic title.
 - If you use code in topic titles, ensure the code is in backticks.
-- Do not use bold text in topic titles.
 
 ### Backticks in Markdown
 
@@ -217,8 +216,8 @@ Use sentence case for topic titles. For example:
 
 #### UI text
 
-When referring to specific user interface text, like a button label, page, tab,
-or menu item, use the same capitalization that's displayed in the user interface.
+When referring to specific user interface text, like a button label or menu
+item, use the same capitalization that's displayed in the user interface.
 
 If you think the user interface text contains style mistakes,
 create an issue or an MR to propose a change to the user interface text.
@@ -454,15 +453,11 @@ When the docs are generated, the output is:
 
 To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
 
-### Buttons, tabs, and pages in the UI
+### Buttons in the UI
 
 For elements with a visible label, use the label in bold with matching case.
 
-For example:
-
-- `Select **Cancel**.`
-- `On the **Issues** page...`
-- `On the **Pipelines** tab...`
+For example: `Select **Cancel**.`
 
 ### Text entered in the UI
 
@@ -804,31 +799,27 @@ Links help the docs adhere to the
 However, you should avoid putting too many links on any page. Too many links can hinder readability.
 
 - Do not duplicate links on the same page. For example, on **Page A**, do not link to **Page B** multiple times.
-- Do not use links in headings. Subheadings are rendered as links, and subheadings that contain links cause errors.
 - Avoid multiple links in a single paragraph.
 - Avoid multiple links in a single task.
 - On any one page, try not to use more than 15 links to other pages.
 - Consider using [Related topics](../topic_types/index.md#related-topics) to reduce links that interrupt the flow of a task.
 - Try to avoid anchor links to sections on the same page. Let users rely on the right navigation instead.
 
-### Links in the same repository
+### Links within the same repository
 
-To link to another documentation (`.md`) file in the same repository:
+To link to another page in the same repository,
+use a relative file path. For example, `../user/gitlab_com/index.md`.
 
-- Use an inline link with a relative file path. For example, `[GitLab.com settings](../user/gitlab_com/index.md)`.
-- Put the entire link on a single line, even if the link is very long. ([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab/MultiLineLinks.yml)).
+Use inline link Markdown markup `[Text](https://example.com)`,
+rather than reference-style links, like `[Text][identifier]`.
 
-To link to a file outside of the documentation files, for example to link from development
-documentation to a specific code file, you can:
-
-- Use a full URL. For example: ``[`app/views/help/show.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/views/help/show.html.haml)``
-- (Optional) Use a full URL with a specific ref. For example: ``[`app/views/help/show.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/6d01aa9f1cfcbdfa88edf9d003bd073f1a6fff1d/app/views/help/show.html.haml)``
+Put the entire link on a single line so that [linters](../testing/index.md) can find it.
 
 ### Links in separate repositories
 
-To link to a page in a different repository, use a full URL.
+To link to a page in a different repository, use an absolute URL.
 For example, to link from a page in the GitLab repository to the Charts repository,
-use a URL like `[GitLab Charts documentation](https://docs.gitlab.com/charts/)`.
+use a URL like `https://docs.gitlab.com/charts/`.
 
 ### Anchor links
 
@@ -856,7 +847,7 @@ any related links, search these directories:
 - `ee/app/views/*`
 
 If you do not fix these links, the [`ui-docs-lint` job](../testing/index.md#tests-in-ui-docs-links-lint)
-in your merge request might fail.
+in your merge request fails.
 
 ### Text for links
 
@@ -1039,10 +1030,10 @@ To create a group:
 1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New group**.
 ```
 
-To open the **Admin** area:
+To open the Admin area:
 
 ```markdown
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > CI/CD**.
 ```
 
@@ -1132,31 +1123,25 @@ To describe multiple fields, use unordered list items:
 
 ## Illustrations
 
-GitLab documentation uses two illustration types:
-
-- Screenshots, used to show a portion of the GitLab user interface.
-- Diagrams, used to illustrate processes or relationships between entities.
-
 Illustrations can help the reader understand a concept, where they are in a complicated process,
-or how they should interact with the application. Use illustrations sparingly because:
+or how they should interact with the application.
 
-- They become outdated.
+Use illustrations sparingly because:
+
+- They tend to become out-of-date.
 - They are difficult and expensive to localize.
-- They cannot be read by screen readers.
+- Their content cannot be read by screen readers.
 
-If you must use illustrations in documentation, they should:
+Types of illustrations used in GitLab documentation are:
 
-- Supplement the text, not replace it.
-  The reader should not have to rely only on the illustration to get the needed information.
-- Have an introductory sentence in the preceding text.
-  For example, `The following diagram illustrates the product analytics flow:`.
-- Be accessible. For more information, see the guidelines specific to screenshots and diagrams.
-- Exclude personally identifying information.
+- Screenshot. Use a screenshot when you need to show a portion of the GitLab user interface.
+- Diagram. Use a diagram to illustrate a process or the relationship between entities, for example.
 
-### Screenshots
+Use illustrations only to supplement text, not replace it.
 
-Use screenshots to show a portion of the GitLab user interface, if some relevant information
-can't be conveyed in text.
+### Screenshot
+
+Use a screenshot when you need to show a portion of the GitLab user interface.
 
 #### Capture the screenshot
 
@@ -1295,7 +1280,6 @@ include detailed information in the text.
 - Don't use a string of keywords. Include keywords in a complete sentence to enhance context.
 - Introduce the image in the section text, not the alt text.
 - Try to avoid repeating content that you've already used in the section text.
-- Don't use inline styling, like bold, italics, or backticks. Screen readers will read `**text**` as `star star text star star`.
 
 #### Automatic screenshot generator
 
@@ -1351,67 +1335,41 @@ You can take a screenshot of a single element.
 
 Use `spec/docs_screenshots/container_registry_docs.rb` as a guide to create your own scripts.
 
-### Diagrams
+### Diagram
 
-Use a diagram to illustrate a process or the relationship between entities, if the information is too
-complex to be understood from text only.
+Use a diagram to illustrate a process or the relationship between entities, for example.
 
-To create a diagram, use [Mermaid](https://mermaid.js.org/#/), which has the following advantages:
+Use [Mermaid](https://mermaid.js.org/#/) to create a diagram. This method has several advantages
+over a static image format (screenshot):
 
-- The Mermaid format is easier to maintain because the:
-  - Diagram definition is stored as a code block in the documentation's Markdown source.
-  - Diagram is rendered dynamically at runtime.
-  - Text content in the diagram (such as feature names) can be found with text search
+- The Mermaid format is easier to maintain because:
+  - Their definition is stored as a code block in the documentation's Markdown source.
+  - The diagram is rendered dynamically at runtime.
+  - Text content that may change over time, such as feature names, can be found using text search
     tools and edited.
-- The diagram is rendered as a scalable image, better suited to various output devices and sizes.
-
-To learn how to create diagrams with the [Mermaid syntax](https://mermaid.js.org/intro/syntax-reference.html),
-see the Mermaid [Mermaid user guide](https://mermaid.js.org/intro/getting-started.html)
-and the examples on the Mermaid site.
-
-#### Guidelines
-
-To create accessible and easily maintainable diagrams, follow these guidelines:
-
-- Keep diagrams simple and focused. Include only essential elements and information.
-- Use different but consistent visual cues (such as shape, color, and font) to distinguish between categories:
-
-  - Rectangles for processes or steps.
-  - Diamonds for decision points.
-  - Solid lines for direct relationships between elements.
-  - Dotted lines for indirect relationship between elements.
-  - Arrows for flow or direction in a process.
-  - GitLab Sans font.
-
-- Add clear labels and brief descriptions to diagram elements.
-- Include a title and brief description for the diagram.
-- For complex processes, consider creating multiple simple diagrams instead of one large diagram.
-- Validate diagrams work well when viewed on different devices and screen sizes.
-- Update diagrams along with documentation or code when processes change to maintain accuracy.
+- The diagram is rendered as an scalable image, better suited to various output devices and sizes.
 
 #### Create a diagram
 
-To create a diagram for GitLab documentation:
+To create a diagram:
 
-1. In the [Mermaid Live Editor](https://mermaid.live/), create the diagram.
-1. Copy the content of the **Code** pane and paste it in the Markdown file, wrapped in a `mermaid` code block. For more
-   details, see [GitLab Flavored Markdown for Mermaid](../../../user/markdown.md#mermaid).
-1. To add GitLab font styling to your diagram, between the Mermaid code block declaration
-and the type of diagram, add the following line:
+1. Use the [Mermaid Live Editor](https://mermaid.live/) to create the diagram.
+1. Copy the content of the **Code** pane into a `mermaid` code block in the Markdown file. For more
+   details, see [Mermaid](../../../user/markdown.md#mermaid).
+1. Optional. To add GitLab font styling to your diagram, add this line between the Mermaid
+   code block declaration and the type of diagram:
 
    ```plaintext
    %%{init: { "fontFamily": "GitLab Sans" }}%%
    ```
 
-1. On the next line after declaring the type of diagram
-  (like `flowchart` or `sequenceDiagram`), add the following lines for accessibility:
+1. To improve accessibility of diagrams, add a title and description. Add these lines on the next
+   line after declaring the type of diagram, like `flowchart` or `sequenceDiagram`:
 
    ```yaml
    accTitle: your diagram title here
    accDescr: describe what your diagram does in a single sentence, with no line breaks.
    ```
-
-   Make sure the title and description follow the [alternative text guidelines](#alternative-text).
 
 For example, this flowchart contains both accessibility and font information:
 
@@ -1425,6 +1383,10 @@ flowchart TD
     A[Start here] -->|action| B[next step]
 ```
 ````
+
+The Mermaid diagram syntax can be difficult to learn. To make this a little easier, see the Mermaid
+[Beginner's Guide](https://mermaid.js.org/intro/getting-started.html) and the examples on the
+Mermaid site.
 
 ## Emoji
 

@@ -45,12 +45,10 @@ export default {
   <gl-badge
     v-if="badge"
     v-bind="$attrs"
-    class="!gl-bg-transparent"
+    class="gl-max-w-full gl-text-truncate gl-bg-transparent!"
     variant="muted"
     :class="badge.classes"
   >
-    <span class="gl-truncate">
-      {{ badge.label }}
-    </span>
+    {{ badge.label }}
   </gl-badge>
 </template>
