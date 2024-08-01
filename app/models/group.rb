@@ -21,6 +21,7 @@ class Group < Namespace
   include RunnerTokenExpirationInterval
   include Todoable
   include Importable
+  include WorkItems::Parent
 
   extend ::Gitlab::Utils::Override
 
