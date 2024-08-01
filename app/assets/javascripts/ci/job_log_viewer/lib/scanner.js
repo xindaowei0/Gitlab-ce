@@ -133,11 +133,8 @@ export default class {
     };
   }
 
-  append(line) {
-    const parts = line.split(CR_LINE_ENDING).filter(Boolean);
-    const text = parts[parts.length - 1];
-
-    if (!text) {
+  append(text) {
+    if (text.length === 0) {
       return;
     }
 

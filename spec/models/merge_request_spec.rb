@@ -1286,21 +1286,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       )
     end
 
-    it 'works with work item references', :aggregate_failures do
-      work_item_url = Gitlab::Routing.url_helpers.project_work_item_url(issue.project, issue)
-      commit = double('commit1', safe_message: "Fixes #{work_item_url}")
-      allow(subject).to receive(:commits).and_return([commit])
-
-      expect { subject.cache_merge_request_closes_issues!(subject.author) }.to change {
-        subject.merge_requests_closing_issues.count
-      }.by(1)
-      expect(subject.merge_requests_closing_issues.last).to have_attributes(
-        issue: issue,
-        merge_request_id: subject.id,
-        from_mr_description: true
-      )
-    end
-
     it 'updates existing records if they were not created from MR description' do
       existing_association = create(
         :merge_requests_closing_issues,
@@ -1754,46 +1739,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       it 'returns affected file paths for merge_request_diff' do
         expect(merge_request.modified_paths).to eq(paths)
       end
-    end
-  end
-
-  describe '#changed_paths' do
-    let(:commits) { [double(:commit)] }
-    let(:changed_paths) { [double(:changed_path, path: 'path.rb')] }
-    let(:merge_request) { build(:merge_request, id: 1, project: project) }
-
-    before do
-      allow(merge_request).to receive(:commits).and_return(commits)
-    end
-
-    it 'fetches the changed paths from gitaly' do
-      expect(project.repository)
-        .to receive(:find_changed_paths).with(commits, merge_commit_diff_mode: :all_parents)
-        .once.and_return(changed_paths)
-      expect(merge_request.changed_paths).to eq(changed_paths)
-    end
-
-    it 'uses a cache', :request_store do
-      expect(project.repository).to receive(:find_changed_paths).once
-
-      2.times { merge_request.changed_paths }
-    end
-
-    it 'uses a different cache for different MRs', :request_store do
-      merge_request_2 = build(:merge_request, id: 2, project: project)
-      expect(project.repository).to receive(:find_changed_paths).twice
-      merge_request.changed_paths
-      merge_request_2.changed_paths
-    end
-
-    it 'invalidates the cache when the diff_head_sha changes', :request_store do
-      expect(project.repository).to receive(:find_changed_paths).twice
-
-      2.times { merge_request.changed_paths }
-
-      allow(merge_request).to receive(:diff_head_sha).and_return('new_sha')
-
-      2.times { merge_request.changed_paths }
     end
   end
 
@@ -5131,8 +5076,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
       context 'when transaction is not committed' do
         it_behaves_like 'transition not triggering mergeRequestMergeStatusUpdated GraphQL subscription' do
           def transition!
-            subject
-
             MergeRequest.transaction do
               super
 
@@ -6881,51 +6824,6 @@ RSpec.describe MergeRequest, factory_default: :keep, feature_category: :code_rev
 
       with_them do
         it { is_expected.to be expected }
-      end
-    end
-  end
-
-  describe '#diffs_for_streaming' do
-    let(:base_diff) do
-      instance_double(
-        MergeRequestDiff,
-        diffs: ['base diff']
-      )
-    end
-
-    let(:head_diff) do
-      instance_double(
-        MergeRequestDiff,
-        diffs: ['HEAD diff']
-      )
-    end
-
-    let(:merge_request) { build_stubbed(:merge_request) }
-    let(:diffable_merge_ref?) { false }
-
-    before do
-      allow(merge_request)
-        .to receive(:diffable_merge_ref?)
-        .and_return(diffable_merge_ref?)
-
-      allow(merge_request)
-        .to receive(:merge_request_diff)
-        .and_return(base_diff)
-
-      allow(merge_request)
-        .to receive(:merge_head_diff)
-        .and_return(head_diff)
-    end
-
-    it 'returns diffs from base diff' do
-      expect(merge_request.diffs_for_streaming).to eq(['base diff'])
-    end
-
-    context 'when HEAD diff is diffable' do
-      let(:diffable_merge_ref?) { true }
-
-      it 'returns diffs from HEAD diff' do
-        expect(merge_request.diffs_for_streaming).to eq(['HEAD diff'])
       end
     end
   end

@@ -382,24 +382,12 @@ sbom_occurrences:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-sbom_source_packages:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
-sbom_sources:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 security_scans:
   - table: ci_builds
     column: build_id
     on_delete: async_delete
   - table: p_ci_builds
     column: build_id
-    on_delete: async_delete
-security_trainings:
-  - table: projects
-    column: project_id
     on_delete: async_delete
 snippets:
   - table: organizations
@@ -419,22 +407,10 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
-vulnerability_export_parts:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 vulnerability_feedback:
   - table: ci_pipelines
     column: pipeline_id
     on_delete: async_nullify
-vulnerability_flags:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_historical_statistics:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_occurrence_pipelines:
   - table: ci_pipelines
     column: pipeline_id

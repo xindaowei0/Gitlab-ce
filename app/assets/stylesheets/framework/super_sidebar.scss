@@ -427,8 +427,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   .super-sidebar-nav-item {
     &:hover,
-    &:focus,
-    &.with-mouse-over-flyout {
+    &:focus {
       background-color: var(--super-sidebar-nav-item-hover-bg);
     }
 

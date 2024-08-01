@@ -132,16 +132,12 @@ export default {
         </template>
 
         <template #cell(actions)="{ item }">
-          <div
-            v-if="canEditBadge(item)"
-            class="table-action-buttons gl-flex gl-gap-2 gl-justify-end"
-            data-testid="badge-actions"
-          >
+          <div v-if="canEditBadge(item)" class="table-action-buttons" data-testid="badge-actions">
             <gl-button
               v-gl-modal.edit-badge-modal
               :disabled="item.isDeleting"
+              class="gl-mr-3"
               variant="default"
-              category="tertiary"
               icon="pencil"
               size="medium"
               :aria-label="__('Edit')"
@@ -151,7 +147,7 @@ export default {
             <gl-button
               v-gl-modal.delete-badge-modal
               :disabled="item.isDeleting"
-              category="tertiary"
+              category="secondary"
               variant="danger"
               icon="remove"
               size="medium"
@@ -169,6 +165,10 @@ export default {
         v-model="currentPage"
         :per-page="$options.PAGE_SIZE"
         :total-items="badges.length"
+        :prev-text="__('Prev')"
+        :next-text="__('Next')"
+        :label-next-page="__('Go to next page')"
+        :label-prev-page="__('Go to previous page')"
         align="center"
         class="gl-mt-5"
       />
