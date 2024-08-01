@@ -235,11 +235,6 @@ msgid_plural "%d completed issues"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d contact"
-msgid_plural "%d contacts"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d contribution"
 msgid_plural "%d contributions"
 msgstr[0] ""
@@ -1669,9 +1664,6 @@ msgstr ""
 msgid "- Push code to the repository."
 msgstr ""
 
-msgid "- Select -"
-msgstr ""
-
 msgid "- User"
 msgid_plural "- Users"
 msgstr[0] ""
@@ -2787,9 +2779,6 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Personal / project / group access token expiration"
-msgstr ""
-
 msgid "AccessTokens|Personal Access Tokens"
 msgstr ""
 
@@ -2812,9 +2801,6 @@ msgid "AccessTokens|They are the only accepted password when you have Two-Factor
 msgstr ""
 
 msgid "AccessTokens|Token name"
-msgstr ""
-
-msgid "AccessTokens|When enabled, a user will be required to enter in an expiration date when creating an access token. Changes will not affect existing token expiration dates. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
 msgstr ""
 
 msgid "AccessTokens|You can also use personal access tokens to authenticate against Git over HTTP."
@@ -7869,6 +7855,9 @@ msgid "Avatar will be removed. Are you sure?"
 msgstr ""
 
 msgid "Average per day: %{average}"
+msgstr ""
+
+msgid "Awaiting review"
 msgstr ""
 
 msgid "Awaiting user signup"
@@ -13250,7 +13239,7 @@ msgstr ""
 msgid "Company"
 msgstr ""
 
-msgid "Company Name"
+msgid "Company name"
 msgstr ""
 
 msgid "Compare"
@@ -14246,6 +14235,12 @@ msgid_plural "ContainerRegistry|%{count} tags"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "ContainerRegistry|%{strongStart}Disabled%{strongEnd} - Tags will not be automatically deleted."
+msgstr ""
+
+msgid "ContainerRegistry|%{strongStart}Enabled%{strongEnd} - Tags that match the rules on this page are automatically scheduled for deletion."
+msgstr ""
+
 msgid "ContainerRegistry|%{title} was successfully scheduled for deletion"
 msgstr ""
 
@@ -14381,9 +14376,6 @@ msgstr ""
 msgid "ContainerRegistry|Digest: %{imageId}"
 msgstr ""
 
-msgid "ContainerRegistry|Disabled - tags will not be automatically deleted."
-msgstr ""
-
 msgid "ContainerRegistry|Docker connection error"
 msgstr ""
 
@@ -14391,9 +14383,6 @@ msgid "ContainerRegistry|Edit cleanup rules"
 msgstr ""
 
 msgid "ContainerRegistry|Enable cleanup policy"
-msgstr ""
-
-msgid "ContainerRegistry|Enabled - tags that match the rules on this page are automatically scheduled for deletion."
 msgstr ""
 
 msgid "ContainerRegistry|GitLab is unable to validate this signature automatically. Validate the signature manually before trusting it."
@@ -15403,7 +15392,7 @@ msgstr ""
 msgid "Couldn't reorder child due to an internal error."
 msgstr ""
 
-msgid "Country / Region"
+msgid "Country or region"
 msgstr ""
 
 msgid "Counts"
@@ -16022,9 +16011,6 @@ msgid "Crm|Organization has been updated."
 msgstr ""
 
 msgid "Crm|Organizations"
-msgstr ""
-
-msgid "Crm|Select contacts"
 msgstr ""
 
 msgid "Cron time zone"
@@ -19504,9 +19490,6 @@ msgstr ""
 msgid "DuoChat|Ask a question about GitLab"
 msgstr ""
 
-msgid "DuoChat|Delete all messages in this conversation."
-msgstr ""
-
 msgid "DuoChat|For example, %{linkStart}what is a fork%{linkEnd}?"
 msgstr ""
 
@@ -19517,9 +19500,6 @@ msgid "DuoChat|Give feedback"
 msgstr ""
 
 msgid "DuoChat|How to use GitLab"
-msgstr ""
-
-msgid "DuoChat|Reset conversation and ignore the previous messages."
 msgstr ""
 
 msgid "DuoChat|The issue, epic, or code you're viewing"
@@ -19547,6 +19527,60 @@ msgid "DuoCodeReview|I finished my review and found nothing to comment on. Nice 
 msgstr ""
 
 msgid "DuoCodeReview|I have encountered some issues while I was reviewing. Please try again later."
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Activate my trial"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Apply your GitLab Duo Enterprise trial to an existing group"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Congratulations, your free GitLab Duo Enterprise trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Enhance security and remediate vulnerabilities efficiently"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Gain deeper insights into GitLab Duo usage patterns"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is is your end-to-end AI partner for faster, more secure software development."
+msgstr ""
+
+msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is only available for purchase for Ultimate customers."
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Maintain control and keep your data safe"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Quickly remedy broken pipelines to deliver products faster"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Sign in with a different account"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Start your free Duo Enterprise trial"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial on %{group_name}"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Start your free GitLab Duo Pro trial"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hosted model deployment"
+msgstr ""
+
+msgid "DuoEnterpriseTrial|To register for a trial of GitLab Duo Enterprise, you must be an Owner of a top-level group that has an active paid Ultimate subscription or trial."
+msgstr ""
+
+msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
+msgstr ""
+
+msgid "DuoEnterpriseTrial|You do not have access to the GitLab Duo Enterprise trial"
 msgstr ""
 
 msgid "DuoProDiscover|Accelerate your path to market"
@@ -20290,9 +20324,6 @@ msgid "Enabled Git access protocols"
 msgstr ""
 
 msgid "Enabled OAuth authentication sources"
-msgstr ""
-
-msgid "Enables a free GitLab Ultimate trial when you create a new project."
 msgstr ""
 
 msgid "End Time"
@@ -22705,9 +22736,6 @@ msgid "Finish review"
 msgstr ""
 
 msgid "Finished"
-msgstr ""
-
-msgid "First Name"
 msgstr ""
 
 msgid "First Seen"
@@ -30285,7 +30313,7 @@ msgstr ""
 msgid "Join a project"
 msgstr ""
 
-msgid "Join your team on GitLab and contribute to an existing project."
+msgid "Join your team on GitLab and contribute to an existing project"
 msgstr ""
 
 msgid "Joined %{user_created_time}"
@@ -30749,9 +30777,6 @@ msgid "Last Accessed On"
 msgstr ""
 
 msgid "Last GitLab activity"
-msgstr ""
-
-msgid "Last Name"
 msgstr ""
 
 msgid "Last Seen"
@@ -33043,9 +33068,6 @@ msgstr ""
 msgid "MergeRequests|started a thread on commit %{linkStart}%{commitDisplay}%{linkEnd}"
 msgstr ""
 
-msgid "MergeRequest|Awaiting review"
-msgstr ""
-
 msgid "MergeRequest|Can't fetch the diff needed to update this view. Please reload this page."
 msgstr ""
 
@@ -33080,18 +33102,6 @@ msgid "MergeRequest|No files found"
 msgstr ""
 
 msgid "MergeRequest|Reviewed by @%{username} but not yet approved"
-msgstr ""
-
-msgid "MergeRequest|Reviewer approved changes"
-msgstr ""
-
-msgid "MergeRequest|Reviewer commented"
-msgstr ""
-
-msgid "MergeRequest|Reviewer requested changes"
-msgstr ""
-
-msgid "MergeRequest|Reviewer started review"
 msgstr ""
 
 msgid "MergeRequest|Search (e.g. *.vue) (%{MODIFIER_KEY}P)"
@@ -39313,9 +39323,6 @@ msgstr ""
 msgid "Pipelines|Validating GitLab CI configuration…"
 msgstr ""
 
-msgid "Pipelines|View merge train details"
-msgstr ""
-
 msgid "Pipelines|Visualize"
 msgstr ""
 
@@ -39755,9 +39762,6 @@ msgid "Please review the updated escalation policies for %{project}. It is recom
 msgstr ""
 
 msgid "Please select a Jira project"
-msgstr ""
-
-msgid "Please select a country / region"
 msgstr ""
 
 msgid "Please select a group"
@@ -44941,9 +44945,6 @@ msgstr ""
 msgid "Resolved by"
 msgstr ""
 
-msgid "Resolved by "
-msgstr ""
-
 msgid "Resolved by %{name}"
 msgstr ""
 
@@ -45095,6 +45096,15 @@ msgid "Reviewer"
 msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Reviewer approved changes"
+msgstr ""
+
+msgid "Reviewer commented"
+msgstr ""
+
+msgid "Reviewer requested changes"
+msgstr ""
 
 msgid "Reviewers"
 msgstr ""
@@ -49088,6 +49098,9 @@ msgstr ""
 msgid "Select a comment template"
 msgstr ""
 
+msgid "Select a country or region"
+msgstr ""
+
 msgid "Select a file from the left sidebar to begin editing. Afterwards, you'll be able to commit your changes."
 msgstr ""
 
@@ -52392,9 +52405,6 @@ msgstr ""
 msgid "Table of contents"
 msgstr ""
 
-msgid "Tables containing block elements (like multiple paragraphs, lists or blockquotes) are not supported in Markdown and will be converted to HTML."
-msgstr ""
-
 msgid "Tag"
 msgstr ""
 
@@ -53126,6 +53136,9 @@ msgid "The connection will time out after %{timeout}. For repositories that take
 msgstr ""
 
 msgid "The contact does not belong to the issue group's root ancestor"
+msgstr ""
+
+msgid "The content editor may change the markdown formatting style of the document, which may not match your original markdown style."
 msgstr ""
 
 msgid "The content for this wiki page failed to load. To fix this error, reload the page."
@@ -56132,10 +56145,13 @@ msgstr ""
 msgid "Trials|Your trial ends on %{boldStart}%{trialEndDate}%{boldEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
-msgid "Trial| By selecting Continue or registering through a third party, you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
+msgid "Trial|Activate my trial"
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
+msgstr ""
+
+msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
 msgstr ""
 
 msgid "Trial|Continue"
@@ -56147,16 +56163,19 @@ msgstr ""
 msgid "Trial|GitLab Subscription Agreement"
 msgstr ""
 
-msgid "Trial|Please select"
+msgid "Trial|Privacy Statement"
 msgstr ""
 
-msgid "Trial|Privacy Statement"
+msgid "Trial|Select number of employees"
+msgstr ""
+
+msgid "Trial|Select state or province"
 msgstr ""
 
 msgid "Trial|Start free GitLab Ultimate trial"
 msgstr ""
 
-msgid "Trial|State/Province"
+msgid "Trial|State or province"
 msgstr ""
 
 msgid "Trial|To activate your trial, we need additional details from you."
@@ -59351,6 +59370,9 @@ msgstr ""
 msgid "We're experiencing difficulties and this tab content is currently unavailable."
 msgstr ""
 
+msgid "We're sorry, your GitLab Duo Enterprise trial could not be created because our system did not respond successfully."
+msgstr ""
+
 msgid "We're sorry, your GitLab Duo Pro trial could not be created because our system did not respond successfully."
 msgstr ""
 
@@ -60269,6 +60291,9 @@ msgstr ""
 msgid "WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed."
 msgstr ""
 
+msgid "WorkItem|Assign parent"
+msgstr ""
+
 msgid "WorkItem|Blocked by"
 msgstr ""
 
@@ -60288,9 +60313,6 @@ msgid "WorkItem|Child removal reverted"
 msgstr ""
 
 msgid "WorkItem|Child removed"
-msgstr ""
-
-msgid "WorkItem|Clear"
 msgstr ""
 
 msgid "WorkItem|Close %{workItemType}"
@@ -60509,9 +60531,6 @@ msgstr ""
 msgid "WorkItem|Select a project"
 msgstr ""
 
-msgid "WorkItem|Select parent"
-msgstr ""
-
 msgid "WorkItem|Select type"
 msgstr ""
 
@@ -60531,9 +60550,6 @@ msgid "WorkItem|Something went wrong when deleting the %{workItemType}. Please t
 msgstr ""
 
 msgid "WorkItem|Something went wrong when deleting the task. Please try again."
-msgstr ""
-
-msgid "WorkItem|Something went wrong when fetching CRM contacts. Please try again."
 msgstr ""
 
 msgid "WorkItem|Something went wrong when fetching child items. Please refresh this page."
@@ -60657,6 +60673,9 @@ msgid "WorkItem|Turn off confidentiality"
 msgstr ""
 
 msgid "WorkItem|Turn on confidentiality"
+msgstr ""
+
+msgid "WorkItem|Unassign"
 msgstr ""
 
 msgid "WorkItem|Undo"
