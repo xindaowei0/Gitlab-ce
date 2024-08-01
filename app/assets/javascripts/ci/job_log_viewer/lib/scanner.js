@@ -5,8 +5,28 @@ const SECTION_START = 'start';
 const SECTION_END = 'end';
 const SECTION_SEPARATOR = ':';
 
-const ANSI_CSI = '\u001b[';
+const ANSI_ESC = '\u001b';
+const ANSI_SHIFT_IN = '\u000f';
+const ANSI_SHIFT_OUT = '\u000e';
 const CR_LINE_ENDING = '\r';
+
+const CHARACTER_SETS = {
+  // DEC Special Graphics
+  '0': (text) => {
+    const set = {
+      '`': '◆', 'a': '▒', 'b': '␉', 'c': '␌', 'd': '␍', 'e': '␊', 'f': '°', 'g': '±',
+      'h': '␤', 'i': '␋', 'j': '┘', 'k': '┐', 'l': '┌', 'm': '└', 'n': '┼', 'o': '⎺',
+      'p': '⎻', 'q': '─', 'r': '⎼', 's': '⎽', 't': '├', 'u': '┤', 'v': '┴', 'w': '┬',
+      'x': '│', 'y': '≤', 'z': '≥', '{': 'π', '|': '≠', '}': '£', '~': '·',
+    };
+
+    return text.split('').map(char => set[char] || char).join('');
+  },
+  // UK ASCII
+  'A': (text) => { return text.replaceAll('#', '£') },
+  // US ASCII
+  'B': (text) => { return text },
+}
 
 const parseSection = (input, offset) => {
   const from = offset;
@@ -77,6 +97,12 @@ export default class {
     this.ansi = new AnsiEvaluator();
     this.content = [];
     this.sections = [];
+
+    // the current graphic set defaults to 0
+    this.graphicsetIndex = 0;
+
+    // all character sets default to US ASCII
+    this.graphicsets = ['B', 'B', 'B', 'B'];
   }
 
   scan(input) {
@@ -84,15 +110,74 @@ export default class {
     let offset = 0;
 
     while (offset < input.length) {
-      if (input.startsWith(ANSI_CSI, offset)) {
+      if (input.startsWith(ANSI_ESC, offset)) {
         this.append(input.slice(start, offset));
 
-        let op;
-        [op, offset] = parseAnsi(input, offset + ANSI_CSI.length);
+        const c1 = input[offset+ANSI_ESC.length];
 
-        this.ansi.evaluate(op);
+        switch (c1) {
+          case '[': { // CSI
+            let op;
+            [op, offset] = parseAnsi(input, offset + ANSI_ESC.length + 1);
 
+            this.ansi.evaluate(op);
+
+            start = offset;
+            break;
+          }
+
+          case 'N':
+          case 'O': { // Single Shift 2, 3 (SS2, SS3)
+            if (input.length < offset + ANSI_ESC.length + 2) {
+              break;
+            }
+
+            offset += ANSI_ESC.length + 1;
+
+            const current = this.graphicsetIndex;
+            const idx = {'N': 2, 'O': 3}[c1];
+
+            // temporarily set index and append
+            this.graphicsetIndex = idx;
+            this.append(input[offset]);
+            this.graphicsetIndex = current;
+
+            offset += 1;
+            start = offset;
+            break;
+          }
+
+          case '(':
+          case ')':
+          case '*':
+          case '+': { // designate character set (G0, G1, G2, G3)
+            if (input.length < offset + ANSI_ESC.length + 2) {
+              break;
+            }
+
+            offset += ANSI_ESC.length + 1;
+            const idx = {'(': 0, ')': 1, '*': 2, '+': 3}[c1];
+
+            if (input[offset] in CHARACTER_SETS) {
+              this.graphicsets[idx] = input[offset];
+            }
+
+            offset += 1;
+            start = offset;
+            break;
+          }
+
+          default:
+            offset += 1;
+        }
+      } else if (input.startsWith(ANSI_SHIFT_IN, offset)) {
+        offset += 1;
         start = offset;
+        this.graphicsetIndex = 1;
+      } else if (input.startsWith(ANSI_SHIFT_OUT, offset)) {
+        offset += 1;
+        start = offset;
+        this.graphicsetIndex = 0;
       } else if (input.startsWith(SECTION_PREFIX, offset)) {
         this.append(input.slice(start, offset));
 
@@ -143,7 +228,7 @@ export default class {
 
     this.content.push({
       style: this.ansi.getClasses(),
-      text,
+      text: CHARACTER_SETS[this.graphicsets[this.graphicsetIndex]](text),
     });
   }
 

@@ -125,4 +125,70 @@ describe('Log scanner', () => {
       { content: [{ duration: 30, section: 'my_section' }], sections: [] },
     ]);
   });
+
+  it('scans a line with character set changes', () => {
+    const input = [
+      '\x1b(BUS ASCII: Hello #', // Hello #
+      '\x1b(AUK ASCII: Hello #', // Hello £
+      '\x1b(BDEC Special Graphics: \x1b(0lqqqk', // DEC Special Graphics: ┌───┐
+      '\x1b(XBANG ~~~~', // Unknown character set makes no change
+      '\x1b(BInvoke G2: \x1bN#',
+      '\x1b(BDesignate G2 UK ASCII and invoke G2: \x1b*A\x1bN#',
+      '\x1b(BDesignate DEC Special Graphics to G3 (\x1b+0) and invoke: \x1bOq',
+    ];
+
+    expect(scanner.scan(input.join(''))).toEqual({
+      content: [
+        {
+          text: 'US ASCII: Hello #',
+          style: [],
+        },
+        {
+          text: 'UK ASCII: Hello £',
+          style: [],
+        },
+        {
+          text: 'DEC Special Graphics: ',
+          style: [],
+        },
+        {
+          text: '┌───┐',
+          style: [],
+        },
+        {
+          text: 'BANG ····',
+          style: [],
+        },
+        {
+          text: 'Invoke G2: ',
+          style: [],
+        },
+        {
+          text: '#',
+          style: [],
+        },
+        {
+          text: 'Designate G2 UK ASCII and invoke G2: ',
+          style: [],
+        },
+        {
+          text: '£',
+          style: [],
+        },
+        {
+          text: 'Designate DEC Special Graphics to G3 (',
+          style: [],
+        },
+        {
+          text: ') and invoke: ',
+          style: [],
+        },
+        {
+          text: '─',
+          style: [],
+        },
+      ],
+      sections: [],
+    });
+  });
 });
