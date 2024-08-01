@@ -1,6 +1,6 @@
 ---
 stage: AI-powered
-group: AI Framework
+group: AI Model Validation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -24,16 +24,12 @@ and [must be turned on](#turn-on-beta-and-experimental-features).
 
 ## Configure GitLab Duo on a self-managed instance
 
-To use GitLab Duo on a self-managed instance, you must ensure both outbound and inbound connectivity exists.
-
-For example, network firewalls can cause lag or delay. Check both your outbound and inbound settings:
+To use GitLab Duo on a self-managed instance, you must ensure connectivity exists.
 
 ### Allow outbound connections from the GitLab instance
 
 - Your firewalls and HTTP/S proxy servers must allow outbound connections
   to `cloud.gitlab.com` and `customers.gitlab.com` on port `443` both with `https://`.
-  These hosts are protected by Cloudflare. Update your firewall settings to allow traffic to
-  all IP addresses in the [list of IP ranges Cloudflare publishes](https://www.cloudflare.com/ips/).
 - To use an HTTP/S proxy, both `gitLab_workhorse` and `gitLab_rails` must have the necessary
   [web proxy environment variables](https://docs.gitlab.com/omnibus/settings/environment-variables.html) set.
 - In multi-node GitLab installations, configure the HTTP/S proxy on all **Rails** and **Sidekiq** nodes.
@@ -47,17 +43,6 @@ For example, network firewalls can cause lag or delay. Check both your outbound 
 - Check for restrictions on WebSocket (`wss://`) traffic to `wss://gitlab.example.com/-/cable` and other `.com` domains.
   Network policy restrictions on `wss://` traffic can cause issues with some GitLab Duo Chat
   services. Consider policy updates to allow these services.
-- If you use reverse proxies, such as Apache, you might see GitLab Duo Chat connection issues in your logs, like **WebSocket connection to .... failures**.
-
-To resolve this problem, try editing your Apache proxy settings:
-
-```apache
-# Enable WebSocket reverse Proxy
-# Needs proxy_wstunnel enabled
-  RewriteCond %{HTTP:Upgrade} websocket [NC]
-  RewriteCond %{HTTP:Connection} upgrade [NC]
-  RewriteRule ^/?(.*) "ws://127.0.0.1:8181/$1" [P,L]
-```
 
 ## Turn off GitLab Duo features
 
@@ -130,7 +115,7 @@ Prerequisites:
 To turn off GitLab Duo for an instance:
 
 <!-- vale gitlab.Substitutions = NO -->
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > General**
 1. Expand **AI-powered features**.
 1. Clear the **Use Duo features** checkbox.
