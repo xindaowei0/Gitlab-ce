@@ -212,11 +212,16 @@ export default {
             <span>{{ __('Toggle commit list') }}</span>
           </div>
         </div>
-        <div v-if="shouldShowDescriptionVersion" class="description-version pt-2">
+        <div v-if="shouldShowDescriptionVersion" class="description-version gl-relative pt-2">
           <pre v-if="isLoadingDescriptionVersion" class="loading-state">
             <gl-skeleton-loader />
           </pre>
-          <pre v-else v-safe-html="descriptionVersion" class="wrapper mt-2"></pre>
+          <pre
+            v-else
+            v-safe-html="descriptionVersion"
+            class="wrapper gl-mt-3 gl-whitespace-pre-wrap gl-pr-7"
+            :class="displayDeleteButton ? 'gl-min-h-9' : ''"
+          ></pre>
           <gl-button
             v-if="displayDeleteButton"
             v-gl-tooltip
@@ -225,7 +230,7 @@ export default {
             variant="default"
             category="tertiary"
             icon="remove"
-            class="delete-description-history"
+            class="gl-absolute gl-top-6 gl-right-3"
             data-testid="delete-description-version-button"
             @click="deleteDescriptionVersion"
           />
