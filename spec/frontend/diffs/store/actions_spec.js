@@ -31,13 +31,14 @@ import eventHub from '~/notes/event_hub';
 import diffsEventHub from '~/diffs/event_hub';
 import { handleLocationHash, historyPushState, scrollToElement } from '~/lib/utils/common_utils';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { diffMetadata } from '../mock_data/diff_metadata';
 
 jest.mock('~/alert');
 
-jest.mock('~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal');
-confirmAction.mockResolvedValueOnce(false);
+jest.mock('~/lib/utils/secret_detection', () => ({
+  confirmSensitiveAction: jest.fn(() => Promise.resolve(false)),
+  containsSensitiveToken: jest.requireActual('~/lib/utils/secret_detection').containsSensitiveToken,
+}));
 
 const endpointDiffForPath = '/diffs/set/endpoint/path';
 
@@ -702,27 +703,6 @@ describe('DiffsStoreActions', () => {
         { type: types.SET_CURRENT_DIFF_FILE, payload: 'ABC' },
       ]);
     });
-
-    it('should prevent default event', () => {
-      const preventDefault = jest.fn();
-      const target = { href: TEST_HOST };
-      const event = { target, preventDefault };
-      testAction(diffActions.setHighlightedRow, { lineCode: 'ABC_123', event }, {}, [
-        { type: types.SET_HIGHLIGHTED_ROW, payload: 'ABC_123' },
-        { type: types.SET_CURRENT_DIFF_FILE, payload: 'ABC' },
-      ]);
-      expect(preventDefault).toHaveBeenCalled();
-    });
-
-    it('should filter out pinned file param', () => {
-      const target = { href: `${TEST_HOST}/diffs?pin=foo#abc_11` };
-      const event = { target, preventDefault: jest.fn() };
-      testAction(diffActions.setHighlightedRow, { lineCode: 'ABC_123', event }, {}, [
-        { type: types.SET_HIGHLIGHTED_ROW, payload: 'ABC_123' },
-        { type: types.SET_CURRENT_DIFF_FILE, payload: 'ABC' },
-      ]);
-      expect(window.location.href).toBe(`${TEST_HOST}/diffs#abc_11`);
-    });
   });
 
   describe('assignDiscussionsToDiff', () => {
@@ -905,21 +885,32 @@ describe('DiffsStoreActions', () => {
     });
   });
 
-  describe('setDiffViewType', () => {
-    it.each([['inline'], ['parallel']])(
-      'should set the diff view type to $p and set the cookie',
-      async (diffViewType) => {
-        await testAction(
-          diffActions.setDiffViewType,
-          diffViewType,
-          {},
-          [{ type: types.SET_DIFF_VIEW_TYPE, payload: diffViewType }],
-          [],
-        );
-        expect(window.location.toString()).toContain(`?view=${diffViewType}`);
-        expect(Cookies.get(DIFF_VIEW_COOKIE_NAME)).toEqual(diffViewType);
-      },
-    );
+  describe('setInlineDiffViewType', () => {
+    it('should set diff view type to inline and also set the cookie properly', async () => {
+      await testAction(
+        diffActions.setInlineDiffViewType,
+        null,
+        {},
+        [{ type: types.SET_DIFF_VIEW_TYPE, payload: INLINE_DIFF_VIEW_TYPE }],
+        [],
+      );
+      expect(window.location.toString()).toContain('?view=inline');
+      expect(Cookies.get('diff_view')).toEqual(INLINE_DIFF_VIEW_TYPE);
+    });
+  });
+
+  describe('setParallelDiffViewType', () => {
+    it('should set diff view type to parallel and also set the cookie properly', async () => {
+      await testAction(
+        diffActions.setParallelDiffViewType,
+        null,
+        {},
+        [{ type: types.SET_DIFF_VIEW_TYPE, payload: PARALLEL_DIFF_VIEW_TYPE }],
+        [],
+      );
+      expect(window.location.toString()).toContain('?view=parallel');
+      expect(Cookies.get(DIFF_VIEW_COOKIE_NAME)).toEqual(PARALLEL_DIFF_VIEW_TYPE);
+    });
   });
 
   describe('showCommentForm', () => {
@@ -1196,7 +1187,7 @@ describe('DiffsStoreActions', () => {
       diffFile: getDiffFileMock(),
       noteableData: {},
     };
-    const note = '';
+    const note = {};
     const state = {
       commit: {
         id: commitId,
@@ -1218,7 +1209,7 @@ describe('DiffsStoreActions', () => {
       });
     });
 
-    it('should not allow adding note with sensitive token', async () => {
+    it('should not add note with sensitive token', async () => {
       const sensitiveMessage = 'token: glpat-1234567890abcdefghij';
 
       await diffActions.saveDiffDiscussion(
@@ -1226,12 +1217,6 @@ describe('DiffsStoreActions', () => {
         { note: sensitiveMessage, formData },
       );
       expect(dispatch).not.toHaveBeenCalled();
-      expect(confirmAction).toHaveBeenCalledWith(
-        '',
-        expect.objectContaining({
-          title: 'Warning: Potential secret detected',
-        }),
-      );
     });
   });
 

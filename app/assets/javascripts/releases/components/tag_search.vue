@@ -77,7 +77,12 @@ export default {
     />
     <div class="gl-overflow-y-auto release-tag-list">
       <div v-if="tags.length || release.tagName">
-        <gl-dropdown-item v-if="selectedNotShown" is-checked is-check-item class="gl-list-none">
+        <gl-dropdown-item
+          v-if="selectedNotShown"
+          is-checked
+          is-check-item
+          class="gl-list-style-none"
+        >
           {{ release.tagName }}
         </gl-dropdown-item>
         <gl-dropdown-item
@@ -85,7 +90,7 @@ export default {
           :key="tag.name"
           :is-checked="selected(tag.name)"
           is-check-item
-          class="gl-list-none"
+          class="gl-list-style-none"
           @click="$emit('select', tag.name)"
         >
           {{ tag.name }}
@@ -108,7 +113,7 @@ export default {
       >
         <gl-sprintf :message="createText">
           <template #tag>
-            <span class="gl-font-bold">{{ query }}</span>
+            <span class="gl-font-weight-bold">{{ query }}</span>
           </template>
         </gl-sprintf>
       </gl-button>

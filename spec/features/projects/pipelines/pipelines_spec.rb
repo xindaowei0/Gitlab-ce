@@ -94,6 +94,10 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           wait_for_requests
         end
 
+        it 'renders "CI lint" link' do
+          expect(page).to have_link('CI lint')
+        end
+
         it 'renders "Run pipeline" link' do
           expect(page).to have_link('Run pipeline')
         end
@@ -617,7 +621,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
             within_testid('mini-pipeline-graph-dropdown') do
               build_element = page.find('.ci-job-component [data-testid="job-name"]')
-              expect(build_element['title']).to eq('Failed - (unknown failure)')
+              expect(build_element['title']).to eq('build - failed - (unknown failure)')
             end
           end
         end
@@ -749,14 +753,12 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
             stub_ci_pipeline_to_return_yaml_file
           end
 
-          subject(:run_pipeline) do
-            find_by_testid('run-pipeline-button', text: 'Run pipeline').click
-
-            wait_for_requests
-          end
-
           it 'creates a new pipeline' do
-            expect { run_pipeline }.to change { Ci::Pipeline.count }.by(1)
+            expect do
+              find_by_testid('run-pipeline-button', text: 'Run pipeline').click
+              wait_for_requests
+            end
+              .to change { Ci::Pipeline.count }.by(1)
 
             expect(Ci::Pipeline.last).to be_web
           end

@@ -27,13 +27,12 @@ RSpec.describe Ci::Catalog::Resources::Versions::CreateService, feature_category
     let(:release) { create(:release, tag: '1.2.0', project: project, sha: project.repository.root_ref_sha) }
     let!(:catalog_resource) { create(:ci_catalog_resource, project: project) }
 
-    subject(:execute) { described_class.new(release).execute }
-
     context 'when the project is not a catalog resource' do
-      let(:release) { create(:release, tag: '1.2.1') }
-
       it 'does not create a version' do
-        response = execute
+        project = create(:project, :repository)
+        release =  create(:release, tag: '1.2.1', project: project, sha: project.repository.root_ref_sha)
+
+        response = described_class.new(release).execute
 
         expect(response).to be_error
         expect(response.message).to include('Project is not a catalog resource')
@@ -41,8 +40,8 @@ RSpec.describe Ci::Catalog::Resources::Versions::CreateService, feature_category
     end
 
     context 'when the catalog resource has different types of components and a release' do
-      it 'creates a version for the release and marks the catalog resource as published' do
-        response = execute
+      it 'creates a version for the release' do
+        response = described_class.new(release).execute
 
         expect(response).to be_success
 
@@ -52,79 +51,102 @@ RSpec.describe Ci::Catalog::Resources::Versions::CreateService, feature_category
         expect(version.semver.to_s).to eq(release.tag)
         expect(version.catalog_resource).to eq(catalog_resource)
         expect(version.catalog_resource.project).to eq(project)
+      end
+
+      it 'marks the catalog resource as published' do
+        described_class.new(release).execute
+
         expect(catalog_resource.reload.state).to eq('published')
       end
 
-      it 'bulk inserts all the components' do
-        expect(Ci::Catalog::Resources::Component).to receive(:bulk_insert!).and_call_original
+      context 'when the ci_catalog_create_metadata feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_catalog_create_metadata: false)
+        end
 
-        execute
+        it 'does not create components' do
+          expect(Ci::Catalog::Resources::Component).not_to receive(:bulk_insert!).and_call_original
+          expect(project.ci_components.count).to eq(0)
+
+          response = described_class.new(release).execute
+
+          expect(response).to be_success
+          expect(project.ci_components.count).to eq(0)
+        end
       end
 
-      it 'creates components for the catalog resource' do
-        expect(project.ci_components.count).to eq(0)
-        response = execute
+      context 'when the ci_catalog_create_metadata feature flag is enabled' do
+        context 'when there are at max 30 components' do
+          let(:files) do
+            num_components = 30
+            components = (0...num_components).map { |i| "templates/secret#{i}.yml" }
+            components << 'README.md'
 
-        expect(response).to be_success
+            components.index_with { |_file| '' }
+          end
 
-        version = Ci::Catalog::Resources::Version.last
+          it 'creates the components' do
+            response = described_class.new(release).execute
 
-        expect(project.ci_components.count).to eq(4)
-        expect(project.ci_components.first.name).to eq('blank-yaml')
-        expect(project.ci_components.first.project).to eq(version.project)
-        expect(project.ci_components.first.spec).to eq({})
-        expect(project.ci_components.first.catalog_resource).to eq(version.catalog_resource)
-        expect(project.ci_components.first.version).to eq(version)
-        expect(project.ci_components.second.name).to eq('dast')
-        expect(project.ci_components.second.project).to eq(version.project)
-        expect(project.ci_components.second.spec).to eq({})
-        expect(project.ci_components.second.catalog_resource).to eq(version.catalog_resource)
-        expect(project.ci_components.second.version).to eq(version)
-        expect(project.ci_components.third.name).to eq('secret-detection')
-        expect(project.ci_components.third.project).to eq(version.project)
-        expect(project.ci_components.third.spec).to eq({ 'inputs' => { 'website' => nil } })
-        expect(project.ci_components.third.catalog_resource).to eq(version.catalog_resource)
-        expect(project.ci_components.third.version).to eq(version)
-        expect(project.ci_components.fourth.name).to eq('template')
-        expect(project.ci_components.fourth.project).to eq(version.project)
-        expect(project.ci_components.fourth.spec).to eq({ 'inputs' => { 'environment' => nil } })
-        expect(project.ci_components.fourth.catalog_resource).to eq(version.catalog_resource)
-        expect(project.ci_components.fourth.version).to eq(version)
-      end
-    end
+            expect(response).to be_success
+            expect(project.ci_components.count).to eq(30)
+          end
+        end
 
-    context 'when there are at max 30 components' do
-      let(:files) do
-        num_components = 30
-        components = (0...num_components).map { |i| "templates/secret#{i}.yml" }
-        components << 'README.md'
+        context 'when there are more than 30 components' do
+          let(:files) do
+            num_components = 31
+            components = (0..num_components).map { |i| "templates/secret#{i}.yml" }
+            components << 'README.md'
 
-        components.index_with { |_file| '' }
-      end
+            components.index_with { |_file| '' }
+          end
 
-      it 'creates the components' do
-        response = execute
+          it 'raises an error' do
+            response = described_class.new(release).execute
 
-        expect(response).to be_success
-        expect(project.ci_components.count).to eq(30)
-      end
-    end
+            expect(response).to be_error
+            expect(response.message).to include('Release cannot contain more than 30 components')
+            expect(project.ci_components.count).to eq(0)
+          end
+        end
 
-    context 'when there are more than 30 components' do
-      let(:files) do
-        num_components = 31
-        components = (0..num_components).map { |i| "templates/secret#{i}.yml" }
-        components << 'README.md'
+        it 'bulk inserts all the components' do
+          expect(Ci::Catalog::Resources::Component).to receive(:bulk_insert!).and_call_original
 
-        components.index_with { |_file| '' }
-      end
+          described_class.new(release).execute
+        end
 
-      it 'raises an error' do
-        response = execute
+        it 'creates components for the catalog resource' do
+          expect(project.ci_components.count).to eq(0)
+          response = described_class.new(release).execute
 
-        expect(response).to be_error
-        expect(response.message).to include('Release cannot contain more than 30 components')
-        expect(project.ci_components.count).to eq(0)
+          expect(response).to be_success
+
+          version = Ci::Catalog::Resources::Version.last
+
+          expect(project.ci_components.count).to eq(4)
+          expect(project.ci_components.first.name).to eq('blank-yaml')
+          expect(project.ci_components.first.project).to eq(version.project)
+          expect(project.ci_components.first.spec).to eq({})
+          expect(project.ci_components.first.catalog_resource).to eq(version.catalog_resource)
+          expect(project.ci_components.first.version).to eq(version)
+          expect(project.ci_components.second.name).to eq('dast')
+          expect(project.ci_components.second.project).to eq(version.project)
+          expect(project.ci_components.second.spec).to eq({})
+          expect(project.ci_components.second.catalog_resource).to eq(version.catalog_resource)
+          expect(project.ci_components.second.version).to eq(version)
+          expect(project.ci_components.third.name).to eq('secret-detection')
+          expect(project.ci_components.third.project).to eq(version.project)
+          expect(project.ci_components.third.spec).to eq({ 'inputs' => { 'website' => nil } })
+          expect(project.ci_components.third.catalog_resource).to eq(version.catalog_resource)
+          expect(project.ci_components.third.version).to eq(version)
+          expect(project.ci_components.fourth.name).to eq('template')
+          expect(project.ci_components.fourth.project).to eq(version.project)
+          expect(project.ci_components.fourth.spec).to eq({ 'inputs' => { 'environment' => nil } })
+          expect(project.ci_components.fourth.catalog_resource).to eq(version.catalog_resource)
+          expect(project.ci_components.fourth.version).to eq(version)
+        end
       end
     end
 
@@ -137,7 +159,7 @@ RSpec.describe Ci::Catalog::Resources::Versions::CreateService, feature_category
       end
 
       it 'returns an error' do
-        response = execute
+        response = described_class.new(release).execute
 
         expect(response).to be_error
         expect(response.message).to include('mapping values are not allowed in this context')
@@ -153,7 +175,7 @@ RSpec.describe Ci::Catalog::Resources::Versions::CreateService, feature_category
       end
 
       it 'returns an error' do
-        response = execute
+        response = described_class.new(release).execute
 
         expect(response).to be_error
         expect(response.message).to include('Spec must be a valid json schema')

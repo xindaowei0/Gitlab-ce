@@ -36,7 +36,7 @@ module Gitlab
         private
 
         def build_metadata
-          @metadata = Gitlab::Backup::Cli::Metadata::BackupMetadata.build(gitlab_version: context.gitlab_version)
+          @metadata = Gitlab::Backup::Cli::BackupMetadata.build(gitlab_version: context.gitlab_version)
         end
 
         def execute_all_tasks
@@ -44,7 +44,8 @@ module Gitlab
           # https://gitlab.com/gitlab-org/gitlab/-/issues/454906
           options = ::Backup::Options.new
 
-          Gitlab::Backup::Cli::Tasks.build_each(context: context, options: options) do |task|
+          Gitlab::Backup::Cli::Tasks.all.each do |t|
+            task = t.new(context: context, options: options)
             Gitlab::Backup::Cli::Output.info("Executing Backup of #{task.human_name}...")
 
             duration = measure_duration do

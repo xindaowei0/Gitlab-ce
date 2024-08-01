@@ -6,6 +6,8 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 
 # Group migration by direct transfer
 
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/2771) in GitLab 13.7.
+
 NOTE:
 To use direct transfer, ensure your GitLab installation is accessible from
 [GitLab IP addresses](../user/gitlab_com/index.md#ip-range) and has a public DNS entry.
@@ -21,7 +23,7 @@ works with a set of [ETL](#etl) Pipelines leveraging from the current [GitLab AP
 
 ![Simplified Component Overview](img/bulk_imports_overview_v13_7.png)
 
-### ETL
+### [ETL](https://www.ibm.com/topics/etl)
 
 <!-- Direct quote from the IBM URL link -->
 
@@ -29,7 +31,7 @@ works with a set of [ETL](#etl) Pipelines leveraging from the current [GitLab AP
 > combines data from multiple data sources into a single, consistent data store
 > that is loaded into a data warehouse or other target system.
 
-Using [ETL](https://www.ibm.com/topics/etl) architecture makes the code more explicit and easier to follow, test and extend. The
+Using ETL architecture makes the code more explicit and easier to follow, test and extend. The
 idea is to have one ETL pipeline for each relation to be imported.
 
 ### API

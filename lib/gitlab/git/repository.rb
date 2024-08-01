@@ -164,9 +164,9 @@ module Gitlab
         nil
       end
 
-      def replicate(source_repository, partition_hint: "")
+      def replicate(source_repository)
         wrapped_gitaly_errors do
-          gitaly_repository_client.replicate(source_repository, partition_hint: partition_hint)
+          gitaly_repository_client.replicate(source_repository)
         end
       end
 
@@ -428,7 +428,7 @@ module Gitlab
 
         wrapped_gitaly_errors do
           gitaly_blob_client.list_blobs(revisions, limit: REV_LIST_COMMIT_LIMIT,
-            with_paths: with_paths, dynamic_timeout: dynamic_timeout)
+                                                   with_paths: with_paths, dynamic_timeout: dynamic_timeout)
         end
       end
 
@@ -501,15 +501,6 @@ module Gitlab
         end
 
         Set.new(branches)
-      end
-
-      # Returns an array of DiffBlob objects that represent a diff between
-      # two blobs in a repository. For each diff generated, the pre-image and
-      # post-image blob IDs should be obtained using `find_changed_paths` method.
-      def diff_blobs(...)
-        wrapped_gitaly_errors do
-          gitaly_diff_client.diff_blobs(...)
-        end
       end
 
       # Return an array of Diff objects that represent the diff
@@ -677,20 +668,20 @@ module Gitlab
       def merge(user, source_sha:, target_branch:, message:, target_sha: nil, &block)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_merge_branch(user,
-            source_sha: source_sha,
-            target_branch: target_branch,
-            message: message,
-            target_sha: target_sha,
-            &block)
+                                                    source_sha: source_sha,
+                                                    target_branch: target_branch,
+                                                    message: message,
+                                                    target_sha: target_sha,
+                                                    &block)
         end
       end
 
       def ff_merge(user, source_sha:, target_branch:, target_sha: nil)
         wrapped_gitaly_errors do
           gitaly_operation_client.user_ff_branch(user,
-            source_sha: source_sha,
-            target_branch: target_branch,
-            target_sha: target_sha)
+                                                 source_sha: source_sha,
+                                                 target_branch: target_branch,
+                                                 target_sha: target_sha)
         end
       end
 
@@ -797,6 +788,12 @@ module Gitlab
         gitaly_commit_client.ls_files(ref)
       end
 
+      def copy_gitattributes(ref)
+        wrapped_gitaly_errors do
+          gitaly_repository_client.apply_gitattributes(ref)
+        end
+      end
+
       def info_attributes
         return @info_attributes if @info_attributes
 
@@ -840,10 +837,10 @@ module Gitlab
           break nil if response.license_short_name.empty?
 
           ::Gitlab::Git::DeclaredLicense.new(key: response.license_short_name,
-            name: response.license_name,
-            nickname: response.license_nickname.presence,
-            url: response.license_url.presence,
-            path: response.license_path)
+                                             name: response.license_name,
+                                             nickname: response.license_nickname.presence,
+                                             url: response.license_url.presence,
+                                             path: response.license_path)
         end
       rescue Licensee::InvalidLicense => e
         Gitlab::ErrorTracking.track_exception(e)
@@ -1021,12 +1018,12 @@ module Gitlab
         user, branch_name:, message:, actions:,
         author_email: nil, author_name: nil,
         start_branch_name: nil, start_sha: nil, start_repository: nil,
-        force: false, sign: true)
+        force: false)
 
         wrapped_gitaly_errors do
           gitaly_operation_client.user_commit_files(user, branch_name,
-            message, actions, author_email, author_name,
-            start_branch_name, start_repository, force, start_sha, sign)
+              message, actions, author_email, author_name,
+              start_branch_name, start_repository, force, start_sha)
         end
       end
       # rubocop:enable Metrics/ParameterLists
@@ -1063,10 +1060,6 @@ module Gitlab
 
       def gitaly_blob_client
         @gitaly_blob_client ||= Gitlab::GitalyClient::BlobService.new(self)
-      end
-
-      def gitaly_diff_client
-        @gitaly_diff_client ||= Gitlab::GitalyClient::DiffService.new(self)
       end
 
       def gitaly_conflicts_client(our_commit_oid, their_commit_oid)
@@ -1333,6 +1326,10 @@ module Gitlab
       # Ref names must start with `refs/`.
       def gitaly_ref_exists?(ref_name)
         gitaly_ref_client.ref_exists?(ref_name)
+      end
+
+      def gitaly_copy_gitattributes(revision)
+        gitaly_repository_client.apply_gitattributes(revision)
       end
 
       def gitaly_delete_refs(*ref_names)

@@ -96,7 +96,7 @@ Also, keep the following guidance in mind:
   use **custom settings for project integrations**.
 - Format [dates and times](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/term-collections/date-time-terms)
   consistently and for an international audience.
-- Use [illustrations](#illustrations), including screenshots, sparingly.
+- Use [images](#images), including screenshots, sparingly.
 - For [UI text](#ui-text), allow for up to 30% expansion and contraction in translation.
   To see how much a string expands or contracts in another language, paste the string
   into [Google Translate](https://translate.google.com/) and review the results.
@@ -137,7 +137,6 @@ the page is rendered to HTML. There can be only **one** level 1 heading per page
 - Do not skip a level. For example: `##` > `####`.
 - Leave one blank line before and after the topic title.
 - If you use code in topic titles, ensure the code is in backticks.
-- Do not use bold text in topic titles.
 
 ### Backticks in Markdown
 
@@ -217,8 +216,8 @@ Use sentence case for topic titles. For example:
 
 #### UI text
 
-When referring to specific user interface text, like a button label, page, tab,
-or menu item, use the same capitalization that's displayed in the user interface.
+When referring to specific user interface text, like a button label or menu
+item, use the same capitalization that's displayed in the user interface.
 
 If you think the user interface text contains style mistakes,
 create an issue or an MR to propose a change to the user interface text.
@@ -454,15 +453,11 @@ When the docs are generated, the output is:
 
 To stop the command, press <kbd>Control</kbd>+<kbd>C</kbd>.
 
-### Buttons, tabs, and pages in the UI
+### Buttons in the UI
 
 For elements with a visible label, use the label in bold with matching case.
 
-For example:
-
-- `Select **Cancel**.`
-- `On the **Issues** page...`
-- `On the **Pipelines** tab...`
+For example: `Select **Cancel**.`
 
 ### Text entered in the UI
 
@@ -573,7 +568,7 @@ indentation as the list item. You can do this with:
 - [Code blocks](#code-blocks)
 - [Blockquotes](#blockquotes)
 - [Alert boxes](#alert-boxes)
-- [Illustrations](#illustrations)
+- [Images](#images)
 - [Tabs](#tabs)
 
 Nested items should always align with the first character of the list
@@ -804,31 +799,27 @@ Links help the docs adhere to the
 However, you should avoid putting too many links on any page. Too many links can hinder readability.
 
 - Do not duplicate links on the same page. For example, on **Page A**, do not link to **Page B** multiple times.
-- Do not use links in headings. Subheadings are rendered as links, and subheadings that contain links cause errors.
 - Avoid multiple links in a single paragraph.
 - Avoid multiple links in a single task.
 - On any one page, try not to use more than 15 links to other pages.
 - Consider using [Related topics](../topic_types/index.md#related-topics) to reduce links that interrupt the flow of a task.
 - Try to avoid anchor links to sections on the same page. Let users rely on the right navigation instead.
 
-### Links in the same repository
+### Links within the same repository
 
-To link to another documentation (`.md`) file in the same repository:
+To link to another page in the same repository,
+use a relative file path. For example, `../user/gitlab_com/index.md`.
 
-- Use an inline link with a relative file path. For example, `[GitLab.com settings](../user/gitlab_com/index.md)`.
-- Put the entire link on a single line, even if the link is very long. ([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab/MultiLineLinks.yml)).
+Use inline link Markdown markup `[Text](https://example.com)`,
+rather than reference-style links, like `[Text][identifier]`.
 
-To link to a file outside of the documentation files, for example to link from development
-documentation to a specific code file, you can:
-
-- Use a full URL. For example: ``[`app/views/help/show.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/views/help/show.html.haml)``
-- (Optional) Use a full URL with a specific ref. For example: ``[`app/views/help/show.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/6d01aa9f1cfcbdfa88edf9d003bd073f1a6fff1d/app/views/help/show.html.haml)``
+Put the entire link on a single line so that [linters](../testing/index.md) can find it.
 
 ### Links in separate repositories
 
-To link to a page in a different repository, use a full URL.
+To link to a page in a different repository, use an absolute URL.
 For example, to link from a page in the GitLab repository to the Charts repository,
-use a URL like `[GitLab Charts documentation](https://docs.gitlab.com/charts/)`.
+use a URL like `https://docs.gitlab.com/charts/`.
 
 ### Anchor links
 
@@ -856,7 +847,7 @@ any related links, search these directories:
 - `ee/app/views/*`
 
 If you do not fix these links, the [`ui-docs-lint` job](../testing/index.md#tests-in-ui-docs-links-lint)
-in your merge request might fail.
+in your merge request fails.
 
 ### Text for links
 
@@ -866,13 +857,13 @@ Follow these guidelines for link text.
 
 As much as possible, use text that follows one of these patterns:
 
-- `For more information, see [link text](link.md)`.
-- `To [DO THIS THING], see [link text](link.md)`
+- `For more information, see [LINK TEXT](LINK)`.
+- `To [DO THIS THING], see [LINK TEXT](LINK)`
 
 For example:
 
-- `For more information, see [merge requests](link.md).`
-- `To create a review app, see [review apps](link.md).`
+- `For more information, see [merge requests](LINK).`
+- `To create a review app, see [review apps](LINK).`
 
 You can expand on this text by using phrases like
 `For more information about this feature, see...`
@@ -881,8 +872,8 @@ Do not use the following constructions:
 
 - `Learn more about...`
 - `To read more...`.
-- `For more information, see the [Merge requests](link.md) page.`
-- `For more information, see the [Merge requests](link.md) documentation.`
+- `For more information, see the [Merge requests](LINK) page.`
+- `For more information, see the [Merge requests](LINK) documentation.`
 
 #### Descriptive text rather than `here`
 
@@ -890,18 +881,18 @@ Use descriptive text for links, rather than words like `here` or `this page.`
 
 For example, instead of:
 
-- `For more information, see [this page](link.md).`
-- `For more information, go [here](link.md).`
+- `For more information, see [this page](LINK).`
+- `For more information, go [here](LINK).`
 
 Use:
 
-- `For more information, see [merge requests](link.md)`.
+- `For more information, see [merge requests](LINK)`.
 
 #### Links to issues
 
 When linking to an issue, include the issue number in the link. For example:
 
-- `For more information, see [issue 12345](link.md).`
+- `For more information, see [issue 12345](LINK).`
 
 Do not use the pound sign (`issue #12345`).
 
@@ -1039,10 +1030,10 @@ To create a group:
 1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New group**.
 ```
 
-To open the **Admin** area:
+To open the Admin Area:
 
 ```markdown
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Settings > CI/CD**.
 ```
 
@@ -1130,35 +1121,21 @@ To describe multiple fields, use unordered list items:
    - **Branch name** must be a regular expression.
    - **User** must be a user with at least the **Maintainer** role.
 
-## Illustrations
+## Images
 
-GitLab documentation uses two illustration types:
+Images, including screenshots, can help a reader better understand a concept.
+However, they should be used sparingly because:
 
-- Screenshots, used to show a portion of the GitLab user interface.
-- Diagrams, used to illustrate processes or relationships between entities.
-
-Illustrations can help the reader understand a concept, where they are in a complicated process,
-or how they should interact with the application. Use illustrations sparingly because:
-
-- They become outdated.
+- They tend to become out-of-date.
 - They are difficult and expensive to localize.
 - They cannot be read by screen readers.
 
-If you must use illustrations in documentation, they should:
+When needed, use images to help the reader understand:
 
-- Supplement the text, not replace it.
-  The reader should not have to rely only on the illustration to get the needed information.
-- Have an introductory sentence in the preceding text.
-  For example, `The following diagram illustrates the product analytics flow:`.
-- Be accessible. For more information, see the guidelines specific to screenshots and diagrams.
-- Exclude personally identifying information.
+- Where they are in a complicated process.
+- How they should interact with the application.
 
-### Screenshots
-
-Use screenshots to show a portion of the GitLab user interface, if some relevant information
-can't be conveyed in text.
-
-#### Capture the screenshot
+### Capture the image
 
 When you take screenshots:
 
@@ -1178,7 +1155,7 @@ When you take screenshots:
   a documentation page for a consistent reading experience. Ensure your navigation theme
   is **Indigo** and the syntax highlighting theme is **Light**. These are the default preferences.
 
-#### Add callouts
+### Add callouts
 
 If you need to emphasize an area in a screenshot, use an arrow.
 
@@ -1189,7 +1166,7 @@ If you need to emphasize an area in a screenshot, use an arrow.
 
 ![callout example](img/callouts.png)
 
-#### Save the image
+### Save the image
 
 - Resize any wide or tall screenshots if needed, but make sure the screenshot is
   still clear after being resized and compressed.
@@ -1207,9 +1184,23 @@ If you need to emphasize an area in a screenshot, use an arrow.
   the `.md` document that you're working on is located.
 - Consider using PNG images instead of JPEG.
 - Compress GIFs with <https://ezgif.com/optimize> or similar tool.
+- Images should be used (only when necessary) to illustrate the description
+  of a process, not to replace it.
 - See also how to link and embed [videos](#videos) to illustrate the documentation.
 
-#### Compress images
+### Add the image link to content
+
+The Markdown code for including an image in a document is:
+`![Image description which will be the alt tag](img/document_image_title_vX_Y.png)`
+
+The image description is the alt text for the rendered image on the
+documentation site. For accessibility and SEO, use [descriptions](https://webaim.org/techniques/alttext/)
+that:
+
+- Are accurate, succinct, and unique.
+- Don't use **image of** or **graphic of** to describe the image.
+
+### Compress images
 
 You should always compress any new images you add to the documentation. One
 known tool is [`pngquant`](https://pngquant.org/), which is cross-platform and
@@ -1248,7 +1239,7 @@ copy of `https://gitlab.com/gitlab-org/gitlab`, run in a terminal:
   bin/pngquant compress doc/user/img
   ```
 
-#### Animated images
+### Animated images
 
 Avoid using animated images (such as animated GIFs). They can be distracting
 and annoying for users.
@@ -1259,45 +1250,7 @@ include a visual representation to help readers understand it, you can:
 - Use a static image (screenshot) and if necessary, add callouts to emphasize an area of the screen.
 - Create a short video of the interaction and link to it.
 
-#### Add the image link to content
-
-The Markdown code for including an image in a document is:
-`![Image description, used for alt tag](img/document_image_title_vX_Y.png)`
-
-#### Alternative text
-
-Alt text provides an accessible experience.
-Screen readers use alt text to describe the image, and alt text displays
-if an image fails to download.
-
-Alt text should describe the context of the image, not the content. Add context that
-relates to the topic of the page or section. Consider what you would say about the image
-if you were helping someone read and interact with the page and they couldn't see it.
-
-Do:
-
-`![A runner sending a request to the Docker API.](img/document_image_title_vX_Y.png)`
-
-Do not:
-
-`![Runner and Docker architecture](img/document_image_title_vX_Y.png)`
-
-When writing alt text:
-
-- Write short, descriptive alt text in 155 characters or fewer. Screen readers
-typically stop reading after this amount.
-- If the image has complex information, like a workflow diagram, use a short alt text to identify the image and
-include detailed information in the text.
-- Use complete sentences.
-- Use punctuation.
-- Use sentence case and avoid using all-caps. Some screenreaders read capitals as individual letters.
-- Don't use phrases like **Image of** or **Graphic of**.
-- Don't use a string of keywords. Include keywords in a complete sentence to enhance context.
-- Introduce the image in the section text, not the alt text.
-- Try to avoid repeating content that you've already used in the section text.
-- Don't use inline styling, like bold, italics, or backticks. Screen readers will read `**text**` as `star star text star star`.
-
-#### Automatic screenshot generator
+### Automatic screenshot generator
 
 You can use an automatic screenshot generator to take and compress screenshots.
 
@@ -1309,7 +1262,7 @@ You can use an automatic screenshot generator to take and compress screenshots.
 1. Identify the location of the screenshots, based on the `gitlab/doc` location defined by the `it` parameter in your script.
 1. Commit the newly created screenshots.
 
-##### Extending the tool
+#### Extending the tool
 
 To add an additional screenshot generator:
 
@@ -1336,7 +1289,7 @@ To add an additional screenshot generator:
 You can take a screenshot of a page with `visit <path>`.
 To avoid blank screenshots, use `expect` to wait for the content to load.
 
-###### Single-element screenshots
+##### Single-element screenshots
 
 You can take a screenshot of a single element.
 
@@ -1350,81 +1303,6 @@ You can take a screenshot of a single element.
   ```
 
 Use `spec/docs_screenshots/container_registry_docs.rb` as a guide to create your own scripts.
-
-### Diagrams
-
-Use a diagram to illustrate a process or the relationship between entities, if the information is too
-complex to be understood from text only.
-
-To create a diagram, use [Mermaid](https://mermaid.js.org/#/), which has the following advantages:
-
-- The Mermaid format is easier to maintain because the:
-  - Diagram definition is stored as a code block in the documentation's Markdown source.
-  - Diagram is rendered dynamically at runtime.
-  - Text content in the diagram (such as feature names) can be found with text search
-    tools and edited.
-- The diagram is rendered as a scalable image, better suited to various output devices and sizes.
-
-To learn how to create diagrams with the [Mermaid syntax](https://mermaid.js.org/intro/syntax-reference.html),
-see the Mermaid [Mermaid user guide](https://mermaid.js.org/intro/getting-started.html)
-and the examples on the Mermaid site.
-
-#### Guidelines
-
-To create accessible and easily maintainable diagrams, follow these guidelines:
-
-- Keep diagrams simple and focused. Include only essential elements and information.
-- Use different but consistent visual cues (such as shape, color, and font) to distinguish between categories:
-
-  - Rectangles for processes or steps.
-  - Diamonds for decision points.
-  - Solid lines for direct relationships between elements.
-  - Dotted lines for indirect relationship between elements.
-  - Arrows for flow or direction in a process.
-  - GitLab Sans font.
-
-- Add clear labels and brief descriptions to diagram elements.
-- Include a title and brief description for the diagram.
-- For complex processes, consider creating multiple simple diagrams instead of one large diagram.
-- Validate diagrams work well when viewed on different devices and screen sizes.
-- Update diagrams along with documentation or code when processes change to maintain accuracy.
-
-#### Create a diagram
-
-To create a diagram for GitLab documentation:
-
-1. In the [Mermaid Live Editor](https://mermaid.live/), create the diagram.
-1. Copy the content of the **Code** pane and paste it in the Markdown file, wrapped in a `mermaid` code block. For more
-   details, see [GitLab Flavored Markdown for Mermaid](../../../user/markdown.md#mermaid).
-1. To add GitLab font styling to your diagram, between the Mermaid code block declaration
-and the type of diagram, add the following line:
-
-   ```plaintext
-   %%{init: { "fontFamily": "GitLab Sans" }}%%
-   ```
-
-1. On the next line after declaring the type of diagram
-  (like `flowchart` or `sequenceDiagram`), add the following lines for accessibility:
-
-   ```yaml
-   accTitle: your diagram title here
-   accDescr: describe what your diagram does in a single sentence, with no line breaks.
-   ```
-
-   Make sure the title and description follow the [alternative text guidelines](#alternative-text).
-
-For example, this flowchart contains both accessibility and font information:
-
-````markdown
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-flowchart TD
-    accTitle: Example diagram title
-    accDescr: A description of your diagram
-
-    A[Start here] -->|action| B[next step]
-```
-````
 
 ## Emoji
 
@@ -1484,13 +1362,15 @@ videos that might be out-of-date.
 
 ```markdown
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For an overview, see [Video Title](https://link-to-video).
+For an overview, see [Video Title](link-to-video).
 <!-- Video published on YYYY-MM-DD -->
 ```
 
 You can link any up-to-date video that's useful to the GitLab user.
 
 ### Embed videos
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab-docs/-/merge_requests/472) in GitLab 12.1.
 
 The [GitLab documentation site](https://docs.gitlab.com) supports embedded
 videos.
@@ -1553,7 +1433,7 @@ With this formatting:
 Linking to click-through demos should follow similar guidelines to [videos](#videos).
 
 ```markdown
-For a click-through demo, see [Demo Title](https://link-to-demo).
+For a click-through demo, see [Demo Title](link-to-demo).
 <!-- Demo published on YYYY-MM-DD -->
 ```
 
@@ -1679,7 +1559,7 @@ For more information, see [Legal disclaimer for future features](../versions.md#
 
 ### Details
 
-`DETAILS:` alert boxes are used for [product availability details](#product-availability-details).
+`DETAILS:` alert boxes are used for [tier badges](#product-tier-badges).
 
 ## Blockquotes
 
@@ -1779,11 +1659,147 @@ in the GitLab product documentation.
 If a feature or product name contains spaces, don't split the name with a line break.
 When names change, it is more complicated to search or grep text that has line breaks.
 
-### Product availability details
+### Product tier badges
 
-Product availability details provide information about a feature and are displayed under the topic title.
+Tier badges provide information about a feature and are displayed under the topic title.
 
-Read more about [product availability details](availability_details.md).
+#### When to add tier badges
+
+Assign tier badges under:
+
+- Most H1 topic titles, except the pages under `doc/development/*` and `doc/solutions/*`.
+- Topic titles that don't apply to the same tier as the H1.
+
+The H1 tier badge should be the badge that applies to the lowest tier for the features on the page.
+
+#### When not to add tier badges
+
+Do not assign tier badges:
+
+- When a feature does not have one obvious subscription tier or offering.
+  For example, if a feature applies to one tier for SaaS and a different tier for self-managed.
+
+In this case, do any or all of the following:
+
+- Use a `NOTE` in an alert box to describe the tiers.
+- Add tier badges under other topic titles where this information makes more sense.
+- Do not add tier badges under the H1.
+
+##### Pages that don't need a tier badge
+
+Some pages won't have a tier badge, because no obvious tier badge applies. For example:
+
+- Tutorials.
+- Pages that compare features from different tiers.
+- Pages in the `/development` folder. These pages are automatically assigned a `Contribute` badge.
+- Pages in the `/solutions` folder. These pages are automatically assigned a `Solutions` badge.
+
+#### Available product tier badges
+
+Tier badges are how we refer to the information that's displayed under a topic title.
+
+Tier badges include the tier, offering, status, and history.
+
+The Markdown for tier badges should look like the following:
+
+```markdown
+# Topic title
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
+
+> - [Introduced](<link-to-issue>) in GitLab 16.3.
+> - Updated in GitLab 16.4.
+```
+
+For offering, use any combination of these words, in this order, separated by commas:
+
+- GitLab.com
+- Self-managed
+- GitLab Dedicated
+
+For example:
+
+- GitLab.com
+- GitLab.com, Self-managed
+- Self-managed
+- Self-managed, GitLab Dedicated
+
+For tier, choose one:
+
+- Free, Premium, Ultimate
+- Premium, Ultimate
+- Ultimate
+
+For status, choose one:
+
+- Beta
+- Experiment
+
+Generally available features should not have a status.
+
+##### GitLab Duo Pro add-on
+
+The add-on belongs with other subscription tiers. Document it by using the phrase `with GitLab Duo Pro`.
+For example:
+
+```markdown
+**Tier:** Premium or Ultimate with GitLab Duo Pro
+```
+
+##### Duplicating tier, offering, or status on subheadings
+
+If a subheading has the same tier, offering, or status as its parent
+topic, you don't need to repeat the information in the subheading's
+badge.
+
+For example, if the heading 1 is:
+
+```markdown
+# My title
+
+DETAILS:
+**Offering:** GitLab.com
+**Tier:** Premium, Ultimate
+```
+
+Any lower-level heading that applies to a different tier but same offering would be:
+
+```markdown
+## My title
+
+DETAILS:
+**Tier:** Ultimate
+```
+
+##### Inline tier badges
+
+Do not add tier badges inline with other text.
+The single source of truth for a feature should be the topic where the
+functionality is described.
+
+If you need to mention a tier inline, write it in plain text. For example,
+for an API topic:
+
+```markdown
+IDs of the users to assign the issue to. Ultimate only.
+```
+
+For more examples, see the [REST API style guide](../restful_api_styleguide.md).
+
+##### Administrator documentation tier badges
+
+Topics that are only for instance administrators should have the `Self-managed` tier.
+Instance administrator documentation often includes sections that mention:
+
+- Changing the `gitlab.rb` or `gitlab.yml` files.
+- Accessing the rails console or running Rake tasks.
+- Doing things in the Admin Area.
+
+These pages should also mention if the tasks can only be accomplished by an
+instance administrator.
 
 ## Specific sections
 
@@ -1792,8 +1808,9 @@ sections are outlined in this section.
 
 ### Help and feedback section
 
-This section is displayed at the end of each document and can be omitted
-by adding a key into the front matter:
+This section ([introduced](https://gitlab.com/gitlab-org/gitlab-docs/-/merge_requests/319) in GitLab 11.4)
+is displayed at the end of each document and can be omitted by adding a key into
+the front matter:
 
 ```yaml
 ---
@@ -2067,8 +2084,8 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-- Information specific to Geo.
-- ...
+ - Information specific to Geo.
+ - ...
 
 ## X.Y.0
 

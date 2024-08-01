@@ -196,7 +196,7 @@ export default {
         };
       },
       update(data) {
-        const widgets = data.workspace?.workItem?.widgets;
+        const widgets = data.workspace?.workItems?.nodes[0]?.widgets;
         return widgets?.find((widget) => widget.type === 'NOTES')?.discussions || [];
       },
       skip() {
@@ -279,9 +279,6 @@ export default {
     },
     reportAbuse(isOpen, reply = {}) {
       this.$emit('openReportAbuse', reply);
-    },
-    isDiscussionResolved(discussion) {
-      return discussion.notes.nodes[0]?.discussion?.resolved;
     },
     async fetchMoreNotes() {
       this.isLoadingMore = true;
@@ -396,7 +393,6 @@ export default {
                 :can-set-work-item-metadata="canSetWorkItemMetadata"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-work-item-confidential="isWorkItemConfidential"
-                :is-expanded-on-load="!isDiscussionResolved(discussion)"
                 @deleteNote="showDeleteNoteModal($event, discussion)"
                 @reportAbuse="reportAbuse(true, $event)"
                 @error="$emit('error', $event)"

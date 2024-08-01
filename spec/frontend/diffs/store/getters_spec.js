@@ -195,7 +195,7 @@ describe('Diffs Module Getters', () => {
 
     it('returns true when file discussion is expanded', () => {
       const diffFile = {
-        discussions: [{ ...discussionMock, expandedOnDiff: true }],
+        discussions: [{ ...discussionMock, expanded: true }],
         highlighted_diff_lines: [],
       };
 

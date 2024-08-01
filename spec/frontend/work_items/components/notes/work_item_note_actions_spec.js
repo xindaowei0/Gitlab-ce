@@ -66,7 +66,7 @@ describe('Work Item Note Actions', () => {
       provide: {
         isGroup: false,
         glFeatures: {
-          workItemsAlpha: true,
+          workItemsMvc2: true,
         },
       },
       stubs: {

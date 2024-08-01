@@ -8,8 +8,6 @@ import {
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
-
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
 
@@ -33,11 +31,12 @@ import {
 } from '~/work_items/constants';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '~/work_items/graphql/update_work_item_notifications.mutation.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
+import projectWorkItemTypesQuery from '~/work_items/graphql/project_work_item_types.query.graphql';
 import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.mutation.graphql';
 
 import {
   convertWorkItemMutationResponse,
+  projectWorkItemTypesQueryResponse,
   convertWorkItemMutationErrorResponse,
   updateWorkItemMutationResponse,
   updateWorkItemNotificationsMutationResponse,
@@ -86,7 +85,7 @@ describe('WorkItemActions component', () => {
     hide: jest.fn(),
   };
 
-  const typesQuerySuccessHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
+  const typesQuerySuccessHandler = jest.fn().mockResolvedValue(projectWorkItemTypesQueryResponse);
   const convertWorkItemMutationSuccessHandler = jest
     .fn()
     .mockResolvedValue(convertWorkItemMutationResponse);
@@ -120,12 +119,11 @@ describe('WorkItemActions component', () => {
     workItemReference = mockWorkItemReference,
     workItemCreateNoteEmail = mockWorkItemCreateNoteEmail,
     hideSubscribe = undefined,
-    hasChildren = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
       apolloProvider: createMockApollo([
-        [namespaceWorkItemTypesQuery, typesQuerySuccessHandler],
+        [projectWorkItemTypesQuery, typesQuerySuccessHandler],
         [convertWorkItemMutation, convertWorkItemMutationHandler],
         [updateWorkItemNotificationsMutation, notificationsMutationHandler],
         [updateWorkItemMutation, lockDiscussionMutationHandler],
@@ -137,7 +135,6 @@ describe('WorkItemActions component', () => {
         workItemState: STATE_OPEN,
         fullPath: 'gitlab-org/gitlab-test',
         workItemId: 'gid://gitlab/WorkItem/1',
-        workItemIid: '1',
         canUpdate,
         canDelete,
         isConfidential,
@@ -148,11 +145,10 @@ describe('WorkItemActions component', () => {
         workItemReference,
         workItemCreateNoteEmail,
         hideSubscribe,
-        hasChildren,
       },
       provide: {
         isGroup: false,
-        glFeatures: { workItemsBeta: true, workItemsAlpha: true },
+        glFeatures: { workItemsBeta: true, workItemsMvc2: true },
       },
       mocks: {
         $toast,
@@ -195,16 +191,16 @@ describe('WorkItemActions component', () => {
         divider: true,
       },
       {
-        testId: TEST_ID_TOGGLE_ACTION,
-        text: '',
-      },
-      {
         testId: TEST_ID_LOCK_ACTION,
         text: 'Lock discussion',
       },
       {
         testId: TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
         text: 'Turn on confidentiality',
+      },
+      {
+        testId: TEST_ID_TOGGLE_ACTION,
+        text: '',
       },
       {
         testId: TEST_ID_COPY_REFERENCE_ACTION,
@@ -313,25 +309,12 @@ describe('WorkItemActions component', () => {
   });
 
   describe('delete action', () => {
-    it('shows confirm modal with delete confirmation message when clicked', () => {
+    it('shows confirm modal when clicked', () => {
       createComponent();
 
       findDeleteButton().vm.$emit('action');
 
       expect(modalShowSpy).toHaveBeenCalled();
-      expect(findModal().text()).toBe(
-        'Are you sure you want to delete the task? This action cannot be reversed.',
-      );
-    });
-
-    it('shows confirm modal with delete hierarchy confirmation message when clicked', () => {
-      createComponent({ hasChildren: true });
-
-      findDeleteButton().vm.$emit('action');
-
-      expect(findModal().text()).toBe(
-        'Delete this task and release all child items? This action cannot be reversed.',
-      );
     });
 
     it('emits event when clicking OK button', () => {

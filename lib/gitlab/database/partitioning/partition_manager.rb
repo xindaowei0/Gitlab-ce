@@ -13,19 +13,6 @@ module Gitlab
         MANAGEMENT_LEASE_KEY = 'database_partition_management_%s'
         RETAIN_DETACHED_PARTITIONS_FOR = 1.week
 
-        LOCK_RETRIES_TIMING_CONFIGURATION = [
-          [0.1.seconds, 0.05.seconds],
-          [0.1.seconds, 0.05.seconds],
-          [0.2.seconds, 0.05.seconds],
-          [0.3.seconds, 0.10.seconds],
-          [0.4.seconds, 0.15.seconds],
-          [0.5.seconds, 2.seconds],
-          [0.5.seconds, 2.seconds],
-          [0.5.seconds, 2.seconds],
-          [0.5.seconds, 2.seconds],
-          [1.second, 5.seconds]
-        ].freeze
-
         def initialize(model, connection: nil)
           @model = model
           @connection = connection || model.connection
@@ -100,9 +87,8 @@ module Gitlab
                 connection.execute partition.to_sql
 
                 Gitlab::AppLogger.info(message: "Created partition",
-                  partition_name: partition.partition_name,
-                  table_name: partition.table,
-                  connection_name: @connection_name)
+                                       partition_name: partition.partition_name,
+                                       table_name: partition.table)
 
                 lock_partitions_for_writes(partition) if should_lock_for_writes?
               end
@@ -127,7 +113,7 @@ module Gitlab
           connection.execute partition.to_detach_sql
 
           Postgresql::DetachedPartition.create!(table_name: partition.partition_name,
-            drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now)
+                                                drop_after: RETAIN_DETACHED_PARTITIONS_FOR.from_now)
 
           Gitlab::AppLogger.info(
             message: "Detached Partition",
@@ -148,11 +134,10 @@ module Gitlab
 
         def with_lock_retries(&block)
           Gitlab::Database::WithLockRetries.new(
-            timing_configuration: LOCK_RETRIES_TIMING_CONFIGURATION * 2,
             klass: self.class,
             logger: Gitlab::AppLogger,
             connection: connection
-          ).run(raise_on_exhaustion: true, &block)
+          ).run(&block)
         end
 
         def table_partitioned?
@@ -174,7 +159,7 @@ module Gitlab
 
           primary_transaction(statement_timeout: STATEMENT_TIMEOUT) do
             # Running ANALYZE on partitioned table will go through itself and its partitions
-            connection.execute("ANALYZE (SKIP_LOCKED) #{model.quoted_table_name}")
+            connection.execute("ANALYZE #{model.quoted_table_name}")
           end
         end
 

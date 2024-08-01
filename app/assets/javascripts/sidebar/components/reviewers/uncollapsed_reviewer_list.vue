@@ -12,26 +12,21 @@ const REVIEW_STATE_ICONS = {
   APPROVED: {
     name: 'check-circle',
     class: 'gl-text-green-500',
-    title: s__('MergeRequest|Reviewer approved changes'),
+    title: __('Reviewer approved changes'),
   },
   REQUESTED_CHANGES: {
     name: 'error',
     class: 'gl-text-red-500',
-    title: s__('MergeRequest|Reviewer requested changes'),
+    title: __('Reviewer requested changes'),
   },
   REVIEWED: {
     name: 'comment-lines',
     class: 'gl-text-blue-500',
-    title: s__('MergeRequest|Reviewer commented'),
+    title: __('Reviewer commented'),
   },
   UNREVIEWED: {
     name: 'dash-circle',
-    title: s__('MergeRequest|Awaiting review'),
-  },
-  REVIEW_STARTED: {
-    name: 'status_running',
-    class: 'gl-text-blue-500',
-    title: s__('MergeRequest|Reviewer started review'),
+    title: __('Awaiting review'),
   },
 };
 
@@ -167,10 +162,10 @@ export default {
         :user="user"
         :root-path="rootPath"
         :issuable-type="issuableType"
-        class="gl-break-anywhere gl-mr-2"
+        class="gl-word-break-word gl-mr-2"
         data-css-area="user"
       >
-        <div class="gl-ml-3 gl-leading-normal gl-display-grid gl-align-items-center">
+        <div class="gl-ml-3 gl-line-height-normal gl-display-grid gl-align-items-center">
           {{ user.name }}
         </div>
       </reviewer-avatar-link>

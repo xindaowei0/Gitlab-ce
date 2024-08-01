@@ -7,8 +7,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
   let_it_be(:target_project) { create(:project, name: 'project', namespace: create(:namespace, name: 'my')) }
   let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
 
-  let_it_be(:public_project) { create(:project, :public) }
-
   before_all do
     create(:ci_pipeline_variable, pipeline: pipeline, key: 'PVAR1', value: 'PVAL1')
   end
@@ -112,28 +110,8 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       expect(bridge.scoped_variables.map { |v| v[:key] }).to include(*variables)
     end
 
-    context 'when bridge has dependency which has dotenv variable in the same project' do
+    context 'when bridge has dependency which has dotenv variable' do
       let(:test) { create(:ci_build, pipeline: pipeline, stage_idx: 0) }
-      let(:bridge) { create(:ci_bridge, pipeline: pipeline, stage_idx: 1, options: { dependencies: [test.name] }) }
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: test, accessibility: accessibility) }
-
-      let!(:job_variable) { create(:ci_job_variable, :dotenv_source, job: test) }
-
-      context 'includes inherited variable that is public' do
-        let(:accessibility) { 'public' }
-
-        it { expect(bridge.scoped_variables.to_hash).to include(job_variable.key => job_variable.value) }
-      end
-
-      context 'includes inherited variable that is private' do
-        let(:accessibility) { 'private' }
-
-        it { expect(bridge.scoped_variables.to_hash).to include(job_variable.key => job_variable.value) }
-      end
-    end
-
-    context 'when bridge has dependency which has dotenv variable in a different project' do
-      let(:test) { create(:ci_build, pipeline: pipeline, project: public_project, stage_idx: 0) }
       let(:bridge) { create(:ci_bridge, pipeline: pipeline, stage_idx: 1, options: { dependencies: [test.name] }) }
       let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: test, accessibility: accessibility) }
 
@@ -149,56 +127,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         let(:accessibility) { 'private' }
 
         it { expect(bridge.scoped_variables.to_hash).not_to include(job_variable.key => job_variable.value) }
-      end
-    end
-  end
-
-  describe 'state machine events' do
-    describe 'start_cancel!' do
-      valid_statuses = Ci::HasStatus::CANCELABLE_STATUSES.map(&:to_sym) + [:manual]
-      # Invalid statuses are statuses that are COMPLETED_STATUSES or already canceling
-      invalid_statuses = Ci::HasStatus::AVAILABLE_STATUSES.map(&:to_sym) - valid_statuses
-
-      valid_statuses.each do |status|
-        it "transitions from #{status} to canceling" do
-          bridge = create(:ci_bridge, status: status)
-
-          bridge.start_cancel!
-
-          expect(bridge.status).to eq('canceling')
-        end
-      end
-
-      invalid_statuses.each do |status|
-        it "does not transition from #{status} to canceling" do
-          bridge = create(:ci_bridge, status: status)
-
-          expect { bridge.start_cancel! }
-            .to raise_error(StateMachines::InvalidTransition)
-        end
-      end
-    end
-
-    describe 'finish_cancel!' do
-      valid_statuses = Ci::HasStatus::CANCELABLE_STATUSES.map(&:to_sym) + [:manual, :canceling]
-      invalid_statuses = Ci::HasStatus::AVAILABLE_STATUSES.map(&:to_sym) - valid_statuses
-      valid_statuses.each do |status|
-        it "transitions from #{status} to canceling" do
-          bridge = create(:ci_bridge, status: status)
-
-          bridge.finish_cancel!
-
-          expect(bridge.status).to eq('canceled')
-        end
-      end
-
-      invalid_statuses.each do |status|
-        it "does not transition from #{status} to canceling" do
-          bridge = create(:ci_bridge, status: status)
-
-          expect { bridge.finish_cancel! }
-            .to raise_error(StateMachines::InvalidTransition)
-        end
       end
     end
   end
@@ -374,6 +302,16 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
         expect(bridge.downstream_variables).to contain_exactly(*expected_vars)
       end
+
+      context 'and feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_prevent_file_var_expansion_downstream_pipeline: false)
+        end
+
+        it 'expands the file variable' do
+          expect(bridge.downstream_variables).to contain_exactly({ key: 'EXPANDED_FILE', value: 'test-file-value' })
+        end
+      end
     end
 
     context 'when recursive interpolation has been used' do
@@ -476,6 +414,21 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
           expect(bridge.downstream_variables).to contain_exactly(*expected_vars)
         end
+
+        context 'and feature flag is disabled' do
+          before do
+            stub_feature_flags(ci_prevent_file_var_expansion_downstream_pipeline: false)
+          end
+
+          it 'expands the file variable' do
+            expected_vars = [
+              { key: 'FILE_VAR', value: 'project file' },
+              { key: 'YAML_VAR', value: 'project file' }
+            ]
+
+            expect(bridge.downstream_variables).to contain_exactly(*expected_vars)
+          end
+        end
       end
 
       context 'when the pipeline runs from a pipeline schedule' do
@@ -542,6 +495,16 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         ]
 
         expect(bridge.downstream_variables).to contain_exactly(*expected_vars)
+      end
+
+      context 'and feature flag is disabled' do
+        before do
+          stub_feature_flags(ci_prevent_file_var_expansion_downstream_pipeline: false)
+        end
+
+        it 'expands the file variable' do
+          expect(bridge.downstream_variables).to contain_exactly({ key: 'schedule_var_key', value: 'project file' })
+        end
       end
     end
 
@@ -640,11 +603,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         create(:project, :repository, :in_group, creator: bridge_creator_user, group: bridge_group)
       end
 
-      let(:ci_stage) { create(:ci_stage, pipeline: pipeline, project: pipeline.project) }
-      let(:bridge) do
-        build(:ci_bridge, :playable, pipeline: pipeline, downstream: downstream_project, ci_stage: ci_stage)
-      end
-
+      let(:bridge) { build(:ci_bridge, :playable, pipeline: pipeline, downstream: downstream_project) }
       let!(:pipeline) { create(:ci_pipeline, project: project) }
 
       let!(:ci_variable) do
@@ -810,8 +769,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         .to eq(bridge.scoped_variables.concat(bridge.pipeline.persisted_variables).to_hash)
     end
   end
-
-  it_behaves_like 'a triggerable processable', :ci_bridge
 
   describe '#pipeline_variables' do
     it 'returns the pipeline variables' do
@@ -1056,7 +1013,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
   describe '#dependency_variables' do
     subject { bridge.dependency_variables }
 
-    context 'when downloading from previous stages from the same project' do
+    context 'when downloading from previous stages' do
       let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, stage_idx: 0) }
       let!(:bridge) { create(:ci_bridge, pipeline: pipeline, stage_idx: 1) }
       let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare1, accessibility: accessibility) }
@@ -1064,28 +1021,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: prepare1) }
       let!(:job_variable_2) { create(:ci_job_variable, job: prepare1) }
 
-      context 'inherits dependent variables that are public' do
-        let(:accessibility) { 'public' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-
-      context 'inherits dependent variables that are private' do
-        let(:accessibility) { 'private' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-    end
-
-    context 'when downloading from previous stages in a different project' do
-      let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, project: public_project, stage_idx: 0) }
-      let!(:bridge) { create(:ci_bridge, pipeline: pipeline, stage_idx: 1) }
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare1, accessibility: accessibility) }
-
-      let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: prepare1) }
-      let!(:job_variable_2) { create(:ci_job_variable, job: prepare1) }
-
-      context 'inherits dependent variables that are public' do
+      context 'inherits only dependent variables that are public' do
         let(:accessibility) { 'public' }
 
         it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
@@ -1098,41 +1034,8 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
       end
     end
 
-    context 'when using needs within the same project' do
+    context 'when using needs' do
       let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, stage_idx: 0) }
-      let!(:prepare2) { create(:ci_build, name: 'prepare2', pipeline: pipeline, stage_idx: 0) }
-      let!(:prepare3) { create(:ci_build, name: 'prepare3', pipeline: pipeline, stage_idx: 0) }
-      let!(:bridge) do
-        create(
-          :ci_bridge,
-          pipeline: pipeline,
-          stage_idx: 1,
-          scheduling_type: 'dag',
-          needs_attributes: [{ name: 'prepare1', artifacts: true }, { name: 'prepare2', artifacts: false }]
-        )
-      end
-
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare1, accessibility: accessibility) }
-
-      let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: prepare1) }
-      let!(:job_variable_2) { create(:ci_job_variable, :dotenv_source, job: prepare2) }
-      let!(:job_variable_3) { create(:ci_job_variable, :dotenv_source, job: prepare3) }
-
-      context 'inherits only needs with artifacts variables that are public' do
-        let(:accessibility) { 'public' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-
-      context 'inherits needs with artifacts variables that are public' do
-        let(:accessibility) { 'private' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-    end
-
-    context 'when using needs from different project' do
-      let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, project: public_project, stage_idx: 0) }
       let!(:prepare2) { create(:ci_build, name: 'prepare2', pipeline: pipeline, stage_idx: 0) }
       let!(:prepare3) { create(:ci_build, name: 'prepare3', pipeline: pipeline, stage_idx: 0) }
       let!(:bridge) do
@@ -1167,10 +1070,9 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
   describe 'metadata partitioning', :ci_partitionable do
     let(:pipeline) { create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id) }
-    let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
 
     let(:bridge) do
-      build(:ci_bridge, pipeline: pipeline, ci_stage: ci_stage)
+      build(:ci_bridge, pipeline: pipeline)
     end
 
     it 'creates the metadata record and assigns its partition' do
