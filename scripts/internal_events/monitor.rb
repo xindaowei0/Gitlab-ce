@@ -173,6 +173,7 @@ def render_screen(paused, snowplow_available)
 
   puts
   puts "Press \"p\" to toggle refresh. (It makes it easier to select and copy the tables)"
+  puts "Press \"r\" to reset without exiting the monitor"
   puts "Press \"q\" to quit"
 end
 
@@ -193,6 +194,9 @@ begin
     when 'p'
       paused = !paused
       render_screen(paused, snowplow_available)
+    when 'r'
+      @initial_max_timestamp = nil
+      @initial_values = {}
     when 'q'
       break
     end
