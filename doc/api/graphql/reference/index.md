@@ -89,18 +89,6 @@ Returns [`AddOnPurchase`](#addonpurchase).
 | <a id="queryaddonpurchaseaddontype"></a>`addOnType` | [`GitlabSubscriptionsAddOnType!`](#gitlabsubscriptionsaddontype) | Type of add-on for the add-on purchase. |
 | <a id="queryaddonpurchasenamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | ID of namespace that the add-on was purchased for. |
 
-### `Query.addOnPurchases`
-
-Retrieve all active add-on purchases. This query can be used in GitLab.com and self-managed environments.
-
-Returns [`[AddOnPurchase!]`](#addonpurchase).
-
-#### Arguments
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="queryaddonpurchasesnamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | ID of namespace that the add-ons were purchased for. |
-
 ### `Query.aiMessages`
 
 Find GitLab Duo Chat messages.
@@ -331,16 +319,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="querycivariablessort"></a>`sort` | [`CiVariableSort`](#civariablesort) | Sort order of results. |
-
-### `Query.cloudConnectorStatus`
-
-Run a series of status checks for Cloud Connector features.
-
-DETAILS:
-**Introduced** in GitLab 17.3.
-**Status**: Experiment.
-
-Returns [`CloudConnectorStatus`](#cloudconnectorstatus).
 
 ### `Query.containerRepository`
 
@@ -13659,30 +13637,6 @@ The edge type for [`LinkedWorkItemType`](#linkedworkitemtype).
 | <a id="linkedworkitemtypeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="linkedworkitemtypeedgenode"></a>`node` | [`LinkedWorkItemType`](#linkedworkitemtype) | The item at the end of the edge. |
 
-#### `MemberApprovalConnection`
-
-The connection type for [`MemberApproval`](#memberapproval).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="memberapprovalconnectioncount"></a>`count` | [`Int!`](#int) | Total count of collection. |
-| <a id="memberapprovalconnectionedges"></a>`edges` | [`[MemberApprovalEdge]`](#memberapprovaledge) | A list of edges. |
-| <a id="memberapprovalconnectionnodes"></a>`nodes` | [`[MemberApproval]`](#memberapproval) | A list of nodes. |
-| <a id="memberapprovalconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
-
-#### `MemberApprovalEdge`
-
-The edge type for [`MemberApproval`](#memberapproval).
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="memberapprovaledgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
-| <a id="memberapprovaledgenode"></a>`node` | [`MemberApproval`](#memberapproval) | The item at the end of the edge. |
-
 #### `MemberInterfaceConnection`
 
 The connection type for [`MemberInterface`](#memberinterface).
@@ -15754,7 +15708,6 @@ The connection type for [`Todo`](#todo).
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="todoconnectioncount"></a>`count` | [`Int!`](#int) | Total count of collection. |
 | <a id="todoconnectionedges"></a>`edges` | [`[TodoEdge]`](#todoedge) | A list of edges. |
 | <a id="todoconnectionnodes"></a>`nodes` | [`[Todo]`](#todo) | A list of nodes. |
 | <a id="todoconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
@@ -18805,25 +18758,6 @@ GitLab CI/CD configuration template.
 | ---- | ---- | ----------- |
 | <a id="citemplatecontent"></a>`content` | [`String!`](#string) | Contents of the CI template. |
 | <a id="citemplatename"></a>`name` | [`String!`](#string) | Name of the CI template. |
-
-### `CloudConnectorProbeResult`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cloudconnectorproberesultmessage"></a>`message` | [`String`](#string) | Additional message or details about the probe result. |
-| <a id="cloudconnectorproberesultname"></a>`name` | [`String`](#string) | Name of the probe. |
-| <a id="cloudconnectorproberesultsuccess"></a>`success` | [`Boolean`](#boolean) | Indicates if the probe was successful. |
-
-### `CloudConnectorStatus`
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="cloudconnectorstatusproberesults"></a>`probeResults` | [`[CloudConnectorProbeResult!]`](#cloudconnectorproberesult) | Results of individual probes run during verification. |
-| <a id="cloudconnectorstatussuccess"></a>`success` | [`Boolean`](#boolean) | Indicates if the setup verification was successful. |
 
 ### `ClusterAgent`
 
@@ -22258,7 +22192,6 @@ GPG signature for a signed commit.
 | <a id="grouppackagesettings"></a>`packageSettings` | [`PackageSettings`](#packagesettings) | Package settings for the namespace. |
 | <a id="groupparent"></a>`parent` | [`Group`](#group) | Parent group. |
 | <a id="grouppath"></a>`path` | [`String!`](#string) | Path of the namespace. |
-| <a id="grouppendingmemberapprovals"></a>`pendingMemberApprovals` **{warning-solid}** | [`MemberApprovalConnection`](#memberapprovalconnection) | **Introduced** in GitLab 17.3. **Status**: Experiment. Pending member promotions of the group. |
 | <a id="grouppendingmembers"></a>`pendingMembers` **{warning-solid}** | [`PendingGroupMemberConnection`](#pendinggroupmemberconnection) | **Introduced** in GitLab 16.6. **Status**: Experiment. A pending membership of a user within this group. |
 | <a id="grouppermanentdeletiondate"></a>`permanentDeletionDate` **{warning-solid}** | [`String`](#string) | **Introduced** in GitLab 16.11. **Status**: Experiment. Date when group will be deleted if delayed group deletion is enabled. |
 | <a id="groupproductanalyticsstoredeventslimit"></a>`productAnalyticsStoredEventsLimit` **{warning-solid}** | [`Int`](#int) | **Introduced** in GitLab 16.9. **Status**: Experiment. Number of product analytics events namespace is permitted to store per cycle. |
@@ -22372,7 +22305,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="groupapprovalpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="groupapprovalpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Group.autocompleteUsers`
@@ -23156,7 +23088,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="grouppipelineexecutionpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="grouppipelineexecutionpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Group.projectComplianceStandardsAdherence`
@@ -23330,7 +23261,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="groupscanexecutionpoliciesactionscantypes"></a>`actionScanTypes` | [`[SecurityReportTypeEnum!]`](#securityreporttypeenum) | Filters policies by the action scan type. Only these scan types are supported: `dast`, `secret_detection`, `cluster_image_scanning`, `container_scanning`, `sast`, `sast_iac`, `dependency_scanning`. |
-| <a id="groupscanexecutionpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="groupscanexecutionpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Group.scanResultPolicies`
@@ -23351,7 +23281,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="groupscanresultpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="groupscanresultpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Group.securityPolicyProjectSuggestions`
@@ -24733,25 +24662,6 @@ Maven metadata.
 | <a id="mavenmetadataid"></a>`id` | [`PackagesMavenMetadatumID!`](#packagesmavenmetadatumid) | ID of the metadatum. |
 | <a id="mavenmetadatapath"></a>`path` | [`String!`](#string) | Path of the Maven package. |
 | <a id="mavenmetadataupdatedat"></a>`updatedAt` | [`Time!`](#time) | Date of most recent update. |
-
-### `MemberApproval`
-
-Represents a Member Approval queued for role promotion.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="memberapprovalcreatedat"></a>`createdAt` | [`Time`](#time) | Timestamp when the member approval was created. |
-| <a id="memberapprovalmember"></a>`member` | [`MemberInterface`](#memberinterface) | Member associated with the member approval object. |
-| <a id="memberapprovalmemberroleid"></a>`memberRoleId` | [`ID`](#id) | ID of the member role. |
-| <a id="memberapprovalnewaccesslevel"></a>`newAccessLevel` | [`AccessLevel`](#accesslevel) | New GitLab::Access level requested for the member. |
-| <a id="memberapprovaloldaccesslevel"></a>`oldAccessLevel` | [`AccessLevel`](#accesslevel) | Existing GitLab::Access level for the member. |
-| <a id="memberapprovalrequestedby"></a>`requestedBy` | [`UserCore`](#usercore) | User who requested the member promotion. |
-| <a id="memberapprovalreviewedby"></a>`reviewedBy` | [`UserCore`](#usercore) | User who reviewed the member promotion. |
-| <a id="memberapprovalstatus"></a>`status` | [`String`](#string) | Status for the member approval request (approved, denied, pending). |
-| <a id="memberapprovalupdatedat"></a>`updatedAt` | [`Time`](#time) | Timestamp when the member approval was last updated. |
-| <a id="memberapprovaluser"></a>`user` | [`UserCore`](#usercore) | User that is associated with the member approval object. |
 
 ### `MemberRole`
 
@@ -26840,7 +26750,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="namespaceapprovalpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="namespaceapprovalpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Namespace.complianceFrameworks`
@@ -26915,7 +26824,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="namespacepipelineexecutionpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="namespacepipelineexecutionpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Namespace.projects`
@@ -26977,7 +26885,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="namespacescanexecutionpoliciesactionscantypes"></a>`actionScanTypes` | [`[SecurityReportTypeEnum!]`](#securityreporttypeenum) | Filters policies by the action scan type. Only these scan types are supported: `dast`, `secret_detection`, `cluster_image_scanning`, `container_scanning`, `sast`, `sast_iac`, `dependency_scanning`. |
-| <a id="namespacescanexecutionpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="namespacescanexecutionpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Namespace.scanResultPolicies`
@@ -26998,7 +26905,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="namespacescanresultpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="namespacescanresultpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Namespace.workItem`
@@ -28338,7 +28244,6 @@ Project-level settings for product analytics provider.
 | <a id="projectpackagesprotectionrules"></a>`packagesProtectionRules` **{warning-solid}** | [`PackagesProtectionRuleConnection`](#packagesprotectionruleconnection) | **Introduced** in GitLab 16.6. **Status**: Experiment. Packages protection rules for the project. |
 | <a id="projectpath"></a>`path` | [`String!`](#string) | Path of the project. |
 | <a id="projectpathlocks"></a>`pathLocks` | [`PathLockConnection`](#pathlockconnection) | The project's path locks. (see [Connections](#connections)) |
-| <a id="projectpendingmemberapprovals"></a>`pendingMemberApprovals` **{warning-solid}** | [`MemberApprovalConnection`](#memberapprovalconnection) | **Introduced** in GitLab 17.3. **Status**: Experiment. Pending member promotions of the project. |
 | <a id="projectpermanentdeletiondate"></a>`permanentDeletionDate` **{warning-solid}** | [`String`](#string) | **Introduced** in GitLab 16.11. **Status**: Experiment. Date when project will be deleted if delayed project deletion is enabled. |
 | <a id="projectpipelineanalytics"></a>`pipelineAnalytics` | [`PipelineAnalytics`](#pipelineanalytics) | Pipeline analytics. |
 | <a id="projectpipelinetriggers"></a>`pipelineTriggers` **{warning-solid}** | [`PipelineTriggerConnection`](#pipelinetriggerconnection) | **Introduced** in GitLab 16.3. **Status**: Experiment. List of pipeline trigger tokens. |
@@ -28535,7 +28440,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="projectapprovalpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="projectapprovalpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Project.autocompleteUsers`
@@ -29543,7 +29447,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="projectpipelineexecutionpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="projectpipelineexecutionpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Project.pipelineSchedules`
@@ -29767,7 +29670,6 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="projectscanexecutionpoliciesactionscantypes"></a>`actionScanTypes` | [`[SecurityReportTypeEnum!]`](#securityreporttypeenum) | Filters policies by the action scan type. Only these scan types are supported: `dast`, `secret_detection`, `cluster_image_scanning`, `container_scanning`, `sast`, `sast_iac`, `dependency_scanning`. |
-| <a id="projectscanexecutionpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="projectscanexecutionpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Project.scanResultPolicies`
@@ -29788,7 +29690,6 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="projectscanresultpoliciesincludeunscoped"></a>`includeUnscoped` **{warning-solid}** | [`Boolean`](#boolean) | **Introduced** in GitLab 17.3. **Status**: Experiment. Filter policies that are scoped to the project. |
 | <a id="projectscanresultpoliciesrelationship"></a>`relationship` | [`SecurityPolicyRelationType`](#securitypolicyrelationtype) | Filter policies by the given policy relationship. |
 
 ##### `Project.securityPolicyProjectSuggestions`
@@ -30875,6 +30776,7 @@ Returns [`RepositoryCodeownerValidation`](#repositorycodeownervalidation).
 | <a id="repositoryblobblamepath"></a>`blamePath` | [`String`](#string) | Web path to blob blame page. |
 | <a id="repositoryblobcancurrentuserpushtobranch"></a>`canCurrentUserPushToBranch` | [`Boolean`](#boolean) | Whether the current user can push to the branch. |
 | <a id="repositoryblobcanmodifyblob"></a>`canModifyBlob` | [`Boolean`](#boolean) | Whether the current user can modify the blob. |
+| <a id="repositoryblobcanmodifyblobwithwebide"></a>`canModifyBlobWithWebIde` | [`Boolean!`](#boolean) | Whether the current user can modify the blob with Web IDE. |
 | <a id="repositoryblobcodenavigationpath"></a>`codeNavigationPath` | [`String`](#string) | Web path for code navigation. |
 | <a id="repositoryblobcodeowners"></a>`codeOwners` | [`[UserCore!]`](#usercore) | List of code owners for the blob. |
 | <a id="repositoryblobeditblobpath"></a>`editBlobPath` | [`String`](#string) | Web path to edit the blob in the old-style editor. |
@@ -31740,123 +31642,6 @@ Completion status of tasks.
 | ---- | ---- | ----------- |
 | <a id="taskcompletionstatuscompletedcount"></a>`completedCount` | [`Int!`](#int) | Number of completed tasks. |
 | <a id="taskcompletionstatuscount"></a>`count` | [`Int!`](#int) | Number of total tasks. |
-
-### `TerraformModuleMetadata`
-
-Terraform module metadata.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatacreatedat"></a>`createdAt` | [`Time!`](#time) | Timestamp of when the metadata was created. |
-| <a id="terraformmodulemetadatafields"></a>`fields` | [`TerraformModuleMetadataFields!`](#terraformmodulemetadatafields) | Fields of the metadata. |
-| <a id="terraformmodulemetadataid"></a>`id` | [`PackagesTerraformModuleMetadatumID!`](#packagesterraformmodulemetadatumid) | ID of the metadata. |
-| <a id="terraformmodulemetadataupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of when the metadata was last updated. |
-
-### `TerraformModuleMetadataDependencies`
-
-Terraform module metadata dependencies.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatadependenciesmodules"></a>`modules` | [`[TerraformModuleMetadataDependency!]`](#terraformmodulemetadatadependency) | Modules of the module. |
-| <a id="terraformmodulemetadatadependenciesproviders"></a>`providers` | [`[TerraformModuleMetadataDependency!]`](#terraformmodulemetadatadependency) | Providers of the module. |
-
-### `TerraformModuleMetadataDependency`
-
-Terraform module metadata dependency.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatadependencyname"></a>`name` | [`String!`](#string) | Name of the dependency. |
-| <a id="terraformmodulemetadatadependencysource"></a>`source` | [`String`](#string) | Source of the dependency. |
-| <a id="terraformmodulemetadatadependencyversion"></a>`version` | [`String`](#string) | Version of the dependency. |
-
-### `TerraformModuleMetadataExample`
-
-Terraform module metadata example.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadataexampleinputs"></a>`inputs` | [`[TerraformModuleMetadataInput!]`](#terraformmodulemetadatainput) | Inputs of the module. |
-| <a id="terraformmodulemetadataexamplename"></a>`name` | [`String!`](#string) | Name of the example. |
-| <a id="terraformmodulemetadataexampleoutputs"></a>`outputs` | [`[TerraformModuleMetadataOutput!]`](#terraformmodulemetadataoutput) | Outputs of the module. |
-| <a id="terraformmodulemetadataexamplereadme"></a>`readme` | [`String`](#string) | Readme data. |
-| <a id="terraformmodulemetadataexamplereadmehtml"></a>`readmeHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `readme`. |
-
-### `TerraformModuleMetadataFields`
-
-Terraform module metadata fields type.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatafieldsexamples"></a>`examples` | [`[TerraformModuleMetadataExample!]`](#terraformmodulemetadataexample) | Examples of the module. |
-| <a id="terraformmodulemetadatafieldsroot"></a>`root` | [`TerraformModuleMetadataRoot!`](#terraformmodulemetadataroot) | Root module. |
-| <a id="terraformmodulemetadatafieldssubmodules"></a>`submodules` | [`[TerraformModuleMetadataSubmodule!]`](#terraformmodulemetadatasubmodule) | Submodules of the module. |
-
-### `TerraformModuleMetadataInput`
-
-Terraform module metadata input type.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatainputdefault"></a>`default` | [`String`](#string) | Default value of the input. |
-| <a id="terraformmodulemetadatainputdescription"></a>`description` | [`String`](#string) | Description of the input. |
-| <a id="terraformmodulemetadatainputname"></a>`name` | [`String!`](#string) | Name of the input. |
-| <a id="terraformmodulemetadatainputtype"></a>`type` | [`String!`](#string) | Type of the input. |
-
-### `TerraformModuleMetadataOutput`
-
-Terraform module metadata output.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadataoutputdescription"></a>`description` | [`String`](#string) | Description of the output field. |
-| <a id="terraformmodulemetadataoutputname"></a>`name` | [`String!`](#string) | Name of the output field. |
-
-### `TerraformModuleMetadataRoot`
-
-Metadata for Terraform root module.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatarootdependencies"></a>`dependencies` | [`TerraformModuleMetadataDependencies`](#terraformmodulemetadatadependencies) | Dependencies of the module. |
-| <a id="terraformmodulemetadatarootinputs"></a>`inputs` | [`[TerraformModuleMetadataInput!]`](#terraformmodulemetadatainput) | Inputs of the module. |
-| <a id="terraformmodulemetadatarootoutputs"></a>`outputs` | [`[TerraformModuleMetadataOutput!]`](#terraformmodulemetadataoutput) | Outputs of the module. |
-| <a id="terraformmodulemetadatarootreadme"></a>`readme` | [`String`](#string) | Readme data. |
-| <a id="terraformmodulemetadatarootreadmehtml"></a>`readmeHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `readme`. |
-| <a id="terraformmodulemetadatarootresources"></a>`resources` | [`[String!]`](#string) | Resources of the module. |
-
-### `TerraformModuleMetadataSubmodule`
-
-Terraform module metadata submodule.
-
-#### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatasubmoduledependencies"></a>`dependencies` | [`TerraformModuleMetadataDependencies`](#terraformmodulemetadatadependencies) | Dependencies of the submodule. |
-| <a id="terraformmodulemetadatasubmoduleinputs"></a>`inputs` | [`[TerraformModuleMetadataInput!]`](#terraformmodulemetadatainput) | Inputs of the module. |
-| <a id="terraformmodulemetadatasubmodulename"></a>`name` | [`String!`](#string) | Name of the submodule. |
-| <a id="terraformmodulemetadatasubmoduleoutputs"></a>`outputs` | [`[TerraformModuleMetadataOutput!]`](#terraformmodulemetadataoutput) | Outputs of the module. |
-| <a id="terraformmodulemetadatasubmodulereadme"></a>`readme` | [`String`](#string) | Readme data. |
-| <a id="terraformmodulemetadatasubmodulereadmehtml"></a>`readmeHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `readme`. |
-| <a id="terraformmodulemetadatasubmoduleresources"></a>`resources` | [`[String!]`](#string) | Resources of the submodule. |
 
 ### `TerraformState`
 
@@ -35801,7 +35586,6 @@ State of a review of a GitLab merge request.
 | <a id="mergerequestreviewstateapproved"></a>`APPROVED` | Merge request reviewer has approved the changes. |
 | <a id="mergerequestreviewstaterequested_changes"></a>`REQUESTED_CHANGES` | Merge request reviewer has requested changes. |
 | <a id="mergerequestreviewstatereviewed"></a>`REVIEWED` | Merge request reviewer has reviewed. |
-| <a id="mergerequestreviewstatereview_started"></a>`REVIEW_STARTED` | Merge request reviewer has started a review. |
 | <a id="mergerequestreviewstateunapproved"></a>`UNAPPROVED` | Merge request reviewer removed their approval of the changes. |
 | <a id="mergerequestreviewstateunreviewed"></a>`UNREVIEWED` | Awaiting review from merge request reviewer. |
 
@@ -36876,6 +36660,7 @@ Name of the feature that the callout is for.
 | <a id="usercalloutfeaturenameenumnamespace_storage_limit_alert_error_threshold"></a>`NAMESPACE_STORAGE_LIMIT_ALERT_ERROR_THRESHOLD` | Callout feature name for namespace_storage_limit_alert_error_threshold. |
 | <a id="usercalloutfeaturenameenumnamespace_storage_limit_alert_warning_threshold"></a>`NAMESPACE_STORAGE_LIMIT_ALERT_WARNING_THRESHOLD` | Callout feature name for namespace_storage_limit_alert_warning_threshold. |
 | <a id="usercalloutfeaturenameenumnamespace_storage_pre_enforcement_banner"></a>`NAMESPACE_STORAGE_PRE_ENFORCEMENT_BANNER` | Callout feature name for namespace_storage_pre_enforcement_banner. |
+| <a id="usercalloutfeaturenameenumnew_nav_for_everyone_callout"></a>`NEW_NAV_FOR_EVERYONE_CALLOUT` | Callout feature name for new_nav_for_everyone_callout. |
 | <a id="usercalloutfeaturenameenumnew_top_level_group_alert"></a>`NEW_TOP_LEVEL_GROUP_ALERT` | Callout feature name for new_top_level_group_alert. |
 | <a id="usercalloutfeaturenameenumnew_user_signups_cap_reached"></a>`NEW_USER_SIGNUPS_CAP_REACHED` | Callout feature name for new_user_signups_cap_reached. |
 | <a id="usercalloutfeaturenameenumperiod_in_terraform_state_name_alert"></a>`PERIOD_IN_TERRAFORM_STATE_NAME_ALERT` | Callout feature name for period_in_terraform_state_name_alert. |
@@ -38145,12 +37930,6 @@ A `PackagesPypiMetadatumID` is a global ID. It is encoded as a string.
 
 An example `PackagesPypiMetadatumID` is: `"gid://gitlab/Packages::Pypi::Metadatum/1"`.
 
-### `PackagesTerraformModuleMetadatumID`
-
-A `PackagesTerraformModuleMetadatumID` is a global ID. It is encoded as a string.
-
-An example `PackagesTerraformModuleMetadatumID` is: `"gid://gitlab/Packages::TerraformModule::Metadatum/1"`.
-
 ### `PagesDeploymentID`
 
 A `PagesDeploymentID` is a global ID. It is encoded as a string.
@@ -38420,7 +38199,6 @@ One of:
 - [`MavenMetadata`](#mavenmetadata)
 - [`NugetMetadata`](#nugetmetadata)
 - [`PypiMetadata`](#pypimetadata)
-- [`TerraformModuleMetadata`](#terraformmodulemetadata)
 
 #### `Registrable`
 
@@ -38856,23 +38634,6 @@ Implementations:
 | <a id="serviceactive"></a>`active` | [`Boolean`](#boolean) | Indicates if the service is active. |
 | <a id="serviceservicetype"></a>`serviceType` | [`ServiceType`](#servicetype) | Type of the service. |
 | <a id="servicetype"></a>`type` | [`String`](#string) | Class name of the service. |
-
-#### `TerraformModuleMetadataSharedFields`
-
-Implementations:
-
-- [`TerraformModuleMetadataExample`](#terraformmodulemetadataexample)
-- [`TerraformModuleMetadataRoot`](#terraformmodulemetadataroot)
-- [`TerraformModuleMetadataSubmodule`](#terraformmodulemetadatasubmodule)
-
-##### Fields
-
-| Name | Type | Description |
-| ---- | ---- | ----------- |
-| <a id="terraformmodulemetadatasharedfieldsinputs"></a>`inputs` | [`[TerraformModuleMetadataInput!]`](#terraformmodulemetadatainput) | Inputs of the module. |
-| <a id="terraformmodulemetadatasharedfieldsoutputs"></a>`outputs` | [`[TerraformModuleMetadataOutput!]`](#terraformmodulemetadataoutput) | Outputs of the module. |
-| <a id="terraformmodulemetadatasharedfieldsreadme"></a>`readme` | [`String`](#string) | Readme data. |
-| <a id="terraformmodulemetadatasharedfieldsreadmehtml"></a>`readmeHtml` | [`String`](#string) | GitLab Flavored Markdown rendering of `readme`. |
 
 #### `TimeboxReportInterface`
 
@@ -39723,7 +39484,6 @@ Defines which user roles, users, or groups can merge into a protected branch.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="mergerequestsresolvernegatedparamsassigneeusernames"></a>`assigneeUsernames` | [`[String!]`](#string) | Usernames of the assignee to exclude. |
 | <a id="mergerequestsresolvernegatedparamslabels"></a>`labels` | [`[String!]`](#string) | Array of label names. All resolved merge requests will not have these labels. |
 | <a id="mergerequestsresolvernegatedparamsmilestonetitle"></a>`milestoneTitle` | [`String`](#string) | Title of the milestone. |
 
