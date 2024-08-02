@@ -25858,9 +25858,6 @@ msgstr ""
 msgid "Groups"
 msgstr ""
 
-msgid "Groups (%{count})"
-msgstr ""
-
 msgid "Groups API rate limits"
 msgstr ""
 
@@ -42367,9 +42364,6 @@ msgid "ProjectView|Wiki"
 msgstr ""
 
 msgid "Projects"
-msgstr ""
-
-msgid "Projects (%{count})"
 msgstr ""
 
 msgid "Projects API"
@@ -61408,9 +61402,6 @@ msgid "You can’t edit files directly in this project. Fork this project and su
 msgstr ""
 
 msgid "You currently have no custom domains."
-msgstr ""
-
-msgid "You do not belong to any groups yet."
 msgstr ""
 
 msgid "You do not belong to any projects yet."

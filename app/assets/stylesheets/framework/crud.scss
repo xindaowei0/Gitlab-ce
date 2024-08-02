@@ -71,3 +71,14 @@
   }
 }
 
+.crud-pagination {
+  margin-top: -1px;
+
+  .gl-pagination {
+    margin-top: 0;
+  }
+
+  .pagination {
+    margin-bottom: 0;
+  }
+}
