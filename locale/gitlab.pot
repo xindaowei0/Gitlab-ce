@@ -16,6 +16,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
+msgid " %{link_start}Learn More%{link_end}."
+msgstr ""
+
 msgid " %{start} to %{end}"
 msgstr ""
 
@@ -147,18 +150,8 @@ msgid_plural "%d additional committers"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d additional reviewer"
-msgid_plural "%d additional reviewers"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d additional user"
 msgid_plural "%d additional users"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d approval"
-msgid_plural "%d approvals"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -279,16 +272,6 @@ msgstr[1] ""
 
 msgid "%d file"
 msgid_plural "%d files"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d file addition"
-msgid_plural "%d file additions"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d file deletion"
-msgid_plural "%d file deletions"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -574,9 +557,6 @@ msgstr ""
 msgid "%{authorsName}'s thread"
 msgstr ""
 
-msgid "%{author} commented %{time}"
-msgstr ""
-
 msgid "%{author} has added you as an approver."
 msgstr ""
 
@@ -625,9 +605,6 @@ msgid "%{client_name} is requesting access to your account on %{title}."
 msgstr ""
 
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
-msgstr ""
-
-msgid "%{comments}, %{fileAdditions}, %{fileDeletions}"
 msgstr ""
 
 msgid "%{commit_author_link} authored %{commit_authored_timeago}"
@@ -1303,21 +1280,6 @@ msgid_plural "%{strongStart}%{count}%{strongEnd} commits"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%{strongStart}%{you}%{strongEnd}%{break}%{name} left feedback"
-msgstr ""
-
-msgid "%{strongStart}%{you}%{strongEnd}%{break}%{name} requested changes"
-msgstr ""
-
-msgid "%{strongStart}%{you}%{strongEnd}%{break}Approved by %{name}"
-msgstr ""
-
-msgid "%{strongStart}%{you}%{strongEnd}%{break}Assigned to %{name}."
-msgstr ""
-
-msgid "%{strongStart}%{you}%{strongEnd}%{break}Review requested from %{name}"
-msgstr ""
-
 msgid "%{strongStart}Tip:%{strongEnd} You can also %{linkStart}check out with merge request ID%{linkEnd}."
 msgstr ""
 
@@ -1447,9 +1409,6 @@ msgid "%{type} must be a %{help_link}"
 msgstr ""
 
 msgid "%{type} only supports %{name} name"
-msgstr ""
-
-msgid "%{type} was closed by %{name}"
 msgstr ""
 
 msgid "%{url} (optional)"
@@ -4951,9 +4910,6 @@ msgstr ""
 msgid "AiAnalytics|the ClickHouse data store is not available"
 msgstr ""
 
-msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
-msgstr ""
-
 msgid "AiImpactAnalytics|Code Suggestions usage"
 msgstr ""
 
@@ -6321,6 +6277,9 @@ msgstr ""
 msgid "Analytics|Visualization title"
 msgstr ""
 
+msgid "Analytics|Visualization type"
+msgstr ""
+
 msgid "Analytics|Visualization was saved successfully"
 msgstr ""
 
@@ -7369,6 +7328,9 @@ msgstr ""
 msgid "Assigned to %{assignee_name}"
 msgstr ""
 
+msgid "Assigned to %{assignee}"
+msgstr ""
+
 msgid "Assigned to me"
 msgstr ""
 
@@ -8195,6 +8157,9 @@ msgid "Because you enabled auto-banning, we have also automatically banned this 
 msgstr ""
 
 msgid "Because you enabled auto-banning, we have also automatically banned this user from %{scope}. If this is a mistake, you can unban them: %{url}."
+msgstr ""
+
+msgid "Before enabling this integration, create a webhook for the space in Google Chat where you want to receive notifications from this project. %{docs_link}"
 msgstr ""
 
 msgid "Before inserting code, be sure to read the comment that separated each code group."
@@ -9140,6 +9105,9 @@ msgid "Branch %{branchName} was not found in this project's repository."
 msgstr ""
 
 msgid "Branch %{branch_name} was created. To set up auto deploy, choose a GitLab CI Yaml template and commit your changes. %{link_to_autodeploy_doc}"
+msgstr ""
+
+msgid "Branch Rules"
 msgstr ""
 
 msgid "Branch already exists"
@@ -14205,6 +14173,9 @@ msgstr ""
 msgid "ConfluenceService|Link to a Confluence Workspace from the sidebar. Enabling this integration replaces the \"Wiki\" sidebar link with a link to the Confluence Workspace. The GitLab wiki is still available at the original URL."
 msgstr ""
 
+msgid "ConfluenceService|Your GitLab wiki is still available at %{wiki_link}. To re-enable the link to the GitLab wiki, disable this integration."
+msgstr ""
+
 msgid "Congratulations, your free trial is activated."
 msgstr ""
 
@@ -17197,7 +17168,7 @@ msgstr ""
 msgid "Database update failed"
 msgstr ""
 
-msgid "DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog."
+msgid "DatadogIntegration|%{linkOpen}API key%{linkClose} used for authentication with Datadog."
 msgstr ""
 
 msgid "DatadogIntegration|(Advanced) The full URL for your Datadog site."
@@ -17215,7 +17186,10 @@ msgstr ""
 msgid "DatadogIntegration|For self-managed deployments, set the %{codeOpen}env%{codeClose} tag for all the data sent to Datadog. %{linkOpen}How do I use tags?%{linkClose}"
 msgstr ""
 
-msgid "DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues."
+msgid "DatadogIntegration|How do I set up this integration?"
+msgstr ""
+
+msgid "DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues. %{docs_link}"
 msgstr ""
 
 msgid "DatadogIntegration|Service"
@@ -17774,9 +17748,6 @@ msgstr ""
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr ""
 
-msgid "Dependencies|Error parsing SBOM reports"
-msgstr ""
-
 msgid "Dependencies|Export as CSV"
 msgstr ""
 
@@ -17825,9 +17796,6 @@ msgstr ""
 msgid "Dependencies|The component dependency path is based on the lock file. There may be several paths. In these cases, the longest path is displayed."
 msgstr ""
 
-msgid "Dependencies|The following SBOM reports could not be parsed, and the list of components may be incomplete. Please investigate the provided reports and ensure they conform to %{helpPageLinkStart}the requirements for SBOM documents%{helpPageLinkEnd}."
-msgstr ""
-
 msgid "Dependencies|There may be multiple paths"
 msgstr ""
 
@@ -17864,10 +17832,10 @@ msgstr ""
 msgid "Dependencies|Vulnerable components"
 msgstr ""
 
-msgid "Dependencies|report-%{index} (%{length})"
+msgid "Dependencies|unknown"
 msgstr ""
 
-msgid "Dependencies|unknown"
+msgid "Dependency List has no entries"
 msgstr ""
 
 msgid "Dependency Proxy"
@@ -22604,7 +22572,7 @@ msgstr ""
 msgid "File templates"
 msgstr ""
 
-msgid "File too large. Secure files must be less than %{limit} MB."
+msgid "File too large. Secure Files must be less than %{limit} MB."
 msgstr ""
 
 msgid "File upload error."
@@ -22890,9 +22858,6 @@ msgid "For more information on how the number of active users is calculated, see
 msgstr ""
 
 msgid "For more information, go to the "
-msgstr ""
-
-msgid "For more information, see the %{link_start}documentation%{link_end}."
 msgstr ""
 
 msgid "For more information, see the developer console. Try to reload the page or sign out and in again. If the issue persists, %{reportIssueStart}report a problem%{reportIssueEnd}."
@@ -26128,9 +26093,6 @@ msgstr ""
 msgid "HAR file path or URL"
 msgstr ""
 
-msgid "HMAC enabled"
-msgstr ""
-
 msgid "HTTP Archive (HAR)"
 msgstr ""
 
@@ -26580,9 +26542,6 @@ msgid "How do I rename an environment?"
 msgstr ""
 
 msgid "How do I set up a Google Chat webhook?"
-msgstr ""
-
-msgid "How do I set up this integration?"
 msgstr ""
 
 msgid "How do I set up this service?"
@@ -29013,6 +28972,9 @@ msgstr ""
 msgid "Issue update failed"
 msgstr ""
 
+msgid "Issue was closed by %{name}"
+msgstr ""
+
 msgid "Issue was closed by %{name} with %{closed_via}"
 msgstr ""
 
@@ -29223,6 +29185,9 @@ msgid "It may be several days before you see feature usage data."
 msgstr ""
 
 msgid "It must have a header row and at least two columns: the first column is the issue title and the second column is the issue description. The separator is automatically detected."
+msgstr ""
+
+msgid "It seems like the Dependency Scanning job ran successfully, but no dependencies have been detected in your project."
 msgstr ""
 
 msgid "It's you"
@@ -31139,7 +31104,16 @@ msgstr ""
 msgid "LearnGitlab|Contact your administrator to start a free Ultimate trial."
 msgstr ""
 
+msgid "LearnGitlab|End tutorial"
+msgstr ""
+
+msgid "LearnGitlab|There was a problem trying to end the Learn GitLab tutorial. Please try again."
+msgstr ""
+
 msgid "LearnGitlab|View administrator list"
+msgstr ""
+
+msgid "LearnGitlab|You've ended the Learn GitLab tutorial."
 msgstr ""
 
 msgid "Leave"
@@ -35082,9 +35056,6 @@ msgstr ""
 msgid "No groups found"
 msgstr ""
 
-msgid "No groups or projects found"
-msgstr ""
-
 msgid "No issues found"
 msgstr ""
 
@@ -38623,9 +38594,6 @@ msgid "Pipeline ran in fork of project"
 msgstr ""
 
 msgid "Pipeline schedules"
-msgstr ""
-
-msgid "Pipeline status"
 msgstr ""
 
 msgid "Pipeline status emails"
@@ -42662,9 +42630,6 @@ msgstr ""
 msgid "PromotionRequests|An error occured while loading the role promotion requests. Refresh the page to try again"
 msgstr ""
 
-msgid "PromotionRequests|An error occurred while loading promotion requests. Reload the page to try again."
-msgstr ""
-
 msgid "PromotionRequests|An error occurred while processing the request"
 msgstr ""
 
@@ -45135,6 +45100,9 @@ msgstr ""
 msgid "Review changes"
 msgstr ""
 
+msgid "Review requested %{reviewer}"
+msgstr ""
+
 msgid "Review requests"
 msgstr ""
 
@@ -46577,6 +46545,9 @@ msgstr ""
 msgid "Scan pushed document contents for policy breaks. %{docs_link}"
 msgstr ""
 
+msgid "ScanExecutionPolicy|%{boldStart}Run%{boldEnd} %{typeSelector} %{actionType}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{boldStart}Run%{boldEnd} %{typeSelector} from the project %{projectSelector} with ref %{refSelector}"
 msgstr ""
 
@@ -46644,6 +46615,9 @@ msgid "ScanExecutionPolicy|DAST site profiles"
 msgstr ""
 
 msgid "ScanExecutionPolicy|File reference (Optional) %{refSelector}"
+msgstr ""
+
+msgid "ScanExecutionPolicy|If there are any conflicting variables with the local pipeline configuration (Ex, gitlab-ci.yml) then variables defined here will take precedence. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ScanExecutionPolicy|Inject"
@@ -46901,19 +46875,13 @@ msgstr ""
 msgid "ScanResultPolicy|Pre-existing"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection}"
-msgstr ""
-
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} matching the wildcard pattern: %{projectSelection}"
-msgstr ""
-
 msgid "ScanResultPolicy|Prevent approval by commit author"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent approval by merge request's author"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent project branch modification"
+msgid "ScanResultPolicy|Prevent branch modification"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent pushing and force pushing"
@@ -46979,10 +46947,7 @@ msgstr ""
 msgid "ScanResultPolicy|When enabled, merge request authors cannot approve their own MRs."
 msgstr ""
 
-msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the group protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
-msgstr ""
-
-msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the project protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
+msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
 msgstr ""
 
 msgid "ScanResultPolicy|When enabled, prevents pushing and force pushing to a protected branch if that branch is included in the security policy."
@@ -47491,7 +47456,7 @@ msgstr ""
 msgid "Secure Code Warrior"
 msgstr ""
 
-msgid "Secure files"
+msgid "Secure Files"
 msgstr ""
 
 msgid "Secure token that identifies an external storage request."
@@ -47524,7 +47489,7 @@ msgstr ""
 msgid "SecureFiles|Platforms"
 msgstr ""
 
-msgid "SecureFiles|Secure file %{name} will be permanently deleted. Are you sure?"
+msgid "SecureFiles|Secure File %{name} will be permanently deleted. Are you sure?"
 msgstr ""
 
 msgid "SecureFiles|Serial"
@@ -47985,6 +47950,9 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
 msgstr ""
 
+msgid "SecurityOrchestration|Enforce custom CI with pipeline execution action for scan execution policies. %{linkStart}How do I implement this feature?%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projects linked to the security policy project. %{linkStart}How does scoping work?%{linkEnd}"
 msgstr ""
 
@@ -47992,9 +47960,6 @@ msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
-msgstr ""
-
-msgid "SecurityOrchestration|Ex: development/*"
 msgstr ""
 
 msgid "SecurityOrchestration|Exception branches"
@@ -48061,6 +48026,9 @@ msgid "SecurityOrchestration|Inherited"
 msgstr ""
 
 msgid "SecurityOrchestration|Inherited from %{namespace}"
+msgstr ""
+
+msgid "SecurityOrchestration|Introducing Pipeline Execution Policy Action experimental feature"
 msgstr ""
 
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
@@ -48314,6 +48282,9 @@ msgstr ""
 msgid "SecurityOrchestration|Severity is %{severity}."
 msgstr ""
 
+msgid "SecurityOrchestration|Share feedback"
+msgstr ""
+
 msgid "SecurityOrchestration|Show all included projects"
 msgstr ""
 
@@ -48564,9 +48535,6 @@ msgid "SecurityOrchestration|compliance frameworks"
 msgstr ""
 
 msgid "SecurityOrchestration|default"
-msgstr ""
-
-msgid "SecurityOrchestration|except branches"
 msgstr ""
 
 msgid "SecurityOrchestration|except projects"
@@ -49390,6 +49358,9 @@ msgstr ""
 msgid "Send notifications about project events to Mattermost channels."
 msgstr ""
 
+msgid "Send notifications about project events to a Discord channel. %{docs_link}"
+msgstr ""
+
 msgid "Send notifications for broken pipelines."
 msgstr ""
 
@@ -50048,9 +50019,6 @@ msgid "Shared projects"
 msgstr ""
 
 msgid "Shared runners enabled cannot be enabled until identity verification is completed"
-msgstr ""
-
-msgid "Shared secret"
 msgstr ""
 
 msgid "SharedRunnersMinutesSettings|Reset compute usage"
@@ -51542,16 +51510,10 @@ msgstr ""
 msgid "StatusCheck|Failed to load status checks"
 msgstr ""
 
-msgid "StatusCheck|HMAC Shared Secret"
-msgstr ""
-
 msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
 msgid "StatusCheck|No status checks are defined yet."
-msgstr ""
-
-msgid "StatusCheck|Provide a shared secret to be used when sending a request for a status check to authenticate request using HMAC."
 msgstr ""
 
 msgid "StatusCheck|Service name"
@@ -51576,9 +51538,6 @@ msgid "StatusCheck|Status to check"
 msgstr ""
 
 msgid "StatusCheck|Target branch"
-msgstr ""
-
-msgid "StatusCheck|There is currently a secret configured for this status check."
 msgstr ""
 
 msgid "StatusCheck|URL parameters are hidden for security reasons. For details of URL parameters, see the configuration for the status check service."
@@ -53716,10 +53675,10 @@ msgstr ""
 msgid "There are no GPG keys with access to your account."
 msgstr ""
 
-msgid "There are no SSH keys associated with this account"
+msgid "There are no SSH keys associated with this account."
 msgstr ""
 
-msgid "There are no SSH keys with access to your account"
+msgid "There are no SSH keys with access to your account."
 msgstr ""
 
 msgid "There are no approval rules for the given `represent_as` parameter. Use a valid User/Group/Role name instead."
@@ -53951,9 +53910,6 @@ msgid "There was an error fetching label data for the selected group"
 msgstr ""
 
 msgid "There was an error fetching median data for stages"
-msgstr ""
-
-msgid "There was an error fetching merge requests. Please try again."
 msgstr ""
 
 msgid "There was an error fetching projects"
@@ -54457,9 +54413,6 @@ msgstr ""
 msgid "This is the only time the secret is accessible. Copy the secret and store it securely."
 msgstr ""
 
-msgid "This is you."
-msgstr ""
-
 msgid "This is your current session"
 msgstr ""
 
@@ -54790,6 +54743,9 @@ msgid "This user has no active %{accessTokenTypePlural}."
 msgstr ""
 
 msgid "This user has no identities"
+msgstr ""
+
+msgid "This user has no personal projects."
 msgstr ""
 
 msgid "This user has previously committed to the %{name} project."
@@ -56971,13 +56927,13 @@ msgstr ""
 msgid "Updated %{timeAgo}"
 msgstr ""
 
-msgid "Updated %{updatedAt}"
-msgstr ""
-
 msgid "Updated %{updated_at} by %{updated_by}"
 msgstr ""
 
 msgid "Updated Date"
+msgstr ""
+
+msgid "Updated at %{updatedAt}"
 msgstr ""
 
 msgid "Updated date"
@@ -57424,6 +57380,9 @@ msgstr ""
 msgid "Use Regular Expression"
 msgstr ""
 
+msgid "Use Secure Files to store files used by your pipelines such as Android keystores, or Apple provisioning profiles and signing certificates."
+msgstr ""
+
 msgid "Use a one-time password authenticator on your mobile device or computer to enable two-factor authentication (2FA)."
 msgstr ""
 
@@ -57458,9 +57417,6 @@ msgid "Use one line per URI"
 msgstr ""
 
 msgid "Use primary email (%{email})"
-msgstr ""
-
-msgid "Use secure files to store files used by your pipelines such as Android keystores, or Apple provisioning profiles and signing certificates."
 msgstr ""
 
 msgid "Use shortcuts"
@@ -58706,6 +58662,9 @@ msgid "View replaced file @ "
 msgstr ""
 
 msgid "View seat usage"
+msgstr ""
+
+msgid "View supported languages and frameworks"
 msgstr ""
 
 msgid "View the %{code_open}last_activity_at%{code_close} attribute for %{project_link} using the %{projects_api_link}."
