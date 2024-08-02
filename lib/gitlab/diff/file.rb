@@ -204,6 +204,46 @@ module Gitlab
         end
       end
 
+      def diff_hunks
+        [].tap do |a|
+          lines_text = []
+          hunk = {
+            last_removed_line_pos: nil,
+            last_added_line_pos: nil,
+            text: nil
+          }
+
+          diff_lines.each do |line|
+            unless line.meta?
+              hunk[:last_removed_line_pos] = line.old_pos if line.removed?
+              hunk[:last_added_line_pos] = line.new_pos if line.added?
+              lines_text << line.text
+            end
+
+            next unless line.type == 'match'
+
+            # If match line is first line on diff file, skip it and continue iterating
+            # without resetting lines.
+            next if lines_text.empty?
+
+            hunk[:text] = lines_text.join("\n")
+            a << hunk
+
+            # Reset lines_text and hunk since we'll be creating a new hunk when a new match
+            # line is seen.
+            lines_text = []
+            hunk = {
+              last_removed_line_pos: nil,
+              last_added_line_pos: nil,
+              text: nil
+            }
+          end
+
+          hunk[:text] = lines_text.join("\n")
+          a << hunk
+        end
+      end
+
       # Changes diff_lines according to the given position. That is,
       # it checks whether the position requires blob lines into the diff
       # in order to be presented.
