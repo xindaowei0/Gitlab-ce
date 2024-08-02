@@ -1,6 +1,6 @@
 # When adding a group as a code owner, make sure to invite the group to the
 # project here: https://gitlab.com/gitlab-org/gitlab/-/project_members
-# As described in https://docs.gitlab.com/ee/user/project/codeowners/index.html
+# As described in https://docs.gitlab.com/ee/user/project/code_owners.html
 
 * @gitlab-org/maintainers/rails-backend @gitlab-org/maintainers/frontend @gitlab-org/maintainers/database @gl-quality/qe-maintainers @gl-quality/tooling-maintainers @gitlab-org/delivery @gitlab-org/maintainers/cicd-templates @gitlab-org/tw-leadership @gitlab-org/maintainers/kas-version-maintainers
 
@@ -122,7 +122,7 @@ Dangerfile
 /scripts/**/glfm/**/* @gl-quality/eng-prod @gitlab-org/plan-stage/backend-engineers
 /scripts/**/*.js @gl-quality/eng-prod @gitlab-org/maintainers/frontend
 /scripts/frontend/ @gl-quality/eng-prod @gitlab-org/maintainers/frontend
-/scripts/remote_development/ @gitlab-org/maintainers/workspaces/backend
+/scripts/remote_development/ @gitlab-org/maintainers/remote-development/backend
 /scripts/review_apps/seed-dast-test-data.sh @gl-quality/eng-prod @dappelt @ngeorge1
 /.codeclimate.yml
 /.dockerignore
@@ -145,6 +145,7 @@ Dangerfile
 
 ^[End-to-end] @gl-quality
 /qa/
+/gems/gitlab-cng/
 
 ^[LDAP] @dblessing @mkozono
 /ee/lib/ee/gitlab/auth/ldap/
@@ -215,13 +216,13 @@ Dangerfile
 /ee/app/assets/javascripts/pages/projects/licenses/**
 /ee/app/assets/javascripts/pages/projects/pipelines/licenses/**
 /ee/app/assets/javascripts/pages/projects/pipelines/show/license_report.js
-/ee/app/assets/javascripts/vue_merge_request_widget/widgets/license_compliance/**
+/ee/app/assets/javascripts/vue_merge_request_widget/extensions/license_compliance/**
 /ee/app/assets/javascripts/vue_shared/license_compliance/**
 /ee/app/views/projects/licenses/**
 /ee/spec/frontend/approvals/components/license_compliance/**
 /ee/spec/frontend/approvals/stores/modules/license_compliance/**
 /ee/spec/frontend/license_compliance/**
-/ee/spec/frontend/vue_merge_request_widget/widgets/license_compliance/**
+/ee/spec/frontend/vue_merge_request_widget/extensions/license_compliance/**
 /ee/spec/frontend/vue_shared/license_compliance/**
 
 /ee/app/assets/javascripts/approvals/components/security_orchestration/**
@@ -332,7 +333,7 @@ Dangerfile
 /ee/lib/gitlab/code_owners.rb
 /ee/lib/gitlab/code_owners/
 /ee/spec/lib/gitlab/code_owners/
-/doc/user/project/codeowners/
+/doc/user/project/code_owners.md
 
 [Merge Requests backend] @code-review-be/engineers
 /app/controllers/projects/merge_requests_controller.rb
@@ -435,6 +436,10 @@ Dangerfile
 /spec/models/onboarding/
 /app/services/onboarding/
 /spec/services/onboarding/
+/ee/app/components/namespaces/free_user_cap/
+/ee/spec/components/namespaces/free_user_cap/
+/ee/app/models/namespaces/free_user_cap/
+/ee/spec/models/namespaces/free_user_cap/
 /app/controllers/registrations_controller.rb
 /spec/controllers/registrations_controller_spec.rb
 /app/controllers/registrations/
@@ -553,8 +558,8 @@ lib/gitlab/checks/**
 /doc/administration/integration/terminal.md @phillipwells
 /doc/administration/invalidate_markdown_cache.md @msedlakjakubowski
 /doc/administration/issue_closing_pattern.md @aqualls
-/doc/administration/job_artifacts.md @marcel.amirault @lyspin
-/doc/administration/job_artifacts_troubleshooting.md @marcel.amirault @lyspin
+/doc/administration/job_artifacts.md @marcel.amirault
+/doc/administration/job_artifacts_troubleshooting.md @marcel.amirault
 /doc/administration/job_logs.md @ashrafkhamis
 /doc/administration/labels.md @msedlakjakubowski
 /doc/administration/lfs/ @msedlakjakubowski
@@ -583,13 +588,11 @@ lib/gitlab/checks/**
 /doc/administration/package_information/ @axil
 /doc/administration/packages/ @marcel.amirault
 /doc/administration/packages/index.md @phillipwells
-/doc/administration/pages/ @msedlakjakubowski
 /doc/administration/polling.md @axil
 /doc/administration/postgresql/ @lciutacu
 /doc/administration/raketasks/ @axil
 /doc/administration/raketasks/ldap.md @jglassman1
 /doc/administration/raketasks/praefect.md @eread
-/doc/administration/raketasks/tokens/ @jglassman1
 /doc/administration/read_only_gitlab.md @axil
 /doc/administration/redis/ @axil
 /doc/administration/reference_architectures/ @axil
@@ -644,7 +647,6 @@ lib/gitlab/checks/**
 /doc/administration/troubleshooting/ @axil
 /doc/administration/uploads.md @axil
 /doc/administration/user_settings.md @jglassman1
-/doc/administration/wikis/ @msedlakjakubowski
 /doc/api/access_requests.md @jglassman1
 /doc/api/admin_sidekiq_queues.md @axil
 /doc/api/api_resources.md @eread
@@ -655,7 +657,6 @@ lib/gitlab/checks/**
 /doc/api/boards.md @msedlakjakubowski
 /doc/api/branches.md @msedlakjakubowski
 /doc/api/bulk_imports.md @eread
-/doc/api/chat.md @sselhorn @jglassman1 @fneill
 /doc/api/cluster_agents.md @phillipwells
 /doc/api/code_suggestions.md @jglassman1
 /doc/api/commits.md @msedlakjakubowski
@@ -697,7 +698,7 @@ lib/gitlab/checks/**
 /doc/api/group_import_export.md @eread
 /doc/api/group_iterations.md @msedlakjakubowski
 /doc/api/group_labels.md @msedlakjakubowski
-/doc/api/group_level_variables.md @marcel.amirault @lyspin
+/doc/api/group_level_variables.md @marcel.amirault
 /doc/api/group_milestones.md @msedlakjakubowski
 /doc/api/group_protected_branches.md @msedlakjakubowski
 /doc/api/group_protected_environments.md @phillipwells
@@ -705,18 +706,17 @@ lib/gitlab/checks/**
 /doc/api/group_releases.md @phillipwells
 /doc/api/group_repository_storage_moves.md @ashrafkhamis
 /doc/api/group_ssh_certificates.md @msedlakjakubowski
-/doc/api/group_wikis.md @msedlakjakubowski
 /doc/api/groups.md @lciutacu
 /doc/api/import.md @eread
 /doc/api/index.md @eread
 /doc/api/instance_clusters.md @phillipwells
-/doc/api/instance_level_ci_variables.md @marcel.amirault @lyspin
+/doc/api/instance_level_ci_variables.md @marcel.amirault
 /doc/api/integrations.md @eread
 /doc/api/issue_links.md @msedlakjakubowski
 /doc/api/issues.md @msedlakjakubowski
 /doc/api/issues_statistics.md @msedlakjakubowski
 /doc/api/iterations.md @msedlakjakubowski
-/doc/api/job_artifacts.md @marcel.amirault @lyspin
+/doc/api/job_artifacts.md @marcel.amirault
 /doc/api/jobs.md @marcel.amirault @lyspin
 /doc/api/keys.md @msedlakjakubowski
 /doc/api/labels.md @msedlakjakubowski
@@ -738,9 +738,7 @@ lib/gitlab/checks/**
 /doc/api/openapi/ @eread
 /doc/api/packages.md @phillipwells
 /doc/api/packages/ @phillipwells
-/doc/api/pages.md @msedlakjakubowski
-/doc/api/pages_domains.md @msedlakjakubowski
-/doc/api/personal_access_tokens.md @jglassman1
+/doc/api/personal_access_tokens.md @eread
 /doc/api/pipeline_schedules.md @marcel.amirault @lyspin
 /doc/api/pipeline_triggers.md @marcel.amirault @lyspin
 /doc/api/pipelines.md @marcel.amirault @lyspin
@@ -750,10 +748,9 @@ lib/gitlab/checks/**
 /doc/api/project_aliases.md @msedlakjakubowski
 /doc/api/project_badges.md @msedlakjakubowski
 /doc/api/project_clusters.md @phillipwells
-/doc/api/project_container_registry_protection_rules.md @marcel.amirault
 /doc/api/project_import_export.md @eread
 /doc/api/project_job_token_scopes.md @marcel.amirault
-/doc/api/project_level_variables.md @marcel.amirault @lyspin
+/doc/api/project_level_variables.md @marcel.amirault
 /doc/api/project_packages_protection_rules.md @phillipwells
 /doc/api/project_relations_export.md @eread
 /doc/api/project_repository_storage_moves.md @eread
@@ -802,7 +799,11 @@ lib/gitlab/checks/**
 /doc/api/vulnerabilities.md @rdickenson
 /doc/api/vulnerability_exports.md @rdickenson
 /doc/api/vulnerability_findings.md @rdickenson
-/doc/api/wikis.md @msedlakjakubowski
+/doc/architecture/blueprints/autoflow/ @phillipwells
+/doc/architecture/blueprints/cells/ @lciutacu
+/doc/architecture/blueprints/ci_builds_runner_fleet_metrics/ @ashrafkhamis
+/doc/architecture/blueprints/google_artifact_registry_integration/ @marcel.amirault
+/doc/architecture/blueprints/organization/ @lciutacu
 /doc/ci/ @marcel.amirault @lyspin
 /doc/ci/chatops/ @phillipwells
 /doc/ci/cloud_deployment/ @phillipwells
@@ -815,6 +816,8 @@ lib/gitlab/checks/**
 /doc/ci/gitlab_google_cloud_integration/ @marcel.amirault
 /doc/ci/interactive_web_terminal/ @ashrafkhamis
 /doc/ci/jobs/ci_job_token.md @marcel.amirault
+/doc/ci/jobs/job_artifacts.md @marcel.amirault
+/doc/ci/jobs/job_artifacts_troubleshooting.md @marcel.amirault
 /doc/ci/pipelines/pipeline_security.md @marcel.amirault
 /doc/ci/resource_groups/ @phillipwells
 /doc/ci/runners/ @ashrafkhamis
@@ -826,12 +829,9 @@ lib/gitlab/checks/**
 /doc/ci/test_cases/ @msedlakjakubowski
 /doc/ci/testing/code_quality.md @rdickenson
 /doc/ci/testing/code_quality_troubleshooting.md @rdickenson @phillipwells
-/doc/ci/yaml/ci_job_log_timestamps.md @ashrafkhamis
+/doc/ci/variables/ @marcel.amirault
 /doc/ci/yaml/signing_examples.md @marcel.amirault
 /doc/development/advanced_search.md @gitlab-org/search-team/migration-maintainers
-/doc/development/ai_architecture.md @gitlab-org/ai-powered
-/doc/development/ai_features/ @gitlab-org/ai-powered
-/doc/development/ai_features/embeddings.md @gitlab-org/search-team/migration-maintainers
 /doc/development/application_limits.md @gitlab-org/distribution
 /doc/development/audit_event_guide/ @gitlab-org/govern/security-policies-frontend @gitlab-org/govern/threat-insights-frontend-team @gitlab-org/govern/threat-insights-backend-team
 /doc/development/avoiding_required_stops.md @gitlab-org/distribution
@@ -845,6 +845,7 @@ lib/gitlab/checks/**
 /doc/development/fe_guide/ @gitlab-org/analytics-section/product-analytics/engineers/frontend
 /doc/development/git_object_deduplication.md @proglottis @toon
 /doc/development/gitaly.md @proglottis @toon
+/doc/development/gitlab_flavored_markdown/ @gitlab-org/maintainers/remote-development/backend @gitlab-org/maintainers/remote-development/frontend
 /doc/development/gitpod_internals.md @gl-quality/eng-prod
 /doc/development/image_scaling.md @abdwdd @alexpooley @manojmj
 /doc/development/internal_analytics/ @gitlab-org/analytics-section/product-analytics/engineers/frontend @gitlab-org/analytics-section/analytics-instrumentation/engineers
@@ -902,11 +903,9 @@ lib/gitlab/checks/**
 /doc/tutorials/dependency_scanning.md @rdickenson @phillipwells
 /doc/tutorials/export_sbom.md @rdickenson @phillipwells
 /doc/tutorials/fuzz_testing/ @rdickenson @phillipwells
-/doc/tutorials/hugo/ @msedlakjakubowski
 /doc/tutorials/idea_management/ @msedlakjakubowski
 /doc/tutorials/install_gitlab_single_node/ @axil
 /doc/tutorials/issue_triage/ @msedlakjakubowski
-/doc/tutorials/kanban/ @msedlakjakubowski
 /doc/tutorials/move_personal_project_to_group/ @lciutacu
 /doc/tutorials/product_analytics_onboarding_website_project/ @lciutacu
 /doc/tutorials/protected_workflow/ @aqualls
@@ -931,6 +930,7 @@ lib/gitlab/checks/**
 /doc/user/clusters/ @phillipwells
 /doc/user/compliance/ @eread
 /doc/user/compliance/license_approval_policies.md @rdickenson
+/doc/user/compliance/license_list.md @rdickenson
 /doc/user/compliance/license_scanning_of_cyclonedx_files/ @rdickenson @phillipwells
 /doc/user/discussions/ @aqualls
 /doc/user/enterprise_user/ @jglassman1
@@ -1013,7 +1013,9 @@ lib/gitlab/checks/**
 /doc/user/project/remote_development/ @ashrafkhamis
 /doc/user/project/repository/code_explain.md @sselhorn @jglassman1 @fneill
 /doc/user/project/repository/code_suggestions/ @jglassman1
+/doc/user/project/repository/files/geojson.md @msedlakjakubowski
 /doc/user/project/repository/files/index.md @ashrafkhamis
+/doc/user/project/repository/files/jupyter_notebooks/ @msedlakjakubowski
 /doc/user/project/repository/monorepos/ @eread
 /doc/user/project/repository/web_editor.md @ashrafkhamis
 /doc/user/project/settings/import_export.md @eread
@@ -1029,7 +1031,6 @@ lib/gitlab/checks/**
 /doc/user/reserved_names.md @lciutacu
 /doc/user/search/ @ashrafkhamis
 /doc/user/ssh.md @jglassman1
-/doc/user/ssh_troubleshooting.md @jglassman1
 /doc/user/storage_management_automation.md @fneill
 /doc/user/usage_quotas.md @fneill
 /doc/user/workspace/ @ashrafkhamis
@@ -1040,9 +1041,9 @@ lib/gitlab/checks/**
 /config/initializers/declarative_policy_cached_attributes.rb
 /app/policies/
 /ee/app/policies/
-/ee/app/policies/remote_development/ @gitlab-org/maintainers/workspaces/backend
-/ee/app/policies/clusters/ @gitlab-org/maintainers/workspaces/backend
-/ee/spec/policies/remote_development/ @gitlab-org/maintainers/workspaces/backend
+/ee/app/policies/remote_development/ @gitlab-org/maintainers/remote-development/backend
+/ee/app/policies/clusters/ @gitlab-org/maintainers/remote-development/backend
+/ee/spec/policies/remote_development/ @gitlab-org/maintainers/remote-development/backend
 /ee/app/models/members/member_role.rb
 /ee/app/models/auth/member_role_ability_loader.rb
 /ee/app/models/preloaders/user_member_roles_in_groups_preloader.rb
@@ -1225,6 +1226,7 @@ lib/gitlab/checks/**
 /ee/app/models/ee/project_authorization.rb
 /ee/app/models/scim_oauth_access_token.rb
 /ee/app/serializers/scim_oauth_access_token_entity.rb
+/ee/app/services/arkose/token_verification_service.rb
 /ee/app/services/ee/auth/
 /ee/app/services/ee/personal_access_tokens/
 /ee/app/services/ee/resource_access_tokens/
@@ -1305,11 +1307,11 @@ lib/gitlab/checks/**
 # opportunity to refine specific rules defined in this section.
 # Note that frontend, CI templates and other concerns should be kept within
 # the same section.
-/app/**/ci/*.rb
-/ee/app/**/ci/*.rb
+/app/**/ci/
+/ee/app/**/ci/
 /lib/**/ci/
 /ee/lib/**/ci/
-/ee/app/**/merge_trains/*.rb
+/ee/app/**/merge_trains/
 /app/controllers/admin/jobs_controller.rb
 /app/controllers/admin/runner_projects_controller.rb
 /app/controllers/admin/runners_controller.rb
@@ -1335,6 +1337,12 @@ lib/gitlab/checks/**
 /app/services/projects/refresh_build_artifacts_size_statistics_service.rb
 /app/uploaders/job_artifact_uploader.rb
 /app/validators/json_schemas/build_metadata_id_tokens.json
+/app/views/projects/artifacts/
+/app/views/projects/generic_commit_statuses/
+/app/views/projects/jobs/
+/app/views/projects/pipeline_schedules/
+/app/views/projects/pipelines/
+/app/views/projects/triggers/
 /app/workers/build_queue_worker.rb
 /app/workers/ci_platform_metrics_update_cron_worker.rb
 /app/workers/create_pipeline_worker.rb
@@ -1375,6 +1383,13 @@ lib/gitlab/checks/**
 /ee/lib/gitlab/ci/reports/license_scanning/ @gitlab-org/secure/composition-analysis-be
 /ee/lib/gitlab/ci/reports/security/ @gitlab-org/govern/threat-insights-backend-team
 
+# Verify frontend
+/**/javascripts/ci/ @gitlab-org/ci-cd/verify/frontend
+/**/javascripts/token_access/ @gitlab-org/ci-cd/verify/frontend
+/**/javascripts/admin/application_settings/runner_token_expiration/ @gitlab-org/ci-cd/verify/frontend
+/**/javascripts/usage_quotas/pipelines/ @gitlab-org/ci-cd/verify/frontend @sheldonled @aalakkad @kpalchyk
+/**/javascripts/editor/schema/ci.json @gitlab-org/ci-cd/verify/frontend
+
 # CI/CD templates require approval from specific owners.
 /lib/gitlab/ci/templates/ @gitlab-org/maintainers/cicd-templates
 /lib/gitlab/ci/templates/Security/ @gonzoyumo @twoodham @amarpatel @theoretick @thiagocsf @agroleau
@@ -1393,22 +1408,6 @@ lib/gitlab/checks/**
 /lib/gitlab/ci/templates/Jobs/License-Scanning.*.yml @gitlab-org/secure/composition-analysis-be
 /lib/gitlab/ci/templates/Jobs/SAST.*.yml @gitlab-org/secure/static-analysis
 /lib/gitlab/ci/templates/Jobs/Secret-Detection.*.yml @gitlab-org/secure/static-analysis
-
-# Verify Frontend, optional approvals
-^[Verify frontend] @gitlab-org/ci-cd/verify/frontend
-/**/javascripts/ci/
-/**/javascripts/token_access/
-/**/javascripts/admin/application_settings/runner_token_expiration/
-/**/javascripts/editor/schema/ci.json
-/app/**/ci/*.haml
-/app/views/projects/artifacts/
-/app/views/projects/generic_commit_statuses/
-/app/views/projects/jobs/
-/app/views/projects/pipeline_schedules/
-/app/views/projects/pipelines/
-/app/views/projects/triggers/
-/ee/app/**/ci/*.haml
-/ee/app/**/merge_trains/*.haml
 
 ## Verify:Runner Fleet Backend
 ^[Runner Fleet Backend] @gitlab-org/ci-cd/runner-fleet-team/backend-approvers
@@ -1482,22 +1481,10 @@ ee/lib/ee/api/entities/project.rb
 /ee/app/models/concerns/audit_events/
 /config/audit_events/types/type_schema.json
 
-# Fulfillment::Utilization
-^[Usage Quotas] @gitlab-org/fulfillment/utilization/fe
-/**/javascripts/usage_quotas/
-
-^[Storage Statistics] @gitlab-org/fulfillment/utilization/be
-/app/models/namespace/root_storage_statistics.rb
-/ee/app/models/ee/namespace/root_storage_statistics.rb
-/app/models/project_statistics.rb
-/ee/app/models/ee/project_statistics.rb
-
-^[Free User Cap] @gitlab-org/fulfillment/utilization/engineers
-/ee/app/components/namespaces/free_user_cap/
-/ee/spec/components/namespaces/free_user_cap/
-/ee/app/models/namespaces/free_user_cap/
-/ee/spec/models/namespaces/free_user_cap/
-# END Fulfillment::Utilization
+^[Fulfillment::Utilization] @sheldonled @aalakkad @kpalchyk
+/ee/app/assets/javascripts/usage_quotas/components/
+/ee/app/assets/javascripts/usage_quotas/seats/
+/ee/app/assets/javascripts/usage_quotas/storage/
 
 ^[Manage::Foundations] @gitlab-org/manage/foundations/engineering
 /lib/sidebars/
@@ -1512,7 +1499,7 @@ ee/lib/ee/api/entities/project.rb
 ^[Global Search] @gitlab-org/search-team/migration-maintainers
 /ee/spec/elastic/migrate/
 
-^[Create::IDE - Remote Development Backend] @gitlab-org/maintainers/workspaces/backend
+^[Create::IDE - Remote Development Backend] @gitlab-org/maintainers/remote-development/backend
 /ee/app/models/remote_development/
 /ee/app/policies/remote_development/
 /ee/app/finders/remote_development/
@@ -1527,7 +1514,7 @@ ee/lib/ee/api/entities/project.rb
 /ee/spec/policies/remote_development/
 /ee/spec/requests/api/graphql/mutations/remote_development/
 /ee/spec/requests/api/graphql/remote_development/
-/ee/spec/features/remote_development/ @gitlab-org/maintainers/workspaces/backend @gitlab-org/maintainers/workspaces/frontend
+/ee/spec/features/remote_development/ @gitlab-org/maintainers/remote-development/backend @gitlab-org/maintainers/remote-development/frontend
 /ee/spec/finders/remote_development/
 /ee/spec/support/shared_contexts/remote_development/
 /ee/spec/graphql/types/remote_development/
@@ -1536,9 +1523,9 @@ ee/lib/ee/api/entities/project.rb
 /ee/spec/fixtures/remote_development/
 /ee/spec/controllers/remote_development/
 /ee/spec/services/remote_development/
-/qa/qa/specs/features/**/remote_development/ @gitlab-org/maintainers/workspaces/backend @gl-quality/qe-maintainers
+/qa/qa/specs/features/**/remote_development/ @gitlab-org/maintainers/remote-development/backend @gl-quality/qe-maintainers
 
-^[Create::IDE - Remote Development Frontend] @gitlab-org/maintainers/workspaces/frontend
+^[Create::IDE - Remote Development Frontend] @gitlab-org/maintainers/remote-development/frontend
 /ee/app/assets/remote_development/
 /ee/app/assets/**/remote_development/
 /ee/app/views/remote_development/
@@ -1546,24 +1533,13 @@ ee/lib/ee/api/entities/project.rb
 /ee/spec/frontend/**/remote_development/
 
 [Identity Verification] @gitlab-org/modelops/anti-abuse/identity-verification-approvers
-/app/controllers/concerns/verifies_with_email.rb
-/app/models/concerns/require_email_verification.rb
-/app/services/users/email_verification/
-/ee/app/controllers/concerns/arkose/
-/ee/app/controllers/phone_verification/
+/ee/app/controllers/users/registrations_identity_verification_controller.rb
 /ee/app/controllers/users/base_identity_verification_controller.rb
 /ee/app/controllers/users/identity_verification_controller.rb
-/ee/app/controllers/users/registrations_identity_verification_controller.rb
 /ee/app/models/concerns/identity_verifiable.rb
-/ee/app/services/arkose/
-/ee/app/services/phone_verification/
-/ee/app/services/users/email_verification/
-/ee/app/workers/arkose/
 /ee/config/routes/identity_verification.rb
-/ee/lib/arkose/
-/ee/lib/telesign/
 
-[Deploy:Environments - KAS Version Maintainers] @project_278964_bot6 @gitlab-org/maintainers/kas-version-maintainers @gitlab-org/maintainers/rails-backend @gitlab-org/delivery
+[Deploy:Environments - KAS Version Maintainers] @gitlab-org/maintainers/kas-version-maintainers
 /GITLAB_KAS_VERSION
 
 ^[DiffMatchPatch gem]
@@ -1572,6 +1548,12 @@ ee/lib/ee/api/entities/project.rb
 ^[Gitlab Housekeeper gem] @DylanGriffith @rymai @tigerwnz
 /gems/gitlab-housekeeper/
 /keeps/
+
+^[Storage Statistics] @jagood @suraj_tripathy @vij
+/app/models/namespace/root_storage_statistics.rb
+/ee/app/models/ee/namespace/root_storage_statistics.rb
+/app/models/project_statistics.rb
+/ee/app/models/ee/project_statistics.rb
 
 # JiHu GitLab rules. See https://gitlab.com/gitlab-jh/gitlab-jh-enablement/-/issues/213#note_1024367528
 

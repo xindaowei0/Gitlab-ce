@@ -1360,8 +1360,8 @@ export default class Notes {
     const $svgChevronUpElement = $element.find('svg.js-chevron-up');
     const $svgChevronDownElement = $element.find('svg.js-chevron-down');
 
-    $svgChevronUpElement.toggleClass('gl-hidden');
-    $svgChevronDownElement.toggleClass('gl-hidden');
+    $svgChevronUpElement.toggleClass('gl-display-none');
+    $svgChevronDownElement.toggleClass('gl-display-none');
 
     $closestSystemCommitList.toggleClass('hide-shade');
   }
@@ -1541,7 +1541,7 @@ export default class Notes {
                <div class="note-header">
                   <div class="note-header-info">
                      <a href="/${escape(currentUsername)}">
-                       <span class="gl-hidden sm:gl-inline-block gl-font-bold">${escape(
+                       <span class="gl-hidden sm:gl-inline-block bold">${escape(
                          currentUsername,
                        )}</span>
                        <span class="note-headline-light">${escape(currentUsername)}</span>

@@ -14,20 +14,15 @@ export const mountWorkItemsListApp = () => {
   Vue.use(VueApollo);
 
   const {
-    autocompleteAwardEmojisPath,
     fullPath,
     hasEpicsFeature,
     hasIssuableHealthStatusFeature,
     hasIssueWeightsFeature,
-    hasScopedLabelsFeature,
     initialSort,
     isSignedIn,
     showNewIssueLink,
     workItemType,
     canCreateEpic,
-    issuesListPath,
-    labelsManagePath,
-    canAdminLabel,
   } = el.dataset;
 
   return new Vue({
@@ -35,21 +30,16 @@ export const mountWorkItemsListApp = () => {
     name: 'WorkItemsListRoot',
     apolloProvider,
     provide: {
-      autocompleteAwardEmojisPath,
       fullPath,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
-      hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       isGroup: true,
       showNewIssueLink: parseBoolean(showNewIssueLink),
       workItemType,
       canCreateEpic: parseBoolean(canCreateEpic),
-      issuesListPath,
-      labelsManagePath,
-      canAdminLabel: parseBoolean(canAdminLabel),
     },
     render: (createComponent) => createComponent(WorkItemsListApp),
   });
