@@ -29,6 +29,7 @@ import {
   EMPTY_RESULT_TITLE,
   EMPTY_RESULT_MESSAGE,
   GRAPHQL_PAGE_SIZE,
+  GRAPHQL_PAGE_SIZE_WITH_FF,
   FETCH_IMAGES_LIST_ERROR_MESSAGE,
   SORT_FIELDS,
   SETTINGS_TEXT,
@@ -159,13 +160,16 @@ export default {
     graphqlResource() {
       return this.config.isGroupPage ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
+    pageSize() {
+      return this.config.isMetadataDatabaseEnabled ? GRAPHQL_PAGE_SIZE_WITH_FF : GRAPHQL_PAGE_SIZE;
+    },
     queryVariables() {
       return {
         name: this.name,
         sort: this.sorting,
         fullPath: this.config.isGroupPage ? this.config.groupPath : this.config.projectPath,
         isGroupPage: this.config.isGroupPage,
-        first: GRAPHQL_PAGE_SIZE,
+        first: this.pageSize,
         ...this.pageParams,
       };
     },

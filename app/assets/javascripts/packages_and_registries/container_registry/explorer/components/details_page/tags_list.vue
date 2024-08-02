@@ -19,6 +19,7 @@ import {
   REMOVE_TAGS_BUTTON_TITLE,
   TAGS_LIST_TITLE,
   GRAPHQL_PAGE_SIZE,
+  GRAPHQL_PAGE_SIZE_WITH_FF,
   FETCH_IMAGES_LIST_ERROR_MESSAGE,
   NAME_SORT_FIELD,
   PUBLISHED_SORT_FIELD,
@@ -116,10 +117,13 @@ export default {
     tagsPageInfo() {
       return this.containerRepository?.tags?.pageInfo;
     },
+    pageSize() {
+      return this.config.isMetadataDatabaseEnabled ? GRAPHQL_PAGE_SIZE_WITH_FF : GRAPHQL_PAGE_SIZE;
+    },
     queryVariables() {
       return {
         id: joinPaths(this.config.gidPrefix, `${this.id}`),
-        first: GRAPHQL_PAGE_SIZE,
+        first: this.pageSize,
         name: this.filters?.name,
         sort: this.sort,
         referrers: this.glFeatures.showContainerRegistryTagSignatures,
