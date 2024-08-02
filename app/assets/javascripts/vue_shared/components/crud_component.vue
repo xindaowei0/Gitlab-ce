@@ -69,12 +69,15 @@ export default {
           >
             {{ title }}
             <span
-              v-if="displayedCount"
+              v-if="displayedCount || $scopedSlots.count"
               class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
               data-testid="crud-count"
             >
-              <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
-              {{ displayedCount }}
+              <slot v-if="$scopedSlots.count" name="count"></slot>
+              <template v-else>
+                <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
+                {{ displayedCount }}
+              </template>
             </span>
           </h2>
           <p
@@ -112,6 +115,14 @@ export default {
         data-testid="crud-body"
       >
         <slot></slot>
+
+        <div
+          v-if="$scopedSlots.pagination"
+          class="gl-flex gl-justify-center gl-p-5 gl-border-t"
+          data-testid="crud-pagination"
+        >
+          <slot name="pagination"></slot>
+        </div>
       </div>
 
       <footer
@@ -121,9 +132,6 @@ export default {
       >
         <slot name="footer"></slot>
       </footer>
-    </div>
-    <div v-if="$scopedSlots.pagination" class="gl-mt-5" data-testid="crud-pagination">
-      <slot name="pagination"></slot>
     </div>
   </section>
 </template>
