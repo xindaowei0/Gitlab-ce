@@ -1271,6 +1271,9 @@ msgstr ""
 msgid "%{startDate} – No due date"
 msgstr ""
 
+msgid "%{startLine}:%{endLine}"
+msgstr ""
+
 msgid "%{statusStart}Dismissed%{statusEnd}"
 msgstr ""
 
@@ -1923,9 +1926,6 @@ msgid "500|500: Encoding error"
 msgstr ""
 
 msgid "500|Page cannot be loaded because of an encoding error."
-msgstr ""
-
-msgid ":%{startLine} to %{endLine}"
 msgstr ""
 
 msgid "A %{incident_docs_start}modified issue%{incident_docs_end} to guide the resolution of incidents."
@@ -3351,6 +3351,9 @@ msgid "Add search filter"
 msgstr ""
 
 msgid "Add suggestion to batch"
+msgstr ""
+
+msgid "Add summary comment"
 msgstr ""
 
 msgid "Add tag"
@@ -9146,9 +9149,6 @@ msgid "Branch %{branchName} was not found in this project's repository."
 msgstr ""
 
 msgid "Branch %{branch_name} was created. To set up auto deploy, choose a GitLab CI Yaml template and commit your changes. %{link_to_autodeploy_doc}"
-msgstr ""
-
-msgid "Branch Rules"
 msgstr ""
 
 msgid "Branch already exists"
@@ -22760,9 +22760,6 @@ msgstr ""
 msgid "Finish editing this message first!"
 msgstr ""
 
-msgid "Finish review"
-msgstr ""
-
 msgid "Finished"
 msgstr ""
 
@@ -23213,6 +23210,9 @@ msgid "Generate root cause analysis"
 msgstr ""
 
 msgid "Generate site and private keys at"
+msgstr ""
+
+msgid "Generate summary"
 msgstr ""
 
 msgid "Generated files are collapsed by default. To change this behavior, edit the %{tagStart}.gitattributes%{tagEnd} file. %{linkStart}Learn more.%{linkEnd}"
@@ -26129,6 +26129,9 @@ msgid "HAR file URL"
 msgstr ""
 
 msgid "HAR file path or URL"
+msgstr ""
+
+msgid "HMAC enabled"
 msgstr ""
 
 msgid "HTTP Archive (HAR)"
@@ -35079,6 +35082,9 @@ msgstr ""
 msgid "No groups found"
 msgstr ""
 
+msgid "No groups or projects found"
+msgstr ""
+
 msgid "No issues found"
 msgstr ""
 
@@ -38328,9 +38334,6 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-msgid "Pending comments"
-msgstr ""
-
 msgid "Pending comments are hidden until you submit your review."
 msgstr ""
 
@@ -38338,6 +38341,9 @@ msgid "Pending deletion"
 msgstr ""
 
 msgid "Pending owner action"
+msgstr ""
+
+msgid "Pending review"
 msgstr ""
 
 msgid "Pending sync…"
@@ -45129,6 +45135,9 @@ msgstr ""
 msgid "Review requests"
 msgstr ""
 
+msgid "Review status"
+msgstr ""
+
 msgid "Review the changes locally."
 msgstr ""
 
@@ -50044,6 +50053,9 @@ msgstr ""
 msgid "Shared runners enabled cannot be enabled until identity verification is completed"
 msgstr ""
 
+msgid "Shared secret"
+msgstr ""
+
 msgid "SharedRunnersMinutesSettings|Reset compute usage"
 msgstr ""
 
@@ -51533,10 +51545,16 @@ msgstr ""
 msgid "StatusCheck|Failed to load status checks"
 msgstr ""
 
+msgid "StatusCheck|HMAC Shared Secret"
+msgstr ""
+
 msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
 msgid "StatusCheck|No status checks are defined yet."
+msgstr ""
+
+msgid "StatusCheck|Provide a shared secret to be used when sending a request for a status check to authenticate request using HMAC."
 msgstr ""
 
 msgid "StatusCheck|Service name"
@@ -51561,6 +51579,9 @@ msgid "StatusCheck|Status to check"
 msgstr ""
 
 msgid "StatusCheck|Target branch"
+msgstr ""
+
+msgid "StatusCheck|There is currently a secret configured for this status check."
 msgstr ""
 
 msgid "StatusCheck|URL parameters are hidden for security reasons. For details of URL parameters, see the configuration for the status check service."
@@ -52164,9 +52185,6 @@ msgid "Summarize code changes"
 msgstr ""
 
 msgid "Summarize comments"
-msgstr ""
-
-msgid "Summarize my pending comments"
 msgstr ""
 
 msgid "Summary"
@@ -53698,10 +53716,10 @@ msgstr ""
 msgid "There are no GPG keys with access to your account."
 msgstr ""
 
-msgid "There are no SSH keys associated with this account."
+msgid "There are no SSH keys associated with this account"
 msgstr ""
 
-msgid "There are no SSH keys with access to your account."
+msgid "There are no SSH keys with access to your account"
 msgstr ""
 
 msgid "There are no approval rules for the given `represent_as` parameter. Use a valid User/Group/Role name instead."
@@ -54772,9 +54790,6 @@ msgid "This user has no active %{accessTokenTypePlural}."
 msgstr ""
 
 msgid "This user has no identities"
-msgstr ""
-
-msgid "This user has no personal projects."
 msgstr ""
 
 msgid "This user has previously committed to the %{name} project."

@@ -1,8 +1,8 @@
 <script>
-import { GlSprintf, GlIcon } from '@gitlab/ui';
+import { GlButton, GlSprintf, GlIcon } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters } from 'vuex';
-import { IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
+import { IMAGE_DIFF_POSITION_TYPE, FILE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import { sprintf, __ } from '~/locale';
 import {
   getStartLineNumber,
@@ -13,6 +13,7 @@ import resolvedStatusMixin from '../mixins/resolved_status';
 
 export default {
   components: {
+    GlButton,
     GlIcon,
     GlSprintf,
   },
@@ -30,9 +31,6 @@ export default {
   computed: {
     ...mapGetters('diffs', ['getDiffFileByHash']),
     ...mapGetters(['getDiscussion']),
-    iconName() {
-      return this.isDiffDiscussion || this.draft.line_code ? 'doc-text' : 'comment';
-    },
     discussion() {
       return this.getDiscussion(this.draft.discussion_id);
     },
@@ -74,7 +72,10 @@ export default {
       return el.textContent;
     },
     showLinePosition() {
-      return this.draft.file_hash || this.isDiffDiscussion;
+      return (
+        (this.draft.file_hash || this.isDiffDiscussion) &&
+        this.position?.position_type !== FILE_DIFF_POSITION_TYPE
+      );
     },
     position() {
       return this.draft.position || this.discussion.position;
@@ -92,7 +93,7 @@ export default {
   },
   methods: {
     getLineClasses(lineNumber) {
-      return getLineClasses(lineNumber);
+      return getLineClasses(lineNumber) || 'gl-px-2 gl-rounded-small gl-bg-gray-50';
     },
   },
   showStaysResolved: false,
@@ -100,40 +101,46 @@ export default {
 </script>
 
 <template>
-  <span>
-    <span class="review-preview-item-header">
-      <gl-icon class="flex-shrink-0" :name="iconName" />
-      <span class="gl-font-bold text-nowrap gl-items-center">
-        <span class="review-preview-item-header-text block-truncated gl-ml-2">
-          {{ titleText }}
-        </span>
-        <template v-if="showLinePosition">
-          <template v-if="startLineNumber === endLineNumber">
-            :<span :class="getLineClasses(startLineNumber)">{{ startLineNumber }}</span>
-          </template>
-          <gl-sprintf v-else :message="__(':%{startLine} to %{endLine}')">
-            <template #startLine>
-              <span class="gl-mr-2" :class="getLineClasses(startLineNumber)">{{
-                startLineNumber
-              }}</span>
-            </template>
-            <template #endLine>
-              <span class="gl-ml-2" :class="getLineClasses(endLineNumber)">{{
-                endLineNumber
-              }}</span>
-            </template>
-          </gl-sprintf>
-        </template>
-      </span>
-    </span>
-    <span class="review-preview-item-content">
-      <p>{{ content }}</p>
-    </span>
-    <span
-      v-if="draft.discussion_id && resolvedStatusMessage"
-      class="review-preview-item-footer draft-note-resolution p-0"
+  <div class="gl-pb-3 gl-pl-6 gl-relative draft-note-item">
+    <gl-icon name="status-waiting" class="draft-note-item-waiting-icon" />
+    <gl-button
+      class="gl-block gl-w-full gl-text-left"
+      category="tertiary"
+      @click="$emit('click', draft)"
     >
-      <gl-icon class="gl-mr-3" name="status_success" /> {{ resolvedStatusMessage }}
-    </span>
-  </span>
+      <span class="review-preview-item-header">
+        <span class="text-nowrap gl-items-center">
+          <span class="review-preview-item-header-text block-truncated gl-text-blue-500 gl-mr-2">
+            {{ titleText }}
+          </span>
+          <template v-if="showLinePosition">
+            <template v-if="startLineNumber === endLineNumber">
+              <span :class="getLineClasses(startLineNumber)">{{ startLineNumber }}</span>
+            </template>
+            <gl-sprintf v-else :message="__('%{startLine}:%{endLine}')">
+              <template #startLine>
+                <span class="gl-mr-2" :class="getLineClasses(startLineNumber)">{{
+                  startLineNumber
+                }}</span>
+              </template>
+              <template #endLine>
+                <span class="gl-ml-2" :class="getLineClasses(endLineNumber)">{{
+                  endLineNumber
+                }}</span>
+              </template>
+            </gl-sprintf>
+          </template>
+        </span>
+      </span>
+      <span class="review-preview-item-content">
+        <p>{{ content }}</p>
+      </span>
+      <span
+        v-if="draft.discussion_id && resolvedStatusMessage"
+        class="review-preview-item-footer draft-note-resolution p-0"
+      >
+        <gl-icon class="gl-mr-3" name="status_success" /> {{ resolvedStatusMessage }}
+      </span>
+    </gl-button>
+  </div>
 </template>

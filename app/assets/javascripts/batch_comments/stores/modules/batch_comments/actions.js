@@ -52,7 +52,12 @@ export const deleteDraft = ({ commit, getters }, draft) =>
       }),
     );
 
-export const fetchDrafts = ({ commit, getters, state, dispatch }) =>
+let fetchingDrafts = false;
+
+export const fetchDrafts = ({ commit, getters, state, dispatch }) => {
+  if (fetchingDrafts) return;
+
+  fetchingDrafts = true;
   service
     .fetchDrafts(getters.getNotesData.draftsPath)
     .then((res) => res.data)
@@ -70,7 +75,11 @@ export const fetchDrafts = ({ commit, getters, state, dispatch }) =>
       createAlert({
         message: __('An error occurred while fetching pending comments'),
       }),
-    );
+    )
+    .finally(() => {
+      fetchingDrafts = false;
+    });
+};
 
 export const publishSingleDraft = ({ commit, getters }, draftId) => {
   commit(types.REQUEST_PUBLISH_DRAFT, draftId);

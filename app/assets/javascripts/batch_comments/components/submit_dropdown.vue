@@ -1,16 +1,20 @@
 <script>
-import { GlDisclosureDropdown, GlButton, GlIcon, GlForm, GlFormRadioGroup } from '@gitlab/ui';
+import { GlButton, GlForm, GlFormRadioGroup, GlDrawer } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapActions, mapState } from 'vuex';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
+import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
 import { scrollToElement } from '~/lib/utils/common_utils';
+import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { fetchPolicies } from '~/lib/graphql';
 import { CLEAR_AUTOSAVE_ENTRY_EVENT } from '~/vue_shared/constants';
 import markdownEditorEventHub from '~/vue_shared/components/markdown/eventhub';
 import { trackSavedUsingEditor } from '~/vue_shared/components/markdown/tracking';
 import userCanApproveQuery from '../queries/can_approve.query.graphql';
+import DraftsCount from './drafts_count.vue';
+import PreviewDropdown from './preview_dropdown.vue';
 
 export default {
   apollo: {
@@ -25,16 +29,17 @@ export default {
       },
       update: (data) => data.project?.mergeRequest?.userPermissions,
       skip() {
-        return !this.dropdownVisible;
+        return !this.isDrawerOpen;
       },
     },
   },
   components: {
-    GlDisclosureDropdown,
     GlButton,
-    GlIcon,
     GlForm,
     GlFormRadioGroup,
+    GlDrawer,
+    DraftsCount,
+    PreviewDropdown,
     MarkdownEditor,
     ApprovalPassword: () => import('ee_component/batch_comments/components/approval_password.vue'),
     SummarizeMyReview: () =>
@@ -45,8 +50,9 @@ export default {
   },
   data() {
     return {
+      isDrawerOpen: false,
+      showSummaryComment: false,
       isSubmitting: false,
-      dropdownVisible: false,
       noteData: {
         noteable_type: '',
         noteable_id: '',
@@ -67,7 +73,7 @@ export default {
   },
   computed: {
     ...mapGetters(['getNotesData', 'getNoteableData', 'noteableType', 'getCurrentUserLastNote']),
-    ...mapState('batchComments', ['shouldAnimateReviewButton']),
+    ...mapGetters('batchComments', ['draftsCount']),
     ...mapState('diffs', ['projectPath']),
     autocompleteDataSources() {
       return gl.GfmAutoComplete?.dataSources;
@@ -88,6 +94,15 @@ export default {
         },
         {
           html: [
+            __('Request changes'),
+            `<p class="help-text">
+              ${__('Submit feedback that should be addressed before merging.')}
+            </p>`,
+          ].join('<br />'),
+          value: 'requested_changes',
+        },
+        {
+          html: [
             __('Approve'),
             `<p class="help-text">
               ${__('Submit feedback and approve these changes.')}
@@ -96,40 +111,27 @@ export default {
           value: 'approved',
           disabled: !this.userPermissions.canApprove,
         },
-        {
-          html: [
-            __('Request changes'),
-            `<p class="help-text">
-              ${__('Submit feedback that should be addressed before merging.')}
-            </p>`,
-          ].join('<br />'),
-          value: 'requested_changes',
-        },
       ];
+    },
+    getDrawerHeaderHeight() {
+      if (!this.isDrawerOpen) return '0';
+      return getContentWrapperHeight();
     },
   },
   watch: {
-    dropdownVisible(val) {
+    isDrawerOpen(val) {
       if (!val) {
         this.userPermissions = {};
       }
-    },
-    userPermissions: {
-      handler() {
-        this.repositionDropdown();
-      },
-      deep: true,
     },
   },
   mounted() {
     this.noteData.noteable_type = this.noteableType;
     this.noteData.noteable_id = this.getNoteableData.id;
+    this.fetchDrafts();
   },
   methods: {
-    ...mapActions('batchComments', ['publishReview', 'clearDrafts']),
-    repositionDropdown() {
-      this.$refs.submitDropdown?.$refs.dropdown?.updatePopper();
-    },
+    ...mapActions('batchComments', ['publishReview', 'clearDrafts', 'fetchDrafts']),
     async submitReview() {
       this.isSubmitting = true;
       if (this.userLastNoteWatcher) this.userLastNoteWatcher();
@@ -185,105 +187,113 @@ export default {
     updateNote(note) {
       this.noteData.note = note;
     },
-    onBeforeClose({ originalEvent: { target }, preventDefault }) {
-      if (
-        target &&
-        [document.querySelector('.atwho-container'), document.querySelector('.dz-hidden-input')]
-          .filter(Boolean)
-          .some((el) => el.contains(target))
-      ) {
-        preventDefault();
-      }
-    },
-    setDropdownVisible(val) {
-      this.dropdownVisible = val;
-    },
   },
   restrictedToolbarItems: ['full-screen'],
+  DRAWER_Z_INDEX,
 };
 </script>
 
 <template>
-  <gl-disclosure-dropdown
-    ref="submitDropdown"
-    placement="bottom-end"
-    class="submit-review-dropdown"
-    :class="{ 'submit-review-dropdown-animated': shouldAnimateReviewButton }"
-    data-testid="submit-review-dropdown"
-    fluid-width
-    @beforeClose="onBeforeClose"
-    @shown="setDropdownVisible(true)"
-    @hidden="setDropdownVisible(false)"
-  >
-    <template #toggle>
-      <gl-button variant="confirm" category="primary">
-        {{ __('Finish review') }}
-        <gl-icon class="dropdown-chevron" name="chevron-up" />
-      </gl-button>
-    </template>
-    <template #default>
-      <gl-form
-        class="submit-review-dropdown-form gl-p-4"
-        data-testid="submit-gl-form"
-        @submit.prevent="submitReview"
-      >
-        <div class="gl-display-flex gl-mb-4 gl-align-items-center">
-          <label for="review-note-body" class="gl-mb-0">
-            {{ __('Summary comment (optional)') }}
-          </label>
-          <summarize-my-review
-            v-if="canSummarize"
-            :id="getNoteableData.id"
-            class="gl-ml-auto"
-            @input="updateNote"
+  <div v-if="draftsCount" class="gl-ml-3">
+    <gl-button variant="confirm" category="primary" @click="isDrawerOpen = !isDrawerOpen">
+      {{ __('Pending review') }}
+      <drafts-count />
+    </gl-button>
+    <gl-drawer
+      :open="isDrawerOpen"
+      :header-height="getDrawerHeaderHeight"
+      :z-index="$options.DRAWER_Z_INDEX"
+      @close="isDrawerOpen = false"
+    >
+      <template #title>
+        <h2 class="gl-font-size-h2 gl-mt-0 gl-mb-0 gl-leading-24">
+          {{ __('Pending review') }}
+        </h2>
+      </template>
+      <template #default>
+        <gl-form
+          class="gl-p-4 gl-border-b-0"
+          data-testid="submit-gl-form"
+          @submit.prevent="submitReview"
+        >
+          <div class="gl-display-flex gl-mb-4 gl-align-items-center">
+            <label for="review-status" class="gl-mb-0">
+              {{ __('Review status') }}
+            </label>
+          </div>
+          <gl-form-radio-group
+            v-model="noteData.reviewer_state"
+            :options="radioGroupOptions"
+            class="gl-mt-4"
+            name="review-status"
+            data-testid="reviewer_states"
           />
-        </div>
-        <div class="common-note-form gfm-form">
-          <markdown-editor
-            ref="markdownEditor"
-            v-model="noteData.note"
-            class="js-no-autosize"
-            :is-submitting="isSubmitting"
-            :render-markdown-path="getNoteableData.preview_note_path"
-            :markdown-docs-path="getNotesData.markdownDocsPath"
-            :form-field-props="formFieldProps"
-            enable-autocomplete
-            :autocomplete-data-sources="autocompleteDataSources"
-            :disabled="isSubmitting"
-            :restricted-tool-bar-items="$options.restrictedToolbarItems"
-            :force-autosize="false"
-            :autosave-key="autosaveKey"
-            supports-quick-actions
-            @input="$emit('input', $event)"
-            @keydown.meta.enter="submitReview"
-            @keydown.ctrl.enter="submitReview"
+          <approval-password
+            v-if="userPermissions.canApprove && getNoteableData.require_password_to_approve"
+            v-show="noteData.reviewer_state === 'approved'"
+            v-model="noteData.approval_password"
+            class="gl-mt-3"
+            data-testid="approve_password"
           />
-        </div>
-        <gl-form-radio-group
-          v-model="noteData.reviewer_state"
-          :options="radioGroupOptions"
-          class="gl-mt-4"
-          data-testid="reviewer_states"
-        />
-        <approval-password
-          v-if="userPermissions.canApprove && getNoteableData.require_password_to_approve"
-          v-show="noteData.reviewer_state === 'approved'"
-          v-model="noteData.approval_password"
-          class="gl-mt-3"
-          data-testid="approve_password"
-        />
-        <div class="gl-display-flex gl-justify-content-start gl-mt-4">
           <gl-button
-            :loading="isSubmitting"
+            v-if="!showSummaryComment"
+            icon="plus"
+            category="tertiary"
+            size="small"
             variant="confirm"
-            type="submit"
-            class="js-no-auto-disable"
-            data-testid="submit-review-button"
+            class="gl-mt-3"
+            @click="showSummaryComment = true"
           >
-            {{ __('Submit review') }}
+            {{ __('Add summary comment') }}
           </gl-button>
-        </div>
-      </gl-form>
-    </template>
-  </gl-disclosure-dropdown>
+          <template v-if="showSummaryComment">
+            <div class="gl-display-flex gl-mt-3 gl-mb-4 gl-align-items-center">
+              <label for="review-note-body" class="gl-mb-0">
+                {{ __('Summary comment (optional)') }}
+              </label>
+              <summarize-my-review
+                v-if="canSummarize"
+                :id="getNoteableData.id"
+                class="gl-ml-auto"
+                @input="updateNote"
+              />
+            </div>
+            <div class="common-note-form gfm-form">
+              <markdown-editor
+                ref="markdownEditor"
+                v-model="noteData.note"
+                class="js-no-autosize"
+                :is-submitting="isSubmitting"
+                :render-markdown-path="getNoteableData.preview_note_path"
+                :markdown-docs-path="getNotesData.markdownDocsPath"
+                :form-field-props="formFieldProps"
+                enable-autocomplete
+                :autocomplete-data-sources="autocompleteDataSources"
+                :disabled="isSubmitting"
+                :restricted-tool-bar-items="$options.restrictedToolbarItems"
+                :force-autosize="false"
+                :autosave-key="autosaveKey"
+                supports-quick-actions
+                @input="$emit('input', $event)"
+                @keydown.meta.enter="submitReview"
+                @keydown.ctrl.enter="submitReview"
+              />
+            </div>
+          </template>
+          <div class="gl-display-flex gl-justify-content-start gl-mt-4">
+            <gl-button
+              :loading="isSubmitting"
+              variant="confirm"
+              type="submit"
+              class="js-no-auto-disable"
+              data-testid="submit-review-button"
+            >
+              {{ __('Submit review') }}
+            </gl-button>
+          </div>
+        </gl-form>
+        <preview-dropdown />
+      </template>
+    </gl-drawer>
+  </div>
 </template>

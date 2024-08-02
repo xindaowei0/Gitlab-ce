@@ -24,6 +24,7 @@ import DiscussionCounter from '~/notes/components/discussion_counter.vue';
 import TodoWidget from '~/sidebar/components/todo_toggle/sidebar_todo_widget.vue';
 import SubscriptionsWidget from '~/sidebar/components/subscriptions/sidebar_subscriptions_widget.vue';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
+import SubmitDropdown from '~/batch_comments/components/submit_dropdown.vue';
 import titleSubscription from '../queries/title.subscription.graphql';
 import { badgeState } from './merge_request_header.vue';
 
@@ -63,6 +64,7 @@ export default {
     TodoWidget,
     SubscriptionsWidget,
     ClipboardButton,
+    SubmitDropdown,
   },
   directives: {
     SafeHtml,
@@ -255,6 +257,7 @@ export default {
                 issuable-type="merge_request"
               />
             </div>
+            <submit-dropdown />
           </div>
         </div>
       </div>

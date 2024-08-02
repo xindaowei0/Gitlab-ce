@@ -51,6 +51,7 @@
               .js-sidebar-todo-widget-root{ data: { project_path: @issuable_sidebar[:project_full_path], iid: @issuable_sidebar[:iid], id: @issuable_sidebar[:id] } }
               - if notifications_todos_buttons_enabled?
                 .js-sidebar-subscriptions-widget-root{ data: { full_path: @issuable_sidebar[:project_full_path], iid: @issuable_sidebar[:iid] } }
+          #js-review-bar{ data: review_bar_data(@merge_request, current_user) }
 
           .gl-ml-auto.gl-items-center.gl-hidden.sm:gl-flex.lg:gl-hidden.gl-ml-3.js-expand-sidebar.gl-absolute.gl-right-5
             = render Pajamas::ButtonComponent.new(icon: 'chevron-double-lg-left',
@@ -104,8 +105,6 @@
   = render "projects/commit/change", type: 'revert', commit: @merge_request.commit_to_revert
 - if @merge_request.can_be_cherry_picked?
   = render "projects/commit/change", type: 'cherry-pick', commit: @merge_request.commit_to_cherry_pick
-
-#js-review-bar{ data: review_bar_data(@merge_request, current_user) }
 
 - if Feature.enabled?(:reviewer_assign_drawer, current_user, type: :beta)
   #js-reviewer-drawer-portal

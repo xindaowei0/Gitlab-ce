@@ -1,18 +1,12 @@
 <script>
-import { GlIcon, GlDisclosureDropdown, GlButton } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
 import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
 import PreviewItem from './preview_item.vue';
-import DraftsCount from './drafts_count.vue';
 
 export default {
   components: {
-    GlIcon,
     PreviewItem,
-    DraftsCount,
-    GlDisclosureDropdown,
-    GlButton,
   },
   computed: {
     ...mapState('diffs', ['viewDiffsFileByFile']),
@@ -21,10 +15,6 @@ export default {
     listItems() {
       const sortedDraftCount = this.sortedDrafts.length - 1;
       return this.sortedDrafts.map((item, index) => ({
-        text: item.id.toString(),
-        action: () => {
-          this.onClickDraft(item);
-        },
         last: index === sortedDraftCount,
         ...item,
       }));
@@ -54,27 +44,16 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown :items="listItems" dropup data-testid="review-preview-dropdown">
-    <template #toggle>
-      <gl-button>
-        {{ __('Pending comments') }}
-        <drafts-count variant="neutral" />
-        <gl-icon class="dropdown-chevron" name="chevron-up" />
-      </gl-button>
-    </template>
-
-    <template #header>
-      <div
-        class="gl-display-flex gl-align-items-center gl-p-4! gl-min-h-8 gl-border-b-1 gl-border-b-solid gl-border-b-gray-200"
-      >
-        <span class="gl-flex-grow-1 gl-font-bold gl-font-sm gl-pr-2">
-          {{ n__('%d pending comment', '%d pending comments', draftsCount) }}
-        </span>
-      </div>
-    </template>
-
-    <template #list-item="{ item }">
-      <preview-item :draft="item" :is-last="item.last" />
-    </template>
-  </gl-disclosure-dropdown>
+  <div class="!gl-py-0">
+    <h5 class="gl-mt-0 gl-mb-3 gl-leading-24">
+      {{ n__('%d pending comment', '%d pending comments', listItems.length) }}
+    </h5>
+    <preview-item
+      v-for="item in listItems"
+      :key="item.id"
+      :draft="item"
+      :is-last="item.last"
+      @click="onClickDraft"
+    />
+  </div>
 </template>
