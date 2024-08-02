@@ -45,15 +45,16 @@ module Gitlab
           end
         end
 
-        def initialize(name, configuration:, namespace:, ci:, gitlab_domain:, timeout:, set: [], chart_sha: nil)
+        def initialize(name, configuration:, namespace:, ci:, gitlab_domain:, timeout:, **args)
           @name = name
           @configuration = configuration
           @namespace = namespace
           @ci = ci
           @gitlab_domain = gitlab_domain
           @timeout = timeout
-          @set = set
-          @chart_sha = chart_sha
+          @set = args[:set] || []
+          @chart_sha = args[:chart_sha]
+          @rails_env = args[:env].to_h { |env| env.split("=") }
         end
 
         # Perform deployment with all the additional setup
@@ -85,7 +86,8 @@ module Gitlab
           :set,
           :gitlab_domain,
           :timeout,
-          :chart_sha
+          :chart_sha,
+          :rails_env
 
         alias_method :cli_values, :set
 
@@ -118,14 +120,31 @@ module Gitlab
 
           {
             global: {
-              extraEnv: {
-                GITLAB_LICENSE_MODE: "test",
-                CUSTOMER_PORTAL_URL: "https://customers.staging.gitlab.com"
+              rails: {
+                extraEnv: {
+                  GITLAB_LICENSE_MODE: "test",
+                  CUSTOMER_PORTAL_URL: "https://customers.staging.gitlab.com"
+                }
               }
             },
             gitlab: {
               license: {
                 secret: LICENSE_SECRET
+              }
+            }
+          }
+        end
+
+        # Additional environment variables for rails
+        #
+        # @return [Hash]
+        def extra_env
+          return {} unless rails_env.any?
+
+          {
+            global: {
+              rails: {
+                extraEnv: rails_env
               }
             }
           }
@@ -159,6 +178,7 @@ module Gitlab
           args.push("--set", cli_values.join(",")) unless cli_values.empty?
           values = DefaultValues.common_values(gitlab_domain)
             .deep_merge(license_values)
+            .deep_merge(extra_env)
             .deep_merge(configuration.values)
             .deep_stringify_keys
             .to_yaml

@@ -1818,6 +1818,8 @@
         QA_SAVE_TEST_METRICS: "true"
         QA_EXPORT_TEST_METRICS: "false"
       allow_failure: true
+    - <<: *if-merge-request
+      changes: *qa-patterns
     # - <<: *if-merge-request-targeting-stable-branch
     #   when: never
     # - <<: *if-security-merge-request
