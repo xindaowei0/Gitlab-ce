@@ -61,20 +61,42 @@ module Gitlab
         # Returns a Gitlab::Database::LoadBalancing::Host instance, or nil if no
         # hosts were available.
         def next_host
-          @mutex.synchronize do
-            break if @hosts.empty?
+          if Feature.enabled?(:load_balancer_reduce_mutex_contention)
+            host_list_and_index = @mutex.synchronize do
+              break nil if @hosts.empty?
 
-            started_at = @index
-
-            loop do
-              host = @hosts[@index]
+              index_for_query = @index
               @index = (@index + 1) % @hosts.length
+              [@hosts.dup, index_for_query]
+            end
 
-              break host if host.online?
+            return unless host_list_and_index
 
-              # Return nil once we have cycled through all hosts and none were
-              # available.
-              break if @index == started_at
+            (host_list, index) = host_list_and_index
+
+            hosts_to_try = if index == 0
+                             host_list
+                           else
+                             host_list[index..] + host_list[..(index - 1)]
+                           end
+
+            hosts_to_try.detect(&:online?)
+          else
+            @mutex.synchronize do
+              break if @hosts.empty?
+
+              started_at = @index
+
+              loop do
+                host = @hosts[@index]
+                @index = (@index + 1) % @hosts.length
+
+                break host if host.online?
+
+                # Return nil once we have cycled through all hosts and none were
+                # available.
+                break if @index == started_at
+              end
             end
           end
         end

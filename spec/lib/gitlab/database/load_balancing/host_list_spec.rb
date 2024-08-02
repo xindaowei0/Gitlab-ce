@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Database::LoadBalancing::HostList do
+  include StubVersion
+
   let(:db_host) { ActiveRecord::Base.connection_pool.db_config.host }
   let(:load_balancer) do
     Gitlab::Database::LoadBalancing::LoadBalancer.new(
@@ -14,12 +16,12 @@ RSpec.describe Gitlab::Database::LoadBalancing::HostList do
   let(:hosts) { Array.new(host_count) { Gitlab::Database::LoadBalancing::Host.new(db_host, load_balancer, port: 5432) } }
   let(:host_list) { described_class.new(hosts) }
 
-  before do
-    # each call generate a new replica pool
-    allow(load_balancer).to receive(:create_replica_connection_pool) do
-      double(:replica_connection_pool)
-    end
-  end
+  # before do
+  #   # each call generate a new replica pool
+  #   allow(load_balancer).to receive(:create_replica_connection_pool) do
+  #     double(:replica_connection_pool)
+  #   end
+  # end
 
   describe '#initialize' do
     it 'sets metrics for current number of hosts and current index' do
@@ -117,6 +119,67 @@ RSpec.describe Gitlab::Database::LoadBalancing::HostList do
 
     it 'returns nil if no hosts are available' do
       expect(described_class.new.next).to be_nil
+    end
+
+    context 'with contention on a mutex' do
+      context 'with the load_balancer_reduce_mutex_contention feature flag enabled' do
+
+        where(:case_name, :flag_state, :success) do
+          [
+            ['flag disabled', false, false],
+            ['flag enabled', true, true]
+          ]
+        end
+
+        with_them do
+          before do
+            stub_feature_flags(load_balancer_reduce_mutex_contention: flag_state)
+          end
+
+          it 'uses the old value for each host' do
+            # This detects when both threads are done so the test can either pass or fail
+            test_finished_latch = Concurrent::CountDownLatch.new(2)
+
+            stall_set_up = Concurrent::CyclicBarrier.new(2)
+            stall_finished = Concurrent::CyclicBarrier.new(2)
+
+            stalled_host = host_list.hosts.first
+
+            allow(stalled_host).to receive(:check_replica_status?) do
+              stall_set_up.wait
+              stall_finished.wait
+              true
+            end
+
+            stalled_thread = Thread.new do
+              host_list.next # Gets stuck on the stall
+              test_finished_latch.count_down
+            end
+
+            unstalled_thread = Thread.new do
+              stall_set_up.wait # Don't begin until the other thread is stuck in the stall
+              10.times do
+                host_list.next # Prove that we can pull hosts during the stall
+              end
+              stall_finished.wait # Don't let the other thread out of the stall until we've finished getting hosts
+              test_finished_latch.count_down
+            end
+
+            test_finished_latch.wait(1) # Wait at most 1 second for the threads to get stuck
+
+            # Clean up the threads at the end no matter what happens to the test
+            unstalled_thread.kill
+            stalled_thread.kill
+
+            # We fail if we timed out waiting for the latch (which means a thread isn't done yet)
+            test_succesful = test_finished_latch.count == 0
+
+            if test_succesful != success
+              RSpec::Expectations.fail_with("Synchronization test failure")
+            end
+          end
+        end
+      end
     end
   end
 
