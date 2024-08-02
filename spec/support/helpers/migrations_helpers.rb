@@ -1,6 +1,27 @@
 # frozen_string_literal: true
 
 module MigrationsHelpers
+  def migration_out_of_test_window?(migration_class)
+    milestone = migration_class.try(:milestone)
+
+    return true unless milestone
+
+    current = Gitlab::VersionInfo.parse(File.read(Rails.root.join('VERSION')))
+    milestone = Gitlab::VersionInfo.parse_from_milestone(milestone)
+
+    major = current.major
+    minor = current.minor - 3
+
+    if minor.negative?
+      major -= 1
+      minor = 11 + minor
+    end
+
+    cut_off = Gitlab::VersionInfo.parse_from_milestone("#{major}.#{minor}")
+
+    milestone < cut_off
+  end
+
   def active_record_base(database: nil)
     database_name = database || self.class.metadata[:database] || :main
 
