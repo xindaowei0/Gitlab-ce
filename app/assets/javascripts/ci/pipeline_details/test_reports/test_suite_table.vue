@@ -67,8 +67,9 @@ export default {
   },
   wrapSymbols: ['::', '#', '.', '_', '-', '/', '\\'],
   i18n,
+  // eslint-disable-next-line local-rules/require-valid-help-page-path
   learnMorePath: helpPagePath('ci/testing/unit_test_reports', {
-    anchor: 'view-unit-test-reports-on-gitlab',
+    anchor: 'viewing-unit-test-reports-on-gitlab',
   }),
 };
 </script>

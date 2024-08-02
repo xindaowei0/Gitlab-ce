@@ -2,7 +2,7 @@ import Vue, { nextTick } from 'vue';
 import { GlForm, GlFormGroup, GlFormInput, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
-import { sprintf } from '~/locale';
+import { sprintf, s__ } from '~/locale';
 import { stubComponent } from 'helpers/stub_component';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -192,7 +192,7 @@ describe('WorkItemLinksForm', () => {
         expect(createMutationResolver).toHaveBeenCalledWith({
           input: {
             title: 'Create task test',
-            namespacePath: 'group-a',
+            projectPath: 'group-a',
             workItemTypeId: workItemTypeIdForTask,
             hierarchyWidget: {
               parentId: 'gid://gitlab/WorkItem/1',
@@ -216,7 +216,7 @@ describe('WorkItemLinksForm', () => {
         expect(createMutationResolver).toHaveBeenCalledWith({
           input: {
             title: 'Create confidential task',
-            namespacePath: 'group-a',
+            projectPath: 'group-a',
             workItemTypeId: workItemTypeIdForTask,
             hierarchyWidget: {
               parentId: 'gid://gitlab/WorkItem/1',
@@ -247,7 +247,7 @@ describe('WorkItemLinksForm', () => {
       it('creates child issue in non confidential parent', async () => {
         findInput().vm.$emit('input', 'Create issue test');
 
-        findProjectSelector().vm.$emit('selectProject', projectData[0].fullPath);
+        findProjectSelector().vm.$emit('selectProject', projectData[0]);
 
         findForm().vm.$emit('submit', {
           preventDefault: jest.fn(),
@@ -279,7 +279,7 @@ describe('WorkItemLinksForm', () => {
 
         findInput().vm.$emit('input', 'Create confidential issue');
 
-        findProjectSelector().vm.$emit('selectProject', projectData[0].fullPath);
+        findProjectSelector().vm.$emit('selectProject', projectData[0]);
 
         findForm().vm.$emit('submit', {
           preventDefault: jest.fn(),
@@ -385,7 +385,7 @@ describe('WorkItemLinksForm', () => {
 
       expect(findAddChildButton().props('disabled')).toBe(true);
 
-      findProjectSelector().vm.$emit('selectProject', projectData[0].fullPath);
+      findProjectSelector().vm.$emit('selectProject', projectData[0]);
 
       await nextTick();
 
@@ -447,7 +447,9 @@ describe('WorkItemLinksForm', () => {
       expect(findValidationElement().exists()).toBe(true);
       expect(findValidationElement().text().trim()).toBe(
         sprintf(
-          '%{invalidWorkItemsList} cannot be added: Cannot assign a non-confidential %{childWorkItemType} to a confidential parent %{parentWorkItemType}. Make the selected %{childWorkItemType} confidential and try again.',
+          s__(
+            'WorkItem|%{invalidWorkItemsList} cannot be added: Cannot assign a non-confidential %{childWorkItemType} to a confidential parent %{parentWorkItemType}. Make the selected %{childWorkItemType} confidential and try again.',
+          ),
           {
             // Only non-confidential work items are shown in the error message
             invalidWorkItemsList: availableWorkItemsResponse.data.workspace.workItems.nodes
@@ -499,7 +501,7 @@ describe('WorkItemLinksForm', () => {
       expect(createMutationResolver).toHaveBeenCalledWith({
         input: {
           title: 'Create task test',
-          namespacePath: 'group-a',
+          projectPath: 'group-a',
           workItemTypeId: workItemTypeIdForTask,
           hierarchyWidget: {
             parentId: 'gid://gitlab/WorkItem/1',
@@ -525,7 +527,7 @@ describe('WorkItemLinksForm', () => {
       expect(createMutationResolver).not.toHaveBeenCalledWith({
         input: {
           title: 'Create task test',
-          namespacePath: 'group-a',
+          projectPath: 'group-a',
           workItemTypeId: 'gid://gitlab/WorkItems::Type/3',
           hierarchyWidget: {
             parentId: 'gid://gitlab/WorkItem/1',

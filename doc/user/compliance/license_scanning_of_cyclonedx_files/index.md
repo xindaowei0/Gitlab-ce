@@ -34,7 +34,7 @@ To enable License scanning of CycloneDX files:
 - Using the Dependency Scanning template
   - Enable [Dependency Scanning](../../application_security/dependency_scanning/index.md#enabling-the-analyzer)
       and ensure that its prerequisites are met.
-  - On GitLab self-managed only, you can [choose package registry metadata to synchronize](../../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync) in the **Admin** area for the GitLab instance. For this data synchronization to work, you must allow outbound network traffic from your GitLab instance to the domain `storage.googleapis.com`. If you have limited or no network connectivity then refer to the documentation section [running in an offline environment](#running-in-an-offline-environment) for further guidance.
+  - On GitLab self-managed only, you can [choose package registry metadata to synchronize](../../../administration/settings/security_and_compliance.md#choose-package-registry-metadata-to-sync) in the Admin area for the GitLab instance. For this data synchronization to work, you must allow outbound network traffic from your GitLab instance to the domain `storage.googleapis.com`. If you have limited or no network connectivity then refer to the documentation section [running in an offline environment](#running-in-an-offline-environment) for further guidance.
 - Or use the [CI/CD component](../../../ci/components/index.md) for applicable package registries.
 
 ## Supported languages and package managers
@@ -163,24 +163,6 @@ License scanning is supported for the following languages and package managers:
 
 The supported files and versions are the ones supported by
 [Dependency Scanning](../../application_security/dependency_scanning/index.md#supported-languages-and-package-managers).
-
-## Data sources
-
-License information for supported packages is obtained from the sources below. GitLab does
-additional processing on the original data, which includes mapping variations to the canonical
-license names.
-
-| Package manager | Source                                                           |
-|-----------------|------------------------------------------------------------------|
-| Cargo           | <https://deps.dev/>                                              |
-| Conan           | <https://github.com/conan-io/conan-center-index>                 |
-| Go              | <https://index.golang.org/>                                      |
-| Maven           | <https://storage.googleapis.com/maven-central>                   |
-| npm             | <https://deps.dev/>                                              |
-| NuGet           | <https://api.nuget.org/v3/catalog0/index.json>                   |
-| Packagist       | <https://packagist.org/packages/list.json>                       |
-| PyPI            | <https://warehouse.pypa.io/api-reference/bigquery-datasets.html> |
-| Rubygems        | <https://rubygems.org/versions>                                  |
 
 ## License expressions
 

@@ -82,13 +82,14 @@ release-environments-deploy:
     branch: main
     strategy: depend
   needs: ["release-environments-deploy-env"]
+  resource_group: release-environment-${CI_COMMIT_REF_SLUG}
 
 release-environments-qa:
   stage: qa
   extends:
     - .qa-base
   timeout: 30m
-  parallel: 3
+  parallel: 5
   variables:
     QA_SCENARIO: "Test::Instance::Smoke"
     RELEASE: "${CI_REGISTRY}/${CI_PROJECT_PATH}/gitlab-ee-qa:${CI_COMMIT_SHA}"
