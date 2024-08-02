@@ -284,7 +284,7 @@ export default {
       :key="shortcutLink.href"
       :href="shortcutLink.href"
       :class="shortcutLink.css_class"
-      class="gl-hidden"
+      class="gl-display-none"
     >
       {{ shortcutLink.title }}
     </a>
