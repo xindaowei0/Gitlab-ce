@@ -1,5 +1,5 @@
-const text = (state, node) => {
-  state.text(node.text, !state.inAutolink);
-};
+import { defaultMarkdownSerializer } from '~/lib/prosemirror_markdown_serializer';
+
+const { text } = defaultMarkdownSerializer.nodes;
 
 export default text;

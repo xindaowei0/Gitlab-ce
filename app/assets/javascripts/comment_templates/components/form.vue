@@ -185,17 +185,15 @@ export default {
         @keydown.ctrl.enter="onSubmit"
       />
     </gl-form-group>
-    <div class="gl-flex gl-gap-3">
-      <gl-button
-        variant="confirm"
-        class="js-no-auto-disable"
-        type="submit"
-        :loading="saving"
-        data-testid="comment-template-form-submit-btn"
-      >
-        {{ __('Save') }}
-      </gl-button>
-      <gl-button @click="onCancel">{{ __('Cancel') }}</gl-button>
-    </div>
+    <gl-button
+      variant="confirm"
+      class="gl-mr-3 js-no-auto-disable"
+      type="submit"
+      :loading="saving"
+      data-testid="comment-template-form-submit-btn"
+    >
+      {{ __('Save') }}
+    </gl-button>
+    <gl-button @click="onCancel">{{ __('Cancel') }}</gl-button>
   </gl-form>
 </template>
