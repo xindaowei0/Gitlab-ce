@@ -146,6 +146,9 @@ export default {
     },
   },
   computed: {
+    formattedWorkItems() {
+      return this.formatEmojiWidgetData(this.workItems);
+    },
     apiFilterParams() {
       return convertToApiParams(this.filterTokens);
     },
@@ -316,6 +319,19 @@ export default {
         search,
       });
     },
+    formatEmojiWidgetData() {
+      const formattedWidgetData = this.workItems.map((item) => {
+        const emojiWidget = item.widgets.find((widget) => widget.type === 'AWARD_EMOJI');
+
+        return {
+          ...item,
+          upvotes: emojiWidget?.upvotes,
+          downvotes: emojiWidget?.downvotes,
+        };
+      });
+
+      return formattedWidgetData;
+    },
     fetchLabelsWithFetchPolicy(search, fetchPolicy = fetchPolicies.CACHE_FIRST) {
       return this.$apollo
         .query({
@@ -412,7 +428,7 @@ export default {
     :has-next-page="pageInfo.hasNextPage"
     :has-previous-page="pageInfo.hasPreviousPage"
     :initial-sort-by="sortKey"
-    :issuables="workItems"
+    :issuables="formattedWorkItems"
     :issuables-loading="isLoading"
     namespace="work-items"
     recent-searches-storage-key="issues"
