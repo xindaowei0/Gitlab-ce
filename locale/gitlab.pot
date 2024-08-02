@@ -9148,9 +9148,6 @@ msgstr ""
 msgid "Branch %{branch_name} was created. To set up auto deploy, choose a GitLab CI Yaml template and commit your changes. %{link_to_autodeploy_doc}"
 msgstr ""
 
-msgid "Branch Rules"
-msgstr ""
-
 msgid "Branch already exists"
 msgstr ""
 
@@ -35079,6 +35076,9 @@ msgstr ""
 msgid "No groups found"
 msgstr ""
 
+msgid "No groups or projects found"
+msgstr ""
+
 msgid "No issues found"
 msgstr ""
 
@@ -43927,6 +43927,9 @@ msgstr ""
 msgid "Release|Create tag %{tag}"
 msgstr ""
 
+msgid "Release|Edit release"
+msgstr ""
+
 msgid "Release|Getting started with releases"
 msgstr ""
 
@@ -43940,6 +43943,9 @@ msgid "Release|Leave blank to use the tag name as the release title."
 msgstr ""
 
 msgid "Release|More information"
+msgstr ""
+
+msgid "Release|New release"
 msgstr ""
 
 msgid "Release|Or type a new tag name"
@@ -53698,10 +53704,10 @@ msgstr ""
 msgid "There are no GPG keys with access to your account."
 msgstr ""
 
-msgid "There are no SSH keys associated with this account."
+msgid "There are no SSH keys associated with this account"
 msgstr ""
 
-msgid "There are no SSH keys with access to your account."
+msgid "There are no SSH keys with access to your account"
 msgstr ""
 
 msgid "There are no approval rules for the given `represent_as` parameter. Use a valid User/Group/Role name instead."
@@ -54772,9 +54778,6 @@ msgid "This user has no active %{accessTokenTypePlural}."
 msgstr ""
 
 msgid "This user has no identities"
-msgstr ""
-
-msgid "This user has no personal projects."
 msgstr ""
 
 msgid "This user has previously committed to the %{name} project."
