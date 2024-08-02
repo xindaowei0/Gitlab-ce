@@ -1,4 +1,4 @@
-- return unless show_web_ide_oauth_callback_mismatch_callout?
+- return unless show_web_ide_oauth_callback_mismatch_callout?(admin_root_path)
 
 = render Pajamas::AlertComponent.new(variant: :warning,
     title: s_('AdminArea|Current domain doesn\'t match the Web IDE OAuth configuration'),

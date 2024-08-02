@@ -21,12 +21,17 @@ module IdeHelper
     )
   end
 
-  def show_web_ide_oauth_callback_mismatch_callout?
+  def show_web_ide_oauth_callback_mismatch_callout?(callout_root_path)
     return false unless ::WebIde::DefaultOauthApplication.feature_enabled?(current_user)
 
+    callout_path = strip_relative_url(callout_root_path)
+    base_url = request.url.split(callout_path).first
+
+    expected_callback_path = strip_relative_url(Gitlab::Routing.url_helpers.ide_oauth_redirect_path)
+    expected_callback_url = "#{base_url}#{expected_callback_path}"
+
     callback_urls = ::WebIde::DefaultOauthApplication.oauth_application_callback_urls
-    callback_url_domains = callback_urls.map { |url| URI.parse(url).origin }
-    callback_url_domains.any? && callback_url_domains.exclude?(request.base_url)
+    callback_urls.any? && callback_urls.detect { |url| url == expected_callback_url }.nil?
   end
 
   def web_ide_oauth_application_id
@@ -122,5 +127,12 @@ module IdeHelper
 
   def extensions_gallery_settings
     WebIde::ExtensionsMarketplace.webide_extensions_gallery_settings(user: current_user).to_json
+  end
+
+  def strip_relative_url(path)
+    return path if root_path == "/"
+
+    root_path_regexp = Regexp.escape(root_path)
+    path.sub(/#{root_path_regexp}(?!.*#{root_path_regexp})/, "").sub(/#{root_path_regexp}(?!.*#{root_path_regexp})/, "")
   end
 end

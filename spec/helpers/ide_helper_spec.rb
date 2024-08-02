@@ -145,29 +145,56 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
   describe '#show_web_ide_oauth_callback_mismatch_callout?' do
     let_it_be(:oauth_application) { create(:oauth_application, owner: nil) }
 
-    it 'returns false if Web IDE OAuth is not enabled' do
-      stub_feature_flags(vscode_web_ide: true, web_ide_oauth: false)
-      expect(helper.show_web_ide_oauth_callback_mismatch_callout?).to be false
+    callout_path = "/test"
+
+    it 'returns false when Web IDE OAuth flag is not enabled' do
+      expect(helper.show_web_ide_oauth_callback_mismatch_callout?(callout_path)).to be false
     end
 
-    context 'when Web IDE OAuth is enabled' do
+    context "when Web IDE OAuth flag is enabled" do
+      base_url = "http://example.com"
+
       before do
         stub_feature_flags(vscode_web_ide: true, web_ide_oauth: true)
+        allow(request).to receive(:url).and_return("#{base_url}#{callout_path}")
       end
 
       it 'returns false if no Web IDE OAuth application found' do
-        expect(helper.show_web_ide_oauth_callback_mismatch_callout?).to be false
+        expect(helper.show_web_ide_oauth_callback_mismatch_callout?(callout_path)).to be false
       end
 
-      it "returns true if domain does not match OAuth application callback URLs" do
+      it "returns true if base url does not match callback urls" do
+        oauth_application.redirect_uri = "http://example1.com/-/ide/oauth_redirect\nhttp://example.com/gitlab/-/ide-/oauth_redirect"
         stub_application_setting({ web_ide_oauth_application: oauth_application })
-        expect(helper.show_web_ide_oauth_callback_mismatch_callout?).to be true
+        expect(helper.show_web_ide_oauth_callback_mismatch_callout?(callout_path)).to be true
       end
 
-      it "returns false if domain matches OAuth application callback URL" do
-        oauth_application.redirect_uri = "#{request.base_url}/oauth-redirect"
+      it "returns false if base url matches callback urls" do
+        oauth_application.redirect_uri = "#{base_url}/-/ide/oauth_redirect"
         stub_application_setting({ web_ide_oauth_application: oauth_application })
-        expect(helper.show_web_ide_oauth_callback_mismatch_callout?).to be false
+        expect(helper.show_web_ide_oauth_callback_mismatch_callout?(callout_path)).to be false
+      end
+
+      context "with relative url" do
+        relative_url = '/gitlab'
+        callout_path_with_relative = "#{relative_url}#{callout_path}"
+
+        before do
+          allow(request).to receive(:url).and_return("#{base_url}#{callout_path_with_relative}")
+          allow(helper).to receive(:root_path).and_return(relative_url)
+        end
+
+        it "returns true if base url does not match callback urls" do
+          oauth_application.redirect_uri = "http://example1.com/-/ide/oauth_redirect\nhttp://example.com/-/ide-/oauth_redirect"
+          stub_application_setting({ web_ide_oauth_application: oauth_application })
+          expect(helper.show_web_ide_oauth_callback_mismatch_callout?(callout_path_with_relative)).to be true
+        end
+
+        it "returns false if base url matches callback urls" do
+          oauth_application.redirect_uri = "#{base_url}#{relative_url}/-/ide/oauth_redirect"
+          stub_application_setting({ web_ide_oauth_application: oauth_application })
+          expect(helper.show_web_ide_oauth_callback_mismatch_callout?(callout_path_with_relative)).to be false
+        end
       end
     end
   end
