@@ -48,7 +48,7 @@ export default {
   i18n: {
     skipToMainContent: __('Skip to main content'),
     primaryNavigation: s__('Navigation|Primary navigation'),
-    adminArea: s__('Navigation|Admin'),
+    adminArea: s__('Navigation|Admin Area'),
   },
   inject: ['showTrialStatusWidget', 'showDuoProTrialStatusWidget'],
   props: {
@@ -284,7 +284,7 @@ export default {
       :key="shortcutLink.href"
       :href="shortcutLink.href"
       :class="shortcutLink.css_class"
-      class="gl-hidden"
+      class="gl-display-none"
     >
       {{ shortcutLink.title }}
     </a>

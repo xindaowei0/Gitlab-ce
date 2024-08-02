@@ -1,6 +1,4 @@
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
-  NEW_WORK_ITEM_IID,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_DESIGNS,
   WIDGET_TYPE_HEALTH_STATUS,
@@ -13,14 +11,6 @@ import {
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_TASK,
-  WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
-  WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
-  NEW_WORK_ITEM_GID,
 } from './constants';
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
@@ -64,60 +54,24 @@ export const formatAncestors = (workItem) =>
 export const findHierarchyWidgetDefinition = (widgetDefinitions) =>
   widgetDefinitions?.find((widgetDefinition) => widgetDefinition.type === WIDGET_TYPE_HIERARCHY);
 
-const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, workItemTypeId, isGroup }) => {
+const autocompleteSourcesPath = ({ autocompleteType, fullPath, iid, isGroup }) => {
   const domain = gon.relative_url_root || '';
   const basePath = isGroup ? `groups/${fullPath}` : fullPath;
-
-  const typeId =
-    iid === NEW_WORK_ITEM_IID
-      ? `work_item_type_id=${getIdFromGraphQLId(workItemTypeId)}`
-      : `type_id=${iid}`;
-  return `${domain}/${basePath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&${typeId}`;
+  return `${domain}/${basePath}/-/autocomplete_sources/${autocompleteType}?type=WorkItem&type_id=${iid}`;
 };
 
-export const autocompleteDataSources = ({ fullPath, iid, workItemTypeId, isGroup = false }) => ({
-  labels: autocompleteSourcesPath({
-    autocompleteType: 'labels',
-    fullPath,
-    iid,
-    isGroup,
-    workItemTypeId,
-  }),
-  members: autocompleteSourcesPath({
-    autocompleteType: 'members',
-    fullPath,
-    iid,
-    isGroup,
-    workItemTypeId,
-  }),
-  commands: autocompleteSourcesPath({
-    autocompleteType: 'commands',
-    fullPath,
-    iid,
-    isGroup,
-    workItemTypeId,
-  }),
-  issues: autocompleteSourcesPath({
-    autocompleteType: 'issues',
-    fullPath,
-    iid,
-    isGroup,
-    workItemTypeId,
-  }),
+export const autocompleteDataSources = ({ fullPath, iid, isGroup = false }) => ({
+  labels: autocompleteSourcesPath({ autocompleteType: 'labels', fullPath, iid, isGroup }),
+  members: autocompleteSourcesPath({ autocompleteType: 'members', fullPath, iid, isGroup }),
+  commands: autocompleteSourcesPath({ autocompleteType: 'commands', fullPath, iid, isGroup }),
+  issues: autocompleteSourcesPath({ autocompleteType: 'issues', fullPath, iid, isGroup }),
   mergeRequests: autocompleteSourcesPath({
     autocompleteType: 'merge_requests',
     fullPath,
     iid,
     isGroup,
-    workItemTypeId,
   }),
-  epics: autocompleteSourcesPath({
-    autocompleteType: 'epics',
-    fullPath,
-    iid,
-    workItemTypeId,
-    isGroup,
-  }),
+  epics: autocompleteSourcesPath({ autocompleteType: 'epics', fullPath, iid, isGroup }),
 });
 
 export const markdownPreviewPath = ({ fullPath, iid, isGroup = false }) => {
@@ -153,45 +107,7 @@ export const workItemRoadmapPath = (fullPath, iid) => {
   return `${domain}/groups/${fullPath}/-/roadmap?epic_iid=${iid}`;
 };
 
-/**
- * Builds unique path for new work item
- *
- * @param {string} fullPath the path to the namespace
- * @param {string} workItemType the type of work item
- */
-
-export const newWorkItemFullPath = (fullPath, workItemType) => {
-  if (!workItemType) return undefined;
-
-  const workItemTypeLowercase = workItemType.split(' ').join('-').toLowerCase();
+export const newWorkItemFullPath = (fullPath) => {
   // eslint-disable-next-line @gitlab/require-i18n-strings
-  return `${fullPath}-${workItemTypeLowercase}-id`;
-};
-
-/**
- * Checks whether the work item type is a valid enum
- *
- * @param {string} workItemType
- */
-
-export const isWorkItemItemValidEnum = (workItemType) => {
-  return (
-    [
-      WORK_ITEM_TYPE_ENUM_EPIC,
-      WORK_ITEM_TYPE_ENUM_INCIDENT,
-      WORK_ITEM_TYPE_ENUM_ISSUE,
-      WORK_ITEM_TYPE_ENUM_TASK,
-      WORK_ITEM_TYPE_ENUM_TEST_CASE,
-      WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-      WORK_ITEM_TYPE_ENUM_KEY_RESULT,
-      WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
-    ].indexOf(workItemType) >= 0
-  );
-};
-
-export const newWorkItemId = (workItemType) => {
-  if (!workItemType) return undefined;
-
-  const workItemTypeLowercase = workItemType.split(' ').join('-').toLowerCase();
-  return `${NEW_WORK_ITEM_GID}-${workItemTypeLowercase}`;
+  return `${fullPath}-id`;
 };
