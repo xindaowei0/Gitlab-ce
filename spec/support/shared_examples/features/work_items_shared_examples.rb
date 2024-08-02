@@ -697,3 +697,44 @@ RSpec.shared_examples 'work items time tracking' do
     expect(page).to have_button '1d'
   end
 end
+
+RSpec.shared_examples 'work items crm contacts' do
+  it 'adds and removes a contact' do
+    within_testid 'work-item-crm-contacts' do
+      expect(page).not_to have_css '.gl-link', text: contact_name
+
+      click_button 'Edit'
+      select_listbox_item(contact_name)
+      click_button 'Apply'
+
+      expect(page).to have_css '.gl-link', text: contact_name
+
+      click_button 'Edit'
+      click_button 'Clear'
+
+      expect(page).not_to have_css '.gl-link', text: contact_name
+    end
+  end
+
+  it 'updates the assigned contacts in real-time when another user updates' do
+    using_session :other_session do
+      visit work_items_path
+
+      expect(page).not_to have_css '.gl-link', text: contact_name
+    end
+
+    within_testid 'work-item-crm-contacts' do
+      click_button 'Edit'
+      select_listbox_item(contact_name)
+      click_button 'Apply'
+
+      expect(page).to have_css '.gl-link', text: contact_name
+    end
+
+    expect(page).to have_css '.gl-link', text: contact_name
+
+    using_session :other_session do
+      expect(page).to have_css '.gl-link', text: contact_name
+    end
+  end
+end
