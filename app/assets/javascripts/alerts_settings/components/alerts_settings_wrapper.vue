@@ -342,6 +342,7 @@ export default {
     },
     setFormVisibility(visible) {
       this.formVisible = visible;
+      this.$refs.alertsCrud.toggleForm();
     },
     viewCreatedIntegration() {
       this.viewIntegration(this.newIntegration, tabIndices.viewCredentials);
@@ -366,7 +367,12 @@ export default {
         {{ $options.i18n.integrationCreated.successMsg }}
       </gl-alert>
 
-      <crud-component :title="$options.i18n.card.title" :count="integrations.length" icon="warning">
+      <crud-component
+        ref="alertsCrud"
+        :title="$options.i18n.card.title"
+        :count="integrations.length"
+        icon="warning"
+      >
         <template #actions>
           <gl-button
             v-if="canAddIntegration && !formVisible"
@@ -378,19 +384,20 @@ export default {
           </gl-button>
         </template>
 
-        <alert-settings-form
-          v-if="formVisible"
-          :loading="isUpdating"
-          :can-add-integration="canAddIntegration"
-          :alert-fields="alertFields"
-          :tab-index="tabIndex"
-          @create-new-integration="createNewIntegration"
-          @update-integration="updateIntegration"
-          @reset-token="resetToken"
-          @clear-current-integration="clearCurrentIntegration"
-          @test-alert-payload="testAlertPayload"
-          @save-and-test-alert-payload="saveAndTestAlertPayload"
-        />
+        <template v-if="formVisible" #form>
+          <alert-settings-form
+            :loading="isUpdating"
+            :can-add-integration="canAddIntegration"
+            :alert-fields="alertFields"
+            :tab-index="tabIndex"
+            @create-new-integration="createNewIntegration"
+            @update-integration="updateIntegration"
+            @reset-token="resetToken"
+            @clear-current-integration="clearCurrentIntegration"
+            @test-alert-payload="testAlertPayload"
+            @save-and-test-alert-payload="saveAndTestAlertPayload"
+          />
+        </template>
 
         <integrations-list
           :integrations="integrations"
