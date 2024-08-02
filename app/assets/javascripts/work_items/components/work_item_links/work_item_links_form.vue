@@ -273,8 +273,12 @@ export default {
       this.error = null;
       this.isInputValid = true;
     },
+    markFormSubmitInProgress(value) {
+      this.submitInProgress = value;
+      this.$emit('submit-in-progress', this.submitInProgress);
+    },
     addChild() {
-      this.submitInProgress = true;
+      this.markFormSubmitInProgress(true);
       this.$apollo
         .mutate({
           mutation: updateWorkItemHierarchyMutation,
@@ -301,14 +305,14 @@ export default {
         })
         .finally(() => {
           this.search = '';
-          this.submitInProgress = false;
+          this.markFormSubmitInProgress(false);
         });
     },
     createChild() {
       if (!this.canSubmitForm) {
         return;
       }
-      this.submitInProgress = true;
+      this.markFormSubmitInProgress(true);
       this.$apollo
         .mutate({
           mutation: createWorkItemMutation,
@@ -337,7 +341,7 @@ export default {
         .finally(() => {
           this.search = '';
           this.childToCreateTitle = null;
-          this.submitInProgress = false;
+          this.markFormSubmitInProgress(false);
         });
     },
   },
