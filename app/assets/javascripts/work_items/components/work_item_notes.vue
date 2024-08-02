@@ -374,6 +374,18 @@ export default {
             />
           </ul>
         </div>
+        <template v-if="formAtTop && isLoadingMore">
+          <gl-skeleton-loader
+            v-for="index in $options.loader.repeat"
+            :key="index"
+            :width="$options.loader.width"
+            :height="$options.loader.height"
+            preserve-aspect-ratio="xMinYMax meet"
+          >
+            <circle cx="20" cy="20" r="16" />
+            <rect width="500" x="45" y="15" height="10" rx="4" />
+          </gl-skeleton-loader>
+        </template>
         <ul class="notes main-notes-list timeline">
           <template v-for="discussion in notesArray">
             <system-note
@@ -403,12 +415,23 @@ export default {
               />
             </template>
           </template>
-
           <work-item-history-only-filter-note
             v-if="commentsDisabled"
             @changeFilter="filterDiscussions"
           />
         </ul>
+        <template v-if="!formAtTop && isLoadingMore">
+          <gl-skeleton-loader
+            v-for="index in $options.loader.repeat"
+            :key="index"
+            :width="$options.loader.width"
+            :height="$options.loader.height"
+            preserve-aspect-ratio="xMinYMax meet"
+          >
+            <circle cx="20" cy="20" r="16" />
+            <rect width="500" x="45" y="15" height="10" rx="4" />
+          </gl-skeleton-loader>
+        </template>
         <div v-if="!formAtTop && !commentsDisabled" class="js-comment-form">
           <ul class="notes notes-form timeline">
             <work-item-add-note
@@ -419,19 +442,6 @@ export default {
             />
           </ul>
         </div>
-      </template>
-
-      <template v-if="isLoadingMore">
-        <gl-skeleton-loader
-          v-for="index in $options.loader.repeat"
-          :key="index"
-          :width="$options.loader.width"
-          :height="$options.loader.height"
-          preserve-aspect-ratio="xMinYMax meet"
-        >
-          <circle cx="20" cy="20" r="16" />
-          <rect width="500" x="45" y="15" height="10" rx="4" />
-        </gl-skeleton-loader>
       </template>
     </div>
     <gl-modal
