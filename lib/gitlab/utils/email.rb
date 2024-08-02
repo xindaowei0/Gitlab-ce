@@ -30,6 +30,19 @@ module Gitlab
         end
       end
 
+      def normalize_email(email = '')
+        return unless EMAIL_REGEXP.match(email)
+
+        portions = email.split('@')
+        username = portions.shift
+        rest = portions.join
+
+        before_plus = username.split('+')[0]
+        before_plus = before_plus.tr('.', '') if rest == 'gmail.com'
+
+        "#{before_plus}@#{rest}"
+      end
+
       class Masker
         attr_reader :local_part, :sub_domain, :toplevel_domain, :at, :dot
 
