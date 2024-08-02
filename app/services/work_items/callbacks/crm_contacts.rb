@@ -25,7 +25,7 @@ module WorkItems
         return unless params.present?
 
         contact_ids = params[:contact_ids]
-        return if contact_ids.nil?
+        return if contact_ids.blank?
         return if operation_mode_attribute.nil?
 
         raise_error(unsupported_work_item_message) if group.nil?

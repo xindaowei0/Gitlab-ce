@@ -67,6 +67,12 @@ RSpec.describe WorkItems::Callbacks::CrmContacts, feature_category: :service_des
     it_behaves_like 'does not call SetCrmContactsService'
   end
 
+  context 'when contact_ids param is empty' do
+    let(:params) { { operation_mode: 'APPEND', contact_ids: [] } }
+
+    it_behaves_like 'does not call SetCrmContactsService'
+  end
+
   context 'when work item does not have a parent group' do
     let(:user_namespace_project) { build_stubbed(:project, namespace: user.namespace) }
     let(:work_item) { build_stubbed(:work_item, project: user_namespace_project) }
