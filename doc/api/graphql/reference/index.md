@@ -16804,7 +16804,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `AddOnUser.workspaces`
 
-Workspaces owned by the current user.
+WorkspaceOperations owned by the current user.
 
 Returns [`WorkspaceConnection`](#workspaceconnection).
 
@@ -17635,7 +17635,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `AutocompletedUser.workspaces`
 
-Workspaces owned by the current user.
+WorkspaceOperations owned by the current user.
 
 Returns [`WorkspaceConnection`](#workspaceconnection).
 
@@ -25332,7 +25332,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `MergeRequestAssignee.workspaces`
 
-Workspaces owned by the current user.
+WorkspaceOperations owned by the current user.
 
 Returns [`WorkspaceConnection`](#workspaceconnection).
 
@@ -25680,7 +25680,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `MergeRequestAuthor.workspaces`
 
-Workspaces owned by the current user.
+WorkspaceOperations owned by the current user.
 
 Returns [`WorkspaceConnection`](#workspaceconnection).
 
@@ -26074,7 +26074,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `MergeRequestParticipant.workspaces`
 
-Workspaces owned by the current user.
+WorkspaceOperations owned by the current user.
 
 Returns [`WorkspaceConnection`](#workspaceconnection).
 
@@ -26441,7 +26441,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `MergeRequestReviewer.workspaces`
 
-Workspaces owned by the current user.
+WorkspaceOperations owned by the current user.
 
 Returns [`WorkspaceConnection`](#workspaceconnection).
 
@@ -32599,7 +32599,7 @@ four standard [pagination arguments](#pagination-arguments):
 
 ##### `UserCore.workspaces`
 
-Workspaces owned by the current user.
+WorkspaceOperations owned by the current user.
 
 Returns [`WorkspaceConnection`](#workspaceconnection).
 
