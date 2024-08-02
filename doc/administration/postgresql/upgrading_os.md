@@ -43,10 +43,6 @@ As part of the plan to switch to the new server, reindex all [affected indexes](
 
 This approach was used for GitLab.com. To learn more about this process and how the different types of indexes were handled, see the blog post about [upgrading the operating system on our Postgres database clusters](https://about.gitlab.com/blog/2022/08/12/upgrading-database-os/).
 
-After reindexing bad indexes, the collation must be refreshed.
-To update the system catalog to record the current collation version,
-run the query `ALTER COLLATION <collation_name> REFRESH VERSION`.
-
 **Advantages**:
 
 - Downtime is shorter: the time to perform the necessary reindexing, plus validation.
@@ -73,7 +69,6 @@ The following table shows the `glibc` versions shipped for different operating s
 |Ubuntu 18.04        | 2.27 |
 |Ubuntu 20.04        | 2.31 |
 |Ubuntu 22.04        | 2.35 |
-|Ubuntu 24.04        | 2.39 |
 
 For example, suppose you are upgrading from CentOS 7 to RedHat
 Enterprise 8. In this case, using PostgreSQL on this upgraded operating

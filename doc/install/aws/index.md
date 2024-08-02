@@ -286,7 +286,7 @@ On the EC2 dashboard, look for **Load Balancers** in the left navigation bar:
       - `gitlab-loadbalancer-ssh-target` - TCP Protocol for port 22
    1. Select **IPv4** as the IP address type.
    1. Select `gitlab-vpc` from the VPC dropdown list.
-   1. For `gitlab-loadbalancer-http-target` Health checks, you should [use the Readiness check endpoint](../../administration/load_balancer.md#readiness-check). You must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health check endpoints](../../administration/monitoring/health_check.md)
+   1. For `gitlab-loadbalancer-http-target` Health checks, you should [use the Readiness check endpoint](../../administration/load_balancer.md#readiness-check). You must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health Check endpoints](../../administration/monitoring/health_check.md)
    1. For `gitlab-loadbalancer-ssh-target` Health checks, select **TCP**.
       - Assign `gitlab-loadbalancer-http-target` to both port 80 and 443 listener.
       - Assign `gitlab-loadbalancer-ssh-target` to port 22 listener.
@@ -307,15 +307,15 @@ On the Route 53 dashboard, select **Hosted zones** in the left navigation bar:
 
 1. Select an existing hosted zone or, if you do not already have one for your domain, select **Create Hosted Zone**, enter your domain name, and select **Create**.
 1. Select **Create record** and provide the following values:
-   1. **Name:** Use the domain name (the default value) or enter a subdomain.
-   1. **Type:** Select **A - IPv4 address**.
-   1. **Alias:** Defaults to **disabled**. Enable this option.
-   1. **Route traffic to:** Select **Alias to Network Load Balancer**.
-   1. **Region:** Select the region where the Network Load Balancer resides.
-   1. **Choose network load balancer:** Select the Network Load Balancer we created earlier.
-   1. **Routing Policy:** We use **Simple** but you can choose a different policy based on your use case.
-   1. **Evaluate Target Health:** We set this to **No** but you can choose to have the load balancer route traffic based on target health.
-   1. Select **Create**.
+    1. **Name:** Use the domain name (the default value) or enter a subdomain.
+    1. **Type:** Select **A - IPv4 address**.
+    1. **Alias:** Defaults to **disabled**. Enable this option.
+    1. **Route traffic to:** Select **Alias to Network Load Balancer**.
+    1. **Region:** Select the region where the Network Load Balancer resides.
+    1. **Choose network load balancer:** Select the Network Load Balancer we created earlier.
+    1. **Routing Policy:** We use **Simple** but you can choose a different policy based on your use case.
+    1. **Evaluate Target Health:** We set this to **No** but you can choose to have the load balancer route traffic based on target health.
+    1. Select **Create**.
 1. If you registered your domain through Route 53, you're done. If you used a different domain registrar, you must update your DNS records with your domain registrar. You must:
    1. Select **Hosted zones** and select the domain you added above.
    1. You see a list of `NS` records. From your domain registrar's administrator panel, add each of these as `NS` records to your domain's DNS records. These steps may vary between domain registrars. If you're stuck, Google **"name of your registrar" add DNS records** and you should find a help article specific to your domain registrar.
@@ -713,7 +713,7 @@ That concludes the configuration changes for our GitLab instance. Next, we creat
 
 ### IP allowlist
 
-We must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) of the `gitlab-vpc` we created earlier to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health check endpoints](../../administration/monitoring/health_check.md)
+We must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) of the `gitlab-vpc` we created earlier to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health Check endpoints](../../administration/monitoring/health_check.md)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -729,7 +729,7 @@ We must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasti
 
 ### Proxy Protocol
 
-If Proxy protocol is enabled in the [load balancer](#load-balancer) we created earlier, we must also [enable](https://docs.gitlab.com/omnibus/settings/nginx.html#configuring-the-proxy-protocol) this on the `gitlab.rb` file.
+If Proxy protocol is enabled in the [load balancer](#load-balancer) we created earlier, we must also [enable](https://docs.gitlab.com/omnibus/settings/nginx.md#configuring-the-proxy-protocol) this on the `gitlab.rb` file.
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 

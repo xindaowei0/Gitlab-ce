@@ -2,7 +2,7 @@
 <script>
 import { GlLoadingIcon, GlTableLite, GlTabs, GlTab, GlBadge, GlKeysetPagination } from '@gitlab/ui';
 import { __ } from '~/locale';
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
+import { formatDate } from '~/lib/utils/datetime/date_format_utility';
 import DeleteItem from './delete_item.vue';
 
 export default {
@@ -63,7 +63,7 @@ export default {
       });
     },
     formatDate(date) {
-      return localeDateFormat.asDate.format(date);
+      return formatDate(date, 'mmmm d, yyyy');
     },
   },
   fields: [
@@ -105,7 +105,7 @@ export default {
         <gl-tab>
           <template #title>
             {{ __('Emoji') }}
-            <gl-badge class="gl-tab-counter-badge">{{ count }}</gl-badge>
+            <gl-badge size="sm" class="gl-tab-counter-badge">{{ count }}</gl-badge>
           </template>
           <gl-table-lite
             :items="customEmojis"

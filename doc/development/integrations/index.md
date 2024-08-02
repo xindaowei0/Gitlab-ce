@@ -224,7 +224,6 @@ This method should return an array of hashes for each field, where the keys can 
 | `placeholder:` | string  | false    |                              | A placeholder for the form field. |
 | `help:`        | string  | false    |                              | A help text that displays below the form field. |
 | `api_only:`    | boolean | false    | `false`                      | Specify if the field should only be available through the API, and excluded from the frontend form. |
-| `description`  | string  | false   |                               | Description of the API field. |
 | `if:`          | boolean or lambda | false | `true`                | Specify if the field should be available. The value can be a boolean or a lambda. |
 
 ### Additional keys for `type: :checkbox`
@@ -293,7 +292,7 @@ If the existing sections do not meet your requirements for UI customization, you
    module Integrations
      class FooBar < Integration
        SECTION_TYPE_SUPER = :my_custom_section
-
+ 
        def sections
          [
            {
@@ -354,12 +353,7 @@ end
 To expose the integration in the [REST API](../../api/integrations.md):
 
 1. Add the integration's class (`::Integrations::FooBar`) to `API::Helpers::IntegrationsHelpers.integration_classes`.
-1. Add the integration's API arguments to `API::Helpers::IntegrationsHelpers.integrations`, for example:
-
-   ```ruby
-   'foo-bar' => ::Integrations::FooBar.api_arguments
-   ```
-
+1. Add all properties that should be exposed to `API::Helpers::IntegrationsHelpers.integrations`.
 1. Update the reference documentation in `doc/api/integrations.md`, add a new section for your integration, and document all properties.
 
 You can also refer to our [REST API style guide](../api_styleguide.md).
@@ -375,10 +369,9 @@ Sensitive fields are not exposed over the API. Sensitive fields are those fields
 
 ## Availability of integrations
 
-By default, integrations can apply to a specific project or group, or
-to an entire instance.
+By default, integrations are available on the project, group, and instance level.
 Most integrations only act in a project context, but can be still configured
-for the group and instance.
+from the group and instance levels.
 
 For some integrations it can make sense to only make it available on the project level.
 To do that, the integration must be removed from `Integration::INTEGRATION_NAMES` and

@@ -13,10 +13,8 @@ export function createMockMergeRequest(mergeRequest = {}) {
       webPath: '/',
     },
     milestone: null,
-    diffStatsSummary: {
-      fileCount: 1,
-      additions: 100,
-      deletions: 50,
+    labels: {
+      nodes: [],
     },
     assignees: {
       nodes: [],
@@ -28,12 +26,6 @@ export function createMockMergeRequest(mergeRequest = {}) {
     userDiscussionsCount: 0,
     createdAt: '',
     updatedAt: '',
-    approved: false,
-    approvalsRequired: 0,
-    approvalsLeft: null,
-    approvedBy: {
-      nodes: [],
-    },
     __typename: 'MergeRequest',
     ...mergeRequest,
   };

@@ -14,12 +14,11 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import { s__, sprintf } from '~/locale';
 import { limitedCounterWithDelimiter } from '~/lib/utils/text_utility';
 import { queryToObject } from '~/lib/utils/url_utility';
-import { reportToSentry } from '~/ci/utils';
 import deletePipelineScheduleMutation from '../graphql/mutations/delete_pipeline_schedule.mutation.graphql';
 import playPipelineScheduleMutation from '../graphql/mutations/play_pipeline_schedule.mutation.graphql';
 import takeOwnershipMutation from '../graphql/mutations/take_ownership.mutation.graphql';
 import getPipelineSchedulesQuery from '../graphql/queries/get_pipeline_schedules.query.graphql';
-import { ALL_SCOPE, SCHEDULES_PER_PAGE, DEFAULT_SORT_VALUE } from '../constants';
+import { ALL_SCOPE, SCHEDULES_PER_PAGE } from '../constants';
 import PipelineSchedulesTable from './table/pipeline_schedules_table.vue';
 import TakeOwnershipModal from './take_ownership_modal.vue';
 import DeletePipelineScheduleModal from './delete_pipeline_schedule_modal.vue';
@@ -34,7 +33,6 @@ const defaultPagination = {
 };
 
 export default {
-  name: 'PipelineSchedules',
   i18n: {
     schedulesFetchError: s__('PipelineSchedules|There was a problem fetching pipeline schedules.'),
     scheduleDeleteError: s__(
@@ -92,7 +90,6 @@ export default {
           // we need to ensure we send null to the API when
           // the scope is 'ALL'
           status: this.scope === ALL_SCOPE ? null : this.scope,
-          sortValue: this.sortValue,
           first: this.pagination.first,
           last: this.pagination.last,
           prevPageCursor: this.pagination.prevPageCursor,
@@ -114,8 +111,8 @@ export default {
           planLimit: ciPipelineSchedules,
         };
       },
-      error(error) {
-        this.reportError(this.$options.i18n.schedulesFetchError, error);
+      error() {
+        this.reportError(this.$options.i18n.schedulesFetchError);
       },
     },
   },
@@ -131,9 +128,6 @@ export default {
       playSuccess: false,
       errorMessage: '',
       scheduleId: null,
-      sortValue: DEFAULT_SORT_VALUE,
-      sortBy: 'ID',
-      sortDesc: true,
       showDeleteModal: false,
       showTakeOwnershipModal: false,
       count: 0,
@@ -218,11 +212,9 @@ export default {
     },
   },
   methods: {
-    reportError(errorMessage, error) {
+    reportError(error) {
       this.hasError = true;
-      this.errorMessage = errorMessage;
-
-      reportToSentry(this.$options.name, error);
+      this.errorMessage = error;
     },
     setDeleteModal(id) {
       this.showDeleteModal = true;
@@ -254,8 +246,8 @@ export default {
           this.$apollo.queries.schedules.refetch();
           this.$toast.show(this.$options.i18n.deleteSuccess);
         }
-      } catch (error) {
-        this.reportError(this.$options.i18n.scheduleDeleteError, error);
+      } catch {
+        this.reportError(this.$options.i18n.scheduleDeleteError);
       }
     },
     async takeOwnership() {
@@ -285,8 +277,8 @@ export default {
             this.$toast.show(toastMsg);
           }
         }
-      } catch (error) {
-        this.reportError(this.$options.i18n.takeOwnershipError, error);
+      } catch {
+        this.reportError(this.$options.i18n.takeOwnershipError);
       }
     },
     async playPipelineSchedule(id) {
@@ -305,10 +297,9 @@ export default {
         } else {
           this.playSuccess = true;
         }
-      } catch (error) {
+      } catch {
         this.playSuccess = false;
-
-        this.reportError(this.$options.i18n.schedulePlayError, error);
+        this.reportError(this.$options.i18n.schedulePlayError);
       }
     },
     resetPagination() {
@@ -340,13 +331,6 @@ export default {
           currentPage: page,
         };
       }
-    },
-    onUpdateSorting(sortValue, sortBy, sortDesc) {
-      this.sortValue = sortValue;
-      this.sortBy = sortBy;
-      this.sortDesc = sortDesc;
-
-      this.resetPagination();
     },
   },
 };
@@ -401,7 +385,7 @@ export default {
           <template v-if="tab.showBadge">
             <gl-loading-icon v-if="tab.scope === scope && isLoading" class="gl-ml-2" />
 
-            <gl-badge v-else-if="tab.count" class="gl-tab-counter-badge">
+            <gl-badge v-else-if="tab.count" size="sm" class="gl-tab-counter-badge">
               {{ tab.count }}
             </gl-badge>
           </template>
@@ -413,12 +397,9 @@ export default {
           <pipeline-schedules-table
             :schedules="schedules.list"
             :current-user="schedules.currentUser"
-            :sort-by="sortBy"
-            :sort-desc="sortDesc"
             @showTakeOwnershipModal="setTakeOwnershipModal"
             @showDeleteModal="setDeleteModal"
             @playPipelineSchedule="playPipelineSchedule"
-            @update-sorting="onUpdateSorting"
           />
 
           <gl-pagination
