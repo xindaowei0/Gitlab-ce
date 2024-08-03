@@ -360,34 +360,81 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
 
   describe '#rename_base_repository_path' do
     let(:path) { 'path/repository' }
-    let(:name) { 'newname' }
     let(:dry_run) { 'false' }
     let(:status_code) { 204 }
+    let(:name) { 'newname' }
+    let(:namespace) { nil }
 
-    subject { client.rename_base_repository_path(path, name: name, dry_run: dry_run) }
-
-    before do
-      stub_rename_base_repository(path, name: name, dry_run: dry_run, status_code: status_code)
+    subject do
+      client.rename_base_repository_path(
+        path, name: name, namespace: namespace, dry_run: dry_run
+      )
     end
 
-    where(:dry_run, :status_code, :expected_result) do
-      true  | 202 | :accepted
-      true  | 400 | :bad_request
-      true  | 401 | :unauthorized
-      true  | 404 | :not_found
-      true  | 409 | :name_taken
-      true  | 422 | :too_many_subrepositories
+    shared_examples 'returning the correct result based on status code' do
+      where(:dry_run, :status_code, :expected_result) do
+        true  | 202 | :accepted
+        true  | 400 | :bad_request
+        true  | 401 | :unauthorized
+        true  | 404 | :not_found
+        true  | 409 | :name_taken
+        true  | 422 | :too_many_subrepositories
 
-      false | 204 | :ok
-      false | 400 | :bad_request
-      false | 401 | :unauthorized
-      false | 404 | :not_found
-      false | 409 | :name_taken
-      false | 422 | :too_many_subrepositories
+        false | 204 | :ok
+        false | 400 | :bad_request
+        false | 401 | :unauthorized
+        false | 404 | :not_found
+        false | 409 | :name_taken
+        false | 422 | :too_many_subrepositories
+      end
+
+      with_them do
+        it { is_expected.to eq(expected_result) }
+      end
     end
 
-    with_them do
-      it { is_expected.to eq(expected_result) }
+    context "when name is provided" do
+      let(:name) { 'newname' }
+      let(:namespace) { nil }
+
+      before do
+        stub_rename_base_repository(
+          path, name: name, dry_run: dry_run, status_code: status_code
+        )
+      end
+
+      it_behaves_like 'returning the correct result based on status code'
+    end
+
+    context "when namespace is provided" do
+      let(:name) { nil }
+      let(:namespace) { 'namespace' }
+
+      before do
+        stub_rename_base_repository(
+          path, namespace: namespace, dry_run: dry_run, status_code: status_code
+        )
+      end
+
+      it_behaves_like 'returning the correct result based on status code'
+    end
+
+    context "when both name and namespace are provided" do
+      let(:name) { 'name' }
+      let(:namespace) { 'namespace' }
+
+      it "raises an error" do
+        expect { subject }.to raise_error("Either name or namespace is allowed")
+      end
+    end
+
+    context "when neither name nor namespace are provided" do
+      let(:name) { 'nil' }
+      let(:namespace) { 'nil' }
+
+      it "raises an error" do
+        expect { subject }.to raise_error("Either name or namespace is allowed")
+      end
     end
 
     context 'with a non-successful response' do
@@ -645,6 +692,40 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
     end
   end
 
+  describe '.move_repository_to_namespace' do
+    let(:namespace) { 'group_a/subgroup_b' }
+    let(:expected_dry_run) { true }
+
+    before do
+      stub_container_registry_config(enabled: true, api_url: registry_api_url, key: 'spec/fixtures/x509_certificate_pk.key')
+
+      expect_next_instance_of(described_class) do |client|
+        expect(client).to receive(:rename_base_repository_path).with(path.downcase, namespace: namespace.downcase, dry_run: expected_dry_run).and_return(:ok)
+      end
+    end
+
+    it 'passes on the parameters to  #rename_base_repository_path' do
+      described_class.move_repository_to_namespace(path, namespace: namespace, dry_run: true)
+    end
+
+    context 'when path and/or namespace have non-downcased letters' do
+      let(:path) { 'pAtH/to/PROject' }
+      let(:namespace) { 'group_a/suBGroup_b' }
+
+      it 'passes the path and namespace downcased to #move_repository_to_namespace' do
+        described_class.move_repository_to_namespace(path, namespace: namespace, dry_run: true)
+      end
+    end
+
+    context 'when dry_run parameter is not given' do
+      let(:expected_dry_run) { false }
+
+      it 'defaults to false' do
+        described_class.move_repository_to_namespace(path, namespace: namespace)
+      end
+    end
+  end
+
   describe '#each_sub_repositories_with_tag_page' do
     let(:page_size) { 100 }
     let(:project_path) { 'repo/project' }
@@ -868,11 +949,15 @@ RSpec.describe ContainerRegistry::GitlabApiClient, feature_category: :container_
       )
   end
 
-  def stub_rename_base_repository(path, name:, dry_run: false, status_code: 204)
+  def stub_rename_base_repository(path, name: nil, namespace: nil, dry_run: false, status_code: 204)
     url = "#{registry_api_url}/gitlab/v1/repositories/#{path}/?dry_run=#{dry_run}"
 
+    body = {}
+    body[:name] = name if name.present?
+    body[:namespace] = namespace if namespace.present?
+
     stub_request(:patch, url)
-      .with(headers: request_headers, body: { name: name }.to_json)
+      .with(headers: request_headers, body: body.to_json)
       .to_return(status: status_code, headers: headers_with_json_content_type)
   end
 

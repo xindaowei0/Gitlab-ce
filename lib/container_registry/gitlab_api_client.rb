@@ -63,6 +63,21 @@ module ContainerRegistry
       end
     end
 
+    def self.move_repository_to_namespace(path, namespace:, dry_run: false)
+      downcased_path = path&.downcase
+      downcased_namespace = namespace&.downcase
+
+      token_config = {
+        type: :push_pull_move_repositories_token,
+        path: downcased_path,
+        new_path: downcased_namespace
+      }
+
+      with_dummy_client(token_config: token_config) do |client|
+        client.rename_base_repository_path(downcased_path, namespace: downcased_namespace, dry_run: dry_run)
+      end
+    end
+
     def self.each_sub_repositories_with_tag_page(path:, page_size: 100, &block)
       raise ArgumentError, 'block not given' unless block
 
@@ -185,15 +200,21 @@ module ContainerRegistry
       end
     end
 
-    # Given a path 'group/subgroup/project' and name 'newname',
-    # with a successful rename, it will be 'group/subgroup/newname'
-    # https://gitlab.com/gitlab-org/container-registry/-/blob/master/docs/spec/gitlab/api.md#rename-base-repository
-    def rename_base_repository_path(path, name:, dry_run: false)
+    # Given a path 'group/subgroup/project' and a name 'newname',
+    # with a successful rename, it will be 'group/subgroup/newname'.
+    # Given a path 'group/subgroup/project' and a namesapce 'group/subgroup_2'
+    # with a successful move, it will be 'group/subgroup_2/project'
+    # Only either name or namespace is allowed. Not both.
+    # https://gitlab.com/gitlab-org/container-registry/-/blob/master/docs/spec/gitlab/api.md#renamemove-origin-repository
+    def rename_base_repository_path(path, name: nil, namespace: nil, dry_run: false)
+      raise "Either name or namespace is allowed" unless name.present? ^ namespace.present?
+
       with_token_faraday do |faraday_client|
         url = "#{GITLAB_REPOSITORIES_PATH}/#{path}/"
         response = faraday_client.patch(url) do |req|
           req.params['dry_run'] = dry_run
-          req.body = { name: name }
+          req.body = { name: name } if name.present?
+          req.body = { namespace: namespace } if namespace.present?
         end
 
         unless response.success?

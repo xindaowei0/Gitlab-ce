@@ -63,6 +63,18 @@ module Auth
       )
     end
 
+    def self.push_pull_move_repositories_token(name, new_namespace)
+      name = name.chomp('/')
+
+      access_token(
+        {
+          name => %w[pull push],
+          "#{name}/*" => %w[pull],
+          "#{new_namespace}/*" => %w[push]
+        }
+      )
+    end
+
     def self.access_token(names_and_actions, type = 'repository', override_project_path: nil)
       registry = Gitlab.config.registry
       token = JSONWebToken::RSAToken.new(registry.key)

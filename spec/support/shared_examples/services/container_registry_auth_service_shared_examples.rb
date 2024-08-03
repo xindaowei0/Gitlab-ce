@@ -325,6 +325,62 @@ RSpec.shared_examples 'a container registry auth service' do
     end
   end
 
+  describe '.push_pull_move_repositories_token' do
+    let_it_be(:project) { create(:project) }
+    let_it_be(:group) { create(:group) }
+    let(:name) { project.full_path }
+    let(:token) { described_class.push_pull_move_repositories_token(name, group.full_path) }
+    let(:access) do
+      [
+        {
+          'type' => 'repository',
+          'name' => name,
+          'actions' => %w[pull push],
+          'meta' => {
+            'project_id' => project.id,
+            'project_path' => name,
+            'root_namespace_id' => project.root_ancestor.id
+          }
+        },
+        {
+          'type' => 'repository',
+          'name' => "#{name}/*",
+          'actions' => %w[pull],
+          'meta' => {
+            'project_id' => project.id,
+            'project_path' => name,
+            'root_namespace_id' => project.root_ancestor.id
+          }
+        },
+        {
+          'type' => 'repository',
+          'name' => "#{group.full_path}/*",
+          'actions' => %w[push]
+        }
+      ]
+    end
+
+    subject { { token: token } }
+
+    it 'has the correct scope' do
+      expect(payload).to include('access' => access)
+    end
+
+    it_behaves_like 'a valid token'
+    it_behaves_like 'not a container repository factory'
+
+    context 'with path ending with a slash' do
+      let(:token) { described_class.push_pull_move_repositories_token("#{project.full_path}/", group.full_path) }
+
+      it 'has the correct scope' do
+        expect(payload).to include('access' => access)
+      end
+
+      it_behaves_like 'a valid token'
+      it_behaves_like 'not a container repository factory'
+    end
+  end
+
   context 'user authorization' do
     let_it_be(:current_user) { create(:user) }
 
