@@ -21,10 +21,12 @@ RSpec.describe ObjectPool::CreateWorker, feature_category: :shared do
         pool.create_object_pool
       end
 
-      it 'marks the pool as ready' do
-        subject.perform(pool.id)
+      it 'cleans up the pool' do
+        expect do
+          subject.perform(pool.id)
+        end.to raise_error(GRPC::FailedPrecondition)
 
-        expect(pool.reload).to be_ready
+        expect(pool.reload.failed?).to be(true)
       end
     end
 
@@ -38,7 +40,7 @@ RSpec.describe ObjectPool::CreateWorker, feature_category: :shared do
           subject.perform(pool.id)
         end.to raise_error(GRPC::Internal)
 
-        expect(pool.reload).to be_failed
+        expect(pool.reload.failed?).to be(true)
       end
     end
 

@@ -40,6 +40,7 @@ class ProjectsController < Projects::ApplicationController
     push_frontend_feature_flag(:remove_monitor_metrics, @project)
     push_frontend_feature_flag(:explain_code_chat, current_user)
     push_frontend_feature_flag(:issue_email_participants, @project)
+    push_frontend_feature_flag(:service_desk_tickets_confidentiality, @project)
     push_frontend_feature_flag(:edit_branch_rules, @project)
     # TODO: We need to remove the FF eventually when we rollout page_specific_styles
     push_frontend_feature_flag(:page_specific_styles, current_user)
@@ -52,7 +53,6 @@ class ProjectsController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items, @project&.work_items_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, @project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, @project&.work_items_alpha_feature_flag_enabled?)
-    push_frontend_feature_flag(:namespace_level_work_items, @project&.group)
   end
 
   layout :determine_layout
@@ -268,10 +268,9 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def download_export
-    if @project.export_file_exists?(current_user)
-      if @project.export_archive_exists?(current_user)
-        export_file = @project.export_file(current_user)
-        send_upload(export_file, attachment: export_file.filename)
+    if @project.export_file_exists?
+      if @project.export_archive_exists?
+        send_upload(@project.export_file, attachment: @project.export_file.filename)
       else
         redirect_to(
           edit_project_path(@project, anchor: 'js-project-advanced-settings'),
@@ -287,7 +286,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def remove_export
-    if @project.remove_export_for_user(current_user)
+    if @project.remove_exports
       flash[:notice] = _("Project export has been deleted.")
     else
       flash[:alert] = _("Project export could not be deleted.")
@@ -297,7 +296,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def generate_new_export
-    if @project.remove_export_for_user(current_user)
+    if @project.remove_exports
       export
     else
       redirect_to(

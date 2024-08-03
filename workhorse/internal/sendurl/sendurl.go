@@ -33,7 +33,6 @@ type entryParams struct {
 	TimeoutResponseStatus int
 	Body                  string
 	Header                http.Header
-	ResponseHeaders       http.Header
 	Method                string
 }
 
@@ -67,7 +66,7 @@ var preserveHeaderKeys = map[string]bool{
 	"Pragma":        true, // Support for HTTP 1.0 proxies
 }
 
-var httpClientNoRedirect = func(_ *http.Request, _ []*http.Request) error {
+var httpClientNoRedirect = func(req *http.Request, via []*http.Request) error {
 	return http.ErrUseLastResponse
 }
 
@@ -166,15 +165,6 @@ func (e *entry) Inject(w http.ResponseWriter, r *http.Request, sendData string) 
 			w.Header()[key] = value
 		}
 	}
-
-	// set response headers sent by rails
-	for key, values := range params.ResponseHeaders {
-		w.Header().Del(key)
-		for _, value := range values {
-			w.Header().Add(key, value)
-		}
-	}
-
 	w.WriteHeader(resp.StatusCode)
 
 	defer func() {

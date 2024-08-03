@@ -13,10 +13,8 @@ export function createMockMergeRequest(mergeRequest = {}) {
       webPath: '/',
     },
     milestone: null,
-    diffStatsSummary: {
-      fileCount: 1,
-      additions: 100,
-      deletions: 50,
+    labels: {
+      nodes: [],
     },
     assignees: {
       nodes: [],

@@ -650,31 +650,27 @@ RSpec.describe Ci::Runner, type: :model, feature_category: :runner do
     end
   end
 
-  describe '.with_executing_builds' do
-    subject(:scope) { described_class.with_executing_builds }
+  describe '.with_running_builds' do
+    subject { described_class.with_running_builds }
 
-    let_it_be(:runners_by_status) do
-      Ci::HasStatus::AVAILABLE_STATUSES.index_with { |_status| create(:ci_runner) }
-    end
-
-    let_it_be(:busy_runners) do
-      Ci::HasStatus::EXECUTING_STATUSES.map { |status| runners_by_status[status] }
-    end
+    let_it_be(:runner1) { create(:ci_runner) }
 
     context 'with no builds running' do
       it { is_expected.to be_empty }
     end
 
-    context 'with builds' do
-      before_all do
-        pipeline = create(:ci_pipeline, :running)
+    context 'with single build running on runner2' do
+      let(:runner2) { create(:ci_runner) }
+      let(:runner3) { create(:ci_runner) }
 
-        Ci::HasStatus::AVAILABLE_STATUSES.each do |status|
-          create(:ci_build, status, runner: runners_by_status[status], pipeline: pipeline)
-        end
+      before do
+        project = create(:project, :repository)
+        pipeline = create(:ci_pipeline, project: project)
+        create(:ci_build, :running, runner: runner2, pipeline: pipeline)
+        create(:ci_build, :running, runner: runner3, pipeline: pipeline)
       end
 
-      it { is_expected.to match_array(busy_runners) }
+      it { is_expected.to contain_exactly(runner2, runner3) }
     end
   end
 

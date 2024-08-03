@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe ::Ci::JobArtifacts::BulkDeleteByProjectService, "#execute", feature_category: :job_artifacts do
+RSpec.describe ::Ci::JobArtifacts::BulkDeleteByProjectService, "#execute", feature_category: :build_artifacts do
   subject(:execute) do
     described_class.new(
       job_artifact_ids: job_artifact_ids,
@@ -70,7 +70,7 @@ RSpec.describe ::Ci::JobArtifacts::BulkDeleteByProjectService, "#execute", featu
         project.add_maintainer(current_user)
       end
 
-      it 'is successful', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444864' do
+      it 'is successful' do
         result = execute
 
         expect(result).to be_success

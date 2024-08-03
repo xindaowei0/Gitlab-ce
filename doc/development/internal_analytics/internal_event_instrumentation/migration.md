@@ -48,7 +48,7 @@ In addition, you have to create definitions for the metrics that you would like 
 To generate metric definitions, you can use the generator:
 
 ```shell
-scripts/internal_events/cli.rb
+ruby scripts/internal_events/cli.rb
 ```
 
 The generator walks you through the required inputs step-by-step.
@@ -151,7 +151,6 @@ If you are currently tracking a metric in `RedisHLL` like this:
 
 To start using Internal Events Tracking, follow these steps:
 
-1. If event is not being sent to Snowplow, consider renaming if to meet [our naming convention](quick_start.md#defining-event-and-metrics).
 1. Create an event definition that describes `git_write_action` ([guide](event_definition_guide.md)).
 1. Find metric definitions that list `git_write_action` in the events section (`20210216182041_action_monthly_active_users_git_write.yml` and `20210216184045_git_write_action_weekly.yml`).
 1. Change the `data_source` from `redis_hll` to `internal_events` in the metric definition files.

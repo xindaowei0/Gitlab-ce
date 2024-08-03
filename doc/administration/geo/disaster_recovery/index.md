@@ -73,9 +73,6 @@ must disable the **primary** site.
   If you plan to [update the primary domain DNS record](#step-4-optional-updating-the-primary-domain-dns-record),
   you may wish to maintain a low TTL to ensure fast propagation of DNS changes.
 
-  NOTE:
-  The primary site's `/etc/gitlab/gitlab.rb` file is not copied to the secondary sites automatically during this process. Make sure that you back up the primary's `/etc/gitlab/gitlab.rb` file, so that you can later restore any needed values on your secondary sites.
-
 ### Step 3. Promoting a **secondary** site
 
 Note the following when promoting a secondary:
@@ -93,7 +90,7 @@ Note the following when promoting a secondary:
 - If you are using a [location aware public URL](../secondary_proxy/location_aware_external_url.md), the runners should automatically connect to the new primary after the old primary is removed from the DNS entry.
 - If you don't expect the runners connected to the previous primary to come back, you should remove them:
   - Through the UI:
-    1. On the left sidebar, at the bottom, select **Admin**.
+    1. On the left sidebar, at the bottom, select **Admin Area**.
     1. Select **CI/CD > Runners** and remove them.
   - Using the [Runners API](../../../api/runners.md).
 
