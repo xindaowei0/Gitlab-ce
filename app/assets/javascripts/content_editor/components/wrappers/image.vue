@@ -34,8 +34,8 @@ export default {
   data() {
     return {
       dragData: {},
-      width: this.node.attrs.width,
-      height: this.node.attrs.height,
+      width: 0,
+      height: 0,
     };
   },
   computed: {
@@ -54,12 +54,15 @@ export default {
   },
   methods: {
     onDragStart(handle, event) {
+      this.width = this.node.attrs.width;
+      this.height = this.node.attrs.height;
+
       this.dragData = {
         handle,
         startX: event.screenX,
         startY: event.screenY,
         width: Number(this.width) || this.$refs.image.width,
-        height: Number(this.height) || this.$refs.image.height,
+        height: Number(this.width) || this.$refs.image.height,
       };
     },
     onDrag(event) {
@@ -112,8 +115,8 @@ export default {
       :src="node.attrs.src"
       :alt="node.attrs.alt"
       :title="node.attrs.title"
-      :width="width || 'auto'"
-      :height="height || 'auto'"
+      :width="width || node.attrs.width || 'auto'"
+      :height="height || node.attrs.height || 'auto'"
       :class="{ 'ProseMirror-selectednode': selected }"
     />
   </node-view-wrapper>
