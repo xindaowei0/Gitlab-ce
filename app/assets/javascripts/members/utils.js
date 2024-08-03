@@ -48,7 +48,7 @@ export const roleDropdownItems = ({ validRoles }) => {
   const accessLevels = new Set(Object.values(validRoles));
   // Filter by only the roles that can be assigned to the user. For example, a user in a sub-group can't be assigned a
   // role lower than the one they have in a parent group.
-  const roles = BASE_ROLES.filter(({ accessLevel }) => accessLevels.has(accessLevel));
+  const roles = BASE_ROLES.filter(({ id }) => accessLevels.has(id));
 
   return { flatten: roles, formatted: roles };
 };

@@ -320,11 +320,12 @@ module ApplicationHelper
   end
 
   def page_class
-    class_names = ['with-top-bar']
+    class_names = []
     class_names << 'issue-boards-page gl-overflow-auto' if current_controller?(:boards)
     class_names << 'epic-boards-page gl-overflow-auto' if current_controller?(:epic_boards)
     class_names << 'with-performance-bar' if performance_bar_enabled?
     class_names << 'with-header' if @with_header || !current_user
+    class_names << 'with-top-bar' unless @hide_top_bar_padding
     class_names << system_message_class
 
     class_names
@@ -376,12 +377,6 @@ module ApplicationHelper
     return '' if user.discord.blank?
 
     "https://discord.com/users/#{user.discord}"
-  end
-
-  def bluesky_url(user)
-    return '' if user.bluesky.blank?
-
-    external_redirect_path(url: "https://bsky.app/profile/#{user.bluesky}")
   end
 
   def mastodon_url(user)
