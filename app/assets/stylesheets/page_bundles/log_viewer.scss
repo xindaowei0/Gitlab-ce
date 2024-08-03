@@ -63,6 +63,10 @@
     flex-grow: 0;
   }
 
+  .log-line span {
+    display: inline-block;
+  }
+
   .loader-animation {
     @include build-loader-animation;
   }
