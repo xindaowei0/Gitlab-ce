@@ -16208,6 +16208,22 @@ CREATE SEQUENCE project_saved_replies_id_seq
 
 ALTER SEQUENCE project_saved_replies_id_seq OWNED BY project_saved_replies.id;
 
+CREATE TABLE project_security_resource_counts (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    vulnerability_count bigint
+);
+
+CREATE SEQUENCE project_security_resource_counts_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE project_security_resource_counts_id_seq OWNED BY project_security_resource_counts.id;
+
 CREATE TABLE project_security_settings (
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -21581,6 +21597,8 @@ ALTER TABLE ONLY project_repository_storage_moves ALTER COLUMN id SET DEFAULT ne
 
 ALTER TABLE ONLY project_saved_replies ALTER COLUMN id SET DEFAULT nextval('project_saved_replies_id_seq'::regclass);
 
+ALTER TABLE ONLY project_security_resource_counts ALTER COLUMN id SET DEFAULT nextval('project_security_resource_counts_id_seq'::regclass);
+
 ALTER TABLE ONLY project_security_settings ALTER COLUMN project_id SET DEFAULT nextval('project_security_settings_project_id_seq'::regclass);
 
 ALTER TABLE ONLY project_states ALTER COLUMN id SET DEFAULT nextval('project_states_id_seq'::regclass);
@@ -24112,6 +24130,9 @@ ALTER TABLE ONLY project_repository_storage_moves
 
 ALTER TABLE ONLY project_saved_replies
     ADD CONSTRAINT project_saved_replies_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY project_security_resource_counts
+    ADD CONSTRAINT project_security_resource_counts_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY project_security_settings
     ADD CONSTRAINT project_security_settings_pkey PRIMARY KEY (project_id);
@@ -28973,6 +28994,10 @@ CREATE INDEX index_project_repository_storage_moves_on_project_id ON project_rep
 
 CREATE INDEX index_project_saved_replies_on_project_id ON project_saved_replies USING btree (project_id);
 
+CREATE INDEX index_project_security_resource_counts_on_namespace_id ON project_security_resource_counts USING btree (namespace_id);
+
+CREATE INDEX index_project_security_resource_counts_on_project_id ON project_security_resource_counts USING btree (project_id);
+
 CREATE INDEX index_project_settings_on_legacy_os_license_project_id ON project_settings USING btree (project_id) WHERE (legacy_open_source_license_available = true);
 
 CREATE INDEX index_project_settings_on_project_id_partially ON project_settings USING btree (project_id) WHERE (has_vulnerabilities IS TRUE);
@@ -33327,6 +33352,9 @@ ALTER TABLE ONLY remote_development_namespace_cluster_agent_mappings
 ALTER TABLE ONLY zoekt_indices
     ADD CONSTRAINT fk_bf205d4773 FOREIGN KEY (zoekt_enabled_namespace_id) REFERENCES zoekt_enabled_namespaces(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY project_security_resource_counts
+    ADD CONSTRAINT fk_c0662f9c15 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY packages_build_infos
     ADD CONSTRAINT fk_c0bc6b19ff FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -34757,6 +34785,9 @@ ALTER TABLE ONLY analytics_language_trend_repository_languages
 
 ALTER TABLE ONLY merge_request_diff_details
     ADD CONSTRAINT fk_rails_86f4d24ecd FOREIGN KEY (merge_request_diff_id) REFERENCES merge_request_diffs(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY project_security_resource_counts
+    ADD CONSTRAINT fk_rails_870bab623a FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY packages_package_file_build_infos
     ADD CONSTRAINT fk_rails_871ca3ae21 FOREIGN KEY (package_file_id) REFERENCES packages_package_files(id) ON DELETE CASCADE;

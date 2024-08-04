@@ -1,0 +1,13 @@
+---
+table_name: project_security_resource_counts
+classes:
+- ProjectSecurityResourceCount
+feature_categories:
+- vulnerability_management
+description: Store security resources counts for projects. Currently will hold the number of
+  vulnerabilities a project has
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161691
+milestone: '17.3'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  namespace_id: namespaces
