@@ -91,6 +91,13 @@ gitlab-advanced-sast:
         - '**/*.mjs'
         - '**/*.cs'
 
+gitlab-static-reachability:
+  extends: .gitlab-advanced-sast
+  SAST_SCANNER_ALLOWED_CLI_OPTS: --sca-output-path sca.json --max-memory=0
+  artifacts:
+    paths:
+      - sca.json
+
 bandit-sast:
   extends: .sast-analyzer
   script:
