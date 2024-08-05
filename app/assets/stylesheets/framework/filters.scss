@@ -100,11 +100,6 @@
     display: inline-block;
     padding: 2px 7px;
     @include gl-font-sm;
-  }
-
-  .name,
-  .operator,
-  .value-container {
     color: $gl-text-color;
   }
 
@@ -212,7 +207,7 @@
   min-width: 0;
   border: 1px solid $gray-400;
   background-color: $white;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 
   &.focus,
   &.focus:hover {
@@ -255,7 +250,7 @@
   min-width: 0;
   height: #{$input-height - 2px};
   background-color: $input-bg;
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 }
 
 .filtered-search-input-dropdown-menu {
@@ -270,6 +265,11 @@
     max-width: none;
     min-width: 100%;
   }
+
+  .btn-helptext {
+    margin-left: auto;
+    color: var(--gray);
+  }
 }
 
 .filtered-search-history-dropdown-wrapper {
@@ -279,7 +279,7 @@
 }
 
 .filtered-search-history-dropdown-toggle-button.gl-button {
-  border-radius: $gl-border-radius-base-inner 0 0 $gl-border-radius-base-inner;
+  border-radius: $border-radius-default-inner 0 0 $border-radius-default-inner;
   color: $gl-text-color-secondary;
   margin: -1px 0 -1px -1px;
   box-shadow: inset 0 0 0 1px $gray-400;
@@ -326,11 +326,14 @@
 }
 
 @include media-breakpoint-down(sm) {
-  .issues-details-filters,
-  .epics-details-filters {
-    padding-top: $gl-padding-8;
-    padding-bottom: $gl-padding-8;
-    background-color: $white;
+  .filtered-search-block .boards-switcher {
+    margin-right: 0;
+    margin-bottom: $gl-input-padding;
+
+    .boards-selector-wrapper,
+    .dropdown {
+      display: block;
+    }
   }
 
   .filter-dropdown-container {
@@ -364,6 +367,25 @@
       width: 17px;
       height: 17px;
       top: 0;
+    }
+  }
+
+  .dropdown-light-content {
+    font-size: 14px;
+    font-weight: $gl-font-weight-normal;
+  }
+
+  .dropdown-user {
+    display: flex;
+  }
+
+  .dropdown-user-details {
+    display: flex;
+    flex-direction: column;
+
+    > span {
+      white-space: normal;
+      word-break: break-all;
     }
   }
 }

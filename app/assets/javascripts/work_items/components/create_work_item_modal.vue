@@ -2,15 +2,11 @@
 import { GlButton, GlModal, GlDisclosureDropdownItem } from '@gitlab/ui';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
-import { setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
-import { isWorkItemItemValidEnum } from '~/work_items/utils';
 import {
   I18N_NEW_WORK_ITEM_BUTTON_LABEL,
   I18N_WORK_ITEM_CREATED,
   sprintfWorkItem,
-  I18N_WORK_ITEM_ERROR_FETCHING_TYPES,
 } from '../constants';
-import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
 import CreateWorkItem from './create_work_item.vue';
 
 export default {
@@ -20,7 +16,6 @@ export default {
     GlModal,
     GlDisclosureDropdownItem,
   },
-  inject: ['fullPath', 'isGroup'],
   props: {
     workItemTypeName: {
       type: String,
@@ -36,43 +31,7 @@ export default {
   data() {
     return {
       visible: false,
-      workItemTypes: [],
     };
-  },
-  apollo: {
-    workItemTypes: {
-      query() {
-        return namespaceWorkItemTypesQuery;
-      },
-      variables() {
-        return {
-          fullPath: this.fullPath,
-          name: this.workItemTypeName,
-        };
-      },
-      update(data) {
-        return data.workspace?.workItemTypes?.nodes ?? [];
-      },
-      async result() {
-        if (!this.workItemTypes || this.workItemTypes.length === 0) {
-          return;
-        }
-
-        // We need a valid enum of fetching workItemTypes which otherwise causes issues in cache
-        if (!isWorkItemItemValidEnum(this.workItemTypeName)) {
-          return;
-        }
-        await setNewWorkItemCache(
-          this.fullPath,
-          this.workItemTypes[0]?.widgetDefinitions,
-          this.workItemTypeName,
-          this.workItemTypes[0]?.id,
-        );
-      },
-      error() {
-        this.error = I18N_WORK_ITEM_ERROR_FETCHING_TYPES;
-      },
-    },
   },
   computed: {
     newWorkItemText() {
@@ -91,14 +50,6 @@ export default {
   methods: {
     hideModal() {
       this.visible = false;
-      if (this.workItemTypes && this.workItemTypes[0]) {
-        setNewWorkItemCache(
-          this.fullPath,
-          this.workItemTypes[0]?.widgetDefinitions,
-          this.workItemTypeName,
-          this.workItemTypes[0]?.id,
-        );
-      }
     },
     showModal() {
       this.visible = true;
@@ -128,8 +79,8 @@ export default {
       variant="confirm"
       data-testid="new-epic-button"
       @click="showModal"
-      >{{ newWorkItemText }}
-    </gl-button>
+      >{{ newWorkItemText }}</gl-button
+    >
     <gl-modal
       modal-id="create-work-item-modal"
       :visible="visible"

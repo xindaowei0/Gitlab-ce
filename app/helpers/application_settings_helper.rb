@@ -505,15 +505,6 @@ module ApplicationSettingsHelper
       :user_defaults_to_private_profile,
       :deactivation_email_additional_text,
       :projects_api_rate_limit_unauthenticated,
-      :group_api_limit,
-      :group_shared_groups_api_limit,
-      :group_projects_api_limit,
-      :groups_api_limit,
-      :project_api_limit,
-      :projects_api_limit,
-      :user_contributed_projects_api_limit,
-      :user_projects_api_limit,
-      :user_starred_projects_api_limit,
       :gitlab_dedicated_instance,
       :gitlab_environment_toolkit_instance,
       :ci_max_includes,
@@ -526,8 +517,6 @@ module ApplicationSettingsHelper
       :allow_project_creation_for_guest_and_below,
       :downstream_pipeline_trigger_limit_per_project_user_sha,
       :asciidoc_max_includes,
-      :ai_action_api_rate_limit,
-      :code_suggestions_api_rate_limit,
       :require_personal_access_token_expiry
     ].tap do |settings|
       unless Gitlab.com?

@@ -1,6 +1,12 @@
 <script>
-import { GlButton, GlModal, GlModalDirective, GlDisclosureDropdown } from '@gitlab/ui';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import {
+  GlButton,
+  GlModal,
+  GlModalDirective,
+  GlCard,
+  GlIcon,
+  GlDisclosureDropdown,
+} from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import branchRulesQuery from 'ee_else_ce/projects/settings/repository/branch_rules/graphql/queries/branch_rules.query.graphql';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -20,8 +26,9 @@ export default {
     BranchRuleModal,
     GlButton,
     GlModal,
+    GlCard,
+    GlIcon,
     GlDisclosureDropdown,
-    CrudComponent,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -149,22 +156,35 @@ export default {
 </script>
 
 <template>
-  <crud-component
-    :title="__('Branch rules')"
-    icon="branch"
-    :count="branchRules.length"
-    class="gl-mb-5"
+  <gl-card
+    class="gl-new-card"
+    header-class="gl-new-card-header"
+    body-class="gl-new-card-body gl-px-0"
   >
-    <template #actions>
+    <template #header>
+      <div class="gl-new-card-title-wrapper" data-testid="title">
+        <h3 class="gl-new-card-title">
+          {{ __('Branch Rules') }}
+        </h3>
+        <div class="gl-new-card-count">
+          <gl-icon name="branch" class="gl-mr-2" />
+          {{ branchRules.length }}
+        </div>
+      </div>
       <gl-disclosure-dropdown
         v-if="glFeatures.editBranchRules"
         :toggle-text="$options.i18n.addBranchRule"
         :items="getAddRuleItems"
         size="small"
       />
-      <gl-button v-else v-gl-modal="$options.modalId" size="small" class="gl-ml-3"
-        >{{ $options.i18n.addBranchRule }}
-      </gl-button>
+      <gl-button
+        v-else
+        v-gl-modal="$options.modalId"
+        size="small"
+        class="gl-ml-3"
+        data-testid="add-branch-rule-button"
+        >{{ $options.i18n.addBranchRule }}</gl-button
+      >
     </template>
     <ul class="content-list">
       <branch-rule
@@ -203,5 +223,5 @@ export default {
       <p>{{ $options.i18n.branchRuleModalDescription }}</p>
       <p>{{ $options.i18n.branchRuleModalContent }}</p>
     </gl-modal>
-  </crud-component>
+  </gl-card>
 </template>

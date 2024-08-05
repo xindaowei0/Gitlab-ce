@@ -21,7 +21,6 @@ exceptions:
   - ANSI
   - APAC
   - API
-  - ARIA
   - APM
   - ARM
   - ARN
@@ -54,6 +53,7 @@ exceptions:
   - CVS
   - CVSS
   - CWE
+  - DAG
   - DAST
   - DDL
   - DHCP
@@ -207,7 +207,6 @@ exceptions:
   - SDK
   - SELF
   - SEO
-  - SES
   - SFTP
   - SHA
   - SKI

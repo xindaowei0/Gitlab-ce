@@ -57,18 +57,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       it { is_expected.to match_array(["'test'"]) }
     end
 
-    context 'when exclude_refs is provided' do
-      let(:opts) { { exclude_refs: ['master'] } }
-
-      it { is_expected.not_to include('master') }
-    end
-
-    context 'with limit + exclude_refs options' do
-      let(:opts) { { limit: 1, exclude_refs: ["'test'"] } }
-
-      it { is_expected.to match_array(["2-mb-file"]) }
-    end
-
     describe 'when storage is broken', :broken_storage do
       it 'raises a storage error' do
         expect_to_raise_storage_error do
@@ -90,18 +78,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
       let(:opts) { { limit: 1 } }
 
       it { is_expected.to match_array(['v1.1.0']) }
-    end
-
-    context 'when exclude_refs is provided' do
-      let(:opts) { { exclude_refs: ['v1.1.0'] } }
-
-      it { is_expected.not_to include('v1.1.0') }
-    end
-
-    context 'with limit + exclude_refs options' do
-      let(:opts) { { limit: 1, exclude_refs: ["v1.1.0"] } }
-
-      it { is_expected.to match_array(["v1.1.1"]) }
     end
   end
 
@@ -2699,16 +2675,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#expire_branch_names_cache' do
-    it 'expires the cache' do
-      expect(repository).to receive(:expire_method_caches)
-        .with(%i[branch_names branch_count])
-        .and_call_original
-
-      repository.expire_branch_names_cache
-    end
-  end
-
   describe '#expire_protected_branches_cache' do
     it 'expires the cache' do
       expect_next_instance_of(ProtectedBranches::CacheService) do |cache_service|
@@ -2736,16 +2702,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         .and_call_original
 
       repository.expire_tags_cache
-    end
-  end
-
-  describe '#expire_tag_names_cache' do
-    it 'expires the cache' do
-      expect(repository).to receive(:expire_method_caches)
-        .with(%i[tag_names tag_count])
-        .and_call_original
-
-      repository.expire_tag_names_cache
     end
   end
 
@@ -2778,33 +2734,12 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#rm_branch' do
     let(:project) { create(:project, :repository) }
-    let(:branch_name) { 'feature' }
-    let(:target_sha) { repository.commit(branch_name).sha }
 
     it 'removes a branch' do
       expect(repository).to receive(:before_remove_branch)
       expect(repository).to receive(:after_remove_branch)
 
-      repository.rm_branch(user, branch_name, target_sha: target_sha)
-    end
-
-    context 'when target_sha is not set' do
-      it 'removes a branch without target_sha' do
-        expect(repository).to receive(:before_remove_branch)
-        expect(repository).to receive(:after_remove_branch)
-
-        repository.rm_branch(user, branch_name)
-      end
-    end
-
-    context 'when target_sha is invalid' do
-      let(:invalid_sha) { 'invalidsha1234567890' }
-
-      it 'raises an error for invalid target_sha' do
-        expect do
-          repository.rm_branch(user, branch_name, target_sha: invalid_sha)
-        end.to raise_error(Gitlab::Git::CommandError)
-      end
+      repository.rm_branch(user, 'feature')
     end
 
     context 'when pre hooks failed' do
@@ -2815,10 +2750,10 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       it 'gets an error and does not delete the branch' do
         expect do
-          repository.rm_branch(user, branch_name, target_sha: target_sha)
+          repository.rm_branch(user, 'feature')
         end.to raise_error(Gitlab::Git::PreReceiveError)
 
-        expect(repository.find_branch(branch_name)).not_to be_nil
+        expect(repository.find_branch('feature')).not_to be_nil
       end
     end
   end

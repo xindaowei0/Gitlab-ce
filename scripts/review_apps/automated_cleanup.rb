@@ -2,11 +2,8 @@
 
 # frozen_string_literal: true
 
-# We need to take some precautions when using the `gitlab` gem in this project.
-#
-# See https://docs.gitlab.com/ee/development/pipelines/internals.html#using-the-gitlab-ruby-gem-in-the-canonical-project.
-require 'gitlab'
 require 'optparse'
+require 'gitlab'
 require_relative File.expand_path('../../tooling/lib/tooling/helm3_client.rb', __dir__)
 require_relative File.expand_path('../../tooling/lib/tooling/kubernetes_client.rb', __dir__)
 
@@ -275,7 +272,7 @@ module ReviewApps
 
       raise "days should be an integer between 1 and 365 inclusive! Got #{days_integer}" unless days_integer.between?(1, 365)
 
-      Time.now - (days_integer * 24 * 3600)
+      Time.now - days_integer * 24 * 3600
     end
 
     def ignore_exception?(exception_message, exceptions_ignored)

@@ -48,7 +48,6 @@ Prerequisites:
 - The [storage name](gitaly/configure_gitaly.md#gitlab-requires-a-default-repository-storage), path to the Gitaly configuration file
   (default is `/var/opt/gitlab/gitaly/config.toml` on Linux package instances), and the
   [repository relative path](repository_storage_paths.md#from-project-name-to-hashed-path) for the repository.
-- Any language runtimes and utilities that are required by the hooks must be installed on each of the servers that run Gitaly.
 
 To set server hooks for a repository:
 
@@ -80,7 +79,7 @@ If you implemented the server hook code correctly, it should execute when the Gi
 
 To create server hooks for a repository:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Go to **Overview > Projects** and select the project you want to add a server hook to.
 1. On the page that appears, locate the value of **Relative path**. This path is where server
    hooks must be located.
@@ -146,8 +145,8 @@ For Linux package installations, the directory is set in `gitlab.rb` under `gita
 For self-compiled installations:
 
 - The directory is set in `gitaly/config.toml` under the `[hooks]` section. However,
-  GitLab honors the `custom_hooks_dir` value in `gitlab-shell/config.yml` if the value in `gitaly/config.toml` is blank
-  or non-existent.
+    GitLab honors the `custom_hooks_dir` value in `gitlab-shell/config.yml` if the value in `gitaly/config.toml` is blank
+    or non-existent.
 - The default directory is `/home/git/gitlab-shell/hooks`.
 
 ### Create the global server hook
