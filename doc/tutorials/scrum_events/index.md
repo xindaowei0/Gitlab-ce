@@ -10,7 +10,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-<!-- vale gitlab_base.FutureTense = NO -->
+<!-- vale gitlab.FutureTense = NO -->
 
 This tutorial provides step-by-step guidance on using agile planning and tracking features in GitLab
 to facilitate core Scrum ceremonies and workflows.

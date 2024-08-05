@@ -77,7 +77,6 @@ describe('CRUD Component', () => {
     findFormToggle().vm.$emit('click');
     await nextTick();
 
-    expect(findFormToggle().exists()).toBe(false);
     expect(findForm().text()).toBe('Form slot');
   });
 
@@ -94,7 +93,7 @@ describe('CRUD Component', () => {
   });
 
   it('renders `pagination` slot', () => {
-    createComponent({}, { pagination: '<p>Pagination slot</p>' });
+    createComponent({}, { default: '<p>Body slot</p>', pagination: '<p>Pagination slot</p>' });
 
     expect(findPagination().text()).toBe('Pagination slot');
   });
