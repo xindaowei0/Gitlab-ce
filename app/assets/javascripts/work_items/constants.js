@@ -30,7 +30,6 @@ export const WIDGET_TYPE_LINKED_ITEMS = 'LINKED_ITEMS';
 export const WIDGET_TYPE_COLOR = 'COLOR';
 export const WIDGET_TYPE_DESIGNS = 'DESIGNS';
 export const WIDGET_TYPE_DEVELOPMENT = 'DEVELOPMENT';
-export const WIDGET_TYPE_CRM_CONTACTS = 'CRM_CONTACTS';
 
 export const WORK_ITEM_TYPE_ENUM_INCIDENT = 'INCIDENT';
 export const WORK_ITEM_TYPE_ENUM_ISSUE = 'ISSUE';
@@ -67,9 +66,6 @@ export const i18n = {
 
 export const I18N_WORK_ITEM_ERROR_FETCHING_LABELS = s__(
   'WorkItem|Something went wrong when fetching labels. Please try again.',
-);
-export const I18N_WORK_ITEM_ERROR_FETCHING_CRM_CONTACTS = s__(
-  'WorkItem|Something went wrong when fetching CRM contacts. Please try again.',
 );
 export const I18N_WORK_ITEM_ERROR_FETCHING_TYPES = s__(
   'WorkItem|Something went wrong when fetching work item types. Please try again',
@@ -220,11 +216,21 @@ export const WORK_ITEM_TYPE_VALUE_MAP = {
   [WORK_ITEM_TYPE_VALUE_TASK]: WORK_ITEM_TYPE_ENUM_TASK,
 };
 
-export const WORK_ITEMS_TREE_TEXT = {
-  title: s__('WorkItem|Child items'),
-  empty: s__(
-    'WorkItem|No child items are currently assigned. Use child items to break down work into smaller parts.',
-  ),
+export const WORK_ITEMS_TREE_TEXT_MAP = {
+  [WORK_ITEM_TYPE_VALUE_OBJECTIVE]: {
+    title: s__('WorkItem|Child objectives and key results'),
+    empty: s__('WorkItem|No objectives or key results are currently assigned.'),
+  },
+  [WORK_ITEM_TYPE_VALUE_ISSUE]: {
+    title: s__('WorkItem|Tasks'),
+    empty: s__(
+      'WorkItem|No tasks are currently assigned. Use tasks to break down this issue into smaller parts.',
+    ),
+  },
+  [WORK_ITEM_TYPE_VALUE_EPIC]: {
+    title: s__('WorkItem|Child items'),
+    empty: s__('WorkItem|No epics or issues are currently assigned.'),
+  },
 };
 
 export const FORM_TYPES = {
@@ -360,5 +366,3 @@ export const NEW_WORK_ITEM_GID = 'gid://gitlab/WorkItem/new';
 
 export const NEW_EPIC_FEEDBACK_PROMPT_EXPIRY = '2024-11-01';
 export const FEATURE_NAME = 'work_item_epic_feedback';
-
-export const CLEAR_VALUE = 'CLEAR_VALUE';

@@ -61,7 +61,7 @@
 
   .header-content {
     a {
-      color: var(--gl-text-color-default);
+      color: var(--gl-text-color, $gl-text-color);
 
       &:hover {
         color: var(--blue-600, $blue-600);

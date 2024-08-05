@@ -7,7 +7,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # GitLab Duo Chat
 
 DETAILS:
-**Tier: GitLab.com and Self-managed:** Premium or Ultimate for a limited time. In the future, Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](../../subscriptions/subscription-add-ons.md). **GitLab Dedicated:** GitLab Duo Pro or Enterprise.
+**Tier:** GitLab.com and Self-managed: For a limited time, Premium and Ultimate. In the future, [GitLab Duo Pro or Enterprise](../../subscriptions/subscription-add-ons.md). <br>GitLab Dedicated: GitLab Duo Pro or Enterprise.
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [experiment](../../policy/experiment-beta-support.md#experiment) for SaaS in GitLab 16.0.
@@ -51,12 +51,11 @@ Other times, you must be more specific with your request.
 
 In the GitLab UI, GitLab Duo Chat knows about these areas:
 
-| Area          | How to ask Chat                                                                                                  |
-|---------------|------------------------------------------------------------------------------------------------------------------|
-| Epics         | From the epic, ask about `this epic`, `this`, or the URL. From any UI area, ask about the URL.                   |
-| Issues        | From the issue, ask about `this issue`, `this`, or the URL. From any UI area, ask about the URL.                 |
-| Merge request | From the merge request, ask about `this merge request`, `this`, or the URL. From any UI area, ask about the URL. |
-| Code files    | From the single file, ask about `this code` or `this file`. From any UI area, ask about the URL.                 |
+| Area    | How to ask Chat  |
+|---------|------------------|
+| Epics   | From the epic, ask about `this epic`, `this`, or the URL. From any UI area, ask about the URL. |
+| Issues  | From the issue, ask about `this issue`, `this`, or the URL. From any UI area, ask about the URL. |
+| Code files | From the single file, ask about `this code` or `this file`. From any UI area, ask about the URL. |
 
 In the IDEs, GitLab Duo Chat knows about these areas:
 

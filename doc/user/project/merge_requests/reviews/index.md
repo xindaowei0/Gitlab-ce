@@ -148,7 +148,6 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/430728) in GitLab 16.11 [with a flag](../../../../administration/feature_flags.md) named `mr_reviewer_requests_changes`. Disabled by default.
 > - Enabled by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/451211) and [self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158226) in GitLab 17.2.
-> - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/451211) in GitLab 17.3.
 
 A reviewer [requesting changes](#submit-a-review) blocks a merge request from merging.
 When this happens, the merge request reports area shows the message
@@ -252,7 +251,7 @@ To download and apply the patch in a one-line CLI command using [`git am`](https
 curl "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/000000.patch" | git am
 ```
 
-## Suggested Reviewers
+## GitLab Duo Suggested Reviewers
 
 DETAILS:
 **Tier:** Ultimate
@@ -265,18 +264,22 @@ DETAILS:
 
 GitLab uses machine learning to suggest reviewers for your merge request.
 
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
+For an overview, see [GitLab Duo Suggested Reviewers](https://www.youtube.com/embed/ivwZQgh4Rxw).
+<!-- Video published on 2023-11-03 -->
+
 To suggest reviewers, GitLab uses:
 
 - The changes in the merge request
 - The project's contribution graph
 
-Suggested Reviewers also integrates with Code Owners, profile status,
+GitLab Duo Suggested Reviewers also integrates with Code Owners, profile status,
 and merge request rules. It helps you make a more informed decision when choosing
 reviewers who can meet your review criteria.
 
-![A list of reviewers.](img/suggested_reviewers_v16_3.png)
+![GitLab Duo Suggested Reviewers](img/suggested_reviewers_v16_3.png)
 
-For more information, see [Data usage in Suggested Reviewers](data_usage.md).
+For more information, see [Data usage in GitLab Duo Suggested Reviewers](data_usage.md).
 
 ### Enable Suggested Reviewers
 

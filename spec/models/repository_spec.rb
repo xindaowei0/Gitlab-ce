@@ -2699,16 +2699,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#expire_branch_names_cache' do
-    it 'expires the cache' do
-      expect(repository).to receive(:expire_method_caches)
-        .with(%i[branch_names branch_count])
-        .and_call_original
-
-      repository.expire_branch_names_cache
-    end
-  end
-
   describe '#expire_protected_branches_cache' do
     it 'expires the cache' do
       expect_next_instance_of(ProtectedBranches::CacheService) do |cache_service|
@@ -2736,16 +2726,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         .and_call_original
 
       repository.expire_tags_cache
-    end
-  end
-
-  describe '#expire_tag_names_cache' do
-    it 'expires the cache' do
-      expect(repository).to receive(:expire_method_caches)
-        .with(%i[tag_names tag_count])
-        .and_call_original
-
-      repository.expire_tag_names_cache
     end
   end
 
@@ -2778,33 +2758,12 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
   describe '#rm_branch' do
     let(:project) { create(:project, :repository) }
-    let(:branch_name) { 'feature' }
-    let(:target_sha) { repository.commit(branch_name).sha }
 
     it 'removes a branch' do
       expect(repository).to receive(:before_remove_branch)
       expect(repository).to receive(:after_remove_branch)
 
-      repository.rm_branch(user, branch_name, target_sha: target_sha)
-    end
-
-    context 'when target_sha is not set' do
-      it 'removes a branch without target_sha' do
-        expect(repository).to receive(:before_remove_branch)
-        expect(repository).to receive(:after_remove_branch)
-
-        repository.rm_branch(user, branch_name)
-      end
-    end
-
-    context 'when target_sha is invalid' do
-      let(:invalid_sha) { 'invalidsha1234567890' }
-
-      it 'raises an error for invalid target_sha' do
-        expect do
-          repository.rm_branch(user, branch_name, target_sha: invalid_sha)
-        end.to raise_error(Gitlab::Git::CommandError)
-      end
+      repository.rm_branch(user, 'feature')
     end
 
     context 'when pre hooks failed' do
@@ -2815,10 +2774,10 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       it 'gets an error and does not delete the branch' do
         expect do
-          repository.rm_branch(user, branch_name, target_sha: target_sha)
+          repository.rm_branch(user, 'feature')
         end.to raise_error(Gitlab::Git::PreReceiveError)
 
-        expect(repository.find_branch(branch_name)).not_to be_nil
+        expect(repository.find_branch('feature')).not_to be_nil
       end
     end
   end
@@ -3851,88 +3810,63 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#remove_prohibited_refs' do
-    context "when repository contains allowed and prohibited ref names" do
-      let(:mutable_project) { create(:project, :repository) }
-      let(:repository) { mutable_project.repository }
-      let(:raw_repository) { repository.raw }
-      let(:commit_id) { raw_repository.commit.id }
-      let(:prohibited_name) { '37fd3601be4c25497a39fa2e6a206e09e759d597' }
-      let(:prohibited_hex_64_name) { '5f50b1461c836081ed677f05e08d10dc7dc68631fa5767bc3e3946349b348275' }
-      let(:allowed_basic_name) { 'some-tag-name' }
-      let(:allowed_non_hex_40_name) { '37fd3601be4c25497a39fa2e6a206e09e759d59s' }
+  describe '#remove_prohibited_branches' do
+    let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759d597' }
 
-      before do
-        raw_repository.add_tag(prohibited_name, user: user, target: commit_id)
-        raw_repository.add_branch(prohibited_name, user: user, target: commit_id)
+    before do
+      allow(repository.raw_repository).to receive(:branch_names).and_return([branch_name])
+    end
 
-        raw_repository.add_tag(allowed_basic_name, user: user, target: commit_id)
-        raw_repository.add_branch(allowed_basic_name, user: user, target: commit_id)
+    shared_examples 'deletes the branch' do
+      it 'deletes prohibited branch' do
+        expect(repository.raw_repository).to receive(:delete_branch).with(branch_name)
 
-        raw_repository.add_tag(prohibited_hex_64_name, user: user, target: commit_id)
-        raw_repository.add_branch(prohibited_hex_64_name, user: user, target: commit_id)
-
-        raw_repository.add_tag(allowed_non_hex_40_name, user: user, target: commit_id)
-        raw_repository.add_branch(allowed_non_hex_40_name, user: user, target: commit_id)
-      end
-
-      it 'only deletes prohibited refs' do
-        # Check everything exists before calling `remove_prohibited_refs`.
-        expect(repository.find_branch(allowed_basic_name)).not_to be_nil
-        expect(repository.find_tag(allowed_basic_name)).not_to be_nil
-
-        expect(repository.find_branch(prohibited_hex_64_name)).not_to be_nil
-        expect(repository.find_tag(prohibited_hex_64_name)).not_to be_nil
-
-        expect(repository.find_branch(allowed_non_hex_40_name)).not_to be_nil
-        expect(repository.find_tag(allowed_non_hex_40_name)).not_to be_nil
-
-        expect(repository.find_branch(prohibited_name)).not_to be_nil
-        expect(repository.find_tag(prohibited_name)).not_to be_nil
-
-        repository.remove_prohibited_refs
-
-        # Check allowed refs were not deleted.
-        expect(repository.find_branch(allowed_basic_name)).not_to be_nil
-        expect(repository.find_tag(allowed_basic_name)).not_to be_nil
-
-        expect(repository.find_branch(allowed_non_hex_40_name)).not_to be_nil
-        expect(repository.find_tag(allowed_non_hex_40_name)).not_to be_nil
-
-        # Check prohibited refs were deleted.
-        expect(repository.find_branch(prohibited_name)).to be_nil
-        expect(repository.find_tag(prohibited_name)).to be_nil
-
-        expect(repository.find_branch(prohibited_hex_64_name)).to be_nil
-        expect(repository.find_tag(prohibited_hex_64_name)).to be_nil
+        repository.remove_prohibited_branches
       end
     end
 
-    context "when repository contains no prohibited ref names" do
-      let(:mutable_project) { create(:project, :repository) }
-      let(:repository) { mutable_project.repository }
-      let(:raw_repository) { repository.raw }
-      let(:commit_id) { raw_repository.commit.id }
-      let(:allowed_basic_name) { 'some-tag-name' }
+    shared_examples 'does not delete branch' do
+      it 'returns without removing the branch' do
+        expect(repository.raw_repository).not_to receive(:delete_branch)
 
-      before do
-        raw_repository.add_tag(allowed_basic_name, user: user, target: commit_id)
-        raw_repository.add_branch(allowed_basic_name, user: user, target: commit_id)
+        repository.remove_prohibited_branches
+      end
+    end
+
+    context 'when branch name is hexadecmal and 40-characters long' do
+      include_examples 'deletes the branch'
+    end
+
+    context 'when branch name is hexadecmal and 64-characters long' do
+      let(:branch_name) { '5f50b1461c836081ed677f05e08d10dc7dc68631fa5767bc3e3946349b348275' }
+
+      include_examples 'deletes the branch'
+    end
+
+    context 'when branch name is 40-characters long but not hexadecimal' do
+      let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759d59s' }
+
+      include_examples 'does not delete branch'
+    end
+
+    context 'when branch name is hexadecimal' do
+      context 'when branch name is less than 40-characters long' do
+        let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759d' }
+
+        include_examples 'does not delete branch'
       end
 
-      it 'does not delete any branches' do
-        expect(repository.raw).not_to receive(:delete_refs)
+      context 'when branch name is more than 40-characters long' do
+        let(:branch_name) { '37fd3601be4c25497a39fa2e6a206e09e759dfdfd' }
 
-        expect { repository.remove_prohibited_refs }
-          .not_to change { raw_repository.branch_count }
+        include_examples 'does not delete branch'
       end
+    end
 
-      it 'does not delete any tags' do
-        expect(repository.raw).not_to receive(:delete_refs)
+    context 'when prohibited branch does not exist' do
+      let(:branch_name) { 'main' }
 
-        expect { repository.remove_prohibited_refs }
-          .not_to change { raw_repository.tag_count }
-      end
+      include_examples 'does not delete branch'
     end
 
     context 'when raw repository does not exist' do
@@ -3940,10 +3874,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
         allow(repository).to receive(:exists?).and_return(false)
       end
 
-      it "does not attempt to find prohibited refs" do
-        expect(repository.raw).not_to receive(:list_refs)
-        repository.remove_prohibited_refs
-      end
+      include_examples 'does not delete branch'
     end
   end
 

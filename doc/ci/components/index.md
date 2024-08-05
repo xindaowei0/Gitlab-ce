@@ -555,7 +555,7 @@ To access the CI/CD Catalog and view the published components that are available
 1. Select **CI/CD Catalog**.
 
 Alternatively, if you are already in the [pipeline editor](../pipeline_editor/index.md)
-in your project, you can select **CI/CD Catalog**.
+in your project, you can select **Browse CI/CD Catalog**.
 
 Visibility of components in the CI/CD catalog follows the component source project's
 [visibility setting](../../user/public_access.md). Components with source projects set to:
@@ -668,7 +668,7 @@ and is maintained by users verified by GitLab:
 
   GitLab partners can contact a member of the GitLab Partner Alliance to have their
   namespace flagged as GitLab-verified. Then any CI/CD components located in the
-  namespace are badged as GitLab Partner components. The Partner Alliance member
+  namespace are badged as GitLab Parner components. The Partner Alliance member
   creates an internal request issue on behalf of the verified partner:
   `https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request`.
 

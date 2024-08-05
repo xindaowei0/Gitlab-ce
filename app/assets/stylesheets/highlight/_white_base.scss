@@ -12,7 +12,6 @@ $white-hll-bg: #f8f8f8;
 $white-expanded-border: #e0e0e0;
 $white-expanded-bg: #f7f7f7;
 $white-c: #998;
-$white-code-mark: #d3e3f4;
 $white-err: #a61717;
 $white-err-bg: #e3d2d2;
 $white-cm: #998;
@@ -281,7 +280,7 @@ $white-gc-bg: #eaf2f5;
   // mark lines via mark_multiple_lines
   pre.white code {
     .selected-inline-section-marker {
-      background: $white-code-mark !important;
+      background: #d3e3f4 !important;
     }
 
     .inline-section-marker {

@@ -703,7 +703,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
   end
 
-  context 'when feature flag require_organization is disabled', :request_store do
+  context 'when feature flag require_organization is disabled' do
     before do
       stub_feature_flags(require_organization: false)
     end
@@ -713,42 +713,18 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
 
       expect(namespace.valid?).to eq(true)
     end
-
-    describe '.with_disabled_organization_validation' do
-      it 'does not require organization' do
-        namespace.organization = nil
-
-        Namespace.with_disabled_organization_validation do
-          expect(namespace.valid?).to eq(true)
-        end
-      end
-
-      context 'with nested calls' do
-        it 'validation will not be re-enabled' do
-          result = []
-          Namespace.with_disabled_organization_validation do
-            result << described_class.new.require_organization?
-            Namespace.with_disabled_organization_validation do
-              result << described_class.new.require_organization?
-            end
-            result << described_class.new.require_organization?
-          end
-
-          expect(result.any?(true)).to be false
-          expect(described_class.new.require_organization?).to be false
-        end
-      end
-    end
   end
 
-  context 'when feature flag require_organization is enabled', :request_store do
+  context 'when feature flag require_organization is enabled' do
     it 'does require organization' do
       namespace.organization = nil
 
-      expect(namespace.valid?).to eq(false)
+      Namespace.with_disabled_organization_validation do
+        expect(namespace.valid?).to eq(false)
+      end
     end
 
-    describe '.with_disabled_organization_validation' do
+    describe '.with_disabled_organization_validation', :request_store do
       it 'does not require organization' do
         namespace.organization = nil
 
@@ -758,7 +734,7 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       end
 
       context 'with nested calls' do
-        it 'only last call will re-enable the validation' do
+        it 'only last call will enable the validation' do
           result = []
           Namespace.with_disabled_organization_validation do
             result << described_class.new.require_organization?

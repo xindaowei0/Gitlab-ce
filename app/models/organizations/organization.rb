@@ -9,12 +9,6 @@ module Organizations
     DEFAULT_ORGANIZATION_ID = 1
 
     scope :without_default, -> { where.not(id: DEFAULT_ORGANIZATION_ID) }
-    scope :with_namespace_path, ->(path) {
-      joins(namespaces: :route).where(route: { path: path.to_s })
-    }
-    scope :with_user, ->(user) {
-      joins(:organization_users).merge(Organizations::OrganizationUser.by_user(user).order(:id))
-    }
 
     before_destroy :check_if_default_organization
 

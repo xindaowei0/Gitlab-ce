@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class MergeRequest < ApplicationRecord
-  extend Gitlab::Cache::RequestCache
-
   include AtomicInternalId
   include IidRoutes
   include Issuable
@@ -837,12 +835,6 @@ class MergeRequest < ApplicationRecord
     compare.present? ? compare.raw_diffs(*args) : merge_request_diff.raw_diffs(*args)
   end
 
-  def diffs_for_streaming(diff_options = {})
-    diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-
-    diff.diffs(diff_options)
-  end
-
   def diffs(diff_options = {})
     if compare
       # When saving MR diffs, `expanded` is implicitly added (because we need
@@ -913,11 +905,6 @@ class MergeRequest < ApplicationRecord
       merge_request_diff.modified_paths(fallback_on_overflow: fallback_on_overflow)
     end
   end
-
-  def changed_paths
-    project.repository.find_changed_paths(commits, merge_commit_diff_mode: :all_parents)
-  end
-  request_cache(:changed_paths) { [id, diff_head_sha] }
 
   def new_paths
     diffs.diff_files.map(&:new_path)
@@ -1455,13 +1442,9 @@ class MergeRequest < ApplicationRecord
   def cache_merge_request_closes_issues!(current_user = self.author)
     return if closed? || merged?
 
-    issue_ids_existing = merge_requests_closing_issues
-      .from_mr_description
-      .pluck(:issue_id)
-    issues_to_close_ids = closes_issues(current_user).reject { |issue| issue.is_a?(ExternalIssue) }.map(&:id)
-
     transaction do
       merge_requests_closing_issues.from_mr_description.delete_all
+      issues_to_close_ids = closes_issues(current_user).reject { |issue| issue.is_a?(ExternalIssue) }.map(&:id)
 
       # These might have been created manually from the work item interface
       issue_ids_to_update = merge_requests_closing_issues
@@ -1473,29 +1456,23 @@ class MergeRequest < ApplicationRecord
       end
 
       issue_ids_to_create = issues_to_close_ids - issue_ids_to_update
+      next if issue_ids_to_create.empty?
 
-      if issue_ids_to_create.any?
-        now = Time.zone.now
-        new_associations = issue_ids_to_create.map do |issue_id|
-          MergeRequestsClosingIssues.new(
-            issue_id: issue_id,
-            merge_request_id: id,
-            from_mr_description: true,
-            created_at: now,
-            updated_at: now
-          )
-        end
-
-        # We can't skip validations here in bulk insert as we don't have a unique constraint on the DB.
-        # We can skip validations once we have validated the unique constraint
-        # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
-        MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
+      now = Time.zone.now
+      new_associations = issue_ids_to_create.map do |issue_id|
+        MergeRequestsClosingIssues.new(
+          issue_id: issue_id,
+          merge_request_id: id,
+          from_mr_description: true,
+          created_at: now,
+          updated_at: now
+        )
       end
-    end
 
-    ids_for_trigger = (issue_ids_existing + issues_to_close_ids).uniq
-    WorkItem.id_in(ids_for_trigger).find_each(batch_size: 100) do |work_item|
-      GraphqlTriggers.work_item_updated(work_item)
+      # We can't skip validations here in bulk insert as we don't have a unique constraint on the DB.
+      # We can skip validations once we have validated the unique constraint
+      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
+      MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
     end
   end
 

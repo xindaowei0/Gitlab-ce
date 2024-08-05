@@ -116,13 +116,8 @@ update the main docs site:
    [pipeline schedules](https://gitlab.com/gitlab-org/gitlab-docs/-/pipeline_schedules)
    and run the **Build Docker images manually** schedule.
 
-1. A dialog with a link to the **pipelines** page appears. Select that link.
-
 1. Open the **Build Docker images** pipeline you just started, find the
    **image:docs-latest** job, and start it manually.
-
-   You might have to wait for the
-   **test:image:docs-latest** job in the **test** stage to finish first.
 
 1. When the **image:docs-latest** job is finished,
   [run a new pipeline](https://gitlab.com/gitlab-org/gitlab-docs/-/pipelines/new)
@@ -141,16 +136,3 @@ in the `gitlab-docs-archives` repository.
 
 1. After the pipeline finishes, go to `https://archives.docs.gitlab.com` and verify
    that the changes are available for the correct version.
-
-## View older documentation versions
-
-Previous versions of the documentation are available on `docs.gitlab.com`.
-To view a previous version, in the upper-right corner, select the version
-number from the dropdown list.
-
-To view versions that are not available on `docs.gitlab.com`:
-
-- View the [documentation archives](https://docs.gitlab.com/archives/).
-- Go to the GitLab repository and select the version-specific branch. For example,
-  the [13.2 branch](https://gitlab.com/gitlab-org/gitlab/-/tree/13-2-stable-ee/doc) has the
-  documentation for GitLab 13.2.
