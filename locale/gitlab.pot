@@ -24383,6 +24383,9 @@ msgstr ""
 msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
 msgstr ""
 
+msgid "GlobalSearch|Could not load search results. Please refresh the page to try again."
+msgstr ""
+
 msgid "GlobalSearch|Explore"
 msgstr ""
 
@@ -31364,7 +31367,7 @@ msgstr ""
 msgid "Licenses|Acceptable license to be used in the project"
 msgstr ""
 
-msgid "Licenses|Drag your license file here or %{linkStart}click to upload%{linkEnd}."
+msgid "Licenses|Drag your license file here or %{linkStart}select a file to upload%{linkEnd}."
 msgstr ""
 
 msgid "Licenses|Drop your license file to start the upload."
