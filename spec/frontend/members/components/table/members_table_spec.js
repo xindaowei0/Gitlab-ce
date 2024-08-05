@@ -262,10 +262,7 @@ describe('MembersTable', () => {
 
       it('passes correct props to `MemberSource` component', () => {
         expect(wrapper.findComponent(MemberSource).props()).toMatchObject({
-          memberSource: {},
-          isDirectMember: true,
-          isSharedWithGroupPrivate: true,
-          createdBy: null,
+          member: privateGroup,
         });
       });
     });
