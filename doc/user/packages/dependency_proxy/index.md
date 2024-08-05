@@ -106,10 +106,6 @@ When [SSO enforcement](../../group/saml_sso/index.md#sso-enforcement)
 is enabled, users must be signed-in through SSO before they can pull images through the Dependency
 Proxy.
 
-SSO enforcement also affects [auto-merge](../../project/merge_requests/auto_merge.md).
-If an SSO session expires before the auto-merge triggers, the merge pipeline fails
-to pull images through the Dependency Proxy.
-
 #### Authenticate within CI/CD
 
 Runners sign in to the Dependency Proxy automatically. To pull through
@@ -302,7 +298,7 @@ hub_docker_quota_check:
 
 ### Authentication error: "HTTP Basic: Access Denied"
 
-If you receive an `HTTP Basic: Access denied` error when authenticating against the Dependency Proxy, refer to the [two-factor authentication troubleshooting guide](../../profile/account/two_factor_authentication_troubleshooting.md).
+If you receive an `HTTP Basic: Access denied` error when authenticating against the Dependency Proxy, refer to the [two-factor authentication troubleshooting guide](../../profile/account/two_factor_authentication.md#troubleshooting).
 
 ### Dependency Proxy Connection Failure
 

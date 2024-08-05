@@ -8,14 +8,12 @@ class FinalizeConvertCreditCardValidationDataToHashes < Gitlab::Database::Migrat
   restrict_gitlab_migration gitlab_schema: :gitlab_main
 
   def up
-    ensure_batched_background_migration_is_finished(
-      job_class_name: 'ConvertCreditCardValidationDataToHashes',
-      table_name: :user_credit_card_validations,
-      column_name: :user_id,
-      job_arguments: [],
-      finalize: true
-    )
+    # no-op
+
+    # Removed due to https://gitlab.com/gitlab-org/gitlab/-/issues/473713
   end
 
-  def down; end
+  def down
+    # no-op
+  end
 end

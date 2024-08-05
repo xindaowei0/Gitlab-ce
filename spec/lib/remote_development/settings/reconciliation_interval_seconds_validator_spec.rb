@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
-require "fast_spec_helper"
+require_relative "../rd_fast_spec_helper"
 
-RSpec.describe RemoteDevelopment::Settings::ReconciliationIntervalSecondsValidator, feature_category: :remote_development do
+RSpec.describe RemoteDevelopment::Settings::ReconciliationIntervalSecondsValidator, :rd_fast, feature_category: :remote_development do
   include ResultMatchers
 
   let(:context) do
     {
-      requested_setting_names: [:full_reconciliation_interval_seconds, :partial_reconciliation_interval_seconds],
       settings: {
         full_reconciliation_interval_seconds: loaded_full_reconciliation_interval_seconds,
         partial_reconciliation_interval_seconds: loaded_partial_reconciliation_interval_seconds
@@ -68,18 +67,6 @@ RSpec.describe RemoteDevelopment::Settings::ReconciliationIntervalSecondsValidat
           expect(error_details).to eq("Full reconciliation interval must be greater than zero")
         end
       end
-    end
-  end
-
-  context "when requested_setting_names does not include full_reconciliation_interval_seconds" do
-    let(:context) do
-      {
-        requested_setting_names: [:some_other_setting]
-      }
-    end
-
-    it "returns an ok result with the original context" do
-      expect(result).to be_ok_result(context)
     end
   end
 end
