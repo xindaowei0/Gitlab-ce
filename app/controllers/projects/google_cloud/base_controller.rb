@@ -6,7 +6,6 @@ class Projects::GoogleCloud::BaseController < Projects::ApplicationController
 
   before_action :admin_project_google_cloud!
   before_action :google_oauth2_enabled!
-  before_action :feature_flag_enabled!
 
   private
 
@@ -25,16 +24,6 @@ class Projects::GoogleCloud::BaseController < Projects::ApplicationController
     end
   end
 
-  def feature_flag_enabled!
-    enabled_for_user = Feature.enabled?(:incubation_5mp_google_cloud, current_user)
-    enabled_for_group = Feature.enabled?(:incubation_5mp_google_cloud, project.group)
-    enabled_for_project = Feature.enabled?(:incubation_5mp_google_cloud, project)
-    feature_is_enabled = enabled_for_user || enabled_for_group || enabled_for_project
-    unless feature_is_enabled
-      track_event(:error_feature_flag_not_enabled)
-      access_denied!
-    end
-  end
 
   def validate_gcp_token!
     is_token_valid = GoogleApi::CloudPlatform::Client.new(token_in_session, nil)

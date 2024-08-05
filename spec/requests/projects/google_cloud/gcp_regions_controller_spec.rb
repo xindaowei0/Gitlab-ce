@@ -116,15 +116,6 @@ RSpec.describe Projects::GoogleCloud::GcpRegionsController, feature_category: :d
         it_behaves_like "should be forbidden"
         it_behaves_like "should track gcp_error event", unconfigured_google_oauth2
       end
-
-      context 'but feature flag is disabled' do
-        before do
-          stub_feature_flags(incubation_5mp_google_cloud: false)
-        end
-
-        it_behaves_like "should be not found"
-        it_behaves_like "should track feature_flag_disabled event"
-      end
     end
   end
 
