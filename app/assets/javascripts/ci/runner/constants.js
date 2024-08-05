@@ -36,7 +36,7 @@ export const I18N_STATUS_OFFLINE = s__('Runners|Offline');
 export const I18N_STATUS_STALE = s__('Runners|Stale');
 
 // Executor Status
-export const I18N_JOB_STATUS_ACTIVE = s__('Runners|Active');
+export const I18N_JOB_STATUS_RUNNING = s__('Runners|Running');
 export const I18N_JOB_STATUS_IDLE = s__('Runners|Idle');
 
 // Status tooltips
@@ -163,7 +163,7 @@ export const STATUS_STALE = 'STALE';
 
 // CiRunnerJobExecutionStatus
 
-export const JOB_STATUS_ACTIVE = 'ACTIVE';
+export const JOB_STATUS_RUNNING = 'RUNNING';
 export const JOB_STATUS_IDLE = 'IDLE';
 
 // CiRunnerAccessLevel
@@ -219,4 +219,3 @@ export const CHANGELOG_URL = `https://gitlab.com/gitlab-org/gitlab-runner/blob/m
 export const DOCKER_HELP_URL = `${DOCS_URL}/runner/install/docker.html`;
 export const KUBERNETES_HELP_URL = `${DOCS_URL}/runner/install/kubernetes.html`;
 export const RUNNER_MANAGERS_HELP_URL = `${DOCS_URL}/runner/fleet_scaling/#workers-executors-and-autoscaling-capabilities`;
-export const SINGLE_RUNNER_ENTRY_HELP_URL = `${DOCS_URL}/runner/configuration/advanced-configuration#the-runners-section`;

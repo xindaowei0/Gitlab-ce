@@ -11,9 +11,11 @@ import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue
 import WorkItemDescription from '~/work_items/components/work_item_description.vue';
 import WorkItemDescriptionRendered from '~/work_items/components/work_item_description_rendered.vue';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
+  groupWorkItemByIidResponseFactory,
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
   workItemQueryResponse,
@@ -29,6 +31,7 @@ describe('WorkItemDescription', () => {
 
   const mutationSuccessHandler = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
   let workItemResponseHandler;
+  let groupWorkItemResponseHandler;
 
   const findForm = () => wrapper.findComponent(GlForm);
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
@@ -48,23 +51,25 @@ describe('WorkItemDescription', () => {
     isEditing = false,
     isGroup = false,
     workItemIid = '1',
-    workItemTypeId = workItemQueryResponse.data.workItem.workItemType.id,
     editMode = false,
     showButtonsBelowField,
   } = {}) => {
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
+    groupWorkItemResponseHandler = jest
+      .fn()
+      .mockResolvedValue(groupWorkItemByIidResponseFactory({ canUpdate }));
 
     const { id } = workItemQueryResponse.data.workItem;
     wrapper = shallowMount(WorkItemDescription, {
       apolloProvider: createMockApollo([
         [workItemByIidQuery, workItemResponseHandler],
+        [groupWorkItemByIidQuery, groupWorkItemResponseHandler],
         [updateWorkItemMutation, mutationHandler],
       ]),
       propsData: {
         fullPath: 'test-project-path',
         workItemId: id,
         workItemIid,
-        workItemTypeId,
         editMode,
         showButtonsBelowField,
       },
@@ -97,7 +102,6 @@ describe('WorkItemDescription', () => {
         autocompleteDataSources: autocompleteDataSources({ fullPath, iid }),
       });
     });
-
     it('shows edited by text', async () => {
       const lastEditedAt = '2022-09-21T06:18:42Z';
       const lastEditedBy = {
@@ -179,10 +183,32 @@ describe('WorkItemDescription', () => {
     });
   });
 
-  it('calls the project work item query', () => {
-    createComponent();
+  describe('when project context', () => {
+    it('calls the project work item query', () => {
+      createComponent();
 
-    expect(workItemResponseHandler).toHaveBeenCalled();
+      expect(workItemResponseHandler).toHaveBeenCalled();
+    });
+
+    it('skips calling the group work item query', () => {
+      createComponent();
+
+      expect(groupWorkItemResponseHandler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when group context', () => {
+    it('skips calling the project work item query', () => {
+      createComponent({ isGroup: true });
+
+      expect(workItemResponseHandler).not.toHaveBeenCalled();
+    });
+
+    it('calls the group work item query', () => {
+      createComponent({ isGroup: true });
+
+      expect(groupWorkItemResponseHandler).toHaveBeenCalled();
+    });
   });
 
   describe('when edit mode is inactive', () => {
@@ -208,46 +234,6 @@ describe('WorkItemDescription', () => {
       const updatedDesc = 'updated desc with inline editing disabled';
       findMarkdownEditor().vm.$emit('input', updatedDesc);
       expect(wrapper.emitted('updateDraft')).toEqual([[updatedDesc]]);
-    });
-  });
-
-  describe('checklist count visibility', () => {
-    const taskCompletionStatus = {
-      completedCount: 0,
-      count: 4,
-    };
-
-    describe('when checklist exists', () => {
-      it('when edit mode is active, checklist count is not visible', async () => {
-        await createComponent({
-          editMode: true,
-          workItemResponse: workItemByIidResponseFactory({ taskCompletionStatus }),
-        });
-
-        expect(findEditedAt().exists()).toBe(false);
-      });
-
-      it('when edit mode is inactive, checklist count is visible', async () => {
-        await createComponent({
-          editMode: false,
-          workItemResponse: workItemByIidResponseFactory({ taskCompletionStatus }),
-        });
-
-        expect(findEditedAt().exists()).toBe(true);
-        expect(findEditedAt().props()).toMatchObject({
-          taskCompletionStatus,
-        });
-      });
-    });
-
-    describe('when checklist does not exist', () => {
-      it('checklist count is not visible', async () => {
-        await createComponent({
-          workItemResponse: workItemByIidResponseFactory({ taskCompletionStatus: null }),
-        });
-
-        expect(findEditedAt().exists()).toBe(false);
-      });
     });
   });
 });
