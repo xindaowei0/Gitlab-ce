@@ -25,6 +25,11 @@ export default {
       required: false,
       default: true,
     },
+    breakLine: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
     blobSize() {
@@ -54,6 +59,7 @@ export default {
       <file-icon :file-name="fileName" :size="16" aria-hidden="true" css-classes="gl-mr-3" />
       <strong
         class="file-title-name mr-1 js-blob-header-filepath"
+        :class="{ 'gl-break-all gl-text-decoration-none!': breakLine }"
         data-testid="file-title-content"
         >{{ fileName }}</strong
       >

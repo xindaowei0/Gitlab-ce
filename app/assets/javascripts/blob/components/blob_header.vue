@@ -95,6 +95,11 @@ export default {
       required: false,
       default: true,
     },
+    breakLine: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -137,7 +142,12 @@ export default {
   <div class="js-file-title file-title-flex-parent">
     <div class="gl-display-flex">
       <table-of-contents class="gl-pr-2" />
-      <blob-filepath :blob="blob" :show-path="showPath" :show-blob-size="showBlobSize">
+      <blob-filepath
+        :blob="blob"
+        :show-path="showPath"
+        :show-blob-size="showBlobSize"
+        :break-line="breakLine"
+      >
         <template #filepath-prepend>
           <slot name="prepend"></slot>
         </template>

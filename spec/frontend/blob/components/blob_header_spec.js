@@ -186,6 +186,12 @@ describe('Blob Header Default Actions', () => {
       createComponent({ propsData: { showBlobSize } });
       expect(findBlobFilePath().props('showBlobSize')).toBe(showBlobSize);
     });
+
+    it('passes the `breakLine` prop to `blobFilepath`', () => {
+      const breakLine = true;
+      createComponent({ propsData: { breakLine } });
+      expect(findBlobFilePath().props('breakLine')).toBe(breakLine);
+    });
   });
 
   describe('functionality', () => {
