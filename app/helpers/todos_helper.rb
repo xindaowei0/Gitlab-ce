@@ -59,6 +59,8 @@ module TodosHelper
     if todo.resource_parent.is_a?(Group)
       todo.resource_parent.name
     else
+      return unless todo.project.present?
+
       title = content_tag(:span, todo.project.name, class: 'project-name')
       namespace = content_tag(:span, "#{todo.project.namespace.human_name} / ", class: 'namespace-name')
 
