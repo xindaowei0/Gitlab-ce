@@ -7,10 +7,10 @@ module Enums
     }.with_indifferent_access.freeze
 
     PURL_TYPES = {
-      composer: 1, # refered to as `packagist` in gemnasium-db and semver_dialects
+      composer: 1, # refered to as `packagist` in gemnasium-db
       conan: 2,
       gem: 3,
-      golang: 4, # refered to as `go` in gemnasium-db and semver_dialects
+      golang: 4, # refered to as `go` in gemnasium-db
       maven: 5,
       npm: 6,
       nuget: 7,
@@ -19,8 +19,7 @@ module Enums
       rpm: 10,
       deb: 11,
       'cbl-mariner': 12,
-      wolfi: 13,
-      cargo: 14
+      wolfi: 13
     }.with_indifferent_access.freeze
 
     DEPENDENCY_SCANNING_PURL_TYPES = %w[
@@ -32,7 +31,6 @@ module Enums
       npm
       nuget
       pypi
-      cargo
     ].freeze
 
     CONTAINER_SCANNING_PURL_TYPES = %w[
@@ -122,26 +120,6 @@ module Enums
 
     def self.package_manager_from_trivy_pkg_type(pkg_type)
       PACKAGE_MANAGERS_FROM_TRIVY_PKG_TYPE[pkg_type]
-    end
-
-    # We do not use the namespaced names for OS component types even
-    # if the PURL specification declares otherwise, since this will
-    # preserve the name format established by the container-scanning
-    # analyzers. For example, a namespaced name for an Alpine cURL component
-    # might look like `apk/curl` when found by an SBOM generator. If found
-    # by a container-scanning analyzer, this same component would be reported
-    # as `curl`. The differences in naming would impact dependency and
-    # vulnerability deduplication, and if left as is would create dependency
-    # lists and vulnerability reports that are inaccurate.
-    #
-    # For full details, see https://gitlab.com/gitlab-org/gitlab/-/issues/442847
-    def self.use_namespaced_name?(purl_type)
-      case purl_type
-      when 'apk', 'deb', 'rpm'
-        false
-      else
-        true
-      end
     end
   end
 end

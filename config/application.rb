@@ -110,17 +110,17 @@ module Gitlab
     # This is a nice reference article on autoloading/eager loading:
     # http://blog.arkency.com/2014/11/dont-forget-about-eager-load-when-extending-autoload
     config.eager_load_paths.push(*%W[#{config.root}/lib
-      #{config.root}/app/models/badges
-      #{config.root}/app/models/hooks
-      #{config.root}/app/models/members
-      #{config.root}/app/graphql/resolvers/concerns
-      #{config.root}/app/graphql/mutations/concerns
-      #{config.root}/app/graphql/types/concerns])
+                                     #{config.root}/app/models/badges
+                                     #{config.root}/app/models/hooks
+                                     #{config.root}/app/models/members
+                                     #{config.root}/app/graphql/resolvers/concerns
+                                     #{config.root}/app/graphql/mutations/concerns
+                                     #{config.root}/app/graphql/types/concerns])
 
     config.generators.templates.push("#{config.root}/generator_templates")
 
     foss_eager_load_paths = config.eager_load_paths.dup.freeze
-    load_paths = ->(dir:) do
+    load_paths = lambda do |dir:|
       ext_paths = foss_eager_load_paths.each_with_object([]) do |path, memo|
         ext_path = config.root.join(dir, Pathname.new(path).relative_path_from(config.root))
         memo << ext_path.to_s
@@ -272,11 +272,11 @@ module Gitlab
     config.assets.precompile << "tailwind.css"
 
     config.assets.precompile << "print.css"
-    config.assets.precompile << "mailers/highlighted_diff_email.css"
-    config.assets.precompile << "mailers/mailer.css"
-    config.assets.precompile << "mailers/mailer_client_specific.css"
-    config.assets.precompile << "mailers/notify.css"
-    config.assets.precompile << "mailers/notify_enhanced.css"
+    config.assets.precompile << "mailer.css"
+    config.assets.precompile << "mailer_client_specific.css"
+    config.assets.precompile << "notify.css"
+    config.assets.precompile << "notify_enhanced.css"
+    config.assets.precompile << "mailers/*.css"
     config.assets.precompile << "page_bundles/_mixins_and_variables_and_functions.css"
     config.assets.precompile << "page_bundles/admin/application_settings_metrics_and_profiling.css"
     config.assets.precompile << "page_bundles/admin/elasticsearch_form.css"
@@ -294,7 +294,6 @@ module Gitlab
     config.assets.precompile << "page_bundles/clusters.css"
     config.assets.precompile << "page_bundles/commits.css"
     config.assets.precompile << "page_bundles/commit_description.css"
-    config.assets.precompile << "page_bundles/commit_rapid_diffs.css"
     config.assets.precompile << "page_bundles/cycle_analytics.css"
     config.assets.precompile << "page_bundles/dashboard.css"
     config.assets.precompile << "page_bundles/dashboard_projects.css"
@@ -318,13 +317,11 @@ module Gitlab
     config.assets.precompile << "page_bundles/issues_show.css"
     config.assets.precompile << "page_bundles/jira_connect.css"
     config.assets.precompile << "page_bundles/learn_gitlab.css"
-    config.assets.precompile << "page_bundles/log_viewer.css"
     config.assets.precompile << "page_bundles/login.css"
     config.assets.precompile << "page_bundles/members.css"
     config.assets.precompile << "page_bundles/merge_conflicts.css"
     config.assets.precompile << "page_bundles/merge_request_analytics.css"
     config.assets.precompile << "page_bundles/merge_request.css"
-    config.assets.precompile << "page_bundles/merge_request_rapid_diffs.css"
     config.assets.precompile << "page_bundles/merge_requests.css"
     config.assets.precompile << "page_bundles/milestone.css"
     config.assets.precompile << "page_bundles/ml_experiment_tracking.css"
@@ -398,9 +395,12 @@ module Gitlab
     config.assets.precompile << "icons.svg"
     config.assets.precompile << "icons.json"
     config.assets.precompile << "file_icons/file_icons.svg"
-    config.assets.precompile << "file_icons/file_icons.json"
     config.assets.precompile << "illustrations/*.svg"
     config.assets.precompile << "illustrations/*.png"
+
+    # Import css for xterm
+    config.assets.paths << "#{config.root}/node_modules/xterm/src/"
+    config.assets.precompile << "xterm.css"
 
     # Import path for EE specific SCSS entry point
     # In CE it will import a noop file, in EE a functioning file
@@ -442,7 +442,7 @@ module Gitlab
 
     # Allow access to GitLab API from other domains
     config.middleware.insert_before Warden::Manager, Rack::Cors do
-      headers_to_expose = %w[Link X-Total X-Total-Pages X-Per-Page X-Page X-Next-Page X-Prev-Page X-Gitlab-Blob-Id X-Gitlab-Commit-Id X-Gitlab-Content-Sha256 X-Gitlab-Encoding X-Gitlab-File-Name X-Gitlab-File-Path X-Gitlab-Last-Commit-Id X-Gitlab-Ref X-Gitlab-Size X-Request-Id]
+      headers_to_expose = %w[Link X-Total X-Total-Pages X-Per-Page X-Page X-Next-Page X-Prev-Page X-Gitlab-Blob-Id X-Gitlab-Commit-Id X-Gitlab-Content-Sha256 X-Gitlab-Encoding X-Gitlab-File-Name X-Gitlab-File-Path X-Gitlab-Last-Commit-Id X-Gitlab-Ref X-Gitlab-Size]
 
       allow do
         origins Gitlab.config.gitlab.url
@@ -492,14 +492,6 @@ module Gitlab
         end
       end
 
-      allow do
-        origins '*'
-        resource '/oauth/token/info',
-          headers: %w[Authorization],
-          credentials: false,
-          methods: %i[get head options]
-      end
-
       # These are routes from doorkeeper-openid_connect:
       # https://github.com/doorkeeper-gem/doorkeeper-openid_connect#routes
       allow do
@@ -514,8 +506,8 @@ module Gitlab
         allow do
           origins '*'
           resource openid_path,
-            credentials: false,
-            methods: %i[get head]
+          credentials: false,
+          methods: %i[get head]
         end
       end
 
@@ -524,8 +516,8 @@ module Gitlab
       allow do
         origins 'https://*.web-ide.gitlab-static.net'
         resource '/assets/webpack/*',
-          credentials: false,
-          methods: %i[get head]
+                 credentials: false,
+                 methods: %i[get head]
       end
     end
 
@@ -581,9 +573,9 @@ module Gitlab
         asset_roots << config.root.join("ee/app/assets").to_s
       end
 
-      LOOSE_APP_ASSETS = ->(logical_path, filename) do
+      LOOSE_APP_ASSETS = lambda do |logical_path, filename|
         filename.start_with?(*asset_roots) &&
-          ['.js', '.css', '.md', '.vue', '.graphql', ''].exclude?(File.extname(logical_path))
+          !['.js', '.css', '.md', '.vue', '.graphql', ''].include?(File.extname(logical_path))
       end
 
       app.config.assets.precompile << LOOSE_APP_ASSETS
@@ -598,7 +590,7 @@ module Gitlab
 
     # We need this for initializers that need to be run before Zeitwerk is loaded
     initializer :before_zeitwerk, before: :setup_main_autoloader, after: :prepend_helpers_path do
-      Dir[Rails.root.join('config/initializers_before_autoloader/*.rb')].each do |initializer|
+      Dir[Rails.root.join('config/initializers_before_autoloader/*.rb')].sort.each do |initializer|
         load_config_initializer(initializer)
       end
     end

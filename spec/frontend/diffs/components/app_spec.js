@@ -1,5 +1,5 @@
 import { GlLoadingIcon, GlPagination } from '@gitlab/ui';
-import { createWrapper, shallowMount } from '@vue/test-utils';
+import { shallowMount } from '@vue/test-utils';
 import MockAdapter from 'axios-mock-adapter';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
@@ -31,7 +31,7 @@ import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import { Mousetrap } from '~/lib/mousetrap';
 import * as urlUtils from '~/lib/utils/url_utility';
 import * as commonUtils from '~/lib/utils/common_utils';
-import { BV_HIDE_TOOLTIP, DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { stubPerformanceWebAPI } from 'helpers/performance';
 import { getDiffFileMock } from 'jest/diffs/mock_data/diff_file';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -516,9 +516,6 @@ describe('diffs/components/app', () => {
               state.diffs.plainDiffPath = 'plain diff path';
               state.diffs.emailPatchPath = 'email patch path';
               state.diffs.size = 1;
-              state.diffs.treeEntries = {
-                111: { type: 'blob', fileHash: '111', path: '111.js' },
-              };
             },
           });
 
@@ -593,42 +590,18 @@ describe('diffs/components/app', () => {
       expect(wrapper.findComponent(DiffsFileTree).exists()).toBe(true);
     });
 
-    it('should pass visible to file tree as true when files are present', () => {
+    it('should pass renderDiffFiles to file tree as true when files are present', () => {
       createComponent({
         extendStore: ({ state }) => {
           state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
         },
       });
-      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
+      expect(wrapper.findComponent(DiffsFileTree).props('renderDiffFiles')).toBe(true);
     });
 
-    it('should pass visible to file tree as false without files', () => {
+    it('should pass renderDiffFiles to file tree as false without files', () => {
       createComponent({});
-      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
-    });
-
-    it('should hide file tree when toggled', async () => {
-      createComponent({
-        extendStore: ({ state }) => {
-          state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-        },
-      });
-      wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
-      await nextTick();
-      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
-    });
-
-    it('should show file tree when toggled', async () => {
-      createComponent({
-        extendStore: ({ state }) => {
-          state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-        },
-      });
-      wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
-      await nextTick();
-      wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
-      await nextTick();
-      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
+      expect(wrapper.findComponent(DiffsFileTree).props('renderDiffFiles')).toBe(false);
     });
   });
 
@@ -841,110 +814,6 @@ describe('diffs/components/app', () => {
         },
       );
     });
-
-    describe('non-UI navigation', () => {
-      describe('in single-file review mode', () => {
-        let currentHash;
-        let fetchFbf;
-
-        beforeEach(() => {
-          currentHash = jest.fn();
-          fetchFbf = jest.fn();
-          window.location.hash = '123';
-
-          createComponent({
-            actions: {
-              diffs: {
-                setCurrentFileHash: currentHash,
-                fetchFileByFile: fetchFbf,
-              },
-            },
-            extendStore: ({ state }) => {
-              state.diffs.treeEntries = {
-                123: {
-                  type: 'blob',
-                  fileHash: '123',
-                  filePaths: { old: '1234', new: '123' },
-                  parentPath: '/',
-                },
-                312: {
-                  type: 'blob',
-                  fileHash: '312',
-                  filePaths: { old: '3124', new: '312' },
-                  parentPath: '/',
-                },
-              };
-              state.diffs.diffFiles = [{ file_hash: '123' }, { file_hash: '312' }];
-            },
-            baseConfig: { viewDiffsFileByFile: true },
-          });
-        });
-
-        it.each`
-          hash     | updated  | alias
-          ${'312'} | ${'312'} | ${'312'}
-          ${''}    | ${'123'} | ${'(nothing)'}
-        `(
-          'reacts to the hash changing to "$alias" externally (e.g. browser back/forward)',
-          async ({ hash, updated }) => {
-            window.location.hash = hash;
-            window.dispatchEvent(new Event('hashchange'));
-
-            await nextTick();
-
-            expect(currentHash).toHaveBeenCalledWith(expect.anything(), updated);
-            expect(fetchFbf).toHaveBeenCalled();
-          },
-        );
-      });
-
-      describe('in "normal" (multi-file) mode', () => {
-        let currentHash;
-        let fetchFbf;
-
-        beforeEach(() => {
-          currentHash = jest.fn();
-          fetchFbf = jest.fn();
-          window.location.hash = '123';
-
-          createComponent({
-            actions: {
-              diffs: {
-                setCurrentFileHash: currentHash,
-                fetchFileByFile: fetchFbf,
-              },
-            },
-            extendStore: ({ state }) => {
-              state.diffs.treeEntries = {
-                123: {
-                  type: 'blob',
-                  fileHash: '123',
-                  filePaths: { old: '1234', new: '123' },
-                  parentPath: '/',
-                },
-                312: {
-                  type: 'blob',
-                  fileHash: '312',
-                  filePaths: { old: '3124', new: '312' },
-                  parentPath: '/',
-                },
-              };
-              state.diffs.diffFiles = [{ file_hash: '123' }, { file_hash: '312' }];
-            },
-          });
-        });
-
-        it('does not react to the hash changing when in regular (multi-file) mode', async () => {
-          window.location.hash = '312';
-          window.dispatchEvent(new Event('hashchange'));
-
-          await nextTick();
-
-          expect(currentHash).not.toHaveBeenCalled();
-          expect(fetchFbf).not.toHaveBeenCalled();
-        });
-      });
-    });
   });
 
   describe('autoscroll', () => {
@@ -1050,28 +919,6 @@ describe('diffs/components/app', () => {
           expect.any(Object),
         );
       });
-    });
-  });
-
-  describe('tooltips', () => {
-    const scroll = () => {
-      const scrollEvent = document.createEvent('Event');
-      scrollEvent.initEvent('scroll', true, true, window, 1);
-      window.dispatchEvent(scrollEvent);
-    };
-
-    it('hides tooltips on scroll', () => {
-      createComponent({ props: { shouldShow: true } });
-      const rootWrapper = createWrapper(wrapper.vm.$root);
-      scroll();
-      expect(rootWrapper.emitted(BV_HIDE_TOOLTIP)).toStrictEqual([[]]);
-    });
-
-    it('does not hide tooltips on scroll when invisible', () => {
-      createComponent({ props: { shouldShow: false } });
-      const rootWrapper = createWrapper(wrapper.vm.$root);
-      scroll();
-      expect(rootWrapper.emitted(BV_HIDE_TOOLTIP)).toStrictEqual(undefined);
     });
   });
 });

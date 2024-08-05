@@ -8,7 +8,6 @@ RSpec.describe 'admin/application_settings/_ci_cd' do
 
   let_it_be(:limits_attributes) do
     {
-      ci_instance_level_variables: 5,
       ci_pipeline_size: 10,
       ci_active_jobs: 20,
       ci_project_subscriptions: 30,
@@ -16,8 +15,6 @@ RSpec.describe 'admin/application_settings/_ci_cd' do
       ci_needs_size_limit: 50,
       ci_registered_group_runners: 60,
       ci_registered_project_runners: 70,
-      dotenv_size: 80,
-      dotenv_variables: 90,
       pipeline_hierarchy_size: 300
     }
   end
@@ -42,16 +39,6 @@ RSpec.describe 'admin/application_settings/_ci_cd' do
     it 'has fields for CI/CD limits', :aggregate_failures do
       subject
 
-      expect(rendered).to have_field('Maximum number of Instance-level CI/CD variables that can be defined',
-        type: 'number')
-      expect(page.find_field('Maximum number of Instance-level CI/CD variables that can be defined').value).to eq('5')
-
-      expect(rendered).to have_field('Maximum size of a dotenv artifact in bytes', type: 'number')
-      expect(page.find_field('Maximum size of a dotenv artifact in bytes').value).to eq('80')
-
-      expect(rendered).to have_field('Maximum number of variables in a dotenv artifact', type: 'number')
-      expect(page.find_field('Maximum number of variables in a dotenv artifact').value).to eq('90')
-
       expect(rendered).to have_field('Maximum number of jobs in a single pipeline', type: 'number')
       expect(page.find_field('Maximum number of jobs in a single pipeline').value).to eq('10')
 
@@ -64,8 +51,8 @@ RSpec.describe 'admin/application_settings/_ci_cd' do
       expect(rendered).to have_field('Maximum number of pipeline schedules', type: 'number')
       expect(page.find_field('Maximum number of pipeline schedules').value).to eq('40')
 
-      expect(rendered).to have_field('Maximum number of needs dependencies that a job can have', type: 'number')
-      expect(page.find_field('Maximum number of needs dependencies that a job can have').value).to eq('50')
+      expect(rendered).to have_field('Maximum number of DAG dependencies that a job can have', type: 'number')
+      expect(page.find_field('Maximum number of DAG dependencies that a job can have').value).to eq('50')
 
       expect(rendered).to have_field('Maximum number of runners registered per group', type: 'number')
       expect(page.find_field('Maximum number of runners registered per group').value).to eq('60')

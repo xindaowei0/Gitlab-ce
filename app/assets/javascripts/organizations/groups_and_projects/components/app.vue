@@ -1,64 +1,58 @@
 <script>
-import { GlCollapsibleListbox } from '@gitlab/ui';
-import { isEqual, inRange } from 'lodash';
-import { __ } from '~/locale';
+import { GlCollapsibleListbox, GlSorting } from '@gitlab/ui';
+import { isEqual } from 'lodash';
+import { s__, __ } from '~/locale';
+import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
+import {
+  filterToQueryObject,
+  processFilters,
+  urlQueryToFilter,
+  prepareTokens,
+} from '~/vue_shared/components/filtered_search_bar/filtered_search_utils';
+import {
+  FILTERED_SEARCH_TERM,
+  TOKEN_EMPTY_SEARCH_TERM,
+} from '~/vue_shared/components/filtered_search_bar/constants';
+import { RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS } from '~/organizations/constants';
 import GroupsView from '~/organizations/shared/components/groups_view.vue';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
 import NewGroupButton from '~/organizations/shared/components/new_group_button.vue';
 import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
 import { onPageChange } from '~/organizations/shared/utils';
 import {
-  RESOURCE_TYPE_GROUPS,
-  RESOURCE_TYPE_PROJECTS,
   QUERY_PARAM_END_CURSOR,
   QUERY_PARAM_START_CURSOR,
   SORT_DIRECTION_ASC,
   SORT_DIRECTION_DESC,
   SORT_ITEM_NAME,
 } from '~/organizations/shared/constants';
-import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
-import {
-  RECENT_SEARCHES_STORAGE_KEY_GROUPS,
-  RECENT_SEARCHES_STORAGE_KEY_PROJECTS,
-} from '~/filtered_search/recent_searches_storage_keys';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import userPreferencesUpdate from '../graphql/mutations/user_preferences_update.mutation.graphql';
-import {
-  DISPLAY_LISTBOX_ITEMS,
-  SORT_ITEMS,
-  FILTERED_SEARCH_TERM_KEY,
-  FILTERED_SEARCH_NAMESPACE,
-  SORT_ITEMS_GRAPHQL_ENUMS,
-} from '../constants';
+import { DISPLAY_LISTBOX_ITEMS, SORT_ITEMS, FILTERED_SEARCH_TERM_KEY } from '../constants';
 
 export default {
   i18n: {
     pageTitle: __('Groups and projects'),
+    searchInputPlaceholder: s__('Organization|Search or filter list'),
     displayListboxHeaderText: __('Display'),
-    filteredSearchPlaceholder: __('Search (3 character minimum)'),
   },
   components: {
-    FilteredSearchAndSort,
+    FilteredSearchBar,
     GlCollapsibleListbox,
+    GlSorting,
     NewGroupButton,
     NewProjectButton,
   },
   filteredSearch: {
     tokens: [],
-    namespace: FILTERED_SEARCH_NAMESPACE,
-    searchTermKey: FILTERED_SEARCH_TERM_KEY,
+    namespace: 'organization_groups_and_projects',
+    recentSearchesStorageKey: 'organization_groups_and_projects',
   },
   displayListboxItems: DISPLAY_LISTBOX_ITEMS,
   sortItems: SORT_ITEMS,
-  inject: ['userPreferenceSortName', 'userPreferenceSortDirection', 'userPreferenceDisplay'],
   computed: {
-    displayQuery() {
+    routerView() {
       const { display } = this.$route.query;
 
-      return display || this.userPreferenceDisplay;
-    },
-    routerView() {
-      switch (this.displayQuery) {
+      switch (display) {
         case RESOURCE_TYPE_GROUPS:
           return GroupsView;
 
@@ -69,29 +63,14 @@ export default {
           return GroupsView;
       }
     },
-    filteredSearchRecentSearchesStorageKey() {
-      switch (this.displayQuery) {
-        case RESOURCE_TYPE_GROUPS:
-          return RECENT_SEARCHES_STORAGE_KEY_GROUPS;
-
-        case RESOURCE_TYPE_PROJECTS:
-          return RECENT_SEARCHES_STORAGE_KEY_PROJECTS;
-
-        default:
-          return RECENT_SEARCHES_STORAGE_KEY_GROUPS;
-      }
-    },
     activeSortItem() {
-      return (
-        this.$options.sortItems.find((sortItem) => sortItem.value === this.sortName) ||
-        SORT_ITEM_NAME
-      );
+      return this.$options.sortItems.find((sortItem) => sortItem.value === this.sortName);
     },
     sortName() {
-      return this.$route.query.sort_name || this.userPreferenceSortName;
+      return this.$route.query.sort_name || SORT_ITEM_NAME.value;
     },
     sortDirection() {
-      return this.$route.query.sort_direction || this.userPreferenceSortDirection;
+      return this.$route.query.sort_direction || SORT_DIRECTION_ASC;
     },
     isAscending() {
       return this.sortDirection !== SORT_DIRECTION_DESC;
@@ -105,13 +84,28 @@ export default {
     endCursor() {
       return this.$route.query[QUERY_PARAM_END_CURSOR] || null;
     },
+    filteredSearchValue() {
+      const tokens = prepareTokens(
+        urlQueryToFilter(this.$route.query, {
+          filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
+          filterNamesAllowList: [FILTERED_SEARCH_TERM],
+        }),
+      );
+
+      return tokens.length ? tokens : [TOKEN_EMPTY_SEARCH_TERM];
+    },
     displayListboxSelected() {
-      return [RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS].includes(this.displayQuery)
-        ? this.displayQuery
+      const { display } = this.$route.query;
+
+      return [RESOURCE_TYPE_GROUPS, RESOURCE_TYPE_PROJECTS].includes(display)
+        ? display
         : RESOURCE_TYPE_GROUPS;
     },
     search() {
-      return this.$route.query[FILTERED_SEARCH_TERM_KEY] || '';
+      return (
+        this.filteredSearchValue.find((token) => token.type === FILTERED_SEARCH_TERM)?.value
+          ?.data || ''
+      );
     },
     routeQueryWithoutPagination() {
       const {
@@ -135,70 +129,34 @@ export default {
     },
     onDisplayListboxSelect(display) {
       this.pushQuery({ display });
-      this.userPreferencesUpdateMutate({
-        organizationGroupsProjectsDisplay: display.toUpperCase(),
-      });
     },
-    onSortByChange(sortName) {
-      if (this.$route.query.sort_name === sortName) {
+    onSortItemClick(sortValue) {
+      if (this.$route.query.sort_name === sortValue) {
         return;
       }
 
-      this.pushQuery({ ...this.routeQueryWithoutPagination, sort_name: sortName });
-      this.userPreferencesUpdateSort();
+      this.pushQuery({ ...this.routeQueryWithoutPagination, sort_name: sortValue });
     },
     onSortDirectionChange(isAscending) {
       this.pushQuery({
         ...this.routeQueryWithoutPagination,
         sort_direction: isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC,
       });
-      this.userPreferencesUpdateSort();
     },
     onFilter(filters) {
       const { display, sort_name, sort_direction } = this.$route.query;
-      const { [FILTERED_SEARCH_TERM_KEY]: search = '' } = filters;
-
-      // API requires search to be 3 characters
-      // Don't search if length is between 1 and 3 characters
-      if (inRange(search.length, 1, 3)) {
-        return;
-      }
 
       this.pushQuery({
         display,
         sort_name,
         sort_direction,
-        ...filters,
+        ...filterToQueryObject(processFilters(filters), {
+          filteredSearchTermKey: FILTERED_SEARCH_TERM_KEY,
+        }),
       });
     },
     onPageChange(pagination) {
       this.pushQuery(onPageChange({ ...pagination, routeQuery: this.$route.query }));
-    },
-    async userPreferencesUpdateMutate(input) {
-      try {
-        await this.$apollo.mutate({
-          mutation: userPreferencesUpdate,
-          variables: {
-            input,
-          },
-        });
-      } catch (error) {
-        // Silently fail but capture exception in Sentry
-        Sentry.captureException(error);
-      }
-    },
-    userPreferencesUpdateSort() {
-      const sortGraphQLEnum = SORT_ITEMS_GRAPHQL_ENUMS[this.sortName];
-
-      if (!sortGraphQLEnum) {
-        return;
-      }
-
-      const direction = this.isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC;
-
-      this.userPreferencesUpdateMutate({
-        organizationGroupsProjectsSort: `${sortGraphQLEnum}_${direction.toUpperCase()}`,
-      });
     },
   },
 };
@@ -206,36 +164,53 @@ export default {
 
 <template>
   <div>
-    <div class="page-title-holder gl-flex gl-flex-col sm:gl-flex-row sm:gl-items-center">
-      <h1 class="page-title gl-text-size-h-display">{{ $options.i18n.pageTitle }}</h1>
-      <div class="gl-mb-4 gl-flex gl-gap-x-3 sm:gl-mb-0 sm:gl-ml-auto">
+    <div
+      class="page-title-holder gl-display-flex gl-sm-flex-direction-row gl-flex-direction-column gl-sm-align-items-center"
+    >
+      <h1 class="page-title gl-font-size-h-display">{{ $options.i18n.pageTitle }}</h1>
+      <div class="gl-display-flex gl-column-gap-3 gl-sm-ml-auto gl-mb-4 gl-sm-mb-0">
         <new-group-button category="secondary" />
         <new-project-button />
       </div>
     </div>
-    <filtered-search-and-sort
-      :filtered-search-namespace="$options.filteredSearch.namespace"
-      :filtered-search-tokens="$options.filteredSearch.tokens"
-      :filtered-search-term-key="$options.filteredSearch.searchTermKey"
-      :filtered-search-query="$route.query"
-      :filtered-search-recent-searches-storage-key="filteredSearchRecentSearchesStorageKey"
-      :is-ascending="isAscending"
-      :sort-options="$options.sortItems"
-      :active-sort-option="activeSortItem"
-      :search-input-placeholder="$options.i18n.filteredSearchPlaceholder"
-      @filter="onFilter"
-      @sort-direction-change="onSortDirectionChange"
-      @sort-by-change="onSortByChange"
-    >
-      <gl-collapsible-listbox
-        :selected="displayListboxSelected"
-        :items="$options.displayListboxItems"
-        :header-text="$options.i18n.displayListboxHeaderText"
-        block
-        toggle-class="md:gl-w-30"
-        @select="onDisplayListboxSelect"
-      />
-    </filtered-search-and-sort>
+    <div class="gl-p-5 gl-bg-gray-10 gl-border-t gl-border-b">
+      <div class="gl-mx-n2 gl-my-n2 gl-md-display-flex">
+        <div class="gl-p-2 gl-flex-grow-1">
+          <filtered-search-bar
+            :namespace="$options.filteredSearch.namespace"
+            :tokens="$options.filteredSearch.tokens"
+            :initial-filter-value="filteredSearchValue"
+            sync-filter-and-sort
+            :recent-searches-storage-key="$options.filteredSearch.recentSearchesStorageKey"
+            :search-input-placeholder="$options.i18n.searchInputPlaceholder"
+            @onFilter="onFilter"
+          />
+        </div>
+        <div class="gl-p-2">
+          <gl-collapsible-listbox
+            :selected="displayListboxSelected"
+            :items="$options.displayListboxItems"
+            :header-text="$options.i18n.displayListboxHeaderText"
+            block
+            toggle-class="gl-md-w-30"
+            @select="onDisplayListboxSelect"
+          />
+        </div>
+        <div class="gl-p-2">
+          <gl-sorting
+            class="gl-display-flex"
+            dropdown-class="gl-w-full"
+            block
+            :text="sortText"
+            :is-ascending="isAscending"
+            :sort-options="$options.sortItems"
+            :sort-by="activeSortItem.value"
+            @sortDirectionChange="onSortDirectionChange"
+            @sortByChange="onSortItemClick"
+          />
+        </div>
+      </div>
+    </div>
     <component
       :is="routerView"
       list-item-class="gl-px-5"

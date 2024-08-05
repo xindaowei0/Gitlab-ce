@@ -413,24 +413,6 @@ RSpec.describe ProjectPresenter do
 
         it { expect(presenter.terraform_states_anchor_data).to match(expected_result) }
       end
-
-      context 'terraform warning icon' do
-        let(:label) { presenter.terraform_states_anchor_data.label }
-        let(:title) do
-          Regexp.quote(s_('Terraform|Support for periods (`.`) in Terraform state names might break existing states.'))
-        end
-
-        let(:expected) do
-          %r{<span title="#{title}" class=".+" data-toggle="tooltip"><svg .+ data-testid="error-icon">.+</svg></span>}
-        end
-
-        it 'is present' do
-          allow(project.terraform_states).to receive(:exists?).and_return(true)
-          allow(presenter).to receive(:can?).with(user, :read_terraform_state, project).and_return(true)
-
-          expect(label).to match(expected)
-        end
-      end
     end
 
     describe '#tags_anchor_data' do
@@ -444,13 +426,18 @@ RSpec.describe ProjectPresenter do
     end
 
     describe '#new_file_anchor_data' do
+      before do
+        stub_feature_flags(project_overview_reorg: false)
+      end
+
       it 'returns new file data if user can push' do
         project.add_developer(user)
 
         expect(presenter.new_file_anchor_data).to have_attributes(
           is_link: false,
           label: a_string_including("New file"),
-          link: presenter.project_new_blob_path(project, 'master')
+          link: presenter.project_new_blob_path(project, 'master'),
+          class_modifier: 'btn-dashed'
         )
       end
 
@@ -798,6 +785,7 @@ RSpec.describe ProjectPresenter do
     subject(:empty_repo_statistics_buttons) { presenter.empty_repo_statistics_buttons }
 
     before do
+      stub_feature_flags(project_overview_reorg: false)
       allow(project).to receive(:auto_devops_enabled?).and_return(false)
     end
 

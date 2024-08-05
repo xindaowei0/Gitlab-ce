@@ -16,7 +16,8 @@ Most of our database tables have foreign keys.
 With the ongoing database [decomposition work](https://gitlab.com/groups/gitlab-org/-/epics/6168),
 linked records might be present on two different database servers. Ensuring data consistency
 between two databases is not possible with standard PostgreSQL foreign keys. PostgreSQL
-does not support foreign keys operating across multiple database servers.
+does not support foreign keys operating within a single database server, defining
+a link between two database tables in two different database servers over the network.
 
 Example:
 
@@ -215,7 +216,8 @@ end
 
 ### Remove the foreign key
 
-If there is an existing foreign key, then it can be removed from the database. This foreign key describes the link between the `projects` and `ci_pipelines` tables:
+If there is an existing foreign key, then it can be removed from the database. As of GitLab 14.5,
+the following foreign key describes the link between the `projects` and `ci_pipelines` tables:
 
 ```sql
 ALTER TABLE ONLY ci_pipelines

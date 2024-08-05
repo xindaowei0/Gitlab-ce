@@ -53,13 +53,6 @@ const (
 	defaultIdleTimeout = 3 * time.Minute
 )
 
-// SentinelOptions contains grouped, related values
-type SentinelOptions struct {
-	SentinelUsername string
-	SentinelPassword string
-	Sentinels        []string
-}
-
 // createDialer references https://github.com/redis/go-redis/blob/b1103e3d436b6fe98813ecbbe1f99dc8d59b06c9/options.go#L214
 // it intercepts the error and tracks it via a Prometheus counter
 func createDialer(sentinels []string, tlsConfig *tls.Config) func(ctx context.Context, network, addr string) (net.Conn, error) {
@@ -179,13 +172,12 @@ func configureRedis(cfg *config.RedisConfig) (*redis.Client, error) {
 }
 
 func configureSentinel(cfg *config.RedisConfig) *redis.Client {
-	options := sentinelOptions(cfg)
+	sentinelPassword, sentinels := sentinelOptions(cfg)
 	client := redis.NewFailoverClient(&redis.FailoverOptions{
 		MasterName:       cfg.SentinelMaster,
-		SentinelAddrs:    options.Sentinels,
+		SentinelAddrs:    sentinels,
 		Password:         cfg.Password,
-		SentinelUsername: options.SentinelUsername,
-		SentinelPassword: options.SentinelPassword,
+		SentinelPassword: sentinelPassword,
 		DB:               getOrDefault(cfg.DB, 0),
 
 		PoolSize:        getOrDefault(cfg.MaxActive, defaultMaxActive),
@@ -195,7 +187,7 @@ func configureSentinel(cfg *config.RedisConfig) *redis.Client {
 		ReadTimeout:  defaultReadTimeout,
 		WriteTimeout: defaultWriteTimeout,
 
-		Dialer: createDialer(options.Sentinels, nil),
+		Dialer: createDialer(sentinels, nil),
 	})
 
 	client.AddHook(sentinelInstrumentationHook{})
@@ -203,13 +195,10 @@ func configureSentinel(cfg *config.RedisConfig) *redis.Client {
 	return client
 }
 
-// sentinelOptions extracts the sentinel username and password from the URLs
-// and addresses in <host>:<port> format.
+// sentinelOptions extracts the sentinel password and addresses in <host>:<port> format
 // the order of priority for the passwords is: SentinelPassword -> first password-in-url
-// SentinelUsername will be the username associated with SentinelPassword.
-func sentinelOptions(cfg *config.RedisConfig) SentinelOptions {
+func sentinelOptions(cfg *config.RedisConfig) (string, []string) {
 	sentinels := make([]string, len(cfg.Sentinel))
-	sentinelUsername := cfg.SentinelUsername
 	sentinelPassword := cfg.SentinelPassword
 
 	for i := range cfg.Sentinel {
@@ -219,16 +208,10 @@ func sentinelOptions(cfg *config.RedisConfig) SentinelOptions {
 		if pw, exist := sentinelDetails.User.Password(); exist && len(sentinelPassword) == 0 {
 			// sets password using the first non-empty password
 			sentinelPassword = pw
-
-			// If a password is specified, a username is optional. Ensure that we use the
-			// username associated with the password.
-			if username := sentinelDetails.User.Username(); username != "" && sentinelUsername == "" {
-				sentinelUsername = username
-			}
 		}
 	}
 
-	return SentinelOptions{sentinelUsername, sentinelPassword, sentinels}
+	return sentinelPassword, sentinels
 }
 
 func getOrDefault(ptr *int, val int) int {

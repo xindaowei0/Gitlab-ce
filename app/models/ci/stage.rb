@@ -3,23 +3,25 @@
 module Ci
   class Stage < Ci::ApplicationRecord
     include Ci::Partitionable
-    include Ci::HasStatus
     include Importable
+    include Ci::HasStatus
     include Gitlab::OptimisticLocking
     include Presentable
 
-    self.table_name = :p_ci_stages
+    ROUTING_FEATURE_FLAG = :ci_partitioning_use_ci_stages_routing_table
+
     self.primary_key = :id
     self.sequence_name = :ci_job_stages_id_seq
 
-    query_constraints :id, :partition_id
-    partitionable scope: :pipeline, partitioned: true
+    partitionable scope: :pipeline, through: {
+      table: :p_ci_stages,
+      flag: ROUTING_FEATURE_FLAG
+    }
 
     enum status: Ci::HasStatus::STATUSES_ENUM
 
     belongs_to :project
-    belongs_to :pipeline, ->(stage) { in_partition(stage) },
-      foreign_key: :pipeline_id, partition_foreign_key: :partition_id, inverse_of: :stages
+    belongs_to :pipeline
 
     has_many :statuses,
       ->(stage) { in_partition(stage) },
@@ -120,7 +122,7 @@ module Ci
         transition any - [:success] => :success
       end
 
-      event :start_cancel do
+      event :canceling do
         transition any - [:canceling, :canceled] => :canceling
       end
 
@@ -137,6 +139,10 @@ module Ci
       end
     end
 
+    def self.use_partition_id_filter?
+      Ci::Pipeline.use_partition_id_filter?
+    end
+
     # rubocop: disable Metrics/CyclomaticComplexity -- breaking apart hurts readability, consider refactoring issue #439268
     def set_status(new_status)
       retry_optimistic_lock(self, name: 'ci_stage_set_status') do
@@ -149,7 +155,7 @@ module Ci
         when 'running' then run
         when 'success' then succeed
         when 'failed' then drop
-        when 'canceling' then start_cancel
+        when 'canceling' then canceling
         when 'canceled' then cancel
         when 'manual' then block
         when 'scheduled' then delay
@@ -193,13 +199,6 @@ module Ci
 
     def manual_playable?
       blocked? || skipped?
-    end
-
-    # We only check jobs that are played by `Ci::PlayManualStageService`.
-    def confirm_manual_job?
-      processables.manual.any? do |job|
-        job.playable? && job.manual_confirmation_message
-      end
     end
 
     # This will be removed with ci_remove_ensure_stage_service

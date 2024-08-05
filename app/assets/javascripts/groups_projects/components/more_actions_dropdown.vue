@@ -32,11 +32,6 @@ export default {
     'canEdit',
     'editPath',
   ],
-  data() {
-    return {
-      isDropdownVisible: false,
-    };
-  },
   computed: {
     namespaceType() {
       return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
@@ -118,20 +113,9 @@ export default {
         },
       };
     },
-    showDropdownTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.actionsLabel : '';
-    },
-  },
-  methods: {
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
-    },
   },
   i18n: {
-    actionsLabel: __('More actions'),
+    actionsLabel: __('Actions'),
     groupCopiedToClipboard: s__('GroupPage|Group ID copied to clipboard.'),
     projectCopiedToClipboard: s__('ProjectPage|Project ID copied to clipboard.'),
     groupLeaveTitle: __('Leave group'),
@@ -148,7 +132,7 @@ export default {
 
 <template>
   <gl-disclosure-dropdown
-    v-gl-tooltip="showDropdownTooltip"
+    v-gl-tooltip.hover="$options.i18n.actionsLabel"
     category="tertiary"
     icon="ellipsis_v"
     no-caret
@@ -156,13 +140,11 @@ export default {
     text-sr-only
     data-testid="groups-projects-more-actions-dropdown"
     class="gl-relative gl-w-full gl-sm-w-auto"
-    @shown="showDropdown"
-    @hidden="hideDropdown"
   >
     <template #toggle>
       <div class="gl-min-h-7">
         <gl-button
-          class="md:!gl-hidden gl-new-dropdown-toggle gl-absolute gl-top-0 gl-left-0 gl-w-full gl-sm-w-auto"
+          class="gl-md-display-none! gl-new-dropdown-toggle gl-absolute gl-top-0 gl-left-0 gl-w-full gl-sm-w-auto"
           button-text-classes="gl-w-full"
           category="secondary"
           :aria-label="$options.i18n.actionsLabel"
@@ -173,7 +155,7 @@ export default {
         </gl-button>
         <gl-button
           ref="moreActionsDropdown"
-          class="gl-hidden md:!gl-flex gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret"
+          class="gl-display-none gl-md-display-flex! gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret"
           category="tertiary"
           icon="ellipsis_v"
           :aria-label="$options.i18n.actionsLabel"

@@ -107,20 +107,19 @@ export default {
         :key="item.forDropdown.id"
         :item="item.forDropdown"
         class="show-on-focus-or-hover--context show-hover-layover"
-        @action="$emit('action')"
       >
         <template #list-item><frequent-item :item="item.forRenderer" /></template>
       </gl-disclosure-dropdown-item>
     </template>
 
     <gl-disclosure-dropdown-item v-if="showEmptyState" class="gl-cursor-text">
-      <span class="gl-mx-3 gl-my-3 gl-text-sm gl-text-gray-500">{{ emptyStateText }}</span>
+      <span class="gl-text-gray-500 gl-font-sm gl-my-3 gl-mx-3">{{ emptyStateText }}</span>
     </gl-disclosure-dropdown-item>
 
     <gl-disclosure-dropdown-item key="all" :item="viewAllItem" class="show-hover-layover">
       <template #list-item>
         <search-result-hover-layover :text-message="$options.i18n.OVERLAY_GOTO">
-          <gl-icon :name="viewAllItemsIcon" class="!gl-w-6" />
+          <gl-icon :name="viewAllItemsIcon" class="gl-w-6!" />
           {{ viewAllItemsText }}
         </search-result-hover-layover>
       </template>

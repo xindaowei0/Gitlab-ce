@@ -130,7 +130,7 @@ export default {
 </script>
 
 <template>
-  <div class="issuable-discussion incident-timeline-events -gl-mt-3">
+  <div class="issuable-discussion incident-timeline-events gl-mt-n3">
     <div
       v-for="[eventDate, events] in dateGroupedEvents"
       :key="eventDate"
@@ -144,7 +144,7 @@ export default {
         {{ eventDate }}
       </h2>
 
-      <ul class="notes main-notes-list gl-mt-4">
+      <ul class="notes main-notes-list">
         <li
           v-for="(event, eventIndex) in events"
           :key="eventIndex"

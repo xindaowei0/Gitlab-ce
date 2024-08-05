@@ -46,7 +46,7 @@ describe('DropdownContent', () => {
         labelsCreateTitle: 'test',
         selectedLabels: mockLabels,
         allowMultiselect: true,
-        labelsListTitle: 'Select labels',
+        labelsListTitle: 'Assign labels',
         footerCreateLabelTitle: 'create',
         footerManageLabelTitle: 'manage',
         dropdownButtonText: 'Labels',

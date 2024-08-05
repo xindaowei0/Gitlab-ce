@@ -186,13 +186,8 @@ export default {
       );
     },
     isFormDirty() {
-      const {
-        type,
-        active,
-        name,
-        payloadAlertFields = [],
-        payloadAttributeMappings = [],
-      } = this.currentIntegration || {};
+      const { type, active, name, payloadAlertFields = [], payloadAttributeMappings = [] } =
+        this.currentIntegration || {};
       const { name: formName, active: formActive, type: formType } = this.integrationForm;
 
       const isDirty =
@@ -257,14 +252,6 @@ export default {
   methods: {
     getCleanMapping(mapping) {
       return mapping.map((mappingItem) => omit(mappingItem, '__typename'));
-    },
-    setIntegrationName(value) {
-      this.integrationForm.name = value;
-      this.validateName();
-    },
-    setJSONPayload(value) {
-      this.testPayload.json = value;
-      this.validateJson(false);
     },
     validateName() {
       this.validationState.name = Boolean(this.integrationForm.name?.length);
@@ -367,7 +354,7 @@ export default {
             this.resetPayloadAndMappingConfirmed = false;
 
             this.$toast.show(
-              this.$options.i18n.integrationFormSteps.mapFields.payloadParsedSuccessMsg,
+              this.$options.i18n.integrationFormSteps.mapFields.payloadParsedSucessMsg,
             );
           },
         )
@@ -449,11 +436,11 @@ export default {
               <gl-form-input
                 id="name-integration"
                 ref="integrationName"
-                :value="integrationForm.name"
+                v-model="integrationForm.name"
                 type="text"
                 :placeholder="$options.i18n.integrationFormSteps.nameIntegration.placeholder"
                 data-testid="integration-name-field"
-                @input="setIntegrationName"
+                @input="validateName"
               />
             </gl-form-group>
 
@@ -476,7 +463,7 @@ export default {
                 :is-loading="loading"
                 :label="$options.i18n.integrationFormSteps.nameIntegration.activeToggle"
                 data-testid="active-toggle-container"
-                class="gl-mt-4 gl-font-normal"
+                class="gl-mt-4 gl-font-weight-normal"
               />
             </gl-form-group>
             <template v-if="showMappingBuilder">
@@ -504,7 +491,6 @@ export default {
                   :debounce="$options.JSON_VALIDATE_DELAY"
                   rows="6"
                   max-rows="10"
-                  no-resize
                   @input="validateJson"
                 />
               </gl-form-group>
@@ -550,9 +536,7 @@ export default {
               </div>
             </template>
           </div>
-          <div
-            class="gl-display-flex gl-gap-3 gl-justify-content-start gl-py-3 gl-flex-direction-column gl-md-flex-direction-row"
-          >
+          <div class="gl-display-flex gl-justify-content-start gl-py-3">
             <gl-button
               :disabled="!canSubmitForm"
               variant="confirm"
@@ -567,14 +551,14 @@ export default {
               :disabled="!canSubmitForm"
               variant="confirm"
               category="secondary"
-              class="js-no-auto-disable"
+              class="gl-ml-3 js-no-auto-disable"
               data-testid="save-and-create-alert-button"
               @click="submit(true)"
             >
               {{ $options.i18n.saveAndTestIntegration }}
             </gl-button>
 
-            <gl-button type="reset" class="js-no-auto-disable">{{
+            <gl-button type="reset" class="gl-ml-3 js-no-auto-disable">{{
               $options.i18n.cancelAndClose
             }}</gl-button>
           </div>
@@ -592,7 +576,7 @@ export default {
 
           <gl-form-group id="integration-webhook">
             <div class="gl-my-4">
-              <span class="gl-font-bold">
+              <span class="gl-font-weight-bold">
                 {{ $options.i18n.integrationFormSteps.setupCredentials.webhookUrl }}
               </span>
 
@@ -608,7 +592,7 @@ export default {
             </div>
 
             <div class="gl-my-4">
-              <span class="gl-font-bold">
+              <span class="gl-font-weight-bold">
                 {{ $options.i18n.integrationFormSteps.setupCredentials.authorizationKey }}
               </span>
 
@@ -663,16 +647,15 @@ export default {
 
             <gl-form-textarea
               id="test-payload"
-              :value="testPayload.json"
+              v-model="testPayload.json"
               :state="isTestPayloadValid"
               :placeholder="$options.i18n.integrationFormSteps.testPayload.placeholder"
               class="gl-my-3"
               :debounce="$options.JSON_VALIDATE_DELAY"
               rows="6"
               max-rows="10"
-              no-resize
               data-testid="test-payload-field"
-              @input="setJSONPayload"
+              @input="validateJson(false)"
             />
           </gl-form-group>
           <div class="gl-display-flex gl-justify-content-start gl-py-3">

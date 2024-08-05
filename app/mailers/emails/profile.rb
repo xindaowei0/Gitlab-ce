@@ -60,10 +60,9 @@ module Emails
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
-    # resource owners are sent mail about expiring access tokens which belong to a bot user
-    def bot_resource_access_token_about_to_expire_email(recipient, resource, token_name)
+    def resource_access_tokens_about_to_expire_email(recipient, resource, token_names)
       @user = recipient
-      @token_name = token_name
+      @token_names = token_names
       @days_to_expire = PersonalAccessToken::DAYS_TO_EXPIRE
       @resource = resource
       if resource.is_a?(Group)
@@ -71,7 +70,7 @@ module Emails
         @reason_text = _('You are receiving this email because you are an Owner of the Group.')
       else
         @target_url = project_settings_access_tokens_url(resource)
-        @reason_text = _('You are receiving this email because you are either an Owner or Maintainer of the project.')
+        @reason_text = _('You are receiving this email because you are a Maintainer of the Project.')
       end
 
       mail_with_locale(
@@ -132,7 +131,7 @@ module Emails
 
       @user = user
       @fingerprints = fingerprints
-      @target_url = user_settings_ssh_keys_url
+      @target_url = profile_keys_url
 
       email_with_layout(to: @user.notification_email_or_default, subject: subject(_("Your SSH key has expired")))
     end
@@ -142,7 +141,7 @@ module Emails
 
       @user = user
       @fingerprints = fingerprints
-      @target_url = user_settings_ssh_keys_url
+      @target_url = profile_keys_url
 
       mail_with_locale(to: @user.notification_email_or_default, subject: subject(_("Your SSH key is expiring soon.")))
     end

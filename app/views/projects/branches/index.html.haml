@@ -1,5 +1,6 @@
 - add_page_specific_style 'page_bundles/branches'
 - page_title _('Branches')
+- add_to_breadcrumbs(_('Repository'), project_tree_path(@project))
 
 -# Possible values for variables passed down from the projects/branches_controller.rb
 -#
@@ -52,7 +53,7 @@
     - @branches.each do |branch|
       = render "projects/branches/branch", branch: branch, merged: @merged_branch_names.include?(branch.name), commit_status: @branch_pipeline_statuses[branch.name], show_commit_status: @branch_pipeline_statuses.any?
   - if Feature.enabled?(:branch_list_keyset_pagination, @project)
-    = render('kaminari/gitlab/without_count', previous_path: @prev_path, next_path: @next_path, event_tracking: nil)
+    = render('kaminari/gitlab/without_count', previous_path: @prev_path, next_path: @next_path)
   - else
     = paginate @branches, theme: 'gitlab'
 - else

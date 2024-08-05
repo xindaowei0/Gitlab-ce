@@ -46,32 +46,25 @@ module Gitlab
         @queue ||= worker_class.sidekiq_options['queue']
       end
 
-      def sidekiq_redis_pool
-        @sidekiq_redis_pool ||=
-          Gitlab::SidekiqSharding::Router.get_shard_instance(worker_class.sidekiq_options['store']).last
-      end
-
       def with_shared_connection(&block)
         Gitlab::Database::SharedModel.using_connection(connection, &block)
       end
 
       def pending_jobs(include_dead_jobs: false)
         Enumerator.new do |y|
-          Sidekiq::Client.via(sidekiq_redis_pool) do
-            queues = [
-              Sidekiq::ScheduledSet.new,
-              Sidekiq::Queue.new(self.queue)
-            ]
+          queues = [
+            Sidekiq::ScheduledSet.new,
+            Sidekiq::Queue.new(self.queue)
+          ]
 
-            if include_dead_jobs
-              queues << Sidekiq::RetrySet.new
-              queues << Sidekiq::DeadSet.new
-            end
+          if include_dead_jobs
+            queues << Sidekiq::RetrySet.new
+            queues << Sidekiq::DeadSet.new
+          end
 
-            queues.each do |queue|
-              queue.each do |job|
-                y << job if job.klass == worker_class.name
-              end
+          queues.each do |queue|
+            queue.each do |job|
+              y << job if job.klass == worker_class.name
             end
           end
         end
@@ -79,21 +72,19 @@ module Gitlab
 
       def steal(steal_class, retry_dead_jobs: false)
         with_shared_connection do
-          Sidekiq::Client.via(sidekiq_redis_pool) do
-            pending_jobs(include_dead_jobs: retry_dead_jobs).each do |job|
-              migration_class, migration_args = job.args
+          pending_jobs(include_dead_jobs: retry_dead_jobs).each do |job|
+            migration_class, migration_args = job.args
 
-              next unless migration_class == steal_class
-              next if block_given? && !(yield job)
+            next unless migration_class == steal_class
+            next if block_given? && !(yield job)
 
-              begin
-                perform(migration_class, migration_args) if job.delete
-              rescue Exception # rubocop:disable Lint/RescueException
-                worker_class # enqueue this migration again
-                  .perform_async(migration_class, migration_args)
+            begin
+              perform(migration_class, migration_args) if job.delete
+            rescue Exception # rubocop:disable Lint/RescueException
+              worker_class # enqueue this migration again
+                .perform_async(migration_class, migration_args)
 
-                raise
-              end
+              raise
             end
           end
         end
@@ -107,40 +98,32 @@ module Gitlab
 
       def remaining
         enqueued = Sidekiq::Queue.new(self.queue)
-        Sidekiq::Client.via(sidekiq_redis_pool) do
-          scheduled = Sidekiq::ScheduledSet.new
+        scheduled = Sidekiq::ScheduledSet.new
 
-          [enqueued, scheduled].sum do |set|
-            set.count do |job|
-              job.klass == worker_class.name
-            end
+        [enqueued, scheduled].sum do |set|
+          set.count do |job|
+            job.klass == worker_class.name
           end
         end
       end
 
       def exists?(migration_class, additional_queues = [])
         enqueued = Sidekiq::Queue.new(self.queue)
-        Sidekiq::Client.via(sidekiq_redis_pool) do
-          scheduled = Sidekiq::ScheduledSet.new
+        scheduled = Sidekiq::ScheduledSet.new
 
-          enqueued_job?([enqueued, scheduled], migration_class)
-        end
+        enqueued_job?([enqueued, scheduled], migration_class)
       end
 
       def dead_jobs?(migration_class)
-        Sidekiq::Client.via(sidekiq_redis_pool) do
-          dead_set = Sidekiq::DeadSet.new
+        dead_set = Sidekiq::DeadSet.new
 
-          enqueued_job?([dead_set], migration_class)
-        end
+        enqueued_job?([dead_set], migration_class)
       end
 
       def retrying_jobs?(migration_class)
-        Sidekiq::Client.via(sidekiq_redis_pool) do
-          retry_set = Sidekiq::RetrySet.new
+        retry_set = Sidekiq::RetrySet.new
 
-          enqueued_job?([retry_set], migration_class)
-        end
+        enqueued_job?([retry_set], migration_class)
       end
 
       def migration_instance_for(class_name)

@@ -196,7 +196,7 @@ export default {
         };
       },
       update(data) {
-        const widgets = data.workspace?.workItem?.widgets;
+        const widgets = data.workspace?.workItems?.nodes[0]?.widgets;
         return widgets?.find((widget) => widget.type === 'NOTES')?.discussions || [];
       },
       skip() {
@@ -280,9 +280,6 @@ export default {
     reportAbuse(isOpen, reply = {}) {
       this.$emit('openReportAbuse', reply);
     },
-    isDiscussionResolved(discussion) {
-      return discussion.notes.nodes[0]?.discussion?.resolved;
-    },
     async fetchMoreNotes() {
       this.isLoadingMore = true;
       await this.$apollo.queries.workItemNotes
@@ -352,14 +349,14 @@ export default {
     />
     <div v-if="initialLoading" class="gl-mt-5">
       <gl-skeleton-loader
-        v-for="i in $options.loader.repeat"
-        :key="i"
-        :width="1000"
+        v-for="index in $options.loader.repeat"
+        :key="index"
+        :width="$options.loader.width"
         :height="$options.loader.height"
         preserve-aspect-ratio="xMinYMax meet"
       >
         <circle cx="20" cy="20" r="16" />
-        <rect width="950" x="45" y="15" height="10" rx="4" />
+        <rect width="500" x="45" y="15" height="10" rx="4" />
       </gl-skeleton-loader>
     </div>
     <div v-else class="issuable-discussion gl-mb-5 gl-clearfix!">
@@ -396,7 +393,6 @@ export default {
                 :can-set-work-item-metadata="canSetWorkItemMetadata"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-work-item-confidential="isWorkItemConfidential"
-                :is-expanded-on-load="!isDiscussionResolved(discussion)"
                 @deleteNote="showDeleteNoteModal($event, discussion)"
                 @reportAbuse="reportAbuse(true, $event)"
                 @error="$emit('error', $event)"

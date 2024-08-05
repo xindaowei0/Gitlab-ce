@@ -17,7 +17,7 @@ module Gitlab
     DEFAULT_ADOC_ATTRS = {
         'showtitle' => true,
         'sectanchors' => true,
-        'idprefix' => Banzai::Renderer::USER_CONTENT_ID_PREFIX,
+        'idprefix' => 'user-content-',
         'idseparator' => '-',
         'env' => 'gitlab',
         'env-gitlab' => '',

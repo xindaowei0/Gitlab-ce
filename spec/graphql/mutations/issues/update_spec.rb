@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Mutations::Issues::Update, feature_category: :team_planning do
-  include GraphqlHelpers
-
   let_it_be(:project) { create(:project) }
   let_it_be(:user) { create(:user) }
   let_it_be(:project_label) { create(:label, project: project) }
@@ -22,9 +20,7 @@ RSpec.describe Mutations::Issues::Update, feature_category: :team_planning do
     }
   end
 
-  let(:query) { GraphQL::Query.new(empty_schema, document: nil, context: {}, variables: {}) }
-  let(:context) { GraphQL::Query::Context.new(query: query, values: { current_user: user }) }
-  let(:mutation) { described_class.new(object: nil, context: context, field: nil) }
+  let(:mutation) { described_class.new(object: nil, context: { current_user: user }, field: nil) }
   let(:mutated_issue) { subject[:issue] }
 
   specify { expect(described_class).to require_graphql_authorizations(:update_issue) }
@@ -65,7 +61,7 @@ RSpec.describe Mutations::Issues::Update, feature_category: :team_planning do
       context 'when setting milestone to nil' do
         let(:expected_attributes) { { milestone_id: nil } }
 
-        it 'changes the milestone correctly' do
+        it 'changes the milestone corrrectly' do
           issue.update_column(:milestone_id, milestone.id)
 
           expect { subject }.to change { issue.reload.milestone }.from(milestone).to(nil)
@@ -205,20 +201,6 @@ RSpec.describe Mutations::Issues::Update, feature_category: :team_planning do
 
           it 'updates the time estimate' do
             expect { subject }.to change { issue.reload.time_estimate }.from(3600).to(5400)
-          end
-
-          context 'when user is a guest' do
-            let_it_be(:guest) { create(:user) }
-            let(:user) { guest }
-
-            before do
-              issue.update!(author: guest)
-              project.add_guest(guest)
-            end
-
-            it 'does not change time_estimate' do
-              expect { subject }.not_to change { issue.reload.time_estimate }
-            end
           end
         end
       end

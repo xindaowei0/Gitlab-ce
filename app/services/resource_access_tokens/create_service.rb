@@ -84,8 +84,7 @@ module ResourceAccessTokens
         email: username_and_email_generator.email,
         username: username_and_email_generator.username,
         user_type: :project_bot,
-        skip_confirmation: true, # Bot users should always have their emails confirmed.
-        organization_id: resource.organization_id
+        skip_confirmation: true # Bot users should always have their emails confirmed.
       }
     end
 
@@ -109,21 +108,11 @@ module ResourceAccessTokens
     end
 
     def create_membership(resource, user, access_level)
-      if Feature.enabled?(:retain_resource_access_token_user_after_revoke, resource.root_ancestor)
-        resource.add_member(user, access_level)
-      else
-        resource.add_member(user, access_level, expires_at: pat_expiration)
-      end
+      resource.add_member(user, access_level, expires_at: pat_expiration)
     end
 
     def pat_expiration
-      return params[:expires_at] if params[:expires_at].present?
-
-      if Gitlab::CurrentSettings.require_personal_access_token_expiry?
-        return PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now
-      end
-
-      nil
+      params[:expires_at].presence || PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now
     end
 
     def log_event(token)

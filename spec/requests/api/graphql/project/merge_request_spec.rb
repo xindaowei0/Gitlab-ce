@@ -25,10 +25,8 @@ RSpec.describe 'getting merge request information nested in a project', feature_
     # codequalityReportsComparer because it is behind a feature flag
     # and runners because the user is not an admin and therefore has no access
     # and inboundAllowlistCount, groupsAllowlistCount the user has no access
-    # mergeTrains because it is a licensed feature
     let(:excluded) do
-      %w[jobs pipeline runners codequalityReportsComparer
-        mlModels inboundAllowlistCount groupsAllowlistCount mergeTrains]
+      %w[jobs pipeline runners codequalityReportsComparer mlModels inboundAllowlistCount groupsAllowlistCount]
     end
 
     let(:mr_fields) { all_graphql_fields_for('MergeRequest', excluded: excluded) }
@@ -415,19 +413,19 @@ RSpec.describe 'getting merge request information nested in a project', feature_
         project.add_maintainer(user)
         assign_user(user)
         r = merge_request.merge_request_reviewers.find_or_create_by!(reviewer: user)
-        r.update!(state: :approved)
+        r.update!(state: 'reviewed')
         merge_request.approved_by_users << user
       end
 
       it 'returns appropriate data' do
         post_graphql(query)
-        enum = ::Types::MergeRequestReviewStateEnum.values['APPROVED']
+        enum = ::Types::MergeRequestReviewStateEnum.values['REVIEWED']
 
         expect(interaction_data).to contain_exactly a_hash_including(
           'canMerge' => true,
           'canUpdate' => true,
           'reviewState' => enum.graphql_name,
-          'reviewed' => false,
+          'reviewed' => true,
           'approved' => true
         )
       end

@@ -1,8 +1,16 @@
 <script>
-export default {};
+export default {
+  props: {
+    previewMarkdown: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+  },
+};
 </script>
 <template>
-  <div class="md-toolbar-divider gl-flex gl-py-2">
-    <div class="gl-border-l gl-ml-2 gl-pl-3"></div>
+  <div v-if="!previewMarkdown" class="md-toolbar-divider gl-display-flex gl-py-2">
+    <div class="gl-border-l gl-pl-3 gl-ml-2"></div>
   </div>
 </template>

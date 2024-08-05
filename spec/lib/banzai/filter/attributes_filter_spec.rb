@@ -77,6 +77,4 @@ RSpec.describe Banzai::Filter::AttributesFilter, feature_category: :team_plannin
       end
     end
   end
-
-  it_behaves_like 'pipeline timing check'
 end

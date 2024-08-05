@@ -16,7 +16,7 @@ module Sidebars
 
         override :sprite_icon
         def sprite_icon
-          'milestone'
+          'clock'
         end
 
         override :render?

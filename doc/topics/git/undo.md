@@ -2,9 +2,10 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+description: "How to remove unwanted changes in your Git repository."
 ---
 
-# Undo changes
+# Undo options in Git
 
 Git provides options for undoing changes. The method for undoing a change depends on whether the change is unstaged, staged, committed, or pushed.
 
@@ -174,7 +175,7 @@ The commit you want to undo is `B`.
 #### Undo multiple committed changes
 
 You can recover from multiple commits. For example, if you have done commits `A-B-C-D`
-on your branch and then realize that `C` and `D` are wrong.
+on your feature branch and then realize that `C` and `D` are wrong.
 
 To recover from multiple incorrect commits:
 
@@ -309,7 +310,7 @@ or a branch that might be used by other developers.
 When you contribute to large open source repositories, like [GitLab](https://gitlab.com/gitlab-org/gitlab),
 you can squash your commits into a single one.
 
-To squash commits on your branch to a single commit on a target branch
+To squash commits on a feature branch to a single commit on a target branch
 at merge, use `git merge --squash`.
 
 NOTE:
@@ -317,7 +318,7 @@ Never modify the commit history of your [default branch](../../user/project/repo
 
 ### How to change history
 
-A branch of a merge request is a public branch and might be used by
+A feature branch of a merge request is a public branch and might be used by
 other developers. However, the project rules might require
 you to use `git rebase` to reduce the number of
 displayed commits on target branch after reviews are done.
@@ -357,42 +358,6 @@ Experiment locally before you push to the remote repository.
 git rebase -i commit-id
 ```
 
-### Redact text
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-Permanently delete sensitive or confidential information that was accidentally committed, ensuring
-it's no longer accessible in your repository's history.
-Replaces a list of strings with `***REMOVED***`.
-
-Alternatively, to completely delete specific files from a repository, see
-[Remove blobs](../../user/project/repository/reducing_the_repo_size_using_git.md#remove-blobs).
-
-Prerequisites:
-
-- You must have the Owner role for the instance.
-
-To redact text from your repository:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Repository**.
-1. Expand **Repository maintenance**.
-1. Select **Redact text**.
-1. On the drawer, enter the text to redact.
-   You can use regex and glob patterns.
-1. Select **Redact matching strings**.
-1. On the confirmation dialog, enter your project path.
-1. Select **Yes, redact matching strings**.
-1. On the left sidebar, select **Settings > General**.
-1. Expand **Advanced**.
-1. Select **Run housekeeping**.
-
 ### Delete sensitive information from commits
 
 You can use Git to delete sensitive information from your past commits. However,
@@ -416,167 +381,16 @@ feature set as `git filter-branch` does, but focus on specific use cases.
 For more information about purging files from the repository history and GitLab storage,
 see [Reduce repository size](../../user/project/repository/reducing_the_repo_size_using_git.md).
 
-## Undo commits by removing them
+<!-- ## Troubleshooting
 
-- Undo your last commit and put everything back in the staging area:
+Include any troubleshooting steps that you can foresee. If you know beforehand what issues
+one might have when setting this up, or when something is changed, or on upgrading, it's
+important to describe those, too. Think of things that may go wrong and include them here.
+This is important to minimize requests for support, and to avoid doc comments with
+questions that you know someone might ask.
 
-  ```shell
-  git reset --soft HEAD^
-  ```
+Each scenario can be a third-level heading, for example `### Getting error message X`.
+If you have none to add when creating a doc, leave this section in place
+but commented out to help encourage others to add to it in the future. -->
 
-- Add files and change the commit message:
-
-  ```shell
-  git commit --amend -m "New Message"
-  ```
-
-- Undo the last change and remove all other changes,
-  if you did not push yet:
-
-  ```shell
-  git reset --hard HEAD^
-  ```
-
-- Undo the last change and remove the last two commits,
-  if you did not push yet:
-
-  ```shell
-  git reset --hard HEAD^^
-  ```
-
-### Git reset sample workflow
-
-The following is a common Git reset workflow:
-
-1. Edit a file.
-1. Check the status of the branch:
-
-   ```shell
-   git status
-   ```
-
-1. Commit the changes to the branch with a wrong commit message:
-
-   ```shell
-   git commit -am "kjkfjkg"
-   ```
-
-1. Check the Git log:
-
-   ```shell
-   git log
-   ```
-
-1. Amend the commit with the correct commit message:
-
-   ```shell
-   git commit --amend -m "New comment added"
-   ```
-
-1. Check the Git log again:
-
-   ```shell
-   git log
-   ```
-
-1. Soft reset the branch:
-
-   ```shell
-   git reset --soft HEAD^
-   ```
-
-1. Check the Git log again:
-
-   ```shell
-   git log
-   ```
-
-1. Pull updates for the branch from the remote:
-
-   ```shell
-   git pull origin <branch>
-   ```
-
-1. Push changes for the branch to the remote:
-
-   ```shell
-   git push origin <branch>
-   ```
-
-## Undo commits with a new replacement commit
-
-```shell
-git revert <commit-sha>
-```
-
-## The difference between `git revert` and `git reset`
-
-- The `git reset` command removes the commit. The `git revert` command removes the changes but leaves the commit.
-- The `git revert` command is safer, because you can revert a revert.
-
-```shell
-# Changed file
-git commit -am "bug introduced"
-git revert HEAD
-# New commit created reverting changes
-# Now we want to re apply the reverted commit
-git log # take hash from the revert commit
-git revert <rev commit hash>
-# reverted commit is back (new commit created again)
-```
-
-## Unstage changes
-
-When you _stage_ a file in Git, you instruct Git to track changes to the file in
-preparation for a commit. To disregard changes to a file, and not
-include it in your next commit, _unstage_ the file.
-
-### Unstage a file
-
-- To remove files from staging, but keep your changes:
-
-  ```shell
-  git reset HEAD <file>
-  ```
-
-- To unstage the last three commits:
-
-  ```shell
-  git reset HEAD^3
-  ```
-
-- To unstage changes to a certain file from HEAD:
-
-  ```shell
-  git reset <filename>
-  ```
-
-After you unstage the file, to revert the file back to the state it was in before the changes:
-
-```shell
-git checkout -- <file>
-```
-
-### Remove a file
-
-- To remove a file from disk and repository, use `git rm`. To remove a directory, use the `-r` flag:
-
-  ```shell
-  git rm '*.txt'
-  git rm -r <dirname>
-  ```
-
-- To keep a file on disk but remove it from the repository (such as a file you want
-  to add to `.gitignore`), use the `rm` command with the `--cache` flag:
-
-  ```shell
-  git rm <filename> --cache
-  ```
-
-## Related topics
-
-- [`git blame`](../../user/project/repository/files/git_blame.md)
-- [Cherry-pick](../../user/project/merge_requests/cherry_pick_changes.md)
-- [Git history](../../user/project/repository/files/git_history.md)
-- [Revert an existing commit](../../user/project/merge_requests/revert_changes.md#revert-a-commit)
-- [Squash and merge](../../user/project/merge_requests/squash_and_merge.md)
+<!-- Identifiers, in alphabetical order -->

@@ -5,12 +5,18 @@ RSpec.shared_examples 'renders usage overview metrics' do
 
   it 'renders the metrics panel' do
     expect(usage_overview).to be_visible
-    expect(usage_overview).to have_content format(_("Usage overview for %{title}"), title: panel_title)
+    expect(usage_overview).to have_content format(_("Usage overview for %{name} group"), name: group.name)
   end
 
   it 'renders each of the available metrics' do
     within usage_overview do
-      usage_overview_metrics.each do |id, name, value|
+      [
+        ['groups', _('Groups'), '5'],
+        ['projects', _('Projects'), '10'],
+        ['issues', _('Issues'), '1,500'],
+        ['merge_requests', _('Merge requests'), '1,000'],
+        ['pipelines', _('Pipelines'), '2,000']
+      ].each do |id, name, value|
         stat = find_by_testid("usage-overview-metric-#{id}")
         expect(stat).to be_visible
         expect(stat).to have_content name
@@ -33,29 +39,28 @@ RSpec.shared_examples 'renders metrics comparison table' do
 
   it 'renders the metrics comparison visualization' do
     expect(metric_table).to be_visible
-    expect(metric_table).to have_content format(_("Metrics comparison for %{title}"), title: panel_title)
+    expect(metric_table).to have_content format(_("Metrics comparison for %{name} group"), name: group_name)
   end
 
   it "renders the available metrics" do
     wait_for_all_requests
 
     [
-      ['lead-time-for-changes', _('Lead time for changes'), '3.0 d 40.0% 1.0 d 66.7% 0.0 d'],
-      ['time-to-restore-service', _('Time to restore service'), '3.0 d 57.1% 5.0 d 66.7% 0.0 d'],
-      ['lead-time', _('Lead time'), '4.0 d 33.3% 2.0 d 50.0% -'],
-      ['cycle-time', _('Cycle time'), '3.0 d 50.0% 1.0 d 66.7% -'],
-      ['issues', _('Issues created'), '20 33.3% 10 50.0% -'],
-      ['issues-completed', _('Issues closed'), '20 33.3% 10 50.0% -'],
-      ['deploys', _('Deploys'), '10 25.0% 5 50.0% -'],
-      ['merge-request-throughput', _('Merge request throughput'), '7 16.7% 5 28.6% -'],
-      ['median-time-to-merge', _('Median time to merge'), '- - -'],
-      ['vulnerability-critical', _('Critical vulnerabilities over time'), '5 3 -'],
-      ['vulnerability-high', _('High vulnerabilities over time'), '4 2 -'],
+      ['lead-time-for-changes', _('Lead time for changes'), '0.0 d 1.0 d 66.7% 3.0 d 40.0%'],
+      ['time-to-restore-service', _('Time to restore service'), '0.0 d 5.0 d 66.7% 3.0 d 57.1%'],
+      ['lead-time', _('Lead time'), '- 2.0 d 50.0% 4.0 d 33.3%'],
+      ['cycle-time', _('Cycle time'), '- 1.0 d 66.7% 3.0 d 50.0%'],
+      ['issues', _('Issues created'), '- 10 50.0% 20 33.3%'],
+      ['issues-completed', _('Issues closed'), '- 10 50.0% 20 33.3%'],
+      ['deploys', _('Deploys'), '- 5 50.0% 10 25.0%'],
+      ['merge-request-throughput', _('Merge request throughput'), '- 5 28.6% 7 16.7%'],
+      ['vulnerability-critical', _('Critical vulnerabilities over time'), '- 3 5'],
+      ['vulnerability-high', _('High vulnerabilities over time'), '- 2 4'],
 
       # The values of these metrics are dependent on the length of the month they are in. Due to the high
       # flake risk associated with them, we only validate the expected structure of the table row instead
       # of the actual metric values.
-      ['deployment-frequency', _('Deployment frequency'), %r{ 0\.\d+/d \d+\.\d% 0\.\d+/d \d+\.\d% 0\.0/d}],
+      ['deployment-frequency', _('Deployment frequency'), %r{0\.0/d 0\.\d+/d \d+\.\d% 0\.\d+/d \d+\.\d%}],
       ['change-failure-rate', _('Change failure rate'), %r{0\.0% \d+\.\d% \d+\.\d% \d+\.\d% \d+\.\d%}]
     ].each do |id, name, values|
       row = find_by_testid("dora-chart-metric-#{id}")
@@ -98,9 +103,12 @@ RSpec.shared_examples 'renders link to the feedback survey' do
 end
 
 RSpec.shared_examples 'VSD renders as an analytics dashboard' do
+  let(:legacy_vsd_testid) { "[data-testid='legacy-vsd']" }
   let(:dashboard_list_item_testid) { "[data-testid='dashboard-list-item']" }
 
   it 'renders as an analytics dashboard' do
+    expect(page).not_to have_selector legacy_vsd_testid
+
     expect(find_by_testid('gridstack-grid')).to be_visible
   end
 

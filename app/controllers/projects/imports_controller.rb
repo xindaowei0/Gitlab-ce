@@ -18,7 +18,9 @@ class Projects::ImportsController < Projects::ApplicationController
   end
 
   def create
-    @project.import_state.reset.schedule if @project.update(import_params)
+    if @project.update(import_params)
+      @project.import_state.reset.schedule
+    end
 
     redirect_to project_import_path(@project)
   end
@@ -48,21 +50,25 @@ class Projects::ImportsController < Projects::ApplicationController
   end
 
   def require_no_repo
-    redirect_to project_path(@project) if @project.repository_exists?
-  end
-
-  def require_namespace_project_creation_permission
-    unless can?(current_user, :admin_project, @project) || can?(current_user, :import_projects, @project.namespace)
-      render_404
+    if @project.repository_exists?
+      redirect_to project_path(@project)
     end
   end
 
+  def require_namespace_project_creation_permission
+    render_404 unless can?(current_user, :admin_project, @project) || can?(current_user, :import_projects, @project.namespace)
+  end
+
   def redirect_if_progress
-    redirect_to project_import_path(@project) if @project.import_in_progress?
+    if @project.import_in_progress?
+      redirect_to project_import_path(@project)
+    end
   end
 
   def redirect_if_no_import
-    redirect_to project_path(@project) if @project.repository_exists? && @project.no_import?
+    if @project.repository_exists? && @project.no_import?
+      redirect_to project_path(@project)
+    end
   end
 
   def import_params_attributes

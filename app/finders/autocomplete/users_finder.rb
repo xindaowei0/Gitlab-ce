@@ -34,7 +34,9 @@ module Autocomplete
         # Include current user if available to filter by "Me"
         items.unshift(current_user) if prepend_current_user?
 
-        items.unshift(author) if prepend_author? && author&.active?
+        if prepend_author? && author&.active?
+          items.unshift(author)
+        end
       end
 
       items = filter_users_by_push_ability(items)
@@ -108,7 +110,7 @@ module Autocomplete
     # rubocop: enable CodeReuse/ActiveRecord
 
     def use_minimum_char_limit
-      return if project.blank? && group.blank? # We return nil so that we use the default defined in the User model
+      return if project.blank? && group.blank?  # We return nil so that we use the default defined in the User model
 
       false
     end

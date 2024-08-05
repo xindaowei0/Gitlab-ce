@@ -28,7 +28,7 @@ export default {
     unassigned: __('Unassigned'),
     assignee: __('Assignee'),
     assignees: __('Assignees'),
-    assignTo: __('Select assignees'),
+    assignTo: __('Assign to'),
   },
   components: {
     SidebarEditableItem,
@@ -100,9 +100,6 @@ export default {
       },
       update(data) {
         return data.workspace?.issuable;
-      },
-      skip() {
-        return !this.iid;
       },
       result({ data }) {
         if (!data) {
@@ -297,7 +294,7 @@ export default {
           :issuable-type="issuableType"
           :is-editing="edit"
           :issuable-author="issuableAuthor"
-          class="gl-w-full dropdown-menu-user -gl-mt-3"
+          class="gl-w-full dropdown-menu-user gl-mt-n3"
           @toggle="collapseWidget"
           @error="showError"
           @input="setDirtyState"

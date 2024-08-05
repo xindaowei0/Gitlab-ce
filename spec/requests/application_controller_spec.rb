@@ -13,14 +13,6 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
     subject(:request) { get root_path }
   end
 
-  it 'does not send Link header', :use_clean_rails_redis_caching do
-    sign_in(user)
-
-    get root_path
-
-    expect(response.headers['Link']).to be_nil
-  end
-
   describe 'session expiration' do
     context 'when user is authenticated' do
       it 'does not set the expire_after option' do
@@ -57,32 +49,6 @@ RSpec.describe ApplicationController, type: :request, feature_category: :shared 
 
       expect(response).to have_gitlab_http_status(:not_found)
       expect(response.body.encoding.name).to eq('UTF-8')
-    end
-  end
-
-  describe 'User-Agent header' do
-    before do
-      sign_in(user)
-
-      get root_path, headers: { 'User-Agent': user_agent }
-    end
-
-    context 'when missing' do
-      let(:user_agent) { nil }
-
-      it { expect(response).to have_gitlab_http_status(:ok) }
-    end
-
-    context 'when correct' do
-      let(:user_agent) { 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' }
-
-      it { expect(response).to have_gitlab_http_status(:ok) }
-    end
-
-    context 'when too long' do
-      let(:user_agent) { 'a' * 3000 }
-
-      it { expect(response).to have_gitlab_http_status(:forbidden) }
     end
   end
 end

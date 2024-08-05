@@ -40,10 +40,7 @@ module Notes
         params: options
       )
 
-      # NOTE: old_note would be nil if the note hasn't changed or it is a new record
-      old_note, _ = note.note_change
-
-      interpret_service.execute_with_original_text(note.note, note.noteable, original_text: old_note)
+      interpret_service.execute(note.note, note.noteable)
     end
 
     # Applies updates extracted to note#noteable

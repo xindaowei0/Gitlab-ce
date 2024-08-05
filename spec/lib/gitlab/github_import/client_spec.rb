@@ -506,40 +506,6 @@ RSpec.describe Gitlab::GithubImport::Client, feature_category: :importers do
         expect(client.api_endpoint).to eq(endpoint)
       end
     end
-
-    context 'with a custom host' do
-      subject(:client) { described_class.new('foo', host: host) }
-
-      let(:host) { 'http://github-enterprise.com' }
-
-      it 'adds /api/v3 to the URL' do
-        expect(client.api_endpoint).to eq('http://github-enterprise.com/api/v3')
-      end
-
-      context 'when the host ends with /api/v3' do
-        let(:host) { 'http://github-enterprise.com/api/v3' }
-
-        it 'does not add /api/v3 to the URL' do
-          expect(client.api_endpoint).to eq('http://github-enterprise.com/api/v3')
-        end
-      end
-
-      context 'when host is github.com' do
-        let(:host) { 'https://github.com' }
-
-        it 'does not add /api/v3 to the URL' do
-          expect(client.api_endpoint).to eq('https://github.com')
-        end
-      end
-
-      context 'when host includes an API version different from v3' do
-        let(:host) { 'http://github-enterprise.com/api/v4' }
-
-        it 'keeps the provided version' do
-          expect(client.api_endpoint).to eq('http://github-enterprise.com/api/v4')
-        end
-      end
-    end
   end
 
   describe '#web_endpoint' do
@@ -709,20 +675,6 @@ RSpec.describe Gitlab::GithubImport::Client, feature_category: :importers do
         )
 
         client.search_repos_by_name_graphql('test')
-      end
-
-      context 'when api_endpoint is not api.github.com' do
-        it 'uses the graphql api path for a self-hosted instance' do
-          expect(client)
-            .to receive(:api_endpoint)
-            .and_return('https://github.kittens.com/')
-
-          expect(client.octokit).to receive(:post).with(
-            '/api/graphql', { query: expected_graphql }.to_json
-          )
-
-          client.search_repos_by_name_graphql('test')
-        end
       end
 
       context 'when relation type option present' do

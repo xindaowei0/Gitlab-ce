@@ -102,7 +102,7 @@ class MergeRequestWidgetEntity < Grape::Entity
   # Rendering and redacting Markdown can be expensive. These links are
   # just nice to have in the merge request widget, so only
   # include them if they are explicitly requested on first load.
-  expose :issues_links, if: ->(_, opts) { opts[:issues_links] } do
+  expose :issues_links, if: -> (_, opts) { opts[:issues_links] } do
     expose :assign_to_closing do |merge_request|
       presenter(merge_request).assign_to_closing_issues_path
     end
@@ -169,6 +169,10 @@ class MergeRequestWidgetEntity < Grape::Entity
       merge_request.commits_count > 0 &&
       can?(current_user, :read_build, merge_request.source_project) &&
       can?(current_user, :create_pipeline, merge_request.source_project)
+  end
+
+  def use_merge_base_with_merged_results?
+    object.actual_head_pipeline&.merged_result_pipeline?
   end
 
   def head_pipeline_downloadable_path_for_report_type(file_type)

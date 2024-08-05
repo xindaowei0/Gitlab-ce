@@ -45,7 +45,7 @@ export default {
   },
   computed: {
     bodyClasses() {
-      return this.isExpanded ? '' : 'gl-hidden';
+      return this.isExpanded ? '' : 'gl-display-none';
     },
     failedJobsCountText() {
       return sprintf(this.$options.i18n.failedJobsLabel, { count: this.currentFailedJobsCount });
@@ -80,24 +80,21 @@ export default {
     additionalInfoTitle: __('Limitation on this view'),
     failedJobsLabel: __('Failed jobs (%{count})'),
   },
-  ariaControlsId: 'pipeline-failed-jobs-widget',
 };
 </script>
 <template>
   <gl-card
-    :id="$options.ariaControlsId"
     class="gl-new-card"
-    :class="{ 'gl-border-white hover:gl-border-gray-100 is-collapsed': !isExpanded }"
+    :class="{ 'gl-border-white gl-hover-border-gray-100': !isExpanded }"
     header-class="gl-new-card-header gl-px-3 gl-py-3"
     body-class="gl-new-card-body"
     data-testid="failed-jobs-card"
+    :aria-expanded="isExpanded.toString()"
   >
     <template #header>
       <gl-button
         variant="link"
-        class="gl-text-gray-500! gl-font-semibold"
-        :aria-expanded="isExpanded.toString()"
-        :aria-controls="$options.ariaControlsId"
+        class="gl-text-gray-500! gl-font-weight-semibold"
         @click="toggleWidget"
       >
         <gl-icon :name="iconName" />{{ failedJobsCountText

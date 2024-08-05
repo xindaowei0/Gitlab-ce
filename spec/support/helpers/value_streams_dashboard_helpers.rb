@@ -47,7 +47,6 @@ module ValueStreamsDashboardHelpers
     [
       [:groups, 5, project.group],
       [:projects, 10, project.group],
-      [:direct_members, 100, project.group],
       [:issues, 1500, project.project_namespace],
       [:merge_requests, 1000, project.project_namespace],
       [:pipelines, 2000, project.project_namespace]
@@ -59,24 +58,6 @@ module ValueStreamsDashboardHelpers
         namespace: namespace,
         recorded_at: 1.week.ago
       )
-    end
-  end
-
-  def expected_usage_overview_metrics(is_project: false)
-    supported_project_usage_metrics = [
-      ['issues', _('Issues'), '1,500'],
-      ['merge_requests', _('Merge requests'), '1,000'],
-      ['pipelines', _('Pipelines'), '2,000']
-    ]
-
-    if is_project
-      supported_project_usage_metrics
-    else
-      [
-        ['groups', _('Groups'), '5'],
-        ['projects', _('Projects'), '10'],
-        ['users', _('Users'), '100']
-      ].concat(supported_project_usage_metrics)
     end
   end
 

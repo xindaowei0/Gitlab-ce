@@ -18,15 +18,13 @@ and `GITLAB_ADMIN_PASSWORD`.
 
 Be sure to include the `feature_flag` tag so that the test can be skipped on the appropriate environments.
 
-**Required metadata:**
+**Optional metadata:**
 
 `name`
 
 - Format: `feature_flag: { name: 'feature_flag_name' }`
-- Used for informational purposes. It shall be included to determine which
+- Used only for informational purposes at this time. It should be included to help quickly determine what
   feature flag is under test.
-
-**Optional metadata:**
 
 `scope`
 
@@ -124,7 +122,7 @@ displays on the page. You should:
 # This is the link to the old file
 view 'app/views/devise/passwords/edit.html.haml' do
   # The new selector should have the same name
-  element 'password-field'
+  element :password_field
   ...
 end
 ```
@@ -133,14 +131,14 @@ end
 
 ```ruby
 view 'app/views/devise/passwords/edit.html.haml' do
-  element 'password-field'
+  element :password_field
   ...
 end
 
 # Now it can verify the selector is available
 view 'app/views/devise/passwords/new_edit_behind_ff.html.haml' do
   # The selector has the same name
-  element 'password-field'
+  element :password_field
 end
 ```
 

@@ -39,56 +39,19 @@ RSpec.describe API::ImportGithub, feature_category: :importers do
 
     before do
       allow(client).to receive_message_chain(:octokit, :rate_limit)
-      allow(client).to receive_message_chain(:octokit, :repository).and_return({ status: 200 })
+      allow(client).to receive_message_chain(:octokit, :scopes).and_return(scopes)
     end
 
-    context 'when Github Importer is disabled' do
-      before do
-        stub_application_setting(import_sources: nil)
-        stub_feature_flags(override_github_disabled: false)
-      end
+    it 'rejects requests when Github Importer is disabled' do
+      stub_application_setting(import_sources: nil)
 
-      it 'rejects requests' do
-        post api("/import/github", user), params: {
-          target_namespace: user.namespace_path,
-          personal_access_token: token,
-          repo_id: non_existing_record_id
-        }
+      post api("/import/github", user), params: {
+        target_namespace: user.namespace_path,
+        personal_access_token: token,
+        repo_id: non_existing_record_id
+      }
 
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-
-      context 'when override_github_disabled ops flag is enabled for the user' do
-        before do
-          stub_feature_flags(override_github_disabled: user)
-        end
-
-        it 'accepts requests' do
-          post api("/import/github", user), params: {
-            target_namespace: user.namespace_path,
-            personal_access_token: token,
-            repo_id: non_existing_record_id
-          }
-
-          expect(response).to have_gitlab_http_status(:created)
-        end
-      end
-
-      context 'when override_github_disabled ops flag is enabled for another user' do
-        before do
-          stub_feature_flags(override_github_disabled: create(:user))
-        end
-
-        it 'rejects requests' do
-          post api("/import/github", user), params: {
-            target_namespace: user.namespace_path,
-            personal_access_token: token,
-            repo_id: non_existing_record_id
-          }
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
-      end
+      expect(response).to have_gitlab_http_status(:forbidden)
     end
 
     it 'returns 201 response when the project is imported successfully' do
@@ -121,6 +84,7 @@ RSpec.describe API::ImportGithub, feature_category: :importers do
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response).to be_a Hash
       expect(json_response['name']).to eq(project.name)
+      expect(json_response).not_to have_key('warning')
     end
 
     it 'returns 422 response when user can not create projects in the chosen namespace' do
@@ -177,10 +141,30 @@ RSpec.describe API::ImportGithub, feature_category: :importers do
       end
     end
 
-    context 'with a valid token' do
-      before do
-        allow(client).to receive_message_chain(:octokit, :repository).and_return({ status: 200 })
+    context 'with a fine-grained token' do
+      let(:token) { 'github_pat_asdasd12345' }
+
+      it 'proceeds with the import but returns a PAT warning' do
+        allow(Gitlab::LegacyGithubImport::ProjectCreator)
+          .to receive(:new).with(provider_repo, provider_repo[:name], user.namespace, user, type: provider, **access_params)
+          .and_return(double(execute: project))
+
+        post api("/import/github", user), params: {
+          target_namespace: user.namespace_path,
+          personal_access_token: token,
+          repo_id: non_existing_record_id,
+          optional_stages: { collaborators_import: true }
+        }
+
+        expect(response).to have_gitlab_http_status(:created)
+        expect(json_response).to be_a Hash
+        expect(json_response['name']).to eq(project.name)
+        expect(json_response['import_warning']).to eq("Fine-grained personal access tokens are not officially supported. It is recommended to use a classic token instead.")
       end
+    end
+
+    context 'with a non-classic token' do
+      let(:token) { 'ghu_asdasd12345' }
 
       it 'proceeds with the import' do
         allow(Gitlab::LegacyGithubImport::ProjectCreator)
@@ -190,35 +174,45 @@ RSpec.describe API::ImportGithub, feature_category: :importers do
         post api("/import/github", user), params: {
           target_namespace: user.namespace_path,
           personal_access_token: token,
-          repo_id: non_existing_record_id
+          repo_id: non_existing_record_id,
+          optional_stages: { collaborators_import: true }
         }
 
         expect(response).to have_gitlab_http_status(:created)
         expect(json_response).to be_a Hash
         expect(json_response['name']).to eq(project.name)
+        expect(json_response['import_warning']).to eq(nil)
       end
     end
 
-    context 'with an invalid token' do
-      let(:exception) { Octokit::Forbidden.new(status: 403, body: 'Forbidden') }
-      let(:docs_link) do
-        ActionController::Base.helpers.link_to(
-          _('documentation'),
-          Rails.application.routes.url_helpers.help_page_url(
-            'user/project/import/github', anchor: 'use-a-github-personal-access-token'
-          ),
-          target: '_blank',
-          rel: 'noopener noreferrer'
-        )
+    context 'when collaborators_import option is not in params' do
+      context 'with minimum scope token' do
+        let(:scopes) { ['repo'] }
+
+        it 'proceeds with the import' do
+          allow(Gitlab::LegacyGithubImport::ProjectCreator)
+            .to receive(:new).with(provider_repo, provider_repo[:name], user.namespace, user, type: provider, **access_params)
+            .and_return(double(execute: project))
+
+          post api("/import/github", user), params: {
+            target_namespace: user.namespace_path,
+            personal_access_token: token,
+            repo_id: non_existing_record_id
+          }
+
+          expect(response).to have_gitlab_http_status(:created)
+          expect(json_response).to be_a Hash
+          expect(json_response['name']).to eq(project.name)
+        end
       end
 
-      context 'when collaborators import is nil' do
-        before do
-          allow(client).to receive_message_chain(:octokit, :repository).and_raise(exception)
-        end
+      context 'without minimum scope token' do
+        let(:scopes) { ['write:packages'] }
 
         it 'raises an error' do
-          expect(Gitlab::LegacyGithubImport::ProjectCreator).not_to receive(:new)
+          allow(Gitlab::LegacyGithubImport::ProjectCreator)
+            .to receive(:new).with(provider_repo, provider_repo[:name], user.namespace, user, type: provider, **access_params)
+            .and_return(double(execute: project))
 
           post api("/import/github", user), params: {
             target_namespace: user.namespace_path,
@@ -227,54 +221,7 @@ RSpec.describe API::ImportGithub, feature_category: :importers do
           }
 
           expect(response).to have_gitlab_http_status(:unprocessable_entity)
-          expect(json_response['errors']).to eq("Your GitHub personal access token does not have read access to the repository. " \
-                                                "Please use a classic GitHub personal access token with the `repo` scope. " \
-                                                "Fine-grained tokens are not supported.")
-        end
-      end
-
-      context 'when collaborators import is false' do
-        before do
-          allow(client).to receive_message_chain(:octokit, :repository).and_raise(exception)
-        end
-
-        it 'raises an error' do
-          expect(Gitlab::LegacyGithubImport::ProjectCreator).not_to receive(:new)
-
-          post api("/import/github", user), params: {
-            target_namespace: user.namespace_path,
-            personal_access_token: token,
-            repo_id: non_existing_record_id,
-            optional_stages: { collaborators_import: false }
-          }
-
-          expect(response).to have_gitlab_http_status(:unprocessable_entity)
-          expect(json_response['errors']).to eq("Your GitHub personal access token does not have read access to the repository. " \
-                                                "Please use a classic GitHub personal access token with the `repo` scope. " \
-                                                "Fine-grained tokens are not supported.")
-        end
-      end
-
-      context 'when collaborators import is true' do
-        before do
-          allow(client).to receive_message_chain(:octokit, :repository).and_return({ status: 200 })
-          allow(client).to receive_message_chain(:octokit, :collaborators).and_raise(exception)
-        end
-
-        it 'raises an error' do
-          expect(Gitlab::LegacyGithubImport::ProjectCreator).not_to receive(:new)
-
-          post api("/import/github", user), params: {
-            target_namespace: user.namespace_path,
-            personal_access_token: token,
-            repo_id: non_existing_record_id,
-            optional_stages: { collaborators_import: true }
-          }
-
-          expect(response).to have_gitlab_http_status(:unprocessable_entity)
-          expect(json_response['errors']).to eq("Your GitHub personal access token does not have read access to collaborators. " \
-                                                "Please use a classic GitHub personal access token with the `read:org` scope. " \
-                                                "Fine-grained tokens are not supported.")
+          expect(json_response['errors']).to eq("Your GitHub access token does not have the correct scope to import. Please use a token with the 'repo' scope.")
         end
       end
     end

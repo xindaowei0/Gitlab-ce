@@ -64,9 +64,6 @@ work it needs to perform and how long it takes to complete:
      - Creating a new table, example: `create_table`.
      - Adding a new column to an existing table, example: `add_column`.
 
-    NOTE:
-    Post-deployment migration is often abbreviated as PDM.
-
 1. [**Batched background migrations.**](database/batched_background_migrations.md) These aren't regular Rails migrations, but application code that is
    executed via Sidekiq jobs, although a post-deployment migration is used to schedule them. Use them only for data migrations that
    exceed the timing guidelines for post-deploy migrations. Batched background migrations should _not_ change the schema.
@@ -90,9 +87,6 @@ graph LR
     D -->|No| G[Background migration]
 ```
 
-Also refer to [Migration type to use](database/adding_database_indexes.md#migration-type-to-use)
-when choosing which migration type to use when adding a database index.
-
 ### How long a migration should take
 
 In general, all migrations for a single deploy shouldn't take longer than
@@ -101,10 +95,6 @@ estimated to keep migration duration to a minimum.
 
 NOTE:
 Keep in mind that all durations should be measured against GitLab.com.
-
-NOTE:
-The result of a [database migration pipeline](database/database_migration_pipeline.md)
-includes the timing information for migrations.
 
 | Migration Type | Recommended Duration | Notes |
 |----|----|---|
@@ -442,6 +432,8 @@ To update a migration timestamp:
 
 ## Migration helpers and versioning
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/339115) in GitLab 14.3.
+
 Various helper methods are available for many common patterns in database migrations. Those
 helpers can be found in `Gitlab::Database::MigrationHelpers` and related modules.
 
@@ -466,6 +458,11 @@ end
 Do not include `Gitlab::Database::MigrationHelpers` directly into a
 migration. Instead, use the latest version of `Gitlab::Database::Migration`, which exposes the latest
 version of migration helpers automatically.
+
+Migration helpers and versioning were [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/68986)
+in GitLab 14.3.
+For merge requests targeting previous stable branches, use the old format and still inherit from
+`ActiveRecord::Migration[6.1]` instead of `Gitlab::Database::Migration[2.1]`.
 
 ## Retry mechanism when acquiring database locks
 
@@ -627,7 +624,7 @@ disable_ddl_transaction!
 
 def up
   with_lock_retries do
-    add_column(:users, :name, :text, if_not_exists: true)
+    add_column :users, :name, :text unless column_exists?(:users, :name)
   end
 
   add_text_limit :users, :name, 255 # Includes constraint validation (full table scan)
@@ -841,11 +838,13 @@ You can read more about adding [foreign key constraints to an existing column](d
 
 ## `NOT NULL` constraints
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/38358) in GitLab 13.0.
+
 See the style guide on [`NOT NULL` constraints](database/not_null_constraints.md) for more information.
 
 ## Adding Columns With Default Values
 
-With PostgreSQL 11 being the minimum version in GitLab, adding columns with default values has become much easier and
+With PostgreSQL 11 being the minimum version in GitLab 13.0 and later, adding columns with default values has become much easier and
 the standard `add_column` helper should be used in all cases.
 
 Before PostgreSQL 11, adding a column with a default was problematic as it would
@@ -1163,6 +1162,8 @@ add_column(:projects, :foo, :integer, default: 10, limit: 8)
 
 ## Strings and the Text data type
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/30453) in GitLab 13.0.
+
 See the [text data type](database/strings_and_the_text_data_type.md) style guide for more information.
 
 ## Timestamp column type
@@ -1276,6 +1277,8 @@ You can now use `restricted_visibility_levels` as an ActiveRecord attribute:
 ```
 
 ## Encrypted attributes
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227779) in GitLab 14.0.
 
 Do not store `attr_encrypted` attributes as `:text` in the database; use
 `:binary` instead. This uses the `bytea` type in PostgreSQL and makes storage more

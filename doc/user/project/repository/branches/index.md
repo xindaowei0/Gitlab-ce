@@ -11,30 +11,26 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-A branch is a version of a project's working tree. Branches are the
-foundation of development in a project. When you create a new
-[project](../../index.md), GitLab creates a [default branch](default.md)
-for your repository. Default branch settings are configured in a project,
-subgroup, group, or instance.
+Branches are versions of a project's working tree. When you create a new
+[project](../../index.md), GitLab creates a [default branch](default.md) (which
+cannot be deleted) for your repository. Default branch settings can be configured
+at the project, subgroup, group, or instance level.
 
-As your project grows, your team creates more branches.
+As your project grows, your team creates more
+branches, preferably by following [branch naming patterns](#prefix-branch-names-with-issue-numbers).
 Each branch represents a set of changes, which allows development work to be done
 in parallel. Development work in one branch does not affect another branch.
 
-The development workflow for branches is:
+Branches are the foundation of development in a project:
 
-1. [Create a branch](#create-a-branch) and add commits to it.
-   To streamline this process, you should follow
+1. To get started, create a branch and add commits to it.
+1. When the work is ready for review, create a [merge request](../../merge_requests/index.md) to propose
+   merging the changes in your branch. To streamline this process, you should follow
    [branch naming patterns](#prefix-branch-names-with-issue-numbers).
-1. When the work is ready for review, create a [merge request](../../merge_requests/index.md) to propose merging the changes in your branch.
-1. Preview the changes with a [review app](../../../../ci/review_apps/index.md).
-1. [Request a review](../../../project/merge_requests/reviews/index.md#request-a-review).
-1. After your merge request is approved, merge your branch to the origin branch.
-   The [merge method](../../../project/merge_requests/methods/index.md) determines how merge requests
-   are handled in your project.
+1. Preview changes in a branch with a [review app](../../../../ci/review_apps/index.md).
 1. After the contents of your branch are merged, [delete the merged branch](#delete-merged-branches).
 
-## Create a branch
+## Create branch
 
 Prerequisites:
 
@@ -63,7 +59,7 @@ Prerequisites:
   must be set to `Partially protected` or `Not protected` for you to push a commit
   to the default branch.
 
-To add a [default branch](default.md) to a blank project:
+To add a [default branch](default.md) to an empty project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Scroll to **The repository for this project is empty** and select the type of
@@ -74,6 +70,10 @@ To add a [default branch](default.md) to a blank project:
 GitLab creates a default branch and adds your file to it.
 
 ### From an issue
+
+Prerequisites:
+
+- You must have at least the Developer role for the project.
 
 When viewing an issue, you can create an associated branch directly from that page.
 Branches created this way use the
@@ -101,19 +101,19 @@ To create a branch from an issue:
 GitLab provides multiple methods to protect individual branches. These methods
 ensure your branches receive oversight and quality checks from their creation to their deletion:
 
-- Apply enhanced security and protection to your project's [default branch](default.md).
-- Configure [protected branches](../../protected_branches.md) to:
-  - Limit who can push and merge to a branch.
-  - Manage if users can force push to the branch.
-  - Manage if changes to files listed in the `CODEOWNERS` file can be pushed directly to the branch.
-- Configure [approval rules](../../merge_requests/approvals/rules.md#approvals-for-protected-branches) to manage review requirements and implement [security-related approvals](../../merge_requests/approvals/rules.md#security-approvals).
+- The [default branch](default.md) in your project receives extra protection.
+- Configure [protected branches](../../protected_branches.md)
+  to restrict who can commit to a branch, merge other branches into it, or merge
+  the branch itself into another branch.
+- Configure [approval rules](../../merge_requests/approvals/rules.md) to set review
+  requirements, including [security-related approvals](../../merge_requests/approvals/rules.md#security-approvals), before a branch can merge.
 - Integrate with third-party [status checks](../../merge_requests/status_checks.md)
-  to ensure the contents of your branch meets your defined quality standards.
+  to ensure your branch contents meet your standards of quality.
 
 You can manage your branches:
 
 - With the GitLab user interface.
-- With Git on the command line.
+- With Git on the [command line](../../../../gitlab-basics/start-using-git.md#create-a-branch).
 - With the [Branches API](../../../../api/branches.md).
 
 ### View all branches
@@ -132,16 +132,23 @@ On this page, you can:
 - Create new branches.
 - [Compare branches](#compare-branches).
 - Delete merged branches.
-- See merge request links that point to the default branch.
-  Branches with merge requests that do not point to the default branch show the **New** button instead.
-- See latest pipeline status on the branch.
 
-### View branch rules
+### View branches with configured protections
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) in GitLab 15.1 with a flag named `branch_rules`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/363170) in GitLab 15.10.
 > - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/363170) in GitLab 15.11.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123368) in GitLab 16.1. Feature flag `branch_rules` removed.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. To hide the feature, an administrator can [disable the feature flag](../../../feature_flags.md) named `branch_rules`.
+On GitLab.com and GitLab Dedicated, this feature is available.
+
+Branches in your repository can be [protected](../../protected_branches.md) in multiple ways. You can:
+
+- Limit who can push to the branch.
+- Limit who can merge the branch.
+- Require approval of all changes.
+- Require external tests to pass.
 
 The **Branch rules overview** page shows all branches with any configured protections,
 and their protection methods:
@@ -164,86 +171,8 @@ To view the **Branch rules overview** list:
      1. Identify the branch you want more information about.
      1. Select **View details** to see information about its:
         - [Branch protections](../../protected_branches.md).
-        - [Approval rules](../../merge_requests/approvals/rules.md#approvals-for-protected-branches).
+        - [Approval rules](../../merge_requests/approvals/rules.md).
         - [Status checks](../../merge_requests/status_checks.md).
-
-#### Create a branch rule
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) in GitLab 16.8 with a flag named `add_branch_rules`. Disabled by default.
-> - Feature flag `add_branch_rules` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) to `edit_branch_rules` in GitLab 16.11. Disabled by default.
-> - **All branches** and **All protected branches** options [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388129) in GitLab 17.0.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
-To create a branch rule:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Repository**.
-1. Expand **Branch rules**.
-1. Then:
-   - To enter a specific branch name or pattern:
-     1. In the **Add branch rule** dropdown list, select **Branch name or pattern**.
-     1. On the dialog, from the **Create branch rule** dropdown list, select a branch name or create a wildcard by typing `*`.
-   - To protect all branches in the project:
-     1. In the **Add branch rule** dropdown list, select **All branches**.
-     1. On the rule's details page, under **Merge request approvals**, enter the required number of approvals for the rule.
-   - To protect all branches in the project that are already specified as protected:
-     1. In the **Add branch rule** dropdown list, select **All protected branches**.
-     1. On the rule's details page, under **Merge request approvals**, enter the required number of approvals for the rule.
-
-#### Edit a branch rule
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) in GitLab 16.8 with a flag named `add_branch_rules`. Disabled by default.
-> - Feature flag `add_branch_rules` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) to `edit_branch_rules` in GitLab 16.11. Disabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available. To make it available per project or for your entire instance, an administrator can [enable the feature flag](../../../../administration/feature_flags.md) named `edit_branch_rules`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
-This feature is not ready for production use.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
-To edit a branch rule:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Repository**.
-1. Expand **Branch rules**.
-1. Next to a rule you want to edit, select **View details**.
-1. In the upper-right corner, select **Edit**.
-1. Edit the information as needed.
-1. Select **Update**.
-
-#### Delete a branch rule
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) in GitLab 16.8 with a flag named `add_branch_rules`. Disabled by default.
-> - Feature flag `add_branch_rules` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/88279) to `edit_branch_rules` in GitLab 16.11. Disabled by default.
-
-FLAG:
-On self-managed GitLab, by default this feature is not available. To make it available per project or for your entire instance, an administrator can [enable the feature flag](../../../../administration/feature_flags.md) named `edit_branch_rules`.
-On GitLab.com and GitLab Dedicated, this feature is not available.
-This feature is not ready for production use.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
-To delete a branch rule:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Repository**.
-1. Expand **Branch rules**.
-1. Next to a rule you want to delete, select **View details**.
-1. In the upper-right corner, select **Delete rule**.
-1. On the confirmation dialog, select **Delete branch rule**.
 
 ## Name your branch
 
@@ -314,8 +243,7 @@ GitLab uses the issue number to import data into the merge request:
   [default closing pattern](../../issues/managing_issues.md#default-closing-pattern),
   merging the merge request [also closes](../../issues/managing_issues.md#closing-issues-automatically)
   the related issue.
-- If the merge request is in the same project, and not a fork, the issue milestone
-  and labels are copied to the merge request.
+- Issue milestone and labels are copied to the merge request.
 
 ## Compare branches
 
@@ -331,7 +259,7 @@ To compare branches in a repository:
    - You can combine operators: `^chore/*migration$` matches `chore/user-data-migration`.
 1. Select the **Target** repository and branch. Exact matches are shown first.
 1. Below **Show changes**, select the method to compare branches:
-   <!-- vale gitlab_base.SubstitutionWarning = NO -->
+   <!-- vale gitlab.SubstitutionWarning = NO -->
    <!-- Disable Vale so it doesn't flag "since" -->
    - **Only incoming changes from source** (default) shows differences from the source branch since
      the latest common commit on both branches.
@@ -344,7 +272,7 @@ To compare branches in a repository:
      branches.
      This method uses the `git diff <from> <to>`
      [Git command](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt-emgitdiffemltoptionsgt--merge-baseltcommitgtltcommitgt--ltpathgt82308203).
-   <!-- vale gitlab_base.SubstitutionWarning = YES -->
+   <!-- vale gitlab.SubstitutionWarning = YES -->
 1. Select **Compare** to show the list of commits, and changed files.
 1. Optional. To reverse the **Source** and **Target**, select **Swap revisions** (**{substitute}**).
 
@@ -455,10 +383,7 @@ commits. In this example, branches `B` and `C` both start from the same commit (
 on branch `A`:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 gitGraph
-    accTitle: Diagram of multiple branches with the same commit
-    accDescr: Branches A and B contain the same commit, but branch B also contains other commits. Merging branch B makes branch A appear as merged, because all its commits are merged.
     commit id:"a"
     branch "branch A"
     commit id:"b"
@@ -507,7 +432,7 @@ prevent you from creating a branch with this name.
 To find all branches you've authored in a project, run this command in a Git repository:
 
 ```shell
-git for-each-ref --format='%(authoremail) %(refname:short)' | grep $(git config --get user.email)
+git for-each-ref --format='%(refname:short) %(authoremail)'  | grep $(git config --get user.email)
 ```
 
 To get a total of all branches in a project, sorted by author, run this command

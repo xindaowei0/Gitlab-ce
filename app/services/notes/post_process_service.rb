@@ -29,7 +29,7 @@ module Notes
     end
 
     def hook_data
-      Gitlab::DataBuilder::Note.build(note, note.author, :create)
+      Gitlab::DataBuilder::Note.build(note, note.author)
     end
 
     def execute_note_hooks

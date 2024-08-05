@@ -3,7 +3,7 @@
 RSpec.shared_examples 'pipeline status changes email' do
   include Devise::Test::ControllerHelpers
 
-  let(:user) { create(:user, developer_of: project) }
+  let(:user) { create(:user, developer_projects: [project]) }
   let(:project) { create(:project, :repository) }
   let(:merge_request) { create(:merge_request, :simple, source_project: project) }
 
@@ -71,19 +71,13 @@ RSpec.shared_examples 'pipeline status changes email' do
   end
 
   context 'when the pipeline contains a failed job' do
-    let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
-    let!(:build) do
-      create(:ci_build, status: status, pipeline: pipeline, project: pipeline.project, ci_stage: ci_stage)
-    end
+    let!(:build) { create(:ci_build, status: status, pipeline: pipeline, project: pipeline.project) }
 
     it_behaves_like 'renders the pipeline status changes email correctly'
   end
 
   context 'when the latest failed job is a bridge job' do
-    let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
-    let!(:build) do
-      create(:ci_bridge, status: status, pipeline: pipeline, project: pipeline.project, ci_stage: ci_stage)
-    end
+    let!(:build) { create(:ci_bridge, status: status, pipeline: pipeline, project: pipeline.project) }
 
     it_behaves_like 'renders the pipeline status changes email correctly'
   end

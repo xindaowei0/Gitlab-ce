@@ -72,15 +72,9 @@ export const createEventPayload = (el, { suffix = '' } = {}) => {
 };
 
 export const createInternalEventPayload = (el) => {
-  const { eventTracking, eventLabel, eventProperty, eventValue } = el?.dataset || {};
+  const { eventTracking } = el?.dataset || {};
 
-  return {
-    event: eventTracking,
-    additionalProperties: omitBy(
-      { label: eventLabel, property: eventProperty, value: parseInt(eventValue, 10) || undefined },
-      isUndefined,
-    ),
-  };
+  return eventTracking;
 };
 
 export const InternalEventHandler = (e, func) => {
@@ -89,9 +83,9 @@ export const InternalEventHandler = (e, func) => {
   if (!el) {
     return;
   }
-  const { event, additionalProperties = {} } = createInternalEventPayload(el);
+  const event = createInternalEventPayload(el);
 
-  func(event, additionalProperties);
+  func(event);
 };
 
 export const eventHandler = (e, func, opts = {}) => {

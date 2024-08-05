@@ -91,13 +91,17 @@ RSpec.describe API::ContainerRepositories, feature_category: :container_registry
         context 'when the repository is migrated', :saas do
           context 'when the GitLab API is supported' do
             before do
-              stub_container_registry_gitlab_api_support(supported: true) do |client|
-                allow(client).to receive(:tags).and_return(response_body)
-              end
+              allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
             end
 
             context 'when the Gitlab API returns tags' do
               include_context 'with the container registry GitLab API returning tags'
+
+              before do
+                allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
+                  allow(client).to receive(:tags).and_return(response_body)
+                end
+              end
 
               it 'returns instantiated tags from the response' do
                 expect_any_instance_of(ContainerRepository) do |repository|
@@ -120,7 +124,11 @@ RSpec.describe API::ContainerRepositories, feature_category: :container_registry
             end
 
             context 'when the Gitlab API does not return any tags' do
-              let(:response_body) { { pagination: {}, response_body: {} } }
+              before do
+                allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
+                  allow(client).to receive(:tags).and_return({ pagination: {}, response_body: {} })
+                end
+              end
 
               it 'returns an instantiated tag from the response' do
                 subject
@@ -131,11 +139,19 @@ RSpec.describe API::ContainerRepositories, feature_category: :container_registry
                 expect(json_response['tags']).to be_empty
               end
             end
+
+            context 'when the feature fetch_tags_from_registry_api is disabled' do
+              before do
+                stub_feature_flags(fetch_tags_from_registry_api: false)
+              end
+
+              it_behaves_like 'returning a repository and its tags'
+            end
           end
 
           context 'when the GitLab API is not supported' do
             before do
-              stub_container_registry_gitlab_api_support(supported: false)
+              allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
             end
 
             it_behaves_like 'returning a repository and its tags'
@@ -176,12 +192,7 @@ RSpec.describe API::ContainerRepositories, feature_category: :container_registry
 
         it 'returns a repository and its size' do
           stub_container_registry_gitlab_api_support(supported: true) do |client|
-            stub_container_registry_gitlab_api_repository_details(
-              client,
-              path: repository.path,
-              size_bytes: 12345,
-              sizing: :self
-            )
+            stub_container_registry_gitlab_api_repository_details(client, path: repository.path, size_bytes: 12345)
           end
 
           subject

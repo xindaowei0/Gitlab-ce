@@ -10,10 +10,6 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 
 .layout-page.design-detail-layout {
   max-height: 100vh;
-
-  .super-sidebar, .top-bar-fixed {
-    z-index: 0;
-  }
 }
 
 .design-detail {
@@ -63,10 +59,6 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
     position: absolute;
     right: 10px;
     top: 10px;
-  }
-
-  &:hover {
-    border-color: var(--gray-400, $gray-400);
   }
 }
 
@@ -153,10 +145,10 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 
   .toggle-comments {
     line-height: 20px;
-    border-top: 1px solid var(--gl-border-color-default);
+    border-top: 1px solid var(--border-color, $border-color);
 
     &.expanded {
-      border-bottom: 1px solid var(--gl-border-color-default);
+      border-bottom: 1px solid var(--border-color, $border-color);
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
     }
@@ -182,9 +174,9 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
     .design-note {
       padding: $gl-padding-8;
       list-style: none;
-      border-top-left-radius: $gl-border-radius-base; // same border radius used by .bordered-box
-      border-top-right-radius: $gl-border-radius-base;
-      @apply gl-transition-background;
+      transition: background $gl-transition-duration-medium $general-hover-transition-curve;
+      border-top-left-radius: $border-radius-default; // same border radius used by .bordered-box
+      border-top-right-radius: $border-radius-default;
 
       video {
         width: 100%;
@@ -193,7 +185,7 @@ $t-gray-a-16-design-pin: rgba($black, 0.16);
 
     .reply-wrapper {
       padding: $gl-padding-8;
-      border-radius: 0 0 $gl-border-radius-base $gl-border-radius-base;
+      border-radius: 0 0 $border-radius-default $border-radius-default;
     }
   }
 

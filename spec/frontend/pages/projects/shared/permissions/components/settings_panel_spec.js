@@ -1,5 +1,5 @@
-import { GlSprintf, GlToggle, GlFormCheckbox } from '@gitlab/ui';
-import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
+import { GlSprintf, GlToggle } from '@gitlab/ui';
+import { shallowMount, mount } from '@vue/test-utils';
 import ProjectFeatureSetting from '~/pages/projects/shared/permissions/components/project_feature_setting.vue';
 import CiCatalogSettings from '~/pages/projects/shared/permissions/components/ci_catalog_settings.vue';
 import settingsPanel from '~/pages/projects/shared/permissions/components/settings_panel.vue';
@@ -29,7 +29,7 @@ const defaultProps = {
     analyticsAccessLevel: 20,
     containerRegistryAccessLevel: 20,
     lfsEnabled: true,
-    emailsEnabled: true,
+    emailsDisabled: false,
     packagesEnabled: true,
     showDefaultAwardEmojis: true,
     warnAboutPotentiallyUnwantedCharacters: true,
@@ -56,7 +56,6 @@ const defaultProps = {
   confirmationPhrase: 'my-fake-project',
   showVisibilityConfirmModal: false,
   membersPagePath: '/my-fake-project/-/project_members',
-  licensedAiFeaturesAvailable: true,
 };
 
 const FEATURE_ACCESS_LEVEL_ANONYMOUS = 30;
@@ -66,7 +65,7 @@ describe('Settings Panel', () => {
 
   const mountComponent = (
     { currentSettings = {}, glFeatures = {}, stubs = {}, ...customProps } = {},
-    mountFn = shallowMountExtended,
+    mountFn = shallowMount,
   ) => {
     const propsData = {
       ...defaultProps,
@@ -123,8 +122,6 @@ describe('Settings Panel', () => {
     wrapper.find('[name="project[project_feature_attributes][pages_access_level]"]');
   const findCiCatalogSettings = () => wrapper.findComponent(CiCatalogSettings);
   const findEmailSettings = () => wrapper.findComponent({ ref: 'email-settings' });
-  const findShowDiffPreviewSetting = () =>
-    wrapper.findComponent({ ref: 'enable-diff-preview-settings' });
   const findShowDefaultAwardEmojis = () =>
     wrapper.find('input[name="project[project_setting_attributes][show_default_award_emojis]"]');
   const findWarnAboutPuc = () =>
@@ -141,7 +138,6 @@ describe('Settings Panel', () => {
   const findModelExperimentsSettings = () =>
     wrapper.findComponent({ ref: 'model-experiments-settings' });
   const findModelRegistrySettings = () => wrapper.findComponent({ ref: 'model-registry-settings' });
-  const findDuoSettings = () => wrapper.findByTestId('duo-settings');
 
   describe('Project Visibility', () => {
     it('should set the project visibility help path', () => {
@@ -452,7 +448,7 @@ describe('Settings Panel', () => {
 
     it('should not change lfsEnabled when disabling the repository', async () => {
       // mount over shallowMount, because we are aiming to test rendered state of toggle
-      wrapper = mountComponent({ currentSettings: { lfsEnabled: true } }, mountExtended);
+      wrapper = mountComponent({ currentSettings: { lfsEnabled: true } }, mount);
 
       const repositoryFeatureToggleButton = findRepositoryFeatureSetting().find('button');
       const lfsFeatureToggleButton = findLFSFeatureToggle().find('button');
@@ -479,10 +475,7 @@ describe('Settings Panel', () => {
       'with (lfsObjectsExist = $lfsObjectsExist, lfsEnabled = $lfsEnabled)',
       ({ lfsObjectsExist, lfsEnabled, isShown }) => {
         beforeEach(() => {
-          wrapper = mountComponent(
-            { lfsObjectsExist, currentSettings: { lfsEnabled } },
-            mountExtended,
-          );
+          wrapper = mountComponent({ lfsObjectsExist, currentSettings: { lfsEnabled } }, mount);
         });
 
         if (isShown) {
@@ -561,8 +554,7 @@ describe('Settings Panel', () => {
 
         await findPackageRegistryEnabledInput().vm.$emit('change', packageRegistryEnabled);
 
-        const packageRegistryApiForEveryoneEnabledInput =
-          findPackageRegistryApiForEveryoneEnabledInput();
+        const packageRegistryApiForEveryoneEnabledInput = findPackageRegistryApiForEveryoneEnabledInput();
 
         if (packageRegistryApiForEveryoneEnabled === 'hidden') {
           expect(packageRegistryApiForEveryoneEnabledInput.exists()).toBe(false);
@@ -694,66 +686,6 @@ describe('Settings Panel', () => {
     });
   });
 
-  describe('Show Diff Preview in Email', () => {
-    it('should show the diff preview toggle if diff previews can be disabled', () => {
-      wrapper = mountComponent({ canDisableEmails: true, canSetDiffPreviewInEmail: true });
-
-      expect(findShowDiffPreviewSetting().exists()).toBe(true);
-    });
-
-    it('should hide the diff preview toggle if diff previews cannot be disabled', () => {
-      wrapper = mountComponent({ canDisableEmails: true, canSetDiffPreviewInEmail: false });
-
-      expect(findShowDiffPreviewSetting().exists()).toBe(false);
-    });
-    it('should hide the diff preview toggle if emails cannot be disabled', () => {
-      wrapper = mountComponent({ canDisableEmails: true, canSetDiffPreviewInEmail: false });
-
-      expect(findShowDiffPreviewSetting().exists()).toBe(false);
-    });
-
-    it('disables the checkbox when emails are disabled', async () => {
-      wrapper = mountComponent(
-        {
-          canDisableEmails: true,
-          canSetDiffPreviewInEmail: true,
-        },
-        mountExtended,
-      );
-
-      // It seems like we need the "interactivity" to ensure that the disabled
-      // attribute appears.
-      await findEmailSettings().findComponent(GlFormCheckbox).find('input').setChecked(false);
-      expect(
-        findShowDiffPreviewSetting()
-          .findComponent(GlFormCheckbox)
-          .find('input')
-          .attributes('disabled'),
-      ).toBe('disabled');
-    });
-
-    it('Updates the hidden value when toggled', async () => {
-      wrapper = mountComponent(
-        {
-          canDisableEmails: true,
-          canSetDiffPreviewInEmail: true,
-          emailsEnabled: true,
-        },
-        mountExtended,
-      );
-      const originalHiddenInputValue = findShowDiffPreviewSetting()
-        .find('input[type="hidden"]')
-        .attributes('value');
-      await findShowDiffPreviewSetting()
-        .findComponent(GlFormCheckbox)
-        .find('input')
-        .setChecked(false);
-      expect(
-        findShowDiffPreviewSetting().find('input[type="hidden"]').attributes('value'),
-      ).not.toEqual(originalHiddenInputValue);
-    });
-  });
-
   describe('Default award emojis', () => {
     it('should show the "Show default emoji reactions" input', () => {
       wrapper = mountComponent();
@@ -832,22 +764,6 @@ describe('Settings Panel', () => {
       wrapper = mountComponent({});
 
       expect(findModelRegistrySettings().exists()).toBe(true);
-    });
-  });
-  describe('Duo', () => {
-    describe('when the FF is on', () => {
-      it('shows duo toggle', () => {
-        wrapper = mountComponent({ glFeatures: { aiSettingsVueProject: true } });
-
-        expect(findDuoSettings().exists()).toBe(true);
-      });
-    });
-    describe('when the FF is off', () => {
-      it('does not show duo toggle', () => {
-        wrapper = mountComponent();
-
-        expect(findDuoSettings().exists()).toBe(false);
-      });
     });
   });
 });

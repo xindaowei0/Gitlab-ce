@@ -123,7 +123,7 @@ export const listIssuablesQueries = {
       confidential: false,
       closedAt: null,
       dueDate: null,
-      emailsEnabled: true,
+      emailsDisabled: false,
       hidden: false,
       humanTimeEstimate: null,
       humanTotalTimeSpent: null,
