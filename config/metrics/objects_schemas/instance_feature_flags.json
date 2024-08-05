@@ -1,0 +1,31 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "actor_counts": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "number"
+          },
+          "users": {
+            "type": "number"
+          },
+          "projects": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  }
+}
