@@ -2,6 +2,26 @@
 
 module WebIde
   module ExtensionsMarketplace
+    # This returns true if the extensions marketplace feature is available to any users
+    #
+    # @return [Boolean]
+    def self.feature_available?
+      # Make rubocop happy by passing around a `nil` actor
+      actor = nil
+
+      return false unless ::WebIde::DefaultOauthApplication.feature_enabled?(actor)
+      return true if Feature.enabled?(:web_ide_extensions_marketplace, actor)
+
+      # The extensions marketplace feature could be conditionally applied, so check if `!off?`
+      # We also can't *just* check `!off?` because the ActiveRecord might not exist and be default enabled
+      feature = Feature.get(:web_ide_extensions_marketplace) # rubocop:disable Gitlab/AvoidFeatureGet -- See above
+      feature && !feature.off?
+    end
+
+    # This returns true if the extensions marketplace feature is available to the given user
+    #
+    # @param user [User]
+    # @return [Boolean]
     def self.feature_enabled?(user:)
       return false unless Feature.enabled?(:web_ide_extensions_marketplace, user)
 
@@ -53,12 +73,17 @@ module WebIde
 
       result = { enabled: false, reason: disabled_reason, help_url: help_url }
 
-      if disabled_reason == :opt_in_unset || disabled_reason == :opt_in_disabled
-        result[:user_preferences_url] = user_preferences_url
-      end
-
-      result
+      result.merge(gallery_disabled_extra_attributes(disabled_reason: disabled_reason, user: user))
     end
+
+    # rubocop:disable Lint/UnusedMethodArgument -- `user:` param is used in EE
+    def self.gallery_disabled_extra_attributes(disabled_reason:, user:)
+      return { user_preferences_url: user_preferences_url } if disabled_reason == :opt_in_unset
+      return { user_preferences_url: user_preferences_url } if disabled_reason == :opt_in_disabled
+
+      {}
+    end
+    # rubocop:enable Lint/UnusedMethodArgument
 
     def self.help_url
       ::Gitlab::Routing.url_helpers.help_page_url('user/project/web_ide/index', anchor: 'extension-marketplace')
@@ -72,3 +97,5 @@ module WebIde
     private_class_method :help_url, :user_preferences_url
   end
 end
+
+WebIde::ExtensionsMarketplace.prepend_mod

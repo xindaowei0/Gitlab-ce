@@ -18,7 +18,6 @@ export const i18n = {
     'WebIDE|Quickly and easily edit multiple files in your project. Press . to open',
   ),
   toggleText: __('Edit'),
-  gitpodText: __('Launch a ready-to-code development environment for your project.'),
 };
 
 const TRACKING_ACTION_NAME = 'click_consolidated_edit';
@@ -254,18 +253,17 @@ export default {
       };
     },
     gitpodAction() {
-      if (!this.computedShowGitpodButton) return null;
+      if (!this.computedShowGitpodButton) {
+        return null;
+      }
+      const handleOptions = { href: this.gitpodUrl };
 
-      const handleOptions = {
-        handle: () => {
-          visitUrl(this.gitpodUrl, true);
-        },
-      };
+      const secondaryText = __('Launch a ready-to-code development environment for your project.');
 
       return {
         key: KEY_GITPOD,
         text: this.gitpodActionText,
-        secondaryText: this.$options.i18n.gitpodText,
+        secondaryText,
         tracking: {
           action: TRACKING_ACTION_NAME,
           label: 'gitpod',
