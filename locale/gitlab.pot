@@ -5011,10 +5011,70 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
+msgid "AiPowered|An error occurred while retrieving your settings. Reload the page to try again"
+msgstr ""
+
+msgid "AiPowered|Application settings saved successfully."
+msgstr ""
+
+msgid "AiPowered|Availability"
+msgstr ""
+
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
+msgid "AiPowered|Enabling these features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgstr ""
+
+msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
+msgstr ""
+
+msgid "AiPowered|Features are not available and cannot be turned on for any group, subgroup, or project."
+msgstr ""
+
+msgid "AiPowered|Features are not available. However, any group, subgroup, or project can turn them on."
+msgstr ""
+
+msgid "AiPowered|GitLab Duo experiment and beta features"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo features"
+msgstr ""
+
+msgid "AiPowered|Group was successfully updated."
+msgstr ""
+
+msgid "AiPowered|Never on"
+msgstr ""
+
+msgid "AiPowered|Off by default"
+msgstr ""
+
+msgid "AiPowered|On by default"
+msgstr ""
+
+msgid "AiPowered|Save changes"
+msgstr ""
+
+msgid "AiPowered|Setting unavailable"
+msgstr ""
+
+msgid "AiPowered|These features are being developed and might be unstable. %{linkStart}What do experiment and beta mean?%{linkEnd}"
+msgstr ""
+
+msgid "AiPowered|Use experiment and beta Duo features"
+msgstr ""
+
+msgid "AiPowered|When GitLab Duo is turned off, experiment and beta features cannot be turned on."
+msgstr ""
+
+msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgroups, and projects."
+msgstr ""
+
+msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
+msgstr ""
+
+msgid "AiPowered|Your changes have been saved"
 msgstr ""
 
 msgid "Akismet"
