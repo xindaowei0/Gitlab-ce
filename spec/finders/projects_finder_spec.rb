@@ -6,7 +6,7 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
   include AdminModeHelper
 
   describe '#execute' do
-    let_it_be(:user) { create(:user) }
+    let_it_be(:user) { create(:user, :with_namespace) }
     let_it_be(:group) { create(:group, :public) }
 
     let_it_be(:private_project) do
@@ -480,6 +480,24 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         let(:params) { { language: ruby.id } }
 
         it { is_expected.to match_array([internal_project]) }
+      end
+
+      describe 'filter by user', :enable_admin_mode do
+        let_it_be(:admin) { create(:admin) }
+        let_it_be(:other_user) { create(:user, :with_namespace) }
+        let_it_be(:personal_project) { create(:project, :public, namespace: other_user.namespace) }
+
+        context 'when user is a User instance' do
+          let(:params) { { user: other_user } }
+
+          it { is_expected.to match_array([personal_project]) }
+        end
+
+        context 'when user is not a User instance' do
+          let(:params) { { user: ActionController::Parameters.new } }
+
+          it { is_expected.to be_empty }
+        end
       end
 
       describe 'filter by organization' do
