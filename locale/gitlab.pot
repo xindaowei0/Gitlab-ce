@@ -16,6 +16,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
+msgid " %{link_start}Learn More%{link_end}."
+msgstr ""
+
 msgid " %{start} to %{end}"
 msgstr ""
 
@@ -572,9 +575,6 @@ msgid "%{author_link} wrote:"
 msgstr ""
 
 msgid "%{authorsName}'s thread"
-msgstr ""
-
-msgid "%{author} commented %{time}"
 msgstr ""
 
 msgid "%{author} has added you as an approver."
@@ -4957,9 +4957,6 @@ msgstr ""
 msgid "AiImpactAnalytics|Code Suggestions usage"
 msgstr ""
 
-msgid "AiImpactAnalytics|Duo Pro seats: Assigned and used"
-msgstr ""
-
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
@@ -6322,6 +6319,9 @@ msgid "Analytics|Visualization designer"
 msgstr ""
 
 msgid "Analytics|Visualization title"
+msgstr ""
+
+msgid "Analytics|Visualization type"
 msgstr ""
 
 msgid "Analytics|Visualization was saved successfully"
@@ -8200,6 +8200,9 @@ msgstr ""
 msgid "Because you enabled auto-banning, we have also automatically banned this user from %{scope}. If this is a mistake, you can unban them: %{url}."
 msgstr ""
 
+msgid "Before enabling this integration, create a webhook for the space in Google Chat where you want to receive notifications from this project. %{docs_link}"
+msgstr ""
+
 msgid "Before inserting code, be sure to read the comment that separated each code group."
 msgstr ""
 
@@ -9143,6 +9146,9 @@ msgid "Branch %{branchName} was not found in this project's repository."
 msgstr ""
 
 msgid "Branch %{branch_name} was created. To set up auto deploy, choose a GitLab CI Yaml template and commit your changes. %{link_to_autodeploy_doc}"
+msgstr ""
+
+msgid "Branch Rules"
 msgstr ""
 
 msgid "Branch already exists"
@@ -10534,9 +10540,6 @@ msgid "CascadingSettings|An administrator selected this setting for the instance
 msgstr ""
 
 msgid "CascadingSettings|Enforce for all subgroups"
-msgstr ""
-
-msgid "CascadingSettings|Lock tooltip icon"
 msgstr ""
 
 msgid "CascadingSettings|Setting cannot be changed"
@@ -14211,6 +14214,9 @@ msgstr ""
 msgid "ConfluenceService|Link to a Confluence Workspace from the sidebar. Enabling this integration replaces the \"Wiki\" sidebar link with a link to the Confluence Workspace. The GitLab wiki is still available at the original URL."
 msgstr ""
 
+msgid "ConfluenceService|Your GitLab wiki is still available at %{wiki_link}. To re-enable the link to the GitLab wiki, disable this integration."
+msgstr ""
+
 msgid "Congratulations, your free trial is activated."
 msgstr ""
 
@@ -16733,6 +16739,12 @@ msgstr ""
 msgid "Dashboard"
 msgstr ""
 
+msgid "DashboardProjects|All"
+msgstr ""
+
+msgid "DashboardProjects|Personal"
+msgstr ""
+
 msgid "Dashboard|%{firstProject} and %{secondProject}"
 msgstr ""
 
@@ -17197,7 +17209,7 @@ msgstr ""
 msgid "Database update failed"
 msgstr ""
 
-msgid "DatadogIntegration|%{link_start}API key%{link_end} used for authentication with Datadog."
+msgid "DatadogIntegration|%{linkOpen}API key%{linkClose} used for authentication with Datadog."
 msgstr ""
 
 msgid "DatadogIntegration|(Advanced) The full URL for your Datadog site."
@@ -17215,7 +17227,10 @@ msgstr ""
 msgid "DatadogIntegration|For self-managed deployments, set the %{codeOpen}env%{codeClose} tag for all the data sent to Datadog. %{linkOpen}How do I use tags?%{linkClose}"
 msgstr ""
 
-msgid "DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues."
+msgid "DatadogIntegration|How do I set up this integration?"
+msgstr ""
+
+msgid "DatadogIntegration|Send CI/CD pipeline information to Datadog to monitor for job failures and troubleshoot performance issues. %{docs_link}"
 msgstr ""
 
 msgid "DatadogIntegration|Service"
@@ -17774,9 +17789,6 @@ msgstr ""
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr ""
 
-msgid "Dependencies|Error parsing SBOM reports"
-msgstr ""
-
 msgid "Dependencies|Export as CSV"
 msgstr ""
 
@@ -17825,9 +17837,6 @@ msgstr ""
 msgid "Dependencies|The component dependency path is based on the lock file. There may be several paths. In these cases, the longest path is displayed."
 msgstr ""
 
-msgid "Dependencies|The following SBOM reports could not be parsed, and the list of components may be incomplete. Please investigate the provided reports and ensure they conform to %{helpPageLinkStart}the requirements for SBOM documents%{helpPageLinkEnd}."
-msgstr ""
-
 msgid "Dependencies|There may be multiple paths"
 msgstr ""
 
@@ -17862,9 +17871,6 @@ msgid "Dependencies|Unsupported file(s) detected"
 msgstr ""
 
 msgid "Dependencies|Vulnerable components"
-msgstr ""
-
-msgid "Dependencies|report-%{index} (%{length})"
 msgstr ""
 
 msgid "Dependencies|unknown"
@@ -22892,9 +22898,6 @@ msgstr ""
 msgid "For more information, go to the "
 msgstr ""
 
-msgid "For more information, see the %{link_start}documentation%{link_end}."
-msgstr ""
-
 msgid "For more information, see the developer console. Try to reload the page or sign out and in again. If the issue persists, %{reportIssueStart}report a problem%{reportIssueEnd}."
 msgstr ""
 
@@ -26128,9 +26131,6 @@ msgstr ""
 msgid "HAR file path or URL"
 msgstr ""
 
-msgid "HMAC enabled"
-msgstr ""
-
 msgid "HTTP Archive (HAR)"
 msgstr ""
 
@@ -26580,9 +26580,6 @@ msgid "How do I rename an environment?"
 msgstr ""
 
 msgid "How do I set up a Google Chat webhook?"
-msgstr ""
-
-msgid "How do I set up this integration?"
 msgstr ""
 
 msgid "How do I set up this service?"
@@ -35082,9 +35079,6 @@ msgstr ""
 msgid "No groups found"
 msgstr ""
 
-msgid "No groups or projects found"
-msgstr ""
-
 msgid "No issues found"
 msgstr ""
 
@@ -42662,9 +42656,6 @@ msgstr ""
 msgid "PromotionRequests|An error occured while loading the role promotion requests. Refresh the page to try again"
 msgstr ""
 
-msgid "PromotionRequests|An error occurred while loading promotion requests. Reload the page to try again."
-msgstr ""
-
 msgid "PromotionRequests|An error occurred while processing the request"
 msgstr ""
 
@@ -46577,6 +46568,9 @@ msgstr ""
 msgid "Scan pushed document contents for policy breaks. %{docs_link}"
 msgstr ""
 
+msgid "ScanExecutionPolicy|%{boldStart}Run%{boldEnd} %{typeSelector} %{actionType}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{boldStart}Run%{boldEnd} %{typeSelector} from the project %{projectSelector} with ref %{refSelector}"
 msgstr ""
 
@@ -46644,6 +46638,9 @@ msgid "ScanExecutionPolicy|DAST site profiles"
 msgstr ""
 
 msgid "ScanExecutionPolicy|File reference (Optional) %{refSelector}"
+msgstr ""
+
+msgid "ScanExecutionPolicy|If there are any conflicting variables with the local pipeline configuration (Ex, gitlab-ci.yml) then variables defined here will take precedence. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "ScanExecutionPolicy|Inject"
@@ -46901,19 +46898,13 @@ msgstr ""
 msgid "ScanResultPolicy|Pre-existing"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection}"
-msgstr ""
-
-msgid "ScanResultPolicy|Prevent %{linkStart}group branch%{linkEnd} modification %{exceptSelection} matching the wildcard pattern: %{projectSelection}"
-msgstr ""
-
 msgid "ScanResultPolicy|Prevent approval by commit author"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent approval by merge request's author"
 msgstr ""
 
-msgid "ScanResultPolicy|Prevent project branch modification"
+msgid "ScanResultPolicy|Prevent branch modification"
 msgstr ""
 
 msgid "ScanResultPolicy|Prevent pushing and force pushing"
@@ -46979,10 +46970,7 @@ msgstr ""
 msgid "ScanResultPolicy|When enabled, merge request authors cannot approve their own MRs."
 msgstr ""
 
-msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the group protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
-msgstr ""
-
-msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the project protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
+msgid "ScanResultPolicy|When enabled, prevents a user from removing a branch from the protected branches list, deleting a protected branch, or changing the default branch if that branch is included in the security policy."
 msgstr ""
 
 msgid "ScanResultPolicy|When enabled, prevents pushing and force pushing to a protected branch if that branch is included in the security policy."
@@ -47985,6 +47973,9 @@ msgstr ""
 msgid "SecurityOrchestration|Enforce %{linkStart}security policies%{linkEnd} for this project."
 msgstr ""
 
+msgid "SecurityOrchestration|Enforce custom CI with pipeline execution action for scan execution policies. %{linkStart}How do I implement this feature?%{linkEnd}"
+msgstr ""
+
 msgid "SecurityOrchestration|Enforce policy on all groups, subgroups, and projects linked to the security policy project. %{linkStart}How does scoping work?%{linkEnd}"
 msgstr ""
 
@@ -47992,9 +47983,6 @@ msgid "SecurityOrchestration|Enforce the following pipeline execution policy:"
 msgstr ""
 
 msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchExceptionsString}"
-msgstr ""
-
-msgid "SecurityOrchestration|Ex: development/*"
 msgstr ""
 
 msgid "SecurityOrchestration|Exception branches"
@@ -48061,6 +48049,9 @@ msgid "SecurityOrchestration|Inherited"
 msgstr ""
 
 msgid "SecurityOrchestration|Inherited from %{namespace}"
+msgstr ""
+
+msgid "SecurityOrchestration|Introducing Pipeline Execution Policy Action experimental feature"
 msgstr ""
 
 msgid "SecurityOrchestration|Invalid Compliance Framework ID(s)"
@@ -48314,6 +48305,9 @@ msgstr ""
 msgid "SecurityOrchestration|Severity is %{severity}."
 msgstr ""
 
+msgid "SecurityOrchestration|Share feedback"
+msgstr ""
+
 msgid "SecurityOrchestration|Show all included projects"
 msgstr ""
 
@@ -48564,9 +48558,6 @@ msgid "SecurityOrchestration|compliance frameworks"
 msgstr ""
 
 msgid "SecurityOrchestration|default"
-msgstr ""
-
-msgid "SecurityOrchestration|except branches"
 msgstr ""
 
 msgid "SecurityOrchestration|except projects"
@@ -49390,6 +49381,9 @@ msgstr ""
 msgid "Send notifications about project events to Mattermost channels."
 msgstr ""
 
+msgid "Send notifications about project events to a Discord channel. %{docs_link}"
+msgstr ""
+
 msgid "Send notifications for broken pipelines."
 msgstr ""
 
@@ -50048,9 +50042,6 @@ msgid "Shared projects"
 msgstr ""
 
 msgid "Shared runners enabled cannot be enabled until identity verification is completed"
-msgstr ""
-
-msgid "Shared secret"
 msgstr ""
 
 msgid "SharedRunnersMinutesSettings|Reset compute usage"
@@ -51542,16 +51533,10 @@ msgstr ""
 msgid "StatusCheck|Failed to load status checks"
 msgstr ""
 
-msgid "StatusCheck|HMAC Shared Secret"
-msgstr ""
-
 msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
 msgid "StatusCheck|No status checks are defined yet."
-msgstr ""
-
-msgid "StatusCheck|Provide a shared secret to be used when sending a request for a status check to authenticate request using HMAC."
 msgstr ""
 
 msgid "StatusCheck|Service name"
@@ -51576,9 +51561,6 @@ msgid "StatusCheck|Status to check"
 msgstr ""
 
 msgid "StatusCheck|Target branch"
-msgstr ""
-
-msgid "StatusCheck|There is currently a secret configured for this status check."
 msgstr ""
 
 msgid "StatusCheck|URL parameters are hidden for security reasons. For details of URL parameters, see the configuration for the status check service."
@@ -53716,10 +53698,10 @@ msgstr ""
 msgid "There are no GPG keys with access to your account."
 msgstr ""
 
-msgid "There are no SSH keys associated with this account"
+msgid "There are no SSH keys associated with this account."
 msgstr ""
 
-msgid "There are no SSH keys with access to your account"
+msgid "There are no SSH keys with access to your account."
 msgstr ""
 
 msgid "There are no approval rules for the given `represent_as` parameter. Use a valid User/Group/Role name instead."
@@ -54790,6 +54772,9 @@ msgid "This user has no active %{accessTokenTypePlural}."
 msgstr ""
 
 msgid "This user has no identities"
+msgstr ""
+
+msgid "This user has no personal projects."
 msgstr ""
 
 msgid "This user has previously committed to the %{name} project."
