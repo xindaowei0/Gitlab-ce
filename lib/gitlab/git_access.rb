@@ -23,6 +23,7 @@ module Gitlab
       deploy_key_upload: 'This deploy key does not have write access to this project.',
       no_repo: 'A repository for this project does not exist yet.',
       project_not_found: "The project you were looking for could not be found or you don't have permission to view it.",
+      auth_by_job_token: 'You are not allowed to pull from this project by job token.',
       command_not_allowed: "The command you're trying to execute is not allowed.",
       upload_pack_disabled_over_http: 'Pulling over HTTP is not allowed.',
       receive_pack_disabled_over_http: 'Pushing over HTTP is not allowed.',
@@ -242,7 +243,13 @@ module Gitlab
     end
 
     def check_project_accessibility!
-      raise NotFoundError, not_found_message unless can_read_project?
+      return if can_read_project?
+
+      if user&.from_ci_job_token?
+        raise ForbiddenError, error_message(:auth_by_job_token)
+      else
+        raise NotFoundError, not_found_message
+      end
     end
 
     def not_found_message
