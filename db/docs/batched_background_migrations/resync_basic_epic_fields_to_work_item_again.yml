@@ -1,0 +1,13 @@
+---
+migration_job_name: ResyncBasicEpicFieldsToWorkItemAgain
+description: We backfilled all epics to the issues table to create an epic work item in 17.0.
+  This unblocked all migrations that depended on having a work item for every epic. At this time
+  the epic to work item sync was not enabled so epic work items got out of sync after updates.
+  In 17.1 we enabled syncing epics to work items by default and did another resync.
+  In 17.3, after fixing syncing of dates back to epics when rolling up from milestone changes, 
+  we re-sync all epic work items to be in a synced state using this migration.
+feature_category: team_planning
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153736
+milestone: '17.3'
+queued_migration_version: 20240805221223
+finalize_after: '2024-08-20'
