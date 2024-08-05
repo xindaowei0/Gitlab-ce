@@ -215,6 +215,28 @@ class WorkItem < Issue
     dates_source&.start_date || read_attribute(:start_date)
   end
 
+  # `from` argument can be a Namespace or Project.
+  def to_reference(from = nil, full: false)
+    reference = "#{self.class.reference_prefix}#{iid}"
+
+    return reference unless full || cross_referenced?(from)
+
+    "#{namespace.full_path}#{reference}"
+  end
+
+  def cross_referenced?(from)
+    return false unless from
+
+    case from
+    when ::Group
+      from.id != namespace_id
+    when ::Project
+      from.namespace_id != namespace_id
+    else
+      true
+    end
+  end
+
   private
 
   override :parent_link_confidentiality
