@@ -261,6 +261,20 @@ class Group < Namespace
       .where(group_group_links: { shared_group_id: group.self_and_ancestors })
   end
 
+  scope :group_group_links, ->(group, include_relations) do
+    group_links = case include_relations
+                  when [:direct]
+                    group.shared_with_group_links
+                  when [:inherited]
+                    group.shared_with_group_links.of_ancestors
+                  else
+                    group.shared_with_group_links.of_ancestors_and_self
+                  end
+
+    shared_groups_query = group_links.distinct_on_shared_with_group_id_with_group_access.where(shared_group_id: group.id).select('shared_with_group_id AS id')
+    id_in(shared_groups_query)
+  end
+
   # Returns all groups that are shared with the given group (see :shared_with_group)
   # and all descendents of the given group
   # returns none if the given group is nil
