@@ -9,7 +9,8 @@ module Banzai
   module Filter
     # HTML Filter to highlight fenced code blocks
     #
-    class SyntaxHighlightFilter < TimeoutHtmlPipelineFilter
+    class SyntaxHighlightFilter < HTML::Pipeline::Filter
+      include Concerns::TimeoutFilterHandler
       prepend Concerns::PipelineTimingCheck
       include Concerns::OutputSafety
 
