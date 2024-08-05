@@ -1,5 +1,5 @@
 <script>
-import { GlToggle, GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
+import { GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import {
@@ -36,7 +36,6 @@ export default {
     WorkItemChildrenWrapper,
     WorkItemChildrenLoadMore,
     WorkItemTreeActions,
-    GlToggle,
     GlLoadingIcon,
     GlIcon,
     GlTooltip,
@@ -167,14 +166,6 @@ export default {
         };
       });
     },
-    /**
-     * Based on the type of work item, should the actions menu be rendered?
-     *
-     * Currently only renders for `epic` work items
-     */
-    canShowActionsMenu() {
-      return this.workItemType.toUpperCase() === WORK_ITEM_TYPE_ENUM_EPIC && this.workItemIid;
-    },
     children() {
       return this.hierarchyWidget?.nodes || [];
     },
@@ -283,23 +274,17 @@ export default {
       </span>
     </template>
     <template #header-right>
-      <gl-toggle
-        class="gl-mr-4"
-        :value="showLabels"
-        :label="$options.i18n.showLabelsLabel"
-        label-position="left"
-        label-id="relationship-toggle-labels"
-        @change="showLabels = $event"
-      />
       <work-item-actions-split-button
         v-if="canUpdateChildren"
         :actions="addItemsActions"
         class="gl-mr-3"
       />
       <work-item-tree-actions
-        v-if="canShowActionsMenu"
         :work-item-iid="workItemIid"
         :full-path="fullPath"
+        :work-item-type="workItemType"
+        :show-labels="showLabels"
+        @toggle-show-labels="showLabels = !showLabels"
       />
     </template>
     <template #body>
