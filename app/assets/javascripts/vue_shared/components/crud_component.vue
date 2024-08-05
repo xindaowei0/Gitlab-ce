@@ -17,9 +17,9 @@ export default {
       default: null,
     },
     count: {
-      type: [String, Number],
+      type: Number,
       required: false,
-      default: '',
+      default: null,
     },
     icon: {
       type: String,
@@ -58,40 +58,37 @@ export default {
 
 <template>
   <section>
-    <div ref="crudComponent" class="crud gl-border gl-rounded-base gl-border-default gl-bg-subtle">
+    <div ref="crudComponent" class="crud gl-bg-subtle gl-border gl-border-default gl-rounded-base">
       <header
-        class="gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-default gl-bg-default gl-px-5 gl-py-4"
+        class="gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-px-5 gl-py-4 gl-bg-default gl-border-b gl-border-default gl-rounded-t-base"
       >
         <div class="gl-flex gl-flex-col gl-self-center">
           <h2
-            class="gl-m-0 gl-inline-flex gl-gap-3 gl-text-base gl-font-bold gl-leading-24"
+            class="gl-text-base gl-font-bold gl-leading-24 gl-inline-flex gl-gap-3 gl-m-0"
             data-testid="crud-title"
           >
             {{ title }}
             <span
-              v-if="displayedCount || $scopedSlots.count"
-              class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
+              v-if="displayedCount"
+              class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-secondary"
               data-testid="crud-count"
             >
-              <slot v-if="$scopedSlots.count" name="count"></slot>
-              <template v-else>
-                <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
-                {{ displayedCount }}
-              </template>
+              <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
+              {{ displayedCount }}
             </span>
           </h2>
           <p
             v-if="description || $scopedSlots.description"
-            class="gl-mb-0 gl-mt-1 gl-text-sm gl-text-subtle"
+            class="gl-text-sm gl-text-secondary gl-mt-1 gl-mb-0"
             data-testid="crud-description"
           >
             <slot v-if="$scopedSlots.description" name="description"></slot>
             <template v-else>{{ description }}</template>
           </p>
         </div>
-        <div class="gl-flex gl-items-baseline gl-gap-3" data-testid="crud-actions">
+        <div class="gl-flex gl-gap-3 gl-items-baseline" data-testid="crud-actions">
           <gl-button
-            v-if="toggleText && !isFormVisible"
+            v-if="toggleText"
             size="small"
             data-testid="crud-form-toggle"
             @click="toggleForm"
@@ -103,7 +100,7 @@ export default {
 
       <div
         v-if="$scopedSlots.form && isFormVisible"
-        class="gl-border-b gl-border-default gl-bg-default gl-p-5 gl-pt-4"
+        class="gl-p-5 gl-pt-4 gl-bg-default gl-border-b gl-border-default"
         data-testid="crud-form"
       >
         <slot name="form"></slot>
@@ -115,23 +112,18 @@ export default {
         data-testid="crud-body"
       >
         <slot></slot>
-
-        <div
-          v-if="$scopedSlots.pagination"
-          class="gl-flex gl-justify-center gl-p-5 gl-border-t"
-          data-testid="crud-pagination"
-        >
-          <slot name="pagination"></slot>
-        </div>
       </div>
 
       <footer
         v-if="$scopedSlots.footer"
-        class="gl-border-t gl-rounded-b-base gl-border-default gl-bg-default gl-px-5 gl-py-4"
+        class="gl-px-5 gl-py-4 gl-bg-default gl-border-t gl-border-default gl-rounded-b-base"
         data-testid="crud-footer"
       >
         <slot name="footer"></slot>
       </footer>
+    </div>
+    <div v-if="$scopedSlots.pagination" class="gl-mt-5" data-testid="crud-pagination">
+      <slot name="pagination"></slot>
     </div>
   </section>
 </template>

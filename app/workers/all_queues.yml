@@ -2928,6 +2928,15 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: clusters_agents_autoflow_issue_created_event
+  :worker_name: Clusters::Agents::Autoflow::IssueCreatedEventWorker
+  :feature_category:
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: counters_cleanup_refresh
   :worker_name: Counters::CleanupRefreshWorker
   :feature_category: :not_owned
@@ -4178,15 +4187,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: false
-  :tags: []
-- :name: work_items_copy_timelogs
-  :worker_name: WorkItems::CopyTimelogsWorker
-  :feature_category: :team_planning
-  :has_external_dependencies: false
-  :urgency: :high
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
   :tags: []
 - :name: work_items_import_work_items_csv
   :worker_name: WorkItems::ImportWorkItemsCsvWorker

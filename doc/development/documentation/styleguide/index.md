@@ -301,7 +301,7 @@ especially in tutorials, instructional documentation, and
 
 Some contractions, however, should be avoided:
 
-<!-- vale gitlab_base.Possessive = NO -->
+<!-- vale gitlab.Possessive = NO -->
 
 | Do not use a contraction      | Example                                          | Use instead                                                      |
 |-------------------------------|--------------------------------------------------|------------------------------------------------------------------|
@@ -310,7 +310,7 @@ Some contractions, however, should be avoided:
 | In reference documentation    | **Don't** set a limit.                           | **Do not** set a limit.                                          |
 | In error messages             | Requests to localhost **aren't** allowed.        | Requests to localhost **are not** allowed.                       |
 
-<!-- vale gitlab_base.Possessive = YES -->
+<!-- vale gitlab.Possessive = YES -->
 
 ### Possessives
 
@@ -382,11 +382,11 @@ when published. Example:
 
 ### Emphasis
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 Use **bold** rather than italic to provide emphasis. GitLab uses a sans-serif font and italic text does not stand out as much as it would in a serif font. For details, see [Butterick's Practical Typography guide on bold or italic](https://practicaltypography.com/bold-or-italic.html).
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 You can use italics when you are introducing a term for the first time. Otherwise, use bold.
 
@@ -398,12 +398,12 @@ You can use italics when you are introducing a term for the first time. Otherwis
 
 Follow these guidelines for punctuation.
 
-<!-- vale gitlab_base.Repetition = NO -->
+<!-- vale gitlab.Repetition = NO -->
 
 - End full sentences with a period, including full sentences in tables.
 - Use serial (Oxford) commas before the final **and** or **or** in a list of three or more items. (Tested in [`OxfordComma.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab/OxfordComma.yml).)
 
-<!-- vale gitlab_base.Repetition = YES -->
+<!-- vale gitlab.Repetition = YES -->
 
 When spacing content:
 
@@ -411,7 +411,7 @@ When spacing content:
 - Do not use non-breaking spaces. Use standard spaces instead. (Tested in [`lint-doc.sh`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/lint-doc.sh).)
 - Do not use tabs for indentation. Use spaces instead. You can configure your code editor to output spaces instead of tabs when pressing the <kbd>Tab</kbd> key.
 
-<!-- vale gitlab_base.NonStandardQuotes = NO -->
+<!-- vale gitlab.NonStandardQuotes = NO -->
 
 Do not use these punctuation characters:
 
@@ -419,7 +419,7 @@ Do not use these punctuation characters:
 - `–` (en dash) or `—` (em dash): Use separate sentences, or commas, instead.
 - `“` `”` `‘` `’`: Double or single typographer's ("curly") quotation marks. Use straight quotes instead. (Tested in [`NonStandardQuotes.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab/NonStandardQuotes.yml).)
 
-<!-- vale gitlab_base.NonStandardQuotes = YES -->
+<!-- vale gitlab.NonStandardQuotes = YES -->
 
 ### Placeholder text
 
@@ -804,7 +804,6 @@ Links help the docs adhere to the
 However, you should avoid putting too many links on any page. Too many links can hinder readability.
 
 - Do not duplicate links on the same page. For example, on **Page A**, do not link to **Page B** multiple times.
-- Do not use links in headings. Subheadings are rendered as links, and subheadings that contain links cause errors.
 - Avoid multiple links in a single paragraph.
 - Avoid multiple links in a single task.
 - On any one page, try not to use more than 15 links to other pages.
@@ -1132,31 +1131,25 @@ To describe multiple fields, use unordered list items:
 
 ## Illustrations
 
-GitLab documentation uses two illustration types:
-
-- Screenshots, used to show a portion of the GitLab user interface.
-- Diagrams, used to illustrate processes or relationships between entities.
-
 Illustrations can help the reader understand a concept, where they are in a complicated process,
-or how they should interact with the application. Use illustrations sparingly because:
+or how they should interact with the application.
 
-- They become outdated.
+Use illustrations sparingly because:
+
+- They tend to become out-of-date.
 - They are difficult and expensive to localize.
-- They cannot be read by screen readers.
+- Their content cannot be read by screen readers.
 
-If you must use illustrations in documentation, they should:
+Types of illustrations used in GitLab documentation are:
 
-- Supplement the text, not replace it.
-  The reader should not have to rely only on the illustration to get the needed information.
-- Have an introductory sentence in the preceding text.
-  For example, `The following diagram illustrates the product analytics flow:`.
-- Be accessible. For more information, see the guidelines specific to screenshots and diagrams.
-- Exclude personally identifying information.
+- Screenshot. Use a screenshot when you need to show a portion of the GitLab user interface.
+- Diagram. Use a diagram to illustrate a process or the relationship between entities, for example.
 
-### Screenshots
+Use illustrations only to supplement text, not replace it.
 
-Use screenshots to show a portion of the GitLab user interface, if some relevant information
-can't be conveyed in text.
+### Screenshot
+
+Use a screenshot when you need to show a portion of the GitLab user interface.
 
 #### Capture the screenshot
 
@@ -1351,67 +1344,41 @@ You can take a screenshot of a single element.
 
 Use `spec/docs_screenshots/container_registry_docs.rb` as a guide to create your own scripts.
 
-### Diagrams
+### Diagram
 
-Use a diagram to illustrate a process or the relationship between entities, if the information is too
-complex to be understood from text only.
+Use a diagram to illustrate a process or the relationship between entities, for example.
 
-To create a diagram, use [Mermaid](https://mermaid.js.org/#/), which has the following advantages:
+Use [Mermaid](https://mermaid.js.org/#/) to create a diagram. This method has several advantages
+over a static image format (screenshot):
 
-- The Mermaid format is easier to maintain because the:
-  - Diagram definition is stored as a code block in the documentation's Markdown source.
-  - Diagram is rendered dynamically at runtime.
-  - Text content in the diagram (such as feature names) can be found with text search
+- The Mermaid format is easier to maintain because:
+  - Their definition is stored as a code block in the documentation's Markdown source.
+  - The diagram is rendered dynamically at runtime.
+  - Text content that may change over time, such as feature names, can be found using text search
     tools and edited.
-- The diagram is rendered as a scalable image, better suited to various output devices and sizes.
-
-To learn how to create diagrams with the [Mermaid syntax](https://mermaid.js.org/intro/syntax-reference.html),
-see the Mermaid [Mermaid user guide](https://mermaid.js.org/intro/getting-started.html)
-and the examples on the Mermaid site.
-
-#### Guidelines
-
-To create accessible and easily maintainable diagrams, follow these guidelines:
-
-- Keep diagrams simple and focused. Include only essential elements and information.
-- Use different but consistent visual cues (such as shape, color, and font) to distinguish between categories:
-
-  - Rectangles for processes or steps.
-  - Diamonds for decision points.
-  - Solid lines for direct relationships between elements.
-  - Dotted lines for indirect relationship between elements.
-  - Arrows for flow or direction in a process.
-  - GitLab Sans font.
-
-- Add clear labels and brief descriptions to diagram elements.
-- Include a title and brief description for the diagram.
-- For complex processes, consider creating multiple simple diagrams instead of one large diagram.
-- Validate diagrams work well when viewed on different devices and screen sizes.
-- Update diagrams along with documentation or code when processes change to maintain accuracy.
+- The diagram is rendered as an scalable image, better suited to various output devices and sizes.
 
 #### Create a diagram
 
-To create a diagram for GitLab documentation:
+To create a diagram:
 
-1. In the [Mermaid Live Editor](https://mermaid.live/), create the diagram.
-1. Copy the content of the **Code** pane and paste it in the Markdown file, wrapped in a `mermaid` code block. For more
-   details, see [GitLab Flavored Markdown for Mermaid](../../../user/markdown.md#mermaid).
-1. To add GitLab font styling to your diagram, between the Mermaid code block declaration
-and the type of diagram, add the following line:
+1. Use the [Mermaid Live Editor](https://mermaid.live/) to create the diagram.
+1. Copy the content of the **Code** pane into a `mermaid` code block in the Markdown file. For more
+   details, see [Mermaid](../../../user/markdown.md#mermaid).
+1. Optional. To add GitLab font styling to your diagram, add this line between the Mermaid
+   code block declaration and the type of diagram:
 
    ```plaintext
    %%{init: { "fontFamily": "GitLab Sans" }}%%
    ```
 
-1. On the next line after declaring the type of diagram
-  (like `flowchart` or `sequenceDiagram`), add the following lines for accessibility:
+1. To improve accessibility of diagrams, add a title and description. Add these lines on the next
+   line after declaring the type of diagram, like `flowchart` or `sequenceDiagram`:
 
    ```yaml
    accTitle: your diagram title here
    accDescr: describe what your diagram does in a single sentence, with no line breaks.
    ```
-
-   Make sure the title and description follow the [alternative text guidelines](#alternative-text).
 
 For example, this flowchart contains both accessibility and font information:
 
@@ -1425,6 +1392,10 @@ flowchart TD
     A[Start here] -->|action| B[next step]
 ```
 ````
+
+The Mermaid diagram syntax can be difficult to learn. To make this a little easier, see the Mermaid
+[Beginner's Guide](https://mermaid.js.org/intro/getting-started.html) and the examples on the
+Mermaid site.
 
 ## Emoji
 
@@ -1566,6 +1537,7 @@ Alert boxes are generated when one of these words is followed by a line break:
 - `FLAG:`
 - `NOTE:`
 - `WARNING:`
+- `INFO:` (Marketing only)
 - `DISCLAIMER:`
 - `DETAILS:`
 
@@ -1624,33 +1596,57 @@ It renders on the GitLab documentation site as:
 WARNING:
 This is something to be warned about.
 
-### Disclaimer
+### Info
 
-If you **must** write about features we have not yet delivered, put this exact disclaimer about forward-looking statements near the content it applies to.
+The Marketing team uses the `INFO` alert to add information relating
+to sales and marketing efforts.
+
+The text in an `INFO:` alert always renders in a floating text box to the right of the text around it.
+To view the rendered GitLab docs site, check the review app in the MR. You might need to move the text up or down
+in the surrounding text, depending on where you'd like to floating box to appear.
+
+For example, if your page has text like this:
 
 ```markdown
-DISCLAIMER:
-This page contains information related to upcoming products, features, and functionality.
-It is important to note that the information presented is for informational purposes only.
-Please do not rely on this information for purchasing or planning purposes.
-The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
-sole discretion of GitLab Inc.
+This is an introductory paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
+
+INFO:
+Here is some information. This information is an important addition to how you
+work with GitLab and you might want to consider it.
+
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
+
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
 ```
 
 It renders on the GitLab documentation site as:
 
-DISCLAIMER:
-This page contains information related to upcoming products, features, and functionality.
-It is important to note that the information presented is for informational purposes only.
-Please do not rely on this information for purchasing or planning purposes.
-The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
-sole discretion of GitLab Inc.
+This is an introductory paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
 
-If all of the content on the page is not available, use the disclaimer about forward-looking statements once at the top of the page.
+INFO:
+Here is some information. This information is an important addition to how you
+work with GitLab and you might want to consider it.
 
-If the content in a topic is not ready, use the disclaimer in the topic.
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
 
-For more information, see [Promising features in future versions](#promising-features-in-future-versions).
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
+
+### Disclaimer
+
+Use to describe future functionality only.
+For more information, see [Legal disclaimer for future features](../versions.md#legal-disclaimer-for-future-features).
 
 ### Details
 
@@ -1743,22 +1739,6 @@ details on tabs.
 Do not copy and paste content from other sources unless it is a limited
 quotation with the source cited. Typically it is better to rephrase
 relevant information in your own words or link out to the other source.
-
-## Promising features in future versions
-
-Do not promise to deliver features in a future release. For example, avoid phrases like,
-"Support for this feature is planned."
-
-We cannot guarantee future feature work, and promises
-like these can raise legal issues. Instead, say that an issue exists.
-For example:
-
-- Support for improvements is proposed in `[issue <issue_number>](https://link-to-issue)`.
-- You cannot do this thing, but `[issue 12345](https://link-to-issue)` proposes to change this behavior.
-
-You can say that we plan to remove a feature.
-
-If you must document a future feature, use the [disclaimer](#disclaimer).
 
 ## Products and features
 

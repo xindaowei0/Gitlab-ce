@@ -43,6 +43,11 @@ export default {
       required: false,
       default: false,
     },
+    needsToForkWithWebIde: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     gitpodEnabled: {
       type: Boolean,
       required: false,
@@ -126,7 +131,7 @@ export default {
     cssClasses: {
       type: String,
       required: false,
-      default: 'sm:gl-ml-3',
+      default: 'gl-sm-ml-3',
     },
   },
   data() {
@@ -196,7 +201,7 @@ export default {
     webIdeAction() {
       if (!this.showWebIdeButton) return null;
 
-      const handleOptions = this.needsToFork
+      const handleOptions = this.needsToForkWithWebIde
         ? {
             handle: () => {
               if (this.disableForkModal) {
@@ -312,8 +317,10 @@ export default {
           @action="executeAction(action)"
         >
           <template #list-item>
-            <div class="gl-flex gl-flex-col">
-              <span class="gl-mb-2 gl-flex gl-items-center gl-justify-between">
+            <div class="gl-display-flex gl-flex-direction-column">
+              <span
+                class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-mb-2"
+              >
                 <span data-testid="action-primary-text" class="gl-font-bold">{{
                   action.text
                 }}</span>
@@ -321,7 +328,7 @@ export default {
                   action.shortcut
                 }}</kbd>
               </span>
-              <span data-testid="action-secondary-text" class="gl-text-sm gl-text-secondary">
+              <span data-testid="action-secondary-text" class="gl-font-sm gl-text-secondary">
                 {{ action.secondaryText }}
               </span>
             </div>

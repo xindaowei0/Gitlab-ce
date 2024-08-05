@@ -56,6 +56,14 @@ module Gitlab
           actor = ::Group.actor_from_id(event.data[:namespace_id])
           Feature.enabled?(:track_member_activity, actor)
         end
+
+      # AutoFlow Event Workers
+      store.subscribe ::Clusters::Agents::Autoflow::IssueCreatedEventWorker,
+        to: ::Issues::CreatedEvent,
+        if: ->(event) do
+          actor = ::Project.actor_from_id(event.data[:project_id])
+          Feature.enabled?(:autoflow_issue_events_enabled, actor)
+        end
     end
     private_class_method :configure!
   end

@@ -160,6 +160,13 @@ module Issues
         Issues::PlacementWorker.perform_async(nil, issue.project_id)
         # issue.namespace_id can point to either a project through project namespace or a group.
         Onboarding::IssueCreatedWorker.perform_async(issue.namespace_id)
+
+        Gitlab::EventStore.publish(
+          ::Issues::CreatedEvent.new(data: {
+            project_id: issue.project.id,
+            issue_id: issue.id
+          })
+        )
       end
     end
   end
