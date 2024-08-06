@@ -33,7 +33,7 @@ module Gitlab
           end
 
           def analyze(parsed)
-            result = check_argument_size(parsed.sql)
+            result = check_argument_size(parsed.normalized)
 
             log(result, parsed.event_name) if result.any?
           end
