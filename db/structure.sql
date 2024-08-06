@@ -18616,8 +18616,7 @@ CREATE TABLE user_achievements (
     updated_at timestamp with time zone NOT NULL,
     revoked_at timestamp with time zone,
     priority integer,
-    namespace_id bigint,
-    show_on_profile boolean DEFAULT true NOT NULL
+    namespace_id bigint
 );
 
 CREATE SEQUENCE user_achievements_id_seq
@@ -32990,6 +32989,9 @@ ALTER TABLE ONLY packages_package_files
 
 ALTER TABLE p_ci_builds
     ADD CONSTRAINT fk_87f4cefcda FOREIGN KEY (upstream_pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY ci_builds
+    ADD CONSTRAINT fk_87f4cefcda_p FOREIGN KEY (upstream_pipeline_partition_id, upstream_pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY approval_group_rules_users
     ADD CONSTRAINT fk_888a0df3b7 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
