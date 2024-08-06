@@ -11,17 +11,10 @@ class QueueNullifyOrganizationIdForSnippets < Gitlab::Database::Migration[2.2]
   SUB_BATCH_SIZE = 50
 
   def up
-    queue_batched_background_migration(
-      MIGRATION,
-      :snippets,
-      :id,
-      job_interval: DELAY_INTERVAL,
-      batch_size: BATCH_SIZE,
-      sub_batch_size: SUB_BATCH_SIZE
-    )
+    # no-op as it is rescheduled via db/post_migrate/20240806150000_requeue_nullify_organization_id_for_snippets.rb
   end
 
   def down
-    delete_batched_background_migration(MIGRATION, :snippets, :id, [])
+    # no-op as it is rescheduled via db/post_migrate/20240806150000_requeue_nullify_organization_id_for_snippets.rb
   end
 end
