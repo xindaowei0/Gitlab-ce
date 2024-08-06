@@ -458,6 +458,36 @@ RSpec.describe 'Database schema', feature_category: :database do
     end
   end
 
+  context 'ID columns' do
+    it 'expects all to be of type bigint' do
+      Gitlab::Database::EachDatabase.each_connection do |connection, _|
+        sql = <<~SQL.strip
+          SELECT table_name, column_name, data_type, column_default FROM information_schema.columns a
+          WHERE a.table_schema = 'public'
+          AND (
+              -- columns like "id" and "project_id"
+            (a.data_type = 'integer' AND (a.column_name = 'id' OR a.column_name LIKE '%_id'))
+            OR
+            -- columns like "traversal_ids"
+            (a.data_type = 'ARRAY' AND a.udt_name = '_int4' AND a.column_name LIKE '%_ids')
+          )
+          AND NOT EXISTS (
+          -- skip columns when migration is in progress
+          SELECT 1 FROM information_schema.columns b WHERE b.table_schema = a.table_schema AND b.table_name = a.table_name
+          AND b.data_type = 'bigint' AND b.column_name = (a.column_name || '_convert_to_bigint')
+          )
+          AND NOT EXISTS (
+          -- skip columns from partitioned tables
+          SELECT 1 FROM postgres_partitions c WHERE c.schema = 'public' AND c.name = a.table_name
+          )
+        SQL
+        violations = connection.select_rows(sql)
+
+        expect(violations).to be_empty
+      end
+    end
+  end
+
   private
 
   def retrieve_columns_name_with_jsonb

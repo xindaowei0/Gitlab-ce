@@ -10,19 +10,6 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
-CREATE FUNCTION assign_p_ci_build_tags_id_value() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."id" IS NOT NULL THEN
-  RAISE WARNING 'Manually assigning ids is not allowed, the value will be ignored';
-END IF;
-NEW."id" := nextval('p_ci_build_tags_id_seq'::regclass);
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION assign_p_ci_builds_execution_configs_id_value() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -44,19 +31,6 @@ IF NEW."id" IS NOT NULL THEN
   RAISE WARNING 'Manually assigning ids is not allowed, the value will be ignored';
 END IF;
 NEW."id" := nextval('ci_builds_id_seq'::regclass);
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION assign_p_ci_job_annotations_id_value() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."id" IS NOT NULL THEN
-  RAISE WARNING 'Manually assigning ids is not allowed, the value will be ignored';
-END IF;
-NEW."id" := nextval('p_ci_job_annotations_id_seq'::regclass);
 RETURN NEW;
 
 END
@@ -127,10 +101,10 @@ END
 $$;
 
 CREATE TABLE namespaces (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying NOT NULL,
     path character varying NOT NULL,
-    owner_id integer,
+    owner_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     type character varying DEFAULT 'User'::character varying NOT NULL,
@@ -147,7 +121,7 @@ CREATE TABLE namespaces (
     ldap_sync_last_sync_at timestamp without time zone,
     description_html text,
     lfs_enabled boolean,
-    parent_id integer,
+    parent_id bigint,
     shared_runners_minutes_limit integer,
     repository_size_limit bigint,
     require_two_factor_authentication boolean DEFAULT false NOT NULL,
@@ -155,10 +129,10 @@ CREATE TABLE namespaces (
     cached_markdown_version integer,
     project_creation_level integer,
     runners_token character varying,
-    file_template_project_id integer,
+    file_template_project_id bigint,
     saml_discovery_token character varying,
     runners_token_encrypted character varying,
-    custom_project_templates_group_id integer,
+    custom_project_templates_group_id bigint,
     auto_devops_enabled boolean,
     extra_shared_runners_minutes_limit integer,
     last_ci_minutes_notification_at timestamp with time zone,
@@ -174,7 +148,7 @@ CREATE TABLE namespaces (
     push_rule_id bigint,
     shared_runners_enabled boolean DEFAULT true NOT NULL,
     allow_descendants_override_disabled_shared_runners boolean DEFAULT false NOT NULL,
-    traversal_ids integer[] DEFAULT '{}'::integer[] NOT NULL,
+    traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
     organization_id bigint DEFAULT 1
 );
 
@@ -187,14 +161,14 @@ END;
 $$;
 
 CREATE TABLE projects (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying,
     path character varying,
     description text,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    creator_id integer,
-    namespace_id integer NOT NULL,
+    creator_id bigint,
+    namespace_id bigint NOT NULL,
     last_activity_at timestamp without time zone,
     import_url character varying,
     visibility_level integer DEFAULT 0 NOT NULL,
@@ -212,7 +186,7 @@ CREATE TABLE projects (
     mirror boolean DEFAULT false NOT NULL,
     mirror_last_update_at timestamp without time zone,
     mirror_last_successful_update_at timestamp without time zone,
-    mirror_user_id integer,
+    mirror_user_id bigint,
     shared_runners_enabled boolean DEFAULT true NOT NULL,
     runners_token character varying,
     build_allow_git_fetch boolean DEFAULT true NOT NULL,
@@ -264,7 +238,7 @@ CREATE TABLE projects (
     pull_mirror_branch_prefix character varying(50),
     remove_source_branch_after_merge boolean,
     marked_for_deletion_at date,
-    marked_for_deletion_by_user_id integer,
+    marked_for_deletion_by_user_id bigint,
     autoclose_referenced_issues boolean,
     suggestion_commit_message character varying(255),
     project_namespace_id bigint,
@@ -281,7 +255,7 @@ END;
 $$;
 
 CREATE TABLE users (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     email character varying DEFAULT ''::character varying NOT NULL,
     encrypted_password character varying DEFAULT ''::character varying NOT NULL,
     reset_password_token character varying,
@@ -303,9 +277,9 @@ CREATE TABLE users (
     can_create_group boolean DEFAULT true NOT NULL,
     can_create_team boolean DEFAULT true NOT NULL,
     state character varying,
-    color_scheme_id integer DEFAULT 1 NOT NULL,
+    color_scheme_id bigint DEFAULT 1 NOT NULL,
     password_expires_at timestamp without time zone,
-    created_by_id integer,
+    created_by_id bigint,
     last_credential_check_at timestamp without time zone,
     avatar character varying,
     confirmation_token character varying,
@@ -340,14 +314,14 @@ CREATE TABLE users (
     notified_of_own_activity boolean DEFAULT false,
     preferred_language character varying,
     theme_id smallint,
-    accepted_term_id integer,
+    accepted_term_id bigint,
     feed_token character varying,
     private_profile boolean DEFAULT false NOT NULL,
     roadmap_layout smallint,
     include_private_contributions boolean,
     commit_email character varying,
     group_view integer,
-    managing_group_id integer,
+    managing_group_id bigint,
     first_name character varying(255),
     last_name character varying(255),
     static_object_token character varying(255),
@@ -357,7 +331,6 @@ CREATE TABLE users (
     otp_secret_expires_at timestamp with time zone,
     onboarding_in_progress boolean DEFAULT false NOT NULL,
     color_mode_id smallint DEFAULT 1 NOT NULL,
-    last_access_from_pipl_country_at timestamp with time zone,
     CONSTRAINT check_061f6f1c91 CHECK ((project_view IS NOT NULL)),
     CONSTRAINT check_0dd5948e38 CHECK ((user_type IS NOT NULL)),
     CONSTRAINT check_3a60c18afc CHECK ((hide_no_password IS NOT NULL)),
@@ -534,7 +507,7 @@ BEGIN
 END
 $$;
 
-CREATE FUNCTION next_traversal_ids_sibling(traversal_ids integer[]) RETURNS integer[]
+CREATE FUNCTION next_traversal_ids_sibling(traversal_ids bigint[]) RETURNS bigint[]
     LANGUAGE plpgsql IMMUTABLE STRICT
     AS $$
 BEGIN
@@ -635,23 +608,6 @@ SET
   has_merge_request = true
 WHERE
   vulnerability_id = NEW.vulnerability_id AND has_merge_request IS FALSE;
-RETURN NULL;
-
-END
-$$;
-
-CREATE FUNCTION sync_issues_dates_with_work_item_dates_sources() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-UPDATE
-  issues
-SET
-  start_date = NEW.start_date,
-  due_date = NEW.due_date
-WHERE
-  issues.id = NEW.issue_id;
-
 RETURN NULL;
 
 END
@@ -777,38 +733,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_02450faab875() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."project_id"
-  FROM "vulnerability_occurrences"
-  WHERE "vulnerability_occurrences"."id" = NEW."occurrence_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_038fe84feff7() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "target_project_id"
-  INTO NEW."project_id"
-  FROM "merge_requests"
-  WHERE "merge_requests"."id" = NEW."merge_request_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION trigger_05ce163deddf() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -873,6 +797,22 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_10ee1357e825() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."auto_canceled_by_id_convert_to_bigint" := NEW."auto_canceled_by_id";
+  NEW."commit_id_convert_to_bigint" := NEW."commit_id";
+  NEW."erased_by_id_convert_to_bigint" := NEW."erased_by_id";
+  NEW."project_id_convert_to_bigint" := NEW."project_id";
+  NEW."runner_id_convert_to_bigint" := NEW."runner_id";
+  NEW."trigger_request_id_convert_to_bigint" := NEW."trigger_request_id";
+  NEW."upstream_pipeline_id_convert_to_bigint" := NEW."upstream_pipeline_id";
+  NEW."user_id_convert_to_bigint" := NEW."user_id";
+  RETURN NEW;
+END;
+$$;
+
 CREATE FUNCTION trigger_13d4aa8fe3dd() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -882,22 +822,6 @@ IF NEW."project_id" IS NULL THEN
   INTO NEW."project_id"
   FROM "merge_requests"
   WHERE "merge_requests"."id" = NEW."merge_request_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_158ac875f254() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."group_id" IS NULL THEN
-  SELECT "group_id"
-  INTO NEW."group_id"
-  FROM "approval_group_rules"
-  WHERE "approval_group_rules"."id" = NEW."approval_group_rule_id";
 END IF;
 
 RETURN NEW;
@@ -953,22 +877,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_206cbe2dc1a2() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."project_id"
-  FROM "packages_packages"
-  WHERE "packages_packages"."id" = NEW."package_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION trigger_207005e8e995() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -999,6 +907,15 @@ END IF;
 RETURN NEW;
 
 END
+$$;
+
+CREATE FUNCTION trigger_2428b5519042() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."pipeline_id_convert_to_bigint" := NEW."pipeline_id";
+  RETURN NEW;
+END;
 $$;
 
 CREATE FUNCTION trigger_2514245c7fc5() RETURNS trigger
@@ -1065,6 +982,15 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_2ac3d66ed1d3() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."pipeline_id_convert_to_bigint" := NEW."pipeline_id";
+  RETURN NEW;
+END;
+$$;
+
 CREATE FUNCTION trigger_2b8fdc9b4a4e() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -1095,6 +1021,15 @@ END IF;
 RETURN NEW;
 
 END
+$$;
+
+CREATE FUNCTION trigger_3857ca5ea4af() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."pipeline_id_convert_to_bigint" := NEW."pipeline_id";
+  RETURN NEW;
+END;
 $$;
 
 CREATE FUNCTION trigger_388e93f88fdd() RETURNS trigger
@@ -1163,38 +1098,6 @@ IF NEW."project_id" IS NULL THEN
   INTO NEW."project_id"
   FROM "merge_requests"
   WHERE "merge_requests"."id" = NEW."merge_request_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_46ebe375f632() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."namespace_id" IS NULL THEN
-  SELECT "namespace_id"
-  INTO NEW."namespace_id"
-  FROM "issues"
-  WHERE "issues"."id" = NEW."issue_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_49862b4b3035() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."group_id" IS NULL THEN
-  SELECT "group_id"
-  INTO NEW."group_id"
-  FROM "approval_group_rules"
-  WHERE "approval_group_rules"."id" = NEW."approval_group_rule_id";
 END IF;
 
 RETURN NEW;
@@ -1298,22 +1201,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_664594a3d0a7() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "target_project_id"
-  INTO NEW."project_id"
-  FROM "merge_requests"
-  WHERE "merge_requests"."id" = NEW."merge_request_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION trigger_68435a54ee2b() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -1323,22 +1210,6 @@ IF NEW."project_id" IS NULL THEN
   INTO NEW."project_id"
   FROM "packages_debian_project_distributions"
   WHERE "packages_debian_project_distributions"."id" = NEW."distribution_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_6c38ba395cc1() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."project_id"
-  FROM "error_tracking_errors"
-  WHERE "error_tracking_errors"."id" = NEW."error_id";
 END IF;
 
 RETURN NEW;
@@ -1451,22 +1322,6 @@ IF NEW."namespace_id" IS NULL THEN
   INTO NEW."namespace_id"
   FROM "projects"
   WHERE "projects"."id" = NEW."project_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_8ba31bddd655() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."project_id"
-  FROM "vulnerability_occurrences"
-  WHERE "vulnerability_occurrences"."id" = NEW."occurrence_id";
 END IF;
 
 RETURN NEW;
@@ -1842,22 +1697,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_cac7c0698291() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."project_id"
-  FROM "releases"
-  WHERE "releases"."id" = NEW."release_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION trigger_d4487a75bd44() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -1922,22 +1761,6 @@ RETURN NEW;
 END
 $$;
 
-CREATE FUNCTION trigger_e0864d1cff37() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."group_id" IS NULL THEN
-  SELECT "group_id"
-  INTO NEW."group_id"
-  FROM "packages_debian_group_distributions"
-  WHERE "packages_debian_group_distributions"."id" = NEW."distribution_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
 CREATE FUNCTION trigger_e1da4a738230() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -1947,22 +1770,6 @@ IF NEW."project_id" IS NULL THEN
   INTO NEW."project_id"
   FROM "vulnerabilities"
   WHERE "vulnerabilities"."id" = NEW."vulnerability_id";
-END IF;
-
-RETURN NEW;
-
-END
-$$;
-
-CREATE FUNCTION trigger_e49ab4d904a0() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-BEGIN
-IF NEW."project_id" IS NULL THEN
-  SELECT "project_id"
-  INTO NEW."project_id"
-  FROM "vulnerability_occurrences"
-  WHERE "vulnerability_occurrences"."id" = NEW."vulnerability_occurrence_id";
 END IF;
 
 RETURN NEW;
@@ -2002,6 +1809,15 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION trigger_fb587b1ae7ad() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."head_pipeline_id_convert_to_bigint" := NEW."head_pipeline_id";
+  RETURN NEW;
+END;
+$$;
+
 CREATE FUNCTION trigger_fbd42ed69453() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -2032,6 +1848,15 @@ END IF;
 RETURN NEW;
 
 END
+$$;
+
+CREATE FUNCTION trigger_fd041fe2d1a7() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+  NEW."pipeline_id_convert_to_bigint" := NEW."pipeline_id";
+  RETURN NEW;
+END;
 $$;
 
 CREATE FUNCTION trigger_ff16c1fd43ea() RETURNS trigger
@@ -2222,8 +2047,8 @@ $$;
 
 CREATE TABLE audit_events (
     id bigint NOT NULL,
-    author_id integer NOT NULL,
-    entity_id integer NOT NULL,
+    author_id bigint NOT NULL,
+    entity_id bigint NOT NULL,
     entity_type character varying NOT NULL,
     details text,
     ip_address inet,
@@ -2272,32 +2097,29 @@ CREATE TABLE p_ci_build_sources (
 )
 PARTITION BY LIST (partition_id);
 
-CREATE TABLE p_ci_build_tags (
-    id bigint NOT NULL,
-    tag_id bigint NOT NULL,
-    build_id bigint NOT NULL,
-    partition_id bigint NOT NULL,
-    project_id bigint NOT NULL
-)
-PARTITION BY LIST (partition_id);
-
 CREATE TABLE p_ci_builds (
     status character varying,
     finished_at timestamp without time zone,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     started_at timestamp without time zone,
+    runner_id_convert_to_bigint integer,
     coverage double precision,
+    commit_id_convert_to_bigint integer,
     name character varying,
     options text,
     allow_failure boolean DEFAULT false NOT NULL,
     stage character varying,
+    trigger_request_id_convert_to_bigint integer,
     stage_idx integer,
     tag boolean,
     ref character varying,
+    user_id_convert_to_bigint integer,
     type character varying,
     target_url character varying,
     description character varying,
+    project_id_convert_to_bigint integer,
+    erased_by_id_convert_to_bigint integer,
     erased_at timestamp without time zone,
     artifacts_expire_at timestamp without time zone,
     environment character varying,
@@ -2306,11 +2128,13 @@ CREATE TABLE p_ci_builds (
     queued_at timestamp without time zone,
     lock_version integer DEFAULT 0,
     coverage_regex character varying,
+    auto_canceled_by_id_convert_to_bigint integer,
     retried boolean,
     protected boolean,
     failure_reason integer,
     scheduled_at timestamp with time zone,
     token_encrypted character varying,
+    upstream_pipeline_id_convert_to_bigint integer,
     resource_group_id bigint,
     waiting_for_resource_at timestamp with time zone,
     processed boolean,
@@ -2328,7 +2152,6 @@ CREATE TABLE p_ci_builds (
     upstream_pipeline_id bigint,
     user_id bigint,
     execution_config_id bigint,
-    upstream_pipeline_partition_id bigint,
     CONSTRAINT check_1e2fbd1b39 CHECK ((lock_version IS NOT NULL))
 )
 PARTITION BY LIST (partition_id);
@@ -2343,7 +2166,7 @@ CREATE TABLE p_ci_builds_execution_configs (
 PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_ci_builds_metadata (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     timeout integer,
     timeout_source integer DEFAULT 1 NOT NULL,
     interruptible boolean,
@@ -2375,7 +2198,7 @@ CREATE TABLE p_ci_job_annotations (
 PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_ci_job_artifacts (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     file_type integer NOT NULL,
     size bigint,
     created_at timestamp with time zone NOT NULL,
@@ -2419,7 +2242,7 @@ CREATE TABLE p_ci_runner_machine_builds (
 PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_ci_stages (
-    project_id integer,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     name character varying,
@@ -2531,8 +2354,7 @@ CREATE TABLE merge_request_diff_commits_b5377a7a34 (
     commit_author_id bigint,
     committer_id bigint,
     merge_request_diff_id bigint NOT NULL,
-    relative_order integer NOT NULL,
-    project_id bigint
+    relative_order integer NOT NULL
 )
 PARTITION BY RANGE (merge_request_diff_id);
 
@@ -2551,8 +2373,7 @@ CREATE TABLE merge_request_diff_files_99208b8fac (
     external_diff_size integer,
     generated boolean,
     merge_request_diff_id bigint NOT NULL,
-    relative_order integer NOT NULL,
-    project_id bigint
+    relative_order integer NOT NULL
 )
 PARTITION BY RANGE (merge_request_diff_id);
 
@@ -2593,15 +2414,6 @@ CREATE TABLE p_ci_finished_build_ch_sync_events (
     build_id bigint NOT NULL,
     partition bigint DEFAULT 1 NOT NULL,
     build_finished_at timestamp without time zone NOT NULL,
-    processed boolean DEFAULT false NOT NULL
-)
-PARTITION BY LIST (partition);
-
-CREATE TABLE p_ci_finished_pipeline_ch_sync_events (
-    pipeline_id bigint NOT NULL,
-    project_namespace_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
-    pipeline_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL
 )
 PARTITION BY LIST (partition);
@@ -2697,7 +2509,7 @@ COMMENT ON TABLE verification_codes IS 'JiHu-specific table';
 
 CREATE TABLE web_hook_logs (
     id bigint NOT NULL,
-    web_hook_id integer NOT NULL,
+    web_hook_id bigint NOT NULL,
     trigger character varying,
     url character varying,
     request_headers text,
@@ -4610,8 +4422,6 @@ CREATE TABLE abuse_report_notes (
     discussion_id text,
     note text,
     note_html text,
-    type text,
-    CONSTRAINT check_096e19df7f CHECK ((char_length(type) <= 40)),
     CONSTRAINT check_0de721e87e CHECK ((char_length(note) <= 10000)),
     CONSTRAINT check_13235633b5 CHECK ((char_length(discussion_id) <= 255)),
     CONSTRAINT check_21b51956e3 CHECK ((char_length(note_html) <= 20000))
@@ -4645,9 +4455,9 @@ CREATE SEQUENCE abuse_report_user_mentions_id_seq
 ALTER SEQUENCE abuse_report_user_mentions_id_seq OWNED BY abuse_report_user_mentions.id;
 
 CREATE TABLE abuse_reports (
-    id integer NOT NULL,
-    reporter_id integer,
-    user_id integer,
+    id bigint NOT NULL,
+    reporter_id bigint,
+    user_id bigint,
     message text,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
@@ -4659,8 +4469,8 @@ CREATE TABLE abuse_reports (
     status smallint DEFAULT 1 NOT NULL,
     resolved_at timestamp with time zone,
     screenshot text,
-    resolved_by_id integer,
-    assignee_id integer,
+    resolved_by_id bigint,
+    assignee_id bigint,
     mitigation_steps text,
     evidence jsonb,
     CONSTRAINT abuse_reports_links_to_spam_length_check CHECK ((cardinality(links_to_spam) <= 20)),
@@ -4999,9 +4809,9 @@ CREATE TABLE alert_management_alert_user_mentions (
     id bigint NOT NULL,
     alert_management_alert_id bigint NOT NULL,
     note_id bigint,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[]
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[]
 );
 
 CREATE SEQUENCE alert_management_alert_user_mentions_id_seq
@@ -5020,7 +4830,7 @@ CREATE TABLE alert_management_alerts (
     started_at timestamp with time zone NOT NULL,
     ended_at timestamp with time zone,
     events integer DEFAULT 1 NOT NULL,
-    iid integer NOT NULL,
+    iid bigint NOT NULL,
     severity smallint DEFAULT 0 NOT NULL,
     status smallint DEFAULT 0 NOT NULL,
     fingerprint bytea,
@@ -5032,8 +4842,8 @@ CREATE TABLE alert_management_alerts (
     monitoring_tool text,
     hosts text[] DEFAULT '{}'::text[] NOT NULL,
     payload jsonb DEFAULT '{}'::jsonb NOT NULL,
-    prometheus_alert_id integer,
-    environment_id integer,
+    prometheus_alert_id bigint,
+    environment_id bigint,
     domain smallint DEFAULT 0,
     CONSTRAINT check_2df3e2fdc1 CHECK ((char_length(monitoring_tool) <= 100)),
     CONSTRAINT check_5e9e57cadb CHECK ((char_length(description) <= 1000)),
@@ -5082,7 +4892,7 @@ CREATE TABLE allowed_email_domains (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    group_id integer NOT NULL,
+    group_id bigint NOT NULL,
     domain character varying(255) NOT NULL
 );
 
@@ -5099,8 +4909,8 @@ CREATE TABLE analytics_cycle_analytics_aggregations (
     group_id bigint NOT NULL,
     incremental_runtimes_in_seconds integer[] DEFAULT '{}'::integer[] NOT NULL,
     incremental_processed_records integer[] DEFAULT '{}'::integer[] NOT NULL,
-    last_incremental_issues_id integer,
-    last_incremental_merge_requests_id integer,
+    last_incremental_issues_id bigint,
+    last_incremental_merge_requests_id bigint,
     last_incremental_run_at timestamp with time zone,
     last_incremental_issues_updated_at timestamp with time zone,
     last_incremental_merge_requests_updated_at timestamp with time zone,
@@ -5111,8 +4921,8 @@ CREATE TABLE analytics_cycle_analytics_aggregations (
     full_processed_records integer[] DEFAULT '{}'::integer[] NOT NULL,
     last_full_merge_requests_updated_at timestamp with time zone,
     last_full_issues_updated_at timestamp with time zone,
-    last_full_issues_id integer,
-    last_full_merge_requests_id integer,
+    last_full_issues_id bigint,
+    last_full_merge_requests_id bigint,
     last_consistency_check_issues_stage_event_hash_id bigint,
     last_consistency_check_issues_start_event_timestamp timestamp with time zone,
     last_consistency_check_issues_end_event_timestamp timestamp with time zone,
@@ -5175,7 +4985,7 @@ ALTER SEQUENCE analytics_cycle_analytics_group_value_streams_id_seq OWNED BY ana
 CREATE TABLE analytics_cycle_analytics_stage_event_hashes (
     id bigint NOT NULL,
     hash_sha256 bytea,
-    organization_id bigint NOT NULL
+    organization_id bigint DEFAULT 1 NOT NULL
 );
 
 CREATE SEQUENCE analytics_cycle_analytics_stage_event_hashes_id_seq
@@ -5215,8 +5025,8 @@ CREATE TABLE analytics_devops_adoption_segments (
     last_recorded_at timestamp with time zone,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    namespace_id integer,
-    display_namespace_id integer
+    namespace_id bigint,
+    display_namespace_id bigint
 );
 
 CREATE SEQUENCE analytics_devops_adoption_segments_id_seq
@@ -5240,7 +5050,7 @@ CREATE TABLE analytics_devops_adoption_snapshots (
     end_time timestamp with time zone NOT NULL,
     total_projects_count integer,
     code_owners_used_count integer,
-    namespace_id integer,
+    namespace_id bigint,
     sast_enabled_count integer,
     dast_enabled_count integer,
     dependency_scanning_enabled_count integer,
@@ -5285,7 +5095,7 @@ CREATE SEQUENCE analytics_usage_trends_measurements_id_seq
 ALTER SEQUENCE analytics_usage_trends_measurements_id_seq OWNED BY analytics_usage_trends_measurements.id;
 
 CREATE TABLE appearances (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     title character varying NOT NULL,
     description text NOT NULL,
     logo character varying,
@@ -5331,7 +5141,7 @@ CREATE SEQUENCE appearances_id_seq
 ALTER SEQUENCE appearances_id_seq OWNED BY appearances.id;
 
 CREATE TABLE application_setting_terms (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     cached_markdown_version integer,
     terms text NOT NULL,
     terms_html text
@@ -5347,14 +5157,16 @@ CREATE SEQUENCE application_setting_terms_id_seq
 ALTER SEQUENCE application_setting_terms_id_seq OWNED BY application_setting_terms.id;
 
 CREATE TABLE application_settings (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     default_projects_limit integer,
     signup_enabled boolean,
     gravatar_enabled boolean,
+    sign_in_text text,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     home_page_url character varying,
     default_branch_protection integer DEFAULT 2,
+    help_text text,
     restricted_visibility_levels text,
     version_check_enabled boolean DEFAULT true,
     max_attachment_size integer DEFAULT 100 NOT NULL,
@@ -5437,7 +5249,7 @@ CREATE TABLE application_settings (
     help_page_support_url character varying,
     slack_app_enabled boolean DEFAULT false,
     slack_app_id character varying,
-    performance_bar_allowed_group_id integer,
+    performance_bar_allowed_group_id bigint,
     allow_group_owners_to_manage_ldap boolean DEFAULT true NOT NULL,
     hashed_storage_enabled boolean DEFAULT true NOT NULL,
     project_export_enabled boolean DEFAULT true NOT NULL,
@@ -5471,15 +5283,15 @@ CREATE TABLE application_settings (
     encrypted_external_auth_client_key_pass_iv character varying,
     email_additional_text character varying,
     enforce_terms boolean DEFAULT false,
-    file_template_project_id integer,
+    file_template_project_id bigint,
     pseudonymizer_enabled boolean DEFAULT false NOT NULL,
     hide_third_party_offers boolean DEFAULT false NOT NULL,
     snowplow_enabled boolean DEFAULT false NOT NULL,
     snowplow_collector_hostname character varying,
     snowplow_cookie_domain character varying,
     user_show_add_ssh_key_message boolean DEFAULT true NOT NULL,
-    custom_project_templates_group_id integer,
-    usage_stats_set_by_user_id integer,
+    custom_project_templates_group_id bigint,
+    usage_stats_set_by_user_id bigint,
     receive_max_input_size integer,
     diff_max_patch_bytes integer DEFAULT 204800 NOT NULL,
     archive_builds_in_seconds integer,
@@ -5661,7 +5473,7 @@ CREATE TABLE application_settings (
     throttle_authenticated_files_api_period_in_seconds integer DEFAULT 15 NOT NULL,
     throttle_unauthenticated_files_api_enabled boolean DEFAULT false NOT NULL,
     throttle_authenticated_files_api_enabled boolean DEFAULT false NOT NULL,
-    max_yaml_size_bytes bigint DEFAULT 2097152 NOT NULL,
+    max_yaml_size_bytes bigint DEFAULT 1048576 NOT NULL,
     max_yaml_depth integer DEFAULT 100 NOT NULL,
     throttle_authenticated_git_lfs_requests_per_period integer DEFAULT 1000 NOT NULL,
     throttle_authenticated_git_lfs_period_in_seconds integer DEFAULT 60 NOT NULL,
@@ -5717,6 +5529,7 @@ CREATE TABLE application_settings (
     encrypted_arkose_labs_public_api_key_iv bytea,
     encrypted_arkose_labs_private_api_key bytea,
     encrypted_arkose_labs_private_api_key_iv bytea,
+    arkose_labs_verify_api_url text,
     delete_inactive_projects boolean DEFAULT false NOT NULL,
     inactive_projects_delete_after_months integer DEFAULT 2 NOT NULL,
     inactive_projects_min_size_mb integer DEFAULT 0 NOT NULL,
@@ -5832,7 +5645,7 @@ CREATE TABLE application_settings (
     max_decompressed_archive_size integer DEFAULT 25600 NOT NULL,
     sentry_clientside_traces_sample_rate double precision DEFAULT 0.0 NOT NULL,
     prometheus_alert_db_indicators_settings jsonb,
-    ci_max_total_yaml_size_bytes integer DEFAULT 314572800 NOT NULL,
+    ci_max_total_yaml_size_bytes integer DEFAULT 157286400 NOT NULL,
     decompress_archive_file_timeout integer DEFAULT 210 NOT NULL,
     search_rate_limit_allowlist text[] DEFAULT '{}'::text[] NOT NULL,
     snowplow_database_collector_hostname text,
@@ -5851,7 +5664,7 @@ CREATE TABLE application_settings (
     pre_receive_secret_detection_enabled boolean DEFAULT false NOT NULL,
     can_create_organization boolean DEFAULT true NOT NULL,
     bulk_import_concurrent_pipeline_batch_limit smallint DEFAULT 25 NOT NULL,
-    web_ide_oauth_application_id integer,
+    web_ide_oauth_application_id bigint,
     instance_level_ai_beta_features_enabled boolean DEFAULT false NOT NULL,
     security_txt_content text,
     encrypted_arkose_labs_data_exchange_key bytea,
@@ -5877,11 +5690,10 @@ CREATE TABLE application_settings (
     package_registry jsonb DEFAULT '{}'::jsonb NOT NULL,
     rate_limits_unauthenticated_git_http jsonb DEFAULT '{}'::jsonb NOT NULL,
     importers jsonb DEFAULT '{}'::jsonb NOT NULL,
-    security_policy_scheduled_scans_max_concurrency integer DEFAULT 10000 NOT NULL,
+    security_policy_scheduled_scans_max_concurrency integer DEFAULT 100 NOT NULL,
     code_creation jsonb DEFAULT '{}'::jsonb NOT NULL,
     code_suggestions_api_rate_limit integer DEFAULT 60 NOT NULL,
     ai_action_api_rate_limit integer DEFAULT 160 NOT NULL,
-    require_personal_access_token_expiry boolean DEFAULT true NOT NULL,
     CONSTRAINT app_settings_container_reg_cleanup_tags_max_list_size_positive CHECK ((container_registry_cleanup_tags_service_max_list_size >= 0)),
     CONSTRAINT app_settings_dep_proxy_ttl_policies_worker_capacity_positive CHECK ((dependency_proxy_ttl_group_policy_worker_capacity >= 0)),
     CONSTRAINT app_settings_ext_pipeline_validation_service_url_text_limit CHECK ((char_length(external_pipeline_validation_service_url) <= 255)),
@@ -5945,7 +5757,8 @@ CREATE TABLE application_settings (
     CONSTRAINT check_e2dd6e290a CHECK ((char_length(jira_connect_application_key) <= 255)),
     CONSTRAINT check_e5024c8801 CHECK ((char_length(elasticsearch_username) <= 255)),
     CONSTRAINT check_e5aba18f02 CHECK ((char_length(container_registry_version) <= 255)),
-    CONSTRAINT check_ef6176834f CHECK ((char_length(encrypted_cloud_license_auth_token_iv) <= 255))
+    CONSTRAINT check_ef6176834f CHECK ((char_length(encrypted_cloud_license_auth_token_iv) <= 255)),
+    CONSTRAINT check_f6563bc000 CHECK ((char_length(arkose_labs_verify_api_url) <= 255))
 );
 
 COMMENT ON COLUMN application_settings.content_validation_endpoint_url IS 'JiHu-specific column';
@@ -6042,8 +5855,7 @@ ALTER SEQUENCE approval_group_rules_id_seq OWNED BY approval_group_rules.id;
 CREATE TABLE approval_group_rules_protected_branches (
     id bigint NOT NULL,
     approval_group_rule_id bigint NOT NULL,
-    protected_branch_id bigint NOT NULL,
-    group_id bigint
+    protected_branch_id bigint NOT NULL
 );
 
 CREATE SEQUENCE approval_group_rules_protected_branches_id_seq
@@ -6058,8 +5870,7 @@ ALTER SEQUENCE approval_group_rules_protected_branches_id_seq OWNED BY approval_
 CREATE TABLE approval_group_rules_users (
     id bigint NOT NULL,
     approval_group_rule_id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    group_id bigint
+    user_id bigint NOT NULL
 );
 
 CREATE SEQUENCE approval_group_rules_users_id_seq
@@ -6091,7 +5902,7 @@ CREATE TABLE approval_merge_request_rules (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    merge_request_id integer NOT NULL,
+    merge_request_id bigint NOT NULL,
     approvals_required smallint DEFAULT 0 NOT NULL,
     name character varying NOT NULL,
     rule_type smallint DEFAULT 1 NOT NULL,
@@ -6114,7 +5925,7 @@ CREATE TABLE approval_merge_request_rules (
 CREATE TABLE approval_merge_request_rules_approved_approvers (
     id bigint NOT NULL,
     approval_merge_request_rule_id bigint NOT NULL,
-    user_id integer NOT NULL
+    user_id bigint NOT NULL
 );
 
 CREATE SEQUENCE approval_merge_request_rules_approved_approvers_id_seq
@@ -6129,7 +5940,7 @@ ALTER SEQUENCE approval_merge_request_rules_approved_approvers_id_seq OWNED BY a
 CREATE TABLE approval_merge_request_rules_groups (
     id bigint NOT NULL,
     approval_merge_request_rule_id bigint NOT NULL,
-    group_id integer NOT NULL
+    group_id bigint NOT NULL
 );
 
 CREATE SEQUENCE approval_merge_request_rules_groups_id_seq
@@ -6153,7 +5964,7 @@ ALTER SEQUENCE approval_merge_request_rules_id_seq OWNED BY approval_merge_reque
 CREATE TABLE approval_merge_request_rules_users (
     id bigint NOT NULL,
     approval_merge_request_rule_id bigint NOT NULL,
-    user_id integer NOT NULL
+    user_id bigint NOT NULL
 );
 
 CREATE SEQUENCE approval_merge_request_rules_users_id_seq
@@ -6164,21 +5975,6 @@ CREATE SEQUENCE approval_merge_request_rules_users_id_seq
     CACHE 1;
 
 ALTER SEQUENCE approval_merge_request_rules_users_id_seq OWNED BY approval_merge_request_rules_users.id;
-
-CREATE TABLE approval_policy_rule_project_links (
-    id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    approval_policy_rule_id bigint NOT NULL
-);
-
-CREATE SEQUENCE approval_policy_rule_project_links_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE approval_policy_rule_project_links_id_seq OWNED BY approval_policy_rule_project_links.id;
 
 CREATE TABLE approval_policy_rules (
     id bigint NOT NULL,
@@ -6204,7 +6000,7 @@ CREATE TABLE approval_project_rules (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     approvals_required smallint DEFAULT 0 NOT NULL,
     name character varying NOT NULL,
     rule_type smallint DEFAULT 0 NOT NULL,
@@ -6223,7 +6019,7 @@ CREATE TABLE approval_project_rules (
 CREATE TABLE approval_project_rules_groups (
     id bigint NOT NULL,
     approval_project_rule_id bigint NOT NULL,
-    group_id integer NOT NULL
+    group_id bigint NOT NULL
 );
 
 CREATE SEQUENCE approval_project_rules_groups_id_seq
@@ -6252,7 +6048,7 @@ CREATE TABLE approval_project_rules_protected_branches (
 CREATE TABLE approval_project_rules_users (
     id bigint NOT NULL,
     approval_project_rule_id bigint NOT NULL,
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     project_id bigint
 );
 
@@ -6266,13 +6062,12 @@ CREATE SEQUENCE approval_project_rules_users_id_seq
 ALTER SEQUENCE approval_project_rules_users_id_seq OWNED BY approval_project_rules_users.id;
 
 CREATE TABLE approvals (
-    id integer NOT NULL,
-    merge_request_id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    merge_request_id bigint NOT NULL,
+    user_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    patch_id_sha bytea,
-    project_id bigint
+    patch_id_sha bytea
 );
 
 CREATE SEQUENCE approvals_id_seq
@@ -6285,10 +6080,10 @@ CREATE SEQUENCE approvals_id_seq
 ALTER SEQUENCE approvals_id_seq OWNED BY approvals.id;
 
 CREATE TABLE approver_groups (
-    id integer NOT NULL,
-    target_id integer NOT NULL,
+    id bigint NOT NULL,
+    target_id bigint NOT NULL,
     target_type character varying NOT NULL,
-    group_id integer NOT NULL,
+    group_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone
 );
@@ -6303,10 +6098,10 @@ CREATE SEQUENCE approver_groups_id_seq
 ALTER SEQUENCE approver_groups_id_seq OWNED BY approver_groups.id;
 
 CREATE TABLE approvers (
-    id integer NOT NULL,
-    target_id integer NOT NULL,
+    id bigint NOT NULL,
+    target_id bigint NOT NULL,
     target_type character varying,
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone
 );
@@ -6759,9 +6554,9 @@ CREATE SEQUENCE automation_rules_id_seq
 ALTER SEQUENCE automation_rules_id_seq OWNED BY automation_rules.id;
 
 CREATE TABLE award_emoji (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying,
-    user_id integer,
+    user_id bigint,
     awardable_type character varying,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
@@ -6778,7 +6573,7 @@ CREATE SEQUENCE award_emoji_id_seq
 ALTER SEQUENCE award_emoji_id_seq OWNED BY award_emoji.id;
 
 CREATE TABLE aws_roles (
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     role_arn character varying(2048),
@@ -6807,11 +6602,11 @@ CREATE SEQUENCE background_migration_jobs_id_seq
 ALTER SEQUENCE background_migration_jobs_id_seq OWNED BY background_migration_jobs.id;
 
 CREATE TABLE badges (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     link_url character varying NOT NULL,
     image_url character varying NOT NULL,
-    project_id integer,
-    group_id integer,
+    project_id bigint,
+    group_id bigint,
     type character varying NOT NULL,
     name character varying(255),
     created_at timestamp with time zone NOT NULL,
@@ -6915,9 +6710,9 @@ CREATE SEQUENCE batched_background_migrations_id_seq
 ALTER SEQUENCE batched_background_migrations_id_seq OWNED BY batched_background_migrations.id;
 
 CREATE TABLE board_assignees (
-    id integer NOT NULL,
-    board_id integer NOT NULL,
-    assignee_id integer NOT NULL
+    id bigint NOT NULL,
+    board_id bigint NOT NULL,
+    assignee_id bigint NOT NULL
 );
 
 CREATE SEQUENCE board_assignees_id_seq
@@ -6933,9 +6728,9 @@ CREATE TABLE board_group_recent_visits (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    user_id integer,
-    board_id integer,
-    group_id integer,
+    user_id bigint,
+    board_id bigint,
+    group_id bigint,
     CONSTRAINT check_409f6caea4 CHECK ((user_id IS NOT NULL)),
     CONSTRAINT check_ddc74243ef CHECK ((group_id IS NOT NULL)),
     CONSTRAINT check_fa7711a898 CHECK ((board_id IS NOT NULL))
@@ -6951,9 +6746,9 @@ CREATE SEQUENCE board_group_recent_visits_id_seq
 ALTER SEQUENCE board_group_recent_visits_id_seq OWNED BY board_group_recent_visits.id;
 
 CREATE TABLE board_labels (
-    id integer NOT NULL,
-    board_id integer NOT NULL,
-    label_id integer NOT NULL
+    id bigint NOT NULL,
+    board_id bigint NOT NULL,
+    label_id bigint NOT NULL
 );
 
 CREATE SEQUENCE board_labels_id_seq
@@ -6969,9 +6764,9 @@ CREATE TABLE board_project_recent_visits (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    user_id integer,
-    project_id integer,
-    board_id integer,
+    user_id bigint,
+    project_id bigint,
+    board_id bigint,
     CONSTRAINT check_0386e26981 CHECK ((board_id IS NOT NULL)),
     CONSTRAINT check_d9cc9b79da CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_df7762a99a CHECK ((user_id IS NOT NULL))
@@ -7005,13 +6800,13 @@ CREATE SEQUENCE board_user_preferences_id_seq
 ALTER SEQUENCE board_user_preferences_id_seq OWNED BY board_user_preferences.id;
 
 CREATE TABLE boards (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
     name character varying DEFAULT 'Development'::character varying NOT NULL,
-    milestone_id integer,
-    group_id integer,
+    milestone_id bigint,
+    group_id bigint,
     weight integer,
     hide_backlog_list boolean DEFAULT false NOT NULL,
     hide_closed_list boolean DEFAULT false NOT NULL,
@@ -7160,7 +6955,7 @@ CREATE SEQUENCE boards_id_seq
 ALTER SEQUENCE boards_id_seq OWNED BY boards.id;
 
 CREATE TABLE broadcast_messages (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     message text NOT NULL,
     starts_at timestamp without time zone NOT NULL,
     ends_at timestamp without time zone NOT NULL,
@@ -7211,7 +7006,7 @@ ALTER SEQUENCE bulk_import_batch_trackers_id_seq OWNED BY bulk_import_batch_trac
 
 CREATE TABLE bulk_import_configurations (
     id bigint NOT NULL,
-    bulk_import_id integer NOT NULL,
+    bulk_import_id bigint NOT NULL,
     encrypted_url text,
     encrypted_url_iv text,
     encrypted_access_token text,
@@ -7243,7 +7038,7 @@ CREATE TABLE bulk_import_entities (
     jid text,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    source_xid integer,
+    source_xid bigint,
     migrate_projects boolean DEFAULT true NOT NULL,
     has_failures boolean DEFAULT false,
     CONSTRAINT check_13f279f7da CHECK ((char_length(source_full_path) <= 255)),
@@ -7313,7 +7108,6 @@ CREATE TABLE bulk_import_exports (
     batched boolean DEFAULT false NOT NULL,
     batches_count integer DEFAULT 0 NOT NULL,
     total_objects_count integer DEFAULT 0 NOT NULL,
-    user_id bigint,
     CONSTRAINT check_24cb010672 CHECK ((char_length(relation) <= 255)),
     CONSTRAINT check_8f0f357334 CHECK ((char_length(error) <= 255)),
     CONSTRAINT check_9ee6d14d33 CHECK ((char_length(jid) <= 255))
@@ -7391,7 +7185,7 @@ ALTER SEQUENCE bulk_import_trackers_id_seq OWNED BY bulk_import_trackers.id;
 
 CREATE TABLE bulk_imports (
     id bigint NOT NULL,
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     source_type smallint NOT NULL,
     status smallint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -7502,8 +7296,8 @@ CREATE SEQUENCE catalog_verified_namespaces_id_seq
 ALTER SEQUENCE catalog_verified_namespaces_id_seq OWNED BY catalog_verified_namespaces.id;
 
 CREATE TABLE chat_names (
-    id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
     team_id character varying NOT NULL,
     team_domain character varying,
     chat_id character varying NOT NULL,
@@ -7525,8 +7319,8 @@ CREATE SEQUENCE chat_names_id_seq
 ALTER SEQUENCE chat_names_id_seq OWNED BY chat_names.id;
 
 CREATE TABLE chat_teams (
-    id integer NOT NULL,
-    namespace_id integer NOT NULL,
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
     team_id character varying,
     name character varying,
     created_at timestamp without time zone NOT NULL,
@@ -7625,17 +7419,23 @@ CREATE TABLE ci_builds (
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     started_at timestamp without time zone,
+    runner_id_convert_to_bigint integer,
     coverage double precision,
+    commit_id_convert_to_bigint integer,
     name character varying,
     options text,
     allow_failure boolean DEFAULT false NOT NULL,
     stage character varying,
+    trigger_request_id_convert_to_bigint integer,
     stage_idx integer,
     tag boolean,
     ref character varying,
+    user_id_convert_to_bigint integer,
     type character varying,
     target_url character varying,
     description character varying,
+    project_id_convert_to_bigint integer,
+    erased_by_id_convert_to_bigint integer,
     erased_at timestamp without time zone,
     artifacts_expire_at timestamp without time zone,
     environment character varying,
@@ -7644,11 +7444,13 @@ CREATE TABLE ci_builds (
     queued_at timestamp without time zone,
     lock_version integer DEFAULT 0,
     coverage_regex character varying,
+    auto_canceled_by_id_convert_to_bigint integer,
     retried boolean,
     protected boolean,
     failure_reason integer,
     scheduled_at timestamp with time zone,
     token_encrypted character varying,
+    upstream_pipeline_id_convert_to_bigint integer,
     resource_group_id bigint,
     waiting_for_resource_at timestamp with time zone,
     processed boolean,
@@ -7666,7 +7468,6 @@ CREATE TABLE ci_builds (
     upstream_pipeline_id bigint,
     user_id bigint,
     execution_config_id bigint,
-    upstream_pipeline_partition_id bigint,
     CONSTRAINT check_1e2fbd1b39 CHECK ((lock_version IS NOT NULL))
 );
 
@@ -7689,7 +7490,7 @@ CREATE SEQUENCE ci_builds_metadata_id_seq
 ALTER SEQUENCE ci_builds_metadata_id_seq OWNED BY p_ci_builds_metadata.id;
 
 CREATE TABLE ci_builds_metadata (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     timeout integer,
     timeout_source integer DEFAULT 1 NOT NULL,
     interruptible boolean,
@@ -7795,13 +7596,13 @@ CREATE SEQUENCE ci_freeze_periods_id_seq
 ALTER SEQUENCE ci_freeze_periods_id_seq OWNED BY ci_freeze_periods.id;
 
 CREATE TABLE ci_group_variables (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     key character varying NOT NULL,
     value text,
     encrypted_value text,
     encrypted_value_salt character varying,
     encrypted_value_iv character varying,
-    group_id integer NOT NULL,
+    group_id bigint NOT NULL,
     protected boolean DEFAULT false NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -7863,7 +7664,7 @@ CREATE TABLE ci_job_artifact_states (
 );
 
 CREATE TABLE ci_job_artifacts (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     file_type integer NOT NULL,
     size bigint,
     created_at timestamp with time zone NOT NULL,
@@ -7971,8 +7772,8 @@ ALTER SEQUENCE ci_minutes_additional_packs_id_seq OWNED BY ci_minutes_additional
 
 CREATE TABLE ci_namespace_mirrors (
     id bigint NOT NULL,
-    namespace_id integer NOT NULL,
-    traversal_ids integer[] DEFAULT '{}'::integer[] NOT NULL
+    namespace_id bigint NOT NULL,
+    traversal_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL
 );
 
 CREATE SEQUENCE ci_namespace_mirrors_id_seq
@@ -8020,8 +7821,8 @@ CREATE TABLE ci_pending_builds (
     instance_runners_enabled boolean DEFAULT false NOT NULL,
     namespace_id bigint,
     minutes_exceeded boolean DEFAULT false NOT NULL,
-    tag_ids integer[] DEFAULT '{}'::integer[],
-    namespace_traversal_ids integer[] DEFAULT '{}'::integer[],
+    tag_ids bigint[] DEFAULT '{}'::bigint[],
+    namespace_traversal_ids bigint[] DEFAULT '{}'::bigint[],
     partition_id bigint NOT NULL
 );
 
@@ -8071,7 +7872,7 @@ ALTER SEQUENCE ci_pipeline_artifacts_id_seq OWNED BY ci_pipeline_artifacts.id;
 
 CREATE TABLE ci_pipeline_chat_data (
     id bigint NOT NULL,
-    chat_name_id integer NOT NULL,
+    chat_name_id bigint NOT NULL,
     response_url text NOT NULL,
     pipeline_id bigint NOT NULL,
     partition_id bigint NOT NULL
@@ -8115,13 +7916,13 @@ CREATE TABLE ci_pipeline_metadata (
 );
 
 CREATE TABLE ci_pipeline_schedule_variables (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     key character varying NOT NULL,
     value text,
     encrypted_value text,
     encrypted_value_salt character varying,
     encrypted_value_iv character varying,
-    pipeline_schedule_id integer NOT NULL,
+    pipeline_schedule_id bigint NOT NULL,
     created_at timestamp with time zone,
     updated_at timestamp with time zone,
     variable_type smallint DEFAULT 1 NOT NULL,
@@ -8138,14 +7939,14 @@ CREATE SEQUENCE ci_pipeline_schedule_variables_id_seq
 ALTER SEQUENCE ci_pipeline_schedule_variables_id_seq OWNED BY ci_pipeline_schedule_variables.id;
 
 CREATE TABLE ci_pipeline_schedules (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     description character varying,
     ref character varying,
     cron character varying,
     cron_timezone character varying,
     next_run_at timestamp without time zone,
-    project_id integer,
-    owner_id integer,
+    project_id bigint,
+    owner_id bigint,
     active boolean DEFAULT true,
     created_at timestamp without time zone,
     updated_at timestamp without time zone
@@ -8191,20 +7992,20 @@ CREATE TABLE ci_pipelines (
     tag boolean DEFAULT false,
     yaml_errors text,
     committed_at timestamp without time zone,
-    project_id integer,
+    project_id bigint,
     status character varying,
     started_at timestamp without time zone,
     finished_at timestamp without time zone,
     duration integer,
-    user_id integer,
+    user_id bigint,
     lock_version integer DEFAULT 0,
-    pipeline_schedule_id integer,
+    pipeline_schedule_id bigint,
     source integer,
     config_source integer,
     protected boolean,
     failure_reason integer,
-    iid integer,
-    merge_request_id integer,
+    iid bigint,
+    merge_request_id bigint,
     source_sha bytea,
     target_sha bytea,
     external_pull_request_id bigint,
@@ -8252,8 +8053,8 @@ ALTER SEQUENCE ci_platform_metrics_id_seq OWNED BY ci_platform_metrics.id;
 
 CREATE TABLE ci_project_mirrors (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
-    namespace_id integer NOT NULL
+    project_id bigint NOT NULL,
+    namespace_id bigint NOT NULL
 );
 
 CREATE SEQUENCE ci_project_mirrors_id_seq
@@ -8371,9 +8172,9 @@ CREATE SEQUENCE ci_runner_machines_id_seq
 ALTER SEQUENCE ci_runner_machines_id_seq OWNED BY ci_runner_machines.id;
 
 CREATE TABLE ci_runner_namespaces (
-    id integer NOT NULL,
-    runner_id integer,
-    namespace_id integer,
+    id bigint NOT NULL,
+    runner_id bigint,
+    namespace_id bigint,
     CONSTRAINT check_5f3dce48df CHECK ((namespace_id IS NOT NULL))
 );
 
@@ -8387,11 +8188,11 @@ CREATE SEQUENCE ci_runner_namespaces_id_seq
 ALTER SEQUENCE ci_runner_namespaces_id_seq OWNED BY ci_runner_namespaces.id;
 
 CREATE TABLE ci_runner_projects (
-    id integer NOT NULL,
-    runner_id integer NOT NULL,
+    id bigint NOT NULL,
+    runner_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    project_id integer,
+    project_id bigint,
     CONSTRAINT check_db297016c6 CHECK ((project_id IS NOT NULL))
 );
 
@@ -8411,7 +8212,7 @@ CREATE TABLE ci_runner_versions (
 );
 
 CREATE TABLE ci_runners (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     token character varying,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
@@ -8513,9 +8314,9 @@ CREATE SEQUENCE ci_secure_files_id_seq
 ALTER SEQUENCE ci_secure_files_id_seq OWNED BY ci_secure_files.id;
 
 CREATE TABLE ci_sources_pipelines (
-    id integer NOT NULL,
-    project_id integer,
-    source_project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
+    source_project_id bigint,
     source_job_id bigint,
     partition_id bigint NOT NULL,
     source_partition_id bigint NOT NULL,
@@ -8549,7 +8350,7 @@ CREATE SEQUENCE ci_sources_projects_id_seq
 ALTER SEQUENCE ci_sources_projects_id_seq OWNED BY ci_sources_projects.id;
 
 CREATE TABLE ci_stages (
-    project_id integer,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     name character varying,
@@ -8588,12 +8389,12 @@ CREATE SEQUENCE ci_subscriptions_projects_id_seq
 ALTER SEQUENCE ci_subscriptions_projects_id_seq OWNED BY ci_subscriptions_projects.id;
 
 CREATE TABLE ci_trigger_requests (
-    id integer NOT NULL,
-    trigger_id integer NOT NULL,
+    id bigint NOT NULL,
+    trigger_id bigint NOT NULL,
     variables text,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    commit_id integer
+    commit_id bigint
 );
 
 CREATE SEQUENCE ci_trigger_requests_id_seq
@@ -8606,12 +8407,12 @@ CREATE SEQUENCE ci_trigger_requests_id_seq
 ALTER SEQUENCE ci_trigger_requests_id_seq OWNED BY ci_trigger_requests.id;
 
 CREATE TABLE ci_triggers (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     token character varying,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    project_id integer,
-    owner_id integer NOT NULL,
+    project_id bigint,
+    owner_id bigint NOT NULL,
     description character varying,
     encrypted_token bytea,
     encrypted_token_iv bytea
@@ -8664,13 +8465,13 @@ CREATE SEQUENCE ci_unit_tests_id_seq
 ALTER SEQUENCE ci_unit_tests_id_seq OWNED BY ci_unit_tests.id;
 
 CREATE TABLE ci_variables (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     key character varying NOT NULL,
     value text,
     encrypted_value text,
     encrypted_value_salt character varying,
     encrypted_value_iv character varying,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     protected boolean DEFAULT false NOT NULL,
     environment_scope character varying DEFAULT '*'::character varying NOT NULL,
     masked boolean DEFAULT false NOT NULL,
@@ -8770,9 +8571,9 @@ CREATE SEQUENCE cluster_enabled_grants_id_seq
 ALTER SEQUENCE cluster_enabled_grants_id_seq OWNED BY cluster_enabled_grants.id;
 
 CREATE TABLE cluster_groups (
-    id integer NOT NULL,
-    cluster_id integer NOT NULL,
-    group_id integer NOT NULL
+    id bigint NOT NULL,
+    cluster_id bigint NOT NULL,
+    group_id bigint NOT NULL
 );
 
 CREATE SEQUENCE cluster_groups_id_seq
@@ -8785,8 +8586,8 @@ CREATE SEQUENCE cluster_groups_id_seq
 ALTER SEQUENCE cluster_groups_id_seq OWNED BY cluster_groups.id;
 
 CREATE TABLE cluster_platforms_kubernetes (
-    id integer NOT NULL,
-    cluster_id integer NOT NULL,
+    id bigint NOT NULL,
+    cluster_id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
     api_url text,
@@ -8810,9 +8611,9 @@ CREATE SEQUENCE cluster_platforms_kubernetes_id_seq
 ALTER SEQUENCE cluster_platforms_kubernetes_id_seq OWNED BY cluster_platforms_kubernetes.id;
 
 CREATE TABLE cluster_projects (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    cluster_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    cluster_id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL
 );
@@ -8859,8 +8660,8 @@ CREATE SEQUENCE cluster_providers_aws_id_seq
 ALTER SEQUENCE cluster_providers_aws_id_seq OWNED BY cluster_providers_aws.id;
 
 CREATE TABLE cluster_providers_gcp (
-    id integer NOT NULL,
-    cluster_id integer NOT NULL,
+    id bigint NOT NULL,
+    cluster_id bigint NOT NULL,
     status integer,
     num_nodes integer NOT NULL,
     created_at timestamp without time zone NOT NULL,
@@ -8887,8 +8688,8 @@ CREATE SEQUENCE cluster_providers_gcp_id_seq
 ALTER SEQUENCE cluster_providers_gcp_id_seq OWNED BY cluster_providers_gcp.id;
 
 CREATE TABLE clusters (
-    id integer NOT NULL,
-    user_id integer,
+    id bigint NOT NULL,
+    user_id bigint,
     provider_type integer,
     platform_type integer,
     created_at timestamp without time zone NOT NULL,
@@ -8900,7 +8701,7 @@ CREATE TABLE clusters (
     domain character varying,
     managed boolean DEFAULT true NOT NULL,
     namespace_per_environment boolean DEFAULT true NOT NULL,
-    management_project_id integer,
+    management_project_id bigint,
     cleanup_status smallint DEFAULT 1 NOT NULL,
     cleanup_status_reason text,
     helm_major_version integer DEFAULT 3 NOT NULL
@@ -8927,9 +8728,9 @@ CREATE TABLE clusters_integration_prometheus (
 
 CREATE TABLE clusters_kubernetes_namespaces (
     id bigint NOT NULL,
-    cluster_id integer NOT NULL,
-    project_id integer,
-    cluster_project_id integer,
+    cluster_id bigint NOT NULL,
+    project_id bigint,
+    cluster_project_id bigint,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     encrypted_service_account_token text,
@@ -8950,9 +8751,9 @@ ALTER SEQUENCE clusters_kubernetes_namespaces_id_seq OWNED BY clusters_kubernete
 
 CREATE TABLE commit_user_mentions (
     id bigint NOT NULL,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[],
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[],
     commit_id character varying NOT NULL,
     note_id bigint NOT NULL
 );
@@ -8989,7 +8790,7 @@ CREATE TABLE compliance_management_frameworks (
     name text NOT NULL,
     description text NOT NULL,
     color text NOT NULL,
-    namespace_id integer NOT NULL,
+    namespace_id bigint NOT NULL,
     pipeline_configuration_full_path text,
     created_at timestamp with time zone,
     updated_at timestamp with time zone,
@@ -9053,8 +8854,8 @@ CREATE SEQUENCE container_registry_protection_rules_id_seq
 ALTER SEQUENCE container_registry_protection_rules_id_seq OWNED BY container_registry_protection_rules.id;
 
 CREATE TABLE container_repositories (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     name character varying NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
@@ -9062,9 +8863,17 @@ CREATE TABLE container_repositories (
     expiration_policy_started_at timestamp with time zone,
     expiration_policy_cleanup_status smallint DEFAULT 0 NOT NULL,
     expiration_policy_completed_at timestamp with time zone,
+    migration_pre_import_started_at timestamp with time zone,
+    migration_pre_import_done_at timestamp with time zone,
+    migration_import_started_at timestamp with time zone,
+    migration_import_done_at timestamp with time zone,
+    migration_aborted_at timestamp with time zone,
+    migration_skipped_at timestamp with time zone,
+    migration_plan text,
     last_cleanup_deleted_tags_count integer,
     delete_started_at timestamp with time zone,
-    status_updated_at timestamp with time zone
+    status_updated_at timestamp with time zone,
+    CONSTRAINT check_05e9012f36 CHECK ((char_length(migration_plan) <= 255))
 );
 
 CREATE SEQUENCE container_repositories_id_seq
@@ -9112,7 +8921,7 @@ CREATE SEQUENCE content_blocked_states_id_seq
 ALTER SEQUENCE content_blocked_states_id_seq OWNED BY content_blocked_states.id;
 
 CREATE TABLE conversational_development_index_metrics (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     leader_issues double precision NOT NULL,
     instance_issues double precision NOT NULL,
     leader_notes double precision NOT NULL,
@@ -9155,27 +8964,6 @@ CREATE SEQUENCE conversational_development_index_metrics_id_seq
     CACHE 1;
 
 ALTER SEQUENCE conversational_development_index_metrics_id_seq OWNED BY conversational_development_index_metrics.id;
-
-CREATE TABLE country_access_logs (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    access_count_reset_at timestamp with time zone,
-    first_access_at timestamp with time zone,
-    last_access_at timestamp with time zone,
-    user_id bigint NOT NULL,
-    access_count integer DEFAULT 0 NOT NULL,
-    country_code smallint NOT NULL
-);
-
-CREATE SEQUENCE country_access_logs_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE country_access_logs_id_seq OWNED BY country_access_logs.id;
 
 CREATE TABLE coverage_fuzzing_corpuses (
     id bigint NOT NULL,
@@ -9421,7 +9209,7 @@ CREATE TABLE dast_scanner_profiles (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     spider_timeout smallint,
     target_timeout smallint,
     name text NOT NULL,
@@ -9645,8 +9433,8 @@ CREATE TABLE dependency_proxy_blob_states (
 COMMENT ON TABLE dependency_proxy_blob_states IS '{"owner":"group::geo","description":"Geo-specific table to store the verification state of DependencyProxy::Blob objects"}';
 
 CREATE TABLE dependency_proxy_blobs (
-    id integer NOT NULL,
-    group_id integer NOT NULL,
+    id bigint NOT NULL,
+    group_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     size bigint,
@@ -9667,8 +9455,8 @@ CREATE SEQUENCE dependency_proxy_blobs_id_seq
 ALTER SEQUENCE dependency_proxy_blobs_id_seq OWNED BY dependency_proxy_blobs.id;
 
 CREATE TABLE dependency_proxy_group_settings (
-    id integer NOT NULL,
-    group_id integer NOT NULL,
+    id bigint NOT NULL,
+    group_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     enabled boolean DEFAULT true NOT NULL
@@ -9761,9 +9549,9 @@ CREATE TABLE dependency_proxy_packages_settings (
 );
 
 CREATE TABLE deploy_keys_projects (
-    id integer NOT NULL,
-    deploy_key_id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    deploy_key_id bigint NOT NULL,
+    project_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     can_push boolean DEFAULT false NOT NULL
@@ -9779,7 +9567,7 @@ CREATE SEQUENCE deploy_keys_projects_id_seq
 ALTER SEQUENCE deploy_keys_projects_id_seq OWNED BY deploy_keys_projects.id;
 
 CREATE TABLE deploy_tokens (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     revoked boolean DEFAULT false,
     read_repository boolean DEFAULT false NOT NULL,
     read_registry boolean DEFAULT false NOT NULL,
@@ -9792,10 +9580,7 @@ CREATE TABLE deploy_tokens (
     write_registry boolean DEFAULT false NOT NULL,
     read_package_registry boolean DEFAULT false NOT NULL,
     write_package_registry boolean DEFAULT false NOT NULL,
-    creator_id bigint,
-    read_virtual_registry boolean DEFAULT false NOT NULL,
-    project_id bigint,
-    group_id bigint
+    creator_id bigint
 );
 
 CREATE SEQUENCE deploy_tokens_id_seq
@@ -9817,7 +9602,6 @@ CREATE TABLE deployment_approvals (
     comment text,
     approval_rule_id bigint,
     project_id bigint,
-    CONSTRAINT check_692c1d1b90 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_e2eb6a17d8 CHECK ((char_length(comment) <= 255))
 );
 
@@ -9831,26 +9615,26 @@ CREATE SEQUENCE deployment_approvals_id_seq
 ALTER SEQUENCE deployment_approvals_id_seq OWNED BY deployment_approvals.id;
 
 CREATE TABLE deployment_clusters (
-    deployment_id integer NOT NULL,
-    cluster_id integer NOT NULL,
+    deployment_id bigint NOT NULL,
+    cluster_id bigint NOT NULL,
     kubernetes_namespace character varying(255)
 );
 
 CREATE TABLE deployment_merge_requests (
-    deployment_id integer NOT NULL,
-    merge_request_id integer NOT NULL,
-    environment_id integer
+    deployment_id bigint NOT NULL,
+    merge_request_id bigint NOT NULL,
+    environment_id bigint
 );
 
 CREATE TABLE deployments (
-    id integer NOT NULL,
-    iid integer NOT NULL,
-    project_id integer NOT NULL,
-    environment_id integer NOT NULL,
+    id bigint NOT NULL,
+    iid bigint NOT NULL,
+    project_id bigint NOT NULL,
+    environment_id bigint NOT NULL,
     ref character varying NOT NULL,
     tag boolean NOT NULL,
     sha character varying NOT NULL,
-    user_id integer,
+    user_id bigint,
     deployable_type character varying,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
@@ -9874,9 +9658,9 @@ CREATE TABLE description_versions (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    issue_id integer,
-    merge_request_id integer,
-    epic_id integer,
+    issue_id bigint,
+    merge_request_id bigint,
+    epic_id bigint,
     description text,
     deleted_at timestamp with time zone
 );
@@ -9892,11 +9676,11 @@ ALTER SEQUENCE description_versions_id_seq OWNED BY description_versions.id;
 
 CREATE TABLE design_management_designs (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
-    issue_id integer,
+    project_id bigint NOT NULL,
+    issue_id bigint,
     filename character varying NOT NULL,
     relative_position integer,
-    iid integer,
+    iid bigint,
     cached_markdown_version integer,
     description text,
     description_html text,
@@ -9967,7 +9751,7 @@ CREATE TABLE design_management_versions (
     sha bytea NOT NULL,
     issue_id bigint,
     created_at timestamp with time zone NOT NULL,
-    author_id integer,
+    author_id bigint,
     namespace_id bigint
 );
 
@@ -9982,10 +9766,10 @@ ALTER SEQUENCE design_management_versions_id_seq OWNED BY design_management_vers
 
 CREATE TABLE design_user_mentions (
     id bigint NOT NULL,
-    design_id integer NOT NULL,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[],
+    design_id bigint NOT NULL,
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[],
     note_id bigint NOT NULL
 );
 
@@ -10122,8 +9906,8 @@ ALTER SEQUENCE dora_performance_scores_id_seq OWNED BY dora_performance_scores.i
 
 CREATE TABLE draft_notes (
     id bigint NOT NULL,
-    merge_request_id integer NOT NULL,
-    author_id integer NOT NULL,
+    merge_request_id bigint NOT NULL,
+    author_id bigint NOT NULL,
     resolve_discussion boolean DEFAULT false NOT NULL,
     discussion_id character varying,
     note text NOT NULL,
@@ -10175,8 +9959,7 @@ CREATE TABLE duo_workflows_workflows (
     user_id bigint NOT NULL,
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    status smallint DEFAULT 0 NOT NULL
+    updated_at timestamp with time zone NOT NULL
 );
 
 CREATE SEQUENCE duo_workflows_workflows_id_seq
@@ -10311,26 +10094,24 @@ ALTER SEQUENCE elastic_reindexing_tasks_id_seq OWNED BY elastic_reindexing_tasks
 CREATE TABLE elasticsearch_indexed_namespaces (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    namespace_id integer NOT NULL
+    namespace_id bigint NOT NULL
 );
 
 CREATE TABLE elasticsearch_indexed_projects (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer NOT NULL
+    project_id bigint NOT NULL
 );
 
 CREATE TABLE emails (
-    id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
     email character varying NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     confirmation_token character varying,
     confirmed_at timestamp without time zone,
-    confirmation_sent_at timestamp without time zone,
-    detumbled_email text,
-    CONSTRAINT check_319f6999dc CHECK ((char_length(detumbled_email) <= 255))
+    confirmation_sent_at timestamp without time zone
 );
 
 CREATE SEQUENCE emails_id_seq
@@ -10343,8 +10124,8 @@ CREATE SEQUENCE emails_id_seq
 ALTER SEQUENCE emails_id_seq OWNED BY emails.id;
 
 CREATE TABLE environments (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     name character varying NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
@@ -10373,11 +10154,10 @@ CREATE SEQUENCE environments_id_seq
 ALTER SEQUENCE environments_id_seq OWNED BY environments.id;
 
 CREATE TABLE epic_issues (
-    id integer NOT NULL,
-    epic_id integer NOT NULL,
-    issue_id integer NOT NULL,
-    relative_position integer,
-    namespace_id bigint
+    id bigint NOT NULL,
+    epic_id bigint NOT NULL,
+    issue_id bigint NOT NULL,
+    relative_position integer
 );
 
 CREATE SEQUENCE epic_issues_id_seq
@@ -10390,8 +10170,8 @@ CREATE SEQUENCE epic_issues_id_seq
 ALTER SEQUENCE epic_issues_id_seq OWNED BY epic_issues.id;
 
 CREATE TABLE epic_metrics (
-    id integer NOT NULL,
-    epic_id integer NOT NULL,
+    id bigint NOT NULL,
+    epic_id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL
 );
@@ -10407,10 +10187,10 @@ ALTER SEQUENCE epic_metrics_id_seq OWNED BY epic_metrics.id;
 
 CREATE TABLE epic_user_mentions (
     id bigint NOT NULL,
-    epic_id integer NOT NULL,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[],
+    epic_id bigint NOT NULL,
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[],
     note_id bigint,
     group_id bigint
 );
@@ -10425,14 +10205,14 @@ CREATE SEQUENCE epic_user_mentions_id_seq
 ALTER SEQUENCE epic_user_mentions_id_seq OWNED BY epic_user_mentions.id;
 
 CREATE TABLE epics (
-    id integer NOT NULL,
-    group_id integer NOT NULL,
-    author_id integer NOT NULL,
-    assignee_id integer,
-    iid integer NOT NULL,
+    id bigint NOT NULL,
+    group_id bigint NOT NULL,
+    author_id bigint NOT NULL,
+    assignee_id bigint,
+    iid bigint NOT NULL,
     cached_markdown_version integer,
-    updated_by_id integer,
-    last_edited_by_id integer,
+    updated_by_id bigint,
+    last_edited_by_id bigint,
     lock_version integer DEFAULT 0,
     start_date date,
     end_date date,
@@ -10443,19 +10223,19 @@ CREATE TABLE epics (
     title_html character varying NOT NULL,
     description text,
     description_html text,
-    start_date_sourcing_milestone_id integer,
-    due_date_sourcing_milestone_id integer,
+    start_date_sourcing_milestone_id bigint,
+    due_date_sourcing_milestone_id bigint,
     start_date_fixed date,
     due_date_fixed date,
     start_date_is_fixed boolean,
     due_date_is_fixed boolean,
-    closed_by_id integer,
+    closed_by_id bigint,
     closed_at timestamp without time zone,
-    parent_id integer,
+    parent_id bigint,
     relative_position integer,
     state_id smallint DEFAULT 1 NOT NULL,
-    start_date_sourcing_epic_id integer,
-    due_date_sourcing_epic_id integer,
+    start_date_sourcing_epic_id bigint,
+    due_date_sourcing_epic_id bigint,
     confidential boolean DEFAULT false NOT NULL,
     external_key character varying(255),
     color text DEFAULT '#1068bf'::text,
@@ -10463,7 +10243,7 @@ CREATE TABLE epics (
     total_closed_issue_weight integer DEFAULT 0 NOT NULL,
     total_opened_issue_count integer DEFAULT 0 NOT NULL,
     total_closed_issue_count integer DEFAULT 0 NOT NULL,
-    issue_id integer,
+    issue_id bigint,
     imported smallint DEFAULT 0 NOT NULL,
     imported_from smallint DEFAULT 0 NOT NULL,
     CONSTRAINT check_450724d1bb CHECK ((issue_id IS NOT NULL)),
@@ -10509,7 +10289,6 @@ CREATE TABLE error_tracking_error_events (
     payload jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id bigint,
     CONSTRAINT check_92ecc3077b CHECK ((char_length(description) <= 1024)),
     CONSTRAINT check_c67d5b8007 CHECK ((char_length(level) <= 255)),
     CONSTRAINT check_f4b52474ad CHECK ((char_length(environment) <= 255))
@@ -10553,8 +10332,8 @@ CREATE SEQUENCE error_tracking_errors_id_seq
 ALTER SEQUENCE error_tracking_errors_id_seq OWNED BY error_tracking_errors.id;
 
 CREATE TABLE events (
-    project_id integer,
-    author_id integer NOT NULL,
+    project_id bigint,
+    author_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     action smallint NOT NULL,
@@ -10582,8 +10361,7 @@ CREATE TABLE evidences (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     summary_sha bytea,
-    summary jsonb DEFAULT '{}'::jsonb NOT NULL,
-    project_id bigint
+    summary jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 CREATE SEQUENCE evidences_id_seq
@@ -10620,7 +10398,7 @@ CREATE TABLE external_pull_requests (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     project_id bigint NOT NULL,
-    pull_request_iid integer NOT NULL,
+    pull_request_iid bigint NOT NULL,
     status smallint NOT NULL,
     source_branch character varying(255) NOT NULL,
     target_branch character varying(255) NOT NULL,
@@ -10646,8 +10424,6 @@ CREATE TABLE external_status_checks (
     updated_at timestamp with time zone NOT NULL,
     external_url text NOT NULL,
     name text NOT NULL,
-    encrypted_shared_secret bytea,
-    encrypted_shared_secret_iv bytea,
     CONSTRAINT check_7e3b9eb41a CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_ae0dec3f61 CHECK ((char_length(external_url) <= 255))
 );
@@ -10678,7 +10454,7 @@ CREATE SEQUENCE external_status_checks_protected_branches_id_seq
 ALTER SEQUENCE external_status_checks_protected_branches_id_seq OWNED BY external_status_checks_protected_branches.id;
 
 CREATE TABLE feature_gates (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     feature_key character varying NOT NULL,
     key character varying NOT NULL,
     value character varying,
@@ -10696,7 +10472,7 @@ CREATE SEQUENCE feature_gates_id_seq
 ALTER SEQUENCE feature_gates_id_seq OWNED BY feature_gates.id;
 
 CREATE TABLE features (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     key character varying NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL
@@ -10712,10 +10488,10 @@ CREATE SEQUENCE features_id_seq
 ALTER SEQUENCE features_id_seq OWNED BY features.id;
 
 CREATE TABLE fork_network_members (
-    id integer NOT NULL,
-    fork_network_id integer NOT NULL,
-    project_id integer NOT NULL,
-    forked_from_project_id integer
+    id bigint NOT NULL,
+    fork_network_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    forked_from_project_id bigint
 );
 
 CREATE SEQUENCE fork_network_members_id_seq
@@ -10728,8 +10504,8 @@ CREATE SEQUENCE fork_network_members_id_seq
 ALTER SEQUENCE fork_network_members_id_seq OWNED BY fork_network_members.id;
 
 CREATE TABLE fork_networks (
-    id integer NOT NULL,
-    root_project_id integer,
+    id bigint NOT NULL,
+    root_project_id bigint,
     deleted_root_project_name character varying
 );
 
@@ -10792,9 +10568,9 @@ CREATE SEQUENCE geo_events_id_seq
 ALTER SEQUENCE geo_events_id_seq OWNED BY geo_events.id;
 
 CREATE TABLE geo_node_namespace_links (
-    id integer NOT NULL,
-    geo_node_id integer NOT NULL,
-    namespace_id integer NOT NULL,
+    id bigint NOT NULL,
+    geo_node_id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL
 );
@@ -10809,8 +10585,8 @@ CREATE SEQUENCE geo_node_namespace_links_id_seq
 ALTER SEQUENCE geo_node_namespace_links_id_seq OWNED BY geo_node_namespace_links.id;
 
 CREATE TABLE geo_node_statuses (
-    id integer NOT NULL,
-    geo_node_id integer NOT NULL,
+    id bigint NOT NULL,
+    geo_node_id bigint NOT NULL,
     db_replication_lag_seconds integer,
     last_event_id bigint,
     last_event_date timestamp without time zone,
@@ -10840,9 +10616,9 @@ CREATE SEQUENCE geo_node_statuses_id_seq
 ALTER SEQUENCE geo_node_statuses_id_seq OWNED BY geo_node_statuses.id;
 
 CREATE TABLE geo_nodes (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     "primary" boolean DEFAULT false NOT NULL,
-    oauth_application_id integer,
+    oauth_application_id bigint,
     enabled boolean DEFAULT true NOT NULL,
     access_key character varying,
     encrypted_secret_access_key character varying,
@@ -10872,6 +10648,20 @@ CREATE SEQUENCE geo_nodes_id_seq
 
 ALTER SEQUENCE geo_nodes_id_seq OWNED BY geo_nodes.id;
 
+CREATE TABLE geo_repositories_changed_events (
+    id bigint NOT NULL,
+    geo_node_id bigint NOT NULL
+);
+
+CREATE SEQUENCE geo_repositories_changed_events_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE geo_repositories_changed_events_id_seq OWNED BY geo_repositories_changed_events.id;
+
 CREATE TABLE ghost_user_migrations (
     id bigint NOT NULL,
     user_id bigint NOT NULL,
@@ -10898,8 +10688,8 @@ CREATE TABLE gitlab_subscription_histories (
     start_date date,
     end_date date,
     trial_ends_on date,
-    namespace_id integer,
-    hosted_plan_id integer,
+    namespace_id bigint,
+    hosted_plan_id bigint,
     max_seats_used integer,
     seats integer,
     trial boolean,
@@ -10909,7 +10699,6 @@ CREATE TABLE gitlab_subscription_histories (
     trial_starts_on date,
     auto_renew boolean,
     trial_extension_type smallint,
-    seats_in_use integer,
     CONSTRAINT check_6d5f27a106 CHECK ((namespace_id IS NOT NULL))
 );
 
@@ -10929,8 +10718,8 @@ CREATE TABLE gitlab_subscriptions (
     start_date date,
     end_date date,
     trial_ends_on date,
-    namespace_id integer,
-    hosted_plan_id integer,
+    namespace_id bigint,
+    hosted_plan_id bigint,
     max_seats_used integer DEFAULT 0,
     seats integer DEFAULT 0,
     trial boolean DEFAULT false,
@@ -10954,8 +10743,8 @@ CREATE SEQUENCE gitlab_subscriptions_id_seq
 ALTER SEQUENCE gitlab_subscriptions_id_seq OWNED BY gitlab_subscriptions.id;
 
 CREATE TABLE gpg_key_subkeys (
-    id integer NOT NULL,
-    gpg_key_id integer NOT NULL,
+    id bigint NOT NULL,
+    gpg_key_id bigint NOT NULL,
     keyid bytea,
     fingerprint bytea
 );
@@ -10970,15 +10759,14 @@ CREATE SEQUENCE gpg_key_subkeys_id_seq
 ALTER SEQUENCE gpg_key_subkeys_id_seq OWNED BY gpg_key_subkeys.id;
 
 CREATE TABLE gpg_keys (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    user_id integer,
+    user_id bigint,
     primary_keyid bytea,
     fingerprint bytea,
     key text,
-    externally_verified boolean DEFAULT false NOT NULL,
-    externally_verified_at timestamp with time zone
+    externally_verified boolean DEFAULT false NOT NULL
 );
 
 CREATE SEQUENCE gpg_keys_id_seq
@@ -10991,17 +10779,17 @@ CREATE SEQUENCE gpg_keys_id_seq
 ALTER SEQUENCE gpg_keys_id_seq OWNED BY gpg_keys.id;
 
 CREATE TABLE gpg_signatures (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer,
-    gpg_key_id integer,
+    project_id bigint,
+    gpg_key_id bigint,
     commit_sha bytea,
     gpg_key_primary_keyid bytea,
     gpg_key_user_name text,
     gpg_key_user_email text,
     verification_status smallint DEFAULT 0 NOT NULL,
-    gpg_key_subkey_id integer
+    gpg_key_subkey_id bigint
 );
 
 CREATE SEQUENCE gpg_signatures_id_seq
@@ -11051,10 +10839,10 @@ CREATE SEQUENCE group_crm_settings_group_id_seq
 ALTER SEQUENCE group_crm_settings_group_id_seq OWNED BY group_crm_settings.group_id;
 
 CREATE TABLE group_custom_attributes (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    group_id integer NOT NULL,
+    group_id bigint NOT NULL,
     key character varying NOT NULL,
     value character varying NOT NULL
 );
@@ -11148,8 +10936,7 @@ CREATE TABLE group_group_links (
     shared_group_id bigint NOT NULL,
     shared_with_group_id bigint NOT NULL,
     expires_at date,
-    group_access smallint DEFAULT 30 NOT NULL,
-    member_role_id bigint
+    group_access smallint DEFAULT 30 NOT NULL
 );
 
 CREATE SEQUENCE group_group_links_id_seq
@@ -11297,7 +11084,7 @@ CREATE SEQUENCE groups_visits_id_seq
 ALTER SEQUENCE groups_visits_id_seq OWNED BY groups_visits.id;
 
 CREATE TABLE historical_data (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     date date,
     active_user_count integer,
     created_at timestamp without time zone,
@@ -11316,14 +11103,14 @@ CREATE SEQUENCE historical_data_id_seq
 ALTER SEQUENCE historical_data_id_seq OWNED BY historical_data.id;
 
 CREATE TABLE identities (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     extern_uid character varying,
     provider character varying,
-    user_id integer,
+    user_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     secondary_extern_uid character varying,
-    saml_provider_id integer,
+    saml_provider_id bigint,
     trusted_extern_uid boolean DEFAULT true
 );
 
@@ -11337,14 +11124,13 @@ CREATE SEQUENCE identities_id_seq
 ALTER SEQUENCE identities_id_seq OWNED BY identities.id;
 
 CREATE TABLE import_export_uploads (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer,
+    project_id bigint,
     import_file text,
     export_file text,
     group_id bigint,
     remote_import_url text,
-    user_id bigint,
     CONSTRAINT check_58f0d37481 CHECK ((char_length(remote_import_url) <= 2048))
 );
 
@@ -11367,7 +11153,7 @@ CREATE TABLE import_failures (
     correlation_id_value character varying(128),
     exception_message character varying(255),
     retry_count integer,
-    group_id integer,
+    group_id bigint,
     source character varying(128),
     external_identifiers jsonb DEFAULT '{}'::jsonb NOT NULL,
     user_id bigint
@@ -11539,7 +11325,7 @@ CREATE TABLE incident_management_oncall_schedules (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     project_id bigint NOT NULL,
-    iid integer NOT NULL,
+    iid bigint NOT NULL,
     name text NOT NULL,
     description text,
     timezone text,
@@ -11656,8 +11442,8 @@ CREATE SEQUENCE incident_management_timeline_events_id_seq
 ALTER SEQUENCE incident_management_timeline_events_id_seq OWNED BY incident_management_timeline_events.id;
 
 CREATE TABLE index_statuses (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     indexed_at timestamp without time zone,
     note text,
     last_commit character varying,
@@ -11677,9 +11463,9 @@ CREATE SEQUENCE index_statuses_id_seq
 ALTER SEQUENCE index_statuses_id_seq OWNED BY index_statuses.id;
 
 CREATE TABLE insights (
-    id integer NOT NULL,
-    namespace_id integer NOT NULL,
-    project_id integer NOT NULL
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
+    project_id bigint NOT NULL
 );
 
 CREATE SEQUENCE insights_id_seq
@@ -11713,8 +11499,8 @@ CREATE SEQUENCE instance_audit_events_streaming_headers_id_seq
 ALTER SEQUENCE instance_audit_events_streaming_headers_id_seq OWNED BY instance_audit_events_streaming_headers.id;
 
 CREATE TABLE integrations (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     active boolean DEFAULT false NOT NULL,
@@ -11759,10 +11545,10 @@ ALTER SEQUENCE integrations_id_seq OWNED BY integrations.id;
 
 CREATE TABLE internal_ids (
     id bigint NOT NULL,
-    project_id integer,
+    project_id bigint,
     usage integer NOT NULL,
     last_value integer NOT NULL,
-    namespace_id integer
+    namespace_id bigint
 );
 
 CREATE SEQUENCE internal_ids_id_seq
@@ -11776,7 +11562,7 @@ ALTER SEQUENCE internal_ids_id_seq OWNED BY internal_ids.id;
 
 CREATE TABLE ip_restrictions (
     id bigint NOT NULL,
-    group_id integer NOT NULL,
+    group_id bigint NOT NULL,
     range character varying NOT NULL
 );
 
@@ -11867,8 +11653,8 @@ CREATE SEQUENCE issuable_slas_id_seq
 ALTER SEQUENCE issuable_slas_id_seq OWNED BY issuable_slas.id;
 
 CREATE TABLE issue_assignees (
-    user_id integer NOT NULL,
-    issue_id integer NOT NULL
+    user_id bigint NOT NULL,
+    issue_id bigint NOT NULL
 );
 
 CREATE TABLE issue_assignment_events (
@@ -11940,9 +11726,9 @@ CREATE SEQUENCE issue_emails_id_seq
 ALTER SEQUENCE issue_emails_id_seq OWNED BY issue_emails.id;
 
 CREATE TABLE issue_links (
-    id integer NOT NULL,
-    source_id integer NOT NULL,
-    target_id integer NOT NULL,
+    id bigint NOT NULL,
+    source_id bigint NOT NULL,
+    target_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     link_type smallint DEFAULT 0 NOT NULL,
@@ -11959,8 +11745,8 @@ CREATE SEQUENCE issue_links_id_seq
 ALTER SEQUENCE issue_links_id_seq OWNED BY issue_links.id;
 
 CREATE TABLE issue_metrics (
-    id integer NOT NULL,
-    issue_id integer NOT NULL,
+    id bigint NOT NULL,
+    issue_id bigint NOT NULL,
     first_mentioned_in_commit_at timestamp without time zone,
     first_associated_with_milestone_at timestamp without time zone,
     first_added_to_board_at timestamp without time zone,
@@ -11987,7 +11773,7 @@ CREATE TABLE issue_tracker_data (
     encrypted_issues_url_iv character varying,
     encrypted_new_issue_url character varying,
     encrypted_new_issue_url_iv character varying,
-    integration_id integer,
+    integration_id bigint,
     CONSTRAINT check_7ca00cd891 CHECK ((integration_id IS NOT NULL))
 );
 
@@ -12002,10 +11788,10 @@ ALTER SEQUENCE issue_tracker_data_id_seq OWNED BY issue_tracker_data.id;
 
 CREATE TABLE issue_user_mentions (
     id bigint NOT NULL,
-    issue_id integer NOT NULL,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[],
+    issue_id bigint NOT NULL,
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[],
     note_id bigint
 );
 
@@ -12019,20 +11805,20 @@ CREATE SEQUENCE issue_user_mentions_id_seq
 ALTER SEQUENCE issue_user_mentions_id_seq OWNED BY issue_user_mentions.id;
 
 CREATE TABLE issues (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     title character varying,
-    author_id integer,
-    project_id integer,
+    author_id bigint,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     description text,
-    milestone_id integer,
-    iid integer,
-    updated_by_id integer,
+    milestone_id bigint,
+    iid bigint,
+    updated_by_id bigint,
     weight integer,
     confidential boolean DEFAULT false NOT NULL,
     due_date date,
-    moved_to_id integer,
+    moved_to_id bigint,
     lock_version integer DEFAULT 0,
     title_html text,
     description_html text,
@@ -12041,13 +11827,13 @@ CREATE TABLE issues (
     service_desk_reply_to character varying,
     cached_markdown_version integer,
     last_edited_at timestamp without time zone,
-    last_edited_by_id integer,
+    last_edited_by_id bigint,
     discussion_locked boolean,
     closed_at timestamp with time zone,
-    closed_by_id integer,
+    closed_by_id bigint,
     state_id smallint DEFAULT 1 NOT NULL,
-    duplicated_to_id integer,
-    promoted_to_epic_id integer,
+    duplicated_to_id bigint,
+    promoted_to_epic_id bigint,
     health_status smallint,
     external_key character varying(255),
     sprint_id bigint,
@@ -12135,7 +11921,7 @@ ALTER SEQUENCE jira_connect_installations_id_seq OWNED BY jira_connect_installat
 CREATE TABLE jira_connect_subscriptions (
     id bigint NOT NULL,
     jira_connect_installation_id bigint NOT NULL,
-    namespace_id integer NOT NULL,
+    namespace_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL
 );
@@ -12198,7 +11984,7 @@ CREATE TABLE jira_tracker_data (
     vulnerabilities_issuetype text,
     vulnerabilities_enabled boolean DEFAULT false NOT NULL,
     jira_issue_transition_automatic boolean DEFAULT false NOT NULL,
-    integration_id integer,
+    integration_id bigint,
     jira_issue_prefix text,
     jira_issue_regex text,
     jira_auth_type smallint DEFAULT 0 NOT NULL,
@@ -12220,8 +12006,8 @@ CREATE SEQUENCE jira_tracker_data_id_seq
 ALTER SEQUENCE jira_tracker_data_id_seq OWNED BY jira_tracker_data.id;
 
 CREATE TABLE keys (
-    id integer NOT NULL,
-    user_id integer,
+    id bigint NOT NULL,
+    user_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     key text,
@@ -12247,9 +12033,9 @@ CREATE SEQUENCE keys_id_seq
 ALTER SEQUENCE keys_id_seq OWNED BY keys.id;
 
 CREATE TABLE label_links (
-    id integer NOT NULL,
-    label_id integer,
-    target_id integer,
+    id bigint NOT NULL,
+    label_id bigint,
+    target_id bigint,
     target_type character varying,
     created_at timestamp without time zone,
     updated_at timestamp without time zone
@@ -12265,9 +12051,9 @@ CREATE SEQUENCE label_links_id_seq
 ALTER SEQUENCE label_links_id_seq OWNED BY label_links.id;
 
 CREATE TABLE label_priorities (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    label_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    label_id bigint NOT NULL,
     priority integer NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL
@@ -12283,17 +12069,17 @@ CREATE SEQUENCE label_priorities_id_seq
 ALTER SEQUENCE label_priorities_id_seq OWNED BY label_priorities.id;
 
 CREATE TABLE labels (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     title character varying,
     color character varying,
-    project_id integer,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     template boolean DEFAULT false,
     description character varying,
     description_html text,
     type character varying,
-    group_id integer,
+    group_id bigint,
     cached_markdown_version integer,
     lock_on_merge boolean DEFAULT false NOT NULL
 );
@@ -12308,10 +12094,10 @@ CREATE SEQUENCE labels_id_seq
 ALTER SEQUENCE labels_id_seq OWNED BY labels.id;
 
 CREATE TABLE ldap_group_links (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     cn character varying,
     group_access integer NOT NULL,
-    group_id integer NOT NULL,
+    group_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     provider character varying,
@@ -12329,9 +12115,9 @@ CREATE SEQUENCE ldap_group_links_id_seq
 ALTER SEQUENCE ldap_group_links_id_seq OWNED BY ldap_group_links.id;
 
 CREATE TABLE lfs_file_locks (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    user_id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     path character varying(511)
 );
@@ -12367,7 +12153,7 @@ CREATE SEQUENCE lfs_object_states_lfs_object_id_seq
 ALTER SEQUENCE lfs_object_states_lfs_object_id_seq OWNED BY lfs_object_states.lfs_object_id;
 
 CREATE TABLE lfs_objects (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     oid character varying NOT NULL,
     size bigint NOT NULL,
     created_at timestamp without time zone,
@@ -12387,9 +12173,9 @@ CREATE SEQUENCE lfs_objects_id_seq
 ALTER SEQUENCE lfs_objects_id_seq OWNED BY lfs_objects.id;
 
 CREATE TABLE lfs_objects_projects (
-    id integer NOT NULL,
-    lfs_object_id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    lfs_object_id bigint NOT NULL,
+    project_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     repository_type smallint
@@ -12405,7 +12191,7 @@ CREATE SEQUENCE lfs_objects_projects_id_seq
 ALTER SEQUENCE lfs_objects_projects_id_seq OWNED BY lfs_objects_projects.id;
 
 CREATE TABLE licenses (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     data text NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
@@ -12441,15 +12227,15 @@ CREATE SEQUENCE list_user_preferences_id_seq
 ALTER SEQUENCE list_user_preferences_id_seq OWNED BY list_user_preferences.id;
 
 CREATE TABLE lists (
-    id integer NOT NULL,
-    board_id integer NOT NULL,
-    label_id integer,
+    id bigint NOT NULL,
+    board_id bigint NOT NULL,
+    label_id bigint,
     list_type integer DEFAULT 1 NOT NULL,
     "position" integer,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    user_id integer,
-    milestone_id integer,
+    user_id bigint,
+    milestone_id bigint,
     max_issue_count integer DEFAULT 0 NOT NULL,
     max_issue_weight integer DEFAULT 0 NOT NULL,
     limit_metric character varying(20),
@@ -12524,16 +12310,16 @@ CREATE SEQUENCE member_roles_id_seq
 ALTER SEQUENCE member_roles_id_seq OWNED BY member_roles.id;
 
 CREATE TABLE members (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     access_level integer NOT NULL,
-    source_id integer NOT NULL,
+    source_id bigint NOT NULL,
     source_type character varying NOT NULL,
-    user_id integer,
+    user_id bigint,
     notification_level integer NOT NULL,
     type character varying,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    created_by_id integer,
+    created_by_id bigint,
     invite_email character varying,
     invite_token character varying,
     invite_accepted_at timestamp without time zone,
@@ -12562,8 +12348,8 @@ ALTER SEQUENCE members_id_seq OWNED BY members.id;
 
 CREATE TABLE merge_request_assignees (
     id bigint NOT NULL,
-    user_id integer NOT NULL,
-    merge_request_id integer NOT NULL,
+    user_id bigint NOT NULL,
+    merge_request_id bigint NOT NULL,
     created_at timestamp with time zone,
     project_id bigint
 );
@@ -12597,8 +12383,8 @@ ALTER SEQUENCE merge_request_assignment_events_id_seq OWNED BY merge_request_ass
 
 CREATE TABLE merge_request_blocks (
     id bigint NOT NULL,
-    blocking_merge_request_id integer NOT NULL,
-    blocked_merge_request_id integer NOT NULL,
+    blocking_merge_request_id bigint NOT NULL,
+    blocked_merge_request_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     project_id bigint
@@ -12696,7 +12482,7 @@ ALTER SEQUENCE merge_request_diff_commit_users_id_seq OWNED BY merge_request_dif
 CREATE TABLE merge_request_diff_commits (
     authored_date timestamp without time zone,
     committed_date timestamp without time zone,
-    merge_request_diff_id integer NOT NULL,
+    merge_request_diff_id bigint NOT NULL,
     relative_order integer NOT NULL,
     sha bytea NOT NULL,
     message text,
@@ -12727,7 +12513,7 @@ CREATE SEQUENCE merge_request_diff_details_merge_request_diff_id_seq
 ALTER SEQUENCE merge_request_diff_details_merge_request_diff_id_seq OWNED BY merge_request_diff_details.merge_request_diff_id;
 
 CREATE TABLE merge_request_diff_files (
-    merge_request_diff_id integer NOT NULL,
+    merge_request_diff_id bigint NOT NULL,
     relative_order integer NOT NULL,
     new_file boolean NOT NULL,
     renamed_file boolean NOT NULL,
@@ -12745,9 +12531,9 @@ CREATE TABLE merge_request_diff_files (
 );
 
 CREATE TABLE merge_request_diffs (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     state character varying,
-    merge_request_id integer NOT NULL,
+    merge_request_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     base_commit_sha character varying,
@@ -12777,15 +12563,16 @@ CREATE SEQUENCE merge_request_diffs_id_seq
 ALTER SEQUENCE merge_request_diffs_id_seq OWNED BY merge_request_diffs.id;
 
 CREATE TABLE merge_request_metrics (
-    merge_request_id integer NOT NULL,
+    merge_request_id bigint NOT NULL,
     latest_build_started_at timestamp without time zone,
     latest_build_finished_at timestamp without time zone,
     first_deployed_to_production_at timestamp without time zone,
     merged_at timestamp without time zone,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    merged_by_id integer,
-    latest_closed_by_id integer,
+    pipeline_id_convert_to_bigint integer,
+    merged_by_id bigint,
+    latest_closed_by_id bigint,
     latest_closed_at timestamp with time zone,
     first_comment_at timestamp with time zone,
     first_commit_at timestamp with time zone,
@@ -12797,11 +12584,10 @@ CREATE TABLE merge_request_metrics (
     first_reassigned_at timestamp with time zone,
     added_lines integer,
     removed_lines integer,
-    target_project_id integer,
+    target_project_id bigint,
     id bigint NOT NULL,
     first_contribution boolean DEFAULT false NOT NULL,
     pipeline_id bigint,
-    reviewer_first_assigned_at timestamp with time zone,
     CONSTRAINT check_e03d0900bf CHECK ((target_project_id IS NOT NULL))
 );
 
@@ -12849,6 +12635,30 @@ CREATE SEQUENCE merge_request_requested_changes_id_seq
 
 ALTER SEQUENCE merge_request_requested_changes_id_seq OWNED BY merge_request_requested_changes.id;
 
+CREATE TABLE merge_request_review_llm_summaries (
+    id bigint NOT NULL,
+    user_id bigint,
+    review_id bigint NOT NULL,
+    merge_request_diff_id bigint NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    provider smallint NOT NULL,
+    content text NOT NULL,
+    cached_markdown_version integer,
+    content_html text,
+    project_id bigint,
+    CONSTRAINT check_72802358e9 CHECK ((char_length(content) <= 2056))
+);
+
+CREATE SEQUENCE merge_request_review_llm_summaries_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_review_llm_summaries_id_seq OWNED BY merge_request_review_llm_summaries.id;
+
 CREATE TABLE merge_request_reviewers (
     id bigint NOT NULL,
     user_id bigint NOT NULL,
@@ -12869,12 +12679,11 @@ ALTER SEQUENCE merge_request_reviewers_id_seq OWNED BY merge_request_reviewers.i
 
 CREATE TABLE merge_request_user_mentions (
     id bigint NOT NULL,
-    merge_request_id integer NOT NULL,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[],
-    note_id bigint,
-    project_id bigint
+    merge_request_id bigint NOT NULL,
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[],
+    note_id bigint
 );
 
 CREATE SEQUENCE merge_request_user_mentions_id_seq
@@ -12887,25 +12696,25 @@ CREATE SEQUENCE merge_request_user_mentions_id_seq
 ALTER SEQUENCE merge_request_user_mentions_id_seq OWNED BY merge_request_user_mentions.id;
 
 CREATE TABLE merge_requests (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     target_branch character varying NOT NULL,
     source_branch character varying NOT NULL,
-    source_project_id integer,
-    author_id integer,
-    assignee_id integer,
+    source_project_id bigint,
+    author_id bigint,
+    assignee_id bigint,
     title character varying,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    milestone_id integer,
+    milestone_id bigint,
     merge_status character varying DEFAULT 'unchecked'::character varying NOT NULL,
-    target_project_id integer NOT NULL,
-    iid integer,
+    target_project_id bigint NOT NULL,
+    iid bigint,
     description text,
-    updated_by_id integer,
+    updated_by_id bigint,
     merge_error text,
     merge_params text,
     merge_when_pipeline_succeeds boolean DEFAULT false NOT NULL,
-    merge_user_id integer,
+    merge_user_id bigint,
     merge_commit_sha character varying,
     approvals_before_merge integer,
     rebase_commit_sha character varying,
@@ -12917,10 +12726,11 @@ CREATE TABLE merge_requests (
     squash boolean DEFAULT false NOT NULL,
     cached_markdown_version integer,
     last_edited_at timestamp without time zone,
-    last_edited_by_id integer,
+    last_edited_by_id bigint,
+    head_pipeline_id integer,
     merge_jid character varying,
     discussion_locked boolean,
-    latest_merge_request_diff_id integer,
+    latest_merge_request_diff_id bigint,
     allow_maintainer_to_push boolean DEFAULT true,
     state_id smallint DEFAULT 1 NOT NULL,
     rebase_jid character varying,
@@ -12931,16 +12741,16 @@ CREATE TABLE merge_requests (
     prepared_at timestamp with time zone,
     merged_commit_sha bytea,
     override_requested_changes boolean DEFAULT false NOT NULL,
-    head_pipeline_id bigint,
+    head_pipeline_id_convert_to_bigint bigint,
     imported_from smallint DEFAULT 0 NOT NULL,
     retargeted boolean DEFAULT false NOT NULL,
     CONSTRAINT check_970d272570 CHECK ((lock_version IS NOT NULL))
 );
 
 CREATE TABLE merge_requests_closing_issues (
-    id integer NOT NULL,
-    merge_request_id integer NOT NULL,
-    issue_id integer NOT NULL,
+    id bigint NOT NULL,
+    merge_request_id bigint NOT NULL,
+    issue_id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
     from_mr_description boolean DEFAULT true NOT NULL,
@@ -12963,7 +12773,7 @@ CREATE TABLE merge_requests_compliance_violations (
     reason smallint NOT NULL,
     severity_level smallint DEFAULT 0 NOT NULL,
     merged_at timestamp with time zone,
-    target_project_id integer,
+    target_project_id bigint,
     title text,
     target_branch text
 );
@@ -12988,11 +12798,12 @@ ALTER SEQUENCE merge_requests_id_seq OWNED BY merge_requests.id;
 
 CREATE TABLE merge_trains (
     id bigint NOT NULL,
-    merge_request_id integer NOT NULL,
-    user_id integer NOT NULL,
+    merge_request_id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    pipeline_id_convert_to_bigint integer,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    target_project_id integer NOT NULL,
+    target_project_id bigint NOT NULL,
     target_branch text NOT NULL,
     status smallint DEFAULT 0 NOT NULL,
     merged_at timestamp with time zone,
@@ -13054,20 +12865,20 @@ CREATE TABLE milestone_releases (
 );
 
 CREATE TABLE milestones (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     title character varying NOT NULL,
-    project_id integer,
+    project_id bigint,
     description text,
     due_date date,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     state character varying,
-    iid integer,
+    iid bigint,
     title_html text,
     description_html text,
     start_date date,
     cached_markdown_version integer,
-    group_id integer,
+    group_id bigint,
     lock_version integer DEFAULT 0 NOT NULL
 );
 
@@ -13294,11 +13105,8 @@ CREATE TABLE ml_models (
     project_id bigint NOT NULL,
     name text NOT NULL,
     description text,
-    user_id integer,
-    cached_markdown_version integer,
-    description_html text,
+    user_id bigint,
     CONSTRAINT check_1fd2cc7d93 CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_51a38acdaa CHECK ((char_length(description_html) <= 50000)),
     CONSTRAINT check_d0c47d63b5 CHECK ((char_length(description) <= 5000))
 );
 
@@ -13330,7 +13138,7 @@ CREATE SEQUENCE namespace_admin_notes_id_seq
 ALTER SEQUENCE namespace_admin_notes_id_seq OWNED BY namespace_admin_notes.id;
 
 CREATE TABLE namespace_aggregation_schedules (
-    namespace_id integer NOT NULL
+    namespace_id bigint NOT NULL
 );
 
 CREATE TABLE namespace_bans (
@@ -13380,24 +13188,8 @@ CREATE TABLE namespace_details (
     cached_markdown_version integer,
     description text,
     description_html text,
-    creator_id bigint,
-    pending_delete boolean DEFAULT false NOT NULL
+    creator_id bigint
 );
-
-CREATE TABLE namespace_import_users (
-    id bigint NOT NULL,
-    user_id bigint NOT NULL,
-    namespace_id bigint NOT NULL
-);
-
-CREATE SEQUENCE namespace_import_users_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE namespace_import_users_id_seq OWNED BY namespace_import_users.id;
 
 CREATE TABLE namespace_ldap_settings (
     namespace_id bigint NOT NULL,
@@ -13414,7 +13206,7 @@ CREATE TABLE namespace_ldap_settings (
 CREATE TABLE namespace_limits (
     additional_purchased_storage_size bigint DEFAULT 0 NOT NULL,
     additional_purchased_storage_ends_on date,
-    namespace_id integer NOT NULL,
+    namespace_id bigint NOT NULL,
     temporary_storage_increase_ends_on date,
     pre_enforcement_notification_at timestamp with time zone,
     first_enforced_at timestamp with time zone,
@@ -13446,7 +13238,7 @@ CREATE TABLE namespace_package_settings (
 );
 
 CREATE TABLE namespace_root_storage_statistics (
-    namespace_id integer NOT NULL,
+    namespace_id bigint NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     repository_size bigint DEFAULT 0 NOT NULL,
     lfs_objects_size bigint DEFAULT 0 NOT NULL,
@@ -13469,7 +13261,7 @@ CREATE TABLE namespace_root_storage_statistics (
 CREATE TABLE namespace_settings (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    namespace_id integer NOT NULL,
+    namespace_id bigint NOT NULL,
     prevent_forking_outside_group boolean DEFAULT false NOT NULL,
     allow_mfa_for_subgroups boolean DEFAULT true NOT NULL,
     default_branch_name text,
@@ -13515,16 +13307,14 @@ CREATE TABLE namespace_settings (
     remove_dormant_members boolean DEFAULT false NOT NULL,
     remove_dormant_members_period integer DEFAULT 90 NOT NULL,
     early_access_program_joined_by_id bigint,
-    seat_control smallint DEFAULT 0 NOT NULL,
-    last_dormant_member_review_at timestamp with time zone,
     CONSTRAINT check_0ba93c78c7 CHECK ((char_length(default_branch_name) <= 255)),
     CONSTRAINT namespace_settings_unique_project_download_limit_alertlist_size CHECK ((cardinality(unique_project_download_limit_alertlist) <= 100)),
     CONSTRAINT namespace_settings_unique_project_download_limit_allowlist_size CHECK ((cardinality(unique_project_download_limit_allowlist) <= 100))
 );
 
 CREATE TABLE namespace_statistics (
-    id integer NOT NULL,
-    namespace_id integer NOT NULL,
+    id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
     shared_runners_seconds integer DEFAULT 0 NOT NULL,
     shared_runners_seconds_last_reset timestamp without time zone,
     storage_size bigint DEFAULT 0 NOT NULL,
@@ -13583,7 +13373,7 @@ CREATE SEQUENCE namespaces_sync_events_id_seq
 ALTER SEQUENCE namespaces_sync_events_id_seq OWNED BY namespaces_sync_events.id;
 
 CREATE TABLE note_diff_files (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     diff text NOT NULL,
     new_file boolean NOT NULL,
     renamed_file boolean NOT NULL,
@@ -13624,22 +13414,22 @@ ALTER SEQUENCE note_metadata_note_id_seq OWNED BY note_metadata.note_id;
 CREATE TABLE notes (
     note text,
     noteable_type character varying,
-    author_id integer,
+    author_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    project_id integer,
+    project_id bigint,
     attachment character varying,
     line_code character varying,
     commit_id character varying,
-    noteable_id integer,
+    noteable_id bigint,
     system boolean DEFAULT false NOT NULL,
     st_diff text,
-    updated_by_id integer,
+    updated_by_id bigint,
     type character varying,
     "position" text,
     original_position text,
     resolved_at timestamp without time zone,
-    resolved_by_id integer,
+    resolved_by_id bigint,
     discussion_id character varying,
     note_html text,
     cached_markdown_version integer,
@@ -13665,9 +13455,9 @@ CREATE SEQUENCE notes_id_seq
 ALTER SEQUENCE notes_id_seq OWNED BY notes.id;
 
 CREATE TABLE notification_settings (
-    id integer NOT NULL,
-    user_id integer NOT NULL,
-    source_id integer,
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    source_id bigint,
     source_type character varying,
     level integer DEFAULT 0 NOT NULL,
     created_at timestamp without time zone NOT NULL,
@@ -13706,9 +13496,9 @@ CREATE SEQUENCE notification_settings_id_seq
 ALTER SEQUENCE notification_settings_id_seq OWNED BY notification_settings.id;
 
 CREATE TABLE oauth_access_grants (
-    id integer NOT NULL,
-    resource_owner_id integer NOT NULL,
-    application_id integer NOT NULL,
+    id bigint NOT NULL,
+    resource_owner_id bigint NOT NULL,
+    application_id bigint NOT NULL,
     token character varying NOT NULL,
     expires_in integer NOT NULL,
     redirect_uri text NOT NULL,
@@ -13731,9 +13521,9 @@ CREATE SEQUENCE oauth_access_grants_id_seq
 ALTER SEQUENCE oauth_access_grants_id_seq OWNED BY oauth_access_grants.id;
 
 CREATE TABLE oauth_access_tokens (
-    id integer NOT NULL,
-    resource_owner_id integer,
-    application_id integer,
+    id bigint NOT NULL,
+    resource_owner_id bigint,
+    application_id bigint,
     token character varying NOT NULL,
     refresh_token character varying,
     expires_in integer DEFAULT 7200,
@@ -13753,7 +13543,7 @@ CREATE SEQUENCE oauth_access_tokens_id_seq
 ALTER SEQUENCE oauth_access_tokens_id_seq OWNED BY oauth_access_tokens.id;
 
 CREATE TABLE oauth_applications (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying NOT NULL,
     uid character varying NOT NULL,
     secret character varying NOT NULL,
@@ -13761,7 +13551,7 @@ CREATE TABLE oauth_applications (
     scopes character varying DEFAULT ''::character varying NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    owner_id integer,
+    owner_id bigint,
     owner_type character varying,
     trusted boolean DEFAULT false NOT NULL,
     confidential boolean DEFAULT true NOT NULL,
@@ -13777,33 +13567,9 @@ CREATE SEQUENCE oauth_applications_id_seq
 
 ALTER SEQUENCE oauth_applications_id_seq OWNED BY oauth_applications.id;
 
-CREATE TABLE oauth_device_grants (
-    id bigint NOT NULL,
-    resource_owner_id bigint,
-    application_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    last_polling_at timestamp with time zone,
-    expires_in integer NOT NULL,
-    scopes text DEFAULT ''::text NOT NULL,
-    device_code text NOT NULL,
-    user_code text,
-    CONSTRAINT check_a6271f2c07 CHECK ((char_length(device_code) <= 255)),
-    CONSTRAINT check_b0459113c7 CHECK ((char_length(scopes) <= 255)),
-    CONSTRAINT check_b36370c6df CHECK ((char_length(user_code) <= 255))
-);
-
-CREATE SEQUENCE oauth_device_grants_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE oauth_device_grants_id_seq OWNED BY oauth_device_grants.id;
-
 CREATE TABLE oauth_openid_requests (
-    id integer NOT NULL,
-    access_grant_id integer NOT NULL,
+    id bigint NOT NULL,
+    access_grant_id bigint NOT NULL,
     nonce character varying NOT NULL
 );
 
@@ -13815,26 +13581,6 @@ CREATE SEQUENCE oauth_openid_requests_id_seq
     CACHE 1;
 
 ALTER SEQUENCE oauth_openid_requests_id_seq OWNED BY oauth_openid_requests.id;
-
-CREATE TABLE observability_metrics_issues_connections (
-    id bigint NOT NULL,
-    issue_id bigint NOT NULL,
-    namespace_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    metric_type smallint NOT NULL,
-    metric_name text NOT NULL,
-    CONSTRAINT check_3c743c1262 CHECK ((char_length(metric_name) <= 500))
-);
-
-CREATE SEQUENCE observability_metrics_issues_connections_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE observability_metrics_issues_connections_id_seq OWNED BY observability_metrics_issues_connections.id;
 
 CREATE TABLE onboarding_progresses (
     id bigint NOT NULL,
@@ -13897,19 +13643,19 @@ ALTER SEQUENCE operations_feature_flag_scopes_id_seq OWNED BY operations_feature
 
 CREATE TABLE operations_feature_flags (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     active boolean NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     name character varying NOT NULL,
     description text,
-    iid integer NOT NULL,
+    iid bigint NOT NULL,
     version smallint DEFAULT 1 NOT NULL
 );
 
 CREATE TABLE operations_feature_flags_clients (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     token_encrypted character varying,
     last_feature_flag_updated_at timestamp with time zone
 );
@@ -14001,7 +13747,7 @@ CREATE TABLE operations_user_lists (
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    iid integer NOT NULL,
+    iid bigint NOT NULL,
     name character varying(255) NOT NULL,
     user_xids text DEFAULT ''::text NOT NULL
 );
@@ -14099,15 +13845,6 @@ CREATE SEQUENCE p_catalog_resource_sync_events_id_seq
 
 ALTER SEQUENCE p_catalog_resource_sync_events_id_seq OWNED BY p_catalog_resource_sync_events.id;
 
-CREATE SEQUENCE p_ci_build_tags_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE p_ci_build_tags_id_seq OWNED BY p_ci_build_tags.id;
-
 CREATE SEQUENCE p_ci_builds_execution_configs_id_seq
     START WITH 1
     INCREMENT BY 1
@@ -14128,7 +13865,7 @@ ALTER SEQUENCE p_ci_job_annotations_id_seq OWNED BY p_ci_job_annotations.id;
 
 CREATE TABLE packages_build_infos (
     id bigint NOT NULL,
-    package_id integer NOT NULL,
+    package_id bigint NOT NULL,
     pipeline_id_convert_to_bigint integer,
     pipeline_id bigint,
     project_id bigint
@@ -14157,7 +13894,7 @@ CREATE TABLE packages_composer_cache_files (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     delete_at timestamp with time zone,
-    namespace_id integer,
+    namespace_id bigint,
     file_store smallint DEFAULT 1 NOT NULL,
     file text NOT NULL,
     file_sha256 bytea NOT NULL,
@@ -14207,21 +13944,7 @@ CREATE TABLE packages_conan_metadata (
     updated_at timestamp with time zone NOT NULL,
     package_username character varying(255) NOT NULL,
     package_channel character varying(255) NOT NULL,
-    project_id bigint,
-    os text,
-    architecture text,
-    build_type text,
-    compiler text,
-    compiler_version text,
-    compiler_libcxx text,
-    compiler_cppstd text,
-    CONSTRAINT check_15f3356ff2 CHECK ((char_length(architecture) <= 32)),
-    CONSTRAINT check_3dc474bc51 CHECK ((char_length(compiler_version) <= 16)),
-    CONSTRAINT check_52abd85dde CHECK ((char_length(compiler_libcxx) <= 32)),
-    CONSTRAINT check_535bd0bf5b CHECK ((char_length(os) <= 32)),
-    CONSTRAINT check_a0b998cb1b CHECK ((char_length(build_type) <= 32)),
-    CONSTRAINT check_e57d0def27 CHECK ((char_length(compiler_cppstd) <= 32)),
-    CONSTRAINT check_e7f03884b8 CHECK ((char_length(compiler) <= 32))
+    project_id bigint
 );
 
 CREATE SEQUENCE packages_conan_metadata_id_seq
@@ -14251,7 +13974,6 @@ CREATE TABLE packages_debian_group_architectures (
     updated_at timestamp with time zone NOT NULL,
     distribution_id bigint NOT NULL,
     name text NOT NULL,
-    group_id bigint,
     CONSTRAINT check_ddb220164a CHECK ((char_length(name) <= 255))
 );
 
@@ -14518,8 +14240,7 @@ ALTER SEQUENCE packages_debian_publications_id_seq OWNED BY packages_debian_publ
 CREATE TABLE packages_dependencies (
     id bigint NOT NULL,
     name character varying(255) NOT NULL,
-    version_pattern character varying(255) NOT NULL,
-    project_id bigint
+    version_pattern character varying(255) NOT NULL
 );
 
 CREATE SEQUENCE packages_dependencies_id_seq
@@ -14695,7 +14416,6 @@ CREATE TABLE packages_package_files (
     verification_started_at timestamp with time zone,
     status smallint DEFAULT 0 NOT NULL,
     file_final_path text,
-    project_id bigint,
     CONSTRAINT check_0f29938b18 CHECK ((char_length(file_final_path) <= 1024)),
     CONSTRAINT check_4c5e6bb0b3 CHECK ((file_store IS NOT NULL))
 );
@@ -14711,13 +14431,13 @@ ALTER SEQUENCE packages_package_files_id_seq OWNED BY packages_package_files.id;
 
 CREATE TABLE packages_packages (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     name character varying NOT NULL,
     version character varying,
     package_type smallint NOT NULL,
-    creator_id integer,
+    creator_id bigint,
     status smallint DEFAULT 0 NOT NULL,
     last_downloaded_at timestamp with time zone,
     status_message text
@@ -14869,7 +14589,7 @@ CREATE TABLE packages_rubygems_metadata (
 
 CREATE TABLE packages_tags (
     id bigint NOT NULL,
-    package_id integer NOT NULL,
+    package_id bigint NOT NULL,
     name character varying(255) NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -14950,7 +14670,7 @@ ALTER SEQUENCE pages_deployments_id_seq OWNED BY pages_deployments.id;
 
 CREATE TABLE pages_domain_acme_orders (
     id bigint NOT NULL,
-    pages_domain_id integer NOT NULL,
+    pages_domain_id bigint NOT NULL,
     expires_at timestamp with time zone NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -14971,8 +14691,8 @@ CREATE SEQUENCE pages_domain_acme_orders_id_seq
 ALTER SEQUENCE pages_domain_acme_orders_id_seq OWNED BY pages_domain_acme_orders.id;
 
 CREATE TABLE pages_domains (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     certificate text,
     encrypted_key text,
     encrypted_key_iv character varying,
@@ -15002,10 +14722,10 @@ CREATE SEQUENCE pages_domains_id_seq
 ALTER SEQUENCE pages_domains_id_seq OWNED BY pages_domains.id;
 
 CREATE TABLE path_locks (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     path character varying NOT NULL,
-    project_id integer,
-    user_id integer,
+    project_id bigint,
+    user_id bigint,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
     CONSTRAINT check_e1de2eb0f1 CHECK ((project_id IS NOT NULL))
@@ -15021,8 +14741,8 @@ CREATE SEQUENCE path_locks_id_seq
 ALTER SEQUENCE path_locks_id_seq OWNED BY path_locks.id;
 
 CREATE TABLE personal_access_tokens (
-    id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
     name character varying NOT NULL,
     revoked boolean DEFAULT false,
     expires_at date,
@@ -15119,7 +14839,7 @@ CREATE TABLE plan_limits (
     project_ci_secure_files integer DEFAULT 100 NOT NULL,
     repository_size bigint DEFAULT 0 NOT NULL,
     security_policy_scan_execution_schedules integer DEFAULT 0 NOT NULL,
-    web_hook_calls_mid integer DEFAULT 0 NOT NULL,
+    web_hook_calls_mid bigint DEFAULT 0 NOT NULL,
     web_hook_calls_low integer DEFAULT 0 NOT NULL,
     project_ci_variables integer DEFAULT 8000 NOT NULL,
     group_ci_variables integer DEFAULT 30000 NOT NULL,
@@ -15142,8 +14862,7 @@ CREATE TABLE plan_limits (
     file_size_limit_mb double precision DEFAULT 100.0 NOT NULL,
     audit_events_amazon_s3_configurations integer DEFAULT 5 NOT NULL,
     ci_max_artifact_size_repository_xray bigint DEFAULT 1073741824 NOT NULL,
-    active_versioned_pages_deployments_limit_by_namespace integer DEFAULT 0 NOT NULL,
-    ci_max_artifact_size_jacoco bigint DEFAULT 0 NOT NULL
+    active_versioned_pages_deployments_limit_by_namespace integer DEFAULT 0 NOT NULL
 );
 
 CREATE SEQUENCE plan_limits_id_seq
@@ -15156,7 +14875,7 @@ CREATE SEQUENCE plan_limits_id_seq
 ALTER SEQUENCE plan_limits_id_seq OWNED BY plan_limits.id;
 
 CREATE TABLE plans (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
     name character varying,
@@ -15324,10 +15043,10 @@ ALTER SEQUENCE pm_packages_id_seq OWNED BY pm_packages.id;
 
 CREATE TABLE pool_repositories (
     id bigint NOT NULL,
-    shard_id integer NOT NULL,
+    shard_id bigint NOT NULL,
     disk_path character varying,
     state character varying,
-    source_project_id integer
+    source_project_id bigint
 );
 
 CREATE SEQUENCE pool_repositories_id_seq
@@ -15678,10 +15397,10 @@ CREATE VIEW postgres_sequences AS
      JOIN pg_depend ON ((seq_pg_class.oid = pg_depend.objid)))
      JOIN pg_class dep_pg_class ON ((pg_depend.refobjid = dep_pg_class.oid)))
      JOIN pg_attribute ON (((dep_pg_class.oid = pg_attribute.attrelid) AND (pg_depend.refobjsubid = pg_attribute.attnum))))
-  WHERE ((pg_depend.classid = ('pg_class'::regclass)::oid) AND (pg_depend.refclassid = ('pg_class'::regclass)::oid) AND (seq_pg_class.relkind = 'S'::"char"));
+  WHERE (seq_pg_class.relkind = 'S'::"char");
 
 CREATE TABLE programming_languages (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying NOT NULL,
     color character varying NOT NULL,
     created_at timestamp with time zone NOT NULL
@@ -15702,14 +15421,14 @@ CREATE TABLE project_access_tokens (
 );
 
 CREATE TABLE project_alerting_settings (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     encrypted_token character varying NOT NULL,
     encrypted_token_iv character varying NOT NULL
 );
 
 CREATE TABLE project_aliases (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     name character varying NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL
@@ -15725,15 +15444,15 @@ CREATE SEQUENCE project_aliases_id_seq
 ALTER SEQUENCE project_aliases_id_seq OWNED BY project_aliases.id;
 
 CREATE TABLE project_authorizations (
-    user_id integer NOT NULL,
-    project_id integer NOT NULL,
+    user_id bigint NOT NULL,
+    project_id bigint NOT NULL,
     access_level integer NOT NULL,
     is_unique boolean
 );
 
 CREATE TABLE project_auto_devops (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     enabled boolean,
@@ -15770,8 +15489,8 @@ CREATE SEQUENCE project_build_artifacts_size_refreshes_id_seq
 ALTER SEQUENCE project_build_artifacts_size_refreshes_id_seq OWNED BY project_build_artifacts_size_refreshes.id;
 
 CREATE TABLE project_ci_cd_settings (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     group_runners_enabled boolean DEFAULT true NOT NULL,
     merge_pipelines_enabled boolean,
     default_git_depth integer,
@@ -15789,8 +15508,7 @@ CREATE TABLE project_ci_cd_settings (
     merge_trains_skip_train_allowed boolean DEFAULT false NOT NULL,
     restrict_pipeline_cancellation_role smallint DEFAULT 0 NOT NULL,
     pipeline_variables_minimum_override_role smallint DEFAULT 3 NOT NULL,
-    push_repository_for_job_token_allowed boolean DEFAULT false NOT NULL,
-    id_token_sub_claim_components character varying[] DEFAULT '{project_path,ref_type,ref}'::character varying[] NOT NULL
+    push_repository_for_job_token_allowed boolean DEFAULT false NOT NULL
 );
 
 CREATE SEQUENCE project_ci_cd_settings_id_seq
@@ -15864,10 +15582,10 @@ CREATE SEQUENCE project_compliance_standards_adherence_id_seq
 ALTER SEQUENCE project_compliance_standards_adherence_id_seq OWNED BY project_compliance_standards_adherence.id;
 
 CREATE TABLE project_custom_attributes (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     key character varying NOT NULL,
     value character varying NOT NULL
 );
@@ -15883,7 +15601,7 @@ ALTER SEQUENCE project_custom_attributes_id_seq OWNED BY project_custom_attribut
 
 CREATE TABLE project_daily_statistics (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     fetch_count integer NOT NULL,
     date date
 );
@@ -15920,9 +15638,9 @@ CREATE SEQUENCE project_data_transfers_id_seq
 ALTER SEQUENCE project_data_transfers_id_seq OWNED BY project_data_transfers.id;
 
 CREATE TABLE project_deploy_tokens (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    deploy_token_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    deploy_token_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL
 );
 
@@ -15936,7 +15654,7 @@ CREATE SEQUENCE project_deploy_tokens_id_seq
 ALTER SEQUENCE project_deploy_tokens_id_seq OWNED BY project_deploy_tokens.id;
 
 CREATE TABLE project_error_tracking_settings (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     enabled boolean DEFAULT false NOT NULL,
     api_url character varying,
     encrypted_token character varying,
@@ -15968,14 +15686,14 @@ CREATE SEQUENCE project_export_jobs_id_seq
 ALTER SEQUENCE project_export_jobs_id_seq OWNED BY project_export_jobs.id;
 
 CREATE TABLE project_feature_usages (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     jira_dvcs_cloud_last_sync_at timestamp without time zone,
     jira_dvcs_server_last_sync_at timestamp without time zone
 );
 
 CREATE TABLE project_features (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     merge_requests_access_level integer,
     issues_access_level integer,
     wiki_access_level integer,
@@ -16012,9 +15730,9 @@ CREATE SEQUENCE project_features_id_seq
 ALTER SEQUENCE project_features_id_seq OWNED BY project_features.id;
 
 CREATE TABLE project_group_links (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    group_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    group_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     group_access integer DEFAULT 30 NOT NULL,
@@ -16031,8 +15749,8 @@ CREATE SEQUENCE project_group_links_id_seq
 ALTER SEQUENCE project_group_links_id_seq OWNED BY project_group_links.id;
 
 CREATE TABLE project_import_data (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     data text,
     encrypted_credentials text,
     encrypted_credentials_iv character varying,
@@ -16049,7 +15767,7 @@ CREATE SEQUENCE project_import_data_id_seq
 ALTER SEQUENCE project_import_data_id_seq OWNED BY project_import_data.id;
 
 CREATE TABLE project_incident_management_settings (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     create_issue boolean DEFAULT false NOT NULL,
     send_email boolean DEFAULT false NOT NULL,
     issue_template_key text,
@@ -16073,14 +15791,14 @@ CREATE SEQUENCE project_incident_management_settings_project_id_seq
 ALTER SEQUENCE project_incident_management_settings_project_id_seq OWNED BY project_incident_management_settings.project_id;
 
 CREATE TABLE project_metrics_settings (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     external_dashboard_url character varying,
     dashboard_timezone smallint DEFAULT 0 NOT NULL
 );
 
 CREATE TABLE project_mirror_data (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     retry_count integer DEFAULT 0 NOT NULL,
     last_update_started_at timestamp without time zone,
     last_update_scheduled_at timestamp without time zone,
@@ -16154,9 +15872,9 @@ ALTER SEQUENCE project_relation_exports_id_seq OWNED BY project_relation_exports
 
 CREATE TABLE project_repositories (
     id bigint NOT NULL,
-    shard_id integer NOT NULL,
+    shard_id bigint NOT NULL,
     disk_path character varying NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     object_format smallint DEFAULT 0 NOT NULL
 );
 
@@ -16235,7 +15953,7 @@ CREATE SEQUENCE project_security_settings_project_id_seq
 ALTER SEQUENCE project_security_settings_project_id_seq OWNED BY project_security_settings.project_id;
 
 CREATE TABLE project_settings (
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     push_rule_id bigint,
@@ -16312,9 +16030,9 @@ CREATE SEQUENCE project_states_id_seq
 ALTER SEQUENCE project_states_id_seq OWNED BY project_states.id;
 
 CREATE TABLE project_statistics (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    namespace_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    namespace_id bigint NOT NULL,
     commit_count bigint DEFAULT 0 NOT NULL,
     storage_size bigint DEFAULT 0 NOT NULL,
     repository_size bigint DEFAULT 0 NOT NULL,
@@ -16409,8 +16127,8 @@ ALTER SEQUENCE projects_visits_id_seq OWNED BY projects_visits.id;
 
 CREATE TABLE prometheus_alert_events (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
-    prometheus_alert_id integer NOT NULL,
+    project_id bigint NOT NULL,
+    prometheus_alert_id bigint NOT NULL,
     started_at timestamp with time zone NOT NULL,
     ended_at timestamp with time zone,
     status smallint,
@@ -16427,14 +16145,14 @@ CREATE SEQUENCE prometheus_alert_events_id_seq
 ALTER SEQUENCE prometheus_alert_events_id_seq OWNED BY prometheus_alert_events.id;
 
 CREATE TABLE prometheus_alerts (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     threshold double precision NOT NULL,
     operator integer NOT NULL,
-    environment_id integer NOT NULL,
-    project_id integer NOT NULL,
-    prometheus_metric_id integer NOT NULL,
+    environment_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    prometheus_metric_id bigint NOT NULL,
     runbook_url text,
     CONSTRAINT check_cb76d7e629 CHECK ((char_length(runbook_url) <= 255))
 );
@@ -16449,8 +16167,8 @@ CREATE SEQUENCE prometheus_alerts_id_seq
 ALTER SEQUENCE prometheus_alerts_id_seq OWNED BY prometheus_alerts.id;
 
 CREATE TABLE prometheus_metrics (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     title character varying NOT NULL,
     query character varying NOT NULL,
     y_label character varying NOT NULL,
@@ -16475,13 +16193,13 @@ CREATE SEQUENCE prometheus_metrics_id_seq
 ALTER SEQUENCE prometheus_metrics_id_seq OWNED BY prometheus_metrics.id;
 
 CREATE TABLE protected_branch_merge_access_levels (
-    id integer NOT NULL,
-    protected_branch_id integer NOT NULL,
+    id bigint NOT NULL,
+    protected_branch_id bigint NOT NULL,
     access_level integer DEFAULT 40,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    user_id integer,
-    group_id integer
+    user_id bigint,
+    group_id bigint
 );
 
 CREATE SEQUENCE protected_branch_merge_access_levels_id_seq
@@ -16494,14 +16212,14 @@ CREATE SEQUENCE protected_branch_merge_access_levels_id_seq
 ALTER SEQUENCE protected_branch_merge_access_levels_id_seq OWNED BY protected_branch_merge_access_levels.id;
 
 CREATE TABLE protected_branch_push_access_levels (
-    id integer NOT NULL,
-    protected_branch_id integer NOT NULL,
+    id bigint NOT NULL,
+    protected_branch_id bigint NOT NULL,
     access_level integer DEFAULT 40,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    user_id integer,
-    group_id integer,
-    deploy_key_id integer
+    user_id bigint,
+    group_id bigint,
+    deploy_key_id bigint
 );
 
 CREATE SEQUENCE protected_branch_push_access_levels_id_seq
@@ -16514,11 +16232,11 @@ CREATE SEQUENCE protected_branch_push_access_levels_id_seq
 ALTER SEQUENCE protected_branch_push_access_levels_id_seq OWNED BY protected_branch_push_access_levels.id;
 
 CREATE TABLE protected_branch_unprotect_access_levels (
-    id integer NOT NULL,
-    protected_branch_id integer NOT NULL,
+    id bigint NOT NULL,
+    protected_branch_id bigint NOT NULL,
     access_level integer DEFAULT 40,
-    user_id integer,
-    group_id integer
+    user_id bigint,
+    group_id bigint
 );
 
 CREATE SEQUENCE protected_branch_unprotect_access_levels_id_seq
@@ -16531,8 +16249,8 @@ CREATE SEQUENCE protected_branch_unprotect_access_levels_id_seq
 ALTER SEQUENCE protected_branch_unprotect_access_levels_id_seq OWNED BY protected_branch_unprotect_access_levels.id;
 
 CREATE TABLE protected_branches (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     name character varying NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
@@ -16575,13 +16293,13 @@ CREATE SEQUENCE protected_environment_approval_rules_id_seq
 ALTER SEQUENCE protected_environment_approval_rules_id_seq OWNED BY protected_environment_approval_rules.id;
 
 CREATE TABLE protected_environment_deploy_access_levels (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     access_level integer,
-    protected_environment_id integer NOT NULL,
-    user_id integer,
-    group_id integer,
+    protected_environment_id bigint NOT NULL,
+    user_id bigint,
+    group_id bigint,
     group_inheritance_type smallint DEFAULT 0 NOT NULL,
     CONSTRAINT check_deploy_access_levels_user_group_access_level_any_not_null CHECK ((num_nonnulls(user_id, group_id, access_level) = 1))
 );
@@ -16596,8 +16314,8 @@ CREATE SEQUENCE protected_environment_deploy_access_levels_id_seq
 ALTER SEQUENCE protected_environment_deploy_access_levels_id_seq OWNED BY protected_environment_deploy_access_levels.id;
 
 CREATE TABLE protected_environments (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     name character varying NOT NULL,
@@ -16617,14 +16335,14 @@ CREATE SEQUENCE protected_environments_id_seq
 ALTER SEQUENCE protected_environments_id_seq OWNED BY protected_environments.id;
 
 CREATE TABLE protected_tag_create_access_levels (
-    id integer NOT NULL,
-    protected_tag_id integer NOT NULL,
+    id bigint NOT NULL,
+    protected_tag_id bigint NOT NULL,
     access_level integer DEFAULT 40,
-    user_id integer,
-    group_id integer,
+    user_id bigint,
+    group_id bigint,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    deploy_key_id integer,
+    deploy_key_id bigint,
     project_id bigint
 );
 
@@ -16638,8 +16356,8 @@ CREATE SEQUENCE protected_tag_create_access_levels_id_seq
 ALTER SEQUENCE protected_tag_create_access_levels_id_seq OWNED BY protected_tag_create_access_levels.id;
 
 CREATE TABLE protected_tags (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
     name character varying NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL
@@ -16667,12 +16385,12 @@ CREATE TABLE push_event_payloads (
 );
 
 CREATE TABLE push_rules (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     force_push_regex character varying,
     delete_branch_regex character varying,
     commit_message_regex character varying,
     deny_delete_tag boolean,
-    project_id integer,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     author_email_regex character varying,
@@ -16728,8 +16446,8 @@ CREATE SEQUENCE raw_usage_data_id_seq
 ALTER SEQUENCE raw_usage_data_id_seq OWNED BY raw_usage_data.id;
 
 CREATE TABLE redirect_routes (
-    id integer NOT NULL,
-    source_id integer NOT NULL,
+    id bigint NOT NULL,
+    source_id bigint NOT NULL,
     source_type character varying NOT NULL,
     path character varying NOT NULL,
     created_at timestamp without time zone NOT NULL,
@@ -16784,7 +16502,7 @@ ALTER SEQUENCE relation_import_trackers_id_seq OWNED BY relation_import_trackers
 
 CREATE TABLE release_links (
     id bigint NOT NULL,
-    release_id integer NOT NULL,
+    release_id bigint NOT NULL,
     url character varying NOT NULL,
     name character varying NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -16804,15 +16522,15 @@ CREATE SEQUENCE release_links_id_seq
 ALTER SEQUENCE release_links_id_seq OWNED BY release_links.id;
 
 CREATE TABLE releases (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     tag character varying,
     description text,
-    project_id integer,
+    project_id bigint,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
     description_html text,
     cached_markdown_version integer,
-    author_id integer,
+    author_id bigint,
     name character varying,
     sha character varying,
     released_at timestamp with time zone NOT NULL,
@@ -16844,8 +16562,6 @@ CREATE TABLE remote_development_agent_configs (
     workspaces_quota bigint DEFAULT '-1'::integer NOT NULL,
     workspaces_per_user_quota bigint DEFAULT '-1'::integer NOT NULL,
     project_id bigint,
-    default_max_hours_before_termination smallint DEFAULT 24 NOT NULL,
-    max_hours_before_termination_limit smallint DEFAULT 120 NOT NULL,
     CONSTRAINT check_72947a4495 CHECK ((char_length(gitlab_workspaces_proxy_namespace) <= 63)),
     CONSTRAINT check_9f5cd54d1c CHECK ((char_length(dns_zone) <= 256))
 );
@@ -16878,8 +16594,8 @@ CREATE SEQUENCE remote_development_namespace_cluster_agent_mappings_id_seq
 ALTER SEQUENCE remote_development_namespace_cluster_agent_mappings_id_seq OWNED BY remote_development_namespace_cluster_agent_mappings.id;
 
 CREATE TABLE remote_mirrors (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     url character varying,
     enabled boolean DEFAULT false,
     update_status character varying,
@@ -16897,7 +16613,6 @@ CREATE TABLE remote_mirrors (
     error_notification_sent boolean,
     keep_divergent_refs boolean,
     mirror_branch_regex text,
-    CONSTRAINT check_7547191afa CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_aa6b497785 CHECK ((char_length(mirror_branch_regex) <= 255))
 );
 
@@ -16911,8 +16626,8 @@ CREATE SEQUENCE remote_mirrors_id_seq
 ALTER SEQUENCE remote_mirrors_id_seq OWNED BY remote_mirrors.id;
 
 CREATE TABLE repository_languages (
-    project_id integer NOT NULL,
-    programming_language_id integer NOT NULL,
+    project_id bigint NOT NULL,
+    programming_language_id bigint NOT NULL,
     share double precision NOT NULL
 );
 
@@ -16934,8 +16649,8 @@ ALTER SEQUENCE required_code_owners_sections_id_seq OWNED BY required_code_owner
 
 CREATE TABLE requirements (
     id bigint NOT NULL,
-    project_id integer NOT NULL,
-    iid integer NOT NULL,
+    project_id bigint NOT NULL,
+    iid bigint NOT NULL,
     issue_id bigint,
     CONSTRAINT check_requirement_issue_not_null CHECK ((issue_id IS NOT NULL))
 );
@@ -16990,11 +16705,11 @@ ALTER SEQUENCE resource_iteration_events_id_seq OWNED BY resource_iteration_even
 CREATE TABLE resource_label_events (
     id bigint NOT NULL,
     action integer NOT NULL,
-    issue_id integer,
-    merge_request_id integer,
-    epic_id integer,
-    label_id integer,
-    user_id integer,
+    issue_id bigint,
+    merge_request_id bigint,
+    epic_id bigint,
+    label_id bigint,
+    user_id bigint,
     created_at timestamp with time zone NOT NULL,
     cached_markdown_version integer,
     reference text,
@@ -17058,7 +16773,7 @@ CREATE TABLE resource_state_events (
     merge_request_id bigint,
     created_at timestamp with time zone NOT NULL,
     state smallint NOT NULL,
-    epic_id integer,
+    epic_id bigint,
     source_commit text,
     close_after_error_tracking_resolve boolean DEFAULT false NOT NULL,
     close_auto_resolve_prometheus_alert boolean DEFAULT false NOT NULL,
@@ -17097,9 +16812,9 @@ ALTER SEQUENCE resource_weight_events_id_seq OWNED BY resource_weight_events.id;
 
 CREATE TABLE reviews (
     id bigint NOT NULL,
-    author_id integer,
-    merge_request_id integer NOT NULL,
-    project_id integer NOT NULL,
+    author_id bigint,
+    merge_request_id bigint NOT NULL,
+    project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL
 );
 
@@ -17113,8 +16828,8 @@ CREATE SEQUENCE reviews_id_seq
 ALTER SEQUENCE reviews_id_seq OWNED BY reviews.id;
 
 CREATE TABLE routes (
-    id integer NOT NULL,
-    source_id integer NOT NULL,
+    id bigint NOT NULL,
+    source_id bigint NOT NULL,
     source_type character varying NOT NULL,
     path character varying NOT NULL,
     created_at timestamp without time zone,
@@ -17154,8 +16869,8 @@ CREATE SEQUENCE saml_group_links_id_seq
 ALTER SEQUENCE saml_group_links_id_seq OWNED BY saml_group_links.id;
 
 CREATE TABLE saml_providers (
-    id integer NOT NULL,
-    group_id integer NOT NULL,
+    id bigint NOT NULL,
+    group_id bigint NOT NULL,
     enabled boolean NOT NULL,
     certificate_fingerprint character varying NOT NULL,
     sso_url character varying NOT NULL,
@@ -17223,7 +16938,9 @@ CREATE TABLE sbom_components (
     component_type smallint NOT NULL,
     name text NOT NULL,
     purl_type smallint,
-    CONSTRAINT check_91a8f6ad53 CHECK ((char_length(name) <= 255))
+    source_package_name text,
+    CONSTRAINT check_91a8f6ad53 CHECK ((char_length(name) <= 255)),
+    CONSTRAINT check_e2dcb53709 CHECK ((char_length(source_package_name) <= 255))
 );
 
 CREATE SEQUENCE sbom_components_id_seq
@@ -17294,7 +17011,6 @@ CREATE TABLE sbom_source_packages (
     purl_type smallint NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
-    organization_id bigint DEFAULT 1 NOT NULL,
     CONSTRAINT check_8fba79abed CHECK ((char_length(name) <= 255))
 );
 
@@ -17312,8 +17028,7 @@ CREATE TABLE sbom_sources (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     source_type smallint NOT NULL,
-    source jsonb DEFAULT '{}'::jsonb NOT NULL,
-    organization_id bigint DEFAULT 1 NOT NULL
+    source jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 CREATE SEQUENCE sbom_sources_id_seq
@@ -17379,15 +17094,13 @@ ALTER SEQUENCE scan_result_policies_id_seq OWNED BY scan_result_policies.id;
 
 CREATE TABLE scan_result_policy_violations (
     id bigint NOT NULL,
-    scan_result_policy_id bigint,
+    scan_result_policy_id bigint NOT NULL,
     merge_request_id bigint NOT NULL,
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     violation_data jsonb,
-    approval_policy_rule_id bigint,
-    status smallint DEFAULT 1 NOT NULL,
-    CONSTRAINT chk_policy_violations_rule_id_or_policy_id_not_null CHECK (((approval_policy_rule_id IS NOT NULL) OR (scan_result_policy_id IS NOT NULL)))
+    approval_policy_rule_id bigint
 );
 
 CREATE SEQUENCE scan_result_policy_violations_id_seq
@@ -17424,10 +17137,10 @@ CREATE SEQUENCE scim_identities_id_seq
 ALTER SEQUENCE scim_identities_id_seq OWNED BY scim_identities.id;
 
 CREATE TABLE scim_oauth_access_tokens (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    group_id integer,
+    group_id bigint,
     token_encrypted character varying NOT NULL
 );
 
@@ -17553,7 +17266,6 @@ CREATE TABLE security_policies (
     actions jsonb DEFAULT '[]'::jsonb NOT NULL,
     approval_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     security_policy_management_project_id bigint NOT NULL,
-    content jsonb DEFAULT '{}'::jsonb NOT NULL,
     CONSTRAINT check_3fa0f29e4b CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_966e08b242 CHECK ((char_length(checksum) <= 255)),
     CONSTRAINT check_99c8e08928 CHECK ((char_length(description) <= 255))
@@ -17669,10 +17381,10 @@ CREATE SEQUENCE self_managed_prometheus_alert_events_id_seq
 ALTER SEQUENCE self_managed_prometheus_alert_events_id_seq OWNED BY self_managed_prometheus_alert_events.id;
 
 CREATE TABLE sent_notifications (
-    project_id integer,
-    noteable_id integer,
+    project_id bigint,
+    noteable_id bigint,
     noteable_type character varying,
-    recipient_id integer,
+    recipient_id bigint,
     commit_id character varying,
     reply_key character varying NOT NULL,
     in_reply_to_discussion_id character varying,
@@ -17764,7 +17476,7 @@ CREATE TABLE service_desk_settings (
 );
 
 CREATE TABLE shards (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying NOT NULL
 );
 
@@ -17793,7 +17505,7 @@ CREATE SEQUENCE slack_api_scopes_id_seq
 ALTER SEQUENCE slack_api_scopes_id_seq OWNED BY slack_api_scopes.id;
 
 CREATE TABLE slack_integrations (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     team_id character varying NOT NULL,
     team_name character varying NOT NULL,
     alias character varying NOT NULL,
@@ -17803,7 +17515,7 @@ CREATE TABLE slack_integrations (
     bot_user_id text,
     encrypted_bot_access_token bytea,
     encrypted_bot_access_token_iv bytea,
-    integration_id integer,
+    integration_id bigint,
     CONSTRAINT check_bc553aea8a CHECK ((char_length(bot_user_id) <= 255)),
     CONSTRAINT check_c9ca9ae80d CHECK ((integration_id IS NOT NULL))
 );
@@ -17834,7 +17546,7 @@ ALTER SEQUENCE slack_integrations_scopes_id_seq OWNED BY slack_integrations_scop
 
 CREATE TABLE smartcard_identities (
     id bigint NOT NULL,
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     subject character varying NOT NULL,
     issuer character varying NOT NULL
 );
@@ -17894,10 +17606,10 @@ CREATE TABLE snippet_statistics (
 
 CREATE TABLE snippet_user_mentions (
     id bigint NOT NULL,
-    snippet_id integer NOT NULL,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[],
+    snippet_id bigint NOT NULL,
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[],
     note_id bigint
 );
 
@@ -17911,11 +17623,11 @@ CREATE SEQUENCE snippet_user_mentions_id_seq
 ALTER SEQUENCE snippet_user_mentions_id_seq OWNED BY snippet_user_mentions.id;
 
 CREATE TABLE snippets (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     title character varying,
     content text,
-    author_id integer NOT NULL,
-    project_id integer,
+    author_id bigint NOT NULL,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     file_name character varying,
@@ -17931,7 +17643,7 @@ CREATE TABLE snippets (
     secret boolean DEFAULT false NOT NULL,
     repository_read_only boolean DEFAULT false NOT NULL,
     imported_from smallint DEFAULT 0 NOT NULL,
-    organization_id bigint
+    organization_id bigint DEFAULT 1
 );
 
 CREATE SEQUENCE snippets_id_seq
@@ -17944,9 +17656,9 @@ CREATE SEQUENCE snippets_id_seq
 ALTER SEQUENCE snippets_id_seq OWNED BY snippets.id;
 
 CREATE TABLE software_license_policies (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    software_license_id integer,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    software_license_id bigint,
     classification integer DEFAULT 0 NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -17966,7 +17678,7 @@ CREATE SEQUENCE software_license_policies_id_seq
 ALTER SEQUENCE software_license_policies_id_seq OWNED BY software_license_policies.id;
 
 CREATE TABLE software_licenses (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying NOT NULL,
     spdx_identifier character varying(255)
 );
@@ -17981,8 +17693,8 @@ CREATE SEQUENCE software_licenses_id_seq
 ALTER SEQUENCE software_licenses_id_seq OWNED BY software_licenses.id;
 
 CREATE TABLE spam_logs (
-    id integer NOT NULL,
-    user_id integer,
+    id bigint NOT NULL,
+    user_id bigint,
     source_ip character varying,
     user_agent character varying,
     via_api boolean,
@@ -18011,14 +17723,14 @@ CREATE TABLE sprints (
     start_date date,
     due_date date,
     group_id bigint,
-    iid integer NOT NULL,
+    iid bigint NOT NULL,
     cached_markdown_version integer,
     title text,
     title_html text,
     description text,
     description_html text,
     state_enum smallint DEFAULT 1 NOT NULL,
-    iterations_cadence_id integer,
+    iterations_cadence_id bigint,
     sequence integer,
     CONSTRAINT sprints_title CHECK ((char_length(title) <= 255))
 );
@@ -18174,14 +17886,14 @@ CREATE SEQUENCE subscription_user_add_on_assignments_id_seq
 ALTER SEQUENCE subscription_user_add_on_assignments_id_seq OWNED BY subscription_user_add_on_assignments.id;
 
 CREATE TABLE subscriptions (
-    id integer NOT NULL,
-    user_id integer,
-    subscribable_id integer,
+    id bigint NOT NULL,
+    user_id bigint,
+    subscribable_id bigint,
     subscribable_type character varying,
     subscribed boolean,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
-    project_id integer
+    project_id bigint
 );
 
 CREATE SEQUENCE subscriptions_id_seq
@@ -18281,9 +17993,9 @@ CREATE SEQUENCE system_note_metadata_id_seq
 ALTER SEQUENCE system_note_metadata_id_seq OWNED BY system_note_metadata.id;
 
 CREATE TABLE taggings (
-    tag_id integer,
+    tag_id bigint,
     taggable_type character varying,
-    tagger_id integer,
+    tagger_id bigint,
     tagger_type character varying,
     context character varying,
     created_at timestamp without time zone,
@@ -18301,7 +18013,7 @@ CREATE SEQUENCE taggings_id_seq
 ALTER SEQUENCE taggings_id_seq OWNED BY taggings.id;
 
 CREATE TABLE tags (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying,
     taggings_count integer DEFAULT 0
 );
@@ -18335,9 +18047,9 @@ CREATE SEQUENCE target_branch_rules_id_seq
 ALTER SEQUENCE target_branch_rules_id_seq OWNED BY target_branch_rules.id;
 
 CREATE TABLE term_agreements (
-    id integer NOT NULL,
-    term_id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    term_id bigint NOT NULL,
+    user_id bigint NOT NULL,
     accepted boolean DEFAULT false NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL
@@ -18434,15 +18146,15 @@ CREATE SEQUENCE timelog_categories_id_seq
 ALTER SEQUENCE timelog_categories_id_seq OWNED BY timelog_categories.id;
 
 CREATE TABLE timelogs (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     time_spent integer NOT NULL,
-    user_id integer,
+    user_id bigint,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    issue_id integer,
-    merge_request_id integer,
+    issue_id bigint,
+    merge_request_id bigint,
     spent_at timestamp without time zone DEFAULT now(),
-    project_id integer,
+    project_id bigint,
     summary text,
     note_id bigint,
     timelog_category_id bigint,
@@ -18459,18 +18171,18 @@ CREATE SEQUENCE timelogs_id_seq
 ALTER SEQUENCE timelogs_id_seq OWNED BY timelogs.id;
 
 CREATE TABLE todos (
-    id integer NOT NULL,
-    user_id integer NOT NULL,
-    project_id integer,
-    target_id integer,
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
+    project_id bigint,
+    target_id bigint,
     target_type character varying NOT NULL,
-    author_id integer NOT NULL,
+    author_id bigint NOT NULL,
     action integer NOT NULL,
     state character varying NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     commit_id character varying,
-    group_id integer,
+    group_id bigint,
     resolved_by_action smallint,
     note_id bigint
 );
@@ -18528,8 +18240,8 @@ CREATE SEQUENCE topics_id_seq
 ALTER SEQUENCE topics_id_seq OWNED BY topics.id;
 
 CREATE TABLE trending_projects (
-    id integer NOT NULL,
-    project_id integer NOT NULL
+    id bigint NOT NULL,
+    project_id bigint NOT NULL
 );
 
 CREATE SEQUENCE trending_projects_id_seq
@@ -18582,11 +18294,11 @@ CREATE SEQUENCE upload_states_upload_id_seq
 ALTER SEQUENCE upload_states_upload_id_seq OWNED BY upload_states.upload_id;
 
 CREATE TABLE uploads (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     size bigint NOT NULL,
     path character varying(511) NOT NULL,
     checksum character varying(64),
-    model_id integer,
+    model_id bigint,
     model_type character varying,
     uploader character varying NOT NULL,
     created_at timestamp without time zone NOT NULL,
@@ -18594,7 +18306,6 @@ CREATE TABLE uploads (
     mount_point character varying,
     secret character varying,
     version integer DEFAULT 1 NOT NULL,
-    uploaded_by_user_id bigint,
     CONSTRAINT check_5e9547379c CHECK ((store IS NOT NULL))
 );
 
@@ -18617,8 +18328,7 @@ CREATE TABLE user_achievements (
     updated_at timestamp with time zone NOT NULL,
     revoked_at timestamp with time zone,
     priority integer,
-    namespace_id bigint,
-    show_on_profile boolean DEFAULT true NOT NULL
+    namespace_id bigint
 );
 
 CREATE SEQUENCE user_achievements_id_seq
@@ -18631,10 +18341,10 @@ CREATE SEQUENCE user_achievements_id_seq
 ALTER SEQUENCE user_achievements_id_seq OWNED BY user_achievements.id;
 
 CREATE TABLE user_agent_details (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     user_agent character varying NOT NULL,
     ip_address character varying NOT NULL,
-    subject_id integer NOT NULL,
+    subject_id bigint NOT NULL,
     subject_type character varying NOT NULL,
     submitted boolean DEFAULT false NOT NULL,
     created_at timestamp without time zone NOT NULL,
@@ -18669,9 +18379,9 @@ CREATE SEQUENCE user_broadcast_message_dismissals_id_seq
 ALTER SEQUENCE user_broadcast_message_dismissals_id_seq OWNED BY user_broadcast_message_dismissals.id;
 
 CREATE TABLE user_callouts (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     feature_name integer NOT NULL,
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     dismissed_at timestamp with time zone
 );
 
@@ -18723,10 +18433,10 @@ CREATE TABLE user_credit_card_validations (
 );
 
 CREATE TABLE user_custom_attributes (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp without time zone NOT NULL,
     updated_at timestamp without time zone NOT NULL,
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     key character varying NOT NULL,
     value character varying NOT NULL
 );
@@ -18765,8 +18475,6 @@ CREATE TABLE user_details (
     mastodon text DEFAULT ''::text NOT NULL,
     project_authorizations_recalculated_at timestamp with time zone DEFAULT '2010-01-01 00:00:00+00'::timestamp with time zone NOT NULL,
     onboarding_status jsonb DEFAULT '{}'::jsonb NOT NULL,
-    bluesky text DEFAULT ''::text NOT NULL,
-    CONSTRAINT check_18a53381cd CHECK ((char_length(bluesky) <= 256)),
     CONSTRAINT check_245664af82 CHECK ((char_length(webauthn_xid) <= 100)),
     CONSTRAINT check_444573ee52 CHECK ((char_length(skype) <= 500)),
     CONSTRAINT check_466a25be35 CHECK ((char_length(twitter) <= 500)),
@@ -18795,8 +18503,8 @@ CREATE SEQUENCE user_details_user_id_seq
 ALTER SEQUENCE user_details_user_id_seq OWNED BY user_details.user_id;
 
 CREATE TABLE user_follow_users (
-    follower_id integer NOT NULL,
-    followee_id integer NOT NULL
+    follower_id bigint NOT NULL,
+    followee_id bigint NOT NULL
 );
 
 CREATE TABLE user_group_callouts (
@@ -18878,8 +18586,8 @@ CREATE TABLE user_phone_number_validations (
 );
 
 CREATE TABLE user_preferences (
-    id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    user_id bigint NOT NULL,
     issue_notes_filter smallint DEFAULT 0 NOT NULL,
     merge_request_notes_filter smallint DEFAULT 0 NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -18957,7 +18665,7 @@ CREATE SEQUENCE user_project_callouts_id_seq
 ALTER SEQUENCE user_project_callouts_id_seq OWNED BY user_project_callouts.id;
 
 CREATE TABLE user_statuses (
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     cached_markdown_version integer,
     emoji character varying DEFAULT 'speech_balloon'::character varying NOT NULL,
     message character varying(100),
@@ -18976,11 +18684,11 @@ CREATE SEQUENCE user_statuses_user_id_seq
 ALTER SEQUENCE user_statuses_user_id_seq OWNED BY user_statuses.user_id;
 
 CREATE TABLE user_synced_attributes_metadata (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name_synced boolean DEFAULT false,
     email_synced boolean DEFAULT false,
     location_synced boolean DEFAULT false,
-    user_id integer NOT NULL,
+    user_id bigint NOT NULL,
     provider character varying
 );
 
@@ -19006,8 +18714,8 @@ CREATE TABLE users_ops_dashboard_projects (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    user_id integer NOT NULL,
-    project_id integer NOT NULL
+    user_id bigint NOT NULL,
+    project_id bigint NOT NULL
 );
 
 CREATE SEQUENCE users_ops_dashboard_projects_id_seq
@@ -19025,9 +18733,9 @@ CREATE TABLE users_security_dashboard_projects (
 );
 
 CREATE TABLE users_star_projects (
-    id integer NOT NULL,
-    project_id integer NOT NULL,
-    user_id integer NOT NULL,
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    user_id bigint NOT NULL,
     created_at timestamp without time zone,
     updated_at timestamp without time zone
 );
@@ -19080,97 +18788,6 @@ CREATE SEQUENCE value_stream_dashboard_counts_id_seq
     CACHE 1;
 
 ALTER SEQUENCE value_stream_dashboard_counts_id_seq OWNED BY value_stream_dashboard_counts.id;
-
-CREATE TABLE virtual_registries_packages_maven_cached_responses (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    upstream_checked_at timestamp with time zone DEFAULT now() NOT NULL,
-    downloaded_at timestamp with time zone DEFAULT now() NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    file_store integer DEFAULT 1 NOT NULL,
-    size integer NOT NULL,
-    downloads_count integer DEFAULT 1 NOT NULL,
-    relative_path text NOT NULL,
-    file text NOT NULL,
-    object_storage_key text NOT NULL,
-    upstream_etag text,
-    content_type text DEFAULT 'application/octet-stream'::text NOT NULL,
-    CONSTRAINT check_28c64d513d CHECK ((char_length(object_storage_key) <= 255)),
-    CONSTRAINT check_30b7e853d9 CHECK ((char_length(upstream_etag) <= 255)),
-    CONSTRAINT check_68b105cda6 CHECK ((char_length(file) <= 255)),
-    CONSTRAINT check_731cd48dbf CHECK ((char_length(content_type) <= 255)),
-    CONSTRAINT check_c2aad543bf CHECK ((downloads_count > 0)),
-    CONSTRAINT check_d35a8e931f CHECK ((char_length(relative_path) <= 255))
-);
-
-CREATE SEQUENCE virtual_registries_packages_maven_cached_responses_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_maven_cached_responses_id_seq OWNED BY virtual_registries_packages_maven_cached_responses.id;
-
-CREATE TABLE virtual_registries_packages_maven_registries (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    cache_validity_hours smallint DEFAULT 1 NOT NULL,
-    CONSTRAINT check_b3fbe8eb62 CHECK ((cache_validity_hours >= 0))
-);
-
-CREATE SEQUENCE virtual_registries_packages_maven_registries_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_maven_registries_id_seq OWNED BY virtual_registries_packages_maven_registries.id;
-
-CREATE TABLE virtual_registries_packages_maven_registry_upstreams (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    registry_id bigint NOT NULL,
-    upstream_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
-);
-
-CREATE SEQUENCE virtual_registries_packages_maven_registry_upstreams_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_maven_registry_upstreams_id_seq OWNED BY virtual_registries_packages_maven_registry_upstreams.id;
-
-CREATE TABLE virtual_registries_packages_maven_upstreams (
-    id bigint NOT NULL,
-    group_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    url text NOT NULL,
-    encrypted_credentials bytea,
-    encrypted_credentials_iv bytea,
-    CONSTRAINT check_26c0572777 CHECK ((char_length(url) <= 255)),
-    CONSTRAINT check_4af2999ab8 CHECK ((octet_length(encrypted_credentials_iv) <= 1020)),
-    CONSTRAINT check_b9e3bfa31a CHECK ((octet_length(encrypted_credentials) <= 1020))
-);
-
-CREATE SEQUENCE virtual_registries_packages_maven_upstreams_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE virtual_registries_packages_maven_upstreams_id_seq OWNED BY virtual_registries_packages_maven_upstreams.id;
 
 CREATE TABLE vs_code_settings (
     id bigint NOT NULL,
@@ -19270,7 +18887,7 @@ CREATE TABLE vulnerability_exports (
     author_id bigint NOT NULL,
     file_store integer,
     format smallint DEFAULT 0 NOT NULL,
-    group_id integer,
+    group_id bigint,
     organization_id bigint DEFAULT 1 NOT NULL
 );
 
@@ -19308,17 +18925,18 @@ CREATE SEQUENCE vulnerability_external_issue_links_id_seq
 ALTER SEQUENCE vulnerability_external_issue_links_id_seq OWNED BY vulnerability_external_issue_links.id;
 
 CREATE TABLE vulnerability_feedback (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     feedback_type smallint NOT NULL,
     category smallint NOT NULL,
-    project_id integer NOT NULL,
-    author_id integer NOT NULL,
-    issue_id integer,
+    project_id bigint NOT NULL,
+    author_id bigint NOT NULL,
+    pipeline_id_convert_to_bigint integer,
+    issue_id bigint,
     project_fingerprint character varying(40) NOT NULL,
-    merge_request_id integer,
-    comment_author_id integer,
+    merge_request_id bigint,
+    comment_author_id bigint,
     comment text,
     comment_timestamp timestamp with time zone,
     finding_uuid uuid,
@@ -19361,7 +18979,6 @@ CREATE TABLE vulnerability_finding_links (
     vulnerability_occurrence_id bigint NOT NULL,
     name text,
     url text NOT NULL,
-    project_id bigint,
     CONSTRAINT check_55f0a95439 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_b7fe886df6 CHECK ((char_length(url) <= 2048))
 );
@@ -19463,7 +19080,7 @@ CREATE TABLE vulnerability_identifiers (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     fingerprint bytea NOT NULL,
     external_type character varying NOT NULL,
     external_id character varying NOT NULL,
@@ -19502,7 +19119,7 @@ ALTER SEQUENCE vulnerability_issue_links_id_seq OWNED BY vulnerability_issue_lin
 CREATE TABLE vulnerability_merge_request_links (
     id bigint NOT NULL,
     vulnerability_id bigint NOT NULL,
-    merge_request_id integer NOT NULL,
+    merge_request_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     project_id bigint
@@ -19522,8 +19139,7 @@ CREATE TABLE vulnerability_occurrence_identifiers (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     occurrence_id bigint NOT NULL,
-    identifier_id bigint NOT NULL,
-    project_id bigint
+    identifier_id bigint NOT NULL
 );
 
 CREATE SEQUENCE vulnerability_occurrence_identifiers_id_seq
@@ -19540,8 +19156,8 @@ CREATE TABLE vulnerability_occurrence_pipelines (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     occurrence_id bigint NOT NULL,
-    pipeline_id bigint NOT NULL,
-    project_id bigint
+    pipeline_id_convert_to_bigint integer DEFAULT 0 NOT NULL,
+    pipeline_id bigint NOT NULL
 );
 
 CREATE SEQUENCE vulnerability_occurrence_pipelines_id_seq
@@ -19560,7 +19176,7 @@ CREATE TABLE vulnerability_occurrences (
     severity smallint NOT NULL,
     confidence smallint,
     report_type smallint NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     scanner_id bigint NOT NULL,
     primary_identifier_id bigint NOT NULL,
     project_fingerprint bytea NOT NULL,
@@ -19657,7 +19273,7 @@ CREATE TABLE vulnerability_scanners (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id integer NOT NULL,
+    project_id bigint NOT NULL,
     external_id character varying NOT NULL,
     name character varying NOT NULL,
     vendor text DEFAULT 'GitLab'::text NOT NULL
@@ -19724,9 +19340,9 @@ ALTER SEQUENCE vulnerability_statistics_id_seq OWNED BY vulnerability_statistics
 CREATE TABLE vulnerability_user_mentions (
     id bigint NOT NULL,
     vulnerability_id bigint NOT NULL,
-    mentioned_users_ids integer[],
-    mentioned_projects_ids integer[],
-    mentioned_groups_ids integer[],
+    mentioned_users_ids bigint[],
+    mentioned_projects_ids bigint[],
+    mentioned_groups_ids bigint[],
     note_id bigint,
     project_id bigint
 );
@@ -19750,8 +19366,8 @@ CREATE SEQUENCE web_hook_logs_id_seq
 ALTER SEQUENCE web_hook_logs_id_seq OWNED BY web_hook_logs.id;
 
 CREATE TABLE web_hooks (
-    id integer NOT NULL,
-    project_id integer,
+    id bigint NOT NULL,
+    project_id bigint,
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     type character varying DEFAULT 'ProjectHook'::character varying,
@@ -19759,7 +19375,7 @@ CREATE TABLE web_hooks (
     issues_events boolean DEFAULT false NOT NULL,
     merge_requests_events boolean DEFAULT false NOT NULL,
     tag_push_events boolean DEFAULT false,
-    group_id integer,
+    group_id bigint,
     note_events boolean DEFAULT false NOT NULL,
     enable_ssl_verification boolean DEFAULT true,
     wiki_page_events boolean DEFAULT false NOT NULL,
@@ -19783,7 +19399,7 @@ CREATE TABLE web_hooks (
     disabled_until timestamp with time zone,
     encrypted_url_variables bytea,
     encrypted_url_variables_iv bytea,
-    integration_id integer,
+    integration_id bigint,
     branch_filter_strategy smallint DEFAULT 0 NOT NULL,
     emoji_events boolean DEFAULT false NOT NULL,
     name text,
@@ -19829,7 +19445,7 @@ CREATE SEQUENCE webauthn_registrations_id_seq
 ALTER SEQUENCE webauthn_registrations_id_seq OWNED BY webauthn_registrations.id;
 
 CREATE TABLE wiki_page_meta (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
@@ -19846,7 +19462,7 @@ CREATE SEQUENCE wiki_page_meta_id_seq
 ALTER SEQUENCE wiki_page_meta_id_seq OWNED BY wiki_page_meta.id;
 
 CREATE TABLE wiki_page_slugs (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     canonical boolean DEFAULT false NOT NULL,
     wiki_page_meta_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -20009,7 +19625,6 @@ CREATE TABLE work_item_widget_definitions (
     widget_type smallint NOT NULL,
     disabled boolean DEFAULT false,
     name text,
-    widget_options jsonb,
     CONSTRAINT check_050f2e2328 CHECK ((char_length(name) <= 255))
 );
 
@@ -20224,8 +19839,7 @@ CREATE TABLE zoekt_indices (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     state smallint DEFAULT 0 NOT NULL,
-    zoekt_replica_id bigint,
-    reserved_storage_bytes bigint DEFAULT '10737418240'::bigint
+    zoekt_replica_id bigint
 );
 
 CREATE SEQUENCE zoekt_indices_id_seq
@@ -20772,8 +20386,6 @@ ALTER TABLE ONLY approval_merge_request_rules_groups ALTER COLUMN id SET DEFAULT
 
 ALTER TABLE ONLY approval_merge_request_rules_users ALTER COLUMN id SET DEFAULT nextval('approval_merge_request_rules_users_id_seq'::regclass);
 
-ALTER TABLE ONLY approval_policy_rule_project_links ALTER COLUMN id SET DEFAULT nextval('approval_policy_rule_project_links_id_seq'::regclass);
-
 ALTER TABLE ONLY approval_policy_rules ALTER COLUMN id SET DEFAULT nextval('approval_policy_rules_id_seq'::regclass);
 
 ALTER TABLE ONLY approval_project_rules ALTER COLUMN id SET DEFAULT nextval('approval_project_rules_id_seq'::regclass);
@@ -21022,8 +20634,6 @@ ALTER TABLE ONLY content_blocked_states ALTER COLUMN id SET DEFAULT nextval('con
 
 ALTER TABLE ONLY conversational_development_index_metrics ALTER COLUMN id SET DEFAULT nextval('conversational_development_index_metrics_id_seq'::regclass);
 
-ALTER TABLE ONLY country_access_logs ALTER COLUMN id SET DEFAULT nextval('country_access_logs_id_seq'::regclass);
-
 ALTER TABLE ONLY coverage_fuzzing_corpuses ALTER COLUMN id SET DEFAULT nextval('coverage_fuzzing_corpuses_id_seq'::regclass);
 
 ALTER TABLE ONLY csv_issue_imports ALTER COLUMN id SET DEFAULT nextval('csv_issue_imports_id_seq'::regclass);
@@ -21165,6 +20775,8 @@ ALTER TABLE ONLY geo_node_namespace_links ALTER COLUMN id SET DEFAULT nextval('g
 ALTER TABLE ONLY geo_node_statuses ALTER COLUMN id SET DEFAULT nextval('geo_node_statuses_id_seq'::regclass);
 
 ALTER TABLE ONLY geo_nodes ALTER COLUMN id SET DEFAULT nextval('geo_nodes_id_seq'::regclass);
+
+ALTER TABLE ONLY geo_repositories_changed_events ALTER COLUMN id SET DEFAULT nextval('geo_repositories_changed_events_id_seq'::regclass);
 
 ALTER TABLE ONLY ghost_user_migrations ALTER COLUMN id SET DEFAULT nextval('ghost_user_migrations_id_seq'::regclass);
 
@@ -21342,6 +20954,8 @@ ALTER TABLE ONLY merge_request_predictions ALTER COLUMN merge_request_id SET DEF
 
 ALTER TABLE ONLY merge_request_requested_changes ALTER COLUMN id SET DEFAULT nextval('merge_request_requested_changes_id_seq'::regclass);
 
+ALTER TABLE ONLY merge_request_review_llm_summaries ALTER COLUMN id SET DEFAULT nextval('merge_request_review_llm_summaries_id_seq'::regclass);
+
 ALTER TABLE ONLY merge_request_reviewers ALTER COLUMN id SET DEFAULT nextval('merge_request_reviewers_id_seq'::regclass);
 
 ALTER TABLE ONLY merge_request_user_mentions ALTER COLUMN id SET DEFAULT nextval('merge_request_user_mentions_id_seq'::regclass);
@@ -21386,8 +21000,6 @@ ALTER TABLE ONLY namespace_bans ALTER COLUMN id SET DEFAULT nextval('namespace_b
 
 ALTER TABLE ONLY namespace_commit_emails ALTER COLUMN id SET DEFAULT nextval('namespace_commit_emails_id_seq'::regclass);
 
-ALTER TABLE ONLY namespace_import_users ALTER COLUMN id SET DEFAULT nextval('namespace_import_users_id_seq'::regclass);
-
 ALTER TABLE ONLY namespace_statistics ALTER COLUMN id SET DEFAULT nextval('namespace_statistics_id_seq'::regclass);
 
 ALTER TABLE ONLY namespaces ALTER COLUMN id SET DEFAULT nextval('namespaces_id_seq'::regclass);
@@ -21410,11 +21022,7 @@ ALTER TABLE ONLY oauth_access_tokens ALTER COLUMN id SET DEFAULT nextval('oauth_
 
 ALTER TABLE ONLY oauth_applications ALTER COLUMN id SET DEFAULT nextval('oauth_applications_id_seq'::regclass);
 
-ALTER TABLE ONLY oauth_device_grants ALTER COLUMN id SET DEFAULT nextval('oauth_device_grants_id_seq'::regclass);
-
 ALTER TABLE ONLY oauth_openid_requests ALTER COLUMN id SET DEFAULT nextval('oauth_openid_requests_id_seq'::regclass);
-
-ALTER TABLE ONLY observability_metrics_issues_connections ALTER COLUMN id SET DEFAULT nextval('observability_metrics_issues_connections_id_seq'::regclass);
 
 ALTER TABLE ONLY onboarding_progresses ALTER COLUMN id SET DEFAULT nextval('onboarding_progresses_id_seq'::regclass);
 
@@ -21445,6 +21053,8 @@ ALTER TABLE ONLY p_catalog_resource_component_usages ALTER COLUMN id SET DEFAULT
 ALTER TABLE ONLY p_catalog_resource_sync_events ALTER COLUMN id SET DEFAULT nextval('p_catalog_resource_sync_events_id_seq'::regclass);
 
 ALTER TABLE ONLY p_ci_builds_metadata ALTER COLUMN id SET DEFAULT nextval('ci_builds_metadata_id_seq'::regclass);
+
+ALTER TABLE ONLY p_ci_job_annotations ALTER COLUMN id SET DEFAULT nextval('p_ci_job_annotations_id_seq'::regclass);
 
 ALTER TABLE ONLY packages_build_infos ALTER COLUMN id SET DEFAULT nextval('packages_build_infos_id_seq'::regclass);
 
@@ -21839,14 +21449,6 @@ ALTER TABLE ONLY users_star_projects ALTER COLUMN id SET DEFAULT nextval('users_
 ALTER TABLE ONLY users_statistics ALTER COLUMN id SET DEFAULT nextval('users_statistics_id_seq'::regclass);
 
 ALTER TABLE ONLY value_stream_dashboard_counts ALTER COLUMN id SET DEFAULT nextval('value_stream_dashboard_counts_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_cached_responses_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_registries ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_registries_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_registry_upstreams_id_seq'::regclass);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_upstreams ALTER COLUMN id SET DEFAULT nextval('virtual_registries_packages_maven_upstreams_id_seq'::regclass);
 
 ALTER TABLE ONLY vs_code_settings ALTER COLUMN id SET DEFAULT nextval('vs_code_settings_id_seq'::regclass);
 
@@ -22585,9 +22187,6 @@ ALTER TABLE ONLY approval_merge_request_rules
 ALTER TABLE ONLY approval_merge_request_rules_users
     ADD CONSTRAINT approval_merge_request_rules_users_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY approval_policy_rule_project_links
-    ADD CONSTRAINT approval_policy_rule_project_links_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY approval_policy_rules
     ADD CONSTRAINT approval_policy_rules_pkey PRIMARY KEY (id);
 
@@ -22791,9 +22390,6 @@ ALTER TABLE ONLY chat_teams
 
 ALTER TABLE workspaces
     ADD CONSTRAINT check_2a89035b04 CHECK ((personal_access_token_id IS NOT NULL)) NOT VALID;
-
-ALTER TABLE ci_pipelines
-    ADD CONSTRAINT check_2ba2a044b9 CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE vulnerability_scanners
     ADD CONSTRAINT check_37608c9db5 CHECK ((char_length(vendor) <= 255)) NOT VALID;
@@ -23071,9 +22667,6 @@ ALTER TABLE ONLY content_blocked_states
 ALTER TABLE ONLY conversational_development_index_metrics
     ADD CONSTRAINT conversational_development_index_metrics_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY country_access_logs
-    ADD CONSTRAINT country_access_logs_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY coverage_fuzzing_corpuses
     ADD CONSTRAINT coverage_fuzzing_corpuses_pkey PRIMARY KEY (id);
 
@@ -23331,6 +22924,9 @@ ALTER TABLE ONLY geo_node_statuses
 
 ALTER TABLE ONLY geo_nodes
     ADD CONSTRAINT geo_nodes_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY geo_repositories_changed_events
+    ADD CONSTRAINT geo_repositories_changed_events_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY ghost_user_migrations
     ADD CONSTRAINT ghost_user_migrations_pkey PRIMARY KEY (id);
@@ -23644,6 +23240,9 @@ ALTER TABLE ONLY merge_request_predictions
 ALTER TABLE ONLY merge_request_requested_changes
     ADD CONSTRAINT merge_request_requested_changes_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY merge_request_review_llm_summaries
+    ADD CONSTRAINT merge_request_review_llm_summaries_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY merge_request_reviewers
     ADD CONSTRAINT merge_request_reviewers_pkey PRIMARY KEY (id);
 
@@ -23722,9 +23321,6 @@ ALTER TABLE ONLY namespace_commit_emails
 ALTER TABLE ONLY namespace_details
     ADD CONSTRAINT namespace_details_pkey PRIMARY KEY (namespace_id);
 
-ALTER TABLE ONLY namespace_import_users
-    ADD CONSTRAINT namespace_import_users_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY namespace_ldap_settings
     ADD CONSTRAINT namespace_ldap_settings_pkey PRIMARY KEY (namespace_id);
 
@@ -23773,14 +23369,8 @@ ALTER TABLE ONLY oauth_access_tokens
 ALTER TABLE ONLY oauth_applications
     ADD CONSTRAINT oauth_applications_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY oauth_device_grants
-    ADD CONSTRAINT oauth_device_grants_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY oauth_openid_requests
     ADD CONSTRAINT oauth_openid_requests_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY observability_metrics_issues_connections
-    ADD CONSTRAINT observability_metrics_issues_connections_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY onboarding_progresses
     ADD CONSTRAINT onboarding_progresses_pkey PRIMARY KEY (id);
@@ -23836,17 +23426,11 @@ ALTER TABLE ONLY p_ci_build_names
 ALTER TABLE ONLY p_ci_build_sources
     ADD CONSTRAINT p_ci_build_sources_pkey PRIMARY KEY (build_id, partition_id);
 
-ALTER TABLE ONLY p_ci_build_tags
-    ADD CONSTRAINT p_ci_build_tags_pkey PRIMARY KEY (id, partition_id);
-
 ALTER TABLE ONLY p_ci_builds_execution_configs
     ADD CONSTRAINT p_ci_builds_execution_configs_pkey PRIMARY KEY (id, partition_id);
 
 ALTER TABLE ONLY p_ci_finished_build_ch_sync_events
     ADD CONSTRAINT p_ci_finished_build_ch_sync_events_pkey PRIMARY KEY (build_id, partition);
-
-ALTER TABLE ONLY p_ci_finished_pipeline_ch_sync_events
-    ADD CONSTRAINT p_ci_finished_pipeline_ch_sync_events_pkey PRIMARY KEY (pipeline_id, partition);
 
 ALTER TABLE ONLY p_ci_job_annotations
     ADD CONSTRAINT p_ci_job_annotations_pkey PRIMARY KEY (id, partition_id);
@@ -24558,18 +24142,6 @@ ALTER TABLE ONLY value_stream_dashboard_counts
 
 ALTER TABLE ONLY verification_codes
     ADD CONSTRAINT verification_codes_pkey PRIMARY KEY (created_at, visitor_id_code, code, phone);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses
-    ADD CONSTRAINT virtual_registries_packages_maven_cached_responses_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_registries
-    ADD CONSTRAINT virtual_registries_packages_maven_registries_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
-    ADD CONSTRAINT virtual_registries_packages_maven_registry_upstreams_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_upstreams
-    ADD CONSTRAINT virtual_registries_packages_maven_upstreams_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY vs_code_settings
     ADD CONSTRAINT vs_code_settings_pkey PRIMARY KEY (id);
@@ -26084,10 +25656,6 @@ CREATE INDEX idx_mrs_on_target_id_and_created_at_and_state_id ON merge_requests 
 
 CREATE UNIQUE INDEX idx_namespace_settings_on_default_compliance_framework_id ON namespace_settings USING btree (default_compliance_framework_id);
 
-CREATE INDEX idx_namespace_settings_on_last_dormant_member_review_at ON namespace_settings USING btree (last_dormant_member_review_at) WHERE (remove_dormant_members IS TRUE);
-
-CREATE UNIQUE INDEX idx_o11y_metric_issue_conn_on_issue_id_metric_type_name ON observability_metrics_issues_connections USING btree (issue_id, metric_type, metric_name);
-
 CREATE UNIQUE INDEX idx_on_approval_group_rules_any_approver_type ON approval_group_rules USING btree (group_id, rule_type) WHERE (rule_type = 4);
 
 CREATE UNIQUE INDEX idx_on_approval_group_rules_group_id_type_name ON approval_group_rules USING btree (group_id, rule_type, name);
@@ -26182,8 +25750,6 @@ CREATE INDEX idx_projects_on_repository_storage_last_repository_updated_at ON pr
 
 CREATE INDEX idx_reminder_frequency_on_work_item_progresses ON work_item_progresses USING btree (reminder_frequency);
 
-CREATE INDEX idx_sbom_components_on_name_gin ON sbom_components USING gin (name gin_trgm_ops);
-
 CREATE INDEX idx_sbom_occurr_on_project_component_version_input_file_path ON sbom_occurrences USING btree (project_id, component_version_id, input_file_path);
 
 CREATE INDEX idx_sbom_occurrences_on_project_id_and_source_id ON sbom_occurrences USING btree (project_id, source_id);
@@ -26227,8 +25793,6 @@ CREATE INDEX idx_user_credit_card_validations_on_holder_name_hash ON user_credit
 CREATE INDEX idx_user_credit_card_validations_on_similar_to_meta_data ON user_credit_card_validations USING btree (expiration_date_hash, last_digits_hash, network_hash, credit_card_validated_at);
 
 CREATE INDEX idx_user_details_on_provisioned_by_group_id_user_id ON user_details USING btree (provisioned_by_group_id, user_id);
-
-CREATE UNIQUE INDEX idx_vregs_pkgs_mvn_cached_resp_on_uniq_upstrm_id_and_rel_path ON virtual_registries_packages_maven_cached_responses USING btree (upstream_id, relative_path);
 
 CREATE INDEX idx_vuln_reads_for_filtering ON vulnerability_reads USING btree (project_id, state, dismissal_reason, severity DESC, vulnerability_id DESC NULLS LAST);
 
@@ -26410,10 +25974,6 @@ CREATE INDEX index_approval_group_rules_on_approval_policy_rule_id ON approval_g
 
 CREATE INDEX index_approval_group_rules_on_scan_result_policy_id ON approval_group_rules USING btree (scan_result_policy_id);
 
-CREATE INDEX index_approval_group_rules_protected_branches_on_group_id ON approval_group_rules_protected_branches USING btree (group_id);
-
-CREATE INDEX index_approval_group_rules_users_on_group_id ON approval_group_rules_users USING btree (group_id);
-
 CREATE INDEX index_approval_group_rules_users_on_user_id ON approval_group_rules_users USING btree (user_id);
 
 CREATE UNIQUE INDEX index_approval_merge_request_rule_sources_1 ON approval_merge_request_rule_sources USING btree (approval_merge_request_rule_id);
@@ -26437,10 +25997,6 @@ CREATE INDEX index_approval_merge_request_rules_on_project_id ON approval_merge_
 CREATE UNIQUE INDEX index_approval_merge_request_rules_users_1 ON approval_merge_request_rules_users USING btree (approval_merge_request_rule_id, user_id);
 
 CREATE INDEX index_approval_merge_request_rules_users_2 ON approval_merge_request_rules_users USING btree (user_id);
-
-CREATE UNIQUE INDEX index_approval_policy_rule_on_project_and_rule ON approval_policy_rule_project_links USING btree (approval_policy_rule_id, project_id);
-
-CREATE INDEX index_approval_policy_rule_project_links_on_project_id ON approval_policy_rule_project_links USING btree (project_id);
 
 CREATE INDEX index_approval_policy_rules_on_policy_management_project_id ON approval_policy_rules USING btree (security_policy_management_project_id);
 
@@ -26628,12 +26184,6 @@ CREATE INDEX index_bulk_import_entities_on_project_id ON bulk_import_entities US
 
 CREATE INDEX index_bulk_import_export_uploads_on_export_id ON bulk_import_export_uploads USING btree (export_id);
 
-CREATE INDEX index_bulk_import_exports_on_group_id ON bulk_import_exports USING btree (group_id);
-
-CREATE INDEX index_bulk_import_exports_on_project_id ON bulk_import_exports USING btree (project_id);
-
-CREATE INDEX index_bulk_import_exports_on_user_id ON bulk_import_exports USING btree (user_id);
-
 CREATE INDEX index_bulk_import_failures_on_bulk_import_entity_id ON bulk_import_failures USING btree (bulk_import_entity_id);
 
 CREATE INDEX index_bulk_import_failures_on_correlation_id_value ON bulk_import_failures USING btree (correlation_id_value);
@@ -26791,8 +26341,6 @@ CREATE INDEX index_ci_daily_build_group_report_results_on_project_and_date ON ci
 CREATE INDEX index_ci_deleted_objects_on_pick_up_at ON ci_deleted_objects USING btree (pick_up_at);
 
 CREATE INDEX index_ci_finished_build_ch_sync_events_for_partitioned_query ON ONLY p_ci_finished_build_ch_sync_events USING btree (((build_id % (100)::bigint)), build_id) WHERE (processed = false);
-
-CREATE INDEX index_ci_finished_pipeline_ch_sync_events_for_partitioned_query ON ONLY p_ci_finished_pipeline_ch_sync_events USING btree (((pipeline_id % (100)::bigint)), pipeline_id) WHERE (processed = false);
 
 CREATE INDEX index_ci_freeze_periods_on_project_id ON ci_freeze_periods USING btree (project_id);
 
@@ -27192,8 +26740,6 @@ CREATE INDEX index_container_repository_states_pending_verification ON container
 
 CREATE UNIQUE INDEX index_content_blocked_states_on_container_id_commit_sha_path ON content_blocked_states USING btree (container_identifier, commit_sha, path);
 
-CREATE UNIQUE INDEX index_country_access_logs_on_user_id_and_country_code ON country_access_logs USING btree (user_id, country_code);
-
 CREATE UNIQUE INDEX index_coverage_fuzzing_corpuses_on_package_id ON coverage_fuzzing_corpuses USING btree (package_id);
 
 CREATE INDEX index_coverage_fuzzing_corpuses_on_project_id ON coverage_fuzzing_corpuses USING btree (project_id);
@@ -27317,10 +26863,6 @@ CREATE INDEX index_deploy_keys_projects_on_deploy_key_id ON deploy_keys_projects
 CREATE INDEX index_deploy_keys_projects_on_project_id ON deploy_keys_projects USING btree (project_id);
 
 CREATE INDEX index_deploy_tokens_on_creator_id ON deploy_tokens USING btree (creator_id);
-
-CREATE INDEX index_deploy_tokens_on_group_id ON deploy_tokens USING btree (group_id);
-
-CREATE INDEX index_deploy_tokens_on_project_id ON deploy_tokens USING btree (project_id);
 
 CREATE UNIQUE INDEX index_deploy_tokens_on_token_encrypted ON deploy_tokens USING btree (token_encrypted);
 
@@ -27508,8 +27050,6 @@ CREATE INDEX index_epic_issues_on_epic_id_and_issue_id ON epic_issues USING btre
 
 CREATE UNIQUE INDEX index_epic_issues_on_issue_id ON epic_issues USING btree (issue_id);
 
-CREATE INDEX index_epic_issues_on_namespace_id ON epic_issues USING btree (namespace_id);
-
 CREATE INDEX index_epic_metrics ON epic_metrics USING btree (epic_id);
 
 CREATE INDEX index_epic_user_mentions_on_group_id ON epic_user_mentions USING btree (group_id);
@@ -27553,8 +27093,6 @@ CREATE INDEX index_error_tracking_client_for_enabled_check ON error_tracking_cli
 CREATE INDEX index_error_tracking_client_keys_on_project_id ON error_tracking_client_keys USING btree (project_id);
 
 CREATE INDEX index_error_tracking_error_events_on_error_id ON error_tracking_error_events USING btree (error_id);
-
-CREATE INDEX index_error_tracking_error_events_on_project_id ON error_tracking_error_events USING btree (project_id);
 
 CREATE INDEX index_error_tracking_errors_on_project_id ON error_tracking_errors USING btree (project_id);
 
@@ -27600,8 +27138,6 @@ CREATE INDEX index_events_on_project_id_and_id ON events USING btree (project_id
 
 CREATE UNIQUE INDEX index_events_on_target_type_and_target_id_and_fingerprint ON events USING btree (target_type, target_id, fingerprint);
 
-CREATE INDEX index_evidences_on_project_id ON evidences USING btree (project_id);
-
 CREATE INDEX index_evidences_on_release_id ON evidences USING btree (release_id);
 
 CREATE INDEX index_expired_and_not_notified_personal_access_tokens ON personal_access_tokens USING btree (id, expires_at) WHERE ((impersonation = false) AND (revoked = false) AND (expire_notification_delivered = false));
@@ -27619,8 +27155,6 @@ CREATE UNIQUE INDEX index_feature_flags_clients_on_project_id_and_token_encrypte
 CREATE UNIQUE INDEX index_feature_gates_on_feature_key_and_key_and_value ON feature_gates USING btree (feature_key, key, value);
 
 CREATE UNIQUE INDEX index_features_on_key ON features USING btree (key);
-
-CREATE INDEX index_for_owasp_top_10_group_level_reports ON vulnerability_reads USING btree (owasp_top_10, state, report_type, severity, traversal_ids, vulnerability_id, resolved_on_default_branch) WHERE (archived = false);
 
 CREATE INDEX index_for_security_scans_scan_type ON security_scans USING btree (scan_type, project_id, pipeline_id) WHERE (status = 1);
 
@@ -27653,6 +27187,8 @@ CREATE INDEX index_geo_nodes_on_access_key ON geo_nodes USING btree (access_key)
 CREATE UNIQUE INDEX index_geo_nodes_on_name ON geo_nodes USING btree (name);
 
 CREATE INDEX index_geo_nodes_on_primary ON geo_nodes USING btree ("primary");
+
+CREATE INDEX index_geo_repositories_changed_events_on_geo_node_id ON geo_repositories_changed_events USING btree (geo_node_id);
 
 CREATE INDEX index_ghost_user_migrations_on_consume_after_id ON ghost_user_migrations USING btree (consume_after, id);
 
@@ -27725,8 +27261,6 @@ CREATE INDEX index_group_deploy_keys_on_user_id ON group_deploy_keys USING btree
 CREATE INDEX index_group_deploy_tokens_on_deploy_token_id ON group_deploy_tokens USING btree (deploy_token_id);
 
 CREATE UNIQUE INDEX index_group_deploy_tokens_on_group_and_deploy_token_ids ON group_deploy_tokens USING btree (group_id, deploy_token_id);
-
-CREATE INDEX index_group_group_links_on_member_role_id ON group_group_links USING btree (member_role_id);
 
 CREATE UNIQUE INDEX index_group_group_links_on_shared_group_and_shared_with_group ON group_group_links USING btree (shared_group_id, shared_with_group_id);
 
@@ -27802,13 +27336,11 @@ CREATE INDEX index_im_timeline_events_promoted_from_note_id ON incident_manageme
 
 CREATE INDEX index_im_timeline_events_updated_by_user_id ON incident_management_timeline_events USING btree (updated_by_user_id);
 
-CREATE INDEX index_import_export_uploads_on_group_id_non_unique ON import_export_uploads USING btree (group_id) WHERE (group_id IS NOT NULL);
+CREATE UNIQUE INDEX index_import_export_uploads_on_group_id ON import_export_uploads USING btree (group_id) WHERE (group_id IS NOT NULL);
 
 CREATE INDEX index_import_export_uploads_on_project_id ON import_export_uploads USING btree (project_id);
 
 CREATE INDEX index_import_export_uploads_on_updated_at ON import_export_uploads USING btree (updated_at);
-
-CREATE INDEX index_import_export_uploads_on_user_id ON import_export_uploads USING btree (user_id);
 
 CREATE INDEX index_import_failures_on_correlation_id_value ON import_failures USING btree (correlation_id_value);
 
@@ -27826,7 +27358,7 @@ CREATE INDEX index_import_source_user_placeholder_references_on_namespace_id ON 
 
 CREATE INDEX index_import_source_user_placeholder_references_on_source_user_ ON import_source_user_placeholder_references USING btree (source_user_id);
 
-CREATE INDEX index_import_source_users_on_namespace_id_and_status ON import_source_users USING btree (namespace_id, status);
+CREATE INDEX index_import_source_users_on_namespace_id ON import_source_users USING btree (namespace_id);
 
 CREATE INDEX index_import_source_users_on_placeholder_user_id ON import_source_users USING btree (placeholder_user_id);
 
@@ -28218,6 +27750,14 @@ CREATE INDEX index_merge_request_requested_changes_on_project_id ON merge_reques
 
 CREATE INDEX index_merge_request_requested_changes_on_user_id ON merge_request_requested_changes USING btree (user_id);
 
+CREATE INDEX index_merge_request_review_llm_summaries_on_mr_diff_id ON merge_request_review_llm_summaries USING btree (merge_request_diff_id);
+
+CREATE INDEX index_merge_request_review_llm_summaries_on_project_id ON merge_request_review_llm_summaries USING btree (project_id);
+
+CREATE INDEX index_merge_request_review_llm_summaries_on_review_id ON merge_request_review_llm_summaries USING btree (review_id);
+
+CREATE INDEX index_merge_request_review_llm_summaries_on_user_id ON merge_request_review_llm_summaries USING btree (user_id);
+
 CREATE UNIQUE INDEX index_merge_request_reviewers_on_merge_request_id_and_user_id ON merge_request_reviewers USING btree (merge_request_id, user_id);
 
 CREATE INDEX index_merge_request_reviewers_on_project_id ON merge_request_reviewers USING btree (project_id);
@@ -28404,10 +27944,6 @@ CREATE UNIQUE INDEX index_namespace_commit_emails_on_user_id_and_namespace_id ON
 
 CREATE INDEX index_namespace_details_on_creator_id ON namespace_details USING btree (creator_id);
 
-CREATE UNIQUE INDEX index_namespace_import_users_on_namespace_id ON namespace_import_users USING btree (namespace_id);
-
-CREATE UNIQUE INDEX index_namespace_import_users_on_user_id ON namespace_import_users USING btree (user_id);
-
 CREATE UNIQUE INDEX index_namespace_root_storage_statistics_on_namespace_id ON namespace_root_storage_statistics USING btree (namespace_id);
 
 CREATE UNIQUE INDEX index_namespace_statistics_on_namespace_id ON namespace_statistics USING btree (namespace_id);
@@ -28512,15 +28048,7 @@ CREATE INDEX index_oauth_applications_on_owner_id_and_owner_type ON oauth_applic
 
 CREATE UNIQUE INDEX index_oauth_applications_on_uid ON oauth_applications USING btree (uid);
 
-CREATE INDEX index_oauth_device_grants_on_application_id ON oauth_device_grants USING btree (application_id);
-
-CREATE UNIQUE INDEX index_oauth_device_grants_on_device_code ON oauth_device_grants USING btree (device_code);
-
-CREATE UNIQUE INDEX index_oauth_device_grants_on_user_code ON oauth_device_grants USING btree (user_code);
-
 CREATE INDEX index_oauth_openid_requests_on_access_grant_id ON oauth_openid_requests USING btree (access_grant_id);
-
-CREATE INDEX index_observability_metrics_issues_connections_on_namespace_id ON observability_metrics_issues_connections USING btree (namespace_id);
 
 CREATE UNIQUE INDEX index_on_deploy_keys_id_and_type_and_public ON keys USING btree (id, type) WHERE (public = true);
 
@@ -28537,8 +28065,6 @@ CREATE INDEX index_on_identities_lower_extern_uid_and_provider ON identities USI
 CREATE UNIQUE INDEX index_on_instance_statistics_recorded_at_and_identifier ON analytics_usage_trends_measurements USING btree (identifier, recorded_at);
 
 CREATE INDEX index_on_issue_assignment_events_issue_id_action_created_at_id ON issue_assignment_events USING btree (issue_id, action, created_at, id);
-
-CREATE INDEX index_on_job_artifact_id_partition_id_verification_state ON ci_job_artifact_states USING btree (verification_state, job_artifact_id, partition_id);
 
 CREATE INDEX index_on_label_links_all_columns ON label_links USING btree (target_id, label_id, target_type);
 
@@ -28640,12 +28166,6 @@ CREATE INDEX index_p_ci_build_names_on_search_vector ON ONLY p_ci_build_names US
 
 CREATE INDEX index_p_ci_build_sources_on_project_id_and_build_id ON ONLY p_ci_build_sources USING btree (project_id, build_id);
 
-CREATE INDEX index_p_ci_build_tags_on_build_id_and_partition_id ON ONLY p_ci_build_tags USING btree (build_id, partition_id);
-
-CREATE INDEX index_p_ci_build_tags_on_project_id ON ONLY p_ci_build_tags USING btree (project_id);
-
-CREATE UNIQUE INDEX index_p_ci_build_tags_on_tag_id_and_build_id_and_partition_id ON ONLY p_ci_build_tags USING btree (tag_id, build_id, partition_id);
-
 CREATE INDEX index_p_ci_builds_execution_configs_on_pipeline_id ON ONLY p_ci_builds_execution_configs USING btree (pipeline_id);
 
 CREATE INDEX index_p_ci_builds_execution_configs_on_project_id ON ONLY p_ci_builds_execution_configs USING btree (project_id);
@@ -28674,8 +28194,6 @@ CREATE UNIQUE INDEX index_packages_conan_metadata_on_package_id_username_channel
 
 CREATE INDEX index_packages_conan_metadata_on_project_id ON packages_conan_metadata USING btree (project_id);
 
-CREATE INDEX index_packages_debian_group_architectures_on_group_id ON packages_debian_group_architectures USING btree (group_id);
-
 CREATE INDEX index_packages_debian_group_component_files_on_component_id ON packages_debian_group_component_files USING btree (component_id);
 
 CREATE INDEX index_packages_debian_group_components_on_group_id ON packages_debian_group_components USING btree (group_id);
@@ -28700,9 +28218,7 @@ CREATE UNIQUE INDEX index_packages_debian_publications_on_package_id ON packages
 
 CREATE INDEX index_packages_debian_publications_on_project_id ON packages_debian_publications USING btree (project_id);
 
-CREATE UNIQUE INDEX index_packages_dependencies_on_name_version_pattern_project_id ON packages_dependencies USING btree (name, version_pattern, project_id) WHERE (project_id IS NOT NULL);
-
-CREATE INDEX index_packages_dependencies_on_project_id ON packages_dependencies USING btree (project_id);
+CREATE UNIQUE INDEX index_packages_dependencies_on_name_and_version_pattern ON packages_dependencies USING btree (name, version_pattern);
 
 CREATE INDEX index_packages_dependency_links_on_dependency_id ON packages_dependency_links USING btree (dependency_id);
 
@@ -28865,8 +28381,6 @@ CREATE UNIQUE INDEX index_plans_on_name ON plans USING btree (name);
 CREATE UNIQUE INDEX index_pm_advisories_on_advisory_xid_and_source_xid ON pm_advisories USING btree (advisory_xid, source_xid);
 
 CREATE INDEX index_pm_affected_packages_on_pm_advisory_id ON pm_affected_packages USING btree (pm_advisory_id);
-
-CREATE INDEX index_pm_affected_packages_on_purl_type_and_package_name ON pm_affected_packages USING btree (purl_type, package_name);
 
 CREATE INDEX index_pm_package_version_licenses_on_pm_license_id ON pm_package_version_licenses USING btree (pm_license_id);
 
@@ -29057,6 +28571,8 @@ CREATE INDEX index_projects_on_creator_id_import_type_and_created_at_partial ON 
 CREATE INDEX index_projects_on_description_trigram ON projects USING gin (description gin_trgm_ops);
 
 CREATE INDEX index_projects_on_id_and_archived_and_pending_delete ON projects USING btree (id) WHERE ((archived = false) AND (pending_delete = false));
+
+CREATE INDEX index_projects_on_id_and_namespace_id ON projects USING btree (id, namespace_id);
 
 CREATE UNIQUE INDEX index_projects_on_id_partial_for_visibility ON projects USING btree (id) WHERE (visibility_level = ANY (ARRAY[10, 20]));
 
@@ -29358,23 +28874,15 @@ CREATE INDEX index_sbom_occurrences_on_project_id_and_package_manager ON sbom_oc
 
 CREATE INDEX index_sbom_occurrences_on_source_id ON sbom_occurrences USING btree (source_id);
 
-CREATE INDEX index_sbom_occurrences_on_traversal_ids_and_id ON sbom_occurrences USING btree (traversal_ids, id) WHERE (archived = false);
-
 CREATE UNIQUE INDEX index_sbom_occurrences_on_uuid ON sbom_occurrences USING btree (uuid);
 
 CREATE INDEX index_sbom_occurrences_vulnerabilities_on_project_id ON sbom_occurrences_vulnerabilities USING btree (project_id);
 
 CREATE INDEX index_sbom_occurrences_vulnerabilities_on_vulnerability_id ON sbom_occurrences_vulnerabilities USING btree (vulnerability_id);
 
-CREATE UNIQUE INDEX index_sbom_source_packages_on_name_and_purl_type_and_org_id ON sbom_source_packages USING btree (name, purl_type, organization_id);
-
-CREATE INDEX index_sbom_source_packages_on_organization_id ON sbom_source_packages USING btree (organization_id);
-
 CREATE INDEX index_sbom_source_packages_on_source_package_id_and_id ON sbom_occurrences USING btree (source_package_id, id);
 
-CREATE INDEX index_sbom_sources_on_organization_id ON sbom_sources USING btree (organization_id);
-
-CREATE UNIQUE INDEX index_sbom_sources_on_source_type_and_source_and_org_id ON sbom_sources USING btree (source_type, source, organization_id);
+CREATE UNIQUE INDEX index_sbom_sources_on_source_type_and_source ON sbom_sources USING btree (source_type, source);
 
 CREATE INDEX index_scan_execution_policy_rules_on_policy_mgmt_project_id ON scan_execution_policy_rules USING btree (security_policy_management_project_id);
 
@@ -29752,11 +29260,9 @@ CREATE INDEX index_upload_states_pending_verification ON upload_states USING btr
 
 CREATE INDEX index_uploads_on_checksum ON uploads USING btree (checksum);
 
-CREATE INDEX index_uploads_on_model_id_model_type_uploader_created_at ON uploads USING btree (model_id, model_type, uploader, created_at);
+CREATE INDEX index_uploads_on_model_id_and_model_type ON uploads USING btree (model_id, model_type);
 
 CREATE INDEX index_uploads_on_store ON uploads USING btree (store);
-
-CREATE INDEX index_uploads_on_uploaded_by_user_id ON uploads USING btree (uploaded_by_user_id);
 
 CREATE INDEX index_uploads_on_uploader_and_path ON uploads USING btree (uploader, path);
 
@@ -29894,12 +29400,6 @@ CREATE UNIQUE INDEX index_verification_codes_on_phone_and_visitor_id_code ON ONL
 
 COMMENT ON INDEX index_verification_codes_on_phone_and_visitor_id_code IS 'JiHu-specific index';
 
-CREATE INDEX index_virtual_reg_pkgs_maven_cached_responses_on_group_id ON virtual_registries_packages_maven_cached_responses USING btree (group_id);
-
-CREATE INDEX index_virtual_reg_pkgs_maven_reg_upstreams_on_group_id ON virtual_registries_packages_maven_registry_upstreams USING btree (group_id);
-
-CREATE INDEX index_virtual_reg_pkgs_maven_upstreams_on_group_id ON virtual_registries_packages_maven_upstreams USING btree (group_id);
-
 CREATE UNIQUE INDEX index_vuln_findings_on_uuid_including_vuln_id_1 ON vulnerability_occurrences USING btree (uuid) INCLUDE (vulnerability_id);
 
 CREATE UNIQUE INDEX index_vuln_historical_statistics_on_project_id_and_date ON vulnerability_historical_statistics USING btree (project_id, date);
@@ -29907,6 +29407,8 @@ CREATE UNIQUE INDEX index_vuln_historical_statistics_on_project_id_and_date ON v
 CREATE INDEX index_vuln_reads_common_query_on_resolved_on_default_branch ON vulnerability_reads USING btree (project_id, state, report_type, vulnerability_id DESC) WHERE (resolved_on_default_branch IS TRUE);
 
 CREATE INDEX index_vuln_reads_on_casted_cluster_agent_id_where_it_is_null ON vulnerability_reads USING btree (casted_cluster_agent_id) WHERE (casted_cluster_agent_id IS NOT NULL);
+
+CREATE INDEX index_vuln_reads_on_namespace_id_state_severity_and_vuln_id ON vulnerability_reads USING btree (namespace_id, state, severity, vulnerability_id DESC);
 
 CREATE INDEX index_vuln_reads_on_project_id_owasp_top_10 ON vulnerability_reads USING btree (project_id, owasp_top_10);
 
@@ -30014,6 +29516,8 @@ CREATE INDEX index_vulnerability_occurrence_pipelines_on_pipeline_id ON vulnerab
 
 CREATE INDEX index_vulnerability_occurrences_deduplication ON vulnerability_occurrences USING btree (project_id, report_type, project_fingerprint);
 
+CREATE INDEX index_vulnerability_occurrences_for_issue_links_migration ON vulnerability_occurrences USING btree (project_id, report_type, encode(project_fingerprint, 'hex'::text));
+
 CREATE INDEX index_vulnerability_occurrences_for_override_uuids_logic ON vulnerability_occurrences USING btree (project_id, report_type, location_fingerprint);
 
 CREATE INDEX index_vulnerability_occurrences_on_initial_pipeline_id ON vulnerability_occurrences USING btree (initial_pipeline_id);
@@ -30025,6 +29529,8 @@ CREATE INDEX index_vulnerability_occurrences_on_location_image ON vulnerability_
 CREATE INDEX index_vulnerability_occurrences_on_location_k8s_agent_id ON vulnerability_occurrences USING gin ((((location -> 'kubernetes_resource'::text) -> 'agent_id'::text))) WHERE (report_type = 7);
 
 CREATE INDEX index_vulnerability_occurrences_on_location_k8s_cluster_id ON vulnerability_occurrences USING gin ((((location -> 'kubernetes_resource'::text) -> 'cluster_id'::text))) WHERE (report_type = 7);
+
+CREATE INDEX index_vulnerability_occurrences_on_primary_identifier_id ON vulnerability_occurrences USING btree (primary_identifier_id);
 
 CREATE INDEX index_vulnerability_occurrences_on_scanner_id ON vulnerability_occurrences USING btree (scanner_id);
 
@@ -30254,9 +29760,9 @@ CREATE INDEX packages_packages_pending_verification ON packages_package_files US
 
 CREATE INDEX pages_deployments_deleted_at_index ON pages_deployments USING btree (id, project_id, path_prefix) WHERE (deleted_at IS NULL);
 
-CREATE UNIQUE INDEX partial_idx_bulk_import_exports_on_group_user_and_relation ON bulk_import_exports USING btree (group_id, relation, user_id) WHERE ((group_id IS NOT NULL) AND (user_id IS NOT NULL));
+CREATE UNIQUE INDEX partial_index_bulk_import_exports_on_group_id_and_relation ON bulk_import_exports USING btree (group_id, relation) WHERE (group_id IS NOT NULL);
 
-CREATE UNIQUE INDEX partial_idx_bulk_import_exports_on_project_user_and_relation ON bulk_import_exports USING btree (project_id, relation, user_id) WHERE ((project_id IS NOT NULL) AND (user_id IS NOT NULL));
+CREATE UNIQUE INDEX partial_index_bulk_import_exports_on_project_id_and_relation ON bulk_import_exports USING btree (project_id, relation) WHERE (project_id IS NOT NULL);
 
 CREATE INDEX partial_index_ci_builds_on_scheduled_at_with_scheduled_jobs ON ci_builds USING btree (scheduled_at) WHERE ((scheduled_at IS NOT NULL) AND ((type)::text = 'Ci::Build'::text) AND ((status)::text = 'scheduled'::text));
 
@@ -30312,8 +29818,6 @@ CREATE INDEX tmp_idx_orphaned_approval_merge_request_rules ON approval_merge_req
 
 CREATE INDEX tmp_idx_orphaned_approval_project_rules ON approval_project_rules USING btree (id) WHERE ((report_type = ANY (ARRAY[2, 4])) AND (security_orchestration_policy_configuration_id IS NULL));
 
-CREATE UNIQUE INDEX tmp_idx_packages_dependencies_on_name_version_pattern ON packages_dependencies USING btree (name, version_pattern) WHERE (project_id IS NULL);
-
 CREATE INDEX tmp_index_ci_job_artifacts_on_expire_at_where_locked_unknown ON ci_job_artifacts USING btree (expire_at, job_id) WHERE ((locked = 2) AND (expire_at IS NOT NULL));
 
 CREATE INDEX tmp_index_for_null_member_namespace_id ON members USING btree (member_namespace_id) WHERE (member_namespace_id IS NULL);
@@ -30328,9 +29832,13 @@ CREATE INDEX tmp_index_on_vulnerabilities_non_dismissed ON vulnerabilities USING
 
 CREATE INDEX tmp_index_project_statistics_cont_registry_size ON project_statistics USING btree (project_id) WHERE (container_registry_size = 0);
 
-CREATE INDEX tmp_index_vulnerability_overlong_title_html ON vulnerabilities USING btree (id) WHERE (length(title_html) > 800);
+CREATE INDEX tmp_index_vulnerability_dismissal_info ON vulnerabilities USING btree (id) WHERE ((state = 2) AND ((dismissed_at IS NULL) OR (dismissed_by_id IS NULL)));
 
-CREATE INDEX tmp_index_vulnerability_reads_where_state_is_detected ON vulnerability_reads USING btree (id) WHERE (state = 1);
+CREATE INDEX tmp_index_vulnerability_occurrences_id_and_initial_pipline_id ON vulnerability_occurrences USING btree (id, initial_pipeline_id) WHERE (initial_pipeline_id IS NULL);
+
+CREATE INDEX tmp_index_vulnerability_occurrences_id_and_latest_pipeline_id ON vulnerability_occurrences USING btree (id, latest_pipeline_id) WHERE (latest_pipeline_id IS NULL);
+
+CREATE INDEX tmp_index_vulnerability_overlong_title_html ON vulnerabilities USING btree (id) WHERE (length(title_html) > 800);
 
 CREATE UNIQUE INDEX u_project_compliance_standards_adherence_for_reporting ON project_compliance_standards_adherence USING btree (project_id, check_name, standard);
 
@@ -30451,12 +29959,6 @@ CREATE UNIQUE INDEX unique_zoekt_enabled_namespaces_on_root_namespace_id ON zoek
 CREATE UNIQUE INDEX unique_zoekt_shards_uuid ON zoekt_shards USING btree (uuid);
 
 CREATE INDEX user_follow_users_followee_id_idx ON user_follow_users USING btree (followee_id);
-
-CREATE UNIQUE INDEX virtual_reg_packages_maven_reg_upstreams_on_unique_reg_ids ON virtual_registries_packages_maven_registry_upstreams USING btree (registry_id);
-
-CREATE UNIQUE INDEX virtual_reg_packages_maven_reg_upstreams_on_unique_upstream_ids ON virtual_registries_packages_maven_registry_upstreams USING btree (upstream_id);
-
-CREATE UNIQUE INDEX virtual_registries_pkgs_maven_registries_on_unique_group_ids ON virtual_registries_packages_maven_registries USING btree (group_id);
 
 CREATE UNIQUE INDEX vulnerability_occurrence_pipelines_on_unique_keys ON vulnerability_occurrence_pipelines USING btree (occurrence_id, pipeline_id);
 
@@ -31988,13 +31490,9 @@ ALTER INDEX p_ci_job_artifacts_expire_at_job_id_idx1 ATTACH PARTITION tmp_index_
 
 ALTER INDEX p_ci_builds_token_encrypted_partition_id_idx ATTACH PARTITION unique_ci_builds_token_encrypted_and_partition_id;
 
-CREATE TRIGGER assign_p_ci_build_tags_id_trigger BEFORE INSERT ON p_ci_build_tags FOR EACH ROW EXECUTE FUNCTION assign_p_ci_build_tags_id_value();
-
 CREATE TRIGGER assign_p_ci_builds_execution_configs_id_trigger BEFORE INSERT ON p_ci_builds_execution_configs FOR EACH ROW EXECUTE FUNCTION assign_p_ci_builds_execution_configs_id_value();
 
 CREATE TRIGGER assign_p_ci_builds_id_trigger BEFORE INSERT ON p_ci_builds FOR EACH ROW EXECUTE FUNCTION assign_p_ci_builds_id_value();
-
-CREATE TRIGGER assign_p_ci_job_annotations_id_trigger BEFORE INSERT ON p_ci_job_annotations FOR EACH ROW EXECUTE FUNCTION assign_p_ci_job_annotations_id_value();
 
 CREATE TRIGGER assign_p_ci_job_artifacts_id_trigger BEFORE INSERT ON p_ci_job_artifacts FOR EACH ROW EXECUTE FUNCTION assign_p_ci_job_artifacts_id_value();
 
@@ -32040,10 +31538,6 @@ CREATE TRIGGER tags_loose_fk_trigger AFTER DELETE ON tags REFERENCING OLD TABLE 
 
 CREATE TRIGGER trigger_01b3fc052119 BEFORE INSERT OR UPDATE ON approval_merge_request_rules FOR EACH ROW EXECUTE FUNCTION trigger_01b3fc052119();
 
-CREATE TRIGGER trigger_02450faab875 BEFORE INSERT OR UPDATE ON vulnerability_occurrence_identifiers FOR EACH ROW EXECUTE FUNCTION trigger_02450faab875();
-
-CREATE TRIGGER trigger_038fe84feff7 BEFORE INSERT OR UPDATE ON approvals FOR EACH ROW EXECUTE FUNCTION trigger_038fe84feff7();
-
 CREATE TRIGGER trigger_05ce163deddf BEFORE INSERT OR UPDATE ON status_check_responses FOR EACH ROW EXECUTE FUNCTION trigger_05ce163deddf();
 
 CREATE TRIGGER trigger_0a1b0adcf686 BEFORE INSERT OR UPDATE ON packages_debian_project_components FOR EACH ROW EXECUTE FUNCTION trigger_0a1b0adcf686();
@@ -32052,9 +31546,9 @@ CREATE TRIGGER trigger_0da002390fdc BEFORE INSERT OR UPDATE ON operations_featur
 
 CREATE TRIGGER trigger_0e13f214e504 BEFORE INSERT OR UPDATE ON merge_request_assignment_events FOR EACH ROW EXECUTE FUNCTION trigger_0e13f214e504();
 
-CREATE TRIGGER trigger_13d4aa8fe3dd BEFORE INSERT OR UPDATE ON draft_notes FOR EACH ROW EXECUTE FUNCTION trigger_13d4aa8fe3dd();
+CREATE TRIGGER trigger_10ee1357e825 BEFORE INSERT OR UPDATE ON p_ci_builds FOR EACH ROW EXECUTE FUNCTION trigger_10ee1357e825();
 
-CREATE TRIGGER trigger_158ac875f254 BEFORE INSERT OR UPDATE ON approval_group_rules_users FOR EACH ROW EXECUTE FUNCTION trigger_158ac875f254();
+CREATE TRIGGER trigger_13d4aa8fe3dd BEFORE INSERT OR UPDATE ON draft_notes FOR EACH ROW EXECUTE FUNCTION trigger_13d4aa8fe3dd();
 
 CREATE TRIGGER trigger_174b23fa3dfb BEFORE INSERT OR UPDATE ON approval_project_rules_users FOR EACH ROW EXECUTE FUNCTION trigger_174b23fa3dfb();
 
@@ -32062,11 +31556,11 @@ CREATE TRIGGER trigger_18bc439a6741 BEFORE INSERT OR UPDATE ON packages_conan_me
 
 CREATE TRIGGER trigger_1ed40f4d5f4e BEFORE INSERT OR UPDATE ON packages_maven_metadata FOR EACH ROW EXECUTE FUNCTION trigger_1ed40f4d5f4e();
 
-CREATE TRIGGER trigger_206cbe2dc1a2 BEFORE INSERT OR UPDATE ON packages_package_files FOR EACH ROW EXECUTE FUNCTION trigger_206cbe2dc1a2();
-
 CREATE TRIGGER trigger_207005e8e995 BEFORE INSERT OR UPDATE ON operations_strategies FOR EACH ROW EXECUTE FUNCTION trigger_207005e8e995();
 
 CREATE TRIGGER trigger_219952df8fc4 BEFORE INSERT OR UPDATE ON merge_request_blocks FOR EACH ROW EXECUTE FUNCTION trigger_219952df8fc4();
+
+CREATE TRIGGER trigger_2428b5519042 BEFORE INSERT OR UPDATE ON vulnerability_feedback FOR EACH ROW EXECUTE FUNCTION trigger_2428b5519042();
 
 CREATE TRIGGER trigger_2514245c7fc5 BEFORE INSERT OR UPDATE ON dast_site_profile_secret_variables FOR EACH ROW EXECUTE FUNCTION trigger_2514245c7fc5();
 
@@ -32076,9 +31570,13 @@ CREATE TRIGGER trigger_25d35f02ab55 BEFORE INSERT OR UPDATE ON ml_candidate_meta
 
 CREATE TRIGGER trigger_25fe4f7da510 BEFORE INSERT OR UPDATE ON vulnerability_issue_links FOR EACH ROW EXECUTE FUNCTION trigger_25fe4f7da510();
 
+CREATE TRIGGER trigger_2ac3d66ed1d3 BEFORE INSERT OR UPDATE ON vulnerability_occurrence_pipelines FOR EACH ROW EXECUTE FUNCTION trigger_2ac3d66ed1d3();
+
 CREATE TRIGGER trigger_2b8fdc9b4a4e BEFORE INSERT OR UPDATE ON ml_experiment_metadata FOR EACH ROW EXECUTE FUNCTION trigger_2b8fdc9b4a4e();
 
 CREATE TRIGGER trigger_3691f9f6a69f BEFORE INSERT OR UPDATE ON remote_development_agent_configs FOR EACH ROW EXECUTE FUNCTION trigger_3691f9f6a69f();
+
+CREATE TRIGGER trigger_3857ca5ea4af BEFORE INSERT OR UPDATE ON merge_trains FOR EACH ROW EXECUTE FUNCTION trigger_3857ca5ea4af();
 
 CREATE TRIGGER trigger_388e93f88fdd BEFORE INSERT OR UPDATE ON packages_build_infos FOR EACH ROW EXECUTE FUNCTION trigger_388e93f88fdd();
 
@@ -32089,10 +31587,6 @@ CREATE TRIGGER trigger_41eaf23bf547 BEFORE INSERT OR UPDATE ON release_links FOR
 CREATE TRIGGER trigger_43484cb41aca BEFORE INSERT OR UPDATE ON wiki_repository_states FOR EACH ROW EXECUTE FUNCTION trigger_43484cb41aca();
 
 CREATE TRIGGER trigger_44558add1625 BEFORE INSERT OR UPDATE ON merge_request_assignees FOR EACH ROW EXECUTE FUNCTION trigger_44558add1625();
-
-CREATE TRIGGER trigger_46ebe375f632 BEFORE INSERT OR UPDATE ON epic_issues FOR EACH ROW EXECUTE FUNCTION trigger_46ebe375f632();
-
-CREATE TRIGGER trigger_49862b4b3035 BEFORE INSERT OR UPDATE ON approval_group_rules_protected_branches FOR EACH ROW EXECUTE FUNCTION trigger_49862b4b3035();
 
 CREATE TRIGGER trigger_49e070da6320 BEFORE INSERT OR UPDATE ON packages_dependency_links FOR EACH ROW EXECUTE FUNCTION trigger_49e070da6320();
 
@@ -32106,11 +31600,7 @@ CREATE TRIGGER trigger_5ca97b87ee30 BEFORE INSERT OR UPDATE ON merge_request_con
 
 CREATE TRIGGER trigger_5f6432d2dccc BEFORE INSERT OR UPDATE ON operations_strategies_user_lists FOR EACH ROW EXECUTE FUNCTION trigger_5f6432d2dccc();
 
-CREATE TRIGGER trigger_664594a3d0a7 BEFORE INSERT OR UPDATE ON merge_request_user_mentions FOR EACH ROW EXECUTE FUNCTION trigger_664594a3d0a7();
-
 CREATE TRIGGER trigger_68435a54ee2b BEFORE INSERT OR UPDATE ON packages_debian_project_architectures FOR EACH ROW EXECUTE FUNCTION trigger_68435a54ee2b();
-
-CREATE TRIGGER trigger_6c38ba395cc1 BEFORE INSERT OR UPDATE ON error_tracking_error_events FOR EACH ROW EXECUTE FUNCTION trigger_6c38ba395cc1();
 
 CREATE TRIGGER trigger_6cdea9559242 BEFORE INSERT OR UPDATE ON issue_links FOR EACH ROW EXECUTE FUNCTION trigger_6cdea9559242();
 
@@ -32125,8 +31615,6 @@ CREATE TRIGGER trigger_84d67ad63e93 BEFORE INSERT OR UPDATE ON wiki_page_slugs F
 CREATE TRIGGER trigger_8a38ce2327de BEFORE INSERT OR UPDATE ON boards_epic_user_preferences FOR EACH ROW EXECUTE FUNCTION trigger_8a38ce2327de();
 
 CREATE TRIGGER trigger_8ac78f164b2d BEFORE INSERT OR UPDATE ON design_management_repositories FOR EACH ROW EXECUTE FUNCTION trigger_8ac78f164b2d();
-
-CREATE TRIGGER trigger_8ba31bddd655 BEFORE INSERT OR UPDATE ON vulnerability_occurrence_pipelines FOR EACH ROW EXECUTE FUNCTION trigger_8ba31bddd655();
 
 CREATE TRIGGER trigger_8d002f38bdef BEFORE INSERT OR UPDATE ON packages_debian_group_components FOR EACH ROW EXECUTE FUNCTION trigger_8d002f38bdef();
 
@@ -32145,6 +31633,8 @@ CREATE TRIGGER trigger_94514aeadc50 BEFORE INSERT OR UPDATE ON deployment_approv
 CREATE TRIGGER trigger_9699ea03bb37 BEFORE INSERT OR UPDATE ON related_epic_links FOR EACH ROW EXECUTE FUNCTION trigger_9699ea03bb37();
 
 CREATE TRIGGER trigger_96a76ee9f147 BEFORE INSERT OR UPDATE ON design_management_versions FOR EACH ROW EXECUTE FUNCTION trigger_96a76ee9f147();
+
+CREATE TRIGGER trigger_98ad3a4c1d35 BEFORE INSERT OR UPDATE ON merge_request_review_llm_summaries FOR EACH ROW EXECUTE FUNCTION trigger_98ad3a4c1d35();
 
 CREATE TRIGGER trigger_9e137c16de79 BEFORE INSERT OR UPDATE ON vulnerability_findings_remediations FOR EACH ROW EXECUTE FUNCTION trigger_9e137c16de79();
 
@@ -32172,8 +31662,6 @@ CREATE TRIGGER trigger_c8bc8646bce9 BEFORE INSERT OR UPDATE ON vulnerability_sta
 
 CREATE TRIGGER trigger_c9090feed334 BEFORE INSERT OR UPDATE ON boards_epic_lists FOR EACH ROW EXECUTE FUNCTION trigger_c9090feed334();
 
-CREATE TRIGGER trigger_cac7c0698291 BEFORE INSERT OR UPDATE ON evidences FOR EACH ROW EXECUTE FUNCTION trigger_cac7c0698291();
-
 CREATE TRIGGER trigger_catalog_resource_sync_event_on_project_update AFTER UPDATE ON projects FOR EACH ROW WHEN ((((old.name)::text IS DISTINCT FROM (new.name)::text) OR (old.description IS DISTINCT FROM new.description) OR (old.visibility_level IS DISTINCT FROM new.visibility_level))) EXECUTE FUNCTION insert_catalog_resource_sync_event();
 
 CREATE TRIGGER trigger_d4487a75bd44 BEFORE INSERT OR UPDATE ON terraform_state_versions FOR EACH ROW EXECUTE FUNCTION trigger_d4487a75bd44();
@@ -32186,19 +31674,19 @@ CREATE TRIGGER trigger_dc13168b8025 BEFORE INSERT OR UPDATE ON vulnerability_fla
 
 CREATE TRIGGER trigger_delete_project_namespace_on_project_delete AFTER DELETE ON projects FOR EACH ROW WHEN ((old.project_namespace_id IS NOT NULL)) EXECUTE FUNCTION delete_associated_project_namespace();
 
-CREATE TRIGGER trigger_e0864d1cff37 BEFORE INSERT OR UPDATE ON packages_debian_group_architectures FOR EACH ROW EXECUTE FUNCTION trigger_e0864d1cff37();
-
 CREATE TRIGGER trigger_e1da4a738230 BEFORE INSERT OR UPDATE ON vulnerability_external_issue_links FOR EACH ROW EXECUTE FUNCTION trigger_e1da4a738230();
-
-CREATE TRIGGER trigger_e49ab4d904a0 BEFORE INSERT OR UPDATE ON vulnerability_finding_links FOR EACH ROW EXECUTE FUNCTION trigger_e49ab4d904a0();
 
 CREATE TRIGGER trigger_ebab34f83f1d BEFORE INSERT OR UPDATE ON packages_debian_publications FOR EACH ROW EXECUTE FUNCTION trigger_ebab34f83f1d();
 
 CREATE TRIGGER trigger_f6c61cdddf31 BEFORE INSERT OR UPDATE ON ml_model_metadata FOR EACH ROW EXECUTE FUNCTION trigger_f6c61cdddf31();
 
+CREATE TRIGGER trigger_fb587b1ae7ad BEFORE INSERT OR UPDATE ON merge_requests FOR EACH ROW EXECUTE FUNCTION trigger_fb587b1ae7ad();
+
 CREATE TRIGGER trigger_fbd42ed69453 BEFORE INSERT OR UPDATE ON external_status_checks_protected_branches FOR EACH ROW EXECUTE FUNCTION trigger_fbd42ed69453();
 
 CREATE TRIGGER trigger_fbd8825b3057 BEFORE INSERT OR UPDATE ON boards_epic_board_labels FOR EACH ROW EXECUTE FUNCTION trigger_fbd8825b3057();
+
+CREATE TRIGGER trigger_fd041fe2d1a7 BEFORE INSERT OR UPDATE ON merge_request_metrics FOR EACH ROW EXECUTE FUNCTION trigger_fd041fe2d1a7();
 
 CREATE TRIGGER trigger_ff16c1fd43ea BEFORE INSERT OR UPDATE ON geo_event_log FOR EACH ROW EXECUTE FUNCTION trigger_ff16c1fd43ea();
 
@@ -32227,8 +31715,6 @@ CREATE TRIGGER trigger_namespaces_traversal_ids_on_update AFTER UPDATE ON namesp
 CREATE TRIGGER trigger_projects_parent_id_on_insert AFTER INSERT ON projects FOR EACH ROW EXECUTE FUNCTION insert_projects_sync_event();
 
 CREATE TRIGGER trigger_projects_parent_id_on_update AFTER UPDATE ON projects FOR EACH ROW WHEN ((old.namespace_id IS DISTINCT FROM new.namespace_id)) EXECUTE FUNCTION insert_projects_sync_event();
-
-CREATE TRIGGER trigger_sync_issues_dates_with_work_item_dates_sources AFTER INSERT OR UPDATE OF start_date, due_date ON work_item_dates_sources FOR EACH ROW EXECUTE FUNCTION sync_issues_dates_with_work_item_dates_sources();
 
 CREATE TRIGGER trigger_update_details_on_namespace_insert AFTER INSERT ON namespaces FOR EACH ROW WHEN (((new.type)::text <> 'Project'::text)) EXECUTE FUNCTION update_namespace_details_from_namespaces();
 
@@ -32299,9 +31785,6 @@ ALTER TABLE ONLY abuse_report_notes
 
 ALTER TABLE ONLY vulnerability_issue_links
     ADD CONSTRAINT fk_081e11030b FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY analytics_cycle_analytics_stage_event_hashes
-    ADD CONSTRAINT fk_0839874e4f FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY abuse_report_user_mentions
     ADD CONSTRAINT fk_088018ecd8 FOREIGN KEY (abuse_report_id) REFERENCES abuse_reports(id) ON DELETE CASCADE;
@@ -32420,9 +31903,6 @@ ALTER TABLE ONLY analytics_devops_adoption_segments
 ALTER TABLE ONLY project_statistics
     ADD CONSTRAINT fk_198ad46fdc FOREIGN KEY (root_namespace_id) REFERENCES namespaces(id) ON DELETE SET NULL;
 
-ALTER TABLE ONLY approval_policy_rule_project_links
-    ADD CONSTRAINT fk_1c78796d52 FOREIGN KEY (approval_policy_rule_id) REFERENCES approval_policy_rules(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY issue_links
     ADD CONSTRAINT fk_1cce06b868 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -32531,17 +32011,11 @@ ALTER TABLE ONLY duo_workflows_workflows
 ALTER TABLE ONLY members
     ADD CONSTRAINT fk_2f85abf8f1 FOREIGN KEY (member_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY group_group_links
-    ADD CONSTRAINT fk_2fbc7071a3 FOREIGN KEY (member_role_id) REFERENCES member_roles(id) ON DELETE SET NULL;
-
 ALTER TABLE ONLY zoekt_replicas
     ADD CONSTRAINT fk_3035f4b498 FOREIGN KEY (zoekt_enabled_namespace_id) REFERENCES zoekt_enabled_namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY analytics_cycle_analytics_group_stages
     ADD CONSTRAINT fk_3078345d6d FOREIGN KEY (stage_event_hash_id) REFERENCES analytics_cycle_analytics_stage_event_hashes(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY oauth_device_grants
-    ADD CONSTRAINT fk_308d5b76fe FOREIGN KEY (application_id) REFERENCES oauth_applications(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY lists
     ADD CONSTRAINT fk_30f2a831f4 FOREIGN KEY (iteration_id) REFERENCES sprints(id) ON DELETE CASCADE;
@@ -32587,12 +32061,6 @@ ALTER TABLE ONLY protected_tag_create_access_levels
 
 ALTER TABLE ONLY incident_management_timeline_events
     ADD CONSTRAINT fk_38a74279df FOREIGN KEY (updated_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY import_export_uploads
-    ADD CONSTRAINT fk_38e11735aa FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY approval_group_rules_users
-    ADD CONSTRAINT fk_3995d73930 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY bulk_import_exports
     ADD CONSTRAINT fk_39c726d3b5 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -32669,6 +32137,9 @@ ALTER TABLE ONLY releases
 ALTER TABLE ONLY workspace_variables
     ADD CONSTRAINT fk_494e093520 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY geo_event_log
+    ADD CONSTRAINT fk_4a99ebfd60 FOREIGN KEY (repositories_changed_event_id) REFERENCES geo_repositories_changed_events(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY user_namespace_callouts
     ADD CONSTRAINT fk_4b1257f385 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
@@ -32702,14 +32173,8 @@ ALTER TABLE ONLY vulnerability_reads
 ALTER TABLE ONLY approval_group_rules_groups
     ADD CONSTRAINT fk_50edc8134e FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY approval_group_rules_protected_branches
-    ADD CONSTRAINT fk_514003db08 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY alert_management_alerts
     ADD CONSTRAINT fk_51ab4b6089 FOREIGN KEY (prometheus_alert_id) REFERENCES prometheus_alerts(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY deploy_tokens
-    ADD CONSTRAINT fk_51bf7bfb69 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY path_locks
     ADD CONSTRAINT fk_5265c98f24 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -32783,6 +32248,9 @@ ALTER TABLE ONLY user_achievements
 ALTER TABLE ONLY merge_requests
     ADD CONSTRAINT fk_6149611a04 FOREIGN KEY (assignee_id) REFERENCES users(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY merge_request_review_llm_summaries
+    ADD CONSTRAINT fk_6154a9cb89 FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY member_approvals
     ADD CONSTRAINT fk_619f381144 FOREIGN KEY (member_role_id) REFERENCES member_roles(id) ON DELETE SET NULL;
 
@@ -32814,7 +32282,7 @@ ALTER TABLE ONLY approval_group_rules
     ADD CONSTRAINT fk_64450bea52 FOREIGN KEY (security_orchestration_policy_configuration_id) REFERENCES security_orchestration_policy_configurations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ci_pipeline_chat_data
-    ADD CONSTRAINT fk_64ebfab6b3_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_64ebfab6b3 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY cluster_agent_tokens
     ADD CONSTRAINT fk_64f741f626 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -32999,6 +32467,9 @@ ALTER TABLE ONLY packages_package_files
 ALTER TABLE p_ci_builds
     ADD CONSTRAINT fk_87f4cefcda FOREIGN KEY (upstream_pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY ci_builds
+    ADD CONSTRAINT fk_87f4cefcda_p FOREIGN KEY (partition_id, upstream_pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE NOT VALID;
+
 ALTER TABLE ONLY approval_group_rules_users
     ADD CONSTRAINT fk_888a0df3b7 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
@@ -33020,9 +32491,6 @@ ALTER TABLE ONLY ci_build_trace_chunks
 ALTER TABLE ONLY catalog_resource_components
     ADD CONSTRAINT fk_89fd1a3e33 FOREIGN KEY (version_id) REFERENCES catalog_resource_versions(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY epic_issues
-    ADD CONSTRAINT fk_8a0fdc0d65 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY protected_branch_merge_access_levels
     ADD CONSTRAINT fk_8a3072ccb3 FOREIGN KEY (protected_branch_id) REFERENCES protected_branches(id) ON DELETE CASCADE;
 
@@ -33041,6 +32509,9 @@ ALTER TABLE ONLY releases
 ALTER TABLE ONLY protected_tags
     ADD CONSTRAINT fk_8e4af87648 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY merge_request_review_llm_summaries
+    ADD CONSTRAINT fk_8ec009c6ab FOREIGN KEY (merge_request_diff_id) REFERENCES merge_request_diffs(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY audit_events_streaming_group_namespace_filters
     ADD CONSTRAINT fk_8ed182d7da FOREIGN KEY (external_streaming_destination_id) REFERENCES audit_events_group_external_streaming_destinations(id) ON DELETE CASCADE;
 
@@ -33049,9 +32520,6 @@ ALTER TABLE ONLY vulnerability_exports
 
 ALTER TABLE ONLY todos
     ADD CONSTRAINT fk_91d1f47b13 FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY packages_debian_group_architectures
-    ADD CONSTRAINT fk_92714bcab1 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY dast_site_profiles_builds
     ADD CONSTRAINT fk_94e80df60e FOREIGN KEY (dast_site_profile_id) REFERENCES dast_site_profiles(id) ON DELETE CASCADE;
@@ -33092,9 +32560,6 @@ ALTER TABLE ONLY approval_group_rules_users
 ALTER TABLE ONLY import_failures
     ADD CONSTRAINT fk_9a9b9ba21c FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY deploy_tokens
-    ADD CONSTRAINT fk_9b0d2e92a6 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY milestones
     ADD CONSTRAINT fk_9bd0a0c791 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -33122,14 +32587,14 @@ ALTER TABLE ONLY protected_environments
 ALTER TABLE ONLY alert_management_alerts
     ADD CONSTRAINT fk_9e49e5c2b7 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY approval_policy_rule_project_links
-    ADD CONSTRAINT fk_9ed5cf0600 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY protected_branch_push_access_levels
     ADD CONSTRAINT fk_9ffc86a3d9 FOREIGN KEY (protected_branch_id) REFERENCES protected_branches(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY deployment_merge_requests
     ADD CONSTRAINT fk_a064ff4453 FOREIGN KEY (environment_id) REFERENCES environments(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_request_review_llm_summaries
+    ADD CONSTRAINT fk_a09309bbeb FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY issues
     ADD CONSTRAINT fk_a194299be1 FOREIGN KEY (moved_to_id) REFERENCES issues(id) ON DELETE SET NULL;
@@ -33144,16 +32609,16 @@ ALTER TABLE ONLY subscription_add_on_purchases
     ADD CONSTRAINT fk_a1db288990 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_builds
-    ADD CONSTRAINT fk_a2141b1522_p FOREIGN KEY (auto_canceled_by_partition_id, auto_canceled_by_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE SET NULL;
+    ADD CONSTRAINT fk_a2141b1522 FOREIGN KEY (auto_canceled_by_id) REFERENCES ci_pipelines(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY ci_builds
+    ADD CONSTRAINT fk_a2141b1522_p FOREIGN KEY (auto_canceled_by_partition_id, auto_canceled_by_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE SET NULL NOT VALID;
 
 ALTER TABLE ONLY merge_request_assignment_events
     ADD CONSTRAINT fk_a437da318b FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY bulk_import_entities
     ADD CONSTRAINT fk_a44ff95be5 FOREIGN KEY (parent_id) REFERENCES bulk_import_entities(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY namespace_import_users
-    ADD CONSTRAINT fk_a49233ca5d FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY abuse_report_user_mentions
     ADD CONSTRAINT fk_a4bd02b7df FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE;
@@ -33284,9 +32749,6 @@ ALTER TABLE ONLY issue_assignees
 ALTER TABLE ONLY agent_project_authorizations
     ADD CONSTRAINT fk_b7fe9b4777 FOREIGN KEY (agent_id) REFERENCES cluster_agents(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY namespace_import_users
-    ADD CONSTRAINT fk_b82be3e1f3 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY namespace_commit_emails
     ADD CONSTRAINT fk_b8d89d555e FOREIGN KEY (email_id) REFERENCES emails(id) ON DELETE CASCADE;
 
@@ -33295,9 +32757,6 @@ ALTER TABLE ONLY ci_trigger_requests
 
 ALTER TABLE ONLY customer_relations_contacts
     ADD CONSTRAINT fk_b91ddd9345 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY uploads
-    ADD CONSTRAINT fk_b94f059d73 FOREIGN KEY (uploaded_by_user_id) REFERENCES users(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY deployments
     ADD CONSTRAINT fk_b9a3851b82 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -33398,17 +32857,11 @@ ALTER TABLE ONLY issue_links
 ALTER TABLE ONLY vulnerability_finding_signatures
     ADD CONSTRAINT fk_c909c7e07b FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY bulk_import_exports
-    ADD CONSTRAINT fk_c9250a4d3f FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY personal_access_tokens
     ADD CONSTRAINT fk_c951fbf57e FOREIGN KEY (previous_personal_access_token_id) REFERENCES personal_access_tokens(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY jira_tracker_data
     ADD CONSTRAINT fk_c98abcd54c FOREIGN KEY (integration_id) REFERENCES integrations(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY evidences
-    ADD CONSTRAINT fk_ca4bbc114d FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY subscription_add_on_purchases
     ADD CONSTRAINT fk_caed789645 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
@@ -33428,14 +32881,14 @@ ALTER TABLE ONLY external_status_checks_protected_branches
 ALTER TABLE ONLY dast_profiles_pipelines
     ADD CONSTRAINT fk_cc206a8c13 FOREIGN KEY (dast_profile_id) REFERENCES dast_profiles(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY vulnerability_flags
+    ADD CONSTRAINT fk_cc3b7b4548 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY todos
     ADD CONSTRAINT fk_ccf0373936 FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY packages_debian_project_architectures
     ADD CONSTRAINT fk_cd96fce0a1 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY packages_dependencies
-    ADD CONSTRAINT fk_cea1124da7 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY compliance_framework_security_policies
     ADD CONSTRAINT fk_cf3c0ac207 FOREIGN KEY (policy_configuration_id) REFERENCES security_orchestration_policy_configurations(id) ON DELETE CASCADE;
@@ -33449,6 +32902,9 @@ ALTER TABLE ONLY custom_emoji
 ALTER TABLE ONLY bulk_import_entities
     ADD CONSTRAINT fk_d06d023c30 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY merge_request_review_llm_summaries
+    ADD CONSTRAINT fk_d07eeb6392 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY project_mirror_data
     ADD CONSTRAINT fk_d1aad367d7 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -33459,7 +32915,10 @@ ALTER TABLE ONLY dast_pre_scan_verifications
     ADD CONSTRAINT fk_d23ad33d6e FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_builds
-    ADD CONSTRAINT fk_d3130c9a7f_p FOREIGN KEY (partition_id, commit_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_d3130c9a7f FOREIGN KEY (commit_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY ci_builds
+    ADD CONSTRAINT fk_d3130c9a7f_p FOREIGN KEY (partition_id, commit_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY boards_epic_user_preferences
     ADD CONSTRAINT fk_d32c3d693c FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -33468,7 +32927,7 @@ ALTER TABLE ONLY vulnerability_state_transitions
     ADD CONSTRAINT fk_d3ede71c58 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ci_sources_pipelines
-    ADD CONSTRAINT fk_d4e29af7d7_p FOREIGN KEY (source_partition_id, source_pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_d4e29af7d7 FOREIGN KEY (source_pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY operations_strategies_user_lists
     ADD CONSTRAINT fk_d4f7076369 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -33552,7 +33011,7 @@ ALTER TABLE ONLY ci_resources
     ADD CONSTRAINT fk_e169a8e3d5_p FOREIGN KEY (partition_id, build_id) REFERENCES p_ci_builds(partition_id, id) ON UPDATE CASCADE ON DELETE SET NULL;
 
 ALTER TABLE ONLY ci_sources_pipelines
-    ADD CONSTRAINT fk_e1bad85861_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_e1bad85861 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_builds_metadata
     ADD CONSTRAINT fk_e20479742e_p FOREIGN KEY (partition_id, build_id) REFERENCES p_ci_builds(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
@@ -33589,9 +33048,6 @@ ALTER TABLE ONLY namespaces
 
 ALTER TABLE ONLY fork_networks
     ADD CONSTRAINT fk_e7b436b2b5 FOREIGN KEY (root_project_id) REFERENCES projects(id) ON DELETE SET NULL;
-
-ALTER TABLE ONLY error_tracking_error_events
-    ADD CONSTRAINT fk_e84882273e FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ml_candidates
     ADD CONSTRAINT fk_e86e0bfa5a FOREIGN KEY (model_version_id) REFERENCES ml_model_versions(id) ON DELETE CASCADE;
@@ -33674,11 +33130,11 @@ ALTER TABLE ONLY boards
 ALTER TABLE ONLY epic_user_mentions
     ADD CONSTRAINT fk_f1ab52883e FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY observability_metrics_issues_connections
-    ADD CONSTRAINT fk_f218d84a14 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE p_ci_pipeline_variables
-    ADD CONSTRAINT fk_f29c5f4380_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_f29c5f4380 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY ci_pipeline_variables
+    ADD CONSTRAINT fk_f29c5f4380_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY zoekt_indices
     ADD CONSTRAINT fk_f34800a202 FOREIGN KEY (zoekt_node_id) REFERENCES zoekt_nodes(id) ON DELETE CASCADE;
@@ -33723,7 +33179,7 @@ ALTER TABLE ONLY vulnerability_finding_evidences
     ADD CONSTRAINT fk_fa3efd4e94 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_stages
-    ADD CONSTRAINT fk_fb57e6cc56_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_fb57e6cc56 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY agent_group_authorizations
     ADD CONSTRAINT fk_fb70782616 FOREIGN KEY (agent_id) REFERENCES cluster_agents(id) ON DELETE CASCADE;
@@ -33827,9 +33283,6 @@ ALTER TABLE ONLY search_namespace_index_assignments
 ALTER TABLE ONLY issue_assignment_events
     ADD CONSTRAINT fk_rails_07683f8e80 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
 
-ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses
-    ADD CONSTRAINT fk_rails_0816e694a3 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY security_policies
     ADD CONSTRAINT fk_rails_08722e8ac7 FOREIGN KEY (security_policy_management_project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -33900,10 +33353,7 @@ ALTER TABLE ONLY audit_events_streaming_headers
     ADD CONSTRAINT fk_rails_109fcf96e2 FOREIGN KEY (external_audit_event_destination_id) REFERENCES audit_events_external_audit_event_destinations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ci_sources_projects
-    ADD CONSTRAINT fk_rails_10a1eb379a_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY virtual_registries_packages_maven_cached_responses
-    ADD CONSTRAINT fk_rails_1167f21441 FOREIGN KEY (upstream_id) REFERENCES virtual_registries_packages_maven_upstreams(id) ON DELETE SET NULL;
+    ADD CONSTRAINT fk_rails_10a1eb379a FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY zoom_meetings
     ADD CONSTRAINT fk_rails_1190f0e0fa FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -34184,9 +33634,6 @@ ALTER TABLE ONLY wiki_page_slugs
 ALTER TABLE ONLY board_labels
     ADD CONSTRAINT fk_rails_362b0600a3 FOREIGN KEY (label_id) REFERENCES labels(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY virtual_registries_packages_maven_upstreams
-    ADD CONSTRAINT fk_rails_3649ef6e9a FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY merge_request_blocks
     ADD CONSTRAINT fk_rails_364d4bea8b FOREIGN KEY (blocked_merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
 
@@ -34228,9 +33675,6 @@ ALTER TABLE ONLY cluster_groups
 
 ALTER TABLE ONLY note_diff_files
     ADD CONSTRAINT fk_rails_3d66047aeb FOREIGN KEY (diff_note_id) REFERENCES notes(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
-    ADD CONSTRAINT fk_rails_3dc6bd8333 FOREIGN KEY (upstream_id) REFERENCES virtual_registries_packages_maven_upstreams(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY snippet_user_mentions
     ADD CONSTRAINT fk_rails_3e00189191 FOREIGN KEY (snippet_id) REFERENCES snippets(id) ON DELETE CASCADE;
@@ -34368,7 +33812,7 @@ ALTER TABLE ONLY status_page_settings
     ADD CONSTRAINT fk_rails_506e5ba391 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ci_pipeline_metadata
-    ADD CONSTRAINT fk_rails_50c1e9ea10_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_rails_50c1e9ea10 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY project_repository_storage_moves
     ADD CONSTRAINT fk_rails_5106dbd44a FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -34384,9 +33828,6 @@ ALTER TABLE ONLY ml_models
 
 ALTER TABLE ONLY elastic_group_index_statuses
     ADD CONSTRAINT fk_rails_52b9969b12 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY observability_metrics_issues_connections
-    ADD CONSTRAINT fk_rails_533fe605e3 FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY bulk_import_configurations
     ADD CONSTRAINT fk_rails_536b96bff1 FOREIGN KEY (bulk_import_id) REFERENCES bulk_imports(id) ON DELETE CASCADE;
@@ -34405,9 +33846,6 @@ ALTER TABLE ONLY geo_node_namespace_links
 
 ALTER TABLE ONLY abuse_events
     ADD CONSTRAINT fk_rails_55101e588c FOREIGN KEY (abuse_report_id) REFERENCES abuse_reports(id);
-
-ALTER TABLE ONLY virtual_registries_packages_maven_registries
-    ADD CONSTRAINT fk_rails_555e85e52c FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY issuable_metric_images
     ADD CONSTRAINT fk_rails_56417a5a7f FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
@@ -34634,6 +34072,9 @@ ALTER TABLE security_findings
 ALTER TABLE ONLY dast_scanner_profiles
     ADD CONSTRAINT fk_rails_72a8ba7141 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY vulnerability_historical_statistics
+    ADD CONSTRAINT fk_rails_72b73ed023 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY custom_emoji
     ADD CONSTRAINT fk_rails_745925b412 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -34663,6 +34104,9 @@ ALTER TABLE ONLY release_links
 
 ALTER TABLE ONLY milestone_releases
     ADD CONSTRAINT fk_rails_754f27dbfa FOREIGN KEY (release_id) REFERENCES releases(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY geo_repositories_changed_events
+    ADD CONSTRAINT fk_rails_75ec0fefcc FOREIGN KEY (geo_node_id) REFERENCES geo_nodes(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY resource_label_events
     ADD CONSTRAINT fk_rails_75efb0a653 FOREIGN KEY (epic_id) REFERENCES epics(id) ON DELETE CASCADE;
@@ -34727,9 +34171,6 @@ ALTER TABLE ONLY audit_events_instance_streaming_event_type_filters
 ALTER TABLE ONLY required_code_owners_sections
     ADD CONSTRAINT fk_rails_817708cf2d FOREIGN KEY (protected_branch_id) REFERENCES protected_branches(id) ON DELETE CASCADE;
 
-ALTER TABLE p_ci_build_tags
-    ADD CONSTRAINT fk_rails_8284d35c66 FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY namespace_ldap_settings
     ADD CONSTRAINT fk_rails_82cd0ad4bb FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -34738,9 +34179,6 @@ ALTER TABLE ONLY group_wiki_repository_states
 
 ALTER TABLE ONLY cluster_enabled_grants
     ADD CONSTRAINT fk_rails_8336ce35af FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
-    ADD CONSTRAINT fk_rails_838d054752 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY dast_site_profiles
     ADD CONSTRAINT fk_rails_83e309d69e FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
@@ -34827,7 +34265,7 @@ ALTER TABLE ONLY vulnerability_feedback
     ADD CONSTRAINT fk_rails_8c77e5891a FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY ci_pipeline_messages
-    ADD CONSTRAINT fk_rails_8d3b04e3e1_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_rails_8d3b04e3e1 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE incident_management_pending_alert_escalations
     ADD CONSTRAINT fk_rails_8d8de95da9 FOREIGN KEY (alert_id) REFERENCES alert_management_alerts(id) ON DELETE CASCADE;
@@ -34854,7 +34292,7 @@ ALTER TABLE ONLY organization_details
     ADD CONSTRAINT fk_rails_8facb04bef FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ci_pipelines_config
-    ADD CONSTRAINT fk_rails_906c9a2533_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_rails_906c9a2533 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY approval_project_rules_groups
     ADD CONSTRAINT fk_rails_9071e863d1 FOREIGN KEY (approval_project_rule_id) REFERENCES approval_project_rules(id) ON DELETE CASCADE;
@@ -35040,7 +34478,7 @@ ALTER TABLE ONLY saved_replies
     ADD CONSTRAINT fk_rails_a8bf5bf111 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ci_pipeline_artifacts
-    ADD CONSTRAINT fk_rails_a9e811a466_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_rails_a9e811a466 FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY merge_request_user_mentions
     ADD CONSTRAINT fk_rails_aa1b2961b1 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
@@ -35147,9 +34585,6 @@ ALTER TABLE ONLY packages_composer_cache_files
 ALTER TABLE ONLY abuse_trust_scores
     ADD CONSTRAINT fk_rails_b903079eb4 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
-ALTER TABLE ONLY virtual_registries_packages_maven_registry_upstreams
-    ADD CONSTRAINT fk_rails_b991fff0be FOREIGN KEY (registry_id) REFERENCES virtual_registries_packages_maven_registries(id) ON DELETE CASCADE;
-
 ALTER TABLE ONLY dora_configurations
     ADD CONSTRAINT fk_rails_b9b8d90ddb FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -35220,7 +34655,7 @@ ALTER TABLE ONLY project_feature_usages
     ADD CONSTRAINT fk_rails_c22a50024b FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE p_ci_builds_execution_configs
-    ADD CONSTRAINT fk_rails_c26408d02c_p FOREIGN KEY (partition_id, pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+    ADD CONSTRAINT fk_rails_c26408d02c FOREIGN KEY (pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY user_canonical_emails
     ADD CONSTRAINT fk_rails_c2bd828b51 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
@@ -35372,9 +34807,6 @@ ALTER TABLE ONLY packages_rpm_repository_files
 ALTER TABLE ONLY packages_rpm_metadata
     ADD CONSTRAINT fk_rails_d79f02264b FOREIGN KEY (package_id) REFERENCES packages_packages(id) ON DELETE CASCADE;
 
-ALTER TABLE p_ci_build_tags
-    ADD CONSTRAINT fk_rails_d7bd025909 FOREIGN KEY (partition_id, build_id) REFERENCES p_ci_builds(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
-
 ALTER TABLE ONLY note_metadata
     ADD CONSTRAINT fk_rails_d853224d37 FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE;
 
@@ -35513,6 +34945,9 @@ ALTER TABLE ONLY boards_epic_board_recent_visits
 ALTER TABLE ONLY audit_events_streaming_instance_event_type_filters
     ADD CONSTRAINT fk_rails_e7bb18c0e1 FOREIGN KEY (instance_external_audit_event_destination_id) REFERENCES audit_events_instance_external_audit_event_destinations(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY dast_site_tokens
+    ADD CONSTRAINT fk_rails_e84f721a8e FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY group_deploy_keys_groups
     ADD CONSTRAINT fk_rails_e87145115d FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
@@ -35557,9 +34992,6 @@ ALTER TABLE ONLY packages_debian_group_distributions
 
 ALTER TABLE ONLY ci_daily_build_group_report_results
     ADD CONSTRAINT fk_rails_ee072d13b3 FOREIGN KEY (last_pipeline_id) REFERENCES ci_pipelines(id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY ci_daily_build_group_report_results
-    ADD CONSTRAINT fk_rails_ee072d13b3_p FOREIGN KEY (partition_id, last_pipeline_id) REFERENCES ci_pipelines(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE NOT VALID;
 
 ALTER TABLE ONLY import_source_users
     ADD CONSTRAINT fk_rails_ee30e569be FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
@@ -35645,6 +35077,9 @@ ALTER TABLE ONLY internal_ids
 ALTER TABLE ONLY issues_self_managed_prometheus_alert_events
     ADD CONSTRAINT fk_rails_f7db2d72eb FOREIGN KEY (self_managed_prometheus_alert_event_id) REFERENCES self_managed_prometheus_alert_events(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY security_trainings
+    ADD CONSTRAINT fk_rails_f80240fae0 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY merge_requests_closing_issues
     ADD CONSTRAINT fk_rails_f8540692be FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE CASCADE;
 
@@ -35677,6 +35112,9 @@ ALTER TABLE ONLY cluster_groups
 
 ALTER TABLE ONLY resource_label_events
     ADD CONSTRAINT fk_rails_fe91ece594 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY vulnerability_export_parts
+    ADD CONSTRAINT fk_rails_feaf890d7a FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY pages_deployment_states
     ADD CONSTRAINT fk_rails_ff6ca551a4 FOREIGN KEY (pages_deployment_id) REFERENCES pages_deployments(id) ON DELETE CASCADE;
