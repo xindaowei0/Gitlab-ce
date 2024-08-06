@@ -1,33 +1,30 @@
 <script>
 import { GlLink, GlIcon, GlPopover } from '@gitlab/ui';
-
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+
 import { s__ } from '~/locale';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
-import { isValidURL } from '~/lib/utils/url_utility';
 
 import { updateParent } from '../graphql/cache_utils';
 import groupWorkItemsQuery from '../graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '../graphql/project_work_items.query.graphql';
-import workItemsByReferencesQuery from '../graphql/work_items_by_references.query.graphql';
 import {
   I18N_WORK_ITEM_ERROR_UPDATING,
   sprintfWorkItem,
   SUPPORTED_PARENT_TYPE_MAP,
   WORK_ITEM_TYPE_VALUE_ISSUE,
 } from '../constants';
-import { isReference } from '../utils';
 
 export default {
   name: 'WorkItemParent',
   inputId: 'work-item-parent-listbox-value',
   noWorkItemId: 'no-work-item-id',
   i18n: {
-    assignParentLabel: s__('WorkItem|Select parent'),
+    assignParentLabel: s__('WorkItem|Assign parent'),
     parentLabel: s__('WorkItem|Parent'),
     none: s__('WorkItem|None'),
-    unAssign: s__('WorkItem|Clear'),
+    unAssign: s__('WorkItem|Unassign'),
     workItemsFetchError: s__(
       'WorkItem|Something went wrong while fetching items. Please try again.',
     ),
@@ -72,9 +69,10 @@ export default {
   },
   data() {
     return {
-      searchTerm: '',
+      search: '',
       updateInProgress: false,
       searchStarted: false,
+      availableWorkItems: [],
       localSelectedItem: this.parent?.id,
       oldParent: this.parent,
     };
@@ -84,13 +82,7 @@ export default {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE;
     },
     isLoading() {
-      return (
-        this.$apollo.queries.workspaceWorkItems.loading ||
-        this.$apollo.queries.workItemsByReference.loading
-      );
-    },
-    availableWorkItems() {
-      return this.isSearchingByReference ? this.workItemsByReference : this.workspaceWorkItems;
+      return this.$apollo.queries.availableWorkItems.loading;
     },
     listboxText() {
       return (
@@ -100,7 +92,7 @@ export default {
       );
     },
     workItems() {
-      return this.availableWorkItems?.map(({ id, title }) => ({ text: title, value: id })) || [];
+      return this.availableWorkItems.map(({ id, title }) => ({ text: title, value: id }));
     },
     parentType() {
       return SUPPORTED_PARENT_TYPE_MAP[this.workItemType];
@@ -111,9 +103,6 @@ export default {
     showCustomNoneValue() {
       return this.hasParent && this.parent === null;
     },
-    isSearchingByReference() {
-      return isReference(this.searchTerm) || isValidURL(this.searchTerm);
-    },
   },
   watch: {
     parent: {
@@ -123,7 +112,7 @@ export default {
     },
   },
   apollo: {
-    workspaceWorkItems: {
+    availableWorkItems: {
       query() {
         // TODO: Remove the this.isIssue check once issues are migrated to work items
         return this.isGroup || this.isIssue ? groupWorkItemsQuery : projectWorkItemsQuery;
@@ -132,9 +121,9 @@ export default {
         // TODO: Remove the this.isIssue check once issues are migrated to work items
         return {
           fullPath: this.isIssue ? this.groupPath : this.fullPath,
-          searchTerm: this.searchTerm,
+          searchTerm: this.search,
           types: this.parentType,
-          in: this.searchTerm ? 'TITLE' : undefined,
+          in: this.search ? 'TITLE' : undefined,
           iid: null,
           isNumber: false,
           includeAncestors: true,
@@ -150,28 +139,10 @@ export default {
         this.$emit('error', this.$options.i18n.workItemsFetchError);
       },
     },
-    workItemsByReference: {
-      query: workItemsByReferencesQuery,
-      variables() {
-        return {
-          contextNamespacePath: this.fullPath,
-          refs: [this.searchTerm],
-        };
-      },
-      skip() {
-        return !this.isSearchingByReference;
-      },
-      update(data) {
-        return data?.workItemsByReference?.nodes || [];
-      },
-      error() {
-        this.$emit('error', this.$options.i18n.workItemsFetchError);
-      },
-    },
   },
   methods: {
-    searchWorkItems(value) {
-      this.searchTerm = value;
+    searchWorkItems(searchTerm) {
+      this.search = searchTerm;
       this.searchStarted = true;
     },
     async updateParent() {
@@ -220,7 +191,7 @@ export default {
     handleItemClick(item) {
       this.localSelectedItem = item;
       this.searchStarted = false;
-      this.searchTerm = '';
+      this.search = '';
       this.updateParent();
     },
     unassignParent() {
@@ -232,7 +203,7 @@ export default {
     },
     onListboxHide() {
       this.searchStarted = false;
-      this.searchTerm = '';
+      this.search = '';
     },
   },
 };
@@ -261,7 +232,7 @@ export default {
       <gl-link
         v-if="localSelectedItem"
         data-testid="work-item-parent-link"
-        class="gl-inline-block gl-align-top gl-text-gray-900 gl-max-w-full gl-whitespace-nowrap gl-text-overflow-ellipsis gl-overflow-hidden"
+        class="gl-link gl-text-gray-900 gl-display-inline-block gl-max-w-full gl-whitespace-nowrap gl-text-overflow-ellipsis gl-overflow-hidden"
         :href="parentWebUrl"
         >{{ listboxText }}</gl-link
       >
