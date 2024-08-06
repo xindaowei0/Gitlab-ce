@@ -8,11 +8,12 @@ import InviteMembersTrigger from '~/invite_members/components/invite_members_tri
 import SidebarParticipant from '~/sidebar/components/assignees/sidebar_participant.vue';
 import UncollapsedAssigneeList from '~/sidebar/components/assignees/uncollapsed_assignee_list.vue';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
+import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import { s__, sprintf, __ } from '~/locale';
 import Tracking from '~/tracking';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
-import { i18n, TRACKING_CATEGORY_SHOW } from '../constants';
+import { i18n, TRACKING_CATEGORY_SHOW, WIDGET_TYPE_ASSIGNEES, WIDGET_TYPE_PARTICIPANTS } from '../constants';
 
 export default {
   components: {
@@ -33,38 +34,14 @@ export default {
       type: String,
       required: true,
     },
-    assignees: {
-      type: Array,
-      required: true,
-    },
-    allowsMultipleAssignees: {
-      type: Boolean,
+    workItemIid: {
+      type: String,
       required: true,
     },
     workItemType: {
       type: String,
       required: true,
-    },
-    canUpdate: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canInviteMembers: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    participants: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    workItemAuthor: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
+    }
   },
   data() {
     return {
@@ -79,6 +56,24 @@ export default {
     };
   },
   apollo: {
+    workItem: {
+      query: workItemByIidQuery,
+      variables() {
+        return {
+          fullPath: this.workItemFullPath,
+          iid: this.workItemIid,
+        };
+      },
+      update(data) {
+        return data.workspace?.workItem || {};
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      error() {
+        this.$emit('error', i18n.fetchError);
+      },
+    },
     users: {
       query() {
         return usersSearchQuery;
@@ -113,6 +108,38 @@ export default {
     },
   },
   computed: {
+    createFlow() {
+      return this.workItemId === newWorkItemId(this.workItemType);
+    },
+    workItemFullPath() {
+      return this.createFlow
+        ? newWorkItemFullPath(this.fullPath, this.workItemType)
+        : this.fullPath;
+    },
+    allowsMultipleAssignees() {
+      return this.workItemAssignees.allowsMultipleAssignees;
+    },
+    canInviteMembers() {
+      return this.workItemAssignees.canInviteMembers;
+    },
+    participants() {
+      return this.workItemParticipants?.participants?.nodes ?? [];
+    },
+    workItemAssignees() {
+      return this.isWidgetPresent(WIDGET_TYPE_ASSIGNEES);
+    },
+    workItemParticipants() {
+      return this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS);
+    },
+    canUpdate() {
+      return this.workItem?.userPermissions?.updateWorkItem;
+    },
+    workItemAuthor() {
+      return this.workItem?.author;
+    },
+    workItemAssignees() {
+      return this.isWidgetPresent(WIDGET_TYPE_ASSIGNEES);
+    },
     searchUsers() {
       // when there is no search text, then we show selected users first
       // followed by participants, then all other users
@@ -212,6 +239,7 @@ export default {
   watch: {
     assignees: {
       handler(newVal) {
+        if (!newVal) return;
         this.localAssigneeIds = newVal.map(({ id }) => id);
         this.assigneeIdsToShowAtTopOfTheListbox = this.localAssigneeIds;
       },
@@ -225,6 +253,9 @@ export default {
     },
   },
   methods: {
+    isWidgetPresent(type) {
+      return this.workItem?.widgets?.find((widget) => widget.type === type);
+    },
     handleAssigneesInput(assignees) {
       this.setLocalAssigneeIdsOnEvent(assignees);
       this.setAssignees();
@@ -311,7 +342,7 @@ export default {
 };
 </script>
 
-<template>
+<template v-if="workItemAssignees">
   <work-item-sidebar-dropdown-widget
     :multi-select="allowsMultipleAssignees"
     class="issuable-assignees gl-mt-2"

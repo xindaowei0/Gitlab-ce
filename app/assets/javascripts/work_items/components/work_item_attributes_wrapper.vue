@@ -77,9 +77,6 @@ export default {
     canDelete() {
       return this.workItem?.userPermissions?.deleteWorkItem;
     },
-    workItemAssignees() {
-      return this.isWidgetPresent(WIDGET_TYPE_ASSIGNEES);
-    },
     workItemLabels() {
       return this.isWidgetPresent(WIDGET_TYPE_LABELS);
     },
@@ -130,12 +127,6 @@ export default {
     workItemColor() {
       return this.isWidgetPresent(WIDGET_TYPE_COLOR);
     },
-    workItemParticipantNodes() {
-      return this.workItemParticipants?.participants?.nodes ?? [];
-    },
-    workItemAuthor() {
-      return this.workItem?.author;
-    },
     workItemDevelopment() {
       return this.isWidgetPresent(WIDGET_TYPE_DEVELOPMENT) && this.glFeatures.workItemsBeta;
     },
@@ -156,24 +147,17 @@ export default {
 
 <template>
   <div class="work-item-attributes-wrapper">
-    <template v-if="workItemAssignees">
-      <work-item-assignees
-        class="gl-mb-5 js-assignee"
-        :can-update="canUpdate"
-        :full-path="fullPath"
-        :work-item-id="workItem.id"
-        :assignees="workItemAssignees.assignees.nodes"
-        :participants="workItemParticipantNodes"
-        :work-item-author="workItemAuthor"
-        :allows-multiple-assignees="workItemAssignees.allowsMultipleAssignees"
-        :work-item-type="workItemType"
-        :can-invite-members="workItemAssignees.canInviteMembers"
-        @error="$emit('error', $event)"
-        @assigneesUpdated="
-          $emit('attributesUpdated', { type: $options.ListType.assignee, ids: $event })
-        "
-      />
-    </template>
+    <work-item-assignees
+      class="gl-mb-5 js-assignee"
+      :full-path="fullPath"
+      :work-item-id="workItem.id"
+      :work-item-iid="workItem.iid"
+      :work-item-type="workItemType"
+      @error="$emit('error', $event)"
+      @assigneesUpdated="
+        $emit('attributesUpdated', { type: $options.ListType.assignee, ids: $event })
+      "
+    />
     <template v-if="workItemCrmContacts">
       <work-item-crm-contacts
         class="gl-mb-5"
