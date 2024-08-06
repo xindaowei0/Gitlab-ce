@@ -19,6 +19,8 @@ import uploadDesignMutation from '~/design_management/graphql/mutations/upload_d
 import Index, { i18n } from '~/design_management/pages/index.vue';
 import createRouter from '~/design_management/router';
 import { DESIGNS_ROUTE_NAME } from '~/design_management/router/constants';
+import WidgetComponent from '~/vue_shared/components/widget_component.vue';
+import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import * as utils from '~/design_management/utils/design_management_utils';
 import {
   EXISTING_DESIGN_DROP_MANY_FILES_MESSAGE,
@@ -115,7 +117,7 @@ describe('Design management index page', () => {
   const findDesigns = () => wrapper.findAllComponents(Design);
   const draggableAttributes = () => wrapper.findComponent(VueDraggable).vm.$attrs;
   const findDesignUploadButton = () => wrapper.findByTestId('design-upload-button');
-  const findDesignToolbarWrapper = () => wrapper.findByTestId('design-toolbar-wrapper');
+  const findDesignToolbarWrapper = () => wrapper.findByTestId('crud-header');
   const findDesignUpdateAlert = () => wrapper.findByTestId('design-update-alert');
   const findLoadinIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findAlert = () => wrapper.findComponent(GlAlert);
@@ -165,7 +167,14 @@ describe('Design management index page', () => {
       },
       mocks: { $apollo },
       router,
-      stubs: { DesignDestroyer, ApolloMutation, VueDraggable, ...stubs },
+      stubs: {
+        WidgetComponent,
+        CrudComponent,
+        DesignDestroyer,
+        ApolloMutation,
+        VueDraggable,
+        ...stubs,
+      },
       attachTo: document.body,
       provide: {
         projectPath: 'project-path',

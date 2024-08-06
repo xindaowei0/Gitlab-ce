@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlLoadingIcon, GlButton, GlAlert, GlLink, GlSprintf } from '@gitlab/ui';
+import { GlButton, GlAlert, GlLink, GlSprintf } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import VueDraggable from 'vuedraggable';
 import permissionsQuery from 'shared_queries/design_management/design_permissions.query.graphql';
@@ -8,6 +8,7 @@ import getDesignListQuery from 'shared_queries/design_management/get_design_list
 import { getFilename, validateImageName } from '~/lib/utils/file_upload';
 import { __, s__ } from '~/locale';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
+import WidgetComponent from '~/vue_shared/components/widget_component.vue';
 import DeleteButton from '../components/delete_button.vue';
 import DesignDestroyer from '../components/design_destroyer.vue';
 import Design from '../components/list/item.vue';
@@ -46,11 +47,11 @@ export const i18n = {
 
 export default {
   components: {
-    GlLoadingIcon,
     GlAlert,
     GlButton,
     GlSprintf,
     GlLink,
+    WidgetComponent,
     UploadButton,
     Design,
     DesignDestroyer,
@@ -351,99 +352,92 @@ export default {
 </script>
 
 <template>
-  <div
+  <widget-component
+    :title="s__('DesignManagement|Designs')"
+    class="!gl-mt-3"
+    :class="{ 'gl-bg-transparent gl-border-0': !showToolbar }"
+    :header-class="{ 'gl-hidden': !showToolbar }"
+    :body-class="{ '!gl-my-0': showToolbar, '!gl-m-0 !gl-p-0': !showToolbar }"
+    :is-loading="isLoading && !error"
+    is-collapsible
     data-testid="designs-root"
-    class="gl-mt-4"
-    :class="{ 'gl-new-card': showToolbar }"
     @mouseenter="toggleOnPasteListener"
     @mouseleave="toggleOffPasteListener"
   >
+    <template v-if="showToolbar" #title>
+      <design-version-dropdown />
+    </template>
+
+    <template v-if="showToolbar" #actions>
+      <div
+        v-if="canCreateDesign"
+        v-show="hasDesigns"
+        class="gl-flex gl-items-center gl-gap-3"
+        data-testid="design-selector-toolbar"
+      >
+        <gl-button
+          v-if="isLatestVersion"
+          category="tertiary"
+          size="small"
+          data-testid="select-all-designs-button"
+          @click="toggleDesignsSelection"
+          >{{ selectAllButtonText }}
+        </gl-button>
+        <design-destroyer
+          #default="{ mutate, loading }"
+          :filenames="selectedDesigns"
+          @done="onDesignDelete"
+          @error="onDesignDeleteError"
+        >
+          <delete-button
+            v-if="isLatestVersion"
+            :is-deleting="loading"
+            button-variant="default"
+            button-size="small"
+            data-testid="archive-button"
+            :loading="loading"
+            :has-selected-designs="hasSelectedDesigns"
+            @delete-selected-designs="mutate()"
+          >
+            {{ s__('DesignManagement|Archive selected') }}
+          </delete-button>
+        </design-destroyer>
+        <upload-button
+          v-if="canCreateDesign"
+          :is-saving="isSaving"
+          data-testid="design-upload-button"
+          @upload="onUploadDesign"
+        />
+      </div>
+    </template>
+
     <gl-alert
       v-if="uploadError"
       variant="danger"
-      class="gl-mb-3"
+      class="gl-mt-3"
       data-testid="design-update-alert"
       @dismiss="unsetUpdateError"
     >
       {{ uploadError }}
     </gl-alert>
-    <header v-if="showToolbar" class="gl-new-card-header" data-testid="design-toolbar-wrapper">
-      <div
-        class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-w-full gl-flex-wrap gl-gap-3"
-      >
-        <div class="gl-display-flex gl-align-items-center">
-          <span class="gl-font-bold gl-mr-3">{{ s__('DesignManagement|Designs') }}</span>
-          <design-version-dropdown />
-        </div>
-        <div
-          v-if="canCreateDesign"
-          v-show="hasDesigns"
-          class="gl-display-flex gl-align-items-center"
-          data-testid="design-selector-toolbar"
-        >
-          <gl-button
-            v-if="isLatestVersion"
-            category="tertiary"
-            size="small"
-            class="gl-mr-3"
-            data-testid="select-all-designs-button"
-            @click="toggleDesignsSelection"
-            >{{ selectAllButtonText }}
-          </gl-button>
-          <design-destroyer
-            #default="{ mutate, loading }"
-            :filenames="selectedDesigns"
-            @done="onDesignDelete"
-            @error="onDesignDeleteError"
-          >
-            <delete-button
-              v-if="isLatestVersion"
-              :is-deleting="loading"
-              button-variant="default"
-              button-class="gl-mr-3"
-              button-size="small"
-              data-testid="archive-button"
-              :loading="loading"
-              :has-selected-designs="hasSelectedDesigns"
-              @delete-selected-designs="mutate()"
-            >
-              {{ s__('DesignManagement|Archive selected') }}
-            </delete-button>
-          </design-destroyer>
-          <upload-button
-            v-if="canCreateDesign"
-            :is-saving="isSaving"
-            data-testid="design-upload-button"
-            @upload="onUploadDesign"
-          />
-        </div>
-      </div>
-    </header>
-    <div
-      :class="{
-        'gl-mx-5': showToolbar,
-        'gl-new-card-body gl-mx-3!': hasDesigns,
-      }"
-    >
-      <gl-loading-icon v-if="isLoading" size="sm" class="gl-py-4" />
-      <gl-alert v-else-if="error" variant="danger" :dismissible="false">
+
+    <div>
+      <gl-alert v-if="error" variant="danger" :dismissible="false">
         {{ $options.i18n.designLoadingError }}
       </gl-alert>
-      <header
+
+      <span
         v-else-if="isDesignCollectionCopying"
-        class="card"
+        class="gl-inline-block gl-py-4 gl-text-subtle"
         data-testid="design-collection-is-copying"
       >
-        <div class="card-header design-card-header gl-border-b-0">
-          <div class="card-title gl-display-flex gl-align-items-center gl-my-0 gl-h-7">
-            {{
-              s__(
-                'DesignManagement|Your designs are being copied and are on their way… Please refresh to update.',
-              )
-            }}
-          </div>
-        </div>
-      </header>
+        {{
+          s__(
+            'DesignManagement|Your designs are being copied and are on their way… Please refresh to update.',
+          )
+        }}
+      </span>
+
       <vue-draggable
         v-else
         :value="designs"
@@ -523,5 +517,5 @@ export default {
       </vue-draggable>
     </div>
     <router-view :key="$route.fullPath" />
-  </div>
+  </widget-component>
 </template>
