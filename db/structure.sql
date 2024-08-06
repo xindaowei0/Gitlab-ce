@@ -18616,8 +18616,7 @@ CREATE TABLE user_achievements (
     updated_at timestamp with time zone NOT NULL,
     revoked_at timestamp with time zone,
     priority integer,
-    namespace_id bigint,
-    show_on_profile boolean DEFAULT true NOT NULL
+    namespace_id bigint
 );
 
 CREATE SEQUENCE user_achievements_id_seq
@@ -26178,8 +26177,6 @@ CREATE INDEX idx_projects_id_created_at_disable_overriding_approvers_true ON pro
 CREATE INDEX idx_projects_on_repository_storage_last_repository_updated_at ON projects USING btree (id, repository_storage, last_repository_updated_at);
 
 CREATE INDEX idx_reminder_frequency_on_work_item_progresses ON work_item_progresses USING btree (reminder_frequency);
-
-CREATE INDEX idx_sbom_components_on_name_gin ON sbom_components USING gin (name gin_trgm_ops);
 
 CREATE INDEX idx_sbom_occurr_on_project_component_version_input_file_path ON sbom_occurrences USING btree (project_id, component_version_id, input_file_path);
 
