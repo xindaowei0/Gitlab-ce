@@ -302,6 +302,9 @@ export default {
         .finally(() => {
           this.search = '';
           this.submitInProgress = false;
+          if (!this.error) {
+            this.$emit('success');
+          }
         });
     },
     createChild() {
@@ -338,6 +341,9 @@ export default {
           this.search = '';
           this.childToCreateTitle = null;
           this.submitInProgress = false;
+          if (!this.error) {
+            this.$emit('success');
+          }
         });
     },
   },
@@ -358,13 +364,9 @@ export default {
 </script>
 
 <template>
-  <gl-form
-    class="gl-new-card-add-form"
-    data-testid="add-item-form"
-    @submit.prevent="addOrCreateMethod"
-  >
+  <gl-form data-testid="add-item-form" @submit.prevent="addOrCreateMethod">
     <template v-if="isCreateForm">
-      <div class="gl-display-flex gl-gap-x-3">
+      <div class="gl-flex gl-gap-x-3">
         <gl-form-group
           class="gl-w-full"
           :label="$options.i18n.titleInputLabel"
@@ -425,29 +427,30 @@ export default {
       />
       <div
         v-if="showWorkItemsToAddInvalidMessage"
-        class="gl-text-red-500"
+        class="gl-text-danger"
         data-testid="work-items-invalid"
       >
         {{ workItemsToAddInvalidMessage }}
       </div>
-      <div v-if="error" class="gl-text-red-500 gl-mt-3" data-testid="work-items-error">
+      <div v-if="error" class="gl-text-danger gl-mt-3" data-testid="work-items-error">
         {{ error }}
       </div>
     </div>
-    <gl-button
-      category="primary"
-      variant="confirm"
-      size="small"
-      type="submit"
-      :disabled="!canSubmitForm"
-      :loading="submitInProgress"
-      data-testid="add-child-button"
-      class="gl-mr-2"
-    >
-      {{ addOrCreateButtonLabel }}
-    </gl-button>
-    <gl-button category="secondary" size="small" @click="$emit('cancel')">
-      {{ s__('WorkItem|Cancel') }}
-    </gl-button>
+    <div class="gl-flex gl-gap-3">
+      <gl-button
+        category="primary"
+        variant="confirm"
+        size="small"
+        type="submit"
+        :disabled="!canSubmitForm"
+        :loading="submitInProgress"
+        data-testid="add-child-button"
+      >
+        {{ addOrCreateButtonLabel }}
+      </gl-button>
+      <gl-button category="secondary" size="small" @click="$emit('cancel')">
+        {{ s__('WorkItem|Cancel') }}
+      </gl-button>
+    </div>
   </gl-form>
 </template>

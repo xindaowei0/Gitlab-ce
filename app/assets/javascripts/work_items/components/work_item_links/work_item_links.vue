@@ -2,8 +2,6 @@
 import {
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
-  GlIcon,
-  GlLoadingIcon,
   GlTooltipDirective,
   GlToggle,
 } from '@gitlab/ui';
@@ -11,6 +9,7 @@ import { isEmpty } from 'lodash';
 import { s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import WidgetComponent from '~/vue_shared/components/widget_component.vue';
 import { TYPENAME_ISSUE, TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
 import getIssueDetailsQuery from 'ee_else_ce/work_items/graphql/get_issue_details.query.graphql';
 import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
@@ -28,7 +27,6 @@ import { findHierarchyWidgets } from '../../utils';
 import { removeHierarchyChild } from '../../graphql/cache_utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
-import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemDetailModal from '../work_item_detail_modal.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
@@ -37,9 +35,7 @@ export default {
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
-    GlIcon,
-    GlLoadingIcon,
-    WidgetWrapper,
+    WidgetComponent,
     WorkItemLinksForm,
     WorkItemDetailModal,
     AbuseCategorySelector,
@@ -103,7 +99,6 @@ export default {
   },
   data() {
     return {
-      isShownAddForm: false,
       activeChild: {},
       error: undefined,
       parentIssue: null,
@@ -173,15 +168,14 @@ export default {
   },
   methods: {
     showAddForm(formType) {
-      this.$refs.wrapper.show();
-      this.isShownAddForm = true;
+      this.$refs.widget.showForm();
       this.formType = formType;
       this.$nextTick(() => {
         this.$refs.wiLinksForm.$refs.wiTitleInput?.$el.focus();
       });
     },
     hideAddForm() {
-      this.isShownAddForm = false;
+      this.$refs.widget.hideForm();
     },
     openChild({ event, child }) {
       event.preventDefault();
@@ -255,23 +249,20 @@ export default {
 </script>
 
 <template>
-  <widget-wrapper
-    ref="wrapper"
-    :error="error"
+  <widget-component
+    ref="widget"
     :widget-name="widgetName"
+    :title="$options.i18n.title"
+    :icon="$options.WIDGET_TYPE_TASK_ICON"
+    :count="childrenCountLabel"
+    :is-loading="isLoading && !fetchNextPageInProgress"
+    :error="error"
+    is-collapsible
     data-testid="work-item-links"
     @dismissAlert="error = undefined"
   >
-    <template #header>{{ $options.i18n.title }}</template>
-    <template #header-suffix>
-      <span class="gl-new-card-count" data-testid="children-count">
-        <gl-icon :name="$options.WIDGET_TYPE_TASK_ICON" class="gl-mr-2" />
-        {{ childrenCountLabel }}
-      </span>
-    </template>
-    <template #header-right>
+    <template #actions>
       <gl-toggle
-        class="gl-mr-4"
         :value="showLabels"
         :label="$options.i18n.showLabelsLabel"
         label-position="left"
@@ -303,69 +294,63 @@ export default {
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown>
     </template>
-    <template #body>
-      <div class="gl-new-card-content gl-px-0">
-        <gl-loading-icon
-          v-if="isLoading && !fetchNextPageInProgress"
-          color="dark"
-          class="gl-my-2"
-        />
-        <template v-else>
-          <div v-if="isChildrenEmpty && !isShownAddForm && !error" data-testid="links-empty">
-            <p class="gl-new-card-empty">
-              {{ $options.i18n.emptyStateMessage }}
-            </p>
-          </div>
-          <work-item-links-form
-            v-if="isShownAddForm"
-            ref="wiLinksForm"
-            data-testid="add-links-form"
-            :full-path="fullPath"
-            :full-name="workItem.namespace.fullName"
-            :issuable-gid="issuableGid"
-            :work-item-iid="iid"
-            :children-ids="childrenIds"
-            :parent-confidential="confidential"
-            :parent-iteration="issuableIteration"
-            :parent-milestone="issuableMilestone"
-            :form-type="formType"
-            :parent-work-item-type="workItem.workItemType.name"
-            @cancel="hideAddForm"
-          />
-          <work-item-children-wrapper
-            :children="children"
-            :can-update="canUpdate"
-            :full-path="fullPath"
-            :work-item-id="issuableGid"
-            :work-item-iid="iid"
-            :show-labels="showLabels"
-            @error="error = $event"
-            @show-modal="openChild"
-          />
-          <work-item-children-load-more
-            v-if="hasNextPage"
-            data-testid="work-item-load-more"
-            :fetch-next-page-in-progress="fetchNextPageInProgress"
-            @fetch-next-page="fetchNextPage"
-          />
-          <work-item-detail-modal
-            ref="modal"
-            :work-item-id="activeChild.id"
-            :work-item-iid="activeChild.iid"
-            :work-item-full-path="activeChildNamespaceFullPath"
-            @close="closeModal"
-            @workItemDeleted="handleWorkItemDeleted(activeChild)"
-            @openReportAbuse="openReportAbuseDrawer"
-          />
-          <abuse-category-selector
-            v-if="isReportDrawerOpen && reportAbusePath"
-            :reported-user-id="reportedUserId"
-            :reported-from-url="reportedUrl"
-            :show-drawer="isReportDrawerOpen"
-            @close-drawer="toggleReportAbuseDrawer(false)"
-          />
-        </template>
-      </div>
+
+    <template v-if="isChildrenEmpty && !error" #empty>
+      {{ $options.i18n.emptyStateMessage }}
     </template>
-  </widget-wrapper>
+
+    <template #form>
+      <work-item-links-form
+        ref="wiLinksForm"
+        data-testid="add-links-form"
+        :full-path="fullPath"
+        :full-name="workItem.namespace.fullName"
+        :issuable-gid="issuableGid"
+        :work-item-iid="iid"
+        :children-ids="childrenIds"
+        :parent-confidential="confidential"
+        :parent-iteration="issuableIteration"
+        :parent-milestone="issuableMilestone"
+        :form-type="formType"
+        :parent-work-item-type="workItem.workItemType.name"
+        @success="hideAddForm"
+        @cancel="hideAddForm"
+      />
+    </template>
+
+    <template v-if="!isLoading" #default>
+      <work-item-children-wrapper
+        :children="children"
+        :can-update="canUpdate"
+        :full-path="fullPath"
+        :work-item-id="issuableGid"
+        :work-item-iid="iid"
+        :show-labels="showLabels"
+        @error="error = $event"
+        @show-modal="openChild"
+      />
+      <work-item-children-load-more
+        v-if="hasNextPage"
+        data-testid="work-item-load-more"
+        :fetch-next-page-in-progress="fetchNextPageInProgress"
+        @fetch-next-page="fetchNextPage"
+      />
+      <work-item-detail-modal
+        ref="modal"
+        :work-item-id="activeChild.id"
+        :work-item-iid="activeChild.iid"
+        :work-item-full-path="activeChildNamespaceFullPath"
+        @close="closeModal"
+        @workItemDeleted="handleWorkItemDeleted(activeChild)"
+        @openReportAbuse="openReportAbuseDrawer"
+      />
+      <abuse-category-selector
+        v-if="isReportDrawerOpen && reportAbusePath"
+        :reported-user-id="reportedUserId"
+        :reported-from-url="reportedUrl"
+        :show-drawer="isReportDrawerOpen"
+        @close-drawer="toggleReportAbuseDrawer(false)"
+      />
+    </template>
+  </widget-component>
 </template>

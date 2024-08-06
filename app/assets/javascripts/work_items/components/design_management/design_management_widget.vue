@@ -4,7 +4,7 @@ import { TYPENAME_DESIGN_VERSION } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { findDesignWidget } from '~/work_items/utils';
 
-import WidgetWrapper from '../widget_wrapper.vue';
+import WidgetComponent from '~/vue_shared/components/widget_component.vue';
 import getWorkItemDesignListQuery from './graphql/design_collection.query.graphql';
 import Design from './design_item.vue';
 import DesignVersionDropdown from './design_version_dropdown.vue';
@@ -13,7 +13,7 @@ export default {
   components: {
     Design,
     DesignVersionDropdown,
-    WidgetWrapper,
+    WidgetComponent,
   },
   inject: ['fullPath'],
   props: {
@@ -95,14 +95,18 @@ export default {
 </script>
 
 <template>
-  <widget-wrapper v-if="hasDesigns" data-testid="designs-root" :error="error">
-    <template #header>
-      <span class="gl-font-bold gl-mr-3">{{ s__('DesignManagement|Designs') }}</span>
-    </template>
-    <template #header-suffix>
+  <widget-component
+    v-if="hasDesigns"
+    widget-name="designs"
+    :title="s__('DesignManagement|Designs')"
+    :error="error"
+    data-testid="designs-root"
+  >
+    <template #title>
       <design-version-dropdown :all-versions="allVersions" />
     </template>
-    <template #body>
+
+    <template #default>
       <ol class="list-unstyled row gl-px-3">
         <li
           v-for="design in designs"
@@ -111,7 +115,7 @@ export default {
         >
           <design
             v-bind="design"
-            class="gl-bg-white"
+            class="gl-bg-default"
             :is-uploading="false"
             :work-item-iid="workItemIid"
           />
@@ -119,5 +123,5 @@ export default {
       </ol>
       <router-view :key="$route.fullPath" :all-designs="designs" />
     </template>
-  </widget-wrapper>
+  </widget-component>
 </template>

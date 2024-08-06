@@ -275,8 +275,8 @@ export default {
 </script>
 
 <template>
-  <li class="tree-item gl-p-0! gl-border-bottom-0!">
-    <div class="gl-display-flex gl-align-items-flex-start">
+  <li class="tree-item !gl-p-0 !gl-border-bottom-0">
+    <div class="gl-flex gl-items-start">
       <gl-button
         v-if="hasChildren"
         v-gl-tooltip.hover

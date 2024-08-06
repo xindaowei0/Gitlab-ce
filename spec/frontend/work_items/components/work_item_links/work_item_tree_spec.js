@@ -1,11 +1,12 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlLoadingIcon, GlToggle, GlIcon } from '@gitlab/ui';
+import { GlLoadingIcon, GlToggle } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
-import WidgetWrapper from '~/work_items/components/widget_wrapper.vue';
+import WidgetComponent from '~/vue_shared/components/widget_component.vue';
+import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import WorkItemTree from '~/work_items/components/work_item_links/work_item_tree.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemLinksForm from '~/work_items/components/work_item_links/work_item_links_form.vue';
@@ -39,16 +40,16 @@ describe('WorkItemTree', () => {
     .fn()
     .mockResolvedValue(workItemHierarchyTreeResponse);
 
-  const findEmptyState = () => wrapper.findByTestId('tree-empty');
+  const findEmptyState = () => wrapper.findByTestId('widget-empty');
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findToggleFormSplitButton = () => wrapper.findComponent(WorkItemActionsSplitButton);
   const findForm = () => wrapper.findComponent(WorkItemLinksForm);
-  const findWidgetWrapper = () => wrapper.findComponent(WidgetWrapper);
+  const findWidgetWrapper = () => wrapper.findComponent(WidgetComponent);
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
   const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
   const findTreeActions = () => wrapper.findComponent(WorkItemTreeActions);
-  const findRolledUpWeight = () => wrapper.findByTestId('rollup-weight');
-  const findRolledUpWeightValue = () => wrapper.findByTestId('weight-value');
+  const findRolledUpWeight = () => wrapper.findByTestId('crud-count');
+  const findRolledUpIcon = () => wrapper.findByTestId('crud-icon');
 
   const createComponent = async ({
     workItemType = 'Objective',
@@ -79,7 +80,7 @@ describe('WorkItemTree', () => {
       provide: {
         hasSubepicsFeature,
       },
-      stubs: { WidgetWrapper },
+      stubs: { WidgetComponent, CrudComponent },
     });
     await waitForPromises();
   };
@@ -300,30 +301,11 @@ describe('WorkItemTree', () => {
   });
 
   describe('rollup data', () => {
-    describe('rolledUp weight', () => {
-      it.each`
-        showRolledUpWeight | rolledUpWeight | rollUpWeightVisible | expected
-        ${false}           | ${0}           | ${false}            | ${'rollup weight is not displayed'}
-        ${false}           | ${10}          | ${false}            | ${'rollup weight is not displayed'}
-        ${true}            | ${0}           | ${true}             | ${'rollup weight is displayed'}
-        ${true}            | ${null}        | ${false}            | ${'rollup weight is not displayed'}
-        ${true}            | ${10}          | ${true}             | ${'rollup weight is displayed'}
-      `(
-        'When showRolledUpWeight is $showRolledUpWeight and rolledUpWeight is $rolledUpWeight, $expected',
-        ({ showRolledUpWeight, rollUpWeightVisible, rolledUpWeight }) => {
-          createComponent({ showRolledUpWeight, rolledUpWeight });
+    it('should show the correct value', () => {
+      createComponent({ showRolledUpWeight: true, rolledUpWeight: 10 });
 
-          expect(findRolledUpWeight().exists()).toBe(rollUpWeightVisible);
-        },
-      );
-
-      it('should show the correct value when rolledUpWeight is visible', () => {
-        createComponent({ showRolledUpWeight: true, rolledUpWeight: 10 });
-
-        expect(findRolledUpWeight().exists()).toBe(true);
-        expect(findRolledUpWeight().findComponent(GlIcon).props('name')).toBe('weight');
-        expect(findRolledUpWeightValue().text()).toBe('10');
-      });
+      expect(findRolledUpIcon().props('name')).toBe('weight');
+      expect(findRolledUpWeight().text()).toBe('10');
     });
   });
 });

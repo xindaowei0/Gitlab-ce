@@ -1,7 +1,8 @@
 <script>
-import { GlToggle, GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
+import { GlToggle } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
+import WidgetComponent from '~/vue_shared/components/widget_component.vue';
 import {
   FORM_TYPES,
   WIDGET_TYPE_HIERARCHY,
@@ -18,7 +19,6 @@ import {
 import { findHierarchyWidgets } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
-import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
@@ -31,15 +31,12 @@ export default {
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
     WorkItemActionsSplitButton,
-    WidgetWrapper,
+    WidgetComponent,
     WorkItemLinksForm,
     WorkItemChildrenWrapper,
     WorkItemChildrenLoadMore,
     WorkItemTreeActions,
     GlToggle,
-    GlLoadingIcon,
-    GlIcon,
-    GlTooltip,
   },
   inject: ['hasSubepicsFeature'],
   props: {
@@ -99,7 +96,6 @@ export default {
   data() {
     return {
       error: undefined,
-      isShownAddForm: false,
       formType: null,
       childType: null,
       widgetName: CHILD_ITEMS_ANCHOR,
@@ -182,7 +178,7 @@ export default {
       return this.$apollo.queries.hierarchyWidget.loading;
     },
     showEmptyMessage() {
-      return !this.isShownAddForm && this.children.length === 0 && !this.isLoadingChildren;
+      return this.children.length === 0 && !this.isLoadingChildren;
     },
     pageInfo() {
       return this.hierarchyWidget?.pageInfo;
@@ -216,8 +212,7 @@ export default {
       ];
     },
     showAddForm(formType, childType) {
-      this.$refs.wrapper.show();
-      this.isShownAddForm = true;
+      this.$refs.widget.showForm();
       this.formType = formType;
       this.childType = childType;
       this.$nextTick(() => {
@@ -225,7 +220,7 @@ export default {
       });
     },
     hideAddForm() {
-      this.isShownAddForm = false;
+      this.$refs.widget.hideForm();
     },
     showModal({ event, child }) {
       this.$emit('show-modal', { event, modalWorkItem: child });
@@ -258,93 +253,76 @@ export default {
 </script>
 
 <template>
-  <widget-wrapper
-    ref="wrapper"
+  <widget-component
+    ref="widget"
+    :title="$options.WORK_ITEMS_TREE_TEXT.title"
     :widget-name="widgetName"
+    :count="rolledUpWeight"
+    icon="weight"
+    :is-loading="isLoadingChildren && !fetchNextPageInProgress"
     :error="error"
+    is-collapsible
     data-testid="work-item-tree"
     @dismissAlert="error = undefined"
   >
-    <template #header>
-      {{ $options.WORK_ITEMS_TREE_TEXT.title }}
-      <span
-        v-if="shouldRolledUpWeightBeVisible"
-        ref="weightData"
-        data-testid="rollup-weight"
-        class="gl-font-normal gl-ml-3 gl-display-flex gl-align-items-center gl-cursor-help gl-gap-2 gl-text-secondary"
-      >
-        <gl-icon name="weight" class="gl-text-secondary" />
-        <span data-testid="weight-value" class="gl-font-sm">{{ rolledUpWeight }}</span>
-        <gl-tooltip :target="() => $refs.weightData">
-          <span class="gl-font-bold">
-            {{ __('Weight') }}
-          </span>
-        </gl-tooltip>
-      </span>
-    </template>
-    <template #header-right>
+    <template #actions>
       <gl-toggle
-        class="gl-mr-4"
         :value="showLabels"
         :label="$options.i18n.showLabelsLabel"
         label-position="left"
         label-id="relationship-toggle-labels"
         @change="showLabels = $event"
       />
-      <work-item-actions-split-button
-        v-if="canUpdateChildren"
-        :actions="addItemsActions"
-        class="gl-mr-3"
-      />
+      <work-item-actions-split-button v-if="canUpdateChildren" :actions="addItemsActions" />
       <work-item-tree-actions
         v-if="canShowActionsMenu"
         :work-item-iid="workItemIid"
         :full-path="fullPath"
       />
     </template>
-    <template #body>
-      <div class="gl-new-card-content gl-px-0">
-        <div v-if="showEmptyMessage" data-testid="tree-empty">
-          <p class="gl-new-card-empty">
-            {{ $options.WORK_ITEMS_TREE_TEXT.empty }}
-          </p>
-        </div>
-        <work-item-links-form
-          v-if="isShownAddForm"
-          ref="wiLinksForm"
-          data-testid="add-tree-form"
-          :full-path="fullPath"
-          :full-name="workItemNamespaceName"
-          :issuable-gid="workItemId"
-          :work-item-iid="workItemIid"
-          :form-type="formType"
-          :parent-work-item-type="parentWorkItemType"
-          :children-type="childType"
-          :children-ids="childrenIds"
-          :parent-confidential="confidential"
-          @cancel="hideAddForm"
-          @addChild="$emit('addChild')"
-        />
-        <work-item-children-wrapper
-          :children="children"
-          :can-update="canUpdateChildren"
-          :full-path="fullPath"
-          :work-item-id="workItemId"
-          :work-item-iid="workItemIid"
-          :work-item-type="workItemType"
-          :show-labels="showLabels"
-          @error="error = $event"
-          @show-modal="showModal"
-        />
-        <gl-loading-icon v-if="isLoadingChildren && !fetchNextPageInProgress" size="md" />
-        <work-item-children-load-more
-          v-if="hasNextPage"
-          data-testid="work-item-load-more"
-          class="gl-ml-4 gl-pl-1"
-          :fetch-next-page-in-progress="fetchNextPageInProgress"
-          @fetch-next-page="fetchNextPage"
-        />
-      </div>
+
+    <template #form>
+      <work-item-links-form
+        ref="wiLinksForm"
+        data-testid="add-tree-form"
+        :full-path="fullPath"
+        :full-name="workItemNamespaceName"
+        :issuable-gid="workItemId"
+        :work-item-iid="workItemIid"
+        :form-type="formType"
+        :parent-work-item-type="parentWorkItemType"
+        :children-type="childType"
+        :children-ids="childrenIds"
+        :parent-confidential="confidential"
+        @success="hideAddForm"
+        @cancel="hideAddForm"
+        @addChild="$emit('addChild')"
+      />
     </template>
-  </widget-wrapper>
+
+    <template v-if="showEmptyMessage" #empty>
+      {{ $options.WORK_ITEMS_TREE_TEXT.empty }}
+    </template>
+
+    <template #default>
+      <work-item-children-wrapper
+        :children="children"
+        :can-update="canUpdateChildren"
+        :full-path="fullPath"
+        :work-item-id="workItemId"
+        :work-item-iid="workItemIid"
+        :work-item-type="workItemType"
+        :show-labels="showLabels"
+        @error="error = $event"
+        @show-modal="showModal"
+      />
+      <work-item-children-load-more
+        v-if="hasNextPage"
+        data-testid="work-item-load-more"
+        class="gl-ml-4 gl-pl-1"
+        :fetch-next-page-in-progress="fetchNextPageInProgress"
+        @fetch-next-page="fetchNextPage"
+      />
+    </template>
+  </widget-component>
 </template>
