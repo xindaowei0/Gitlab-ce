@@ -17,7 +17,7 @@ module Gitlab
 
           def variables
             if Feature.enabled?(:ci_variables_optimization_for_yaml_and_node, project)
-              stub_build.scoped_variables(job_attributes: build_attributes)
+              stub_build.scoped_variables(environment: stub_build_environment, job_attributes: build_attributes)
             else
               stub_build.scoped_variables
             end
@@ -31,7 +31,18 @@ module Gitlab
             # to the CI variables to evaluate rules before we persist a Build
             # with the result. We should refactor away the extra Build.new,
             # but be able to get CI Variables directly from the Seed::Build.
-            ::Ci::Build.new(build_attributes)
+            if Feature.enabled?(:ci_variables_optimization_for_yaml_and_node, project)
+              # TODO: write comment about why we remove these attributes
+              ::Ci::Build.new(build_attributes.except(:yaml_variables, :options, :interruptible, :id_tokens)) do
+                def metadata # rubocop:disable Lint/NestedMethodDefinition -- TODO
+                  raise "metadata must not be called for stub_build"
+                rescue StandardError => e
+                  Gitlab::ErrorTracking.track_and_raise_for_dev_exception(e)
+                end
+              end
+            else
+              ::Ci::Build.new(build_attributes)
+            end
           end
 
           # Assigning tags and needs is slow and they are not needed for rules
@@ -41,6 +52,7 @@ module Gitlab
               .except(:tag_list, :needs_attributes)
               .merge!(pipeline_attributes, ci_stage_attributes)
           end
+          strong_memoize_attr :build_attributes
 
           def ci_stage_attributes
             {
@@ -51,6 +63,16 @@ module Gitlab
                 project: pipeline_attributes[:project]
               )
             }
+          end
+
+          def stub_build_environment
+            return unless build_attributes[:environment].present?
+
+            # TODO: write comment why. note app/services/environments/create_for_job_service.rb
+
+            ExpandVariables.expand(
+              build_attributes[:environment], -> { stub_build.simple_variables.sort_and_expand_all }
+            )
           end
         end
       end
