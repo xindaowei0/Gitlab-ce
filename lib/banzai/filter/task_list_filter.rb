@@ -28,7 +28,6 @@ module Banzai
     # This class overrides TaskList::Filter in the `deckar01-task_list` gem
     # to add support for inapplicable task items
     class TaskListFilter < TaskList::Filter
-      prepend Concerns::PipelineTimingCheck
       extend ::Gitlab::Utils::Override
 
       XPATH = 'descendant-or-self::li[input[@data-inapplicable]] | descendant-or-self::li[p[input[@data-inapplicable]]]'
@@ -38,7 +37,7 @@ module Banzai
       # Pattern used to identify all task list items.
       # Useful when you need iterate over all items.
       NEWITEMPATTERN = /
-        \A
+        ^
         (?:\s*[-+*]|(?:\d+\.))? # optional list prefix
         \s*                     # optional whitespace prefix
         (                       # checkbox

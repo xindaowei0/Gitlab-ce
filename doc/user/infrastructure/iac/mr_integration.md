@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Collaborating around Infrastructure as Code (IaC) changes requires both code changes and expected infrastructure changes to be checked and approved. GitLab provides a solution to help collaboration around Terraform code changes and their expected effects using the merge request pages. This way users don't have to build custom tools or rely on 3rd party solutions to streamline their IaC workflows.
 
@@ -30,12 +30,12 @@ This setting ensures artifacts are accessible only to GitLab administrators and 
 
 ## Configure Terraform report artifacts
 
-GitLab [integrates with Terraform](index.md#quickstart-a-terraform-project-in-pipelines) and [OpenTofu](index.md#quickstart-an-opentofu-project-in-pipelines)
+GitLab [integrates with Terraform](index.md#integrate-your-project-with-terraform) and [OpenTofu](index.md#integrate-your-project-with-opentofu)
 through CI/CD templates and components that use GitLab-managed Terraform state and display Terraform changes on merge requests.
 
 ### Automatically configure Terraform report artifacts
 
-You should use either the [Terraform CI/CD templates](index.md#quickstart-a-terraform-project-in-pipelines)
+You should use either the [Terraform CI/CD templates](index.md#integrate-your-project-with-terraform)
 or the [OpenTofu CI/CD component](https://gitlab.com/components/opentofu), which automatically configure the Terraform report artifacts
 in the `plan` jobs.
 

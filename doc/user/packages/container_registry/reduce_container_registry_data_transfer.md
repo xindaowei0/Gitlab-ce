@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Depending on the frequency with which images or tags are downloaded from the container registry,
 data transfers can exceed the GitLab.com limit. This page offers several recommendations and tips for
@@ -32,7 +32,7 @@ Use these tools and techniques to determine your image's size:
 - Docker in CI: examine and record the image size when using GitLab CI prior to pushing an image
   with Docker. For example:
 
-  ```shell
+  ```yaml
   docker inspect "$CI_REGISTRY_IMAGE:$IMAGE_TAG" \
         | awk '/"Size": ([0-9]+)[,]?/{ printf "Final Image Size: %d\n", $2 }'
   ```
@@ -84,7 +84,7 @@ Another useful strategy is to ensure that you remove all transient build depende
 empty the operating system package manager cache before and after installing a package.
 
 When building your images, make sure you only copy the relevant files. For Docker, using a
-[`.dockerignore`](https://docs.docker.com/reference/dockerfile/#dockerignore-file)
+[`.dockerignore`](https://docs.docker.com/engine/reference/builder/#dockerignore-file)
 helps ensure that the build process ignores irrelevant files.
 
 You can use other third-party tools to minify your images, such as [DockerSlim](https://github.com/docker-slim/docker-slim).
@@ -129,7 +129,7 @@ upgrading to [GitLab Premium or Ultimate](https://about.gitlab.com/upgrade/).
 
 ## Purchase additional data transfer
 
-Read more about managing your [data transfer limits](../../../subscriptions/gitlab_com/index.md#purchase-more-storage).
+Read more about managing your [data transfer limits](../../../subscriptions/gitlab_com/index.md#purchase-more-storage-and-transfer).
 
 ## Related issues
 

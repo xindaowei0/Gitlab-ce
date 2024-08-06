@@ -8,14 +8,11 @@ import {
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
-
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { stubComponent } from 'helpers/stub_component';
-
 import waitForPromises from 'helpers/wait_for_promises';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
+
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import toast from '~/vue_shared/plugins/global_toast';
 import WorkItemActions from '~/work_items/components/work_item_actions.vue';
@@ -33,11 +30,12 @@ import {
 } from '~/work_items/constants';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '~/work_items/graphql/update_work_item_notifications.mutation.graphql';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
+import projectWorkItemTypesQuery from '~/work_items/graphql/project_work_item_types.query.graphql';
 import convertWorkItemMutation from '~/work_items/graphql/work_item_convert.mutation.graphql';
 
 import {
   convertWorkItemMutationResponse,
+  projectWorkItemTypesQueryResponse,
   convertWorkItemMutationErrorResponse,
   updateWorkItemMutationResponse,
   updateWorkItemNotificationsMutationResponse,
@@ -64,8 +62,6 @@ describe('WorkItemActions component', () => {
   const findWorkItemToggleOption = () => wrapper.findComponent(WorkItemStateToggle);
   const findCopyCreateNoteEmailButton = () =>
     wrapper.findByTestId(TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION);
-  const findMoreDropdown = () => wrapper.findByTestId('work-item-actions-dropdown');
-  const findMoreDropdownTooltip = () => getBinding(findMoreDropdown().element, 'gl-tooltip');
   const findDropdownItems = () => wrapper.findAll('[data-testid="work-item-actions-dropdown"] > *');
   const findDropdownItemsActual = () =>
     findDropdownItems().wrappers.map((x) => {
@@ -86,7 +82,7 @@ describe('WorkItemActions component', () => {
     hide: jest.fn(),
   };
 
-  const typesQuerySuccessHandler = jest.fn().mockResolvedValue(namespaceWorkItemTypesQueryResponse);
+  const typesQuerySuccessHandler = jest.fn().mockResolvedValue(projectWorkItemTypesQueryResponse);
   const convertWorkItemMutationSuccessHandler = jest
     .fn()
     .mockResolvedValue(convertWorkItemMutationResponse);
@@ -119,25 +115,19 @@ describe('WorkItemActions component', () => {
     workItemType = 'Task',
     workItemReference = mockWorkItemReference,
     workItemCreateNoteEmail = mockWorkItemCreateNoteEmail,
-    hideSubscribe = undefined,
-    hasChildren = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
       apolloProvider: createMockApollo([
-        [namespaceWorkItemTypesQuery, typesQuerySuccessHandler],
+        [projectWorkItemTypesQuery, typesQuerySuccessHandler],
         [convertWorkItemMutation, convertWorkItemMutationHandler],
         [updateWorkItemNotificationsMutation, notificationsMutationHandler],
         [updateWorkItemMutation, lockDiscussionMutationHandler],
       ]),
-      directives: {
-        GlTooltip: createMockDirective('gl-tooltip'),
-      },
       propsData: {
         workItemState: STATE_OPEN,
         fullPath: 'gitlab-org/gitlab-test',
         workItemId: 'gid://gitlab/WorkItem/1',
-        workItemIid: '1',
         canUpdate,
         canDelete,
         isConfidential,
@@ -147,12 +137,10 @@ describe('WorkItemActions component', () => {
         workItemType,
         workItemReference,
         workItemCreateNoteEmail,
-        hideSubscribe,
-        hasChildren,
       },
       provide: {
         isGroup: false,
-        glFeatures: { workItemsBeta: true, workItemsAlpha: true },
+        glFeatures: { workItemsMvc: true, workItemsMvc2: true },
       },
       mocks: {
         $toast,
@@ -195,16 +183,16 @@ describe('WorkItemActions component', () => {
         divider: true,
       },
       {
-        testId: TEST_ID_TOGGLE_ACTION,
-        text: '',
-      },
-      {
         testId: TEST_ID_LOCK_ACTION,
         text: 'Lock discussion',
       },
       {
         testId: TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
         text: 'Turn on confidentiality',
+      },
+      {
+        testId: TEST_ID_TOGGLE_ACTION,
+        text: '',
       },
       {
         testId: TEST_ID_COPY_REFERENCE_ACTION,
@@ -313,25 +301,12 @@ describe('WorkItemActions component', () => {
   });
 
   describe('delete action', () => {
-    it('shows confirm modal with delete confirmation message when clicked', () => {
+    it('shows confirm modal when clicked', () => {
       createComponent();
 
       findDeleteButton().vm.$emit('action');
 
       expect(modalShowSpy).toHaveBeenCalled();
-      expect(findModal().text()).toBe(
-        'Are you sure you want to delete the task? This action cannot be reversed.',
-      );
-    });
-
-    it('shows confirm modal with delete hierarchy confirmation message when clicked', () => {
-      createComponent({ hasChildren: true });
-
-      findDeleteButton().vm.$emit('action');
-
-      expect(findModal().text()).toBe(
-        'Delete this task and release all child items? This action cannot be reversed.',
-      );
     });
 
     it('emits event when clicking OK button', () => {
@@ -355,14 +330,8 @@ describe('WorkItemActions component', () => {
       isLoggedIn.mockReturnValue(true);
     });
 
-    it.each`
-      scenario                                     | hideSubscribe
-      ${'does not show notification subscription'} | ${true}
-      ${'shows notification subscription'}         | ${false}
-      ${'shows notification subscription'}         | ${undefined}
-    `('$scenario when hideSubscribe is set to $hideSubscribe', ({ hideSubscribe }) => {
-      createComponent({ hideSubscribe });
-      expect(findNotificationsToggle().exists()).toBe(!hideSubscribe);
+    it('renders toggle button', () => {
+      expect(findNotificationsToggle().exists()).toBe(true);
     });
 
     it.each`
@@ -485,21 +454,5 @@ describe('WorkItemActions component', () => {
     createComponent();
 
     expect(findWorkItemToggleOption().exists()).toBe(true);
-  });
-
-  describe('More actions menu', () => {
-    createComponent();
-
-    it('renders the dropdown button', () => {
-      createComponent();
-
-      expect(findMoreDropdown().exists()).toBe(true);
-    });
-
-    it('renders tooltip', () => {
-      createComponent();
-
-      expect(findMoreDropdownTooltip().value).toBe('More actions');
-    });
   });
 });

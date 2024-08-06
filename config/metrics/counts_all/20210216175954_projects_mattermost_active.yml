@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.projects_mattermost_active
 description: Count of projects with active integrations for Mattermost
-product_group: import_and_integrate
+product_section: dev
+product_stage: manage
+product_group: integrations
 value_type: number
 status: active
 time_frame: all

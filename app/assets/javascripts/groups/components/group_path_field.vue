@@ -11,7 +11,7 @@ const DEBOUNCE_DURATION = 1000;
 
 export default {
   i18n: {
-    placeholder: __('my-awesome-group'),
+    placeholder: __('My awesome group'),
     apiErrorMessage: __(
       'An error occurred while checking group path. Please refresh and try again.',
     ),
@@ -35,11 +35,6 @@ export default {
       type: Boolean,
       required: false,
       default: null,
-    },
-    isEditing: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -66,7 +61,7 @@ export default {
   },
   created() {
     const validatePath = async () => {
-      if (this.isEditing && this.value === this.initialValue) return;
+      if (this.isEditingGroup && this.value === this.initialValue) return;
 
       this.suggestedPath = '';
 

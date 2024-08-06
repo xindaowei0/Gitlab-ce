@@ -8,16 +8,7 @@ import findingsDrawer from '~/mr_notes/stores/drawer';
 
 Vue.use(Vuex);
 
-export default function createDiffsStore({ actions = {} } = {}) {
-  const diffs = diffsModule();
-
-  if (actions.diffs) {
-    diffs.actions = {
-      ...diffs.actions,
-      ...actions.diffs,
-    };
-  }
-
+export default function createDiffsStore() {
   return new Vuex.Store({
     modules: {
       page: {
@@ -26,7 +17,7 @@ export default function createDiffsStore({ actions = {} } = {}) {
           activeTab: 'notes',
         },
       },
-      diffs,
+      diffs: diffsModule(),
       notes: notesModule(),
       batchComments: batchCommentsModule(),
       findingsDrawer: findingsDrawer(),

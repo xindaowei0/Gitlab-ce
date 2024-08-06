@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.projects_with_alerts_created
 description: Count of projects with alerts created in given time period
-product_group: respond
+product_section: ops
+product_stage: monitor
+product_group: monitor
 value_type: number
 status: active
 time_frame: all

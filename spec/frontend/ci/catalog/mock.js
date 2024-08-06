@@ -6,15 +6,7 @@ const componentsDetailsMockData = {
       name: 'Ruby gal',
       description: 'This is a pretty amazing component that does EVERYTHING ruby.',
       includePath: 'gitlab.com/gitlab-org/ruby-gal@~latest',
-      inputs: [
-        {
-          name: 'version',
-          default: '1.0.0',
-          description: 'here is a test description',
-          required: true,
-          type: 'STRING',
-        },
-      ],
+      inputs: [{ name: 'version', default: '1.0.0', required: true }],
     },
     {
       id: 'gid://gitlab/Ci::Component/2',
@@ -22,27 +14,8 @@ const componentsDetailsMockData = {
       description: 'Adds some spice to your life.',
       includePath: 'gitlab.com/gitlab-org/javascript-madness@~latest',
       inputs: [
-        {
-          name: 'isFun',
-          default: 'true',
-          description: 'this is a boolean',
-          required: true,
-          type: 'BOOLEAN',
-        },
-        {
-          name: 'RandomNumber',
-          default: '10',
-          description: 'a number',
-          required: false,
-          type: 'NUMBER',
-        },
-        {
-          name: 'RandomNumber',
-          default: '10',
-          description: 'another number',
-          required: false,
-          type: 'NUMBER',
-        },
+        { name: 'isFun', default: 'true', required: true },
+        { name: 'RandomNumber', default: '10', required: false },
       ],
     },
     {
@@ -50,15 +23,7 @@ const componentsDetailsMockData = {
       name: 'Go go go',
       description: 'When you write Go, you gotta go go go.',
       includePath: 'gitlab.com/gitlab-org/go-go-go@~latest',
-      inputs: [
-        {
-          name: 'version',
-          default: '1.0.0',
-          description: 'a version',
-          required: true,
-          type: 'STRING',
-        },
-      ],
+      inputs: [{ name: 'version', default: '1.0.0', required: true }],
     },
   ],
 };
@@ -130,15 +95,8 @@ export const catalogResponseBody = {
           name: 'Project-42 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-42/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-42',
-          fullPath: 'namespace/frontend-fixtures/project-42',
           __typename: 'CiCatalogResource',
         },
         {
@@ -147,15 +105,8 @@ export const catalogResponseBody = {
           name: 'Project-41 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-41/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-41',
-          fullPath: 'namespace/frontend-fixtures/project-41',
           __typename: 'CiCatalogResource',
         },
         {
@@ -164,15 +115,8 @@ export const catalogResponseBody = {
           name: 'Project-40 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-40/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
-          webPath: '/frontend-fixtures/project-42',
-          fullPath: 'namespace/frontend-fixtures/project-42',
+          latestVersion: null,
+          webPath: '/frontend-fixtures/project-40',
           __typename: 'CiCatalogResource',
         },
         {
@@ -181,15 +125,8 @@ export const catalogResponseBody = {
           name: 'Project-39 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-39/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-39',
-          fullPath: 'namespace/frontend-fixtures/project-39',
           __typename: 'CiCatalogResource',
         },
         {
@@ -198,15 +135,8 @@ export const catalogResponseBody = {
           name: 'Project-38 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-38/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-38',
-          fullPath: 'namespace/frontend-fixtures/project-38',
           __typename: 'CiCatalogResource',
         },
         {
@@ -215,15 +145,8 @@ export const catalogResponseBody = {
           name: 'Project-37 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-37/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-37',
-          fullPath: 'namespace/frontend-fixtures/project-37',
           __typename: 'CiCatalogResource',
         },
         {
@@ -232,15 +155,8 @@ export const catalogResponseBody = {
           name: 'Project-36 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-36/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-36',
-          fullPath: 'namespace/frontend-fixtures/project-36',
           __typename: 'CiCatalogResource',
         },
         {
@@ -249,15 +165,8 @@ export const catalogResponseBody = {
           name: 'Project-35 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-35/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-35',
-          fullPath: 'namespace/frontend-fixtures/project-35',
           __typename: 'CiCatalogResource',
         },
         {
@@ -266,15 +175,8 @@ export const catalogResponseBody = {
           name: 'Project-34 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-34/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-34',
-          fullPath: 'namespace/frontend-fixtures/project-34',
           __typename: 'CiCatalogResource',
         },
         {
@@ -283,15 +185,8 @@ export const catalogResponseBody = {
           name: 'Project-33 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-33/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-33',
-          fullPath: 'namespace/frontend-fixtures/project-33',
           __typename: 'CiCatalogResource',
         },
         {
@@ -300,15 +195,8 @@ export const catalogResponseBody = {
           name: 'Project-32 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-32/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-32',
-          fullPath: 'namespace/frontend-fixtures/project-32',
           __typename: 'CiCatalogResource',
         },
         {
@@ -317,15 +205,8 @@ export const catalogResponseBody = {
           name: 'Project-31 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-31/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-31',
-          fullPath: 'namespace/frontend-fixtures/project-31',
           __typename: 'CiCatalogResource',
         },
         {
@@ -334,15 +215,8 @@ export const catalogResponseBody = {
           name: 'Project-30 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-30/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-30',
-          fullPath: 'namespace/frontend-fixtures/project-30',
           __typename: 'CiCatalogResource',
         },
         {
@@ -351,15 +225,8 @@ export const catalogResponseBody = {
           name: 'Project-29 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-29/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-29',
-          fullPath: 'namespace/frontend-fixtures/project-29',
           __typename: 'CiCatalogResource',
         },
         {
@@ -368,15 +235,8 @@ export const catalogResponseBody = {
           name: 'Project-28 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-28/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-28',
-          fullPath: 'namespace/frontend-fixtures/project-28',
           __typename: 'CiCatalogResource',
         },
         {
@@ -385,15 +245,8 @@ export const catalogResponseBody = {
           name: 'Project-27 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-27/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-27',
-          fullPath: 'namespace/frontend-fixtures/project-27',
           __typename: 'CiCatalogResource',
         },
         {
@@ -402,15 +255,8 @@ export const catalogResponseBody = {
           name: 'Project-26 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-26/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-26',
-          fullPath: 'namespace/frontend-fixtures/project-26',
           __typename: 'CiCatalogResource',
         },
         {
@@ -419,15 +265,8 @@ export const catalogResponseBody = {
           name: 'Project-25 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-25/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-25',
-          fullPath: 'namespace/frontend-fixtures/project-25',
           __typename: 'CiCatalogResource',
         },
         {
@@ -436,15 +275,8 @@ export const catalogResponseBody = {
           name: 'Project-24 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-24/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-24',
-          fullPath: 'namespace/frontend-fixtures/project-24',
           __typename: 'CiCatalogResource',
         },
         {
@@ -453,15 +285,8 @@ export const catalogResponseBody = {
           name: 'Project-23 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 0,
-          starrersPath: '/frontend-fixtures/project-23/-/starrers',
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-23',
-          fullPath: 'namespace/frontend-fixtures/project-23',
           __typename: 'CiCatalogResource',
         },
       ],
@@ -489,31 +314,14 @@ export const catalogSinglePageResponse = {
           name: 'Project-45 Name',
           description: 'A simple component',
           starCount: 0,
-          last30DayUsageCount: 4,
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            __typename: 'CiCatalogResourceVersionConnection',
-            nodes: [
-              {
-                id: 'gid://gitlab/Ci::Catalog::Resources::Version/2',
-                author: {
-                  __typename: 'UserCore',
-                  name: 'author',
-                  username: 'author-username',
-                  webUrl: '/user/1',
-                },
-                createdAt: '2024-01-26T19:40:03Z',
-                name: '1.0.0',
-                path: '/root/catalog-component-test/-/tags/1.0.2',
-                components: {
-                  ...componentsListMockData,
-                },
-                __typename: 'CiCatalogResourceVersion',
-              },
-            ],
+          latestVersion: {
+            id: 'gid://gitlab/Ci::Catalog::Resources::Version/2',
+            components: {
+              ...componentsListMockData,
+            },
+            __typename: 'CiCatalogResourceVersion',
           },
           webPath: '/frontend-fixtures/project-45',
-          fullPath: 'namespace/frontend-fixtures/project-45',
           __typename: 'CiCatalogResource',
         },
         {
@@ -522,13 +330,8 @@ export const catalogSinglePageResponse = {
           name: 'Project-44 Name',
           description: 'A simple component',
           starCount: 0,
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-44',
-          fullPath: 'namespace/frontend-fixtures/project-44',
           __typename: 'CiCatalogResource',
         },
         {
@@ -537,13 +340,8 @@ export const catalogSinglePageResponse = {
           name: 'Project-43 Name',
           description: 'A simple component',
           starCount: 0,
-          verificationLevel: 'UNVERIFIED',
-          versions: {
-            nodes: [],
-            __typename: 'CiCatalogResourceVersionConnection',
-          },
+          latestVersion: null,
           webPath: '/frontend-fixtures/project-43',
-          fullPath: 'namespace/frontend-fixtures/project-43',
           __typename: 'CiCatalogResource',
         },
       ],
@@ -561,31 +359,61 @@ export const catalogSharedDataMock = {
       description: 'This is the description of the repo',
       name: 'Ruby',
       starCount: 1,
-      last30DayUsageCount: 4,
-      starrersPath: '/path/to/project/-/starrers',
-      verificationLevel: 'UNVERIFIED',
+      latestVersion: {
+        __typename: 'Release',
+        id: '3',
+        components: componentsListMockData,
+        name: '1.0.0',
+        path: 'path/to/release',
+        releasedAt: Date.now(),
+        author: { id: 1, webUrl: 'profile/1', name: 'username' },
+      },
+      webPath: '/path/to/project',
+    },
+  },
+};
+
+export const catalogAdditionalDetailsMock = {
+  data: {
+    ciCatalogResource: {
+      __typename: 'CiCatalogResource',
+      id: `gid://gitlab/CiCatalogResource/1`,
+      webPath: '/twitter/project',
+      openIssuesCount: 4,
+      openMergeRequestsCount: 10,
+      readmeHtml: '<h1>Hello world</h1>',
       versions: {
-        __typename: 'CiCatalogResourceVersionConnection',
+        __typename: 'ReleaseConnection',
         nodes: [
           {
-            __typename: 'CiCatalogResourceVersion',
-            id: '3',
-            components: componentsListMockData,
-            name: '1.0.0',
-            path: 'path/to/release',
-            createdAt: Date.now(),
-            author: {
-              __typename: 'UserCore',
-              id: 1,
-              webUrl: 'profile/1',
-              name: 'username',
-              state: 'active',
+            __typename: 'Release',
+            id: 'gid://gitlab/Release/3',
+            commit: {
+              __typename: 'Commit',
+              id: 'gid://gitlab/CommitPresenter/afa936495f20e08c26ed4a67130ee2166f94fa6e',
+              pipelines: {
+                __typename: 'PipelineConnection',
+                nodes: [
+                  {
+                    __typename: 'Pipeline',
+                    id: 'gid://gitlab/Ci::Pipeline/583',
+                    detailedStatus: {
+                      __typename: 'DetailedStatus',
+                      id: 'success-583-583',
+                      detailsPath: '/root/cicd-circular/-/pipelines/583',
+                      icon: 'status_success',
+                      text: 'passed',
+                      group: 'success',
+                    },
+                  },
+                ],
+              },
             },
+            name: 'v1.0.2',
+            releasedAt: '2022-08-23T17:19:09Z',
           },
         ],
       },
-      webPath: '/path/to/project',
-      fullPath: 'namespace/path/to/project',
     },
   },
 };
@@ -600,30 +428,18 @@ const generateResourcesNodes = (count = 20, startId = 0) => {
       icon: 'my-icon',
       name: `My component #${i}`,
       starCount: 10,
-      last30DayUsageCount: 4,
-      versions: {
-        __typename: 'CiCatalogResourceVersionConnection',
-        nodes: [
-          {
-            __typename: 'CiCatalogResourceVersion',
-            id: '3',
-            components: {
-              ...componentsListMockData,
-            },
-            name: '1.0.0',
-            path: 'path/to/release',
-            createdAt: Date.now(),
-            author: {
-              __typename: 'UserCore',
-              id: 1,
-              webUrl: 'profile/1',
-              name: 'username',
-            },
-          },
-        ],
+      latestVersion: {
+        __typename: 'Release',
+        id: '3',
+        components: {
+          ...componentsListMockData,
+        },
+        name: '1.0.0',
+        path: 'path/to/release',
+        releasedAt: Date.now(),
+        author: { id: 1, webUrl: 'profile/1', name: 'username' },
       },
       webPath: 'path/to/project',
-      fullPath: 'namespace/path/to/project',
     });
   }
 
@@ -638,16 +454,11 @@ export const mockComponents = {
       __typename: 'CiCatalogResource',
       id: `gid://gitlab/CiCatalogResource/1`,
       webPath: '/twitter/project-1',
-      versions: {
-        __typename: 'CiCatalogResourceVersionConnection',
-        nodes: [
-          {
-            id: 'gid://gitlab/Version/1',
-            components: {
-              ...componentsDetailsMockData,
-            },
-          },
-        ],
+      latestVersion: {
+        id: 'gid://gitlab/Version/1',
+        components: {
+          ...componentsDetailsMockData,
+        },
       },
     },
   },
@@ -659,14 +470,9 @@ export const mockComponentsEmpty = {
       __typename: 'CiCatalogResource',
       id: `gid://gitlab/CiCatalogResource/1`,
       webPath: '/twitter/project-1',
-      versions: {
-        __typename: 'CiCatalogResourceVersionConnection',
-        nodes: [
-          {
-            id: 'gid://gitlab/Version/1',
-            components: [],
-          },
-        ],
+      latestVersion: {
+        id: 'gid://gitlab/Version/1',
+        components: [],
       },
     },
   },

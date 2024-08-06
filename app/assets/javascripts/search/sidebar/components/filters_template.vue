@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlForm } from '@gitlab/ui';
+import { GlButton, GlLink, GlForm } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState, mapGetters } from 'vuex';
 import Tracking from '~/tracking';
@@ -14,6 +14,7 @@ export default {
   name: 'FiltersTemplate',
   components: {
     GlButton,
+    GlLink,
     GlForm,
   },
   computed: {
@@ -40,29 +41,18 @@ export default {
 
 <template>
   <gl-form
-    class="issue-filters gl-px-4 gl-pt-0"
+    class="issue-filters gl-px-5 gl-pt-0"
     :aria-label="__('Search filters')"
     @submit.prevent="applyQueryWithTracking"
   >
     <slot></slot>
     <div class="gl-display-flex gl-align-items-center gl-mt-4">
-      <gl-button
-        category="primary"
-        variant="confirm"
-        type="submit"
-        data-testid="search-apply-filters-btn"
-        :disabled="!sidebarDirty"
-      >
+      <gl-button category="primary" variant="confirm" type="submit" :disabled="!sidebarDirty">
         {{ __('Apply') }}
       </gl-button>
-      <gl-button
-        v-if="sidebarDirty"
-        category="tertiary"
-        class="gl-ml-auto"
-        data-testid="search-reset-filters-btn"
-        @click="resetQueryWithTracking"
-        >{{ __('Reset filters') }}
-      </gl-button>
+      <gl-link v-if="sidebarDirty" class="gl-ml-auto" @click="resetQueryWithTracking">{{
+        __('Reset filters')
+      }}</gl-link>
     </div>
   </gl-form>
 </template>

@@ -57,10 +57,6 @@ export default {
       required: false,
       default: false,
     },
-    filters: {
-      type: Object,
-      required: true,
-    },
   },
   computed: {
     tokensCE() {
@@ -101,7 +97,6 @@ export default {
           operators: OPERATORS_IS_NOT,
           token: LabelToken,
           unique: false,
-          recentSuggestionsStorageKey: `${this.fullPath}-board-recent-tokens-label`,
           symbol: '~',
           fetchLabels,
         },
@@ -146,7 +141,7 @@ export default {
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
+          icon: 'clock',
           symbol: '%',
           token: MilestoneToken,
           unique: true,
@@ -215,7 +210,6 @@ export default {
     :tokens="tokens"
     :board="board"
     :is-swimlanes-on="isSwimlanesOn"
-    :filters="filters"
     @setFilters="$emit('setFilters', $event)"
   />
 </template>

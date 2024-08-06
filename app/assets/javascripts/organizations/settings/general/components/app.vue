@@ -9,7 +9,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-pt-5">
+  <div>
     <organization-settings />
     <advanced-settings />
   </div>

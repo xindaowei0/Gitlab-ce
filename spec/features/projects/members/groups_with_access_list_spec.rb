@@ -18,7 +18,6 @@ RSpec.describe 'Projects > Members > Groups with access list', :js, feature_cate
 
   before do
     travel_to Time.now.utc.beginning_of_day
-    stub_feature_flags(show_role_details_in_drawer: false)
 
     project.add_maintainer(user)
     sign_in(user)
@@ -57,7 +56,7 @@ RSpec.describe 'Projects > Members > Groups with access list', :js, feature_cate
       page.within find_group_row(group) do
         expect(page).to have_field('Expiration date', with: expiration_date)
 
-        find_by_testid('clear-button').click
+        find('[data-testid="clear-button"]').click
 
         wait_for_requests
 

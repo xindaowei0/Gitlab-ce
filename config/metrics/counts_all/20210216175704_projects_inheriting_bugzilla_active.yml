@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.projects_inheriting_bugzilla_active
 description: Count of active projects inheriting integrations for Bugzilla
-product_group: import_and_integrate
+product_section: dev
+product_stage: manage
+product_group: integrations
 value_type: number
 status: active
 time_frame: all

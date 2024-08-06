@@ -44,7 +44,6 @@ query getEnvironmentDetails(
           status
           ref
           tag
-          webPath
           job {
             ...DeploymentJob
             deploymentPipeline: pipeline {

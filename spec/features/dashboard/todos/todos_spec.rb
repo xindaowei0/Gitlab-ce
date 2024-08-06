@@ -9,8 +9,12 @@ RSpec.describe 'Dashboard Todos', :js, feature_category: :team_planning do
   let_it_be(:user2) { create(:user, username: 'diane') }
   let_it_be(:user3) { create(:user) }
   let_it_be(:author) { create(:user) }
-  let_it_be(:project) { create(:project, :public, developers: user) }
+  let_it_be(:project) { create(:project, :public) }
   let_it_be(:issue) { create(:issue, project: project, due_date: Date.today, title: "Fix bug") }
+
+  before_all do
+    project.add_developer(user)
+  end
 
   it_behaves_like 'a "Your work" page with sidebar and breadcrumbs', :dashboard_todos_path, :todos
 
@@ -20,10 +24,8 @@ RSpec.describe 'Dashboard Todos', :js, feature_category: :team_planning do
       visit dashboard_todos_path
     end
 
-    it 'shows empty state but not the page title' do
+    it 'shows "All done" message' do
       expect(page).to have_content 'Your To-Do List shows what to work on next'
-      expect(page).to have_selector('.gl-empty-state')
-      expect(page).not_to have_selector('.page-title-holder')
     end
 
     context 'when user was assigned to an issue and marked it as done' do
@@ -299,7 +301,7 @@ RSpec.describe 'Dashboard Todos', :js, feature_category: :team_planning do
     describe 'restoring the todo' do
       before do
         within first('.todo') do
-          find_by_testid('redo-icon').click
+          find_by_testid('todo-add-icon').click
         end
       end
 

@@ -1,7 +1,9 @@
 ---
 key_path: counts.groups_inheriting_squash_tm_active
 description: Count of active groups inheriting integrations for Squash TM
-product_group: import_and_integrate
+product_section: dev
+product_stage: manage
+product_group: integrations
 value_type: number
 status: active
 milestone: "15.10"

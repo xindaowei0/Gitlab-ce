@@ -9,24 +9,6 @@ module Ci
     include Limitable
     include EachBatch
     include BatchNullifyDependentAssociations
-    include Gitlab::Utils::StrongMemoize
-
-    VALID_REF_FORMAT_REGEX = %r{\A(#{Gitlab::Git::TAG_REF_PREFIX}|#{Gitlab::Git::BRANCH_REF_PREFIX}).[^\/]+}
-
-    SORT_ORDERS = {
-      id_asc: { order_by: 'id', sort: 'asc' },
-      id_desc: { order_by: 'id', sort: 'desc' },
-      description_asc: { order_by: 'description', sort: 'asc' },
-      description_desc: { order_by: 'description', sort: 'desc' },
-      ref_asc: { order_by: 'ref', sort: 'asc' },
-      ref_desc: { order_by: 'ref', sort: 'desc' },
-      next_run_at_asc: { order_by: 'next_run_at', sort: 'asc' },
-      next_run_at_desc: { order_by: 'next_run_at', sort: 'desc' },
-      created_at_asc: { order_by: 'created_at', sort: 'asc' },
-      created_at_desc: { order_by: 'created_at', sort: 'desc' },
-      updated_at_asc: { order_by: 'updated_at', sort: 'asc' },
-      updated_at_desc: { order_by: 'updated_at', sort: 'desc' }
-    }.freeze
 
     self.limit_name = 'ci_pipeline_schedules'
     self.limit_scope = :project
@@ -55,13 +37,6 @@ module Ci
 
     alias_attribute :real_next_run, :next_run_at
 
-    def self.sort_by_attribute(method)
-      sort_order = SORT_ORDERS[method]
-      raise ArgumentError, "order undefined" unless sort_order
-
-      reorder(sort_order[:order_by] => sort_order[:sort])
-    end
-
     def owned_by?(current_user)
       owner == current_user
     end
@@ -83,7 +58,6 @@ module Ci
     end
 
     override :set_next_run_at
-
     def set_next_run_at
       self.next_run_at = ::Ci::PipelineSchedules::CalculateNextRunService # rubocop: disable CodeReuse/ServiceClass
                            .new(project)
@@ -116,21 +90,6 @@ module Ci
       nullify_dependent_associations_in_batches
 
       super
-    end
-
-    def expand_short_ref
-      return if ref.blank? || VALID_REF_FORMAT_REGEX.match?(ref) || ambiguous_ref?
-
-      # In case the ref doesn't exist default to the initial value
-      self.ref = project.repository.expand_ref(ref) || ref
-    end
-
-    private
-
-    def ambiguous_ref?
-      strong_memoize_with(:ambiguous_ref, ref) do
-        project.repository.ambiguous_ref?(ref)
-      end
     end
   end
 end

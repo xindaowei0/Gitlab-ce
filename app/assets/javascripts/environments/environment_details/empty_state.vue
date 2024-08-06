@@ -1,16 +1,17 @@
 <script>
-import { GlEmptyState, GlLink, GlSprintf } from '@gitlab/ui';
-import { translations, environmentsLearnMorePath, environmentsHelpPagePath } from './constants';
+import { GlEmptyState, GlSprintf } from '@gitlab/ui';
+import { translations, codeBlockPlaceholders, environmentsHelpPagePath } from './constants';
 
 export default {
   components: {
     GlSprintf,
-    GlLink,
     GlEmptyState,
   },
   translations,
   actionButtonUrl: environmentsHelpPagePath,
-  learnMoreHelpPath: environmentsLearnMorePath,
+  placeholders: {
+    code: codeBlockPlaceholders,
+  },
 };
 </script>
 <template>
@@ -18,15 +19,14 @@ export default {
     :title="$options.translations.emptyStateTitle"
     :primary-button-text="$options.translations.emptyStatePrimaryButton"
     :primary-button-link="$options.actionButtonUrl"
-    class="gl-leading-20"
   >
     <template #description>
-      <gl-sprintf :message="$options.translations.emptyStateDescription">
+      <gl-sprintf
+        :message="$options.translations.emptyStateDescription"
+        :placeholders="$options.placeholders.code"
+      >
         <template #code="{ content }">
           <code>{{ content }}</code>
-        </template>
-        <template #link="{ content }">
-          <gl-link :href="$options.learnMoreHelpPath">{{ content }}</gl-link>
         </template>
       </gl-sprintf>
     </template>

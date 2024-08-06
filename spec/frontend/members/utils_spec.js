@@ -1,7 +1,7 @@
 import setWindowLocation from 'helpers/set_window_location_helper';
 import {
   DEFAULT_SORT,
-  MEMBERS_TAB_TYPES,
+  MEMBER_TYPES,
   I18N_USER_YOU,
   I18N_USER_BLOCKED,
   I18N_USER_BOT,
@@ -24,10 +24,7 @@ import {
   groupLinkRequestFormatter,
   roleDropdownItems,
   initialSelectedRole,
-  handleMemberRoleUpdate,
 } from '~/members/utils';
-import showGlobalToast from '~/vue_shared/plugins/global_toast';
-import { BASE_ROLES } from '~/access_level/constants';
 import {
   member as memberMock,
   directMember,
@@ -40,7 +37,7 @@ import {
   dataAttribute,
 } from './mock_data';
 
-jest.mock('~/vue_shared/plugins/global_toast');
+jest.mock('lodash/uniqueId', () => (prefix) => `${prefix}0`);
 
 const IS_CURRENT_USER_ID = 123;
 const IS_NOT_CURRENT_USER_ID = 124;
@@ -306,7 +303,7 @@ describe('Members Utils', () => {
 
     it('correctly parses the data attribute', () => {
       expect(parseDataAttributes(el)).toMatchObject({
-        [MEMBERS_TAB_TYPES.user]: {
+        [MEMBER_TYPES.user]: {
           members,
           pagination,
           memberPath: '/groups/foo-bar/-/group_members/:id',
@@ -342,36 +339,28 @@ describe('Members Utils', () => {
 
   describe('roleDropdownItems', () => {
     it('returns properly flatten and formatted dropdowns', () => {
-      const roles = roleDropdownItems(members[0]);
+      const { flatten, formatted } = roleDropdownItems(members[0]);
 
-      expect(roles).toEqual({ flatten: BASE_ROLES, formatted: BASE_ROLES });
+      expect(flatten).toEqual(formatted);
+      expect(flatten[0]).toMatchObject({
+        text: 'Guest',
+        value: 'role-static-0',
+        accessLevel: 10,
+        memberRoleId: null,
+      });
     });
   });
 
   describe('initialSelectedRole', () => {
     it('find and return correct value', () => {
-      const role = { accessLevel: 10, memberRoleId: null, text: 'Guest', value: 'role-static-0' };
-      const initialRole = initialSelectedRole([role], { accessLevel: { integerValue: 10 } });
-
-      expect(initialRole).toBe(role);
-    });
-  });
-
-  describe('handleMemberRoleUpdate', () => {
-    const update = {
-      currentRole: 'guest',
-      requestedRole: 'dev',
-      response: { data: {} },
-    };
-
-    it('shows a toast', () => {
-      handleMemberRoleUpdate(update);
-      expect(showGlobalToast).toHaveBeenCalledWith('Role updated successfully.');
-    });
-
-    it('returns requested role', () => {
-      const role = handleMemberRoleUpdate(update);
-      expect(role).toBe(update.requestedRole);
+      expect(
+        initialSelectedRole(
+          [{ accessLevel: 10, memberRoleId: null, text: 'Guest', value: 'role-static-0' }],
+          {
+            accessLevel: { integerValue: 10 },
+          },
+        ),
+      ).toBe('role-static-0');
     });
   });
 });

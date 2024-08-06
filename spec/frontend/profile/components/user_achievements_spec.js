@@ -56,6 +56,14 @@ describe('UserAchievements', () => {
     expect(wrapper.findAllByTestId('user-achievement').length).toBe(0);
   });
 
+  it('only renders 3 achievements when more are present', async () => {
+    createComponent({ queryHandler: jest.fn().mockResolvedValue(getUserAchievementsLongResponse) });
+
+    await waitForPromises();
+
+    expect(wrapper.findAllByTestId('user-achievement').length).toBe(3);
+  });
+
   it('renders count for achievements awarded more than once', async () => {
     createComponent({ queryHandler: jest.fn().mockResolvedValue(getUserAchievementsLongResponse) });
 

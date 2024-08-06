@@ -10,11 +10,7 @@ module QA
 
       RegexMismatchError = Class.new(StandardError)
 
-      DEFAULT_TEST_PATH_ARGS = [
-        '--',
-        File.expand_path('./features', __dir__),
-        GitlabEdition.jh? ? File.expand_path('../../.././jh/qa/qa/specs/features', __dir__) : nil
-      ].compact.freeze
+      DEFAULT_TEST_PATH_ARGS = ['--', File.expand_path('./features', __dir__)].freeze
       DEFAULT_STD_ARGS = [$stderr, $stdout].freeze
       DEFAULT_SKIPPED_TAGS = %w[orchestrated transient].freeze
 
@@ -27,7 +23,7 @@ module QA
       def rspec_tags
         tags_for_rspec = []
 
-        return tags_for_rspec if Runtime::Scenario.attributes[:test_metadata_only] || Runtime::Env.rspec_retried?
+        return tags_for_rspec if Runtime::Scenario.attributes[:test_metadata_only]
 
         if tags.any?
           tags.each { |tag| tags_for_rspec.push(['--tag', tag.to_s]) }
@@ -37,6 +33,7 @@ module QA
 
         tags_for_rspec.push(%w[--tag ~geo]) unless QA::Runtime::Env.geo_environment?
         tags_for_rspec.push(%w[--tag ~skip_signup_disabled]) if QA::Runtime::Env.signup_disabled?
+        tags_for_rspec.push(%w[--tag ~smoke --tag ~reliable]) if QA::Runtime::Env.skip_smoke_reliable?
         tags_for_rspec.push(%w[--tag ~skip_live_env]) if QA::Specs::Helpers::ContextSelector.dot_com?
 
         QA::Runtime::Env.supported_features.each_key do |key|

@@ -94,8 +94,7 @@ an administrator can [enable the feature flag](../../administration/feature_flag
 On GitLab.com, by default this feature is not available. To make it available
 per project, ask GitLab.com administrator to
 [enable the feature flag](../../administration/feature_flags.md) named `parallel_push_checks`.
-You should not use this feature for production environments. On GitLab Dedicated, this feature is
-not available.
+You should not use this feature for production environments.
 
 This experimental feature flag enables the endpoint to run multiple RPCs simultaneously,
 reducing the overall time taken by roughly half. This time savings is achieved through
@@ -105,5 +104,5 @@ Without it, those projects routinely time out requests to the endpoint. When thi
 feature was deployed to all of GitLab.com, some pushes failed, presumably due to
 exhausting resources like database connection pools.
 
-You should enable this feature flag only if you are experiencing timeouts, and
+We recommend you enable this feature flag only if you are experiencing timeouts, and
 only enable it for that specific project.

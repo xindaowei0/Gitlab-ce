@@ -8,8 +8,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/259669) in GitLab 13.7.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/332227) in GitLab 14.0, the `resource_inclusions` and `resource_exclusions` attributes were removed and `reconcile_timeout`, `dry_run_strategy`, `prune`, `prune_timeout`, `prune_propagation_policy`, and `inventory_policy` attributes were added.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/346567) from GitLab Premium to GitLab Free in 15.3.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/346585) to make the `id` attribute optional in GitLab 15.7.
 > - Specifying a branch, tag, or commit reference to fetch the Kubernetes manifest files [introduced](https://gitlab.com/groups/gitlab-org/-/epics/4516) in GitLab 15.7.
@@ -37,11 +39,7 @@ By combining GitLab, Kubernetes, and GitOps, you can have:
 This diagram shows the repositories and main actors in a GitOps deployment:
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 sequenceDiagram
-accTitle: Deployment sequence
-accDescr: Shows the repositories and main actors in a GitOps deployment.
-
   participant D as Developer
   participant A as Application code repository
   participant M as Deployment repository
@@ -52,7 +50,6 @@ accDescr: Shows the repositories and main actors in a GitOps deployment.
   loop Regularly
     K-->>C: Grab the configuration
   end
-
   D->>+A: Pushing code changes
   A->>M: Updating manifest
   M->>R: Build an OCI artifact
@@ -93,7 +90,7 @@ unnecessary pulls from GitLab.
 
 The agent for Kubernetes automatically detects Flux `GitRepository` objects that
 reference GitLab projects in the instance the agent is connected to,
-and configures a [`Receiver`](https://fluxcd.io/flux/components/notification/receivers/) for the instance.
+and configures a [`Receiver`](https://fluxcd.io/flux/components/notification/receiver/) for the instance.
 When the agent for Kubernetes detects a `git push` to a repository it has access to, the `Receiver` is triggered
 and Flux reconciles the cluster with any changes to the repository.
 
@@ -170,7 +167,7 @@ Support for automating deploy token creation, rotation, and reporting is propose
 
 ### Flux to GitLab notification
 
-If you configure Flux to synchronize from a Git source, [Flux can register an external job status](https://fluxcd.io/flux/components/notification/providers/#git-commit-status-updates) in GitLab pipelines.
+If you configure Flux to synchronize from a Git source, [Flux can register an external job status](https://fluxcd.io/flux/components/notification/provider/#git-commit-status-updates) in GitLab pipelines.
 
 To get external job statuses from Flux, you can use:
 

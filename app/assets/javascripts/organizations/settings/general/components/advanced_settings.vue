@@ -16,7 +16,7 @@ export default {
 </script>
 
 <template>
-  <settings-block id="organization-settings-advanced">
+  <settings-block slide-animated>
     <template #title>{{ $options.i18n.settingsBlock.title }}</template>
     <template #description>{{ $options.i18n.settingsBlock.description }}</template>
     <template #default>

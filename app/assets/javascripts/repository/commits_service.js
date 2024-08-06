@@ -31,15 +31,14 @@ const fetchData = (projectPath, path, ref, offset, refType) => {
 
   fetchedBatches.push(offset);
 
-  // using encodeURIComponent() for ref to allow # as a part of branch name
-  // using encodeURI() for path to correctly display subdirectories
+  const encodePathFunc = gon.features.encodingLogsTree ? encodeURI : encodeURIComponent;
   const url = joinPaths(
     gon.relative_url_root || '/',
     projectPath,
     '/-/refs/',
-    encodeURIComponent(ref),
+    encodePathFunc(ref),
     '/logs_tree/',
-    encodeURI(removeLeadingSlash(path)),
+    encodePathFunc(removeLeadingSlash(path)),
   );
 
   return axios

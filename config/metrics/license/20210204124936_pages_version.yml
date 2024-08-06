@@ -2,7 +2,9 @@
 data_category: operational
 key_path: gitlab_pages.version
 description: The version number of GitLab Pages
-product_group: remote_development
+product_section: ops
+product_stage: create
+product_group: editor
 value_type: string
 status: active
 milestone: "<13.9"

@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Options for accessing GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -42,10 +42,7 @@ The following chart should help you determine your subscription model. Select
 the list item to go to the respective help page.
 
 ```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
 graph TD
-  accTitle: My subscription
-  accDescr: Determine your subscription model and see its help page
 
 A(Is your user account on GitLab.com?)
 A --> B(Yes)

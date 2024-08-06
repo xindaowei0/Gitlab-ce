@@ -10,22 +10,29 @@ import getIssuesQuery from 'ee_else_ce/issues/dashboard/queries/get_issues.query
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import { STATUS_ALL, STATUS_CLOSED, STATUS_OPEN } from '~/issues/constants';
-import { defaultTypeTokenOptions, i18n, PARAM_STATE, urlSortParams } from '~/issues/list/constants';
+import {
+  CREATED_DESC,
+  defaultTypeTokenOptions,
+  i18n,
+  PARAM_STATE,
+  UPDATED_DESC,
+  urlSortParams,
+} from '~/issues/list/constants';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import {
   convertToApiParams,
   convertToSearchQuery,
   convertToUrlParams,
-  deriveSortKey,
   getFilterTokens,
   getInitialPageParams,
+  getSortKey,
   getSortOptions,
+  isSortKey,
 } from '~/issues/list/utils';
 import { fetchPolicies } from '~/lib/graphql';
 import axios from '~/lib/utils/axios_utils';
 import { scrollUp } from '~/lib/utils/scroll_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
-import { __ } from '~/locale';
 import {
   OPERATORS_IS,
   OPERATORS_IS_NOT_OR,
@@ -106,6 +113,15 @@ export default {
   data() {
     const state = getParameterByName(PARAM_STATE);
 
+    const defaultSortKey = state === STATUS_CLOSED ? UPDATED_DESC : CREATED_DESC;
+    const dashboardSortKey = getSortKey(this.initialSort);
+    const graphQLSortKey =
+      isSortKey(this.initialSort?.toUpperCase()) && this.initialSort.toUpperCase();
+
+    // The initial sort is an old enum value when it is saved on the dashboard issues page.
+    // The initial sort is a GraphQL enum value when it is saved on the Vue issues list page.
+    const sortKey = dashboardSortKey || graphQLSortKey || defaultSortKey;
+
     return {
       filterTokens: getFilterTokens(window.location.search),
       issues: [],
@@ -113,7 +129,7 @@ export default {
       issuesError: null,
       pageInfo: {},
       pageParams: getInitialPageParams(),
-      sortKey: deriveSortKey({ sort: this.initialSort, state }),
+      sortKey,
       state: state || STATUS_OPEN,
     };
   },
@@ -164,14 +180,12 @@ export default {
     },
     dropdownItems() {
       return [
-        { href: this.rssPath, text: __('Subscribe to RSS feed') },
-        { href: this.calendarPath, text: __('Subscribe to calendar') },
+        { href: this.rssPath, text: i18n.rssLabel },
+        { href: this.calendarPath, text: i18n.calendarLabel },
       ];
     },
     emptyStateDescription() {
-      return this.hasSearch
-        ? __('To widen your search, change or remove filters above')
-        : undefined;
+      return this.hasSearch ? this.$options.i18n.noSearchResultsDescription : undefined;
     },
     emptyStateSvgPath() {
       return this.hasSearch
@@ -180,8 +194,8 @@ export default {
     },
     emptyStateTitle() {
       return this.hasSearch
-        ? __('Sorry, your filter produced no results')
-        : __('Please select at least one filter to see results');
+        ? this.$options.i18n.noSearchResultsTitle
+        : this.$options.i18n.noSearchNoFilterTitle;
     },
     hasSearch() {
       return Boolean(this.searchQuery || Object.keys(this.urlFilterParams).length);
@@ -261,7 +275,7 @@ export default {
         {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
-          icon: 'milestone',
+          icon: 'clock',
           token: MilestoneToken,
           fetchMilestones: this.fetchMilestones,
           recentSuggestionsStorageKey: 'dashboard-issues-recent-tokens-milestone',
@@ -532,6 +546,7 @@ export default {
       <gl-empty-state
         :description="emptyStateDescription"
         :svg-path="emptyStateSvgPath"
+        :svg-height="150"
         :title="emptyStateTitle"
       />
     </template>

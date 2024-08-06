@@ -55,7 +55,7 @@ export const mockConfig = {
   allowLabelCreate: true,
   allowScopedLabels: true,
   allowMultiselect: true,
-  labelsListTitle: 'Select labels',
+  labelsListTitle: 'Assign labels',
   labelsCreateTitle: 'Create label',
   variant: 'sidebar',
   dropdownOnly: false,

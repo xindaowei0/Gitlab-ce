@@ -19,7 +19,6 @@ module Backup
       :repositories, # Repositories
       :packages, # Packages
       :ci_secure_files, # Project-level Secure Files
-      :external_diffs, # External Merge Request diffs
       keyword_init: true
     )
 
@@ -35,13 +34,6 @@ module Backup
       :decompression_cmd, # custom decompression command
       keyword_init: true
     )
-
-    # A backup will by default use STREAM strategy where content is streamed to the archive
-    # With COPY strategy, files are copied first to a temporary location before they are added to the archive
-    module Strategy
-      STREAM = :stream
-      COPY = :copy
-    end
 
     # Backup ID is the backup filename portion without extensions
     # When this option is not provided, the backup name will be based on date, timestamp and gitlab version
@@ -66,11 +58,6 @@ module Backup
     # @return [Boolean] whether to bypass warnings and perform dangerous operations
     attr_accessor :force
     alias_method :force?, :force
-
-    # What strategy the backup process should use
-    #
-    # @return [Strategy::STREAM|Strategy::COPY]
-    attr_accessor :strategy
 
     # A list of all tasks and whether they can be skipped or not
     #
@@ -151,7 +138,7 @@ module Backup
 
     # rubocop:disable Metrics/ParameterLists -- This is a data object with all possible CMD options
     def initialize(
-      backup_id: nil, previous_backup: nil, incremental: false, force: false, strategy: Strategy::STREAM,
+      backup_id: nil, previous_backup: nil, incremental: false, force: false,
       skippable_tasks: SkippableTasks.new, skippable_operations: SkippableOperations.new,
       max_parallelism: nil, max_storage_parallelism: nil,
       repository_storages: [], repository_paths: [], skip_repository_paths: [],
@@ -161,7 +148,6 @@ module Backup
       @previous_backup = previous_backup
       @incremental = incremental
       @force = force
-      @strategy = strategy
       @skippable_tasks = skippable_tasks
       @skippable_operations = skippable_operations
       @max_parallelism = max_parallelism
@@ -187,7 +173,6 @@ module Backup
       self.previous_backup = ENV['PREVIOUS_BACKUP']
       self.incremental = Gitlab::Utils.to_boolean(ENV['INCREMENTAL'], default: incremental)
       self.force = Gitlab::Utils.to_boolean(force_value, default: force)
-      self.strategy = Strategy::COPY if ENV['STRATEGY'] == 'copy'
       self.max_parallelism = ENV['GITLAB_BACKUP_MAX_CONCURRENCY']&.to_i
       self.max_storage_parallelism = ENV['GITLAB_BACKUP_MAX_STORAGE_CONCURRENCY']&.to_i
       self.remote_directory = ENV['DIRECTORY']
@@ -220,7 +205,7 @@ module Backup
       extract_skippables!(backup_information[:skipped]) if backup_information[:skipped]
     end
 
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity -- TODO: Complexity will be solved in the Unified Backup implementation (https://gitlab.com/groups/gitlab-org/-/epics/11635)
+    # rubocop:disable Metrics/CyclomaticComplexity -- TODO: Complexity will be solved in the Unified Backup implementation (https://gitlab.com/groups/gitlab-org/-/epics/11635)
     # Return a String with a list of skippables, separated by commas
     #
     # @return [String] a list of skippables
@@ -239,10 +224,9 @@ module Backup
       list << 'repositories' if skippable_tasks.repositories
       list << 'packages' if skippable_tasks.packages
       list << 'ci_secure_files' if skippable_tasks.ci_secure_files
-      list << 'external_diffs' if skippable_tasks.external_diffs
       list.join(',')
     end
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+    # rubocop:enable Metrics/CyclomaticComplexity
 
     # Extract skippables from provided data field
     # Current callers will provide either ENV['SKIP'] or backup_information[:skipped] content
@@ -281,7 +265,6 @@ module Backup
       skippable_tasks.repositories ||= list.include?('repositories') # SKIP=repositories
       skippable_tasks.packages ||= list.include?('packages') # SKIP=packages
       skippable_tasks.ci_secure_files ||= list.include?('ci_secure_files') # SKIP=ci_secure_files
-      skippable_tasks.external_diffs ||= list.include?('external_diffs') # SKIP=external_diffs
     end
   end
 end

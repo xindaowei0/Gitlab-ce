@@ -2,11 +2,7 @@
 
 module QA
   RSpec.describe 'Manage', :github, :requires_admin, product_group: :import_and_integrate do
-    describe 'GitHub import',
-      quarantine: {
-        type: :investigating,
-        issue: "https://gitlab.com/gitlab-org/gitlab/-/issues/452419"
-      } do
+    describe 'GitHub import' do
       include_context 'with github import'
 
       context 'when imported via UI' do

@@ -818,7 +818,7 @@ RSpec.describe UsersController, feature_category: :user_management do
         ip = '1.2.3.4'
         expect(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).with(:username_exists, scope: ip).and_return(true)
 
-        get user_exists_url(user.username), env: { REMOTE_ADDR: ip }
+        get user_exists_url(user.username), env: { 'REMOTE_ADDR': ip }
 
         expect(response).to have_gitlab_http_status(:too_many_requests)
       end
@@ -840,30 +840,11 @@ RSpec.describe UsersController, feature_category: :user_management do
     end
 
     context 'format json' do
-      before do
-        setup_data
-      end
-
       it 'response with groups data' do
-        send_request
+        get user_groups_url user.username, format: :json
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response).to have_key('html')
-      end
-
-      it 'avoids N+1 DB queries', :request_store do
-        # warm up cache so these initial queries would not leak in our QueryRecorder
-        send_request
-
-        control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-          send_request
-        end
-
-        setup_data
-
-        expect do
-          send_request
-        end.to issue_same_number_of_queries_as(control)
       end
 
       context 'pagination' do
@@ -880,18 +861,6 @@ RSpec.describe UsersController, feature_category: :user_management do
           expect(assigns(:groups).size).to eq(per_page_limit)
           expect(assigns(:groups)).to be_a(Kaminari::PaginatableWithoutCount)
         end
-      end
-
-      def setup_data
-        create_list(:group, 2).each do |group|
-          group.add_owner(user)
-          create(:project, group: group)
-          create(:group_member, group: group)
-        end
-      end
-
-      def send_request
-        get user_groups_url user.username, format: :json
       end
     end
   end
@@ -1053,32 +1022,6 @@ RSpec.describe UsersController, feature_category: :user_management do
         expected_message = format(_('Action not allowed.'))
         expect(flash[:alert]).to eq(expected_message)
         expect(user).not_to be_following(public_user)
-      end
-    end
-  end
-
-  describe 'POST #unfollow' do
-    before do
-      sign_in(user)
-    end
-
-    context 'when unfollow is successful' do
-      before do
-        user.follow(public_user)
-      end
-
-      it 'removes the follow relationship and sets a success message' do
-        post user_unfollow_url(username: public_user.username)
-        expect(response).to be_redirect
-        expect(user).not_to be_following(public_user)
-      end
-    end
-
-    context 'when there is an error during unfollow' do
-      it 'sets an error message and redirects' do
-        post user_unfollow_url(username: public_user.username)
-        expect(response).to be_redirect
-        expect(flash[:alert]).to eq(_('Failed to unfollow user'))
       end
     end
   end

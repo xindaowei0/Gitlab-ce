@@ -27,18 +27,10 @@ RSpec.describe WorkItems::Widgets::HierarchyService::UpdateService, feature_cate
   describe '#update' do
     subject { described_class.new(widget: widget, current_user: user).before_update_in_transaction(params: params) }
 
-    context 'when multiple params are present' do
-      it_behaves_like 'raises a WidgetError', 'One and only one of children, parent or remove_child is required' do
-        let(:params) { { parent: parent_work_item, children: [child_work_item] } }
-      end
+    context 'when parent and children params are present' do
+      let(:params) { { parent: parent_work_item, children: [child_work_item] } }
 
-      it_behaves_like 'raises a WidgetError', 'One and only one of children, parent or remove_child is required' do
-        let(:params) { { parent: parent_work_item, remove_child: child_work_item } }
-      end
-
-      it_behaves_like 'raises a WidgetError', 'One and only one of children, parent or remove_child is required' do
-        let(:params) { { remove_child: child_work_item, children: [child_work_item] } }
-      end
+      it_behaves_like 'raises a WidgetError', 'A Work Item can be a parent or a child, but not both.'
     end
 
     context 'when invalid params are present' do
@@ -112,16 +104,6 @@ RSpec.describe WorkItems::Widgets::HierarchyService::UpdateService, feature_cate
           end
         end
 
-        context 'with remove_child param' do
-          let(:params) { { remove_child: [child_work_item] } }
-
-          it 'correctly removes the work item child' do
-            expect { subject }.to change { WorkItems::ParentLink.count }.by(-1)
-
-            expect(work_item.reload.work_item_children).to be_empty
-          end
-        end
-
         context 'when child is already assigned' do
           let(:params) { { children: [child_work_item] } }
 
@@ -134,9 +116,7 @@ RSpec.describe WorkItems::Widgets::HierarchyService::UpdateService, feature_cate
           let(:params) { { children: [child_issue] } }
 
           it_behaves_like 'raises a WidgetError with message' do
-            let(:message) do
-              "#{child_issue.to_reference} cannot be added: it's not allowed to add this type of parent item"
-            end
+            let(:message) { "#{child_issue.to_reference} cannot be added: is not allowed to add this type of parent" }
           end
         end
       end
@@ -189,9 +169,7 @@ RSpec.describe WorkItems::Widgets::HierarchyService::UpdateService, feature_cate
           let(:params) { { parent: parent_task } }
 
           it_behaves_like 'raises a WidgetError with message' do
-            let(:message) do
-              "#{parent_task.to_reference} cannot be added: it's not allowed to add this type of parent item"
-            end
+            let(:message) { "#{work_item.to_reference} cannot be added: is not allowed to add this type of parent" }
           end
         end
 

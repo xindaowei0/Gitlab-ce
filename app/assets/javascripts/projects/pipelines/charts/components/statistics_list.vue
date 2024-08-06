@@ -1,15 +1,13 @@
 <script>
 import { GlLink } from '@gitlab/ui';
-import { GlSingleStat } from '@gitlab/ui/dist/charts';
 import { SUPPORTED_FORMATS, getFormatter } from '~/lib/utils/unit_format';
-import { s__, formatNumber } from '~/locale';
+import { s__, n__, formatNumber } from '~/locale';
 
-const defaultPrecision = 0;
+const defaultPrecision = 2;
 
 export default {
   components: {
     GlLink,
-    GlSingleStat,
   },
   inject: {
     failedPipelinesLink: {
@@ -21,11 +19,6 @@ export default {
       type: Object,
       required: true,
     },
-    loading: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     statistics() {
@@ -33,49 +26,37 @@ export default {
 
       return [
         {
-          label: s__('PipelineCharts|Total pipeline runs'),
-          identifier: 'total-pipeline-runs',
-          value: formatNumber(this.counts.total),
+          title: s__('PipelineCharts|Total:'),
+          value: n__('1 pipeline', '%d pipelines', formatNumber(this.counts.total)),
         },
         {
-          label: s__('PipelineCharts|Failure rate'),
-          identifier: 'failure-ratio',
-          value: formatPercent(this.counts.failureRatio, defaultPrecision),
+          title: s__('PipelineCharts|Successful:'),
+          value: n__('1 pipeline', '%d pipelines', formatNumber(this.counts.success)),
+        },
+        {
+          title: s__('PipelineCharts|Failed:'),
+          value: n__('1 pipeline', '%d pipelines', formatNumber(this.counts.failed)),
           link: this.failedPipelinesLink,
         },
         {
-          label: s__('PipelineCharts|Success rate'),
-          identifier: 'success-ratio',
+          title: s__('PipelineCharts|Success ratio:'),
           value: formatPercent(this.counts.successRatio, defaultPrecision),
         },
       ];
     },
   },
-  methods: {
-    shouldDisplayLink(statistic) {
-      return statistic.link && statistic.value !== 0;
-    },
-  },
 };
 </script>
 <template>
-  <div class="gl-display-flex gl-flex-wrap gl-gap-6 gl-mb-6">
-    <div v-for="statistic in statistics" :key="statistic.label">
-      <gl-single-stat
-        :id="statistic.identifier"
-        :value="`${statistic.value}`"
-        :title="statistic.label"
-        :unit="statistic.unit || ''"
-        :should-animate="true"
-        use-delimiters
-      />
-      <gl-link
-        v-if="shouldDisplayLink(statistic)"
-        class="gl-p-2"
-        :href="statistic.link"
-        data-event-tracking="click_view_all_link_in_pipeline_analytics"
-        >{{ s__('Pipeline|View all') }}</gl-link
-      >
-    </div>
-  </div>
+  <ul>
+    <template v-for="({ title, value, link }, index) in statistics">
+      <li :key="index">
+        <span>{{ title }}</span>
+        <gl-link v-if="link" :href="link">
+          {{ value }}
+        </gl-link>
+        <strong v-else>{{ value }}</strong>
+      </li>
+    </template>
+  </ul>
 </template>

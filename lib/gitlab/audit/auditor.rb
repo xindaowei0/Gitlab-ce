@@ -5,8 +5,6 @@ module Gitlab
     class Auditor
       attr_reader :scope, :name
 
-      include ::Gitlab::Audit::Logging
-
       PERMITTED_TARGET_CLASSES = [
         ::Operations::FeatureFlag
       ].freeze
@@ -73,11 +71,15 @@ module Gitlab
         @created_at = @context.fetch(:created_at, DateTime.current)
         @message = @context.fetch(:message, '')
         @additional_details = @context.fetch(:additional_details, {})
-        @additional_details[:event_name] = @name
         @ip_address = @context[:ip_address]
         @target_details = @context[:target_details]
         @authentication_event = @context.fetch(:authentication_event, false)
         @authentication_provider = @context[:authentication_provider]
+
+        # Temporary log line until we close https://gitlab.com/gitlab-org/gitlab/-/issues/439942
+        if !@stream_only && ["email_created"].exclude?(@name)
+          Gitlab::AppLogger.info(message: "Event type and scope", event_type: @name, scope: @scope.class.name)
+        end
 
         return if @is_audit_event_yaml_defined
 
@@ -104,7 +106,6 @@ module Gitlab
       def log_events_and_stream(events)
         log_authentication_event
         saved_events = log_to_database(events)
-        log_to_new_tables(saved_events, @name)
 
         # we only want to override events with saved_events when it successfully saves into database.
         # we are doing so to ensure events in memory reflects events saved in database and have id column.

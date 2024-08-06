@@ -1,5 +1,4 @@
-$super-sidebar-transition-delay: 0.4s;
-$super-sidebar-transition-duration: 0.2s;
+$super-sidebar-transition-duration: $gl-transition-duration-medium;
 $super-sidebar-transition-hint-duration: $super-sidebar-transition-duration / 4;
 $command-palette-spacing: px-to-rem(14px);
 
@@ -45,7 +44,7 @@ $command-palette-spacing: px-to-rem(14px);
   --super-sidebar-nav-item-current-bg: #{$t-gray-a-08};
   --super-sidebar-nav-item-icon-color: #{$gray-500};
 
-  --super-sidebar-hr-mix-blend-mode: multiply;
+  --super-sidebar-hr-mix-blend-mode: normal;
 
   .gl-dark & {
     --super-sidebar-border-color: #{$t-white-a-08};
@@ -62,8 +61,6 @@ $command-palette-spacing: px-to-rem(14px);
     --super-sidebar-nav-item-active-bg: #{$t-white-a-16};
     --super-sidebar-nav-item-current-bg: #{$t-white-a-08};
     --super-sidebar-nav-item-icon-color: #{$gray-600};
-
-    --super-sidebar-hr-mix-blend-mode: screen;
   }
 }
 
@@ -87,12 +84,14 @@ $command-palette-spacing: px-to-rem(14px);
     --super-sidebar-user-bar-button-color: #{$user-bar-button-color};
     --super-sidebar-user-bar-button-border-color: #{$t-white-a-16};
     --super-sidebar-user-bar-button-hover-bg: #{$t-white-a-24};
-    --super-sidebar-user-bar-button-hover-color: #{$user-bar-button-color};
+    --super-sidebar-user-bar-button-hover-color: #{$white};
     --super-sidebar-user-bar-button-active-bg: #{$t-white-a-36};
 
     --super-sidebar-user-bar-button-icon-color: #{$user-bar-button-icon-color};
     --super-sidebar-user-bar-button-icon-hover-color: #{$user-bar-button-icon-color};
     --super-sidebar-user-bar-button-icon-mix-blend-mode: screen;
+
+    --super-sidebar-hr-mix-blend-mode: multiply;
   }
 }
 
@@ -106,18 +105,6 @@ $command-palette-spacing: px-to-rem(14px);
     $active-indicator: $theme-blue-900,
     $notification-dot: $theme-blue-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-blue-50,
-      $user-bar-button-color: $theme-blue-900,
-      $user-bar-button-icon-color: $theme-blue-900,
-      $context-header: $theme-blue-500,
-      $active-indicator: $theme-blue-500,
-      $notification-dot: $theme-blue-500,
-    );
-  }
 }
 
 .ui-gray {
@@ -130,18 +117,6 @@ $command-palette-spacing: px-to-rem(14px);
     $active-indicator: $gray-900,
     $notification-dot: $gray-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $gray-50,
-      $user-bar-button-color: $gray-900,
-      $user-bar-button-icon-color: $gray-900,
-      $context-header: $gray-500,
-      $active-indicator: $gray-500,
-      $notification-dot: $gray-500,
-    );
-  }
 }
 
 .ui-green {
@@ -154,18 +129,6 @@ $command-palette-spacing: px-to-rem(14px);
     $active-indicator: $theme-green-900,
     $notification-dot: $theme-green-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-green-50,
-      $user-bar-button-color: $theme-green-900,
-      $user-bar-button-icon-color: $theme-green-900,
-      $context-header: $theme-green-500,
-      $active-indicator: $theme-green-500,
-      $notification-dot: $theme-green-500,
-    );
-  }
 }
 
 .ui-indigo {
@@ -178,66 +141,30 @@ $command-palette-spacing: px-to-rem(14px);
     $active-indicator: $theme-indigo-900,
     $notification-dot: $theme-indigo-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-indigo-50,
-      $user-bar-button-color: $theme-indigo-900,
-      $user-bar-button-icon-color: $theme-indigo-900,
-      $context-header: $theme-indigo-500,
-      $active-indicator: $theme-indigo-500,
-      $notification-dot: $theme-indigo-500,
-    );
-  }
 }
 
 .ui-light-blue {
   @include super-sidebar-theme(
     $background: $theme-light-blue-10,
-    $user-bar-background: $theme-light-blue-800,
+    $user-bar-background: $theme-light-blue-700,
     $user-bar-button-color: $theme-light-blue-50,
     $user-bar-button-icon-color: $theme-light-blue-100,
     $context-header: $theme-light-blue-900,
     $active-indicator: $theme-light-blue-900,
     $notification-dot: $theme-light-blue-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-light-blue-100,
-      $user-bar-button-color: $theme-light-blue-900,
-      $user-bar-button-icon-color: $theme-light-blue-900,
-      $context-header: $theme-light-blue-500,
-      $active-indicator: $theme-light-blue-500,
-      $notification-dot: $theme-light-blue-500,
-    );
-  }
 }
 
 .ui-light-green {
   @include super-sidebar-theme(
     $background: $theme-green-10,
-    $user-bar-background: $theme-green-800,
+    $user-bar-background: $theme-green-700,
     $user-bar-button-color: $theme-green-50,
     $user-bar-button-icon-color: $theme-green-100,
     $context-header: $theme-green-900,
     $active-indicator: $theme-green-900,
     $notification-dot: $theme-green-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-green-100,
-      $user-bar-button-color: $theme-green-900,
-      $user-bar-button-icon-color: $theme-green-900,
-      $context-header: $theme-green-500,
-      $active-indicator: $theme-green-500,
-      $notification-dot: $theme-green-500,
-    );
-  }
 }
 
 .ui-light-indigo {
@@ -250,18 +177,6 @@ $command-palette-spacing: px-to-rem(14px);
     $active-indicator: $theme-indigo-900,
     $notification-dot: $theme-indigo-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-indigo-200,
-      $user-bar-button-color: $theme-indigo-900,
-      $user-bar-button-icon-color: $theme-indigo-900,
-      $context-header: $theme-indigo-500,
-      $active-indicator: $theme-indigo-500,
-      $notification-dot: $theme-indigo-500,
-    );
-  }
 }
 
 .ui-light-red {
@@ -274,18 +189,6 @@ $command-palette-spacing: px-to-rem(14px);
     $active-indicator: $theme-light-red-900,
     $notification-dot: $theme-light-red-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-light-red-50,
-      $user-bar-button-color: $theme-light-red-900,
-      $user-bar-button-icon-color: $theme-light-red-900,
-      $context-header: $theme-light-red-500,
-      $active-indicator: $theme-light-red-500,
-      $notification-dot: $theme-light-red-500,
-    );
-  }
 }
 
 .ui-red {
@@ -298,18 +201,6 @@ $command-palette-spacing: px-to-rem(14px);
     $active-indicator: $theme-red-900,
     $notification-dot: $theme-red-900,
   );
-
-  &.gl-dark {
-    @include super-sidebar-theme(
-      $background: $gray-10,
-      $user-bar-background: $theme-red-50,
-      $user-bar-button-color: $theme-red-900,
-      $user-bar-button-icon-color: $theme-red-900,
-      $context-header: $theme-red-500,
-      $active-indicator: $theme-red-500,
-      $notification-dot: $theme-red-500,
-    );
-  }
 }
 
 .super-sidebar {
@@ -335,15 +226,11 @@ $command-palette-spacing: px-to-rem(14px);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    @apply gl-transition-transform;
+    transition: transform $super-sidebar-transition-duration;
   }
 
   .user-bar {
     background-color: var(--super-sidebar-user-bar-bg);
-
-    @media (forced-colors: active) {
-      border-bottom: 1px solid;
-    }
 
     .organization-switcher-button {
       background-color: transparent;
@@ -427,8 +314,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   .super-sidebar-nav-item {
     &:hover,
-    &:focus,
-    &.with-mouse-over-flyout {
+    &:focus {
       background-color: var(--super-sidebar-nav-item-hover-bg);
     }
 
@@ -513,10 +399,10 @@ $command-palette-spacing: px-to-rem(14px);
 }
 
 .super-sidebar-peek {
-  border-radius: $gl-border-radius-base;
+  border-radius: $border-radius-default;
 
   .user-bar {
-    border-radius: $gl-border-radius-base $gl-border-radius-base 0 0;
+    border-radius: $border-radius-default $border-radius-default 0 0;
   }
 }
 
@@ -524,7 +410,7 @@ $command-palette-spacing: px-to-rem(14px);
   padding-left: 0;
 
   @media (prefers-reduced-motion: no-preference) {
-    @apply gl-transition-padding;
+    transition: padding-left $super-sidebar-transition-duration;
   }
 
   &:not(.page-with-super-sidebar-collapsed) {
@@ -538,7 +424,7 @@ $command-palette-spacing: px-to-rem(14px);
       background-color: $t-gray-a-24;
       z-index: $super-sidebar-z-index - 1;
 
-      @include media-breakpoint-up(xl) {
+      @include media-breakpoint-up(md) {
         display: none;
       }
     }
@@ -639,7 +525,8 @@ $command-palette-spacing: px-to-rem(14px);
     max-height: 30rem;
 
     .gl-new-dropdown-item {
-      @include gl-px-3;
+      padding-left: $gl-spacing-scale-3;
+      padding-right: $gl-spacing-scale-3;
     }
 
     // Target groups
@@ -662,18 +549,16 @@ $command-palette-spacing: px-to-rem(14px);
 
 .transition-opacity-on-hover--context {
   .transition-opacity-on-hover--target {
-    @apply gl-transition-opacity;
-    @apply gl-duration-fast;
-    @apply gl-ease-linear;
+    transition: opacity $gl-transition-duration-fast linear;
 
     &:hover {
-      transition-delay: $super-sidebar-transition-delay;
+      transition-delay: $gl-transition-duration-slow;
     }
   }
 
   &:hover {
     .transition-opacity-on-hover--target {
-      transition-delay: $super-sidebar-transition-delay;
+      transition-delay: $gl-transition-duration-slow;
     }
   }
 }

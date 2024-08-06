@@ -46,10 +46,6 @@ class Project < ApplicationRecord
   include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
-  include Importable
-  include SafelyChangeColumnDefault
-
-  columns_changing_default :organization_id
 
   ignore_column :emails_disabled, remove_with: '16.3', remove_after: '2023-08-22'
 
@@ -63,7 +59,6 @@ class Project < ApplicationRecord
   BoardLimitExceeded = Class.new(StandardError)
   ExportLimitExceeded = Class.new(StandardError)
 
-  EPOCH_CACHE_EXPIRATION = 30.days
   STATISTICS_ATTRIBUTE = 'repositories_count'
   UNKNOWN_IMPORT_URL = 'http://unknown.git'
   # Hashed Storage versions handle rolling out new storage to project and dependents models:
@@ -135,15 +130,13 @@ class Project < ApplicationRecord
   # Storage specific hooks
   after_initialize :use_hashed_storage
   after_initialize :set_project_feature_defaults, if: :new_record?
-
   before_validation :mark_remote_mirrors_for_removal, if: -> { RemoteMirror.table_exists? }
+
   before_validation :ensure_project_namespace_in_sync
   before_validation :set_package_registry_access_level, if: :packages_enabled_changed?
   before_validation :remove_leading_spaces_on_name
   before_validation :set_last_activity_at
-
   after_validation :check_pending_delete
-
   before_save :ensure_runners_token
 
   after_create -> { create_or_load_association(:project_feature) }
@@ -196,8 +189,6 @@ class Project < ApplicationRecord
 
   has_one :catalog_resource, class_name: 'Ci::Catalog::Resource', inverse_of: :project
   has_many :ci_components, class_name: 'Ci::Catalog::Resources::Component', inverse_of: :project
-  # These are usages of the ci_components owned (not used) by the project
-  has_many :ci_component_usages, class_name: 'Ci::Catalog::Resources::Components::Usage', inverse_of: :project
   has_many :catalog_resource_versions, class_name: 'Ci::Catalog::Resources::Version', inverse_of: :project
   has_many :catalog_resource_sync_events, class_name: 'Ci::Catalog::Resources::SyncEvent', inverse_of: :project
 
@@ -235,15 +226,12 @@ class Project < ApplicationRecord
   has_one :irker_integration, class_name: 'Integrations::Irker'
   has_one :jenkins_integration, class_name: 'Integrations::Jenkins'
   has_one :jira_integration, class_name: 'Integrations::Jira'
-  has_one :jira_cloud_app_integration, class_name: 'Integrations::JiraCloudApp'
   has_one :mattermost_integration, class_name: 'Integrations::Mattermost'
   has_one :mattermost_slash_commands_integration, class_name: 'Integrations::MattermostSlashCommands'
-  has_one :matrix_integration, class_name: 'Integrations::Matrix'
   has_one :microsoft_teams_integration, class_name: 'Integrations::MicrosoftTeams'
   has_one :mock_ci_integration, class_name: 'Integrations::MockCi'
   has_one :mock_monitoring_integration, class_name: 'Integrations::MockMonitoring'
   has_one :packagist_integration, class_name: 'Integrations::Packagist'
-  has_one :phorge_integration, class_name: 'Integrations::Phorge'
   has_one :pipelines_email_integration, class_name: 'Integrations::PipelinesEmail'
   has_one :pivotaltracker_integration, class_name: 'Integrations::Pivotaltracker'
   has_one :prometheus_integration, class_name: 'Integrations::Prometheus', inverse_of: :project
@@ -300,8 +288,7 @@ class Project < ApplicationRecord
     inverse_of: :project
 
   has_one :import_state, autosave: true, class_name: 'ProjectImportState', inverse_of: :project
-  has_many :import_export_uploads, dependent: :destroy, inverse_of: :project # rubocop:disable Cop/ActiveRecordDependent -- Previously was has_one association, dependent: :destroy to be removed in a separate issue and cascade FK will be added
-  has_many :relation_import_trackers, class_name: 'Projects::ImportExport::RelationImportTracker', inverse_of: :project
+  has_one :import_export_upload, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :export_jobs, class_name: 'ProjectExportJob'
   has_many :bulk_import_exports, class_name: 'BulkImports::Export', inverse_of: :project
   has_one :project_repository, inverse_of: :project
@@ -345,8 +332,6 @@ class Project < ApplicationRecord
   has_many :hooks, class_name: 'ProjectHook'
   has_many :protected_branches
   has_many :exported_protected_branches
-  has_many :all_protected_branches, ->(project) { ProtectedBranch.unscope(:where).from_union(project.protected_branches, project.group_protected_branches) }, class_name: 'ProtectedBranch'
-
   has_many :protected_tags
   has_many :repository_languages, -> { order "share DESC" }
   has_many :designs, inverse_of: :project, class_name: 'DesignManagement::Design'
@@ -375,18 +360,10 @@ class Project < ApplicationRecord
 
   has_many :users, -> { allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/422405") },
     through: :project_members
-
   has_many :maintainers,
     -> do
       allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/422405")
         .where(members: { access_level: Gitlab::Access::MAINTAINER })
-    end,
-    through: :project_members,
-    source: :user
-
-  has_many :owners_and_maintainers,
-    -> do
-      where(members: { access_level: [Gitlab::Access::OWNER, Gitlab::Access::MAINTAINER] })
     end,
     through: :project_members,
     source: :user
@@ -497,7 +474,7 @@ class Project < ApplicationRecord
   # rubocop:disable Cop/ActiveRecordDependent -- we need to clean up files, not only remove records
   has_many :pages_deployments, dependent: :destroy, inverse_of: :project
   # rubocop:enable Cop/ActiveRecordDependent
-  has_many :active_pages_deployments, -> { active.order_by(:created_desc) }, class_name: 'PagesDeployment', inverse_of: :project
+  has_many :active_pages_deployments, -> { active }, class_name: 'PagesDeployment', inverse_of: :project
 
   has_many :operations_feature_flags, class_name: 'Operations::FeatureFlag'
   has_one :operations_feature_flags_client, class_name: 'Operations::FeatureFlagsClient'
@@ -534,7 +511,6 @@ class Project < ApplicationRecord
   delegate :name, to: :owner, allow_nil: true, prefix: true
   delegate :jira_dvcs_server_last_sync_at, to: :feature_usage
   delegate :last_pipeline, to: :commit, allow_nil: true
-  delegate :import_user, to: :root_ancestor
 
   with_options to: :team do
     delegate :members, prefix: true
@@ -556,15 +532,12 @@ class Project < ApplicationRecord
     delegate :job_token_scope_enabled, :job_token_scope_enabled=, prefix: :ci_outbound
 
     with_options prefix: :ci do
-      delegate :pipeline_variables_minimum_override_role, :pipeline_variables_minimum_override_role=
-      delegate :push_repository_for_job_token_allowed, :push_repository_for_job_token_allowed=
       delegate :default_git_depth, :default_git_depth=
       delegate :forward_deployment_enabled, :forward_deployment_enabled=
       delegate :forward_deployment_rollback_allowed, :forward_deployment_rollback_allowed=
       delegate :inbound_job_token_scope_enabled, :inbound_job_token_scope_enabled=
       delegate :allow_fork_pipelines_to_run_in_parent_project, :allow_fork_pipelines_to_run_in_parent_project=
       delegate :separated_caches, :separated_caches=
-      delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
     end
   end
 
@@ -587,6 +560,7 @@ class Project < ApplicationRecord
       delegate :show_default_award_emojis, :show_default_award_emojis=
       delegate :enforce_auth_checks_on_uploads, :enforce_auth_checks_on_uploads=
       delegate :warn_about_potentially_unwanted_characters, :warn_about_potentially_unwanted_characters=
+      delegate :code_suggestions, :code_suggestions=
       delegate :duo_features_enabled, :duo_features_enabled=
     end
   end
@@ -617,8 +591,8 @@ class Project < ApplicationRecord
     if: :path_changed?
 
   validates :project_feature, presence: true
+
   validates :namespace, presence: true
-  validates :organization, presence: true, if: :require_organization?
   validates :project_namespace, presence: true, on: :create, if: -> { self.namespace }
   validates :project_namespace, presence: true, on: :update, if: -> { self.project_namespace_id_changed?(to: nil) }
   validates :name, uniqueness: { scope: :namespace_id }
@@ -647,7 +621,6 @@ class Project < ApplicationRecord
   scope :without_deleted, -> { where(pending_delete: false) }
   scope :not_hidden, -> { where(hidden: false) }
   scope :not_in_groups, ->(groups) { where.not(group: groups) }
-  scope :by_not_in_root_id, ->(root_id) { joins(:project_namespace).where('namespaces.traversal_ids[1] NOT IN (?)', root_id) }
   scope :not_aimed_for_deletion, -> { where(marked_for_deletion_at: nil).without_deleted }
 
   scope :with_storage_feature, ->(feature) do
@@ -672,9 +645,7 @@ class Project < ApplicationRecord
   # Sometimes queries (e.g. using CTEs) require explicit disambiguation with table name
   scope :projects_order_id_asc, -> { reorder(self.arel_table['id'].asc) }
   scope :projects_order_id_desc, -> { reorder(self.arel_table['id'].desc) }
-  scope :sorted_by_storage_size_asc, -> { order_by_storage_size(:asc) }
-  scope :sorted_by_storage_size_desc, -> { order_by_storage_size(:desc) }
-  scope :order_by_storage_size, ->(direction) do
+  scope :order_by_storage_size, -> (direction) do
     build_keyset_order_on_joined_column(
       scope: joins(:statistics),
       attribute_name: 'project_statistics_storage_size',
@@ -684,21 +655,14 @@ class Project < ApplicationRecord
     )
   end
 
-  scope :sorted_by_similarity_desc, ->(search, full_path_only: false) do
-    rules = if full_path_only
-              [{ column: arel_table["path"], multiplier: 1 }]
-            else
-              [
-                { column: arel_table["path"], multiplier: 1 },
-                { column: arel_table["name"], multiplier: 0.7 },
-                { column: arel_table["description"], multiplier: 0.2 }
-              ]
-            end
-
+  scope :sorted_by_similarity_desc, -> (search, include_in_select: false) do
     order_expression = Gitlab::Database::SimilarityScore.build_expression(
       search: search,
-      rules: rules
-    )
+      rules: [
+        { column: arel_table["path"], multiplier: 1 },
+        { column: arel_table["name"], multiplier: 0.7 },
+        { column: arel_table["description"], multiplier: 0.2 }
+      ])
 
     order = Gitlab::Pagination::Keyset::Order.build(
       [
@@ -707,6 +671,7 @@ class Project < ApplicationRecord
           column_expression: order_expression,
           order_expression: order_expression.desc,
           order_direction: :desc,
+          distinct: false,
           add_to_projections: true
         ),
         Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
@@ -730,17 +695,15 @@ class Project < ApplicationRecord
   scope :with_push, -> { joins(:events).merge(Event.pushed_action) }
   scope :with_project_feature, -> { joins('LEFT JOIN project_features ON projects.id = project_features.project_id') }
   scope :with_jira_dvcs_server, -> { joins(:feature_usage).merge(ProjectFeatureUsage.with_jira_dvcs_integration_enabled(cloud: false)) }
-  scope :by_name, ->(name) { where('projects.name LIKE ?', "#{sanitize_sql_like(name)}%") }
   scope :inc_routes, -> { includes(:route, namespace: :route) }
   scope :with_statistics, -> { includes(:statistics) }
   scope :with_namespace, -> { includes(:namespace) }
-  scope :joins_namespace, -> { joins(:namespace) }
   scope :with_group, -> { includes(:group) }
   scope :with_import_state, -> { includes(:import_state) }
   scope :include_project_feature, -> { includes(:project_feature) }
-  scope :include_integration, ->(integration_association_name) { includes(integration_association_name) }
-  scope :with_integration, ->(integration_class) { joins(:integrations).merge(integration_class.all) }
-  scope :with_active_integration, ->(integration_class) { with_integration(integration_class).merge(integration_class.active) }
+  scope :include_integration, -> (integration_association_name) { includes(integration_association_name) }
+  scope :with_integration, -> (integration_class) { joins(:integrations).merge(integration_class.all) }
+  scope :with_active_integration, -> (integration_class) { with_integration(integration_class).merge(integration_class.active) }
   scope :with_shared_runners_enabled, -> { where(shared_runners_enabled: true) }
   # .with_slack_integration can generate poorly performing queries. It is intended only for UsagePing.
   scope :with_slack_integration, -> { joins(:slack_integration) }
@@ -752,11 +715,6 @@ class Project < ApplicationRecord
     joins("INNER JOIN routes rs ON rs.source_id = projects.id AND rs.source_type = 'Project'")
       .where('rs.path LIKE ?', "#{sanitize_sql_like(path)}/%")
       .allow_cross_joins_across_databases(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/421843')
-  end
-
-  scope :with_jira_installation, ->(installation_id) do
-    joins(namespace: :jira_connect_subscriptions)
-    .where(jira_connect_subscriptions: { jira_connect_installation_id: installation_id })
   end
 
   scope :with_feature_enabled, ->(feature) {
@@ -786,21 +744,14 @@ class Project < ApplicationRecord
   scope :with_builds_enabled, -> { with_feature_enabled(:builds) }
   scope :with_issues_enabled, -> { with_feature_enabled(:issues) }
   scope :with_package_registry_enabled, -> { with_feature_enabled(:package_registry) }
-  scope :with_public_package_registry, -> do
-    where_exists(
-      ::ProjectFeature
-        .where(::ProjectFeature.arel_table[:project_id].eq(arel_table[:id]))
-        .with_feature_access_level(:package_registry, ::ProjectFeature::PUBLIC)
-    )
-  end
   scope :with_issues_available_for_user, ->(current_user) { with_feature_available_for_user(:issues, current_user) }
   scope :with_merge_requests_available_for_user, ->(current_user) { with_feature_available_for_user(:merge_requests, current_user) }
-  scope :with_issues_or_mrs_available_for_user, ->(user) do
+  scope :with_issues_or_mrs_available_for_user, -> (user) do
     with_issues_available_for_user(user).or(with_merge_requests_available_for_user(user))
   end
   scope :with_merge_requests_enabled, -> { with_feature_enabled(:merge_requests) }
   scope :with_remote_mirrors, -> { joins(:remote_mirrors).where(remote_mirrors: { enabled: true }) }
-  scope :with_limit, ->(maximum) { limit(maximum) }
+  scope :with_limit, -> (maximum) { limit(maximum) }
 
   scope :with_group_runners_enabled, -> do
     joins(:ci_cd_settings)
@@ -820,14 +771,14 @@ class Project < ApplicationRecord
     preload(:project_feature, :route, namespace: [:route, :owner])
   }
 
-  scope :with_name, ->(name) { where(name: name) }
-  scope :created_by, ->(user) { where(creator: user) }
-  scope :imported_from, ->(type) { where(import_type: type) }
+  scope :with_name, -> (name) { where(name: name) }
+  scope :created_by, -> (user) { where(creator: user) }
+  scope :imported_from, -> (type) { where(import_type: type) }
   scope :imported, -> { where.not(import_type: nil) }
   scope :with_enabled_error_tracking, -> { joins(:error_tracking_setting).where(project_error_tracking_settings: { enabled: true }) }
-  scope :last_activity_before, ->(time) { where('projects.last_activity_at < ?', time) }
+  scope :last_activity_before, -> (time) { where('projects.last_activity_at < ?', time) }
 
-  scope :with_service_desk_key, ->(key) do
+  scope :with_service_desk_key, -> (key) do
     # project_key is not indexed for now
     # see https://gitlab.com/gitlab-org/gitlab/-/merge_requests/24063#note_282435524 for details
     joins(:service_desk_setting).where('service_desk_settings.project_key' => key)
@@ -847,12 +798,7 @@ class Project < ApplicationRecord
     .order(id: :desc)
   end
 
-  scope :in_organization, ->(organization) { where(organization: organization) }
-  scope :by_project_namespace, ->(project_namespace) { where(project_namespace_id: project_namespace) }
-
-  scope :not_a_fork, -> {
-    left_outer_joins(:fork_network_member).where(fork_network_member: { forked_from_project_id: nil })
-  }
+  scope :in_organization, -> (organization) { where(organization: organization) }
 
   enum auto_cancel_pending_pipelines: { disabled: 0, enabled: 1 }
 
@@ -939,28 +885,11 @@ class Project < ApplicationRecord
   end
 
   def self.projects_user_can(projects, user, action)
+    projects = where(id: projects)
+
     DeclarativePolicy.user_scope do
       projects.select { |project| Ability.allowed?(user, action, project) }
     end
-  end
-
-  def self.filter_out_public_projects_with_unauthorized_private_repos(projects, user)
-    public_projects_with_private_repos = projects.with_project_feature.where(
-      visibility_level: Gitlab::VisibilityLevel::PUBLIC,
-      project_features: { repository_access_level: ProjectFeature::PRIVATE }
-    ).pluck(:id)
-
-    return projects unless public_projects_with_private_repos.present?
-
-    authorized_public_projects_with_private_repos = projects.filter_by_feature_visibility(
-      :repository, user
-    )
-
-    rejected_projects_with_private_repos = (
-      public_projects_with_private_repos - authorized_public_projects_with_private_repos.pluck(:id)
-    )
-
-    projects.where.not(id: rejected_projects_with_private_repos)
   end
 
   # This scope returns projects where user has access to both the project and the feature.
@@ -994,7 +923,7 @@ class Project < ApplicationRecord
 
   # We require an alias to the project_mirror_data_table in order to use import_state in our queries
   scope :joins_import_state, -> { joins("INNER JOIN project_mirror_data import_state ON import_state.project_id = projects.id") }
-  scope :for_group, ->(group) { where(group: group) }
+  scope :for_group, -> (group) { where(group: group) }
   scope :for_group_and_its_subgroups, ->(group) { where(namespace_id: group.self_and_descendants.select(:id)) }
   scope :for_group_and_its_ancestor_groups, ->(group) { where(namespace_id: group.self_and_ancestors.select(:id)) }
   scope :is_importing, -> { with_import_state.where(import_state: { status: %w[started scheduled] }) }
@@ -1036,10 +965,10 @@ class Project < ApplicationRecord
 
     def sort_by_attribute(method)
       case method.to_s
-      when 'storage_size_asc'
-        sorted_by_storage_size_asc
       when 'storage_size_desc'
-        sorted_by_storage_size_desc
+        # storage_size is a joined column so we need to
+        # pass a string to avoid AR adding the table name
+        reorder('project_statistics.storage_size DESC, projects.id DESC')
       when 'latest_activity_desc'
         sorted_by_updated_desc
       when 'latest_activity_asc'
@@ -1060,7 +989,6 @@ class Project < ApplicationRecord
     def reference_pattern
       %r{
         (?<!#{Gitlab::PathRegex::PATH_START_CHAR})
-        (?<absolute_path>/)?
         ((?<namespace>#{Gitlab::PathRegex::FULL_NAMESPACE_FORMAT_REGEX})/)?
         (?<project>#{Gitlab::PathRegex::PROJECT_PATH_FORMAT_REGEX})
       }xo
@@ -1187,10 +1115,6 @@ class Project < ApplicationRecord
     !!prometheus_integration&.active?
   end
 
-  def jenkins_integration_active?
-    !!jenkins_integration&.active?
-  end
-
   def personal_namespace_holder?(user)
     return false unless personal?
     return false unless user
@@ -1286,8 +1210,8 @@ class Project < ApplicationRecord
 
   def preload_protected_branches
     ActiveRecord::Associations::Preloader.new(
-      records: [all_protected_branches, protected_branches].flatten,
-      associations: [:push_access_levels, :merge_access_levels]
+      records: [self],
+      associations: { protected_branches: [:push_access_levels, :merge_access_levels] }
     ).call
   end
 
@@ -1387,7 +1311,9 @@ class Project < ApplicationRecord
 
   def container_repositories_size
     strong_memoize(:container_repositories_size) do
+      next unless Gitlab.com?
       next 0 if container_repositories.empty?
+      next unless container_repositories.all_migrated?
       next unless ContainerRegistry::GitlabApiClient.supports_gitlab_api?
 
       ContainerRegistry::GitlabApiClient.deduplicated_size(full_path)
@@ -1424,16 +1350,16 @@ class Project < ApplicationRecord
     latest_successful_build_for_ref(job_name, ref) || raise(ActiveRecord::RecordNotFound, "Couldn't find job #{job_name}")
   end
 
-  def latest_pipelines(ref: default_branch, sha: nil, limit: nil)
+  def latest_pipelines(ref = default_branch, sha = nil)
     ref = ref.presence || default_branch
     sha ||= commit(ref)&.sha
     return ci_pipelines.none unless sha
 
-    ci_pipelines.newest_first(ref: ref, sha: sha, limit: limit)
+    ci_pipelines.newest_first(ref: ref, sha: sha)
   end
 
   def latest_pipeline(ref = default_branch, sha = nil)
-    latest_pipelines(ref: ref, sha: sha).take
+    latest_pipelines(ref, sha).take
   end
 
   def merge_base_commit(first_commit_id, second_commit_id)
@@ -1593,16 +1519,6 @@ class Project < ApplicationRecord
       URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
   end
 
-  # Determine whether any kind of import is in progress.
-  # - Full file import
-  # - Relation import
-  # - Direct Transfer
-  def any_import_in_progress?
-    relation_import_trackers.last&.started? ||
-      import_started? ||
-      BulkImports::Entity.with_status(:started).where(project_id: id).any?
-  end
-
   def has_remote_mirror?
     remote_mirror_available? && remote_mirrors.enabled.exists?
   end
@@ -1639,7 +1555,7 @@ class Project < ApplicationRecord
     # present. Since the validation for that will fail, we can just return
     # early.
     return if !creator || creator.can_create_project? ||
-      namespace.kind == 'group'
+        namespace.kind == 'group'
 
     limit = creator.projects_limit
     error =
@@ -1729,9 +1645,9 @@ class Project < ApplicationRecord
   end
 
   # `from` argument can be a Namespace or Project.
-  def to_reference_base(from = nil, full: false, absolute_path: false)
+  def to_reference_base(from = nil, full: false)
     if full || cross_namespace_reference?(from)
-      absolute_path ? "/#{full_path}" : full_path
+      full_path
     elsif cross_project_reference?(from)
       path
     end
@@ -1833,12 +1749,14 @@ class Project < ApplicationRecord
       .sort_by(&:title)
   end
 
-  # Returns a list of integration names that should be disabled at the project-level.
-  # Globally disabled integrations should go in Integration.disabled_integration_names.
   def disabled_integrations
     return [] if Rails.env.development?
 
-    %w[zentao]
+    names = %w[zentao]
+
+    # The Slack Slash Commands integration is only available for customers who cannot use the GitLab for Slack app.
+    # The GitLab for Slack app integration is only available when enabled through settings.
+    names << (Gitlab::CurrentSettings.slack_app_enabled ? 'slack_slash_commands' : 'gitlab_slack_application')
   end
 
   def find_or_initialize_integration(name)
@@ -2044,8 +1962,11 @@ class Project < ApplicationRecord
     (project_repository || build_project_repository).tap do |proj_repo|
       attributes = { shard_name: repository_storage, disk_path: disk_path }
 
-      object_format = repository.object_format
-      attributes[:object_format] = object_format if object_format.present?
+      if Feature.enabled?(:store_object_format, namespace, type: :gitlab_com_derisk)
+        object_format = repository.object_format
+
+        attributes[:object_format] = object_format if object_format.present?
+      end
 
       proj_repo.update!(**attributes)
     end
@@ -2086,11 +2007,11 @@ class Project < ApplicationRecord
     # Backward compatibility
     if backward
       attrs.merge!({
-        homepage: web_url,
-        url: url_to_repo,
-        ssh_url: ssh_url_to_repo,
-        http_url: http_url_to_repo
-      })
+                    homepage: web_url,
+                    url: url_to_repo,
+                    ssh_url: ssh_url_to_repo,
+                    http_url: http_url_to_repo
+                  })
     end
 
     attrs
@@ -2313,8 +2234,6 @@ class Project < ApplicationRecord
   end
 
   def runners_token
-    return unless namespace.allow_runner_registration_token?
-
     ensure_runners_token!
   end
 
@@ -2345,9 +2264,19 @@ class Project < ApplicationRecord
     ensure_pages_metadatum.update!(onboarding_complete: true)
   end
 
+  def set_full_path(gl_full_path: full_path)
+    # We'd need to keep track of project full path otherwise directory tree
+    # created with hashed storage enabled cannot be usefully imported using
+    # the import rake task.
+    repository.raw_repository.set_full_path(full_path: gl_full_path)
+  rescue Gitlab::Git::Repository::NoRepository => e
+    Gitlab::AppLogger.error("Error writing to .git/config for project #{full_path} (#{id}): #{e.message}.")
+    nil
+  end
+
   def after_import
     repository.expire_content_cache
-    repository.remove_prohibited_refs
+    repository.remove_prohibited_branches
     wiki.repository.expire_content_cache
 
     DetectRepositoryLanguagesWorker.perform_async(id)
@@ -2356,21 +2285,18 @@ class Project < ApplicationRecord
 
     enqueue_record_project_target_platforms
 
-    reset_counters_and_iids
-
-    import_state&.finish
-    after_create_default_branch
-    join_pool_repository
-    refresh_markdown_cache!
-  end
-
-  def reset_counters_and_iids
     # The import assigns iid values on its own, e.g. by re-using GitHub ids.
     # Flush existing InternalId records for this project for consistency reasons.
     # Those records are going to be recreated with the next normal creation
     # of a model instance (e.g. an Issue).
     InternalId.flush_records!(project: self)
+
+    import_state&.finish
     update_project_counter_caches
+    after_create_default_branch
+    join_pool_repository
+    refresh_markdown_cache!
+    set_full_path
   end
 
   def update_project_counter_caches
@@ -2398,15 +2324,7 @@ class Project < ApplicationRecord
   def add_export_job(current_user:, after_export_strategy: nil, params: {})
     check_project_export_limit!
 
-    params[:exported_by_admin] = current_user.can_admin_all_resources?
-
-    job_id = if Feature.enabled?(:parallel_project_export, current_user)
-               Projects::ImportExport::CreateRelationExportsWorker
-                 .perform_async(current_user.id, self.id, after_export_strategy, params)
-             else
-               ProjectExportWorker
-                 .perform_async(current_user.id, self.id, after_export_strategy, params)
-             end
+    job_id = ProjectExportWorker.perform_async(current_user.id, self.id, after_export_strategy, params)
 
     if job_id
       Gitlab::AppLogger.info "Export job started for project ID #{self.id} with job ID #{job_id}"
@@ -2425,75 +2343,53 @@ class Project < ApplicationRecord
     import_export_shared.archive_path
   end
 
-  def export_status(user)
-    if regeneration_in_progress?(user)
+  def export_status
+    if regeneration_in_progress?
       :regeneration_in_progress
-    elsif export_enqueued?(user)
+    elsif export_enqueued?
       :queued
-    elsif export_in_progress?(user)
+    elsif export_in_progress?
       :started
-    elsif export_file_exists?(user)
+    elsif export_file_exists?
       :finished
-    elsif export_failed?(user)
-      :failed
     else
       :none
     end
   end
 
-  def export_in_progress?(user)
+  def export_in_progress?
     strong_memoize(:export_in_progress) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :started }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :started }).execute.present?
     end
   end
 
-  def export_enqueued?(user)
+  def export_enqueued?
     strong_memoize(:export_enqueued) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :queued }).execute.present?
+      ::Projects::ExportJobFinder.new(self, { status: :queued }).execute.present?
     end
   end
 
-  def export_failed?(user)
-    strong_memoize(:export_failed) do
-      ::Projects::ExportJobFinder.new(self, user, { status: :failed }).execute.present?
-    end
-  end
-
-  def regeneration_in_progress?(user)
-    (export_enqueued?(user) || export_in_progress?(user)) && export_file_exists?(user)
+  def regeneration_in_progress?
+    (export_enqueued? || export_in_progress?) && export_file_exists?
   end
 
   def remove_exports
-    import_export_uploads.each do |import_export_upload|
-      next unless import_export_upload.export_file_exists?
-
-      import_export_upload.remove_export_file!
-      import_export_upload.save unless import_export_upload.destroyed?
-    end
-  end
-
-  def remove_export_for_user(user)
-    import_export_upload = import_export_upload_by_user(user)
-    return unless import_export_upload&.export_file_exists?
+    return unless export_file_exists?
 
     import_export_upload.remove_export_file!
     import_export_upload.save unless import_export_upload.destroyed?
   end
 
-  def import_export_upload_by_user(user)
-    import_export_uploads.find_by(user_id: user.id)
+  def export_file_exists?
+    import_export_upload&.export_file_exists?
   end
 
-  def export_file_exists?(user)
-    import_export_upload_by_user(user)&.export_file_exists?
+  def export_archive_exists?
+    import_export_upload&.export_archive_exists?
   end
 
-  def export_archive_exists?(user)
-    import_export_upload_by_user(user)&.export_archive_exists?
-  end
-
-  def export_file(user)
-    import_export_upload_by_user(user)&.export_file
+  def export_file
+    import_export_upload&.export_file
   end
 
   def full_path_slug
@@ -2548,7 +2444,6 @@ class Project < ApplicationRecord
     Gitlab::Ci::Variables::Collection.new
       .append(key: 'CI', value: 'true')
       .append(key: 'GITLAB_CI', value: 'true')
-      .append(key: 'CI_SERVER_FQDN', value: Gitlab.config.gitlab_ci.server_fqdn)
       .append(key: 'CI_SERVER_URL', value: Gitlab.config.gitlab.url)
       .append(key: 'CI_SERVER_HOST', value: Gitlab.config.gitlab.host)
       .append(key: 'CI_SERVER_PORT', value: Gitlab.config.gitlab.port.to_s)
@@ -2970,9 +2865,15 @@ class Project < ApplicationRecord
   end
 
   def group_protected_branches
-    return root_namespace.protected_branches if allow_protected_branches_for_group? && root_namespace.is_a?(Group)
+    root_namespace.is_a?(Group) ? root_namespace.protected_branches : ProtectedBranch.none
+  end
 
-    ProtectedBranch.none
+  def all_protected_branches
+    if allow_protected_branches_for_group?
+      @all_protected_branches ||= ProtectedBranch.from_union([protected_branches, group_protected_branches])
+    else
+      protected_branches
+    end
   end
 
   def allow_protected_branches_for_group?
@@ -2988,15 +2889,15 @@ class Project < ApplicationRecord
   end
 
   def default_branch_protected?
-    branch_protection = Gitlab::Access::DefaultBranchProtection.new(self.namespace.default_branch_protection_settings)
+    branch_protection = Gitlab::Access::BranchProtection.new(self.namespace.default_branch_protection)
 
-    !branch_protection.developer_can_push?
+    branch_protection.fully_protected? || branch_protection.developer_can_merge? || branch_protection.developer_can_initial_push?
   end
 
   def initial_push_to_default_branch_allowed_for_developer?
-    branch_protection = Gitlab::Access::DefaultBranchProtection.new(self.namespace.default_branch_protection_settings)
+    branch_protection = Gitlab::Access::BranchProtection.new(self.namespace.default_branch_protection)
 
-    branch_protection.developer_can_push? || branch_protection.developer_can_initial_push?
+    !branch_protection.any? || branch_protection.developer_can_push? || branch_protection.developer_can_initial_push?
   end
 
   def environments_for_scope(scope)
@@ -3161,18 +3062,6 @@ class Project < ApplicationRecord
     ci_cd_settings.restrict_user_defined_variables?
   end
 
-  def override_pipeline_variables_allowed?(access_level)
-    return false unless ci_cd_settings
-
-    ci_cd_settings.override_pipeline_variables_allowed?(access_level)
-  end
-
-  def ci_push_repository_for_job_token_allowed?
-    return false unless ci_cd_settings
-
-    ci_cd_settings.push_repository_for_job_token_allowed?
-  end
-
   def keep_latest_artifacts_available?
     return false unless ci_cd_settings
 
@@ -3265,12 +3154,16 @@ class Project < ApplicationRecord
     group&.work_items_feature_flag_enabled? || Feature.enabled?(:work_items, self)
   end
 
-  def work_items_beta_feature_flag_enabled?
-    group&.work_items_beta_feature_flag_enabled? || Feature.enabled?(:work_items_beta, type: :beta)
+  def work_items_mvc_feature_flag_enabled?
+    group&.work_items_mvc_feature_flag_enabled? || Feature.enabled?(:work_items_mvc)
   end
 
-  def work_items_alpha_feature_flag_enabled?
-    group&.work_items_alpha_feature_flag_enabled? || Feature.enabled?(:work_items_alpha)
+  def work_items_mvc_2_feature_flag_enabled?
+    group&.work_items_mvc_2_feature_flag_enabled? || Feature.enabled?(:work_items_mvc_2)
+  end
+
+  def linked_work_items_feature_flag_enabled?
+    group&.linked_work_items_feature_flag_enabled? || Feature.enabled?(:linked_work_items, self)
   end
 
   def enqueue_record_project_target_platforms
@@ -3366,44 +3259,11 @@ class Project < ApplicationRecord
   end
 
   # Overridden in EE
-  def supports_saved_replies?
+  def code_suggestions_enabled?
     false
-  end
-
-  # Overridden in EE
-  def merge_trains_enabled?
-    false
-  end
-
-  def lfs_file_locks_changed_epoch
-    get_epoch_from(lfs_file_locks_changed_epoch_cache_key)
-  end
-
-  def refresh_lfs_file_locks_changed_epoch
-    refresh_epoch_cache(lfs_file_locks_changed_epoch_cache_key)
   end
 
   private
-
-  def with_redis(&block)
-    Gitlab::Redis::Cache.with(&block)
-  end
-
-  def lfs_file_locks_changed_epoch_cache_key
-    "project:#{id}:lfs_file_locks_changed_epoch"
-  end
-
-  def get_epoch_from(cache_key)
-    with_redis { |redis| redis.get(cache_key) }&.to_i || refresh_epoch_cache(cache_key)
-  end
-
-  def refresh_epoch_cache(cache_key)
-    # %s = seconds since the Unix Epoch
-    # %L = milliseconds of the second
-    Time.current.strftime('%s%L').to_i.tap do |epoch|
-      with_redis { |redis| redis.set(cache_key, epoch, ex: EPOCH_CACHE_EXPIRATION) }
-    end
-  end
 
   # overridden in EE
   def project_group_links_with_preload
@@ -3575,7 +3435,7 @@ class Project < ApplicationRecord
       Gitlab::GitalyClient.allow_n_plus_1_calls do
         merge_requests_allowing_collaboration(branch_name).any? do |merge_request|
           merge_request.author.can?(:push_code, self) &&
-            merge_request.can_be_merged_by?(user, skip_collaboration_check: true)
+          merge_request.can_be_merged_by?(user, skip_collaboration_check: true)
         end
       end
     end

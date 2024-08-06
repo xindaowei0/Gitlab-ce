@@ -23,29 +23,19 @@ export default {
   },
   inject: [
     'isGroup',
-    'groupOrProjectId',
+    'id',
     'leavePath',
     'leaveConfirmMessage',
     'withdrawPath',
     'withdrawConfirmMessage',
     'requestAccessPath',
-    'canEdit',
-    'editPath',
   ],
-  data() {
-    return {
-      isDropdownVisible: false,
-    };
-  },
   computed: {
     namespaceType() {
       return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
     hasPath() {
       return this.leavePath || this.withdrawPath || this.requestAccessPath;
-    },
-    settingsTitle() {
-      return this.isGroup ? this.$options.i18n.groupSettings : this.$options.i18n.projectSettings;
     },
     leaveTitle() {
       return this.isGroup
@@ -100,7 +90,7 @@ export default {
     },
     copyIdItem() {
       return {
-        text: sprintf(this.copyTitle, { id: this.groupOrProjectId }),
+        text: sprintf(this.copyTitle, { id: this.id }),
         action: () => {
           this.$toast.show(this.copiedToClipboard);
         },
@@ -109,29 +99,9 @@ export default {
         },
       };
     },
-    settingsItem() {
-      return {
-        text: this.settingsTitle,
-        href: this.editPath,
-        extraAttrs: {
-          'data-testid': `settings-${this.namespaceType}-link`,
-        },
-      };
-    },
-    showDropdownTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.actionsLabel : '';
-    },
-  },
-  methods: {
-    showDropdown() {
-      this.isDropdownVisible = true;
-    },
-    hideDropdown() {
-      this.isDropdownVisible = false;
-    },
   },
   i18n: {
-    actionsLabel: __('More actions'),
+    actionsLabel: __('Actions'),
     groupCopiedToClipboard: s__('GroupPage|Group ID copied to clipboard.'),
     projectCopiedToClipboard: s__('ProjectPage|Project ID copied to clipboard.'),
     groupLeaveTitle: __('Leave group'),
@@ -140,15 +110,13 @@ export default {
     requestAccessTitle: __('Request Access'),
     groupCopyTitle: s__('GroupPage|Copy group ID: %{id}'),
     projectCopyTitle: s__('ProjectPage|Copy project ID: %{id}'),
-    projectSettings: s__('ProjectPage|Project settings'),
-    groupSettings: s__('GroupPage|Group settings'),
   },
 };
 </script>
 
 <template>
   <gl-disclosure-dropdown
-    v-gl-tooltip="showDropdownTooltip"
+    v-gl-tooltip.hover="$options.i18n.actionsLabel"
     category="tertiary"
     icon="ellipsis_v"
     no-caret
@@ -156,13 +124,11 @@ export default {
     text-sr-only
     data-testid="groups-projects-more-actions-dropdown"
     class="gl-relative gl-w-full gl-sm-w-auto"
-    @shown="showDropdown"
-    @hidden="hideDropdown"
   >
     <template #toggle>
       <div class="gl-min-h-7">
         <gl-button
-          class="md:!gl-hidden gl-new-dropdown-toggle gl-absolute gl-top-0 gl-left-0 gl-w-full gl-sm-w-auto"
+          class="gl-md-display-none! gl-new-dropdown-toggle gl-absolute gl-top-0 gl-left-0 gl-w-full gl-sm-w-auto"
           button-text-classes="gl-w-full"
           category="secondary"
           :aria-label="$options.i18n.actionsLabel"
@@ -173,7 +139,7 @@ export default {
         </gl-button>
         <gl-button
           ref="moreActionsDropdown"
-          class="gl-hidden md:!gl-flex gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret"
+          class="gl-display-none gl-md-display-flex! gl-new-dropdown-toggle gl-new-dropdown-icon-only gl-new-dropdown-toggle-no-caret"
           category="tertiary"
           icon="ellipsis_v"
           :aria-label="$options.i18n.actionsLabel"
@@ -182,12 +148,7 @@ export default {
       </div>
     </template>
 
-    <gl-disclosure-dropdown-item
-      v-if="groupOrProjectId"
-      :item="copyIdItem"
-      :data-clipboard-text="groupOrProjectId"
-    />
-    <gl-disclosure-dropdown-item v-if="canEdit" :item="settingsItem" />
+    <gl-disclosure-dropdown-item v-if="id" :item="copyIdItem" :data-clipboard-text="id" />
 
     <gl-disclosure-dropdown-group v-if="hasPath" bordered>
       <gl-disclosure-dropdown-item v-if="leavePath" ref="leaveItem" :item="leaveItem" />

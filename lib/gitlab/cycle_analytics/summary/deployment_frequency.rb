@@ -13,7 +13,7 @@ module Gitlab
         end
 
         def title
-          _('Deployment frequency')
+          _('Deployment Frequency')
         end
 
         def value

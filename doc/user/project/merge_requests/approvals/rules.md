@@ -2,14 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Use approval rules to define the users or groups who should approve merge requests. Approvers can be optional or required."
 ---
 
 # Merge request approval rules
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Approval rules define how many [approvals](index.md) a merge request must receive before it can
 be merged, and which users should do the approving. They can be used in conjunction
@@ -33,8 +32,6 @@ enforce a [minimum number of required approvers](settings.md) in the project's s
 Merge requests that target a different project, such as from a fork to the upstream project,
 use the default approval rules from the target (upstream) project, not the source (fork).
 
-Merge request approvals can be configured globally to apply across all (or a subset) projects with [policies](../../../application_security/policies/index.md). [Merge request approval policies](../../../application_security/policies/scan-result-policies.md) also provide additional flexibility with more granular configuration options.
-
 ## Add an approval rule
 
 > - Approval rules for all protected branches introduced in GitLab 15.3.
@@ -51,7 +48,7 @@ To add a merge request approval rule:
 1. Select **Settings > Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section, select
    **Add approval rule**.
-1. On the right sidebar, complete the fields:
+1. Complete the fields:
    - In **Approvals required**, a value of `0` makes
      [the rule optional](#configure-optional-approval-rules), and any number greater than `0`
      creates a required rule.
@@ -59,7 +56,7 @@ To add a merge request approval rule:
    - From **Add approvers**, select users or groups that are
      [eligible to approve](#eligible-approvers).
      GitLab suggests approvers based on previous authors of the files changed by the merge request.
-1. Select **Save changes**. You can add [multiple approval rules](#multiple-approval-rules).
+1. Select **Add approval rule**. You can add [multiple approval rules](#multiple-approval-rules).
 
 Your configuration for approval rule overrides determines if the new rule is applied
 to existing merge requests:
@@ -85,14 +82,14 @@ To edit a merge request approval rule:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Merge requests**.
 1. In the **Merge request approvals** section, in the **Approval rules** section, next to the rule you want to edit, select **Edit**.
-1. On the right sidebar, edit the fields:
+1. Edit the fields:
    - In **Approvals required**, a value of `0` makes
-     [the rule optional](#configure-optional-approval-rules), and any number greater than `0`
-     creates a required rule.
-     Maximum number of required approvals is `100`.
+    [the rule optional](#configure-optional-approval-rules), and any number greater than `0`
+    creates a required rule.
+    Maximum number of required approvals is `100`.
    - To remove users or groups, identify the group or user to remove, and select **Remove**
      (**{remove}**).
-1. Select **Save changes**.
+1. Select **Update approval rule**.
 
 ## Delete an approval rule
 
@@ -215,8 +212,8 @@ To enable approval permissions for these users without granting them push access
 1. In the **Merge request approvals** section, in the **Approval rules** section:
    - For a new rule, select **Add approval rule** and target the protected branch.
    - For an existing rule, select **Edit** and target the protected branch.
-1. On the right sidebar, in **Add approvers**, select the group you created.
-1. Select **Save changes**.
+1. In **Add approvers**, select the group you created.
+1. Select **Add approval rule** or **Update approval rule**.
 
 ## Edit or override merge request approval rules
 
@@ -227,18 +224,15 @@ You can override the merge request approval rules for a project by either:
 
 Prerequisites:
 
-- You must have administrator access or all of the following must be true:
-  - You must have at least the Developer role or the project must accept contributions from external members.
-  - You must be the author of the merge request.
-  - The project setting [Prevent editing approval rules](settings.md#prevent-editing-approval-rules-in-merge-requests) is disabled.
+- You must have administrator access.
+  [Issue 439388](https://gitlab.com/gitlab-org/gitlab/-/issues/439388) tracks fixing this bug and
+  lowering the minimum required role.
 
 To override approvers of a merge request:
 
-1. When [creating a new merge request](../creating_merge_requests.md), scroll to the **Approval Rules** section,
+1. When creating a new merge request, scroll to the **Approval Rules** section,
    and add or remove your desired approval rules before selecting **Create merge request**.
 1. When viewing an existing merge request:
-   1. On the left sidebar, select **Search or go to** and find your project.
-   1. Select **Code > Merge requests** and find your merge request.
    1. Select **Edit**.
    1. Scroll to the **Approval Rules** section.
    1. Add or remove your desired approval rules.
@@ -285,7 +279,7 @@ approval rule for certain branches:
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - Security approvals moved to merge request approvals settings [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/357021) in GitLab 15.0.
 > - Bot comment for approvals [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/411656) in GitLab 16.2 [with a flag](../../../../administration/feature_flags.md) named `security_policy_approval_notification`. Enabled by default.

@@ -130,7 +130,7 @@
       }
 
       .project-stat-value {
-        color: var(--gl-text-color-default);
+        color: var(--gl-text-color, $gl-text-color);
       }
 
       .icon {
@@ -153,10 +153,11 @@
   margin-bottom: 7px;
 
   h5 {
-    color: var(--gl-text-color-heading);
+    color: var(--gl-text-color, $gl-text-color);
   }
 }
 
+// FF :project_overview_reorg enabled
 .project-page-indicator:not(.hidden) + .project-page-layout {
   @include media-breakpoint-up(lg) {
     display: grid;
@@ -182,7 +183,6 @@
         #{$calc-application-viewport-height} - #{$gl-spacing-scale-4}
       );
       padding-inline: $gl-padding-4;
-      padding-block-end: $gl-spacing-scale-11;
       overflow-y: scroll;
       overflow-x: hidden;
       -webkit-overflow-scrolling: touch;

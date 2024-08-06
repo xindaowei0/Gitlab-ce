@@ -3,11 +3,9 @@ import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import routes from './routes';
-import CommentTemplatesApp from './components/app.vue';
+import App from './components/app.vue';
 
 export const initCommentTemplates = ({
-  savedReplyType,
-  path,
   fetchAllQuery,
   fetchSingleQuery,
   createMutation,
@@ -33,9 +31,6 @@ export const initCommentTemplates = ({
     router,
     apolloProvider,
     provide: {
-      path,
-      namespaceId: el.dataset.namespaceId,
-      savedReplyType,
       fetchAllQuery,
       fetchSingleQuery,
       createMutation,
@@ -43,7 +38,7 @@ export const initCommentTemplates = ({
       updateMutation,
     },
     render(h) {
-      return h(CommentTemplatesApp);
+      return h(App);
     },
   });
 };

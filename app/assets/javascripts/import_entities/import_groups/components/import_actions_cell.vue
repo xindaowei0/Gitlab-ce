@@ -27,7 +27,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
   projectCreationHelp: helpPagePath('user/group/import/index', {
     anchor: 'ensure-projects-can-be-imported',
   }),
@@ -80,7 +79,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-whitespace-nowrap gl-inline-flex gl-align-items-center gl-gap-3">
+  <div class="gl-white-space-nowrap gl-display-inline-flex gl-align-items-center gl-gap-3">
     <template v-if="isProjectCreationAllowed">
       <gl-button-group v-if="showImportActions">
         <gl-button

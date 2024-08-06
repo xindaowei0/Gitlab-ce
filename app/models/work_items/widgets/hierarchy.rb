@@ -15,16 +15,12 @@ module WorkItems
         work_item.ancestors
       end
 
-      def has_parent?
-        parent.present?
-      end
-
       def self.quick_action_commands
-        [:set_parent, :add_child, :remove_parent, :remove_child]
+        [:set_parent, :add_child, :remove_parent]
       end
 
       def self.quick_action_params
-        [:set_parent, :add_child, :remove_parent, :remove_child]
+        [:set_parent, :add_child, :remove_parent]
       end
 
       def self.process_quick_action_param(param_name, value)
@@ -32,8 +28,6 @@ module WorkItems
 
         if [:set_parent, :remove_parent].include?(param_name)
           { parent: value.is_a?(WorkItem) ? value : nil }
-        elsif param_name == :remove_child
-          { remove_child: value }
         else
           { children: value }
         end

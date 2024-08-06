@@ -8,19 +8,19 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can export issues from GitLab to a plain-text CSV
 ([comma-separated values](https://en.wikipedia.org/wiki/Comma-separated_values))
 file. The CSV file is attached to an email, and sent to your default
 notification email address.
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 CSV files can be used with any plotter or spreadsheet-based program, like
 Microsoft Excel, OpenOffice Calc, or Google Sheets. Use a CSV list of issues to:
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 - Create a snapshot of issues for offline analysis, or to share with other
   teams who might not be in GitLab.
@@ -41,7 +41,7 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan > Issues**.
-1. Above the list of issues, select **Search or filter results**.
+1. Above the list of issues, select **Search or filter results...**.
 1. In the dropdown list that appears, select the attributes to filter by.
    For more information about filter options, see
    [Filter the list of issues](managing_issues.md#filter-the-list-of-issues).
@@ -80,7 +80,6 @@ The following columns are included in the CSV file.
 | Due Date          | Formatted as `YYYY-MM-DD` |
 | Created At (UTC)  | Formatted as `YYYY-MM-DD HH:MM:SS` |
 | Updated At (UTC)  | Formatted as `YYYY-MM-DD HH:MM:SS` |
-| Closed At (UTC)   | Formatted as `YYYY-MM-DD HH:MM:SS` |
 | Milestone         | Title of the issue milestone |
 | Weight            | Issue weight |
 | Labels            | Labels, separated by commas |
@@ -92,6 +91,12 @@ The following columns are included in the CSV file.
 ## Troubleshooting
 
 When working with exported issues, you might encounter the following issues.
+
+### Column order
+
+In GitLab 14.7 and earlier, the first two columns in exported files were `Issue ID` and `URL`,
+which caused problems importing data back into GitLab. For more information, see
+[issue 34769](https://gitlab.com/gitlab-org/gitlab/-/issues/34769).
 
 ### Size of export
 

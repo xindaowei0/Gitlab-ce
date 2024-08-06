@@ -24,12 +24,7 @@ class Admin::IdentitiesController < Admin::ApplicationController
   def index
     @identities = @user.identities
     @can_impersonate = helpers.can_impersonate_user(user, impersonation_in_progress?)
-    @impersonation_error_text = if @can_impersonate
-                                  nil
-                                else
-                                  helpers.impersonation_error_text(user,
-                                    impersonation_in_progress?)
-                                end
+    @impersonation_error_text = @can_impersonate ? nil : helpers.impersonation_error_text(user, impersonation_in_progress?)
   end
 
   def edit
@@ -49,8 +44,7 @@ class Admin::IdentitiesController < Admin::ApplicationController
     if @identity.destroy
       ::Users::RepairLdapBlockedService.new(@user).execute
 
-      redirect_to admin_user_identities_path(@user), status: :found,
-        notice: _('User identity was successfully removed.')
+      redirect_to admin_user_identities_path(@user), status: :found, notice: _('User identity was successfully removed.')
     else
       redirect_to admin_user_identities_path(@user), status: :found, alert: _('Failed to remove user identity.')
     end

@@ -5,14 +5,12 @@ require 'spec_helper'
 RSpec.describe API::ProjectContainerRepositories, feature_category: :container_registry do
   include ExclusiveLeaseHelpers
 
-  include_context 'container registry client stubs'
-
   let_it_be(:project) { create(:project, :private) }
   let_it_be(:project2) { create(:project, :public) }
-  let_it_be(:maintainer) { create(:user, maintainer_of: [project, project2]) }
-  let_it_be(:developer) { create(:user, developer_of: [project, project2]) }
-  let_it_be(:reporter) { create(:user, reporter_of: [project, project2]) }
-  let_it_be(:guest) { create(:user, guest_of: [project, project2]) }
+  let_it_be(:maintainer) { create(:user) }
+  let_it_be(:developer) { create(:user) }
+  let_it_be(:reporter) { create(:user) }
+  let_it_be(:guest) { create(:user) }
 
   let(:root_repository) { create(:container_repository, :root, project: project) }
   let(:test_repository) { create(:container_repository, project: project) }
@@ -38,6 +36,18 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
   let(:snowplow_gitlab_standard_context) do
     { user: api_user, project: project, namespace: project.namespace,
       property: 'i_package_container_user' }
+  end
+
+  before_all do
+    project.add_maintainer(maintainer)
+    project.add_developer(developer)
+    project.add_reporter(reporter)
+    project.add_guest(guest)
+
+    project2.add_maintainer(maintainer)
+    project2.add_developer(developer)
+    project2.add_reporter(reporter)
+    project2.add_guest(guest)
   end
 
   before do
@@ -131,22 +141,6 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
   describe 'GET /projects/:id/registry/repositories/:repository_id/tags' do
     let(:url) { "/projects/#{project.id}/registry/repositories/#{root_repository.id}/tags" }
 
-    shared_examples 'returning values correctly' do
-      it 'returns a list of tags' do
-        subject
-
-        expect(json_response.length).to eq(2)
-        expect(json_response.map { |repository| repository['name'] }).to eq %w[latest rootA]
-      end
-
-      it 'returns a matching schema' do
-        subject
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('registry/tags')
-      end
-    end
-
     ['using API user', 'using job token'].each do |context|
       context context do
         include_context context
@@ -163,123 +157,19 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
           end
 
           it_behaves_like 'a package tracking event', described_class.name, 'list_tags'
-          it_behaves_like 'returning values correctly'
 
-          context 'when pagination is set to keyset' do
-            let(:url) { "/projects/#{project.id}/registry/repositories/#{root_repository.id}/tags?pagination=keyset" }
+          it 'returns a list of tags' do
+            subject
 
-            context 'when repository is migrated', :saas do
-              let_it_be(:tags_response) do
-                [
-                  {
-                    name: 'latest',
-                    digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1',
-                    config_digest: 'sha256:d7a513a663c1a6dcdba9',
-                    size_bytes: 2319870,
-                    created_at: 1.minute.ago
-                  },
-                  {
-                    name: 'rootA',
-                    digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1',
-                    config_digest: 'sha256:d7a513a663c1a6dcdba9',
-                    size_bytes: 2319871,
-                    created_at: 2.minutes.ago
-                  }
-                ]
-              end
+            expect(json_response.length).to eq(2)
+            expect(json_response.map { |repository| repository['name'] }).to eq %w[latest rootA]
+          end
 
-              let(:pagination) do
-                {
-                  previous: { uri: URI('/test?before=prev-cursor') },
-                  next: { uri: URI('/test?n=10&sort=-name&last=last-item') }
-                }
-              end
+          it 'returns a matching schema' do
+            subject
 
-              let(:response_body) do
-                {
-                  pagination: pagination,
-                  response_body: ::Gitlab::Json.parse(tags_response.to_json)
-                }
-              end
-
-              before do
-                stub_container_registry_gitlab_api_support(supported: true) do |client|
-                  allow(client).to receive(:tags).and_return(response_body)
-                end
-              end
-
-              using RSpec::Parameterized::TableSyntax
-              where(:parameter, :per_page, :sort, :last_param) do
-                "per_page=5" | 5  | 'name' | nil
-                "last=abc"   | 20 | 'name' | 'abc'
-                "sort=asc"   | 20 | 'name' | nil
-                "sort=desc"  | 20 | '-name' | nil
-                "sort=desc&last=a&per_page=10" | 10 | '-name' | 'a'
-              end
-
-              with_them do
-                let(:url) { "/projects/#{project.id}/registry/repositories/#{root_repository.id}/tags?pagination=keyset&#{parameter}" }
-
-                it "passes the parameters correctly to the Container Registry API" do
-                  expect_next_instances_of(ContainerRegistry::GitlabApiClient, 1) do |client|
-                    allow(client).to receive(:supports_gitlab_api?).and_return(true)
-
-                    expect(client).to receive(:tags).with(
-                      root_repository.path,
-                      page_size: per_page,
-                      sort: sort,
-                      last: last_param,
-                      name: nil,
-                      before: nil,
-                      referrers: nil,
-                      referrer_type: nil
-                    )
-                  end
-
-                  subject
-                end
-              end
-
-              context 'when the Gitlab API returns a tag' do
-                it_behaves_like 'returning values correctly'
-                it_behaves_like 'a package tracking event', described_class.name, 'list_tags'
-
-                it 'returns the correct link to the next page' do
-                  subject
-
-                  expect(response.header['Link']).to include('pagination=keyset')
-                  expect(response.header['Link']).to include('per_page=10')
-                  expect(response.header['Link']).to include('sort=desc')
-                  expect(response.header['Link']).to include('last=last-item')
-                end
-
-                context 'when there is no pagination link returned' do
-                  let(:pagination) { {} }
-
-                  it 'does not return a Link to the next page' do
-                    subject
-
-                    expect(response.header).not_to include('Link')
-                  end
-                end
-              end
-
-              context 'when the Gitlab API does not return a tag' do
-                let(:tags_response) { [] }
-
-                it 'returns an empty array' do
-                  subject
-                  expect(json_response).to be_empty
-                end
-              end
-            end
-
-            context 'when the repository is not migrated' do
-              it 'returns method not allowed' do
-                subject
-                expect(response).to have_gitlab_http_status(:method_not_allowed)
-              end
-            end
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(response).to match_response_schema('registry/tags')
           end
         end
       end
@@ -478,16 +368,7 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
           context 'when the repository is migrated', :saas do
             context 'when the Gitlab API is supported' do
               before do
-                stub_container_registry_gitlab_api_support(supported: true) do |client|
-                  allow(client).to receive(:tags).and_return(response_body)
-                end
-              end
-
-              let(:response_body) do
-                {
-                  pagination: {},
-                  response_body: ::Gitlab::Json.parse(tags_response.to_json)
-                }
+                allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
               end
 
               context 'when the Gitlab API returns a tag' do
@@ -503,41 +384,28 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
                   ]
                 end
 
-                it_behaves_like 'returning the tag'
-              end
+                let_it_be(:response_body) do
+                  {
+                    pagination: {},
+                    response_body: ::Gitlab::Json.parse(tags_response.to_json)
+                  }
+                end
 
-              context 'when the Gitlab API returns multiple tags matching the name' do
-                let_it_be(:tags_response) do
-                  [
-                    {
-                      name: 'rootA',
-                      digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
-                      config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
-                      size_bytes: 2319870,
-                      created_at: 1.minute.ago
-                    },
-                    {
-                      name: 'rootA-1',
-                      digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
-                      config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
-                      size_bytes: 2319870,
-                      created_at: 1.minute.ago
-                    },
-                    {
-                      name: '1-rootA',
-                      digest: 'sha256:4c8e63ca4cb663ce6c688cb06f1c372b088dac5b6d7ad7d49cd620d85cf72a15',
-                      config_digest: 'sha256:d7a513a663c1a6dcdba9ed832ca53c02ac2af0c333322cd6ca92936d1d9917ac',
-                      size_bytes: 2319870,
-                      created_at: 1.minute.ago
-                    }
-                  ]
+                before do
+                  allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
+                    allow(client).to receive(:tags).and_return(response_body)
+                  end
                 end
 
                 it_behaves_like 'returning the tag'
               end
 
               context 'when the Gitlab API does not return a tag' do
-                let_it_be(:tags_response) { {} }
+                before do
+                  allow_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
+                    allow(client).to receive(:tags).and_return({ pagination: {}, response_body: {} })
+                  end
+                end
 
                 it 'returns not found' do
                   subject
@@ -550,7 +418,7 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
 
             context 'when the Gitlab API is not supported' do
               before do
-                stub_container_registry_gitlab_api_support(supported: false)
+                allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
                 stub_container_registry_tags(repository: root_repository.path, tags: %w[rootA], with_manifest: true)
               end
 

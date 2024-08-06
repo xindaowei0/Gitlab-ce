@@ -5,14 +5,9 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { mapActions } from 'vuex';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { guestOverageConfirmAction } from 'ee_else_ce/members/guest_overage_confirm_action';
-import {
-  roleDropdownItems,
-  initialSelectedRole,
-  handleMemberRoleUpdate,
-} from 'ee_else_ce/members/utils';
+import { roleDropdownItems, initialSelectedRole } from 'ee_else_ce/members/utils';
 import { ACCESS_LEVEL_LABELS } from '~/access_level/constants';
 import { s__ } from '~/locale';
-import { logError } from '~/lib/logger';
 
 export default {
   components: {
@@ -42,9 +37,10 @@ export default {
     return {
       accessLevelOptions,
       busy: false,
+      customPermissions: this.member.customPermissions ?? [],
       isDesktop: false,
       memberRoleId: this.member.accessLevel.memberRoleId ?? null,
-      selectedRole: initialSelectedRole(accessLevelOptions.flatten, this.member)?.value,
+      selectedRole: initialSelectedRole(accessLevelOptions.flatten, this.member),
     };
   },
   computed: {
@@ -88,23 +84,16 @@ export default {
         this.selectedRole = value;
         this.memberRoleId = newRole.memberRoleId;
 
-        const response = await this.updateMemberRole({
+        await this.updateMemberRole({
           memberId: this.member.id,
           accessLevel: newRole.accessLevel,
           memberRoleId: newRole.memberRoleId,
         });
 
-        // EE has a flow where role change is not immediate but goes through an approval process.
-        // In that case we should restore previously selected user role
-        this.selectedRole = handleMemberRoleUpdate({
-          currentRole: previousRole,
-          requestedRole: newRole.value,
-          response,
-        });
+        this.$toast.show(s__('Members|Role updated successfully.'));
       } catch (error) {
         this.selectedRole = previousRole;
         this.memberRoleId = previousMemberRoleId;
-        logError(error);
         Sentry.captureException(error);
       } finally {
         this.busy = false;
@@ -121,7 +110,7 @@ export default {
   <div>
     <gl-collapsible-listbox
       v-if="permissions.canUpdate"
-      :placement="isDesktop ? 'bottom-start' : 'bottom-end'"
+      :placement="isDesktop ? 'left' : 'right'"
       :header-text="__('Change role')"
       :disabled="disabled"
       :loading="busy"
@@ -131,13 +120,10 @@ export default {
       @select="handleSelect"
     >
       <template #list-item="{ item }">
-        <div data-testid="access-level-link" :class="{ 'gl-font-bold': item.memberRoleId }">
+        <div data-testid="access-level-link" :class="{ 'gl-font-weight-bold': item.memberRoleId }">
           {{ item.text }}
         </div>
-        <div
-          v-if="item.memberRoleId && item.description"
-          class="gl-text-gray-700 gl-font-sm gl-pt-1 gl-line-clamp-2 gl-whitespace-normal"
-        >
+        <div v-if="item.description" class="gl-text-gray-700 gl-font-sm gl-pt-1 gl-line-clamp-2">
           {{ item.description }}
         </div>
       </template>

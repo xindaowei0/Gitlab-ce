@@ -32,6 +32,7 @@ module Onboarding
       :secure_api_fuzzing_run,
       :secure_cluster_image_scanning_run,
       :license_scanning_run,
+      :promote_ultimate_features,
       :code_added
     ].freeze
 
@@ -76,18 +77,18 @@ module Onboarding
         return if nil_actions.empty?
 
         updates = nil_actions.inject({}) { |sum, action| sum.merge!({ column_name(action) => now }) }
-        onboarding_progress.update(updates)
+        onboarding_progress.update!(updates)
       end
 
       def completed?(namespace, action)
-        return false unless root_namespace?(namespace) && ACTIONS.include?(action)
+        return unless root_namespace?(namespace) && ACTIONS.include?(action)
 
         action_column = column_name(action)
         where(namespace: namespace).where.not(action_column => nil).exists?
       end
 
       def not_completed?(namespace_id, action)
-        return false unless ACTIONS.include?(action)
+        return unless ACTIONS.include?(action)
 
         action_column = column_name(action)
         exists?(namespace_id: namespace_id, action_column => nil)

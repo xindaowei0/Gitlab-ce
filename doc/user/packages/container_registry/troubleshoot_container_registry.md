@@ -29,14 +29,14 @@ the [project path](../../project/working_with_projects.md#rename-a-repository) o
 
 You may get a `404 Not Found` or `Unknown Manifest` error message if you use
 Docker Engine 17.11 or earlier. Current versions of Docker Engine use
-the [v2 API](https://distribution.github.io/distribution/spec/manifest-v2-2/).
+the [v2 API](https://docs.docker.com/registry/spec/manifest-v2-2/).
 
 The images in your GitLab container registry must use the Docker v2 API.
-For information on how to update version 1 images to version 2, see the [Docker documentation](https://distribution.github.io/distribution/spec/deprecated-schema-v1/).
+For information on how to update version 1 images to version 2, see the [Docker documentation](https://docs.docker.com/registry/spec/deprecated-schema-v1).
 
 ## `Blob unknown to registry` error when pushing a manifest list
 
-When [pushing a Docker manifest list](https://docs.docker.com/reference/cli/docker/manifest/#create-and-push-a-manifest-list)
+When [pushing a Docker manifest list](https://docs.docker.com/engine/reference/commandline/manifest/#create-and-push-a-manifest-list)
 to the GitLab container registry, you may receive the error
 `manifest blob unknown: blob unknown to registry`. This error is likely caused by having multiple images
 with different architectures spread out over several repositories instead of the same repository.
@@ -163,15 +163,3 @@ Error response from daemon: Get "https://gitlab.company.com:4567/v2/": denied: a
 
 To avoid this error, ensure the `Authorization` header is not stripped from the request.
 For example, a proxy in front of GitLab might be redirecting to the `/jwt/auth` endpoint.
-
-## `OCI manifest found, but accept header does not support OCI manifests` error
-
-If you are unable to pull an image, the registry logs could have an error similar to:
-
-```plaintext
-manifest unknown: OCI manifest found, but accept header does not support OCI manifests
-```
-
-This error happens when a client does not submit the correct `Accept: application/vnd.oci.image.manifest.v1+json`
-header. Make sure your Docker client version is up to date. If you are using a third party tool,
-make sure it can handle OCI manifests.

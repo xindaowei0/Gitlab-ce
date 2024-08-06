@@ -37,7 +37,9 @@ Before adding the pipeline configuration, you must first set up a Docusaurus pro
 on GitLab.com:
 
 1. Create a new project under your username (not a group):
-   1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
+   1. On the left sidebar, select **Search or go to**.
+   1. Select **View all my projects**.
+   1. On the right of the page, select **New project**.
    1. Select **Create blank project**.
    1. Enter the project details:
       - In the **Project name** field, enter the name of your project, for example `My Pipeline Tutorial Project`.
@@ -214,16 +216,8 @@ and view the pipeline details from the **Pipelines** list. Verify that:
 - The two jobs run in different stages, `build` and `deploy`.
 - After the `pages` job completes a `pages-deploy` job appears, which is the GitLab process
   that deploys the Pages site. When that job completes, you can visit your new Docusaurus
-  site.
-
-To view your site:
-
-- On the left sidebar, select **Deploy > Pages**.
-- Make sure **Use unique domain** is off.
-- Under **Access pages**, select the link. The URL format should be similar to: `https://<my-username>.gitlab.io/<project-name>`. For more information, see [GitLab Pages default domain names](../../user/project/pages/getting_started_part_one.md#gitlab-pages-default-domain-names).
-
-NOTE:
-If you need to [use unique domains](../../user/project/pages/index.md#unique-domains), in `docusaurus.config.js`, set `baseUrl`: to `/`.
+  site. The Pages documentation explains [the URL formatting](../../user/project/pages/getting_started_part_one.md#gitlab-pages-default-domain-names),
+  which should be similar to `https://<my-username>.gitlab.io/<my-pipeline-tutorial-project>/`.
 
 ## Add test jobs
 
@@ -307,7 +301,7 @@ pages:
 
 Commit this pipeline configuration to the default branch, and view the pipeline details.
 
-- The `lint-markdown` job fails because the sample Markdown violates the default
+- The `test-markdown` job fails because the sample Markdown violates the default
   markdownlint rules, but is allowed to fail. You can:
   - Ignore the violations for now. They do not need to be fixed as part of the tutorial.
   - Fix the Markdown file violations. Then you can change `allow_failure` to `false`,

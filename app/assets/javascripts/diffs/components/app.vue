@@ -1,7 +1,7 @@
 <script>
 import { GlLoadingIcon, GlPagination, GlSprintf, GlAlert } from '@gitlab/ui';
 import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
-import { debounce, throttle } from 'lodash';
+import { debounce } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -19,9 +19,9 @@ import { InternalEvents } from '~/tracking';
 import { isSingleViewStyle } from '~/helpers/diffs_helper';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { parseBoolean, handleLocationHash } from '~/lib/utils/common_utils';
-import { BV_HIDE_TOOLTIP, DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { Mousetrap } from '~/lib/mousetrap';
-import { updateHistory, getLocationHash } from '~/lib/utils/url_utility';
+import { updateHistory } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 
 import notesEventHub from '~/notes/event_hub';
@@ -160,8 +160,6 @@ export default {
       pinnedFileStatus: '',
       codequalityData: {},
       sastData: {},
-      keydownTime: undefined,
-      listenersAttached: false,
     };
   },
   apollo: {
@@ -236,7 +234,6 @@ export default {
       'showWhitespace',
       'targetBranchName',
       'branchName',
-      'showTreeList',
     ]),
     ...mapGetters('diffs', [
       'whichCollapsedTypes',
@@ -306,16 +303,6 @@ export default {
     resourceId() {
       return convertToGraphQLId('MergeRequest', this.getNoteableData.id);
     },
-    renderFileTree() {
-      return this.renderDiffFiles && this.showTreeList;
-    },
-    hideTooltips() {
-      const hide = () => {
-        if (!this.shouldShow) return;
-        this.$root.$emit(BV_HIDE_TOOLTIP);
-      };
-      return throttle(hide, 100);
-    },
   },
   watch: {
     commit(newCommit, oldCommit) {
@@ -350,7 +337,6 @@ export default {
       this.adjustView();
       this.subscribeToVirtualScrollingEvents();
     },
-    renderFileTree: 'adjustView',
     isLoading: 'adjustView',
   },
   mounted() {
@@ -393,8 +379,6 @@ export default {
     queueRedisHllEvents(events, { verifyCap: true });
 
     this.subscribeToVirtualScrollingEvents();
-    window.addEventListener('hashchange', this.handleHashChange);
-    window.addEventListener('scroll', this.hideTooltips);
   },
   beforeCreate() {
     diffsApp.instrument();
@@ -421,9 +405,6 @@ export default {
     this.unsubscribeFromEvents();
     this.removeEventListeners();
 
-    window.removeEventListener('hashchange', this.handleHashChange);
-    window.removeEventListener('scroll', this.hideTooltips);
-
     diffsEventHub.$off('scrollToFileHash', this.scrollVirtualScrollerToFileHash);
     diffsEventHub.$off('scrollToIndex', this.scrollVirtualScrollerToIndex);
   },
@@ -440,7 +421,6 @@ export default {
       'rereadNoteHash',
       'startRenderDiffsQueue',
       'assignDiscussionsToDiff',
-      'setCurrentFileHash',
       'setHighlightedRow',
       'goToFile',
       'setShowTreeList',
@@ -448,7 +428,6 @@ export default {
       'setFileByFile',
       'disableVirtualScroller',
       'fetchPinnedFile',
-      'toggleTreeList',
     ]),
     ...mapActions('findingsDrawer', ['setDrawer']),
     closeDrawer() {
@@ -509,18 +488,6 @@ export default {
         if (file && !file.isLoadingFullFile) {
           requestIdleCallback(() => this.slowHashHandler());
         }
-      }
-    },
-    handleHashChange() {
-      let hash = getLocationHash();
-
-      if (this.viewDiffsFileByFile) {
-        if (!hash) {
-          hash = this.diffFiles[0].file_hash;
-        }
-
-        this.setCurrentFileHash(hash);
-        this.fetchFileByFile();
       }
     },
     navigateToDiffFileNumber(number) {
@@ -624,8 +591,6 @@ export default {
       }
     },
     setEventListeners() {
-      if (this.listenersAttached) return;
-
       Mousetrap.bind(keysFor(MR_PREVIOUS_FILE_IN_DIFF), () => this.jumpToFile(-1));
       Mousetrap.bind(keysFor(MR_NEXT_FILE_IN_DIFF), () => this.jumpToFile(+1));
 
@@ -638,36 +603,32 @@ export default {
         );
       }
 
+      let keydownTime;
       Mousetrap.bind(['mod+f', 'mod+g'], () => {
-        this.keydownTime = new Date().getTime();
+        keydownTime = new Date().getTime();
       });
 
-      window.addEventListener('blur', this.handleBrowserFindActivation);
+      window.addEventListener('blur', () => {
+        if (keydownTime) {
+          const delta = new Date().getTime() - keydownTime;
 
-      this.listenersAttached = true;
+          // To make sure the user is using the find function we need to wait for blur
+          // and max 1000ms to be sure it the search box is filtered
+          if (delta >= 0 && delta < 1000) {
+            this.disableVirtualScroller();
+
+            api.trackRedisHllUserEvent('i_code_review_user_searches_diff');
+            api.trackRedisCounterEvent('diff_searches');
+          }
+        }
+      });
     },
     removeEventListeners() {
       Mousetrap.unbind(keysFor(MR_PREVIOUS_FILE_IN_DIFF));
       Mousetrap.unbind(keysFor(MR_NEXT_FILE_IN_DIFF));
       Mousetrap.unbind(keysFor(MR_COMMITS_NEXT_COMMIT));
       Mousetrap.unbind(keysFor(MR_COMMITS_PREVIOUS_COMMIT));
-      Mousetrap.unbind(['ctrl+f', 'command+f', 'mod+f', 'mod+g']);
-      window.removeEventListener('blur', this.handleBrowserFindActivation);
-      this.listenersAttached = false;
-    },
-    handleBrowserFindActivation() {
-      if (!this.keydownTime) return;
-
-      const delta = new Date().getTime() - this.keydownTime;
-
-      // To make sure the user is using the find function we need to wait for blur
-      // and max 1000ms to be sure it the search box is filtered
-      if (delta >= 0 && delta < 1000) {
-        this.disableVirtualScroller();
-
-        api.trackRedisHllUserEvent('i_code_review_user_searches_diff');
-        api.trackRedisCounterEvent('diff_searches');
-      }
+      Mousetrap.unbind(['ctrl+f', 'command+f']);
     },
     jumpToFile(step) {
       const targetIndex = this.currentDiffIndex + step;
@@ -732,13 +693,9 @@ export default {
         this.trackEvent(types[event.name]);
       }
     },
-    fileTreeToggled() {
-      this.toggleTreeList();
-      this.adjustView();
-    },
   },
-  howToMergeDocsPath: helpPagePath('user/project/merge_requests/merge_request_troubleshooting.md', {
-    anchor: 'check-out-merge-requests-locally-through-the-head-ref',
+  howToMergeDocsPath: helpPagePath('user/project/merge_requests/reviews/index.md', {
+    anchor: 'checkout-merge-requests-locally-through-the-head-ref',
   }),
 };
 </script>
@@ -751,14 +708,21 @@ export default {
       <compare-versions :diff-files-count-text="numTotalFiles" />
 
       <template v-if="!isBatchLoadingError">
+        <hidden-files-warning
+          v-if="visibleWarning == $options.alerts.ALERT_OVERFLOW_HIDDEN"
+          :visible="numVisibleFiles"
+          :total="numTotalFiles"
+          :plain-diff-path="plainDiffPath"
+          :email-patch-path="emailPatchPath"
+        />
         <collapsed-files-warning v-if="visibleWarning == $options.alerts.ALERT_COLLAPSED_FILES" />
       </template>
 
       <div
         :data-can-create-note="getNoteableData.current_user.can_create_note"
-        class="files gl-flex gl-mt-2"
+        class="files d-flex gl-mt-2"
       >
-        <diffs-file-tree :visible="renderFileTree" @toggled="fileTreeToggled" />
+        <diffs-file-tree :render-diff-files="renderDiffFiles" @toggled="adjustView" />
         <div class="col-12 col-md-auto diff-files-holder">
           <commit-widget v-if="commit" :commit="commit" :collapsible="false" />
           <gl-alert
@@ -777,13 +741,6 @@ export default {
             <div v-if="pinnedFileStatus === 'loading'" class="loading">
               <gl-loading-icon size="lg" />
             </div>
-            <hidden-files-warning
-              v-if="visibleWarning == $options.alerts.ALERT_OVERFLOW_HIDDEN"
-              :visible="numVisibleFiles"
-              :total="numTotalFiles"
-              :plain-diff-path="plainDiffPath"
-              :email-patch-path="emailPatchPath"
-            />
             <dynamic-scroller
               v-if="isVirtualScrollingEnabled"
               :items="diffs"

@@ -70,7 +70,7 @@ class Gitlab::Seeder::Timelogs
         confirmed_at: DateTime.now,
         password: password
       ) do |user|
-        user.assign_personal_namespace(Organizations::Organization.default_organization)
+        user.assign_personal_namespace
       end
     end
 

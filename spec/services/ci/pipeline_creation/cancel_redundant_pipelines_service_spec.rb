@@ -74,45 +74,6 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
         )
       end
 
-      context 'when the previous pipeline is running on the same SHA' do
-        # This setup specifies the SHA for clarity, but every
-        # FactoryBot Pipeline record has the same hardcoded SHA
-        let(:pipeline) do
-          create(:ci_pipeline, project: project, ref: prev_pipeline.ref, sha: prev_pipeline.sha)
-        end
-
-        it 'does not cancel the prior Pipeline' do
-          expect(build_statuses(prev_pipeline)).to contain_exactly('running', 'success', 'created')
-
-          execute
-
-          expect(build_statuses(prev_pipeline)).to contain_exactly('running', 'success', 'created')
-        end
-      end
-
-      context 'when the previous pipeline is running on the current ref head sha' do
-        # Note: This is an atypical situation. Because this process happens in a
-        # background worker, this is a safety check to prevent cancellation of Pipelines
-        # on the most recent SHA on the ref, in the event that redundant cancellations
-        # are processed out-of-order from multiple sequential pushes.
-        let(:ref_head_sha) { 'most-recent-commit-on-ref' }
-        let(:commit_double) { instance_double(Commit, id: ref_head_sha) }
-        let(:prev_pipeline) { create(:ci_pipeline, project: project, sha: ref_head_sha) }
-
-        before do
-          allow(service).to receive(:project).and_return(project)
-          allow(project).to receive(:commit).and_return(commit_double)
-        end
-
-        it 'does not cancel the prior Pipeline' do
-          expect(build_statuses(prev_pipeline)).to contain_exactly('running', 'success', 'created')
-
-          execute
-
-          expect(build_statuses(prev_pipeline)).to contain_exactly('running', 'success', 'created')
-        end
-      end
-
       context 'when the previous pipeline has a child pipeline' do
         let(:child_pipeline) { create(:ci_pipeline, child_of: prev_pipeline) }
 
@@ -207,6 +168,20 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
 
               expect(build_statuses(child_pipeline)).to contain_exactly('canceled', 'success')
             end
+
+            context 'when the FF ci_workflow_auto_cancel_on_new_commit is disabled' do
+              before do
+                stub_feature_flags(ci_workflow_auto_cancel_on_new_commit: false)
+              end
+
+              it 'does not cancel any child pipeline builds' do
+                expect(build_statuses(child_pipeline)).to contain_exactly('running', 'success')
+
+                execute
+
+                expect(build_statuses(child_pipeline)).to contain_exactly('running', 'success')
+              end
+            end
           end
         end
 
@@ -296,6 +271,21 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
           )
           expect(job_statuses(pipeline)).to contain_exactly('pending')
         end
+
+        context 'when the FF ci_workflow_auto_cancel_on_new_commit is disabled' do
+          before do
+            stub_feature_flags(ci_workflow_auto_cancel_on_new_commit: false)
+          end
+
+          it 'does not cancel any job' do
+            execute
+
+            expect(job_statuses(prev_pipeline)).to contain_exactly(
+              'running', 'success', 'created', 'failed', 'success'
+            )
+            expect(job_statuses(pipeline)).to contain_exactly('pending')
+          end
+        end
       end
 
       context 'when there are trigger jobs' do
@@ -331,6 +321,19 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
           expect(job_statuses(pipeline)).to contain_exactly('pending')
         end
 
+        context 'when the FF ci_workflow_auto_cancel_on_new_commit is disabled' do
+          before do
+            stub_feature_flags(ci_workflow_auto_cancel_on_new_commit: false)
+          end
+
+          it 'cancels non started builds' do
+            execute
+
+            expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+            expect(build_statuses(pipeline)).to contain_exactly('pending')
+          end
+        end
+
         context 'when there are non-interruptible completed jobs in the pipeline' do
           before do
             create(:ci_build, :failed, pipeline: prev_pipeline)
@@ -344,6 +347,21 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
               'canceled', 'success', 'created', 'failed', 'success'
             )
             expect(job_statuses(pipeline)).to contain_exactly('pending')
+          end
+
+          context 'when the FF ci_workflow_auto_cancel_on_new_commit is disabled' do
+            before do
+              stub_feature_flags(ci_workflow_auto_cancel_on_new_commit: false)
+            end
+
+            it 'does not cancel any job' do
+              execute
+
+              expect(build_statuses(prev_pipeline)).to contain_exactly(
+                'created', 'success', 'running', 'failed', 'success'
+              )
+              expect(build_statuses(pipeline)).to contain_exactly('pending')
+            end
           end
         end
       end
@@ -377,6 +395,19 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
           expect(build_statuses(pipeline)).to contain_exactly('pending')
         end
 
+        context 'when the FF ci_workflow_auto_cancel_on_new_commit is disabled' do
+          before do
+            stub_feature_flags(ci_workflow_auto_cancel_on_new_commit: false)
+          end
+
+          it 'cancels only previous non started builds' do
+            execute
+
+            expect(build_statuses(prev_pipeline)).to contain_exactly('canceled', 'success', 'canceled')
+            expect(build_statuses(pipeline)).to contain_exactly('pending')
+          end
+        end
+
         context 'when there are non-interruptible completed jobs in the pipeline' do
           before do
             create(:ci_build, :failed, pipeline: prev_pipeline)
@@ -390,6 +421,21 @@ RSpec.describe Ci::PipelineCreation::CancelRedundantPipelinesService, feature_ca
               'running', 'success', 'created', 'failed', 'success'
             )
             expect(job_statuses(pipeline)).to contain_exactly('pending')
+          end
+
+          context 'when the FF ci_workflow_auto_cancel_on_new_commit is disabled' do
+            before do
+              stub_feature_flags(ci_workflow_auto_cancel_on_new_commit: false)
+            end
+
+            it 'does not cancel any job' do
+              execute
+
+              expect(job_statuses(prev_pipeline)).to contain_exactly(
+                'running', 'success', 'created', 'failed', 'success'
+              )
+              expect(job_statuses(pipeline)).to contain_exactly('pending')
+            end
           end
         end
       end

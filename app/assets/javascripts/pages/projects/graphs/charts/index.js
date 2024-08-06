@@ -63,25 +63,28 @@ new Vue({
   },
 });
 
-if (codeCoverageContainer?.dataset) {
-  const { graphEndpoint, graphEndDate, graphStartDate, graphRef, graphCsvPath } =
-    codeCoverageContainer.dataset;
-  // eslint-disable-next-line no-new
-  new Vue({
-    el: codeCoverageContainer,
-    render(h) {
-      return h(CodeCoverage, {
-        props: {
-          graphEndpoint,
-          graphEndDate,
-          graphStartDate,
-          graphRef,
-          graphCsvPath,
-        },
-      });
-    },
-  });
-}
+const {
+  graphEndpoint,
+  graphEndDate,
+  graphStartDate,
+  graphRef,
+  graphCsvPath,
+} = codeCoverageContainer.dataset;
+// eslint-disable-next-line no-new
+new Vue({
+  el: codeCoverageContainer,
+  render(h) {
+    return h(CodeCoverage, {
+      props: {
+        graphEndpoint,
+        graphEndDate,
+        graphStartDate,
+        graphRef,
+        graphCsvPath,
+      },
+    });
+  },
+});
 
 // eslint-disable-next-line no-new
 new Vue({

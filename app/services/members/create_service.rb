@@ -5,7 +5,6 @@ module Members
     BlankInvitesError = Class.new(StandardError)
     TooManyInvitesError = Class.new(StandardError)
     MembershipLockedError = Class.new(StandardError)
-    SeatLimitExceededError = Class.new(StandardError)
 
     DEFAULT_INVITE_LIMIT = 100
 
@@ -38,14 +37,13 @@ module Members
       publish_event!
 
       result
-    rescue BlankInvitesError, TooManyInvitesError, MembershipLockedError, SeatLimitExceededError => e
+    rescue BlankInvitesError, TooManyInvitesError, MembershipLockedError => e
       Gitlab::ErrorTracking.log_exception(e, class: self.class.to_s, user_id: current_user.id)
-
-      error(e.message, pass_back: { reason: e.class.name.demodulize.underscore.to_sym })
+      error(e.message)
     end
 
     def single_member
-      members&.last
+      members.last
     end
 
     private
@@ -62,18 +60,10 @@ module Members
 
     def invites_from_params
       # String, Nil, Array, Integer
-      users = param_to_array(params[:user_id] || params[:username])
-      if params.key?(:username)
-        User.by_username(users).pluck_primary_key
-      else
-        users.to_a
-      end
-    end
+      return params[:user_id] if params[:user_id].is_a?(Array)
+      return [] unless params[:user_id]
 
-    def param_to_array(param)
-      return param if param.is_a?(Array)
-
-      param.to_s.split(',').uniq
+      params[:user_id].to_s.split(',').uniq
     end
 
     def validate_source_type!

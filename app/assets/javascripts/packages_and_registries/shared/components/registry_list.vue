@@ -70,18 +70,12 @@ export default {
     onChange(event) {
       this.items.forEach((item) => {
         const id = item[this.idProperty];
-        this.selectedReferences = {
-          ...this.selectedReferences,
-          [id]: event,
-        };
+        this.$set(this.selectedReferences, id, event);
       });
     },
     selectItem(item) {
       const id = item[this.idProperty];
-      this.selectedReferences = {
-        ...this.selectedReferences,
-        [id]: !this.selectedReferences[id],
-      };
+      this.$set(this.selectedReferences, id, !this.selectedReferences[id]);
     },
     isSelected(item) {
       const id = item[this.idProperty];
@@ -110,7 +104,7 @@ export default {
           @change="onChange"
         />
 
-        <p class="gl-font-bold gl-mb-0">{{ title }}</p>
+        <p class="gl-font-weight-bold gl-mb-0">{{ title }}</p>
       </div>
 
       <gl-button
@@ -123,16 +117,14 @@ export default {
       </gl-button>
     </div>
 
-    <ul class="gl-pl-0">
-      <li v-for="(item, index) in items" :key="index" class="gl-list-style-none">
-        <slot
-          :select-item="selectItem"
-          :is-selected="isSelected"
-          :item="item"
-          :first="!hiddenDelete && index === 0"
-        ></slot>
-      </li>
-    </ul>
+    <div v-for="(item, index) in items" :key="index">
+      <slot
+        :select-item="selectItem"
+        :is-selected="isSelected"
+        :item="item"
+        :first="!hiddenDelete && index === 0"
+      ></slot>
+    </div>
 
     <div class="gl-display-flex gl-justify-content-center">
       <gl-keyset-pagination

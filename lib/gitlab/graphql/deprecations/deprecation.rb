@@ -17,8 +17,8 @@ module Gitlab
         validates :milestone, presence: true, format: { with: /\A\d+\.\d+\z/, message: 'must be milestone-ish' }
         validates :reason, presence: true
         validates :reason,
-          format: { with: /.*[^.]\z/, message: 'must not end with a period' },
-          if: :reason_is_string?
+                  format: { with: /.*[^.]\z/, message: 'must not end with a period' },
+                  if: :reason_is_string?
         validate :milestone_is_string
         validate :reason_known_or_string
 
@@ -60,7 +60,7 @@ module Gitlab
 
           case context
           when :block
-            ['DETAILS:', *parts].join("\n")
+            ['NOTE:', *parts].join("\n")
           when :inline
             parts.join(' ')
           end
@@ -128,8 +128,8 @@ module Gitlab
           " #{changed_in_milestone}: #{reason_text}"
         end
 
-        # Returns 'Deprecated in GitLab <milestone>' for proper deprecations.
-        # Returns 'Introduced in GitLab <milestone>' for :alpha deprecations.
+        # Returns 'Deprecated in <milestone>' for proper deprecations.
+        # Retruns 'Introduced in <milestone>' for :alpha deprecations.
         # Formatted to markdown or plain format.
         def changed_in_milestone(format: :plain)
           verb = if alpha?
@@ -140,9 +140,9 @@ module Gitlab
 
           case format
           when :plain
-            "#{verb} in GitLab #{milestone}"
+            "#{verb} in #{milestone}"
           when :markdown
-            "**#{verb}** in GitLab #{milestone}"
+            "**#{verb}** in #{milestone}"
           end
         end
       end

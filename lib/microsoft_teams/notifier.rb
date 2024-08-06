@@ -27,7 +27,7 @@ module MicrosoftTeams
 
     private
 
-    def body(activity:, title: nil, summary: nil, attachments: nil)
+    def body(title: nil, summary: nil, attachments: nil, activity:)
       result = { 'sections' => [] }
 
       result['title'] = title

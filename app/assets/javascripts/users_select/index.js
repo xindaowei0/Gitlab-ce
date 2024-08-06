@@ -62,7 +62,7 @@ function UsersSelect(currentUser, els, options = {}) {
       const abilityName = $dropdown.data('abilityName');
       let $value = $block.find('.value');
       const $collapsedSidebar = $block.find('.sidebar-collapsed-user');
-      const $loading = $block.find('.block-loading').addClass('gl-hidden');
+      const $loading = $block.find('.block-loading').addClass('gl-display-none');
       const selectedIdDefault = defaultNullUser && showNullUser ? 0 : null;
       let selectedId = $dropdown.data('selected');
       let assignTo;
@@ -71,7 +71,7 @@ function UsersSelect(currentUser, els, options = {}) {
 
       const suggestedReviewersHelpPath = $dropdown.data('suggestedReviewersHelpPath');
       const suggestedReviewersHeaderTemplate = template(
-        `<div class="gl-flex gl-items-center">
+        `<div class="gl-display-flex gl-align-items-center">
          <%- header %>
          <a
            title="${s__('SuggestedReviewers|Learn about suggested reviewers')}"
@@ -79,7 +79,7 @@ function UsersSelect(currentUser, els, options = {}) {
            rel="noopener"
            target="_blank"
            aria-label="${s__('SuggestedReviewers|Suggested reviewers help link')}"
-           class="hover:!gl-bg-transparent !gl-p-0 has-tooltip">
+           class="gl-hover-bg-transparent! gl-p-0! has-tooltip">
            ${spriteIcon('question-o', 'gl-ml-3 gl-icon s16')}
          </a>
        </div>`,
@@ -221,14 +221,14 @@ function UsersSelect(currentUser, els, options = {}) {
         const data = {};
         data[abilityName] = {};
         data[abilityName].assignee_id = selected != null ? selected : null;
-        $loading.removeClass('gl-hidden');
+        $loading.removeClass('gl-display-none');
         $dropdown.trigger('loading.gl.dropdown');
 
         return axios.put(issueURL, data).then(({ data }) => {
           let user = {};
           let tooltipTitle;
           $dropdown.trigger('loaded.gl.dropdown');
-          $loading.addClass('gl-hidden');
+          $loading.addClass('gl-display-none');
           if (data.assignee) {
             user = {
               name: data.assignee.name,
@@ -257,7 +257,7 @@ function UsersSelect(currentUser, els, options = {}) {
         )} <% } %>`,
       );
       assigneeTemplate = template(
-        `<% if (username) { %> <a class="author-link gl-font-bold" href="/<%- username %>"> <% if( avatar ) { %> <img width="32" class="avatar avatar-inline s32" alt="" src="<%- avatar %>"> <% } %> <span class="author"><%- name %></span> <span class="username"> @<%- username %> </span> </a> <% } else { %> <span class="no-value assign-yourself">
+        `<% if (username) { %> <a class="author-link gl-font-weight-bold" href="/<%- username %>"> <% if( avatar ) { %> <img width="32" class="avatar avatar-inline s32" alt="" src="<%- avatar %>"> <% } %> <span class="author"><%- name %></span> <span class="username"> @<%- username %> </span> </a> <% } else { %> <span class="no-value assign-yourself">
       ${sprintf(s__('UsersSelect|No assignee - %{openingTag} assign yourself %{closingTag}'), {
         openingTag: '<a href="#" class="js-assign-yourself">',
         closingTag: '</a>',
@@ -296,13 +296,7 @@ function UsersSelect(currentUser, els, options = {}) {
               })
               .map((input) => {
                 const userId = parseInt(input.value, 10);
-                const {
-                  avatarUrl,
-                  avatar_url,
-                  name,
-                  username,
-                  can_merge: canMerge,
-                } = input.dataset;
+                const { avatarUrl, avatar_url, name, username, canMerge } = input.dataset;
                 return {
                   avatar_url: avatarUrl || avatar_url || gon.default_avatar_url,
                   id: userId,
@@ -440,8 +434,6 @@ function UsersSelect(currentUser, els, options = {}) {
             this.processData(inputValue, users, callback);
           }
 
-          deprecatedJQueryDropdown.filter.clear();
-
           if (this.multiSelect) {
             return getMultiSelectDropdownTitle(selected, $(el).hasClass('is-active'));
           }
@@ -454,7 +446,6 @@ function UsersSelect(currentUser, els, options = {}) {
             return selected.name;
           }
           $dropdown.find('.dropdown-toggle-text').addClass('is-default');
-
           return defaultLabel;
         },
         defaultLabel,
@@ -637,7 +628,7 @@ function UsersSelect(currentUser, els, options = {}) {
             )}</a></li>`;
           } else {
             // 0 margin, because it's now handled by a wrapper
-            img = `<img src='${avatar}' class='avatar avatar-inline !gl-m-0' width='32' />`;
+            img = `<img src='${avatar}' class='avatar avatar-inline gl-m-0!' width='32' />`;
           }
 
           return userSelect.renderRow(
@@ -718,10 +709,10 @@ UsersSelect.prototype.renderRow = function (
       : '';
   return `
     <li data-user-id=${user.id} ${dataUserSuggested}>
-      <a href="#" class="dropdown-menu-user-link !gl-flex gl-items-center ${linkClasses}" ${tooltipAttributes}>
+      <a href="#" class="dropdown-menu-user-link gl-display-flex! gl-align-items-center ${linkClasses}" ${tooltipAttributes}>
         ${this.renderRowAvatar(issuableType, user, img)}
-        <span class="gl-flex gl-flex-col gl-overflow-hidden">
-          <strong class="dropdown-menu-user-full-name gl-font-bold">
+        <span class="gl-display-flex gl-flex-direction-column gl-overflow-hidden">
+          <strong class="dropdown-menu-user-full-name gl-font-weight-bold">
             ${escape(user.name)}
             ${busyBadge}
           </strong>
@@ -767,8 +758,8 @@ UsersSelect.prototype.renderApprovalRules = function (elsClassName, approvalRule
   const renderApprovalRulesCount = count > 1 ? `<span class="gl-ml-2">${countText}</span>` : '';
   const ruleName = rule.rule_type === 'code_owner' ? __('Code Owner') : escape(rule.name);
 
-  return `<div class="gl-flex gl-text-sm">
-    <span class="gl-truncate" title="${ruleName}">${ruleName}</span>
+  return `<div class="gl-display-flex gl-font-sm">
+    <span class="gl-text-truncate" title="${ruleName}">${ruleName}</span>
     ${renderApprovalRulesCount}
   </div>`;
 };

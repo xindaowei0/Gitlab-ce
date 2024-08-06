@@ -66,28 +66,9 @@ export const diffHasExpandedDiscussions = () => (diff) => {
   const diffLineDiscussionsExpanded = diff[INLINE_DIFF_LINES_KEY].filter(
     (l) => l.discussions.length >= 1,
   ).some((l) => l.discussionsExpanded);
-  const diffFileDiscussionsExpanded = diff.discussions?.some((d) => d.expandedOnDiff);
+  const diffFileDiscussionsExpanded = diff.discussions?.some((d) => d.expanded);
 
   return diffFileDiscussionsExpanded || diffLineDiscussionsExpanded;
-};
-
-/**
- * Checks if every diff has every discussion open
- * @returns {Boolean}
- */
-export const allDiffDiscussionsExpanded = (state) => {
-  return state.diffFiles.every((diff) => {
-    const highlightedLines = diff[INLINE_DIFF_LINES_KEY];
-    if (highlightedLines.length) {
-      return highlightedLines
-        .filter((l) => l.discussions.length >= 1)
-        .every((l) => l.discussionsExpanded);
-    }
-    if (diff.viewer.name === 'image') {
-      return diff.discussions.every((discussion) => discussion.expandedOnDiff);
-    }
-    return true;
-  });
 };
 
 /**

@@ -2,26 +2,26 @@ import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
 import {
   apiParams,
-  apiParamsWithWildcardValues,
+  apiParamsWithSpecialValues,
   filteredTokens,
-  filteredTokensWithWildcardValues,
+  filteredTokensWithSpecialValues,
   groupedFilteredTokens,
   locationSearch,
-  locationSearchWithWildcardValues,
+  locationSearchWithSpecialValues,
   urlParams,
-  urlParamsWithWildcardValues,
+  urlParamsWithSpecialValues,
 } from 'jest/issues/list/mock_data';
-import { STATUS_CLOSED } from '~/issues/constants';
-import { CREATED_DESC, UPDATED_DESC, urlSortParams } from '~/issues/list/constants';
+import { urlSortParams } from '~/issues/list/constants';
 import {
   convertToApiParams,
   convertToSearchQuery,
   convertToUrlParams,
-  deriveSortKey,
   getFilterTokens,
   getInitialPageParams,
+  getSortKey,
   getSortOptions,
   groupMultiSelectFilterTokens,
+  isSortKey,
 } from '~/issues/list/utils';
 import { DEFAULT_PAGE_SIZE } from '~/vue_shared/issuable/list/constants';
 
@@ -52,31 +52,20 @@ describe('getInitialPageParams', () => {
   });
 });
 
-describe('deriveSortKey', () => {
-  describe('when given a legacy sort', () => {
-    it.each(Object.keys(urlSortParams))('returns the equivalent GraphQL sort enum', (sort) => {
-      const legacySort = urlSortParams[sort];
-      expect(deriveSortKey({ sort: legacySort })).toBe(sort);
-    });
+describe('getSortKey', () => {
+  it.each(Object.keys(urlSortParams))('returns %s given the correct inputs', (sortKey) => {
+    const sort = urlSortParams[sortKey];
+    expect(getSortKey(sort)).toBe(sortKey);
+  });
+});
+
+describe('isSortKey', () => {
+  it.each(Object.keys(urlSortParams))('returns true given %s', (sort) => {
+    expect(isSortKey(sort)).toBe(true);
   });
 
-  describe('when given a GraphQL sort enum', () => {
-    it.each(Object.keys(urlSortParams))('returns a GraphQL sort enum', (sort) => {
-      expect(deriveSortKey({ sort })).toBe(sort);
-    });
-  });
-
-  describe('when given neither a legacy sort nor a GraphQL sort enum', () => {
-    it.each(['', 'asdf', null, undefined])('returns CREATED_DESC by default', (sort) => {
-      expect(deriveSortKey({ sort })).toBe(CREATED_DESC);
-    });
-
-    it.each(['', 'asdf', null, undefined])(
-      'returns UPDATED_DESC when state=STATUS_CLOSED',
-      (sort) => {
-        expect(deriveSortKey({ sort, state: STATUS_CLOSED })).toBe(UPDATED_DESC);
-      },
-    );
+  it.each(['', 'asdf', null, undefined])('returns false given %s', (sort) => {
+    expect(isSortKey(sort)).toBe(false);
   });
 });
 
@@ -132,9 +121,9 @@ describe('getFilterTokens', () => {
     expect(getFilterTokens(locationSearch)).toEqual(filteredTokens);
   });
 
-  it('returns filtered tokens given "window.location.search" with wildcard values', () => {
-    expect(getFilterTokens(locationSearchWithWildcardValues)).toEqual(
-      filteredTokensWithWildcardValues,
+  it('returns filtered tokens given "window.location.search" with special values', () => {
+    expect(getFilterTokens(locationSearchWithSpecialValues)).toEqual(
+      filteredTokensWithSpecialValues,
     );
   });
 });
@@ -148,10 +137,10 @@ describe('convertToApiParams', () => {
     expect(convertToApiParams(filteredTokens)).toEqual(apiParams);
   });
 
-  it('returns api params given filtered tokens with wildcard values', () => {
-    expect(convertToApiParams(filteredTokensWithWildcardValues)).toEqual(
-      apiParamsWithWildcardValues,
-    );
+  it('returns api params given filtered tokens with special values', () => {
+    setWindowLocation('?assignee_id=123');
+
+    expect(convertToApiParams(filteredTokensWithSpecialValues)).toEqual(apiParamsWithSpecialValues);
   });
 });
 
@@ -164,12 +153,10 @@ describe('convertToUrlParams', () => {
     expect(convertToUrlParams(filteredTokens)).toEqual(urlParams);
   });
 
-  it('returns url params given filtered tokens with wildcard values', () => {
+  it('returns url params given filtered tokens with special values', () => {
     setWindowLocation('?assignee_id=123');
 
-    expect(convertToUrlParams(filteredTokensWithWildcardValues)).toEqual(
-      urlParamsWithWildcardValues,
-    );
+    expect(convertToUrlParams(filteredTokensWithSpecialValues)).toEqual(urlParamsWithSpecialValues);
   });
 });
 
@@ -185,7 +172,6 @@ describe('groupMultiSelectFilterTokens', () => {
       groupMultiSelectFilterTokens(filteredTokens, [
         { type: 'assignee', multiSelect: true },
         { type: 'author', multiSelect: true },
-        { type: 'label', multiSelect: true },
       ]),
     ).toEqual(groupedFilteredTokens);
   });

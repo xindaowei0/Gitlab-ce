@@ -208,7 +208,7 @@ export default {
   <form
     ref="form"
     :class="{ 'was-validated': wasValidated }"
-    class="needs-validation"
+    class="gl-mt-3 gl-mb-3 needs-validation"
     novalidate
     @submit.prevent.stop="onSubmit"
   >
@@ -259,18 +259,19 @@ export default {
       <p v-show="isRendering">
         <gl-loading-icon size="sm" :inline="true" />
       </p>
-      <p v-show="!renderedBadge && !isRendering" class="gl-text-subtle">
+      <p v-show="!renderedBadge && !isRendering" class="disabled-content">
         {{ s__('Badges|No image to preview') }}
       </p>
     </div>
 
-    <div v-if="!inModal" class="gl-flex gl-gap-3" data-testid="action-buttons">
+    <div v-if="!inModal" class="form-group" data-testid="action-buttons">
       <gl-button
         :loading="isSaving"
         type="submit"
         variant="confirm"
         category="primary"
         data-testid="add-badge-button"
+        class="gl-mr-3"
       >
         {{ saveText }}
       </gl-button>

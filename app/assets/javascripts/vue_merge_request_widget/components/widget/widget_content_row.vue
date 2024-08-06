@@ -4,7 +4,7 @@ import { __ } from '~/locale';
 import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { EXTENSION_ICONS } from '../../constants';
-import { generateText } from './utils';
+import { generateText } from '../extensions/utils';
 import ActionButtons from './action_buttons.vue';
 import StatusIcon from './status_icon.vue';
 
@@ -99,11 +99,11 @@ export default {
       <div v-if="hasHeader()" class="gl-display-flex">
         <slot name="header">
           <div class="gl-mb-2">
-            <strong v-safe-html="generatedHeader" class="gl-block"></strong
+            <strong v-safe-html="generatedHeader" class="gl-display-block"></strong
             ><span
               v-if="generatedSubheader"
               v-safe-html="generatedSubheader"
-              class="gl-block"
+              class="gl-display-block"
             ></span>
           </div>
         </slot>

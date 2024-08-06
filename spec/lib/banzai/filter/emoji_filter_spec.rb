@@ -129,15 +129,10 @@ RSpec.describe Banzai::Filter::EmojiFilter, feature_category: :team_planning do
       end
     end
 
-    it 'limit keeps it from timing out', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/454749' do
+    it 'limit keeps it from timing out' do
       expect do
         Timeout.timeout(1.second) { filter('⏯ :play_pause: ' * 500000) }
       end.not_to raise_error
     end
-  end
-
-  it_behaves_like 'pipeline timing check'
-  it_behaves_like 'a filter timeout' do
-    let(:text) { 'text' }
   end
 end

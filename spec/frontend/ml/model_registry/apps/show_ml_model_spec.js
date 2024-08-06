@@ -9,19 +9,10 @@ import CandidateList from '~/ml/model_registry/components/candidate_list.vue';
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import MetadataItem from '~/vue_shared/components/registry/metadata_item.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import ModelVersionCreate from '~/ml/model_registry/components/model_version_create.vue';
 import ModelDetail from '~/ml/model_registry/components/model_detail.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { visitUrlWithAlerts } from '~/lib/utils/url_utility';
-import destroyModelMutation from '~/ml/model_registry/graphql/mutations/destroy_model.mutation.graphql';
-import getModelQuery from '~/ml/model_registry/graphql/queries/get_model.query.graphql';
-import ActionsDropdown from '~/ml/model_registry/components/actions_dropdown.vue';
-import DeleteDisclosureDropdownItem from '~/ml/model_registry/components/delete_disclosure_dropdown_item.vue';
-import DeleteModel from '~/ml/model_registry/components/functional/delete_model.vue';
-import LoadOrErrorOrShow from '~/ml/model_registry/components/load_or_error_or_show.vue';
-import { destroyModelResponses, model, modelDetailQuery } from '../graphql_mock_data';
+import { MODEL } from '../mock_data';
 
 // Vue Test Utils `stubs` option does not stub components mounted
 // in <router-view>. Use mocking instead:
@@ -51,48 +42,18 @@ jest.mock('~/ml/model_registry/components/model_detail.vue', () => {
   };
 });
 
-jest.mock('~/lib/utils/url_utility', () => ({
-  ...jest.requireActual('~/lib/utils/url_utility'),
-  visitUrlWithAlerts: jest.fn(),
-}));
-
-let apolloProvider;
+const apolloProvider = createMockApollo([]);
 let wrapper;
 
 describe('ml/model_registry/apps/show_ml_model', () => {
   Vue.use(VueApollo);
   Vue.use(VueRouter);
 
-  beforeEach(() => {
-    jest.spyOn(Sentry, 'captureException').mockImplementation();
-  });
-
-  const createWrapper = ({
-    modelId = 1,
-    mountFn = shallowMountExtended,
-    modelDetailsResolver = jest.fn().mockResolvedValue(modelDetailQuery),
-    destroyMutationResolver = jest.fn().mockResolvedValue(destroyModelResponses.success),
-    canWriteModelRegistry = true,
-  } = {}) => {
-    const requestHandlers = [
-      [getModelQuery, modelDetailsResolver],
-      [destroyModelMutation, destroyMutationResolver],
-    ];
-    apolloProvider = createMockApollo(requestHandlers);
-
+  const createWrapper = ({ model = MODEL, mountFn = shallowMountExtended } = {}) => {
     wrapper = mountFn(ShowMlModel, {
       apolloProvider,
-      propsData: {
-        modelId,
-        modelName: 'MyModel',
-        projectPath: 'project/path',
-        indexModelsPath: 'index/path',
-        mlflowTrackingUrl: 'path/to/tracking',
-        canWriteModelRegistry,
-        maxAllowedFileSize: 99999,
-        latestVersion: '',
-      },
-      stubs: { GlTab, DeleteModel, LoadOrErrorOrShow },
+      propsData: { model },
+      stubs: { GlTab },
     });
 
     return waitForPromises();
@@ -109,59 +70,20 @@ describe('ml/model_registry/apps/show_ml_model', () => {
   const findCandidatesCountBadge = () => findCandidateTab().findComponent(GlBadge);
   const findTitleArea = () => wrapper.findComponent(TitleArea);
   const findVersionCountMetadataItem = () => findTitleArea().findComponent(MetadataItem);
-  const findActionsDropdown = () => wrapper.findComponent(ActionsDropdown);
-  const findDeleteButton = () => wrapper.findComponent(DeleteDisclosureDropdownItem);
-  const findDeleteModel = () => wrapper.findComponent(DeleteModel);
-  const findModelVersionCreate = () => wrapper.findComponent(ModelVersionCreate);
-  const findLoadOrErrorOrShow = () => wrapper.findComponent(LoadOrErrorOrShow);
 
   describe('Title', () => {
     beforeEach(() => createWrapper());
 
     it('title is set to model name', () => {
-      expect(findTitleArea().props('title')).toBe('MyModel');
+      expect(findTitleArea().props('title')).toBe(MODEL.name);
+    });
+
+    it('subheader is set to description', () => {
+      expect(findTitleArea().text()).toContain(MODEL.description);
     });
 
     it('sets version metadata item to version count', () => {
-      expect(findVersionCountMetadataItem().props('text')).toBe(`${model.versionCount} version`);
-    });
-
-    it('renders the extra actions button', () => {
-      expect(findActionsDropdown().exists()).toBe(true);
-    });
-  });
-
-  describe('Delete button', () => {
-    describe('when user has permission to write model registry', () => {
-      it('displays create button', () => {
-        createWrapper();
-
-        expect(findDeleteButton().props('actionPrimaryText')).toBe('Delete model');
-      });
-    });
-
-    describe('when user has no permission to write model registry', () => {
-      it('does not display delete button', () => {
-        createWrapper({ canWriteModelRegistry: false });
-
-        expect(findDeleteButton().exists()).toBe(false);
-      });
-    });
-  });
-
-  describe('ModelVersionCreate', () => {
-    beforeEach(() => createWrapper());
-
-    it('displays version creation button', () => {
-      expect(findModelVersionCreate().props()).toEqual({ modelGid: 'gid://gitlab/Ml::Model/1' });
-    });
-
-    describe('when user has no permission to write model registry', () => {
-      it('does not display version creation', () => {
-        createWrapper({ canWriteModelRegistry: false });
-
-        expect(findModelVersionCreate().exists()).toBe(false);
-      });
+      expect(findVersionCountMetadataItem().props('text')).toBe(`${MODEL.versionCount} versions`);
     });
   });
 
@@ -169,45 +91,25 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     beforeEach(() => createWrapper());
 
     it('has a details tab', () => {
-      expect(findDetailTab().attributes('title')).toBe('Model card');
+      expect(findDetailTab().attributes('title')).toBe('Details');
     });
 
     it('shows the number of versions in the tab', () => {
-      expect(findVersionsCountBadge().text()).toBe(model.versionCount.toString());
+      expect(findVersionsCountBadge().text()).toBe(MODEL.versionCount.toString());
     });
 
     it('shows the number of candidates in the tab', () => {
-      expect(findCandidatesCountBadge().text()).toBe(model.candidateCount.toString());
-    });
-  });
-
-  describe('Model loading', () => {
-    it('displays model detail when query is successful', async () => {
-      await createWrapper({ mountFn: mountExtended });
-
-      expect(findModelDetail().props('model')).toMatchObject(model);
-    });
-
-    it('shows error when query fails', async () => {
-      const error = new Error('Failure!');
-      await createWrapper({ modelDetailsResolver: jest.fn().mockRejectedValue(error) });
-
-      expect(findLoadOrErrorOrShow().props('errorMessage')).toBe(
-        'Failed to load model with error: Failure!',
-      );
-      expect(Sentry.captureException).toHaveBeenCalled();
-      expect(findModelDetail().exists()).toBe(false);
+      expect(findCandidatesCountBadge().text()).toBe(MODEL.candidateCount.toString());
     });
   });
 
   describe('Navigation', () => {
     it.each(['#/', '#/unknown-tab'])('shows details when location hash is `%s`', async (path) => {
-      await createWrapper({ mountFn: mountExtended });
-
+      createWrapper({ mountFn: mountExtended });
       await wrapper.vm.$router.push({ path });
 
       expect(findTabs().props('value')).toBe(0);
-      expect(findModelDetail().exists()).toBe(true);
+      expect(findModelDetail().props('model')).toBe(MODEL);
       expect(findModelVersionList().exists()).toBe(false);
       expect(findCandidateList().exists()).toBe(false);
     });
@@ -219,7 +121,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
 
       expect(findTabs().props('value')).toBe(1);
       expect(findModelDetail().exists()).toBe(false);
-      expect(findModelVersionList().props('modelId')).toBe(model.id);
+      expect(findModelVersionList().props('modelId')).toBe(MODEL.id);
       expect(findCandidateList().exists()).toBe(false);
     });
 
@@ -231,7 +133,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
       expect(findTabs().props('value')).toBe(2);
       expect(findModelDetail().exists()).toBe(false);
       expect(findModelVersionList().exists()).toBe(false);
-      expect(findCandidateList().props('modelId')).toBe(model.id);
+      expect(findCandidateList().props('modelId')).toBe(MODEL.id);
     });
 
     describe.each`
@@ -253,42 +155,6 @@ describe('ml/model_registry/apps/show_ml_model', () => {
         await tab().vm.$emit('click');
 
         expect(findTabs().props('value')).toBe(navigatedTo);
-      });
-    });
-  });
-
-  describe('Model deletion', () => {
-    it('sets up DeleteModel', () => {
-      createWrapper();
-
-      expect(findDeleteModel().props('modelId')).toBe('gid://gitlab/Ml::Model/1');
-    });
-
-    describe('When deletion is successful', () => {
-      it('navigates to index page', async () => {
-        createWrapper();
-
-        findDeleteModel().vm.$emit('model-deleted');
-
-        await waitForPromises();
-
-        expect(visitUrlWithAlerts).toHaveBeenCalledWith('index/path', [
-          expect.objectContaining({ id: 'ml-model-deleted-successfully' }),
-        ]);
-      });
-    });
-
-    describe('When deletion results in error', () => {
-      it('shows error message', async () => {
-        const destroyMutationResolver = jest.fn().mockResolvedValue(destroyModelResponses.failure);
-
-        createWrapper({ destroyMutationResolver });
-
-        findDeleteButton().vm.$emit('confirm-deletion', { preventDefault: () => {} });
-
-        await waitForPromises();
-
-        expect(visitUrlWithAlerts).not.toHaveBeenCalled();
       });
     });
   });

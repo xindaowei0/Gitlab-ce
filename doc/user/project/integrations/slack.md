@@ -3,13 +3,13 @@ stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
-<!--- start_remove The following content will be removed on remove_date: '2025-05-15' -->
+<!--- start_remove The following content will be removed on remove_date: '2024-05-22' -->
 
 # Slack notifications (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/372411) in GitLab 15.9

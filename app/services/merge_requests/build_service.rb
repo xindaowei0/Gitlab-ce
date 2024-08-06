@@ -9,7 +9,7 @@ module MergeRequests
       self.merge_request = MergeRequest.new
       # TODO: this should handle all quick actions that don't have side effects
       # https://gitlab.com/gitlab-org/gitlab-foss/issues/53658
-      merge_quick_actions_into_params!(merge_request, params: params, only: [:target_branch])
+      merge_quick_actions_into_params!(merge_request, only: [:target_branch])
 
       # Assign the projects first so we can use policies for `filter_params`
       merge_request.author = current_user
@@ -202,11 +202,11 @@ module MergeRequests
     end
 
     def source_branch_exists?
-      source_branch.blank? || source_project.branch_exists?(source_branch)
+      source_branch.blank? || source_project.commit(source_branch)
     end
 
     def target_branch_exists?
-      target_branch.blank? || target_project.branch_exists?(target_branch)
+      target_branch.blank? || target_project.commit(target_branch)
     end
 
     def set_draft_title_if_needed

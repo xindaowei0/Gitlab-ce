@@ -11,6 +11,7 @@ DETAILS:
 **Offering:** Self-managed
 
 NOTE:
+Since GitLab 14.6,
 [GitLab Geo supports a location-aware URL including web UI and API traffic.](../secondary_proxy/location_aware_external_url.md)
 This configuration is recommended over the location-aware Git remote URL
 described in this document.
@@ -68,15 +69,15 @@ routing configurations.
    ![Policy diagram](img/single_git_policy_diagram.png)
 
 1. Leave **DNS type** as `A: IP Address in IPv4 format`.
-1. Select **Connect to** and select **Geolocation rule**.
+1. Select **Connect to...** and select **Geolocation rule**.
 
    ![Add geolocation rule](img/single_git_add_geolocation_rule.png)
 
 1. For the first **Location**, leave it as `Default`.
-1. Select **Connect to** and select **New endpoint**.
+1. Select **Connect to...** and select **New endpoint**.
 1. Choose **Type** `value` and fill it in with `<your **primary** IP address>`.
 1. For the second **Location**, choose `Europe`.
-1. Select **Connect to** and select **New endpoint**.
+1. Select **Connect to...** and select **New endpoint**.
 1. Choose **Type** `value` and fill it in with `<your **secondary** IP address>`.
 
    ![Add traffic policy endpoints](img/single_git_add_traffic_policy_endpoints.png)
@@ -125,4 +126,4 @@ For requests:
   - SSH:
     - `git clone git@git.example.com:foo/bar.git` is directed to the **secondary**.
     - `git push` is initially directed to the **secondary**, which automatically
-      proxies the request to `primary.example.com`.
+       proxies the request to `primary.example.com`.

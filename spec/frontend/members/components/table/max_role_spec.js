@@ -7,36 +7,32 @@ import Vuex from 'vuex';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import waitForPromises from 'helpers/wait_for_promises';
 import MaxRole from '~/members/components/table/max_role.vue';
-import { MEMBERS_TAB_TYPES } from '~/members/constants';
+import { MEMBER_TYPES } from '~/members/constants';
 import { guestOverageConfirmAction } from 'ee_else_ce/members/guest_overage_confirm_action';
-import { logError } from '~/lib/logger';
-import * as utils from 'ee_else_ce/members/utils';
 import { member } from '../../mock_data';
 
 Vue.use(Vuex);
 
 jest.mock('ee_else_ce/members/guest_overage_confirm_action');
 jest.mock('~/sentry/sentry_browser_wrapper');
-jest.mock('~/lib/logger');
 
 guestOverageConfirmAction.mockReturnValue(true);
 
 describe('MaxRole', () => {
-  /** @type {import('@vue/test-utils').Wrapper} */
   let wrapper;
   let actions;
   const $toast = {
     show: jest.fn(),
   };
 
-  const createStore = ({ updateMemberRoleReturn = Promise.resolve({ data: {} }) } = {}) => {
+  const createStore = ({ updateMemberRoleReturn = Promise.resolve() } = {}) => {
     actions = {
       updateMemberRole: jest.fn(() => updateMemberRoleReturn),
     };
 
     return new Vuex.Store({
       modules: {
-        [MEMBERS_TAB_TYPES.user]: { namespaced: true, actions },
+        [MEMBER_TYPES.user]: { namespaced: true, actions },
       },
     });
   };
@@ -44,7 +40,7 @@ describe('MaxRole', () => {
   const createComponent = (propsData = {}, store = createStore()) => {
     wrapper = mount(MaxRole, {
       provide: {
-        namespace: MEMBERS_TAB_TYPES.user,
+        namespace: MEMBER_TYPES.user,
         group: {
           name: 'groupname',
           path: '/grouppath/',
@@ -124,19 +120,13 @@ describe('MaxRole', () => {
         });
       });
 
-      it('puts dropdown in loading state while waiting for `updateMemberRole` to resolve', async () => {
-        await findListboxItemByText('Developer').trigger('click');
-
-        expect(findListbox().props('loading')).toBe(true);
-      });
-
       describe('when updateMemberRole is successful', () => {
-        it('calls update handler', async () => {
-          jest.spyOn(utils, 'handleMemberRoleUpdate');
+        it('displays toast', async () => {
           await findListboxItemByText('Developer').trigger('click');
 
           await waitForPromises();
-          expect(utils.handleMemberRoleUpdate).toHaveBeenCalledTimes(1);
+
+          expect($toast.show).toHaveBeenCalledWith('Role updated successfully.');
         });
 
         it('puts dropdown in loading state while waiting for `updateMemberRole` to resolve', async () => {
@@ -165,26 +155,37 @@ describe('MaxRole', () => {
       describe('when updateMemberRole is not successful', () => {
         const reason = 'Rejected ☹️';
 
-        beforeEach(async () => {
+        beforeEach(() => {
           createComponent({}, createStore({ updateMemberRoleReturn: Promise.reject(reason) }));
-
-          await findListboxItemByText('Developer').trigger('click');
-          await waitForPromises();
         });
 
-        it('does not display toast', () => {
+        it('does not display toast', async () => {
+          await findListboxItemByText('Developer').trigger('click');
+
+          await waitForPromises();
+
           expect($toast.show).not.toHaveBeenCalled();
         });
 
-        it('enables dropdown after `updateMemberRole` resolves', () => {
+        it('puts dropdown in loading state while waiting for `updateMemberRole` to resolve', async () => {
+          await findListboxItemByText('Developer').trigger('click');
+
+          expect(findListbox().props('loading')).toBe(true);
+        });
+
+        it('enables dropdown after `updateMemberRole` resolves', async () => {
+          await findListboxItemByText('Developer').trigger('click');
+
+          await waitForPromises();
+
           expect(findListbox().props('disabled')).toBe(false);
         });
 
-        it('logs error to console', () => {
-          expect(logError).toHaveBeenCalledWith(reason);
-        });
+        it('logs error to Sentry', async () => {
+          await findListboxItemByText('Developer').trigger('click');
 
-        it('logs error to Sentry', () => {
+          await waitForPromises();
+
           expect(Sentry.captureException).toHaveBeenCalledWith(reason);
         });
       });
@@ -197,7 +198,7 @@ describe('MaxRole', () => {
 
     await nextTick();
 
-    expect(findListbox().props('placement')).toBe('bottom-end');
+    expect(findListbox().props('placement')).toBe('right');
   });
 
   it('sets the dropdown alignment to left on desktop', async () => {
@@ -206,6 +207,6 @@ describe('MaxRole', () => {
 
     await nextTick();
 
-    expect(findListbox().props('placement')).toBe('bottom-start');
+    expect(findListbox().props('placement')).toBe('left');
   });
 });

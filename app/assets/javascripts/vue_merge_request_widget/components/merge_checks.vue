@@ -70,6 +70,7 @@ export default {
   data() {
     return {
       collapsed: true,
+      collapsedCount: 0,
       state: {},
     };
   },
@@ -78,19 +79,9 @@ export default {
       return this.$apollo.queries.state.loading;
     },
     statusIcon() {
-      if (this.warningChecks.length) {
-        return 'warning';
-      }
-
       return this.failedChecks.length ? 'failed' : 'success';
     },
     summaryText() {
-      if (this.warningChecks.length) {
-        return this.state?.userPermissions?.canMerge
-          ? __('%{boldStart}Merge with caution%{boldEnd}: Override added')
-          : __('%{boldStart}Ready to be merged with caution%{boldEnd}: Override added');
-      }
-
       if (!this.failedChecks.length) {
         return this.state?.userPermissions?.canMerge
           ? __('%{boldStart}Ready to merge!%{boldEnd}')
@@ -109,14 +100,15 @@ export default {
       );
     },
     checks() {
-      return this.state?.mergeabilityChecks || [];
+      return this.state.mergeabilityChecks || [];
     },
     sortedChecks() {
-      const order = ['FAILED', 'WARNING', 'SUCCESS'];
+      const order = ['FAILED', 'SUCCESS'];
 
       return [...this.checks]
         .filter((s) => {
           if (this.isStatusInactive(s) || !this.hasMessage(s)) return false;
+          if (this.collapsedCount > 0 && this.collapsed) return false;
 
           return this.collapsed ? this.isStatusFailed(s) : true;
         })
@@ -125,16 +117,16 @@ export default {
     failedChecks() {
       return this.checks.filter((c) => this.isStatusFailed(c));
     },
-    warningChecks() {
-      return this.checks.filter((c) => this.isStatusWarning(c));
-    },
     showChecks() {
+      if (this.collapsed && this.collapsedCount > 0) return false;
+
       return this.failedChecks.length > 0 || !this.collapsed;
     },
   },
   methods: {
     toggleCollapsed() {
       this.collapsed = !this.collapsed;
+      this.collapsedCount += 1;
     },
     checkComponent(check) {
       return COMPONENTS[check.identifier.toLowerCase()] || COMPONENTS.default;
@@ -148,15 +140,12 @@ export default {
     isStatusFailed(check) {
       return check.status === 'FAILED';
     },
-    isStatusWarning(check) {
-      return check.status === 'WARNING';
-    },
   },
 };
 </script>
 
 <template>
-  <div>
+  <div class="gl-rounded-0!">
     <state-container
       :is-loading="isLoading"
       :status="statusIcon"
@@ -173,7 +162,7 @@ export default {
           <rect x="32" y="2" width="302" height="20" rx="4" />
         </gl-skeleton-loader>
       </template>
-      <template v-if="!isLoading" #default>
+      <template v-else>
         <bold-text :message="summaryText" />
       </template>
     </state-container>
@@ -182,12 +171,11 @@ export default {
       class="gl-border-t-1 gl-border-t-solid gl-border-gray-100 gl-relative gl-bg-gray-10"
       data-testid="merge-checks-full"
     >
-      <div>
+      <div class="gl-px-5">
         <component
           :is="checkComponent(check)"
           v-for="(check, index) in sortedChecks"
           :key="index"
-          class="gl-pl-9 gl-pr-4"
           :class="{
             'gl-border-b-solid gl-border-b-1 gl-border-gray-100': index !== sortedChecks.length - 1,
           }"

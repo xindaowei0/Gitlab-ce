@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can import issues to a project by uploading a CSV file with the following columns:
 
@@ -40,7 +40,7 @@ You must have at least the Developer role for a project to import issues.
 
 To import issues:
 
-1. Go to your project's **Issues** page.
+1. Go to your project's Issues list page.
 1. Open the import feature, depending if the project has issues:
    - The project has existing issues: in the upper-right corner, next to **Bulk edit**, select **Actions** (**{ellipsis_v}**) **> Import CSV**.
    - The project has no issues: in the middle of the page, select **Import CSV**.

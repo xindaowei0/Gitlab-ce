@@ -4,8 +4,14 @@ $diff-file-header: 41px;
 .diff-file {
   margin-bottom: $gl-padding;
 
+  &.has-body {
+    .file-title {
+      box-shadow: 0 -2px 0 0 var(--white);
+    }
+  }
+
   table.code tr:last-of-type td:last-of-type {
-    border-bottom-right-radius: $gl-border-radius-base-inner;
+    border-bottom-right-radius: $border-radius-default - 1px;
   }
 
   .file-title,
@@ -56,7 +62,7 @@ $diff-file-header: 41px;
     }
 
     &:hover {
-      background-color: var(--gl-background-color-strong);
+      background-color: $gray-normal;
     }
 
     svg {
@@ -103,7 +109,7 @@ $diff-file-header: 41px;
   }
 
   .image {
-    background: $gray-50;
+    background: $gray-darker;
     text-align: center;
     padding: 30px;
 
@@ -304,7 +310,7 @@ $diff-file-header: 41px;
   .view-modes {
     padding: 10px;
     text-align: center;
-    background: $gray-50;
+    background: $gray-darker;
 
     ul,
     li {
@@ -423,7 +429,7 @@ table.code {
   margin: 0;
   padding: 0;
   table-layout: fixed;
-  border-radius: 0 0 $gl-border-radius-base $gl-border-radius-base;
+  border-radius: 0 0 $border-radius-default $border-radius-default;
 
   .diff-td.highlight-top {
     box-shadow: 0 -1px var(--highlight-border-color, $blue-300);
@@ -539,29 +545,9 @@ table.code {
   }
 
   .line_holder:last-of-type {
-    .diff-grid-left {
-      .diff-td:first-child,
-      td:first-child {
-        border-bottom-left-radius: $gl-border-radius-base-inner;
-
-        .diff-line-expand-button {
-          border-bottom-left-radius: $gl-border-radius-base-inner;
-        }
-      }
-    }
-
-    .diff-td:last-child:not(.left-side.parallel),
-    td:last-child:not(.left-side.parallel) {
-      border-bottom-right-radius: $gl-border-radius-base-inner;
-    }
-  }
-
-  .line_holder:last-of-type {
-    .diff-grid-left.left-side.parallel {
-      .diff-td:last-child,
-      td:last-child {
-        border-bottom-right-radius: 0;
-      }
+    .diff-td:first-child,
+    td:first-child {
+      border-bottom-left-radius: $border-radius-default - 1px;
     }
   }
 
@@ -698,7 +684,7 @@ table.code {
 }
 
 .note-container {
-  background-color: $gray-10;
+  background-color: $gray-light;
   border-top: 1px solid $gray-50;
 
   // double jagged line divider
@@ -888,7 +874,7 @@ table.code {
   margin: 0 $gl-padding $gl-padding;
 
   .notes {
-    border-radius: $gl-border-radius-base;
+    border-radius: $border-radius-default;
   }
 }
 
@@ -962,9 +948,4 @@ table.code {
 
 .diff-file.pinned-file .diff-content {
   border-color: $blue-200;
-}
-
-// This is not inside page_bundles because then it won't receive a proper color value for the dark theme
-.diff-file-row.is-active.is-pinned {
-  background-color: $blue-50;
 }

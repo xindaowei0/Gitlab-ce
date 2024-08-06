@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, Self-managed
 
 HTTP Archive (HAR) format files are an industry standard for exchanging information about HTTP
 requests and HTTP responses. A HAR file's content is JSON formatted, containing browser interactions
@@ -74,7 +74,9 @@ Install GitLab HAR Recorder:
 To verify the HAR contains all requests, use an online HAR viewer, for example:
 
 - [HAR Viewer](http://www.softwareishard.com/har/viewer/)
+<!-- vale gitlab.Admin = NO -->
 - [Google Admin Toolbox HAR Analyzer](https://toolbox.googleapps.com/apps/har_analyzer/)
+<!-- vale gitlab.Admin = YES -->
 
 ### Insomnia API Client
 
@@ -127,7 +129,7 @@ Prerequisites:
 
 - Enable the `Develop` menu item.
   1. Open Safari's preferences. Press <kbd>Command</kbd>+<kbd>,</kbd> or from the menu, select
-     **Safari > Preferences**.
+     **Safari > Preferences...**.
   1. Select **Advanced** tab, then select `Show Develop menu item in menu bar`.
   1. Close the **Preferences** window.
 
@@ -195,7 +197,9 @@ a text editor.
 Tools recommended for viewing HAR files include:
 
 - [HAR Viewer](http://www.softwareishard.com/har/viewer/) - (online)
+<!-- vale gitlab.Admin = NO -->
 - [Google Admin Toolbox HAR Analyzer](https://toolbox.googleapps.com/apps/har_analyzer/) - (online)
+<!-- vale gitlab.Admin = YES -->
 - [Fiddler](https://www.telerik.com/fiddler) - local
 - [Insomnia API Client](https://insomnia.rest/) - local
 

@@ -149,7 +149,7 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
         visit project_branches_filtered_path(project, state: 'all')
 
         click_button "Updated date" # Open sorting dropdown
-        within_testid 'branches-dropdown' do
+        within '[data-testid="branches-dropdown"]' do
           first('span', text: 'Name').click
         end
 
@@ -160,7 +160,7 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
         visit project_branches_filtered_path(project, state: 'all')
 
         click_button "Updated date" # Open sorting dropdown
-        within_testid 'branches-dropdown' do
+        within '[data-testid="branches-dropdown"]' do
           first('span', text: 'Oldest updated').click
         end
 
@@ -270,49 +270,6 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
     end
   end
 
-  describe 'merge request badge', :js do
-    let_it_be(:project) { create(:project, :public, :repository) }
-    let_it_be(:merge_request) do
-      create(
-        :merge_request,
-        source_project: project,
-        target_project: project,
-        target_branch: 'master',
-        source_branch: 'feature'
-      )
-    end
-
-    before_all do
-      project.project_feature.update_column(:merge_requests_access_level, ProjectFeature::PRIVATE)
-    end
-
-    context 'when user has access to merge requests' do
-      before do
-        project.add_maintainer(user)
-
-        sign_in(user)
-
-        visit project_branches_path(project)
-      end
-
-      it 'shows merge request badge' do
-        expect(page).to have_selector('.gl-badge', text: merge_request.to_reference)
-      end
-    end
-
-    context 'when user does not have access to merge requests' do
-      before do
-        sign_in(user)
-
-        visit project_branches_path(project)
-      end
-
-      it 'shows merge request badge' do
-        expect(page).not_to have_selector('.gl-badge', text: merge_request.to_reference)
-      end
-    end
-  end
-
   context 'when logged out' do
     before do
       visit project_branches_path(project)
@@ -377,9 +334,7 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
 
         page.within first('.all-branches li') do
           wait_for_requests
-          within_testid('branch-more-actions') do
-            find('.gl-new-dropdown-toggle').click
-          end
+          find('[data-testid="branch-more-actions"] .gl-new-dropdown-toggle').click
           click_link 'Compare'
         end
 
@@ -427,10 +382,8 @@ RSpec.describe 'Branches', feature_category: :source_code_management do
 
   def delete_branch_and_confirm
     wait_for_requests
-    within_testid('branch-more-actions', match: :first) do
-      find('.gl-new-dropdown-toggle', match: :first).click
-    end
-    find_by_testid('delete-branch-button').click
+    find('[data-testid="branch-more-actions"] .gl-new-dropdown-toggle', match: :first).click
+    find('[data-testid="delete-branch-button"]').click
 
     within '.modal-footer' do
       click_button 'Yes, delete branch'

@@ -4,9 +4,10 @@ import toggleWhatsNewDrawer from '~/whats_new';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import HelpCenter from '~/super_sidebar/components/help_center.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import { FORUM_URL, PROMO_URL } from 'jh_else_ce/lib/utils/url_utility';
+import { DOCS_URL, FORUM_URL, PROMO_URL } from 'jh_else_ce/lib/utils/url_utility';
 import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { STORAGE_KEY } from '~/whats_new/utils/notification';
+import { helpCenterState } from '~/super_sidebar/constants';
 import { mockTracking } from 'helpers/tracking_helper';
 import { sidebarData } from '../mock_data';
 
@@ -52,7 +53,7 @@ describe('HelpCenter component', () => {
     },
     {
       text: HelpCenter.i18n.docs,
-      href: sidebarData.docs_path,
+      href: DOCS_URL,
       extraAttrs: trackingAttrs('gitlab_documentation'),
     },
     {
@@ -67,7 +68,7 @@ describe('HelpCenter component', () => {
     },
     {
       text: HelpCenter.i18n.contribute,
-      href: helpPagePath('', { anchor: 'contribute-to-gitlab' }),
+      href: helpPagePath('', { anchor: 'contributing-to-gitlab' }),
       extraAttrs: trackingAttrs('contribute_to_gitlab'),
     },
     {
@@ -94,6 +95,33 @@ describe('HelpCenter component', () => {
     it('passes custom offset to the dropdown', () => {
       expect(findDropdown().props('dropdownOffset')).toEqual({
         mainAxis: 4,
+      });
+    });
+
+    describe('with show_tanuki_bot true', () => {
+      beforeEach(() => {
+        createWrapper({ ...sidebarData, show_tanuki_bot: true });
+      });
+
+      it('shows GitLab Duo Chat with the help items', () => {
+        expect(findDropdownGroup(0).props('group').items).toEqual([
+          expect.objectContaining({
+            icon: 'tanuki-ai',
+            text: HelpCenter.i18n.chat,
+            extraAttrs: trackingAttrs('tanuki_bot_help_dropdown'),
+          }),
+          ...DEFAULT_HELP_ITEMS,
+        ]);
+      });
+
+      describe('when GitLab Duo Chat button is clicked', () => {
+        beforeEach(() => {
+          findButton('GitLab Duo Chat').click();
+        });
+
+        it('sets helpCenterState.showTanukiBotChatDrawer to true', () => {
+          expect(helpCenterState.showTanukiBotChatDrawer).toBe(true);
+        });
       });
     });
 

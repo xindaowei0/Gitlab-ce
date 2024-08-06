@@ -1,6 +1,6 @@
 ---
 stage: Fulfillment
-group: Subscription Management
+group: Purchase
 description: Education, Open Source, Startups.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -24,7 +24,7 @@ To meet GitLab for Open Source Program requirements, first add an OSI-approved o
 To add a license to a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. On the overview page, select **Add LICENSE**. If the license you want is not available as a license template, manually copy the entire, unaltered [text of your chosen license](https://opensource.org/license) into the `LICENSE` file. GitLab defaults to **All rights reserved** if users do not perform this action.
+1. On the overview page, select **Add LICENSE**. If the license you want is not available as a license template, manually copy the entire, unaltered [text of your chosen license](https://opensource.org/licenses/) into the `LICENSE` file. GitLab defaults to **All rights reserved** if users do not perform this action.
 
 ![Add license](img/add-license.png)
 
@@ -55,7 +55,7 @@ Benefits of the GitLab Open Source Program apply to all projects in a GitLab nam
 #### Screenshot 2: License contents
 
 1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code > Repository** and locate the project's `LICENSE` file.
+1.Select **Code > Repository** and locate the project's `LICENSE` file.
 1. Take a screenshot of the contents of the file. Make sure the screenshot includes the title of the license.
 
 ![License file](img/license-file.png)

@@ -2,14 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Create bidirectional mirrors to push and pull changes between two Git repositories."
 ---
 
 # Bidirectional mirroring
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - Moved to GitLab Premium in 13.9.
 
@@ -147,7 +146,7 @@ This sample has a few limitations:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 > - Moved to GitLab Premium in 13.9.
 
@@ -164,13 +163,15 @@ If you mirror with Perforce Helix, mirror only protected branches. Perforce Heli
 rejects any pushes that rewrite history. Only the fewest number of branches should be mirrored
 due to the performance limitations of Git Fusion.
 
-When you configure mirroring with Perforce Helix by using Git Fusion, you should use
-these Git Fusion settings:
+When you configure mirroring with Perforce Helix by using Git Fusion, we recommend these Git Fusion
+settings:
 
 - Disable `change-pusher`. Otherwise, every commit is rewritten as being committed
   by the mirroring account, rather than mapping to existing Perforce Helix users or the `unknown_git` user.
 - Use the `unknown_git` user as the commit author, if the GitLab user doesn't exist in
   Perforce Helix.
+
+Read about [Git Fusion settings on Perforce.com](https://www.perforce.com/manuals/git-fusion/Content/Git-Fusion/section_vss_bdw_w3.html#section_zdp_zz1_3l).
 
 ## Related topics
 

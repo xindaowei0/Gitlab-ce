@@ -12,9 +12,11 @@ import {
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState, mapGetters } from 'vuex';
-import { difference, uniq } from 'lodash';
+import { uniq } from 'lodash';
 import { rgbFromHex } from '@gitlab/ui/dist/utils/utils';
 import { slugify } from '~/lib/utils/text_utility';
+import { isLoggedIn } from '~/lib/utils/common_utils';
+import { sprintf } from '~/locale';
 
 import DropdownKeyboardNavigation from '~/vue_shared/components/dropdown_keyboard_navigation.vue';
 
@@ -26,7 +28,7 @@ import {
   SEARCH_BOX_INDEX,
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_INPUT_DESCRIPTION,
-  LABEL_FILTER_PARAM,
+  labelFilterData,
 } from './data';
 
 import { trackSelectCheckbox, trackOpenDropdown } from './tracking';
@@ -50,7 +52,7 @@ export default {
     return {
       currentFocusIndex: SEARCH_BOX_INDEX,
       isFocused: false,
-      combinedSelectedLabels: [],
+      isLoggedIn: isLoggedIn(),
     };
   },
   i18n: I18N,
@@ -63,7 +65,31 @@ export default {
       'appliedSelectedLabels',
       'unselectedLabels',
       'unappliedNewLabels',
+      'labelAggregationBuckets',
     ]),
+    searchInputDescribeBy() {
+      if (this.isLoggedIn) {
+        return this.$options.i18n.SEARCH_INPUT_DESCRIBE_BY_WITH_DROPDOWN;
+      }
+      return this.$options.i18n.SEARCH_INPUT_DESCRIBE_BY_NO_DROPDOWN;
+    },
+    dropdownResultsDescription() {
+      if (!('showSearchDropdown' in this)) {
+        return ''; // This allows aria-live to see register an update when the dropdown is shown
+      }
+
+      if ('showDefaultItems' in this) {
+        return sprintf(this.$options.i18n.SEARCH_DESCRIBED_BY_DEFAULT, {
+          count: this.filteredLabels.length,
+        });
+      }
+
+      return 'loading' in this
+        ? this.$options.i18n.SEARCH_RESULTS_LOADING
+        : sprintf(this.$options.i18n.SEARCH_DESCRIBED_BY_UPDATED, {
+            count: this.filteredLabels.length,
+          });
+    },
     currentFocusedOption() {
       return this.filteredLabels[this.currentFocusIndex] || null;
     },
@@ -71,6 +97,12 @@ export default {
       return `${slugify(this.currentFocusedOption?.parent_full_name || 'undefined-name')}_${slugify(
         this.currentFocusedOption?.title || 'undefined-title',
       )}`;
+    },
+    defaultIndex() {
+      if ('showDefaultItems' in this) {
+        return SEARCH_BOX_INDEX;
+      }
+      return FIRST_DROPDOWN_INDEX;
     },
     hasSelectedLabels() {
       return this.filteredAppliedSelectedLabels?.length > 0;
@@ -84,6 +116,7 @@ export default {
     combinedSelectedFilters() {
       const appliedSelectedLabelKeys = this.appliedSelectedLabels.map((label) => label.key);
       const { labels = [] } = this.query;
+
       return uniq([...appliedSelectedLabelKeys, ...labels]);
     },
     searchLabels: {
@@ -96,29 +129,16 @@ export default {
     },
     selectedLabels: {
       get() {
-        return this.combinedSelectedLabels;
+        return this.combinedSelectedFilters;
       },
       set(value) {
-        this.setQuery({ key: this.$options.LABEL_FILTER_PARAM, value });
+        this.setQuery({ key: this.$options.labelFilterData?.filterParam, value });
         trackSelectCheckbox(value);
       },
     },
   },
-  watch: {
-    combinedSelectedFilters(newLabels, oldLabels) {
-      const hasDifference = difference(newLabels, oldLabels).length > 0;
-      if (hasDifference) {
-        this.combinedSelectedLabels = newLabels;
-      }
-    },
-    filteredAppliedSelectedLabels(newCount, oldCount) {
-      if (newCount.length !== oldCount.length) {
-        this.currentFocusIndex = FIRST_DROPDOWN_INDEX;
-      }
-    },
-  },
   async created() {
-    if (this.urlQuery?.[LABEL_FILTER_PARAM]?.length > 0) {
+    if (this.urlQuery?.[labelFilterData.filterParam]?.length > 0) {
       await this.fetchAllAggregation();
     }
   },
@@ -155,14 +175,14 @@ export default {
   FIRST_DROPDOWN_INDEX,
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_INPUT_DESCRIPTION,
-  LABEL_FILTER_PARAM,
+  labelFilterData,
 };
 </script>
 
 <template>
   <div class="gl-pb-0 gl-md-pt-0 label-filter gl-relative">
-    <div class="gl-mb-2 gl-font-bold gl-font-sm" data-testid="label-filter-title">
-      {{ $options.LABEL_FILTER_HEADER }}
+    <div class="gl-mb-2 gl-font-weight-bold gl-font-sm" data-testid="label-filter-title">
+      {{ $options.labelFilterData.header }}
     </div>
     <div>
       <gl-label
@@ -197,9 +217,6 @@ export default {
         @close="onLabelClose"
       />
     </div>
-    <span :id="$options.SEARCH_INPUT_DESCRIPTION" role="region" class="gl-sr-only">{{
-      $options.i18n.DESCRIBE_LABEL_FILTER_INPUT
-    }}</span>
     <gl-search-box-by-type
       ref="searchLabelInputBox"
       v-model="searchLabels"
@@ -211,6 +228,9 @@ export default {
       @focusin="openDropdown"
       @keydown.esc="closeDropdown"
     />
+    <span :id="$options.SEARCH_INPUT_DESCRIPTION" role="region" class="gl-sr-only">{{
+      searchInputDescribeBy
+    }}</span>
     <span
       role="region"
       :data-testid="$options.SEARCH_RESULTS_DESCRIPTION"
@@ -218,20 +238,20 @@ export default {
       aria-live="polite"
       aria-atomic="true"
     >
-      {{ $options.i18n.DESCRIBE_LABEL_FILTER }}
+      {{ dropdownResultsDescription }}
     </span>
     <div
       v-if="isFocused"
       v-outside="closeDropdown"
       data-testid="header-search-dropdown-menu"
-      class="header-search-dropdown-menu gl-overflow-y-auto gl-absolute gl-bg-white gl-border-1 gl-rounded-base gl-border-solid gl-border-gray-200 gl-shadow-x0-y2-b4-s0 gl-mt-3 gl-z-2 !gl-w-full gl-min-w-full! gl-max-w-none!"
+      class="header-search-dropdown-menu gl-overflow-y-auto gl-absolute gl-bg-white gl-border-1 gl-rounded-base gl-border-solid gl-border-gray-200 gl-shadow-x0-y2-b4-s0 gl-mt-3 gl-z-index-2 gl-w-full! gl-min-w-full! gl-max-w-none!"
     >
       <div class="header-search-dropdown-content gl-py-2">
         <dropdown-keyboard-navigation
           v-model="currentFocusIndex"
           :max="filteredLabels.length - 1"
           :min="$options.FIRST_DROPDOWN_INDEX"
-          :default-index="$options.FIRST_DROPDOWN_INDEX"
+          :default-index="defaultIndex"
           :enable-cycle="true"
         />
         <div v-if="!aggregations.error && filteredLabels.length > 0">

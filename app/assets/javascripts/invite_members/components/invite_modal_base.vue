@@ -1,11 +1,18 @@
 <script>
-import { GlFormGroup, GlModal, GlDatepicker, GlLink, GlSprintf, GlButton } from '@gitlab/ui';
+import {
+  GlCollapsibleListbox,
+  GlFormGroup,
+  GlModal,
+  GlDatepicker,
+  GlLink,
+  GlSprintf,
+  GlButton,
+} from '@gitlab/ui';
 
 import Tracking from '~/tracking';
 import { sprintf } from '~/locale';
 import ContentTransition from '~/vue_shared/components/content_transition.vue';
 import { initialSelectedRole, roleDropdownItems } from 'ee_else_ce/members/utils';
-import RoleSelector from '~/members/components/role_selector.vue';
 import {
   ACCESS_LEVEL,
   ACCESS_EXPIRE_DATE,
@@ -30,7 +37,7 @@ const DEFAULT_SLOTS = [
 
 export default {
   components: {
-    RoleSelector,
+    GlCollapsibleListbox,
     GlFormGroup,
     GlDatepicker,
     GlLink,
@@ -38,6 +45,8 @@ export default {
     GlSprintf,
     GlButton,
     ContentTransition,
+    ManageRolesDropdownFooter: () =>
+      import('ee_component/members/components/action_dropdowns/manage_roles_dropdown_footer.vue'),
   },
   mixins: [Tracking.mixin()],
   inheritAttrs: false,
@@ -138,13 +147,13 @@ export default {
   data() {
     // Be sure to check out reset!
     return {
-      selectedRole: null,
+      selectedAccessLevel: null,
       selectedDate: undefined,
       minDate: new Date(),
     };
   },
   computed: {
-    roleDropdownItems() {
+    accessLevelOptions() {
       return roleDropdownItems(this.accessLevels);
     },
     introText() {
@@ -193,16 +202,15 @@ export default {
     },
   },
   watch: {
-    roleDropdownItems: {
+    accessLevelOptions: {
       immediate: true,
-      handler() {
-        this.resetSelectedAccessLevel();
-      },
+      handler: 'resetSelectedAccessLevel',
     },
   },
   methods: {
     onReset() {
-      // This component isn't necessarily disposed, so we might need to reset its state.
+      // This component isn't necessarily disposed,
+      // so we might need to reset it's state.
       this.resetSelectedAccessLevel();
       this.selectedDate = undefined;
 
@@ -224,10 +232,16 @@ export default {
 
       this.$emit('cancel');
     },
-    onSubmit() {
+    onSubmit(e) {
+      // We never want to hide when submitting
+      e.preventDefault();
+
+      const { accessLevel, memberRoleId } = this.accessLevelOptions.flatten.find(
+        (item) => item.value === this.selectedAccessLevel,
+      );
       this.$emit('submit', {
-        accessLevel: this.selectedRole.accessLevel,
-        memberRoleId: this.selectedRole.memberRoleId,
+        accessLevel,
+        memberRoleId,
         expiresAt: this.selectedDate,
       });
     },
@@ -239,7 +253,9 @@ export default {
         integerValue: this.defaultAccessLevel,
         memberRoleId: this.defaultMemberRoleId,
       };
-      this.selectedRole = initialSelectedRole(this.roleDropdownItems.flatten, { accessLevel });
+      this.selectedAccessLevel = initialSelectedRole(this.accessLevelOptions.flatten, {
+        accessLevel,
+      });
     },
   },
   HEADER_CLOSE_LABEL,
@@ -299,8 +315,6 @@ export default {
           <slot name="select" v-bind="{ exceptionState, inputId: selectId }"></slot>
         </gl-form-group>
 
-        <slot name="after-members-input"></slot>
-
         <gl-form-group
           class="gl-sm-w-half gl-w-full"
           :label="$options.ACCESS_LEVEL"
@@ -313,14 +327,27 @@ export default {
               </template>
             </gl-sprintf>
           </template>
-
-          <role-selector
-            v-model="selectedRole"
+          <gl-collapsible-listbox
+            :id="dropdownId"
+            v-model="selectedAccessLevel"
             data-testid="access-level-dropdown"
-            :roles="roleDropdownItems"
+            :items="accessLevelOptions.formatted"
             :loading="isLoadingRoles"
-            header-text=""
-          />
+            block
+          >
+            <template #list-item="{ item }">
+              <div :class="{ 'gl-font-weight-bold': item.memberRoleId }">{{ item.text }}</div>
+              <div
+                v-if="item.description"
+                class="gl-text-gray-700 gl-font-sm gl-pt-1 gl-line-clamp-2"
+              >
+                {{ item.description }}
+              </div>
+            </template>
+            <template #footer>
+              <manage-roles-dropdown-footer />
+            </template>
+          </gl-collapsible-listbox>
         </gl-form-group>
 
         <gl-form-group
@@ -331,7 +358,7 @@ export default {
           <gl-datepicker
             v-model="selectedDate"
             :input-id="datepickerId"
-            class="!gl-block"
+            class="gl-display-block!"
             :min-date="minDate"
             :target="null"
           />
@@ -351,7 +378,7 @@ export default {
           class="gl-w-full gl-sm-w-auto gl-sm-ml-3!"
           data-testid="invite-modal-submit"
           v-bind="actionPrimary.attributes"
-          @click.prevent="onSubmit"
+          @click="onSubmit"
         >
           {{ actionPrimary.text }}
         </gl-button>

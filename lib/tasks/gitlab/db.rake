@@ -30,16 +30,16 @@ namespace :gitlab do
 
     def mark_migration_complete(version, only_on: nil)
       if version.to_i == 0
-        puts Rainbow('Must give a version argument that is a non-zero integer').red
+        puts 'Must give a version argument that is a non-zero integer'.color(:red)
         exit 1
       end
 
       Gitlab::Database::EachDatabase.each_connection(only: only_on) do |connection, name|
         connection.execute("INSERT INTO schema_migrations (version) VALUES (#{connection.quote(version)})")
 
-        puts Rainbow("Successfully marked '#{version}' as complete on database #{name}").green
+        puts "Successfully marked '#{version}' as complete on database #{name}".color(:green)
       rescue ActiveRecord::RecordNotUnique
-        puts Rainbow("Migration version '#{version}' is already marked complete on database #{name}").yellow
+        puts "Migration version '#{version}' is already marked complete on database #{name}".color(:yellow)
       end
     end
 
@@ -120,14 +120,14 @@ namespace :gitlab do
     end
 
     def configure_clickhouse_databases
+      return unless Feature.enabled?(:run_clickhouse_migrations_automatically, type: :ops)
+
       Rake::Task['gitlab:clickhouse:migrate'].invoke(true)
     end
 
     def configure_database(connection, database_name: nil)
       database_name = ":#{database_name}" if database_name
       load_database = connection.tables.count <= 1
-
-      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
 
       if load_database
         puts "Running db:schema:load#{database_name} rake task"
@@ -139,15 +139,6 @@ namespace :gitlab do
       end
 
       load_database
-    end
-
-    desc "Clear all connections"
-    task :clear_all_connections do
-      ActiveRecord::Base.connection_handler.clear_all_connections!(:all)
-    end
-
-    ActiveRecord::Tasks::DatabaseTasks.for_each(databases) do |name|
-      Rake::Task["db:test:purge:#{name}"].enhance(['gitlab:db:clear_all_connections'])
     end
 
     desc 'GitLab | DB | Run database migrations and print `unattended_migrations_completed` if action taken'
@@ -261,7 +252,7 @@ namespace :gitlab do
     desc "Reindex database without downtime to eliminate bloat"
     task reindex: :environment do
       unless Gitlab::Database::Reindexing.enabled?
-        puts Rainbow("This feature (database_reindexing) is currently disabled.").yellow
+        puts "This feature (database_reindexing) is currently disabled.".color(:yellow)
         exit
       end
 
@@ -273,7 +264,7 @@ namespace :gitlab do
         desc "Reindex #{database_name} database without downtime to eliminate bloat"
         task database_name => :environment do
           unless Gitlab::Database::Reindexing.enabled?
-            puts Rainbow("This feature (database_reindexing) is currently disabled.").yellow
+            puts "This feature (database_reindexing) is currently disabled.".color(:yellow)
             exit
           end
 
@@ -285,7 +276,7 @@ namespace :gitlab do
     def disabled_db_flags_note
       return unless Feature.enabled?(:disallow_database_ddl_feature_flags, type: :ops)
 
-      puts Rainbow(<<~NOTE).yellow
+      puts <<~NOTE.color(:yellow)
           Note: disallow_database_ddl_feature_flags feature is currently enabled. Disable it to proceed.
 
           Disable with: Feature.disable(:disallow_database_ddl_feature_flags)
@@ -308,7 +299,7 @@ namespace :gitlab do
       disabled_db_flags_note
 
       if Feature.disabled?(:database_reindexing, type: :ops)
-        puts Rainbow(<<~NOTE).yellow
+        puts <<~NOTE.color(:yellow)
           Note: database_reindexing feature is currently disabled.
 
           Enable with: Feature.enable(:database_reindexing)
@@ -324,7 +315,7 @@ namespace :gitlab do
           disabled_db_flags_note { exit }
 
           if Feature.disabled?(:database_async_index_operations, type: :ops)
-            puts Rainbow(<<~NOTE).yellow
+            puts <<~NOTE.color(:yellow)
               Note: database async index operations feature is currently disabled.
 
               Enable with: Feature.enable(:database_async_index_operations)
@@ -356,7 +347,7 @@ namespace :gitlab do
           disabled_db_flags_note { exit }
 
           if Feature.disabled?(:database_async_foreign_key_validation, type: :ops)
-            puts Rainbow(<<~NOTE).yellow
+            puts <<~NOTE.color(:yellow)
               Note: database async foreign key validation feature is currently disabled.
 
               Enable with: Feature.enable(:database_async_foreign_key_validation)

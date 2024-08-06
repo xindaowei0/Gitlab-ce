@@ -3,8 +3,7 @@
 class GroupMembersFinder < UnionFinder
   RELATIONS = %i[direct inherited descendants shared_from_groups].freeze
   DEFAULT_RELATIONS = %i[direct inherited].freeze
-  INVALID_RELATION_TYPE_ERROR_MSG =
-    "is not a valid relation type. Valid relation types are #{RELATIONS.join(', ')}.".freeze
+  INVALID_RELATION_TYPE_ERROR_MSG = "is not a valid relation type. Valid relation types are #{RELATIONS.join(', ')}."
 
   RELATIONS_DESCRIPTIONS = {
     direct: 'Members in the group itself',
@@ -14,7 +13,6 @@ class GroupMembersFinder < UnionFinder
   }.freeze
 
   include CreatedAtFilter
-  include Members::RoleParser
 
   # Params can be any of the following:
   #   two_factor: string. 'enabled' or 'disabled' are returning different set of data, other values are not effective.
@@ -36,7 +34,7 @@ class GroupMembersFinder < UnionFinder
     groups = groups_by_relations(include_relations)
 
     members = all_group_members(groups)
-    members = members.distinct_on_user_with_max_access_level(group) if static_roles_only?
+    members = members.distinct_on_user_with_max_access_level if static_roles_only?
 
     filter_members(members)
   end
@@ -74,7 +72,6 @@ class GroupMembersFinder < UnionFinder
     members = members.by_access_level(params[:access_levels]) if params[:access_levels].present?
 
     members = filter_by_user_type(members)
-    members = filter_by_max_role(members)
     members = apply_additional_filters(members)
 
     members = by_created_at(members)
@@ -103,13 +100,39 @@ class GroupMembersFinder < UnionFinder
     shared_from_groups = groups[:shared_from_groups]
     return members if shared_from_groups.nil?
 
-    # We limit the `access_level` of the shared members to the access levels of the `group_group_links` created
-    # with the group or its ancestors because the shared members cannot have access greater than the `group_group_links`
-    # with itself or its ancestors.
     shared_members = GroupMember.non_request.of_groups(shared_from_groups)
-                                .with_group_group_sharing_access(group.self_and_ancestors)
-    # `members` and `shared_members` should have even select values
-    find_union([members.select(Member.column_names), shared_members], GroupMember)
+    members_shared_with_group_access = members_shared_with_group_access(shared_members)
+
+    # `members` and `members_shared_with_group_access` should have even select values
+    find_union([members.select(group_member_columns), members_shared_with_group_access], GroupMember)
+  end
+
+  def members_shared_with_group_access(shared_members)
+    group_group_link_table = GroupGroupLink.arel_table
+    group_member_table = GroupMember.arel_table
+
+    member_columns = group_member_columns.map do |column_name|
+      if column_name == 'access_level'
+        args = [group_group_link_table[:group_access], group_member_table[:access_level]]
+        smallest_value_arel(args, 'access_level')
+      else
+        group_member_table[column_name]
+      end
+    end
+
+    # rubocop:disable CodeReuse/ActiveRecord
+    shared_members
+      .joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
+      .select(member_columns)
+    # rubocop:enable CodeReuse/ActiveRecord
+  end
+
+  def group_member_columns
+    GroupMember.column_names
+  end
+
+  def smallest_value_arel(args, column_alias)
+    Arel::Nodes::As.new(Arel::Nodes::NamedFunction.new('LEAST', args), Arel::Nodes::SqlLiteral.new(column_alias))
   end
 
   def check_relation_arguments!(include_relations)
@@ -122,13 +145,6 @@ class GroupMembersFinder < UnionFinder
     return members unless params[:user_type] && can_manage_members
 
     members.filter_by_user_type(params[:user_type])
-  end
-
-  def filter_by_max_role(members)
-    max_role = get_access_level(params[:max_role])
-    return members unless max_role&.in?(group.access_level_roles.values)
-
-    members.all_by_access_level(max_role).with_static_role
   end
 
   def apply_additional_filters(members)

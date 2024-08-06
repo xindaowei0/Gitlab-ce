@@ -1,143 +1,102 @@
 #!/usr/bin/env bash
 
+# This script runs a suite of non-E2E specs related to the Remote Development category, as
+# a pre-commit/pre-push "Smoke Test" to catch any broken tests without having to wait
+# on CI to catch them. Note that there are some shared/common specs related to
+# Remote Development which are not included in this suite.
+# https://en.wikipedia.org/wiki/Smoke_testing_(software)
+
 # shellcheck disable=SC2059
 
-BCyan='\033[1;36m'
-BRed='\033[1;31m'
-BGreen='\033[1;32m'
-BBlue='\033[1;34m'
-Color_Off='\033[0m'
+set -o errexit # AKA -e - exit immediately on errors (http://mywiki.wooledge.org/BashFAQ/105)
 
-set -o errexit
-set -o pipefail
-trap onexit_err ERR
+###########
+## Setup ##
+###########
 
-# Exit handling
+# https://stackoverflow.com/a/28938235
+BCyan='\033[1;36m' # Bold Cyan
+BRed='\033[1;31m' # Bold Red
+BGreen='\033[1;32m' # Bold Green
+BBlue='\033[1;34m' # Bold Blue
+Color_Off='\033[0m' # Text Reset
+
 function onexit_err() {
   local exit_status=${1:-$?}
   printf "\n❌❌❌ ${BRed}Remote Development smoke test failed!${Color_Off} ❌❌❌\n"
-  if [ "${REVEAL_RUBOCOP_TODO}" -ne 0 ]; then
-    printf "\n${BRed}- If the failure was due to rubocop, try setting REVEAL_RUBOCOP_TODO=0 to ignore TODOs${Color_Off}\n"
-  fi
 
-  printf "\n${BRed}- If the failure was in a feature spec, those sometimes are flaky, try running it focused${Color_Off}\n"
+  if [ ${REVEAL_RUBOCOP_TODO} -ne 0 ]; then
+    printf "\n(If the failure was due to rubocop, set REVEAL_RUBOCOP_TODO=0 to ignore TODOs)\n"
+  fi
 
   exit "${exit_status}"
 }
+trap onexit_err ERR
+set -o errexit
 
-function print_start_message {
-  trap onexit_err ERR
+#####################
+## Invoke commands ##
+#####################
 
-  printf "${BCyan}\nStarting Remote Development smoke test...${Color_Off}\n\n"
-}
+printf "${BCyan}\nStarting Remote Development smoke test...\n\n${Color_Off}"
 
-function run_rubocop {
-  trap onexit_err ERR
+#############
+## RUBOCOP ##
+#############
 
-  printf "${BBlue}Running RuboCop${Color_Off}\n\n"
+printf "${BBlue}Running RuboCop for Remote Development and related files${Color_Off}\n\n"
 
-  files_for_rubocop=()
+# TODO: Also run rubocop for the other non-remote-development files once they are passing rubocop
+#       with REVEAL_RUBOCOP_TODO=1
+while IFS= read -r -d '' file; do
+  files_for_rubocop+=("$file")
+done < <(find . -path './**/remote_development/*.rb' -print0)
 
-  while IFS='' read -r file; do
-    files_for_rubocop+=("$file")
-  done < <(git ls-files -- '**/remote_development/*.rb' '**/gitlab/fp/*.rb' '*_rop_*.rb' '*railway_oriented_programming*.rb' '*_result_matchers*.rb')
+REVEAL_RUBOCOP_TODO=${REVEAL_RUBOCOP_TODO:-1} bundle exec rubocop --parallel --force-exclusion --no-server "${files_for_rubocop[@]}"
 
-  REVEAL_RUBOCOP_TODO=${REVEAL_RUBOCOP_TODO:-1} bundle exec rubocop --parallel --force-exclusion --no-server "${files_for_rubocop[@]}"
-}
+##########
+## JEST ##
+##########
 
-function run_fp {
-  trap onexit_err ERR
+printf "\n\n${BBlue}Running Remote Development frontend Jest specs${Color_Off}\n\n"
 
-  printf "\n\n${BBlue}Running backend RSpec FP specs${Color_Off}\n\n"
+yarn jest ee/spec/frontend/remote_development
 
-  files_for_fp=()
+#######################
+## RSPEC NON-FEATURE ##
+#######################
 
-  while IFS='' read -r file; do
-      files_for_fp+=("$file")
-  done < <(git ls-files -- '**/gitlab/fp/*_spec.rb')
+printf "\n\n${BBlue}Running Remote Development and related backend RSpec non-selenium specs${Color_Off}\n\n"
 
+while IFS= read -r file; do
+    files_for_rspec+=("$file")
+done < <(find . -path './**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep -v '/features/')
 
-  bin/rspec "${files_for_fp[@]}"
-}
+files_for_rspec+=(
+    "ee/spec/graphql/types/query_type_spec.rb"
+    "ee/spec/graphql/types/subscription_type_spec.rb"
+    "ee/spec/requests/api/internal/kubernetes_spec.rb"
+    "spec/graphql/types/subscription_type_spec.rb"
+    "spec/lib/result_spec.rb"
+    "spec/support_specs/matchers/result_matchers_spec.rb"
+)
+bin/rspec -r spec_helper "${files_for_rspec[@]}"
 
-function run_rspec_fast {
-  trap onexit_err ERR
+###################
+## RSPEC FEATURE ##
+###################
 
-  printf "\n\n${BBlue}Running backend RSpec fast specs${Color_Off}\n\n"
+printf "\n\n${BBlue}Running Remote Development and related backend RSpec feature specs${Color_Off}\n\n"
 
-  files_for_fast=()
+while IFS= read -r file; do
+    files_for_rspec_selenium+=("$file")
+done < <(find . -path './**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep '/features/')
 
-  while IFS='' read -r file; do
-      files_for_fast+=("$file")
-  done < <(git grep -l -E '^require .fast_spec_helper' -- '**/remote_development/*_spec.rb')
+printf "\n${BRed}SKIPPING FEATURE SPECS, THEY ARE CURRENTLY BROKEN. SEE https://gitlab.slack.com/archives/C3JJET4Q6/p1702638503864429 and https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140015${Color_Off} ❌❌❌\n"
+# bin/rspec -r spec_helper "${files_for_rspec_selenium[@]}"
 
-  bin/rspec "${files_for_fast[@]}"
-}
+###########################
+## Print success message ##
+###########################
 
-function run_jest {
-  trap onexit_err ERR
-
-  printf "\n\n${BBlue}Running Remote Development frontend Jest specs${Color_Off}\n\n"
-  yarn jest ee/spec/frontend/workspaces
-}
-
-function run_rspec_rails_non_fast {
-  trap onexit_err ERR
-
-  printf "\n\n${BBlue}Running backend RSpec non-fast specs${Color_Off}\n\n"
-
-  files_for_rails=()
-
-  while IFS='' read -r file; do
-      files_for_rails+=("$file")
-  done < <(git grep -L -E '^require .fast_spec_helper' -- '**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep -v '/features/')
-
-  files_for_rails+=(
-      "ee/spec/graphql/types/query_type_spec.rb"
-      "ee/spec/graphql/types/subscription_type_spec.rb"
-      "ee/spec/requests/api/internal/kubernetes_spec.rb"
-      "spec/graphql/types/subscription_type_spec.rb"
-      "spec/support_specs/matchers/result_matchers_spec.rb"
-  )
-
-  bin/rspec "${files_for_rails[@]}"
-}
-
-function run_rspec_feature {
-  trap onexit_err ERR
-
-  printf "\n\n${BBlue}Running backend RSpec feature specs (NOTE: These sometimes are flaky! If one fails, try running it focused)...${Color_Off}\n\n"
-  files_for_feature=()
-  while IFS='' read -r file; do
-      files_for_feature+=("$file")
-  done < <(git ls-files -- '**/remote_development/*_spec.rb' | grep -v 'qa/qa' | grep '/features/')
-
-  bin/rspec -r spec_helper "${files_for_feature[@]}"
-}
-
-function print_success_message {
-  printf "\n✅✅✅ ${BGreen}All executed linters/specs passed successfully!${Color_Off} ✅✅✅\n"
-}
-
-function main {
-  trap onexit_err ERR
-
-  # cd to gitlab root directory
-  cd "$(dirname "${BASH_SOURCE[0]}")"/../..
-
-  print_start_message
-
-  # Run linting before tests
-  [ -z "${SKIP_RUBOCOP}" ] && run_rubocop
-
-  # Test sections are sorted roughly in increasing order of execution time.
-  [ -z "${SKIP_FP}" ] && run_fp
-  [ -z "${SKIP_FAST}" ] && run_rspec_fast
-  [ -z "${SKIP_JEST}" ] && run_jest
-  [ -z "${SKIP_RAILS}" ] && run_rspec_rails_non_fast
-  [ -z "${SKIP_FEATURE}" ] && run_rspec_feature
-
-  print_success_message
-}
-
-main "$@"
+printf "\n✅✅✅ ${BGreen}All Remote Development specs passed successfully!${Color_Off} ✅✅✅\n"

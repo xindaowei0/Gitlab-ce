@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.project_clusters_enabled
 description: Total GitLab Managed clusters attached to projects
-product_group: environments
+product_section: ops
+product_stage: configure
+product_group: configure
 product_category: deployment_management
 value_type: number
 status: active

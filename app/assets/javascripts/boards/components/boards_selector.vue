@@ -5,13 +5,13 @@ import { differenceBy, debounce } from 'lodash';
 
 import BoardForm from 'ee_else_ce/boards/components/board_form.vue';
 
-import { formType } from '~/boards/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { isMetaKey } from '~/lib/utils/common_utils';
-import { visitUrl } from '~/lib/utils/url_utility';
+import { updateHistory } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__, __ } from '~/locale';
 
+import eventHub from '../eventhub';
 import groupBoardsQuery from '../graphql/group_boards.query.graphql';
 import projectBoardsQuery from '../graphql/project_boards.query.graphql';
 import groupRecentBoardsQuery from '../graphql/group_recent_boards.query.graphql';
@@ -25,10 +25,10 @@ export default {
   name: 'BoardsSelector',
   i18n: {
     fetchBoardsError: s__('Boards|An error occurred while fetching boards. Please try again.'),
-    headerText: s__('Boards|Switch board'),
-    noResultsText: s__('Boards|No matching boards found'),
+    headerText: s__('IssueBoards|Switch board'),
+    noResultsText: s__('IssueBoards|No matching boards found'),
     hiddenBoardsText: s__(
-      'Boards|Some of your boards are hidden, add a license to see them again.',
+      'IssueBoards|Some of your boards are hidden, add a license to see them again.',
     ),
   },
   components: {
@@ -61,11 +61,6 @@ export default {
       required: false,
       default: false,
     },
-    boardModalForm: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -76,12 +71,13 @@ export default {
       contentClientHeight: 0,
       maxPosition: 0,
       filterTerm: '',
+      currentPage: '',
     };
   },
 
   computed: {
     boardName() {
-      return this.board?.name || s__('Boards|Select board');
+      return this.board?.name || s__('IssueBoards|Select board');
     },
     boardId() {
       return getIdFromGraphQLId(this.board.id) || '';
@@ -146,17 +142,24 @@ export default {
     },
   },
   created() {
+    eventHub.$on('showBoardModal', this.showPage);
     this.handleSearch = debounce(this.setFilterTerm, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
   destroyed() {
     this.handleSearch.cancel();
   },
+  beforeDestroy() {
+    eventHub.$off('showBoardModal', this.showPage);
+  },
   methods: {
     fullBoardId(boardId) {
       return fullBoardId(boardId);
     },
+    showPage(page) {
+      this.currentPage = page;
+    },
     cancel() {
-      this.$emit('showBoardModal', '');
+      this.showPage('');
     },
     boardUpdate(data, boardType) {
       if (!data?.[this.parentType]) {
@@ -243,20 +246,20 @@ export default {
     async switchBoardKeyEvent(boardId, e) {
       if (isMetaKey(e)) {
         e.stopPropagation();
-        visitUrl(`${this.boardBaseUrl}/${boardId}`, true);
+        window.open(`${this.boardBaseUrl}/${boardId}`, '_blank');
       }
     },
     switchBoardGroup(value) {
       // Epic board ID is supported in EE version of this file
       this.$emit('switchBoard', this.fullBoardId(value));
+      updateHistory({ url: `${this.boardBaseUrl}/${value}` });
     },
   },
-  formType,
 };
 </script>
 
 <template>
-  <div class="boards-switcher" data-testid="boards-selector">
+  <div class="boards-switcher gl-mr-3" data-testid="boards-selector">
     <span class="boards-selector-wrapper">
       <gl-collapsible-listbox
         v-if="showDropdown"
@@ -283,7 +286,9 @@ export default {
 
         <template #footer>
           <div v-if="hasMissingBoards" class="gl-border-t gl-font-sm gl-px-4 gl-pt-4 gl-pb-3">
-            {{ s__('Boards|Some of your boards are hidden, add a license to see them again.') }}
+            {{
+              s__('IssueBoards|Some of your boards are hidden, add a license to see them again.')
+            }}
           </div>
           <div v-if="canAdminBoard" class="gl-border-t gl-py-2 gl-px-2">
             <gl-button
@@ -296,26 +301,35 @@ export default {
               data-track-action="click_button"
               data-track-label="create_new_board"
               data-track-property="dropdown"
-              @click="$emit('showBoardModal', $options.formType.new)"
+              @click="showPage('new')"
             >
-              {{ s__('Boards|Create new board') }}
+              {{ s__('IssueBoards|Create new board') }}
+            </gl-button>
+
+            <gl-button
+              v-if="showDelete"
+              v-gl-modal-directive="'board-config-modal'"
+              block
+              category="tertiary"
+              variant="danger"
+              class="gl-mt-0! gl-justify-content-start!"
+              @click="showPage('delete')"
+            >
+              {{ s__('IssueBoards|Delete board') }}
             </gl-button>
           </div>
         </template>
       </gl-collapsible-listbox>
 
       <board-form
-        v-if="boardModalForm"
+        v-if="currentPage"
         :can-admin-board="canAdminBoard"
         :scoped-issue-board-feature-enabled="scopedIssueBoardFeatureEnabled"
         :weights="weights"
         :current-board="board"
-        :current-page="boardModalForm"
-        :show-delete="showDelete"
+        :current-page="currentPage"
         @addBoard="addBoard"
         @updateBoard="$emit('updateBoard', $event)"
-        @showBoardModal="$emit('showBoardModal', $event)"
-        @shown="loadBoards"
         @cancel="cancel"
       />
     </span>

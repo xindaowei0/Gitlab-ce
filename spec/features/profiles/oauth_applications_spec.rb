@@ -17,18 +17,15 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       visit oauth_application_path(application)
 
       expect(page).to have_content("Application: #{application.name}")
-
-      within_testid 'breadcrumb-links' do
-        expect(find('li:last-of-type')).to have_link(application.name)
-      end
+      expect(find('[data-testid="breadcrumb-current-link"]')).to have_link(application.name)
     end
 
     it 'deletes an application' do
       create(:oauth_application, owner: user)
       visit oauth_applications_path
 
-      within_testid('oauth-applications') do
-        within_testid('crud-count') do
+      page.within('.oauth-applications') do
+        page.within('.gl-new-card-count') do
           expect(page).to have_content('1')
         end
         click_button 'Destroy'
@@ -37,15 +34,11 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       accept_gl_confirm(button_text: 'Destroy')
 
       expect(page).to have_content('The application was deleted successfully')
-      within_testid('oauth-applications') do
-        within_testid('crud-count') do
-          expect(page).to have_content('0')
-        end
+      page.within('.oauth-applications .gl-new-card-count') do
+        expect(page).to have_content('0')
       end
-      within_testid('oauth-authorized-applications') do
-        within_testid('crud-count') do
-          expect(page).to have_content('0')
-        end
+      page.within('.oauth-authorized-applications .gl-new-card-count') do
+        expect(page).to have_content('0')
       end
     end
   end
@@ -70,13 +63,11 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       it 'displays the correct authorized applications' do
         visit oauth_applications_path
 
-        within_testid('oauth-authorized-applications') do
-          within_testid('crud-count') do
-            expect(page).to have_content('2')
-          end
+        page.within('.oauth-authorized-applications .gl-new-card-count') do
+          expect(page).to have_content('2')
         end
 
-        within_testid('oauth-authorized-applications') do
+        page.within('div.oauth-authorized-applications') do
           # Ensure the correct user's token details are displayed
           # when the application has more than one token
           page.within("tr#application_#{application.id}") do
@@ -89,11 +80,11 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       end
     end
 
-    it 'deletes an authorized application', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444512' do
+    it 'deletes an authorized application' do
       token
       visit oauth_applications_path
 
-      within_testid('oauth-authorized-applications') do
+      page.within('div.oauth-authorized-applications') do
         page.within("tr#application_#{application.id}") do
           click_button 'Revoke'
         end
@@ -102,20 +93,17 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       accept_gl_confirm(button_text: 'Revoke application')
 
       expect(page).to have_content('The application was revoked access.')
-      within_testid('oauth-authorized-applications') do
-        within_testid('crud-count') do
-          expect(page).to have_content('0')
-        end
+      page.within('.oauth-authorized-applications .gl-new-card-count') do
+        expect(page).to have_content('0')
       end
     end
 
-    it 'deletes an anonymous authorized application',
-      quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/444513' do
+    it 'deletes an anonymous authorized application' do
       anonymous_token
       visit oauth_applications_path
 
-      within_testid('oauth-authorized-applications') do
-        within_testid('crud-count') do
+      page.within('.oauth-authorized-applications') do
+        page.within('.oauth-authorized-applications .gl-new-card-count') do
           expect(page).to have_content('1')
         end
         click_button 'Revoke'
@@ -124,10 +112,8 @@ RSpec.describe 'Profile > Applications', feature_category: :user_profile do
       accept_gl_confirm(button_text: 'Revoke application')
 
       expect(page).to have_content('The application was revoked access.')
-      within_testid('oauth-authorized-applications') do
-        within_testid('crud-count') do
-          expect(page).to have_content('0')
-        end
+      page.within('.oauth-authorized-applications .gl-new-card-count') do
+        expect(page).to have_content('0')
       end
     end
   end

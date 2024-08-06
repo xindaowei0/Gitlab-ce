@@ -12,32 +12,24 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
   describe '#schedule' do
     before do
       allow(Gitlab::SidekiqLogging::DeduplicationLogger.instance).to receive(:deduplicated_log)
-      allow(fake_duplicate_job).to receive(:idempotency_key).and_return('abc123')
-      allow(fake_duplicate_job).to receive(:strategy).and_return(:until_executed)
-      allow(fake_duplicate_job).to receive(:reschedulable?).and_return(true)
     end
 
     it 'checks for duplicates before yielding' do
-      # twice in `.deduplicatable_job?`, once in `.expiry`
-      expect(fake_duplicate_job).to receive(:scheduled?).exactly(3).times.ordered.and_return(false)
+      expect(fake_duplicate_job).to receive(:scheduled?).twice.ordered.and_return(false)
       expect(fake_duplicate_job).to(
         receive(:check!)
           .with(fake_duplicate_job.duplicate_key_ttl)
           .ordered
           .and_return('a jid'))
       expect(fake_duplicate_job).to receive(:duplicate?).ordered.and_return(false)
-      expect(fake_duplicate_job).to receive(:clear_signaling_key).ordered
 
       expect { |b| strategy.schedule({}, &b) }.to yield_control
     end
 
     it 'checks worker options for scheduled jobs' do
       expect(fake_duplicate_job).to receive(:scheduled?).ordered.and_return(true)
-      expect(fake_duplicate_job).to receive(:deferred?).ordered.and_return(false)
-      expect(fake_duplicate_job).to receive(:scheduled?).ordered.and_return(true)
       expect(fake_duplicate_job).to receive(:options).ordered.and_return({})
       expect(fake_duplicate_job).not_to receive(:check!)
-      expect(fake_duplicate_job).to receive(:clear_signaling_key).ordered
 
       expect { |b| strategy.schedule({}, &b) }.to yield_control
     end
@@ -54,7 +46,6 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
 
         expect(fake_duplicate_job).to receive(:duplicate?).and_return(true)
         expect(fake_duplicate_job).to receive(:existing_jid).and_return('the jid')
-        expect(fake_duplicate_job).not_to receive(:clear_signaling_key)
 
         strategy.schedule(job_hash) {}
 
@@ -66,7 +57,7 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
 
         context 'scheduled in the past' do
           it 'adds the jid of the existing job to the job hash' do
-            allow(fake_duplicate_job).to receive(:scheduled?).exactly(4).times.and_return(true)
+            allow(fake_duplicate_job).to receive(:scheduled?).twice.and_return(true)
             allow(fake_duplicate_job).to receive(:scheduled_at).and_return(Time.now - time_diff)
             allow(fake_duplicate_job).to receive(:options).and_return({ including_scheduled: true })
             allow(fake_duplicate_job).to(
@@ -76,12 +67,10 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
             allow(fake_duplicate_job).to receive(:idempotent?).and_return(true)
             allow(fake_duplicate_job).to receive(:update_latest_wal_location!)
             allow(fake_duplicate_job).to receive(:set_deduplicated_flag!)
-            allow(fake_duplicate_job).to receive(:deferred?)
             job_hash = {}
 
             expect(fake_duplicate_job).to receive(:duplicate?).and_return(true)
             expect(fake_duplicate_job).to receive(:existing_jid).and_return('the jid')
-            expect(fake_duplicate_job).not_to receive(:clear_signaling_key)
 
             strategy.schedule(job_hash) {}
 
@@ -92,7 +81,7 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
         context 'scheduled in the future' do
           it 'adds the jid of the existing job to the job hash' do
             freeze_time do
-              allow(fake_duplicate_job).to receive(:scheduled?).exactly(4).times.and_return(true)
+              allow(fake_duplicate_job).to receive(:scheduled?).twice.and_return(true)
               allow(fake_duplicate_job).to receive(:scheduled_at).and_return(Time.now + time_diff)
               allow(fake_duplicate_job).to receive(:options).and_return({ including_scheduled: true })
               allow(fake_duplicate_job).to(
@@ -100,12 +89,10 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
               allow(fake_duplicate_job).to receive(:idempotent?).and_return(true)
               allow(fake_duplicate_job).to receive(:update_latest_wal_location!)
               allow(fake_duplicate_job).to receive(:set_deduplicated_flag!)
-              allow(fake_duplicate_job).to receive(:deferred?)
               job_hash = {}
 
               expect(fake_duplicate_job).to receive(:duplicate?).and_return(true)
               expect(fake_duplicate_job).to receive(:existing_jid).and_return('the jid')
-              expect(fake_duplicate_job).not_to receive(:clear_signaling_key)
 
               strategy.schedule(job_hash) {}
 
@@ -123,13 +110,11 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
         allow(fake_duplicate_job).to receive(:duplicate?).and_return(false)
         allow(fake_duplicate_job).to receive(:options).and_return({})
         allow(fake_duplicate_job).to receive(:existing_jid).and_return('the jid')
-        allow(fake_duplicate_job).to receive(:idempotency_key).and_return('abc123')
       end
 
       it 'does not return false nor drop the job' do
         schedule_result = nil
 
-        allow(fake_duplicate_job).to receive(:clear_signaling_key)
         expect(fake_duplicate_job).not_to receive(:set_deduplicated_flag!)
 
         expect { |b| schedule_result = strategy.schedule({}, &b) }.to yield_control
@@ -148,7 +133,6 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
         allow(fake_duplicate_job).to receive(:idempotent?).and_return(true)
         allow(fake_duplicate_job).to receive(:update_latest_wal_location!)
         allow(fake_duplicate_job).to receive(:set_deduplicated_flag!)
-        allow(fake_duplicate_job).to receive(:idempotency_key).and_return('abc123')
       end
 
       it 'updates latest wal location' do
@@ -204,9 +188,6 @@ RSpec.shared_examples 'deduplicating jobs when scheduling' do |strategy_name|
       allow(fake_duplicate_job).to receive(:options) { {} }
       allow(fake_duplicate_job).to receive(:should_reschedule?) { false }
       allow(fake_duplicate_job).to receive(:latest_wal_locations).and_return( wal_locations )
-      allow(fake_duplicate_job).to receive(:idempotency_key).and_return('abc123')
-      allow(fake_duplicate_job).to receive(:strategy).and_return(:until_executed)
-      allow(fake_duplicate_job).to receive(:reschedulable?) { false }
     end
 
     it 'updates job hash with dedup_wal_locations' do

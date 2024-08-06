@@ -16,7 +16,6 @@ function createSuggestionPlugin({
   insertionMap = {},
   serializer,
   autocompleteHelper,
-  ...options
 }) {
   return Suggestion({
     editor,
@@ -24,24 +23,14 @@ function createSuggestionPlugin({
     pluginKey: new PluginKey(uniqueId('suggestions')),
 
     command: ({ editor: tiptapEditor, range, props }) => {
-      let content;
-
-      if (nodeType === 'link') {
-        content = [
-          {
-            type: 'text',
-            text: props.text,
-            marks: [{ type: 'link', attrs: props }],
-          },
-        ];
-      } else {
-        content = [
+      tiptapEditor
+        .chain()
+        .focus()
+        .insertContentAt(range, [
           { type: nodeType, attrs: props },
           { type: 'text', text: ` ${insertionMap[props.text] || ''}` },
-        ];
-      }
-
-      tiptapEditor.chain().focus().insertContentAt(range, content).run();
+        ])
+        .run();
     },
 
     async items({ query, editor: tiptapEditor }) {
@@ -127,7 +116,6 @@ function createSuggestionPlugin({
         },
       };
     },
-    ...options,
   });
 }
 
@@ -165,11 +153,9 @@ export default Node.create({
       createPlugin('[vulnerability:', 'reference', 'vulnerability'),
       createPlugin('%', 'reference', 'milestone'),
       createPlugin(':', 'emoji', 'emoji'),
-      createPlugin('[[', 'link', 'wiki'),
       createPlugin('/', 'reference', 'command', {
         cache: false,
         limit: 100,
-        startOfLine: true,
         insertionMap: {
           '/label': '~',
           '/unlabel': '~',

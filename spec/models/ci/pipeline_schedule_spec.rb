@@ -3,10 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration do
-  let_it_be_with_reload(:project) { create_default(:project, :repository) }
-  let_it_be(:repository) { project.repository }
+  let_it_be_with_reload(:project) { create_default(:project) }
 
-  subject { build(:ci_pipeline_schedule, project: project) }
+  subject { build(:ci_pipeline_schedule) }
 
   it { is_expected.to belong_to(:project) }
   it { is_expected.to belong_to(:owner) }
@@ -26,53 +25,31 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
 
   it_behaves_like 'cleanup by a loose foreign key' do
     let!(:parent) { create(:user) }
-    let!(:model) { create(:ci_pipeline_schedule, owner: parent, project: project) }
+    let!(:model) { create(:ci_pipeline_schedule, owner: parent) }
   end
 
   describe 'validations' do
     it 'does not allow invalid cron patterns' do
-      pipeline_schedule = build(:ci_pipeline_schedule, cron: '0 0 0 * *', project: project)
+      pipeline_schedule = build(:ci_pipeline_schedule, cron: '0 0 0 * *')
 
       expect(pipeline_schedule).not_to be_valid
     end
 
     it 'does not allow invalid cron patterns' do
-      pipeline_schedule = build(:ci_pipeline_schedule, cron_timezone: 'invalid', project: project)
+      pipeline_schedule = build(:ci_pipeline_schedule, cron_timezone: 'invalid')
 
       expect(pipeline_schedule).not_to be_valid
     end
 
     it 'does not allow empty variable key' do
-      pipeline_schedule = build(:ci_pipeline_schedule,
-        variables_attributes: [{ secret_value: 'test_value' }],
-        project: project)
+      pipeline_schedule = build(:ci_pipeline_schedule, variables_attributes: [{ secret_value: 'test_value' }])
 
       expect(pipeline_schedule).not_to be_valid
     end
 
-    context 'when an short ref record is being updated' do
-      let(:new_description) { 'some description' }
-      let(:ref) { 'other' }
-      let(:pipeline_schedule) do
-        build(:ci_pipeline_schedule, cron: ' 0 0 * * *   ', ref: ref, project: project)
-      end
-
-      before do
-        repository.add_branch(project.creator, ref, 'master')
-        pipeline_schedule.save!(validate: false)
-      end
-
-      it 'does not update the ref' do
-        pipeline_schedule.update!(description: new_description)
-
-        expect(pipeline_schedule.reload.ref).to eq(ref)
-        expect(pipeline_schedule.description).to eq(new_description)
-      end
-    end
-
     context 'when active is false' do
       it 'does not allow nullified ref' do
-        pipeline_schedule = build(:ci_pipeline_schedule, :inactive, ref: nil, project: project)
+        pipeline_schedule = build(:ci_pipeline_schedule, :inactive, ref: nil)
 
         expect(pipeline_schedule).not_to be_valid
       end
@@ -80,7 +57,7 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
 
     context 'when cron contains trailing whitespaces' do
       it 'strips the attribute' do
-        pipeline_schedule = build(:ci_pipeline_schedule, cron: ' 0 0 * * *   ', project: project)
+        pipeline_schedule = build(:ci_pipeline_schedule, cron: ' 0 0 * * *   ')
 
         expect(pipeline_schedule).to be_valid
         expect(pipeline_schedule.cron).to eq('0 0 * * *')
@@ -93,7 +70,7 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
 
     let!(:pipeline_schedule) do
       travel_to(1.day.ago) do
-        create(:ci_pipeline_schedule, :hourly, project: project)
+        create(:ci_pipeline_schedule, :hourly)
       end
     end
 
@@ -114,7 +91,7 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
     subject { described_class.preloaded }
 
     before do
-      create_list(:ci_pipeline_schedule, 3, project: project)
+      create_list(:ci_pipeline_schedule, 3)
     end
 
     it 'preloads the associations' do
@@ -128,8 +105,8 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
 
   describe '.owned_by' do
     let(:user) { create(:user) }
-    let!(:owned_pipeline_schedule) { create(:ci_pipeline_schedule, owner: user, project: project) }
-    let!(:other_pipeline_schedule) { create(:ci_pipeline_schedule, project: project) }
+    let!(:owned_pipeline_schedule) { create(:ci_pipeline_schedule, owner: user) }
+    let!(:other_pipeline_schedule) { create(:ci_pipeline_schedule) }
 
     subject { described_class.owned_by(user) }
 
@@ -139,6 +116,7 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
   end
 
   describe '.for_project' do
+    let(:project) { create(:project) }
     let!(:project_pipeline_schedule) { create(:ci_pipeline_schedule, project: project) }
     let!(:other_pipeline_schedule) { create(:ci_pipeline_schedule) }
 
@@ -151,7 +129,7 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
 
   describe '#set_next_run_at' do
     let(:now) { Time.zone.local(2021, 3, 2, 1, 0) }
-    let(:pipeline_schedule) { create(:ci_pipeline_schedule, cron: "0 1 * * *", project: project) }
+    let(:pipeline_schedule) { create(:ci_pipeline_schedule, cron: "0 1 * * *") }
 
     it 'calls fallback method next_run_at if there is no plan limit' do
       allow(Settings).to receive(:cron_jobs).and_return({ 'pipeline_schedule_worker' => { 'cron' => "0 1 2 3 *" } })
@@ -166,13 +144,8 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
     end
 
     context 'when there are two different pipeline schedules in different time zones' do
-      let(:pipeline_schedule_1) do
-        create(:ci_pipeline_schedule, :weekly, cron_timezone: 'Eastern Time (US & Canada)', project: project)
-      end
-
-      let(:pipeline_schedule_2) do
-        create(:ci_pipeline_schedule, :weekly, cron_timezone: 'UTC', project: project)
-      end
+      let(:pipeline_schedule_1) { create(:ci_pipeline_schedule, :weekly, cron_timezone: 'Eastern Time (US & Canada)') }
+      let(:pipeline_schedule_2) { create(:ci_pipeline_schedule, :weekly, cron_timezone: 'UTC') }
 
       it 'sets different next_run_at' do
         expect(pipeline_schedule_1.next_run_at).not_to eq(pipeline_schedule_2.next_run_at)
@@ -181,7 +154,7 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
   end
 
   describe '#schedule_next_run!' do
-    let!(:pipeline_schedule) { create(:ci_pipeline_schedule, :nightly, project: project) }
+    let!(:pipeline_schedule) { create(:ci_pipeline_schedule, :nightly) }
 
     before do
       pipeline_schedule.update_column(:next_run_at, nil)
@@ -206,7 +179,7 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
   end
 
   describe '#job_variables' do
-    let!(:pipeline_schedule) { create(:ci_pipeline_schedule, project: project) }
+    let!(:pipeline_schedule) { create(:ci_pipeline_schedule) }
 
     let!(:pipeline_schedule_variables) do
       create_list(:ci_pipeline_schedule_variable, 2, pipeline_schedule: pipeline_schedule)
@@ -316,13 +289,13 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
 
   context 'loose foreign key on ci_pipeline_schedules.project_id' do
     it_behaves_like 'cleanup by a loose foreign key' do
-      let_it_be(:parent) { create(:project, :repository) }
+      let!(:parent) { create(:project) }
       let!(:model) { create(:ci_pipeline_schedule, project: parent) }
     end
   end
 
   describe 'before_destroy' do
-    let_it_be_with_reload(:pipeline_schedule) { create(:ci_pipeline_schedule, cron: ' 0 0 * * *   ', project: project) }
+    let_it_be_with_reload(:pipeline_schedule) { create(:ci_pipeline_schedule, cron: ' 0 0 * * *   ') }
     let_it_be_with_reload(:pipeline) { create(:ci_pipeline, pipeline_schedule: pipeline_schedule) }
 
     it 'nullifys associated pipelines' do
@@ -333,108 +306,6 @@ RSpec.describe Ci::PipelineSchedule, feature_category: :continuous_integration d
       expect(result).to be_truthy
       expect(pipeline.reload.pipeline_schedule).to be_nil
       expect(described_class.find_by(id: pipeline_schedule.id)).to be_nil
-    end
-  end
-
-  describe '#sort' do
-    before do
-      travel_to(Time.zone.local(2024, 3, 2, 1, 0))
-    end
-
-    let!(:pipeline1) do
-      create(:ci_pipeline_schedule, description: :aab, ref: :masterb, cron: ' 0 5 * * *   ',
-        created_at: Time.zone.local(2024, 3, 2, 1, 0), updated_at: Time.zone.local(2024, 1, 2, 1, 0),
-        project: project)
-    end
-
-    let!(:pipeline2) do
-      create(:ci_pipeline_schedule, description: :aaa, ref: :masterz, cron: ' 0 6 * * *   ',
-        created_at: Time.zone.local(2023, 3, 2, 1, 0), updated_at: Time.zone.local(2024, 3, 2, 1, 0),
-        project: project)
-    end
-
-    let!(:pipeline3) do
-      create(:ci_pipeline_schedule, description: :zzz, ref: :mastera, cron: ' 0 8 * * *   ',
-        created_at: Time.zone.local(2022, 3, 2, 1, 0), updated_at: Time.zone.local(2024, 4, 2, 1, 0),
-        project: project)
-    end
-
-    let!(:pipeline4) do
-      create(:ci_pipeline_schedule, description: :zza, ref: :mastery, cron: ' 0 7 * * *   ',
-        created_at: Time.zone.local(2021, 3, 2, 1, 0), updated_at: Time.zone.local(2024, 2, 2, 1, 0),
-        project: project)
-    end
-
-    context "by id" do
-      it "sorts desc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:id_desc)
-        expect(pipeline_schedules).to eq([pipeline4, pipeline3, pipeline2, pipeline1])
-      end
-
-      it "sorts asc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:id_asc)
-        expect(pipeline_schedules).to eq([pipeline1, pipeline2, pipeline3, pipeline4])
-      end
-    end
-
-    context "by description" do
-      it "sorts desc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:description_desc)
-        expect(pipeline_schedules).to eq([pipeline3, pipeline4, pipeline1, pipeline2])
-      end
-
-      it "sorts asc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:description_asc)
-        expect(pipeline_schedules).to eq([pipeline2, pipeline1, pipeline4, pipeline3])
-      end
-    end
-
-    context "by ref" do
-      it "sorts desc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:ref_desc)
-        expect(pipeline_schedules).to eq([pipeline2, pipeline4, pipeline1, pipeline3])
-      end
-
-      it "sorts asc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:ref_asc)
-        expect(pipeline_schedules).to eq([pipeline3, pipeline1, pipeline4, pipeline2])
-      end
-    end
-
-    context "by next_run_at" do
-      it "sorts desc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:next_run_at_desc)
-        expect(pipeline_schedules).to eq([pipeline3, pipeline4, pipeline2, pipeline1])
-      end
-
-      it "sorts asc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:next_run_at_asc)
-        expect(pipeline_schedules).to eq([pipeline1, pipeline2, pipeline4, pipeline3])
-      end
-    end
-
-    context "by created_at" do
-      it "sorts desc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:created_at_desc)
-        expect(pipeline_schedules).to eq([pipeline1, pipeline2, pipeline3, pipeline4])
-      end
-
-      it "sorts asc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:created_at_asc)
-        expect(pipeline_schedules).to eq([pipeline4, pipeline3, pipeline2, pipeline1])
-      end
-    end
-
-    context "by updated_at" do
-      it "sorts desc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:updated_at_desc)
-        expect(pipeline_schedules).to eq([pipeline3, pipeline2, pipeline4, pipeline1])
-      end
-
-      it "sorts asc" do
-        pipeline_schedules = project.pipeline_schedules.sort_by_attribute(:updated_at_asc)
-        expect(pipeline_schedules).to eq([pipeline1, pipeline4, pipeline2, pipeline3])
-      end
     end
   end
 end

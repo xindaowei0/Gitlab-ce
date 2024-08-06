@@ -2,7 +2,9 @@
 data_category: optional
 key_path: counts.package_events_i_package_container_delete_package
 description: A count of container images that have been deleted
-product_group: container_registry
+product_section: ops
+product_stage: package
+product_group: package
 value_type: number
 status: removed
 milestone_removed: "14.4"

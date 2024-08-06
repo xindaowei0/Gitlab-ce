@@ -24,6 +24,7 @@ import getIssuesCountsQuery from '~/issues/dashboard/queries/get_issues_counts.q
 import {
   CREATED_DESC,
   defaultTypeTokenOptions,
+  i18n,
   TYPE_TOKEN_KEY_RESULT_OPTION,
   TYPE_TOKEN_OBJECTIVE_OPTION,
   UPDATED_DESC,
@@ -88,13 +89,13 @@ describe('IssuesDashboardApp component', () => {
     defaultQueryResponse.data.issues.nodes[0].weight = 5;
   }
 
-  const findCalendarButton = () => wrapper.findByRole('link', { name: 'Subscribe to calendar' });
+  const findCalendarButton = () => wrapper.findByRole('link', { name: i18n.calendarLabel });
   const findDisclosureDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
-  const findRssButton = () => wrapper.findByRole('link', { name: 'Subscribe to RSS feed' });
+  const findRssButton = () => wrapper.findByRole('link', { name: i18n.rssLabel });
 
   const mountComponent = ({
     provide = {},
@@ -115,9 +116,6 @@ describe('IssuesDashboardApp component', () => {
       },
       propsData: {
         eeTypeTokenOptions,
-      },
-      stubs: {
-        GlIntersperse: true,
       },
     });
   };
@@ -235,9 +233,9 @@ describe('IssuesDashboardApp component', () => {
 
         it('renders empty state', () => {
           expect(findEmptyState().props()).toMatchObject({
-            description: 'To widen your search, change or remove filters above',
+            description: i18n.noSearchResultsDescription,
             svgPath: defaultProvide.emptyStateWithFilterSvgPath,
-            title: 'Sorry, your filter produced no results',
+            title: i18n.noSearchResultsTitle,
           });
         });
       });
@@ -260,7 +258,7 @@ describe('IssuesDashboardApp component', () => {
         expect(findEmptyState().props()).toMatchObject({
           description: null,
           svgPath: defaultProvide.emptyStateWithoutFilterSvgPath,
-          title: 'Please select at least one filter to see results',
+          title: i18n.noSearchNoFilterTitle,
         });
       });
     });
@@ -332,8 +330,8 @@ describe('IssuesDashboardApp component', () => {
   describe('errors', () => {
     describe.each`
       error                      | mountOption                   | message
-      ${'fetching issues'}       | ${'issuesQueryHandler'}       | ${'An error occurred while loading issues'}
-      ${'fetching issue counts'} | ${'issuesCountsQueryHandler'} | ${'An error occurred while getting issue counts'}
+      ${'fetching issues'}       | ${'issuesQueryHandler'}       | ${i18n.errorFetchingIssues}
+      ${'fetching issue counts'} | ${'issuesCountsQueryHandler'} | ${i18n.errorFetchingCounts}
     `('when there is an error $error', ({ mountOption, message }) => {
       beforeEach(async () => {
         setWindowLocation(locationSearch);

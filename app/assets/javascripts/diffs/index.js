@@ -17,7 +17,6 @@ export default function initDiffsApp(store = notesStore) {
   const { dataset } = el;
 
   Vue.use(VueApollo);
-  const { newCommentTemplatePaths } = dataset;
 
   const vm = new Vue({
     el,
@@ -28,7 +27,7 @@ export default function initDiffsApp(store = notesStore) {
     store,
     apolloProvider,
     provide: {
-      newCommentTemplatePaths: newCommentTemplatePaths ? JSON.parse(newCommentTemplatePaths) : [],
+      newCommentTemplatePath: dataset.newCommentTemplatePath,
     },
     data() {
       return {

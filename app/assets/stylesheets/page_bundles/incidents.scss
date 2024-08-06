@@ -10,25 +10,10 @@
   grid-template-columns: auto minmax(0, 1fr) #{$gl-spacing-scale-7};
 }
 
-.gl-dark .timeline-event-icon {
-  background-color: $gray-950;
-  color: $gl-text-secondary;
-}
-
 .create-timeline-event,
 .edit-timeline-event,
 .timeline-event {
   gap: $gl-spacing-scale-5;
-}
-
-.create-timeline-event,
-.edit-timeline-event {
-  .md-area {
-    // stylelint-disable-next-line gitlab/no-gl-class
-    .gl-form-textarea {
-      @include gl-shadow-none;
-    }
-  }
 }
 
 /**
@@ -45,10 +30,6 @@
     left: 20px;
     height: calc(100% + #{$gl-spacing-scale-5});
     top: -#{$gl-spacing-scale-5};
-
-    .gl-dark & {
-      border-color: var(--gray-50);
-    }
   }
 
   &:first-child::before {
@@ -77,21 +58,9 @@
 .timeline-entry:not(:last-child) {
   .timeline-event-border {
     padding-bottom: $gl-spacing-scale-3;
-
-    &::after {
-      content: '';
-      position: absolute;
-      @include gl-border-gray-50;
-      @include gl-border-1;
-      @include gl-border-b-solid;
-      // Border spans the whole container minus icon width and grid gap
-      width: calc(100% - $gl-spacing-scale-8 - $gl-spacing-scale-5);
-      bottom: $gl-spacing-scale-3;
-
-      .gl-dark & {
-        border-color: var(--gray-50);
-      }
-    }
+    border-color: $gray-50;
+    border-width: $gl-border-size-1;
+    border-bottom-style: solid;
   }
 }
 
@@ -106,7 +75,7 @@
 }
 
 .timeline-event-note .md p {
-  color: var(--gray-700);
+  color: $gray-700;
 }
 
 .timeline-event-note-date {

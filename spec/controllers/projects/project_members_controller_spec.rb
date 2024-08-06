@@ -2,13 +2,11 @@
 
 require('spec_helper')
 
-RSpec.describe Projects::ProjectMembersController, feature_category: :groups_and_projects do
+RSpec.describe Projects::ProjectMembersController do
   let_it_be(:user) { create(:user) }
   let_it_be(:group) { create(:group, :public) }
   let_it_be(:sub_group) { create(:group, parent: group) }
   let_it_be(:project, reload: true) { create(:project, :public) }
-  let_it_be(:shared_group) { create(:group, parent: group) }
-  let_it_be(:shared_group_user) { create(:user) }
 
   shared_examples_for 'controller actions' do
     before do
@@ -34,15 +32,13 @@ RSpec.describe Projects::ProjectMembersController, feature_category: :groups_and
           before do
             group.add_owner(user_in_group)
             project_in_group.add_maintainer(user)
-            shared_group.add_owner(shared_group_user)
-            create(:group_group_link, shared_group: group, shared_with_group: shared_group)
             sign_in(user)
           end
 
-          it 'lists all project members including members from shared group by default' do
+          it 'lists inherited project members by default' do
             get :index, params: { namespace_id: project_in_group.namespace, project_id: project_in_group }
 
-            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user.id, user_in_group.id, shared_group_user.id)
+            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user.id, user_in_group.id)
           end
 
           it 'lists direct project members only' do
@@ -51,10 +47,10 @@ RSpec.describe Projects::ProjectMembersController, feature_category: :groups_and
             expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user.id)
           end
 
-          it 'lists inherited project members and shared group members only' do
+          it 'lists inherited project members only' do
             get :index, params: { namespace_id: project_in_group.namespace, project_id: project_in_group, with_inherited_permissions: 'only' }
 
-            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user_in_group.id, shared_group_user.id)
+            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user_in_group.id)
           end
         end
 
@@ -65,15 +61,13 @@ RSpec.describe Projects::ProjectMembersController, feature_category: :groups_and
           before do
             group.add_owner(user_in_group)
             project_in_group.add_maintainer(user)
-            shared_group.add_owner(shared_group_user)
-            create(:group_group_link, shared_group: sub_group, shared_with_group: shared_group)
             sign_in(user)
           end
 
-          it 'lists all project members including members from shared group by default' do
+          it 'lists inherited project members by default' do
             get :index, params: { namespace_id: project_in_group.namespace, project_id: project_in_group }
 
-            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user.id, user_in_group.id, shared_group_user.id)
+            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user.id, user_in_group.id)
           end
 
           it 'lists direct project members only' do
@@ -82,10 +76,10 @@ RSpec.describe Projects::ProjectMembersController, feature_category: :groups_and
             expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user.id)
           end
 
-          it 'lists inherited project members and shared group members only' do
+          it 'lists inherited project members only' do
             get :index, params: { namespace_id: project_in_group.namespace, project_id: project_in_group, with_inherited_permissions: 'only' }
 
-            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user_in_group.id, shared_group_user.id)
+            expect(assigns(:project_members).map(&:user_id)).to contain_exactly(user_in_group.id)
           end
         end
 
@@ -344,7 +338,7 @@ RSpec.describe Projects::ProjectMembersController, feature_category: :groups_and
 
         context 'when `expires_at` is set' do
           it 'returns correct json response' do
-            expect(json_response).to include({
+            expect(json_response).to eq({
               "expires_soon" => false,
               "expires_at_formatted" => expiry_date.to_time.in_time_zone.to_fs(:medium)
             })
@@ -354,9 +348,8 @@ RSpec.describe Projects::ProjectMembersController, feature_category: :groups_and
         context 'when `expires_at` is not set' do
           let(:expiry_date) { nil }
 
-          it 'returns json response without expiration data' do
-            expect(json_response).not_to have_key(:expires_soon)
-            expect(json_response).not_to have_key(:expires_at_formatted)
+          it 'returns empty json response' do
+            expect(json_response).to be_empty
           end
         end
       end

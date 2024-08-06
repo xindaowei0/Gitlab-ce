@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, Self-managed
 
 GitLab SAST uses a set of [analyzers](analyzers.md) to scan code for potential vulnerabilities.
 Each analyzer processes the code then uses rules to find possible weaknesses in source code.
@@ -24,7 +24,7 @@ It combines:
 
 - the Semgrep open-source engine.
 - GitLab-managed detection rules.
-- GitLab proprietary technology for [vulnerability tracking](index.md#advanced-vulnerability-tracking).
+- GitLab proprietary technology for [vulnerability tracking](index.md#advanced-vulnerability-tracking) and [false positive detection](index.md#false-positive-detection).
 
 ### Other analyzers
 
@@ -78,7 +78,7 @@ To control the rollout of rule changes, you can [pin SAST analyzers to a specifi
 If you want to make these changes at the same time across multiple projects, consider setting the variables in:
 
 - [Group-level CI/CD variables](../../../ci/variables/index.md#for-a-group).
-- Custom CI/CD variables in a [Scan Execution Policy](../policies/scan_execution_policies.md).
+- Custom CI/CD variables in a [Scan Execution Policy](../policies/scan-execution-policies.md).
 
 ## Report a problem with a GitLab SAST rule
 <!-- This title is intended to match common search queries users might make. -->

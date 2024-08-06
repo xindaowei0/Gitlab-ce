@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 Using GitLab Jira importer, you can import your Jira issues to GitLab.com or to
 your self-managed GitLab instance.
@@ -49,7 +49,7 @@ Importing large projects may take several minutes depending on the size of the i
 
 To import Jira issues to a GitLab project:
 
-1. On the **{issues}** **Issues** page, select **Actions** (**{ellipsis_v}**) **> Import from Jira**.
+1. On the **{issues}** **Issues** page, select  **Actions** (**{ellipsis_v}**) **> Import from Jira**.
 
    ![Import issues from Jira button](img/jira/import_issues_from_jira_button_v16_3.png)
 
@@ -75,7 +75,7 @@ To import Jira issues to a GitLab project:
 
 1. Select **Continue**. You're presented with a confirmation that import has started.
 
-   While the import is running in the background, you can navigate
-   to the **Issues** page to see the new issues appearing in the list.
+   While the import is running in the background, you can navigate away from the import status page
+   to the issues page, and you can see the new issues appearing in the issues list.
 
 1. To check the status of your import, go to the Jira import page again.

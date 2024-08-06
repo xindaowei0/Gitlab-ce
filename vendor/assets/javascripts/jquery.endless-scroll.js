@@ -46,7 +46,7 @@
  * The fire sequence argument (for the callback function) is useful for 'pagination'-like features.
  */
 
-export const setupEndlessScroll = ($) => {
+(function($){
 
   $.fn.endlessScroll = function(options) {
 
@@ -62,7 +62,6 @@ export const setupEndlessScroll = ($) => {
     };
 
     var options       = $.extend({}, defaults, options),
-        data          = false,
         firing        = true,
         fired         = false,
         fireSequence  = 0,
@@ -112,4 +111,5 @@ export const setupEndlessScroll = ($) => {
       });
     }
   };
-};
+
+})(jQuery);

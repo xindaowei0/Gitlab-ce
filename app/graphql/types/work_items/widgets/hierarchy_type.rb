@@ -27,10 +27,7 @@ module Types
           resolver: Resolvers::WorkItems::AncestorsResolver
 
         field :has_children, GraphQL::Types::Boolean,
-          null: false, description: 'Indicates if the work item has children.'
-
-        field :has_parent, GraphQL::Types::Boolean,
-          null: false, method: :has_parent?, description: 'Indicates if the work item has a parent.'
+              null: false, description: 'Indicates if the work item has children.'
 
         # rubocop: disable CodeReuse/ActiveRecord
         def has_children?

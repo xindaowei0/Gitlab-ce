@@ -39,9 +39,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
 
           project_tree_restorer = described_class.new(user: @user, shared: @shared, project: @project)
 
-          @restored_project_json = Gitlab::ExclusiveLease.skipping_transaction_check do
-            project_tree_restorer.restore
-          end
+          @restored_project_json = project_tree_restorer.restore
         end
       end
 
@@ -175,17 +173,15 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
           task_issue1 = Issue.find_by(title: 'task by issue_type')
           task_issue2 = Issue.find_by(title: 'task by both attributes')
           incident_issue = Issue.find_by(title: 'incident by work_item_type')
-          issue_with_invalid_type = Issue.find_by(title: 'invalid issue type')
           issue_type = WorkItems::Type.default_by_type(:issue)
           task_type = WorkItems::Type.default_by_type(:task)
 
           expect(task_issue1.work_item_type).to eq(task_type)
           expect(task_issue2.work_item_type).to eq(task_type)
           expect(incident_issue.work_item_type).to eq(WorkItems::Type.default_by_type(:incident))
-          expect(issue_with_invalid_type.work_item_type).to eq(issue_type)
 
           other_issue_types = Issue.preload(:work_item_type).where.not(
-            id: [task_issue1.id, task_issue2.id, incident_issue.id, issue_with_invalid_type]
+            id: [task_issue1.id, task_issue2.id, incident_issue.id]
           ).map(&:work_item_type)
 
           expect(other_issue_types).to all(eq(issue_type))
@@ -535,13 +531,6 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
               award_emoji = merge_request_note.award_emoji.first
 
               expect(award_emoji.name).to eq('tada')
-            end
-
-            it 'has diff note diff file' do
-              merge_request_note = match_mr1_note('MR1 diff note')
-              note_diff_file = merge_request_note.note_diff_file
-
-              expect(note_diff_file.diff).to eq("@@ -14,3 +14,18 @@\n 1")
             end
           end
         end
@@ -901,7 +890,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
       end
 
       context 'with existing group models' do
-        let(:group) { create(:group, maintainers: user) }
+        let(:group) { create(:group).tap { |g| g.add_maintainer(user) } }
         let!(:project) do
           create(
             :project,
@@ -939,7 +928,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
       end
 
       context 'with clashing milestones on IID' do
-        let(:group) { create(:group, maintainers: user) }
+        let(:group) { create(:group).tap { |g| g.add_maintainer(user) } }
         let!(:project) do
           create(
             :project,

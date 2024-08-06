@@ -21,6 +21,7 @@ import AlertStatus from '~/vue_shared/alert_details/components/alert_status.vue'
 import { TOKEN_TYPE_ASSIGNEE } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   tdClass,
+  thClass,
   bodyTrClass,
   initialPaginationState,
 } from '~/vue_shared/components/paginated_table_with_search_and_tabs/constants';
@@ -52,8 +53,7 @@ export default {
     {
       key: 'severity',
       label: s__('AlertManagement|Severity'),
-      variant: 'secondary',
-      thClass: `gl-w-1/8`,
+      thClass: `${thClass} gl-w-eighth`,
       thAttr: TH_TEST_ID,
       tdClass: `${tdClass} rounded-top text-capitalize sortable-cell`,
       sortable: true,
@@ -61,8 +61,7 @@ export default {
     {
       key: 'startedAt',
       label: s__('AlertManagement|Start time'),
-      variant: 'secondary',
-      thClass: `js-started-at gl-w-3/20`,
+      thClass: `${thClass} js-started-at w-15p`,
       tdClass: `${tdClass} sortable-cell`,
       sortable: true,
     },
@@ -75,27 +74,26 @@ export default {
     {
       key: 'eventCount',
       label: s__('AlertManagement|Events'),
-      variant: 'secondary',
-      tdClass: `${tdClass} sortable-cell`,
+      thClass: `${thClass} text-right gl-w-12`,
+      tdClass: `${tdClass} text-md-right sortable-cell`,
       sortable: true,
     },
     {
       key: 'issue',
       label: s__('AlertManagement|Incident'),
-      thClass: 'gl-w-3/20 gl-pointer-events-none',
+      thClass: 'gl-w-15p gl-pointer-events-none',
       tdClass,
     },
     {
       key: 'assignees',
       label: s__('AlertManagement|Assignees'),
-      thClass: 'gl-w-1/8 gl-pointer-events-none',
+      thClass: 'gl-w-eighth gl-pointer-events-none',
       tdClass,
     },
     {
       key: 'status',
       label: s__('AlertManagement|Status'),
-      variant: 'secondary',
-      thClass: `gl-w-3/20`,
+      thClass: `${thClass} w-15p`,
       tdClass: `${tdClass} rounded-bottom sortable-cell`,
       sortable: true,
     },
@@ -331,16 +329,14 @@ export default {
           :sort-direction="sortDirection"
           :sort-desc.sync="sortDesc"
           :sort-by.sync="sortBy"
+          sort-icon-left
           fixed
-          hover
-          selectable
-          selected-variant="primary"
           @row-clicked="navigateToAlertDetails"
           @sort-changed="fetchSortedData"
         >
           <template #cell(severity)="{ item }">
             <div
-              class="gl-inline-flex gl-align-items-center justify-content-between"
+              class="d-inline-flex gl-align-items-center justify-content-between"
               data-testid="severityField"
             >
               <gl-icon

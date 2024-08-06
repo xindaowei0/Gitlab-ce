@@ -42,7 +42,7 @@ export default () => {
     apolloProvider,
     provide: {
       reportAbusePath: notesDataset.reportAbusePath,
-      newCommentTemplatePaths: JSON.parse(notesDataset.newCommentTemplatePaths),
+      newCommentTemplatePath: notesDataset.newCommentTemplatePath,
       mrFilter: true,
       newCustomEmojiPath: notesDataset.newCustomEmojiPath,
     },

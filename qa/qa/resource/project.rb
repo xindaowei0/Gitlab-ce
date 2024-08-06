@@ -15,8 +15,7 @@ module QA
         :github_repository_path,
         :gitlab_repository_path,
         :personal_namespace,
-        :import_wait_duration,
-        :repository_object_format
+        :import_wait_duration
 
       attr_reader :repository_storage
 
@@ -264,9 +263,6 @@ module QA
         post_body[:repository_storage] = repository_storage if repository_storage
         post_body[:template_name] = @template_name if @template_name
 
-        # Use experimental SHA256 support https://gitlab.com/groups/gitlab-org/-/epics/794
-        post_body[:repository_object_format] = 'sha256' if Runtime::Env.use_sha256_repository_object_storage
-
         post_body
       end
 
@@ -470,10 +466,6 @@ module QA
 
       def create_release(tag, ref = default_branch, **params)
         api_post_to(api_releases_path, tag_name: tag, ref: ref, **params)
-      end
-
-      def has_release?(tag)
-        releases.any? { |release| release[:tag_name] == tag }
       end
 
       def protected_branches

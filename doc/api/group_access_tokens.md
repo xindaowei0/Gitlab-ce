@@ -8,27 +8,23 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** SaaS, self-managed
 
 You can read more about [group access tokens](../user/group/settings/group_access_tokens.md).
 
 ## List group access tokens
 
-> - `state` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.2.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/77236) in GitLab 14.7.
 
 Get a list of [group access tokens](../user/group/settings/group_access_tokens.md).
 
-In GitLab 17.2 and later, you can use the `state` attribute to limit the response to group access tokens with a specified state.
-
 ```plaintext
-GET /groups/:id/access_tokens
-GET /groups/:id/access_tokens?state=inactive
+GET groups/:id/access_tokens
 ```
 
 | Attribute | Type    | required | Description         |
 |-----------|---------|----------|---------------------|
 | `id` | integer or string | yes | ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
-| `state` | string | No | Limit results to tokens with specified state. Valid values are `active` and `inactive`. By default both states are returned. |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/<group_id>/access_tokens"
@@ -47,21 +43,6 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
       "active" : true,
       "created_at" : "2021-01-20T22:11:48.151Z",
       "revoked" : false,
-      "last_used_at": null,
-      "access_level": 40
-   },
-   {
-      "user_id" : 141,
-      "scopes" : [
-         "read_api"
-      ],
-      "name" : "token-2",
-      "expires_at" : "2021-01-31",
-      "id" : 43,
-      "active" : false,
-      "created_at" : "2021-01-21T12:12:38.123Z",
-      "revoked" : true,
-      "last_used_at": "2021-02-13T10:34:57.178Z",
       "access_level": 40
    }
 ]
@@ -69,16 +50,18 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 ## Get a group access token
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/82714) in GitLab 14.10.
+
 Get a [group access token](../user/group/settings/group_access_tokens.md) by ID.
 
 ```plaintext
-GET /groups/:id/access_tokens/:token_id
+GET groups/:id/access_tokens/:token_id
 ```
 
 | Attribute | Type    | required | Description         |
 |-----------|---------|----------|---------------------|
 | `id` | integer or string | yes | ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
-| `token_id` | integer | yes | ID of the group access token |
+| `token_id` | integer or string | yes | ID of the group access token |
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/<group_id>/access_tokens/<token_id>"
@@ -102,13 +85,14 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/a
 
 ## Create a group access token
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/77236) in GitLab 14.7.
 > - The `expires_at` attribute default was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/120213) in GitLab 16.0.
 
 Create a [group access token](../user/group/settings/group_access_tokens.md). You must have the Owner role for the
 group to create group access tokens.
 
 ```plaintext
-POST /groups/:id/access_tokens
+POST groups/:id/access_tokens
 ```
 
 | Attribute | Type    | required | Description         |
@@ -162,9 +146,12 @@ POST /groups/:id/access_tokens/:token_id/rotate
 
 | Attribute | Type       | required | Description         |
 |-----------|------------|----------|---------------------|
-| `id` | integer or string  | yes      | ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
-| `token_id` | integer | yes | ID of the access token |
+| `id` | integer/string  | yes      | ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
+| `token_id` | integer/string | yes | ID of the access token |
 | `expires_at` | date    | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6. |
+
+NOTE:
+Non-administrators can rotate their own tokens. Administrators can rotate tokens of any user in the group.
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/<group_id>/access_tokens/<token_id>/rotate"
@@ -204,16 +191,18 @@ for more information.
 
 ## Revoke a group access token
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/77236) in GitLab 14.7.
+
 Revoke a [group access token](../user/group/settings/group_access_tokens.md).
 
 ```plaintext
-DELETE /groups/:id/access_tokens/:token_id
+DELETE groups/:id/access_tokens/:token_id
 ```
 
 | Attribute | Type    | required | Description         |
 |-----------|---------|----------|---------------------|
 | `id` | integer or string | yes | ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) |
-| `token_id` | integer | yes | ID of the group access token |
+| `token_id` | integer or string | yes | ID of the group access token |
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/<group_id>/access_tokens/<token_id>"

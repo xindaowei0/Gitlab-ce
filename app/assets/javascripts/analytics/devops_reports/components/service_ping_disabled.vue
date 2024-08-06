@@ -20,12 +20,15 @@ export default {
       default: '',
     },
   },
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
   docsLink: helpPagePath('development/service_ping/index.md'),
 };
 </script>
 <template>
-  <gl-empty-state :title="s__('ServicePing|Service ping is off')" :svg-path="svgPath">
+  <gl-empty-state
+    :title="s__('ServicePing|Service ping is off')"
+    :svg-path="svgPath"
+    :svg-height="null"
+  >
     <template #description>
       <gl-sprintf
         v-if="!isAdmin"

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Config::Entry::Variables, feature_category: :pipeline_composition do
+RSpec.describe Gitlab::Ci::Config::Entry::Variables do
   let(:config) { {} }
   let(:metadata) { {} }
 
@@ -103,9 +103,8 @@ RSpec.describe Gitlab::Ci::Config::Entry::Variables, feature_category: :pipeline
 
   context 'when value is a boolean' do
     let(:config) { { 'VAR1' => true } }
-    let(:result) { { 'VAR1' => 'true' } }
 
-    it_behaves_like 'valid config'
+    it_behaves_like 'invalid config', /must be either a string or a hash/
   end
 
   context 'when entry config value has unallowed value key-value pair and value is a string' do
