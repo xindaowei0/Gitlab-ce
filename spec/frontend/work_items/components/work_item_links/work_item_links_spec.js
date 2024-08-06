@@ -16,7 +16,7 @@ import WidgetWrapper from '~/work_items/components/widget_wrapper.vue';
 import WorkItemLinks from '~/work_items/components/work_item_links/work_item_links.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemDetailModal from '~/work_items/components/work_item_detail_modal.vue';
-import WorkItemAbuseModal from '~/work_items/components/work_item_abuse_modal.vue';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import { FORM_TYPES } from '~/work_items/constants';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
 
@@ -94,7 +94,7 @@ describe('WorkItemLinks', () => {
   const findAddLinksForm = () => wrapper.findByTestId('add-links-form');
   const findChildrenCount = () => wrapper.findByTestId('children-count');
   const findWorkItemDetailModal = () => wrapper.findComponent(WorkItemDetailModal);
-  const findAbuseCategoryModal = () => wrapper.findComponent(WorkItemAbuseModal);
+  const findAbuseCategorySelector = () => wrapper.findComponent(AbuseCategorySelector);
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
   const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
 
@@ -237,7 +237,7 @@ describe('WorkItemLinks', () => {
     });
 
     it('should not be visible by default', () => {
-      expect(findAbuseCategoryModal().exists()).toBe(false);
+      expect(findAbuseCategorySelector().exists()).toBe(false);
     });
 
     it('should be visible when the work item modal emits `openReportAbuse` event', async () => {
@@ -245,13 +245,13 @@ describe('WorkItemLinks', () => {
 
       await nextTick();
 
-      expect(findAbuseCategoryModal().exists()).toBe(true);
+      expect(findAbuseCategorySelector().exists()).toBe(true);
 
-      findAbuseCategoryModal().vm.$emit('close-modal');
+      findAbuseCategorySelector().vm.$emit('close-drawer');
 
       await nextTick();
 
-      expect(findAbuseCategoryModal().exists()).toBe(false);
+      expect(findAbuseCategorySelector().exists()).toBe(false);
     });
   });
 

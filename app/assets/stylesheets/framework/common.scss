@@ -70,8 +70,14 @@
 }
 
 /** COLORS **/
+.cdark { color: $gray-800; }
+
 .text-secondary {
   color: $gl-text-color-secondary;
+}
+
+.text-tertiary {
+  color: $gl-text-color-tertiary;
 }
 
 .text-warning,
