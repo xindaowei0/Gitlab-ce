@@ -1,14 +1,13 @@
 <script>
 import { GlCard, GlIcon, GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
 import { parseBoolean, convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { createAlert } from '~/alert';
 import { __, sprintf } from '~/locale';
-import {
-  fetchProjectGroups,
-  fetchAllGroups,
-  fetchProjects,
-  fetchUsers,
-} from '~/vue_shared/components/list_selector/api';
+import { ACCESS_LEVEL_REPORTER_INTEGER } from '~/access_level/constants';
+import groupsAutocompleteQuery from '~/graphql_shared/queries/groups_autocomplete.query.graphql';
+import Api from '~/api';
+import { getProjects } from '~/rest_api';
 import { CONFIG } from './constants';
 
 const I18N = {
@@ -129,24 +128,67 @@ export default {
       }
     },
     async fetchUsersBySearchTerm(search) {
-      return fetchUsers(this.projectPath, search, this.usersQueryOptions);
+      const users = await Api.projectUsers(this.projectPath, search, this.usersQueryOptions);
+
+      return users?.map((user) => ({
+        text: user.name,
+        value: user.username,
+        ...this.convertToCamelCase(user),
+      }));
     },
     async fetchGroupsBySearchTerm(search) {
       let groups = [];
       if (parseBoolean(this.isProjectNamespace)) {
-        groups = await fetchProjectGroups(this.projectPath, search);
+        groups = await this.fetchProjectGroups(search);
       } else {
-        groups = await fetchAllGroups(this.$apollo, search);
+        groups = await this.fetchAllGroups(search);
       }
 
       return groups;
+    },
+    fetchProjectGroups(search) {
+      return Api.projectGroups(this.projectPath, {
+        search,
+        with_shared: true,
+        shared_min_access_level: ACCESS_LEVEL_REPORTER_INTEGER,
+      }).then((data) =>
+        data?.map((group) => ({
+          text: group.full_name,
+          value: group.name,
+          ...this.convertToCamelCase(group),
+        })),
+      );
+    },
+    fetchAllGroups(search) {
+      return this.$apollo
+        .query({
+          query: groupsAutocompleteQuery,
+          variables: { search },
+        })
+        .then(({ data }) =>
+          data?.groups.nodes.map((group) => ({
+            text: group.fullName,
+            value: group.name,
+            ...group,
+            id: getIdFromGraphQLId(group.id),
+            type: 'group',
+          })),
+        );
     },
     fetchDeployKeysBySearchTerm() {
       // TODO - implement API request (follow-up)
       // https://gitlab.com/gitlab-org/gitlab/-/issues/432494
     },
-    fetchProjectsBySearchTerm(search) {
-      return fetchProjects(search);
+    async fetchProjectsBySearchTerm(search) {
+      const response = await getProjects(search, { membership: false });
+      const projects = response?.data || [];
+
+      return projects.map((project) => ({
+        ...this.convertToCamelCase(project),
+        text: project.name,
+        value: project.id,
+        type: 'project',
+      }));
     },
     getItemByKey(key) {
       return this.items.find((item) => item[this.config.filterKey] === key);

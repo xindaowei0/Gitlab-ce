@@ -1,5 +1,5 @@
-- breadcrumb_title s_('AccessTokens|Access tokens')
-- page_title _('Group access tokens')
+- breadcrumb_title s_('AccessTokens|Access Tokens')
+- page_title _('Group Access Tokens')
 - type = _('group access token')
 - type_plural = _('group access tokens')
 - @force_desktop_expanded_sidebar = true
@@ -40,7 +40,7 @@
             = _('Add new token')
     - c.with_body do
       - if current_user.can?(:create_resource_access_tokens, @group)
-        .gl-new-card-add-form.gl-mt-3.gl-hidden.js-toggle-content.js-add-new-token-form
+        .gl-new-card-add-form.gl-mt-3.gl-display-none.js-toggle-content.js-add-new-token-form
           = render 'shared/access_tokens/form',
             ajax: true,
             type: type,

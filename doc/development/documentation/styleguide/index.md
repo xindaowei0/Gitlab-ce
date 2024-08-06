@@ -42,7 +42,7 @@ Topic types help users digest information more quickly. They also help address t
 - **Content is hard to find.** The GitLab docs are comprehensive and include a large amount of
   useful information. Topic types create repeatable patterns that make the content easier
   to scan and parse.
-- **Content is often written from the contributor's point of view.** The GitLab docs
+- **Content is often written from the contributor's point of view.**  The GitLab docs
   are written by a variety of contributors. Topic types (tasks, specifically) help put
   information into a format that is geared toward helping others, rather than
   documenting how a feature was implemented.
@@ -301,7 +301,7 @@ especially in tutorials, instructional documentation, and
 
 Some contractions, however, should be avoided:
 
-<!-- vale gitlab_base.Possessive = NO -->
+<!-- vale gitlab.Possessive = NO -->
 
 | Do not use a contraction      | Example                                          | Use instead                                                      |
 |-------------------------------|--------------------------------------------------|------------------------------------------------------------------|
@@ -310,7 +310,7 @@ Some contractions, however, should be avoided:
 | In reference documentation    | **Don't** set a limit.                           | **Do not** set a limit.                                          |
 | In error messages             | Requests to localhost **aren't** allowed.        | Requests to localhost **are not** allowed.                       |
 
-<!-- vale gitlab_base.Possessive = YES -->
+<!-- vale gitlab.Possessive = YES -->
 
 ### Possessives
 
@@ -382,11 +382,11 @@ when published. Example:
 
 ### Emphasis
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 Use **bold** rather than italic to provide emphasis. GitLab uses a sans-serif font and italic text does not stand out as much as it would in a serif font. For details, see [Butterick's Practical Typography guide on bold or italic](https://practicaltypography.com/bold-or-italic.html).
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 You can use italics when you are introducing a term for the first time. Otherwise, use bold.
 
@@ -398,12 +398,12 @@ You can use italics when you are introducing a term for the first time. Otherwis
 
 Follow these guidelines for punctuation.
 
-<!-- vale gitlab_base.Repetition = NO -->
+<!-- vale gitlab.Repetition = NO -->
 
 - End full sentences with a period, including full sentences in tables.
 - Use serial (Oxford) commas before the final **and** or **or** in a list of three or more items. (Tested in [`OxfordComma.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab/OxfordComma.yml).)
 
-<!-- vale gitlab_base.Repetition = YES -->
+<!-- vale gitlab.Repetition = YES -->
 
 When spacing content:
 
@@ -411,7 +411,7 @@ When spacing content:
 - Do not use non-breaking spaces. Use standard spaces instead. (Tested in [`lint-doc.sh`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/lint-doc.sh).)
 - Do not use tabs for indentation. Use spaces instead. You can configure your code editor to output spaces instead of tabs when pressing the <kbd>Tab</kbd> key.
 
-<!-- vale gitlab_base.NonStandardQuotes = NO -->
+<!-- vale gitlab.NonStandardQuotes = NO -->
 
 Do not use these punctuation characters:
 
@@ -419,7 +419,7 @@ Do not use these punctuation characters:
 - `–` (en dash) or `—` (em dash): Use separate sentences, or commas, instead.
 - `“` `”` `‘` `’`: Double or single typographer's ("curly") quotation marks. Use straight quotes instead. (Tested in [`NonStandardQuotes.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab/NonStandardQuotes.yml).)
 
-<!-- vale gitlab_base.NonStandardQuotes = YES -->
+<!-- vale gitlab.NonStandardQuotes = YES -->
 
 ### Placeholder text
 
@@ -1566,6 +1566,7 @@ Alert boxes are generated when one of these words is followed by a line break:
 - `FLAG:`
 - `NOTE:`
 - `WARNING:`
+- `INFO:` (Marketing only)
 - `DISCLAIMER:`
 - `DETAILS:`
 
@@ -1624,33 +1625,57 @@ It renders on the GitLab documentation site as:
 WARNING:
 This is something to be warned about.
 
-### Disclaimer
+### Info
 
-If you **must** write about features we have not yet delivered, put this exact disclaimer about forward-looking statements near the content it applies to.
+The Marketing team uses the `INFO` alert to add information relating
+to sales and marketing efforts.
+
+The text in an `INFO:` alert always renders in a floating text box to the right of the text around it.
+To view the rendered GitLab docs site, check the review app in the MR. You might need to move the text up or down
+in the surrounding text, depending on where you'd like to floating box to appear.
+
+For example, if your page has text like this:
 
 ```markdown
-DISCLAIMER:
-This page contains information related to upcoming products, features, and functionality.
-It is important to note that the information presented is for informational purposes only.
-Please do not rely on this information for purchasing or planning purposes.
-The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
-sole discretion of GitLab Inc.
+This is an introductory paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
+
+INFO:
+Here is some information. This information is an important addition to how you
+work with GitLab and you might want to consider it.
+
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
+
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
 ```
 
 It renders on the GitLab documentation site as:
 
-DISCLAIMER:
-This page contains information related to upcoming products, features, and functionality.
-It is important to note that the information presented is for informational purposes only.
-Please do not rely on this information for purchasing or planning purposes.
-The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
-sole discretion of GitLab Inc.
+This is an introductory paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
 
-If all of the content on the page is not available, use the disclaimer about forward-looking statements once at the top of the page.
+INFO:
+Here is some information. This information is an important addition to how you
+work with GitLab and you might want to consider it.
 
-If the content in a topic is not ready, use the disclaimer in the topic.
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
 
-For more information, see [Promising features in future versions](#promising-features-in-future-versions).
+And here is another paragraph. GitLab uses the SSH protocol to securely communicate with Git.
+When you use SSH keys to authenticate to the GitLab remote server,
+you don't need to supply your username and password each time.
+
+### Disclaimer
+
+Use to describe future functionality only.
+For more information, see [Legal disclaimer for future features](../versions.md#legal-disclaimer-for-future-features).
 
 ### Details
 
@@ -1743,22 +1768,6 @@ details on tabs.
 Do not copy and paste content from other sources unless it is a limited
 quotation with the source cited. Typically it is better to rephrase
 relevant information in your own words or link out to the other source.
-
-## Promising features in future versions
-
-Do not promise to deliver features in a future release. For example, avoid phrases like,
-"Support for this feature is planned."
-
-We cannot guarantee future feature work, and promises
-like these can raise legal issues. Instead, say that an issue exists.
-For example:
-
-- Support for improvements is proposed in `[issue <issue_number>](https://link-to-issue)`.
-- You cannot do this thing, but `[issue 12345](https://link-to-issue)` proposes to change this behavior.
-
-You can say that we plan to remove a feature.
-
-If you must document a future feature, use the [disclaimer](#disclaimer).
 
 ## Products and features
 

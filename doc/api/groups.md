@@ -454,7 +454,7 @@ To distinguish between a project in the group and a project shared to the group,
 
 ## List a group's shared groups
 
-Get a list of groups where the given group has been invited. When accessed without authentication, only public shared groups are returned.
+Get a list of groups shared to this group. When accessed without authentication, only public shared groups are returned.
 
 By default, this request returns 20 results at a time because the API results [are paginated](rest/index.md#pagination).
 
@@ -463,12 +463,10 @@ Parameters:
 | Attribute                             | Type              | Required | Description |
 | ------------------------------------- | ----------------- | -------- | ---------- |
 | `id`                                  | integer/string    | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
-| `skip_groups`                         | array of integers | no       | Skip the specified group IDs |
 | `search`                              | string            | no       | Return the list of authorized groups matching the search criteria |
 | `order_by`                            | string            | no       | Order groups by `name`, `path`, `id`, or `similarity`. Default is `name` |
 | `sort`                                | string            | no       | Order groups in `asc` or `desc` order. Default is `asc` |
 | `visibility`                          | string            | no       | Limit to groups with `public`, `internal`, or `private` visibility. |
-| `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified [role (`access_level`)](members.md#roles) |
 | `with_custom_attributes`              | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
 
 ```plaintext
@@ -1635,7 +1633,7 @@ Supported attributes:
 | `id`          | integer | yes      | ID of a service account user.                            |
 | `hard_delete` | boolean | no       | If true, contributions that would usually be [moved to a Ghost User](../user/profile/account/delete_account.md#associated-records) are deleted instead, as well as groups owned solely by this service account user. |
 
-### Create personal access token for Service Account User
+### Create Personal Access Token for Service Account User
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406781) in GitLab 16.1.
 
@@ -1672,7 +1670,7 @@ Example response:
 | `scopes`     | array   | yes      | Array of scopes of the personal access token. See [personal access token scopes](../user/profile/personal_access_tokens.md#personal-access-token-scopes) for possible values. |
 | `expires_at`      | date | no      | Personal access token expiry date. When left blank, the token follows the [standard rule of expiry for personal access tokens](../user/profile/personal_access_tokens.md#when-personal-access-tokens-expire). |
 
-### Rotate a personal access token for Service Account User
+### Rotate a Personal Access Token for Service Account User
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/406781) in GitLab 16.1.
 
@@ -2809,9 +2807,9 @@ The following criteria must be met:
 - The group must be a top-level group.
 - You must have the Owner role in the group.
 - The token type is one of:
-  - Personal access token
-  - Group access token
-  - Project access token
+  - Personal Access Token
+  - Group Access Token
+  - Project Access Token
   - Group Deploy Token
 
 Additional token types may be supported at a later date.

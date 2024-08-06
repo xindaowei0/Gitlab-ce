@@ -27,7 +27,7 @@ Scan execution policies are enforced for all applicable projects. For projects w
 static analysis, or other scanners that do not require a build in the project, are still able to
 run and be enforced.
 
-This feature has some overlap with [compliance pipelines](../../group/compliance_pipelines.md),
+This feature has some overlap with [compliance framework pipelines](../../group/compliance_pipelines.md),
 as we have not [unified the user experience for these two features](https://gitlab.com/groups/gitlab-org/-/epics/7312).
 For details on the similarities and differences between these features, see
 [Enforce scan execution](../index.md#enforce-scan-execution).
@@ -282,30 +282,23 @@ In GitLab 16.9 and earlier:
 - If the CI/CD variables suffixed `_EXCLUDED_ANALYZERS` were declared in a policy, their values were
   ignored, regardless of where they were defined: policy, group, or project.
 
-## Scope security policies to projects
+## Security policy scopes
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135398) in GitLab 16.7 [with a flag](../../../administration/feature_flags.md) named `security_policies_policy_scope`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/443594) in GitLab 16.11. Feature flag `security_policies_policy_scope` removed.
 
-Security policy enforcement depends first on establishing a link between:
-
-- The group, subgroup, or project on which you want to enforce policies
-- The security policy project that contains the policies.
-
-For example, if you are linking policies to a group, a group owner must create the link to
+Security policy enforcement depends first on establishing a link between the group, subgroup, or
+project on which you want to enforce policies, and the security policy project that contains the
+policies. For example, if you are linking policies to a group, a group owner must create the link to
 the security policy project. Then, all policies in the security policy project are inherited by all
 projects in the group.
 
-You scope security policies to projects by setting the scopes in the `policy.yml` file to:
+You can refine a security policy's scope to:
 
-- _Include_ only projects with an applied [compliance framework](../../group/compliance_frameworks.md) by using
-  the compliance framework's ID. To include projects, use `policy_scope.compliance_frameworks.id` to specify IDs of
-  compliance frameworks that are applied to the projects.
-- _Include_ or _exclude_ selected projects from enforcement by using the project's ID.
+- _Include_ only projects containing a compliance framework label.
+- _Include_ or _exclude_ selected projects from enforcement.
 
 ### Policy scope schema
-
-A policy scope must conform to this schema.
 
 | Field | Type | Required | Possible values | Description |
 |-------|------|----------|-----------------|-------------|
@@ -313,19 +306,12 @@ A policy scope must conform to this schema.
 
 #### `policy_scope` scope type
 
-Policy scopes are one of two types.
-
 | Field | Type | Possible values | Description |
 |-------|------|-----------------|-------------|
 | `compliance_frameworks` | `array` |  | List of IDs of the compliance frameworks in scope of enforcement, in an array of objects with key `id`. |
 | `projects` | `object` |  `including`, `excluding` | Use `excluding:` or `including:` then list the IDs of the projects you wish to include or exclude, in an array of objects with key `id`. |
 
 #### Example `policy.yml` with security policy scopes
-
-In this example, the security policy:
-
-- Includes any project with compliance frameworks with an ID of either `2` or `11` applied to them.
-- Excludes projects with an ID of either `24` or `27`.
 
 ```yaml
 ---

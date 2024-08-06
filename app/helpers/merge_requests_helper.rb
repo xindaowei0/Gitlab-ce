@@ -370,7 +370,7 @@ module MergeRequestsHelper
           title: _('Reviews requested'),
           query: 'reviewRequestedMergeRequests',
           variables: {
-            reviewStates: %w[UNREVIEWED REVIEW_STARTED]
+            reviewState: 'UNREVIEWED'
           }
         },
         {
@@ -384,7 +384,7 @@ module MergeRequestsHelper
           title: _('Waiting for reviewers'),
           query: 'assignedMergeRequests',
           variables: {
-            reviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED]
+            reviewStates: %w[UNREVIEWED UNAPPROVED]
           }
         },
         {

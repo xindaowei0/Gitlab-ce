@@ -25,6 +25,10 @@ module API
         ERROR_REASON_TO_HTTP_STATUS_MAPPTING.fetch(reason, 400)
       end
 
+      def generate_metadata_service(packages)
+        ::Packages::Npm::GenerateMetadataService.new(params[:package_name], packages)
+      end
+
       def metadata_cache
         ::Packages::Npm::MetadataCache
           .find_by_package_name_and_project_id(params[:package_name], project.id)
