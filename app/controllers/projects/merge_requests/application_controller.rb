@@ -7,6 +7,11 @@ class Projects::MergeRequests::ApplicationController < Projects::ApplicationCont
 
   feature_category :code_review_workflow
 
+  before_action do
+    push_force_frontend_feature_flag(:glql_integration,
+      project&.feature_flag_enabled_for_self_or_ancestor?(:glql_integration))
+  end
+
   private
 
   # Normally the methods with `check_(\w+)_available!` pattern are
