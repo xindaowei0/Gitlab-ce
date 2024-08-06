@@ -16,6 +16,7 @@ module Sidebars
         add_menu(Sidebars::StaticMenu.new(context))
         add_menu(Sidebars::Organizations::Menus::ManageMenu.new(context))
         add_menu(Sidebars::Organizations::Menus::SettingsMenu.new(context))
+        add_menu(Sidebars::Organizations::Menus::ApplicationSettingsMenu.new(context))
       end
     end
   end

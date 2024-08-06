@@ -5,14 +5,7 @@
 
 %div{ data: { event_tracking_load: 'true', event_tracking: 'view_admin_application_settings_general_pageload' } }
 
-= render ::Layouts::SettingsBlockComponent.new(_('Visibility and access controls'),
-  id: 'js-visibility-settings',
-  testid: 'admin-visibility-access-settings',
-  expanded: expanded_by_default?) do |c|
-  - c.with_description do
-    = s_('AdminSettings|Set visibility of project contents and configure Git access protocols.')
-  - c.with_body do
-    = render 'visibility_and_access'
+#js-application-settings-general{ data: { app_data: organization_application_settings_app_data }}
 
 = render ::Layouts::SettingsBlockComponent.new(_('Account and limit'),
   id: 'js-account-settings',

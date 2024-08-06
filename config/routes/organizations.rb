@@ -14,6 +14,10 @@ resources(:organizations, only: [:show, :index, :new], param: :organization_path
       get :general
     end
 
+    resource :application_settings, only: [], as: :application_settings_organization do
+      get :general
+    end
+
     resource :groups, only: [:new, :create, :destroy], as: :groups_organization
 
     scope(

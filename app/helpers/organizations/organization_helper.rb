@@ -175,6 +175,13 @@ module Organizations
         }
       ]
     end
+
+    def organization_application_settings_app_data(organization = nil)
+      {
+        organization_id:
+          organization&.id || ::Current.organization.id
+      }.to_json
+    end
   end
 end
 

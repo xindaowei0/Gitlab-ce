@@ -102,11 +102,6 @@ msgid_plural "%d Approvals"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d Custom role"
-msgid_plural "%d Custom roles"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d Module"
 msgid_plural "%d Modules"
 msgstr[0] ""
@@ -666,6 +661,11 @@ msgstr ""
 
 msgid "%{count} %{scope} for term '%{term}'"
 msgstr ""
+
+msgid "%{count} Custom role"
+msgid_plural "%{count} Custom roles"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "%{count} LOC/commit"
 msgstr ""
@@ -1714,6 +1714,9 @@ msgid "- Not available to run jobs."
 msgstr ""
 
 msgid "- Push code to the repository."
+msgstr ""
+
+msgid "- Select -"
 msgstr ""
 
 msgid "- User"
@@ -5380,9 +5383,6 @@ msgstr ""
 msgid "All GitLab"
 msgstr ""
 
-msgid "All LFS files must be unlocked."
-msgstr ""
-
 msgid "All Members"
 msgstr ""
 
@@ -5444,9 +5444,6 @@ msgid "All protected branches"
 msgstr ""
 
 msgid "All required approvals must be given."
-msgstr ""
-
-msgid "All security policies must be evaluated."
 msgstr ""
 
 msgid "All threads resolved!"
@@ -12253,15 +12250,6 @@ msgstr ""
 msgid "ClusterAgents|Connect a cluster (deprecated)"
 msgstr ""
 
-msgid "ClusterAgents|Connect to %{agentName}"
-msgstr ""
-
-msgid "ClusterAgents|Connect to a cluster"
-msgstr ""
-
-msgid "ClusterAgents|Connect to agent"
-msgstr ""
-
 msgid "ClusterAgents|Connected"
 msgstr ""
 
@@ -12353,9 +12341,6 @@ msgid "ClusterAgents|Last contact"
 msgstr ""
 
 msgid "ClusterAgents|Learn how to troubleshoot"
-msgstr ""
-
-msgid "ClusterAgents|Learn more about user access."
 msgstr ""
 
 msgid "ClusterAgents|Make sure you are using a valid token."
@@ -12481,12 +12466,6 @@ msgid "ClusterAgents|What is agent activity?"
 msgstr ""
 
 msgid "ClusterAgents|What is default configuration?"
-msgstr ""
-
-msgid "ClusterAgents|You can connect to your cluster from the command line. Configure %{linkStart}kubectl%{linkEnd} command-line access by running the following command:"
-msgstr ""
-
-msgid "ClusterAgents|You can connect to your cluster from the command line. To use this feature, configure %{monotypeStart}user_access%{monotypeEnd} in the agent configuration project."
 msgstr ""
 
 msgid "ClusterAgents|You cannot see this token again after you close this window."
@@ -13005,9 +12984,6 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
 msgstr ""
 
-msgid "CodeSuggestions|Run health check"
-msgstr ""
-
 msgid "CodeSuggestions|trial"
 msgstr ""
 
@@ -13375,7 +13351,7 @@ msgstr ""
 msgid "Company"
 msgstr ""
 
-msgid "Company name"
+msgid "Company Name"
 msgstr ""
 
 msgid "Compare"
@@ -15525,7 +15501,7 @@ msgstr ""
 msgid "Couldn't reorder child due to an internal error."
 msgstr ""
 
-msgid "Country or region"
+msgid "Country / Region"
 msgstr ""
 
 msgid "Counts"
@@ -16761,6 +16737,9 @@ msgid "DORA4Metrics|To help us improve the Show forecast feature, please share f
 msgstr ""
 
 msgid "DORA4Metrics|To help us improve the Value Stream Management Dashboard, please share feedback about your experience in this %{linkStart}survey%{linkEnd}."
+msgstr ""
+
+msgid "DORA4Metrics|To see usage overview, you must %{linkStart}enable background aggregation%{linkEnd}"
 msgstr ""
 
 msgid "DORA4Metrics|To see usage overview, you must %{linkStart}enable background aggregation%{linkEnd}."
@@ -19663,18 +19642,6 @@ msgid "DuoCodeReview|I finished my review and found nothing to comment on. Nice 
 msgstr ""
 
 msgid "DuoCodeReview|I have encountered some issues while I was reviewing. Please try again later."
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Start your free Duo Enterprise trial"
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial"
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial on %{group_name}"
-msgstr ""
-
-msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
 msgstr ""
 
 msgid "DuoProDiscover|Accelerate your path to market"
@@ -22838,6 +22805,9 @@ msgstr ""
 msgid "Finished"
 msgstr ""
 
+msgid "First Name"
+msgstr ""
+
 msgid "First Seen"
 msgstr ""
 
@@ -24401,16 +24371,10 @@ msgstr ""
 msgid "GlobalSearch|%{count} default results provided. Use the up and down arrow keys to navigate search results list."
 msgstr ""
 
-msgid "GlobalSearch|%{lessButtonStart}Show less%{lessButtonEnd} - Too many matches found. Showing %{showingMatches} chunks out of %{fileMatches} results. %{fileLinkStart}Open the file to view all.%{fileLinkEnd}"
-msgstr ""
-
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is disabled since %{ref_elem} is not the default branch. %{docs_link}"
 msgstr ""
 
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled."
-msgstr ""
-
-msgid "GlobalSearch|'Epics"
 msgstr ""
 
 msgid "GlobalSearch|Aggregations load error."
@@ -24425,19 +24389,10 @@ msgstr ""
 msgid "GlobalSearch|Change context %{kbdStart}↵%{kbdEnd}"
 msgstr ""
 
-msgid "GlobalSearch|Code"
-msgstr ""
-
 msgid "GlobalSearch|Command palette"
 msgstr ""
 
 msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
-msgstr ""
-
-msgid "GlobalSearch|Comments"
-msgstr ""
-
-msgid "GlobalSearch|Commits"
 msgstr ""
 
 msgid "GlobalSearch|Could not load search results. Please refresh the page to try again."
@@ -24524,9 +24479,6 @@ msgstr ""
 msgid "GlobalSearch|Merge Requests"
 msgstr ""
 
-msgid "GlobalSearch|Merge request"
-msgstr ""
-
 msgid "GlobalSearch|Merge requests I've created"
 msgstr ""
 
@@ -24536,13 +24488,7 @@ msgstr ""
 msgid "GlobalSearch|Merge requests that I'm a reviewer"
 msgstr ""
 
-msgid "GlobalSearch|Milestones"
-msgstr ""
-
 msgid "GlobalSearch|No labels found"
-msgstr ""
-
-msgid "GlobalSearch|No results found"
 msgstr ""
 
 msgid "GlobalSearch|No results found. Edit your search and try again."
@@ -24552,9 +24498,6 @@ msgid "GlobalSearch|Nothing found…"
 msgstr ""
 
 msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
-msgstr ""
-
-msgid "GlobalSearch|Open file in repository"
 msgstr ""
 
 msgid "GlobalSearch|Pages or actions"
@@ -24623,19 +24566,10 @@ msgstr ""
 msgid "GlobalSearch|Settings"
 msgstr ""
 
-msgid "GlobalSearch|Show %{matches} more matches"
-msgstr ""
-
-msgid "GlobalSearch|Show less"
-msgstr ""
-
 msgid "GlobalSearch|Show more"
 msgstr ""
 
 msgid "GlobalSearch|Showing top %{maxItems}"
-msgstr ""
-
-msgid "GlobalSearch|Snippets"
 msgstr ""
 
 msgid "GlobalSearch|The search term must be at least 3 characters long."
@@ -24674,19 +24608,7 @@ msgstr ""
 msgid "GlobalSearch|View syntax options."
 msgstr ""
 
-msgid "GlobalSearch|We couldn't find any %{scope} matching %{term}"
-msgstr ""
-
-msgid "GlobalSearch|We couldn't find any %{scope} matching %{term} in group %{group}"
-msgstr ""
-
-msgid "GlobalSearch|We couldn't find any %{scope} matching %{term} in project %{project}"
-msgstr ""
-
 msgid "GlobalSearch|What are you searching for?"
-msgstr ""
-
-msgid "GlobalSearch|Wiki"
 msgstr ""
 
 msgid "GlobalSearch|Your work"
@@ -26426,9 +26348,6 @@ msgstr ""
 msgid "HealthCheck|Access token"
 msgstr ""
 
-msgid "HealthCheck|Current status"
-msgstr ""
-
 msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}health check documentation%{linkEnd}."
 msgstr ""
 
@@ -26807,13 +26726,13 @@ msgstr ""
 msgid "IDE|Contact your administrator or try to open the Web IDE again with another domain."
 msgstr ""
 
-msgid "IDE|Could not find a callback URL entry for %{expectedCallbackUrl}."
-msgstr ""
-
 msgid "IDE|Edit"
 msgstr ""
 
 msgid "IDE|Editing this application might affect the functionality of the Web IDE. Ensure the configuration meets the following conditions:"
+msgstr ""
+
+msgid "IDE|Error reloading page"
 msgstr ""
 
 msgid "IDE|GitLab logo"
@@ -30933,6 +30852,9 @@ msgstr ""
 msgid "Last GitLab activity"
 msgstr ""
 
+msgid "Last Name"
+msgstr ""
+
 msgid "Last Seen"
 msgstr ""
 
@@ -32488,7 +32410,7 @@ msgstr ""
 msgid "MemberRole|Actions"
 msgstr ""
 
-msgid "MemberRole|Are you sure you want to delete this custom role?"
+msgid "MemberRole|Are you sure you want to delete this custom role? Before you delete this custom role, make sure no group member has this role."
 msgstr ""
 
 msgid "MemberRole|Base role"
@@ -35490,9 +35412,6 @@ msgid "Not found."
 msgstr ""
 
 msgid "Not permitted to destroy framework"
-msgstr ""
-
-msgid "Not permitted to reset user feed token"
 msgstr ""
 
 msgid "Not ready yet. Try again later."
@@ -39942,6 +39861,9 @@ msgstr ""
 msgid "Please select a Jira project"
 msgstr ""
 
+msgid "Please select a country / region"
+msgstr ""
+
 msgid "Please select a group"
 msgstr ""
 
@@ -40981,9 +40903,6 @@ msgid "Profiles|Expired"
 msgstr ""
 
 msgid "Profiles|Expires"
-msgstr ""
-
-msgid "Profiles|Feed token could not be reset"
 msgstr ""
 
 msgid "Profiles|Feed token was successfully reset"
@@ -48833,7 +48752,7 @@ msgstr ""
 msgid "SecurityReports|All tools"
 msgstr ""
 
-msgid "SecurityReports|Although it's rare to have no vulnerabilities, it can happen. Check your project's security configuration to make sure you've set up your security scans correctly."
+msgid "SecurityReports|Although it's rare to have no vulnerabilities, it can happen. Check your settings to make sure you've set up your dashboard correctly."
 msgstr ""
 
 msgid "SecurityReports|Change status"
@@ -48989,19 +48908,16 @@ msgstr ""
 msgid "SecurityReports|Jira Issue Created"
 msgstr ""
 
-msgid "SecurityReports|Learn more about security configuration"
-msgstr ""
-
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
-msgid "SecurityReports|Manage and track vulnerabilities identified in projects within your group. Vulnerabilities in projects are shown here when security testing is configured and a pipeline has been run on the default branch."
+msgid "SecurityReports|Manage and track vulnerabilities identified in projects within your group. Vulnerabilities in projects are shown here when security testing is configured."
 msgstr ""
 
-msgid "SecurityReports|Manage and track vulnerabilities identified in your project. Vulnerabilities are shown here when security testing is configured and a pipeline has been run on the default branch."
+msgid "SecurityReports|Manage and track vulnerabilities identified in your project. Vulnerabilities are shown here when security testing is configured."
 msgstr ""
 
-msgid "SecurityReports|Manage and track vulnerabilities identified in your selected projects. Vulnerabilities for selected projects are shown here when security testing is configured and a pipeline has been run on the default branch."
+msgid "SecurityReports|Manage and track vulnerabilities identified in your selected projects. Vulnerabilities for selected projects with security testing configured are shown here."
 msgstr ""
 
 msgid "SecurityReports|Maximum selected projects limit reached"
@@ -49289,9 +49205,6 @@ msgid "Select a color from the color picker or from the presets below."
 msgstr ""
 
 msgid "Select a comment template"
-msgstr ""
-
-msgid "Select a country or region"
 msgstr ""
 
 msgid "Select a file from the left sidebar to begin editing. Afterwards, you'll be able to commit your changes."
@@ -56356,13 +56269,10 @@ msgstr ""
 msgid "Trials|Your trial ends on %{boldStart}%{trialEndDate}%{boldEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
-msgid "Trial|Activate my trial"
+msgid "Trial| By selecting Continue or registering through a third party, you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
 msgstr ""
 
 msgid "Trial|Allowed characters: +, 0-9, -, and spaces."
-msgstr ""
-
-msgid "Trial|By clicking \"%{buttonText}\" you accept the %{gitlabSubscriptionAgreement} and acknowledge the %{privacyStatement} and %{cookiePolicy}"
 msgstr ""
 
 msgid "Trial|Continue"
@@ -56374,19 +56284,16 @@ msgstr ""
 msgid "Trial|GitLab Subscription Agreement"
 msgstr ""
 
+msgid "Trial|Please select"
+msgstr ""
+
 msgid "Trial|Privacy Statement"
-msgstr ""
-
-msgid "Trial|Select number of employees"
-msgstr ""
-
-msgid "Trial|Select state or province"
 msgstr ""
 
 msgid "Trial|Start free GitLab Ultimate trial"
 msgstr ""
 
-msgid "Trial|State or province"
+msgid "Trial|State/Province"
 msgstr ""
 
 msgid "Trial|To activate your trial, we need additional details from you."
@@ -56630,9 +56537,6 @@ msgid "Unable to collect CPU information"
 msgstr ""
 
 msgid "Unable to collect memory information"
-msgstr ""
-
-msgid "Unable to complete your request. Please enter a different email address and try again."
 msgstr ""
 
 msgid "Unable to connect to server: %{error}"
@@ -57224,12 +57128,6 @@ msgid "UsageQuotas|An error occurred loading the transfer data. Please refresh t
 msgstr ""
 
 msgid "UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total."
-msgstr ""
-
-msgid "UsageQuotas|Health check failed"
-msgstr ""
-
-msgid "UsageQuotas|Health check succeeded"
 msgstr ""
 
 msgid "UsageQuotas|Namespace transfer data used"
@@ -58728,9 +58626,6 @@ msgstr ""
 msgid "View File Metadata"
 msgstr ""
 
-msgid "View Line in repository"
-msgstr ""
-
 msgid "View Stage: %{title}"
 msgstr ""
 
@@ -59588,9 +59483,6 @@ msgid "We'll use this to help surface the right features and information to you.
 msgstr ""
 
 msgid "We're experiencing difficulties and this tab content is currently unavailable."
-msgstr ""
-
-msgid "We're sorry, your GitLab Duo Enterprise trial could not be created because our system did not respond successfully."
 msgstr ""
 
 msgid "We're sorry, your GitLab Duo Pro trial could not be created because our system did not respond successfully."
