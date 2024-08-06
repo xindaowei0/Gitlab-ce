@@ -5,8 +5,9 @@ module Gitlab
     class GitlabUiFormBuilder < ActionView::Helpers::FormBuilder
       def submit(value = nil, options = {})
         if options[:pajamas_button]
+          variant = options[:button_variant] || :confirm
           @template.render Pajamas::ButtonComponent.new(
-            variant: :confirm,
+            variant: variant,
             type: :submit,
             button_options: options.except(:pajamas_button)
           ) do
