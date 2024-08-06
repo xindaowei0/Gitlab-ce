@@ -13,8 +13,9 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
 
     let_it_be_with_reload(:project_hook) { create(:project_hook, :token) }
 
+    let(:idempotency_key) { SecureRandom.uuid }
     let(:response_category) { :ok }
-    let(:request_headers) { { 'Header' => 'header value' } }
+    let(:request_headers) { { 'Header' => 'header value', 'Idempotency-Key' => idempotency_key } }
     let(:data) do
       {
         trigger: 'trigger_name',
@@ -33,7 +34,7 @@ RSpec.describe WebHooks::LogExecutionService, feature_category: :webhooks do
     it 'logs the data' do
       expect { service.execute }.to change(::WebHookLog, :count).by(1)
 
-      expect(WebHookLog.recent.first).to have_attributes(data)
+      expect(WebHookLog.recent.first).to have_attributes(data.merge(idempotency_key: idempotency_key))
     end
 
     it 'updates the last failure' do

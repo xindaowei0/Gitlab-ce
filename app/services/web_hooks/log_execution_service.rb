@@ -27,8 +27,9 @@ module WebHooks
       mask_response_headers
 
       log_data[:request_headers]['X-Gitlab-Token'] = _('[REDACTED]') if hook.token?
+      idempotency_key = log_data[:request_headers]['Idempotency-Key']
 
-      WebHookLog.create!(web_hook: hook, **log_data)
+      WebHookLog.create!(web_hook: hook, idempotency_key: idempotency_key, **log_data)
     end
 
     def mask_response_headers

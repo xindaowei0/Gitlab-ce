@@ -18,5 +18,6 @@ FactoryBot.define do
     response_status { '200' }
     execution_duration { 2.0 }
     internal_error_message { nil }
+    idempotency_key { SecureRandom.uuid }
   end
 end
