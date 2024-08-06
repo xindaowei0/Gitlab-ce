@@ -76,7 +76,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to delegate_method(:legacy_detached_merge_request_pipeline?).to(:pipeline) }
 
   describe 'associations' do
-    it { is_expected.to belong_to(:project_mirror).with_foreign_key('project_id') }
+    it { is_expected.to belong_to(:project_mirror) }
 
     it 'has a bidirectional relationship with projects' do
       expect(described_class.reflect_on_association(:project).has_inverse?).to eq(:builds)
@@ -3193,7 +3193,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       let(:build) do
         FactoryBot.build(:ci_build,
           name: 'rspec',
-          ci_stage: pipeline.stages.first,
+          stage: 'test',
           ref: 'feature',
           project: project,
           pipeline: pipeline
@@ -5716,6 +5716,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when the builds runner does not support canceling' do
       specify { expect(job.supports_canceling?).to be false }
+
+      context 'when the ci_canceling_status flag is disabled' do
+        before do
+          stub_feature_flags(ci_canceling_status: false)
+        end
+
+        it 'returns false' do
+          expect(job.supports_canceling?).to be false
+        end
+      end
     end
 
     context 'when the builds runner supports canceling' do
@@ -5723,6 +5733,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'returns true' do
         expect(job.supports_canceling?).to be true
+      end
+
+      context 'when the ci_canceling_status flag is disabled' do
+        before do
+          stub_feature_flags(ci_canceling_status: false)
+        end
+
+        it 'returns false' do
+          expect(job.supports_canceling?).to be false
+        end
       end
     end
   end
@@ -5757,19 +5777,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe '#clone' do
     let_it_be(:user) { create(:user) }
-
-    context 'when build execution config is given' do
-      let(:build_execution_config) { create(:ci_builds_execution_configs, pipeline: pipeline) }
-
-      it 'clones the config id' do
-        build = create(:ci_build, pipeline: pipeline, execution_config: build_execution_config)
-
-        new_build = build.clone(current_user: user)
-        new_build.save!
-
-        expect(new_build.execution_config_id).to eq(build_execution_config.id)
-      end
-    end
 
     context 'when given new job variables' do
       context 'when the cloned build has an action' do
@@ -6072,18 +6079,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     it 'is prefixed with static string and partition id' do
       ci_build.ensure_token
       expect(ci_build.token).to match(/^glcbt-64_[\w-]{20}$/)
-    end
-  end
-
-  describe '#source' do
-    it 'defaults to the pipeline source name' do
-      expect(build.source).to eq(build.pipeline.source)
-    end
-
-    it 'returns the associated source name when present' do
-      create(:ci_build_source, build: build, source: 'scan_execution_policy')
-
-      expect(build.source).to eq('scan_execution_policy')
     end
   end
 end

@@ -94,6 +94,10 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           wait_for_requests
         end
 
+        it 'renders "CI lint" link' do
+          expect(page).to have_link('CI lint')
+        end
+
         it 'renders "Run pipeline" link' do
           expect(page).to have_link('Run pipeline')
         end
@@ -110,6 +114,10 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         end
 
         context 'when canceling support is disabled' do
+          before do
+            stub_feature_flags(ci_canceling_status: false)
+          end
+
           it 'indicates that pipeline can be canceled' do
             expect(page).to have_selector('.js-pipelines-cancel-button')
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')

@@ -18,7 +18,19 @@ RSpec.describe Users::RegistrationsBuildService, feature_category: :system_acces
       it 'creates the user_detail record' do
         user = service.execute
 
-        expect { Namespace.with_disabled_organization_validation { user.save! } }.to change { UserDetail.count }.by(1)
+        expect { user.save! }.to change { UserDetail.count }.by(1)
+      end
+
+      context 'when create_user_details_all_user_creation feature flag is disabled' do
+        before do
+          stub_feature_flags(create_user_details_all_user_creation: false)
+        end
+
+        it 'creates the user_detail record' do
+          user = service.execute
+
+          expect { user.save! }.to change { UserDetail.count }.by(1)
+        end
       end
     end
 

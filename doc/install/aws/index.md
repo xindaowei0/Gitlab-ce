@@ -286,7 +286,7 @@ On the EC2 dashboard, look for **Load Balancers** in the left navigation bar:
       - `gitlab-loadbalancer-ssh-target` - TCP Protocol for port 22
    1. Select **IPv4** as the IP address type.
    1. Select `gitlab-vpc` from the VPC dropdown list.
-   1. For `gitlab-loadbalancer-http-target` Health checks, you should [use the Readiness check endpoint](../../administration/load_balancer.md#readiness-check). You must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health check endpoints](../../administration/monitoring/health_check.md)
+   1. For `gitlab-loadbalancer-http-target` Health checks, you should [use the Readiness check endpoint](../../administration/load_balancer.md#readiness-check). You must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health Check endpoints](../../administration/monitoring/health_check.md)
    1. For `gitlab-loadbalancer-ssh-target` Health checks, select **TCP**.
       - Assign `gitlab-loadbalancer-http-target` to both port 80 and 443 listener.
       - Assign `gitlab-loadbalancer-ssh-target` to port 22 listener.
@@ -420,7 +420,7 @@ persistence and is used to store session data, temporary cache information, and 
    Redis cluster.
 1. Under **Deployment option** select **Design your own cache**.
 1. Under **Creation method** select **Cluster cache**.
-1. Under **Cluster mode** select **Disabled** as it is [not supported](../../administration/redis/replication_and_failover_external.md#requirements). Even without cluster mode on, you still get the
+1. Under **Cluster mode**  select **Disabled** as it is [not supported](../../administration/redis/replication_and_failover_external.md#requirements). Even without cluster mode on, you still get the
    chance to deploy Redis in multiple availability zones.
 1. Under **Cluster info** give the cluster a name (`gitlab-redis`) and a description.
 1. Under **Location** select **AWS Cloud** and enable **Multi-AZ** option.
@@ -713,7 +713,7 @@ That concludes the configuration changes for our GitLab instance. Next, we creat
 
 ### IP allowlist
 
-We must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) of the `gitlab-vpc` we created earlier to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health check endpoints](../../administration/monitoring/health_check.md)
+We must add [the VPC IP Address Range (CIDR)](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-security-groups.html) of the `gitlab-vpc` we created earlier to the [IP allowlist](../../administration/monitoring/ip_allowlist.md) for the [Health Check endpoints](../../administration/monitoring/health_check.md)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -744,7 +744,7 @@ If Proxy protocol is enabled in the [load balancer](#load-balancer) we created e
    sudo gitlab-ctl reconfigure
    ```
 
-### Sign in for the first time
+### Log in for the first time
 
 Using the domain name you used when setting up [DNS for the load balancer](#configure-dns-for-load-balancer), you should now be able to visit GitLab in your browser.
 
@@ -753,7 +753,7 @@ Depending on how you installed GitLab and if you did not change the password by 
 - Your instance ID if you used the official GitLab AMI.
 - A randomly generated password stored for 24 hours in `/etc/gitlab/initial_root_password`.
 
-To change the default password, sign in as the `root` user with the default password and [change it in the user profile](../../user/profile/user_passwords.md#change-your-password).
+To change the default password, log in as the `root` user with the default password and [change it in the user profile](../../user/profile/user_passwords.md#change-your-password).
 
 When our [auto scaling group](#create-an-auto-scaling-group) spins up new instances, we are able to sign in with username `root` and the newly created password.
 
