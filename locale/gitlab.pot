@@ -574,9 +574,6 @@ msgstr ""
 msgid "%{authorsName}'s thread"
 msgstr ""
 
-msgid "%{author} commented %{time}"
-msgstr ""
-
 msgid "%{author} has added you as an approver."
 msgstr ""
 
@@ -651,9 +648,6 @@ msgid "%{completed} of %{total} issues closed"
 msgstr ""
 
 msgid "%{completed} of %{total} weight completed"
-msgstr ""
-
-msgid "%{component} is not an allowed sub claim component"
 msgstr ""
 
 msgid "%{cores} cores"
@@ -1312,13 +1306,10 @@ msgstr ""
 msgid "%{strongStart}%{you}%{strongEnd}%{break}%{name} requested changes"
 msgstr ""
 
-msgid "%{strongStart}%{you}%{strongEnd}%{break}%{name} started a review"
-msgstr ""
-
 msgid "%{strongStart}%{you}%{strongEnd}%{break}Approved by %{name}"
 msgstr ""
 
-msgid "%{strongStart}%{you}%{strongEnd}%{break}Assigned to %{name}"
+msgid "%{strongStart}%{you}%{strongEnd}%{break}Assigned to %{name}."
 msgstr ""
 
 msgid "%{strongStart}%{you}%{strongEnd}%{break}Review requested from %{name}"
@@ -2750,6 +2741,9 @@ msgstr ""
 msgid "Access Token"
 msgstr ""
 
+msgid "Access Tokens"
+msgstr ""
+
 msgid "Access denied"
 msgstr ""
 
@@ -2774,9 +2768,6 @@ msgstr ""
 msgid "Access to '%{classification_label}' not allowed"
 msgstr ""
 
-msgid "Access tokens"
-msgstr ""
-
 msgid "AccessDropdown|Deploy keys"
 msgstr ""
 
@@ -2795,10 +2786,10 @@ msgstr ""
 msgid "AccessDropdown|Users"
 msgstr ""
 
-msgid "AccessTokens|Access token limit reached"
+msgid "AccessTokens|Access Tokens"
 msgstr ""
 
-msgid "AccessTokens|Access tokens"
+msgid "AccessTokens|Access token limit reached"
 msgstr ""
 
 msgid "AccessTokens|Add a %{type}"
@@ -2858,7 +2849,7 @@ msgstr ""
 msgid "AccessTokens|Personal / project / group access token expiration"
 msgstr ""
 
-msgid "AccessTokens|Personal access tokens"
+msgid "AccessTokens|Personal Access Tokens"
 msgstr ""
 
 msgid "AccessTokens|Scopes set the permission levels granted to the token."
@@ -3826,9 +3817,6 @@ msgstr ""
 msgid "AdminProjects|Delete Project %{projectName}?"
 msgstr ""
 
-msgid "AdminSelfHostedModels|API Key (optional)"
-msgstr ""
-
 msgid "AdminSelfHostedModels|API token (if needed)"
 msgstr ""
 
@@ -3853,16 +3841,10 @@ msgstr ""
 msgid "AdminSelfHostedModels|Create model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Create self-hosted model"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Define your set of self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Delete model"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Deployment name"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Edit self-hosted model"
@@ -3872,9 +3854,6 @@ msgid "AdminSelfHostedModels|Enable self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Endpoint"
-msgstr ""
-
-msgid "AdminSelfHostedModels|Model"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model does not have API key"
@@ -3892,24 +3871,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|New self-hosted model"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Please add a valid endpoint."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Please enter a deployment name."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Please enter a unique deployment name."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Please enter an endpoint."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Please select a model."
-msgstr ""
-
-msgid "AdminSelfHostedModels|Select model"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Self-hosted AI models can be used to power GitLab AI features."
 msgstr ""
 
@@ -3917,9 +3878,6 @@ msgid "AdminSelfHostedModels|Self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Self-hosted models are an experimental feature."
-msgstr ""
-
-msgid "AdminSelfHostedModels|There was an error creating the self-hosted model. Please try again."
 msgstr ""
 
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
@@ -4994,9 +4952,6 @@ msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions usage"
-msgstr ""
-
-msgid "AiImpactAnalytics|Duo Pro seats: Assigned and used"
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
@@ -7336,7 +7291,7 @@ msgstr ""
 msgid "AsanaService|Comma-separated list of branches to be automatically inspected. Leave blank to include all branches."
 msgstr ""
 
-msgid "AsanaService|User personal access token. User must have access to the task. All comments are attributed to this user."
+msgid "AsanaService|User Personal Access Token. User must have access to the task. All comments are attributed to this user."
 msgstr ""
 
 msgid "Ask GitLab Duo"
@@ -9175,9 +9130,6 @@ msgstr ""
 msgid "Both SSH and HTTP(S)"
 msgstr ""
 
-msgid "Both adjacentWorkItemId and relativePosition are required."
-msgstr ""
-
 msgid "Branch"
 msgstr ""
 
@@ -10576,9 +10528,6 @@ msgid "CascadingSettings|An administrator selected this setting for the instance
 msgstr ""
 
 msgid "CascadingSettings|Enforce for all subgroups"
-msgstr ""
-
-msgid "CascadingSettings|Lock tooltip icon"
 msgstr ""
 
 msgid "CascadingSettings|Setting cannot be changed"
@@ -12984,9 +12933,6 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
 msgstr ""
 
-msgid "CodeSuggestions|Run health check"
-msgstr ""
-
 msgid "CodeSuggestions|trial"
 msgstr ""
 
@@ -14500,7 +14446,7 @@ msgstr ""
 msgid "ContainerRegistry|GitLab is unable to validate this signature automatically. Validate the signature manually before trusting it."
 msgstr ""
 
-msgid "ContainerRegistry|If you are not already logged in, you need to authenticate to the Container Registry by using your GitLab username and password. If you have %{twofaDocLinkStart}Two-Factor Authentication%{twofaDocLinkEnd} enabled, use a %{personalAccessTokensDocLinkStart}personal access token%{personalAccessTokensDocLinkEnd} instead of a password."
+msgid "ContainerRegistry|If you are not already logged in, you need to authenticate to the Container Registry by using your GitLab username and password. If you have %{twofaDocLinkStart}Two-Factor Authentication%{twofaDocLinkEnd} enabled, use a %{personalAccessTokensDocLinkStart}Personal Access Token%{personalAccessTokensDocLinkEnd} instead of a password."
 msgstr ""
 
 msgid "ContainerRegistry|Image repository deletion failed"
@@ -16044,10 +15990,10 @@ msgstr ""
 msgid "CredentialsInventory|No credentials found"
 msgstr ""
 
-msgid "CredentialsInventory|Personal access tokens"
+msgid "CredentialsInventory|Personal Access Tokens"
 msgstr ""
 
-msgid "CredentialsInventory|Project and group access tokens"
+msgid "CredentialsInventory|Project and Group Access Tokens"
 msgstr ""
 
 msgid "CredentialsInventory|SSH Keys"
@@ -16742,6 +16688,9 @@ msgstr ""
 msgid "DORA4Metrics|To help us improve the Value Stream Management Dashboard, please share feedback about your experience in this %{linkStart}survey%{linkEnd}."
 msgstr ""
 
+msgid "DORA4Metrics|To see usage overview, you must %{linkStart}enable background aggregation%{linkEnd}"
+msgstr ""
+
 msgid "DORA4Metrics|To see usage overview, you must %{linkStart}enable background aggregation%{linkEnd}."
 msgstr ""
 
@@ -16773,6 +16722,12 @@ msgid "DSN"
 msgstr ""
 
 msgid "Dashboard"
+msgstr ""
+
+msgid "DashboardProjects|All"
+msgstr ""
+
+msgid "DashboardProjects|Personal"
 msgstr ""
 
 msgid "Dashboard|%{firstProject} and %{secondProject}"
@@ -17816,9 +17771,6 @@ msgstr ""
 msgid "Dependencies|Error exporting the dependency list. Please reload the page."
 msgstr ""
 
-msgid "Dependencies|Error parsing SBOM reports"
-msgstr ""
-
 msgid "Dependencies|Export as CSV"
 msgstr ""
 
@@ -17867,9 +17819,6 @@ msgstr ""
 msgid "Dependencies|The component dependency path is based on the lock file. There may be several paths. In these cases, the longest path is displayed."
 msgstr ""
 
-msgid "Dependencies|The following SBOM reports could not be parsed, and the list of components may be incomplete. Please investigate the provided reports and ensure they conform to %{helpPageLinkStart}the requirements for SBOM documents%{helpPageLinkEnd}."
-msgstr ""
-
 msgid "Dependencies|There may be multiple paths"
 msgstr ""
 
@@ -17904,9 +17853,6 @@ msgid "Dependencies|Unsupported file(s) detected"
 msgstr ""
 
 msgid "Dependencies|Vulnerable components"
-msgstr ""
-
-msgid "Dependencies|report-%{index} (%{length})"
 msgstr ""
 
 msgid "Dependencies|unknown"
@@ -19737,13 +19683,13 @@ msgstr ""
 msgid "DuoProTrial|To regain access to features like Code Suggestions and Chat, purchase the subscription add-on for GitLab Duo Pro."
 msgstr ""
 
-msgid "DuoProTrial|To start a GitLab Duo trial, you must have the Owner role of a top-level group that has an active subscription or trial."
+msgid "DuoProTrial|To register for a trial of GitLab Duo Pro, you must be an Owner of a top-level group that has an active paid subscription or is on an Ultimate trial."
 msgstr ""
 
 msgid "DuoProTrial|We just need some additional information to activate your trial."
 msgstr ""
 
-msgid "DuoProTrial|You do not have access to trial GitLab Duo"
+msgid "DuoProTrial|You do not have access to the GitLab Duo Pro trial"
 msgstr ""
 
 msgid "DuoProTrial|You no longer have access to GitLab Duo Pro features"
@@ -22763,9 +22709,6 @@ msgstr ""
 msgid "Find file"
 msgstr ""
 
-msgid "Find the activation code for a purchased or renewed subscription in the Customers Portal or purchase confirmation email."
-msgstr ""
-
 msgid "FindFile|Switch branch/tag"
 msgstr ""
 
@@ -24395,9 +24338,6 @@ msgstr ""
 msgid "GlobalSearch|Commands %{superKey} %{link2Start}k%{link2End}"
 msgstr ""
 
-msgid "GlobalSearch|Could not load search results. Please refresh the page to try again."
-msgstr ""
-
 msgid "GlobalSearch|Explore"
 msgstr ""
 
@@ -25213,6 +25153,9 @@ msgstr ""
 msgid "Group '%{group_name}' was successfully updated."
 msgstr ""
 
+msgid "Group Access Tokens"
+msgstr ""
+
 msgid "Group Git LFS status:"
 msgstr ""
 
@@ -25226,9 +25169,6 @@ msgid "Group URL"
 msgstr ""
 
 msgid "Group access token creation is disabled in this group."
-msgstr ""
-
-msgid "Group access tokens"
 msgstr ""
 
 msgid "Group application: %{name}"
@@ -26348,9 +26288,6 @@ msgstr ""
 msgid "HealthCheck|Access token"
 msgstr ""
 
-msgid "HealthCheck|Current status"
-msgstr ""
-
 msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}health check documentation%{linkEnd}."
 msgstr ""
 
@@ -27176,6 +27113,9 @@ msgid "If you want to remove this email address, visit %{profile_link}"
 msgstr ""
 
 msgid "If you want to remove this email address, visit the %{settings_link_to} page."
+msgstr ""
+
+msgid "If you've purchased or renewed your subscription and have an activation code, please enter it below to start the activation process."
 msgstr ""
 
 msgid "If your HTTP repository is not publicly accessible, add your credentials."
@@ -31379,7 +31319,7 @@ msgstr ""
 msgid "Licenses|Acceptable license to be used in the project"
 msgstr ""
 
-msgid "Licenses|Drag your license file here or %{linkStart}select a file to upload%{linkEnd}."
+msgid "Licenses|Drag your license file here or %{linkStart}click to upload%{linkEnd}."
 msgstr ""
 
 msgid "Licenses|Drop your license file to start the upload."
@@ -35438,10 +35378,10 @@ msgstr ""
 msgid "Note parameters are invalid: %{errors}"
 msgstr ""
 
-msgid "Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a personal access token."
+msgid "Note: As an administrator you may like to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a Personal Access Token."
 msgstr ""
 
-msgid "Note: Consider asking your GitLab administrator to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a personal access token."
+msgid "Note: Consider asking your GitLab administrator to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a Personal Access Token."
 msgstr ""
 
 msgid "Note: current forks will keep their visibility level."
@@ -38559,10 +38499,13 @@ msgstr ""
 msgid "Personal"
 msgstr ""
 
-msgid "Personal access token"
+msgid "Personal Access Token"
 msgstr ""
 
-msgid "Personal access token prefix"
+msgid "Personal Access Token prefix"
+msgstr ""
+
+msgid "Personal access token"
 msgstr ""
 
 msgid "Personal access tokens"
@@ -40404,9 +40347,6 @@ msgstr ""
 msgid "ProductAnalytics|An error occurred while fetching data. Refresh the page to try again."
 msgstr ""
 
-msgid "ProductAnalytics|An error occurred while fetching project settings. Refresh the page to try again."
-msgstr ""
-
 msgid "ProductAnalytics|Analytics events by month"
 msgstr ""
 
@@ -41229,6 +41169,9 @@ msgstr ""
 msgid "Project '%{project_name}' will be deleted on %{date}"
 msgstr ""
 
+msgid "Project Access Tokens"
+msgstr ""
+
 msgid "Project Badges"
 msgstr ""
 
@@ -41245,9 +41188,6 @@ msgid "Project URL"
 msgstr ""
 
 msgid "Project access token creation is disabled in this group."
-msgstr ""
-
-msgid "Project access tokens"
 msgstr ""
 
 msgid "Project already deleted"
@@ -42710,9 +42650,6 @@ msgstr ""
 msgid "PromotionRequests|An error occured while loading the role promotion requests. Refresh the page to try again"
 msgstr ""
 
-msgid "PromotionRequests|An error occurred while loading promotion requests. Reload the page to try again."
-msgstr ""
-
 msgid "PromotionRequests|An error occurred while processing the request"
 msgstr ""
 
@@ -43984,9 +43921,6 @@ msgstr ""
 msgid "Release|Create tag %{tag}"
 msgstr ""
 
-msgid "Release|Edit release"
-msgstr ""
-
 msgid "Release|Getting started with releases"
 msgstr ""
 
@@ -44000,9 +43934,6 @@ msgid "Release|Leave blank to use the tag name as the release title."
 msgstr ""
 
 msgid "Release|More information"
-msgstr ""
-
-msgid "Release|New release"
 msgstr ""
 
 msgid "Release|Or type a new tag name"
@@ -48100,9 +48031,6 @@ msgid "SecurityOrchestration|Hide extra items"
 msgstr ""
 
 msgid "SecurityOrchestration|Hide extra projects"
-msgstr ""
-
-msgid "SecurityOrchestration|If %{scanners} of the default branch finds %{severity_level} vulnerabilities are no longer detected."
 msgstr ""
 
 msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
@@ -52274,7 +52202,7 @@ msgstr ""
 msgid "SuperSonics|Add activation code"
 msgstr ""
 
-msgid "SuperSonics|An error occurred during activation"
+msgid "SuperSonics|An error occurred while adding your subscription"
 msgstr ""
 
 msgid "SuperSonics|Buy subscription"
@@ -52284,9 +52212,6 @@ msgid "SuperSonics|Cannot activate instance due to a connectivity issue"
 msgstr ""
 
 msgid "SuperSonics|Customers Portal"
-msgstr ""
-
-msgid "SuperSonics|Enter activation code"
 msgstr ""
 
 msgid "SuperSonics|Export license usage file"
@@ -52316,10 +52241,13 @@ msgstr ""
 msgid "SuperSonics|Online license"
 msgstr ""
 
-msgid "SuperSonics|Ready to get started? A GitLab plan is ideal for scaling organizations and for multi team usage."
+msgid "SuperSonics|Paste your activation code"
 msgstr ""
 
-msgid "SuperSonics|Select that you agree before activating the subscription."
+msgid "SuperSonics|Please agree to the Subscription Agreement"
+msgstr ""
+
+msgid "SuperSonics|Ready to get started? A GitLab plan is ideal for scaling organizations and for multi team usage."
 msgstr ""
 
 msgid "SuperSonics|Start free trial"
@@ -53217,9 +53145,6 @@ msgstr ""
 msgid "The `/merge` quick action requires the SHA of the head of the branch."
 msgstr ""
 
-msgid "The adjacent work item's parent must match the moving work item's parent."
-msgstr ""
-
 msgid "The application will be used where the client secret can be kept confidential. Native mobile apps and Single Page Apps are considered non-confidential."
 msgstr ""
 
@@ -53388,6 +53313,9 @@ msgstr ""
 msgid "The following %{user} can also push to this branch: %{branch}"
 msgstr ""
 
+msgid "The following Personal Access Token was revoked by an administrator, %{username}."
+msgstr ""
+
 msgid "The following SSH key was deleted by an administrator, %{username}."
 msgstr ""
 
@@ -53398,9 +53326,6 @@ msgid "The following items will NOT be exported:"
 msgstr ""
 
 msgid "The following items will be exported:"
-msgstr ""
-
-msgid "The following personal access token was revoked by an administrator, %{username}."
 msgstr ""
 
 msgid "The following personal access token: %{token_names} was revoked, because a new policy to expire personal access tokens were set."
@@ -55740,7 +55665,7 @@ msgstr ""
 msgid "Token valid until revoked"
 msgstr ""
 
-msgid "TokenRevocation|This personal access token has been automatically revoked on detection. Consider investigating and rotating before marking this vulnerability as resolved."
+msgid "TokenRevocation|This Personal Access Token has been automatically revoked on detection. Consider investigating and rotating before marking this vulnerability as resolved."
 msgstr ""
 
 msgid "Tomorrow"
@@ -56542,9 +56467,6 @@ msgstr ""
 msgid "Unable to collect memory information"
 msgstr ""
 
-msgid "Unable to complete your request. Please enter a different email address and try again."
-msgstr ""
-
 msgid "Unable to connect to server: %{error}"
 msgstr ""
 
@@ -57134,12 +57056,6 @@ msgid "UsageQuotas|An error occurred loading the transfer data. Please refresh t
 msgstr ""
 
 msgid "UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total."
-msgstr ""
-
-msgid "UsageQuotas|Health check failed"
-msgstr ""
-
-msgid "UsageQuotas|Health check succeeded"
 msgstr ""
 
 msgid "UsageQuotas|Namespace transfer data used"
@@ -60913,10 +60829,10 @@ msgstr ""
 msgid "Workspaces|Creating"
 msgstr ""
 
-msgid "Workspaces|Devfile location"
+msgid "Workspaces|Develop anywhere"
 msgstr ""
 
-msgid "Workspaces|Each workspace is a secure cloud environment for your GitLab project. Quickly switch between projects, live preview, and compile code on any device."
+msgid "Workspaces|Devfile location"
 msgstr ""
 
 msgid "Workspaces|Error"
@@ -60934,6 +60850,9 @@ msgstr ""
 msgid "Workspaces|Git reference"
 msgstr ""
 
+msgid "Workspaces|GitLab Workspaces is a powerful collaborative platform that provides a comprehensive set of tools for software development teams to manage their entire development lifecycle."
+msgstr ""
+
 msgid "Workspaces|Group agents"
 msgstr ""
 
@@ -60944,9 +60863,6 @@ msgid "Workspaces|Group members can't create a workspace with a blocked agent. E
 msgstr ""
 
 msgid "Workspaces|If your devfile is not in the root directory of your project, specify a relative path."
-msgstr ""
-
-msgid "Workspaces|Instant development environments"
 msgstr ""
 
 msgid "Workspaces|Learn more."
@@ -61308,10 +61224,13 @@ msgstr ""
 msgid "You can create a new %{name} inside this project by sending an email to the following email address:"
 msgstr ""
 
+msgid "You can create a new Personal Access Token by visiting %{link}"
+msgstr ""
+
 msgid "You can create a new SSH key by visiting %{link}"
 msgstr ""
 
-msgid "You can create a new one or check them in your %{link_start}access tokens%{link_end} settings."
+msgid "You can create a new one or check them in your %{link_start}Access Tokens%{link_end} settings."
 msgstr ""
 
 msgid "You can create a new one or check them in your %{pat_link_start}personal access tokens%{pat_link_end} settings."
@@ -61329,13 +61248,10 @@ msgstr ""
 msgid "You can create a new one or check them in your personal access tokens settings %{pat_link}."
 msgstr ""
 
-msgid "You can create a new personal access token by visiting %{link}"
+msgid "You can create new ones at your %{pat_link_start}Personal Access Tokens%{pat_link_end} settings"
 msgstr ""
 
-msgid "You can create new ones at your %{pat_link_start}personal access tokens%{pat_link_end} settings"
-msgstr ""
-
-msgid "You can create new ones at your personal access tokens settings %{pat_link}"
+msgid "You can create new ones at your Personal Access Tokens settings %{pat_link}"
 msgstr ""
 
 msgid "You can enable group access token creation in %{link_start}group settings%{link_end}."
@@ -61749,7 +61665,7 @@ msgstr ""
 msgid "You need to set terms to be enforced"
 msgstr ""
 
-msgid "You need to specify both an access token and a Host URL."
+msgid "You need to specify both an Access Token and a Host URL."
 msgstr ""
 
 msgid "You need to upload a GitLab project export archive (ending in .gz)."
@@ -62036,10 +61952,10 @@ msgstr ""
 msgid "Your account has been deactivated. You will not be able to: "
 msgstr ""
 
-msgid "Your account is authenticated with SSO or SAML. To %{push_pull_link_start}push and pull%{link_end} over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password. For more information, see %{clone_with_https_link_start}Clone with HTTPS%{link_end}."
+msgid "Your account is authenticated with SSO or SAML. To %{push_pull_link_start}push and pull%{link_end} over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a Personal Access Token%{link_end} to use instead of a password. For more information, see %{clone_with_https_link_start}Clone with HTTPS%{link_end}."
 msgstr ""
 
-msgid "Your account is authenticated with SSO or SAML. To %{push_pull_link_start}push and pull%{link_end} over %{protocol} with Git using this account, you must %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password. For more information, see %{clone_with_https_link_start}Clone with HTTPS%{link_end}."
+msgid "Your account is authenticated with SSO or SAML. To %{push_pull_link_start}push and pull%{link_end} over %{protocol} with Git using this account, you must %{set_up_pat_link_start}set up a Personal Access Token%{link_end} to use instead of a password. For more information, see %{clone_with_https_link_start}Clone with HTTPS%{link_end}."
 msgstr ""
 
 msgid "Your account is locked."
@@ -64205,9 +64121,6 @@ msgid "project namespace cannot be the parent of another namespace"
 msgstr ""
 
 msgid "project's path"
-msgstr ""
-
-msgid "project_path must be the first element of the sub claim"
 msgstr ""
 
 msgid "projects"

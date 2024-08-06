@@ -48,10 +48,7 @@ module Gitlab
           options[:namespace] = namespace if namespace
         end
 
-        if uri.user && !uri.user.empty?
-          options[:username] = uri.user
-        end
-
+        options[:username] = uri.user if uri.user
         options[:password] = CGI.unescape(uri.password.to_s) if uri.password
 
         if uri.query
