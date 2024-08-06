@@ -18,6 +18,7 @@ export default {
   ACCESS_LEVEL_DEVELOPER_INTEGER,
   ACCESS_LEVEL_MAINTAINER_INTEGER,
   ACCESS_LEVEL_ADMIN_INTEGER,
+  ACCESS_LEVEL_NO_ACCESS_INTEGER,
   components: {
     GlDrawer,
     GlButton,
@@ -66,6 +67,7 @@ export default {
       isAdminSelected: null,
       isMaintainersSelected: null,
       isDevelopersAndMaintainersSelected: null,
+      isNoOneSelected: null,
       isRuleUpdated: false,
     };
   },
@@ -73,19 +75,13 @@ export default {
     getDrawerHeaderHeight() {
       return getContentWrapperHeight();
     },
-    isNoOneSelected() {
-      return (
-        !this.isAdminSelected &&
-        !this.isMaintainersSelected &&
-        !this.isDevelopersAndMaintainersSelected
-      );
-    },
   },
   watch: {
     isOpen() {
       this.isAdminSelected = this.roles.includes(ACCESS_LEVEL_ADMIN_INTEGER);
       this.isMaintainersSelected = this.roles.includes(ACCESS_LEVEL_MAINTAINER_INTEGER);
       this.isDevelopersAndMaintainersSelected = this.roles.includes(ACCESS_LEVEL_DEVELOPER_INTEGER);
+      this.isNoOneSelected = this.roles.includes(ACCESS_LEVEL_NO_ACCESS_INTEGER);
 
       this.updatedGroups = this.groups;
       this.updatedUsers = this.users;
@@ -100,23 +96,24 @@ export default {
       return items.map((item) => ({ [keyName]: convertToGraphQLId(type, item.id) }));
     },
     getRuleEditData() {
-      let ruleEditData = [
+      const ruleEditRoles = [
         ...this.formatItemsData(this.updatedUsers, 'userId', 'User'), // eslint-disable-line @gitlab/require-i18n-strings
         ...this.formatItemsData(this.updatedGroups, 'groupId', 'Group'), // eslint-disable-line @gitlab/require-i18n-strings
       ];
+      let ruleEditAccessLevels = [];
       if (this.isAdminSelected) {
-        ruleEditData.push({ accessLevel: ACCESS_LEVEL_ADMIN_INTEGER });
+        ruleEditAccessLevels.push({ accessLevel: ACCESS_LEVEL_ADMIN_INTEGER });
       }
       if (this.isMaintainersSelected) {
-        ruleEditData.push({ accessLevel: ACCESS_LEVEL_MAINTAINER_INTEGER });
+        ruleEditAccessLevels.push({ accessLevel: ACCESS_LEVEL_MAINTAINER_INTEGER });
       }
       if (this.isDevelopersAndMaintainersSelected) {
-        ruleEditData.push({ accessLevel: ACCESS_LEVEL_DEVELOPER_INTEGER });
+        ruleEditAccessLevels.push({ accessLevel: ACCESS_LEVEL_DEVELOPER_INTEGER });
       }
       if (this.isNoOneSelected) {
-        ruleEditData = [{ accessLevel: ACCESS_LEVEL_NO_ACCESS_INTEGER }];
+        ruleEditAccessLevels = [{ accessLevel: ACCESS_LEVEL_NO_ACCESS_INTEGER }];
       }
-      return ruleEditData;
+      return [...ruleEditRoles, ...ruleEditAccessLevels];
     },
     formatItemsIds(items) {
       return items.map((item) => ({ ...item, id: getIdFromGraphQLId(item.id) }));
@@ -170,6 +167,11 @@ export default {
         >
           {{
             $options.accessLevelsConfig[$options.ACCESS_LEVEL_DEVELOPER_INTEGER].accessLevelLabel
+          }}
+        </gl-form-checkbox>
+        <gl-form-checkbox v-model="isNoOneSelected" @change="isRuleUpdated = true">
+          {{
+            $options.accessLevelsConfig[$options.ACCESS_LEVEL_NO_ACCESS_INTEGER].accessLevelLabel
           }}
         </gl-form-checkbox>
 

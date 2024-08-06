@@ -6,6 +6,7 @@ import RuleDrawer from '~/projects/settings/branch_rules/components/view/rule_dr
 import {
   allowedToMergeDrawerProps,
   editRuleData,
+  editRuleDataNoAccessLevels,
   editRuleDataNoOne,
 } from 'ee_else_ce_jest/projects/settings/branch_rules/components/view/mock_data';
 
@@ -64,10 +65,11 @@ describe('Edit Rule Drawer', () => {
   });
 
   it('renders checkboxes with expected text', () => {
-    expect(findCheckboxes().length).toBe(3);
+    expect(findCheckboxes().length).toBe(4);
     expect(findCheckboxes().at(0).text()).toBe('Administrators');
     expect(findCheckboxes().at(1).text()).toBe('Maintainers');
     expect(findCheckboxes().at(2).text()).toBe('Developers and Maintainers');
+    expect(findCheckboxes().at(3).text()).toBe('No one');
   });
 
   it('emits expected data', () => {
@@ -75,16 +77,29 @@ describe('Edit Rule Drawer', () => {
     findCheckboxes().at(1).vm.$emit('input', true);
     findCheckboxes().at(2).vm.$emit('input', true);
     findSaveButton().vm.$emit('click');
+
     expect(wrapper.emitted('editRule')).toHaveLength(1);
     expect(wrapper.emitted('editRule')[0][0]).toEqual(editRuleData);
   });
 
-  it('when all roles unchecked it sends `No one` as a role', () => {
-    findCheckboxes().at(0).vm.$emit('input', false);
-    findCheckboxes().at(1).vm.$emit('input', false);
-    findCheckboxes().at(2).vm.$emit('input', false);
+  it('when all roles are checked it send `No one` as a role', () => {
+    findCheckboxes().at(0).vm.$emit('input', true);
+    findCheckboxes().at(1).vm.$emit('input', true);
+    findCheckboxes().at(2).vm.$emit('input', true);
+    findCheckboxes().at(3).vm.$emit('input', true);
+
     findSaveButton().vm.$emit('click');
     expect(wrapper.emitted('editRule')).toHaveLength(1);
     expect(wrapper.emitted('editRule')[0][0]).toEqual(editRuleDataNoOne);
+  });
+
+  it('when all roles are unchecked it does not send any role', () => {
+    findCheckboxes().at(0).vm.$emit('input', false);
+    findCheckboxes().at(1).vm.$emit('input', false);
+    findCheckboxes().at(2).vm.$emit('input', false);
+    findCheckboxes().at(3).vm.$emit('input', false);
+
+    findSaveButton().vm.$emit('click');
+    expect(wrapper.emitted('editRule')[0][0]).toEqual(editRuleDataNoAccessLevels);
   });
 });
