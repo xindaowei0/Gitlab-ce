@@ -1,5 +1,6 @@
 <script>
 import { GlFilteredSearchToken, GlLoadingIcon } from '@gitlab/ui';
+import { isEmpty } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
@@ -48,6 +49,7 @@ import {
   TOKEN_TYPE_TYPE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
+import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { STATE_CLOSED } from '../../constants';
@@ -72,6 +74,7 @@ export default {
     IssuableList,
     IssueCardStatistics,
     IssueCardTimeInfo,
+    WorkItemDrawer,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -102,6 +105,7 @@ export default {
       state: STATUS_OPEN,
       tabCounts: {},
       workItems: [],
+      activeItem: null,
     };
   },
   apollo: {
@@ -146,6 +150,9 @@ export default {
     },
   },
   computed: {
+    isItemSelected() {
+      return !isEmpty(this.activeItem);
+    },
     apiFilterParams() {
       return convertToApiParams(this.filterTokens);
     },
@@ -308,6 +315,9 @@ export default {
     this.autocompleteCache = new AutocompleteCache();
   },
   methods: {
+    handleSelect(item) {
+      this.activeItem = item;
+    },
     fetchEmojis(search) {
       return this.autocompleteCache.fetch({
         url: this.autocompleteAwardEmojisPath,
@@ -397,6 +407,9 @@ export default {
           Sentry.captureException(error);
         });
     },
+    updateCache() {},
+    deleteItem() {},
+    refetchItems() {},
   },
 };
 </script>
@@ -404,59 +417,70 @@ export default {
 <template>
   <gl-loading-icon v-if="!isInitialAllCountSet && !error" class="gl-mt-5" size="lg" />
 
-  <issuable-list
-    v-else-if="hasAnyIssues || error"
-    :current-tab="state"
-    :default-page-size="pageSize"
-    :error="error"
-    :has-next-page="pageInfo.hasNextPage"
-    :has-previous-page="pageInfo.hasPreviousPage"
-    :initial-sort-by="sortKey"
-    :issuables="workItems"
-    :issuables-loading="isLoading"
-    namespace="work-items"
-    recent-searches-storage-key="issues"
-    :search-tokens="searchTokens"
-    show-filtered-search-friendly-text
-    :show-page-size-selector="showPageSizeSelector"
-    :show-pagination-controls="showPaginationControls"
-    show-work-item-type-icon
-    :sort-options="$options.sortOptions"
-    :tab-counts="tabCounts"
-    :tabs="$options.issuableListTabs"
-    use-keyset-pagination
-    @click-tab="handleClickTab"
-    @dismiss-alert="error = undefined"
-    @filter="handleFilter"
-    @next-page="handleNextPage"
-    @page-size-change="handlePageSizeChange"
-    @previous-page="handlePreviousPage"
-    @sort="handleSort"
-  >
-    <template #nav-actions>
-      <slot name="nav-actions"></slot>
-    </template>
+  <div v-else-if="hasAnyIssues || error">
+    <work-item-drawer
+      :active-item="activeItem"
+      :open="isItemSelected"
+      @close="activeItem = null"
+      @work-item-updated="updateCache"
+      @addChild="refetchItems"
+      @deleteWorkItem="deleteItem"
+    />
+    <issuable-list
+      :current-tab="state"
+      :default-page-size="pageSize"
+      :error="error"
+      :has-next-page="pageInfo.hasNextPage"
+      :has-previous-page="pageInfo.hasPreviousPage"
+      :initial-sort-by="sortKey"
+      :issuables="workItems"
+      :issuables-loading="isLoading"
+      namespace="work-items"
+      recent-searches-storage-key="issues"
+      :search-tokens="searchTokens"
+      show-filtered-search-friendly-text
+      :show-page-size-selector="showPageSizeSelector"
+      :show-pagination-controls="showPaginationControls"
+      show-work-item-type-icon
+      :sort-options="$options.sortOptions"
+      :tab-counts="tabCounts"
+      :tabs="$options.issuableListTabs"
+      use-keyset-pagination
+      prevent-redirect
+      @click-tab="handleClickTab"
+      @dismiss-alert="error = undefined"
+      @filter="handleFilter"
+      @next-page="handleNextPage"
+      @page-size-change="handlePageSizeChange"
+      @previous-page="handlePreviousPage"
+      @sort="handleSort"
+      @select-issuable="handleSelect"
+    >
+      <template #nav-actions>
+        <slot name="nav-actions"></slot>
+      </template>
 
-    <template #timeframe="{ issuable = {} }">
-      <issue-card-time-info :issue="issuable" />
-    </template>
+      <template #timeframe="{ issuable = {} }">
+        <issue-card-time-info :issue="issuable" />
+      </template>
 
-    <template #status="{ issuable }">
-      {{ getStatus(issuable) }}
-    </template>
+      <template #status="{ issuable }">
+        {{ getStatus(issuable) }}
+      </template>
 
-    <template #statistics="{ issuable = {} }">
-      <issue-card-statistics :issue="issuable" />
-    </template>
+      <template #statistics="{ issuable = {} }">
+        <issue-card-statistics :issue="issuable" />
+      </template>
 
-    <template #empty-state>
-      <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
-    </template>
+      <template #empty-state>
+        <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
+      </template>
 
-    <template #list-body>
-      <slot name="list-body"></slot>
-    </template>
-  </issuable-list>
+      <template #list-body>
+        <slot name="list-body"></slot>
+      </template>
+    </issuable-list>
+  </div>
 
   <div v-else>
     <slot name="page-empty-state"></slot>

@@ -22,6 +22,11 @@ export default {
       default: () => ({}),
     },
   },
+  computed: {
+    fullPath() {
+      return this.activeItem?.fullPath;
+    },
+  },
   methods: {
     async deleteWorkItem({ workItemId }) {
       try {
@@ -59,6 +64,7 @@ export default {
       <work-item-detail
         :key="activeItem.iid"
         :work-item-iid="activeItem.iid"
+        :modal-work-item-full-path="fullPath"
         is-drawer
         class="gl-pt-0! work-item-drawer"
         @deleteWorkItem="deleteWorkItem"
