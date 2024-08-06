@@ -6,3 +6,10 @@
     }
   }
 }
+
+.gl-card {
+  &.is-collapsed .gl-card-header {
+    border-bottom: 0;
+    border-radius: $gl-border-radius-base;
+  }
+}

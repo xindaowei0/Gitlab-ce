@@ -86,21 +86,20 @@ export default {
 <template>
   <gl-card
     :id="$options.ariaControlsId"
-    class="gl-new-card"
     :class="{ 'gl-border-white hover:gl-border-gray-100 is-collapsed': !isExpanded }"
-    header-class="gl-new-card-header gl-px-3 gl-py-3"
-    body-class="gl-new-card-body"
+    header-class="gl-bg-white gl-px-3 gl-py-3"
+    body-class="gl-bg-gray-10 gl-p-0"
     data-testid="failed-jobs-card"
   >
     <template #header>
       <gl-button
         variant="link"
-        class="gl-text-gray-500! gl-font-semibold"
+        class="!gl-text-gray-500"
         :aria-expanded="isExpanded.toString()"
         :aria-controls="$options.ariaControlsId"
         @click="toggleWidget"
       >
-        <gl-icon :name="iconName" />{{ failedJobsCountText
+        <gl-icon :name="iconName" class="gl-mr-2" />{{ failedJobsCountText
         }}<gl-icon v-if="maximumJobs" :id="popoverId" name="information-o" class="gl-ml-2" />
         <gl-popover :target="popoverId" placement="top">
           <template #title> {{ $options.i18n.additionalInfoTitle }} </template>
