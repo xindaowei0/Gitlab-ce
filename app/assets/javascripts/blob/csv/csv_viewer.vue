@@ -80,7 +80,7 @@ export default {
         :items="items"
         :fields="$options.fields"
         show-empty
-        thead-class="gl-hidden"
+        thead-class="gl-display-none"
       />
       <div
         v-if="isTooLarge"

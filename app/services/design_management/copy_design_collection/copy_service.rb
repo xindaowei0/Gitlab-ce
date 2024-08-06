@@ -47,8 +47,6 @@ module DesignManagement
         end
 
         ServiceResponse.success
-      rescue Gitlab::Git::CommandError => ex
-        error(message: ex.message)
       rescue StandardError => error
         log_exception(error)
 
@@ -120,9 +118,7 @@ module DesignManagement
       def remove_temporary_branch!
         return unless target_repository.branch_exists?(temporary_branch)
 
-        target_sha = target_repository.commit(temporary_branch).id
-
-        target_repository.rm_branch(git_user, temporary_branch, target_sha: target_sha)
+        target_repository.rm_branch(git_user, temporary_branch)
       end
 
       # Merge the temporary branch containing the commits to default branch
@@ -184,6 +180,8 @@ module DesignManagement
               iid: supply.next_value
             )
           end
+
+          Gitlab::ImportSources.map_import_source_names_to_ints_for_rows(new_rows)
 
           # TODO Replace `ApplicationRecord.legacy_bulk_insert` with `BulkInsertSafe`
           # once https://gitlab.com/gitlab-org/gitlab/-/issues/247718 is fixed.

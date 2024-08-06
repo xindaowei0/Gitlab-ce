@@ -32,8 +32,6 @@ FactoryBot.define do
 
     runner_manager { nil }
 
-    execution_config { nil }
-
     after(:build) do |build, evaluator|
       if evaluator.runner_manager
         build.runner = evaluator.runner_manager.runner
@@ -48,12 +46,6 @@ FactoryBot.define do
 
       after(:build) do |build, evaluator|
         build.ensure_token if evaluator.generate_token
-      end
-    end
-
-    trait :with_build_name do
-      after(:create) do |build, _|
-        create(:ci_build_name, build: build)
       end
     end
 

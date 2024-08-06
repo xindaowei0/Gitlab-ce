@@ -67,7 +67,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
 
 #### Step 1. Configure the **primary** site
 
-1. SSH into your GitLab **primary** site and sign in as root:
+1. SSH into your GitLab **primary** site and log in as root:
 
    ```shell
    sudo -i
@@ -323,7 +323,7 @@ There is an [issue where support is being discussed](https://gitlab.com/gitlab-o
 
 #### Step 2. Configure the **secondary** server
 
-1. SSH into your GitLab **secondary** site and sign in as root:
+1. SSH into your GitLab **secondary** site and log in as root:
 
    ```shell
    sudo -i
@@ -465,7 +465,7 @@ WARNING:
 Make sure to run this on the **secondary** site as it removes all PostgreSQL's
 data before running `pg_basebackup`.
 
-1. SSH into your GitLab **secondary** site and sign in as root:
+1. SSH into your GitLab **secondary** site and log in as root:
 
    ```shell
    sudo -i
@@ -660,13 +660,6 @@ and other database best practices.
 
 ##### Step 1. Configure Patroni permanent replication slot on the primary site
 
-Set up a persistent replication slot on the primary database to ensure continuous data replication from the primary
-database to the Patroni cluster on the secondary node.
-
-::Tabs
-
-:::TabTitle Primary with Patroni cluster
-
 To set up database replication with Patroni on a secondary site, you must
 configure a _permanent replication slot_ on the primary site's Patroni cluster,
 and ensure password authentication is used.
@@ -674,7 +667,7 @@ and ensure password authentication is used.
 On each node running a Patroni instance on the primary site **starting on the Patroni
 Leader instance**:
 
-1. SSH into your Patroni instance and sign in as root:
+1. SSH into your Patroni instance and log in as root:
 
    ```shell
    sudo -i
@@ -730,51 +723,6 @@ Leader instance**:
    gitlab-ctl reconfigure
    ```
 
-:::TabTitle Primary with single PostgreSQL instance
-
-1. SSH into your single node instance and sign in as root:
-
-   ```shell
-   sudo -i
-   ```
-
-1. Start a Database console
-
-   ```shell
-   gitlab-psql
-   ```
-
-1. Configure permanent replication slot on the primary site
-
-   ```sql
-   select pg_create_physical_replication_slot('geo_secondary')
-   ```
-
-1. Optional: If primary does not have PgBouncer, but secondary does:
-
-   Configure the `pgbouncer` user on the primary site and add the necessary `pg_shadow_lookup` function for PgBouncer included with the Linux package. PgBouncer on the secondary server should still be able to connect to PostgreSQL nodes on the secondary site.
-
-   ```sql
-   --- Create a new user 'pgbouncer'
-   CREATE USER pgbouncer;
-
-   --- Set/change a password and grants replication privilege
-   ALTER USER pgbouncer WITH REPLICATION ENCRYPTED PASSWORD '<pgbouncer_password_from_secondary>';
-
-   CREATE OR REPLACE FUNCTION public.pg_shadow_lookup(in i_username text, out username text, out password text) RETURNS record AS $$
-   BEGIN
-       SELECT usename, passwd FROM pg_catalog.pg_shadow
-       WHERE usename = i_username INTO username, password;
-       RETURN;
-   END;
-   $$ LANGUAGE plpgsql SECURITY DEFINER;
-
-   REVOKE ALL ON FUNCTION public.pg_shadow_lookup(text) FROM public, pgbouncer;
-   GRANT EXECUTE ON FUNCTION public.pg_shadow_lookup(text) TO pgbouncer;
-   ```
-
-::EndTabs
-
 ##### Step 2. Configure the internal load balancer on the primary site
 
 To avoid reconfiguring the Standby Leader on the secondary site whenever a new
@@ -809,7 +757,6 @@ frontend internal-postgresql-tcp-in
     default_backend postgresql
 
 backend postgresql
-    mode tcp
     option httpchk
     http-check expect status 200
 
@@ -831,7 +778,7 @@ see [the relevant documentation](../../postgresql/replication_and_failover.md).
 
 On each node running a PgBouncer instance on the **secondary** site:
 
-1. SSH into your PgBouncer node and sign in as root:
+1. SSH into your PgBouncer node and log in as root:
 
    ```shell
    sudo -i
@@ -890,7 +837,7 @@ and then you can switch over to another replica if you need to.
 
 For each node running a Patroni instance on the secondary site:
 
-1. SSH into your Patroni node and sign in as root:
+1. SSH into your Patroni node and log in as root:
 
    ```shell
    sudo -i

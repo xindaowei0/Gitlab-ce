@@ -6,7 +6,7 @@ import ProtectionRow from './protection_row.vue';
 
 export const i18n = {
   rolesTitle: s__('BranchRules|Roles'),
-  usersAndGroupsTitle: s__('BranchRules|Users & groups'),
+  usersTitle: s__('BranchRules|Users'),
   groupsTitle: s__('BranchRules|Groups'),
 };
 
@@ -43,6 +43,11 @@ export default {
       required: false,
       default: () => [],
     },
+    approvals: {
+      type: Array,
+      required: false,
+      default: () => [],
+    },
     statusChecks: {
       type: Array,
       required: false,
@@ -53,37 +58,13 @@ export default {
       required: false,
       default: false,
     },
-    emptyStateCopy: {
-      type: String,
-      required: true,
-    },
-    helpText: {
-      type: String,
-      required: false,
-      default: () => '',
-    },
   },
   computed: {
-    hasRoles() {
+    showUsersDivider() {
       return Boolean(this.roles.length);
     },
-    hasUsers() {
-      return Boolean(this.users.length);
-    },
-    hasGroups() {
-      return Boolean(this.groups.length);
-    },
-    hasStatusChecks() {
-      return Boolean(this.statusChecks.length);
-    },
-    showDivider() {
-      return this.hasRoles || this.hasUsers;
-    },
-    showEmptyState() {
-      return !this.hasRoles && !this.hasUsers && !this.hasGroups && !this.hasStatusChecks;
-    },
-    showHelpText() {
-      return Boolean(this.helpText.length);
+    showGroupsDivider() {
+      return Boolean(this.roles.length || this.users.length);
     },
   },
 };
@@ -92,38 +73,48 @@ export default {
 <template>
   <gl-card
     class="gl-new-card gl-mb-5"
-    header-class="gl-new-card-header gl-flex-wrap"
-    body-class="gl-new-card-body gl-px-5 gl-pt-4"
+    header-class="gl-new-card-header"
+    body-class="gl-new-card-body gl-px-5"
   >
     <template #header>
       <strong>{{ header }}</strong>
       <gl-button
         v-if="glFeatures.editBranchRules && isEditAvailable"
         size="small"
-        data-testid="edit-rule-button"
+        data-testid="edit-button"
         @click="$emit('edit')"
         >{{ __('Edit') }}</gl-button
       >
       <gl-link v-else :href="headerLinkHref">{{ headerLinkTitle }}</gl-link>
-      <p v-if="showHelpText" class="gl-mb-0 gl-basis-full gl-text-secondary">
-        {{ helpText }}
-      </p></template
-    >
-
-    <p v-if="showEmptyState" class="gl-text-secondary" data-testid="protection-empty-state">
-      {{ emptyStateCopy }}
-    </p>
+    </template>
 
     <!-- Roles -->
     <protection-row v-if="roles.length" :title="$options.i18n.rolesTitle" :access-levels="roles" />
 
-    <!-- Users and Groups -->
+    <!-- Users -->
     <protection-row
-      v-if="hasUsers || hasGroups"
-      :show-divider="hasRoles"
+      v-if="users.length"
+      :show-divider="showUsersDivider"
       :users="users"
-      :groups="groups"
-      :title="$options.i18n.usersAndGroupsTitle"
+      :title="$options.i18n.usersTitle"
+    />
+
+    <!-- Groups -->
+    <protection-row
+      v-if="groups.length"
+      :show-divider="showGroupsDivider"
+      :title="$options.i18n.groupsTitle"
+      :access-levels="groups"
+    />
+
+    <!-- Approvals -->
+    <protection-row
+      v-for="(approval, index) in approvals"
+      :key="approval.name"
+      :show-divider="index !== 0"
+      :title="approval.name"
+      :users="approval.eligibleApprovers.nodes"
+      :approvals-required="approval.approvalsRequired"
     />
 
     <!-- Status checks -->
