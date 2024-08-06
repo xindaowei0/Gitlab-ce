@@ -19,6 +19,9 @@ msgstr ""
 msgid " %{start} to %{end}"
 msgstr ""
 
+msgid " (Clone)"
+msgstr ""
+
 msgid " (from %{timeoutSource})"
 msgstr ""
 
@@ -6156,6 +6159,9 @@ msgstr ""
 msgid "Analytics|Continue editing"
 msgstr ""
 
+msgid "Analytics|Could not clone the dashboard. Refresh the page to try again."
+msgstr ""
+
 msgid "Analytics|Create dashboard %{dashboardSlug}"
 msgstr ""
 
@@ -6184,6 +6190,9 @@ msgid "Analytics|Dashboard not found"
 msgstr ""
 
 msgid "Analytics|Dashboard title"
+msgstr ""
+
+msgid "Analytics|Dashboard was cloned successfully"
 msgstr ""
 
 msgid "Analytics|Dashboard was saved successfully"
@@ -11844,6 +11853,9 @@ msgid "Clientside DSN"
 msgstr ""
 
 msgid "Clientside traces sample rate"
+msgstr ""
+
+msgid "Clone"
 msgstr ""
 
 msgid "Clone repository"
@@ -35420,6 +35432,9 @@ msgstr ""
 msgid "Not permitted to destroy framework"
 msgstr ""
 
+msgid "Not permitted to reset user feed token"
+msgstr ""
+
 msgid "Not ready yet. Try again later."
 msgstr ""
 
@@ -40909,6 +40924,9 @@ msgid "Profiles|Expired"
 msgstr ""
 
 msgid "Profiles|Expires"
+msgstr ""
+
+msgid "Profiles|Feed token could not be reset"
 msgstr ""
 
 msgid "Profiles|Feed token was successfully reset"
