@@ -108,8 +108,12 @@ module DraftNotes
       end
     end
 
-    def after_publish(review)
-      # Overridden in EE
+    def after_publish(_review)
+      merge_request.assignees.each do |assignee|
+        next unless assignee.merge_request_dashboard_enabled?
+
+        assignee.invalidate_merge_request_cache_counts
+      end
     end
   end
 end
