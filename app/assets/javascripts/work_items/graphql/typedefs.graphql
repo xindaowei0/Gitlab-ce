@@ -31,13 +31,6 @@ input LocalLabelInput {
   title: String
 }
 
-input LocalCrmContactsInput {
-  firstName: String
-  lastName: String
-  organizationName: String
-  id: ID!
-}
-
 input LocalUpdateWorkItemInput {
   id: WorkItemID!
   assignees: [LocalUserInput!]
@@ -62,6 +55,7 @@ extend type Mutation {
 input LocalUpdateNewWorkItemInput {
   fullPath: String!
   workItemType: String!
+  isGroup: Boolean!
   healthStatus: String
   assignees: [LocalUserInput]
   color: String
@@ -70,7 +64,6 @@ input LocalUpdateNewWorkItemInput {
   confidential: Boolean
   labels: [LocalLabelInput]
   rolledUpDates: [LocalRolledUpDatesInput]
-  crmContacts: [LocalCrmContactsInput]
 }
 
 extend type Mutation {

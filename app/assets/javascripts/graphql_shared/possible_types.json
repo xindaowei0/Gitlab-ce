@@ -116,8 +116,7 @@
     "ConanMetadata",
     "MavenMetadata",
     "NugetMetadata",
-    "PypiMetadata",
-    "TerraformModuleMetadata"
+    "PypiMetadata"
   ],
   "Registrable": [
     "CiSecureFileRegistry",
@@ -148,11 +147,6 @@
   "Service": [
     "BaseService",
     "JiraService"
-  ],
-  "TerraformModuleMetadataSharedFields": [
-    "TerraformModuleMetadataExample",
-    "TerraformModuleMetadataRoot",
-    "TerraformModuleMetadataSubmodule"
   ],
   "TimeboxReportInterface": [
     "Iteration",
@@ -209,7 +203,6 @@
     "WorkItemWidgetAssignees",
     "WorkItemWidgetAwardEmoji",
     "WorkItemWidgetColor",
-    "WorkItemWidgetCrmContacts",
     "WorkItemWidgetCurrentUserTodos",
     "WorkItemWidgetDescription",
     "WorkItemWidgetDesigns",

@@ -124,10 +124,6 @@ module Resolvers
       default_value: :created_desc
 
     negated do
-      argument :assignee_usernames, [GraphQL::Types::String],
-        as: :assignee_username,
-        required: false,
-        description: 'Usernames of the assignee to exclude.'
       argument :labels, [GraphQL::Types::String],
         required: false,
         as: :label_name,
@@ -135,9 +131,6 @@ module Resolvers
       argument :milestone_title, GraphQL::Types::String,
         required: false,
         description: 'Title of the milestone.'
-      argument :reviewer_username, GraphQL::Types::String,
-        required: false,
-        description: 'Username of the reviewer.'
     end
 
     validates mutually_exclusive: [:assignee_username, :assignee_wildcard_id]

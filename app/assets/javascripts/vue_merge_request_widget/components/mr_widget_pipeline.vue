@@ -157,10 +157,10 @@ export default {
     coverageDeltaClass() {
       const delta = this.pipelineCoverageDelta;
       if (delta && parseFloat(delta) > 0) {
-        return 'gl-text-success';
+        return 'text-success';
       }
       if (delta && parseFloat(delta) < 0) {
-        return 'gl-text-danger';
+        return 'text-danger';
       }
       return '';
     },
