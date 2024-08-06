@@ -4,6 +4,8 @@ module API
   class UsageData < ::API::Base
     include APIGuard
 
+    MAXIMUM_TRACKED_EVENTS = 50
+
     before { authenticate_non_get! }
 
     feature_category :service_ping
@@ -118,6 +120,56 @@ module API
         )
 
         status :ok
+      end
+
+      desc 'Track multiple gitlab internal events' do
+        detail 'This feature was introduced in GitLab 17.3.'
+        success code: 200
+        failure [
+          { code: 400, message: 'Validation error' },
+          { code: 401, message: 'Unauthorized' }
+        ]
+        tags %w[usage_data]
+      end
+      params do
+        requires :events, type: Array[JSON],
+          desc: "An array of internal events. Maximum #{MAXIMUM_TRACKED_EVENTS} events allowed." do
+          requires :event, type: String, desc: 'The event name that should be tracked',
+            documentation: { example: 'i_quickactions_page' }
+          optional :namespace_id, type: Integer, desc: 'Namespace ID',
+            documentation: { example: 1234 }
+          optional :project_id, type: Integer, desc: 'Project ID',
+            documentation: { example: 1234 }
+          optional :additional_properties, type: Hash, desc: 'Additional properties to be tracked',
+            documentation: { example: { label: 'login_button', value: 1 } }
+        end
+      end
+      post 'track_events', urgency: :low do
+        if params[:events].count > MAXIMUM_TRACKED_EVENTS
+          render_api_error!("Maximum #{MAXIMUM_TRACKED_EVENTS} events allowed in one request.", :bad_request)
+        else
+          params[:events].each do |event_params|
+            event_name = event_params[:event]
+            namespace_id = event_params[:namespace_id]
+            project_id = event_params[:project_id]
+            additional_properties = event_params.fetch(:additional_properties, {}).symbolize_keys
+
+            unless Gitlab::Tracking::AiTracking.track_via_code_suggestions?(event_name, current_user)
+              Gitlab::Tracking::AiTracking.track_event(event_name, additional_properties.merge(user: current_user))
+            end
+
+            track_event(
+              event_name,
+              send_snowplow_event: false,
+              user: current_user,
+              namespace_id: namespace_id,
+              project_id: project_id,
+              additional_properties: additional_properties
+            )
+
+            status :ok
+          end
+        end
       end
 
       desc 'Get a list of all metric definitions' do
