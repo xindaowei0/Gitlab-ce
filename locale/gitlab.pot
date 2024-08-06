@@ -5383,9 +5383,6 @@ msgstr ""
 msgid "All GitLab"
 msgstr ""
 
-msgid "All LFS files must be unlocked."
-msgstr ""
-
 msgid "All Members"
 msgstr ""
 
@@ -12987,9 +12984,6 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
 msgstr ""
 
-msgid "CodeSuggestions|Run health check"
-msgstr ""
-
 msgid "CodeSuggestions|trial"
 msgstr ""
 
@@ -16743,6 +16737,9 @@ msgid "DORA4Metrics|To help us improve the Show forecast feature, please share f
 msgstr ""
 
 msgid "DORA4Metrics|To help us improve the Value Stream Management Dashboard, please share feedback about your experience in this %{linkStart}survey%{linkEnd}."
+msgstr ""
+
+msgid "DORA4Metrics|To see usage overview, you must %{linkStart}enable background aggregation%{linkEnd}"
 msgstr ""
 
 msgid "DORA4Metrics|To see usage overview, you must %{linkStart}enable background aggregation%{linkEnd}."
@@ -26351,9 +26348,6 @@ msgstr ""
 msgid "HealthCheck|Access token"
 msgstr ""
 
-msgid "HealthCheck|Current status"
-msgstr ""
-
 msgid "HealthCheck|Health information can be retrieved from the following endpoints. More information is available in the %{linkStart}health check documentation%{linkEnd}."
 msgstr ""
 
@@ -35420,9 +35414,6 @@ msgstr ""
 msgid "Not permitted to destroy framework"
 msgstr ""
 
-msgid "Not permitted to reset user feed token"
-msgstr ""
-
 msgid "Not ready yet. Try again later."
 msgstr ""
 
@@ -40912,9 +40903,6 @@ msgid "Profiles|Expired"
 msgstr ""
 
 msgid "Profiles|Expires"
-msgstr ""
-
-msgid "Profiles|Feed token could not be reset"
 msgstr ""
 
 msgid "Profiles|Feed token was successfully reset"
@@ -48111,9 +48099,6 @@ msgstr ""
 msgid "SecurityOrchestration|Hide extra projects"
 msgstr ""
 
-msgid "SecurityOrchestration|If %{scanners} of the default branch finds %{severity_level} vulnerabilities are no longer detected."
-msgstr ""
-
 msgid "SecurityOrchestration|If any scanner finds a newly detected critical vulnerability in an open merge request targeting the main branch, then require two approvals from any two members of the application security team."
 msgstr ""
 
@@ -48764,7 +48749,7 @@ msgstr ""
 msgid "SecurityReports|All tools"
 msgstr ""
 
-msgid "SecurityReports|Although it's rare to have no vulnerabilities, it can happen. Check your project's security configuration to make sure you've set up your security scans correctly."
+msgid "SecurityReports|Although it's rare to have no vulnerabilities, it can happen. Check your settings to make sure you've set up your dashboard correctly."
 msgstr ""
 
 msgid "SecurityReports|Change status"
@@ -48920,19 +48905,16 @@ msgstr ""
 msgid "SecurityReports|Jira Issue Created"
 msgstr ""
 
-msgid "SecurityReports|Learn more about security configuration"
-msgstr ""
-
 msgid "SecurityReports|Learn more about setting up your dashboard"
 msgstr ""
 
-msgid "SecurityReports|Manage and track vulnerabilities identified in projects within your group. Vulnerabilities in projects are shown here when security testing is configured and a pipeline has been run on the default branch."
+msgid "SecurityReports|Manage and track vulnerabilities identified in projects within your group. Vulnerabilities in projects are shown here when security testing is configured."
 msgstr ""
 
-msgid "SecurityReports|Manage and track vulnerabilities identified in your project. Vulnerabilities are shown here when security testing is configured and a pipeline has been run on the default branch."
+msgid "SecurityReports|Manage and track vulnerabilities identified in your project. Vulnerabilities are shown here when security testing is configured."
 msgstr ""
 
-msgid "SecurityReports|Manage and track vulnerabilities identified in your selected projects. Vulnerabilities for selected projects are shown here when security testing is configured and a pipeline has been run on the default branch."
+msgid "SecurityReports|Manage and track vulnerabilities identified in your selected projects. Vulnerabilities for selected projects with security testing configured are shown here."
 msgstr ""
 
 msgid "SecurityReports|Maximum selected projects limit reached"
@@ -56554,9 +56536,6 @@ msgstr ""
 msgid "Unable to collect memory information"
 msgstr ""
 
-msgid "Unable to complete your request. Please enter a different email address and try again."
-msgstr ""
-
 msgid "Unable to connect to server: %{error}"
 msgstr ""
 
@@ -57146,12 +57125,6 @@ msgid "UsageQuotas|An error occurred loading the transfer data. Please refresh t
 msgstr ""
 
 msgid "UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total."
-msgstr ""
-
-msgid "UsageQuotas|Health check failed"
-msgstr ""
-
-msgid "UsageQuotas|Health check succeeded"
 msgstr ""
 
 msgid "UsageQuotas|Namespace transfer data used"
