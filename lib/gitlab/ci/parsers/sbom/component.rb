@@ -21,7 +21,8 @@ module Gitlab
               purl: purl,
               version: data['version'],
               properties: properties,
-              source_package_name: source_package_name
+              source_package_name: source_package_name,
+              licenses: licenses
             )
           end
 
@@ -53,6 +54,17 @@ module Gitlab
             Enums::Sbom.container_scanning_purl_type?(purl.type)
           end
           strong_memoize_attr :container_scanning_component?
+
+          def licenses
+            licenses = []
+
+            data['licenses']&.each do |license_data|
+              license = License.new(license_data).parse
+              licenses.push(license)
+            end
+
+            licenses
+          end
         end
       end
     end
