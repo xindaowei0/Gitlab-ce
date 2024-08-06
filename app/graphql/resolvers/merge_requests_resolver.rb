@@ -33,6 +33,29 @@ module Resolvers
         description: 'Filter by reviewer presence. Incompatible with reviewerUsername.'
     end
 
+    argument :approver, GraphQL::Types::String,
+      required: false,
+      as: :approver_usernames,
+      description: 'Usernames of possible approvers.'
+
+    argument :release_tag, GraphQL::Types::String,
+      required: false,
+      description: 'Filter by release tag.'
+
+    argument :approved_by, GraphQL::Types::String,
+      required: false,
+      as: :approved_by_usernames,
+      description: 'Username of the approver.'
+
+    argument :merged_by, GraphQL::Types::String,
+      required: false,
+      as: :merge_user_username,
+      description: 'Username of the merger.'
+
+    argument :my_reaction_emoji, GraphQL::Types::String,
+      required: false,
+      description: 'Filter by your reaction emoji.'
+
     argument :iids, [GraphQL::Types::String],
       required: false,
       description: 'Array of IIDs of merge requests, for example `[1, 2]`.'
@@ -124,10 +147,6 @@ module Resolvers
       default_value: :created_desc
 
     negated do
-      argument :assignee_usernames, [GraphQL::Types::String],
-        as: :assignee_username,
-        required: false,
-        description: 'Usernames of the assignee to exclude.'
       argument :labels, [GraphQL::Types::String],
         required: false,
         as: :label_name,
@@ -135,9 +154,9 @@ module Resolvers
       argument :milestone_title, GraphQL::Types::String,
         required: false,
         description: 'Title of the milestone.'
-      argument :reviewer_username, GraphQL::Types::String,
+      argument :release_tag, GraphQL::Types::String,
         required: false,
-        description: 'Username of the reviewer.'
+        description: 'Filter by release tag.'
     end
 
     validates mutually_exclusive: [:assignee_username, :assignee_wildcard_id]

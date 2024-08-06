@@ -215,13 +215,13 @@ Dangerfile
 /ee/app/assets/javascripts/pages/projects/licenses/**
 /ee/app/assets/javascripts/pages/projects/pipelines/licenses/**
 /ee/app/assets/javascripts/pages/projects/pipelines/show/license_report.js
-/ee/app/assets/javascripts/vue_merge_request_widget/widgets/license_compliance/**
+/ee/app/assets/javascripts/vue_merge_request_widget/extensions/license_compliance/**
 /ee/app/assets/javascripts/vue_shared/license_compliance/**
 /ee/app/views/projects/licenses/**
 /ee/spec/frontend/approvals/components/license_compliance/**
 /ee/spec/frontend/approvals/stores/modules/license_compliance/**
 /ee/spec/frontend/license_compliance/**
-/ee/spec/frontend/vue_merge_request_widget/widgets/license_compliance/**
+/ee/spec/frontend/vue_merge_request_widget/extensions/license_compliance/**
 /ee/spec/frontend/vue_shared/license_compliance/**
 
 /ee/app/assets/javascripts/approvals/components/security_orchestration/**
@@ -1138,7 +1138,6 @@ lib/gitlab/checks/**
 /app/validators/json_schemas/cluster_agent_authorization_configuration.json
 /app/views/admin/application_settings/_external_authorization_service_form.html.haml
 /app/views/admin/impersonation_tokens/
-/app/views/admin/sessions/
 /app/views/authentication/
 /app/views/dashboard/projects/_zero_authorized_projects.html.haml
 /app/views/devise/mailer/password_change.html.haml
@@ -1154,8 +1153,6 @@ lib/gitlab/checks/**
 /app/views/groups/settings/_resource_access_token_creation.html.haml
 /app/views/groups/settings/_two_factor_auth.html.haml
 /app/views/groups/settings/access_tokens/
-/app/views/layouts/devise*.haml
-/app/views/layouts/terms.html.haml
 /app/views/layouts/oauth_error.html.haml
 /app/views/notify/access_token_about_to_expire_email.html.haml
 /app/views/notify/access_token_about_to_expire_email.text.erb
@@ -1239,6 +1236,7 @@ lib/gitlab/checks/**
 /ee/app/views/admin/application_settings/_personal_access_token_expiration_policy.html.haml
 /ee/app/views/credentials_inventory_mailer/personal_access_token_revoked_email.html.haml
 /ee/app/views/credentials_inventory_mailer/personal_access_token_revoked_email.text.haml
+/app/views/devise/**/
 /ee/app/views/groups/_personal_access_token_expiration_policy.html.haml
 /ee/app/views/groups/sso/_authorize_pane.html.haml
 /ee/app/views/notify/policy_revoked_personal_access_tokens_email.html.haml

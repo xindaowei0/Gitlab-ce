@@ -379,9 +379,7 @@ class Integration < ApplicationRecord
   def self.disabled_integration_names
     # The GitLab for Slack app integration is only available when enabled through settings.
     # The Slack Slash Commands integration is only available for customers who cannot use the GitLab for Slack app.
-    disabled = Gitlab::CurrentSettings.slack_app_enabled ? ['slack_slash_commands'] : ['gitlab_slack_application']
-    disabled += ['jira_cloud_app'] unless Gitlab::CurrentSettings.jira_connect_application_key.present?
-    disabled
+    Gitlab::CurrentSettings.slack_app_enabled ? ['slack_slash_commands'] : ['gitlab_slack_application']
   end
   private_class_method :disabled_integration_names
 
@@ -747,7 +745,7 @@ class Integration < ApplicationRecord
 
   private
 
-  def self.build_help_page_url(url_path, help_text, link_text = _("Learn More"), options = {})
+  def self.build_help_page_url(url_path, help_text, options = {})
     docs_link = ActionController::Base.helpers.link_to(
       '',
       Rails.application.routes.url_helpers.help_page_url(url_path, **options),
@@ -756,7 +754,7 @@ class Integration < ApplicationRecord
     )
     tag_pair_docs_link = tag_pair(docs_link, :link_start, :link_end)
 
-    safe_format(help_text + " %{link_start}#{link_text}%{link_end}.", tag_pair_docs_link)
+    safe_format(help_text + s_(" %{link_start}Learn More%{link_end}."), tag_pair_docs_link)
   end
 
   # Ancestors sorted by hierarchy depth in bottom-top order.

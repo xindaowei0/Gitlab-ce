@@ -58,7 +58,6 @@ fragment WorkItemWidgets on WorkItemWidget {
   }
   ... on WorkItemWidgetHierarchy {
     hasChildren
-    hasParent
     parent {
       id
       iid
@@ -146,22 +145,6 @@ fragment WorkItemWidgets on WorkItemWidget {
               avatarUrl
             }
           }
-        }
-      }
-    }
-  }
-  ... on WorkItemWidgetCrmContacts {
-    contacts {
-      nodes {
-        id
-        email
-        firstName
-        lastName
-        phone
-        description
-        organization {
-          id
-          name
         }
       }
     }

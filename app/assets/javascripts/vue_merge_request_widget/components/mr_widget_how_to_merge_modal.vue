@@ -76,8 +76,9 @@ export default {
   },
   data() {
     return {
+      // eslint-disable-next-line local-rules/require-valid-help-page-path
       resolveConflictsFromCli: helpPagePath('user/project/merge_requests/conflicts', {
-        anchor: 'from-the-command-line',
+        anchor: 'resolve-conflicts-from-the-command-line',
       }),
     };
   },
@@ -120,9 +121,8 @@ export default {
   <gl-modal
     ref="modal"
     modal-id="modal-merge-info"
-    :title="$options.i18n.title"
-    :no-enforce-focus="true"
     no-focus-on-show
+    :title="$options.i18n.title"
     no-fade
     hide-footer
   >
