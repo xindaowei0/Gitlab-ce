@@ -5,6 +5,7 @@ import { GlDisclosureDropdownGroup, GlLoadingIcon } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import axios from '~/lib/utils/axios_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+import { encodeSaferUrl } from '~/lib/utils/url_utility';
 import Tracking from '~/tracking';
 import { logError } from '~/lib/logger';
 import { getFormattedItem } from '../utils';
@@ -131,7 +132,9 @@ export default {
       if (!this.searchQuery) {
         return this.projectFiles.slice(0, MAX_ROWS);
       }
-      return this.filterBySearchQuery(this.projectFiles, 'text').slice(0, MAX_ROWS);
+      return this.filterBySearchQuery(this.projectFiles, 'text')
+        .slice(0, MAX_ROWS)
+        .map((file) => ({ ...file, href: encodeSaferUrl(file.href) }));
     },
   },
   watch: {
