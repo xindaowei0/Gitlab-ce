@@ -5017,10 +5017,37 @@ msgstr ""
 msgid "AiImpactAnalytics|Value can't be calculated due to insufficient data."
 msgstr ""
 
+msgid "AiPowered|An error occurred while retrieving your settings. Reload the page to try again"
+msgstr ""
+
+msgid "AiPowered|Application settings saved successfully."
+msgstr ""
+
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
+msgid "AiPowered|Enabling these features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
+msgstr ""
+
+msgid "AiPowered|GitLab Duo experiment and beta features"
+msgstr ""
+
 msgid "AiPowered|GitLab Duo features"
+msgstr ""
+
+msgid "AiPowered|Save changes"
+msgstr ""
+
+msgid "AiPowered|Setting unavailable"
+msgstr ""
+
+msgid "AiPowered|These features are being developed and might be unstable. %{linkStart}What do experiment and beta mean?%{linkEnd}"
+msgstr ""
+
+msgid "AiPowered|Use experiment and beta Duo features"
+msgstr ""
+
+msgid "AiPowered|When GitLab Duo is not available, experiment and beta features cannot be turned on."
 msgstr ""
 
 msgid "Akismet"
@@ -34065,6 +34092,9 @@ msgstr ""
 msgid "MlModelRegistry|Provide a subfolder name to organize your artifacts. Entering an existing subfolder's name will place artifacts in the existing folder"
 msgstr ""
 
+msgid "MlModelRegistry|Provide the max allowed file size"
+msgstr ""
+
 msgid "MlModelRegistry|Setting up the client"
 msgstr ""
 
@@ -34123,12 +34153,6 @@ msgid "MlModelRegistry|· %d version"
 msgid_plural "MlModelRegistry|· %d versions"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Mlmodelregistry|Provide the max allowed file size"
-msgstr ""
-
-msgid "Mlmodelregistry|Subfolder cannot contain spaces"
-msgstr ""
 
 msgid "Mock an external CI integration."
 msgstr ""
