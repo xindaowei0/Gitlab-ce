@@ -315,6 +315,16 @@ class Repository
     false
   end
 
+  def branch_or_tag?(ref)
+    return false unless exists?
+
+    ref = Gitlab::Git.ref_name(ref)
+
+    # We are not using branch_exists? and tag_exists? of this class
+    # because they fetch all branches and tags from the repository and check the ref in the array.
+    raw_repository.branch_exists?(ref) || raw_repository.tag_exists?(ref)
+  end
+
   def search_branch_names(pattern)
     redis_set_cache.search('branch_names', pattern) { branch_names }
   end
