@@ -297,9 +297,10 @@ class Member < ApplicationRecord
   end
 
   scope :order_updated_desc, -> { order(updated_at: :desc) }
+
   scope :on_project_and_ancestors, ->(project) { where(source: [project] + project.ancestors) }
+
   scope :with_static_role, -> { where(member_role_id: nil) }
-  scope :no_activity_today, -> { where('last_activity_on < ?', Date.today) }
 
   before_validation :set_member_namespace_id, on: :create
   before_validation :generate_invite_token, on: :create, if: ->(member) { member.invite_email.present? && !member.invite_accepted_at? }
@@ -411,17 +412,19 @@ class Member < ApplicationRecord
 
     def with_group_group_sharing_access(shared_groups)
       joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
-        .select(member_columns_with_group_sharing_access)
+        .select(member_columns_with_group_sharing_access(shared_groups))
         .where(group_group_links: { shared_group_id: shared_groups })
     end
 
-    def member_columns_with_group_sharing_access
+    def member_columns_with_group_sharing_access(shared_groups)
       group_group_link_table = GroupGroupLink.arel_table
 
       column_names.map do |column_name|
         if column_name == 'access_level'
           args = [group_group_link_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
+        elsif column_name == 'member_role_id' && can_assign_custom_roles_to_group_links?(shared_groups)
+          member_role_id(group_group_link_table, arel_table)
         else
           arel_table[column_name]
         end
@@ -430,6 +433,15 @@ class Member < ApplicationRecord
 
     def smallest_value_arel(args, column_alias)
       Arel::Nodes::As.new(Arel::Nodes::NamedFunction.new('LEAST', args), Arel::Nodes::SqlLiteral.new(column_alias))
+    end
+
+    # overriden in EE
+    def member_role_id(_group_group_link_table, group_member_table)
+      group_member_table[:member_role_id]
+    end
+
+    def can_assign_custom_roles_to_group_links?(shared_groups)
+      shared_groups.all? { |group| Feature.enabled?(:assign_custom_roles_to_group_links, group) }
     end
   end
 

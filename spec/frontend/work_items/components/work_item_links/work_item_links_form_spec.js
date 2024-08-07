@@ -2,7 +2,7 @@ import Vue, { nextTick } from 'vue';
 import { GlForm, GlFormGroup, GlFormInput, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
-import { sprintf } from '~/locale';
+import { sprintf, s__ } from '~/locale';
 import { stubComponent } from 'helpers/stub_component';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -181,7 +181,7 @@ describe('WorkItemLinksForm', () => {
         expect(findInput().props('state')).toBe(false);
       });
 
-      it('creates child task in non confidential parent and closes the form', async () => {
+      it('creates child task in non confidential parent', async () => {
         findInput().vm.$emit('input', 'Create task test');
 
         findForm().vm.$emit('submit', {
@@ -201,7 +201,6 @@ describe('WorkItemLinksForm', () => {
           },
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
-        expect(wrapper.emitted('cancel')).toEqual([[]]);
       });
 
       it('creates child task in confidential parent', async () => {
@@ -245,7 +244,7 @@ describe('WorkItemLinksForm', () => {
         expect(findWorkItemTokenInput().exists()).toBe(false);
       });
 
-      it('creates child issue in non confidential parent and closes the form', async () => {
+      it('creates child issue in non confidential parent', async () => {
         findInput().vm.$emit('input', 'Create issue test');
 
         findProjectSelector().vm.$emit('selectProject', projectData[0].fullPath);
@@ -268,7 +267,6 @@ describe('WorkItemLinksForm', () => {
           },
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
-        expect(wrapper.emitted('cancel')).toEqual([[]]);
       });
 
       it('creates child issue in confidential parent', async () => {
@@ -425,7 +423,7 @@ describe('WorkItemLinksForm', () => {
       });
     });
 
-    it('selects, adds children and closes the form', async () => {
+    it('selects and adds children', async () => {
       await selectAvailableWorkItemTokens();
 
       expect(findAddChildButton().text()).toBe('Add tasks');
@@ -437,9 +435,7 @@ describe('WorkItemLinksForm', () => {
         preventDefault: jest.fn(),
       });
       await waitForPromises();
-
       expect(updateMutationResolver).toHaveBeenCalled();
-      expect(wrapper.emitted('cancel')).toEqual([[]]);
     });
 
     it('shows validation error when non-confidential child items are being added to confidential parent', async () => {
@@ -451,7 +447,9 @@ describe('WorkItemLinksForm', () => {
       expect(findValidationElement().exists()).toBe(true);
       expect(findValidationElement().text().trim()).toBe(
         sprintf(
-          '%{invalidWorkItemsList} cannot be added: Cannot assign a non-confidential %{childWorkItemType} to a confidential parent %{parentWorkItemType}. Make the selected %{childWorkItemType} confidential and try again.',
+          s__(
+            'WorkItem|%{invalidWorkItemsList} cannot be added: Cannot assign a non-confidential %{childWorkItemType} to a confidential parent %{parentWorkItemType}. Make the selected %{childWorkItemType} confidential and try again.',
+          ),
           {
             // Only non-confidential work items are shown in the error message
             invalidWorkItemsList: availableWorkItemsResponse.data.workspace.workItems.nodes

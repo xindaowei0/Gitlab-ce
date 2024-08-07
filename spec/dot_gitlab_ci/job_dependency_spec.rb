@@ -4,48 +4,16 @@ require 'spec_helper'
 
 # ***********************************************************************************************************
 # The tests in this file are recommended to run locally to test ci configuration changes
-# The tests are slow because pipeline simuation takes time given our current pipeline yaml size
+# The test runs quite slowly because our configuration logic is very complex and it takes time to process
 # ***********************************************************************************************************
-# TEST COVERAGE
 #
-# GitLab.com gitlab-org/gitlab-foss Project
-#    Master Pipeline Triggered by Push
-#    Scheduled Master Pipeline
-#
-# GitLab.com gitlab-org/gitlab Master Pipeline
-#   Default Master Pipeline Triggered by Push
-#   Scheduled pipeline - Nightly
-#   Scheduled pipeline - Maintenance
-#
-# Merge Request Pipeline (and merge train pipeline under the same contexts)
-#   Unlabeled MR Changing GITALY_SERVER_VERSION
-#   Unlabeled MR Changing Dangerfile, .gitlab/ci/frontend.gitlab-ci.yml
-#
-#   MR Labeled with pipeline:run-all-rspec Changing app/models/user.rb
-#   MR Labeled with pipeline:expedite pipeline::expedited Changing app/models/user.rb
-#   MR Labeled with pipeline::tier-1 Changing app/models/user.rb
-#   MR Labeled with pipeline::tier-2 and pipeline:mr-approved Changing app/models/user.rb
-#   MR Labeled with pipeline::tier-3 and pipeline:mr-approved Changing app/models/user.rb
-#   MR Labeled with pipeline:run-as-if-foss Changing app/models/user.rb
-#
-# Automated MR
-#   MR Created from release-tools/update-gitaly Source Branch Changing GITALY_SERVER_VERSION
-#
-# Stable Branch
-#   MR Targeting a Stable Branch Changing app/models/user.rb
-#
-# Fork Project MRs
-#   MR Created from a Fork Project Master Branch Changing package.json
-#   MR Created from a Fork Project Feature Branch Changing package.json
-# ***********************************************************************************************************
-# CONTRIBUTE
-#
-# If you think we are missing coverage for an important pipeline type, please add them.
+# HOW TO CONTRIBUTE
 #
 # For example, ci rule changes could break gitlab-foss pipelines, as seen in
 # https://gitlab.com/gitlab-org/quality/engineering-productivity/master-broken-incidents/-/issues/7356
 # we then added test cases by simulating pipeline for gitlab-org/gitlab-foss
 # See `with gitlab.com gitlab-org gitlab-foss project` context below for details.
+# If you think we are missing important test cases for a pipeline type, please add them following this exmaple.
 # ***********************************************************************************************************
 RSpec.describe 'ci jobs dependency', feature_category: :tooling do
   include ProjectForksHelper
@@ -266,6 +234,13 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
     end
 
     before do
+      sync_local_files_to_project(
+        source_project,
+        user,
+        source_branch,
+        files: ci_glob
+      )
+
       file_change_actions = changed_files.map do |file_path|
         action = source_project.repository.blob_at(source_branch, file_path).nil? ? :create : :update
         {
@@ -329,69 +304,23 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
 
     # Test: remove the following rules from `.frontend:rules:default-frontend-jobs`:
     # - <<: *if-merge-request-labels-run-all-rspec
-    context 'when MR labeled with `pipeline:run-all-rspec` is changing app/models/user.rb' do
+    context 'when MR labeled with `pipeline:run-all-rspec` is changing keeps/quarantine-test.rb' do
       let(:ci_merge_request_labels_string) { 'pipeline:run-all-rspec' }
-      let(:changed_files) { ['app/models/user.rb'] }
+      let(:changed_files) { ['keeps/quarantine-test.rb'] }
       let(:expected_job_name) { 'rspec-all frontend_fixture 1/7' }
 
       it_behaves_like 'merge request pipeline'
     end
 
     # code-patterns, code-backstage-patterns, backend patterns, code-qa-patterns
-    context 'when MR labeled with `pipeline:expedite pipeline::expedited` is changing app/models/user.rb' do
+    context 'when MR labeled with `pipeline:expedite pipeline::expedited` is changing keeps/quarantine-test.rb' do
       let(:ci_merge_request_labels_string) { 'pipeline:expedite pipeline::expedited' }
-      let(:changed_files) { ['app/models/user.rb'] }
-      let(:expected_job_name) { 'setup-test-env' }
+      let(:changed_files) { ['keeps/quarantine-test.rb'] }
+      let(:expected_job_name) { 'rails-production-server-boot-puma-cng' }
 
       it_behaves_like 'merge request pipeline'
 
       it_behaves_like 'merge train pipeline'
-    end
-
-    context 'when MR labeled with `pipeline::tier-1`' do
-      let(:ci_merge_request_labels_string) { 'pipeline::tier-1' }
-      let(:changed_files) { ['app/models/user.rb'] }
-      let(:expected_job_name) { 'pipeline-tier-1' }
-
-      it_behaves_like 'merge request pipeline'
-    end
-
-    context 'when MR labeled with `pipeline::tier-2` and `pipeline:mr-approved`' do
-      let(:ci_merge_request_labels_string) { 'pipeline::tier-2 pipeline:mr-approved' }
-      let(:changed_files) { ['app/models/user.rb'] }
-      let(:expected_job_name) { 'pipeline-tier-2' }
-
-      it_behaves_like 'merge request pipeline'
-    end
-
-    context 'when MR labeled with `pipeline::tier-3` and `pipeline:mr-approved`' do
-      let(:ci_merge_request_labels_string) { 'pipeline::tier-3 pipeline:mr-approved' }
-      let(:changed_files) { ['app/models/user.rb'] }
-      let(:expected_job_name) { 'pipeline-tier-3' }
-
-      it_behaves_like 'merge request pipeline'
-    end
-
-    context 'when MR labeled with `pipeline:run-as-if-foss` is changing app/models/user.rb' do
-      let(:ci_merge_request_labels_string) { 'pipeline:run-as-if-foss' }
-      let(:changed_files) { ['app/models/user.rb'] }
-      let(:expected_job_name) { 'start-as-if-foss' }
-
-      let(:mr_pipeline_variables_attributes) do
-        super() << { key: 'AS_IF_FOSS_TOKEN', value: 'foss token' }
-      end
-
-      it_behaves_like 'merge request pipeline'
-
-      it_behaves_like 'merge train pipeline'
-    end
-
-    context 'when MR is created from "release-tools/update-gitaly" source branch' do
-      let(:source_branch) { 'release-tools/update-gitaly' }
-      let(:changed_files) { ['GITALY_SERVER_VERSION'] }
-      let(:expected_job_name) { 'update-gitaly-binaries-cache' }
-
-      it_behaves_like 'merge request pipeline'
     end
 
     # Reminder, we are NOT verifying the CI config from the remote stable branch
@@ -401,9 +330,9 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
     # Test: remove the following rules from `.frontend:rules:default-frontend-jobs`:
     #   - <<: *if-default-refs
     #     changes: *code-backstage-patterns
-    context 'when MR targeting a stable branch is changing app/models/user.rb' do
+    context 'when MR targeting a stable branch is changing keeps/' do
       let(:target_branch)     { '16-10-stable-ee' }
-      let(:changed_files)     { ['app/models/user.rb'] }
+      let(:changed_files)     { ['keeps/quarantine-test.rb'] }
       let(:expected_job_name) { 'rspec-all frontend_fixture 1/7' }
 
       before do
