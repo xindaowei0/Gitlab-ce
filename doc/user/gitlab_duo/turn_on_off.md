@@ -12,9 +12,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 GitLab Duo features that are generally available are automatically turned on for all users that have access.
 In addition:
 
-- If you have self-managed GitLab:
-  - You must [allow connectivity](#configure-gitlab-duo-on-a-self-managed-instance).
-  - For the best experience, you should upgrade to the [latest version of GitLab](https://about.gitlab.com/releases/categories/releases/).
+- If you have self-managed GitLab, you must
+  [allow connectivity](#configure-gitlab-duo-on-a-self-managed-instance).
 - If you have GitLab Dedicated, you must have [GitLab Duo Pro or Enterprise](../../subscriptions/subscription-add-ons.md).
 - For some generally available features, like [Code Suggestions](../project/repository/code_suggestions/index.md),
   [you must assign seats](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats)
@@ -89,6 +88,7 @@ Prerequisites:
 
 To turn off GitLab Duo for a group:
 
+<!-- vale gitlab.Substitutions = NO -->
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
@@ -97,6 +97,7 @@ To turn off GitLab Duo for a group:
    all subgroups.
 
    ![Cascading setting](img/disable_duo_features_v17_1.png)
+<!-- vale gitlab.Substitutions = YES -->
 
 ### Turn off for a project
 
@@ -128,12 +129,14 @@ Prerequisites:
 
 To turn off GitLab Duo for an instance:
 
+<!-- vale gitlab.Substitutions = NO -->
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**
 1. Expand **AI-powered features**.
 1. Clear the **Use Duo features** checkbox.
 1. Optional. Select the **Enforce for all subgroups** checkbox to cascade
    the setting to all groups in the instance.
+<!-- vale gitlab.Substitutions = YES -->
 
 NOTE:
 An [issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/441532) to allow administrators

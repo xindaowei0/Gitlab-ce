@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Search
-  # Generates a list of all available setting sections of a project.
-  # This list is used by the command palette's search functionality.
   class ProjectSettings
     include Rails.application.routes.url_helpers
 
@@ -67,7 +65,7 @@ module Search
         { text: _("Deploy freezes"),
           href: project_settings_ci_cd_path(project, anchor: 'js-deploy-freeze-settings') },
         { text: _("Job token permissions"), href: project_settings_ci_cd_path(project, anchor: 'js-token-access') },
-        { text: _("Secure files"),
+        { text: _("Secure Files"),
           href: project_settings_ci_cd_path(project, anchor: 'js-secure-files') }
       ]
     end
