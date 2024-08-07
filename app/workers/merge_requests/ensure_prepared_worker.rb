@@ -13,8 +13,6 @@ module MergeRequests
     JOBS_PER_10_SECONDS = 5
 
     def perform
-      return unless Feature.enabled?(:ensure_merge_requests_prepared)
-
       scope = MergeRequest.recently_unprepared
 
       iterator = Gitlab::Pagination::Keyset::Iterator.new(scope: scope)
