@@ -185,5 +185,21 @@ RSpec.describe Gitlab::Import::SourceUserMapper, feature_category: :importers do
         end
       end
     end
+
+    context 'when the placeholder user limit has been reached' do
+      before do
+        allow_next_instance_of(Import::PlaceholderUserLimit) do |limit|
+          allow(limit).to receive(:exceeded?).and_return(true)
+        end
+      end
+
+      it 'creates an import source user with the import user' do
+        expect { find_or_create_internal_user }.to change { Import::SourceUser.count }.by(1)
+
+        new_import_source_user = Import::SourceUser.last
+
+        expect(new_import_source_user.placeholder_user).to be_import_user
+      end
+    end
   end
 end

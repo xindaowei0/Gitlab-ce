@@ -91,6 +91,11 @@ module Import
 
         reorder(sort_order[:order_by] => sort_order[:sort])
       end
+
+      def namespace_placeholder_user_count(namespace)
+        for_namespace(namespace).distinct.count(:placeholder_user_id) -
+          (namespace.namespace_import_user.present? ? 1 : 0)
+      end
     end
 
     def accepted_reassign_to_user
