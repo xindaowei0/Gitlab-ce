@@ -101,6 +101,9 @@ describe('Agents', () => {
         userAccessAuthorizations: null,
         connections: null,
         tokens: null,
+        project: {
+          fullPath: 'path/to/project',
+        },
       },
       {
         __typename: 'ClusterAgent',
@@ -118,6 +121,9 @@ describe('Agents', () => {
             },
           ],
         },
+        project: {
+          fullPath: 'path/to/project',
+        },
       },
     ];
     const ciAccessAuthorizedAgentsNodes = [
@@ -131,6 +137,9 @@ describe('Agents', () => {
           userAccessAuthorizations: null,
           connections: null,
           tokens: null,
+          project: {
+            fullPath: 'path/to/project',
+          },
         },
       },
     ];
@@ -161,6 +170,9 @@ describe('Agents', () => {
         lastContact: null,
         connections: null,
         tokens: null,
+        project: {
+          fullPath: 'path/to/project',
+        },
       },
       {
         id: '2',
@@ -181,6 +193,9 @@ describe('Agents', () => {
             },
           ],
         },
+        project: {
+          fullPath: 'path/to/project',
+        },
       },
       {
         id: '3',
@@ -192,6 +207,9 @@ describe('Agents', () => {
         lastContact: null,
         connections: null,
         tokens: null,
+        project: {
+          fullPath: 'path/to/project',
+        },
       },
     ];
 

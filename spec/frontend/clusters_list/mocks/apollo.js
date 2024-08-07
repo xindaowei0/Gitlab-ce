@@ -5,6 +5,9 @@ const agent = {
   webPath: 'agent-webPath',
   createdAt: new Date(),
   userAccessAuthorizations: null,
+  project: {
+    fullPath: 'path/to/project',
+  },
 };
 const token = {
   id: 'token-id',

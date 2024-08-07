@@ -3,6 +3,9 @@ fragment ClusterAgentFragment on ClusterAgent {
   name
   webPath
   createdAt
+  project {
+    fullPath
+  }
   userAccessAuthorizations {
     config
   }
