@@ -215,10 +215,10 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     end
   end
 
-  describe '#accepted_reassign_to_user' do
+  describe '#mapped_user' do
     let_it_be(:source_user) { build(:import_source_user, :with_reassign_to_user) }
 
-    subject(:accepted_reassign_to_user) { source_user.accepted_reassign_to_user }
+    subject(:mapped_user) { source_user.mapped_user }
 
     before do
       allow(source_user).to receive(:accepted_status?).and_return(accepted)
@@ -233,7 +233,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     context 'when not accepted' do
       let(:accepted) { false }
 
-      it { is_expected.to be_nil }
+      it { is_expected.to eq(source_user.placeholder_user) }
     end
   end
 

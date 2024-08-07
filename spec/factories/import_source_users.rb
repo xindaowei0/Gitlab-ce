@@ -27,6 +27,7 @@ FactoryBot.define do
     end
 
     trait :completed do
+      reassign_to_user factory: :user
       status { 5 }
     end
 

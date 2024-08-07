@@ -93,8 +93,8 @@ module Import
       end
     end
 
-    def accepted_reassign_to_user
-      reassign_to_user if accepted_status?
+    def mapped_user
+      accepted_status? ? reassign_to_user : placeholder_user
     end
 
     def accepted_status?
