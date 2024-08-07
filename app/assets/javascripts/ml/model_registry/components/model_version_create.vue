@@ -167,7 +167,7 @@ export default {
 
 <template>
   <div>
-    <gl-button v-gl-modal="$options.modal.id">{{ $options.modal.buttonTitle }}</gl-button>
+    <gl-button variant="confirm" category="primary" v-gl-modal="$options.modal.id">{{ $options.modal.buttonTitle }}</gl-button>
     <gl-modal
       :modal-id="$options.modal.id"
       :title="$options.modal.title"

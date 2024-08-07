@@ -15825,6 +15825,9 @@ msgstr ""
 msgid "CreateValueStreamForm|'%{name}' Value Stream created"
 msgstr ""
 
+msgid "CreateValueStreamForm|'%{name}' Value Stream has been successfully created."
+msgstr ""
+
 msgid "CreateValueStreamForm|'%{name}' Value Stream saved"
 msgstr ""
 
@@ -33934,6 +33937,12 @@ msgid "MlModelRegistry|Drop or %{linkStart}select%{linkEnd} artifact to attach"
 msgstr ""
 
 msgid "MlModelRegistry|Drop to start upload"
+msgstr ""
+
+msgid "MlModelRegistry|Edit"
+msgstr ""
+
+msgid "MlModelRegistry|Edit model"
 msgstr ""
 
 msgid "MlModelRegistry|Enter a model description"
