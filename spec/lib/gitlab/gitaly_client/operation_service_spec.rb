@@ -1096,11 +1096,12 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
     let(:force) { false }
     let(:start_sha) { nil }
     let(:sign) { true }
+    let(:target_sha) { 'target_sha' }
 
     subject do
       client.user_commit_files(
         user, 'my-branch', 'Commit files message', [], 'janedoe@example.com', 'Jane Doe',
-        'master', repository, force, start_sha, sign)
+        'master', repository, force, start_sha, sign, target_sha)
     end
 
     context 'when UserCommitFiles RPC is called' do
@@ -1115,6 +1116,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
           expect(header.force).to eq(force)
           expect(header.start_sha).to eq(start_sha)
           expect(header.sign).to eq(sign)
+          expect(header.target_sha).to eq(target_sha)
         end.and_return(Gitaly::UserCommitFilesResponse.new)
 
         subject
