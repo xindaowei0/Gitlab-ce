@@ -17,7 +17,7 @@ export const createRouter = () => {
   return router;
 };
 
-export const initGroupsListWithFilteredSearch = ({ filteredSearchNamespace, EmptyState }) => {
+export const initGroupsListWithFilteredSearch = ({ filteredSearchNamespace }) => {
   const el = document.getElementById('js-groups-list-with-filtered-search');
 
   if (!el) return false;
@@ -45,9 +45,6 @@ export const initGroupsListWithFilteredSearch = ({ filteredSearchNamespace, Empt
           filteredSearchNamespace,
           endpoint,
           initialSort,
-        },
-        scopedSlots: {
-          'empty-state': () => createElement(EmptyState),
         },
       });
     },

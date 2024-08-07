@@ -146,10 +146,6 @@ export default {
       @sort-direction-change="onSortDirectionChange"
       @sort-by-change="onSortByChange"
     />
-    <groups-app :service="service" :store="store">
-      <template #empty-state>
-        <slot name="empty-state"></slot>
-      </template>
-    </groups-app>
+    <groups-app :service="service" :store="store" />
   </div>
 </template>
