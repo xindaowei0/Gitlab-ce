@@ -104,7 +104,7 @@ export default {
     },
   },
   watch: {
-    selected() {
+    selectedItem() {
       this.$emit('input', this.selectedItem);
     },
   },

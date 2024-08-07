@@ -4,4 +4,5 @@ fragment Organization on Organization {
   descriptionHtml
   avatarUrl
   webUrl
+  path
 }

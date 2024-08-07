@@ -1,0 +1,14 @@
+- add_page_specific_style 'page_bundles/settings'
+- page_title _("General")
+- add_to_breadcrumbs _('Application settings'), general_application_settings_organization_path(@organization)
+
+= render "shared/search_settings"
+
+= render ::Layouts::SettingsBlockComponent.new(_('Visibility and access controls'),
+  id: 'js-visibility-settings',
+  testid: 'admin-visibility-access-settings',
+  expanded: expanded_by_default?) do |c|
+  - c.with_description do
+    = s_('AdminSettings|Set visibility of project contents and configure Git access protocols.')
+  - c.with_body do
+    = render 'admin/application_settings/visibility_and_access'

@@ -16,6 +16,10 @@ resources(:organizations, only: [:show, :index, :new], param: :organization_path
 
     resource :groups, only: [:new, :create, :destroy], as: :groups_organization
 
+    resource :application_settings, only: [:update], as: :application_settings_organization do
+      get :general
+    end
+
     scope(
       path: 'groups/*id',
       constraints: { id: Gitlab::PathRegex.full_namespace_route_regex }

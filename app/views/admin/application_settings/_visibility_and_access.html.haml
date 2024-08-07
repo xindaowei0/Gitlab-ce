@@ -1,4 +1,8 @@
-= gitlab_ui_form_for @application_setting, url: general_admin_application_settings_path(anchor: 'js-visibility-settings'), html: { class: 'fieldset-form', id: 'visibility-settings' } do |f|
+- form_id = 'visibility-settings'
+
+.js-application-settings-organizations{ data: { app_data: application_settings_organization_app_data(form_id) } }
+
+= gitlab_ui_form_for @application_setting, remote: true, method: :put, url: application_settings_organization_path(Current.organization, anchor: 'js-visibility-settings'), html: { class: 'fieldset-form', id: form_id } do |f|
   = form_errors(@application_setting)
 
   %fieldset
@@ -59,4 +63,4 @@
     -# This is added for Jihu edition in https://jihulab.com/gitlab-cn/gitlab/-/merge_requests/1112
     = render_if_exists 'admin/application_settings/disable_download_button', f: f
 
-  = f.submit _('Save changes'), pajamas_button: true
+  = f.submit _('Save changes'), class: 'js-no-auto-disable', pajamas_button: true
