@@ -5431,6 +5431,9 @@ msgstr ""
 msgid "All paths are relative to the GitLab URL. Do not include %{relative_url_link_start}relative URLs%{relative_url_link_end}."
 msgstr ""
 
+msgid "All paths must be unlocked"
+msgstr ""
+
 msgid "All project members"
 msgstr ""
 
@@ -6111,6 +6114,9 @@ msgstr ""
 msgid "Analytics|An error occurred while loading data"
 msgstr ""
 
+msgid "Analytics|An error occurred while loading the %{visualizationTitle} visualization."
+msgstr ""
+
 msgid "Analytics|Analytics dashboards"
 msgstr ""
 
@@ -6307,6 +6313,9 @@ msgid "Analytics|Something went wrong."
 msgstr ""
 
 msgid "Analytics|Start by choosing a measure"
+msgstr ""
+
+msgid "Analytics|Start by choosing a metric"
 msgstr ""
 
 msgid "Analytics|Statistics on namespace usage. Usage data is a cumulative count, and updated monthly."
@@ -13561,12 +13570,6 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Associated Projects"
 msgstr ""
 
-msgid "ComplianceFrameworksReport|Compliance framework ID"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Copy ID"
-msgstr ""
-
 msgid "ComplianceFrameworksReport|Default"
 msgstr ""
 
@@ -13574,9 +13577,6 @@ msgid "ComplianceFrameworksReport|Description"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Edit framework"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Framework ID copied to clipboard."
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Policies"
@@ -15825,9 +15825,6 @@ msgstr ""
 msgid "CreateValueStreamForm|'%{name}' Value Stream created"
 msgstr ""
 
-msgid "CreateValueStreamForm|'%{name}' Value Stream has been successfully created."
-msgstr ""
-
 msgid "CreateValueStreamForm|'%{name}' Value Stream saved"
 msgstr ""
 
@@ -17332,9 +17329,6 @@ msgid "DateRange|%{start_date}–%{end_date}"
 msgstr ""
 
 msgid "Dates"
-msgstr ""
-
-msgid "Day"
 msgstr ""
 
 msgid "Day of month"
@@ -19263,9 +19257,6 @@ msgid "Discover Duo Pro"
 msgstr ""
 
 msgid "Discover GitLab Geo"
-msgstr ""
-
-msgid "Discover|An example of GitLab's Dependency list feature"
 msgstr ""
 
 msgid "Discover|Check your application for security vulnerabilities that may lead to unauthorized access, data leaks, and denial of services."
@@ -26819,13 +26810,13 @@ msgstr ""
 msgid "IDE|Contact your administrator or try to open the Web IDE again with another domain."
 msgstr ""
 
+msgid "IDE|Could not find a callback URL entry for %{expectedCallbackUrl}."
+msgstr ""
+
 msgid "IDE|Edit"
 msgstr ""
 
 msgid "IDE|Editing this application might affect the functionality of the Web IDE. Ensure the configuration meets the following conditions:"
-msgstr ""
-
-msgid "IDE|Error reloading page"
 msgstr ""
 
 msgid "IDE|GitLab logo"
@@ -33093,6 +33084,9 @@ msgstr ""
 msgid "MergeChecks|This setting is configured in group %{groupName} and can only be changed in the group settings by an administrator or group owner."
 msgstr ""
 
+msgid "MergeChecks|View locked files"
+msgstr ""
+
 msgid "MergeConflict|Commit to source branch"
 msgstr ""
 
@@ -33648,9 +33642,6 @@ msgid "Minimum capacity to be available before we schedule more mirrors preempti
 msgstr ""
 
 msgid "Minimum role required to cancel a pipeline or job"
-msgstr ""
-
-msgid "Minute"
 msgstr ""
 
 msgid "Minutes"
@@ -43683,9 +43674,6 @@ msgstr ""
 msgid "QualitySummary|Project quality"
 msgstr ""
 
-msgid "Quarter"
-msgstr ""
-
 msgid "Queued"
 msgstr ""
 
@@ -47494,9 +47482,6 @@ msgid "Seats"
 msgstr ""
 
 msgid "Seats owed"
-msgstr ""
-
-msgid "Second"
 msgstr ""
 
 msgid "Secondary email:"
@@ -57956,9 +57941,6 @@ msgstr ""
 msgid "UserMapping|Don't reassign"
 msgstr ""
 
-msgid "UserMapping|Download the pre-filled CSV template."
-msgstr ""
-
 msgid "UserMapping|Import details:"
 msgstr ""
 
@@ -57978,9 +57960,6 @@ msgid "UserMapping|Notification email sent."
 msgstr ""
 
 msgid "UserMapping|Notify again"
-msgstr ""
-
-msgid "UserMapping|Once you select \"Reassign\", the processing will start and users will receive and email to accept the contribution reassignment. Once a users has accepted the reassignment, it cannot be undone. Check all data is correct before continuing."
 msgstr ""
 
 msgid "UserMapping|Original user: %{source_name} (%{source_username})"
@@ -58008,9 +57987,6 @@ msgid "UserMapping|Reassign"
 msgstr ""
 
 msgid "UserMapping|Reassign placeholder to"
-msgstr ""
-
-msgid "UserMapping|Reassign with CSV file"
 msgstr ""
 
 msgid "UserMapping|Reassigned"
@@ -58070,9 +58046,6 @@ msgstr ""
 msgid "UserMapping|Rejected"
 msgstr ""
 
-msgid "UserMapping|Review and complete filling out the CSV file."
-msgstr ""
-
 msgid "UserMapping|Review reassignment details"
 msgstr ""
 
@@ -58107,12 +58080,6 @@ msgid "UserMapping|To learn more about reassignments, %{link_start}visit the doc
 msgstr ""
 
 msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, report abuse (%{report_link})."
-msgstr ""
-
-msgid "UserMapping|Upload reviewed and completed CSV file."
-msgstr ""
-
-msgid "UserMapping|Use a CSV file to reassign contributions from placeholder users to existing group members. This can be done in a few steps. %{linkStart}Learn more about matching users by CSV%{linkEnd}."
 msgstr ""
 
 msgid "UserMapping|You have approved the reassignment of contributions from %{strong_open}%{source_user_name} (@%{source_username})%{strong_close} on %{strong_open}%{source_hostname}%{strong_close} to yourself on the group %{strong_open}%{destination_group}%{strong_close}. Reassignment processing is in progress. You&#39;ll have access to the group soon."
@@ -59995,9 +59962,6 @@ msgstr ""
 msgid "Wednesday"
 msgstr ""
 
-msgid "Week"
-msgstr ""
-
 msgid "Weekday"
 msgstr ""
 
@@ -61235,9 +61199,6 @@ msgid "Xcode"
 msgstr ""
 
 msgid "YYYY-MM-DD"
-msgstr ""
-
-msgid "Year"
 msgstr ""
 
 msgid "Yes"
