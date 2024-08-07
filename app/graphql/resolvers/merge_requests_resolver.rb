@@ -157,3 +157,5 @@ module Resolvers
     end
   end
 end
+
+Resolvers::MergeRequestsResolver.prepend_mod_with('Resolvers::MergeRequestsResolver')
