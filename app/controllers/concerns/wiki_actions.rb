@@ -34,7 +34,6 @@ module WikiActions
 
     before_action do
       push_frontend_feature_flag(:preserve_markdown, container)
-      push_force_frontend_feature_flag(:glql_integration, container&.glql_integration_feature_flag_enabled?)
     end
 
     before_action only: [:show, :edit, :update] do
@@ -423,6 +422,8 @@ module WikiActions
   end
 
   def find_redirection(path, redirect_limit = 50)
+    return unless Feature.enabled?(:wiki_redirection, container)
+
     seen = Set[]
     current_path = path
 

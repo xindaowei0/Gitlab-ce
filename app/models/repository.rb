@@ -275,10 +275,10 @@ class Repository
     false
   end
 
-  def rm_branch(user, branch_name, target_sha: nil)
+  def rm_branch(user, branch_name)
     before_remove_branch
 
-    raw_repository.rm_branch(branch_name, user: user, target_sha: target_sha)
+    raw_repository.rm_branch(branch_name, user: user)
 
     after_remove_branch
     true

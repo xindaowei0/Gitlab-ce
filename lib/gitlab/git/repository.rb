@@ -656,9 +656,9 @@ module Gitlab
         end
       end
 
-      def rm_branch(branch_name, user:, target_sha: nil)
+      def rm_branch(branch_name, user:)
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_delete_branch(branch_name, user, target_sha: target_sha)
+          gitaly_operation_client.user_delete_branch(branch_name, user)
         end
       end
 

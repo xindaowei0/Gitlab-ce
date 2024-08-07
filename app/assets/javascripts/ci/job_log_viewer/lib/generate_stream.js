@@ -35,11 +35,15 @@ async function* getLogStreamLines(stream) {
     chunkRemainder = lines.pop() || '';
 
     for (const line of lines) {
-      yield line;
+      if (line.trim() !== '') {
+        yield line;
+      }
     }
   }
 
-  yield chunkRemainder;
+  if (chunkRemainder.trim() !== '') {
+    yield chunkRemainder;
+  }
 }
 
 /**
@@ -55,19 +59,7 @@ export async function fetchLogLines(path) {
 
   for await (const line of lines) {
     const scanned = scanner.scan(line);
-
-    if (scanned) {
-      if (scanned.append) {
-        const last = res[res.length - 1];
-
-        last.content = [...last.content, ...scanned.content];
-        last.timestamp = scanned.timestamp; // time is updated by most recent line
-
-        res[res.length - 1] = last;
-      } else {
-        res.push(scanned);
-      }
-    }
+    res.push(scanned);
   }
 
   return res;

@@ -22,11 +22,10 @@ $language-filter-max-height: 20rem;
   }
 
   mark {
-    background-color: var(--orange-100);
-    box-shadow: 0 0 0 $gl-spacing-scale-1 var(--orange-100);
-    color: var(--gl-text-color-default);
-    padding: 0;
     position: relative;
+    background-color: $orange-100;
+    padding: 0;
+    box-shadow: 0 0 0 $gl-spacing-scale-1 $orange-100;
     z-index: -1;
   }
 }
