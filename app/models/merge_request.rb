@@ -480,6 +480,12 @@ class MergeRequest < ApplicationRecord
     .merge(ResourceStateEvent.merged_with_no_event_source)
   }
 
+  scope :open_mrs_for_blob, ->(filename, project) do
+    MergeRequest.joins("INNER JOIN merge_request_diffs ON merge_request_diffs.id = latest_merge_request_diff_id")
+                .joins(merge_request_diff: :merge_request_diff_files).where(merge_request_diff_files: { old_path: filename })
+                .where(project: project).opened.uniq
+  end
+
   def self.total_time_to_merge
     join_metrics
       .where(
