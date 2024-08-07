@@ -77,3 +77,8 @@ export const fluxSyncStatus = (fluxConditions) => {
   }
   return { status: 'unknown' };
 };
+
+export const buildKubernetesErrors = (errors = []) => ({
+  errors,
+  __typename: 'LocalKubernetesErrors',
+});
