@@ -3,10 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe GitlabSchema.types['ClusterAgent'] do
-  let(:fields) do
-    %i[created_at created_by_user id name project updated_at tokens web_path connections activity_events
-      user_access_authorizations]
-  end
+  let(:fields) { %i[created_at created_by_user id name project updated_at tokens web_path connections activity_events] }
 
   it { expect(described_class.graphql_name).to eq('ClusterAgent') }
 

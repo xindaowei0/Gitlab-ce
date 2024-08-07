@@ -97,7 +97,8 @@ export default {
     updateHasNotes() {
       this.hasNotes = true;
     },
-    openReportAbuseModal(reply) {
+    openReportAbuseDrawer(reply) {
+      this.hide();
       this.$emit('openReportAbuse', reply);
     },
   },
@@ -131,7 +132,7 @@ export default {
       @deleteWorkItem="deleteWorkItem"
       @update-modal="updateModal"
       @has-notes="updateHasNotes"
-      @openReportAbuse="openReportAbuseModal"
+      @openReportAbuse="openReportAbuseDrawer"
     />
   </gl-modal>
 </template>
