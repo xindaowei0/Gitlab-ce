@@ -66,9 +66,7 @@ module Preloaders
     end
 
     def direct_memberships_in_groups_that_have_been_shared_with_other_groups
-      direct_memberships.joins(
-        "INNER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id"
-      )
+      direct_memberships.with_group_links
     end
 
     def smallest_value_arel(args, column_alias)
