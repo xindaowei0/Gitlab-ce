@@ -3,25 +3,6 @@
 = gitlab_ui_form_for @appearance, url: admin_application_settings_appearances_path, html: { class: 'gl-mt-3' } do |f|
   = form_errors(@appearance)
 
-  = render ::Layouts::SettingsSectionComponent.new(_('Favicon')) do |c|
-    - c.with_body do
-      .form-group
-        = f.label :favicon, _('Favicon'), class: 'col-form-label  gl-pt-0'
-        %p
-          - if @appearance.favicon?
-            = image_tag @appearance.favicon_path, class: 'appearance-light-logo-preview'
-            - if @appearance.persisted?
-              %br
-              = render Pajamas::ButtonComponent.new(variant: :danger, category: :secondary, size: :small, method: :delete, href: favicon_admin_application_settings_appearances_path, button_options: { data: { confirm: _("Favicon will be removed. Are you sure?"), confirm_btn_variant: "danger" }, aria: { label: _('Remove favicon') } }) do
-                = _('Remove favicon')
-            %hr
-          = f.hidden_field :favicon_cache
-          = f.file_field :favicon, class: '', accept: 'image/*'
-          .form-text.gl-text-secondary
-            = _("Maximum file size is 1 MB. Image size must be 32 x 32 pixels. Allowed image formats are %{favicon_extension_allowlist}.") % { favicon_extension_allowlist: favicon_extension_allowlist }
-            %br
-            = _("Images with incorrect dimensions are not resized automatically, and may result in unexpected behavior.")
-
   = render ::Layouts::SettingsSectionComponent.new(_('Member guidelines')) do |c|
     - c.with_description do
       = _('These guidelines are displayed on the group\'s or project\'s members page, and are visible to users who can manage team member permissions.')
