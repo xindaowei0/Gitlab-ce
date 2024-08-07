@@ -43,11 +43,21 @@ export function scrollToTargetOnResize({
 
     const anchorTop = anchorEl.getBoundingClientRect().top + window.scrollY;
     const top = anchorTop - contentTop();
+
     scrollContainer.scrollTo({
       top,
     });
 
     if (!interactionListenersAdded) {
+      // wait for the fixed issue topbar to animate in
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          scrollContainer.scrollTo({
+            top,
+          });
+        });
+      });
+
       interactionEvents.forEach((event) =>
         // eslint-disable-next-line no-use-before-define
         document.addEventListener(event, removeListeners),

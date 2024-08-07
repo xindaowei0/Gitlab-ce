@@ -633,7 +633,13 @@ export const toggleAwardRequest = ({ dispatch }, data) => {
 
 export const scrollToNoteIfNeeded = (context, el) => {
   if (!isInViewport(el[0])) {
-    scrollToElement(el);
+    const issueStickyHeader = document.querySelector('.issue-sticky-header');
+    // force a repaint of the sticky header in case it wasn't already stuck, so it doesn't cover the
+    // note when we first scroll
+    // eslint-disable-next-line no-unused-vars
+    const issueStickyHeaderHeight = issueStickyHeader?.getBoundingClientRect().height || 0;
+
+    scrollToElement(el, { duration: 0 });
   }
 };
 

@@ -1,0 +1,18 @@
+#import "~/graphql_shared/fragments/author.fragment.graphql"
+
+query note($id: NoteID!) {
+  note(id: $id) {
+    id
+    author {
+      ...Author
+    }
+    bodyHtml
+    createdAt
+    lastEditedAt
+    lastEditedBy {
+      ...Author
+    }
+    internal
+    url
+  }
+}

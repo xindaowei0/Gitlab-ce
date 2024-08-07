@@ -12,6 +12,7 @@ import NoteEditedText from './note_edited_text.vue';
 import NoteForm from './note_form.vue';
 
 export default {
+  name: 'InlineNotePreview',
   components: {
     NoteEditedText,
     NoteAwardsList,
@@ -72,6 +73,12 @@ export default {
     },
     hasSuggestion() {
       return this.note.suggestions && this.note.suggestions.length;
+    },
+    lastEditedAt() {
+      return this.note.last_edited_at || this.note.lastEditedAt;
+    },
+    lastEditedBy() {
+      return this.note.last_edited_by || this.note.lastEditedBy;
     },
     lineType() {
       return this.line ? this.line.type : null;
@@ -196,9 +203,9 @@ export default {
     ></textarea>
     <!-- eslint-enable vue/no-mutating-props -->
     <note-edited-text
-      v-if="note.last_edited_at"
-      :edited-at="note.last_edited_at"
-      :edited-by="note.last_edited_by"
+      v-if="lastEditedAt"
+      :edited-at="lastEditedAt"
+      :edited-by="lastEditedBy"
       :action-text="__('Edited')"
       class="note_edited_ago"
     />

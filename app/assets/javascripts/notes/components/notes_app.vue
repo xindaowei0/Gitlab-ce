@@ -10,6 +10,7 @@ import OrderedLayout from '~/vue_shared/components/ordered_layout.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
 import { getLocationHash } from '~/lib/utils/url_utility';
+import InlineNotePreview from '~/notes/components/inline_note_preview.vue';
 import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue';
 import PlaceholderSystemNote from '~/vue_shared/components/notes/placeholder_system_note.vue';
 import SkeletonLoadingContainer from '~/vue_shared/components/notes/skeleton_note.vue';
@@ -26,6 +27,7 @@ import NotesActivityHeader from './notes_activity_header.vue';
 export default {
   name: 'NotesApp',
   components: {
+    InlineNotePreview,
     NotesActivityHeader,
     NoteableNote,
     NoteableDiscussion,
@@ -78,6 +80,7 @@ export default {
   },
   data() {
     return {
+      hash: getLocationHash(),
       currentFilter: null,
       renderSkeleton: !this.shouldShow,
       aiLoading: null,
@@ -104,8 +107,19 @@ export default {
     noteableType() {
       return this.noteableData.noteableType;
     },
+    discussionsWithPreview() {
+      if (this.glFeatures.instantNotes && this.isLoading && this.hash) {
+        return [...this.discussions];
+      }
+      return this.discussions;
+    },
     allDiscussions() {
       let skeletonNotes = [];
+
+      const previewNote = {
+        isPreviewNote: true,
+        id: this.glFeatures.instantNotes && this.isLoading && this.checkLocationHash(),
+      };
 
       if (this.renderSkeleton || this.isLoading) {
         const prerenderedNotesCount = parseInt(this.notesData.prerenderedNotesCount, 10) || 0;
@@ -116,7 +130,12 @@ export default {
       }
 
       if (this.sortDirDesc) {
-        return skeletonNotes.concat(this.discussions);
+        // TODO SOME ORDER HERE
+        return skeletonNotes.concat(this.discussionsWithPreview);
+      }
+
+      if (previewNote.id) {
+        return [...this.discussions, ...skeletonNotes, previewNote, ...skeletonNotes];
       }
 
       return this.discussions.concat(skeletonNotes);
@@ -278,6 +297,13 @@ export default {
               :key="discussion.id"
               class="note-skeleton"
             />
+            <timeline-entry-item
+              v-else-if="discussion.isPreviewNote"
+              :key="discussion.id"
+              class="target note note-wrapper note-comment"
+            >
+              <inline-note-preview />
+            </timeline-entry-item>
             <timeline-entry-item v-else-if="discussion.isDraft" :key="discussion.id">
               <draft-note :draft="discussion" />
             </timeline-entry-item>
