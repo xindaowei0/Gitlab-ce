@@ -1,6 +1,6 @@
-import { GlSprintf, GlSkeletonLoader, GlButton } from '@gitlab/ui';
+import { GlSprintf, GlSkeletonLoader, GlButton, GlBadge } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { createMockDirective } from 'helpers/vue_mock_directive';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { mockTracking } from 'helpers/tracking_helper';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import DeleteButton from '~/packages_and_registries/container_registry/explorer/components/delete_button.vue';
@@ -35,19 +35,21 @@ describe('Image List Row', () => {
   const findShowFullPathButton = () => wrapper.findComponent(GlButton);
   const findPublishMessage = () => wrapper.findComponent(PublishMessage);
 
-  const mountComponent = ({ props = {}, config = {} } = {}) => {
+  const mountComponent = ({ props = {}, config = {}, provide = {} } = {}) => {
     wrapper = shallowMountExtended(Component, {
       stubs: {
         RouterLink,
         ListItem,
         GlButton,
         GlSprintf,
+        GlBadge,
       },
       propsData: {
         item,
         ...props,
       },
       provide: {
+        ...provide,
         config: {
           ...config,
         },
@@ -267,6 +269,56 @@ describe('Image List Row', () => {
         projectName: 'gitlab-test',
         projectUrl: 'http://localhost:3000/gitlab-org/gitlab-test',
         publishDate: item.createdAt,
+      });
+    });
+  });
+
+  describe('badge "newBadge"', () => {
+    const mountComponentForNewBadge = ({
+      itemProtectionRuleExists = true,
+      glFeaturesContainerRegistryProtectedContainers = true,
+    } = {}) => {
+      return mountComponent({
+        props: { item: { ...item, protectionRuleExists: itemProtectionRuleExists } },
+        provide: {
+          glFeatures: {
+            containerRegistryProtectedContainers: glFeaturesContainerRegistryProtectedContainers,
+          },
+        },
+      });
+    };
+
+    const findNewBadge = () => wrapper.findComponent({ name: 'GlBadge' });
+
+    describe('when image has new badge', () => {
+      it('shows badge', () => {
+        mountComponentForNewBadge();
+
+        expect(findNewBadge().text()).toBe('protected');
+      });
+
+      it('binds tooltip directive', () => {
+        mountComponentForNewBadge();
+
+        const newBadgeTooltipBinding = getBinding(findNewBadge().element, 'gl-tooltip');
+        expect(newBadgeTooltipBinding).toBeDefined();
+        expect(findNewBadge().attributes('title')).toMatch(/\S/);
+      });
+    });
+
+    describe('when image does not have new badge', () => {
+      it('does not show badge', () => {
+        mountComponentForNewBadge({ itemProtectionRuleExists: false });
+
+        expect(findNewBadge().exists()).toBe(false);
+      });
+    });
+
+    describe('when feature flag "imagesNewBadge" disabled', () => {
+      it('does not show badge', () => {
+        mountComponentForNewBadge({ glFeaturesContainerRegistryProtectedContainers: false });
+
+        expect(findNewBadge().exists()).toBe(false);
       });
     });
   });
