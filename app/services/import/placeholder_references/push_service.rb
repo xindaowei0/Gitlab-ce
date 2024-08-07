@@ -2,10 +2,19 @@
 
 module Import
   module PlaceholderReferences
+    Error = Class.new(StandardError)
+
     class PushService < BaseService
       class << self
-        def from_record(import_source:, import_uid:, source_user:, record:, user_reference_column:, composite_key: nil)
-          numeric_key = record.id if composite_key.nil? && record.id.is_a?(Integer)
+        def from_record(import_source:, import_uid:, source_user:, record:, user_reference_column:)
+          composite_key = nil
+          numeric_key = nil
+
+          if record.is_a?(IssueAssignee)
+            composite_key = { 'issue_id' => record.issue_id, 'user_id' => record.user_id }
+          elsif record.respond_to?(:id) && record.id.is_a?(Integer)
+            numeric_key = record.id
+          end
 
           new(
             import_source: import_source,
@@ -34,7 +43,17 @@ module Import
       end
 
       def execute
-        return error(reference.errors.full_messages, :bad_request) unless reference.valid?
+        if reference.invalid?
+          raise Error, reference_error_message(reference) if Gitlab.dev_or_test_env?
+
+          log_error(
+            message: 'Invalid placeholder user reference',
+            model: reference.model,
+            error: reference.errors.full_messages.join(', ')
+          )
+
+          return error(reference.errors.full_messages, :bad_request)
+        end
 
         serialized_reference = reference.to_serialized
 
@@ -49,6 +68,13 @@ module Import
 
       def cache_ttl
         Gitlab::Cache::Import::Caching::TIMEOUT
+      end
+
+      def reference_error_message(reference)
+        format('Invalid placeholder user reference for "%{model}". Error: %{errors}',
+          model: reference.model,
+          errors: reference.errors.full_messages.join(', ')
+        )
       end
     end
   end

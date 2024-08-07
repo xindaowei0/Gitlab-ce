@@ -6,6 +6,30 @@ RSpec.describe Import::PlaceholderReferences::PushService, :aggregate_failures, 
   let(:import_source) { Import::SOURCE_DIRECT_TRANSFER }
   let(:import_uid) { 1 }
 
+  shared_examples 'raises Error' do |model|
+    it 'raises Import::PlaceholderReferences::Error error' do
+      expect { result }.to raise_error(
+        Import::PlaceholderReferences::Error,
+        "Invalid placeholder user reference for \"#{model}\". " \
+          "Error: numeric_key or composite_key must be present"
+      )
+    end
+  end
+
+  shared_examples 'does not push data to Redis' do |model|
+    it 'does not push data to Redis' do
+      expect_log_message(:error,
+        message: 'Invalid placeholder user reference',
+        model: model,
+        error: 'numeric_key or composite_key must be present'
+      )
+
+      expect(result).to be_error
+      expect(result.message).to include('numeric_key or composite_key must be present')
+      expect(set).to be_empty
+    end
+  end
+
   describe '#execute' do
     let(:composite_key) { nil }
     let(:numeric_key) { 9 }
@@ -49,10 +73,14 @@ RSpec.describe Import::PlaceholderReferences::PushService, :aggregate_failures, 
     context 'when is invalid' do
       let(:composite_key) { { 'foo' => 1 } }
 
-      it 'does not push data to Redis' do
-        expect(result).to be_error
-        expect(result.message).to include('numeric_key or composite_key must be present')
-        expect(set).to be_empty
+      it_behaves_like 'raises Error', 'MergeRequest'
+
+      context 'when in production environment' do
+        before do
+          allow(Gitlab).to receive(:dev_or_test_env?).and_return(false)
+        end
+
+        it_behaves_like 'does not push data to Redis', 'MergeRequest'
       end
     end
   end
@@ -78,6 +106,50 @@ RSpec.describe Import::PlaceholderReferences::PushService, :aggregate_failures, 
       expect(result.payload).to eq(serialized_reference: expected_result)
       expect(set).to contain_exactly(expected_result)
     end
+
+    context 'when record is an IssueAssignee' do
+      let(:record) { IssueAssignee.new(issue_id: 1, user_id: 2) }
+
+      it 'pushes a composition key' do
+        expected_result = [
+          { issue_id: 1, user_id: 2 }, 'IssueAssignee', source_user.namespace_id, nil, source_user.id, 'author_id'
+        ].to_json
+
+        expect(result).to be_success
+        expect(result.payload).to eq(serialized_reference: expected_result)
+        expect(set).to contain_exactly(expected_result)
+      end
+    end
+
+    # rubocop:disable RSpec/VerifiedDoubles -- Custom object
+    context 'when record does not responds to :id' do
+      let(:record) { double(:record) }
+
+      it_behaves_like 'raises Error', 'RSpec::Mocks::Double'
+
+      context 'when in production environment' do
+        before do
+          allow(Gitlab).to receive(:dev_or_test_env?).and_return(false)
+        end
+
+        it_behaves_like 'does not push data to Redis', 'RSpec::Mocks::Double'
+      end
+    end
+
+    context 'when record id is an string' do
+      let(:record) { double(:record, id: 'string') }
+
+      it_behaves_like 'raises Error', 'RSpec::Mocks::Double'
+
+      context 'when in production environment' do
+        before do
+          allow(Gitlab).to receive(:dev_or_test_env?).and_return(false)
+        end
+
+        it_behaves_like 'does not push data to Redis', 'RSpec::Mocks::Double'
+      end
+    end
+    # rubocop:enable RSpec/VerifiedDoubles
   end
 
   def set
@@ -89,5 +161,11 @@ RSpec.describe Import::PlaceholderReferences::PushService, :aggregate_failures, 
       import_source: import_source,
       import_uid: import_uid
     ).send(:cache_key)
+  end
+
+  def expect_log_message(type, **params)
+    allow(Import::Framework::Logger).to receive(type)
+    expect(Import::Framework::Logger).to receive(type)
+      .with(params.merge(import_source: import_source, import_uid: import_uid))
   end
 end
