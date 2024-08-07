@@ -34,6 +34,13 @@ module VirtualRegistries
         after_validation :reset_credentials, if: -> { persisted? && url_changed? }
         before_save :write_credentials
 
+        def as_json(options = {})
+          options[:except] = Array.wrap(options[:except])
+          options[:except].push(:username, :password)
+
+          super
+        end
+
         private
 
         def read_credentials
