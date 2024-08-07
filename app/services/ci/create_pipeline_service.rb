@@ -66,7 +66,6 @@ module Ci
       @pipeline = Ci::Pipeline.new
 
       validate_options!(options)
-
       command = Gitlab::Ci::Pipeline::Chain::Command.new(
         source: source,
         origin_ref: params[:ref],
@@ -94,7 +93,6 @@ module Ci
 
       # Ensure we never persist the pipeline when dry_run: true
       @pipeline.readonly! if command.dry_run?
-
       Gitlab::Ci::Pipeline::Chain::Sequence
         .new(pipeline, command, SEQUENCE)
         .build!
