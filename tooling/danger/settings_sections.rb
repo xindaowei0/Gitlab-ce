@@ -9,7 +9,7 @@ module Tooling
         changed_code_files = helper.changed_files(/\.(haml|vue)$/)
         return if changed_code_files.empty?
 
-        vc_regexp = /(SettingsBlockComponent|settings-block)/
+        vc_regexp = /(SettingsBlockComponent|settings-block|SettingsSectionComponent|settings-section)/
         lines_with_matches = filter_changed_lines(changed_code_files, vc_regexp)
         return if lines_with_matches.empty?
 
