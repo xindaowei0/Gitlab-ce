@@ -13,7 +13,16 @@ import {
   WORKSPACE_PROJECT,
 } from '~/issues/constants';
 import { AutocompleteCache } from '~/issues/dashboard/utils';
-import { defaultTypeTokenOptions } from '~/issues/list/constants';
+import {
+  defaultTypeTokenOptions,
+  PARAM_FIRST_PAGE_SIZE,
+  PARAM_LAST_PAGE_SIZE,
+  PARAM_PAGE_AFTER,
+  PARAM_PAGE_BEFORE,
+  PARAM_STATE,
+  PARAM_SORT,
+  RELATIVE_POSITION_ASC,
+} from '~/issues/list/constants';
 import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import {
@@ -21,9 +30,13 @@ import {
   convertToSearchQuery,
   deriveSortKey,
   getInitialPageParams,
+  getFilterTokens,
+  groupMultiSelectFilterTokens,
+  convertToUrlParams,
 } from '~/issues/list/utils';
 import { fetchPolicies } from '~/lib/graphql';
 import { scrollUp } from '~/lib/utils/scroll_utils';
+import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { __, s__ } from '~/locale';
 import {
   OPERATORS_IS,
@@ -50,6 +63,7 @@ import {
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { getParameterByName } from '~/lib/utils/url_utility';
 import { STATE_CLOSED } from '../../constants';
 import { sortOptions, urlSortParams } from '../constants';
 import getWorkItemsQuery from '../queries/get_work_items.query.graphql';
@@ -83,15 +97,10 @@ export default {
     'workItemType',
   ],
   props: {
-    eeWorkItemUpdateCount: {
+    eeCreatedWorkItemsCount: {
       type: Number,
       required: false,
       default: 0,
-    },
-    showBulkEditSidebar: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -299,17 +308,37 @@ export default {
     showPageSizeSelector() {
       return this.workItems.length > 0;
     },
+    urlFilterParams() {
+      return convertToUrlParams(this.filterTokens);
+    },
+    urlParams() {
+      return {
+        sort: urlSortParams[this.sortKey],
+        state: this.state,
+        ...this.urlFilterParams,
+        first_page_size: this.pageParams.firstPageSize,
+        last_page_size: this.pageParams.lastPageSize,
+        page_after: this.pageParams.afterCursor ?? undefined,
+        page_before: this.pageParams.beforeCursor ?? undefined,
+      };
+    },
   },
   watch: {
-    eeWorkItemUpdateCount() {
+    eeCreatedWorkItemsCount() {
       // Only reset isInitialAllCountSet when there's no issues to minimize unmounting IssuableList
       if (!this.hasAnyIssues) {
         this.isInitialAllCountSet = false;
       }
       this.$apollo.queries.workItems.refetch();
     },
+    $route(newValue, oldValue) {
+      if (newValue.fullPath !== oldValue.fullPath) {
+        this.updateData(getParameterByName(PARAM_SORT));
+      }
+    },
   },
   created() {
+    this.updateData(this.initialSort);
     this.autocompleteCache = new AutocompleteCache();
   },
   methods: {
@@ -351,10 +380,14 @@ export default {
 
       this.state = state;
       this.pageParams = getInitialPageParams(this.pageSize);
+
+      this.$router.push({ query: this.urlParams });
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
       this.pageParams = getInitialPageParams(this.pageSize);
+
+      this.$router.push({ query: this.urlParams });
     },
     handleNextPage() {
       this.pageParams = {
@@ -362,11 +395,15 @@ export default {
         firstPageSize: this.pageSize,
       };
       scrollUp();
+
+      this.$router.push({ query: this.urlParams });
     },
     handlePageSizeChange(pageSize) {
       this.pageSize = pageSize;
       this.pageParams = getInitialPageParams(pageSize);
       scrollUp();
+
+      this.$router.push({ query: this.urlParams });
     },
     handlePreviousPage() {
       this.pageParams = {
@@ -374,6 +411,8 @@ export default {
         lastPageSize: this.pageSize,
       };
       scrollUp();
+
+      this.$router.push({ query: this.urlParams });
     },
     handleSort(sortKey) {
       if (this.sortKey === sortKey) {
@@ -386,6 +425,8 @@ export default {
       if (this.isSignedIn) {
         this.saveSortPreference(sortKey);
       }
+
+      this.$router.push({ query: this.urlParams });
     },
     saveSortPreference(sortKey) {
       this.$apollo
@@ -401,6 +442,39 @@ export default {
         .catch((error) => {
           Sentry.captureException(error);
         });
+    },
+    updateData(sort) {
+      const firstPageSize = getParameterByName(PARAM_FIRST_PAGE_SIZE);
+      const lastPageSize = getParameterByName(PARAM_LAST_PAGE_SIZE);
+      const state = getParameterByName(PARAM_STATE);
+
+      let sortKey = deriveSortKey({ sort, state });
+
+      // may need to change here RELATIVE_POSITION_ASC
+      if (this.isIssueRepositioningDisabled && sortKey === RELATIVE_POSITION_ASC) {
+        this.showIssueRepositioningMessage();
+        sortKey = state === STATUS_CLOSED ? urlSortParams.UPDATED_DESC : urlSortParams.CREATED_DESC;
+      }
+
+      const tokens = getFilterTokens(window.location.search);
+      if (this.glFeatures.groupMultiSelectTokens) {
+        this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
+      } else {
+        this.filterTokens = tokens;
+      }
+
+      this.pageParams = getInitialPageParams(
+        this.pageSize,
+        isPositiveInteger(firstPageSize) ? parseInt(firstPageSize, 10) : undefined,
+        isPositiveInteger(lastPageSize) ? parseInt(lastPageSize, 10) : undefined,
+        getParameterByName(PARAM_PAGE_AFTER) ?? undefined,
+        getParameterByName(PARAM_PAGE_BEFORE) ?? undefined,
+      );
+
+      // Trigger pageSize UI component update based on URL changes
+      this.pageSize = this.pageParams.firstPageSize;
+      this.sortKey = sortKey;
+      this.state = state || STATUS_OPEN;
     },
   },
 };
@@ -419,7 +493,6 @@ export default {
     :initial-sort-by="sortKey"
     :issuables="workItems"
     :issuables-loading="isLoading"
-    :show-bulk-edit-sidebar="showBulkEditSidebar"
     namespace="work-items"
     recent-searches-storage-key="issues"
     :search-tokens="searchTokens"
@@ -461,14 +534,6 @@ export default {
 
     <template #list-body>
       <slot name="list-body"></slot>
-    </template>
-
-    <template #bulk-edit-actions="{ checkedIssuables }">
-      <slot name="bulk-edit-actions" :checked-issuables="checkedIssuables"></slot>
-    </template>
-
-    <template #sidebar-items="{ checkedIssuables }">
-      <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
     </template>
   </issuable-list>
 

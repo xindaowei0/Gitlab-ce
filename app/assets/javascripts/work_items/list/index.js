@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import VueRouter from 'vue-router';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import WorkItemsListApp from 'ee_else_ce/work_items/list/components/work_items_list_app.vue';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
@@ -12,6 +13,7 @@ export const mountWorkItemsListApp = () => {
   }
 
   Vue.use(VueApollo);
+  Vue.use(VueRouter);
 
   const {
     autocompleteAwardEmojisPath,
@@ -25,37 +27,41 @@ export const mountWorkItemsListApp = () => {
     showNewIssueLink,
     workItemType,
     canCreateEpic,
-    groupIssuesPath,
-    listIssuablesPath,
+    issuesListPath,
     labelsManagePath,
-    labelsFetchPath,
     canAdminLabel,
-    canBulkEditEpics,
   } = el.dataset;
 
   return new Vue({
     el,
     name: 'WorkItemsListRoot',
     apolloProvider,
+    router: new VueRouter({
+      base: window.location.pathname,
+      mode: 'history',
+      routes: [
+        {
+          name: 'root',
+          path: '/',
+        },
+      ],
+    }),
     provide: {
       autocompleteAwardEmojisPath,
       fullPath,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
-      hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
-      canBulkEditEpics: parseBoolean(canBulkEditEpics),
+      hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       isGroup: true,
       showNewIssueLink: parseBoolean(showNewIssueLink),
       workItemType,
       canCreateEpic: parseBoolean(canCreateEpic),
-      groupIssuesPath,
+      issuesListPath,
       labelsManagePath,
       canAdminLabel: parseBoolean(canAdminLabel),
-      labelsFetchPath,
-      listIssuablesPath,
     },
     render: (createComponent) => createComponent(WorkItemsListApp),
   });

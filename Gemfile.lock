@@ -146,12 +146,6 @@ PATH
     diff_match_patch (0.1.0)
 
 PATH
-  remote: vendor/gems/gitlab-duo-workflow-service-client
-  specs:
-    gitlab-duo-workflow-service-client (0.1)
-      grpc
-
-PATH
   remote: vendor/gems/gitlab-topology-service-client
   specs:
     gitlab-topology-service-client (0.1)
@@ -850,13 +844,13 @@ GEM
       google-cloud-core (~> 1.6)
       googleauth (>= 0.16.2, < 2.a)
       mini_mime (~> 1.0)
+    google-protobuf (3.25.4)
     google-cloud-storage_transfer (1.2.0)
       google-cloud-core (~> 1.6)
       google-cloud-storage_transfer-v1 (>= 0.5, < 2.a)
     google-cloud-storage_transfer-v1 (0.8.0)
       gapic-common (>= 0.20.0, < 2.a)
       google-cloud-errors (~> 1.0)
-    google-protobuf (3.25.4)
     googleapis-common-protos (1.4.0)
       google-protobuf (~> 3.14)
       googleapis-common-protos-types (~> 1.2)
@@ -2053,7 +2047,6 @@ DEPENDENCIES
   gitlab-backup-cli!
   gitlab-chronic (~> 0.10.5)
   gitlab-dangerfiles (~> 4.8.0)
-  gitlab-duo-workflow-service-client (~> 0.1)!
   gitlab-experiment (~> 0.9.1)
   gitlab-fog-azure-rm (~> 2.0.1)
   gitlab-glfm-markdown (~> 0.0.17)

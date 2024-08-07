@@ -6,6 +6,7 @@ import {
   TITLE_DESC,
   UPDATED_ASC,
   UPDATED_DESC,
+  RELATIVE_POSITION_ASC,
 } from '~/issues/list/constants';
 
 export const sortOptions = [
@@ -42,4 +43,5 @@ export const urlSortParams = {
   [TITLE_DESC]: 'title_desc',
   [UPDATED_ASC]: 'updated_asc',
   [UPDATED_DESC]: 'updated_desc',
+  [RELATIVE_POSITION_ASC]: 'relative_position_asc',
 };
