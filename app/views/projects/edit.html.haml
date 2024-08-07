@@ -16,18 +16,6 @@
     - c.with_body do
       = render 'projects/settings/general'
 
-  = render ::Layouts::SettingsBlockComponent.new(_('Visibility, project features, permissions'),
-    id: 'js-shared-permissions',
-    testid: 'visibility-features-permissions-content',
-    expanded: expanded_by_default?) do |c|
-    - c.with_description do
-      = _('Choose visibility level, enable/disable project features and their permissions, disable email notifications, and show default emoji reactions.')
-    - c.with_body do
-      = form_for @project, html: { multipart: true, class: "sharing-permissions-form", id: reduce_visibility_form_id }, authenticity_token: true do |f|
-        %input{ name: 'update_section', type: 'hidden', value: 'js-shared-permissions' }
-        %template.js-project-permissions-form-data{ type: "application/json" }= project_permissions_panel_data(@project).to_json.html_safe
-        .js-project-permissions-form{ data: visibility_confirm_modal_data(@project, reduce_visibility_form_id) }
-
   = render ::Layouts::SettingsBlockComponent.new(s_('ProjectSettings|Badges'),
     id: 'js-badges-settings',
     testid: 'badges-settings-content',
