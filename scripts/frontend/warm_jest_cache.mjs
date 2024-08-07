@@ -51,6 +51,8 @@ function findFiles() {
         'app/assets/javascripts/blob/stl_viewer.js',
         'app/assets/javascripts/blob/3d_viewer/index.js',
         'app/assets/javascripts/filtered_search/**/*',
+        'app/assets/javascripts/glql/index.js',
+        'app/assets/javascripts/glql/utils/executor.js',
       ],
     })
     .sort();
