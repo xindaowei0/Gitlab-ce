@@ -6,7 +6,7 @@ module Gitlab
       include Gitlab::ExclusiveLeaseHelpers
 
       def initialize(namespace:, import_type:, source_hostname:)
-        @namespace = namespace
+        @namespace = namespace.root_ancestor
         @import_type = import_type
         @source_hostname = source_hostname
       end
@@ -57,16 +57,29 @@ module Gitlab
             source_hostname: source_hostname
           )
 
-          internal_user = create_placeholder_user
-          import_source_user.placeholder_user = internal_user
-
+          import_source_user.placeholder_user = placeholder_user
           import_source_user.save!
           import_source_user
         end
       end
 
+      # If a root namespace reaches their limit of placeholder users then all new source user records
+      # are created with the same "import user" instead of a new placeholder user being created.
+      def placeholder_user
+        return namespace_import_user if placeholder_user_limit_exceeded?
+
+        create_placeholder_user
+      end
+
+      def namespace_import_user
+        Gitlab::Import::ImportUserCreator.new(portable: namespace).execute
+      end
+
+      def placeholder_user_limit_exceeded?
+        ::Import::PlaceholderUserLimit.new(namespace: namespace).exceeded?
+      end
+
       def create_placeholder_user
-        # If limit is reached, get import user instead, but that's not implemented yet
         Gitlab::Import::PlaceholderUserCreator.new(
           import_type: import_type,
           source_hostname: source_hostname,

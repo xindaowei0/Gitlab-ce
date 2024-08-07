@@ -23,7 +23,8 @@ export default {
     },
   },
   constantOptions: {
-    archivedProjectDocsPath: helpPagePath('user/project/working_with_projects', {
+    // eslint-disable-next-line local-rules/require-valid-help-page-path
+    archivedProjectDocsPath: helpPagePath('user/project/settings/index.md', {
       anchor: 'archive-a-project',
     }),
     lockedIssueDocsPath: helpPagePath('user/discussions/index.md', {
