@@ -22,6 +22,10 @@ export default {
       import(
         'ee_component/packages_and_registries/container_registry/explorer/components/list_page/metadata_container_scanning.vue'
       ),
+    VulnerabilityCounts: () =>
+      import(
+        'ee_component/packages_and_registries/container_registry/explorer/components/list_page/vulnerability_counts.vue'
+      ),
   },
   inject: ['config'],
   props: {
@@ -122,6 +126,10 @@ export default {
     </template>
     <template v-if="!config.isGroupPage" #metadata-container-scanning>
       <metadata-container-scanning />
+    </template>
+
+    <template v-if="!config.isGroupPage">
+      <vulnerability-counts />
     </template>
   </title-area>
 </template>
