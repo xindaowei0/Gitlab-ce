@@ -189,6 +189,32 @@ RSpec.describe Gitlab::Ci::Parsers::Sbom::Cyclonedx, feature_category: :dependen
         parse!
       end
     end
+
+    context 'when the dependencies have license information' do
+      let(:components) do
+        [
+          {
+            "type" => "library",
+            "group" => "com.acme",
+            "name" => "tomcat-catalina",
+            "version" => "9.0.14",
+            "licenses" => [
+              {
+                "license" => {
+                  "id" => "Apache-2.0"
+                }
+              }
+            ]
+          }
+        ]
+      end
+
+      it 'adds component with license information' do
+        expect(::Gitlab::Ci::Reports::Sbom::License).to receive(:new).with(id: 'Apache-2.0')
+
+        parse!
+      end
+    end
   end
 
   context 'when report has container_scanning components' do
