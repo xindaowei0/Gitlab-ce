@@ -8,8 +8,6 @@ module Preloaders
     end
 
     def execute
-      return if runner_managers.is_a?(ActiveRecord::NullRelation)
-
       ActiveRecord::Associations::Preloader.new(
         records: runner_managers,
         associations: [:runner]
