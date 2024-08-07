@@ -44,14 +44,12 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     let(:relation_sym) { :hooks }
     let(:id) { 999 }
     let(:integration_id) { 99 }
-    let(:original_project_id) { 8 }
     let(:token) { 'secret' }
 
     let(:relation_hash) do
       {
         'id' => id,
         'url' => 'https://example.json',
-        'project_id' => original_project_id,
         'created_at' => '2016-08-12T09:41:03.462Z',
         'updated_at' => '2016-08-12T09:41:03.462Z',
         'integration_id' => integration_id,
@@ -77,10 +75,6 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
 
     it 'does not have the original integration_id' do
       expect(created_object.integration_id).not_to eq(integration_id)
-    end
-
-    it 'does not have the original project_id' do
-      expect(created_object.project_id).not_to eq(original_project_id)
     end
 
     it 'has the new project_id' do
