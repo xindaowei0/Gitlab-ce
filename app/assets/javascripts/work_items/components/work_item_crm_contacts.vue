@@ -1,5 +1,5 @@
 <script>
-import { GlIcon, GlLink, GlPopover } from '@gitlab/ui';
+import { GlLink, GlPopover } from '@gitlab/ui';
 import { difference, groupBy, xor } from 'lodash';
 import { findWidget } from '~/issues/list/utils';
 import { __, n__, s__ } from '~/locale';
@@ -19,7 +19,6 @@ import { newWorkItemFullPath, newWorkItemId } from '../utils';
 
 export default {
   components: {
-    GlIcon,
     GlLink,
     GlPopover,
     WorkItemSidebarDropdownWidget,
@@ -48,6 +47,7 @@ export default {
       searchTerm: '',
       searchStarted: false,
       updateInProgress: false,
+      selectedCount: 0,
     };
   },
   computed: {
@@ -97,7 +97,7 @@ export default {
       return this.workItem?.userPermissions?.updateWorkItem;
     },
     dropdownLabelText() {
-      return n__('%d contact', '%d contacts', this.selectedItemIds.length);
+      return n__('%d contact', '%d contacts', this.selectedCount);
     },
   },
   apollo: {
@@ -129,6 +129,9 @@ export default {
       },
       update(data) {
         return data?.workspace?.workItem ?? {};
+      },
+      result() {
+        this.selectedCount = this.selectedItemIds.length;
       },
       skip() {
         return !this.workItemIid;
@@ -246,6 +249,12 @@ export default {
         this.updateInProgress = false;
       }
     },
+    rateText(rate) {
+      return `${s__('Crm|Rate')}: ${rate}`;
+    },
+    updateCount(items) {
+      this.selectedCount = items.length;
+    },
   },
 };
 </script>
@@ -266,6 +275,7 @@ export default {
     data-testid="work-item-crm-contacts"
     @dropdownShown="search"
     @searchStarted="search"
+    @updateSelected="updateCount"
     @updateValue="updateItems"
   >
     <template #readonly>
@@ -288,20 +298,34 @@ export default {
             <gl-popover
               :target="`contact_${contact.id}`"
               :container="`contact_container_${contact.id}`"
-              triggers="hover focus"
+              :title="`${contact.firstName} ${contact.lastName}`"
+              triggers="click"
               placement="top"
+              show-close-button
             >
-              <div>{{ contact.firstName }} {{ contact.lastName }}</div>
-              <div class="gl-text-secondary">
-                <div>{{ contact.description }}</div>
-                <div v-if="contact.email">
-                  <gl-icon name="mail" class="gl-mr-2" />{{ contact.email }}
+              <div class="gl-flex gl-flex-col gl-gap-3">
+                <div v-if="contact.description">{{ contact.description }}</div>
+                <div v-if="contact.email" class="gl-flex gl-flex-col gl-gap-1">
+                  <div class="gl-text-secondary">{{ __('Email') }}</div>
+                  <a :href="`mailto:${contact.email}`">{{ contact.email }}</a>
                 </div>
-                <div v-if="contact.phone">
-                  <gl-icon name="mobile" class="gl-mr-2" />{{ contact.phone }}
+                <div v-if="contact.phone" class="gl-flex gl-flex-col gl-gap-1">
+                  <div class="gl-text-secondary">{{ __('Phone') }}</div>
+                  <div>{{ contact.phone }}</div>
                 </div>
-                <div v-if="organizationName !== s__('Crm|No organization')">
-                  <gl-icon name="building" class="gl-mr-2" />{{ organizationName }}
+                <div
+                  v-if="organizationName !== s__('Crm|No organization')"
+                  class="gl-bg-gray-50 gl-rounded-base gl-p-3 gl-flex gl-flex-col gl-gap-2"
+                >
+                  <div class="gl-font-weight-bold">{{ organizationName }}</div>
+                  <div class="gl-text-secondary">
+                    <div v-if="contact.organization.description">
+                      {{ contact.organization.description }}
+                    </div>
+                    <div v-if="contact.organization.defaultRate">
+                      {{ rateText(contact.organization.defaultRate) }}
+                    </div>
+                  </div>
                 </div>
               </div>
             </gl-popover>
