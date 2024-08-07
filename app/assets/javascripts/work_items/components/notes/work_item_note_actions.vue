@@ -21,7 +21,6 @@ export default {
     assignUserText: __('Assign to commenting user'),
     unassignUserText: __('Unassign from commenting user'),
     reportAbuseText: __('Report abuse'),
-    resolveThreadTitle: __('Resolve thread'),
   },
   components: {
     EmojiPicker: () => import('~/emoji/components/picker.vue'),
@@ -109,31 +108,6 @@ export default {
       required: false,
       default: '',
     },
-    canResolve: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    resolvable: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isResolved: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isResolving: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    resolvedBy: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   computed: {
     assignUserActionText() {
@@ -157,21 +131,8 @@ export default {
         name: this.projectName,
       });
     },
-    resolveIcon() {
-      if (!this.isResolving) {
-        return this.isResolved ? 'check-circle-filled' : 'check-circle';
-      }
-      return null;
-    },
-    resolveVariant() {
-      return this.isResolved ? 'success' : 'default';
-    },
-    resolveThreadTitle() {
-      return this.isResolved
-        ? __('Resolved by ') + this.resolvedBy.name
-        : this.$options.i18n.resolveThreadTitle;
-    },
   },
+
   methods: {
     async setAwardEmoji(name) {
       const { mutation, mutationName, errorMessage } = getMutation({ note: this.note, name });
@@ -238,20 +199,6 @@ export default {
     >
       {{ __('Contributor') }}
     </user-access-role-badge>
-    <gl-button
-      v-if="canResolve"
-      ref="resolveButton"
-      v-gl-tooltip.hover
-      category="tertiary"
-      :variant="resolveVariant"
-      :class="{ 'is-disabled': !resolvable, 'is-active': isResolved }"
-      :title="resolveThreadTitle"
-      :aria-label="resolveThreadTitle"
-      :icon="resolveIcon"
-      :loading="isResolving"
-      class="line-resolve-btn note-action-button"
-      @click="$emit('resolve')"
-    />
     <emoji-picker
       v-if="showAwardEmoji"
       toggle-class="add-reaction-button btn-default-tertiary"
@@ -276,7 +223,7 @@ export default {
       v-gl-tooltip
       icon="ellipsis_v"
       text-sr-only
-      placement="bottom-end"
+      placement="right"
       :toggle-text="$options.i18n.moreActionsText"
       :title="$options.i18n.moreActionsText"
       category="tertiary"

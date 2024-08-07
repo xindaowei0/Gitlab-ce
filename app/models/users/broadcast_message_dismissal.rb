@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Users
-  class BroadcastMessageDismissal < ApplicationRecord
+  class BroadcastMessageDismissal < MainClusterwide::ApplicationRecord
     belongs_to :user
     belongs_to :broadcast_message, class_name: 'System::BroadcastMessage'
 

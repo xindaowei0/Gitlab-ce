@@ -7,21 +7,18 @@ require 'mime/types'
 
 RSpec.describe Projects::Ml::ModelRegistryHelper, feature_category: :mlops do
   let_it_be(:project) { build_stubbed(:project) }
-  let_it_be(:user) { project.first_owner }
+  let_it_be(:user) { project.owner }
 
   describe '#index_ml_model_data' do
     subject(:parsed) { Gitlab::Json.parse(helper.index_ml_model_data(project, user)) }
 
     it 'generates the correct data' do
-      stub_member_access_level(project, owner: user)
-
       is_expected.to eq({
         'projectPath' => project.full_path,
         'createModelPath' => "/#{project.full_path}/-/ml/models/new",
         'canWriteModelRegistry' => true,
         'maxAllowedFileSize' => 10737418240,
-        'mlflowTrackingUrl' => "http://localhost/api/v4/projects/#{project.id}/ml/mlflow/",
-        'markdownPreviewPath' => "http://localhost/#{project.full_path}/-/ml/preview_markdown"
+        'mlflowTrackingUrl' => "http://localhost/api/v4/projects/#{project.id}/ml/mlflow/"
       })
     end
 
@@ -41,14 +38,12 @@ RSpec.describe Projects::Ml::ModelRegistryHelper, feature_category: :mlops do
 
   describe '#show_ml_model_data' do
     let_it_be(:model) do
-      build_stubbed(:ml_models, :with_latest_version_and_package, project: project, name: 'cool_model')
+      build_stubbed(:ml_models, project: project, name: 'cool_model')
     end
 
     subject(:parsed) { Gitlab::Json.parse(helper.show_ml_model_data(model, user)) }
 
     it 'generates the correct data' do
-      stub_member_access_level(project, owner: user)
-
       is_expected.to eq({
         'projectPath' => project.full_path,
         'indexModelsPath' => "/#{project.full_path}/-/ml/models",
@@ -56,8 +51,7 @@ RSpec.describe Projects::Ml::ModelRegistryHelper, feature_category: :mlops do
         'maxAllowedFileSize' => 10737418240,
         'mlflowTrackingUrl' => "http://localhost/api/v4/projects/#{project.id}/ml/mlflow/",
         'modelId' => model.id,
-        'modelName' => 'cool_model',
-        'latestVersion' => model.latest_version.version
+        'modelName' => 'cool_model'
       })
     end
 
@@ -87,8 +81,6 @@ RSpec.describe Projects::Ml::ModelRegistryHelper, feature_category: :mlops do
     subject(:parsed) { Gitlab::Json.parse(helper.show_ml_model_version_data(model_version, user)) }
 
     it 'generates the correct data' do
-      stub_member_access_level(project, owner: user)
-
       is_expected.to eq({
         "projectPath" => project.full_path,
         "modelId" => model.id,

@@ -91,13 +91,6 @@ module API
     end
 
     before do
-      ::Current.organization = Gitlab::Current::Organization.new(
-        params: {},
-        user: @current_user
-      ).organization
-    end
-
-    before do
       set_peek_enabled_for_current_request
     end
 
@@ -285,13 +278,14 @@ module API
         mount ::API::Keys
         mount ::API::Lint
         mount ::API::Markdown
-        mount ::API::MarkdownUploads
         mount ::API::MavenPackages
         mount ::API::Members
         mount ::API::MergeRequestApprovals
         mount ::API::MergeRequests
         mount ::API::MergeRequestDiffs
         mount ::API::Metadata
+        mount ::API::Metrics::Dashboard::Annotations
+        mount ::API::Metrics::UserStarredDashboards
         mount ::API::MlModelPackages
         mount ::API::Namespaces
         mount ::API::NpmGroupPackages
@@ -308,7 +302,6 @@ module API
         mount ::API::ProjectAvatar
         mount ::API::ProjectClusters
         mount ::API::ProjectContainerRepositories
-        mount ::API::ProjectContainerRegistryProtectionRules
         mount ::API::ProjectDebianDistributions
         mount ::API::ProjectEvents
         mount ::API::ProjectExport

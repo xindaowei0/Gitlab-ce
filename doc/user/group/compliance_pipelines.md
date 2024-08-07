@@ -10,11 +10,6 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-WARNING:
-This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159841) in GitLab 17.3
-and is planned for removal in 18.0. Use [pipeline execution policy type](../application_security/policies/pipeline_execution_policies.md) instead.
-This change is a breaking change.
-
 Group owners can configure a compliance pipeline in a project separate to other projects. By default, the compliance
 pipeline configuration (for example, `.compliance-gitlab-ci.yml`) is run instead of the pipeline configuration (for example, `.gitlab-ci.yml`) of labeled
 projects.
@@ -69,7 +64,7 @@ framework label, the compliance pipeline configuration is run instead of the lab
 The user running the pipeline in the labeled project must at least have the Reporter role on the compliance project.
 
 When used to enforce scan execution, this feature has some overlap with
-[scan execution policies](../application_security/policies/scan_execution_policies.md). We have not
+[scan execution policies](../application_security/policies/scan-execution-policies.md). We have not
 [unified the user experience for these two features](https://gitlab.com/groups/gitlab-org/-/epics/7312). For details on
 the similarities and differences between these features, see [Enforce scan execution](../application_security/index.md#enforce-scan-execution).
 
@@ -153,11 +148,7 @@ You can leave it out if your compliance pipeline only ever runs in labeled proje
 #### Compliance pipelines and custom pipeline configuration hosted externally
 
 The example above assumes that all projects host their pipeline configuration in the same project.
-If any projects use [configuration hosted externally](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file),
-the example configuration does not work. See [issue 393960](https://gitlab.com/gitlab-org/gitlab/-/issues/393960)
-for more details.
-
-With projects that use externally hosted configuration, you can try the this workaround:
+If any projects use [configuration hosted externally to the project](../../ci/pipelines/settings.md#specify-a-custom-cicd-configuration-file):
 
 - The `include` section in the example compliance pipeline configuration must be adjusted.
   For example, using [`include:rules`](../../ci/yaml/includes.md#use-rules-with-include):
@@ -240,7 +231,8 @@ include:  # Execute individual project's configuration
 In this example, a configuration file is only included if it exists for the given `ref`
 in the project in `exists:project: $CI_PROJECT_PATH'`.
 
-If `exists:project` is not specified in the compliance pipeline configuration, it searches for files in the project
+You cannot use [`rules:exists` with `include`](../../ci/yaml/includes.md#include-with-rulesexists)
+to solve this problem because `include:rules:exists` searches for files in the project
 in which the `include` is defined. In compliance pipelines, the `include` from the example above
 is defined in the project hosting the compliance pipeline configuration file, not the project
 running the pipeline.

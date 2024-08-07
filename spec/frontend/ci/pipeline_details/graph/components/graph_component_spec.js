@@ -220,8 +220,8 @@ describe('graph component', () => {
         'gl-p-3',
         'gl-border-0',
         'gl-rounded-base',
-        'hover:gl-bg-strong',
-        'focus:gl-bg-strong',
+        'gl-hover-bg-gray-50',
+        'gl-focus-bg-gray-50',
         'gl-hover-text-gray-900',
         'gl-focus-text-gray-900',
       ];

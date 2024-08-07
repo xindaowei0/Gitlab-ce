@@ -268,9 +268,7 @@ To achieve the same result as renaming an environment:
 Sometimes, instead of using an [industry standard](https://en.wikipedia.org/wiki/Deployment_environment)
 environment name, like `production`, you might want to use a code name, like `customer-portal`.
 While there is no technical reason not to use a name like `customer-portal`, the name
-no longer indicates that the environment is used for production. This can affect how metrics
-like [deployment frequency](../../user/analytics/dora_metrics.md#how-deployment-frequency-is-calculated)
-are calculated.
+no longer indicates that the environment is used for production.
 
 To indicate that a specific environment is for a specific use,
 you can use tiers:
@@ -284,7 +282,6 @@ you can use tiers:
 | `other`          |                                                    |
 
 By default, GitLab assumes a tier based on [the environment name](../yaml/index.md#environmentname).
-You cannot set an environment tier using the UI.
 Instead, you can use the [`deployment_tier` keyword](../yaml/index.md#environmentdeployment_tier) to specify a tier.
 
 ## Configure manual deployments
@@ -1028,14 +1025,10 @@ To ensure the `action: stop` can always run when needed, you can:
     when: manual
   ```
 
-### Error: job would create an environment with an invalid parameter
+### Error: "This job could not be executed because it would create an environment with an invalid parameter"
 
 If your project is configured to [create a dynamic environment](#create-a-dynamic-environment),
-you might encounter this error in a deployment job because the dynamically generated parameter can't be used for creating an environment:
-
-```plaintext
-This job could not be executed because it would create an environment with an invalid parameter.
-```
+you might encounter this error in a deployment job because the dynamically generated parameter can't be used for creating an environment.
 
 For example, your project has the following `.gitlab-ci.yml`:
 
