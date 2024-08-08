@@ -9,8 +9,7 @@ export default {
   props: {
     title: {
       type: String,
-      required: false,
-      default: '',
+      required: true,
     },
     description: {
       type: String,
@@ -68,18 +67,14 @@ export default {
             class="gl-m-0 gl-inline-flex gl-gap-3 gl-text-base gl-font-bold gl-leading-24"
             data-testid="crud-title"
           >
-            <slot v-if="$scopedSlots.title" name="title"></slot>
-            <template v-else>{{ title }}</template>
+            {{ title }}
             <span
-              v-if="displayedCount || $scopedSlots.count"
+              v-if="displayedCount"
               class="gl-inline-flex gl-items-center gl-gap-2 gl-text-sm gl-text-subtle"
               data-testid="crud-count"
             >
-              <slot v-if="$scopedSlots.count" name="count"></slot>
-              <template v-else>
-                <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
-                {{ displayedCount }}
-              </template>
+              <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
+              {{ displayedCount }}
             </span>
           </h2>
           <p
@@ -93,7 +88,7 @@ export default {
         </div>
         <div class="gl-flex gl-items-baseline gl-gap-3" data-testid="crud-actions">
           <gl-button
-            v-if="toggleText && !isFormVisible"
+            v-if="toggleText"
             size="small"
             data-testid="crud-form-toggle"
             @click="toggleForm"

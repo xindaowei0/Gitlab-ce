@@ -52,7 +52,7 @@ The ability to create group access tokens without an expiry date was [deprecated
 To create a group access token:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Access tokens**.
+1. Select **Settings > Access Tokens**.
 1. Select **Add new token**.
 1. Enter a name. The token name is visible to any user with permissions to view the group.
 1. Enter an expiry date for the token:
@@ -62,7 +62,7 @@ To create a group access token:
    - An instance-wide [maximum lifetime](../../../administration/settings/account_and_limit_settings.md#limit-the-lifetime-of-access-tokens) setting can limit the maximum allowable lifetime in self-managed instances.
 1. Select a role for the token.
 1. Select the [desired scopes](#scopes-for-a-group-access-token).
-1. Select **Create group access token**.
+1. Select  **Create group access token**.
 
 A group access token is displayed. Save the group access token somewhere safe. After you leave or refresh the page, you can't view it again.
 
@@ -138,7 +138,7 @@ the active tokens. The inactive group access tokens table:
 To revoke a group access token:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Access tokens**.
+1. Select **Settings > Access Tokens**.
 1. Next to the group access token to revoke, select **Revoke** (**{remove}**).
 
 ### Use the Rails console

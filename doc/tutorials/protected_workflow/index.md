@@ -5,7 +5,7 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
 description: "Use this tutorial to build a protected workflow for your GitLab project."
 ---
 
-<!-- vale gitlab_base.FutureTense = NO -->
+<!-- vale gitlab.FutureTense = NO -->
 
 # Tutorial: Build a protected workflow for your project
 

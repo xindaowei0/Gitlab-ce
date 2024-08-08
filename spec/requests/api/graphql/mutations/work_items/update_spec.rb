@@ -452,7 +452,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       context 'when dates were already set for the work item' do
         before do
           (work_item.dates_source || work_item.build_dates_source)
-            .update!(start_date: start_date, start_date_fixed: start_date, due_date: due_date, due_date_fixed: due_date)
+            .update!(start_date: start_date, due_date: due_date)
         end
 
         context 'when updating only start date' do
@@ -1798,15 +1798,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
 
       let_it_be(:contact) { create(:contact, group: project.group) }
 
-      context 'when adding contacts' do
-        let(:input) do
-          {
-            'crmContactsWidget' => {
-              'contactIds' => [global_id_of(contact)]
-            }
-          }
-        end
-
+      shared_examples 'mutation updating work item contacts' do
         it 'updates contacts' do
           expect do
             post_graphql_mutation(mutation, current_user: current_user)
@@ -1819,8 +1811,8 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             'contacts' => {
               'nodes' => [
                 {
-                  'id' => global_id_of(contact).to_s,
-                  'firstName' => contact.first_name
+                  'id' => expected_result[:id],
+                  'firstName' => expected_result[:first_name]
                 }
               ]
             },
@@ -1829,31 +1821,24 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
         end
       end
 
-      context 'when clearing contacts' do
-        before do
-          mutation_work_item.issue_customer_relations_contacts.create!(contact: contact)
-        end
-
-        let(:input) do
-          {
-            'crmContactsWidget' => {
-              'contactIds' => []
+      context 'when updating the contacts' do
+        context 'when mutating the work item' do
+          let(:input) do
+            {
+              'crmContactsWidget' => {
+                'contactIds' => [global_id_of(contact)]
+              }
             }
-          }
-        end
+          end
 
-        it 'updates contacts' do
-          expect do
-            post_graphql_mutation(mutation, current_user: current_user)
-            mutation_work_item.reload
-          end.to change { mutation_work_item.customer_relations_contacts.to_a }.from([contact]).to([])
+          let(:expected_result) do
+            {
+              id: global_id_of(contact).to_s,
+              first_name: contact.first_name
+            }
+          end
 
-          expect(mutation_response['workItem']['widgets']).to include(
-            'contacts' => {
-              'nodes' => []
-            },
-            'type' => 'CRM_CONTACTS'
-          )
+          it_behaves_like 'mutation updating work item contacts'
         end
       end
     end

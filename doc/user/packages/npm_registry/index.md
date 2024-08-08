@@ -323,6 +323,7 @@ These are similar to the [abbreviated metadata format](https://github.com/npm/re
   - `dist`
   - `engines`
   - `_hasShrinkwrap`
+  - `hasInstallScript`
 
 ### Add npm distribution tags
 
