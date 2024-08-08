@@ -117,7 +117,7 @@ describe('Tags List', () => {
 
     it('binds the correct props', () => {
       expect(findRegistryList().props()).toMatchObject({
-        title: '4 tags',
+        title: '2 tags',
         items: tags,
         idProperty: 'name',
         hiddenDelete: false,
