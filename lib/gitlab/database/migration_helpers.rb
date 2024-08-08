@@ -1270,12 +1270,14 @@ into similar problems in the future (e.g. when new tables are created).
         end.all?
       end
 
-      def column_is_nullable?(table, column)
+      def column_is_nullable?(table, column, schema = nil)
+        target_schema = schema || current_schema
+
         # Check if table.column has not been defined with NOT NULL
         check_sql = <<~SQL
           SELECT c.is_nullable
           FROM information_schema.columns c
-          WHERE c.table_schema = #{connection.quote(current_schema)}
+          WHERE c.table_schema = #{connection.quote(target_schema)}
             AND c.table_name = #{connection.quote(table)}
             AND c.column_name = #{connection.quote(column)}
         SQL
