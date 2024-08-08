@@ -46775,6 +46775,9 @@ msgstr ""
 msgid "ScanExecutionPolicy|Link existing CI file"
 msgstr ""
 
+msgid "ScanExecutionPolicy|Maximum allowed count exceeded"
+msgstr ""
+
 msgid "ScanExecutionPolicy|Maximum number of CI-criteria is one"
 msgstr ""
 
@@ -46844,6 +46847,9 @@ msgstr ""
 msgid "ScanExecutionPolicy|The file path can't be empty"
 msgstr ""
 
+msgid "ScanExecutionPolicy|This policy will be created disabled."
+msgstr ""
+
 msgid "ScanExecutionPolicy|This scan execution policy will generate a large number of pipelines, which can have a significant performance impact. To reduce potential performance issues, consider creating separate policies for smaller subsets of projects."
 msgstr ""
 
@@ -46854,6 +46860,9 @@ msgid "ScanExecutionPolicy|Use a custom key"
 msgstr ""
 
 msgid "ScanExecutionPolicy|Value"
+msgstr ""
+
+msgid "ScanExecutionPolicy|You already have the maximum %{maxCount} scan execution policies."
 msgstr ""
 
 msgid "ScanExecutionPolicy|agent"
