@@ -11,9 +11,9 @@ module Gitlab
             name: _('Static Application Security Testing (SAST)'),
             short_name: _('SAST'),
             description: _('Analyze your source code for vulnerabilities.'),
-            help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/sast/index'),
-            configuration_help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/sast/index',
-              anchor: 'configuration'),
+            help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/sast/index.md'),
+            configuration_help_path: Gitlab::Routing.url_helpers.help_page_path(
+              'user/application_security/sast/index.md', anchor: 'configuration'),
             type: 'sast'
           },
           sast_advanced: {
@@ -31,7 +31,7 @@ module Gitlab
             name: _('Infrastructure as Code (IaC) Scanning'),
             short_name: s_('ciReport|SAST IaC'),
             description: _('Analyze your infrastructure as code configuration files for known vulnerabilities.'),
-            help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/iac_scanning/index'),
+            help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/iac_scanning/index.md'),
             configuration_help_path: Gitlab::Routing.url_helpers.help_page_path(
               'user/application_security/iac_scanning/index',
               anchor: 'configuration'),
@@ -55,9 +55,9 @@ module Gitlab
             description: s_('ciReport|Analyze a deployed version of your web application for known ' \
                             'vulnerabilities by examining it from the outside in. DAST works ' \
                             'by simulating external attacks on your application while it is running.'),
-            help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/dast/index'),
-            configuration_help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/dast/index',
-              anchor: 'enable-automatic-dast-run'),
+            help_path: Gitlab::Routing.url_helpers.help_page_path('user/application_security/dast/index.md'),
+            configuration_help_path: Gitlab::Routing.url_helpers.help_page_path(
+              'user/application_security/dast/index.md', anchor: 'enable-automatic-dast-run'),
             type: 'dast',
             anchor: 'dast'
           },
