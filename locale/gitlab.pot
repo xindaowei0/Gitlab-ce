@@ -11278,10 +11278,10 @@ msgstr ""
 msgid "CiCatalogComponent|Inputs"
 msgstr ""
 
-msgid "CiCatalogComponent|Mandatory"
+msgid "CiCatalogComponent|Name"
 msgstr ""
 
-msgid "CiCatalogComponent|Parameters"
+msgid "CiCatalogComponent|Required"
 msgstr ""
 
 msgid "CiCatalogComponent|There was an error fetching this resource's components"
