@@ -28,7 +28,7 @@ class Projects::BlobController < Projects::ApplicationController
 
   before_action :authorize_edit_tree!, only: [:new, :create, :update, :destroy]
 
-  before_action :commit, except: [:new, :create]
+  before_action :commit, except: [:show, :new, :create]
   before_action :set_is_ambiguous_ref, only: [:show]
   before_action :check_for_ambiguous_ref, only: [:show]
   before_action :blob, except: [:new, :create]
@@ -173,12 +173,6 @@ class Projects::BlobController < Projects::ApplicationController
     @ref, @path = ref_extractor.extract_ref(@id)
   rescue InvalidPathError
     render_404
-  end
-
-  def rectify_renamed_default_branch!
-    @commit ||= @repository.commit(@ref)
-
-    super
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
