@@ -8,18 +8,28 @@ require 'spec_helper'
 # ***********************************************************************************************************
 # TEST COVERAGE
 #
-# GitLab.com gitlab-org/gitlab-foss Project
-#    Master Pipeline Triggered by Push
-#    Scheduled Master Pipeline
+# 1. Branch pipelines
+#   GitLab.com gitlab-org/gitlab-foss Project
+#     Master Pipeline Triggered by Push
+#     Scheduled Master Pipeline
+#     Scheduled ruby3_2 branch scheduled pipeline
+#     Stable branch pipeline
 #
-# GitLab.com gitlab-org/gitlab Master Pipeline
-#   Default Master Pipeline Triggered by Push
-#   Scheduled pipeline - Nightly
-#   Scheduled pipeline - Maintenance
+#   GitLab.com gitlab-org/gitlab Master Pipeline
+#     Default Master Pipeline Triggered by Push
+#     Scheduled pipeline - Nightly
+#     Scheduled pipeline - Maintenance
 #
-# Merge Request Pipeline (and merge train pipeline under the same contexts)
+#   GitLab.com gitlab-org/security/gitlab
+#     Default Master Pipeline
+#     Scheduled pipeline - Nightly
+#     Pipeline tagged with v17.0.6-ee
+#     Auto-deploy branch pipeline
+#
+# 2. Merge Request Pipeline (and merge train pipeline under the same contexts)
 #   Unlabeled MR Changing GITALY_SERVER_VERSION
 #   Unlabeled MR Changing Dangerfile, .gitlab/ci/frontend.gitlab-ci.yml
+#   Unlabeled MR targeting stable branch Changing app/model/user.rb
 #
 #   MR Labeled with pipeline:run-all-rspec Changing app/models/user.rb
 #   MR Labeled with pipeline:expedite pipeline::expedited Changing app/models/user.rb
@@ -27,6 +37,7 @@ require 'spec_helper'
 #   MR Labeled with pipeline::tier-2 and pipeline:mr-approved Changing app/models/user.rb
 #   MR Labeled with pipeline::tier-3 and pipeline:mr-approved Changing app/models/user.rb
 #   MR Labeled with pipeline:run-as-if-foss Changing app/models/user.rb
+#   MR Labeled with pipeline:run-in-ruby3_2 Changing app/models/user.rb
 #
 # Automated MR
 #   MR Created from release-tools/update-gitaly Source Branch Changing GITALY_SERVER_VERSION
@@ -98,7 +109,6 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
   let(:ci_project_path) { 'gitlab-org/gitlab' }
   let(:ci_project_name) { 'gitlab' }
   let(:ci_pipeline_source) { 'push' }
-  let(:ci_commit_branch) { master_branch }
 
   let(:variables_attributes_base) do
     [
@@ -106,8 +116,7 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
       { key: 'CI_PROJECT_NAMESPACE', value: ci_project_namespace },
       { key: 'CI_PROJECT_PATH', value: ci_project_path },
       { key: 'CI_PROJECT_NAME', value: ci_project_name },
-      { key: 'CI_PIPELINE_SOURCE', value: ci_pipeline_source },
-      { key: 'CI_COMMIT_BRANCH', value: ci_commit_branch }
+      { key: 'CI_PIPELINE_SOURCE', value: ci_pipeline_source }
     ]
   end
 
@@ -117,8 +126,13 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
   let_it_be(:ci_glob) { Dir.glob("{.gitlab-ci.yml,.gitlab/**/*.yml}").freeze }
   let_it_be(:master_branch) { 'master' }
 
-  let(:create_pipeline_service) { Ci::CreatePipelineService.new(gitlab_org_gitlab_project, user, ref: master_branch) }
+  let(:pipeline_project) { gitlab_org_gitlab_project }
+  let(:create_pipeline_service) { Ci::CreatePipelineService.new(pipeline_project, user, ref: master_branch) }
   let(:jobs) { pipeline.stages.flat_map { |s| s.statuses.map(&:name) } }
+
+  let(:content) do
+    pipeline_project.repository.blob_at(ci_commit_branch, '.gitlab-ci.yml').data
+  end
 
   around do |example|
     with_net_connect_allowed { example.run } # creating pipeline requires network call to fetch templates
@@ -140,100 +154,207 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
     stub_application_setting(max_yaml_size_bytes: 2.megabytes)
   end
 
-  shared_examples 'master pipeline' do
-    let(:content) do
-      gitlab_org_gitlab_project.repository.blob_at(master_branch, '.gitlab-ci.yml').data
+  context 'with branch pipelines' do
+    let(:ci_commit_branch) { master_branch }
+    let(:variables_attributes) do
+      [
+        *variables_attributes_base,
+        { key: 'CI_COMMIT_BRANCH', value: ci_commit_branch },
+        { key: 'CI_COMMIT_REF_NAME', value: ci_commit_branch }
+      ]
     end
 
-    subject(:pipeline) do
-      trigger_source = ci_pipeline_source.to_sym
-      create_pipeline_service
-        .execute(trigger_source, dry_run: true, content: content, variables_attributes: variables_attributes)
-        .payload
-    end
-
-    it 'is valid' do
-      expect(pipeline.yaml_errors).to be nil
-      expect(pipeline.status).to eq('created')
-      expect(jobs).to include(expected_job_name)
-    end
-  end
-
-  context 'with gitlab.com gitlab-org/gitlab master pipeline' do
-    context 'with default master pipeline' do
-      let(:variables_attributes) { variables_attributes_base }
-      let(:expected_job_name) { 'db:migrate:multi-version-upgrade' }
-
-      # Test: remove rules from .rails:rules:setup-test-env
-      it_behaves_like 'master pipeline'
-    end
-
-    context 'with scheduled nightly' do
-      let(:ci_pipeline_source) { 'schedule' }
-      let(:expected_job_name) { 'db:rollback single-db' }
-      let(:variables_attributes) do
-        [
-          *variables_attributes_base,
-          { key: 'SCHEDULE_TYPE', value: 'nightly' }
-        ]
+    shared_examples 'default branch pipeline' do
+      subject(:pipeline) do
+        trigger_source = ci_pipeline_source.to_sym
+        create_pipeline_service
+          .execute(trigger_source, dry_run: true, content: content, variables_attributes: variables_attributes)
+          .payload
       end
 
-      # .if-default-branch-schedule-nightly
-      # included in .qa:rules:package-and-test-ce
-      # used by e2e:package-and-test-ce
-      # needs e2e-test-pipeline-generate
-      # has rule .qa:rules:determine-e2e-tests
-
-      # Test: I can remove this rule from .qa:rules:determine-e2e-tests
-      # - <<: *if-dot-com-gitlab-org-schedule
-      #   allow_failure: true
-      it_behaves_like 'master pipeline'
+      it 'is valid' do
+        expect(pipeline.yaml_errors).to be nil
+        expect(pipeline.status).to eq('created')
+        expect(jobs).to include(expected_job_name)
+      end
     end
 
-    context 'with scheduled maintenance' do
-      let(:ci_pipeline_source) { 'schedule' }
-      let(:expected_job_name) { 'generate-frontend-fixtures-mapping' }
-      let(:variables_attributes) do
-        [
-          *variables_attributes_base,
-          { key: 'SCHEDULE_TYPE', value: 'maintenance' }
-        ]
+    context 'with gitlab.com gitlab-org/gitlab master pipeline' do
+      context 'with default master pipeline' do
+        let(:expected_job_name) { 'db:migrate:multi-version-upgrade' }
+
+        # Test: remove rules from .rails:rules:setup-test-env
+        it_behaves_like 'default branch pipeline'
       end
 
-      it_behaves_like 'master pipeline'
+      context 'with scheduled nightly' do
+        let(:ci_pipeline_source) { 'schedule' }
+        let(:expected_job_name) { 'db:rollback single-db' }
+        let(:variables_attributes) do
+          super() << { key: 'SCHEDULE_TYPE', value: 'nightly' }
+        end
+
+        # .if-default-branch-schedule-nightly
+        # included in .qa:rules:package-and-test-ce
+        # used by e2e:package-and-test-ce
+        # needs e2e-test-pipeline-generate
+        # has rule .qa:rules:determine-e2e-tests
+
+        # Test: I can remove this rule from .qa:rules:determine-e2e-tests
+        # - <<: *if-dot-com-gitlab-org-schedule
+        #   allow_failure: true
+        it_behaves_like 'default branch pipeline'
+      end
+
+      context 'with scheduled maintenance' do
+        let(:ci_pipeline_source) { 'schedule' }
+        let(:expected_job_name) { 'generate-frontend-fixtures-mapping' }
+        let(:variables_attributes) do
+          super() << { key: 'SCHEDULE_TYPE', value: 'maintenance' }
+        end
+
+        it_behaves_like 'default branch pipeline'
+      end
     end
-  end
 
-  context 'with gitlab.com gitlab-org gitlab-foss project' do
-    let(:ci_project_name) { 'gitlab-foss' }
-    let(:ci_project_path) { 'gitlab-org/gitlab-foss' }
-    let(:variables_attributes) { variables_attributes_base }
-
-    context 'with master pipeline triggered by push' do
-      let(:expected_job_name) { 'db:backup_and_restore single-db' }
-
-      it_behaves_like 'master pipeline'
-    end
-
-    context 'with scheduled master pipeline' do
+    context 'with gitlab.com gitlab-org/gitlab ruby3_2 branch scheduled pipeline' do
+      let(:ci_commit_branch) { 'ruby3_2' }
       let(:ci_pipeline_source) { 'schedule' }
-      let(:expected_job_name) { 'db:backup_and_restore single-db' }
+      let(:expected_job_name) { 'e2e:package-and-test-ee' }
+      let(:variables_attributes) do
+        super() << { key: 'SCHEDULE_TYPE', value: 'nightly' }
+      end
 
-      # Verify by removing the following rule from .qa:rules:e2e:test-on-cng
-      # - !reference [".qa:rules:package-and-test-never-run", rules]
-      it_behaves_like 'master pipeline'
+      let(:create_pipeline_service) do
+        Ci::CreatePipelineService.new(pipeline_project, user, ref: ci_commit_branch)
+      end
+
+      before do
+        sync_local_files_to_project(
+          gitlab_org_gitlab_project,
+          user,
+          ci_commit_branch,
+          files: ci_glob
+        )
+      end
+
+      it_behaves_like 'default branch pipeline'
+    end
+
+    context 'with gitlab.com gitlab-org/gitlab stable branch pipeline' do
+      let(:ci_commit_branch) { '16-10-stable-ee' }
+      let(:expected_job_name) { 'start-release-environments-pipeline' }
+      let(:create_pipeline_service) { Ci::CreatePipelineService.new(pipeline_project, user, ref: ci_commit_branch) }
+
+      subject(:pipeline) do
+        trigger_source = ci_pipeline_source.to_sym
+        create_pipeline_service
+          .execute(trigger_source, dry_run: true, content: content, variables_attributes: variables_attributes)
+          .payload
+      end
+
+      before do
+        sync_local_files_to_project(
+          pipeline_project,
+          user,
+          ci_commit_branch,
+          files: ci_glob
+        )
+      end
+
+      it 'is valid' do
+        expect(pipeline.yaml_errors).to be nil
+        expect(pipeline.status).to eq('created')
+        expect(jobs).to include(expected_job_name)
+      end
+    end
+
+    context 'with fork project' do
+      let(:ci_commit_branch) { master_branch }
+      let(:create_pipeline_service) { Ci::CreatePipelineService.new(pipeline_project, user, ref: ci_commit_branch) }
+
+      before do
+        pipeline_project.add_developer(user)
+
+        sync_local_files_to_project(
+          pipeline_project,
+          user,
+          ci_commit_branch,
+          files: ci_glob
+        )
+      end
+
+      context 'with gitlab.com gitlab-org/security/gitlab project' do
+        let(:ci_project_namespace) { 'gitlab-org/security' }
+        let(:sub_group)            { create(:group, parent: group, path: 'security') }
+        let(:pipeline_project)     { create(:project, :empty_repo, group: sub_group, path: ci_project_name) }
+        let(:ci_project_path)      { 'gitlab-org/security/gitlab' }
+
+        context 'when master pipeline is triggered by push' do
+          let(:expected_job_name) { 'static-verification-with-database' }
+
+          it_behaves_like 'default branch pipeline'
+        end
+
+        context 'with scheduled master pipeline' do
+          let(:ci_pipeline_source) { 'schedule' }
+          let(:expected_job_name) { 'update-ruby-gems-coverage-cache-push' }
+
+          it_behaves_like 'default branch pipeline'
+        end
+
+        context 'when pipeline tagged with v17.0.6-ee' do
+          let(:tag) { 'v17.0.6-ee' }
+          let(:expected_job_name) { 'start-release-environments-security-pipeline' }
+
+          let(:variables_attributes) do
+            super() << { key: 'CI_COMMIT_TAG', value: tag }
+          end
+
+          it_behaves_like 'default branch pipeline'
+        end
+
+        context 'with auto-deploy branch pipeilne' do
+          let(:ci_commit_branch)  { '17-3-auto-deploy-2024080508' }
+          let(:expected_job_name) { 'build-qa-image' }
+
+          it_behaves_like 'default branch pipeline'
+        end
+      end
+
+      context 'with gitlab.com gitlab-org gitlab-foss project' do
+        let(:ci_project_name) { 'gitlab-foss' }
+        let(:ci_project_path) { 'gitlab-org/gitlab-foss' }
+        let(:pipeline_project) { create(:project, :empty_repo, group: group, path: ci_project_name) }
+
+        context 'with master pipeline triggered by push' do
+          let(:expected_job_name) { 'db:backup_and_restore single-db' }
+
+          it_behaves_like 'default branch pipeline'
+        end
+
+        context 'with scheduled master pipeline' do
+          let(:ci_pipeline_source) { 'schedule' }
+          let(:expected_job_name) { 'db:backup_and_restore single-db' }
+
+          # Verify by removing the following rule from .qa:rules:e2e:test-on-cng
+          # - !reference [".qa:rules:package-and-test-never-run", rules]
+          it_behaves_like 'default branch pipeline'
+        end
+      end
     end
   end
 
-  context 'with MR pipeline' do
+  # rubocop:disable RSpec/MultipleMemoizedHelpers -- we need to test againt many config
+  context 'with MR pipelines' do
     let(:ci_pipeline_source) { 'merge_request_event' }
     let(:ci_merge_request_event_type) { 'merged_result' }
-    let(:ci_commit_branch) { target_branch } # to simulate merged results pipeline
     let(:ci_merge_request_labels_string) { '' }
 
     let(:mr_pipeline_variables_attributes) do
       [
         *variables_attributes_base,
+        { key: 'CI_COMMIT_REF_NAME', value: source_branch },
         { key: 'CI_MERGE_REQUEST_EVENT_TYPE', value: ci_merge_request_event_type },
         { key: 'CI_MERGE_REQUEST_LABELS', value: ci_merge_request_labels_string }
       ]
@@ -386,6 +507,16 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
       it_behaves_like 'merge train pipeline'
     end
 
+    context 'when MR labeled with `pipeline:run-in-ruby3_2` is changing app/models/user.rb' do
+      let(:ci_merge_request_labels_string) { 'pipeline:run-in-ruby3_2' }
+      let(:changed_files) { ['app/models/user.rb'] }
+      let(:expected_job_name) { 'e2e-test-pipeline-generate' }
+
+      it_behaves_like 'merge request pipeline'
+
+      it_behaves_like 'merge train pipeline'
+    end
+
     context 'when MR is created from "release-tools/update-gitaly" source branch' do
       let(:source_branch) { 'release-tools/update-gitaly' }
       let(:changed_files) { ['GITALY_SERVER_VERSION'] }
@@ -472,4 +603,6 @@ RSpec.describe 'ci jobs dependency', feature_category: :tooling do
       end
     end
   end
+
+  # rubocop:enable RSpec/MultipleMemoizedHelpers
 end
