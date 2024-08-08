@@ -1350,10 +1350,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.112.0.tgz#9789d6766de222762594c8512bc3b32b619dfe6b"
   integrity sha512-lemHTryUoeWcOPd1V8B4Iag6uXU0DvEqfKibPS6PhXAsPdMTCObMb7RPEeVvGp0KI/05fWYJ5EpEBDm5nv0EIw==
 
-"@gitlab/ui@88.0.0":
-  version "88.0.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-88.0.0.tgz#aab7b5ef169d02d65e80901680052c1f755eeec3"
-  integrity sha512-O9K5UalOBLboPnskMPezt2nttKL/YXiSlADcDZ/MKTfw9usxRVMm+COuS+zrmqXfOEZfmNMd2lbQnXW9uJlyRQ==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7532826355/artifacts/raw/gitlab-ui.avatar-new-darkmode-color-updates.tgz":
+  version "88.4.1"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7532826355/artifacts/raw/gitlab-ui.avatar-new-darkmode-color-updates.tgz#d0ab46dffddf39d8834bed8c79749b6de5d2a0e5"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
