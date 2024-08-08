@@ -123,10 +123,10 @@ and these checks verify them against current files.
 
 Integrity checks are supported for the following types of file:
 
-- CI artifacts
-- LFS objects
+- CI artifacts (introduced in GitLab 10.7.0)
+- LFS objects (introduced in GitLab 10.6.0)
 - Project-level Secure Files (introduced in GitLab 16.1.0)
-- User uploads
+- User uploads (introduced in GitLab 10.6.0)
 
 - Linux package installations:
 
@@ -211,6 +211,8 @@ See [LDAP Rake Tasks - LDAP Check](ldap.md#check) for details.
 
 ## Verify database values can be decrypted using the current secrets
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/20069) in GitLab 13.1.
+
 This task runs through all possible encrypted values in the
 database, verifying that they are decryptable using the current
 secrets file (`gitlab-secrets.json`).
@@ -267,7 +269,7 @@ decrypted, you can pass a `VERBOSE` environment variable:
 
 **Example verbose output**
 
-<!-- vale gitlab_base.SentenceSpacing = NO -->
+<!-- vale gitlab.SentenceSpacing = NO -->
 
 ```plaintext
 I, [2020-06-11T17:17:54.951815 #27148]  INFO -- : Checking encrypted values in the database
@@ -283,7 +285,7 @@ I, [2020-06-11T17:18:15.575678 #27148]  INFO -- : Total: 1 row(s) affected
 I, [2020-06-11T17:18:15.575711 #27148]  INFO -- : Done!
 ```
 
-<!-- vale gitlab_base.SentenceSpacing = YES -->
+<!-- vale gitlab.SentenceSpacing = YES -->
 
 ## Reset encrypted tokens when they can't be recovered
 

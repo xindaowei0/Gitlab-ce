@@ -39,12 +39,11 @@ module Banzai
         #
         # Returns a String replaced with the return of the block.
         def references_in(text, pattern = object_class.reference_pattern)
-          Gitlab::Utils::Gsub.gsub_with_limit(text, pattern, limit: Banzai::Filter::FILTER_ITEM_LIMIT) do |match_data|
-            if ident = identifier(match_data)
-              yield match_data[0], ident, match_data.named_captures['project'], match_data.named_captures['namespace'],
-                match_data
+          text.gsub(pattern) do |match|
+            if ident = identifier($~)
+              yield match, ident, $~[:project], $~[:namespace], $~
             else
-              match_data[0]
+              match
             end
           end
         end
@@ -198,8 +197,6 @@ module Banzai
           references_in(text, pattern) do |match, id, project_ref, namespace_ref, matches|
             parent_path = if parent_type == :group
                             reference_cache.full_group_path(namespace_ref)
-                          elsif parent_type == :namespace
-                            reference_cache.full_namespace_path(matches)
                           else
                             reference_cache.full_project_path(namespace_ref, project_ref, matches)
                           end
@@ -258,21 +255,15 @@ module Banzai
         end
 
         def data_attributes_for(text, parent, object, link_content: false, link_reference: false)
-          parent_id = case parent
-                      when Group
-                        { group: parent.id, namespace: parent.id }
-                      when Project
-                        { project: parent.id }
-                      when Namespaces::ProjectNamespace
-                        { namespace: parent.id, project: parent.project.id }
-                      end
+          object_parent_type = parent.is_a?(Group) ? :group : :project
 
           {
             original: escape_html_entities(text),
             link: link_content,
             link_reference: link_reference,
+            object_parent_type => parent.id,
             object_sym => object.id
-          }.merge(parent_id)
+          }
         end
 
         def object_link_text_extras(object, matches)

@@ -36,13 +36,19 @@ You successfully promoted this node!
 ```
 
 If you encounter this message when running `gitlab-rake geo:set_secondary_as_primary`
-or `gitlab-ctl promote-to-primary-node`, enter a Rails console and run:
+or `gitlab-ctl promote-to-primary-node`, either:
+
+- Enter a Rails console and run:
 
   ```ruby
   Rails.application.load_tasks; nil
   Gitlab::Geo.expire_cache!
   Rake::Task['geo:set_secondary_as_primary'].invoke
   ```
+
+- Upgrade to GitLab 12.6.3 or later if it is safe to do so. For example,
+  if the failover was just a test. A
+  [caching-related bug](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/22021) was fixed.
 
 ### Message: ``NoMethodError: undefined method `secondary?' for nil:NilClass``
 
@@ -84,7 +90,7 @@ site's URL matches its external URL.
 
 On the **primary** site:
 
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin Area**.
 1. Select **Geo > Sites**.
 1. Find the affected **secondary** site and select **Edit**.
 1. Ensure the **URL** field matches the value found in `/etc/gitlab/gitlab.rb`

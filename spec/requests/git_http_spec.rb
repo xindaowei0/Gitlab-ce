@@ -229,11 +229,13 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
         let(:path) { "#{user.namespace.path}/new-project.git" }
 
         context 'when authenticated' do
-          before do
-            allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(102)
-          end
-
           it 'creates a new project under the existing namespace' do
+            # current scenario does not matter with the user activity case,
+            # so stub/double it to escape more sql running times limit
+            activity_service = instance_double(::Users::ActivityService)
+            allow(::Users::ActivityService).to receive(:new).and_return(activity_service)
+            allow(activity_service).to receive(:execute)
+
             expect do
               upload(path, user: user.username, password: user.password) do |response|
                 expect(response).to have_gitlab_http_status(:ok)
@@ -898,7 +900,7 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
             it 'rejects pushes' do
               push_get(path, **env)
 
-              expect(response).to have_gitlab_http_status(:not_found)
+              expect(response).to have_gitlab_http_status(:forbidden)
             end
 
             def pull
@@ -932,7 +934,7 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 push_get(path, **env)
 
                 expect(response).to have_gitlab_http_status(:forbidden)
-                expect(response.body).to eq(git_access_error(:push_code))
+                expect(response.body).to eq(git_access_error(:auth_upload))
               end
             end
 
@@ -1503,7 +1505,7 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
             it 'rejects pushes' do
               push_get(path, **env)
 
-              expect(response).to have_gitlab_http_status(:not_found)
+              expect(response).to have_gitlab_http_status(:forbidden)
             end
           end
 
@@ -1533,7 +1535,7 @@ RSpec.describe 'Git HTTP requests', feature_category: :source_code_management do
                 push_get(path, **env)
 
                 expect(response).to have_gitlab_http_status(:forbidden)
-                expect(response.body).to eq(git_access_error(:push_code))
+                expect(response.body).to eq(git_access_error(:auth_upload))
               end
             end
 

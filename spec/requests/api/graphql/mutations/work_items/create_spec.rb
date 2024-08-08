@@ -112,7 +112,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
             post_graphql_mutation(mutation, current_user: current_user)
 
             expect(mutation_response['errors'])
-              .to contain_exactly(/cannot be added: it's not allowed to add this type of parent item/)
+              .to contain_exactly(/cannot be added: is not allowed to add this type of parent/)
             expect(mutation_response['workItem']).to be_nil
           end
         end
@@ -144,7 +144,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
             create(:parent_link, work_item_parent: parent, work_item: adjacent, relative_position: 0)
           end
 
-          it 'creates work item and sets the relative position to be BEFORE adjacent' do
+          it 'creates work item and sets the relative position to be AFTER adjacent' do
             expect do
               post_graphql_mutation(mutation, current_user: current_user)
             end.to change(WorkItem, :count).by(1)
@@ -157,7 +157,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
                 'type' => 'HIERARCHY'
               }
             )
-            expect(work_item.parent_link.relative_position).to be < adjacent.parent_link.relative_position
+            expect(work_item.parent_link.relative_position).to be > adjacent.parent_link.relative_position
           end
         end
       end
@@ -241,99 +241,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         end
       end
     end
-
-    context 'with assignee widget input' do
-      let(:widgets_response) { mutation_response['workItem']['widgets'] }
-      let(:fields) do
-        <<~FIELDS
-          workItem {
-            widgets {
-              type
-              ... on WorkItemWidgetAssignees {
-                assignees {
-                  nodes {
-                    id
-                    username
-                  }
-                }
-              }
-            }
-          }
-          errors
-        FIELDS
-      end
-
-      context 'when setting assignee on work item creation' do
-        let_it_be(:assignee) { create(:user, developer_of: project) }
-
-        let(:input) do
-          {
-            title: 'some WI',
-            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
-            assigneesWidget: { 'assigneeIds' => assignee.to_gid.to_s }
-          }
-        end
-
-        it "sets the work item's assignee" do
-          expect do
-            post_graphql_mutation(mutation, current_user: current_user)
-          end.to change(WorkItem, :count).by(1)
-
-          expect(response).to have_gitlab_http_status(:success)
-          expect(widgets_response).to include(
-            {
-              'assignees' => { 'nodes' => [{ 'id' => assignee.to_gid.to_s, 'username' => assignee.username }] },
-              'type' => 'ASSIGNEES'
-            }
-          )
-        end
-      end
-    end
-
-    context 'with labels widget input' do
-      let(:widgets_response) { mutation_response['workItem']['widgets'] }
-      let(:fields) do
-        <<~FIELDS
-          workItem {
-            widgets {
-              type
-              ... on WorkItemWidgetLabels {
-                labels {
-                  nodes { id }
-                }
-              }
-            }
-          }
-          errors
-        FIELDS
-      end
-
-      context 'when setting labels on work item creation' do
-        let_it_be(:label1) { create(:group_label, group: group) }
-        let_it_be(:label2) { create(:group_label, group: group) }
-        let(:label_ids) { [label1.to_gid.to_s, label2.to_gid.to_s] }
-
-        let(:input) do
-          {
-            title: 'some WI',
-            workItemTypeId: WorkItems::Type.default_by_type(:task).to_gid.to_s,
-            labelsWidget: { labelIds: label_ids }
-          }
-        end
-
-        it "sets the work item's labels" do
-          expect do
-            post_graphql_mutation(mutation, current_user: current_user)
-          end.to change(WorkItem, :count).by(1)
-
-          expect(response).to have_gitlab_http_status(:success)
-          expect(mutation_response['workItem']['widgets']).to include(
-            'labels' => { 'nodes' => label_ids.map { |l| { 'id' => l } } },
-            'type' => 'LABELS'
-          )
-        end
-      end
-    end
   end
 
   context 'the user is not allowed to create a work item' do
@@ -374,9 +281,9 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
       it_behaves_like 'creates work item'
 
-      context 'when the create_group_level_work_items feature flag is disabled' do
+      context 'when the namespace_level_work_items feature flag is disabled' do
         before do
-          stub_feature_flags(create_group_level_work_items: false)
+          stub_feature_flags(namespace_level_work_items: false)
         end
 
         it_behaves_like 'a mutation that returns top-level errors', errors: [
@@ -519,73 +426,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           'description' => "some description",
           'type' => 'DESCRIPTION'
         )
-      end
-    end
-  end
-
-  context 'with CRM contacts widget input' do
-    let(:mutation) { graphql_mutation(:workItemCreate, input.merge('namespacePath' => project.full_path), fields) }
-    let(:fields) do
-      <<~FIELDS
-        workItem {
-          widgets {
-            ... on WorkItemWidgetCrmContacts {
-              type
-              contacts {
-                nodes {
-                  id
-                  firstName
-                }
-              }
-            }
-          }
-        }
-        errors
-      FIELDS
-    end
-
-    let_it_be(:contact) { create(:contact, group: project.group) }
-
-    shared_examples 'mutation setting work item contacts' do
-      it 'creates work item with contact data' do
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-        end.to change(WorkItem, :count).by(1)
-
-        expect(mutation_response['workItem']['widgets']).to include(
-          'contacts' => {
-            'nodes' => [
-              {
-                'id' => expected_result[:id],
-                'firstName' => expected_result[:first_name]
-              }
-            ]
-          },
-          'type' => 'CRM_CONTACTS'
-        )
-      end
-    end
-
-    context 'when setting the contacts' do
-      context 'when mutating the work item' do
-        let(:input) do
-          {
-            'title' => 'item1',
-            'workItemTypeId' => WorkItems::Type.default_by_type(:issue).to_gid.to_s,
-            'crmContactsWidget' => {
-              'contactIds' => [global_id_of(contact)]
-            }
-          }
-        end
-
-        let(:expected_result) do
-          {
-            id: global_id_of(contact).to_s,
-            first_name: contact.first_name
-          }
-        end
-
-        it_behaves_like 'mutation setting work item contacts'
       end
     end
   end

@@ -12,7 +12,7 @@ import {
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState, mapGetters } from 'vuex';
-import { difference, uniq } from 'lodash';
+import { uniq } from 'lodash';
 import { rgbFromHex } from '@gitlab/ui/dist/utils/utils';
 import { slugify } from '~/lib/utils/text_utility';
 
@@ -26,7 +26,7 @@ import {
   SEARCH_BOX_INDEX,
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_INPUT_DESCRIPTION,
-  LABEL_FILTER_PARAM,
+  labelFilterData,
 } from './data';
 
 import { trackSelectCheckbox, trackOpenDropdown } from './tracking';
@@ -50,7 +50,6 @@ export default {
     return {
       currentFocusIndex: SEARCH_BOX_INDEX,
       isFocused: false,
-      combinedSelectedLabels: [],
     };
   },
   i18n: I18N,
@@ -84,6 +83,7 @@ export default {
     combinedSelectedFilters() {
       const appliedSelectedLabelKeys = this.appliedSelectedLabels.map((label) => label.key);
       const { labels = [] } = this.query;
+
       return uniq([...appliedSelectedLabelKeys, ...labels]);
     },
     searchLabels: {
@@ -96,29 +96,16 @@ export default {
     },
     selectedLabels: {
       get() {
-        return this.combinedSelectedLabels;
+        return this.combinedSelectedFilters;
       },
       set(value) {
-        this.setQuery({ key: this.$options.LABEL_FILTER_PARAM, value });
+        this.setQuery({ key: this.$options.labelFilterData?.filterParam, value });
         trackSelectCheckbox(value);
       },
     },
   },
-  watch: {
-    combinedSelectedFilters(newLabels, oldLabels) {
-      const hasDifference = difference(newLabels, oldLabels).length > 0;
-      if (hasDifference) {
-        this.combinedSelectedLabels = newLabels;
-      }
-    },
-    filteredAppliedSelectedLabels(newCount, oldCount) {
-      if (newCount.length !== oldCount.length) {
-        this.currentFocusIndex = FIRST_DROPDOWN_INDEX;
-      }
-    },
-  },
   async created() {
-    if (this.urlQuery?.[LABEL_FILTER_PARAM]?.length > 0) {
+    if (this.urlQuery?.[labelFilterData.filterParam]?.length > 0) {
       await this.fetchAllAggregation();
     }
   },
@@ -155,14 +142,14 @@ export default {
   FIRST_DROPDOWN_INDEX,
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_INPUT_DESCRIPTION,
-  LABEL_FILTER_PARAM,
+  labelFilterData,
 };
 </script>
 
 <template>
   <div class="gl-pb-0 gl-md-pt-0 label-filter gl-relative">
-    <div class="gl-mb-2 gl-font-bold gl-font-sm" data-testid="label-filter-title">
-      {{ $options.LABEL_FILTER_HEADER }}
+    <div class="gl-mb-2 gl-font-weight-bold gl-font-sm" data-testid="label-filter-title">
+      {{ $options.labelFilterData.header }}
     </div>
     <div>
       <gl-label
@@ -224,7 +211,7 @@ export default {
       v-if="isFocused"
       v-outside="closeDropdown"
       data-testid="header-search-dropdown-menu"
-      class="header-search-dropdown-menu gl-overflow-y-auto gl-absolute gl-bg-white gl-border-1 gl-rounded-base gl-border-solid gl-border-gray-200 gl-shadow-x0-y2-b4-s0 gl-mt-3 gl-z-2 !gl-w-full gl-min-w-full! gl-max-w-none!"
+      class="header-search-dropdown-menu gl-overflow-y-auto gl-absolute gl-bg-white gl-border-1 gl-rounded-base gl-border-solid gl-border-gray-200 gl-shadow-x0-y2-b4-s0 gl-mt-3 gl-z-index-2 gl-w-full! gl-min-w-full! gl-max-w-none!"
     >
       <div class="header-search-dropdown-content gl-py-2">
         <dropdown-keyboard-navigation

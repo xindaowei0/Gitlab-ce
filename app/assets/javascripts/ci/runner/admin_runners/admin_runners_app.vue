@@ -221,6 +221,7 @@ export default {
           :allow-registration-token="allowRegistrationToken"
           :registration-token="registrationToken"
           :type="$options.INSTANCE_TYPE"
+          placement="right"
         />
       </template>
     </runner-list-header>
@@ -233,7 +234,7 @@ export default {
         :count-scope="$options.INSTANCE_TYPE"
         :count-variables="countVariables"
         class="gl-w-full"
-        content-class="gl-hidden"
+        content-class="gl-display-none"
         nav-class="gl-border-none!"
       />
     </div>

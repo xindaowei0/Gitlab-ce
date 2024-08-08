@@ -2,12 +2,11 @@
 import { GlLink, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { STATUS_CLOSED } from '~/issues/constants';
 import {
+  dateInWords,
   getTimeRemainingInWords,
-  humanTimeframe,
   isInFuture,
   isInPast,
   isToday,
-  localeDateFormat,
   newDateAsLocaleTime,
 } from '~/lib/utils/datetime_utility';
 import { __ } from '~/locale';
@@ -35,7 +34,7 @@ export default {
     milestoneDate() {
       if (this.milestone.dueDate) {
         const { dueDate, startDate } = this.milestone;
-        const date = localeDateFormat.asDate.format(newDateAsLocaleTime(dueDate));
+        const date = dateInWords(newDateAsLocaleTime(dueDate), true);
         const remainingTime = this.milestoneRemainingTime(dueDate, startDate);
         return `${date} (${remainingTime})`;
       }
@@ -48,25 +47,13 @@ export default {
       return this.issue.dueDate || this.issue.widgets?.find(isStartAndDueDateWidget)?.dueDate;
     },
     dueDateText() {
-      if (this.startDate) {
-        return humanTimeframe(this.startDate, this.dueDate);
-      }
-      if (this.dueDate) {
-        return localeDateFormat.asDate.format(newDateAsLocaleTime(this.dueDate));
-      }
-      return null;
+      return this.dueDate && dateInWords(newDateAsLocaleTime(this.dueDate), true);
     },
     isClosed() {
       return this.issue.state === STATUS_CLOSED || this.issue.state === STATE_CLOSED;
     },
     showDueDateInRed() {
-      if (!this.dueDate) {
-        return false;
-      }
       return isInPast(newDateAsLocaleTime(this.dueDate)) && !this.isClosed;
-    },
-    startDate() {
-      return this.issue.widgets?.find(isStartAndDueDateWidget)?.startDate;
     },
     timeEstimate() {
       return this.issue.humanTimeEstimate || this.issue.timeStats?.humanTimeEstimate;
@@ -97,7 +84,11 @@ export default {
 
 <template>
   <span>
-    <span v-if="milestone" class="issuable-milestone gl-mr-3" data-testid="issuable-milestone">
+    <span
+      v-if="milestone"
+      class="issuable-milestone gl-mr-3 gl-text-truncate gl-max-w-26 gl-display-inline-block gl-vertical-align-bottom"
+      data-testid="issuable-milestone"
+    >
       <gl-link
         v-gl-tooltip
         :href="milestoneLink"
@@ -109,7 +100,7 @@ export default {
       </gl-link>
     </span>
     <span
-      v-if="dueDateText"
+      v-if="dueDate"
       v-gl-tooltip
       class="issuable-due-date gl-mr-3"
       :class="{ 'gl-text-red-500': showDueDateInRed }"

@@ -1,10 +1,12 @@
 ---
-stage: Manage
-group: Personal Productivity
+stage: Govern
+group: Authentication
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
 # Cascading Settings
+
+> - Introduced in [GitLab 13.11](https://gitlab.com/gitlab-org/gitlab/-/issues/321724).
 
 The cascading settings framework allows groups to essentially inherit settings
 values from ancestors (parent group on up the group hierarchy) and from
@@ -53,13 +55,13 @@ Settings are not cascading by default. To define a cascading setting, take the f
    migrations to add columns and change existing columns. Use the specifications
    below to create migrations as required:
 
-   1. Columns in `namespace_settings` table:
-      - `delayed_project_removal`: No default value. Null values allowed. Use any column type.
-      - `lock_delayed_project_removal`: Boolean column. Default value is false. Null values not allowed.
-   1. Columns in `application_settings` table:
-      - `delayed_project_removal`: Type matching for the column created in `namespace_settings`.
-        Set default value as desired. Null values not allowed.
-      - `lock_delayed_project_removal`: Boolean column. Default value is false. Null values not allowed.
+    1. Columns in `namespace_settings` table:
+        - `delayed_project_removal`: No default value. Null values allowed. Use any column type.
+        - `lock_delayed_project_removal`: Boolean column. Default value is false. Null values not allowed.
+    1. Columns in `application_settings` table:
+        - `delayed_project_removal`: Type matching for the column created in `namespace_settings`.
+          Set default value as desired. Null values not allowed.
+        - `lock_delayed_project_removal`: Boolean column. Default value is false. Null values not allowed.
 
 ## Convenience methods
 
@@ -159,15 +161,15 @@ Renders the label for a `fieldset` setting.
 | `settings_path_helper` | Lambda function that generates a path to the ancestor setting. For example, `-> (locked_ancestor) { edit_group_path(locked_ancestor, anchor: 'js-permissions-settings') }`                                           | `Lambda`             | `true`                   |
 | `help_text`            | Text shown below the checkbox.                                                                                                                                                                                       | `String`             | `false` (`nil`)          |
 
-[`_lock_tooltips.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/b73353e47e283a7d9c9eda5bdedb345dcfb685b6/app/views/shared/namespaces/cascading_settings/_lock_tooltips.html.haml)
+[`_lock_popovers.html.haml`](https://gitlab.com/gitlab-org/gitlab/-/blob/b73353e47e283a7d9c9eda5bdedb345dcfb685b6/app/views/shared/namespaces/cascading_settings/_lock_popovers.html.haml)
 
-Renders the mount element needed to initialize the JavaScript used to display the tooltip when hovering over the lock icon. This partial is only needed once per page.
+Renders the mount element needed to initialize the JavaScript used to display the popover when hovering over the lock icon. This partial is only needed once per page.
 
 ### JavaScript
 
-[`initCascadingSettingsLockTooltips`](https://gitlab.com/gitlab-org/gitlab/-/blob/b73353e47e283a7d9c9eda5bdedb345dcfb685b6/app/assets/javascripts/namespaces/cascading_settings/index.js#L4)
+[`initCascadingSettingsLockPopovers`](https://gitlab.com/gitlab-org/gitlab/-/blob/b73353e47e283a7d9c9eda5bdedb345dcfb685b6/app/assets/javascripts/namespaces/cascading_settings/index.js#L4)
 
-Initializes the JavaScript needed to display the tooltip when hovering over the lock icon (**{lock}**).
+Initializes the JavaScript needed to display the popover when hovering over the lock icon (**{lock}**).
 This function should be imported and called in the [page-specific JavaScript](fe_guide/performance.md#page-specific-javascript).
 
 ### Put it all together
@@ -175,7 +177,7 @@ This function should be imported and called in the [page-specific JavaScript](fe
 ```haml
 -# app/views/groups/edit.html.haml
 
-= render 'shared/namespaces/cascading_settings/lock_tooltips'
+= render 'shared/namespaces/cascading_settings/lock_popovers'
 
 - delayed_project_removal_locked = cascading_namespace_setting_locked?(:delayed_project_removal, @group)
 - merge_method_locked = cascading_namespace_setting_locked?(:merge_method, @group)
@@ -222,7 +224,7 @@ This function should be imported and called in the [page-specific JavaScript](fe
 ```javascript
 // app/assets/javascripts/pages/groups/edit/index.js
 
-import { initCascadingSettingsLockTooltips } from '~/namespaces/cascading_settings';
+import { initCascadingSettingsLockPopovers } from '~/namespaces/cascading_settings';
 
-initCascadingSettingsLockTooltips();
+initCascadingSettingsLockPopovers();
 ```

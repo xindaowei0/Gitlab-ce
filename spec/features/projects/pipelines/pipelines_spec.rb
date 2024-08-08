@@ -94,6 +94,10 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           wait_for_requests
         end
 
+        it 'renders "CI lint" link' do
+          expect(page).to have_link('CI lint')
+        end
+
         it 'renders "Run pipeline" link' do
           expect(page).to have_link('Run pipeline')
         end
@@ -110,6 +114,10 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
         end
 
         context 'when canceling support is disabled' do
+          before do
+            stub_feature_flags(ci_canceling_status: false)
+          end
+
           it 'indicates that pipeline can be canceled' do
             expect(page).to have_selector('.js-pipelines-cancel-button')
             expect(page).to have_selector('[data-testid="ci-icon"]', text: 'Running')
@@ -546,7 +554,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           create(:ci_build, :pending, pipeline: pipeline, stage: 'build', name: 'build')
         end
 
-        dropdown_selector = '[data-testid="pipeline-mini-graph-dropdown"]'
+        dropdown_selector = '[data-testid="mini-pipeline-graph-dropdown"]'
 
         before do
           visit_project_pipelines
@@ -559,7 +567,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
         context 'when clicking a stage badge', :js do
           it 'opens a dropdown' do
-            find_by_testid('pipeline-mini-graph-dropdown-toggle').click
+            find_by_testid('mini-pipeline-graph-dropdown-toggle').click
 
             wait_for_requests
 
@@ -567,7 +575,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           end
 
           it 'is possible to cancel pending build' do
-            find_by_testid('pipeline-mini-graph-dropdown-toggle').click
+            find_by_testid('mini-pipeline-graph-dropdown-toggle').click
 
             wait_for_requests
 
@@ -583,7 +591,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
             end
 
             it 'is possible to play manual build' do
-              find_by_testid('pipeline-mini-graph-dropdown-toggle').click
+              find_by_testid('mini-pipeline-graph-dropdown-toggle').click
 
               wait_for_requests
 
@@ -594,7 +602,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               find_by_testid('ci-action-button').click
               wait_for_requests
 
-              element = find_by_testid('pipeline-mini-graph-dropdown-toggle')
+              element = find_by_testid('mini-pipeline-graph-dropdown-toggle')
               expect(element['aria-expanded']).to eq "true"
               expect(element).to be_visible
             end
@@ -607,13 +615,13 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           end
 
           it 'displays the failure reason' do
-            find_by_testid('pipeline-mini-graph-dropdown-toggle').click
+            find_by_testid('mini-pipeline-graph-dropdown-toggle').click
 
             wait_for_requests
 
-            within_testid('pipeline-mini-graph-dropdown') do
+            within_testid('mini-pipeline-graph-dropdown') do
               build_element = page.find('.ci-job-component [data-testid="job-name"]')
-              expect(build_element['title']).to eq('Failed - (unknown failure)')
+              expect(build_element['title']).to eq('build - failed - (unknown failure)')
             end
           end
         end
@@ -745,14 +753,12 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
             stub_ci_pipeline_to_return_yaml_file
           end
 
-          subject(:run_pipeline) do
-            find_by_testid('run-pipeline-button', text: 'Run pipeline').click
-
-            wait_for_requests
-          end
-
           it 'creates a new pipeline' do
-            expect { run_pipeline }.to change { Ci::Pipeline.count }.by(1)
+            expect do
+              find_by_testid('run-pipeline-button', text: 'Run pipeline').click
+              wait_for_requests
+            end
+              .to change { Ci::Pipeline.count }.by(1)
 
             expect(Ci::Pipeline.last).to be_web
           end
