@@ -83,7 +83,7 @@ export default {
       <!--- END work item notes activity placeholder -->
 
       <!--- START work item notes -->
-      <work-item-notes-loading />
+      <work-item-notes-loading :lines-width="950" />
       <!--- END work item notes -->
     </section>
 
