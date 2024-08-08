@@ -19,9 +19,7 @@ module Gitlab
         ProjectConfig::Compliance,
         ProjectConfig::Parameter,
         ProjectConfig::Bridge,
-        ProjectConfig::Repository,
-        ProjectConfig::ExternalProject,
-        ProjectConfig::Remote,
+        ProjectConfig::ProjectSetting,
         ProjectConfig::PipelineExecutionPolicyForced,
         ProjectConfig::AutoDevops,
         ProjectConfig::SecurityPolicyDefault
