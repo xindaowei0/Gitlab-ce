@@ -18,6 +18,8 @@ module SystemNotes
 
     # Called when the auto merge is aborted
     def abort_auto_merge(reason)
+      # ensure first letter of string is downcased
+      reason[0] = reason[0]&.downcase if reason.present?
       body = "aborted the automatic merge because #{reason}"
 
       ##
@@ -42,6 +44,8 @@ module SystemNotes
 
     # Called when 'merge when pipeline succeeds' is aborted
     def abort_merge_when_pipeline_succeeds(reason)
+      # ensure first letter of string is downcased
+      reason[0] = reason[0]&.downcase if reason.present?
       body = "aborted the automatic merge because #{reason}"
 
       ##
