@@ -403,6 +403,16 @@ module ProjectsHelper
       project.repository_languages.with_programming_language('HCL').exists? && project.terraform_states.empty?
   end
 
+  def show_lfs_misconfiguration_banner?(project)
+    return false unless Feature.enabled?(:lfs_misconfiguration_banner)
+    return false unless project.lfs_objects.any?
+    return false unless project.repository
+
+    # TODO: Should this be cached in Redis?
+    # TODO: Is there a way to do this without an extra Gitaly call?
+    !project.repository&.has_gitattributes?
+  end
+
   def project_permissions_panel_data(project)
     {
       packagesAvailable: ::Gitlab.config.packages.enabled,
