@@ -238,9 +238,10 @@ module API
         end
 
         user = find_user(params[:user_id])
+
         not_found!('User') unless user
 
-        params[:user] = user
+        params[:user_id] = user.id
 
         present_projects load_projects
       end

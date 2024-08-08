@@ -6,7 +6,8 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
   include AdminModeHelper
 
   describe '#execute' do
-    let_it_be(:user) { create(:user) }
+    let_it_be(:user) { create(:user, :with_namespace) }
+    let_it_be(:other_user) { create(:user, :with_namespace) }
     let_it_be(:group) { create(:group, :public) }
 
     let_it_be(:private_project) do
@@ -505,6 +506,15 @@ RSpec.describe ProjectsFinder, feature_category: :groups_and_projects do
         let(:params) { { with_merge_requests_enabled: true } }
 
         it { is_expected.to match_array([public_project]) }
+      end
+
+      describe 'when filtering by user_id' do
+        let(:params) { { user_id: personal_project.creator.id } }
+        let!(:personal_project) do
+          create(:project, :public, namespace: other_user.namespace)
+        end
+
+        it { is_expected.to match_array([personal_project]) }
       end
 
       describe 'sorting' do

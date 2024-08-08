@@ -47,9 +47,10 @@ class ProjectsFinder < UnionFinder
   end
 
   def execute
-    user = params.delete(:user)
     collection =
-      if user
+      if params[:user_id]
+        user = User.find(params[:user_id])
+
         PersonalProjectsFinder.new(user, finder_params).execute(current_user) # rubocop: disable CodeReuse/Finder
       else
         init_collection

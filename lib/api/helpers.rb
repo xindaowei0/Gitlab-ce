@@ -771,7 +771,8 @@ module API
             :last_activity_before,
             :topic,
             :topic_id,
-            :repository_storage)
+            :repository_storage,
+            :user_id)
           .symbolize_keys
           .compact
       )
