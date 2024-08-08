@@ -82,13 +82,23 @@ module ReviewApps
 
     def perform_gitlab_environment_cleanup!(days_for_delete:)
       puts "Dry-run mode." if dry_run
-      puts "Checking for Review Apps not updated in the last #{days_for_delete} days..."
+      puts "Checking for Review Apps environments not updated in the last #{days_for_delete} days..."
 
       checked_environments = []
       delete_threshold = threshold_time(days: days_for_delete)
       deployments_look_back_threshold = threshold_time(days: days_for_delete * 5)
 
-      releases_to_delete = []
+      gitlab.environments(project_path, per_page: DEPLOYMENTS_PER_PAGE, sort: 'desc').auto_paginate do |environment|
+        next unless environment.name.start_with?(ENVIRONMENT_PREFIX[:review_app])
+
+        deployments = gitlab.deployments(project_path, environment: environment.name)
+        next if deployments.count > 0
+
+        stop_environment(environment)
+        delete_environment(environment)
+      end
+
+      environments_to_delete = []
 
       # Delete environments via deployments
       gitlab.deployments(project_path, per_page: DEPLOYMENTS_PER_PAGE, sort: 'desc').auto_paginate do |deployment|
@@ -108,7 +118,7 @@ module ReviewApps
 
           if deleted_environment
             release = Tooling::Helm3Client::Release.new(name: environment.slug, namespace: environment.slug, revision: 1)
-            releases_to_delete << release
+            environments_to_delete << release
           end
         end
 
@@ -146,7 +156,7 @@ module ReviewApps
 
         if deployed_at < stop_threshold
           environment_state = fetch_environment(environment)&.state
-          stop_environment(environment, deployment) if environment_state && environment_state != 'stopped'
+          stop_environment(environment) if environment_state && environment_state != 'stopped'
         end
 
         delete_environment(environment, deployment) if deployed_at < delete_threshold
@@ -215,8 +225,8 @@ module ReviewApps
       puts "Review app '#{environment.name}' / '#{environment.slug}' (##{environment.id}) 500 error: ignoring it"
     end
 
-    def stop_environment(environment, deployment)
-      print_release_state(subject: 'Review app', release_name: environment.slug, release_date: deployment.created_at, action: 'stopping')
+    def stop_environment(environment)
+      print_release_state(subject: 'Review app', release_name: environment.slug, release_date: environment.created_at, action: 'stopping')
       gitlab.stop_environment(project_path, environment.id) unless dry_run
 
     rescue Gitlab::Error::Forbidden
@@ -310,7 +320,7 @@ if $PROGRAM_NAME == __FILE__
 
   puts
 
-  timed('Review Apps cleanup') do
+  timed('Review Apps Environments cleanup') do
     automated_cleanup.perform_gitlab_environment_cleanup!(days_for_delete: 7)
   end
 
