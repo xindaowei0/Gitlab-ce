@@ -178,7 +178,7 @@ overrides:
       'no-import-assign': off
       'no-restricted-syntax':
         - error
-        - selector: CallExpression[callee.object.name=/(wrapper|vm)/][callee.property.name="setData"]
+        - selector: MemberExpression[type=MemberExpression][object.type=MemberExpression][object.object.type=Identifier][object.object.name=wrapper][object.property.type=Identifier][object.property.name=vm][property.type=Identifier][property.name=setData]
           message: 'Avoid using "setData" on VTU wrapper'
         - selector: MemberExpression[object.type!='ThisExpression'][property.type='Identifier'][property.name='$nextTick']
           message: 'Using $nextTick from a component instance is discouraged. Import nextTick directly from the Vue package.'
