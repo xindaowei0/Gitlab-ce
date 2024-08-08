@@ -54,7 +54,7 @@ export default {
 </script>
 
 <template>
-  <section class="vue-settings-block">
+  <section class="vue-settings-block settings">
     <div class="gl-flex gl-items-start gl-justify-between">
       <div class="gl-grow">
         <h2
