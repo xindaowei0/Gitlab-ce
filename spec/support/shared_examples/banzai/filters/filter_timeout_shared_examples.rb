@@ -1,10 +1,5 @@
 # frozen_string_literal: true
 
-# This is an excessive timeout, however it's meant to ensure that we don't
-# have flaky timeouts in CI, which can be slow.
-# See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161969
-BANZAI_FILTER_TIMEOUT_MAX = 30.seconds
-
 # These shared_examples require the following variables:
 # - text: The text to be run through the filter
 #
@@ -110,26 +105,6 @@ RSpec.shared_examples 'a filter timeout' do
         expect(result).to eq text
       end
     end
-  end
-end
-
-# Usage:
-#
-#   it_behaves_like 'not a filter timeout' do
-#     let(:text) { 'some text' }
-#   end
-RSpec.shared_examples 'not a filter timeout' do
-  it 'does not use Gitlab::RenderTimeout' do
-    allow_next_instance_of(described_class) do |instance|
-      allow(instance).to receive(:call_with_timeout) do
-        sleep(0.2)
-        text
-      end
-    end
-
-    expect(Gitlab::RenderTimeout).not_to receive(:timeout).and_call_original
-
-    filter(text)
   end
 end
 

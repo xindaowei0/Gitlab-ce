@@ -4,7 +4,7 @@ import { GlTooltipDirective, GlIcon, GlLoadingIcon } from '@gitlab/ui';
 import { mapActions } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { createAlert } from '~/alert';
-import { __, s__, sprintf } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import { UNFOLD_COUNT, INLINE_DIFF_LINES_KEY } from '../constants';
 import * as utils from '../store/utils';
 
@@ -16,7 +16,6 @@ export default {
   i18n: {
     showMore: sprintf(s__('Diffs|Show %{unfoldCount} lines'), { unfoldCount: UNFOLD_COUNT }),
     showAll: s__('Diffs|Show all unchanged lines'),
-    expandAllLines: __('Expand all lines'),
   },
   components: {
     GlIcon,
@@ -222,7 +221,7 @@ export default {
 <template>
   <div>
     <div
-      class="diff-td diff-line-num gl-text-center! gl-p-0! !gl-w-full gl-display-flex gl-flex-direction-column"
+      class="diff-td diff-line-num gl-text-center! gl-p-0! gl-w-full! gl-display-flex gl-flex-direction-column"
     >
       <button
         v-if="showExpandDown"
@@ -238,8 +237,8 @@ export default {
       </button>
       <button
         v-if="lineCountBetween !== -1 && lineCountBetween < 20"
-        :title="$options.i18n.expandAllLines"
-        :aria-label="$options.i18n.expandAllLines"
+        :title="s__('Diffs|Expand all lines')"
+        :aria-label="s__('Diffs|Expand all lines')"
         :disabled="loading.all"
         type="button"
         class="js-unfold-all gl-rounded-0 gl-border-0 diff-line-expand-button"
@@ -263,7 +262,7 @@ export default {
     </div>
     <div
       v-safe-html="line.rich_text"
-      class="gl-display-flex! gl-flex-direction-column gl-justify-content-center diff-td line_content left-side gl-whitespace-normal!"
+      class="gl-display-flex! gl-flex-direction-column gl-justify-content-center diff-td line_content left-side gl-white-space-normal!"
     ></div>
   </div>
 </template>

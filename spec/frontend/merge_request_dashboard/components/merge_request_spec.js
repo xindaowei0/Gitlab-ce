@@ -1,20 +1,12 @@
-import Vue from 'vue';
-import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import createMockApollo from 'helpers/mock_apollo_helper';
 import MergeRequest from '~/merge_request_dashboard/components/merge_request.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
-
-Vue.use(VueApollo);
 
 describe('Merge request dashboard merge request component', () => {
   let wrapper;
 
   function createComponent(mergeRequest = {}) {
-    const mockApollo = createMockApollo();
-
     wrapper = shallowMountExtended(MergeRequest, {
-      apolloProvider: mockApollo,
       propsData: {
         mergeRequest: {
           reference: '!123456',
@@ -25,6 +17,16 @@ describe('Merge request dashboard merge request component', () => {
           },
           milestone: {
             title: '17.0',
+          },
+          labels: {
+            nodes: [
+              {
+                id: 'gid://gitlab/GroupLabel/992791',
+                color: '#428BCA',
+                title: 'Deliverable',
+                description: 'Label description',
+              },
+            ],
           },
           assignees: {
             nodes: [
@@ -61,11 +63,6 @@ describe('Merge request dashboard merge request component', () => {
           userDiscussionsCount: 5,
           createdAt: '2024-04-22T10:13:09Z',
           updatedAt: '2024-04-19T14:34:42Z',
-          diffStatsSummary: {
-            fileCount: 1,
-            additions: 100,
-            deletions: 50,
-          },
           ...mergeRequest,
         },
       },

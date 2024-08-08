@@ -26,21 +26,18 @@ This function takes pagination parameters `page` and `per_page` to restrict the 
 GET /users
 ```
 
-| Attribute          | Type    | Required | Description                                                 |
-| ------------------ | ------- | -------- | ------------------------------------------------------------|
-| `username`         | string  | no       | Get a single user with a specific username.                 |
-| `search`           | string  | no       | Search for a username.                                      |
-| `active`           | boolean | no       | Filters only active users. Default is `false`.              |
-| `external`         | boolean | no       | Filters only external users. Default is `false`.            |
-| `blocked`          | boolean | no       | Filters only blocked users. Default is `false`.             |
-| `humans`           | boolean | no       | Filters only regular users that are not bot or internal users. Default is `false`. |
-| `created_after`    | DateTime| no       | Returns users created after specified time.                 |
-| `created_before`   | DateTime| no       | Returns users created before specified time.                |
-| `exclude_active`   | boolean | no       | Filters only non active users. Default is `false`.          |
-| `exclude_external` | boolean | no       | Filters only non external users. Default is `false`.        |
-| `exclude_humans`   | boolean | no       | Filters only bot or internal users. Default is `false`.     |
-| `exclude_internal` | boolean | no       | Filters only non internal users. Default is `false`.        |
-| `without_project_bots`| boolean | no    | Filters user without project bots. Default is `false`.      |
+| Attribute          | Type    | Required | Description                                                                                                            |
+| ------------------ | ------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `username`         | string  | no       | Get a single user with a specific username.                                                                            |
+| `search`           | string  | no       | Search for a username.                                                                                                |
+| `active`           | boolean | no       | Filters only active users. Default is `false`.                                                                         |
+| `external`         | boolean | no       | Filters only external users. Default is `false`.                                                                       |
+| `exclude_external` | boolean | no       | Filters only non external users. Default is `false`.                                                                   |
+| `blocked`          | boolean | no       | Filters only blocked users. Default is `false`.                                                                        |
+| `created_after`    | DateTime| no       | Returns users created after specified time.                                                                            |
+| `created_before`   | DateTime| no       | Returns users created before specified time.                                                                           |
+| `exclude_internal` | boolean | no       | Filters only non internal users. Default is `false`.                                                                   |
+| `without_project_bots`| boolean | no       | Filters user without project bots. Default is `false`.                                                             |
 
 ```json
 [
@@ -684,11 +681,7 @@ DETAILS:
 **Offering:** Self-managed, GitLab Dedicated
 
 Deletes a user. Available only for administrators.
-This returns a:
-
-- `204 No Content` status code if the operation was successful.
-- `404` if the resource was not found.
-- `409` if the user cannot be soft deleted.
+This returns a `204 No Content` status code if the operation was successfully, `404` if the resource was not found or `409` if the user cannot be soft deleted.
 
 ```plaintext
 DELETE /users/:id
@@ -1065,7 +1058,7 @@ Example response:
 
 ## User counts
 
-Get the counts (same as in the upper-left menu) of the authenticated user.
+Get the counts (same as in the upper-right menu) of the authenticated user.
 
 | Attribute                         | Type   | Description                                                                  |
 | --------------------------------- | ------ | ---------------------------------------------------------------------------- |
@@ -1129,58 +1122,6 @@ Example response:
   "username": "service_account_6018816a18e515214e0c34c2b33523fc",
   "name": "Service account user"
 }
-```
-
-## List service account users
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** Self-managed, GitLab Dedicated
-
-> - Ability to list all service account users [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416729) in GitLab 17.1.
-
-Prerequisites:
-
-- You must be an administrator of the self-managed instance.
-
-Lists all service account users.
-
-This function takes pagination parameters `page` and `per_page` to restrict the list of users.
-
-This API endpoint requires the user to be an instance admin.
-
-Example request:
-
-```plaintext
-GET /service_accounts
-```
-
-```shell
-curl --request GET --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/service_accounts"
-```
-
-Supported attributes:
-
-| Attribute    | Type     | Required  | Description                                                 |
-|:-------------|:---------|:----------|:------------------------------------------------------------|
-| `order_by`   | string   | no        | Orders list of users by `username` or `id` Default is `id`. |
-| `sort`       | string   | no        | Specifies sorting by `asc` or `desc`. Default is `desc`.    |
-
-Example response:
-
-```json
-[
-  {
-    "id": 114,
-    "username": "service_account_33",
-    "name": "Service account user"
-  },
-  {
-    "id": 137,
-    "username": "service_account_34",
-    "name": "john doe"
-  }
-]
 ```
 
 ## List user projects
@@ -1411,7 +1352,7 @@ This also adds an audit event.
 
 Deletes key owned by the authenticated user.
 
-This returns a `204 No Content` status code if the operation was successful
+This returns a `204 No Content` status code if the operation was successfully
 or `404` if the resource was not found.
 
 ```plaintext
@@ -2589,7 +2530,7 @@ Example response:
 ```json
 {
     "id": 9171,
-    "token": "<access-token>",
+    "token": "glrt-kyahzxLaj4Dc1jQf4xjX",
     "token_expires_at": null
 }
 ```
