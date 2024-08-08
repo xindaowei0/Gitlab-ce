@@ -40,6 +40,12 @@ func TestConfigureNoConfig(t *testing.T) {
 	require.Nil(t, rdb, "rdb client should be nil")
 }
 
+func TestConfigureConfigWithoutRedis(t *testing.T) {
+	rdb, err := Configure(&config.Config{})
+	require.NoError(t, err)
+	require.Nil(t, rdb, "rdb client should be nil")
+}
+
 func TestConfigureValidConfigX(t *testing.T) {
 	testCases := []struct {
 		scheme string

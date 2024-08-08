@@ -149,6 +149,10 @@ func Configure(cfg *config.Config) (*redis.Client, error) {
 		return nil, nil
 	}
 
+	if cfg.Redis == nil {
+		return nil, nil
+	}
+
 	var rdb *redis.Client
 	var err error
 
