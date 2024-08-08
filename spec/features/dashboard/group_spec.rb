@@ -2,18 +2,18 @@
 
 require 'spec_helper'
 
-RSpec.describe 'Dashboard Group', :js, feature_category: :groups_and_projects do
+RSpec.describe 'Dashboard Group', feature_category: :groups_and_projects do
   before do
     sign_in(create(:user))
   end
 
-  it 'defaults sort dropdown to Created date' do
+  it 'defaults sort dropdown to last created' do
     visit dashboard_groups_path
 
-    expect(page).to have_button('Created date')
+    expect(page).to have_button('Last created')
   end
 
-  it 'creates new group' do
+  it 'creates new group', :js do
     visit dashboard_groups_path
     find_by_testid('new-group-button').click
     click_link 'Create group'

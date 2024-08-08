@@ -1,7 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlIcon, GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import { GlCard, GlIcon, GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
 import Api from '~/api';
 import RestApi from '~/rest_api';
 import { createAlert } from '~/alert';
@@ -15,8 +14,8 @@ import DeployKeyItem from '~/vue_shared/components/list_selector/deploy_key_item
 import groupsAutocompleteQuery from '~/graphql_shared/queries/groups_autocomplete.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { ACCESS_LEVEL_REPORTER_INTEGER } from '~/access_level/constants';
-import { USERS_RESPONSE_MOCK, GROUPS_RESPONSE_MOCK } from './mock_data';
+import { ACCESS_LEVEL_DEVELOPER_INTEGER } from '~/access_level/constants';
+import { USERS_RESPONSE_MOCK, GROUPS_RESPONSE_MOCK, SUBGROUPS_RESPONSE_MOCK } from './mock_data';
 
 jest.mock('~/alert');
 jest.mock('~/rest_api', () => ({
@@ -45,6 +44,13 @@ describe('List Selector spec', () => {
     type: 'groups',
   };
 
+  const GROUP_ID_MOCK_PROPS = {
+    projectPath: 'some/project/path',
+    type: 'groups',
+    groupId: 1,
+    isProjectOnlyNamespace: true,
+  };
+
   const DEPLOY_KEYS_MOCK_PROPS = {
     projectPath: 'some/project/path',
     type: 'deployKeys',
@@ -64,14 +70,13 @@ describe('List Selector spec', () => {
       propsData: {
         ...props,
       },
-      stubs: { CrudComponent },
     });
 
     await waitForPromises();
   };
 
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findTitle = () => findCrudComponent().props('title');
+  const findCard = () => wrapper.findComponent(GlCard);
+  const findTitle = () => findCard().find('[data-testid="list-selector-title"]');
   const findIcon = () => wrapper.findComponent(GlIcon);
   const findAllListBoxComponents = () => wrapper.findAllComponents(GlCollapsibleListbox);
   const findSearchResultsDropdown = () => findAllListBoxComponents().at(0);
@@ -85,6 +90,7 @@ describe('List Selector spec', () => {
   beforeEach(() => {
     jest.spyOn(Api, 'projectUsers').mockResolvedValue(USERS_RESPONSE_MOCK);
     jest.spyOn(Api, 'projectGroups').mockResolvedValue(GROUPS_RESPONSE_MOCK.data.groups.nodes);
+    jest.spyOn(Api, 'groupSubgroups').mockResolvedValue(SUBGROUPS_RESPONSE_MOCK);
   });
 
   describe('empty state', () => {
@@ -98,12 +104,13 @@ describe('List Selector spec', () => {
   describe('Users type', () => {
     beforeEach(() => createComponent(USERS_MOCK_PROPS));
 
-    it('renders a crud component', () => {
-      expect(findCrudComponent().exists()).toBe(true);
+    it('renders a Card component', () => {
+      expect(findCard().exists()).toBe(true);
     });
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Users');
+      expect(findTitle().exists()).toBe(true);
+      expect(findTitle().text()).toContain('Users');
     });
 
     it('renders the correct icon', () => {
@@ -120,9 +127,9 @@ describe('List Selector spec', () => {
     });
 
     describe('namespace dropdown rendering', () => {
-      beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, disableNamespaceDropdown: true }));
+      beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, isProjectOnlyNamespace: true }));
 
-      it('does not render namespace dropdown with disableNamespaceDropdown prop', () => {
+      it('does not render namespace dropdown with isProjectOnlyNamespace prop', () => {
         expect(findNamespaceDropdown().exists()).toBe(false);
       });
     });
@@ -133,8 +140,8 @@ describe('List Selector spec', () => {
       beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Users');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Users');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a user component for each selected item', () => {
@@ -159,7 +166,8 @@ describe('List Selector spec', () => {
     const search = 'foo';
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Groups');
+      expect(findTitle().exists()).toBe(true);
+      expect(findTitle().text()).toContain('Groups');
     });
 
     it('renders the correct icon', () => {
@@ -173,15 +181,6 @@ describe('List Selector spec', () => {
 
     it('renders two namespace dropdown items', () => {
       expect(findNamespaceDropdown().props('items').length).toBe(2);
-    });
-
-    it('does not render namespace dropdown with disableNamespaceDropdown prop set to true', () => {
-      createComponent({
-        ...GROUPS_MOCK_PROPS,
-        disableNamespaceDropdown: true,
-      });
-
-      expect(findNamespaceDropdown().exists()).toBe(false);
     });
 
     describe('searching', () => {
@@ -230,7 +229,6 @@ describe('List Selector spec', () => {
               name: 'Flightjs',
               text: 'Flightjs',
               value: 'Flightjs',
-              type: 'group',
             },
           ],
         ]);
@@ -246,11 +244,6 @@ describe('List Selector spec', () => {
       };
 
       beforeEach(async () => {
-        createComponent({
-          ...GROUPS_MOCK_PROPS,
-          isProjectScoped: true,
-        });
-
         findNamespaceDropdown().vm.$emit('select', 'true');
         await emitSearchInput();
       });
@@ -267,7 +260,7 @@ describe('List Selector spec', () => {
       it('calls query with correct variables when Search box receives an input', () => {
         expect(Api.projectGroups).toHaveBeenCalledWith(USERS_MOCK_PROPS.projectPath, {
           search,
-          shared_min_access_level: ACCESS_LEVEL_REPORTER_INTEGER,
+          shared_min_access_level: ACCESS_LEVEL_DEVELOPER_INTEGER,
           with_shared: true,
         });
       });
@@ -290,14 +283,39 @@ describe('List Selector spec', () => {
       });
     });
 
+    describe('it calls subroups endpoint once group id is passed', () => {
+      const searchResponse = SUBGROUPS_RESPONSE_MOCK.data;
+
+      beforeEach(() => createComponent({ ...GROUP_ID_MOCK_PROPS }));
+
+      const emitSearchInput = async () => {
+        findSearchBox().vm.$emit('input', search);
+        await waitForPromises();
+        await waitForPromises();
+        await waitForPromises();
+      };
+
+      beforeEach(() => emitSearchInput());
+
+      it('calls query with correct variables when Search box receives an input', () => {
+        expect(Api.groupSubgroups).toHaveBeenCalledWith(1, search);
+      });
+
+      it('renders a dropdown for the search results', () => {
+        expect(findSearchResultsDropdown().props()).toMatchObject({
+          items: searchResponse,
+        });
+      });
+    });
+
     describe('selected items', () => {
       const selectedGroup = { name: 'Flightjs' };
       const selectedItems = [selectedGroup];
       beforeEach(() => createComponent({ ...GROUPS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Groups');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Groups');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a group component for each selected item', () => {
@@ -321,7 +339,8 @@ describe('List Selector spec', () => {
     beforeEach(() => createComponent(DEPLOY_KEYS_MOCK_PROPS));
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Deploy keys');
+      expect(findTitle().exists()).toBe(true);
+      expect(findTitle().text()).toContain('Deploy keys');
     });
 
     it('renders the correct icon', () => {
@@ -334,8 +353,8 @@ describe('List Selector spec', () => {
       beforeEach(() => createComponent({ ...DEPLOY_KEYS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Deploy keys');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Deploy keys');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a deploy key component for each selected item', () => {
@@ -362,7 +381,7 @@ describe('List Selector spec', () => {
     beforeEach(() => createComponent(PROJECTS_MOCK_PROPS));
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Projects');
+      expect(findTitle().text()).toContain('Projects');
     });
 
     it('renders the correct icon', () => {
@@ -404,8 +423,8 @@ describe('List Selector spec', () => {
       beforeEach(() => createComponent({ ...GROUPS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Groups');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Groups');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a group component for each selected item', () => {

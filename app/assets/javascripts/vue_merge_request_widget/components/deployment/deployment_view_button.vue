@@ -51,18 +51,18 @@ export default {
 };
 </script>
 <template>
-  <span class="gl-inline-flex">
+  <span class="gl-display-inline-flex">
     <gl-button-group v-if="shouldRenderDropdown" size="small">
       <review-app-link
         :display="appButtonText"
         :link="deploymentExternalUrl"
         size="small"
-        css-class="deploy-link js-deploy-url gl-inline"
+        css-class="deploy-link js-deploy-url gl-display-inline"
       />
       <gl-collapsible-listbox
         :items="filteredChanges"
         size="small"
-        placement="bottom-end"
+        placement="right"
         searchable
         @search="search"
       >
@@ -83,7 +83,7 @@ export default {
       :display="appButtonText"
       :link="deploymentExternalUrl"
       size="small"
-      css-class="deploy-link js-deploy-url gl-inline"
+      css-class="deploy-link js-deploy-url gl-display-inline"
     />
   </span>
 </template>

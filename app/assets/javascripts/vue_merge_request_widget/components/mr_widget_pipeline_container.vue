@@ -81,8 +81,6 @@ export default {
     <mr-widget-pipeline
       :pipeline="pipeline"
       :pipeline-coverage-delta="mr.pipelineCoverageDelta"
-      :pipeline-etag="mr.pipelineEtag"
-      :pipeline-iid="mr.securityReportsPipelineIid"
       :builds-with-coverage="mr.buildsWithCoverage"
       :ci-status="ciStatus"
       :has-ci="mr.hasCI"
@@ -95,7 +93,7 @@ export default {
       :retargeted="mr.retargeted"
       :target-project-id="mr.targetProjectId"
       :iid="mr.iid"
-      :target-project-full-path="mr.targetProjectFullPath"
+      :detatched-pipeline="mr.detatchedPipeline"
     />
     <template #footer>
       <div v-if="mr.exposedArtifactsPath" class="js-exposed-artifacts">
@@ -114,7 +112,6 @@ export default {
         :merge-train-index="mr.mergeTrainIndex"
         :merge-trains-count="mr.mergeTrainsCount"
         :merge-trains-path="mr.mergeTrainsPath"
-        :merge-train-car="mr.mergeTrainCar"
       />
     </template>
   </mr-widget-container>
