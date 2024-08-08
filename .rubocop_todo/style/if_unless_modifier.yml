@@ -454,7 +454,6 @@ Style/IfUnlessModifier:
     - 'ee/lib/elastic/latest/custom_language_analyzers.rb'
     - 'ee/lib/elastic/latest/git_instance_proxy.rb'
     - 'ee/lib/gitlab/authority_analyzer.rb'
-    - 'ee/lib/gitlab/ci/reports/dependency_list/dependency.rb'
     - 'ee/lib/gitlab/code_owners/file.rb'
     - 'ee/lib/gitlab/custom_file_templates.rb'
     - 'ee/lib/gitlab/elastic/indexer.rb'

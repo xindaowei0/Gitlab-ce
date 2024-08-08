@@ -84,11 +84,30 @@ RSpec::Matchers.define :match_schema do |schema, dir: nil, **options|
     schema = SchemaPath.expand(schema, dir)
     schema = Pathname.new(schema) if schema.is_a?(String)
     validator = SchemaPath.validator(schema)
+    input = if data.is_a?(String)
+              Gitlab::Json.parse(data)
+            else
+              data
+            end
 
-    if data.is_a?(String)
-      validator.valid?(Gitlab::Json.parse(data))
-    else
-      validator.valid?(data)
+    @schema_errors = validator.validate(input)
+    @schema_errors.none?
+  end
+
+  failure_message do
+    message = ["Schema errors:"]
+
+    @schema_errors.each do |error|
+      property_name, actual_value = error.values_at('data_pointer', 'data')
+      property_name = 'root' if property_name.empty?
+
+      message << <<~MESSAGE
+        Property: #{property_name}
+          Actual value: #{Gitlab::Json.pretty_generate(actual_value).indent(2)}
+          Error: #{JSONSchemer::Errors.pretty(error)}
+      MESSAGE
     end
+
+    message.join("\n")
   end
 end
