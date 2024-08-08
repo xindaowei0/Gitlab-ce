@@ -3,6 +3,7 @@ import { GlLoadingIcon, GlIcon, GlButton, GlTooltipDirective, GlModalDirective }
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 import { s__, __ } from '~/locale';
+import { findWidget } from '~/issues/list/utils';
 
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import { sprintfWorkItem, WIDGET_TYPE_DEVELOPMENT, STATE_OPEN } from '~/work_items/constants';
@@ -22,16 +23,15 @@ export default {
   },
   mixins: [glFeatureFlagMixin()],
   props: {
-    canUpdate: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItemIid: {
       type: String,
       required: true,
     },
     workItemFullPath: {
+      type: String,
+      required: true,
+    },
+    workItemId: {
       type: String,
       required: true,
     },
@@ -63,6 +63,9 @@ export default {
     };
   },
   computed: {
+    canUpdate() {
+      return this.workItem?.userPermissions?.updateWorkItem;
+    },
     workItemState() {
       return this.workItem?.state;
     },
@@ -70,7 +73,7 @@ export default {
       return this.workItem?.workItemType?.name;
     },
     workItemDevelopment() {
-      return this.workItem?.widgets?.find(({ type }) => type === WIDGET_TYPE_DEVELOPMENT);
+      return findWidget(WIDGET_TYPE_DEVELOPMENT, this.workItem);
     },
     isLoading() {
       return this.$apollo.queries.workItem.loading;
@@ -81,8 +84,11 @@ export default {
     linkedMergeRequests() {
       return this.workItemDevelopment?.closingMergeRequests?.nodes || [];
     },
+    shouldShowEmptyState() {
+      return this.isEmptyRelatedWorkItems ? this.workItemsAlphaEnabled : true;
+    },
     shouldShowDevWidget() {
-      return this.glFeatures.workItemsAlpha ? true : !this.isEmptyRelatedWorkItems;
+      return this.workItemDevelopment ? this.shouldShowEmptyState : false;
     },
     isEmptyRelatedWorkItems() {
       return !this.error && this.linkedMergeRequests.length === 0;
@@ -105,6 +111,12 @@ export default {
     },
     tooltipText() {
       return this.workItemState === STATE_OPEN ? this.openStateText : this.closedStateText;
+    },
+    workItemsAlphaEnabled() {
+      return this.glFeatures.workItemsAlpha;
+    },
+    showAddButton() {
+      return this.workItemsAlphaEnabled && this.canUpdate;
     },
   },
   createMRModalId: 'create-merge-request-modal',
@@ -146,7 +158,7 @@ export default {
         </gl-button>
       </h3>
       <gl-button
-        v-if="canUpdate"
+        v-if="showAddButton"
         v-gl-modal="$options.createMRModalId"
         v-gl-tooltip.top
         category="tertiary"

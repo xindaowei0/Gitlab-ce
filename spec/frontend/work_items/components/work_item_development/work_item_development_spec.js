@@ -118,7 +118,7 @@ describe('WorkItemDevelopment CE', () => {
 
   const createComponent = ({
     isGroup = false,
-    canUpdate = true,
+    workItemId = 'gid://gitlab/WorkItem/1',
     workItemIid = '1',
     workItemFullPath = 'full-path',
     workItemQueryHandler = successQueryHandler,
@@ -133,7 +133,7 @@ describe('WorkItemDevelopment CE', () => {
         GlTooltip: createMockDirective('gl-tooltip'),
       },
       propsData: {
-        canUpdate,
+        workItemId,
         workItemIid,
         workItemFullPath,
       },
