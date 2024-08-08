@@ -228,7 +228,7 @@ it('exists', () => {
   // Bad
   wrapper.find({ ref: 'foo'});
   wrapper.find('.js-foo');
-  wrapper.find('.gl-button');
+  wrapper.find('.btn-primary');
 });
 ```
 

@@ -57,7 +57,7 @@ export default {
   directives: {
     GlModalDirective,
   },
-  inject: ['kasTunnelUrl'],
+  inject: ['kasTunnelUrl', 'projectPath'],
   props: {
     environmentName: {
       type: String,
@@ -268,7 +268,7 @@ export default {
 
       <connect-to-agent-modal
         :agent-id="clusterAgent.id"
-        :project-path="clusterAgent.project.fullPath"
+        :project-path="projectPath"
         :is-configured="true"
       />
     </div>

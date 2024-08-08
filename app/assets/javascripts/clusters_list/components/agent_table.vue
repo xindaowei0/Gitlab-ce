@@ -61,7 +61,7 @@ export default {
   configHelpLink: helpPagePath('user/clusters/agent/install/index', {
     anchor: 'create-an-agent-configuration-file',
   }),
-  inject: ['kasCheckVersion'],
+  inject: ['kasCheckVersion', 'projectPath'],
   props: {
     agents: {
       required: true,
@@ -426,7 +426,7 @@ export default {
     <connect-to-agent-modal
       v-if="selectedAgent"
       :agent-id="selectedAgent.id"
-      :project-path="selectedAgent.project.fullPath"
+      :project-path="projectPath"
       :is-configured="isUserAccessConfigured"
     />
   </div>
