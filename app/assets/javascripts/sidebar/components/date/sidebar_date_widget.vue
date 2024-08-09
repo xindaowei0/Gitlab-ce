@@ -166,7 +166,7 @@ export default {
         return this.$options.i18n.noDate;
       }
 
-      return localeDateFormat.asDate.format(this.dateValue);
+      return localeDateFormat.asDate.format(this.parsedDate);
     },
     workspacePath() {
       return this.issuableType === TYPE_ISSUE
