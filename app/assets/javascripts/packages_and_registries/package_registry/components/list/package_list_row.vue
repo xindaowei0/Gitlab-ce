@@ -89,7 +89,10 @@ export default {
       return Boolean(this.packageEntity.tags?.nodes?.length);
     },
     showBadgeProtected() {
-      return this.glFeatures.packagesProtectedPackages && this.packageEntity.protectionRuleExists;
+      return (
+        Boolean(this.glFeatures.packagesProtectedPackages) &&
+        Boolean(this.packageEntity.protectionRuleExists)
+      );
     },
     nonDefaultRow() {
       return this.packageEntity.status && this.packageEntity.status !== PACKAGE_DEFAULT_STATUS;

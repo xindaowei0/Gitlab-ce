@@ -1,88 +1,71 @@
 # frozen_string_literal: true
 
-require "fast_spec_helper"
+require_relative "../rd_fast_spec_helper"
 
-RSpec.describe RemoteDevelopment::Settings::SettingsInitializer,
-  feature_category: :remote_development do
-  let(:all_possible_requested_setting_names) { RemoteDevelopment::Settings::DefaultSettings.default_settings.keys }
-  let(:requested_setting_names) { all_possible_requested_setting_names }
-  let(:context) do
-    { requested_setting_names: requested_setting_names }
-  end
+RSpec.describe RemoteDevelopment::Settings::SettingsInitializer, :rd_fast, feature_category: :remote_development do
+  let(:context) { {} }
+  let(:default_settings_class) { RemoteDevelopment::Settings::DefaultSettings }
 
   subject(:returned_value) do
     described_class.init(context)
   end
 
-  it "invokes DefaultSettingsParser and sets up necessary values in context for subsequent steps" do
-    expect(returned_value).to match(
-      {
-        requested_setting_names: [
-          :default_branch_name,
-          :default_max_hours_before_termination,
-          :max_hours_before_termination_limit,
-          :project_cloner_image,
-          :tools_injector_image,
-          :full_reconciliation_interval_seconds,
-          :partial_reconciliation_interval_seconds,
-          :workspaces_quota,
-          :workspaces_per_user_quota,
-          :network_policy_egress,
-          :default_resources_per_workspace_container,
-          :max_resources_per_workspace,
-          :gitlab_workspaces_proxy_namespace,
-          :network_policy_enabled
-        ],
-        settings: {
-          default_branch_name: nil,
-          default_max_hours_before_termination: 24,
-          max_hours_before_termination_limit: 120,
-          project_cloner_image: 'alpine/git:2.36.3',
-          tools_injector_image: 'registry.gitlab.com/gitlab-org/remote-development/gitlab-workspaces-tools:2.0.0',
-          full_reconciliation_interval_seconds: 3600,
-          partial_reconciliation_interval_seconds: 10,
-          workspaces_quota: -1,
-          workspaces_per_user_quota: -1,
-          network_policy_egress: [{
-            allow: "0.0.0.0/0",
-            except: %w[10.0.0.0/8 172.16.0.0/12 192.168.0.0/16]
-          }],
-          default_resources_per_workspace_container: {},
-          max_resources_per_workspace: {},
-          gitlab_workspaces_proxy_namespace: {},
-          network_policy_enabled: true
-        },
-        setting_types: {
-          default_branch_name: String,
-          default_max_hours_before_termination: Integer,
-          full_reconciliation_interval_seconds: Integer,
-          max_hours_before_termination_limit: Integer,
-          partial_reconciliation_interval_seconds: Integer,
-          project_cloner_image: String,
-          tools_injector_image: String,
-          workspaces_quota: Integer,
-          workspaces_per_user_quota: Integer,
-          network_policy_egress: Array,
-          default_resources_per_workspace_container: Hash,
-          max_resources_per_workspace: Hash,
-          gitlab_workspaces_proxy_namespace: Hash,
-          network_policy_enabled: Object
-        },
-        env_var_prefix: "GITLAB_REMOTE_DEVELOPMENT",
-        env_var_failed_message_class: RemoteDevelopment::Settings::Messages::SettingsEnvironmentVariableOverrideFailed
-      }
-    )
+  context "when settings values and types all match" do
+    it "returns default settings and setting_types" do
+      expect(returned_value).to match(
+        {
+          settings: hash_including(default_max_hours_before_termination: 24),
+          setting_types: hash_including(default_max_hours_before_termination: Integer)
+        }
+      )
+    end
   end
 
-  context "when mutually dependent settings are not all specified" do
-    context "for full_reconciliation_interval_seconds and partial_reconciliation_interval_seconds" do
-      let(:requested_setting_names) { [:full_reconciliation_interval_seconds] }
+  context "when a setting value has a type mismatch" do
+    before do
+      allow(default_settings_class).to receive(:default_settings).and_return(
+        {
+          setting: ["not an integer", Integer]
+        }
+      )
+    end
 
-      it "raises a descriptive exception" do
-        expect { returned_value }.to raise_error(
-          /full_reconciliation_interval_seconds and partial_reconciliation_interval_seconds.*mutually dependent/
-        )
-      end
+    it "raises a descriptive exception" do
+      expect { returned_value }.to raise_error(
+        "Remote Development Setting 'setting' has a type of 'String', which does not match declared type of 'Integer'."
+      )
+    end
+  end
+
+  context "when a default_settings entry is not an array" do
+    before do
+      allow(default_settings_class).to receive(:default_settings).and_return(
+        {
+          setting: "Just a value"
+        }
+      )
+    end
+
+    it "raises a descriptive exception" do
+      expect { returned_value }.to raise_error(
+        "Remote Development Setting entry for 'setting' must be a two-element array containing the value and type."
+      )
+    end
+  end
+
+  context "when settings type is not specified as a Class" do
+    before do
+      allow(default_settings_class).to receive(:default_settings).and_return(
+        {
+          setting: ["value", 1]
+        }
+      )
+    end
+
+    it "raises a descriptive exception" do
+      expect { returned_value }.to raise_error(
+        "Remote Development Setting type for 'setting' must be a class, but it was a Integer."
+      )
     end
   end
 end

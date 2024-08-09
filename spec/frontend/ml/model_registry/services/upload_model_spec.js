@@ -22,7 +22,11 @@ describe('uploadModel', () => {
     await uploadModel({ importPath, file, maxAllowedFileSize });
 
     expect(axiosMock).toHaveBeenCalledTimes(1);
-    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, file, { onUploadProgress: undefined });
+    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, expect.any(FormData), {
+      headers: expect.objectContaining({
+        'Content-Type': 'multipart/form-data',
+      }),
+    });
   });
 
   it('should upload a with a subfolder', async () => {
@@ -32,7 +36,11 @@ describe('uploadModel', () => {
     await uploadModel({ importPath, file, subfolder, maxAllowedFileSize });
 
     expect(axiosMock).toHaveBeenCalledTimes(1);
-    expect(axiosMock).toHaveBeenCalledWith(filePath, file, { onUploadProgress: undefined });
+    expect(axiosMock).toHaveBeenCalledWith(filePath, expect.any(FormData), {
+      headers: expect.objectContaining({
+        'Content-Type': 'multipart/form-data',
+      }),
+    });
   });
 
   it('should not upload when the subfolder contains spaces', async () => {
@@ -61,6 +69,9 @@ describe('uploadModel', () => {
     const onUploadProgress = jest.fn();
     await uploadModel({ importPath, file, maxAllowedFileSize, onUploadProgress });
 
-    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, file, { onUploadProgress });
+    expect(axiosMock).toHaveBeenCalledWith(baseFilePath, expect.any(FormData), {
+      headers: expect.any(Object),
+      onUploadProgress,
+    });
   });
 });

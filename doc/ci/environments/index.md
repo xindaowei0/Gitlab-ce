@@ -51,7 +51,6 @@ Deployments show up in this list only after a deployment job has created them.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/10754) in GitLab 15.5.
 > - [Searching environments within a folder](https://gitlab.com/gitlab-org/gitlab/-/issues/373850) was introduced in GitLab 15.7 with [Feature flag `enable_environments_search_within_folder`](https://gitlab.com/gitlab-org/gitlab/-/issues/382108). Enabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/382108) in GitLab 17.4. Feature flag `enable_environments_search_within_folder` removed.
 
 To search environments by name:
 
@@ -1029,14 +1028,10 @@ To ensure the `action: stop` can always run when needed, you can:
     when: manual
   ```
 
-### Error: job would create an environment with an invalid parameter
+### Error: "This job could not be executed because it would create an environment with an invalid parameter"
 
 If your project is configured to [create a dynamic environment](#create-a-dynamic-environment),
-you might encounter this error in a deployment job because the dynamically generated parameter can't be used for creating an environment:
-
-```plaintext
-This job could not be executed because it would create an environment with an invalid parameter.
-```
+you might encounter this error in a deployment job because the dynamically generated parameter can't be used for creating an environment.
 
 For example, your project has the following `.gitlab-ci.yml`:
 
