@@ -155,6 +155,13 @@ RSpec.configure do |config|
     metadata[:ci_config_validation] = true
   end
 
+  # Prevent flaky tests by adding let_it_be_frost: true to any test or context. This will cause it
+  # to raise FrozenError if a let_it_be object is mutated.
+  # https://github.com/test-prof/test-prof/blob/master/docs/recipes/let_it_be.md#state-leakage-detection
+  config.define_derived_metadata(let_it_be_frost: true) do |metadata|
+    metadata[:let_it_be_modifiers] ||= { freeze: true }
+  end
+
   config.include LicenseHelpers
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers
