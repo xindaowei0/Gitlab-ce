@@ -18,6 +18,16 @@ RSpec.describe Ci::PipelineFinishedWorker, '#perform', feature_category: :contin
           project_namespace_id: pipeline.project.project_namespace_id)])
     end
 
+    context 'when ClickHouse is not configured' do
+      before do
+        allow(::Gitlab::ClickHouse).to receive(:configured?).and_return(false)
+      end
+
+      it 'does not save pipeline on Ci::FinishedPipelineChSyncEvent' do
+        expect { perform }.not_to change { Ci::FinishedPipelineChSyncEvent.count }
+      end
+    end
+
     context 'when pipeline has already been processed' do
       before do
         described_class.new.perform(pipeline.id)

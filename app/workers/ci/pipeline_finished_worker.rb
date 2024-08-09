@@ -28,6 +28,7 @@ module Ci
     #
     # @param [Ci::Pipeline] pipeline The pipeline to process.
     def process_pipeline(pipeline)
+      return unless Gitlab::ClickHouse.configured?
       return unless finished_pipeline_sync_event?(pipeline)
 
       # Use upsert since this code can be called more than once for the same pipeline
