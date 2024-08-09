@@ -410,7 +410,7 @@ module Ci
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
     # but only a Ci::Build will transition to `canceling`` via `.cancel`
     def supports_canceling?
-      cancel_gracefully?
+      Feature.enabled?(:ci_canceling_status, project) && cancel_gracefully?
     end
 
     def build_matcher
@@ -456,16 +456,6 @@ module Ci
 
     def runnable?
       true
-    end
-
-    def degenerated?
-      super && execution_config_id.nil?
-    end
-
-    def degenerate!
-      super do
-        execution_config&.destroy
-      end
     end
 
     def archived?
