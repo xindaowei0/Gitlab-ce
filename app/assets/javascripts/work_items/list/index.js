@@ -14,25 +14,15 @@ export const mountWorkItemsListApp = () => {
   Vue.use(VueApollo);
 
   const {
-    autocompleteAwardEmojisPath,
     fullPath,
     hasEpicsFeature,
     hasIssuableHealthStatusFeature,
     hasIssueWeightsFeature,
-    hasOkrsFeature,
-    hasQualityManagementFeature,
-    hasScopedLabelsFeature,
     initialSort,
     isSignedIn,
     showNewIssueLink,
     workItemType,
     canCreateEpic,
-    groupIssuesPath,
-    listIssuablesPath,
-    labelsManagePath,
-    labelsFetchPath,
-    canAdminLabel,
-    canBulkEditEpics,
   } = el.dataset;
 
   return new Vue({
@@ -40,26 +30,16 @@ export const mountWorkItemsListApp = () => {
     name: 'WorkItemsListRoot',
     apolloProvider,
     provide: {
-      autocompleteAwardEmojisPath,
       fullPath,
       hasEpicsFeature: parseBoolean(hasEpicsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
-      hasOkrsFeature: parseBoolean(hasOkrsFeature),
-      hasQualityManagementFeature: parseBoolean(hasQualityManagementFeature),
-      hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
-      canBulkEditEpics: parseBoolean(canBulkEditEpics),
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       isGroup: true,
       showNewIssueLink: parseBoolean(showNewIssueLink),
       workItemType,
       canCreateEpic: parseBoolean(canCreateEpic),
-      groupIssuesPath,
-      labelsManagePath,
-      canAdminLabel: parseBoolean(canAdminLabel),
-      labelsFetchPath,
-      listIssuablesPath,
     },
     render: (createComponent) => createComponent(WorkItemsListApp),
   });

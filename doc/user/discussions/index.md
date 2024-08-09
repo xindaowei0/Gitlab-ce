@@ -295,13 +295,12 @@ To create a thread:
 > - Resolvable threads for issues [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/31114) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `resolvable_issue_threads`. Disabled by default.
 > - Resolvable threads for issues [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/31114) in GitLab 16.4.
 > - Resolvable threads for issues [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/31114) in GitLab 16.7. Feature flag `resolvable_issue_threads` removed.
-> - Resolvable threads for tasks, objectives, and key results [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/458818) in GitLab 17.3.
 
 You can resolve a thread when you want to finish a conversation.
 
 Prerequisites:
 
-- You must be in an issue, task, objective, key result, or merge request.
+- You must be in an issue or merge request.
 - You must have at least the Developer role or be the author of the issue or merge request.
 
 To resolve a thread:
@@ -311,6 +310,3 @@ To resolve a thread:
    - In the upper-right corner of the original comment, select **Resolve thread** (**{check-circle}**).
    - Below the last reply, in the **Reply** field, select **Resolve thread**.
    - Below the last reply, in the **Reply** field, enter text, select the **Resolve thread** checkbox, and select **Add comment now**.
-
-Additionally, in merge requests, you can [do more with threads](../project/merge_requests/index.md#resolve-a-thread),
-such as move unresolved threads to an issue or prevent merging until all threads are resolved.

@@ -56,7 +56,7 @@ export default {
   methods: {
     tagBadgeClass(index) {
       return {
-        'gl-hidden': true,
+        'gl-display-none': true,
         'gl-display-flex': this.tagCount === 1,
         'md:!gl-flex': this.tagCount > 1,
         'gl-mr-2': index !== this.tagsToRender.length - 1,
@@ -80,6 +80,7 @@ export default {
       data-testid="tagBadge"
       :class="tagBadgeClass(index)"
       variant="info"
+      size="sm"
       >{{ tag.name }}</gl-badge
     >
 
@@ -89,6 +90,7 @@ export default {
       data-testid="moreBadge"
       variant="muted"
       :title="moreTagsTooltip"
+      size="sm"
       class="gl-hidden md:gl-flex gl-ml-2"
       ><gl-sprintf :message="__('+%{tags} more')">
         <template #tags>

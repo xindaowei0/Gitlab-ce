@@ -70,7 +70,7 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         expect(pref.visibility_pipeline_id_type).to eq('id')
       end
 
-      it { is_expected.to define_enum_for(:visibility_pipeline_id_type) }
+      it { is_expected.to define_enum_for(:visibility_pipeline_id_type).with_values(id: 0, iid: 1) }
     end
 
     describe 'extensions_marketplace_opt_in_status' do
@@ -84,16 +84,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
         is_expected
           .to define_enum_for(:extensions_marketplace_opt_in_status).with_values(unset: 0, enabled: 1, disabled: 2)
       end
-    end
-
-    describe 'organization_groups_projects_display' do
-      it 'is set to 0 by default' do
-        pref = described_class.new
-
-        expect(pref.organization_groups_projects_display).to eq('projects')
-      end
-
-      it { is_expected.to define_enum_for(:organization_groups_projects_display).with_values(projects: 0, groups: 1) }
     end
 
     describe 'user belongs to the home organization' do

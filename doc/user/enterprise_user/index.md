@@ -71,7 +71,7 @@ Prerequisites:
 
 - A custom domain name `example.com` or subdomain `subdomain.example.com`.
 - Access to your domain's server control panel to set up a DNS `TXT` record to verify your domain's ownership.
-- A project in the group. This project will be linked to the verified domains, and should not be deleted.
+- A project in the group.
 - You must have the Owner role in the top-level group.
 
 Domain verification applies at the top-level group and to all subgroups and projects
@@ -87,7 +87,7 @@ Setting up a verified domain is similar to [setting up a custom domain on GitLab
 - Must link the domain to a single project, despite domain verification applying
   at the top-level group and to all nested subgroups and projects, because domain
   verification:
-  - Is tied to the project you choose. If the project is deleted, the domain verification is removed.
+  - Is tied to the project you choose.
   - Reuses the GitLab Pages custom domain verification feature, which requires a project.
 - Must configure the `TXT` only in the DNS record to verify the domain's ownership.
 
@@ -225,4 +225,4 @@ Changing an enterprise user's primary email to an email from a non-verified doma
 
 ### Cannot disable two-factor authentication for an enterprise user
 
-If an enterprise user does not have an **Enterprise** badge, a top-level group Owner cannot [disable or reset 2FA](#disable-two-factor-authentication) for that user. Instead, the Owner should tell the enterprise user to consider available [recovery options](../profile/account/two_factor_authentication_troubleshooting.md#recovery-options-and-2fa-reset).
+If an enterprise user does not have an **Enterprise** badge, a top-level group Owner cannot [disable or reset 2FA](#disable-two-factor-authentication) for that user. Instead, the Owner should tell the enterprise user to consider available [recovery options](../profile/account/two_factor_authentication.md#recovery-options).

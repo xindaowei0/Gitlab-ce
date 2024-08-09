@@ -60,22 +60,17 @@ export default {
     {
       key: 'name',
       label: s__('CiCatalogComponent|Parameters'),
-    },
-    {
-      key: 'description',
-      label: s__('CiCatalogComponent|Description'),
+      thClass: 'gl-w-2/5',
     },
     {
       key: 'default',
-      label: s__('CiCatalogComponent|Default value'),
+      label: s__('CiCatalogComponent|Default Value'),
+      thClass: 'gl-w-2/5',
     },
     {
       key: 'required',
       label: s__('CiCatalogComponent|Mandatory'),
-    },
-    {
-      key: 'type',
-      label: s__('CiCatalogComponent|Type'),
+      thClass: 'gl-w-1/5',
     },
   ],
   i18n: {
