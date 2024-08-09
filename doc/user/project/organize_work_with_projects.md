@@ -24,7 +24,7 @@ GitLab does not limit the number of private projects you can create.
 - [Project access tokens](../project/settings/project_access_tokens.md)
 - [Deploy keys](../../user/project/deploy_keys/index.md)
 - [Deploy tokens](../../user/project/deploy_tokens/index.md)
-- [Share projects](../project/members/share_project_with_groups.md)
+- [Share projects](../project/members/sharing_projects_groups.md)
 - [Reserved project and group names](../../user/reserved_names.md)
 - [Search](../../user/search/index.md)
 - [Badges](../../user/project/badges.md)

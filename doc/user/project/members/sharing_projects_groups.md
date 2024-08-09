@@ -10,26 +10,27 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can share by invitation:
-
-- [A project with a group](share_project_with_groups.md).
-- [A group with another group](../../group/manage.md#share-a-group-with-another-group).
-
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-> - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+> - Feature flag `webui_members_inherited_users` [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 
 FLAG:
 On self-managed GitLab, by default this feature is available. To hide the feature per user, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`.
 On GitLab.com and GitLab Dedicated, this feature is available.
 
+You can share by invitation:
+
+- A project with a group.
+- A group with another group.
+
 [In GitLab 16.11 and later](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144638),
-the invited group's name and membership source are masked on the **Members** and the **Groups** tabs, unless one of the following applies:
+the invited group's name and membership source are masked on the **Members** and the **Groups** tabs,
+unless one of the following applies:
 
 - The invited group is public.
 - The current user is a member of the invited group.
 - The current user is an owner of the current group or the maintainer/owner of the current project.
 
-## Sharing a project with a group
+## Sharing projects
 
 When you want a group to have access to your project,
 you can invite the [group](../../group/index.md) to the project.
@@ -68,7 +69,7 @@ When you share a project, the following members get access to the project:
 
 - All direct group members.
 - Inherited group members.
-- Members of other [groups that are shared](../../group/manage.md#share-a-group-with-another-group) with the invited group.
+- Members of other [groups that are shared](sharing_projects_groups.md#share-a-group-with-another-group) with the invited group.
 
 In addition:
 
@@ -96,7 +97,91 @@ For a project that was created by `Group 1`:
 - The owner of `Group 1` can invite `Group 2` to the project.
   This way, members of both `Group 1` and `Group 2` have access to the shared project.
 
-## Sharing a group with another group
+### Add groups to a project
+
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
+> - Feature flag `webui_members_inherited_users` [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. To hide the feature per user, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`.
+On GitLab.com and GitLab Dedicated, this feature is available.
+
+When you add a group to a project, every group member (direct or inherited) gets access to the project.
+Each member's access is based on the:
+
+- Role they're assigned in the group.
+- Maximum role you choose when you invite the group.
+
+If a group member has a role in the group with fewer permissions than the maximum project role,
+the member keeps the permissions of their group role.
+For example, if you add a member with the Guest role to a project with a maximum role of Maintainer,
+the member has only the permissions of the Guest role in the project.
+
+Prerequisites:
+
+- You must have the Maintainer or Owner role.
+- Sharing the project with other groups must not be [prevented](../../group/access_and_permissions.md#prevent-a-project-from-being-shared-with-groups).
+
+To add a group to a project:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Members**.
+1. Select **Invite a group**.
+1. Select a group.
+1. Select the highest [role](../../permissions.md) for users in the group.
+1. Optional. Select an **Access expiration date**.
+   From that date onward, the group can no longer access the project.
+1. Select **Invite**.
+
+The invited group is displayed on the **Groups** tab.
+
+Private groups are:
+
+- Masked from unauthorized users.
+- Displayed in project settings for protected branches, protected tags, and protected environments.
+
+The members of the invited group are not displayed on the **Members** tab,
+but are displayed if the `webui_members_inherited_users` feature flag is enabled.
+The **Members** tab shows:
+
+- Members who were directly added to the project.
+- Inherited members of the group [namespace](../../namespace/index.md) that the project was added to.
+
+### Share a project with a group
+
+Similar to how you share a group with another group,
+you can share a project with a group by inviting that group to the project.
+
+Prerequisites:
+
+- You must be at least one of the following:
+  - Explicitly defined as a [member](index.md) of the project.
+  - Explicitly defined as a member of a group or subgroup that has access to the project.
+  - An administrator.
+- You must be a member of the invited group or subgroup.
+
+To invite a group to a project:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Manage > Members**.
+1. Select **Invite a group**.
+1. **Select a group** you want to add to the project.
+1. **Select a role** you want to assign to the group.
+1. Optional. Select an **Access expiration date**.
+1. Select **Invite**.
+
+### View a group's shared projects
+
+In a group, a shared project is a project to which the group members gained access through the [**Invite group**](#share-a-project-with-a-group) action.
+
+To view a group's shared projects:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. On the group page, select the **Shared projects** tab.
+
+A list of shared projects is displayed.
+
+## Sharing groups
 
 After you invite a group to your group:
 
@@ -121,6 +206,37 @@ This behavior is intended to help group owners to better manage the memberships 
 
 `User B` is an inherited member of `Group 1`. This user doesn't get access to `Group 2` when `Group 1` is invited.
 
+### Share a group with another group
+
+Similar to how you share a project with a group, you can share a group with another group by invitation.
+
+Prerequisites:
+
+- You must be a member of the invited and inviting groups.
+
+To invite a group to your group:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
+1. Select **Invite a group**.
+1. In the **Select a group to invite** list, select the group you want to invite.
+1. Select a [role](../../permissions.md) as maximum access level.
+1. Select **Invite**.
+
+### Remove an invited group
+
+To remove an invited group:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
+1. Select the **Groups** tab.
+1. To the right of the account you want to remove, select **Remove group** (**{remove}**).
+
+When you remove the invited group from your group:
+
+- All direct members of the invited group no longer have access to the inviting group.
+- Members of the invited group no longer count towards the billable members of the inviting group.
+
 ## Setting up a group for collaboration
 
 If you intend to collaborate with external users on projects in your group, consider the following best practices:
@@ -133,3 +249,8 @@ If you intend to collaborate with external users on projects in your group, cons
   - Inherited members from subgroups of the invited group also gain access to the project. You might prefer to invite subgroups separately instead.
 - Check the maximum role of users who belong to multiple groups with access to a project. To prevent unintended high permissions, you might want to change the users' roles.
 - Periodically review group access to shared projects and update as appropriate. If a group no longer needs access to a project, remove it.
+
+## Related topics
+
+- [Prevent a project from being shared with groups](../../group/access_and_permissions.md#prevent-a-project-from-being-shared-with-groups).
+- [Prevent group sharing outside the group hierarchy](../../group/access_and_permissions.md#prevent-group-sharing-outside-the-group-hierarchy).

@@ -181,7 +181,7 @@ To prevent sharing outside of the group's hierarchy:
 
 ## Prevent a project from being shared with groups
 
-[Sharing a project with another group](../project/members/share_project_with_groups.md)
+[Sharing a project with another group](../project/members/sharing_projects_groups.md)
 increases the number of users who can invite yet more members to the project.
 Each (sub)group can be an additional source of access permissions,
 which can be confusing and difficult to control.
