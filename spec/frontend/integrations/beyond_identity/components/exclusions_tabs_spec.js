@@ -1,4 +1,4 @@
-import { GlNavItem, GlTabs, GlTab } from '@gitlab/ui';
+import { GlTabs, GlTab } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ExclusionsTabs from '~/integrations/beyond_identity/components/exclusions_tabs.vue';
 
@@ -7,8 +7,7 @@ describe('ExclusionsTabs component', () => {
   const editPath = 'path/to/edit';
 
   const findTabs = () => wrapper.findComponent(GlTabs);
-  const findNavItem = () => wrapper.findComponent(GlNavItem);
-  const findTab = () => wrapper.findComponent(GlTab);
+  const findAllTabs = () => wrapper.findAllComponents(GlTab);
 
   const createComponent = () =>
     shallowMountExtended(ExclusionsTabs, {
@@ -28,12 +27,25 @@ describe('ExclusionsTabs component', () => {
     });
 
     it('renders a nav item for Settings', () => {
-      expect(findNavItem().text()).toBe('Settings');
-      expect(findNavItem().attributes('href')).toBe(editPath);
+      const tab = findAllTabs().at(0);
+      expect(tab.attributes('title')).toBe('Settings');
     });
 
     it('renders a tab for Exclusions', () => {
-      expect(findTab().text()).toBe('Exclusions');
+      const tab = findAllTabs().at(1);
+      expect(tab.attributes('title')).toBe('Exclusions');
+    });
+
+    it('redirects to editPath when the first tab is clicked', async () => {
+      const firstTab = findAllTabs().at(0);
+      const assignMock = jest.fn();
+
+      delete window.location;
+      window.location = { assign: assignMock };
+
+      await firstTab.vm.$emit('click');
+
+      expect(assignMock).toHaveBeenCalledWith(editPath);
     });
   });
 });
