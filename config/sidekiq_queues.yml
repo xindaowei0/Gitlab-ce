@@ -677,6 +677,8 @@
   - 1
 - - remote_mirror_notification
   - 2
+- - repositories_remove_blobs
+  - 1
 - - repository_check
   - 1
 - - repository_cleanup
