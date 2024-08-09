@@ -45,14 +45,7 @@ module Ci
 
     # rubocop: disable CodeReuse/ActiveRecord
     def ids_for_ref(items, refs)
-      unfiltered_items =
-        if Feature.enabled?(:exclude_child_pipelines_from_tag_branch_query, project)
-          items
-        else
-          pipelines
-        end
-
-      unfiltered_items.where(ref: refs).group(:ref).select('max(id)')
+      items.where(ref: refs).group(:ref).select('max(id)')
     end
     # rubocop: enable CodeReuse/ActiveRecord
 

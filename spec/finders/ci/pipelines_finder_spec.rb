@@ -60,16 +60,6 @@ RSpec.describe Ci::PipelinesFinder do
           it 'displays child pipelines' do
             is_expected.to contain_exactly(pipeline_branch)
           end
-
-          context 'when exclude_child_pipelines_from_tag_branch_query FF is disabled' do
-            before do
-              stub_feature_flags(exclude_child_pipelines_from_tag_branch_query: false)
-            end
-
-            it 'displays child pipelines' do
-              is_expected.to contain_exactly(child_pipeline)
-            end
-          end
         end
 
         it 'returns matched pipelines' do
@@ -89,16 +79,6 @@ RSpec.describe Ci::PipelinesFinder do
 
           it 'filters out child pipelines and shows only the parents by default' do
             is_expected.to contain_exactly(pipeline_tag)
-          end
-
-          context 'when exclude_child_pipelines_from_tag_branch_query FF is disabled' do
-            before do
-              stub_feature_flags(exclude_child_pipelines_from_tag_branch_query: false)
-            end
-
-            it 'displays child pipelines' do
-              is_expected.to contain_exactly(child_pipeline)
-            end
           end
         end
 
