@@ -52,7 +52,7 @@ module Types
 
       def jobs
         GraphQL::Pagination::ActiveRecordRelationConnection.new(
-          object.latest_statuses,
+          ordered_latest_statuses,
           max_page_size: Gitlab::CurrentSettings.current_application_settings.jobs_per_stage_page_size
         )
       end
@@ -71,6 +71,13 @@ module Types
         jobs.group_by(&:stage_id)
       end
       # rubocop: enable CodeReuse/ActiveRecord
+
+      def ordered_latest_statuses
+        statuses = object.latest_statuses.to_a
+        ::Ci::HasStatus::ORDERED_STATUSES.flat_map do |ordered_status|
+          statuses.select { |status| status.status == ordered_status }
+        end
+      end
     end
   end
 end
