@@ -148,20 +148,18 @@ export default {
     </template>
 
     <template #header>
-      <div class="gl-flex gl-gap-3">
-        <gl-button
-          variant="confirm"
-          :disabled="!isRuleUpdated"
-          :loading="isLoading"
-          data-testid="save-allowed-to-merge"
-          @click="editRule()"
-        >
-          {{ __('Save changes') }}
-        </gl-button>
-        <gl-button variant="confirm" category="secondary" @click="$emit('close')">
-          {{ __('Cancel') }}
-        </gl-button>
-      </div>
+      <gl-button
+        variant="confirm"
+        :disabled="!isRuleUpdated"
+        :loading="isLoading"
+        data-testid="save-allowed-to-merge"
+        @click="editRule()"
+      >
+        {{ __('Save changes') }}
+      </gl-button>
+      <gl-button variant="confirm" category="secondary" @click="$emit('close')">
+        {{ __('Cancel') }}
+      </gl-button>
     </template>
     <template #default>
       <gl-form-group class="gl-border-none">

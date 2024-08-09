@@ -554,13 +554,12 @@ module Gitlab
       end
 
       # rubocop:enable Metrics/ParameterLists
-      def user_commit_patches(user, branch_name:, patches:, target_sha: nil)
+      def user_commit_patches(user, branch_name, patches)
         header = Gitaly::UserApplyPatchRequest::Header.new(
           repository: @gitaly_repo,
           user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           target_branch: encode_binary(branch_name),
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          expected_old_oid: target_sha
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
         reader = binary_io(patches)
 
