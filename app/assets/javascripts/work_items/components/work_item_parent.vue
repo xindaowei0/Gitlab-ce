@@ -11,10 +11,10 @@ import { updateParent } from '../graphql/cache_utils';
 import groupWorkItemsQuery from '../graphql/group_work_items.query.graphql';
 import projectWorkItemsQuery from '../graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '../graphql/work_items_by_references.query.graphql';
+import getAllowedWorkItemParentTypes from '../graphql/work_item_allowed_parent_types.query.graphql';
 import {
   I18N_WORK_ITEM_ERROR_UPDATING,
   sprintfWorkItem,
-  SUPPORTED_PARENT_TYPE_MAP,
   WORK_ITEM_TYPE_VALUE_ISSUE,
 } from '../constants';
 import { isReference } from '../utils';
@@ -102,9 +102,6 @@ export default {
     workItems() {
       return this.availableWorkItems?.map(({ id, title }) => ({ text: title, value: id })) || [];
     },
-    parentType() {
-      return SUPPORTED_PARENT_TYPE_MAP[this.workItemType];
-    },
     parentWebUrl() {
       return this.parent?.webUrl;
     },
@@ -133,7 +130,7 @@ export default {
         return {
           fullPath: this.isIssue ? this.groupPath : this.fullPath,
           searchTerm: this.searchTerm,
-          types: this.parentType,
+          types: this.allowedParentType,
           in: this.searchTerm ? 'TITLE' : undefined,
           iid: null,
           isNumber: false,
@@ -141,7 +138,7 @@ export default {
         };
       },
       skip() {
-        return !this.searchStarted;
+        return !this.searchStarted && !this.allowedChildTypes?.length;
       },
       update(data) {
         return data.workspace.workItems.nodes.filter((wi) => this.workItemId !== wi.id) || [];
@@ -166,6 +163,20 @@ export default {
       },
       error() {
         this.$emit('error', this.$options.i18n.workItemsFetchError);
+      },
+    },
+    allowedParentTypes: {
+      query: getAllowedWorkItemParentTypes,
+      variables() {
+        return {
+          id: this.workItemId,
+        };
+      },
+      skip() {
+        return !this.workItemId;
+      },
+      update(data) {
+        return data.workItem.workItemType.widgetDefinitions?.allowedParentTypes?.nodes || [];
       },
     },
   },

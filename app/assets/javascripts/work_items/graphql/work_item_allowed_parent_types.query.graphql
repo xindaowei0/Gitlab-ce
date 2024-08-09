@@ -1,0 +1,19 @@
+query getAllowedWorkItemParentTypes($id: WorkItemID!) {
+  workItem(id: $id) {
+    id
+    workItemType {
+      id
+      name
+      widgetDefinitions {
+        ... on WorkItemWidgetDefinitionHierarchy {
+          allowedParentTypes {
+            nodes {
+              id
+              name
+            }
+          }
+        }
+      }
+    }
+  }
+}
