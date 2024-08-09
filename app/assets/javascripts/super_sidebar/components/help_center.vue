@@ -29,6 +29,7 @@ export default {
     shortcuts: __('Keyboard shortcuts'),
     version: __('Your GitLab version'),
     whatsnew: __("What's new"),
+    privacy: __('Privacy statement'),
   },
   props: {
     sidebarData: {
@@ -101,6 +102,13 @@ export default {
               href: helpPagePath('', { anchor: 'contribute-to-gitlab' }),
               extraAttrs: {
                 ...this.trackingAttrs('contribute_to_gitlab'),
+              },
+            },
+            {
+              text: this.$options.i18n.privacy,
+              href: `${PROMO_URL}/privacy`,
+              extraAttrs: {
+                ...this.trackingAttrs('privacy'),
               },
             },
             {
