@@ -15,6 +15,7 @@ import {
   i18n,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 
 export default {
@@ -26,6 +27,7 @@ export default {
     GlLink,
   },
   mixins: [Tracking.mixin()],
+  inject: ['isGroup'],
   props: {
     workItemState: {
       type: String,
@@ -66,7 +68,9 @@ export default {
   },
   apollo: {
     workItem: {
-      query: workItemByIidQuery,
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+      },
       variables() {
         return {
           fullPath: this.fullPath,
@@ -189,7 +193,6 @@ export default {
       if (this.hasComment) {
         this.$emit('submit-comment');
       }
-      this.$emit('workItemStateUpdated');
 
       this.updateInProgress = false;
     },

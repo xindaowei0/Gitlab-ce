@@ -1,11 +1,17 @@
 <script>
 // eslint-disable-next-line no-restricted-imports
 import { mapActions } from 'vuex';
-import { GlSprintf, GlLink, GlLoadingIcon, GlButton, GlModal, GlModalDirective } from '@gitlab/ui';
+import {
+  GlSprintf,
+  GlLink,
+  GlLoadingIcon,
+  GlCard,
+  GlButton,
+  GlModal,
+  GlModalDirective,
+} from '@gitlab/ui';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { sprintf, n__, s__ } from '~/locale';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import {
   getParameterByName,
   mergeUrlParams,
@@ -27,13 +33,16 @@ import {
   I18N,
   ALL_BRANCHES_WILDCARD,
   BRANCH_PARAM_NAME,
+  PROTECTED_BRANCHES_HELP_PATH,
+  CODE_OWNERS_HELP_PATH,
+  PUSH_RULES_HELP_PATH,
   DELETE_RULE_MODAL_ID,
   EDIT_RULE_MODAL_ID,
 } from './constants';
 
-const protectedBranchesHelpDocLink = helpPagePath('user/project/protected_branches');
-const codeOwnersHelpDocLink = helpPagePath('user/project/codeowners/index');
-const pushRulesHelpDocLink = helpPagePath('user/project/repository/push_rules');
+const protectedBranchesHelpDocLink = helpPagePath(PROTECTED_BRANCHES_HELP_PATH);
+const codeOwnersHelpDocLink = helpPagePath(CODE_OWNERS_HELP_PATH);
+const pushRulesHelpDocLink = helpPagePath(PUSH_RULES_HELP_PATH);
 
 export default {
   name: 'RuleView',
@@ -52,12 +61,11 @@ export default {
     GlSprintf,
     GlLink,
     GlLoadingIcon,
+    GlCard,
     GlModal,
     GlButton,
     BranchRuleModal,
     RuleDrawer,
-    PageHeading,
-    CrudComponent,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: {
@@ -338,28 +346,29 @@ export default {
 
 <template>
   <div>
-    <page-heading :heading="$options.i18n.pageTitle">
-      <template #actions>
-        <gl-button
-          v-if="glFeatures.editBranchRules && branchRule"
-          v-gl-modal="$options.deleteModalId"
-          data-testid="delete-rule-button"
-          category="secondary"
-          variant="danger"
-          :disabled="$apollo.loading"
-          >{{ $options.i18n.deleteRule }}
-        </gl-button>
-      </template>
-    </page-heading>
+    <div class="gl-display-flex gl-justify-content-space-between gl-align-items-center">
+      <h1 class="h3 gl-mb-5">{{ $options.i18n.pageTitle }}</h1>
+      <gl-button
+        v-if="glFeatures.editBranchRules && branchRule"
+        v-gl-modal="$options.deleteModalId"
+        data-testid="delete-rule-button"
+        category="secondary"
+        variant="danger"
+        :disabled="$apollo.loading"
+        >{{ $options.i18n.deleteRule }}
+      </gl-button>
+    </div>
     <gl-loading-icon v-if="$apollo.loading" size="lg" />
     <div v-else-if="!branchRule && !isPredefinedRule">{{ $options.i18n.noData }}</div>
     <div v-else>
-      <crud-component
-        :title="$options.i18n.ruleTarget"
-        class="gl-mt-3"
+      <gl-card
+        class="gl-new-card"
+        header-class="gl-new-card-header"
+        body-class="gl-new-card-body gl-p-5"
         data-testid="rule-target-card"
       >
-        <template #actions>
+        <template #header>
+          <strong>{{ $options.i18n.ruleTarget }}</strong>
           <gl-button
             v-if="glFeatures.editBranchRules && !isPredefinedRule"
             v-gl-modal="$options.editModalId"
@@ -371,16 +380,16 @@ export default {
         <div v-if="allBranches" class="gl-mt-2" data-testid="all-branches">
           {{ $options.i18n.allBranches }}
         </div>
-        <code v-else class="gl-p-0 gl-bg-transparent gl-text-base" data-testid="branch">{{
+        <code v-else class="gl-bg-transparent p-0 gl-font-base" data-testid="branch">{{
           branch
         }}</code>
-        <p v-if="matchingBranchesCount" class="gl-mb-0 gl-mt-3">
+        <p v-if="matchingBranchesCount" class="gl-mt-3 gl-mb-0">
           <gl-link :href="matchingBranchesLinkHref">{{ matchingBranchesLinkTitle }}</gl-link>
         </p>
-      </crud-component>
+      </gl-card>
 
       <section v-if="!isPredefinedRule">
-        <h2 class="h4 gl-mb-1 gl-mt-6">{{ $options.i18n.protectBranchTitle }}</h2>
+        <h2 class="h4 gl-mb-1 gl-mt-5">{{ $options.i18n.protectBranchTitle }}</h2>
         <gl-sprintf :message="$options.i18n.protectBranchDescription">
           <template #link="{ content }">
             <gl-link :href="$options.protectedBranchesHelpDocLink">
@@ -434,7 +443,6 @@ export default {
         <!-- Force push -->
         <protection-toggle
           v-if="hasPushAccessLevelSet"
-          class="gl-mt-6"
           data-testid="force-push-content"
           data-test-id-prefix="force-push"
           :is-protected="branchProtection.allowForcePush"
@@ -464,7 +472,7 @@ export default {
 
       <!-- Approvals -->
       <template v-if="showApprovers">
-        <h2 class="h4 gl-mb-1 gl-mt-6">{{ $options.i18n.approvalsTitle }}</h2>
+        <h2 class="h4 gl-mb-1 gl-mt-5">{{ $options.i18n.approvalsTitle }}</h2>
         <gl-sprintf :message="$options.i18n.approvalsDescription">
           <template #link="{ content }">
             <gl-link :href="$options.approvalsHelpDocLink">
@@ -488,7 +496,7 @@ export default {
 
       <!-- Status checks -->
       <template v-if="showStatusChecks">
-        <h2 class="h4 gl-mb-1 gl-mt-6">{{ $options.i18n.statusChecksTitle }}</h2>
+        <h2 class="h4 gl-mb-1 gl-mt-5">{{ $options.i18n.statusChecksTitle }}</h2>
         <gl-sprintf :message="$options.i18n.statusChecksDescription">
           <template #link="{ content }">
             <gl-link :href="$options.statusChecksHelpDocLink">

@@ -1,6 +1,7 @@
 ---
 stage: AI-powered
-group: AI Framework
+group: AI Model Validation
+description: AI-powered features and functionality.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -12,17 +13,11 @@ The following GitLab Duo features are
 ## Summarize issue discussions with Discussion summary
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. In the future, Ultimate with [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
+**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10344) in GitLab 16.0 as an [experiment](../../policy/experiment-beta-support.md#experiment).
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/454550) to GitLab Duo in GitLab 17.3 [with a flag](../../administration/feature_flags.md) named `summarize_notes_with_duo`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
 
 Generate a summary of discussions on an issue.
 
@@ -37,17 +32,17 @@ To generate a summary of issue discussions:
 1. Select **View summary**.
 
 The comments in the issue are summarized in as many as 10 list items.
-You can ask follow up questions based on the response.
+The summary is displayed only for you.
 
 Provide feedback on this experimental feature in [issue 407779](https://gitlab.com/gitlab-org/gitlab/-/issues/407779).
 
-**Data usage**: When you use this feature, the text of all comments on the issue are sent to
-the large [language model listed on the GitLab Duo page](index.md#discussion-summary).
+**Data usage**: When you use this feature, the text of all comments on the issue are sent to the large
+language model referenced above.
 
 ## Forecast deployment frequency with Value stream forecasting
 
 DETAILS:
-**Tier: GitLab.com and Self-managed:** Ultimate for a limited time. In the future, Ultimate with [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md). **GitLab Dedicated:** GitLab Duo Enterprise.
+**Tier:** GitLab.com and Self-managed: For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md). <br>GitLab Dedicated: GitLab Duo Enterprise.
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
@@ -79,10 +74,34 @@ is displayed.
 
 Provide feedback on this experimental feature in [issue 416833](https://gitlab.com/gitlab-org/gitlab/-/issues/416833).
 
+## Troubleshoot failed CI/CD jobs with Root cause analysis
+
+DETAILS:
+**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
+**Offering:** GitLab.com
+**Status:** Experiment
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123692) in GitLab 16.2 as an [experiment](../../policy/experiment-beta-support.md#experiment).
+
+Determine the root cause of a CI/CD job failure by analyzing the logs.
+
+Prerequisites:
+
+- You must belong to at least one group with the [experiment and beta features setting](turn_on_off.md#turn-on-beta-and-experimental-features) enabled.
+- You must have permission to view the CI/CD job.
+
+To view root cause analysis:
+
+1. Open a merge request.
+1. On the **Pipelines** tab, select the failed CI/CD job.
+1. Above the job output, select **Troubleshoot**.
+
+An analysis of the reasons for the failure is displayed.
+
 ## Summarize an issue with Issue description generation
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. In the future, Ultimate with [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
+**Tier:** For a limited time, Ultimate. In the future, [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Experiment
 
@@ -105,5 +124,5 @@ The issue description is replaced with AI-generated text.
 
 Provide feedback on this experimental feature in [issue 409844](https://gitlab.com/gitlab-org/gitlab/-/issues/409844).
 
-**Data usage**: When you use this feature, the text you enter is sent to
-the large [language model listed on the GitLab Duo page](index.md#issue-description-generation).
+**Data usage**: When you use this feature, the text you enter is sent to the large
+language model referenced above.
