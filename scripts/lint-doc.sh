@@ -3,6 +3,7 @@ set -o pipefail
 
 COLOR_RED="\e[31m"
 COLOR_GREEN="\e[32m"
+COLOR_YELLOW="\e[33m"
 COLOR_RESET="\e[39m"
 
 cd "$(dirname "$0")/.." || exit 1
@@ -143,6 +144,17 @@ then
   echo "${FIND_UPPERCASE_FILES}"
   ((ERRORCODE++))
 fi
+
+FIND_ALL_DOCS_DIRECTORIES=$(find doc -type d)
+# shellcheck disable=2059
+printf "${COLOR_GREEN}INFO: Checking for documentation path clashes...${COLOR_RESET}\n"
+for directory in $FIND_ALL_DOCS_DIRECTORIES; do
+  # Markdown files should not have the same path as a directory
+  if [[ -f "${directory}.md" ]]; then
+    # shellcheck disable=2059
+    printf "${COLOR_YELLOW}WARNING: Directory ${directory} clashes with file ${directory}.md!${COLOR_RESET}\n"
+  fi
+done
 
 # Run Vale and Markdownlint only on changed files. Only works on merged results
 # pipelines, so first checks if a merged results CI variable is present. If not present,
