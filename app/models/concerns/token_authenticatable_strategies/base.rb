@@ -109,7 +109,7 @@ module TokenAuthenticatableStrategies
     end
 
     def write_new_token(instance)
-      new_token = generate_available_token
+      new_token = generate_available_token(instance)
       formatted_token = format_token(instance, new_token)
       set_token(instance, formatted_token)
 
@@ -122,15 +122,23 @@ module TokenAuthenticatableStrategies
       @options.fetch(:unique, true)
     end
 
-    def generate_available_token
+    def generate_available_token(instance)
       loop do
-        token = generate_token
+        token = generate_token(instance)
         break token unless unique && find_token_authenticatable(token, true)
       end
     end
 
-    def generate_token
-      @options[:token_generator] ? @options[:token_generator].call : Devise.friendly_token
+    def generate_token(instance)
+      if @options[:token_generator]
+        if @options[:token_generator].arity.zero?
+          @options[:token_generator].call()
+        else
+          @options[:token_generator].call(instance)
+        end
+      else
+        Devise.friendly_token
+      end
     end
 
     def relation(unscoped)

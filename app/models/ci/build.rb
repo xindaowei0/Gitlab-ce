@@ -223,6 +223,7 @@ module Ci
 
     add_authentication_token_field :token,
       encrypted: :required,
+      token_generator: ->(build) { build.create_oauth_access_token },
       format_with_prefix: :prefix_and_partition_for_token
 
     after_save :stick_build_if_status_changed
@@ -1163,6 +1164,28 @@ module Ci
       build_source&.source || pipeline.source
     end
     strong_memoize_attr :source
+
+    def oauth_application
+      Doorkeeper::Application.find_or_create_by!(
+        name: 'GitLab CI',
+        redirect_uri: Gitlab::Routing.url_helpers.root_url,
+        scopes: [:api],
+        trusted: true,
+        confidential: false
+      )
+    end
+
+    def create_oauth_access_token
+      application = oauth_application
+
+      OauthAccessToken.create!(
+        application_id: application.id,
+        expires_in: 2.hours,                     # default to max timeout for pipeline
+        resource_owner_id: user&.id,             # TODO:: replace with a service account
+        token: Doorkeeper::OAuth::Helpers::UniqueToken.generate,
+        scopes: application.scopes.to_s          # list the minimal scopes necessary to connect to the API
+      ).token
+    end
 
     protected
 
