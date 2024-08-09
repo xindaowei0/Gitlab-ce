@@ -19,6 +19,9 @@ module Ci
 
     extend ::Gitlab::Utils::Override
 
+    ignore_column %i[config version revision platform architecture ip_address executor_type],
+      remove_with: '17.2', remove_after: '2024-07-22'
+
     add_authentication_token_field :token,
       encrypted: :optional,
       expires_at: :compute_token_expiration,
@@ -64,7 +67,7 @@ module Ci
     UPDATE_CONTACT_COLUMN_EVERY = ((40.minutes)..(55.minutes))
 
     # The `STALE_TIMEOUT` constant defines the how far past the last contact or creation date a runner will be considered stale
-    STALE_TIMEOUT = 7.days
+    STALE_TIMEOUT = 3.months
 
     # Only allow authentication token to be visible for a short while
     REGISTRATION_AVAILABILITY_TIME = 1.hour
@@ -115,9 +118,9 @@ module Ci
     scope :ordered, -> { order(id: :desc) }
 
     scope :with_recent_runner_queue, -> { where(arel_table[:contacted_at].gt(recent_queue_deadline)) }
-    scope :with_executing_builds, -> do
-      where_exists(
-        ::Ci::Build.executing
+    scope :with_running_builds, -> do
+      where('EXISTS(?)',
+        ::Ci::Build.running.select(1)
           .where("#{::Ci::Build.quoted_table_name}.runner_id = #{quoted_table_name}.id")
       )
     end

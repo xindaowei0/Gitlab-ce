@@ -22,11 +22,6 @@ export default {
       required: false,
       default: '',
     },
-    workItemIid: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   apollo: {
     designCollection: {
@@ -97,7 +92,7 @@ export default {
 <template>
   <widget-wrapper v-if="hasDesigns" data-testid="designs-root" :error="error">
     <template #header>
-      <span class="gl-font-bold gl-mr-3">{{ s__('DesignManagement|Designs') }}</span>
+      <span class="gl-font-weight-bold gl-mr-3">{{ s__('DesignManagement|Designs') }}</span>
     </template>
     <template #header-suffix>
       <design-version-dropdown :all-versions="allVersions" />
@@ -109,15 +104,10 @@ export default {
           :key="design.id"
           class="col-md-6 col-lg-3 gl-mt-5 gl-px-3 gl-bg-transparent gl-shadow-none js-design-tile"
         >
-          <design
-            v-bind="design"
-            class="gl-bg-white"
-            :is-uploading="false"
-            :work-item-iid="workItemIid"
-          />
+          <design v-bind="design" class="gl-bg-white" :is-uploading="false" />
         </li>
       </ol>
-      <router-view :key="$route.fullPath" :all-designs="designs" />
+      <router-view :key="$route.fullPath" />
     </template>
   </widget-wrapper>
 </template>

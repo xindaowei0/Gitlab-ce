@@ -9,12 +9,9 @@ import { protectionRowPropsMock } from './mock_data';
 describe('Branch rule protection row', () => {
   let wrapper;
 
-  const createComponent = ({ propsData = {} } = {}) => {
+  const createComponent = () => {
     wrapper = shallowMountExtended(ProtectionRow, {
-      propsData: {
-        ...protectionRowPropsMock,
-        ...propsData,
-      },
+      propsData: protectionRowPropsMock,
       stubs: { GlAvatarsInline },
     });
   };
@@ -26,7 +23,8 @@ describe('Branch rule protection row', () => {
   const findAvatarLinks = () => wrapper.findAllComponents(GlAvatarLink);
   const findAvatars = () => wrapper.findAllComponents(GlAvatar);
   const findAccessLevels = () => wrapper.findAllByTestId('access-level');
-  const findSharedSecretBadge = () => wrapper.findByTestId('shared-secret');
+  const findApprovalsRequired = () =>
+    wrapper.findByText(`${protectionRowPropsMock.approvalsRequired} approvals required`);
   const findStatusChecksUrl = () => wrapper.findByText(protectionRowPropsMock.statusCheckUrl);
 
   it('renders a title', () => {
@@ -34,12 +32,8 @@ describe('Branch rule protection row', () => {
   });
 
   it('renders an avatars-inline component', () => {
-    expect(findAvatarsInline().props('avatars')).toMatchObject([
-      ...protectionRowPropsMock.users,
-      ...protectionRowPropsMock.groups,
-    ]);
+    expect(findAvatarsInline().props('avatars')).toMatchObject(protectionRowPropsMock.users);
     expect(findAvatarsInline().props('badgeSrOnlyText')).toBe('1 additional user');
-    expect(findSharedSecretBadge().exists()).toBe(false);
   });
 
   it('renders avatar-link components', () => {
@@ -60,22 +54,20 @@ describe('Branch rule protection row', () => {
   it('renders access level descriptions', () => {
     expect(findAccessLevels().length).toBe(protectionRowPropsMock.accessLevels.length);
 
-    expect(findAccessLevels().at(0).text()).toBe('Developers and Maintainers');
+    expect(findAccessLevels().at(0).text()).toBe(
+      protectionRowPropsMock.accessLevels[0].accessLevelDescription,
+    );
 
-    expect(findAccessLevels().at(1).text()).toContain('Maintainers');
+    expect(findAccessLevels().at(1).text()).toContain(
+      protectionRowPropsMock.accessLevels[1].accessLevelDescription,
+    );
+  });
+
+  it('renders the number of approvals required', () => {
+    expect(findApprovalsRequired().exists()).toBe(true);
   });
 
   it('renders status checks URL', () => {
     expect(findStatusChecksUrl().exists()).toBe(true);
-  });
-
-  it('renders status checks hmac enabled badge', () => {
-    createComponent({
-      propsData: {
-        hmac: true,
-      },
-    });
-
-    expect(findSharedSecretBadge().exists()).toBe(true);
   });
 });

@@ -8,11 +8,6 @@ module Resolvers
       required: false,
       description: 'Search query.'
 
-    argument :sort, Types::Projects::ProjectSortEnum,
-      required: false,
-      description: "List starred projects by sort order.",
-      default_value: :name_asc
-
     alias_method :user, :object
 
     def resolve(**args)

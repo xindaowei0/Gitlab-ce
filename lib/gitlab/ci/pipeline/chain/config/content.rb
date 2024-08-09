@@ -33,8 +33,7 @@ module Gitlab
                   custom_content: @command.content,
                   pipeline_source: @command.source, pipeline_source_bridge: @command.bridge,
                   triggered_for_branch: @pipeline.branch?,
-                  ref: @pipeline.ref,
-                  has_pipeline_execution_policies: @command.pipeline_execution_policies.present?
+                  ref: @pipeline.ref
                 )
               end
             end

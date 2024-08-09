@@ -24,13 +24,13 @@ possible.
 
 ## How GitLab implements GraphQL
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 We use the [GraphQL Ruby gem](https://graphql-ruby.org/) written by [Robert Mosolgo](https://github.com/rmosolgo/).
 In addition, we have a subscription to [GraphQL Pro](https://graphql.pro/). For
 details see [GraphQL Pro subscription](graphql_guide/graphql_pro.md).
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 All GraphQL queries are directed to a single endpoint
 ([`app/controllers/graphql_controller.rb#execute`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app%2Fcontrollers%2Fgraphql_controller.rb)),
@@ -1176,12 +1176,12 @@ is a `HashMap` where the keys are textual descriptions, and the values are URLs.
 ### Subscription tier badges
 
 If a field or argument is available to higher subscription tiers than the other fields,
-add the [availability details inline](documentation/styleguide/availability_details.md#inline-availability-details).
+add the [tier badge](documentation/styleguide/index.md#product-tier-badges) inline.
 
 For example:
 
 ```ruby
-description: 'Full path of a custom template. Premium and Ultimate only.'
+description: '**(ULTIMATE ALL)** Full path of a custom template.'
 ```
 
 ## Authorization
@@ -2073,17 +2073,6 @@ argument :user_id, GraphQL::Types::String, required: false
 argument :username, GraphQL::Types::String, required: false
 
 validates mutually_exclusive: [:user_id, :username]
-```
-
-When exactly one argument is required, you can use the `exactly_one_of` validator.
-
-Example:
-
-```ruby
-argument :group_path, GraphQL::Types::String, required: false
-argument :project_path, GraphQL::Types::String, required: false
-
-validates exactly_one_of: [:group_path, :project_path]
 ```
 
 ### Keywords
