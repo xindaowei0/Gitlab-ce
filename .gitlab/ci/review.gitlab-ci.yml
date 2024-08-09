@@ -100,6 +100,7 @@ start-review-app-pipeline:
       - LFS_VERSION
       - NODE_VERSION
       - OS_VERSION
+      - RUBY_VERSION
       - RUBY_VERSION_DEFAULT
       - RUBY_VERSION_NEXT
       - RUBYGEMS_VERSION
