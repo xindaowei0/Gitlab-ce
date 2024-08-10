@@ -155,6 +155,19 @@ if (global.document) {
     return true;
   };
 
+  [VTU.config.plugins.DOMWrapper, VTU.config.plugins.VueWrapper].forEach((pluginHost) => {
+    pluginHost.install((wrapper) => {
+      const { html } = wrapper;
+
+      return {
+        html: (...args) => {
+          const results = html.call(wrapper, ...args);
+          return results.replace(/<!--(v-if)?-->/g, '');
+        },
+      };
+    });
+  });
+
   VTU.config.plugins.createStubs = ({ name, component: rawComponent, registerStub, stubs }) => {
     const component = unwrapLegacyVueExtendComponent(rawComponent);
     const hyphenatedName = name.replace(/\B([A-Z])/g, '-$1').toLowerCase();
