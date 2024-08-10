@@ -295,7 +295,7 @@ RSpec.shared_examples 'Lint factories' do |with_factory_defaults, without_factor
   end
 
   if with_factory_defaults.any?
-    context 'with saas, license, and factory defaults', :saas, :with_license, factory_default: :keep do
+    context 'with factory defaults', factory_default: :keep do
       include_context 'with database views'
       include_context 'with factory defaults'
 
@@ -306,7 +306,7 @@ RSpec.shared_examples 'Lint factories' do |with_factory_defaults, without_factor
   end
 
   if without_factory_defaults.any?
-    context 'with saas, license, and no factory defaults', :saas, :with_license do
+    context 'with no factory defaults' do
       without_factory_defaults.each do |factory|
         it_behaves_like 'factory', factory
       end
