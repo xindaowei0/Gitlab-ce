@@ -22,13 +22,7 @@ module Gitlab
           @order_values = scope.order_values.compact
           @model_class = scope.model
           @arel_table = @model_class.arel_table
-          # Support cases where a single logical primary key has been specified, but also cases where there is a true
-          # composite primary key
-          @primary_keys = if @model_class.primary_key.nil?
-                            @model_class.connection.primary_keys(@model_class.table_name)
-                          else
-                            [@model_class.primary_key]
-                          end
+          @primary_keys = get_primary_keys
         end
 
         def build_order
@@ -67,6 +61,16 @@ module Gitlab
         private
 
         attr_reader :scope, :order_values, :model_class, :arel_table, :primary_keys
+
+        def get_primary_keys
+          if ::Gitlab.next_rails?
+            Array.wrap(@model_class.primary_key)
+          elsif @model_class.primary_key.nil?
+            @model_class.connection.primary_keys(@model_class.table_name)
+          else
+            [@model_class.primary_key]
+          end
+        end
 
         def table_column?(name)
           model_class.column_names.include?(name.to_s)
