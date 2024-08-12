@@ -13,7 +13,7 @@ module Gitlab
     end
 
     def identify
-      super(identifier) || identify_using_deploy_key(identifier)&.user
+      super(identifier)
     end
 
     def includes_branches?

@@ -24,7 +24,7 @@ function getRoutes() {
     },
   ];
 
-  if (gon.features?.workItemsAlpha) {
+  if (gon.features?.workItemsMvc2) {
     routes.unshift({
       path: '/new',
       name: 'createWorkItem',

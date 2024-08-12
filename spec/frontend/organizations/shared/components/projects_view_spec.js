@@ -1,11 +1,9 @@
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
-import { GlLoadingIcon, GlKeysetPagination } from '@gitlab/ui';
-import organizationProjectsGraphQlResponse from 'test_fixtures/graphql/organizations/projects.query.graphql.json';
+import { GlLoadingIcon, GlEmptyState, GlKeysetPagination } from '@gitlab/ui';
 import ProjectsView from '~/organizations/shared/components/projects_view.vue';
 import { SORT_DIRECTION_ASC, SORT_ITEM_NAME } from '~/organizations/shared/constants';
 import NewProjectButton from '~/organizations/shared/components/new_project_button.vue';
-import GroupsAndProjectsEmptyState from '~/organizations/shared/components/groups_and_projects_empty_state.vue';
 import projectsQuery from '~/organizations/shared/graphql/queries/projects.query.graphql';
 import {
   renderDeleteSuccessToast,
@@ -21,6 +19,7 @@ import { DEFAULT_PER_PAGE } from '~/api';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
+import { organizationProjects as nodes } from '~/organizations/mock_data';
 import {
   pageInfoMultiplePages,
   pageInfoEmpty,
@@ -29,10 +28,6 @@ import {
 
 jest.mock('~/alert');
 jest.mock('~/api/projects_api');
-jest.mock(
-  '@gitlab/svgs/dist/illustrations/empty-state/empty-projects-md.svg?url',
-  () => 'empty-projects-md.svg',
-);
 
 const MOCK_DELETE_PARAMS = {
   testParam: true,
@@ -46,19 +41,12 @@ jest.mock('ee_else_ce/organizations/shared/utils', () => ({
 
 Vue.use(VueApollo);
 
-const {
-  data: {
-    organization: {
-      projects: { nodes },
-    },
-  },
-} = organizationProjectsGraphQlResponse;
-
 describe('ProjectsView', () => {
   let wrapper;
   let mockApollo;
 
   const defaultProvide = {
+    projectsEmptyStateSvgPath: 'illustrations/empty-state/empty-projects-md.svg',
     newProjectPath: '/projects/new',
     organizationGid: 'gid://gitlab/Organizations::Organization/1',
   };
@@ -99,7 +87,7 @@ describe('ProjectsView', () => {
 
   const findPagination = () => wrapper.findComponent(GlKeysetPagination);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
-  const findEmptyState = () => wrapper.findComponent(GroupsAndProjectsEmptyState);
+  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
   const findProjectsListProjectById = (projectId) =>
     findProjectsList()
@@ -153,8 +141,8 @@ describe('ProjectsView', () => {
             title: "You don't have any projects yet.",
             description:
               'Projects are where you can store your code, access issues, wiki, and other features of GitLab.',
-            svgPath: 'empty-projects-md.svg',
-            search: 'foo',
+            svgHeight: 144,
+            svgPath: defaultProvide.projectsEmptyStateSvgPath,
           });
 
           expect(findNewProjectButton().exists()).toBe(shouldShowEmptyStateButtons);

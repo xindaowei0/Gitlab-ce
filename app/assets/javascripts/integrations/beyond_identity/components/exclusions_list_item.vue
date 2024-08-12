@@ -1,6 +1,6 @@
 <script>
-import { GlButton, GlIcon, GlAvatar, GlTooltipDirective } from '@gitlab/ui';
-import { sprintf, s__ } from '~/locale';
+import { GlButton, GlIcon, GlAvatar } from '@gitlab/ui';
+import { __ } from '~/locale';
 
 export default {
   name: 'ExclusionsListItem',
@@ -9,22 +9,13 @@ export default {
     GlAvatar,
     GlIcon,
   },
-  directives: {
-    GlTooltip: GlTooltipDirective,
-  },
   props: {
     exclusion: {
       type: Object,
       required: true,
     },
   },
-  computed: {
-    deleteButtonLabel() {
-      return sprintf(s__('Integrations|Remove exclusion for %{name}'), {
-        name: this.exclusion.name,
-      });
-    },
-  },
+  i18n: { remove: __('Remove') },
 };
 </script>
 
@@ -42,13 +33,12 @@ export default {
       fallback-on-error
     />
     <span class="gl-display-flex gl-flex-direction-column gl-flex-grow-1">
-      <span class="gl-font-bold">{{ exclusion.name }}</span>
+      <span class="gl-font-weight-bold">{{ exclusion.name }}</span>
     </span>
 
     <gl-button
-      v-gl-tooltip="s__('Integrations|Remove exclusion')"
       icon="remove"
-      :aria-label="deleteButtonLabel"
+      :aria-label="$options.i18n.remove"
       category="tertiary"
       @click="() => $emit('remove')"
     />

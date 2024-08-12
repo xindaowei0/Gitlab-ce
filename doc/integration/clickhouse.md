@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Status:** Experiment
 
-This feature is an [experiment](../policy/experiment-beta-support.md).
+This feature is an [Experiment](../policy/experiment-beta-support.md).
 
 Instructions about how to set up integration between GitLab and ClickHouse database.
 
@@ -45,7 +45,6 @@ To create necessary user and database objects:
     CREATE USER gitlab IDENTIFIED WITH sha256_password BY 'PASSWORD_HERE';
     CREATE ROLE gitlab_app;
     GRANT SELECT, INSERT, ALTER, CREATE, UPDATE, DROP, TRUNCATE, OPTIMIZE ON gitlab_clickhouse_main_production.* TO gitlab_app;
-    GRANT SELECT ON information_schema.* TO gitlab_app;
     GRANT gitlab_app TO gitlab;
     ```
 
@@ -111,7 +110,7 @@ To provide GitLab with ClickHouse credentials:
 
 To verify that your connection is set up successfully:
 
-1. Sign in to [Rails console](../administration/operations/rails_console.md#starting-a-rails-console-session)
+1. Log in to [Rails console](../administration/operations/rails_console.md#starting-a-rails-console-session)
 1. Execute the following:
 
     ```ruby

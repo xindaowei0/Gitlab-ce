@@ -7,10 +7,10 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { AGENT_FEEDBACK_ISSUE, AGENT_FEEDBACK_KEY } from '../constants';
 import getAgentsQuery from '../graphql/queries/get_agents.query.graphql';
-import getTreeList from '../graphql/queries/get_tree_list.query.graphql';
 import { getAgentLastContact, getAgentStatus } from '../clusters_util';
 import AgentEmptyState from './agent_empty_state.vue';
 import AgentTable from './agent_table.vue';
+import GitopsDeprecationAlert from './gitops_deprecation_alert.vue';
 
 export default {
   i18n: {
@@ -28,23 +28,6 @@ export default {
       query: getAgentsQuery,
       variables() {
         return {
-          projectPath: this.projectPath,
-        };
-      },
-      update(data) {
-        return data;
-      },
-      result() {
-        this.emitAgentsLoaded();
-      },
-      error() {
-        this.queryErrored = true;
-      },
-    },
-    treeList: {
-      query: getTreeList,
-      variables() {
-        return {
           defaultBranchName: this.defaultBranchName,
           projectPath: this.projectPath,
         };
@@ -52,6 +35,12 @@ export default {
       update(data) {
         this.updateTreeList(data);
         return data;
+      },
+      result() {
+        this.emitAgentsLoaded();
+      },
+      error() {
+        this.queryErrored = true;
       },
     },
   },
@@ -62,6 +51,7 @@ export default {
     GlLoadingIcon,
     GlBanner,
     LocalStorageSync,
+    GitopsDeprecationAlert,
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['projectPath'],
@@ -116,6 +106,12 @@ export default {
 
       return filteredList;
     },
+    agentConfigs() {
+      return this.agentList.map((agent) => agent.configFolder?.path).filter(Boolean) || [];
+    },
+    projectGid() {
+      return this.agents?.project?.id || '';
+    },
     isLoading() {
       return this.$apollo.queries.agents.loading;
     },
@@ -153,6 +149,12 @@ export default {
   <gl-loading-icon v-if="isLoading" size="lg" />
 
   <section v-else-if="!queryErrored">
+    <gitops-deprecation-alert
+      v-if="agentConfigs.length"
+      :agent-configs="agentConfigs"
+      :project-gid="projectGid"
+    />
+
     <div v-if="agentList.length">
       <local-storage-sync
         v-if="feedbackBannerEnabled"

@@ -23,7 +23,7 @@ export default {
     },
   },
   constantOptions: {
-    archivedProjectDocsPath: helpPagePath('user/project/working_with_projects', {
+    archivedProjectDocsPath: helpPagePath('user/project/settings/index.md', {
       anchor: 'archive-a-project',
     }),
     lockedIssueDocsPath: helpPagePath('user/discussions/index.md', {

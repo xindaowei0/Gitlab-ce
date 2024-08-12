@@ -1,5 +1,6 @@
 <script>
 import {
+  GlIcon,
   GlLink,
   GlModal,
   GlButton,
@@ -29,6 +30,7 @@ export default {
     estimatedOnlyText: s__('TimeTracking|Estimated:'),
   },
   components: {
+    GlIcon,
     GlLink,
     GlModal,
     GlButton,
@@ -233,7 +235,7 @@ export default {
       :time-estimate-human-readable="humanTimeEstimate"
     />
     <div
-      class="hide-collapsed gl-leading-20 gl-text-gray-900 gl-display-flex gl-align-items-center gl-font-bold"
+      class="hide-collapsed gl-line-height-20 gl-text-gray-900 gl-display-flex gl-align-items-center gl-font-weight-bold"
     >
       {{ __('Time tracking') }}
       <gl-loading-icon v-if="isTimeTrackingInfoLoading" size="sm" class="gl-ml-2" inline />
@@ -243,22 +245,24 @@ export default {
           v-gl-modal="$options.setTimeEstimateModalId"
           v-gl-tooltip.top
           category="tertiary"
-          icon="timer"
           size="small"
           data-testid="set-time-estimate-button"
           :title="timeEstimateTooltip"
           :aria-label="timeEstimateTooltip"
-        />
+        >
+          <gl-icon name="timer" class="gl-text-gray-900!" />
+        </gl-button>
         <gl-button
           v-if="canAddTimeEntries"
           v-gl-tooltip.top
           category="tertiary"
-          icon="plus"
           size="small"
           data-testid="add-time-entry-button"
           :title="__('Add time entry')"
           @click="openRegisterTimeSpentModal()"
-        />
+        >
+          <gl-icon name="plus" class="gl-text-gray-900!" />
+        </gl-button>
       </div>
     </div>
     <div v-if="!isTimeTrackingInfoLoading" class="hide-collapsed">

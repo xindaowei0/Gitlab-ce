@@ -66,7 +66,7 @@ export default {
 
 <template>
   <div class="suggestion-item">
-    <div class="gl-flex gl-align-items-center">
+    <div class="d-flex gl-align-items-center">
       <gl-icon
         v-if="suggestion.confidential"
         v-gl-tooltip.bottom
@@ -77,21 +77,18 @@ export default {
       <gl-link
         :href="suggestion.webUrl"
         target="_blank"
-        class="suggestion gl-font-bold str-truncated-100 gl-text-gray-900!"
+        class="suggestion bold str-truncated-100 gl-text-gray-900!"
       >
         {{ suggestion.title }}
       </gl-link>
     </div>
     <div class="text-secondary suggestion-footer">
-      <span ref="state">
-        <gl-icon :name="stateIconName" :class="stateIconClass" class="gl-cursor-help" />
-      </span>
+      <gl-icon ref="state" :name="stateIconName" :class="stateIconClass" class="gl-cursor-help" />
       <gl-tooltip :target="() => $refs.state" placement="bottom">
-        <span class="gl-block">
-          <span class="gl-font-bold"> {{ stateTitle }} </span>
-          {{ timeFormatted(closedOrCreatedDate) }}
+        <span class="d-block">
+          <span class="bold"> {{ stateTitle }} </span> {{ timeFormatted(closedOrCreatedDate) }}
         </span>
-        <span class="gl-text-tertiary">{{ tooltipTitle(closedOrCreatedDate) }}</span>
+        <span class="text-tertiary">{{ tooltipTitle(closedOrCreatedDate) }}</span>
       </gl-tooltip>
       #{{ suggestion.iid }} &bull;
       <timeago-tooltip
@@ -106,10 +103,10 @@ export default {
           :size="16"
           css-classes="mr-0 float-none"
           tooltip-placement="bottom"
-          class="gl-inline-block"
+          class="d-inline-block"
         >
-          <span class="gl-font-bold gl-block">{{ __('Author') }}</span> {{ suggestion.author.name }}
-          <span class="gl-text-tertiary">@{{ suggestion.author.username }}</span>
+          <span class="bold d-block">{{ __('Author') }}</span> {{ suggestion.author.name }}
+          <span class="text-tertiary">@{{ suggestion.author.username }}</span>
         </user-avatar-image>
       </gl-link>
       <template v-if="hasUpdated">
@@ -126,7 +123,7 @@ export default {
           :key="id"
           v-gl-tooltip.bottom
           :title="tooltipTitle"
-          class="gl-cursor-help gl-ml-3 gl-text-subtle"
+          class="gl-cursor-help gl-ml-3 text-tertiary"
         >
           <gl-icon :name="icon" /> {{ count }}
         </span>

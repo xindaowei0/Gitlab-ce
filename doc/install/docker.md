@@ -278,7 +278,7 @@ services:
     ports:
       - '8929:8929'
       - '443:443'
-      - '2424:22'
+      - '2424:2424'
     volumes:
       - '$GITLAB_HOME/config:/etc/gitlab'
       - '$GITLAB_HOME/logs:/var/log/gitlab'
@@ -286,7 +286,7 @@ services:
     shm_size: '256m'
 ```
 
-This configuration is the same as using `--publish 8929:8929 --publish 2424:22`.
+This configuration is the same as using `--publish 8929:8929 --publish 2424:2424`.
 
 ### Install GitLab using Docker swarm mode
 
@@ -475,7 +475,7 @@ port `2424`:
    sudo docker run --detach \
      --hostname gitlab.example.com \
      --env GITLAB_OMNIBUS_CONFIG="external_url 'http://gitlab.example.com:8929'; gitlab_rails['gitlab_shell_ssh_port'] = 2424" \
-     --publish 8929:8929 --publish 2424:22 \
+     --publish 8929:8929 --publish 2424:2424 \
      --name gitlab \
      --restart always \
      --volume $GITLAB_HOME/config:/etc/gitlab \
@@ -526,7 +526,7 @@ port `2424`:
    ```
 
 Following the above example, you will be able to reach GitLab from your
-web browser under `<hostIP>:8929` and push using SSH under the port `2424`.
+web browser under `<hostIP>:8929` and push using SSH under the port `2289`.
 
 A `docker-compose.yml` example that uses different ports can be found in the
 [Docker compose](#install-gitlab-using-docker-compose) section.
@@ -654,20 +654,15 @@ The following steps assume that you are upgrading the same version.
 
 ### Downgrade GitLab
 
-WARNING:
-You must at least have a database backup created under the exact same version and edition you are downgrading to.
-Restoring the backup is required to revert the schema changes (migrations) made as part of the upgrade.
-The restore overwrites all newer GitLab database content with the older state.
-We can therefore only recommend a downgrade,
-if for example post-upgrade tests reveal problems that can not be resolved quickly.
+To downgrade GitLab after an upgrade:
 
-To downgrade GitLab shortly after an upgrade:
+1. Follow the upgrade procedure, by [specifying the version](#find-the-gitlab-version-and-edition-to-use)
+   to downgrade to.
 
-1. Follow the upgrade procedure, by [specifying an earlier version](#find-the-gitlab-version-and-edition-to-use)
-   than you have installed.
+1. Restore the [database backup you made](#create-a-database-backup) as part of the upgrade.
 
-1. Restore the [database backup you made](#create-a-database-backup) before the upgrade.
-
+   - Restoring is required to back out database data and schema changes (migrations) made as part of the upgrade.
+   - GitLab backups must be restored to the exact same version and edition.
    - [Follow the restore steps for Docker images](../administration/backup_restore/restore_gitlab.md#restore-for-docker-image-and-gitlab-helm-chart-installations), including
      stopping Puma and Sidekiq. Only the database must be restored, so add
      `SKIP=artifacts,repositories,registry,uploads,builds,pages,lfs,packages,terraform_state`
@@ -697,7 +692,7 @@ GitLab from backup. The secrets file is stored at `/etc/gitlab/gitlab-secrets.js
 
 ### Create a database backup
 
-A database backup is required to roll back a GitLab upgrade if you encounter issues.
+A database backup is required to roll back GitLab upgrade if you encounter issues.
 
 ```shell
 docker exec -t <container name> gitlab-backup create SKIP=artifacts,repositories,registry,uploads,builds,pages,lfs,packages,terraform_state
