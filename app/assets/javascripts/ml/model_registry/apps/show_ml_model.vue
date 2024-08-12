@@ -71,6 +71,7 @@ export default {
       canWriteModelRegistry: this.canWriteModelRegistry,
       maxAllowedFileSize: this.maxAllowedFileSize,
       latestVersion: this.latestVersion,
+      markdownPreviewPath: this.markdownPreviewPath,
     };
   },
   props: {
@@ -106,6 +107,10 @@ export default {
       type: String,
       required: false,
       default: null,
+    },
+    markdownPreviewPath: {
+      type: String,
+      required: true,
     },
   },
   apollo: {
