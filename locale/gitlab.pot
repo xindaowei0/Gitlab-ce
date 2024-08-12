@@ -2108,6 +2108,9 @@ msgstr ""
 msgid "A user with write access to the source branch selected this option"
 msgstr ""
 
+msgid "A valid group name is needed. Can contain only letters, digits, dashes, spaces, dots, underscores, parenthesis and emojis."
+msgstr ""
+
 msgid "ACTION REQUIRED: Something went wrong while obtaining the Let's Encrypt certificate for GitLab Pages domain '%{domain}'"
 msgstr ""
 
@@ -25391,6 +25394,9 @@ msgid "Group milestone"
 msgstr ""
 
 msgid "Group name (your organization)"
+msgstr ""
+
+msgid "Group name must start with a letter, digit, emoji, or underscore."
 msgstr ""
 
 msgid "Group navigation"
