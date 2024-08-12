@@ -16,7 +16,9 @@ Capybara.server_port = ENV['CAPYBARA_PORT'] if ENV['CAPYBARA_PORT']
 # Define an error class for JS console messages
 JSConsoleError = Class.new(StandardError)
 
-# Filter out innocuous JS console messages
+# Filter out noisy JS console messages
+#
+# This is used when printing out the full console messages in failed tests
 JS_CONSOLE_FILTER = Regexp.union(
   [
     '"[HMR] Waiting for update signal from WDS..."',
@@ -34,6 +36,16 @@ JS_CONSOLE_FILTER = Regexp.union(
 
     # ERR_CONNECTION error could happen due to automated test session disabling browser network request
     'net::ERR_CONNECTION'
+  ]
+)
+
+# Filter out noisy JS console **error** messages
+#
+# This is used for tests with :js_fail_console_error
+JS_CONSOLE_ERROR_FILTER = Regexp.union(
+  [
+    /gravatar\.com.*Failed to load resource/,
+    /snowplowanalytics.*Failed to load resource/
   ]
 )
 
@@ -200,18 +212,12 @@ RSpec.configure do |config|
   end
 
   config.after(:example, :js) do |example|
-    # when a test fails, display any messages in the browser's console
-    # but fail don't add the message if the failure is a pending test that got
-    # fixed. If we raised the `JSException` the fixed test would be marked as
-    # failed again.
-    if example.exception && !example.exception.is_a?(RSpec::Core::Pending::PendingExampleFixedError)
-      console = page.driver.browser.logs.get(:browser)&.reject { |log| log.message =~ JS_CONSOLE_FILTER }
+    # note: We have to pull browser_logs once because `logs.get(:browser)`
+    #       clears the logs after being called for some reason...
+    browser_logs = page.driver.browser.logs.get(:browser)
 
-      if console.present?
-        message = "Unexpected browser console output:\n" + console.map(&:message).join("\n")
-        raise JSConsoleError, message
-      end
-    end
+    raise_if_unexpected_browser_console_output(example: example, browser_logs: browser_logs)
+    raise_if_unexpected_browser_console_errors(example: example, browser_logs: browser_logs)
 
     # prevent localStorage from introducing side effects based on test order
     unless ['', 'about:blank', 'data:,'].include? Capybara.current_session.driver.browser.current_url
@@ -227,4 +233,38 @@ RSpec.configure do |config|
     block_and_wait_for_requests_complete
     block_and_wait_for_action_cable_requests_complete
   end
+end
+
+def raise_if_unexpected_browser_console_output(example:, browser_logs:)
+  # when a test fails, display any messages in the browser's console
+  # but fail don't add the message if the failure is a pending test that got
+  # fixed. If we raised the `JSException` the fixed test would be marked as
+  # failed again.
+  return unless example.exception && !example.exception.is_a?(RSpec::Core::Pending::PendingExampleFixedError)
+
+  console = browser_logs.reject { |log| log.message =~ JS_CONSOLE_FILTER }
+
+  return unless console.present?
+
+  message = "Unexpected browser console output:\n" + console.map(&:message).join("\n")
+  raise JSConsoleError, message
+end
+
+def raise_if_unexpected_browser_console_errors(example:, browser_logs:)
+  return unless example.metadata[:js_fail_console_error]
+
+  exceptions = example.metadata[:js_fail_console_error].fetch(:except, nil) if example.metadata[:js_fail_console_error].is_a?(Hash)
+
+  message_regex = if exceptions
+                    Regexp.union([JS_CONSOLE_ERROR_FILTER] + exceptions)
+                  else
+                    JS_CONSOLE_ERROR_FILTER
+                  end
+
+  console = browser_logs.select { |log| log.level == 'SEVERE' && log.message !~ message_regex }
+
+  return unless console.present?
+
+  message = "Unexpected browser console errors:\n" + console.map(&:message).join("\n")
+  raise JSConsoleError, message
 end

@@ -10,15 +10,11 @@ import { frecentGroupsMock } from '../../../mock_data';
 
 Vue.use(VueApollo);
 
+const TEST_GROUPS_PATH = '/mock/group/path';
+
 describe('FrequentlyVisitedGroups', () => {
   let wrapper;
-
-  const groupsPath = '/mock/group/path';
-  const currentUserFrecentGroupsQueryHandler = jest.fn().mockResolvedValue({
-    data: {
-      frecentGroups: frecentGroupsMock,
-    },
-  });
+  let currentUserFrecentGroupsQueryHandler;
 
   const createComponent = (options) => {
     const mockApollo = createMockApollo([
@@ -28,7 +24,7 @@ describe('FrequentlyVisitedGroups', () => {
     wrapper = shallowMount(FrequentGroups, {
       apolloProvider: mockApollo,
       provide: {
-        groupsPath,
+        groupsPath: TEST_GROUPS_PATH,
       },
       ...options,
     });
@@ -40,6 +36,14 @@ describe('FrequentlyVisitedGroups', () => {
     ...wrapperInstance.vm.$attrs,
   });
 
+  beforeEach(() => {
+    currentUserFrecentGroupsQueryHandler = jest.fn().mockResolvedValue({
+      data: {
+        frecentGroups: frecentGroupsMock,
+      },
+    });
+  });
+
   it('passes group-specific props', () => {
     createComponent();
 
@@ -48,7 +52,7 @@ describe('FrequentlyVisitedGroups', () => {
       groupName: 'Frequently visited groups',
       viewAllItemsIcon: 'group',
       viewAllItemsText: 'View all my groups',
-      viewAllItemsPath: groupsPath,
+      viewAllItemsPath: TEST_GROUPS_PATH,
     });
   });
 
@@ -93,6 +97,24 @@ describe('FrequentlyVisitedGroups', () => {
     it('emits action on click', () => {
       findFrequentItems().vm.$emit('action');
       expect(wrapper.emitted('action')).toStrictEqual([['FREQUENTLY_VISITED_GROUPS_HANDLE']]);
+    });
+  });
+
+  describe('when query returns null', () => {
+    beforeEach(async () => {
+      currentUserFrecentGroupsQueryHandler = jest.fn().mockResolvedValue({
+        data: {
+          frecentGroups: null,
+        },
+      });
+
+      createComponent();
+
+      await waitForPromises();
+    });
+
+    it('renders with empty array', () => {
+      expect(findFrequentItems().props('items')).toEqual([]);
     });
   });
 });

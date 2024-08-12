@@ -1796,6 +1796,34 @@ If you are stubbing an `ee` feature flag, then use:
   stub_licensed_features(my_feature_flag: false)
 ```
 
+#### Asserting browser console errors
+
+By default, feature specs won't fail if a browser console error is found. Sometimes we want to cover that there are not unexpected console errors which could indicate an integration problem.
+
+To set a feature spec to fail if it encounters browser console errors, add the `:js_fail_console_error` flag to the spec:
+
+```ruby
+RSpec.describe 'Pipeline', :js, :js_fail_console_error do
+  # ...
+end
+```
+
+Sometimes, there are known console errors that we want to ignore. To ignore a set of messages, such that the test **will not** fail
+if the message is observed, you can set `:js_fail_console_error` to a hash with an `except:` value:
+
+```ruby
+JS_IGNORE_CONSOLE_ERROR = [
+  "Blow up!",
+  /Foo.*happens/
+]
+
+RSpec.describe 'Pipeline', :js, js_fail_console_error: { except: JS_IGNORE_CONSOLE_ERROR } do
+  # ...
+end
+```
+
+Update the `JS_CONSOLE_ERROR_FILTER` constant in `spec/support/capybara.rb` to change console errors that are globally ignored.
+
 ### Debugging
 
 You can run your spec with the prefix `WEBDRIVER_HEADLESS=0` to open an actual browser. However, the specs goes though the commands quickly and leaves you no time to look around.
