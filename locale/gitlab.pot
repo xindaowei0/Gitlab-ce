@@ -867,9 +867,6 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
-msgid "%{host} connection failed: %{error}."
-msgstr ""
-
 msgid "%{host} could not be reached. %{cta}"
 msgstr ""
 
@@ -7158,6 +7155,9 @@ msgid_plural "Are you sure you want to import %d repositories?"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Are you sure you want to leave the Web IDE? All unsaved changes will be lost."
+msgstr ""
+
 msgid "Are you sure you want to lock %{path}?"
 msgstr ""
 
@@ -9479,6 +9479,9 @@ msgid "BranchRules|Something went wrong while updating branch rule."
 msgstr ""
 
 msgid "BranchRules|Status checks"
+msgstr ""
+
+msgid "BranchRules|Status checks (%{total})"
 msgstr ""
 
 msgid "BranchRules|Target branch"
@@ -14332,6 +14335,9 @@ msgid "Connecting"
 msgstr ""
 
 msgid "Connecting to terminal sync service"
+msgstr ""
+
+msgid "Connecting to the remote environment..."
 msgstr ""
 
 msgid "Connecting..."
@@ -27596,9 +27602,6 @@ msgid "Import|Timeout for decompressing archived files."
 msgstr ""
 
 msgid "Import|You can import a Subversion repository by using third-party tools. %{svn_link}."
-msgstr ""
-
-msgid "Import|You do not have permission to view import source users for this namespace"
 msgstr ""
 
 msgid "Import|You have insufficient permissions to update the import source user"
@@ -48494,10 +48497,10 @@ msgstr ""
 msgid "SecurityOrchestration|This policy is inherited"
 msgstr ""
 
-msgid "SecurityOrchestration|This policy is inherited from %{linkStart}namespace%{linkEnd} and must be edited there"
+msgid "SecurityOrchestration|This policy is inherited from %{namespace}"
 msgstr ""
 
-msgid "SecurityOrchestration|This policy is inherited from %{namespace}"
+msgid "SecurityOrchestration|This policy is inherited from the %{linkStart}namespace%{linkEnd} and must be edited there"
 msgstr ""
 
 msgid "SecurityOrchestration|This project"
@@ -51524,6 +51527,9 @@ msgstr ""
 msgid "Start merge train..."
 msgstr ""
 
+msgid "Start remote connection"
+msgstr ""
+
 msgid "Start search"
 msgstr ""
 
@@ -52739,10 +52745,10 @@ msgstr ""
 msgid "TagsPage|Please type the following to confirm:"
 msgstr ""
 
-msgid "TagsPage|Repository has no tags yet"
+msgid "TagsPage|Repository has no tags yet."
 msgstr ""
 
-msgid "TagsPage|Sorry, your filter produced no results"
+msgid "TagsPage|Sorry, your filter produced no results."
 msgstr ""
 
 msgid "TagsPage|Tags"
@@ -61093,13 +61099,13 @@ msgstr ""
 msgid "Workspaces|New workspace"
 msgstr ""
 
-msgid "Workspaces|No active workspaces"
+msgid "Workspaces|No active workspaces. Create a workspace to get started."
 msgstr ""
 
 msgid "Workspaces|No agents available to create workspaces. Please consult %{linkStart}Workspaces documentation%{linkEnd} for troubleshooting."
 msgstr ""
 
-msgid "Workspaces|No terminated workspaces"
+msgid "Workspaces|No terminated workspaces to show."
 msgstr ""
 
 msgid "Workspaces|Path to devfile"

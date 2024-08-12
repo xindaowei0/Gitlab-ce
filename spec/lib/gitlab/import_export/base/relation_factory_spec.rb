@@ -10,6 +10,7 @@ RSpec.describe Gitlab::ImportExport::Base::RelationFactory, feature_category: :i
   let(:relation_hash) { {} }
   let(:excluded_keys) { [] }
   let(:import_source) { Import::SOURCE_DIRECT_TRANSFER }
+  let(:objects_original_users) { nil }
 
   subject do
     described_class.create( # rubocop:disable Rails/SaveBang
@@ -21,7 +22,8 @@ RSpec.describe Gitlab::ImportExport::Base::RelationFactory, feature_category: :i
       user: user,
       importable: project,
       excluded_keys: excluded_keys,
-      import_source: import_source
+      import_source: import_source,
+      objects_original_users: objects_original_users
     )
   end
 
@@ -143,6 +145,20 @@ RSpec.describe Gitlab::ImportExport::Base::RelationFactory, feature_category: :i
 
         it 'maps the right author to the imported note' do
           expect(subject.author).to eq(new_user)
+        end
+
+        context 'when objects_original_users is nil' do
+          it 'does not store the object original users' do
+            expect(objects_original_users).to eq(nil)
+          end
+        end
+
+        context 'when objects_original_users is a Hash' do
+          let(:objects_original_users) { {} }
+
+          it "store the relation hash original user IDs" do
+            expect(objects_original_users[subject]).to eq({ 'author_id' => 999 })
+          end
         end
       end
 
