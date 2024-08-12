@@ -22,6 +22,10 @@ class Admin::IntegrationsController < Admin::ApplicationController
   private
 
   def find_or_initialize_non_project_specific_integration(name)
-    Integration.find_or_initialize_non_project_specific_integration(name, instance: true)
+    if Feature.enabled?(:integrations_refactor_instance_group_finding_methods) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- must be global
+      Integration.find_or_initialize_instance_integration(name)
+    else
+      Integration.find_or_initialize_non_project_specific_integration(name, instance: true)
+    end
   end
 end

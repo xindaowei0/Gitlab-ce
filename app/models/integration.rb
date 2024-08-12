@@ -27,12 +27,18 @@ class Integration < ApplicationRecord
     unify_circuit webex_teams youtrack zentao
   ].freeze
 
-  INSTANCE_SPECIFIC_INTEGRATION_NAMES = %w[
+  # Integrations that can only be enabled on the instance-level
+  INSTANCE_LEVEL_ONLY_INTEGRATION_NAMES = %w[
     beyond_identity
   ].freeze
 
-  # See: https://gitlab.com/gitlab-org/gitlab/-/issues/345677
-  PROJECT_SPECIFIC_INTEGRATION_NAMES = %w[
+  # Integrations that can not be enabled on the instance-level
+  NON_INSTANCE_LEVEL_INTEGRATION_NAMES = %w[
+    jira_cloud_app
+  ].freeze
+
+  # Integrations that can only be enabled on the project-level
+  PROJECT_LEVEL_ONLY_INTEGRATION_NAMES = %w[
     apple_app_store google_play jenkins
   ].freeze
 
@@ -284,6 +290,22 @@ class Integration < ApplicationRecord
     IntegrationsHelper.integration_event_description(event)
   end
 
+  def self.find_or_initialize_instance_integration(name)
+    return unless name.in?(available_integration_names(include_project_specific: false))
+
+    return if name.in?(NON_INSTANCE_LEVEL_INTEGRATION_NAMES)
+
+    integration_name_to_model(name).find_or_initialize_by(instance: true)
+  end
+
+  def self.find_or_initialize_group_integration(name, group_id:)
+    return unless name.in?(available_integration_names(include_project_specific: false,
+      include_instance_specific: false))
+
+    integration_name_to_model(name).find_or_initialize_by(group_id: group_id)
+  end
+
+  # DEPRECATED: Used `find_or_initialize_{instance/group}_integration` instead
   def self.find_or_initialize_non_project_specific_integration(name, instance: false, group_id: nil)
     return unless name.in?(available_integration_names(include_project_specific: false,
       include_instance_specific: instance))
@@ -291,6 +313,15 @@ class Integration < ApplicationRecord
     integration_name_to_model(name).find_or_initialize_by(instance: instance, group_id: group_id)
   end
 
+  def self.find_or_initialize_all_instance_integrations
+    scope + build_nonexistent_integrations_for(Integration.for_instance, include_instance_specific: true)
+  end
+
+  def self.find_or_initialize_all_group_integrations(group)
+    scope + build_nonexistent_integrations_for(Integration.for_group(group))
+  end
+
+  # DEPRECATED: Used `find_or_initialize_all_{instance/group}_integrations` instead
   def self.find_or_initialize_all_non_project_specific(scope, include_instance_specific: false)
     scope + build_nonexistent_integrations_for(scope, include_instance_specific: include_instance_specific)
   end
@@ -342,7 +373,7 @@ class Integration < ApplicationRecord
   end
 
   def self.instance_specific_integration_names
-    INSTANCE_SPECIFIC_INTEGRATION_NAMES
+    INSTANCE_LEVEL_ONLY_INTEGRATION_NAMES
   end
 
   def self.instance_specific_integration_types
@@ -356,7 +387,7 @@ class Integration < ApplicationRecord
   end
 
   def self.project_specific_integration_names
-    names = PROJECT_SPECIFIC_INTEGRATION_NAMES.dup
+    names = PROJECT_LEVEL_ONLY_INTEGRATION_NAMES.dup
 
     if Feature.disabled?(:gitlab_for_slack_app_instance_and_group_level, type: :beta) &&
         (Gitlab::CurrentSettings.slack_app_enabled || Gitlab.dev_or_test_env?)

@@ -380,9 +380,10 @@ to an entire instance.
 Most integrations only act in a project context, but can be still configured
 for the group and instance.
 
-For some integrations it can make sense to only make it available on the project level.
-To do that, the integration must be removed from `Integration::INTEGRATION_NAMES` and
-added to `Integration::PROJECT_SPECIFIC_INTEGRATION_NAMES` instead.
+For some integrations it can make sense to only make it available at certain levels (project, group, or instance).
+To make an integration on available at the project-level, the integration name must be added to `Integration::PROJECT_LEVEL_ONLY_INTEGRATION_NAMES`.
+Instance-level only integration names must be added to `Integration::INSTANCE_LEVEL_ONLY_INTEGRATION_NAMES`, while all
+integrations that should _not_ be available at the instance-level must be added to `Integration::NON_INSTANCE_LEVEL_INTEGRATION_NAMES`.
 
 When developing a new integration, we also recommend you gate the availability behind a
 [feature flag](../feature_flags/index.md) in `Integration.available_integration_names`.

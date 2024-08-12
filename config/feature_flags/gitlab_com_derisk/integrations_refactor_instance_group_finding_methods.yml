@@ -1,0 +1,9 @@
+---
+name: integrations_refactor_instance_group_finding_methods
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/460663
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/478433
+milestone: '17.3'
+group: group::import and integrate
+type: gitlab_com_derisk
+default_enabled: false

@@ -56,10 +56,14 @@ module JiraConnectSubscriptions
     def create_jira_cloud_integration!
       return unless Feature.enabled?(:enable_jira_connect_configuration) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- flag must be global
 
-      integration = Integration.find_or_initialize_non_project_specific_integration(
-        'jira_cloud_app',
-        group_id: namespace.id
-      )
+      if Feature.enabled?(:integrations_refactor_instance_group_finding_methods) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- must be global
+        integration = Integration.find_or_initialize_group_integration('jira_cloud_app', group_id: namespace.id)
+      else
+        integration = Integration.find_or_initialize_non_project_specific_integration(
+          'jira_cloud_app',
+          group_id: namespace.id
+        )
+      end
 
       return unless integration
 

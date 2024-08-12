@@ -54,9 +54,7 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
   def integrations
     return not_found unless instance_level_integrations?
 
-    @integrations = Integration.find_or_initialize_all_non_project_specific(
-      Integration.for_instance, include_instance_specific: true
-    ).sort_by(&:title)
+    @integrations = all_integrations.sort_by(&:title)
   end
 
   def update
@@ -126,6 +124,16 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
   end
 
   private
+
+  def all_integrations
+    if Feature.enabled?(:integrations_refactor_instance_group_finding_methods) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- must be global
+      Integration.find_or_initialize_all_instance_integrations
+    else
+      Integration.find_or_initialize_all_non_project_specific(
+        Integration.for_instance, include_instance_specific: true
+      )
+    end
+  end
 
   def set_application_setting
     @application_setting = ApplicationSetting.current_without_cache
