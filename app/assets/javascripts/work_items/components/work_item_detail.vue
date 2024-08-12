@@ -11,6 +11,7 @@ import { isLoggedIn } from '~/lib/utils/common_utils';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import {
   i18n,
+  DETAIL_VIEW_QUERY_PARAM_NAME,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_NOTIFICATIONS,
   WIDGET_TYPE_CURRENT_USER_TODOS,
@@ -111,7 +112,7 @@ export default {
       updateError: undefined,
       workItem: {},
       updateInProgress: false,
-      modalWorkItemId: undefined,
+      modalWorkItemId: getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME),
       modalWorkItemIid: getParameterByName('work_item_iid'),
       modalWorkItemNamespaceFullPath: '',
       isReportModalOpen: false,
@@ -339,10 +340,10 @@ export default {
     },
   },
   mounted() {
-    if (this.modalWorkItemIid) {
+    if (this.modalWorkItemId) {
       this.openInModal({
         event: undefined,
-        modalWorkItem: { iid: this.modalWorkItemIid },
+        modalWorkItem: { id: this.modalWorkItemId },
       });
     }
   },
@@ -397,7 +398,9 @@ export default {
     },
     updateUrl(modalWorkItem) {
       updateHistory({
-        url: setUrlParams({ work_item_iid: modalWorkItem?.iid }),
+        url: setUrlParams({
+          [DETAIL_VIEW_QUERY_PARAM_NAME]: modalWorkItem?.id,
+        }),
         replace: true,
       });
     },
