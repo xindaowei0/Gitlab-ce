@@ -9,11 +9,12 @@ import {
 } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import { s__ } from '~/locale';
-import { createAlert } from '~/alert';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_ISSUE, TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
 import getIssueDetailsQuery from 'ee_else_ce/work_items/graphql/get_issue_details.query.graphql';
+import { isMetaKey } from '~/lib/utils/common_utils';
 import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 
 import {
   FORM_TYPES,
@@ -21,15 +22,13 @@ import {
   WORK_ITEM_STATUS_TEXT,
   I18N_WORK_ITEM_SHOW_LABELS,
   TASKS_ANCHOR,
-  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from '../../constants';
-import { findHierarchyWidgets } from '../../utils';
+import { findHierarchyWidgetChildren } from '../../utils';
 import { removeHierarchyChild } from '../../graphql/cache_utils';
-import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
-import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
+import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
+import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
 import WidgetWrapper from '../widget_wrapper.vue';
 import WorkItemDetailModal from '../work_item_detail_modal.vue';
-import WorkItemAbuseModal from '../work_item_abuse_modal.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
 
@@ -42,15 +41,14 @@ export default {
     WidgetWrapper,
     WorkItemLinksForm,
     WorkItemDetailModal,
-    WorkItemAbuseModal,
+    AbuseCategorySelector,
     WorkItemChildrenWrapper,
-    WorkItemChildrenLoadMore,
     GlToggle,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['fullPath', 'reportAbusePath'],
+  inject: ['fullPath', 'isGroup', 'reportAbusePath'],
   props: {
     issuableId: {
       type: Number,
@@ -63,19 +61,20 @@ export default {
   },
   apollo: {
     workItem: {
-      query: getWorkItemTreeQuery,
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+      },
       variables() {
         return {
-          id: this.issuableGid,
-          pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
-          endCursor: '',
+          fullPath: this.fullPath,
+          iid: this.iid,
         };
       },
       update(data) {
-        return data.workItem ?? {};
+        return data.workspace.workItem ?? {};
       },
       skip() {
-        return !this.issuableId;
+        return !this.iid;
       },
       error(e) {
         this.error = e.message || this.$options.i18n.fetchError;
@@ -109,12 +108,11 @@ export default {
       parentIssue: null,
       formType: null,
       workItem: null,
-      isReportModalOpen: false,
+      isReportDrawerOpen: false,
       reportedUserId: 0,
       reportedUrl: '',
       widgetName: TASKS_ANCHOR,
       showLabels: true,
-      fetchNextPageInProgress: false,
     };
   },
   computed: {
@@ -130,11 +128,8 @@ export default {
     issuableMilestone() {
       return this.parentIssue?.milestone;
     },
-    hierarchyWidget() {
-      return this.workItem ? findHierarchyWidgets(this.workItem.widgets) : {};
-    },
     children() {
-      return this.hierarchyWidget?.children?.nodes || [];
+      return findHierarchyWidgetChildren(this.workItem);
     },
     canUpdate() {
       return this.workItem?.userPermissions.updateWorkItem || false;
@@ -161,15 +156,6 @@ export default {
     activeChildNamespaceFullPath() {
       return this.activeChild.namespace?.fullPath;
     },
-    pageInfo() {
-      return this.hierarchyWidget?.children?.pageInfo;
-    },
-    endCursor() {
-      return this.pageInfo?.endCursor || '';
-    },
-    hasNextPage() {
-      return this.pageInfo?.hasNextPage;
-    },
   },
   methods: {
     showAddForm(formType) {
@@ -184,6 +170,9 @@ export default {
       this.isShownAddForm = false;
     },
     openChild({ event, child }) {
+      if (isMetaKey(event)) {
+        return;
+      }
       event.preventDefault();
       this.activeChild = child;
       this.$refs.modal.show();
@@ -198,6 +187,7 @@ export default {
         cache,
         fullPath: this.fullPath,
         iid: this.iid,
+        isGroup: this.isGroup,
         workItem: child,
       });
       this.$toast.show(s__('WorkItem|Task deleted'));
@@ -205,33 +195,13 @@ export default {
     updateWorkItemIdUrlQuery({ iid } = {}) {
       updateHistory({ url: setUrlParams({ work_item_iid: iid }), replace: true });
     },
-    toggleReportAbuseModal(isOpen, reply = {}) {
-      this.isReportModalOpen = isOpen;
+    toggleReportAbuseDrawer(isOpen, reply = {}) {
+      this.isReportDrawerOpen = isOpen;
       this.reportedUrl = reply.url;
       this.reportedUserId = reply.author ? getIdFromGraphQLId(reply.author.id) : 0;
     },
-    openReportAbuseModal(reply) {
-      this.toggleReportAbuseModal(true, reply);
-    },
-    async fetchNextPage() {
-      if (this.hasNextPage && !this.fetchNextPageInProgress) {
-        this.fetchNextPageInProgress = true;
-        try {
-          await this.$apollo.queries.workItem.fetchMore({
-            variables: {
-              endCursor: this.endCursor,
-            },
-          });
-        } catch (error) {
-          createAlert({
-            message: s__('Hierarchy|Something went wrong while fetching children.'),
-            captureError: true,
-            error,
-          });
-        } finally {
-          this.fetchNextPageInProgress = false;
-        }
-      }
+    openReportAbuseDrawer(reply) {
+      this.toggleReportAbuseDrawer(true, reply);
     },
   },
   i18n: {
@@ -279,7 +249,7 @@ export default {
       />
       <gl-disclosure-dropdown
         v-if="canUpdate && canAddTask"
-        placement="bottom-end"
+        placement="right"
         size="small"
         :toggle-text="$options.i18n.addChildButtonLabel"
         data-testid="toggle-form"
@@ -304,11 +274,7 @@ export default {
     </template>
     <template #body>
       <div class="gl-new-card-content gl-px-0">
-        <gl-loading-icon
-          v-if="isLoading && !fetchNextPageInProgress"
-          color="dark"
-          class="gl-my-2"
-        />
+        <gl-loading-icon v-if="isLoading" color="dark" class="gl-my-2" />
         <template v-else>
           <div v-if="isChildrenEmpty && !isShownAddForm && !error" data-testid="links-empty">
             <p class="gl-new-card-empty">
@@ -320,7 +286,6 @@ export default {
             ref="wiLinksForm"
             data-testid="add-links-form"
             :full-path="fullPath"
-            :full-name="workItem.namespace.fullName"
             :issuable-gid="issuableGid"
             :work-item-iid="iid"
             :children-ids="childrenIds"
@@ -341,12 +306,6 @@ export default {
             @error="error = $event"
             @show-modal="openChild"
           />
-          <work-item-children-load-more
-            v-if="hasNextPage"
-            data-testid="work-item-load-more"
-            :fetch-next-page-in-progress="fetchNextPageInProgress"
-            @fetch-next-page="fetchNextPage"
-          />
           <work-item-detail-modal
             ref="modal"
             :work-item-id="activeChild.id"
@@ -354,14 +313,14 @@ export default {
             :work-item-full-path="activeChildNamespaceFullPath"
             @close="closeModal"
             @workItemDeleted="handleWorkItemDeleted(activeChild)"
-            @openReportAbuse="openReportAbuseModal"
+            @openReportAbuse="openReportAbuseDrawer"
           />
-          <work-item-abuse-modal
-            v-if="isReportModalOpen && reportAbusePath"
-            :show-modal="isReportModalOpen"
+          <abuse-category-selector
+            v-if="isReportDrawerOpen && reportAbusePath"
             :reported-user-id="reportedUserId"
             :reported-from-url="reportedUrl"
-            @close-modal="toggleReportAbuseModal(false)"
+            :show-drawer="isReportDrawerOpen"
+            @close-drawer="toggleReportAbuseDrawer(false)"
           />
         </template>
       </div>

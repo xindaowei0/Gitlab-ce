@@ -8,7 +8,7 @@ import {
   GlBadge,
   GlLink,
 } from '@gitlab/ui';
-import { localeDateFormat } from '~/lib/utils/datetime_utility';
+import { formatDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { n__ } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
@@ -28,10 +28,6 @@ import {
   MORE_ACTIONS_TEXT,
   COPY_IMAGE_PATH_TITLE,
   SIGNATURE_BADGE_TOOLTIP,
-  DOCKER_MEDIA_TYPE,
-  OCI_MEDIA_TYPE,
-  DOCKER_MANIFEST_LIST_TOOLTIP,
-  OCI_INDEX_TOOLTIP,
 } from '../../constants/index';
 import SignatureDetailsModal from './signature_details_modal.vue';
 
@@ -84,8 +80,6 @@ export default {
     MORE_ACTIONS_TEXT,
     COPY_IMAGE_PATH_TITLE,
     SIGNATURE_BADGE_TOOLTIP,
-    DOCKER_MANIFEST_LIST_TOOLTIP,
-    OCI_INDEX_TOOLTIP,
   },
   data() {
     return {
@@ -122,11 +116,14 @@ export default {
       // remove sha256: from the string, and show only the first 7 char
       return this.tag.digest?.substring(7, 14) ?? NOT_AVAILABLE_TEXT;
     },
-    publishDateTime() {
+    publishDate() {
       return this.tag.publishedAt || this.tag.createdAt;
     },
-    publishedDateTime() {
-      return localeDateFormat.asDateTimeFull.format(this.publishDateTime);
+    publishedDate() {
+      return formatDate(this.publishDate, 'isoDate');
+    },
+    publishedTime() {
+      return formatDate(this.publishDate, 'HH:MM:ss Z');
     },
     formattedRevision() {
       // to be removed when API response is adjusted
@@ -152,14 +149,6 @@ export default {
       return referrers.filter(
         ({ artifactType }) => artifactType === 'application/vnd.dev.cosign.artifact.sig.v1+json',
       );
-    },
-    shouldDisplayLabelsIcon() {
-      return this.tag.mediaType === DOCKER_MEDIA_TYPE || this.tag.mediaType === OCI_MEDIA_TYPE;
-    },
-    labelsIconTooltipText() {
-      return this.tag.mediaType === DOCKER_MEDIA_TYPE
-        ? this.$options.i18n.DOCKER_MANIFEST_LIST_TOOLTIP
-        : this.$options.i18n.OCI_INDEX_TOOLTIP;
     },
   },
 };
@@ -193,8 +182,6 @@ export default {
           :text="tag.location"
           category="tertiary"
           :disabled="disabled"
-          class="gl-ml-2"
-          size="small"
         />
 
         <gl-icon
@@ -202,14 +189,6 @@ export default {
           v-gl-tooltip.d0="$options.i18n.MISSING_MANIFEST_WARNING_TOOLTIP"
           name="warning"
           class="gl-text-orange-500 gl-mr-2"
-        />
-
-        <gl-icon
-          v-if="shouldDisplayLabelsIcon"
-          v-gl-tooltip.d0="labelsIconTooltipText"
-          name="labels"
-          class="gl-mr-2"
-          data-testid="labels-icon"
         />
       </div>
     </template>
@@ -231,7 +210,7 @@ export default {
       <span data-testid="time">
         <gl-sprintf :message="$options.i18n.CREATED_AT_LABEL">
           <template #timeInfo>
-            <time-ago-tooltip :time="publishDateTime" />
+            <time-ago-tooltip :time="publishDate" />
           </template>
         </gl-sprintf>
       </span>
@@ -251,7 +230,7 @@ export default {
         :text-sr-only="true"
         category="tertiary"
         no-caret
-        placement="bottom-end"
+        placement="right"
         :class="{ 'gl-opacity-0 gl-pointer-events-none': disabled }"
         data-testid="additional-actions"
         :items="items"
@@ -264,8 +243,11 @@ export default {
           <template #repositoryPath>
             <i>{{ tagLocation }}</i>
           </template>
-          <template #dateTime>
-            {{ publishedDateTime }}
+          <template #time>
+            {{ publishedTime }}
+          </template>
+          <template #date>
+            {{ publishedDate }}
           </template>
         </gl-sprintf>
       </details-row>

@@ -497,7 +497,6 @@ const Api = {
       expires_at: options.expires_at,
       group_access: options.group_access,
       group_id: options.group_id,
-      member_role_id: options.member_role_id,
     });
   },
 
@@ -719,13 +718,7 @@ const Api = {
       .replace(':id', encodeURIComponent(id))
       .replace(':merge_request_iid', mergeRequestId);
 
-    const params = {};
-
-    if (gon.features.asyncMergeRequestPipelineCreation) {
-      params.async = true;
-    }
-
-    return axios.post(url, params);
+    return axios.post(url);
   },
 
   releases(id, options = {}) {

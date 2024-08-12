@@ -3,12 +3,11 @@
 module Gitlab
   module Import
     class PlaceholderUserCreator
-      def initialize(import_type:, source_hostname:, source_name:, source_username:, organization:)
+      def initialize(import_type:, source_hostname:, source_name:, source_username:)
         @import_type = import_type
         @source_hostname = source_hostname
         @source_name = source_name
         @source_username = source_username
-        @organization = organization
       end
 
       def execute
@@ -19,15 +18,14 @@ module Gitlab
           email: placeholder_email
         )
 
-        user.assign_personal_namespace(organization)
+        user.assign_personal_namespace(Organizations::Organization.default_organization)
         user.save!
-
         user
       end
 
       private
 
-      attr_reader :import_type, :source_hostname, :source_name, :source_username, :organization
+      attr_reader :import_type, :source_hostname, :source_name, :source_username
 
       def placeholder_name
         # Some APIs don't expose users' names, so set a default if it's nil

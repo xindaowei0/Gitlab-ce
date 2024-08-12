@@ -1,6 +1,6 @@
 ---
-stage: Plan
-group: Project Management
+stage: Monitor
+group: Respond
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -124,7 +124,7 @@ To keep your emails on brand, you can create a custom new note email template. T
    email. Be sure to include the `%{NOTE_TEXT}` in the template to make sure the email recipient can
    read the contents of the comment.
 
-### Instance-wide email header, footer, and additional text
+### Instance-level email header, footer, and additional text
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -184,29 +184,6 @@ To edit the custom email display name:
 1. Select **Settings > General**.
 1. Expand **Service Desk**.
 1. Below **Email display name**, enter a new name.
-1. Select **Save changes**.
-
-## Default ticket visibility
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33091) in GitLab 17.2.
-
-New tickets are confidential by default, so only project members with at least the Reporter role
-can view them.
-
-In private and internal projects, you can configure GitLab so that new tickets are not confidential by default, and any project member can view them.
-
-In public projects, this setting is not available because new tickets are always confidential by default.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-
-To disable this setting:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > General**.
-1. Expand **Service Desk**.
-1. Clear the **New tickets are confidential by default** checkbox.
 1. Select **Save changes**.
 
 ## Reopen issues when an external participant comments
@@ -507,7 +484,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed
 
-You can use an additional alias email address for Service Desk for an instance.
+You can use an additional alias email address for Service Desk on an instance level.
 
 To do this, you must configure
 a [`service_desk_email`](#configure-service-desk-alias-email) in the instance configuration. You can also configure a

@@ -122,6 +122,7 @@ export default {
           variant="success"
           data-testid="canary-badge-link"
           :href="sidebarData.canary_toggle_com_url"
+          size="sm"
         >
           {{ $options.NEXT_LABEL }}
         </gl-badge>
@@ -180,7 +181,7 @@ export default {
         <counter
           v-gl-tooltip:super-sidebar.bottom="mrMenuShown ? '' : $options.i18n.mergeRequests"
           class="gl-w-full"
-          icon="merge-request"
+          icon="merge-request-open"
           :href="sidebarData.merge_request_dashboard_path"
           :count="mergeRequestTotalCount"
           :label="$options.i18n.mergeRequests"

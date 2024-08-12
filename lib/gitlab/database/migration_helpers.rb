@@ -1233,15 +1233,8 @@ into similar problems in the future (e.g. when new tables are created).
         end
       end
 
-      def lock_tables(*tables, mode: :access_exclusive, only: nil, nowait: nil)
-        only_param = only && 'ONLY'
-        nowait_param = nowait && 'NOWAIT'
-        tables_param = tables.map { |t| quote_table_name(t) }.join(', ')
-        mode_param = mode.to_s.upcase.tr('_', ' ')
-
-        execute(<<~SQL.squish)
-          LOCK TABLE #{only_param} #{tables_param} IN #{mode_param} MODE #{nowait_param}
-        SQL
+      def lock_tables(*tables, mode: :access_exclusive)
+        execute("LOCK TABLE #{tables.join(', ')} IN #{mode.to_s.upcase.tr('_', ' ')} MODE")
       end
 
       private
@@ -1271,15 +1264,12 @@ into similar problems in the future (e.g. when new tables are created).
       end
 
       def column_is_nullable?(table, column)
-        table_name, schema_name = table.to_s.split('.').reverse
-        schema_name ||= current_schema
-
         # Check if table.column has not been defined with NOT NULL
         check_sql = <<~SQL
           SELECT c.is_nullable
           FROM information_schema.columns c
-          WHERE c.table_schema = #{connection.quote(schema_name)}
-            AND c.table_name = #{connection.quote(table_name)}
+          WHERE c.table_schema = #{connection.quote(current_schema)}
+            AND c.table_name = #{connection.quote(table)}
             AND c.column_name = #{connection.quote(column)}
         SQL
 

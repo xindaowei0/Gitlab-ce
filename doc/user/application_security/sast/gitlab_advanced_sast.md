@@ -9,30 +9,18 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
 
 > - Introduced in GitLab 17.1 as an [experiment](../../../policy/experiment-beta-support.md) for Python.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461859) to beta in GitLab 17.2.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/474094) to GA in GitLab 17.3.
+
+NOTE:
+This analyzer is an [experiment](../../../policy/experiment-beta-support.md)
+and is subject to the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
 
 GitLab Advanced SAST is a Static Application Security Testing (SAST) analyzer
 designed to discover vulnerabilities by performing cross-function and cross-file taint analysis.
 
-GitLab Advanced SAST is an opt-in feature.
-When it is enabled, the GitLab Advanced SAST analyzer scans all the files of the supported languages,
-using the GitLab Advanced SAST predefined ruleset.
-The Semgrep analyzer will not scan these files.
-
-All vulnerabilities identified by the GitLab Advanced SAST analyzer will be reported,
-including vulnerabilities previously reported by the Semgrep analyzer.
-An automated transition process is proposed for the future,
-in which the Vulnerability Management system will automatically de-duplicate findings
-that were identified by both the GitLab Advanced SAST analyzer and the Semgrep analyzer.
-It's proposed that the capability will be based on the advanced tracking algorithm
-and will keep the original record of the vulnerability
-(if it was first identified by Semgrep, then the Semgrep finding).
-
-NOTE:
-In case a duplicated vulnerability was already introduced (in the interim time until the deduplication is available),the deduplication capability will not deduplicate it. The capability will be relevant only for validating new vulnerabilities that are not already duplicated.
+During the Experiment phase, we advise running it side-by-side with your existing SAST analyzer, if any.
 
 By following the paths user inputs take, the analyzer identifies potential points
 where untrusted data can influence the execution of your application in unsafe ways,
@@ -49,13 +37,7 @@ GitLab Advanced SAST includes the following features:
 
 ## Supported languages
 
-GitLab Advanced SAST supports the following languages with cross-function and cross-file taint analysis:
-
-- Python
-- Go
-- Java
-- JavaScript
-- C#
+GitLab Advanced SAST supports Python with cross-function and cross-file taint analysis.
 
 ## Configuration
 
@@ -67,7 +49,7 @@ variables.
 
 Prerequisites:
 
-- GitLab version 17.1 or later, if you are running a self-managed instance. (GitLab.com is ready to use.)
+- GitLab version 16.0 or later.
 - The `.gitlab-ci.yml` file must include:
   - The `test` stage.
 
@@ -77,19 +59,31 @@ To enable the Advanced SAST analyzer:
 1. Select **Build > Pipeline editor**.
 1. If no `.gitlab-ci.yml` file exists, select **Configure pipeline**, then delete the example
    content.
-1. Include a SAST template (if not already done), either `Jobs/SAST.gitlab-ci.yml` or `Jobs/SAST.latest.gitlab-ci.yml`.
-   **Note:** The `latest` templates can receive breaking changes in any release.
-1. Set the CI/CD variable `GITLAB_ADVANCED_SAST_ENABLED` to `true`.
+1. If there is already an `include:` line, add `- template: Jobs/SAST.gitlab-ci.yml`
+   below that line then paste only the `gitlab-advanced-sast:` block to the bottom of the file,
+   otherwise paste the whole block to the bottom of the file.
 
-Here is a minimal YAML file for enabling GitLab Advanced SAST:
+   ```yaml
+   include:
+     - template: Jobs/SAST.gitlab-ci.yml
 
-```yaml
-include:
-  - template: Jobs/SAST.gitlab-ci.yml
-
-variables:
-  GITLAB_ADVANCED_SAST_ENABLED: 'true'
-```
+   gitlab-advanced-sast:
+     extends: .sast-analyzer
+     image:
+       name: "$SAST_ANALYZER_IMAGE"
+     variables:
+       SEARCH_MAX_DEPTH: 20
+       SAST_ANALYZER_IMAGE_TAG: 0
+       SAST_ANALYZER_IMAGE: "$SECURE_ANALYZERS_PREFIX/gitlab-advanced-sast:$SAST_ANALYZER_IMAGE_TAG$SAST_IMAGE_SUFFIX"
+     rules:
+       - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'
+         when: never
+       - if: $SAST_EXCLUDED_ANALYZERS =~ /gitlab-advanced-sast/
+         when: never
+       - if: $CI_COMMIT_BRANCH
+         exists:
+           - '**/*.py'
+   ```
 
 1. Select the **Validate** tab, then select **Validate pipeline**.
 
