@@ -867,6 +867,9 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
+msgid "%{host} connection failed: %{error}."
+msgstr ""
+
 msgid "%{host} could not be reached. %{cta}"
 msgstr ""
 
@@ -999,6 +1002,9 @@ msgid "%{label_name} is locked and was not removed"
 msgstr ""
 
 msgid "%{label_name} was removed"
+msgstr ""
+
+msgid "%{lastUsed} by"
 msgstr ""
 
 msgid "%{lessThan} 1 hour"
@@ -27595,6 +27601,9 @@ msgstr ""
 msgid "Import|You can import a Subversion repository by using third-party tools. %{svn_link}."
 msgstr ""
 
+msgid "Import|You do not have permission to view import source users for this namespace"
+msgstr ""
+
 msgid "Import|You have insufficient permissions to update the import source user"
 msgstr ""
 
@@ -45350,7 +45359,7 @@ msgstr ""
 msgid "Root cause analysis is a feature that analyzes your logs to determine why a job may have failed and the potential ways to fix it. To generate this analysis, we may share information in your job logs with %{linkStart}Third-Party AI providers%{linkEnd}. Before initiating this analysis, please do not include in your logs any information that could impact the security or privacy of your account."
 msgstr ""
 
-msgid "Rotation schedule"
+msgid "Rotation reminder"
 msgstr ""
 
 msgid "Ruby"
