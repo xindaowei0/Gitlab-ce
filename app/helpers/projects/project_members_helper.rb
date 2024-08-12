@@ -95,6 +95,15 @@ module Projects::ProjectMembersHelper
     }
   end
 
+  def project_group_links(project, include_relations)
+    case include_relations
+    when [:inherited]
+      project.group_group_links.distinct_on_shared_with_group_id_with_group_access
+    else
+      project.project_group_links
+    end
+  end
+
   # Overridden in `ee/app/helpers/ee/projects/project_members_helper.rb`
   def available_project_roles(_)
     Gitlab::Access.options_with_owner.map do |name, access_level|

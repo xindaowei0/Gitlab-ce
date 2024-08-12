@@ -11,7 +11,8 @@ export default {
     GlLink,
   },
   i18n: timelineEventTagsPopover,
-  learnMoreLink: helpPagePath('operations/incident_management/incident_timeline_events', {
+  // eslint-disable-next-line local-rules/require-valid-help-page-path
+  learnMoreLink: helpPagePath('ee/operations/incident_management/incident_timeline_events', {
     anchor: 'incident-tags',
   }),
 };

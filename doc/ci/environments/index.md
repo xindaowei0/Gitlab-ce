@@ -51,7 +51,6 @@ Deployments show up in this list only after a deployment job has created them.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/10754) in GitLab 15.5.
 > - [Searching environments within a folder](https://gitlab.com/gitlab-org/gitlab/-/issues/373850) was introduced in GitLab 15.7 with [Feature flag `enable_environments_search_within_folder`](https://gitlab.com/gitlab-org/gitlab/-/issues/382108). Enabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/382108) in GitLab 17.4. Feature flag `enable_environments_search_within_folder` removed.
 
 To search environments by name:
 
@@ -240,7 +239,7 @@ Note the following:
 - If the environment URL isn't valid (for example, the URL is malformed), the system doesn't update
   the environment URL.
 - If the script that runs in `stop_review` exists only in your repository and therefore can't use
-  `GIT_STRATEGY: none` or `GIT_STRATEGY: empty`, configure [merge request pipelines](../../ci/pipelines/merge_request_pipelines.md)
+  `GIT_STRATEGY: none`, configure [merge request pipelines](../../ci/pipelines/merge_request_pipelines.md)
   for these jobs. This ensures that runners can fetch the repository even after a feature branch is
   deleted. For more information, see [Ref Specs for Runners](../pipelines/index.md#ref-specs-for-runners).
 
@@ -426,8 +425,8 @@ environment.
 - The job with [`action: stop` might not run](#the-job-with-action-stop-doesnt-run)
   if it's in a later stage than the job that started the environment.
 - If you can't use [merge request pipelines](../pipelines/merge_request_pipelines.md),
-  set [`GIT_STRATEGY`](../runners/configure_runners.md#git-strategy) to `none` or `empty`
-  in the `stop_review` job. Then, the [runner](https://docs.gitlab.com/runner/) doesn't
+  set the [`GIT_STRATEGY`](../runners/configure_runners.md#git-strategy) to `none` in the
+  `stop_review` job. Then the [runner](https://docs.gitlab.com/runner/) doesn't
   try to check out the code after the branch is deleted.
 
 ```yaml

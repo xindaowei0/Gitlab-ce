@@ -30,8 +30,7 @@ module QA
         :import,
         :import_status,
         :import_error,
-        :description,
-        :created_at
+        :description
 
       attribute :group do
         Group.fabricate! do |group|
@@ -578,8 +577,7 @@ module QA
           :snippets_enabled,
           :shared_runners_enabled,
           :request_access_enabled,
-          :avatar_url,
-          :created_at
+          :avatar_url
         )
       end
 

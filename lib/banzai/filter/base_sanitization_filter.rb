@@ -11,15 +11,13 @@ module Banzai
     #
     # Extends HTML::Pipeline::SanitizationFilter with common rules.
     class BaseSanitizationFilter < HTML::Pipeline::SanitizationFilter
-      prepend Concerns::TimeoutFilterHandler
+      include Concerns::TimeoutFilterHandler
       include Gitlab::Utils::StrongMemoize
       extend Gitlab::Utils::SanitizeNodeLink
 
-      RENDER_TIMEOUT = 5.seconds
-
       UNSAFE_PROTOCOLS = %w[data javascript vbscript].freeze
 
-      def call
+      def call_with_timeout
         Sanitize.clean_node!(doc, allowlist)
       end
 

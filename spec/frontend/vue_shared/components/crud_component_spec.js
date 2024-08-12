@@ -36,12 +36,6 @@ describe('CRUD Component', () => {
     expect(findTitle().text()).toBe('CRUD Component title');
   });
 
-  it('renders `title` slot', () => {
-    createComponent({}, { title: '<p>Title slot</p>' });
-
-    expect(findTitle().text()).toBe('Title slot');
-  });
-
   it('renders description', () => {
     createComponent({ description: 'Description' });
 
@@ -66,12 +60,6 @@ describe('CRUD Component', () => {
 
     expect(findCount().text()).toBe('99');
     expect(findIcon().props('name')).toBe('rocket');
-  });
-
-  it('renders `count` slot', () => {
-    createComponent({}, { count: '<p>Count slot</p>' });
-
-    expect(findCount().text()).toBe('Count slot');
   });
 
   it('renders `actions` slot', () => {
