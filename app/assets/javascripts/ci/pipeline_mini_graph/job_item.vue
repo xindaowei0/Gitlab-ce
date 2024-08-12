@@ -37,18 +37,18 @@ export default {
       return this.job.detailedStatus || {};
     },
     tooltipText() {
-      const statusTooltip = capitalizeFirstCharacter(this.status?.tooltip);
+      const { tooltip: statusTooltip } = this.status;
 
       if (this.isDelayedJob) {
         return sprintf(statusTooltip, { remainingTime: this.remainingTime });
       }
-      return statusTooltip;
+      return capitalizeFirstCharacter(statusTooltip);
     },
   },
 };
 </script>
 <template>
-  <gl-disclosure-dropdown-item :item="item" class="ci-job-component">
+  <gl-disclosure-dropdown-item :item="item">
     <template #list-item>
       <div class="gl-flex -gl-my-2 gl-h-6">
         <job-name-component
