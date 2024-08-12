@@ -27,6 +27,17 @@ RSpec.describe 'gitlab:praefect:replicas', :silence_stdout do
       end
     end
 
+    context 'when no id is used as an argument' do
+      let(:second_project) { create(:project, :repository) }
+
+      it 'prints out the all expected row' do
+        row1 = /#{project.name}\s+\| #{project.repository.checksum}/
+        row2 = /#{second_project.name}\s+\| #{second_project.repository.checksum}/
+
+        expect { run_rake_task('gitlab:praefect:replicas') }.to output(/#{row1}\n#{row2}/).to_stdout
+      end
+    end
+
     context 'when a non existent project id is used as the argument' do
       let(:project_arg) { '2' }
 
