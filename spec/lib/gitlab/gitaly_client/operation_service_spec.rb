@@ -633,10 +633,12 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         commit_author_name: author_name,
         commit_author_email: author_email,
         timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-        dry_run: dry_run
+        dry_run: dry_run,
+        expected_old_oid: target_sha
       )
     end
 
+    let(:target_sha) { repository.find_branch(branch_name).dereferenced_target.id }
     let(:response) { Gitaly::UserCherryPickResponse.new(branch_update: branch_update) }
 
     subject do
@@ -649,7 +651,8 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         start_repository: repository,
         author_name: author_name,
         author_email: author_email,
-        dry_run: dry_run
+        dry_run: dry_run,
+        target_sha: target_sha
       )
     end
 
