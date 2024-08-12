@@ -398,12 +398,19 @@ sbom_sources:
   - table: organizations
     column: organization_id
     on_delete: async_delete
+security_findings:
+  - table: vulnerability_scanners
+    column: scanner_id
+    on_delete: async_delete
 security_scans:
   - table: ci_builds
     column: build_id
     on_delete: async_delete
   - table: p_ci_builds
     column: build_id
+    on_delete: async_delete
+  - table: projects
+    column: project_id
     on_delete: async_delete
 security_trainings:
   - table: projects
