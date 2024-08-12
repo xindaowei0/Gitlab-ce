@@ -191,6 +191,24 @@ RSpec.configure do |config|
     Capybara.raise_server_errors = true
   end
 
+  # ApplicationRecord.inside_transaction? doesn't function properly if
+  # there are simultaneous requests. For example, suppose the browser
+  # makes a GET request to `MergeRequestsController#show` while
+  # MergeRequestsController#merge runs. The former attempts to enqueue
+  # Users::RecordLastActivityWorker, but the merge action starts a new
+  # transaction to insert merge request metrics and other data. When the
+  # GET request checks whether it is inside a transaction, it erroneously
+  # returns `true` and fails the test.
+  #
+  # For now, disable this transaction check if we're running a browser
+  # test. Fixing this properly likely involves using a Rack/Sidekiq
+  # middleware.
+  config.around(:each, :js) do |example|
+    Sidekiq::Worker.skipping_transaction_check do
+      example.run
+    end
+  end
+
   config.append_after do |example|
     if example.metadata[:screenshot]
       screenshot = example.metadata[:screenshot][:image] || example.metadata[:screenshot][:html]
