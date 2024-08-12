@@ -557,6 +557,9 @@ Rugged::Settings['search_path_global'] = Rails.root.join('tmp/tests').to_s
 
 # Initialize FactoryDefault to use create_default helper
 TestProf::FactoryDefault.init
+TestProf.configure do |config|
+  config.output_dir = ENV['CI'] ? 'rspec/test_prof' : 'tmp/test_prof'
+end
 
 # Set the start of ID sequence for records initialized by `build_stubbed` to prevent conflicts
 FactoryBot::Strategy::Stub.next_id = 1_000_000_000

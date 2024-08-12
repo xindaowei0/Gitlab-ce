@@ -47,6 +47,12 @@ function update_tests_metadata() {
   # in this pipeline, so that first_flaky_at for tests that are still flaky is maintained.
   scripts/flaky_examples/prune-old-flaky-examples "${FLAKY_RSPEC_SUITE_REPORT_PATH:-unknown_file}"
 
+  echo "{}" > "${EVENT_PROF_REPORT_PATH}"
+  scripts/merge-reports "${EVENT_PROF_REPORT_PATH}" rspec/test_prof/event_prof*.json
+
+  echo "{}" > "${FPROF_REPORT_PATH}"
+  scripts/merge-reports "${FPROF_REPORT_PATH}" rspec/test_prof/factory_prof_*.json
+
   if [[ "$CI_PIPELINE_SOURCE" == "schedule" ]]; then
     if [[ -n "$RSPEC_PROFILING_PGSSLKEY" ]]; then
       chmod 0600 $RSPEC_PROFILING_PGSSLKEY
