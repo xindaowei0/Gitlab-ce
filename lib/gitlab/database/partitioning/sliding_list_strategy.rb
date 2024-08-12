@@ -177,7 +177,7 @@ module Gitlab
         end
 
         def with_lock_retries(&block)
-          Gitlab::Database::WithLockRetries.new(
+          Gitlab::Database::Partitioning::WithLightweightLockRetries.new(
             klass: self.class,
             logger: Gitlab::AppLogger,
             connection: model.connection
