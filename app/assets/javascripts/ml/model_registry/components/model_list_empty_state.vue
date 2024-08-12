@@ -34,7 +34,7 @@ export default {
   },
   mlflowDocs: s__('MlModelRegistry|Create using MLflow'),
   helpPath: helpPagePath('user/project/ml/model_registry/index', {
-    anchor: 'create-machine-learning-models-and-model-versions-by-using-mlflow',
+    anchor: 'creating-machine-learning-models-and-model-versions',
   }),
   emptySvgPath: emptySvgUrl,
   mlflowModalId: MLFLOW_USAGE_MODAL_ID,

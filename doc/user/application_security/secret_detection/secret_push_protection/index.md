@@ -49,19 +49,11 @@ remote: To push your changes you must remove the identified secrets.
 
 If secret push protection does not detect any secrets in your commits, no message is displayed.
 
-## Detected secrets
-
-GitLab maintains a [set of rules](detected_secrets.md) that are used for blocking secrets from being pushed to GitLab.
-
-Scanning against low-confidence patterns can potentially lead to a timeout or the push check failing. Therefore, we chose to include only high-confidence patterns to ensure a performant experience when pushing your code, and to reduce the number of false alerts.
-
-It is currently not possible to use custom rulesets with secret push protection.
-
 ## Enable secret push protection
 
-On GitLab Dedicated and Self-managed instances, secret push protection must be enabled for the entire instance and then you must enable it per project.
+On GitLab Dedicated and Self-managed instances, secret push protection must be enabled at the instance level and then you must enable it per project.
 
-On GitLab.com, this setting has been enabled for the entire instance. You must enable it per project.
+On GitLab.com, this setting has been enabled at the instance level. You must enable it per project.
 
 ### Allow the use of secret push protection in your GitLab instance
 
@@ -75,9 +67,9 @@ Prerequisites:
 - You must be an administrator for your GitLab instance.
 
 1. Sign in to your GitLab instance as an administrator.
-1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin area**.
 1. Select **Settings > Security and compliance**.
-1. Under **Secret detection**, select or clear **Allow secret push protection**.
+1. Under **Secret Detection**, select or clear **Allow secret push protection**.
 
 ### Enable secret push protection in a project
 
@@ -93,13 +85,13 @@ To enable secret push protection in a project:
 
 ## Coverage
 
-Secret push protection checks the content of each commit diff when it is pushed to GitLab.
+Secret push protection checks the content of each commit when it is pushed to GitLab.
 However, the following exclusions apply.
 
 Secret push protection does not check a file in a commit when:
 
 - The file is a binary file.
-- The diff patch for the file is larger than 1 MiB.
+- The file is larger than 1 MiB.
 - The file was renamed, deleted, or moved without changes to the content.
 - The content of the file is identical to the content of another file in the source code.
 - The file is contained in the initial push that created the repository.
@@ -126,20 +118,14 @@ If the blocked secret was added with the most recent commit on your branch:
 
 If the blocked secret appears earlier in your Git history:
 
-1. Optional. Watch a short demo of [removing secrets from your commits](https://www.youtube.com/watch?v=2jBC3uBUlyU).
 1. Identify the commit SHA from the push error message. If there are multiple, find the earliest using `git log`.
-1. Create a copy branch to work from with `git switch --create copy-branch` so you can reset to the original branch if the rebase encounters issues.
 1. Use `git rebase -i <commit-sha>~1` to start an interactive rebase.
 1. Mark the offending commits for editing by changing the `pick` command to `edit` in the editor.
 1. Remove the secrets from the files.
 1. Stage the changes with `git add <file-name>`.
 1. Commit the changed files with `git commit --amend`.
 1. Continue the rebase with `git rebase --continue` until all secrets are removed.
-1. Push your changes from the copy branch to your original remote branch
-   with `git push --force --set-upstream origin copy-branch:<original-branch>`.
-1. When you are satisfied with the changes, consider the following optional cleanup steps.
-   1. Optional. Delete the original branch with `git branch --delete --force <original-branch>`.
-   1. Optional. Replace the original branch by renaming the copy branch with `git branch --move copy-branch <original-branch>`.
+1. Push your changes with `git push`.
 
 ### Skip secret push protection
 
@@ -186,3 +172,20 @@ To skip secret push protection when using any Git client:
   For example, you are using the GitLab Web IDE and have several commits that are blocked from being
   pushed because one of them contains a secret. To skip secret push protection, edit the latest
   commit message and add `[skip secret push protection]`, then push the commits.
+
+## Troubleshooting
+
+When working with secret push protection, you may encounter the following situations.
+
+### Push blocked unexpectedly
+
+Secret Push Protection scans all contents of modified files. This can cause a push to be
+unexpectedly blocked if a modified file contains a secret, even if the secret is not part of the diff.
+
+To push a change to a file that contains a secret, you need to [skip secret push protection](#skip-secret-push-protection).
+
+[Issue 469161](https://gitlab.com/gitlab-org/gitlab/-/issues/469161) proposes to change the scanning logic to scan only diffs.
+
+### File was not scanned
+
+Some files are excluded from scanning. For a list of exclusions, see [coverage](#coverage).

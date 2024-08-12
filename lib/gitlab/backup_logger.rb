@@ -11,19 +11,19 @@ module Gitlab
     end
 
     def warn(message)
-      progress.puts Rainbow("#{Time.zone.now} -- #{message}").yellow
+      progress.puts "#{Time.zone.now} -- #{message}".color(:yellow)
 
       super
     end
 
     def info(message)
-      progress.puts Rainbow("#{Time.zone.now} -- #{message}").cyan
+      progress.puts "#{Time.zone.now} -- #{message}".color(:cyan)
 
       super
     end
 
     def error(message)
-      progress.puts Rainbow("#{Time.zone.now} -- #{message}").red
+      progress.puts "#{Time.zone.now} -- #{message}".color(:red)
 
       super
     end

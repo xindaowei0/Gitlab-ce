@@ -132,10 +132,7 @@ export default {
     displayReference() {
       // The reference is replaced by work item fullpath in case the project and group are same.
       // e.g., gitlab-org/gitlab-test#45 will be shown as #45
-      if (new RegExp(`${this.workItemFullPath}#`, 'g').test(this.childItem.reference)) {
-        return this.childItem.reference.replace(new RegExp(`${this.workItemFullPath}`, 'g'), '');
-      }
-      return this.childItem.reference;
+      return this.childItem.reference.replace(new RegExp(`${this.workItemFullPath}(?!-)`, 'g'), '');
     },
   },
   methods: {
@@ -175,7 +172,7 @@ export default {
           <gl-link
             :href="childItem.webUrl"
             class="gl-break-words gl-hyphens-auto gl-font-semibold"
-            @click.exact="$emit('click', $event)"
+            @click="$emit('click', $event)"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"
           >
