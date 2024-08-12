@@ -96,9 +96,10 @@ RSpec.describe Projects::Ml::ModelRegistryHelper, feature_category: :mlops do
         "modelName" => model_version.name,
         "versionName" => model_version.version,
         "canWriteModelRegistry" => true,
-        'maxAllowedFileSize' => 10737418240,
+        "maxAllowedFileSize" => 10737418240,
         "importPath" => "/api/v4/projects/#{project.id}/packages/ml_models/#{model_version.id}/files/",
-        "modelPath" => "/#{project.full_path}/-/ml/models/1"
+        "modelPath" => "/#{project.full_path}/-/ml/models/1",
+        "markdownPreviewPath" => "http://localhost/#{project.full_path}/-/ml/preview_markdown"
       })
     end
 
