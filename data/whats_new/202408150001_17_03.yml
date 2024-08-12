@@ -1,0 +1,81 @@
+# This is a template for a "Whats New" release.
+# A release typically contains multiple entries of features that we'd like to highlight.
+#
+# Below is an example of what a single entry should look like, it's required attributes,
+# and what types we expect those attribute values to be. All attributes are required.
+#
+# For more information please refer to the handbook documentation here:
+# https://handbook.gitlab.com/handbook/marketing/blog/release-posts/#creating-an-mr-for-whats-new-entries
+#
+# Please delete this line and above before submitting your merge request.
+
+- name: "Troubleshoot failed jobs with root cause analysis"  # Match the release post entry
+  description: |  # Do not modify this line, instead modify the lines below.
+     Root cause analysis is now generally available. With root cause analysis, you can troubleshoot failed jobs in CI/CD pipelines faster. This AI-powered feature analyzes the failed job log, quickly determines the root cause of the job failure, and suggests a fix for you.
+  stage: verify
+  self-managed: true # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  available_in: [Ultimate]
+  documentation_link: 'https://docs.gitlab.com/ee/user/gitlab_duo/#root-cause-analysis'
+  image_url: https://img.youtube.com/vi/Yf7Iidf2GW8/hqdefault.jpg 
+  published_at: 2024-08-15
+  release: 17.3
+
+- name: "Resolve a vulnerability with AI"  # Match the release post entry
+  description: |  # Do not modify this line, instead modify the lines below.
+     Vulnerability resolution uses AI to give specific code suggestions for users to fix vulnerabilities. With the click of a button you can open a merge request to get started resolving any SAST vulnerability from the [list of supported CWE identifiers](https://docs.gitlab.com/ee/user/application_security/vulnerabilities/#availability).
+  stage: govern
+  self-managed: true # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  available_in: [Ultimate]
+  documentation_link: 'https://docs.gitlab.com/ee/user/application_security/vulnerabilities/#vulnerability-resolution'
+  image_url: https://about.gitlab.com/images/17_3/vulnerability_resolution.png
+  published_at: 2024-08-15
+  release: 17.3
+
+- name: "Add multiple compliance frameworks to a single project"  
+  description: |  # Do not modify this line, instead modify the lines below.
+    You can create a compliance framework to identify that your project has certain compliance requirements or needs additional oversight.
+    The compliance framework can optionally enforce compliance pipeline configuration to the projects on which it is applied.
+
+    Previously, users could only apply one compliance framework to a project, which limited how many compliance requirements could be set on a project.
+    We have now provided the ability for a user to apply multiple compliance frameworks per project. This will allow users to apply multiple different compliance frameworks onto a single project at a given time. With this release, you can apply multiple compliance frameworks to a project. The project is then set with the compliance requirements of each framework.
+  stage: govern
+  self-managed: true # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  available_in: [premium, ultimate]
+  documentation_link: 'https://docs.gitlab.com/ee/user/group/compliance_frameworks.html#add-a-compliance-framework-to-a-project'
+  image_url: https://about.gitlab.com/images/17_3/multiple-compliance-frameworks.png
+  published_at: 2024-08-15
+  release: 17.3
+
+- name: "Delete a pod from the GitLab UI"  
+  description: |  # Do not modify this line, instead modify the lines below.
+    You can create a compliance framework to identify that your project has certain compliance requirements or needs additional oversight.
+    The compliance framework can optionally enforce compliance pipeline configuration to the projects on which it is applied.
+
+    Previously, users could only apply one compliance framework to a project, which limited how many compliance requirements could be set on a project.
+    We have now provided the ability for a user to apply multiple compliance frameworks per project. This will allow users to apply multiple different compliance frameworks onto a single project at a given time. With this release, you can apply multiple compliance frameworks to a project. The project is then set with the compliance requirements of each framework.
+  stage: deploy
+  self-managed: true # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  available_in: [core, premium, ultimate]
+  documentation_link: 'https://docs.gitlab.com/ee/ci/environments/kubernetes_dashboard.html#delete-a-pod'
+  image_url: https://about.gitlab.com/images/17_3/delete-pod.png
+  published_at: 2024-08-15
+  release: 17.3
+
+- name: "Easily connect to a cluster from your local terminal"  
+  description: |  # Do not modify this line, instead modify the lines below.
+    Do you want to connect to a Kubernetes cluster from your local terminal or using one of the desktop Kubernetes GUI tools?
+    GitLab allows you to connect to a terminal using the [user access feature of the agent for Kubernetes](https://docs.gitlab.com/ee/user/clusters/agent/user_access.html). Previously, finding commands required navigating out of GitLab to browse the documentation. Now, GitLab provides the connect command from the UI. GitLab can even help you configure user access!
+
+    To retrieve the connection command, either go to a [Kubernetes dashboard](https://docs.gitlab.com/ee/ci/environments/kubernetes_dashboard.html), or to the [agent list](https://docs.gitlab.com/ee/user/clusters/agent/work_with_agent.html#view-your-agents).
+  stage: deploy
+  self-managed: true # Boolean value (true or false)
+  gitlab-com: true  # Boolean value (true or false)
+  available_in: [core, premium, ultimate]
+  documentation_link: 'https://docs.gitlab.com/ee/user/clusters/agent/user_access.html'
+  image_url: https://about.gitlab.com/images/17_3/17-3-connect-agent.png
+  published_at: 2024-08-15
+  release: 17.3
