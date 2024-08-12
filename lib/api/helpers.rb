@@ -353,6 +353,16 @@ module API
       forbidden! unless current_user.can_admin_all_resources?
     end
 
+    def authorize_job_token_project!(action, target_project, reason = nil)
+      return if can?(current_user, action, target_project)
+      return forbidden!('current user is not represented by job token') unless current_user.from_ci_job_token?
+
+      source_project = current_user.ci_job_token_scope.current_project
+
+      reason ||= 'Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.'
+      forbidden!(format(reason, source_project_path: source_project.path, target_project_path: target_project.path))
+    end
+
     def authorize!(action, subject = :global, reason = nil)
       forbidden!(reason) unless can?(current_user, action, subject)
     end

@@ -1278,6 +1278,56 @@ RSpec.describe API::Helpers, feature_category: :shared do
     end
   end
 
+  describe '#authorize_job_token_project!' do
+    context 'when user is authenticated' do
+      let_it_be(:user) { create(:user) }
+
+      before do
+        allow(helper).to receive(:current_user).and_return(user)
+        allow(helper).to receive(:initial_current_user).and_return(user)
+      end
+
+      context 'and user initiated from job token scope' do
+        let_it_be(:source_project) { create(:project) }
+        let_it_be(:target_project) { create(:project) }
+        let(:job) { build_stubbed(:ci_build, project: source_project, user: user) }
+
+        context 'when user does not have job token scope' do
+          it 'renders 401' do
+            expect(helper).to receive(:forbidden!).with('current user is not represented by job token')
+
+            helper.authorize_job_token_project!(:some_ability, target_project)
+          end
+        end
+
+        context 'when target_project is not in the scope of source_project' do
+          before do
+            allow(user).to receive(:ci_job_token_scope).and_return(user.set_ci_job_token_scope!(job))
+          end
+
+          it 'renders 401 with source/target projects details' do
+            expect(helper).to receive(:forbidden!).with("Authentication by CI/CD job token not allowed from #{source_project.path} to #{target_project.path}.")
+
+            helper.authorize_job_token_project!(:some_ability, target_project)
+          end
+        end
+
+        context 'when target_project is in the scope of source_project' do
+          before do
+            allow(user).to receive(:ci_job_token_scope).and_return(user.set_ci_job_token_scope!(job))
+            allow(helper).to receive(:can?).with(user, :some_ability, target_project).and_return(true)
+          end
+
+          it 'does not return an error' do
+            expect(helper).not_to receive(:forbidden!)
+
+            helper.authorize_job_token_project!(:some_ability, target_project)
+          end
+        end
+      end
+    end
+  end
+
   describe '#unauthorized!' do
     it 'renders 401' do
       expect(helper).to receive(:render_api_error_with_reason!).with(401, '401 Unauthorized', nil)
