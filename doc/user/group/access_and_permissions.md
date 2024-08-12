@@ -35,7 +35,7 @@ In GitLab 15.3 and earlier, to configure push rules for a group:
 The group's new subgroups have push rules set for them based on either:
 
 - The closest parent group with push rules defined.
-- Push rules set for the entire instance, if no parent groups have push rules defined.
+- Push rules set at the instance level, if no parent groups have push rules defined.
 
 ## Restrict Git access protocols
 
@@ -305,7 +305,7 @@ DETAILS:
 
 To create group links via CN:
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 1. Select the **LDAP Server** for the link.
 1. As the **Sync method**, select `LDAP Group cn`.
@@ -313,7 +313,7 @@ To create group links via CN:
 1. In the **LDAP Access** section, select the [permission level](../permissions.md) for users synced in this group.
 1. Select **Add Synchronization**.
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 ### Create group links via filter
 

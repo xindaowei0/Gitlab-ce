@@ -365,7 +365,7 @@ By default, the vulnerability report does not show vulnerabilities of `dismissed
 
 ### GitLab Workflow extension for VS Code
 
-You can now see security findings directly in Visual Studio Code (VS Code) using [GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/index.md), just as you would in a merge request.
+You can now see security findings directly in Visual Studio Code (VS Code) using [GitLab Workflow VS Code extension](../../editor_extensions/visual_studio_code/index.md), just as you would in a merge request.
 
 For more details, see [extension page](https://marketplace.visualstudio.com/items?itemName=gitlab.gitlab-workflow#security-findings).
 
@@ -582,7 +582,7 @@ GitLab provides two methods of accomplishing this, each with advantages and disa
   - Scan execution enforcement is required for scanners external to GitLab.
   - Scan execution enforcement is required for custom jobs other than security scans.
 
-- [Scan execution policies](policies/scan_execution_policies.md)
+- [Scan execution policies](policies/scan-execution-policies.md)
   are recommended when:
 
   - Scan execution enforcement is required for DAST which uses a DAST site or scan profile.

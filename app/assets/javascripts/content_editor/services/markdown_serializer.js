@@ -120,17 +120,7 @@ const createChangeTracker = (doc, pristineDoc) => {
       if (node.attrs.sourceMapKey) {
         pristineSourceMarkdownMap.set(`${node.attrs.sourceMapKey}${node.type.name}`, node);
       }
-
-      node.marks?.forEach((mark) => {
-        if (mark.attrs.sourceMapKey) {
-          pristineSourceMarkdownMap.set(`${mark.attrs.sourceMapKey}${mark.type.name}`, {
-            mark,
-            node,
-          });
-        }
-      });
     });
-
     doc.descendants((node) => {
       const pristineNode = pristineSourceMarkdownMap.get(
         `${node.attrs.sourceMapKey}${node.type.name}`,
@@ -139,15 +129,6 @@ const createChangeTracker = (doc, pristineDoc) => {
       if (pristineNode) {
         changeTracker.set(node, node.eq(pristineNode));
       }
-
-      node.marks?.forEach((mark) => {
-        const { node: pristineNodeForMark, mark: pristineMark } =
-          pristineSourceMarkdownMap.get(`${mark.attrs.sourceMapKey}${mark.type.name}`) || {};
-
-        if (pristineMark) {
-          changeTracker.set(mark, mark.eq(pristineMark) && node.eq(pristineNodeForMark));
-        }
-      });
     });
   }
 
@@ -176,7 +157,8 @@ export default class MarkdownSerializer {
    * Markdown from which the node was generated using a Markdown
    * deserializer.
    *
-   * See the Sourcemap metadata extension for more information.
+   * See the Sourcemap metadata extension and the remark_markdown_deserializer
+   * service for more information.
    *
    * @param {ProseMirror.Node} params.doc ProseMirror document to convert into Markdown
    * @param {ProseMirror.Node} params.pristineDoc Pristine version of the document that

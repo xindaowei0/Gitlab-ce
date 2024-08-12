@@ -21,7 +21,8 @@ export default {
   i18n,
   links: {
     alertInfoMessageLink: helpPagePath('ci/yaml/index.html', { anchor: 'release' }),
-    alertInfoPublishLink: helpPagePath('ci/components/index', { anchor: 'publish-a-new-release' }),
+    // eslint-disable-next-line local-rules/require-valid-help-page-path
+    alertInfoPublishLink: helpPagePath('ci/components/index', { anchor: 'release-a-component' }),
   },
   components: {
     GlAlert,
@@ -328,7 +329,7 @@ export default {
       :key="getReleaseKey(release, index)"
       :release="release"
       :sort="sort"
-      :class="{ 'gl-relative linked-card': releases.length > 1 && index !== releases.length - 1 }"
+      :class="{ 'linked-card': releases.length > 1 && index !== releases.length - 1 }"
     />
 
     <release-skeleton-loader v-if="shouldRenderLoadingIndicator" class="gl-mt-5" />

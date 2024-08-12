@@ -79,7 +79,6 @@ domains:
     feature_categories:
       - continuous_integration
       - pipeline_composition
-      - secrets_management
       - fleet_visibility
       - job_artifacts
       - pipeline_reports
@@ -270,6 +269,11 @@ domains:
     feature_categories:
       - global_search
 
+  SecretsManagement:
+    description: Management of native and external secrets
+    feature_categories:
+      - secrets_management
+
   Security:
     description: Manage and execute security scanners and policies
     feature_categories:
@@ -288,11 +292,6 @@ domains:
     description:
     feature_categories:
       - service_ping
-
-  Snippets:
-    description: Snippets to store and share bits of code and text with other users.
-    feature_categories:
-      - source_code_management
 
   StatusPage:
     description:

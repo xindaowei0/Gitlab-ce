@@ -20,8 +20,6 @@
 
 require 'terminal-table'
 require 'net/http'
-
-require_relative './server'
 require_relative '../../spec/support/helpers/service_ping_helpers'
 
 Gitlab::Usage::TimeFrame.prepend(ServicePingHelpers::CurrentTimeFrame)
@@ -56,8 +54,7 @@ def extract_standard_context(event)
       user_id: context["data"]["user_id"],
       namespace_id: context["data"]["namespace_id"],
       project_id: context["data"]["project_id"],
-      plan: context["data"]["plan"],
-      extra: context["data"]["extra"]
+      plan: context["data"]["plan"]
     }
   end
   {}
@@ -78,8 +75,7 @@ def generate_snowplow_table
     'plan',
     'Label',
     'Property',
-    'Value',
-    'Extra'
+    'Value'
   ]
 
   rows << :separator
@@ -97,8 +93,7 @@ def generate_snowplow_table
       standard_context[:plan],
       event['event']['se_label'],
       event['event']['se_property'],
-      event['event']['se_value'],
-      standard_context[:extra]
+      event['event']['se_value']
     ]
 
     row.map! { |value| red(value) } if event['rawEvent']['parameters']['dtm'].to_i > @initial_max_timestamp
@@ -109,6 +104,17 @@ def generate_snowplow_table
   Terminal::Table.new(
     title: 'SNOWPLOW EVENTS',
     rows: rows
+  )
+end
+
+def generate_snowplow_placeholder
+  Terminal::Table.new(
+    title: 'SNOWPLOW EVENTS',
+    rows: [
+      ["Could not connect to Snowplow Micro."],
+      ["Please follow these instruction to set up Snowplow Micro:"],
+      ["https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/snowplow_micro.md"]
+    ]
   )
 end
 
@@ -148,9 +154,9 @@ def generate_metrics_table
   )
 end
 
-def render_screen(paused)
+def render_screen(paused, snowplow_available)
   metrics_table = generate_metrics_table
-  events_table = generate_snowplow_table
+  events_table = snowplow_available ? generate_snowplow_table : generate_snowplow_placeholder
 
   print TTY::Cursor.clear_screen
   print TTY::Cursor.move_to(0, 0)
@@ -167,13 +173,12 @@ def render_screen(paused)
   puts "Press \"q\" to quit"
 end
 
-server = nil
+snowplow_available = true
 
 begin
   snowplow_data
 rescue Errno::ECONNREFUSED
-  # Start the mock server if Snowplow Micro is not running
-  server = Thread.start { Server.new.start }
+  snowplow_available = false
 end
 
 reader = TTY::Reader.new
@@ -184,18 +189,15 @@ begin
     case reader.read_keypress(nonblock: true)
     when 'p'
       paused = !paused
-      render_screen(paused)
+      render_screen(paused, snowplow_available)
     when 'q'
-      server&.exit
       break
     end
 
-    render_screen(paused) unless paused
+    render_screen(paused, snowplow_available) unless paused
 
     sleep 1
   end
 rescue Interrupt
-  server&.exit
-rescue Errno::ECONNREFUSED
-  # Ignore this error, caused by the server being killed before the loop due to working on a child thread
+  # Quietly shut down
 end

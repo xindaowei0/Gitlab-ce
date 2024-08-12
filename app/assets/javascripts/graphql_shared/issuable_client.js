@@ -13,7 +13,7 @@ import {
   WIDGET_TYPE_HIERARCHY,
 } from '~/work_items/constants';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
-import { updateNewWorkItemCache, workItemBulkEdit } from '~/work_items/graphql/resolvers';
+import { updateNewWorkItemCache } from '~/work_items/graphql/resolvers';
 
 export const config = {
   typeDefs,
@@ -159,6 +159,42 @@ export const config = {
           nodes: concatPagination(),
         },
       },
+      BoardList: {
+        fields: {
+          issues: {
+            keyArgs: ['filters'],
+          },
+        },
+      },
+      IssueConnection: {
+        merge(existing = { nodes: [] }, incoming, { args }) {
+          if (!args?.after) {
+            return incoming;
+          }
+          return {
+            ...incoming,
+            nodes: [...existing.nodes, ...incoming.nodes],
+          };
+        },
+      },
+      EpicList: {
+        fields: {
+          epics: {
+            keyArgs: ['filters'],
+          },
+        },
+      },
+      EpicConnection: {
+        merge(existing = { nodes: [] }, incoming, { args }) {
+          if (!args?.after) {
+            return incoming;
+          }
+          return {
+            ...incoming,
+            nodes: [...existing.nodes, ...incoming.nodes],
+          };
+        },
+      },
       Group: {
         fields: {
           projects: {
@@ -177,6 +213,24 @@ export const config = {
       GroupConnection: {
         fields: {
           nodes: concatPagination(),
+        },
+      },
+      Board: {
+        fields: {
+          epics: {
+            keyArgs: ['boardId'],
+          },
+        },
+      },
+      BoardEpicConnection: {
+        merge(existing = { nodes: [] }, incoming, { args }) {
+          if (!args.after) {
+            return incoming;
+          }
+          return {
+            ...incoming,
+            nodes: [...existing.nodes, ...incoming.nodes],
+          };
         },
       },
       MergeRequestApprovalState: {
@@ -249,9 +303,6 @@ export const resolvers = {
     },
     updateNewWorkItem(_, { input }, { cache }) {
       updateNewWorkItemCache(input, cache);
-    },
-    workItemBulkUpdate(_, { input }) {
-      return workItemBulkEdit(input);
     },
   },
 };

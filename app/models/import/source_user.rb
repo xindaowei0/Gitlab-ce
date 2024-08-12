@@ -19,8 +19,6 @@ module Import
     belongs_to :namespace
 
     validates :namespace_id, :import_type, :source_hostname, :source_user_identifier, :status, presence: true
-    validates :placeholder_user_id, presence: true, unless: :completed?
-    validates :reassign_to_user_id, presence: true, if: -> { reassignment_in_progress? || completed? }
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
     scope :by_statuses, ->(statuses) { where(status: statuses) }
@@ -94,8 +92,8 @@ module Import
       end
     end
 
-    def mapped_user
-      accepted_status? ? reassign_to_user : placeholder_user
+    def accepted_reassign_to_user
+      reassign_to_user if accepted_status?
     end
 
     def accepted_status?

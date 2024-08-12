@@ -10,12 +10,7 @@ import axios from '~/lib/utils/axios_utils';
 
 import { HTTP_STATUS_NOT_FOUND, HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import Poll from '~/lib/utils/poll';
-import {
-  mergeUrlParams,
-  getLocationHash,
-  getParameterValues,
-  removeParams,
-} from '~/lib/utils/url_utility';
+import { mergeUrlParams, getLocationHash, getParameterValues } from '~/lib/utils/url_utility';
 import notesEventHub from '~/notes/event_hub';
 import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
 import { sortTree } from '~/ide/stores/utils';
@@ -61,8 +56,6 @@ import {
   SOMETHING_WENT_WRONG,
   ERROR_LOADING_FULL_DIFF,
   ERROR_DISMISSING_SUGESTION_POPOVER,
-  ENCODED_FILE_PATHS_TITLE,
-  ENCODED_FILE_PATHS_MESSAGE,
 } from '../i18n';
 import eventHub from '../event_hub';
 import { markFileReview, setReviewsForMergeRequest } from '../utils/file_reviews';
@@ -74,6 +67,7 @@ import {
   getNoteFormData,
   convertExpandLines,
   idleCallback,
+  allDiscussionWrappersExpanded,
   prepareLineForRenamedFile,
   parseUrlHashAsFileHash,
   isUrlHashNoteLink,
@@ -337,14 +331,6 @@ export const fetchDiffFilesMeta = ({ commit, state }) => {
       const strippedData = { ...data };
       delete strippedData.diff_files;
 
-      if (strippedData.has_encoded_file_paths) {
-        createAlert({
-          title: ENCODED_FILE_PATHS_TITLE,
-          message: ENCODED_FILE_PATHS_MESSAGE,
-          dismissible: false,
-        });
-      }
-
       commit(types.SET_LOADING, false);
       commit(types.SET_MERGE_REQUEST_DIFFS, data.merge_request_diffs || []);
       commit(types.SET_DIFF_METADATA, strippedData);
@@ -409,7 +395,7 @@ export const fetchCoverageFiles = ({ commit, state }) => {
 export const setHighlightedRow = ({ commit }, { lineCode, event }) => {
   if (event && event.target.href) {
     event.preventDefault();
-    window.history.replaceState(null, undefined, removeParams(['pin'], event.target.href));
+    window.history.replaceState(null, undefined, event.target.href);
   }
   const fileHash = lineCode.split('_')[0];
   commit(types.SET_HIGHLIGHTED_ROW, lineCode);
@@ -598,11 +584,11 @@ export const loadCollapsedDiff = ({ commit, getters, state }, { file, params = {
  * @param {Object} discussion
  */
 export const toggleFileDiscussion = ({ commit }, discussion) => {
-  commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, { discussion });
+  commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, discussion);
 };
 
-export const toggleFileDiscussionWrappers = ({ commit, getters }, diff) => {
-  const discussionWrappersExpanded = getters.diffHasExpandedDiscussions(diff);
+export const toggleFileDiscussionWrappers = ({ commit }, diff) => {
+  const discussionWrappersExpanded = allDiscussionWrappersExpanded(diff);
   const lineCodesWithDiscussions = new Set();
   const lineHasDiscussion = (line) => Boolean(line?.discussions.length);
   const registerDiscussionLine = (line) => lineCodesWithDiscussions.add(line.line_code);
@@ -616,17 +602,6 @@ export const toggleFileDiscussionWrappers = ({ commit, getters }, diff) => {
         expanded: !discussionWrappersExpanded,
         lineCode,
       });
-    });
-  }
-
-  if (diff.discussions.length) {
-    diff.discussions.forEach((discussion) => {
-      if (discussion.position?.position_type === FILE_DIFF_POSITION_TYPE) {
-        commit(types.TOGGLE_FILE_DISCUSSION_EXPAND, {
-          discussion,
-          expandedOnDiff: !discussionWrappersExpanded,
-        });
-      }
     });
   }
 };

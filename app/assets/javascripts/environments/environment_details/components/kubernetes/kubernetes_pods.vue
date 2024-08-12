@@ -48,9 +48,8 @@ export default {
               actions: [
                 {
                   name: 'delete-pod',
-                  text: s__('KubernetesDashboard|Delete pod'),
+                  text: s__('KubernetesDashboard|Delete Pod'),
                   icon: 'remove',
-                  variant: 'danger',
                   class: '!gl-text-red-500',
                 },
               ],

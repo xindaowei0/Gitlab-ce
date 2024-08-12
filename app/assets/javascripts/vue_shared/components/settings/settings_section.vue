@@ -3,8 +3,7 @@ export default {
   props: {
     heading: {
       type: String,
-      required: false,
-      default: '',
+      required: true,
     },
     description: {
       type: String,
@@ -16,7 +15,7 @@ export default {
 </script>
 
 <template>
-  <section class="settings-section js-search-settings-section">
+  <section class="settings-section">
     <div class="settings-sticky-header">
       <div class="settings-sticky-header-inner">
         <h2 class="gl-heading-2 !gl-mb-2" data-testid="settings-section-heading">
@@ -25,7 +24,7 @@ export default {
         </h2>
         <p
           v-if="$scopedSlots.description || description"
-          class="gl-mb-3 gl-text-subtle"
+          class="gl-text-subtle gl-mb-3"
           data-testid="settings-section-description"
         >
           <slot v-if="$scopedSlots.description" name="description"></slot>

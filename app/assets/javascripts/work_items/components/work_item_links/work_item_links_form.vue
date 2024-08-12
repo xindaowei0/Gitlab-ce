@@ -17,8 +17,6 @@ import {
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL,
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_TOOLTIP,
   WORK_ITEM_TYPE_VALUE_EPIC,
-  I18N_MAX_WORK_ITEMS_ERROR_MESSAGE,
-  MAX_WORK_ITEMS,
   sprintfWorkItem,
 } from '../../constants';
 import WorkItemProjectsListbox from './work_item_projects_listbox.vue';
@@ -85,11 +83,6 @@ export default {
       required: false,
       default: WORK_ITEM_TYPE_ENUM_TASK,
     },
-    fullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   apollo: {
     workItemTypes: {
@@ -113,7 +106,7 @@ export default {
       error: null,
       isInputValid: true,
       search: '',
-      selectedProjectFullPath: this.isGroup ? null : this.fullPath,
+      selectedProject: null,
       childToCreateTitle: null,
       confidential: this.parentConfidential,
       submitInProgress: false,
@@ -133,10 +126,10 @@ export default {
         confidential: this.parentConfidential || this.confidential,
       };
 
-      if (this.selectedProjectFullPath && !this.workItemChildIsEpic) {
+      if (this.selectedProject && !this.workItemChildIsEpic) {
         workItemInput = {
           ...workItemInput,
-          namespacePath: this.selectedProjectFullPath,
+          namespacePath: this.selectedProject.fullPath,
         };
       } else {
         workItemInput = {
@@ -218,7 +211,7 @@ export default {
       return this.search.length > 0;
     },
     hasSelectedProject() {
-      return Boolean(this.selectedProjectFullPath);
+      return this.selectedProject !== null && this.selectedProject !== undefined;
     },
     canSubmitForm() {
       if (this.isCreateForm) {
@@ -242,10 +235,10 @@ export default {
         : [];
     },
     areWorkItemsToAddValid() {
-      return this.invalidWorkItemsToAdd.length === 0 && this.areWorkItemsToAddWithinLimit;
+      return this.invalidWorkItemsToAdd.length === 0;
     },
     showWorkItemsToAddInvalidMessage() {
-      return !this.isCreateForm && this.invalidWorkItemsToAdd.length > 0;
+      return !this.isCreateForm && !this.areWorkItemsToAddValid;
     },
     workItemsToAddInvalidMessage() {
       return sprintf(
@@ -258,9 +251,6 @@ export default {
           parentWorkItemType: this.parentWorkItemType,
         },
       );
-    },
-    areWorkItemsToAddWithinLimit() {
-      return this.workItemsToAdd.length <= MAX_WORK_ITEMS;
     },
   },
   watch: {
@@ -298,7 +288,6 @@ export default {
           } else {
             this.unsetError();
             this.workItemsToAdd = [];
-            this.closeForm();
           }
         })
         .catch(() => {
@@ -334,7 +323,6 @@ export default {
           } else {
             this.unsetError();
             this.$emit('addChild');
-            this.closeForm();
           }
         })
         .catch(() => {
@@ -346,9 +334,6 @@ export default {
           this.childToCreateTitle = null;
           this.submitInProgress = false;
         });
-    },
-    closeForm() {
-      this.$emit('cancel');
     },
   },
   i18n: {
@@ -363,7 +348,6 @@ export default {
     titleInputPlaceholder: s__('WorkItem|Add a title'),
     projectInputPlaceholder: s__('WorkItem|Select a project'),
     titleInputValidationMessage: __('Maximum of 255 characters'),
-    maxItemsErrorMessage: I18N_MAX_WORK_ITEMS_ERROR_MESSAGE,
   },
 };
 </script>
@@ -401,10 +385,9 @@ export default {
           :description="$options.i18n.projectValidationMessage"
         >
           <work-item-projects-listbox
-            v-model="selectedProjectFullPath"
+            v-model="selectedProject"
             class="gl-w-full"
             :full-path="fullPath"
-            :current-project-name="fullName"
             :is-group="isGroup"
           />
         </gl-form-group>
@@ -444,13 +427,6 @@ export default {
       <div v-if="error" class="gl-text-red-500 gl-mt-3" data-testid="work-items-error">
         {{ error }}
       </div>
-      <div
-        v-if="!areWorkItemsToAddWithinLimit"
-        class="gl-mb-2 gl-text-red-500"
-        data-testid="work-items-limit-error"
-      >
-        {{ $options.i18n.maxItemsErrorMessage }}
-      </div>
     </div>
     <gl-button
       category="primary"
@@ -464,7 +440,7 @@ export default {
     >
       {{ addOrCreateButtonLabel }}
     </gl-button>
-    <gl-button category="secondary" size="small" @click="closeForm">
+    <gl-button category="secondary" size="small" @click="$emit('cancel')">
       {{ s__('WorkItem|Cancel') }}
     </gl-button>
   </gl-form>

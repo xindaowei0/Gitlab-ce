@@ -16,7 +16,7 @@ import {
   WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_COLOR,
-  WIDGET_TYPE_CRM_CONTACTS,
+  WIDGET_TYPE_DEVELOPMENT,
   WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../constants';
 import WorkItemAssignees from './work_item_assignees.vue';
@@ -26,7 +26,6 @@ import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemParent from './work_item_parent.vue';
 import WorkItemTimeTracking from './work_item_time_tracking.vue';
 import WorkItemDevelopment from './work_item_development/work_item_development.vue';
-import WorkItemCrmContacts from './work_item_crm_contacts.vue';
 
 export default {
   ListType,
@@ -39,7 +38,6 @@ export default {
     WorkItemParent,
     WorkItemTimeTracking,
     WorkItemDevelopment,
-    WorkItemCrmContacts,
     WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
     WorkItemProgress: () => import('ee_component/work_items/components/work_item_progress.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
@@ -135,11 +133,8 @@ export default {
     workItemAuthor() {
       return this.workItem?.author;
     },
-    hasParent() {
-      return this.workItemHierarchy?.hasParent;
-    },
-    workItemCrmContacts() {
-      return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS) && this.glFeatures.workItemsAlpha;
+    workItemDevelopment() {
+      return this.isWidgetPresent(WIDGET_TYPE_DEVELOPMENT) && this.glFeatures.workItemsAlpha;
     },
   },
   methods: {
@@ -168,15 +163,6 @@ export default {
         @assigneesUpdated="
           $emit('attributesUpdated', { type: $options.ListType.assignee, ids: $event })
         "
-      />
-    </template>
-    <template v-if="workItemCrmContacts">
-      <work-item-crm-contacts
-        class="gl-mb-5"
-        :full-path="fullPath"
-        :work-item-id="workItem.id"
-        :work-item-iid="workItem.iid"
-        :work-item-type="workItemType"
       />
     </template>
     <template v-if="workItemLabels">
@@ -270,6 +256,8 @@ export default {
     <template v-if="workItemHealthStatus">
       <work-item-health-status
         class="gl-mb-5"
+        :health-status="workItemHealthStatus.healthStatus"
+        :can-update="canUpdate"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
@@ -293,14 +281,15 @@ export default {
         :work-item-id="workItem.id"
         :work-item-type="workItemType"
         :parent="workItemParent"
-        :has-parent="hasParent"
         :group-path="groupPath"
         @error="$emit('error', $event)"
       />
     </template>
     <work-item-development
+      v-if="workItemDevelopment"
+      class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
+      :can-update="canUpdate"
       :work-item-iid="workItem.iid"
-      :work-item-id="workItem.id"
       :work-item-full-path="fullPath"
       @error="$emit('error', $event)"
     />

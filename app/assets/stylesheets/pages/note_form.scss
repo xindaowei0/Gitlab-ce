@@ -320,6 +320,10 @@ table {
   .discussion-actions {
     display: table;
 
+    svg {
+      fill: $gray-500;
+    }
+
     .btn-group {
       display: table-cell;
 
@@ -427,6 +431,12 @@ table {
     display: flex;
     width: 100%;
     margin-bottom: 10px;
+
+    .btn-success {
+      flex-grow: 1;
+      flex-shrink: 0;
+      width: auto;
+    }
 
     .dropdown-toggle {
       flex-grow: 0;

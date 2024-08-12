@@ -24,7 +24,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   let_it_be(:build, refind: true) { create(:ci_build, pipeline: pipeline) }
 
   let(:allow_runner_registration_token) { false }
-  let_it_be(:public_project) { create(:project, :public) }
 
   before do
     stub_application_setting(allow_runner_registration_token: allow_runner_registration_token)
@@ -74,19 +73,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to delegate_method(:merge_request?).to(:pipeline) }
   it { is_expected.to delegate_method(:merge_request_ref?).to(:pipeline) }
   it { is_expected.to delegate_method(:legacy_detached_merge_request_pipeline?).to(:pipeline) }
-
-  describe 'partition query' do
-    subject { build.reload }
-
-    it_behaves_like 'including partition key for relation', :trace_chunks
-    it_behaves_like 'including partition key for relation', :build_source
-    it_behaves_like 'including partition key for relation', :job_artifacts
-    it_behaves_like 'including partition key for relation', :job_annotations
-    it_behaves_like 'including partition key for relation', :runner_manager_build
-    Ci::JobArtifact.file_types.each_key do |key|
-      it_behaves_like 'including partition key for relation', :"job_artifacts_#{key}"
-    end
-  end
 
   describe 'associations' do
     it { is_expected.to belong_to(:project_mirror).with_foreign_key('project_id') }
@@ -3215,22 +3201,37 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       let(:pipeline) { create(:ci_pipeline, project: project, ref: 'feature') }
 
-      context 'and id_tokens are not present in the build' do
-        it 'does not return id_token variables' do
-          expect(build.variables)
-            .not_to include(key: 'ID_TOKEN_1', value: 'feature', public: true, masked: false)
+      context 'when feature flag remove_shared_jwts is enabled' do
+        context 'and id_tokens are not present in the build' do
+          it 'does not return id_token variables' do
+            expect(build.variables)
+              .not_to include(key: 'ID_TOKEN_1', value: 'feature', public: true, masked: false)
+          end
+        end
+
+        context 'and id_tokens are present in the build' do
+          before do
+            build.id_tokens = {
+              'ID_TOKEN_1' => { aud: 'developers' },
+              'ID_TOKEN_2' => { aud: 'maintainers' }
+            }
+          end
+
+          it 'returns static predefined variables' do
+            expect(build.variables)
+              .to include(key: 'CI_COMMIT_REF_NAME', value: 'feature', public: true, masked: false)
+            expect(build).not_to be_persisted
+          end
         end
       end
 
-      context 'and id_tokens are present in the build' do
+      context 'when feature flag remove_shared_jwts is disabled' do
         before do
-          build.id_tokens = {
-            'ID_TOKEN_1' => { aud: 'developers' },
-            'ID_TOKEN_2' => { aud: 'maintainers' }
-          }
+          stub_feature_flags(remove_shared_jwts: false)
         end
 
         it 'returns static predefined variables' do
+          expect(build.variables.size).to be >= 28
           expect(build.variables)
             .to include(key: 'CI_COMMIT_REF_NAME', value: 'feature', public: true, masked: false)
           expect(build).not_to be_persisted
@@ -3496,29 +3497,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
-    context 'when build has dependency which has dotenv variable in same project' do
+    context 'when build has dependency which has dotenv variable' do
       let!(:prepare) { create(:ci_build, pipeline: pipeline, stage_idx: 0) }
       let!(:build) { create(:ci_build, pipeline: pipeline, stage_idx: 1, options: { dependencies: [prepare.name] }) }
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare, accessibility: accessibility) }
-
-      let!(:job_variable) { create(:ci_job_variable, :dotenv_source, job: prepare) }
-
-      context "when artifact is public" do
-        let(:accessibility) { 'public' }
-
-        it { is_expected.to include(key: job_variable.key, value: job_variable.value, public: false, masked: false) }
-      end
-
-      context "when artifact is private" do
-        let(:accessibility) { 'private' }
-
-        it { is_expected.to include(key: job_variable.key, value: job_variable.value, public: false, masked: false) }
-      end
-    end
-
-    context 'when build has dependency which has dotenv variable in different project' do
-      let!(:prepare) { create(:ci_build, pipeline: pipeline, stage_idx: 0) }
-      let!(:build) { create(:ci_build, project: public_project, stage_idx: 1, options: { dependencies: [prepare.name] }) }
       let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare, accessibility: accessibility) }
 
       let!(:job_variable) { create(:ci_job_variable, :dotenv_source, job: prepare) }
@@ -3728,7 +3709,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
       end
 
-      context 'with dependency variables in the same project' do
+      context 'with dependency variables' do
         let!(:prepare) { create(:ci_build, name: 'prepare', pipeline: pipeline, stage_idx: 0) }
         let!(:build) { create(:ci_build, pipeline: pipeline, stage_idx: 1, options: { dependencies: ['prepare'] }) }
         let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare, accessibility: accessibility_config) }
@@ -3741,27 +3722,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           it { expect(build.scoped_variables.to_hash).to include(job_variable.key => job_variable.value) }
         end
 
-        context 'inherits dependent variables that are private' do
-          let(:accessibility_config) { 'private' }
-
-          it { expect(build.scoped_variables.to_hash).to include(job_variable.key => job_variable.value) }
-        end
-      end
-
-      context 'with dependency variables in different project' do
-        let!(:prepare) { create(:ci_build, name: 'prepare', pipeline: pipeline, stage_idx: 0) }
-        let!(:build) { create(:ci_build, project: public_project, stage_idx: 1, options: { dependencies: ['prepare'] }) }
-        let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare, accessibility: accessibility_config) }
-
-        let!(:job_variable) { create(:ci_job_variable, :dotenv_source, job: prepare) }
-
-        context 'inherits dependent variables that are public' do
-          let(:accessibility_config) { 'public' }
-
-          it { expect(build.scoped_variables.to_hash).to include(job_variable.key => job_variable.value) }
-        end
-
-        context 'does not inherit dependent variables that are private' do
+        context 'does not inherits dependent variables that are private' do
           let(:accessibility_config) { 'private' }
 
           it { expect(build.scoped_variables.to_hash).not_to include(job_variable.key => job_variable.value) }
@@ -3847,33 +3808,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '#dependency_variables' do
     subject { build.dependency_variables }
 
-    context 'when using dependencies in the same project' do
+    context 'when using dependencies' do
       let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, stage_idx: 0) }
       let!(:prepare2) { create(:ci_build, name: 'prepare2', pipeline: pipeline, stage_idx: 0) }
       let!(:build) { create(:ci_build, pipeline: pipeline, stage_idx: 1, options: { dependencies: ['prepare1'] }) }
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare1, accessibility: accessibility) }
-
-      let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: prepare1) }
-      let!(:job_variable_2) { create(:ci_job_variable, job: prepare1) }
-      let!(:job_variable_3) { create(:ci_job_variable, :dotenv_source, job: prepare2) }
-
-      context 'inherits only dependent variables that are public' do
-        let(:accessibility) { 'public' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-
-      context 'inherits dependent variables that are private' do
-        let(:accessibility) { 'private' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-    end
-
-    context 'when using dependencies in a different project' do
-      let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, stage_idx: 0) }
-      let!(:prepare2) { create(:ci_build, name: 'prepare2', pipeline: pipeline, stage_idx: 0) }
-      let!(:build) { create(:ci_build, project: public_project, stage_idx: 1, options: { dependencies: ['prepare1'] }) }
       let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare1, accessibility: accessibility) }
 
       let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: prepare1) }
@@ -3893,37 +3831,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
     end
 
-    context 'when using needs in the same project' do
+    context 'when using needs' do
       let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, stage_idx: 0) }
       let!(:prepare2) { create(:ci_build, name: 'prepare2', pipeline: pipeline, stage_idx: 0) }
       let!(:prepare3) { create(:ci_build, name: 'prepare3', pipeline: pipeline, stage_idx: 0) }
       let!(:build) { create(:ci_build, pipeline: pipeline, stage_idx: 1, scheduling_type: 'dag') }
-      let!(:build_needs_prepare1) { create(:ci_build_need, build: build, name: 'prepare1', artifacts: true) }
-      let!(:build_needs_prepare2) { create(:ci_build_need, build: build, name: 'prepare2', artifacts: false) }
-      let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare1, accessibility: accessibility_config) }
-
-      let!(:job_variable_1) { create(:ci_job_variable, :dotenv_source, job: prepare1) }
-      let!(:job_variable_2) { create(:ci_job_variable, :dotenv_source, job: prepare2) }
-      let!(:job_variable_3) { create(:ci_job_variable, :dotenv_source, job: prepare3) }
-
-      context 'inherits only needs with artifacts variables that are public' do
-        let(:accessibility_config) { 'public' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-
-      context 'inherits needs with artifacts variables that are private' do
-        let(:accessibility_config) { 'private' }
-
-        it { expect(subject.to_hash).to eq(job_variable_1.key => job_variable_1.value) }
-      end
-    end
-
-    context 'when using needs in a different project' do
-      let!(:prepare1) { create(:ci_build, name: 'prepare1', pipeline: pipeline, stage_idx: 0) }
-      let!(:prepare2) { create(:ci_build, name: 'prepare2', pipeline: pipeline, stage_idx: 0) }
-      let!(:prepare3) { create(:ci_build, name: 'prepare3', pipeline: pipeline, stage_idx: 0) }
-      let!(:build) { create(:ci_build, project: public_project, stage_idx: 1, scheduling_type: 'dag') }
       let!(:build_needs_prepare1) { create(:ci_build_need, build: build, name: 'prepare1', artifacts: true) }
       let!(:build_needs_prepare2) { create(:ci_build_need, build: build, name: 'prepare2', artifacts: false) }
       let!(:job_artifact) { create(:ci_job_artifact, :dotenv, job: prepare1, accessibility: accessibility_config) }
@@ -4262,7 +4174,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   describe '.matches_tag_ids' do
     let_it_be(:build, reload: true) { create(:ci_build, pipeline: pipeline, user: user) }
 
-    let(:tag_ids) { Ci::Tag.named_any(tag_list).ids }
+    let(:tag_ids) { ::ActsAsTaggableOn::Tag.named_any(tag_list).ids }
 
     subject { described_class.where(id: build).matches_tag_ids(tag_ids) }
 
@@ -5714,6 +5626,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when the builds runner does not support canceling' do
       specify { expect(job.supports_canceling?).to be false }
+
+      context 'when the ci_canceling_status flag is disabled' do
+        before do
+          stub_feature_flags(ci_canceling_status: false)
+        end
+
+        it 'returns false' do
+          expect(job.supports_canceling?).to be false
+        end
+      end
     end
 
     context 'when the builds runner supports canceling' do
@@ -5721,6 +5643,16 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it 'returns true' do
         expect(job.supports_canceling?).to be true
+      end
+
+      context 'when the ci_canceling_status flag is disabled' do
+        before do
+          stub_feature_flags(ci_canceling_status: false)
+        end
+
+        it 'returns false' do
+          expect(job.supports_canceling?).to be false
+        end
       end
     end
   end

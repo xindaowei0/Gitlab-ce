@@ -12,7 +12,6 @@ module Ci
     include Ci::HasRef
     include Ci::TrackEnvironmentUsage
     include EachBatch
-    include Ci::Taggable
 
     extend ::Gitlab::Utils::Override
 
@@ -209,16 +208,7 @@ module Ci
       joins(:pipeline).where(Ci::Pipeline.arel_table[:merge_request_id].eq(merge_request_id))
     end
 
-    scope :with_job_artifacts, -> { joins(:job_artifacts) }
-    # the queries in the scope below are for the following cases,
-    # 1. builds may not have artifacts, still a valid dependency
-    # 2. build's artifacts belong to the same project, a valid dependency
-    # 3. build's artifacts from other projects, a valid dependency only if the artifact's accessibility is public
-    scope :builds_with_accessible_artifacts, ->(project_id) do
-      with_job_artifacts.where(job_artifacts: { job_id: nil })
-      .or(with_job_artifacts.where(job_artifacts: { file_type: 'dotenv', accessibility: 'public' }))
-      .or(with_job_artifacts.where(project_id: project_id, job_artifacts: { file_type: 'dotenv' })).distinct
-    end
+    acts_as_taggable
 
     add_authentication_token_field :token,
       encrypted: :required,
@@ -409,7 +399,7 @@ module Ci
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
     # but only a Ci::Build will transition to `canceling`` via `.cancel`
     def supports_canceling?
-      cancel_gracefully?
+      Feature.enabled?(:ci_canceling_status, project) && cancel_gracefully?
     end
 
     def build_matcher
@@ -455,16 +445,6 @@ module Ci
 
     def runnable?
       true
-    end
-
-    def degenerated?
-      super && execution_config_id.nil?
-    end
-
-    def degenerate!
-      super do
-        execution_config&.destroy
-      end
     end
 
     def archived?
@@ -727,6 +707,14 @@ module Ci
 
     def remove_token!
       update!(token_encrypted: nil)
+    end
+
+    # acts_as_taggable uses this method create/remove tags with contexts
+    # defined by taggings and to get those contexts it executes a query.
+    # We don't use any other contexts except `tags`, so we don't need it.
+    override :custom_contexts
+    def custom_contexts
+      []
     end
 
     def tag_list
@@ -1207,11 +1195,8 @@ module Ci
       Gitlab::Ci::Variables::Collection.new.tap do |variables|
         break variables unless id_tokens?
 
-        sub_components = project.ci_id_token_sub_claim_components.map(&:to_sym)
-
         id_tokens.each do |var_name, token_data|
-          token = Gitlab::Ci::JwtV2.for_build(self, aud: expanded_id_token_aud(token_data['aud']),
-            sub_components: sub_components)
+          token = Gitlab::Ci::JwtV2.for_build(self, aud: expanded_id_token_aud(token_data['aud']))
 
           variables.append(key: var_name, value: token, public: false, masked: true)
         end

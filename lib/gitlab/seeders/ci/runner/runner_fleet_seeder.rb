@@ -92,22 +92,18 @@ module Gitlab
               path: 'gitlab'
             }
 
-            organization = ::Organizations::Organization.find_by_path(args[:path])
-
-            return organization if organization
-
             logger.info(message: 'Creating organization', **args)
 
             ensure_success(::Organizations::CreateService.new(current_user: @user, params: args).execute[:organization])
           end
 
           def create_groups_and_projects
-            root_group_1 = ensure_group(name: 'top-level group 1', organization_id: @organization.id)
-            root_group_2 = ensure_group(name: 'top-level group 2', organization_id: @organization.id)
-            group_1_1 = ensure_group(name: 'group 1.1', parent_id: root_group_1.id)
-            group_1_1_1 = ensure_group(name: 'group 1.1.1', parent_id: group_1_1.id)
-            group_1_1_2 = ensure_group(name: 'group 1.1.2', parent_id: group_1_1.id)
-            group_2_1 = ensure_group(name: 'group 2.1', parent_id: root_group_2.id)
+            root_group_1 = ensure_group(name: 'top-level group 1', organization: @organization)
+            root_group_2 = ensure_group(name: 'top-level group 2', organization: @organization)
+            group_1_1 = ensure_group(name: 'group 1.1', parent_id: root_group_1.id, organization: @organization)
+            group_1_1_1 = ensure_group(name: 'group 1.1.1', parent_id: group_1_1.id, organization: @organization)
+            group_1_1_2 = ensure_group(name: 'group 1.1.2', parent_id: group_1_1.id, organization: @organization)
+            group_2_1 = ensure_group(name: 'group 2.1', parent_id: root_group_2.id, organization: @organization)
 
             {
               root_group_1: root_group_1,
@@ -116,12 +112,12 @@ module Gitlab
               group_1_1_1: group_1_1_1,
               group_1_1_2: group_1_1_2,
               project_1_1_1_1: ensure_project(
-                name: 'project 1.1.1.1', namespace_id: group_1_1_1.id, organization_id: @organization.id),
+                name: 'project 1.1.1.1', namespace_id: group_1_1_1.id, organization: @organization),
               project_1_1_2_1: ensure_project(
-                name: 'project 1.1.2.1', namespace_id: group_1_1_2.id, organization_id: @organization.id),
+                name: 'project 1.1.2.1', namespace_id: group_1_1_2.id, organization: @organization),
               group_2_1: group_2_1,
               project_2_1_1: ensure_project(
-                name: 'project 2.1.1', namespace_id: group_2_1.id, organization_id: @organization.id)
+                name: 'project 2.1.1', namespace_id: group_2_1.id, organization: @organization)
             }
           end
 
@@ -182,7 +178,9 @@ module Gitlab
           def create_group(**args)
             logger.info(message: 'Creating group', **args)
 
-            ensure_success(::Groups::CreateService.new(@user, **args).execute[:group])
+            Namespace.with_disabled_organization_validation do
+              ensure_success(::Groups::CreateService.new(@user, **args).execute[:group])
+            end
           end
 
           def ensure_project(name:, namespace_id:, **args)
@@ -198,7 +196,9 @@ module Gitlab
           def create_project(**args)
             logger.info(message: 'Creating project', **args)
 
-            ensure_success(::Projects::CreateService.new(@user, **args).execute)
+            Namespace.with_disabled_organization_validation do
+              ensure_success(::Projects::CreateService.new(@user, **args).execute)
+            end
           end
 
           def register_record(record, records)
