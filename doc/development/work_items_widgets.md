@@ -47,21 +47,22 @@ In this query example, the description widget uses the query and mutation to
 display and update the description of any work item:
 
 ```plaintext
-query workItem($fullPath: ID!, $iid: String!) {
-  workspace: namespace(fullPath: $fullPath) {
+query {
+  workItem(input: {
+    workItemId: "gid://gitlab/AnyWorkItem/2207",
+    widgetIdentifier: "description",
+  }) {
     id
-    workItem(iid: $iid) {
-      id
-      iid
-      widgets {
-        ... on WorkItemWidgetDescription {
-          description
-          descriptionHtml
-        }
+    type
+    widgets {
+      ... on WorkItemWidgetDescription {
+        description
+        descriptionHtml
       }
     }
   }
 }
+
 ```
 
 Mutation example:

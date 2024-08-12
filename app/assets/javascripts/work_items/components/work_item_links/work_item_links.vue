@@ -50,7 +50,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['fullPath', 'reportAbusePath'],
+  inject: ['fullPath', 'isGroup', 'reportAbusePath'],
   props: {
     issuableId: {
       type: Number,
@@ -198,6 +198,7 @@ export default {
         cache,
         fullPath: this.fullPath,
         iid: this.iid,
+        isGroup: this.isGroup,
         workItem: child,
       });
       this.$toast.show(s__('WorkItem|Task deleted'));
