@@ -14,7 +14,6 @@ In addition:
 
 - If you have self-managed GitLab:
   - You must [allow connectivity](#configure-gitlab-duo-on-a-self-managed-instance).
-  - You must [activate your instance with a cloud license](../../administration/license.md#activate-gitlab-ee).
   - For the best experience, you should upgrade to the [latest version of GitLab](https://about.gitlab.com/releases/categories/releases/).
 - If you have GitLab Dedicated, you must have [GitLab Duo Pro or Enterprise](../../subscriptions/subscription-add-ons.md).
 - For some generally available features, like [Code Suggestions](../project/repository/code_suggestions/index.md),
@@ -60,30 +59,6 @@ To resolve this problem, try editing your Apache proxy settings:
   RewriteCond %{HTTP:Connection} upgrade [NC]
   RewriteRule ^/?(.*) "ws://127.0.0.1:8181/$1" [P,L]
 ```
-
-## Run a health check for GitLab Duo
-
-DETAILS:
-**Offering:** Self-managed, GitLab Dedicated
-**Tier:** Premium, Ultimate
-**Status:** Beta
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161997) in GitLab 17.3.
-
-Run a health check to test if your instance meets the requirements to use GitLab Duo.
-When the health check completes, it displays a pass or fail result and the types of issues.
-
-This is a [beta](../../policy/experiment-beta-support.md) feature.
-
-Prerequisites:
-
-- You must be an administrator.
-
-To run a health check:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. On the upper-right corner, select **Run health check**.
 
 ## Turn off GitLab Duo features
 

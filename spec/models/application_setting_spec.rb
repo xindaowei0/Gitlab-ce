@@ -37,7 +37,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.nuget_skip_metadata_url_validation).to eq(false) }
     it { expect(setting.silent_admin_exports_enabled).to eq(false) }
     it { expect(setting.group_api_limit).to eq(400) }
-    it { expect(setting.group_invited_groups_api_limit).to eq(60) }
     it { expect(setting.group_projects_api_limit).to eq(600) }
     it { expect(setting.group_shared_groups_api_limit).to eq(60) }
     it { expect(setting.groups_api_limit).to eq(200) }
@@ -302,7 +301,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
           container_registry_token_expire_delay
           housekeeping_optimize_repository_period
           max_artifacts_size
-          max_artifacts_content_include_size
           max_attachment_size
           max_yaml_depth
           max_yaml_size_bytes

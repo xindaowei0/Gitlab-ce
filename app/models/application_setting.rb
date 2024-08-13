@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class ApplicationSetting < ApplicationRecord
+class ApplicationSetting < MainClusterwide::ApplicationRecord
   include CacheableAttributes
   include CacheMarkdownField
   include TokenAuthenticatable
@@ -533,7 +533,6 @@ class ApplicationSetting < ApplicationRecord
       :container_registry_token_expire_delay,
       :housekeeping_optimize_repository_period,
       :inactive_projects_delete_after_months,
-      :max_artifacts_content_include_size,
       :max_artifacts_size,
       :max_attachment_size,
       :max_yaml_depth,
@@ -583,7 +582,6 @@ class ApplicationSetting < ApplicationRecord
       :downstream_pipeline_trigger_limit_per_project_user_sha,
       :gitlab_shell_operation_limit,
       :group_api_limit,
-      :group_invited_groups_api_limit,
       :group_projects_api_limit,
       :group_shared_groups_api_limit,
       :groups_api_limit,
@@ -622,7 +620,6 @@ class ApplicationSetting < ApplicationRecord
     concurrent_github_import_jobs_limit: [:integer, { default: 1000 }],
     downstream_pipeline_trigger_limit_per_project_user_sha: [:integer, { default: 0 }],
     group_api_limit: [:integer, { default: 400 }],
-    group_invited_groups_api_limit: [:integer, { default: 60 }],
     group_projects_api_limit: [:integer, { default: 600 }],
     group_shared_groups_api_limit: [:integer, { default: 60 }],
     groups_api_limit: [:integer, { default: 200 }],
