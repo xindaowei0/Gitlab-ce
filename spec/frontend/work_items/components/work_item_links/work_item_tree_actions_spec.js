@@ -49,6 +49,8 @@ describe('WorkItemTreeActions', () => {
 
     expect(link.text()).toBe('View on a roadmap');
 
-    expect(link.attributes('href')).toBe('/groups/project/group/-/roadmap?epic_iid=2');
+    expect(link.attributes('href')).toBe(
+      '/groups/project/group/-/roadmap?epic_iid=2&layout=MONTHS&timeframe_range_type=THREE_YEARS',
+    );
   });
 });
