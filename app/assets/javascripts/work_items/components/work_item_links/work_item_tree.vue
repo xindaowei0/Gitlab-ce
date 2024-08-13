@@ -16,6 +16,7 @@ import {
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from '../../constants';
 import { findHierarchyWidgets } from '../../utils';
+import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WidgetWrapper from '../widget_wrapper.vue';
@@ -106,9 +107,28 @@ export default {
       showLabels: true,
       fetchNextPageInProgress: false,
       workItem: null,
+      disableContent: false,
     };
   },
   apollo: {
+    workItem: {
+      query: workItemByIidQuery,
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          iid: this.workItemIid,
+        };
+      },
+      update(data) {
+        return data.workspace?.workItem || {};
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      error() {
+        this.$emit('error', i18n.fetchError);
+      },
+    },
     hierarchyWidget: {
       query: getWorkItemTreeQuery,
       variables() {
@@ -324,6 +344,7 @@ export default {
           :parent-confidential="confidential"
           @cancel="hideAddForm"
           @addChild="$emit('addChild')"
+          @update-in-progress="disableContent = $event"
         />
         <work-item-children-wrapper
           :children="children"
@@ -333,6 +354,7 @@ export default {
           :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
+          :disable-content="disableContent"
           @error="error = $event"
           @show-modal="showModal"
         />
