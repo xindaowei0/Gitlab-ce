@@ -53,8 +53,9 @@ GitLab Advanced SAST supports the following languages with cross-function and cr
 
 - Python
 - Go
-- Java
+- Java (JSP files are also supported)
 - JavaScript
+- TypeScript
 - C#
 
 ## Configuration
