@@ -11,7 +11,17 @@ module Gitlab
       # so we only need to patch 1 method.
       def perform_async(*args)
         # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @klass is present in the class we are patching
-        Gitlab::SidekiqSharding::Router.route(@klass) do
+
+        route_with_klass = @klass
+
+        # If an ActiveJob JobWrapper is pushed, check its job class for routing decisions.
+        # Mainly applies to ActionMailer::MailDeliveryJob but this avoids locking GitLab Rails
+        # out of ActiveJob in the future.
+        if @klass == ActiveJob::QueueAdapters::SidekiqAdapter::JobWrapper
+          route_with_klass = args.first["job_class"].to_s.safe_constantize
+        end
+
+        Gitlab::SidekiqSharding::Router.route(route_with_klass) do
           # rubocop:enable Gitlab/ModuleWithInstanceVariables
           super
         end
