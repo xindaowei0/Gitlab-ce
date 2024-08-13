@@ -23,7 +23,8 @@ export default {
     },
     count: {
       type: String,
-      required: true,
+      required: false,
+      default: null,
     },
     headerLinkTitle: {
       type: String,

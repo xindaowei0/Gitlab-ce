@@ -432,6 +432,7 @@ export default {
 
         <!-- Allowed to push -->
         <protection
+          class="gl-mt-5"
           :header="allowedToPushHeader"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
