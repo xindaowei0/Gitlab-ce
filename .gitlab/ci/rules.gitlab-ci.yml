@@ -127,7 +127,7 @@
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline::expedited/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:expedite/)'
 
 .if-merge-request-not-labels-pipeline-run-e2e-omnibus-once: &if-merge-request-not-labels-pipeline-run-e2e-omnibus-once
-  if: '($CI_MERGE_REQUEST_EVENT_TYPE == "merged_result" || $CI_MERGE_REQUEST_EVENT_TYPE == "detached") && ($CI_MERGE_REQUEST_LABELS !~ /pipeline:run-e2e-omnibus-once/)'
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS !~ /pipeline:run-e2e-omnibus-once/)'
 
 .if-merge-request-labels-frontend-and-feature-flag: &if-merge-request-labels-frontend-and-feature-flag
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /frontend/ && $CI_MERGE_REQUEST_LABELS =~ /feature flag/'
@@ -2164,6 +2164,17 @@
     - <<: *if-merge-request
       changes: *decomposed-db-models-patterns
 
+# Inverse rules compared to .rails:rules:rails-next
+#
+# See CI specs in spec/dot_gitlab_ci/rules_spec.rb for details.
+.rails:rules:rspec-predictive:rails-next:
+  rules:
+    - <<: *if-default-branch-schedule-nightly
+      when: never
+    - if: '$ENABLE_RSPEC_PREDICTIVE_TRIGGER_RAILS_NEXT == "true"'
+    - <<: *if-merge-request-approved
+      when: never
+
 .rails:rules:ee-and-foss-background-migration:
   rules:
     - if: '$ENABLE_RSPEC_BACKGROUND_MIGRATION == "true"'
@@ -2347,6 +2358,24 @@
       changes: *code-backstage-patterns
     - <<: *if-default-branch-refs
       changes: *code-backstage-patterns
+
+.rails:rules:rails-next:
+  rules:
+    - <<: *if-default-branch-schedule-nightly
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - if: '$ENABLE_RSPEC_RAILS_NEXT == "true"'
+    - <<: *if-merge-request-not-approved
+      when: never
+    - <<: *if-merge-request-labels-run-all-rspec
+    - <<: *if-merge-request-not-approved
+      when: never
+
+.rails:rules:rails-next-ee:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - !reference [".rails:rules:rails-next", "rules"]
 
 .rails:rules:artifact-collector-unit:
   rules:

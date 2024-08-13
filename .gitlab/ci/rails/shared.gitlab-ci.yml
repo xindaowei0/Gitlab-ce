@@ -52,6 +52,10 @@ include:
 .single-db-ci-connection-rspec:
   extends: .single-db-ci-connection
 
+.rails-next-rspec:
+  variables:
+    BUNDLE_GEMFILE: "Gemfile.next"
+
 .praefect-with-db:
   variables:
     GITALY_PRAEFECT_WITH_DB: '1'

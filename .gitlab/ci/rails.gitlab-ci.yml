@@ -153,6 +153,20 @@ rspec background_migration pg14 single-db-ci-connection:
     - .rspec-background-migration-parallel
     - .rails:rules:single-db-ci-connection
 
+rspec migration pg14 rails-next:
+  extends:
+    - rspec migration pg14
+    - .rails-next-rspec
+    - .rspec-migration-parallel
+    - .rails:rules:rails-next
+
+rspec background_migration pg14 rails-next:
+  extends:
+    - rspec background_migration pg14
+    - .rails-next-rspec
+    - .rspec-background-migration-parallel
+    - .rails:rules:rails-next
+
 rspec migration pg14 praefect:
   extends:
     - rspec migration pg14
@@ -208,6 +222,13 @@ rspec unit pg14 single-db-ci-connection:
     - .rspec-unit-parallel
     - .rails:rules:single-db-ci-connection
 
+rspec unit pg14 rails-next:
+  extends:
+    - rspec unit pg14
+    - .rails-next-rspec
+    - .rspec-unit-parallel
+    - .rails:rules:rails-next
+
 rspec unit pg14 clusterwide-db:
   extends:
     - rspec unit pg14
@@ -248,6 +269,13 @@ rspec integration pg14 single-db-ci-connection:
     - .single-db-ci-connection-rspec
     - .rspec-integration-parallel
     - .rails:rules:single-db-ci-connection
+
+rspec integration pg14 rails-next:
+  extends:
+    - rspec integration pg14
+    - .rails-next-rspec
+    - .rspec-integration-parallel
+    - .rails:rules:rails-next
 
 rspec integration pg14 clusterwide-db:
   extends:
@@ -291,6 +319,13 @@ rspec system pg14 single-db-ci-connection:
     - .single-db-ci-connection-rspec
     - .rspec-system-parallel
     - .rails:rules:single-db-ci-connection
+
+rspec system pg14 rails-next:
+  extends:
+    - rspec system pg14
+    - .rails-next-rspec
+    - .rspec-system-parallel
+    - .rails:rules:rails-next
 
 rspec system pg14 clusterwide-db:
   extends:
@@ -735,6 +770,14 @@ rspec:predictive:trigger single-db-ci-connection:
   variables:
     PIPELINE_NAME: 'rspec:predictive single-db-ci-connection'
 
+rspec:predictive:trigger rails-next:
+  extends:
+    - rspec:predictive:trigger
+    - .rails-next-rspec
+    - .rails:rules:rspec-predictive:rails-next
+  variables:
+    PIPELINE_NAME: 'rspec:predictive rails-next'
+
 rspec-ee:predictive:trigger:
   extends: rspec:predictive:trigger
   trigger:
@@ -761,6 +804,15 @@ rspec-ee:predictive:trigger single-db-ci-connection:
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive single-db-ci-connection'
+
+rspec-ee:predictive:trigger rails-next:
+  extends: rspec:predictive:trigger rails-next
+  trigger:
+    include:
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
+        job: rspec-predictive:pipeline-generate
+  variables:
+    PIPELINE_NAME: 'rspec-ee:predictive rails-next'
 
 .rspec-ee-base-gitlab-duo:
   extends:
@@ -842,6 +894,18 @@ rspec-ee background_migration pg14 single-db-ci-connection:
     - .single-db-ci-connection-rspec
     - .rails:rules:single-db-ci-connection-ee
 
+rspec-ee migration pg14 rails-next:
+  extends:
+    - rspec-ee migration pg14
+    - .rails-next-rspec
+    - .rails:rules:rails-next-ee
+
+rspec-ee background_migration pg14 rails-next:
+  extends:
+    - rspec-ee background_migration pg14
+    - .rails-next-rspec
+    - .rails:rules:rails-next-ee
+
 rspec-ee migration pg14 clusterwide-db:
   extends:
     - rspec-ee migration pg14
@@ -900,6 +964,13 @@ rspec-ee unit pg14 single-db-ci-connection:
     - .rspec-ee-unit-parallel
     - .rails:rules:single-db-ci-connection-ee
 
+rspec-ee unit pg14 rails-next:
+  extends:
+    - rspec-ee unit pg14
+    - .rails-next-rspec
+    - .rspec-ee-unit-parallel
+    - .rails:rules:rails-next-ee
+
 rspec-ee unit pg14 clusterwide-db:
   extends:
     - rspec-ee unit pg14
@@ -939,6 +1010,13 @@ rspec-ee integration pg14 single-db-ci-connection:
     - .rspec-ee-integration-parallel
     - .rails:rules:single-db-ci-connection-ee
 
+rspec-ee integration pg14 rails-next:
+  extends:
+    - rspec-ee integration pg14
+    - .rails-next-rspec
+    - .rspec-ee-integration-parallel
+    - .rails:rules:rails-next-ee
+
 rspec-ee integration pg14 clusterwide-db:
   extends:
     - rspec-ee integration pg14
@@ -977,6 +1055,13 @@ rspec-ee system pg14 single-db-ci-connection:
     - .single-db-ci-connection-rspec
     - .rspec-ee-system-parallel
     - .rails:rules:single-db-ci-connection-ee
+
+rspec-ee system pg14 rails-next:
+  extends:
+    - rspec-ee system pg14
+    - .rails-next-rspec
+    - .rspec-ee-system-parallel
+    - .rails:rules:rails-next-ee
 
 rspec-ee system pg14 clusterwide-db:
   extends:
