@@ -1,0 +1,9 @@
+---
+name: ci_job_token_authentications_log
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/467292
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/478869
+milestone: '17.3'
+group: group::pipeline security
+type: gitlab_com_derisk
+default_enabled: false

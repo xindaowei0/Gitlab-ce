@@ -74,6 +74,11 @@ module Ci
         else
           ::Gitlab::Ci::Pipeline::Metrics.job_token_inbound_access_counter.increment(legacy: true)
 
+          # TODO: track here the authorizations log. We don't need to track self referential ones.
+          if Feature.enabled?(:ci_job_token_authentications_log, accessed_project)
+            Ci::JobToken::Authorization.log(source_project: current_project, target_project: accessed_project)
+          end
+
           # if the setting is disabled any project is considered to be in scope.
           true
         end
