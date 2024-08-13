@@ -3,7 +3,7 @@
 module Gitlab
   module Tracking
     class StandardContext
-      GITLAB_STANDARD_SCHEMA_URL = 'iglu:com.gitlab/gitlab_standard/jsonschema/1-0-10'
+      GITLAB_STANDARD_SCHEMA_URL = 'iglu:com.gitlab/gitlab_standard/jsonschema/1-1-0'
       GITLAB_RAILS_SOURCE = 'gitlab-rails'
 
       def initialize(
@@ -57,6 +57,10 @@ module Gitlab
           namespace_id: namespace_id,
           project_id: project_id,
           feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids,
+          realm: Gitlab.ee? ? Gitlab::CloudConnector.gitlab_realm : nil,
+          instance_id: Gitlab::GlobalAnonymousId.instance_id,
+          host_name: Gitlab::Environment.hostname,
+          instance_version: Gitlab.version_info.to_s,
           context_generated_at: Time.current
         }
       end
