@@ -7,12 +7,14 @@ class Dashboard::TodosController < Dashboard::ApplicationController
 
   before_action :authorize_read_project!, only: :index
   before_action :authorize_read_group!, only: :index
-  before_action :find_todos, only: [:index, :destroy_all]
+  before_action :find_todos, only: [:index, :destroy_all], if: :todos_vue_disabled?
 
   feature_category :team_planning
   urgency :low
 
   def index
+    return if Feature.enabled?(:todos_vue_application, current_user)
+
     @sort = pagination_params[:sort]
     @todos = @todos.page(pagination_params[:page])
     @todos = @todos.with_entity_associations
@@ -121,5 +123,9 @@ class Dashboard::TodosController < Dashboard::ApplicationController
     return unless original_params[:action_id].to_i == ::Todo::MENTIONED
 
     original_params[:action_id] = [::Todo::MENTIONED, ::Todo::DIRECTLY_ADDRESSED]
+  end
+
+  def todos_vue_disabled?
+    Feature.disabled?(:todos_vue_application, current_user)
   end
 end
