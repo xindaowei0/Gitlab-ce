@@ -1025,6 +1025,9 @@ msgstr ""
 msgid "%{linkStart}Advanced search%{linkEnd} is enabled."
 msgstr ""
 
+msgid "%{link_start}Add a start date and due date%{link_end} to view a burndown chart."
+msgstr ""
+
 msgid "%{listToShow}, and %{awardsListLength} more"
 msgstr ""
 
@@ -1590,9 +1593,6 @@ msgid "(%{value}) has already been taken"
 msgstr ""
 
 msgid "(+%{count}&nbsp;rules)"
-msgstr ""
-
-msgid "(Copy)"
 msgstr ""
 
 msgid "(Limited to %{quota} compute minutes per month)"
@@ -3114,9 +3114,6 @@ msgid "Add Wiki"
 msgstr ""
 
 msgid "Add Zoom meeting"
-msgstr ""
-
-msgid "Add a %{link_start}start date and due date%{link_end} to view a burndown chart."
 msgstr ""
 
 msgid "Add a GCP region"
@@ -6192,9 +6189,6 @@ msgstr ""
 msgid "Analytics|Continue editing"
 msgstr ""
 
-msgid "Analytics|Could not clone the dashboard. Refresh the page to try again."
-msgstr ""
-
 msgid "Analytics|Create dashboard %{dashboardSlug}"
 msgstr ""
 
@@ -6223,9 +6217,6 @@ msgid "Analytics|Dashboard not found"
 msgstr ""
 
 msgid "Analytics|Dashboard title"
-msgstr ""
-
-msgid "Analytics|Dashboard was cloned successfully"
 msgstr ""
 
 msgid "Analytics|Dashboard was saved successfully"
@@ -11886,9 +11877,6 @@ msgid "Clientside DSN"
 msgstr ""
 
 msgid "Clientside traces sample rate"
-msgstr ""
-
-msgid "Clone"
 msgstr ""
 
 msgid "Clone repository"
@@ -19725,27 +19713,6 @@ msgstr ""
 msgid "DuoCodeReview|I have encountered some issues while I was reviewing. Please try again later."
 msgstr ""
 
-msgid "DuoEnterpriseTrial|Congratulations, your free GitLab Duo Enterprise trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Enterprise features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Enterprise seats."
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Enhance security and remediate vulnerabilities efficiently"
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Gain deeper insights into GitLab Duo usage patterns"
-msgstr ""
-
-msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is is your end-to-end AI partner for faster, more secure software development."
-msgstr ""
-
-msgid "DuoEnterpriseTrial|GitLab Duo Enterprise is only available for purchase for Ultimate customers."
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Maintain control and keep your data safe"
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Quickly remedy broken pipelines to deliver products faster"
-msgstr ""
-
 msgid "DuoEnterpriseTrial|Start your free Duo Enterprise trial"
 msgstr ""
 
@@ -19753,9 +19720,6 @@ msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial"
 msgstr ""
 
 msgid "DuoEnterpriseTrial|Start your free GitLab Duo Enterprise trial on %{group_name}"
-msgstr ""
-
-msgid "DuoEnterpriseTrial|Stay on top of regulatory requirements with self-hosted model deployment"
 msgstr ""
 
 msgid "DuoEnterpriseTrial|We just need some additional information to activate your trial."
@@ -24722,7 +24686,7 @@ msgstr ""
 msgid "GlobalSearch|Type %{linkStart}@%{linkEnd} to search for users"
 msgstr ""
 
-msgid "GlobalSearch|Type %{linkStart}t%{linkEnd} to search for files"
+msgid "GlobalSearch|Type %{linkStart}~%{linkEnd} to search for files"
 msgstr ""
 
 msgid "GlobalSearch|Type for new suggestions to appear below."
@@ -57254,9 +57218,6 @@ msgid "Upstream"
 msgstr ""
 
 msgid "Upstream Gitaly has been exhausted. Try again later"
-msgstr ""
-
-msgid "Upstream already exists"
 msgstr ""
 
 msgid "Upvotes"
