@@ -126,6 +126,7 @@ bundle-size-review:
   stage: preflight
   script:
     - yarn_install_script
+    - gem install danger
     - scripts/bundle_size_review
   artifacts:
     when: always
