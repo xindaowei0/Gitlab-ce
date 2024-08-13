@@ -27,6 +27,12 @@ module AntiAbuse
 
       scope :fresh, -> { order_created_asc.with_order_id_asc }
 
+      class << self
+        def parent_object_field
+          :abuse_report
+        end
+      end
+
       def discussion_class(_noteable = nil)
         AntiAbuse::Reports::IndividualNoteDiscussion
       end
