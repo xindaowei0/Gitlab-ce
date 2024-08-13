@@ -4142,7 +4142,16 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags: []
+  :tags: [ ]
+- :name: users_experimental_communication_opt_in
+  :worker_name: Users::ExperimentalCommunicationOptInWorker
+  :feature_category: :integrations
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: [ ]
 - :name: users_track_namespace_visits
   :worker_name: Users::TrackNamespaceVisitsWorker
   :feature_category: :navigation

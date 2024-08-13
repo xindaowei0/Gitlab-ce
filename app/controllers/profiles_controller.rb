@@ -62,6 +62,12 @@ class ProfilesController < Profiles::ApplicationController
     end
   end
 
+  def join_early_access_program
+    ::Users::JoinEarlyAccessProgramService.new(current_user).execute
+
+    head(:ok)
+  end
+
   private
 
   def user

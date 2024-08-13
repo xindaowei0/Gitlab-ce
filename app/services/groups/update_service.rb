@@ -120,7 +120,7 @@ module Groups
       end
 
       update_two_factor_requirement_for_subgroups
-
+      opt_in_experimental_communication if @early_access_program_joining
       publish_event
     end
 
