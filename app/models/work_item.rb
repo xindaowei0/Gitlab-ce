@@ -73,6 +73,12 @@ class WorkItem < Issue
       Gitlab::Pagination::Keyset::Order.build(
         [
           Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+            attribute_name: 'state_id',
+            column_expression: WorkItem.arel_table[:state_id],
+            order_expression: WorkItem.arel_table[:state_id].asc,
+            add_to_projections: true
+          ),
+          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'parent_link_relative_position',
             column_expression: WorkItems::ParentLink.arel_table[:relative_position],
             order_expression: WorkItems::ParentLink.arel_table[:relative_position].asc.nulls_last,

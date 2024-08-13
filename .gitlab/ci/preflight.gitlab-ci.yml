@@ -23,7 +23,7 @@
     - .production
     - .ruby-cache
     - .preflight:rules:rails-production-server-boot
-    - .use-pg14
+    - .use-pg13
   artifacts:
     expire_in: 7d
     when: always
