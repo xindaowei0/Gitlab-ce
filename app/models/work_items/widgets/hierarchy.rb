@@ -7,6 +7,14 @@ module WorkItems
         work_item.work_item_parent
       end
 
+      def work_item_type
+        work_item.work_item_type
+      end
+
+      def limit_reached?(child_type)
+        work_item.current_depth(child_type) >= work_item.max_depth(child_type)
+      end
+
       def children
         work_item.work_item_children_by_relative_position
       end

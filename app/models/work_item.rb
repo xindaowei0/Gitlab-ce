@@ -215,6 +215,10 @@ class WorkItem < Issue
     dates_source&.start_date || read_attribute(:start_date)
   end
 
+  def current_depth(child_type); end
+
+  def max_depth(child_type); end
+
   private
 
   override :parent_link_confidentiality

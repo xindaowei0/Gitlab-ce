@@ -20,6 +20,10 @@ module Types
           null: true, complexity: 5,
           description: 'Child work items.'
 
+        field :allowed_child_types, [::Types::WorkItems::Widgets::Hierarchy::AllowedTypesType],
+          null: true, complexity: 5,
+          description: 'Allowed child work item types.'
+
         field :ancestors, ::Types::WorkItemType.connection_type,
           null: true, complexity: 5,
           description: 'Ancestors (parents) of the work item.',
@@ -48,6 +52,17 @@ module Types
           end
         end
         # rubocop: enable CodeReuse/ActiveRecord
+
+        def allowed_child_types
+          child_types = object.work_item_type.allowed_child_types
+
+          child_types.map do |child_type|
+            {
+              type: child_type,
+              limit_reached: object.limit_reached?(child_type)
+            }
+          end
+        end
 
         alias_method :has_children, :has_children?
 

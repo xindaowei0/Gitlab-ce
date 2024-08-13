@@ -7048,6 +7048,32 @@ Input type: `MlModelDestroyInput`
 | <a id="mutationmlmodeldestroymessage"></a>`message` | [`String`](#string) | Model deletion result message. |
 | <a id="mutationmlmodeldestroymodel"></a>`model` | [`MlModel`](#mlmodel) | Model after mutation. |
 
+### `Mutation.mlModelEdit`
+
+DETAILS:
+**Introduced** in GitLab 17.3.
+**Status**: Experiment.
+
+Input type: `MlModelEditInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationmlmodeleditclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationmlmodeleditdescription"></a>`description` | [`String`](#string) | Description of the model. |
+| <a id="mutationmlmodeleditmodelid"></a>`modelId` | [`Int`](#int) | Id of the model. |
+| <a id="mutationmlmodeleditname"></a>`name` | [`String!`](#string) | Name of the model. |
+| <a id="mutationmlmodeleditprojectpath"></a>`projectPath` | [`ID!`](#id) | Project the model to mutate is in. |
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mutationmlmodeleditclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
+| <a id="mutationmlmodelediterrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
+| <a id="mutationmlmodeleditmodel"></a>`model` | [`MlModel`](#mlmodel) | Model after mutation. |
+
 ### `Mutation.mlModelVersionCreate`
 
 DETAILS:
@@ -34240,6 +34266,17 @@ Represents work item counts for the health status.
 | <a id="workitemwidgethealthstatuscountcount"></a>`count` | [`Int!`](#int) | Number of work items with the health status. |
 | <a id="workitemwidgethealthstatuscounthealthstatus"></a>`healthStatus` | [`HealthStatus!`](#healthstatus) | Health status of the work items. |
 
+### `WorkItemWidgetHierachyAllowedTypes`
+
+Represents allowed types for the hierarchy widget.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemwidgethierachyallowedtypeslimitreached"></a>`limitReached` | [`Boolean`](#boolean) | Has the maximim limit for child types been reached. |
+| <a id="workitemwidgethierachyallowedtypestype"></a>`type` | [`WorkItemType`](#workitemtype) | Allowed type for the hierarchy. |
+
 ### `WorkItemWidgetHierarchy`
 
 Represents a hierarchy widget.
@@ -34248,6 +34285,7 @@ Represents a hierarchy widget.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="workitemwidgethierarchyallowedchildtypes"></a>`allowedChildTypes` | [`[WorkItemWidgetHierachyAllowedTypes!]`](#workitemwidgethierachyallowedtypes) | Allowed child work item types. |
 | <a id="workitemwidgethierarchyancestors"></a>`ancestors` | [`WorkItemConnection`](#workitemconnection) | Ancestors (parents) of the work item. (see [Connections](#connections)) |
 | <a id="workitemwidgethierarchychildren"></a>`children` | [`WorkItemConnection`](#workitemconnection) | Child work items. (see [Connections](#connections)) |
 | <a id="workitemwidgethierarchyhaschildren"></a>`hasChildren` | [`Boolean!`](#boolean) | Indicates if the work item has children. |
