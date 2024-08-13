@@ -33,7 +33,6 @@ import {
   STATE_MACHINE,
   MT_SKIP_TRAIN,
   MT_RESTART_TRAIN,
-  MWCP_MERGE_STRATEGY,
 } from '../../constants';
 import eventHub from '../../event_hub';
 import mergeRequestQueryVariablesMixin from '../../mixins/merge_request_query_variables';
@@ -243,9 +242,6 @@ export default {
       return MergeRequestStore.getPreferredAutoMergeStrategy(
         this.state.availableAutoMergeStrategies,
       );
-    },
-    isPreferredAutoMergeStrategyMWPC() {
-      return this.preferredAutoMergeStrategy === MWCP_MERGE_STRATEGY;
     },
     squashIsSelected() {
       return this.isSquashReadOnly ? this.state.squashOnMerge : this.state.squash;
@@ -678,7 +674,7 @@ export default {
                     :show-assign-to-me="false"
                     :diverged-commits-count="mr.divergedCommitsCount"
                     :target-branch-path="mr.targetBranchPath"
-                    class="mr-ready-merge-related-links gl-inline"
+                    class="mr-ready-merge-related-links gl-display-inline"
                   />
                 </template>
               </div>
@@ -809,7 +805,7 @@ export default {
                     :state="mr.state"
                     :related-links="mr.relatedLinks"
                     :show-assign-to-me="false"
-                    class="mr-ready-merge-related-links gl-inline"
+                    class="mr-ready-merge-related-links gl-display-inline"
                   />
                 </li>
                 <li v-if="state.autoMergeEnabled" class="gl-leading-normal">

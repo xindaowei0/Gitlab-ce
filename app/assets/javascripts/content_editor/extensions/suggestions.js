@@ -16,7 +16,6 @@ function createSuggestionPlugin({
   insertionMap = {},
   serializer,
   autocompleteHelper,
-  ...options
 }) {
   return Suggestion({
     editor,
@@ -127,7 +126,6 @@ function createSuggestionPlugin({
         },
       };
     },
-    ...options,
   });
 }
 
@@ -144,7 +142,6 @@ export default Node.create({
   addProseMirrorPlugins() {
     const { serializer, autocompleteHelper } = this.options;
 
-    // eslint-disable-next-line max-params
     const createPlugin = (char, nodeType, referenceType, options = {}) =>
       createSuggestionPlugin({
         editor: this.editor,
@@ -170,7 +167,6 @@ export default Node.create({
       createPlugin('/', 'reference', 'command', {
         cache: false,
         limit: 100,
-        startOfLine: true,
         insertionMap: {
           '/label': '~',
           '/unlabel': '~',

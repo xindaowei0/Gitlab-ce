@@ -40,6 +40,8 @@ export default {
     ItemStats,
     ProjectAvatar,
     VisibilityIcon,
+    FrameworkBadge: () =>
+      import('ee_component/compliance_dashboard/components/shared/framework_badge.vue'),
   },
   inject: {
     currentGroupVisibility: {
@@ -134,7 +136,6 @@ export default {
     popoverBody: __('Project visibility level is less restrictive than the group settings.'),
     learnMore: __('Learn more'),
   },
-  // eslint-disable-next-line local-rules/require-valid-help-page-path
   shareProjectsWithGroupsHelpPagePath: helpPagePath(
     'user/project/members/share_project_with_groups',
     {
@@ -240,9 +241,14 @@ export default {
                 </div>
               </gl-popover>
             </template>
-            <user-access-role-badge v-if="group.permission" class="gl-mr-2">
+            <user-access-role-badge v-if="group.permission" size="sm" class="gl-mr-2">
               {{ group.permission }}
             </user-access-role-badge>
+            <framework-badge
+              v-if="hasComplianceFramework"
+              :framework="complianceFramework"
+              :show-edit="false"
+            />
           </div>
           <div v-if="group.description" class="description gl-font-sm gl-mt-1">
             <span

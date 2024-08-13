@@ -1,6 +1,6 @@
 ---
 stage: Govern
-group: Authentication
+group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -356,8 +356,6 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 - `204: No Content` if successfully revoked.
 - `400: Bad Request` if not revoked successfully.
-- `401: Unauthorized` if the access token is invalid.
-- `403: Forbidden` if the access token does not have the required permissions.
 
 ### Using a request header
 
@@ -381,7 +379,6 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 - `204: No Content` if successfully revoked.
 - `400: Bad Request` if not revoked successfully.
-- `401: Unauthorized` if the access token is invalid.
 
 ## Create a personal access token (administrator only)
 
@@ -395,7 +392,3 @@ DETAILS:
 
 See the [Users API documentation](users.md#create-a-personal-access-token-with-limited-scopes-for-the-currently-authenticated-user)
 for information on creating a personal access token for the currently authenticated user.
-
-## Troubleshooting access tokens
-
-To troubleshoot access token issues, see the [token troubleshooting guide](../security/token_overview.md#troubleshooting).

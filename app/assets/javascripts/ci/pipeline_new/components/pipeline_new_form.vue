@@ -13,6 +13,7 @@ import {
   GlLoadingIcon,
 } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
+import Vue from 'vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { fetchPolicies } from '~/lib/graphql';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -275,13 +276,10 @@ export default {
         { descriptions: {}, values: {}, options: {} },
       );
 
-      this.form = {
-        ...this.form,
-        [this.refFullName]: {
-          descriptions: this.configVariablesWithDescription.descriptions,
-          variables: [],
-        },
-      };
+      Vue.set(this.form, this.refFullName, {
+        descriptions: this.configVariablesWithDescription.descriptions,
+        variables: [],
+      });
 
       // Add default variables from yml
       this.setVariableParams(
@@ -302,7 +300,6 @@ export default {
       // Adds empty var at the end of the form
       this.addEmptyVariable(this.refFullName);
     },
-    // eslint-disable-next-line max-params
     setVariable(refValue, type, key, value) {
       const { variables } = this.form[refValue];
 

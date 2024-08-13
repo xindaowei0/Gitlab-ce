@@ -267,7 +267,7 @@ pages:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Run on default branch (with default PAGES_PREFIX)
     - if: $CI_COMMIT_BRANCH == "staging" # Run on master (with default PAGES_PREFIX)
       variables:
-        PAGES_PREFIX: '_stg' # Prefix with _stg for the staging branch
+        PAGES_PREFIX: '-stg-' # Prefix with -stg- for the staging branch
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" # Conditionally change the prefix for Merge Requests
       when: manual # Run pages manually on Merge Requests
       variables:
@@ -277,8 +277,7 @@ pages:
 Some other examples of mixing [variables](../../../ci/variables/index.md) with strings for dynamic prefixes:
 
 - `pages.path_prefix: 'mr-$CI_COMMIT_REF_SLUG'`: Branch or tag name prefixed with `mr-`, like `mr-branch-name`.
-- `pages.path_prefix: '_${CI_MERGE_REQUEST_IID}_'`: Merge request number
-  prefixed ans suffixed with `_`, like `_123_`.
+- `pages.path_prefix: '-${CI_MERGE_REQUEST_IID}-'`: Merge request number prefixed and suffixed with `-`, like `-123-`.
 
 ### Use multiple deployments to create pages environments
 
@@ -303,7 +302,7 @@ pages:
   rules:
     - if: $CI_COMMIT_BRANCH == "staging" # ensure to run on master (with default PAGES_PREFIX)
       variables:
-        PAGES_PREFIX: '_stg' # prefix with _stg for the staging branch
+        PAGES_PREFIX: '-stg' # prefix with _stg for the staging branch
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" # conditionally change the prefix on Merge Requests
       when: manual # run pages manually on Merge Requests
       variables:
@@ -313,8 +312,6 @@ pages:
 With this configuration, users will have the access to each GitLab Pages deployment through the UI.
 When using [environments](../../../ci/environments/index.md) for pages, all pages environments are
 listed on the project environment list.
-
-You can also [group similar environments](../../../ci/environments/index.md#group-similar-environments) together.
 
 ### Deployments deletion
 
