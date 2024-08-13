@@ -320,6 +320,10 @@ table {
   .discussion-actions {
     display: table;
 
+    svg {
+      fill: $gray-500;
+    }
+
     .btn-group {
       display: table-cell;
 

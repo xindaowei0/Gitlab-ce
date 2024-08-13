@@ -12,7 +12,6 @@ module Ci
     include Ci::HasRef
     include Ci::TrackEnvironmentUsage
     include EachBatch
-    include Ci::Taggable
 
     extend ::Gitlab::Utils::Override
 
@@ -219,6 +218,8 @@ module Ci
       .or(with_job_artifacts.where(job_artifacts: { file_type: 'dotenv', accessibility: 'public' }))
       .or(with_job_artifacts.where(project_id: project_id, job_artifacts: { file_type: 'dotenv' })).distinct
     end
+
+    acts_as_taggable
 
     add_authentication_token_field :token,
       encrypted: :required,
@@ -729,6 +730,14 @@ module Ci
       update!(token_encrypted: nil)
     end
 
+    # acts_as_taggable uses this method create/remove tags with contexts
+    # defined by taggings and to get those contexts it executes a query.
+    # We don't use any other contexts except `tags`, so we don't need it.
+    override :custom_contexts
+    def custom_contexts
+      []
+    end
+
     def tag_list
       if tags.loaded?
         tags.map(&:name)
@@ -1154,11 +1163,6 @@ module Ci
       build_source&.source || pipeline.source
     end
     strong_memoize_attr :source
-
-    # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
-    def to_partial_path
-      'jobs/job'
-    end
 
     protected
 
