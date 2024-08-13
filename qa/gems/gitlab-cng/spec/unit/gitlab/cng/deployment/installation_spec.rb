@@ -10,8 +10,7 @@ RSpec.describe Gitlab::Cng::Deployment::Installation, :aggregate_failures do
         ci: ci,
         gitlab_domain: gitlab_domain,
         timeout: "10m",
-        chart_sha: chart_sha,
-        env: ["RAILS_ENV_VAR=val"]
+        chart_sha: chart_sha
       )
     end
 
@@ -44,8 +43,7 @@ RSpec.describe Gitlab::Cng::Deployment::Installation, :aggregate_failures do
           common: "val",
           extraEnv: {
             GITLAB_LICENSE_MODE: "test",
-            CUSTOMER_PORTAL_URL: "https://customers.staging.gitlab.com",
-            RAILS_ENV_VAR: "val"
+            CUSTOMER_PORTAL_URL: "https://customers.staging.gitlab.com"
           }
         },
         gitlab: {

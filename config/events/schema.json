@@ -41,8 +41,7 @@
         "enum": [
           "project",
           "user",
-          "namespace",
-          "feature_enabled_by_namespace_ids"
+          "namespace"
         ]
       }
     },
@@ -86,7 +85,7 @@
           "additionalProperties": false
         }
       },
-      "additionalProperties": true
+      "additionalProperties": false
     },
     "iglu_schema_url": {
       "type": [

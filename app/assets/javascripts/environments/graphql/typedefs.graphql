@@ -70,6 +70,10 @@ type LocalK8sNamespaces {
   metadata: k8sNamespaceMetadata
 }
 
+type LocalFluxResourceMetadata {
+  name: String
+}
+
 type LocalFluxResourceConditions {
   message: String
   reason: String
@@ -83,17 +87,11 @@ type LocalFluxResourceInventoryItem {
 
 type LocalFluxKustomization {
   kind: String
-  metadata: LocalWorkloadMetadata
-  status: JSON
-  spec: JSON
+  metadata: LocalFluxResourceMetadata
   conditions: [LocalFluxResourceConditions]
   inventory: [LocalFluxResourceInventoryItem]
 }
-type LocalFluxHelmRelease {
-  kind: String
-  metadata: LocalWorkloadMetadata
-  status: JSON
-  spec: JSON
+type LocalFluxHelmReleaseStatus {
   conditions: [LocalFluxResourceConditions]
 }
 
@@ -134,7 +132,10 @@ extend type Query {
     configuration: LocalConfiguration
     fluxResourcePath: String
   ): LocalFluxKustomization
-  fluxHelmRelease(configuration: LocalConfiguration, fluxResourcePath: String): LocalFluxHelmRelease
+  fluxHelmReleaseStatus(
+    configuration: LocalConfiguration
+    fluxResourcePath: String
+  ): LocalFluxHelmReleaseStatus
   k8sDeployments(configuration: LocalConfiguration, namespace: String): [LocalK8sDeployment]
   k8sLogs(configuration: LocalConfiguration, namespace: String, podName: String): [K8sLogsData]
 }
@@ -159,9 +160,4 @@ extend type Mutation {
   setEnvironmentToStop(environment: LocalEnvironmentInput): LocalErrors
   setEnvironmentToChangeCanary(environment: LocalEnvironmentInput, weight: Int): LocalErrors
   action(environment: LocalEnvironmentInput): LocalErrors
-  deleteKubernetesPod(
-    configuration: LocalConfiguration
-    namespace: String
-    podName: String
-  ): LocalErrors
 }
