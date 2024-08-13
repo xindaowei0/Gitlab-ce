@@ -142,14 +142,15 @@ export default {
   <timeline-entry-item
     :id="noteAnchorId"
     :class="{ target: isTargetNote, 'pr-0': shouldShowDescriptionVersion }"
-    class="note system-note note-wrapper"
+    class="new-system-note"
   >
     <div
       :class="[
         iconBgClass,
         {
-          'system-note-icon': isAllowedIcon,
-          'system-note-tiny-dot !gl-bg-gray-900': !isAllowedIcon,
+          'new-system-note-icon gl-h-6 gl-w-6 gl-ml-2 -gl-mt-1': isAllowedIcon,
+          'gl-h-3 gl-w-3 gl-mt-3 -gl-top-1 gl-ml-4 gl-border-2 gl-border-gray-50 gl-border-solid !gl-bg-gray-900':
+            !isAllowedIcon,
         },
       ]"
       class="timeline-icon gl-relative gl-float-left gl-flex gl-items-center gl-justify-center gl-rounded-full"
@@ -157,11 +158,11 @@ export default {
       <gl-icon
         v-if="isAllowedIcon"
         :name="systemNoteIconName"
-        :size="12"
+        :size="14"
         data-testid="timeline-icon"
       />
     </div>
-    <div class="timeline-content">
+    <div class="gl-pl-5">
       <div class="note-header">
         <note-header
           :author="note.author"
