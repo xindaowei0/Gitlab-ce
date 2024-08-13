@@ -21,7 +21,9 @@ module API
           project: -> { project },
           caller_id: api_endpoint.endpoint_id,
           remote_ip: request.ip,
-          feature_category: feature_category
+          feature_category: feature_category,
+          router_rule_action: request.headers['X-Gitlab-Http-Router-Rule-Action'],
+          router_rule_type: request.headers['X-Gitlab-Http-Router-Rule-Type']
         )
       end
 

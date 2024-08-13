@@ -444,7 +444,9 @@ class ApplicationController < BaseActionController
       namespace: -> { @group if @group&.persisted? },
       caller_id: self.class.endpoint_id_for_action(action_name),
       remote_ip: request.ip,
-      feature_category: feature_category
+      feature_category: feature_category,
+      router_rule_action: request.headers['HTTP_X_GITLAB_HTTP_ROUTER_RULE_ACTION'],
+      router_rule_type: request.headers['HTTP_X_GITLAB_HTTP_ROUTER_RULE_TYPE']
     )
     yield
   ensure

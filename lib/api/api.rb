@@ -86,7 +86,9 @@ module API
         runner: -> { @current_runner || @runner },
         remote_ip: request.ip,
         caller_id: api_endpoint.endpoint_id,
-        feature_category: feature_category
+        feature_category: feature_category,
+        router_rule_action: request.headers['X-Gitlab-Http-Router-Rule-Action'],
+        router_rule_type: request.headers['X-Gitlab-Http-Router-Rule-Type']
       )
     end
 
