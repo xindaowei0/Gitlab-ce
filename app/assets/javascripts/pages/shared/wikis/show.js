@@ -4,6 +4,7 @@ import createApolloClient from '~/lib/graphql';
 import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
 import csrf from '~/lib/utils/csrf';
 import Wikis from './wikis';
+import InitNotesApp from './wiki_notes';
 import WikiContentApp from './app.vue';
 import WikiSidebarEntries from './components/wiki_sidebar_entries.vue';
 
@@ -95,4 +96,5 @@ export const mountApplications = () => {
   mountWikiContentApp();
 
   new Wikis(); // eslint-disable-line no-new
+  InitNotesApp();
 };

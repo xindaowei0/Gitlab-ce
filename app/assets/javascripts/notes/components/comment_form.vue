@@ -89,6 +89,7 @@ export default {
     },
     noteableDisplayName() {
       const displayNameMap = {
+        [constants.WIKI_NOTEABLE_TYPE]: this.$options.i18n.wikiPage,
         [constants.ISSUE_NOTEABLE_TYPE]: this.$options.i18n.issue,
         [constants.EPIC_NOTEABLE_TYPE]: this.$options.i18n.epic,
         [constants.MERGE_REQUEST_NOTEABLE_TYPE]: this.$options.i18n.mergeRequest,
@@ -155,7 +156,8 @@ export default {
       return (
         this.getNoteableData.current_user.can_update &&
         this.openState !== STATUS_MERGED &&
-        !this.closedAndLocked
+        !this.closedAndLocked &&
+        this.noteableType !== constants.WIKI_NOTEABLE_TYPE
       );
     },
     closedAndLocked() {
@@ -448,8 +450,8 @@ export default {
                 :disabled="isSubmitting"
                 data-testid="close-reopen-button"
                 @click="handleSave({ withIssueAction: true })"
-                >{{ issueActionButtonTitle }}</gl-button
-              >
+                >{{ issueActionButtonTitle }}
+              </gl-button>
             </div>
           </form>
         </div>

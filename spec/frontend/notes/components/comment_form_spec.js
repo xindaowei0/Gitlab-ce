@@ -582,6 +582,14 @@ describe('issue_comment_form component', () => {
         expect(findCloseReopenButton().text()).toBe('Close merge request');
       });
 
+      it('should not render button for Wiki', () => {
+        mountComponent({
+          noteableType: constants.WIKI_NOTEABLE_TYPE,
+        });
+
+        expect(findCloseReopenButton().exists()).toBe(false);
+      });
+
       describe('when clicking close/reopen button', () => {
         it('should show a loading spinner', async () => {
           mountComponent({

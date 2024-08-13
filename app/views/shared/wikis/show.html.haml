@@ -32,4 +32,38 @@
   templates: templates.to_json,
 } }
 
+%section.issuable-discussion.js-vue-notes-event
+  #wiki-notes{ data: {
+    notes_data: {
+      discussionsPath: "http://localhost:4000/#{@page.slug}/discussion",
+      registerPath: new_user_registration_path(redirect_to_referer: 'yes'),
+      newSessionPath: new_session_path(:user, redirect_to_referer: 'yes'),
+      markdownDocsPath: help_page_path('user/markdown'),
+      quickActionsDocsPath: help_page_path('user/project/quick_actions'),
+      prerenderedNotesCount: 0,
+      lastFetchedAt: 1710191389000000
+    }.to_json,
+
+    notes_filters: UserPreference.notes_filters.to_json,
+    notes_filter_value: 0,
+    report_abuse_path: add_category_abuse_reports_path,
+    new_custom_emoji_path: new_custom_emoji_path(@project.group),
+    new_comment_template_path: profile_comment_templates_path,
+
+    noteable_data: {
+      id: 1,
+      disscussion_locked: false,
+      web_url: wiki_page_path(@wiki, @page),
+      project_id: @wiki.container.id,
+      create_note_path: "http://localhost:4000/#{@page.slug}/discussion",
+      preview_note_path: "#{@wiki.repository.project.web_url}/-/preview_markdown?target_id=#{@page.slug}&target_type=wiki",
+      is_project_archived: @wiki.repository.project.archived?,
+    }.to_json,
+
+    noteable_type: 'Wiki',
+    target_type: 'wiki',
+    current_user: UserSerializer.new.represent(current_user, {only_path: true}, CurrentUserEntity).to_json,
+  }
+  }
+
 = render 'shared/wikis/sidebar'

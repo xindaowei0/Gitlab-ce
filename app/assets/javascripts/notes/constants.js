@@ -7,6 +7,7 @@ export const DISCUSSION = 'discussion';
 export const NOTE = 'note';
 export const SYSTEM_NOTE = 'systemNote';
 export const COMMENT = 'comment';
+export const WIKI_NOTEABLE_TYPE = 'Wiki';
 export const ISSUE_NOTEABLE_TYPE = 'Issue';
 export const EPIC_NOTEABLE_TYPE = 'Epic';
 export const MERGE_REQUEST_NOTEABLE_TYPE = 'MergeRequest';
@@ -31,6 +32,7 @@ export const DISCUSSION_FETCH_TIMEOUT = 750;
 export const FETCH_UPDATED_NOTES_DEBOUNCE_TIMEOUT = 750;
 
 export const NOTEABLE_TYPE_MAPPING = {
+  Wiki: WIKI_NOTEABLE_TYPE,
   Issue: ISSUE_NOTEABLE_TYPE,
   MergeRequest: MERGE_REQUEST_NOTEABLE_TYPE,
   Epic: EPIC_NOTEABLE_TYPE,

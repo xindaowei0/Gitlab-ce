@@ -68,7 +68,11 @@ export default {
   },
   methods: {
     onKeyUp(event) {
-      if (/input|textearea/i.test(event.currentTarget.activeElement.tagName)) return false;
+      if (
+        /input|textarea/i.test(event.currentTarget.activeElement.tagName) ||
+        event.currentTarget.activeElement.isContentEditable
+      )
+        return false;
 
       if (event.key === 'e') {
         this.$emit('is-editing', true);

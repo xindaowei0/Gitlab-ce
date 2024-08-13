@@ -108,7 +108,7 @@ timeago.register(`${timeagoLanguageCode}-duration`, memoizedLocaleDuration());
 
 export const getTimeago = (formatName) =>
   window.gon?.time_display_relative === false
-    ? localeDateFormat[formatName] ?? localeDateFormat[DEFAULT_DATE_TIME_FORMAT]
+    ? (localeDateFormat[formatName] ?? localeDateFormat[DEFAULT_DATE_TIME_FORMAT])
     : timeago;
 
 /**
