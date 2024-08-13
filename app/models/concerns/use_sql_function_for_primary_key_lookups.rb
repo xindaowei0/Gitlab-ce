@@ -3,6 +3,18 @@
 module UseSqlFunctionForPrimaryKeyLookups
   extend ActiveSupport::Concern
 
+  class Logger < ::Gitlab::JsonLogger
+    def self.file_name_noext
+      'sql_function_lookup'
+    end
+  end
+
+  @logger = Logger.build
+
+  class << self
+    attr_reader :logger
+  end
+
   class_methods do
     def _query_by_sql(sql, ...)
       return super unless Feature.enabled?(:use_sql_functions_for_primary_key_lookups, Feature.current_request)
@@ -56,6 +68,16 @@ module UseSqlFunctionForPrimaryKeyLookups
       # we return here indicating that the arel could not be replaced with the function call
 
       return unless verification_arel.ast == arel.ast
+
+      if table_name == "namespaces" && Feature.enabled?(:log_sql_function_namespace_lookups, Feature.current_request)
+        using_primary = Gitlab::Database::LoadBalancing::Session.current.use_primary?
+        UseSqlFunctionForPrimaryKeyLookups.logger.info(
+          message: "Namespaces lookup using function",
+          backtrace: caller,
+          using_primary: using_primary,
+          primary_key_value: pk_value
+        )
+      end
 
       function_call = Arel::Nodes::NamedFunction.new("find_#{table_name}_by_id", [pk_value_attribute]).as(table_name)
       filter_empty_row = "#{quoted_table_name}.#{connection.quote_column_name(primary_key)} IS NOT NULL"
