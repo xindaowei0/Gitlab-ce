@@ -57232,6 +57232,9 @@ msgstr ""
 msgid "Upstream Gitaly has been exhausted. Try again later"
 msgstr ""
 
+msgid "Upstream already exists"
+msgstr ""
+
 msgid "Upvotes"
 msgstr ""
 
@@ -57250,13 +57253,28 @@ msgstr ""
 msgid "UsageQuotas|(of %{totalStorageSize})"
 msgstr ""
 
+msgid "UsageQuotas|A code snippet must be passable to the AI-gateway in order for users to utilize GitLab Duo in their IDE."
+msgstr ""
+
 msgid "UsageQuotas|An error occurred loading the transfer data. Please refresh the page to try again."
+msgstr ""
+
+msgid "UsageQuotas|Both outbound and inbound connections from clients to the GitLab instance must be allowed."
 msgstr ""
 
 msgid "UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total."
 msgstr ""
 
+msgid "UsageQuotas|Diagnostic test to evaluate the readiness of the GitLab instance."
+msgstr ""
+
+msgid "UsageQuotas|End-to-end check"
+msgstr ""
+
 msgid "UsageQuotas|Failed"
+msgstr ""
+
+msgid "UsageQuotas|GitLab Duo health check"
 msgstr ""
 
 msgid "UsageQuotas|GitLab Duo should be operational."
@@ -57268,13 +57286,22 @@ msgstr ""
 msgid "UsageQuotas|Namespace transfer data used"
 msgstr ""
 
+msgid "UsageQuotas|Network check"
+msgstr ""
+
 msgid "UsageQuotas|Not operational. Resolve issues to use GitLab Duo."
 msgstr ""
 
 msgid "UsageQuotas|Passed"
 msgstr ""
 
+msgid "UsageQuotas|Synchronization check"
+msgstr ""
+
 msgid "UsageQuotas|Tests are running..."
+msgstr ""
+
+msgid "UsageQuotas|The active subscription must sync with customers.gitlab.com every 72 hours."
 msgstr ""
 
 msgid "UsageQuota|%{linkTitle} help link"
@@ -57406,6 +57433,9 @@ msgstr ""
 msgid "UsageQuota|Precise calculation of Container Registry storage size is delayed because it is too large for synchronous estimation. Precise evaluation will be scheduled within 24 hours."
 msgstr ""
 
+msgid "UsageQuota|Problems detected with setup"
+msgstr ""
+
 msgid "UsageQuota|Product analytics"
 msgstr ""
 
@@ -57491,6 +57521,9 @@ msgid "UsageQuota|Transfer type"
 msgstr ""
 
 msgid "UsageQuota|Transfer usage breakout"
+msgstr ""
+
+msgid "UsageQuota|Updating"
 msgstr ""
 
 msgid "UsageQuota|Usage"
