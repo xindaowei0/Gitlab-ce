@@ -74,7 +74,7 @@ export default {
       return this.descriptionHtml?.trim() === '';
     },
     isTruncated() {
-      return this.truncated && !this.disableTruncation && this.glFeatures.workItemsBeta;
+      return this.truncated && !this.disableTruncation;
     },
   },
   watch: {

@@ -867,9 +867,6 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
-msgid "%{host} connection failed: %{error}."
-msgstr ""
-
 msgid "%{host} could not be reached. %{cta}"
 msgstr ""
 
@@ -1531,6 +1528,9 @@ msgid "%{webhooks_link_start}%{webhook_type}%{webhooks_link_end} enable you to s
 msgstr ""
 
 msgid "%{wildcards_link_start}Wildcards%{wildcards_link_end} such as %{code_tag_start}v*%{code_tag_end} or %{code_tag_start}*-release%{code_tag_end} are supported."
+msgstr ""
+
+msgid "'%{data_pointer}' must be a valid '%{type}'"
 msgstr ""
 
 msgid "'%{group_name}' has been scheduled for removal on %{removal_time}."
@@ -5017,31 +5017,7 @@ msgstr ""
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
-msgid "AiPowered|Features are available. However, any group, subgroup, or project can turn them off."
-msgstr ""
-
-msgid "AiPowered|Features are not available and cannot be turned on for any group, subgroup, or project."
-msgstr ""
-
-msgid "AiPowered|Features are not available. However, any group, subgroup, or project can turn them on."
-msgstr ""
-
 msgid "AiPowered|GitLab Duo features"
-msgstr ""
-
-msgid "AiPowered|Never on"
-msgstr ""
-
-msgid "AiPowered|Off by default"
-msgstr ""
-
-msgid "AiPowered|On by default"
-msgstr ""
-
-msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgroups, and projects."
-msgstr ""
-
-msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
 msgstr ""
 
 msgid "Akismet"
@@ -27619,9 +27595,6 @@ msgstr ""
 msgid "Import|You can import a Subversion repository by using third-party tools. %{svn_link}."
 msgstr ""
 
-msgid "Import|You do not have permission to view import source users for this namespace"
-msgstr ""
-
 msgid "Import|You have insufficient permissions to update the import source user"
 msgstr ""
 
@@ -30746,9 +30719,6 @@ msgstr ""
 msgid "KubernetesDashboard|There was a problem fetching cluster information. Refresh the page and try again."
 msgstr ""
 
-msgid "KubernetesDashboard|Trigger reconciliation"
-msgstr ""
-
 msgid "KubernetesDashboard|View projects"
 msgstr ""
 
@@ -33109,9 +33079,6 @@ msgid "MergeChecks|Skipped pipelines are considered successful"
 msgstr ""
 
 msgid "MergeChecks|This setting is configured in group %{groupName} and can only be changed in the group settings by an administrator or group owner."
-msgstr ""
-
-msgid "MergeChecks|View locked files"
 msgstr ""
 
 msgid "MergeConflict|Commit to source branch"
@@ -36424,6 +36391,9 @@ msgstr ""
 msgid "Observability|%{events} events"
 msgstr ""
 
+msgid "Observability|Enable"
+msgstr ""
+
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
@@ -36431,6 +36401,9 @@ msgid "Observability|Failed to load observability usage data."
 msgstr ""
 
 msgid "Observability|Filter data by month:"
+msgstr ""
+
+msgid "Observability|Get started with GitLab Observability"
 msgstr ""
 
 msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
@@ -36464,6 +36437,9 @@ msgid "Observability|Last 5 minutes"
 msgstr ""
 
 msgid "Observability|Last 7 days"
+msgstr ""
+
+msgid "Observability|Monitor your applications with GitLab Observability."
 msgstr ""
 
 msgid "Observability|Sorry, there is no usage data for the selected period"
@@ -44138,6 +44114,9 @@ msgid "Reload"
 msgstr ""
 
 msgid "Reload page"
+msgstr ""
+
+msgid "Reload the page to try again."
 msgstr ""
 
 msgid "Remediations"
@@ -56719,6 +56698,9 @@ msgstr ""
 msgid "Unable to load the merge request widget. Try reloading the page."
 msgstr ""
 
+msgid "Unable to load the page"
+msgstr ""
+
 msgid "Unable to load user list. Reload the page and try again."
 msgstr ""
 
@@ -64525,9 +64507,6 @@ msgstr ""
 msgid "should have length between 16 to 24 characters."
 msgstr ""
 
-msgid "should use only one of: %{requirements}"
-msgstr ""
-
 msgid "show %{count} more"
 msgstr ""
 
@@ -64705,9 +64684,6 @@ msgid "users"
 msgstr ""
 
 msgid "v%{version} published %{timeAgo}"
-msgstr ""
-
-msgid "value at %{data_pointer} should use only one of: %{requirements}"
 msgstr ""
 
 msgid "value for '%{storage}' must be an integer"
