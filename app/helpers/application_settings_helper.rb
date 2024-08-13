@@ -9,6 +9,7 @@ module ApplicationSettingsHelper
     :akismet_enabled?,
     :spam_check_endpoint_enabled?,
     :require_personal_access_token_expiry?,
+    :receptive_agents_enabled?,
     to: :'Gitlab::CurrentSettings.current_application_settings'
 
   def user_oauth_applications?
@@ -356,6 +357,7 @@ module ApplicationSettingsHelper
       :recaptcha_site_key,
       :login_recaptcha_protection_enabled,
       :receive_max_input_size,
+      :receptive_cluster_agents_enabled,
       :repository_checks_enabled,
       :repository_storages_weighted,
       :require_admin_approval_after_user_signup,
