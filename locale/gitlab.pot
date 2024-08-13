@@ -1533,6 +1533,9 @@ msgstr ""
 msgid "%{wildcards_link_start}Wildcards%{wildcards_link_end} such as %{code_tag_start}v*%{code_tag_end} or %{code_tag_start}*-release%{code_tag_end} are supported."
 msgstr ""
 
+msgid "'%{data_pointer}' must be a valid '%{type}'"
+msgstr ""
+
 msgid "'%{group_name}' has been scheduled for removal on %{removal_time}."
 msgstr ""
 
@@ -1593,9 +1596,6 @@ msgid "(%{value}) has already been taken"
 msgstr ""
 
 msgid "(+%{count}&nbsp;rules)"
-msgstr ""
-
-msgid "(Copy)"
 msgstr ""
 
 msgid "(Limited to %{quota} compute minutes per month)"
@@ -6192,9 +6192,6 @@ msgstr ""
 msgid "Analytics|Continue editing"
 msgstr ""
 
-msgid "Analytics|Could not clone the dashboard. Refresh the page to try again."
-msgstr ""
-
 msgid "Analytics|Create dashboard %{dashboardSlug}"
 msgstr ""
 
@@ -6223,9 +6220,6 @@ msgid "Analytics|Dashboard not found"
 msgstr ""
 
 msgid "Analytics|Dashboard title"
-msgstr ""
-
-msgid "Analytics|Dashboard was cloned successfully"
 msgstr ""
 
 msgid "Analytics|Dashboard was saved successfully"
@@ -11886,9 +11880,6 @@ msgid "Clientside DSN"
 msgstr ""
 
 msgid "Clientside traces sample rate"
-msgstr ""
-
-msgid "Clone"
 msgstr ""
 
 msgid "Clone repository"
@@ -20690,7 +20681,7 @@ msgstr ""
 msgid "Environments in %{name}"
 msgstr ""
 
-msgid "EnvironmentsAlert|%{severity} • %{title}. %{linkStart}View Details%{linkEnd} · %{startedAt} "
+msgid "EnvironmentsAlert|%{severity} • %{title} %{text}. %{linkStart}View Details%{linkEnd} · %{startedAt} "
 msgstr ""
 
 msgid "EnvironmentsDashboard|Add a project to the dashboard"
@@ -24698,7 +24689,7 @@ msgstr ""
 msgid "GlobalSearch|Type %{linkStart}@%{linkEnd} to search for users"
 msgstr ""
 
-msgid "GlobalSearch|Type %{linkStart}t%{linkEnd} to search for files"
+msgid "GlobalSearch|Type %{linkStart}~%{linkEnd} to search for files"
 msgstr ""
 
 msgid "GlobalSearch|Type for new suggestions to appear below."
@@ -36436,6 +36427,9 @@ msgstr ""
 msgid "Observability|%{events} events"
 msgstr ""
 
+msgid "Observability|Enable"
+msgstr ""
+
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
@@ -36443,6 +36437,9 @@ msgid "Observability|Failed to load observability usage data."
 msgstr ""
 
 msgid "Observability|Filter data by month:"
+msgstr ""
+
+msgid "Observability|Get started with GitLab Observability"
 msgstr ""
 
 msgid "Observability|Includes Logs, Traces and Metrics. %{learnMoreLink}"
@@ -36476,6 +36473,9 @@ msgid "Observability|Last 5 minutes"
 msgstr ""
 
 msgid "Observability|Last 7 days"
+msgstr ""
+
+msgid "Observability|Monitor your applications with GitLab Observability."
 msgstr ""
 
 msgid "Observability|Sorry, there is no usage data for the selected period"
@@ -44150,6 +44150,9 @@ msgid "Reload"
 msgstr ""
 
 msgid "Reload page"
+msgstr ""
+
+msgid "Reload the page to try again."
 msgstr ""
 
 msgid "Remediations"
@@ -56731,6 +56734,9 @@ msgstr ""
 msgid "Unable to load the merge request widget. Try reloading the page."
 msgstr ""
 
+msgid "Unable to load the page"
+msgstr ""
+
 msgid "Unable to load user list. Reload the page and try again."
 msgstr ""
 
@@ -64537,9 +64543,6 @@ msgstr ""
 msgid "should have length between 16 to 24 characters."
 msgstr ""
 
-msgid "should use only one of: %{requirements}"
-msgstr ""
-
 msgid "show %{count} more"
 msgstr ""
 
@@ -64717,9 +64720,6 @@ msgid "users"
 msgstr ""
 
 msgid "v%{version} published %{timeAgo}"
-msgstr ""
-
-msgid "value at %{data_pointer} should use only one of: %{requirements}"
 msgstr ""
 
 msgid "value for '%{storage}' must be an integer"
