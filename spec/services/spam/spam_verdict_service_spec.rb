@@ -285,7 +285,7 @@ RSpec.describe Spam::SpamVerdictService, feature_category: :instance_resiliency 
 
           context 'the result was evaluated' do
             it 'returns the verdict and updates the spam score' do
-              expect(Abuse::TrustScoreWorker).to receive(:perform_async).once.with(user.id, :spamcheck, instance_of(Float), 'cid')
+              expect(Abuse::TrustScoreWorker).to receive(:perform_async).once.with(user.id, 'spamcheck', instance_of(Float), 'cid')
               is_expected.to eq(ALLOW)
             end
           end
@@ -316,7 +316,7 @@ RSpec.describe Spam::SpamVerdictService, feature_category: :instance_resiliency 
 
           with_them do
             it "returns expected spam constant and updates the spam score" do
-              expect(Abuse::TrustScoreWorker).to receive(:perform_async).once.with(user.id, :spamcheck, instance_of(Float), 'cid')
+              expect(Abuse::TrustScoreWorker).to receive(:perform_async).once.with(user.id, 'spamcheck', instance_of(Float), 'cid')
               is_expected.to eq(expected)
             end
           end
