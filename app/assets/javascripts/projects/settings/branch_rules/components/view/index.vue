@@ -414,6 +414,7 @@ export default {
           :roles="accessLevelsDrawerData.roles"
           :users="accessLevelsDrawerData.users"
           :groups="accessLevelsDrawerData.groups"
+          :deploy-keys="accessLevelsDrawerData.deployKeys"
           :is-loading="isRuleUpdating"
           :group-id="groupId"
           :title="accessLevelsDrawerTitle"
@@ -431,6 +432,7 @@ export default {
           :roles="pushAccessLevels.roles"
           :users="pushAccessLevels.users"
           :groups="pushAccessLevels.groups"
+          :deploy-keys="pushAccessLevels.deployKeys"
           :empty-state-copy="$options.i18n.allowedToPushEmptyState"
           :help-text="$options.i18n.allowedToPushDescription"
           is-edit-available

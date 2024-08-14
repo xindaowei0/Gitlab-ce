@@ -1,4 +1,6 @@
 import { joinPaths } from '~/lib/utils/url_utility';
+import { ACCESS_LEVEL_MAINTAINER_INTEGER } from '~/access_level/constants';
+import { accessLevelsConfig } from './branch_rules/components/view/constants';
 
 export const generateRefDestinationPath = (selectedRef) => {
   const namespace = '-/settings/ci_cd';
@@ -21,7 +23,7 @@ export const generateRefDestinationPath = (selectedRef) => {
 
 export const getAccessLevels = (accessLevels = {}) => {
   const total = accessLevels.edges?.length;
-  const accessLevelTypes = { total, users: [], groups: [], roles: [] };
+  const accessLevelTypes = { total, users: [], groups: [], deployKeys: [], roles: [] };
 
   accessLevels.edges?.forEach(({ node }) => {
     if (node.user) {
@@ -29,6 +31,12 @@ export const getAccessLevels = (accessLevels = {}) => {
       accessLevelTypes.users.push({ src, ...node.user });
     } else if (node.group) {
       accessLevelTypes.groups.push(node.group);
+    } else if (
+      node.accessLevel === 40 &&
+      node.accessLevelDescription !==
+        accessLevelsConfig[ACCESS_LEVEL_MAINTAINER_INTEGER].accessLevelLabel
+    ) {
+      accessLevelTypes.deployKeys.push(node);
     } else {
       accessLevelTypes.roles.push(node.accessLevel);
     }
@@ -53,6 +61,11 @@ export const getAccessLevelInputFromEdges = (edges) => {
     if (node.user?.id !== undefined) {
       result.userId = node.user.id;
       delete result.accessLevel; // backend only expects userId
+    }
+
+    if (node.deployKey?.id !== undefined) {
+      result.deployKeyId = node.deployKey.id;
+      delete result.accessLevel; // backend only expects deployKeyId
     }
 
     return Object.keys(result).length > 0 ? [result] : [];
