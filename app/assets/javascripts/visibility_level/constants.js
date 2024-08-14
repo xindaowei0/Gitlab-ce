@@ -63,6 +63,16 @@ export const GROUP_VISIBILITY_LEVEL_DESCRIPTIONS = {
   ),
 };
 
+export const ORGANIZATION_VISIBILITY_LEVEL_DESCRIPTIONS = {
+  [VISIBILITY_LEVEL_PUBLIC_STRING]: s__('VisibilityLevel|Accessible without any authentication.'),
+  [VISIBILITY_LEVEL_INTERNAL_STRING]: s__(
+    'VisibilityLevel|Accessible by any signed in user except external users.',
+  ),
+  [VISIBILITY_LEVEL_PRIVATE_STRING]: s__(
+    'VisibilityLevel|Only accessible by organization members.',
+  ),
+};
+
 export const VISIBILITY_LEVEL_LABELS = {
   [VISIBILITY_LEVEL_PUBLIC_STRING]: s__('VisibilityLevel|Public'),
   [VISIBILITY_LEVEL_INTERNAL_STRING]: s__('VisibilityLevel|Internal'),
