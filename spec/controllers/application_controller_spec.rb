@@ -82,6 +82,8 @@ RSpec.describe ApplicationController, feature_category: :shared do
   end
 
   describe '#add_gon_variables' do
+    let_it_be(:current_organization) { create(:organization, :default) }
+
     before do
       Gon.clear
       sign_in user
@@ -119,6 +121,13 @@ RSpec.describe ApplicationController, feature_category: :shared do
 
         expect(json_response.to_h)
           .to include('organization_http_header_name' => ::Organizations::ORGANIZATION_HTTP_HEADER)
+      end
+
+      it 'provides the current_organization' do
+        get :index, format: format
+
+        expect(json_response.to_h)
+        .to include('current_organization' => current_organization.slice(:id, :name, :web_url, :avatar_url))
       end
     end
 

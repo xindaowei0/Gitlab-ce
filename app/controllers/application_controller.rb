@@ -33,7 +33,9 @@ class ApplicationController < BaseActionController
   before_action :check_password_expiration, if: :html_request?
   before_action :ldap_security_check
   before_action :default_headers
-  before_action :add_gon_variables, if: :html_request?
+  before_action if: :html_request? do
+    add_gon_variables(::Current.organization)
+  end
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :require_email, unless: :devise_controller?
   before_action :active_user_check, unless: :devise_controller?

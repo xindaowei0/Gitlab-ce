@@ -6,7 +6,7 @@ module Gitlab
   module GonHelper
     include WebpackHelper
 
-    def add_gon_variables
+    def add_gon_variables(current_organization = nil)
       gon.api_version                   = 'v4'
       gon.default_avatar_url            = default_avatar_url
       gon.max_file_size                 = Gitlab::CurrentSettings.max_attachment_size
@@ -68,6 +68,10 @@ module Gitlab
         gon.current_user_avatar_url = current_user.avatar_url
         gon.time_display_relative = current_user.time_display_relative
         gon.time_display_format = current_user.time_display_format
+      end
+
+      if Feature.enabled?(:ui_for_organizations, current_user) && current_organization
+        gon.current_organization = current_organization.slice(:id, :name, :web_url, :avatar_url)
       end
 
       # Initialize gon.features with any flags that should be
