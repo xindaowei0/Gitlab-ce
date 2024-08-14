@@ -16,6 +16,8 @@
     - export GOPATH=$CI_PROJECT_DIR/.go
     - mkdir -p $GOPATH
     - source scripts/utils.sh
+    - mkdir -p log
+    - df -h > log/df_before_script.log && cat log/df_before_script.log # https://gitlab.com/gitlab-org/gitlab/-/issues/478880
 
 .default-before_script:
   before_script:
