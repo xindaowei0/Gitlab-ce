@@ -4180,6 +4180,9 @@ msgstr ""
 msgid "AdminSettings|Maximum size of a dotenv artifact in bytes"
 msgstr ""
 
+msgid "AdminSettings|Maximum size of jobs per stage"
+msgstr ""
+
 msgid "AdminSettings|Minimum size must be at least 0."
 msgstr ""
 
@@ -32051,6 +32054,9 @@ msgid "Manifest import"
 msgstr ""
 
 msgid "Manual"
+msgstr ""
+
+msgid "Manual Variables"
 msgstr ""
 
 msgid "ManualOrdering|Couldn't save the order of the issues"
@@ -64302,6 +64308,9 @@ msgid "never"
 msgstr ""
 
 msgid "never expires"
+msgstr ""
+
+msgid "new"
 msgstr ""
 
 msgid "new merge request"

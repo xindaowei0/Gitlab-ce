@@ -56,6 +56,9 @@
         .form-text.text-muted
           = s_('AdminSettings|The maximum number of downstream pipelines that can be triggered per minute (for a given project, user, and commit).')
       .form-group
+        = f.label :jobs_per_stage_page_size, s_('AdminSettings|Maximum size of jobs per stage'), class: 'label-bold'
+        = f.number_field :jobs_per_stage_page_size, class: 'form-control gl-form-input'
+      .form-group
         = f.label :ci_config_path, _('Default CI/CD configuration file'), class: 'label-bold'
         = f.text_field :default_ci_config_path, class: 'form-control gl-form-input', placeholder: '.gitlab-ci.yml'
         %p.form-text.text-muted
