@@ -3,6 +3,7 @@
 module WorkItems
   class DatesSource < ApplicationRecord
     include FromUnion
+    include BulkInsertSafe
 
     self.table_name = 'work_item_dates_sources'
 
