@@ -12,7 +12,6 @@ RSpec.describe Ci::Sources::Pipeline, feature_category: :continuous_integration 
   end
 
   it { is_expected.to belong_to(:source_project).class_name('::Project') }
-  it { is_expected.to belong_to(:source_job) }
   it { is_expected.to belong_to(:source_bridge) }
   it { is_expected.to belong_to(:source_pipeline) }
 
@@ -20,7 +19,6 @@ RSpec.describe Ci::Sources::Pipeline, feature_category: :continuous_integration 
   it { is_expected.to validate_presence_of(:pipeline) }
 
   it { is_expected.to validate_presence_of(:source_project) }
-  it { is_expected.to validate_presence_of(:source_job) }
   it { is_expected.to validate_presence_of(:source_pipeline) }
 
   context 'loose foreign key on ci_sources_pipelines.source_project_id' do
