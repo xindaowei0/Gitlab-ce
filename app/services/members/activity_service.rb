@@ -31,7 +31,9 @@ module Members
     attr_reader :user, :namespace, :members
 
     def lease_timeout
-      (Time.current.end_of_day - Time.current).to_i
+      current = Time.current.in_time_zone(user.timezone)
+
+      (current.end_of_day - current).to_i
     end
 
     def lease_key

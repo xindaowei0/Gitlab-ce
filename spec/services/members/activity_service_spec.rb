@@ -37,6 +37,16 @@ RSpec.describe Members::ActivityService, :clean_gitlab_redis_shared_state, featu
         expect(execute).to be_success
       end
 
+      it 'uses the users timezone when available', :freeze_time do
+        member.user.update!(timezone: 'America/Juneau')
+
+        user_time = Time.current.in_time_zone(user.timezone)
+        ttl = (user_time.end_of_day - user_time).to_i
+
+        expect_to_obtain_exclusive_lease(lease_key, timeout: ttl)
+        expect(execute).to be_success
+      end
+
       context 'when a lease cannot be obtained' do
         it 'returns success' do
           stub_exclusive_lease_taken(lease_key)
