@@ -2,6 +2,7 @@
 
 module API
   class MergeRequests < ::API::Base
+    include APIGuard
     include PaginationParams
     include Helpers::Unidiff
 
@@ -219,7 +220,12 @@ module API
     params do
       requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project.'
     end
+
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
+      allow_access_with_scope :ai_workflows, if: ->(request) do
+        request.get? && request.path.match?(%r{/api/v4/projects/\d+/merge_requests/\d+\z})
+      end
+
       include TimeTrackingEndpoints
 
       helpers do
@@ -367,6 +373,7 @@ module API
         optional :include_diverged_commits_count, type: Boolean, desc: 'If `true`, response includes the commits behind the target branch.'
         optional :include_rebase_in_progress, type: Boolean, desc: 'If `true`, response includes whether a rebase operation is in progress.'
       end
+
       desc 'Get single merge request' do
         detail 'Shows information about a single merge request. Note: the `changes_count` value in the response is a string, not an integer. This is because when an merge request has too many changes to display and store, it is capped at 1,000. In that case, the API returns the string `"1000+"` for the changes count.'
 
@@ -376,6 +383,7 @@ module API
         ]
         tags %w[merge_requests]
       end
+
       get ':id/merge_requests/:merge_request_iid', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
