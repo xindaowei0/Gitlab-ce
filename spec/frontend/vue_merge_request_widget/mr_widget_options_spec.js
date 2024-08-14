@@ -176,13 +176,7 @@ describe('MrWidgetOptions', () => {
           ${'shaMismatch'} | ${'ShaMismatch'} | ${ShaMismatch}
         `('should translate $state into $componentName component', async ({ state, component }) => {
           await createComponent();
-
-          wrapper.vm.mr = {
-            ...wrapper.vm.mr,
-            setGraphqlData: jest.fn(),
-            state,
-          };
-
+          Vue.set(wrapper.vm.mr, 'state', state);
           await nextTick();
           expect(wrapper.findComponent(component).exists()).toBe(true);
         });
@@ -255,12 +249,7 @@ describe('MrWidgetOptions', () => {
             },
           });
           await nextTick();
-          wrapper.vm.mt = {
-            ...wrapper.vm.mr,
-            setGraphqlData: jest.fn(),
-            mergePipelinesEnabled: true,
-          };
-
+          Vue.set(wrapper.vm.mr, 'mergePipelinesEnabled', true);
           await nextTick();
           expect(findMergePipelineForkAlert().exists()).toBe(false);
         });
@@ -284,13 +273,7 @@ describe('MrWidgetOptions', () => {
             },
           });
           await nextTick();
-
-          wrapper.vm.mr = {
-            ...wrapper.vm.mr,
-            setGraphqlData: jest.fn(),
-            mergePipelinesEnabled: true,
-          };
-
+          Vue.set(wrapper.vm.mr, 'mergePipelinesEnabled', true);
           await nextTick();
           expect(findMergePipelineForkAlert().exists()).toBe(true);
         });

@@ -64,8 +64,8 @@ const ACTION_WEB_IDE_CONFIRM_FORK = {
 };
 const ACTION_WEB_IDE_EDIT_FORK = { ...ACTION_WEB_IDE, text: 'Edit fork in Web IDE' };
 const ACTION_GITPOD = {
-  href: undefined,
-  handle: expect.any(Function),
+  href: TEST_GITPOD_URL,
+  handle: undefined,
   secondaryText: 'Launch a ready-to-code development environment for your project.',
   text: 'Gitpod',
   attrs: {
@@ -83,7 +83,6 @@ const ACTION_PIPELINE_EDITOR = {
   attrs: {
     'data-testid': 'pipeline_editor-menu-item',
   },
-  handle: undefined,
   tracking: {
     action: 'click_consolidated_edit',
     label: 'pipeline_editor',
@@ -166,7 +165,7 @@ describe('vue_shared/components/web_ide_link', () => {
       expectedActions: [ACTION_WEB_IDE_EDIT_FORK, ACTION_EDIT],
     },
     {
-      props: { needsToFork: true, needsToForkWithWebIde: true },
+      props: { needsToFork: true },
       expectedActions: [ACTION_WEB_IDE_CONFIRM_FORK, ACTION_EDIT_CONFIRM_FORK],
     },
     {
@@ -273,27 +272,6 @@ describe('vue_shared/components/web_ide_link', () => {
     });
   });
 
-  describe('when gitpod editor action is available', () => {
-    const GITPOD_URL = '/gitpod';
-
-    beforeEach(() => {
-      createComponent({
-        showEditButton: false,
-        showWebIdeButton: false,
-        showGitpodButton: true,
-        showPipelineEditorButton: false,
-        gitpodEnabled: true,
-        gitpodUrl: GITPOD_URL,
-      });
-    });
-
-    it('visits GitPod URL when gitpod option is clicked', async () => {
-      expect(visitUrl).not.toHaveBeenCalled();
-      await wrapper.findByTestId('gitpod-menu-item').find('button').trigger('click');
-      expect(visitUrl).toHaveBeenCalledWith(GITPOD_URL, true);
-    });
-  });
-
   describe('edit actions', () => {
     const testActions = [
       {
@@ -321,12 +299,7 @@ describe('vue_shared/components/web_ide_link', () => {
     it.each(testActions)(
       'emits the correct event when an action handler is called',
       ({ props, expectedEventPayload }) => {
-        createComponent({
-          ...props,
-          needsToFork: true,
-          needsToForkWithWebIde: true,
-          disableForkModal: true,
-        });
+        createComponent({ ...props, needsToFork: true, disableForkModal: true });
 
         findDisclosureDropdownItems().at(0).props().item.handle();
 
@@ -335,7 +308,7 @@ describe('vue_shared/components/web_ide_link', () => {
     );
 
     it.each(testActions)('renders the fork confirmation modal', ({ props }) => {
-      createComponent({ ...props, needsToFork: true, needsToForkWithWebIde: true });
+      createComponent({ ...props, needsToFork: true });
 
       expect(findForkConfirmModal().exists()).toBe(true);
       expect(findForkConfirmModal().props()).toEqual({
@@ -346,10 +319,7 @@ describe('vue_shared/components/web_ide_link', () => {
     });
 
     it.each(testActions)('opens the modal when the button is clicked', async ({ props }) => {
-      createComponent(
-        { ...props, needsToFork: true, needsToForkWithWebIde: true },
-        { mountFn: mountExtended },
-      );
+      createComponent({ ...props, needsToFork: true }, { mountFn: mountExtended });
 
       findDisclosureDropdownItems().at(0).props().item.handle();
 

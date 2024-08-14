@@ -68,6 +68,10 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
+  describe 'validations' do
+    it { is_expected.to validate_inclusion_of(:confidential).in_array([true, false]) }
+  end
+
   describe 'custom validations' do
     subject(:valid?) { issue.valid? }
 
@@ -396,30 +400,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       issue = create(:issue, project: reusable_project)
 
       expect(subject).to contain_exactly(alert.issue)
-      expect(subject).not_to include(issue)
-    end
-  end
-
-  describe '.due_before' do
-    subject { described_class.due_before(Date.today) }
-
-    let!(:issue) { create(:issue, due_date: 1.day.ago) }
-    let!(:issue2) { create(:issue, due_date: 1.day.from_now) }
-
-    it 'returns issues which are over due' do
-      expect(subject).to contain_exactly(issue)
-      expect(subject).not_to include(issue2)
-    end
-  end
-
-  describe '.due_after' do
-    subject { described_class.due_after(Date.today) }
-
-    let!(:issue) { create(:issue, due_date: 1.day.ago) }
-    let!(:issue2) { create(:issue, due_date: 1.day.from_now) }
-
-    it 'returns issues which are due in the future' do
-      expect(subject).to contain_exactly(issue2)
       expect(subject).not_to include(issue)
     end
   end
@@ -813,7 +793,7 @@ RSpec.describe Issue, feature_category: :team_planning do
       ref(:group_issue) | true  | ref(:user_namespace)                        | ref(:group_issue_full_reference)
       ref(:group_issue) | false | ref(:group)                                 | lazy { "##{issue.iid}" }
       ref(:group_issue) | true  | ref(:group)                                 | ref(:group_issue_full_reference)
-      ref(:group_issue) | false | ref(:parent)                                | ref(:group_issue_full_reference)
+      ref(:group_issue) | false | ref(:parent)                                | lazy { "#{group.path}##{issue.iid}" }
       ref(:group_issue) | true  | ref(:parent)                                | ref(:group_issue_full_reference)
       ref(:group_issue) | false | ref(:project)                               | lazy { "#{group.path}##{issue.iid}" }
       ref(:group_issue) | true  | ref(:project)                               | ref(:group_issue_full_reference)

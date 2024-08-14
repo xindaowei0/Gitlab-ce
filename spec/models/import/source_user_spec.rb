@@ -13,19 +13,11 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     it { is_expected.to validate_presence_of(:namespace_id) }
     it { is_expected.to validate_presence_of(:import_type) }
     it { is_expected.to validate_presence_of(:placeholder_user_id) }
-    it { is_expected.not_to validate_presence_of(:reassign_to_user_id) }
 
     context 'when completed' do
       subject { build(:import_source_user, :completed) }
 
       it { is_expected.not_to validate_presence_of(:placeholder_user_id) }
-      it { is_expected.to validate_presence_of(:reassign_to_user_id) }
-    end
-
-    context 'when reassignment_in_progress' do
-      subject { build(:import_source_user, :reassignment_in_progress) }
-
-      it { is_expected.to validate_presence_of(:reassign_to_user_id) }
     end
   end
 
@@ -70,15 +62,9 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     it 'begins in pending state' do
       expect(described_class.new.pending_reassignment?).to eq(true)
     end
-
-    it 'does not transition to reassignment_in_progress without a reassign_to_user' do
-      import_source_user = create(:import_source_user, :awaiting_approval, reassign_to_user: nil)
-
-      expect { import_source_user.accept! }.to raise_error(StateMachines::InvalidTransition)
-    end
   end
 
-  describe 'after_transition callbacks' do
+  describe 'after_transition callback' do
     subject(:source_user) { create(:import_source_user, :awaiting_approval, :with_reassign_to_user) }
 
     it 'does not unset reassign_to_user on other transitions' do
@@ -177,11 +163,9 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
   describe '.sort_by_attribute' do
     let_it_be(:namespace) { create(:namespace) }
     let_it_be(:source_user_1) { create(:import_source_user, namespace: namespace, status: 4, source_name: 'd') }
-    let_it_be(:source_user_2) { create(:import_source_user, namespace: namespace, status: 3, source_name: 'c') }
+    let_it_be(:source_user_2) { create(:import_source_user, namespace: namespace, status: 2, source_name: 'b') }
     let_it_be(:source_user_3) { create(:import_source_user, namespace: namespace, status: 1, source_name: 'a') }
-    let_it_be(:source_user_4) do
-      create(:import_source_user, :with_reassign_to_user, namespace: namespace, status: 2, source_name: 'b')
-    end
+    let_it_be(:source_user_4) { create(:import_source_user, namespace: namespace, status: 3, source_name: 'c') }
 
     let(:sort_by_attribute) { described_class.sort_by_attribute(method).pluck(attribute) }
 
@@ -231,10 +215,10 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     end
   end
 
-  describe '#mapped_user' do
+  describe '#accepted_reassign_to_user' do
     let_it_be(:source_user) { build(:import_source_user, :with_reassign_to_user) }
 
-    subject(:mapped_user) { source_user.mapped_user }
+    subject(:accepted_reassign_to_user) { source_user.accepted_reassign_to_user }
 
     before do
       allow(source_user).to receive(:accepted_status?).and_return(accepted)
@@ -249,29 +233,7 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
     context 'when not accepted' do
       let(:accepted) { false }
 
-      it { is_expected.to eq(source_user.placeholder_user) }
-    end
-  end
-
-  describe '#mapped_user_id' do
-    let_it_be(:source_user) { build(:import_source_user, :with_reassign_to_user) }
-
-    subject(:mapped_user_id) { source_user.mapped_user_id }
-
-    before do
-      allow(source_user).to receive(:accepted_status?).and_return(accepted)
-    end
-
-    context 'when accepted' do
-      let(:accepted) { true }
-
-      it { is_expected.to eq(source_user.reassign_to_user_id) }
-    end
-
-    context 'when not accepted' do
-      let(:accepted) { false }
-
-      it { is_expected.to eq(source_user.placeholder_user_id) }
+      it { is_expected.to be_nil }
     end
   end
 

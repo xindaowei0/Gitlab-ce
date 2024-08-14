@@ -20,7 +20,7 @@ export default {
     GlModal,
     GlDisclosureDropdownItem,
   },
-  inject: ['fullPath'],
+  inject: ['fullPath', 'isGroup'],
   props: {
     workItemTypeName: {
       type: String,

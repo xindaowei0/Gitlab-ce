@@ -139,7 +139,7 @@ export default {
       this.toggle(!this.visible);
     });
 
-    addStopCallback((e, el, combo) => {
+    addStopCallback(function fileFinderStopCallback(e, el, combo) {
       if (
         (combo === 't' && el.classList.contains('dropdown-input-field')) ||
         el.classList.contains('inputarea')

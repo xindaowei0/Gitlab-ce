@@ -47,8 +47,7 @@ module WikiPages
         project: project,
         namespace: group,
         additional_properties: {
-          label: label,
-          property: page[:format].to_s
+          label: label
         }
       )
     end

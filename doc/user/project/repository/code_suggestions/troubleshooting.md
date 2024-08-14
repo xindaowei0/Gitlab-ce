@@ -8,7 +8,7 @@ description: "Troubleshooting tips for common problems in Code Suggestions."
 # Troubleshooting Code Suggestions
 
 DETAILS:
-**Tier:** Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](../../../../subscriptions/subscription-add-ons.md)
+**Tier:** Premium or Ultimate with GitLab Duo Pro
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When working with GitLab Duo Code Suggestions, you might encounter the following issues.
@@ -92,7 +92,7 @@ with status `401` when the token has expired:
 
 ```plaintext
 Token validation failed in Language Server:
-(Failed to check token: Error: Fetching Information about personal access token
+(Failed to check token: Error: Fetching Information about Personal Access Token
 ```
 
 If GitLab has access to the [cloud server](../../../ai_features.md), try
