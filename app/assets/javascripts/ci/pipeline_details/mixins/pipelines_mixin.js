@@ -222,8 +222,7 @@ export default {
             },
           });
           reportToSentry('run_mr_pipeline', e);
-        })
-        .finally(() => this.store.toggleIsRunningPipeline(false));
+        });
     },
     onChangePage(page) {
       /* URLS parameters are strings, we need to parse to match types */

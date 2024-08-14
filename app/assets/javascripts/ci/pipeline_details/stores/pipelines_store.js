@@ -13,6 +13,13 @@ export default class PipelinesStore {
   }
 
   storePipelines(pipelines = []) {
+    const firstPipelineFromTable = this.state.pipelines[0];
+    const firstPipelineFromRequest = pipelines[0];
+
+    if (firstPipelineFromTable?.created_at !== firstPipelineFromRequest?.created_at) {
+      this.state.isRunningMergeRequestPipeline = false;
+    }
+
     this.state.pipelines = pipelines;
   }
 
