@@ -385,4 +385,24 @@ RSpec.describe UserPreference, feature_category: :user_profile do
       end
     end
   end
+
+  describe '#dpop_enabled' do
+    it 'is set to false by default' do
+      pref = described_class.new
+
+      expect(pref.dpop_enabled).to eq(false)
+    end
+
+    it 'returns default value when assigning nil' do
+      pref = described_class.new(dpop_enabled: nil)
+
+      expect(pref.dpop_enabled).to eq(false)
+    end
+
+    it 'returns assigned value' do
+      pref = described_class.new(dpop_enabled: true)
+
+      expect(pref.dpop_enabled).to eq(true)
+    end
+  end
 end
