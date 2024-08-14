@@ -49,6 +49,12 @@ export const ORGANIZATION_VISIBILITY_TYPE = {
   [VISIBILITY_LEVEL_PUBLIC_STRING]: s__(
     'Organization|Public - The organization can be accessed without any authentication.',
   ),
+  [VISIBILITY_LEVEL_INTERNAL_STRING]: __(
+    'Internal - The organization can be accessed by any signed in user except external users.',
+  ),
+  [VISIBILITY_LEVEL_PRIVATE_STRING]: __(
+    'Private - The organization can only be viewed by members.',
+  ),
 };
 
 export const GROUP_VISIBILITY_LEVEL_DESCRIPTIONS = {
@@ -60,6 +66,16 @@ export const GROUP_VISIBILITY_LEVEL_DESCRIPTIONS = {
   ),
   [VISIBILITY_LEVEL_PRIVATE_STRING]: s__(
     'VisibilityLevel|The group and its projects can only be viewed by members.',
+  ),
+};
+
+export const ORGANIZATION_VISIBILITY_LEVEL_DESCRIPTIONS = {
+  [VISIBILITY_LEVEL_PUBLIC_STRING]: s__('VisibilityLevel|Accessible without any authentication.'),
+  [VISIBILITY_LEVEL_INTERNAL_STRING]: s__(
+    'VisibilityLevel|Accessible by any signed in user except external users.',
+  ),
+  [VISIBILITY_LEVEL_PRIVATE_STRING]: s__(
+    'VisibilityLevel|Only accessible by organization members.',
   ),
 };
 

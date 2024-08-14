@@ -20,6 +20,10 @@ module Mutations
         required: false,
         description: 'Path for the organization.'
 
+      argument :visibility, Types::VisibilityLevelsEnum,
+        required: false,
+        description: copy_field_description(Types::Organizations::OrganizationType, :visibility)
+
       def resolve(id:, **args)
         organization = authorized_find!(id: id)
 

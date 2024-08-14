@@ -47,6 +47,10 @@ module Types
         description: 'Projects within this organization that the user has access to.',
         alpha: { milestone: '16.8' },
         resolver: ::Resolvers::Organizations::ProjectsResolver
+      field :visibility, GraphQL::Types::String,
+        null: true,
+        description: 'Visibility of the organization.',
+        alpha: { milestone: '17.4' }
       field :web_url,
         GraphQL::Types::String,
         null: false,
