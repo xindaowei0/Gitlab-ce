@@ -52289,6 +52289,9 @@ msgstr ""
 msgid "Success"
 msgstr ""
 
+msgid "Successful"
+msgstr ""
+
 msgid "Successfully accepted GitLab Testing Terms"
 msgstr ""
 

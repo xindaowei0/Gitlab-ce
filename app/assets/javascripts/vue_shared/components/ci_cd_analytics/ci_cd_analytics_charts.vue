@@ -1,14 +1,18 @@
 <script>
 import { s__, sprintf } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import SegmentedControlButtonGroup from '~/vue_shared/components/segmented_control_button_group.vue';
 import CiCdAnalyticsAreaChart from './ci_cd_analytics_area_chart.vue';
+import CiCdAnalyticsStackedColumnChart from './ci_cd_analytics_stacked_column_chart.vue';
 import { DEFAULT_SELECTED_CHART } from './constants';
 
 export default {
   components: {
     CiCdAnalyticsAreaChart,
+    CiCdAnalyticsStackedColumnChart,
     SegmentedControlButtonGroup,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     charts: {
       required: true,
@@ -58,8 +62,24 @@ export default {
       />
       <slot name="extend-button-group"></slot>
     </div>
+    <ci-cd-analytics-stacked-column-chart
+      v-if="glFeatures.ciImprovedProjectAnalytics && chart"
+      v-bind="$attrs"
+      :chart-data="chart.data"
+      :loading="loading"
+    >
+      <slot name="alerts"></slot>
+      <p>{{ dateRange }}</p>
+      <slot name="metrics" :selected-chart="selectedChart"></slot>
+      <template #tooltip-title>
+        <slot name="tooltip-title"></slot>
+      </template>
+      <template #tooltip-content>
+        <slot name="tooltip-content"></slot>
+      </template>
+    </ci-cd-analytics-stacked-column-chart>
     <ci-cd-analytics-area-chart
-      v-if="chart"
+      v-else-if="chart"
       v-bind="$attrs"
       :chart-data="chart.data"
       :area-chart-options="chartOptions"
