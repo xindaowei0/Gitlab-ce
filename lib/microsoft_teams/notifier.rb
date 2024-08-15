@@ -28,17 +28,37 @@ module MicrosoftTeams
     private
 
     def body(activity:, title: nil, summary: nil, attachments: nil)
-      result = { 'sections' => [] }
+      body = [
+        {
+          type: "TextBlock",
+          text: title,
+          weight: "bolder",
+          size: "medium"
+        },
+        {
+          type: "TextBlock",
+          text: summary,
+          wrap: true
+        }
+      ]
 
-      result['title'] = title
-      result['summary'] = summary
-      result['sections'] << ::MicrosoftTeams::Activity.new(**activity).prepare
+      body << ::MicrosoftTeams::Activity.new(**activity).prepare
 
       unless attachments.blank?
-        result['sections'] << { text: attachments }
+        body << {
+          type: "TextBlock",
+          text: attachments,
+          wrap: true
+        }
       end
 
-      result.to_json
+      {
+        type: "message",
+        'attachments' => [
+          contentType: "application/vnd.microsoft.card.adaptive",
+          content: { type: "AdaptiveCard", version: "1.0", body: body }
+        ]
+      }.to_json
     end
   end
 end
