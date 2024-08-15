@@ -289,8 +289,7 @@ export default {
         </gl-button>
         <gl-button
           v-if="isEditing"
-          variant="danger"
-          class="gl-ml-auto"
+          class="gl-ml-auto btn-danger"
           :disabled="isEventProcessed"
           @click="$emit('delete')"
         >

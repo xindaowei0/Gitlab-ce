@@ -142,13 +142,8 @@ class ProjectPolicy < BasePolicy
   end
 
   desc "If user is authenticated via CI job token then the target project should be in scope"
-  condition(:project_allowed_for_job_token_by_scope) do
-    !@user&.from_ci_job_token? || @user.ci_job_token_scope.accessible?(project)
-  end
-
-  desc "Public, internal or project in the scope allowed via CI job token"
   condition(:project_allowed_for_job_token) do
-    public_project? || internal_access? || project_allowed_for_job_token_by_scope?
+    !@user&.from_ci_job_token? || @user.ci_job_token_scope.accessible?(project)
   end
 
   desc "If the user is via CI job token and project container registry visibility allows access"
@@ -629,8 +624,6 @@ class ProjectPolicy < BasePolicy
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
     enable :change_restrict_user_defined_variables
-    enable :create_protected_branch
-    enable :admin_protected_branch
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
@@ -750,10 +743,10 @@ class ProjectPolicy < BasePolicy
   end
 
   # If the project is private
-  rule { ~project_allowed_for_job_token }.prevent_all
+  rule { ~public_project & ~internal_access & ~project_allowed_for_job_token }.prevent_all
 
   # If this project is public or internal we want to prevent all aside from a few public policies
-  rule { public_or_internal & ~project_allowed_for_job_token_by_scope }.policy do
+  rule { public_or_internal & ~project_allowed_for_job_token }.policy do
     prevent :guest_access
     prevent :public_access
     prevent :reporter_access
@@ -762,7 +755,7 @@ class ProjectPolicy < BasePolicy
     prevent :owner_access
   end
 
-  rule { public_project & ~project_allowed_for_job_token_by_scope }.policy do
+  rule { public_project & ~project_allowed_for_job_token }.policy do
     prevent :public_user_access
   end
 
@@ -1027,19 +1020,19 @@ class ProjectPolicy < BasePolicy
     enable :read_namespace_catalog
   end
 
-  rule { reporter & model_registry_enabled }.policy do
+  rule { model_registry_enabled }.policy do
     enable :read_model_registry
   end
 
-  rule { developer & model_registry_enabled }.policy do
+  rule { can?(:reporter_access) & model_registry_enabled }.policy do
     enable :write_model_registry
   end
 
-  rule { reporter & model_experiments_enabled }.policy do
+  rule { model_experiments_enabled }.policy do
     enable :read_model_experiments
   end
 
-  rule { developer & model_experiments_enabled }.policy do
+  rule { can?(:reporter_access) & model_experiments_enabled }.policy do
     enable :write_model_experiments
   end
 
