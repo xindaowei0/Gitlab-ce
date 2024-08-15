@@ -5,7 +5,7 @@ describe('CsvUploadModal', () => {
   let wrapper;
 
   const defaultInjectedAttributes = {
-    reassignmentCsvPath: 'foo/bar',
+    reassignmentCsvDownloadPath: 'foo/bar',
   };
 
   const findDownloadLink = () => wrapper.findByTestId('csv-download-button');
@@ -29,6 +29,8 @@ describe('CsvUploadModal', () => {
     const downloadLink = findDownloadLink();
 
     expect(downloadLink.exists()).toBe(true);
-    expect(downloadLink.attributes('href')).toBe(defaultInjectedAttributes.reassignmentCsvPath);
+    expect(downloadLink.attributes('href')).toBe(
+      defaultInjectedAttributes.reassignmentCsvDownloadPath,
+    );
   });
 });
