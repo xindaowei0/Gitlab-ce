@@ -21,6 +21,12 @@ For code search, GitLab uses these types in this order:
   or when you search against a non-default branch.
   This type does not support group or global search.
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161999) in GitLab 17.4.
+
+By specifying `search_type=zoekt`, `search_type=advanced` or `search_type=basic` as a URL parameter, you can control which search type is used.
+
+> - [Deprecated](https://link-to-issue) in GitLab 17.4.
+
 When exact code search or advanced search is enabled, you can still use
 basic search by specifying the `basic_search=true` URL parameter.
 

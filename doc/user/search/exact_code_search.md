@@ -45,6 +45,10 @@ This feature is available for testing, but not ready for production use.
 With the Zoekt search API, you can use the [search API](../../api/search.md) for exact code search.
 When this feature is disabled, [advanced search](advanced_search.md) or [basic search](index.md) is used instead.
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161999) in GitLab 17.4.
+
+By specifying `search_type=zoekt`, `search_type=advanced` or `search_type=basic`, you can control which search type is used.
+
 By default, the Zoekt search API is disabled on GitLab.com to avoid breaking changes.
 To request access to this feature, contact GitLab.
 

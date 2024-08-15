@@ -21,6 +21,10 @@ these additional scopes are available for the [advanced search](#advanced-search
 - `blobs`
 - `notes`
 
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161999) in GitLab 17.4.
+
+You can disable using advanced search by specifying `search_type=basic`.
+
 ## Advanced search API
 
 Search for a [term](../user/search/advanced_search.md#syntax) across the entire GitLab instance.
