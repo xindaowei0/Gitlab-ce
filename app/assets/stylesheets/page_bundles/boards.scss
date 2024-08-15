@@ -11,7 +11,7 @@
   flex-direction: column;
 
   @include media-breakpoint-up(sm) {
-    @apply gl-transition-width;
+    transition: width $gl-transition-duration-medium;
     width: 100%;
 
     &.is-compact {
@@ -112,9 +112,17 @@
     margin-bottom: 0;
   }
 
-  @include media-breakpoint-up(md) {
-    &:not(:hover, :focus, :focus-within, :active) .move-to-position {
-      visibility: hidden;
+  .move-to-position {
+    visibility: hidden;
+  }
+
+  &:hover .move-to-position {
+    visibility: visible;
+  }
+
+  @include media-breakpoint-down(sm) {
+    .move-to-position {
+      visibility: visible;
     }
   }
 }
@@ -170,7 +178,9 @@
 }
 
 .board-card-info {
-  @apply gl-whitespace-nowrap;
+  &.board-card-weight:hover {
+    color: initial;
+  }
 
   .board-card-info-icon {
     vertical-align: text-top;

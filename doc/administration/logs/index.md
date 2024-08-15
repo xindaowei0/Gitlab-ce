@@ -1024,7 +1024,7 @@ can be used.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** GitLab.com
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/120506) in GitLab 16.0.
 
@@ -1051,7 +1051,7 @@ This file is located at:
 - `/var/log/gitlab/gitlab-rails/epic_work_item_sync.log` on Linux package installations.
 - `/home/git/gitlab/log/epic_work_item_sync.log` on self-compiled installations.
 
-## `secret_push_protection.log`
+## `secret_detection.log`
 
 DETAILS:
 **Tier:** Ultimate
@@ -1059,12 +1059,12 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137812) in GitLab 16.7.
 
-The `secret_push_protection.log` file logs information related to [Secret Push Protection](../../user/application_security/secret_detection/secret_push_protection/index.md) feature.
+The `secret_detection.log` file logs information related to [Secret Push Protection](../../user/application_security/secret_detection/secret_push_protection/index.md) feature.
 
 This file is located at:
 
-- `/var/log/gitlab/gitlab-rails/secret_push_protection.log` on Linux package installations.
-- `/home/git/gitlab/log/secret_push_protection.log` on self-compiled installations.
+- `/var/log/gitlab/gitlab-rails/secret_detection.log` on Linux package installations.
+- `/home/git/gitlab/log/secret_detection.log` on self-compiled installations.
 
 ## Registry logs
 
@@ -1157,13 +1157,13 @@ For Linux package installations, Redis logs are in `/var/log/gitlab/redis/curren
 
 For Linux package installations, Alertmanager logs are in `/var/log/gitlab/alertmanager/current`.
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 ## crond logs
 
 For Linux package installations, crond logs are in `/var/log/gitlab/crond/`.
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 ## Grafana logs
 

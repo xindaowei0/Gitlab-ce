@@ -141,9 +141,7 @@ export default {
       return url.split(value).join(`{${key}}`);
     },
     onItemInput({ index, key, value }) {
-      const copy = [...this.items];
-      copy[index] = { key, value };
-      this.items = copy;
+      this.$set(this.items, index, { key, value });
     },
     addItem() {
       this.items.push({});

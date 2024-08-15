@@ -22,8 +22,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     )
   end
 
-  let_it_be(:child_item1) { create(:work_item, :task, project: project, id: 1200) }
-  let_it_be(:child_item2) { create(:work_item, :task, confidential: true, project: project, id: 1400) }
+  let_it_be(:child_item1) { create(:work_item, :task, project: project) }
+  let_it_be(:child_item2) { create(:work_item, :task, confidential: true, project: project) }
   let_it_be(:child_link1) { create(:parent_link, work_item_parent: work_item, work_item: child_item1) }
   let_it_be(:child_link2) { create(:parent_link, work_item_parent: work_item, work_item: child_item2) }
 
@@ -181,17 +181,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   }
                 }
                 hasChildren
-                hasParent
-                rolledUpCountsByType {
-                  workItemType {
-                    id
-                  }
-                  countsByState {
-                    all
-                    opened
-                    closed
-                  }
-                }
               }
             }
           GRAPHQL
@@ -209,26 +198,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     hash_including('id' => child_link1.work_item.to_gid.to_s),
                     hash_including('id' => child_link2.work_item.to_gid.to_s)
                   ]) },
-                'hasChildren' => true,
-                'hasParent' => false,
-                'rolledUpCountsByType' => match_array([
-                  hash_including(
-                    'workItemType' => hash_including('id' => anything),
-                    'countsByState' => {
-                      'all' => 0,
-                      'opened' => 0,
-                      'closed' => 0
-                    }
-                  ),
-                  hash_including(
-                    'workItemType' => hash_including('id' => anything),
-                    'countsByState' => {
-                      'all' => 0,
-                      'opened' => 0,
-                      'closed' => 0
-                    }
-                  )
-                ])
+                'hasChildren' => true
               )
             )
           )
@@ -262,8 +232,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                     [
                       hash_including('id' => child_link1.work_item.to_gid.to_s)
                     ]) },
-                  'hasChildren' => true,
-                  'hasParent' => false
+                  'hasChildren' => true
                 )
               )
             )
@@ -282,17 +251,16 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   'type' => 'HIERARCHY',
                   'parent' => hash_including('id' => parent_link.work_item_parent.to_gid.to_s),
                   'children' => { 'nodes' => match_array([]) },
-                  'hasChildren' => false,
-                  'hasParent' => true
+                  'hasChildren' => false
                 )
               )
             )
           end
         end
 
-        context 'when ordered by default by work_item_id' do
-          let_it_be(:newest_child) { create(:work_item, :task, project: project, id: 2000) }
-          let_it_be(:oldest_child) { create(:work_item, :task, project: project, id: 1000) }
+        context 'when ordered by default by created_at' do
+          let_it_be(:newest_child) { create(:work_item, :task, project: project, created_at: 5.minutes.from_now) }
+          let_it_be(:oldest_child) { create(:work_item, :task, project: project, created_at: 5.minutes.ago) }
           let_it_be(:newest_link) { create(:parent_link, work_item_parent: work_item, work_item: newest_child) }
           let_it_be(:oldest_link) { create(:parent_link, work_item_parent: work_item, work_item: oldest_child) }
 
@@ -308,7 +276,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           end
 
           context 'when relative position is set' do
-            let_it_be(:first_child) { create(:work_item, :task, project: project, id: 3000) }
+            let_it_be(:first_child) { create(:work_item, :task, project: project, created_at: 5.minutes.from_now) }
 
             let_it_be(:first_link) do
               create(:parent_link, work_item_parent: work_item, work_item: first_child, relative_position: 1)
@@ -623,16 +591,8 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       describe 'linked items widget' do
         let_it_be(:related_item) { create(:work_item, project: project) }
         let_it_be(:blocked_item) { create(:work_item, project: project) }
-        let_it_be(:link1) do
-          create(:work_item_link, source: work_item, target: related_item, link_type: 'relates_to',
-            created_at: Time.current + 1.day)
-        end
-
-        let_it_be(:link2) do
-          create(:work_item_link, source: work_item, target: blocked_item, link_type: 'blocks',
-            created_at: Time.current + 2.days)
-        end
-
+        let_it_be(:link1) { create(:work_item_link, source: work_item, target: related_item, link_type: 'relates_to') }
+        let_it_be(:link2) { create(:work_item_link, source: work_item, target: blocked_item, link_type: 'blocks') }
         let(:work_item_fields) do
           <<~GRAPHQL
             id
@@ -697,7 +657,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             include_context 'no sort argument'
 
             let(:first_param) { 1 }
-            let(:all_records) { [link2, link1] }
+            let(:all_records) { [link1, link2] }
             let(:data_path) { %w[workItem widgets linkedItems] }
 
             def widget_fields(args)
@@ -1133,7 +1093,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
             widgets {
               type
               ... on WorkItemWidgetDevelopment {
-                willAutoCloseByMergeRequest
                 closingMergeRequests {
                   nodes {
                     id
@@ -1177,7 +1136,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
               'widgets' => array_including(
                 hash_including(
                   'type' => 'DEVELOPMENT',
-                  'willAutoCloseByMergeRequest' => true,
                   'closingMergeRequests' => {
                     'nodes' => containing_exactly(
                       hash_including(
