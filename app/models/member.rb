@@ -143,24 +143,20 @@ class Member < ApplicationRecord
 
   scope :invite, -> { where.not(invite_token: nil) }
   scope :non_invite, -> { where(invite_token: nil) }
-  scope :with_case_insensitive_invite_emails, ->(emails) do
-    where(arel_table[:invite_email].lower.in(emails.map(&:downcase)))
-  end
 
   scope :request, -> { where.not(requested_at: nil) }
   scope :non_request, -> { where(requested_at: nil) }
 
   scope :not_accepted_invitations, -> { invite.where(invite_accepted_at: nil) }
-  scope :not_accepted_invitations_by_user, ->(user) { not_accepted_invitations.where(created_by: user) }
-  scope :not_expired, ->(today = Date.current) { where(arel_table[:expires_at].gt(today).or(arel_table[:expires_at].eq(nil))) }
+  scope :not_accepted_invitations_by_user, -> (user) { not_accepted_invitations.where(created_by: user) }
+  scope :not_expired, -> (today = Date.current) { where(arel_table[:expires_at].gt(today).or(arel_table[:expires_at].eq(nil))) }
   scope :expiring_and_not_notified, ->(date) { where("expiry_notified_at is null AND expires_at >= ? AND expires_at <= ?", Date.current, date) }
-  scope :with_created_by, -> { where.associated(:created_by) }
 
   scope :created_today, -> do
     now = Date.current
     where(created_at: now.beginning_of_day..now.end_of_day)
   end
-  scope :last_ten_days_excluding_today, ->(today = Date.current) { where(created_at: (today - 10).beginning_of_day..(today - 1).end_of_day) }
+  scope :last_ten_days_excluding_today, -> (today = Date.current) { where(created_at: (today - 10).beginning_of_day..(today - 1).end_of_day) }
 
   scope :has_access, -> { active.where('access_level > 0') }
 
@@ -173,9 +169,9 @@ class Member < ApplicationRecord
   scope :owners, -> { active.where(access_level: OWNER) }
   scope :all_owners, -> { where(access_level: OWNER) }
   scope :owners_and_maintainers, -> { active.where(access_level: [OWNER, MAINTAINER]) }
-  scope :with_user, ->(user) { where(user: user) }
-  scope :by_access_level, ->(access_level) { active.where(access_level: access_level) }
-  scope :all_by_access_level, ->(access_level) { where(access_level: access_level) }
+  scope :with_user, -> (user) { where(user: user) }
+  scope :by_access_level, -> (access_level) { active.where(access_level: access_level) }
+  scope :all_by_access_level, -> (access_level) { where(access_level: access_level) }
 
   scope :preload_users, -> { preload(:user) }
 
@@ -187,7 +183,7 @@ class Member < ApplicationRecord
   scope :with_source_id, ->(source_id) { where(source_id: source_id) }
   scope :including_source, -> { includes(:source) }
 
-  scope :distinct_on_user_with_max_access_level, ->(for_object) do
+  scope :distinct_on_user_with_max_access_level, -> (for_object) do
     valid_objects = %w[Project Namespace]
     obj_class = if for_object.is_a?(Group)
                   'Namespace'
@@ -210,11 +206,6 @@ class Member < ApplicationRecord
                        .order(Arel.sql(order))
 
     unscoped.from(distinct_members, :members)
-  end
-
-  scope :distinct_on_source_and_case_insensitive_invite_email, -> do
-    select('DISTINCT ON (source_id, source_type, LOWER(invite_email)) members.*')
-      .order('source_id, source_type, LOWER(invite_email)')
   end
 
   scope :order_name_asc, -> do
@@ -297,13 +288,10 @@ class Member < ApplicationRecord
     )
   end
 
-  scope :order_updated_desc, -> { order(updated_at: :desc) }
   scope :on_project_and_ancestors, ->(project) { where(source: [project] + project.ancestors) }
-  scope :with_static_role, -> { where(member_role_id: nil) }
-  scope :no_activity_today, -> { where('last_activity_on < ?', Date.today) }
 
   before_validation :set_member_namespace_id, on: :create
-  before_validation :generate_invite_token, on: :create, if: ->(member) { member.invite_email.present? && !member.invite_accepted_at? }
+  before_validation :generate_invite_token, on: :create, if: -> (member) { member.invite_email.present? && !member.invite_accepted_at? }
 
   after_create :send_invite, if: :invite?, unless: :importing?
   after_create :create_notification_setting, unless: [:pending?, :importing?]
@@ -420,12 +408,9 @@ class Member < ApplicationRecord
       group_group_link_table = GroupGroupLink.arel_table
 
       column_names.map do |column_name|
-        case column_name
-        when 'access_level'
+        if column_name == 'access_level'
           args = [group_group_link_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
-        when 'member_role_id'
-          member_role_id(group_group_link_table, arel_table)
         else
           arel_table[column_name]
         end
@@ -434,11 +419,6 @@ class Member < ApplicationRecord
 
     def smallest_value_arel(args, column_alias)
       Arel::Nodes::As.new(Arel::Nodes::NamedFunction.new('LEAST', args), Arel::Nodes::SqlLiteral.new(column_alias))
-    end
-
-    # overriden in EE
-    def member_role_id(_group_group_link_table, group_member_table)
-      group_member_table[:member_role_id]
     end
   end
 
@@ -471,7 +451,7 @@ class Member < ApplicationRecord
   def accept_request(current_user)
     return false unless request?
 
-    updated = self.update(requested_at: nil, created_by: current_user, request_accepted_at: Time.current.utc)
+    updated = self.update(requested_at: nil, created_by: current_user)
     after_accept_request if updated
 
     updated
@@ -527,9 +507,7 @@ class Member < ApplicationRecord
 
     generate_invite_token! unless @raw_invite_token
 
-    run_after_commit_or_now do
-      Members::InviteReminderMailer.email(self, @raw_invite_token, reminder_index).deliver_later
-    end
+    run_after_commit_or_now { notification_service.invite_member_reminder(self, @raw_invite_token, reminder_index) }
   end
 
   def create_notification_setting
@@ -603,7 +581,7 @@ class Member < ApplicationRecord
   end
 
   def send_invite
-    run_after_commit_or_now { Members::InviteMailer.initial_email(self, @raw_invite_token).deliver_later }
+    run_after_commit_or_now { notification_service.invite_member(self, @raw_invite_token) }
   end
 
   def send_request

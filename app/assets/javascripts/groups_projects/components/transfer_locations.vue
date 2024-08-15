@@ -144,11 +144,13 @@ export default {
     },
     async getGroupTransferLocations() {
       try {
-        const { data: groupTransferLocations, headers } =
-          await this.groupTransferLocationsApiMethod(this.resourceId, {
-            page: this.page,
-            search: this.searchTerm,
-          });
+        const {
+          data: groupTransferLocations,
+          headers,
+        } = await this.groupTransferLocationsApiMethod(this.resourceId, {
+          page: this.page,
+          search: this.searchTerm,
+        });
 
         const { totalPages } = parseIntPagination(normalizeHeaders(headers));
         this.totalPages = totalPages;
@@ -278,7 +280,7 @@ export default {
             >{{ item.humanName }}</gl-dropdown-item
           >
         </div>
-        <gl-dropdown-item v-if="hasNoResults" button-class="!gl-text-gray-900" disabled>{{
+        <gl-dropdown-item v-if="hasNoResults" button-class="gl-text-gray-900!" disabled>{{
           $options.i18n.NO_RESULTS_TEXT
         }}</gl-dropdown-item>
         <gl-loading-icon v-if="isLoading" class="gl-mb-3" size="sm" />

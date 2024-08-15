@@ -5,23 +5,20 @@ import { createAlert } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
 import { Mousetrap } from '~/lib/mousetrap';
 import { keysFor, ISSUE_CLOSE_DESIGN } from '~/behaviors/shortcuts/keybindings';
-import { ROUTES } from '../../../constants';
+import { WORK_ITEM_ROUTE_NAME } from '../../../constants';
 import getDesignQuery from '../graphql/design_details.query.graphql';
 import { extractDesign, getPageLayoutElement } from '../utils';
 import { DESIGN_DETAIL_LAYOUT_CLASSLIST } from '../constants';
 import { DESIGN_NOT_FOUND_ERROR, DESIGN_VERSION_NOT_EXIST_ERROR } from '../error_messages';
 import DesignPresentation from './design_presentation.vue';
-import DesignToolbar from './design_toolbar.vue';
-import DesignSidebar from './design_sidebar.vue';
 
 const DEFAULT_SCALE = 1;
 const DEFAULT_MAX_SCALE = 2;
 
 export default {
+  WORK_ITEM_ROUTE_NAME,
   components: {
     DesignPresentation,
-    DesignSidebar,
-    DesignToolbar,
     GlAlert,
   },
   inject: ['fullPath'],
@@ -51,11 +48,6 @@ export default {
       type: String,
       required: true,
     },
-    allDesigns: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -69,7 +61,6 @@ export default {
       discussions: [],
       workItemId: '',
       workItemTitle: '',
-      isSidebarOpen: true,
     };
   },
   apollo: {
@@ -137,7 +128,7 @@ export default {
       // because we redirect user to work item page,
       // we want to create these alerts on the work item page
       createAlert({ message });
-      this.$router.push({ name: ROUTES.workItem });
+      this.$router.push({ name: this.$options.WORK_ITEM_ROUTE_NAME });
     },
     onError(message, e) {
       this.errorMessage = message;
@@ -145,15 +136,12 @@ export default {
     },
     closeDesign() {
       this.$router.push({
-        name: ROUTES.workItem,
+        name: this.$options.WORK_ITEM_ROUTE_NAME,
         query: this.$route.query,
       });
     },
     setMaxScale(event) {
       this.maxScale = 1 / event;
-    },
-    toggleSidebar() {
-      this.isSidebarOpen = !this.isSidebarOpen;
     },
   },
 };
@@ -164,15 +152,6 @@ export default {
     class="design-detail js-design-detail fixed-top gl-w-full gl-flex gl-justify-content-center gl-flex-col gl-lg-flex-direction-row gl-bg-gray-10"
   >
     <div class="gl-flex gl-overflow-hidden gl-grow gl-flex-col gl-relative">
-      <design-toolbar
-        :work-item-title="workItemTitle"
-        :design="design"
-        :design-filename="$route.params.id"
-        :is-loading="isLoading"
-        :is-sidebar-open="isSidebarOpen"
-        :all-designs="allDesigns"
-        @toggle-sidebar="toggleSidebar"
-      />
       <div
         class="gl-flex gl-overflow-hidden gl-flex-col gl-lg-flex-direction-row gl-grow gl-relative"
       >
@@ -193,7 +172,6 @@ export default {
             @setMaxScale="setMaxScale"
           />
         </div>
-        <design-sidebar :design="design" :is-loading="isLoading" :is-open="isSidebarOpen" />
       </div>
     </div>
   </div>

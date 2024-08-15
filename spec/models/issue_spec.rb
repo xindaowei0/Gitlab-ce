@@ -68,6 +68,10 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
+  describe 'validations' do
+    it { is_expected.to validate_inclusion_of(:confidential).in_array([true, false]) }
+  end
+
   describe 'custom validations' do
     subject(:valid?) { issue.valid? }
 
@@ -232,8 +236,8 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
 
     describe '#ensure_work_item_type' do
-      let_it_be(:issue_type) { create(:work_item_type, :issue) }
-      let_it_be(:incident_type) { create(:work_item_type, :incident) }
+      let_it_be(:issue_type) { create(:work_item_type, :issue, :default) }
+      let_it_be(:incident_type) { create(:work_item_type, :incident, :default) }
       let_it_be(:project) { create(:project) }
 
       context 'when a type was already set' do
@@ -294,10 +298,13 @@ RSpec.describe Issue, feature_category: :team_planning do
       end
 
       it_behaves_like 'internal event tracking' do
-        let(:project) { reusable_project }
+        let(:issue) { create(:issue) }
+        let(:project) { issue.project }
+        let(:user) { issue.author }
         let(:event) { Gitlab::UsageDataCounters::IssueActivityUniqueCounter::ISSUE_CREATED }
+        let(:namespace) { project.namespace }
 
-        subject { create(:issue, project: reusable_project, author: user) }
+        subject(:service_action) { issue }
       end
     end
 
@@ -354,22 +361,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '.in_namespaces_with_cte' do
-    let_it_be(:issue) { create(:issue, project: reusable_project) }
-    let_it_be(:other_project) { create(:project) }
-    let_it_be(:other_issue) { create(:issue, project: other_project) }
-
-    subject(:in_namespaces_with_cte) { described_class.in_namespaces_with_cte(Namespace.where(id: issue.namespace_id)) }
-
-    it 'returns issues from a given namespace' do
-      expect(in_namespaces_with_cte).to match_array(issue)
-    end
-
-    it 'can be used with other scopes' do
-      expect(in_namespaces_with_cte.with_work_item_type).to match_array(issue)
-    end
-  end
-
   context 'order by upvotes' do
     let!(:issue) { create(:issue) }
     let!(:issue2) { create(:issue) }
@@ -396,30 +387,6 @@ RSpec.describe Issue, feature_category: :team_planning do
       issue = create(:issue, project: reusable_project)
 
       expect(subject).to contain_exactly(alert.issue)
-      expect(subject).not_to include(issue)
-    end
-  end
-
-  describe '.due_before' do
-    subject { described_class.due_before(Date.today) }
-
-    let!(:issue) { create(:issue, due_date: 1.day.ago) }
-    let!(:issue2) { create(:issue, due_date: 1.day.from_now) }
-
-    it 'returns issues which are over due' do
-      expect(subject).to contain_exactly(issue)
-      expect(subject).not_to include(issue2)
-    end
-  end
-
-  describe '.due_after' do
-    subject { described_class.due_after(Date.today) }
-
-    let!(:issue) { create(:issue, due_date: 1.day.ago) }
-    let!(:issue2) { create(:issue, due_date: 1.day.from_now) }
-
-    it 'returns issues which are due in the future' do
-      expect(subject).to contain_exactly(issue2)
       expect(subject).not_to include(issue)
     end
   end
@@ -813,7 +780,7 @@ RSpec.describe Issue, feature_category: :team_planning do
       ref(:group_issue) | true  | ref(:user_namespace)                        | ref(:group_issue_full_reference)
       ref(:group_issue) | false | ref(:group)                                 | lazy { "##{issue.iid}" }
       ref(:group_issue) | true  | ref(:group)                                 | ref(:group_issue_full_reference)
-      ref(:group_issue) | false | ref(:parent)                                | ref(:group_issue_full_reference)
+      ref(:group_issue) | false | ref(:parent)                                | lazy { "#{group.path}##{issue.iid}" }
       ref(:group_issue) | true  | ref(:parent)                                | ref(:group_issue_full_reference)
       ref(:group_issue) | false | ref(:project)                               | lazy { "#{group.path}##{issue.iid}" }
       ref(:group_issue) | true  | ref(:project)                               | ref(:group_issue_full_reference)
@@ -1050,32 +1017,6 @@ RSpec.describe Issue, feature_category: :team_planning do
     end
   end
 
-  describe '#autoclose_by_merged_closing_merge_request?' do
-    subject { issue.autoclose_by_merged_closing_merge_request? }
-
-    context 'when issue belongs to a group' do
-      let(:issue) { build_stubbed(:issue, :group_level, namespace: build_stubbed(:group)) }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when issue belongs to a project' do
-      let(:issue) { build_stubbed(:issue, project: reusable_project) }
-
-      context 'when autoclose_referenced_issues is enabled for the project' do
-        it { is_expected.to eq(true) }
-      end
-
-      context 'when autoclose_referenced_issues is disabled for the project' do
-        before do
-          issue.project.update!(autoclose_referenced_issues: false)
-        end
-
-        it { is_expected.to eq(false) }
-      end
-    end
-  end
-
   describe '#suggested_branch_name' do
     let(:repository) { double }
 
@@ -1202,7 +1143,7 @@ RSpec.describe Issue, feature_category: :team_planning do
         allow(project).to receive(:forked?).and_return(true)
       end
 
-      it { is_expected.not_to be_can_be_worked_on }
+      it { is_expected.to be_can_be_worked_on }
     end
 
     it { is_expected.to be_can_be_worked_on }
@@ -1635,12 +1576,12 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#publicly_visible?' do
-    let(:project) { build(:project, project_visibility) }
+    let(:project) { build(:project, project_visiblity) }
     let(:issue) { build(:issue, confidential: confidential, project: project) }
 
     subject { issue.send(:publicly_visible?) }
 
-    where(:project_visibility, :confidential, :expected_value) do
+    where(:project_visiblity, :confidential, :expected_value) do
       :public   | false | true
       :public   | true  | false
       :internal | false | false
@@ -1651,28 +1592,6 @@ RSpec.describe Issue, feature_category: :team_planning do
 
     with_them do
       it { is_expected.to eq(expected_value) }
-    end
-
-    context 'with group level issues' do
-      let(:group) { build(:group, group_visibility) }
-      let(:issue) { build(:issue, :group_level, confidential: confidential, namespace: group) }
-
-      before do
-        stub_licensed_features(epics: false)
-      end
-
-      where(:group_visibility, :confidential, :expected_value) do
-        :public   | false | false
-        :public   | true  | false
-        :internal | false | false
-        :internal | true  | false
-        :private  | false | false
-        :private  | true  | false
-      end
-
-      with_them do
-        it { is_expected.to eq(expected_value) }
-      end
     end
   end
 
@@ -2350,7 +2269,7 @@ RSpec.describe Issue, feature_category: :team_planning do
   end
 
   describe '#has_widget?' do
-    let_it_be(:work_item_type) { create(:work_item_type, :non_default) }
+    let_it_be(:work_item_type) { create(:work_item_type) }
     let_it_be_with_reload(:issue) { create(:issue, project: reusable_project, work_item_type: work_item_type) }
 
     # Setting a fixed widget here so we don't get a licensed widget from the list as that could break the specs.
@@ -2368,107 +2287,12 @@ RSpec.describe Issue, feature_category: :team_planning do
         create(
           :widget_definition,
           widget_type: widget_type,
-          work_item_type: work_item_type
+          work_item_type: work_item_type,
+          namespace: work_item_type.namespace
         )
       end
 
       it { is_expected.to be_truthy }
-    end
-  end
-
-  shared_examples 'a markdown field that parses work item references' do
-    shared_examples 'a html field with work item information' do
-      it 'parses the work item reference' do
-        html_link = Nokogiri::HTML.fragment(issue[:"#{field}_html"]).css('a').first
-
-        expect(html_link.text).to eq(expected_link_text)
-        expect(html_link[:href]).to eq(work_item_path)
-      end
-    end
-
-    let_it_be(:group) { create(:group) }
-
-    context 'when it is a group level issue', :aggregate_failures do
-      let(:issue) { create(:issue, :group_level, namespace: group, field => work_item_reference) }
-      let(:work_item_path) { Gitlab::UrlBuilder.build(group_work_item, only_path: true) }
-      let(:expected_link_text) { group_work_item.to_reference }
-
-      context 'when field contains a work item reference (URL)' do
-        let(:work_item_path) { Gitlab::UrlBuilder.build(group_work_item) }
-        let(:work_item_reference) { work_item_path }
-
-        it_behaves_like 'a html field with work item information'
-      end
-
-      context 'when field contains a work item reference (short)' do
-        let(:work_item_reference) { group_work_item.to_reference }
-
-        it_behaves_like 'a html field with work item information'
-      end
-
-      context 'when field contains a work item reference (full)' do
-        let(:work_item_reference) { group_work_item.to_reference(full: true) }
-
-        it_behaves_like 'a html field with work item information'
-      end
-
-      context 'when field contains a project level work item reference (URL)' do
-        let(:work_item_path) { Gitlab::UrlBuilder.build(project_work_item) }
-        let(:work_item_reference) { work_item_path }
-        let(:expected_link_text) { "#{reusable_project.full_path}##{project_work_item.iid}" }
-
-        it_behaves_like 'a html field with work item information'
-      end
-    end
-
-    context 'when it is a project level issue', :aggregate_failures do
-      let(:issue) { create(:issue, :task, project: reusable_project, field => work_item_reference) }
-      let(:work_item_path) { Gitlab::UrlBuilder.build(project_work_item, only_path: true) }
-      let(:expected_link_text) { group_work_item.to_reference }
-
-      context 'when field contains a work item reference (URL)' do
-        let(:work_item_path) { Gitlab::UrlBuilder.build(project_work_item) }
-        let(:work_item_reference) { work_item_path }
-        let(:expected_link_text) { project_work_item.to_reference }
-
-        it_behaves_like 'a html field with work item information'
-      end
-
-      context 'when field contains a work item reference (short)' do
-        let(:work_item_reference) { project_work_item.to_reference }
-
-        it_behaves_like 'a html field with work item information'
-      end
-
-      context 'when field contains a work item reference (full)' do
-        let(:work_item_reference) { project_work_item.to_reference(full: true) }
-
-        it_behaves_like 'a html field with work item information'
-      end
-
-      context 'when field contains a group level work item reference (URL)' do
-        let(:work_item_path) { Gitlab::UrlBuilder.build(group_work_item) }
-        let(:work_item_reference) { work_item_path }
-        let(:expected_link_text) { "#{group.full_path}##{group_work_item.iid}" }
-
-        it_behaves_like 'a html field with work item information'
-      end
-    end
-  end
-
-  describe '#title_html' do
-    it_behaves_like 'a markdown field that parses work item references' do
-      let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
-      let_it_be(:project_work_item) { create(:work_item, :task, project: reusable_project) }
-      let(:field) { :title }
-    end
-  end
-
-  describe '#description_html' do
-    it_behaves_like 'a markdown field that parses work item references' do
-      let_it_be(:group_work_item) { create(:work_item, :group_level, namespace: group) }
-      let_it_be(:project_work_item) { create(:work_item, :task, project: reusable_project) }
-      let(:field) { :description }
     end
   end
 end

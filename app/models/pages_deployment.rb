@@ -72,10 +72,8 @@ class PagesDeployment < ApplicationRecord
     update(deleted_at: Time.now.utc)
   end
 
-  def self.count_versioned_deployments_for(project_or_namespace, limit)
-    namespace = project_or_namespace.try(:root_ancestor) || project_or_namespace
-
-    project_id_in(namespace.all_projects)
+  def self.count_versioned_deployments_for(project, limit)
+    project_id_in(project.root_ancestor.all_projects)
       .active
       .versioned
       .limit(limit)
@@ -92,14 +90,6 @@ class PagesDeployment < ApplicationRecord
       .pages_url(with_unique_domain: true)
 
     File.join(base_url.to_s, path_prefix.to_s)
-  end
-
-  def deactivate
-    update_attribute(:deleted_at, Time.now.utc)
-  end
-
-  def restore
-    update_attribute(:deleted_at, nil)
   end
 
   private

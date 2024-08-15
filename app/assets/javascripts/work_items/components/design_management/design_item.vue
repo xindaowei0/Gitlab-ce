@@ -2,7 +2,7 @@
 import { GlLoadingIcon, GlIcon, GlIntersectionObserver, GlTooltipDirective } from '@gitlab/ui';
 import { n__, __ } from '~/locale';
 import Timeago from '~/vue_shared/components/time_ago_tooltip.vue';
-import { ROUTES } from '../../constants';
+import { DESIGN_ROUTE_NAME } from '../../constants';
 
 export default {
   components: {
@@ -46,11 +46,6 @@ export default {
       default: true,
     },
     imageV432x230: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    workItemIid: {
       type: String,
       required: false,
       default: null,
@@ -122,18 +117,18 @@ export default {
       this.imageLoading = true;
     },
   },
-  ROUTES,
+  DESIGN_ROUTE_NAME,
 };
 </script>
 
 <template>
   <router-link
     :to="{
-      name: $options.ROUTES.design,
-      params: { iid: workItemIid, id: filename },
+      name: $options.DESIGN_ROUTE_NAME,
+      params: { id: filename },
       query: $route.query,
     }"
-    class="card gl-cursor-pointer gl-text-default hover:gl-text-default js-design-list-item design-list-item gl-mb-0"
+    class="card gl-cursor-pointer text-plain js-design-list-item design-list-item gl-mb-0"
   >
     <div
       class="card-body gl-p-0 gl-flex gl-items-center gl-justify-content-center gl-overflow-hidden gl-relative gl-rounded-top-base"
@@ -170,7 +165,7 @@ export default {
           v-show="showImage"
           :src="imageLink"
           :alt="filename"
-          class="gl-block gl-mx-auto gl-max-w-full gl-max-h-full gl-w-auto design-img"
+          class="gl-display-block gl-mx-auto gl-max-w-full gl-max-h-full gl-w-auto design-img"
           :data-testid="`design-img-${id}`"
           @load="onImageLoad"
           @error="onImageError"

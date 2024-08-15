@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 description: Programmatic interaction with GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
@@ -163,7 +163,7 @@ For more information, see [Deprecating GitLab features](../../development/deprec
 
 ### Breaking change exemptions
 
-Schema items labeled as experiments in the [GraphQL API reference](reference/index.md)
+Schema items labeled as Experiments in the [GraphQL API reference](reference/index.md)
 are exempt from the deprecation process. These items can be removed or changed at any
 time without notice.
 

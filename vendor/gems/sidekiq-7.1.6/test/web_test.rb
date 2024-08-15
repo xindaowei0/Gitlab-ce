@@ -781,7 +781,7 @@ describe Sidekiq::Web do
       refute_nil last_response.header["WWW-Authenticate"]
     end
 
-    it "authenticates successfully" do
+    it "authenticates successfuly" do
       basic_authorize "a", "b"
 
       get "/"

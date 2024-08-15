@@ -1,6 +1,5 @@
 import { nextTick } from 'vue';
-import { GlIcon } from '@gitlab/ui';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import { GlIcon, GlCard } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import {
   issuable1,
@@ -20,10 +19,9 @@ import RelatedIssuesList from '~/related_issues/components/related_issues_list.v
 describe('RelatedIssuesBlock', () => {
   let wrapper;
 
-  const findToggleButton = () => wrapper.findByTestId('crud-collapse-toggle');
-  const findRelatedIssuesBody = () => wrapper.findByTestId('crud-body');
-  const findIssueCountBadgeAddButton = () => wrapper.findByTestId('crud-form-toggle');
-  const findAddForm = () => wrapper.findByTestId('crud-form');
+  const findToggleButton = () => wrapper.findByTestId('toggle-links');
+  const findRelatedIssuesBody = () => wrapper.findByTestId('related-issues-body');
+  const findIssueCountBadgeAddButton = () => wrapper.findByTestId('related-issues-plus-button');
   const findAllRelatedIssuesList = () => wrapper.findAllComponents(RelatedIssuesList);
   const findRelatedIssuesList = (index) => findAllRelatedIssuesList().at(index);
 
@@ -55,7 +53,7 @@ describe('RelatedIssuesBlock', () => {
         reportAbusePath: '/report/abuse/path',
       },
       stubs: {
-        CrudComponent,
+        GlCard,
       },
       slots,
     });
@@ -80,7 +78,7 @@ describe('RelatedIssuesBlock', () => {
           helpPath: '/help/user/project/issues/related_issues',
         });
 
-        expect(wrapper.findByTestId('crud-title').text()).toContain(titleText);
+        expect(wrapper.findByTestId('card-title').text()).toContain(titleText);
         expect(findIssueCountBadgeAddButton().attributes('aria-label')).toBe(addButtonText);
       },
     );
@@ -90,7 +88,17 @@ describe('RelatedIssuesBlock', () => {
     });
 
     it('add related issues form is hidden', () => {
-      expect(findAddForm().exists()).toBe(false);
+      expect(wrapper.find('.js-add-related-issues-form-area').exists()).toBe(false);
+    });
+  });
+
+  describe('with headerText slot', () => {
+    it('displays header text slot data', () => {
+      const headerText = '<div>custom header text</div>';
+
+      createComponent({ slots: { 'header-text': headerText } });
+
+      expect(wrapper.findByTestId('card-title').html()).toContain(headerText);
     });
   });
 
@@ -101,16 +109,6 @@ describe('RelatedIssuesBlock', () => {
       createComponent({ slots: { 'header-actions': headerActions } });
 
       expect(wrapper.findByTestId('custom-button').html()).toBe(headerActions);
-    });
-  });
-
-  describe('with emptyStateMessage slot', () => {
-    it('displays empty state message slot data', () => {
-      const emptyStateMessage = '<div>empty state message</div>';
-
-      createComponent({ slots: { 'empty-state-message': emptyStateMessage } });
-
-      expect(wrapper.findByTestId('crud-empty').html()).toContain(emptyStateMessage);
     });
   });
 
@@ -142,7 +140,7 @@ describe('RelatedIssuesBlock', () => {
     });
 
     it('shows add related issues form', () => {
-      expect(findAddForm().exists()).toBe(true);
+      expect(wrapper.find('.js-add-related-issues-form-area').exists()).toBe(true);
     });
 
     it('sets `autoCompleteEpics` to false for add-issuable-form', () => {
@@ -183,15 +181,6 @@ describe('RelatedIssuesBlock', () => {
     });
 
     describe('when showCategorizedIssues=false', () => {
-      it('renders no issues if relatedIssues is empty', () => {
-        createComponent({
-          showCategorizedIssues: false,
-          relatedIssues: [],
-        });
-
-        expect(findAllRelatedIssuesList()).toHaveLength(0);
-      });
-
       it('should render issues as a flat list with no header', () => {
         createComponent({
           showCategorizedIssues: false,
@@ -235,11 +224,8 @@ describe('RelatedIssuesBlock', () => {
     });
 
     it('is expanded by default', () => {
-      const toggleButton = findToggleButton();
-
-      expect(toggleButton.props('icon')).toBe('chevron-lg-up');
-      expect(toggleButton.props('disabled')).toBe(false);
-      expect(toggleButton.attributes('aria-expanded')).toBe('true');
+      expect(findToggleButton().props('icon')).toBe('chevron-lg-up');
+      expect(findToggleButton().props('disabled')).toBe(false);
       expect(findRelatedIssuesBody().exists()).toBe(true);
     });
 
@@ -247,20 +233,8 @@ describe('RelatedIssuesBlock', () => {
       findToggleButton().vm.$emit('click');
       await nextTick();
 
-      const toggleButton = findToggleButton();
-
-      expect(toggleButton.props('icon')).toBe('chevron-lg-down');
-      expect(toggleButton.attributes('aria-expanded')).toBe('false');
+      expect(findToggleButton().props('icon')).toBe('chevron-lg-down');
       expect(findRelatedIssuesBody().exists()).toBe(false);
-    });
-  });
-
-  describe('"aria-controls" attribute', () => {
-    it('is set and identifies the correct element', () => {
-      createComponent();
-
-      expect(findToggleButton().attributes('aria-controls')).toBe('related-issues');
-      expect(wrapper.findComponent(CrudComponent).attributes('id')).toBe('related-issues');
     });
   });
 
@@ -283,7 +257,7 @@ describe('RelatedIssuesBlock', () => {
           showCategorizedIssues,
         });
 
-        expect(wrapper.findByTestId('crud-empty').text()).toContain(emptyText);
+        expect(wrapper.findByTestId('related-issues-body').text()).toContain(emptyText);
         expect(wrapper.findByTestId('help-link').attributes('aria-label')).toBe(helpLinkText);
       },
     );

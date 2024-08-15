@@ -1,13 +1,9 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlIcon, GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
-import MockAdapter from 'axios-mock-adapter';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import { GlCard, GlIcon, GlCollapsibleListbox, GlSearchBoxByType } from '@gitlab/ui';
 import Api from '~/api';
 import RestApi from '~/rest_api';
-import axios from '~/lib/utils/axios_utils';
 import { createAlert } from '~/alert';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import ListSelector from '~/vue_shared/components/list_selector/index.vue';
 import UserItem from '~/vue_shared/components/list_selector/user_item.vue';
@@ -17,11 +13,9 @@ import DeployKeyItem from '~/vue_shared/components/list_selector/deploy_key_item
 import groupsAutocompleteQuery from '~/graphql_shared/queries/groups_autocomplete.query.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { ACCESS_LEVEL_REPORTER_INTEGER } from '~/access_level/constants';
 import { USERS_RESPONSE_MOCK, GROUPS_RESPONSE_MOCK } from './mock_data';
 
 jest.mock('~/alert');
-jest.mock('~/api');
 jest.mock('~/rest_api', () => ({
   getProjects: jest.fn().mockResolvedValue({
     data: [
@@ -35,12 +29,10 @@ Vue.use(VueApollo);
 describe('List Selector spec', () => {
   let wrapper;
   let fakeApollo;
-  let axiosMock;
 
   const USERS_MOCK_PROPS = {
     projectPath: 'some/project/path',
     groupPath: 'some/group/path',
-    usersQueryOptions: { active: true },
     type: 'users',
   };
 
@@ -68,18 +60,17 @@ describe('List Selector spec', () => {
       propsData: {
         ...props,
       },
-      stubs: { CrudComponent },
     });
 
     await waitForPromises();
   };
 
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findTitle = () => findCrudComponent().props('title');
+  const findCard = () => wrapper.findComponent(GlCard);
+  const findTitle = () => findCard().find('[data-testid="list-selector-title"]');
   const findIcon = () => wrapper.findComponent(GlIcon);
   const findAllListBoxComponents = () => wrapper.findAllComponents(GlCollapsibleListbox);
   const findSearchResultsDropdown = () => findAllListBoxComponents().at(0);
-  const findNamespaceDropdown = () => wrapper.findByTestId('namespace-dropdown');
+  const findNamespaceDropdown = () => findAllListBoxComponents().at(1);
   const findSearchBox = () => wrapper.findComponent(GlSearchBoxByType);
   const findAllUserComponents = () => wrapper.findAllComponents(UserItem);
   const findAllGroupComponents = () => wrapper.findAllComponents(GroupItem);
@@ -88,7 +79,7 @@ describe('List Selector spec', () => {
 
   beforeEach(() => {
     jest.spyOn(Api, 'projectUsers').mockResolvedValue(USERS_RESPONSE_MOCK);
-    jest.spyOn(Api, 'projectGroups').mockResolvedValue(GROUPS_RESPONSE_MOCK.data.groups.nodes);
+    jest.spyOn(Api, 'groupMembers').mockResolvedValue({ data: USERS_RESPONSE_MOCK });
   });
 
   describe('empty state', () => {
@@ -100,14 +91,17 @@ describe('List Selector spec', () => {
   });
 
   describe('Users type', () => {
+    const search = 'foo';
+
     beforeEach(() => createComponent(USERS_MOCK_PROPS));
 
-    it('renders a crud component', () => {
-      expect(findCrudComponent().exists()).toBe(true);
+    it('renders a Card component', () => {
+      expect(findCard().exists()).toBe(true);
     });
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Users');
+      expect(findTitle().exists()).toBe(true);
+      expect(findTitle().text()).toContain('Users');
     });
 
     it('renders the correct icon', () => {
@@ -118,18 +112,66 @@ describe('List Selector spec', () => {
       expect(findSearchBox().exists()).toBe(true);
     });
 
+    it('renders two namespace dropdown items', () => {
+      expect(findNamespaceDropdown().props('items').length).toBe(2);
+    });
+
     it('does not call query when search box has not received an input', () => {
       expect(Api.projectUsers).not.toHaveBeenCalled();
+      expect(Api.groupMembers).not.toHaveBeenCalled();
       expect(findAllUserComponents().length).toBe(0);
     });
 
-    describe('namespace dropdown rendering', () => {
-      beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, disableNamespaceDropdown: true }));
+    describe.each`
+      dropdownItemValue | apiMethod         | apiParams                                          | searchResponse
+      ${'false'}        | ${'groupMembers'} | ${[USERS_MOCK_PROPS.groupPath, { query: search }]} | ${USERS_RESPONSE_MOCK}
+      ${'true'}         | ${'projectUsers'} | ${[USERS_MOCK_PROPS.projectPath, search]}          | ${USERS_RESPONSE_MOCK}
+    `(
+      'searching based on namespace dropdown selection',
+      ({ dropdownItemValue, apiMethod, apiParams, searchResponse }) => {
+        const emitSearchInput = async () => {
+          findSearchBox().vm.$emit('input', search);
+          await waitForPromises();
+        };
 
-      it('does not render namespace dropdown with disableNamespaceDropdown prop', () => {
-        expect(findNamespaceDropdown().exists()).toBe(false);
-      });
-    });
+        beforeEach(async () => {
+          findNamespaceDropdown().vm.$emit('select', dropdownItemValue);
+          await emitSearchInput();
+        });
+
+        it('shows error alert when API fails', async () => {
+          jest.spyOn(Api, apiMethod).mockRejectedValueOnce();
+          await emitSearchInput();
+
+          expect(createAlert).toHaveBeenCalledWith({
+            message: 'An error occurred while fetching. Please try again.',
+          });
+        });
+
+        it('calls query with correct variables when Search box receives an input', () => {
+          expect(Api[apiMethod]).toHaveBeenCalledWith(...apiParams);
+        });
+
+        it('renders a List box component with the correct props', () => {
+          expect(findSearchResultsDropdown().props()).toMatchObject({
+            items: searchResponse,
+          });
+        });
+
+        it('renders a user component for each search result', () => {
+          expect(findAllUserComponents().length).toBe(searchResponse.length);
+        });
+
+        it('emits an event when a search result is selected', () => {
+          const firstSearchResult = searchResponse[0];
+          findSearchResultsDropdown().vm.$emit('select', firstSearchResult.username);
+
+          expect(wrapper.emitted('select')).toEqual([
+            [{ ...firstSearchResult, text: 'Administrator', value: 'root' }],
+          ]);
+        });
+      },
+    );
 
     describe('selected items', () => {
       const selectedUser = { username: 'root' };
@@ -137,8 +179,8 @@ describe('List Selector spec', () => {
       beforeEach(() => createComponent({ ...USERS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Users');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Users');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a user component for each selected item', () => {
@@ -160,10 +202,10 @@ describe('List Selector spec', () => {
 
   describe('Groups type', () => {
     beforeEach(() => createComponent(GROUPS_MOCK_PROPS));
-    const search = 'foo';
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Groups');
+      expect(findTitle().exists()).toBe(true);
+      expect(findTitle().text()).toContain('Groups');
     });
 
     it('renders the correct icon', () => {
@@ -175,144 +217,27 @@ describe('List Selector spec', () => {
       expect(findAllGroupComponents().length).toBe(0);
     });
 
-    it('renders two namespace dropdown items', () => {
-      expect(findNamespaceDropdown().props('items').length).toBe(2);
-    });
-
-    it('does not render namespace dropdown with disableNamespaceDropdown prop set to true', () => {
-      createComponent({
-        ...GROUPS_MOCK_PROPS,
-        disableNamespaceDropdown: true,
-      });
-
-      expect(findNamespaceDropdown().exists()).toBe(false);
-    });
-
     describe('searching', () => {
-      describe('for default all groups', () => {
-        const searchResponse = GROUPS_RESPONSE_MOCK.data.groups.nodes.map((group) => ({
-          ...group,
-          id: getIdFromGraphQLId(group.id),
-        }));
-
-        const emitSearchInput = async () => {
-          findSearchBox().vm.$emit('input', search);
-          await waitForPromises();
-        };
-
-        beforeEach(async () => {
-          findNamespaceDropdown().vm.$emit('select', 'false');
-          await emitSearchInput();
-        });
-
-        it('calls query with correct variables when Search box receives an input', () => {
-          expect(groupsAutocompleteQuerySuccess).toHaveBeenCalledWith({
-            search,
-          });
-        });
-
-        it('renders a dropdown for the search results', () => {
-          expect(findSearchResultsDropdown().props()).toMatchObject({
-            items: searchResponse,
-          });
-        });
-
-        it('renders a group component for each search result', () => {
-          expect(findAllGroupComponents().length).toBe(searchResponse.length);
-        });
-
-        it('emits an event when a search result is selected', () => {
-          const firstSearchResult = searchResponse[0];
-          findSearchResultsDropdown().vm.$emit('select', firstSearchResult.name);
-
-          expect(wrapper.emitted('select')).toEqual([
-            [
-              {
-                __typename: 'Group',
-                avatarUrl: null,
-                fullName: 'Flightjs',
-                id: 33,
-                name: 'Flightjs',
-                text: 'Flightjs',
-                value: 'Flightjs',
-                type: 'group',
-              },
-            ],
-          ]);
-        });
-      });
-
-      describe('for groups with project access', () => {
-        const mockProjectId = 7;
-        const mockUrl = '/-/autocomplete/project_groups.json';
-        const mockAxiosResponse = [
-          { id: 1, avatar_url: null, name: 'group1' },
-          { id: 2, avatar_url: null, name: 'group2' },
-        ];
-        axiosMock = new MockAdapter(axios);
-
-        const emitSearchInput = async () => {
-          findSearchBox().vm.$emit('input', search);
-          await waitForPromises();
-        };
-
-        beforeEach(async () => {
-          createComponent({
-            ...GROUPS_MOCK_PROPS,
-            isGroupsWithProjectAccess: true,
-            projectId: mockProjectId,
-          });
-          axiosMock.onGet(mockUrl).replyOnce(200, mockAxiosResponse);
-          await emitSearchInput();
-        });
-
-        it('calls query with correct variables when Search box receives an input', () => {
-          expect(axiosMock.history.get[0].params).toStrictEqual({
-            project_id: mockProjectId,
-            with_project_access: true,
-            search,
-          });
-        });
-      });
-    });
-
-    describe('searching based on namespace dropdown selection', () => {
       const searchResponse = GROUPS_RESPONSE_MOCK.data.groups.nodes;
+      const search = 'foo';
 
       const emitSearchInput = async () => {
         findSearchBox().vm.$emit('input', search);
         await waitForPromises();
       };
 
-      beforeEach(async () => {
-        createComponent({
-          ...GROUPS_MOCK_PROPS,
-          isProjectScoped: true,
-        });
-
-        findNamespaceDropdown().vm.$emit('select', 'true');
-        await emitSearchInput();
-      });
-
-      it('shows error alert when API fails', async () => {
-        jest.spyOn(Api, 'projectGroups').mockRejectedValueOnce();
-        await emitSearchInput();
-
-        expect(createAlert).toHaveBeenCalledWith({
-          message: 'An error occurred while fetching. Please try again.',
-        });
-      });
+      beforeEach(() => emitSearchInput());
 
       it('calls query with correct variables when Search box receives an input', () => {
-        expect(Api.projectGroups).toHaveBeenCalledWith(USERS_MOCK_PROPS.projectPath, {
+        expect(groupsAutocompleteQuerySuccess).toHaveBeenCalledWith({
           search,
-          shared_min_access_level: ACCESS_LEVEL_REPORTER_INTEGER,
-          with_shared: true,
         });
       });
 
-      it('renders a List box component with the correct props', () => {
-        expect(findSearchResultsDropdown().props('items')).toMatchObject(searchResponse);
+      it('renders a dropdown for the search results', () => {
+        expect(findSearchResultsDropdown().props()).toMatchObject({
+          items: searchResponse,
+        });
       });
 
       it('renders a group component for each search result', () => {
@@ -323,8 +248,8 @@ describe('List Selector spec', () => {
         const firstSearchResult = searchResponse[0];
         findSearchResultsDropdown().vm.$emit('select', firstSearchResult.name);
 
-        expect(wrapper.emitted('select')).toMatchObject([
-          [{ ...firstSearchResult, value: 'Flightjs' }],
+        expect(wrapper.emitted('select')).toEqual([
+          [{ ...firstSearchResult, text: 'Flightjs', value: 'Flightjs', type: 'group' }],
         ]);
       });
     });
@@ -335,8 +260,8 @@ describe('List Selector spec', () => {
       beforeEach(() => createComponent({ ...GROUPS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Groups');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Groups');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a group component for each selected item', () => {
@@ -360,7 +285,8 @@ describe('List Selector spec', () => {
     beforeEach(() => createComponent(DEPLOY_KEYS_MOCK_PROPS));
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Deploy keys');
+      expect(findTitle().exists()).toBe(true);
+      expect(findTitle().text()).toContain('Deploy keys');
     });
 
     it('renders the correct icon', () => {
@@ -373,8 +299,8 @@ describe('List Selector spec', () => {
       beforeEach(() => createComponent({ ...DEPLOY_KEYS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Deploy keys');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Deploy keys');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a deploy key component for each selected item', () => {
@@ -401,7 +327,7 @@ describe('List Selector spec', () => {
     beforeEach(() => createComponent(PROJECTS_MOCK_PROPS));
 
     it('renders a correct title', () => {
-      expect(findTitle()).toContain('Projects');
+      expect(findTitle().text()).toContain('Projects');
     });
 
     it('renders the correct icon', () => {
@@ -443,8 +369,8 @@ describe('List Selector spec', () => {
       beforeEach(() => createComponent({ ...GROUPS_MOCK_PROPS, selectedItems }));
 
       it('renders a heading with the total selected items', () => {
-        expect(findTitle()).toContain('Groups');
-        expect(findCrudComponent().props('count')).toBe(1);
+        expect(findTitle().text()).toContain('Groups');
+        expect(findTitle().text()).toContain('1');
       });
 
       it('renders a group component for each selected item', () => {

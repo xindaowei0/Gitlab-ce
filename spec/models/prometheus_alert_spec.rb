@@ -37,6 +37,7 @@ RSpec.describe PrometheusAlert do
     it { is_expected.to belong_to(:prometheus_metric) }
     it { is_expected.to have_many(:prometheus_alert_events) }
     it { is_expected.to have_many(:related_issues) }
+    it { is_expected.to have_many(:alert_management_alerts) }
   end
 
   describe 'project validations' do
@@ -80,7 +81,7 @@ RSpec.describe PrometheusAlert do
     it 'disallow invalid urls' do
       unsafe_url = %{https://replaceme.com/'><script>alert(document.cookie)</script>}
       non_ascii_url = 'http://gitlab.com/user/project1/wiki/something€'
-      excessively_long_url = 'https://gitla' + ('b' * 1024) + '.com'
+      excessively_long_url = 'https://gitla' + 'b' * 1024 + '.com'
 
       is_expected.not_to allow_values(
         unsafe_url,
