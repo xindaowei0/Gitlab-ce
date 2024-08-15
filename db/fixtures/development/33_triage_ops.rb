@@ -93,6 +93,7 @@ class Gitlab::Seeder::TriageOps
 
         puts "Ensuring required projects"
         ensure_project('gitlab-org/gitlab')
+        ensure_project('gitlab-org/security/gitlab')
 
         puts "Ensuring required bot user"
         ensure_bot_user
@@ -128,7 +129,7 @@ class Gitlab::Seeder::TriageOps
       scopes: ['api'],
       name: "API Token #{Time.zone.now}"
     }
-    response = PersonalAccessTokens::CreateService.new(current_user: bot, target_user: bot, organization_id: bot.namespace.organization_id, params: params).execute
+    response = PersonalAccessTokens::CreateService.new(current_user: bot, target_user: bot, params: params).execute
 
     unless response.success?
       raise "Can't create Triage Bot access token: #{response.message}"
@@ -145,8 +146,7 @@ class Gitlab::Seeder::TriageOps
       name: 'Triage Bot',
       email: 'triagebot@example.com',
       confirmed_at: DateTime.now,
-      password: SecureRandom.hex.slice(0, 16),
-      user_type: :project_bot
+      password: SecureRandom.hex.slice(0, 16)
     ) do |user|
       user.assign_personal_namespace(Organizations::Organization.default_organization)
     end
