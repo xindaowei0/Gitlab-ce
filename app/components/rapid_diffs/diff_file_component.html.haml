@@ -1,6 +1,6 @@
 -# TODO: add fork suggestion (commits only)
 
-%diff-file{ data: web_component_context }
+%diff-file{ data: { **web_component_context, testid: 'diff-file' } }
   .rd-diff-file{ id: id, data: server_data }
     = render RapidDiffs::DiffFileHeaderComponent.new(diff_file: @diff_file)
     .rd-diff-file-body
