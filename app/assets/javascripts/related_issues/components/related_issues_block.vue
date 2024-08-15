@@ -127,11 +127,7 @@ export default {
           .filter((obj) => obj.issues.length > 0);
       }
 
-      if (this.relatedIssues.length > 0) {
-        return [{ issues: this.relatedIssues }];
-      }
-
-      return [];
+      return [{ issues: this.relatedIssues }];
     },
     shouldShowTokenBody() {
       return this.hasRelatedIssues || this.isFetching;
@@ -286,12 +282,8 @@ export default {
             @saveReorder="$emit('saveReorder', $event)"
           />
         </template>
-        <p
-          v-if="!shouldShowTokenBody && !isFormVisible"
-          class="gl-new-card-empty"
-          data-testid="card-empty"
-        >
-          <slot name="empty-state-message">{{ emptyStateMessage }}</slot>
+        <p v-if="!shouldShowTokenBody && !isFormVisible" class="gl-new-card-empty">
+          {{ emptyStateMessage }}
           <gl-link
             v-if="hasHelpPath"
             :href="helpPath"

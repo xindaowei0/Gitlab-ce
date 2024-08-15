@@ -265,7 +265,7 @@ export default {
     },
   ),
   userPermissionsDocsPath: helpPagePath('user/permissions.md', {
-    anchor: 'cicd',
+    anchor: 'gitlab-cicd-permissions',
   }),
 };
 </script>
