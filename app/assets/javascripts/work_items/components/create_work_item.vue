@@ -30,10 +30,11 @@ import {
   NEW_WORK_ITEM_GID,
   WIDGET_TYPE_LABELS,
   WIDGET_TYPE_ROLLEDUP_DATES,
-  WIDGET_TYPE_CRM_CONTACTS,
 } from '../constants';
 import createWorkItemMutation from '../graphql/create_work_item.mutation.graphql';
-import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
+import groupWorkItemTypesQuery from '../graphql/group_work_item_types.query.graphql';
+import projectWorkItemTypesQuery from '../graphql/project_work_item_types.query.graphql';
+import groupWorkItemByIidQuery from '../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
 
@@ -42,7 +43,6 @@ import WorkItemDescription from './work_item_description.vue';
 import WorkItemAssignees from './work_item_assignees.vue';
 import WorkItemLabels from './work_item_labels.vue';
 import WorkItemLoading from './work_item_loading.vue';
-import WorkItemCrmContacts from './work_item_crm_contacts.vue';
 
 export default {
   components: {
@@ -57,14 +57,13 @@ export default {
     WorkItemAssignees,
     WorkItemLabels,
     WorkItemLoading,
-    WorkItemCrmContacts,
     WorkItemHealthStatus: () =>
       import('ee_component/work_items/components/work_item_health_status.vue'),
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemRolledupDates: () =>
       import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
   },
-  inject: ['fullPath'],
+  inject: ['fullPath', 'isGroup'],
   props: {
     workItemTypeName: {
       type: String,
@@ -90,7 +89,9 @@ export default {
   },
   apollo: {
     workItem: {
-      query: workItemByIidQuery,
+      query() {
+        return this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery;
+      },
       variables() {
         return {
           fullPath: this.newWorkItemPath,
@@ -109,7 +110,7 @@ export default {
     },
     workItemTypes: {
       query() {
-        return namespaceWorkItemTypesQuery;
+        return this.isGroup ? groupWorkItemTypesQuery : projectWorkItemTypesQuery;
       },
       fetchPolicy() {
         return this.workItemTypeName ? fetchPolicies.CACHE_ONLY : fetchPolicies.CACHE_FIRST;
@@ -128,10 +129,11 @@ export default {
           return;
         }
         if (this.workItemTypes?.length === 1) {
-          this.selectedWorkItemTypeId = this.workItemTypes[0]?.id;
+          this.selectedWorkItemTypeId = this.workItemTypes[0].id;
         } else {
           this.workItemTypes.forEach(async (workItemType) => {
             await setNewWorkItemCache(
+              this.isGroup,
               this.fullPath,
               workItemType?.widgetDefinitions,
               workItemType.name,
@@ -167,9 +169,6 @@ export default {
     },
     workItemColor() {
       return findWidget(WIDGET_TYPE_COLOR, this.workItem);
-    },
-    workItemCrmContacts() {
-      return findWidget(WIDGET_TYPE_CRM_CONTACTS, this.workItem);
     },
     workItemTypesForSelect() {
       return this.workItemTypes
@@ -225,9 +224,6 @@ export default {
       const labelsWidget = findWidget(WIDGET_TYPE_LABELS, this.workItem);
       return labelsWidget?.labels?.nodes?.map((label) => label.id) || [];
     },
-    workItemCrmContactIds() {
-      return this.workItemCrmContacts?.contacts?.nodes?.map((item) => item.id) || [];
-    },
     workItemColorValue() {
       const colorWidget = findWidget(WIDGET_TYPE_COLOR, this.workItem);
       return colorWidget?.color || '';
@@ -261,12 +257,6 @@ export default {
     workItemStartDateIsFixed() {
       return this.workItemRolledupDates?.startDateIsFixed;
     },
-    workItemId() {
-      return this.workItem?.id;
-    },
-    workItemIid() {
-      return this.workItem?.iid;
-    },
   },
   methods: {
     isWidgetSupported(widgetType) {
@@ -288,6 +278,7 @@ export default {
           mutation: updateNewWorkItemMutation,
           variables: {
             input: {
+              isGroup: this.isGroup,
               fullPath: this.fullPath,
               workItemType: this.selectedWorkItemTypeName || this.workItemTypeName,
               [type]: value,
@@ -353,12 +344,6 @@ export default {
         };
       }
 
-      if (this.isWidgetSupported(WIDGET_TYPE_CRM_CONTACTS)) {
-        workItemCreateInput.crmContactsWidget = {
-          contactIds: this.workItemCrmContactIds,
-        };
-      }
-
       try {
         const response = await this.$apollo.mutate({
           mutation: createWorkItemMutation,
@@ -371,7 +356,7 @@ export default {
             const { workItem } = workItemCreate;
 
             store.writeQuery({
-              query: workItemByIidQuery,
+              query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
               variables: {
                 fullPath: this.fullPath,
                 iid: workItem.iid,
@@ -446,9 +431,10 @@ export default {
               edit-mode
               :autofocus="false"
               :full-path="fullPath"
+              create-flow
               :show-buttons-below-field="false"
-              :work-item-id="workItemId"
-              :work-item-iid="workItemIid"
+              :work-item-id="$options.NEW_WORK_ITEM_GID"
+              :work-item-iid="$options.NEW_WORK_ITEM_IID"
               :work-item-type-name="selectedWorkItemTypeName"
               @error="updateError = $event"
               @updateDraft="updateDraftData('description', $event)"
@@ -475,7 +461,7 @@ export default {
                 class="gl-mb-5 js-assignee"
                 :can-update="canUpdate"
                 :full-path="fullPath"
-                :work-item-id="workItemId"
+                :work-item-id="workItem.id"
                 :assignees="workItemAssignees.assignees.nodes"
                 :participants="workItemParticipantNodes"
                 :work-item-author="workItemAuthor"
@@ -485,23 +471,14 @@ export default {
                 @error="$emit('error', $event)"
               />
             </template>
-            <template v-if="workItemCrmContacts">
-              <work-item-crm-contacts
-                class="gl-mb-5"
-                :full-path="fullPath"
-                :work-item-id="workItemId"
-                :work-item-iid="workItemIid"
-                :work-item-type="selectedWorkItemTypeName"
-                @error="$emit('error', $event)"
-              />
-            </template>
             <template v-if="workItemLabels">
               <work-item-labels
                 class="gl-mb-5 js-labels"
+                create-flow
                 :can-update="canUpdate"
                 :full-path="fullPath"
-                :work-item-id="workItemId"
-                :work-item-iid="workItemIid"
+                :work-item-id="workItem.id"
+                :work-item-iid="workItem.iid"
                 :work-item-type="selectedWorkItemTypeName"
                 @error="$emit('error', $event)"
               />
@@ -524,8 +501,10 @@ export default {
             <template v-if="workItemHealthStatus">
               <work-item-health-status
                 class="gl-mb-5"
-                :work-item-id="workItemId"
-                :work-item-iid="workItemIid"
+                :health-status="workItemHealthStatus.healthStatus"
+                :can-update="canUpdate"
+                :work-item-id="workItem.id"
+                :work-item-iid="workItem.iid"
                 :work-item-type="selectedWorkItemTypeName"
                 :full-path="fullPath"
                 @error="$emit('error', $event)"
