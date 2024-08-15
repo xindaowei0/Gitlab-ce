@@ -46,8 +46,9 @@ export default {
   <gl-drawer
     :open="open"
     data-testid="work-item-drawer"
+    header-sticky
     header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
-    class="gl-w-full gl-sm-w-40p gl-leading-reset"
+    class="gl-w-full lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px] gl-leading-reset"
     @close="$emit('close')"
   >
     <template #title>
@@ -60,7 +61,7 @@ export default {
         :key="activeItem.iid"
         :work-item-iid="activeItem.iid"
         is-drawer
-        class="gl-pt-0! work-item-drawer"
+        class="gl-pt-0! md:!gl-px-6 work-item-drawer"
         @deleteWorkItem="deleteWorkItem"
         v-on="$listeners"
       />
