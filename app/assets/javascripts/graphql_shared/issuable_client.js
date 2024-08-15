@@ -254,7 +254,7 @@ export const resolvers = {
     updateNewWorkItem(_, { input }, { cache }) {
       updateNewWorkItemCache(input, cache);
     },
-    localWorkItemBulkUpdate(_, { input }) {
+    workItemBulkUpdate(_, { input }) {
       return workItemBulkEdit(input);
     },
   },

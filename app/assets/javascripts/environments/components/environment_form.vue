@@ -4,6 +4,7 @@ import {
   GlForm,
   GlFormGroup,
   GlFormInput,
+  GlFormText,
   GlCollapsibleListbox,
   GlLink,
   GlSprintf,
@@ -28,6 +29,7 @@ export default {
     GlForm,
     GlFormGroup,
     GlFormInput,
+    GlFormText,
     GlCollapsibleListbox,
     GlLink,
     GlSprintf,
@@ -288,12 +290,12 @@ export default {
             @select="onAgentChange"
             @reset="onChange({ ...environment, clusterAgentId: null })"
           />
-          <template #description>
+          <gl-form-text>
             {{ $options.i18n.agentSelectorHelp }}
             <gl-link :href="$options.agentSelectorHelpPagePath" target="_blank"
               >{{ $options.i18n.agentSelectorLinkText }}
             </gl-link>
-          </template>
+          </gl-form-text>
         </gl-form-group>
 
         <environment-namespace-selector
