@@ -3481,9 +3481,8 @@ RSpec.describe API::Groups, feature_category: :groups_and_projects do
             ServiceResponse.success(
               message: 'PersonalAccessToken is revoked',
               payload: {
-                revocable: token,
-                type: 'PersonalAccessToken',
-                api_entity: 'PersonalAccessToken'
+                token: token,
+                type: 'PersonalAccessToken'
               }
             )
           end
