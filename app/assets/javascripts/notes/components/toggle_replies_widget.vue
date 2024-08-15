@@ -40,8 +40,8 @@ export default {
     },
     liClasses() {
       return this.collapsed
-        ? 'gl-text-gray-500 gl-rounded-bottom-left-base! gl-rounded-bottom-right-base!'
-        : 'gl-border-b';
+        ? 'gl-text-subtle !gl-rounded-bottom-left-base !gl-rounded-bottom-right-base gl-border-b'
+        : '';
     },
     buttonIcon() {
       return this.collapsed ? 'chevron-right' : 'chevron-down';
@@ -62,11 +62,12 @@ export default {
 <template>
   <li
     :class="liClasses"
-    class="toggle-replies-widget gl-display-flex! gl-align-items-center gl-flex-wrap gl-bg-gray-10 gl-py-3 gl-px-5 gl-border"
+    class="toggle-replies-widget !gl-flex gl-items-center gl-flex-wrap gl-bg-subtle gl-py-3 gl-px-5 gl-border-l gl-border-r"
   >
     <gl-button
       ref="toggle"
-      class="gl-my-2 gl-mr-3 gl-p-0!"
+      class="gl-my-2 gl-mr-3 !gl-p-0"
+      :class="{ '!gl-text-blue-600': !collapsed }"
       category="tertiary"
       :icon="buttonIcon"
       :aria-label="buttonLabel"
@@ -99,7 +100,7 @@ export default {
         <template #name>
           <gl-link
             :href="lastReply.author.path || lastReply.author.webUrl"
-            class="gl-text-body! gl-text-decoration-none! gl-mx-2"
+            class="!gl-text-body !gl-text-decoration-none gl-mx-2"
           >
             {{ lastReply.author.name }}
           </gl-link>
@@ -112,7 +113,7 @@ export default {
     </template>
     <gl-button
       v-else
-      class="gl-text-body! gl-text-decoration-none!"
+      class="!gl-text-decoration-none"
       variant="link"
       data-testid="collapse-replies-button"
       @click="toggle"
