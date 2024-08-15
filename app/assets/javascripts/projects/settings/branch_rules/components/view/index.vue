@@ -66,9 +66,6 @@ export default {
     projectPath: {
       default: '',
     },
-    projectId: {
-      default: null,
-    },
     protectedBranchesPath: {
       default: '',
     },
@@ -167,6 +164,16 @@ export default {
     pushAccessLevels() {
       const { pushAccessLevels } = this.branchProtection || {};
       return this.getAccessLevels(pushAccessLevels);
+    },
+    allowedToMergeHeader() {
+      return sprintf(this.$options.i18n.allowedToMergeHeader, {
+        total: this.mergeAccessLevels?.total || 0,
+      });
+    },
+    allowedToPushHeader() {
+      return sprintf(this.$options.i18n.allowedToPushHeader, {
+        total: this.pushAccessLevels?.total || 0,
+      });
     },
     allBranches() {
       return this.branch === ALL_BRANCHES_WILDCARD;
@@ -371,7 +378,7 @@ export default {
         <div v-if="allBranches" class="gl-mt-2" data-testid="all-branches">
           {{ $options.i18n.allBranches }}
         </div>
-        <code v-else class="gl-bg-transparent gl-p-0 gl-text-base" data-testid="branch">{{
+        <code v-else class="gl-p-0 gl-bg-transparent gl-text-base" data-testid="branch">{{
           branch
         }}</code>
         <p v-if="matchingBranchesCount" class="gl-mb-0 gl-mt-3">
@@ -396,8 +403,7 @@ export default {
 
         <!-- Allowed to merge -->
         <protection
-          :header="$options.i18n.allowedToMergeHeader"
-          :count="mergeAccessLevels.total"
+          :header="allowedToMergeHeader"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
           :roles="mergeAccessLevels.roles"
@@ -423,9 +429,7 @@ export default {
 
         <!-- Allowed to push -->
         <protection
-          class="gl-mt-5"
-          :header="$options.i18n.allowedToPushHeader"
-          :count="pushAccessLevels.total"
+          :header="allowedToPushHeader"
           :header-link-title="$options.i18n.manageProtectionsLinkTitle"
           :header-link-href="protectedBranchesPath"
           :roles="pushAccessLevels.roles"
@@ -528,7 +532,6 @@ export default {
           data-testid="status-checks-content"
           class="gl-mt-0"
           :header="statusChecksHeader"
-          icon="check-circle"
           :count="statusChecksCount"
           :header-link-title="$options.i18n.statusChecksLinkTitle"
           :header-link-href="statusChecksPath"

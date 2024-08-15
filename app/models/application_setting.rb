@@ -18,6 +18,7 @@ class ApplicationSetting < ApplicationRecord
   ignore_column %i[sign_in_text help_text], remove_with: '17.3', remove_after: '2024-08-15'
   ignore_column :sign_in_text_html, remove_with: '17.5', remove_after: '2024-10-17'
   ignore_columns %i[openai_api_key anthropic_api_key vertex_ai_credentials vertex_ai_access_token], remove_with: '17.3', remove_after: '2024-08-15'
+  ignore_columns %i[arkose_labs_verify_api_url], remove_with: '17.4', remove_after: '2024-08-09'
 
   columns_changing_default %i[ci_max_total_yaml_size_bytes max_yaml_size_bytes]
 
@@ -582,7 +583,6 @@ class ApplicationSetting < ApplicationRecord
       :downstream_pipeline_trigger_limit_per_project_user_sha,
       :gitlab_shell_operation_limit,
       :group_api_limit,
-      :group_invited_groups_api_limit,
       :group_projects_api_limit,
       :group_shared_groups_api_limit,
       :groups_api_limit,
@@ -621,7 +621,6 @@ class ApplicationSetting < ApplicationRecord
     concurrent_github_import_jobs_limit: [:integer, { default: 1000 }],
     downstream_pipeline_trigger_limit_per_project_user_sha: [:integer, { default: 0 }],
     group_api_limit: [:integer, { default: 400 }],
-    group_invited_groups_api_limit: [:integer, { default: 60 }],
     group_projects_api_limit: [:integer, { default: 600 }],
     group_shared_groups_api_limit: [:integer, { default: 60 }],
     groups_api_limit: [:integer, { default: 200 }],

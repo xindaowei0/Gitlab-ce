@@ -3,7 +3,6 @@ import { GlDrawer, GlButton, GlFormGroup, GlFormCheckbox } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
-import { USERS_TYPE, GROUPS_TYPE } from '~/vue_shared/components/list_selector/constants';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   ACCESS_LEVEL_DEVELOPER_INTEGER,
@@ -21,8 +20,6 @@ export default {
   ACCESS_LEVEL_MAINTAINER_INTEGER,
   ACCESS_LEVEL_ADMIN_INTEGER,
   ACCESS_LEVEL_NO_ACCESS_INTEGER,
-  USERS_TYPE,
-  GROUPS_TYPE,
   i18n: {
     saveChanges: __('Save changes'),
     cancel: __('Cancel'),
@@ -153,9 +150,25 @@ export default {
     v-on="$listeners"
   >
     <template #title>
-      <h2 class="gl-my-0 gl-text-size-h2">{{ title }}</h2>
+      <h2 class="gl-mt-0 gl-text-size-h2">{{ title }}</h2>
     </template>
 
+    <template #header>
+      <div class="gl-flex gl-gap-3">
+        <gl-button
+          variant="confirm"
+          :disabled="!isRuleUpdated"
+          :loading="isLoading"
+          data-testid="save-allowed-to-merge"
+          @click="editRule()"
+        >
+          {{ $options.i18n.saveChanges }}
+        </gl-button>
+        <gl-button variant="confirm" category="secondary" @click="$emit('close')">
+          {{ $options.i18n.cancel }}
+        </gl-button>
+      </div>
+    </template>
     <template #default>
       <gl-form-group class="gl-border-none">
         <gl-form-checkbox v-model="isAdminSelected" @change="handleAccessLevelSelected">
@@ -181,32 +194,20 @@ export default {
         </gl-form-checkbox>
 
         <items-selector
-          :type="$options.USERS_TYPE"
+          type="users"
           :items="formatItemsIds(users)"
           :users-options="$options.projectUsersOptions"
           data-testid="users-selector"
           @change="handleRuleDataUpdate('updatedUsers', $event)"
         />
         <items-selector
-          :type="$options.GROUPS_TYPE"
+          type="groups"
+          disable-namespace-dropdown
+          is-project-scoped
           :items="formatItemsIds(groups)"
           data-testid="groups-selector"
           @change="handleRuleDataUpdate('updatedGroups', $event)"
         />
-        <div class="gl-mt-5 gl-flex gl-gap-3">
-          <gl-button
-            variant="confirm"
-            :disabled="!isRuleUpdated"
-            :loading="isLoading"
-            data-testid="save-allowed-to-merge"
-            @click="editRule()"
-          >
-            {{ $options.i18n.saveChanges }}
-          </gl-button>
-          <gl-button variant="confirm" category="secondary" @click="$emit('close')">
-            {{ $options.i18n.cancel }}
-          </gl-button>
-        </div>
       </gl-form-group>
     </template>
   </gl-drawer>
