@@ -137,11 +137,7 @@ export const config = {
                 }
 
                 // we want to concat next page of children work items within Hierarchy widget to the existing ones
-                if (
-                  incomingWidget?.type === WIDGET_TYPE_HIERARCHY &&
-                  context.variables.endCursor &&
-                  incomingWidget.children?.nodes
-                ) {
+                if (incomingWidget?.type === WIDGET_TYPE_HIERARCHY && context.variables.endCursor) {
                   // concatPagination won't work because we were placing new widget here so we have to do this manually
                   return {
                     ...incomingWidget,
@@ -254,7 +250,7 @@ export const resolvers = {
     updateNewWorkItem(_, { input }, { cache }) {
       updateNewWorkItemCache(input, cache);
     },
-    localWorkItemBulkUpdate(_, { input }) {
+    workItemBulkUpdate(_, { input }) {
       return workItemBulkEdit(input);
     },
   },
