@@ -121,7 +121,7 @@ export default {
   },
   computed: {
     createFlow() {
-      return this.workItemId === newWorkItemId(this.workItemTypeName);
+      return this.workItemId === newWorkItemId(this.workItemType);
     },
     workItemFullPath() {
       return this.createFlow

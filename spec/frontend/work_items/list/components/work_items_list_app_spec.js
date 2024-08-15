@@ -7,7 +7,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
-import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import waitForPromises from 'helpers/wait_for_promises';
 import {
   setSortPreferenceMutationResponse,
@@ -33,21 +32,15 @@ import {
   TOKEN_TYPE_TYPE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
-import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
-import { sortOptions, urlSortParams } from '~/work_items/pages/list/constants';
-import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
+import WorkItemsListApp from '~/work_items/list/components/work_items_list_app.vue';
+import { sortOptions, urlSortParams } from '~/work_items/list/constants';
+import getWorkItemsQuery from '~/work_items/list/queries/get_work_items.query.graphql';
 import { groupWorkItemsQueryResponse } from '../../mock_data';
 
 jest.mock('~/lib/utils/scroll_utils', () => ({ scrollUp: jest.fn() }));
 jest.mock('~/sentry/sentry_browser_wrapper');
 
-const skipReason = new SkipReason({
-  name: 'WorkItemsListApp component',
-  reason: 'Caught error after test environment was torn down',
-  issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/478775',
-});
-
-describeSkipVue3(skipReason, () => {
+describe('WorkItemsListApp component', () => {
   /** @type {import('helpers/vue_test_utils_helper').ExtendedWrapper} */
   let wrapper;
 
