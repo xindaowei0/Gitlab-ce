@@ -86,10 +86,9 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
         .not_to change { source_user.reload.reassign_to_user }
     end
 
-    it 'unsets reassign_to_user when rejected' do
+    it 'does not unset reassign_to_user when rejected' do
       expect { source_user.reject! }
-        .to change { source_user.reload.reassign_to_user }
-        .from(an_instance_of(User)).to(nil)
+        .not_to change { source_user.reload.reassign_to_user }
     end
 
     it 'unsets reassign_to_user when assignment is cancelled' do

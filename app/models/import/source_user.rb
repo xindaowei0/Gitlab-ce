@@ -75,7 +75,7 @@ module Import
         transition reassignment_in_progress: :failed
       end
 
-      after_transition any => [:pending_reassignment, :rejected, :keep_as_placeholder] do |status|
+      after_transition any => [:pending_reassignment, :keep_as_placeholder] do |status|
         status.update!(reassign_to_user: nil)
       end
     end

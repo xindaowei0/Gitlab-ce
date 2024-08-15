@@ -25,6 +25,10 @@ module Import
       def send_user_reassign_email
         Notify.import_source_user_reassign(import_source_user.id).deliver_now
       end
+
+      def send_user_reassign_rejected_email
+        Notify.import_source_user_rejected(import_source_user.id).deliver_now
+      end
     end
   end
 end
