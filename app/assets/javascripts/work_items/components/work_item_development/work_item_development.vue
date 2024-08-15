@@ -140,7 +140,7 @@ export default {
 <template>
   <div>
     <gl-loading-icon v-if="isLoading" class="gl-my-2" />
-    <div v-if="shouldShowDevWidget" class="gl-border-t gl-border-gray-50 gl-mb-5 gl-pt-5">
+    <div v-if="shouldShowDevWidget" class="gl-border-t gl-border-subtle gl-mb-5 gl-pt-5">
       <div class="gl-flex gl-items-center gl-gap-3 gl-justify-between">
         <h3
           class="!gl-mb-0 gl-heading-5 gl-flex gl-items-center gl-gap-2"

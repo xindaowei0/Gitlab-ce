@@ -169,6 +169,9 @@ export default {
     workItemCrmContacts() {
       return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS) && this.glFeatures.workItemsAlpha;
     },
+    defaultSidebarItemClasses() {
+      return 'gl-mb-5 gl-pt-5 gl-border-t gl-border-subtle';
+    },
   },
   methods: {
     isWidgetPresent(type, workItem = this.workItem) {
@@ -182,7 +185,8 @@ export default {
   <div class="work-item-attributes-wrapper">
     <template v-if="workItemAssignees">
       <work-item-assignees
-        class="gl-mb-5 js-assignee"
+        class="js-assignee"
+        :class="defaultSidebarItemClasses"
         :can-update="canUpdate"
         :full-path="fullPath"
         :work-item-id="workItem.id"
@@ -200,7 +204,7 @@ export default {
     </template>
     <template v-if="workItemCrmContacts">
       <work-item-crm-contacts
-        class="gl-mb-5"
+        :class="defaultSidebarItemClasses"
         :full-path="fullPath"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
@@ -209,7 +213,8 @@ export default {
     </template>
     <template v-if="workItemLabels">
       <work-item-labels
-        class="gl-mb-5 js-labels"
+        class="js-labels"
+        :class="defaultSidebarItemClasses"
         :can-update="canUpdate"
         :full-path="fullPath"
         :work-item-id="workItem.id"
@@ -221,7 +226,7 @@ export default {
     </template>
     <template v-if="isWorkItemWeightEditable">
       <work-item-weight
-        class="gl-mb-5"
+        :class="defaultSidebarItemClasses"
         :can-update="canUpdate"
         :weight="workItemWeight.weight"
         :work-item-id="workItem.id"
@@ -232,6 +237,7 @@ export default {
     </template>
     <template v-if="workItemRolledupDates && showRolledupDates">
       <work-item-rolledup-dates
+        :class="defaultSidebarItemClasses"
         :can-update="canUpdate"
         :full-path="fullPath"
         :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
@@ -247,7 +253,8 @@ export default {
     </template>
     <template v-if="workItemMilestone">
       <work-item-milestone
-        class="gl-mb-5 js-milestone"
+        class="js-milestone"
+        :class="defaultSidebarItemClasses"
         :full-path="fullPath"
         :work-item-id="workItem.id"
         :work-item-milestone="workItemMilestone.milestone"
@@ -261,7 +268,7 @@ export default {
     </template>
     <template v-if="workItemIteration">
       <work-item-iteration
-        class="gl-mb-5"
+        :class="defaultSidebarItemClasses"
         :full-path="fullPath"
         :iteration="workItemIteration.iteration"
         :can-update="canUpdate"
@@ -276,6 +283,7 @@ export default {
     </template>
     <template v-if="workItemDueDate && !showRolledupDates">
       <work-item-due-date
+        :class="defaultSidebarItemClasses"
         :can-update="canUpdate"
         :due-date="workItemDueDate.dueDate"
         :start-date="workItemDueDate.startDate"
@@ -287,7 +295,7 @@ export default {
     </template>
     <template v-if="workItemProgress">
       <work-item-progress
-        class="gl-mb-5"
+        :class="defaultSidebarItemClasses"
         :can-update="canUpdate"
         :progress="workItemProgress.progress"
         :work-item-id="workItem.id"
@@ -297,7 +305,7 @@ export default {
     </template>
     <template v-if="workItemHealthStatus">
       <work-item-health-status
-        class="gl-mb-5"
+        :class="defaultSidebarItemClasses"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
@@ -307,7 +315,7 @@ export default {
     </template>
     <template v-if="workItemColor">
       <work-item-color
-        class="gl-mb-5"
+        :class="defaultSidebarItemClasses"
         :work-item="workItem"
         :full-path="fullPath"
         :can-update="canUpdate"
@@ -316,7 +324,7 @@ export default {
     </template>
     <template v-if="workItemHierarchy && showParent">
       <work-item-parent
-        class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
+        :class="defaultSidebarItemClasses"
         :can-update="canUpdate"
         :work-item-id="workItem.id"
         :work-item-type="workItemType"
@@ -334,7 +342,7 @@ export default {
     />
     <work-item-time-tracking
       v-if="workItemTimeTracking"
-      class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
+      :class="defaultSidebarItemClasses"
       :can-update="canUpdate"
       :time-estimate="workItemTimeTracking.timeEstimate"
       :timelogs="workItemTimeTracking.timelogs.nodes"
@@ -345,7 +353,7 @@ export default {
     />
     <participants
       v-if="workItemParticipants.length"
-      class="gl-mb-5 gl-pt-5 gl-border-t gl-border-gray-50"
+      :class="defaultSidebarItemClasses"
       :number-of-less-participants="10"
       :participants="workItemParticipants"
     />

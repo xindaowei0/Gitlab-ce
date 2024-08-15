@@ -2,7 +2,7 @@
 @import 'system_note_styles';
 
 $work-item-field-inset-shadow: inset 0 0 0 $gl-border-size-1 var(--gray-200, $gray-200) !important;
-$work-item-overview-right-sidebar-width: 20rem;
+$work-item-overview-right-sidebar-width: px-to-rem(290px);
 $work-item-sticky-header-height: 52px;
 $work-item-overview-gap-width: 2rem;
 
@@ -132,7 +132,7 @@ $work-item-overview-gap-width: 2rem;
     // allow the main content area to shrink
     // grid items have "max-width: auto" so without the minmax the content can
     // spill outside of the overview container
-    grid-template-columns: minmax(0, 1fr) $work-item-overview-right-sidebar-width;
+    grid-template-columns: calc(97% - #{$work-item-overview-right-sidebar-width}) auto;
     column-gap: $work-item-overview-gap-width;
   }
 }
@@ -146,7 +146,7 @@ $work-item-overview-gap-width: 2rem;
     top: calc(#{$calc-application-header-height} + #{$work-item-sticky-header-height});
     height: calc(#{$calc-application-viewport-height} - #{$work-item-sticky-header-height});
     margin-bottom: calc(#{$content-wrapper-padding} * -1);
-    padding-inline: 0.5rem;
+    padding-inline: $gl-spacing-scale-2;
     position: sticky;
     overflow-y: auto;
     overflow-x: hidden;
