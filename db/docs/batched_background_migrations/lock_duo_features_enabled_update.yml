@@ -1,0 +1,9 @@
+---
+migration_job_name: LockDuoFeaturesEnabledUpdate
+description: Update lock_duo_features_enabled column to false when duo_features_enabled column is true
+feature_category: ai_abstraction_layer
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162101
+milestone: '17.4'
+queued_migration_version: 20240813200039
+finalize_after: '2024-08-29'
+finalized_by: # version of the migration that finalized this BBM
