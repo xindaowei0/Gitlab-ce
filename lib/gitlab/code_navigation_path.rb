@@ -6,6 +6,7 @@ module Gitlab
     include Gitlab::Routing
 
     LATEST_COMMITS_LIMIT = 2
+    ARTIFACT_TIMEOUT = 2.seconds
 
     def initialize(project, commit_sha)
       @project = project
@@ -16,6 +17,8 @@ module Gitlab
       return unless build
 
       raw_project_job_artifacts_path(project, build, path: "lsif/#{path}.json", file_type: :lsif)
+    rescue Timeout::Error
+      nil
     end
 
     private
@@ -31,7 +34,9 @@ module Gitlab
 
         next unless pipeline
 
-        artifact = pipeline.job_artifacts.with_file_types(['lsif']).last
+        artifact = Timeout.timeout(ARTIFACT_TIMEOUT) do
+          pipeline.job_artifacts.with_file_types(['lsif']).last
+        end
 
         artifact&.job
       end
