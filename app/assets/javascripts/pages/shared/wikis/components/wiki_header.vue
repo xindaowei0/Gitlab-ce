@@ -68,10 +68,6 @@ export default {
   },
   methods: {
     onKeyUp(event) {
-      const { tagName, isContentEditable } = event.currentTarget.activeElement;
-
-      if (/input|textarea/i.test(tagName) || isContentEditable) return false;
-
       if (event.key === 'e') {
         this.$emit('is-editing', true);
       }

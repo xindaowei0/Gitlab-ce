@@ -75,11 +75,6 @@ export default {
       required: false,
       default: false,
     },
-    showWebIdeForkSuggestion: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     projectPath: {
       type: String,
       required: false,
@@ -94,11 +89,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    showBlobSize: {
-      type: Boolean,
-      required: false,
-      default: true,
     },
   },
   data() {
@@ -142,7 +132,7 @@ export default {
   <div class="js-file-title file-title-flex-parent">
     <div class="gl-display-flex">
       <table-of-contents class="gl-pr-2" />
-      <blob-filepath :blob="blob" :show-path="showPath" :show-blob-size="showBlobSize">
+      <blob-filepath :blob="blob" :show-path="showPath">
         <template #filepath-prepend>
           <slot name="prepend"></slot>
         </template>
@@ -166,7 +156,6 @@ export default {
         :edit-url="blob.editBlobPath"
         :web-ide-url="blob.ideEditPath"
         :needs-to-fork="showForkSuggestion"
-        :needs-to-fork-with-web-ide="showWebIdeForkSuggestion"
         :show-pipeline-editor-button="Boolean(blob.pipelineEditorPath)"
         :pipeline-editor-url="blob.pipelineEditorPath"
         :gitpod-url="blob.gitpodBlobUrl"

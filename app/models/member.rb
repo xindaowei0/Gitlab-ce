@@ -154,7 +154,6 @@ class Member < ApplicationRecord
   scope :not_accepted_invitations_by_user, ->(user) { not_accepted_invitations.where(created_by: user) }
   scope :not_expired, ->(today = Date.current) { where(arel_table[:expires_at].gt(today).or(arel_table[:expires_at].eq(nil))) }
   scope :expiring_and_not_notified, ->(date) { where("expiry_notified_at is null AND expires_at >= ? AND expires_at <= ?", Date.current, date) }
-  scope :with_created_by, -> { where.associated(:created_by) }
 
   scope :created_today, -> do
     now = Date.current
@@ -298,9 +297,8 @@ class Member < ApplicationRecord
   end
 
   scope :order_updated_desc, -> { order(updated_at: :desc) }
+
   scope :on_project_and_ancestors, ->(project) { where(source: [project] + project.ancestors) }
-  scope :with_static_role, -> { where(member_role_id: nil) }
-  scope :no_activity_today, -> { where('last_activity_on < ?', Date.today) }
 
   before_validation :set_member_namespace_id, on: :create
   before_validation :generate_invite_token, on: :create, if: ->(member) { member.invite_email.present? && !member.invite_accepted_at? }
@@ -420,12 +418,9 @@ class Member < ApplicationRecord
       group_group_link_table = GroupGroupLink.arel_table
 
       column_names.map do |column_name|
-        case column_name
-        when 'access_level'
+        if column_name == 'access_level'
           args = [group_group_link_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
-        when 'member_role_id'
-          member_role_id(group_group_link_table, arel_table)
         else
           arel_table[column_name]
         end
@@ -434,11 +429,6 @@ class Member < ApplicationRecord
 
     def smallest_value_arel(args, column_alias)
       Arel::Nodes::As.new(Arel::Nodes::NamedFunction.new('LEAST', args), Arel::Nodes::SqlLiteral.new(column_alias))
-    end
-
-    # overriden in EE
-    def member_role_id(_group_group_link_table, group_member_table)
-      group_member_table[:member_role_id]
     end
   end
 
@@ -527,9 +517,7 @@ class Member < ApplicationRecord
 
     generate_invite_token! unless @raw_invite_token
 
-    run_after_commit_or_now do
-      Members::InviteReminderMailer.email(self, @raw_invite_token, reminder_index).deliver_later
-    end
+    run_after_commit_or_now { notification_service.invite_member_reminder(self, @raw_invite_token, reminder_index) }
   end
 
   def create_notification_setting
