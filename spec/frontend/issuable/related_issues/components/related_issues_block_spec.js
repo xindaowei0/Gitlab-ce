@@ -112,16 +112,6 @@ describe('RelatedIssuesBlock', () => {
     });
   });
 
-  describe('with emptyStateMessage slot', () => {
-    it('displays empty state message slot data', () => {
-      const emptyStateMessage = '<div>empty state message</div>';
-
-      createComponent({ slots: { 'empty-state-message': emptyStateMessage } });
-
-      expect(wrapper.findByTestId('card-empty').html()).toContain(emptyStateMessage);
-    });
-  });
-
   describe('with isFetching=true', () => {
     beforeEach(() => {
       createComponent({
@@ -191,15 +181,6 @@ describe('RelatedIssuesBlock', () => {
     });
 
     describe('when showCategorizedIssues=false', () => {
-      it('renders no issues if relatedIssues is empty', () => {
-        createComponent({
-          showCategorizedIssues: false,
-          relatedIssues: [],
-        });
-
-        expect(findAllRelatedIssuesList()).toHaveLength(0);
-      });
-
       it('should render issues as a flat list with no header', () => {
         createComponent({
           showCategorizedIssues: false,
@@ -243,12 +224,8 @@ describe('RelatedIssuesBlock', () => {
     });
 
     it('is expanded by default', () => {
-      const toggleButton = findToggleButton();
-
-      expect(toggleButton.props('icon')).toBe('chevron-lg-up');
-      expect(toggleButton.props('disabled')).toBe(false);
-      expect(toggleButton.attributes('aria-expanded')).toBe('true');
-      expect(wrapper.findComponent(GlCard).classes()).not.toContain('is-collapsed');
+      expect(findToggleButton().props('icon')).toBe('chevron-lg-up');
+      expect(findToggleButton().props('disabled')).toBe(false);
       expect(findRelatedIssuesBody().exists()).toBe(true);
     });
 
@@ -256,21 +233,8 @@ describe('RelatedIssuesBlock', () => {
       findToggleButton().vm.$emit('click');
       await nextTick();
 
-      const toggleButton = findToggleButton();
-
-      expect(toggleButton.props('icon')).toBe('chevron-lg-down');
-      expect(toggleButton.attributes('aria-expanded')).toBe('false');
-      expect(wrapper.findComponent(GlCard).classes()).toContain('is-collapsed');
+      expect(findToggleButton().props('icon')).toBe('chevron-lg-down');
       expect(findRelatedIssuesBody().exists()).toBe(false);
-    });
-  });
-
-  describe('"aria-controls" attribute', () => {
-    it('is set and identifies the correct element', () => {
-      createComponent();
-
-      expect(findToggleButton().attributes('aria-controls')).toBe('related-issues-card');
-      expect(wrapper.findComponent(GlCard).attributes('id')).toBe('related-issues-card');
     });
   });
 

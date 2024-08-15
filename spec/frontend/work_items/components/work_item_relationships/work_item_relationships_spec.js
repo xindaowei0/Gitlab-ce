@@ -1,6 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlLoadingIcon } from '@gitlab/ui';
+import { GlLoadingIcon, GlToggle } from '@gitlab/ui';
 
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -10,11 +10,12 @@ import WidgetWrapper from '~/work_items/components/widget_wrapper.vue';
 import WorkItemRelationships from '~/work_items/components/work_item_relationships/work_item_relationships.vue';
 import WorkItemRelationshipList from '~/work_items/components/work_item_relationships/work_item_relationship_list.vue';
 import WorkItemAddRelationshipForm from '~/work_items/components/work_item_relationships/work_item_add_relationship_form.vue';
-import WorkItemMoreActions from '~/work_items/components/shared/work_item_more_actions.vue';
+import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import removeLinkedItemsMutation from '~/work_items/graphql/remove_linked_items.mutation.graphql';
 
 import {
+  groupWorkItemByIidResponseFactory,
   workItemByIidResponseFactory,
   mockLinkedItems,
   mockBlockingLinkedItem,
@@ -28,6 +29,9 @@ describe('WorkItemRelationships', () => {
   const emptyLinkedWorkItemsQueryHandler = jest
     .fn()
     .mockResolvedValue(workItemByIidResponseFactory());
+  const groupWorkItemsQueryHandler = jest
+    .fn()
+    .mockResolvedValue(groupWorkItemByIidResponseFactory());
   const removeLinkedWorkItemSuccessMutationHandler = jest
     .fn()
     .mockResolvedValue(removeLinkedWorkItemResponse('Successfully unlinked IDs: 2.'));
@@ -47,6 +51,7 @@ describe('WorkItemRelationships', () => {
     const mockApollo = createMockApollo([
       [workItemByIidQuery, workItemQueryHandler],
       [removeLinkedItemsMutation, removeLinkedWorkItemMutationHandler],
+      [groupWorkItemByIidQuery, groupWorkItemsQueryHandler],
     ]);
 
     wrapper = shallowMountExtended(WorkItemRelationships, {
@@ -77,7 +82,7 @@ describe('WorkItemRelationships', () => {
     wrapper.findAllComponents(WorkItemRelationshipList);
   const findAddButton = () => wrapper.findByTestId('link-item-add-button');
   const findWorkItemRelationshipForm = () => wrapper.findComponent(WorkItemAddRelationshipForm);
-  const findMoreActions = () => wrapper.findComponent(WorkItemMoreActions);
+  const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
 
   it('shows loading icon when query is not processed', () => {
     createComponent();
@@ -95,6 +100,11 @@ describe('WorkItemRelationships', () => {
     expect(findLinkedItemsHelpLink().attributes('href')).toBe(
       '/help/user/okrs.md#linked-items-in-okrs',
     );
+    expect(findShowLabelsToggle().props()).toMatchObject({
+      value: true,
+      labelPosition: 'left',
+      label: 'Show labels',
+    });
   });
 
   it('renders blocking linked item lists', async () => {
@@ -149,10 +159,55 @@ describe('WorkItemRelationships', () => {
     expect(findWorkItemRelationshipForm().exists()).toBe(false);
   });
 
-  it('calls the work item query', () => {
-    createComponent();
+  it.each`
+    toggleValue
+    ${true}
+    ${false}
+  `(
+    'passes showLabels as $toggleValue to child items when toggle is $toggleValue',
+    async ({ toggleValue }) => {
+      await createComponent({
+        workItemQueryHandler: jest
+          .fn()
+          .mockResolvedValue(workItemByIidResponseFactory({ linkedItems: mockLinkedItems })),
+      });
 
-    expect(emptyLinkedWorkItemsQueryHandler).toHaveBeenCalled();
+      findShowLabelsToggle().vm.$emit('change', toggleValue);
+
+      await nextTick();
+
+      expect(findAllWorkItemRelationshipListComponents().at(0).props('showLabels')).toBe(
+        toggleValue,
+      );
+    },
+  );
+
+  describe('when project context', () => {
+    it('calls the project work item query', () => {
+      createComponent();
+
+      expect(emptyLinkedWorkItemsQueryHandler).toHaveBeenCalled();
+    });
+
+    it('skips calling the group work item query', () => {
+      createComponent();
+
+      expect(groupWorkItemsQueryHandler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when group context', () => {
+    it('skips calling the project work item query', () => {
+      createComponent({ isGroup: true });
+
+      expect(emptyLinkedWorkItemsQueryHandler).not.toHaveBeenCalled();
+    });
+
+    it('calls the group work item query', () => {
+      createComponent({ isGroup: true });
+
+      expect(groupWorkItemsQueryHandler).toHaveBeenCalled();
+    });
   });
 
   it('removes linked item and shows toast message when removeLinkedItem event is emitted', async () => {
@@ -205,40 +260,4 @@ describe('WorkItemRelationships', () => {
       expect(findWidgetWrapper().props('error')).toBe(errorMessage);
     },
   );
-
-  describe('more actions', () => {
-    it('renders the `WorkItemMoreActions` component', async () => {
-      await createComponent();
-
-      expect(findMoreActions().exists()).toBe(true);
-    });
-
-    it('does not render `View on a roadmap` action', async () => {
-      await createComponent();
-
-      expect(findMoreActions().props('showViewRoadmapAction')).toBe(false);
-    });
-
-    it('toggles `showLabels` when `toggle-show-labels` is emitted', async () => {
-      await createComponent({
-        workItemQueryHandler: jest
-          .fn()
-          .mockResolvedValue(workItemByIidResponseFactory({ linkedItems: mockLinkedItems })),
-      });
-
-      expect(findAllWorkItemRelationshipListComponents().at(0).props('showLabels')).toBe(true);
-
-      findMoreActions().vm.$emit('toggle-show-labels');
-
-      await nextTick();
-
-      expect(findAllWorkItemRelationshipListComponents().at(0).props('showLabels')).toBe(false);
-
-      findMoreActions().vm.$emit('toggle-show-labels');
-
-      await nextTick();
-
-      expect(findAllWorkItemRelationshipListComponents().at(0).props('showLabels')).toBe(true);
-    });
-  });
 });

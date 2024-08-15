@@ -45,7 +45,7 @@ Prerequisites:
   - Must be between 2 and 255 characters in length.
   - Must only include non-accented letters, digits, `_`, `-`, and `.`.
   - Must not:
-    - Start with `_`, `-`, or `.`.
+    - Start with `-`.
     - Contain emoji.
     - End with `.` or `.<reserved file extension>`, for example `jon.png`, `jon.git` or `jon.atom`. However,
       `jonpng` is valid.
@@ -60,7 +60,7 @@ To change your username:
 
 ## Add emails to your user profile
 
-To add a new email address to your account:
+To add new email to your account:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -69,10 +69,6 @@ To add a new email address to your account:
 1. In the **Email** text box, enter the new email.
 1. Select **Add email address**.
 1. Verify your email address with the verification email received.
-
-The new email address is added as a secondary email address.
-You can use secondary email addresses to reset passwords but not to authenticate.
-You can update your [primary email address](#change-your-primary-email).
 
 NOTE:
 [Making your email non-public](#set-your-public-email) does not prevent it from being used for commit matching,
@@ -184,7 +180,6 @@ To add links to other accounts:
 1. In the **Main settings** section, add your:
    - Discord [user ID](https://support.discord.com/hc/en-us/articles/206346498-Where-can-I-find-my-User-Server-Message-ID-).
    - LinkedIn profile name.
-   - Bluesky [did:plc identifier](https://atproto.com/specs/did). To find your identifier, [resolve your user handle](https://bsky.social/xrpc/com.atproto.identity.resolveHandle?handle=USER_HANDLE).
    - Mastodon username.
    - Skype username.
    - X (formerly Twitter) @username.

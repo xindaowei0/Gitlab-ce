@@ -15,6 +15,7 @@ describe('buildClient', () => {
 
   const tracingUrl = 'https://example.com/tracing';
   const tracingAnalyticsUrl = 'https://example.com/tracing/analytics';
+  const provisioningUrl = 'https://example.com/provisioning';
   const servicesUrl = 'https://example.com/services';
   const operationsUrl = 'https://example.com/services/$SERVICE_NAME$/operations';
   const metricsUrl = 'https://example.com/metrics';
@@ -22,12 +23,12 @@ describe('buildClient', () => {
   const metricsSearchMetadataUrl = 'https://example.com/metrics/searchmetadata';
   const logsSearchUrl = 'https://example.com/metrics/logs/search';
   const logsSearchMetadataUrl = 'https://example.com/metrics/logs/search';
-  const analyticsUrl = 'https://example.com/analytics';
   const FETCHING_TRACES_ERROR = 'traces are missing/invalid in the response';
 
   const apiConfig = {
     tracingUrl,
     tracingAnalyticsUrl,
+    provisioningUrl,
     servicesUrl,
     operationsUrl,
     metricsUrl,
@@ -35,7 +36,6 @@ describe('buildClient', () => {
     metricsSearchMetadataUrl,
     logsSearchUrl,
     logsSearchMetadataUrl,
-    analyticsUrl,
   };
 
   const getQueryParam = () => decodeURIComponent(axios.get.mock.calls[0][1].params.toString());
@@ -69,6 +69,77 @@ describe('buildClient', () => {
           [param]: undefined,
         }),
       ).toThrow(e);
+    });
+  });
+
+  describe('isObservabilityEnabled', () => {
+    it('returns true if requests succeedes', async () => {
+      axiosMock.onGet(provisioningUrl).reply(200, {
+        status: 'ready',
+      });
+
+      const enabled = await client.isObservabilityEnabled();
+
+      expect(enabled).toBe(true);
+    });
+
+    it('returns false if response is 404', async () => {
+      axiosMock.onGet(provisioningUrl).reply(404);
+
+      const enabled = await client.isObservabilityEnabled();
+
+      expect(enabled).toBe(false);
+    });
+
+    // we currently ignore the 'status' payload and just check if the request was successful
+    // We might improve this as part of https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/2315
+    it('returns true for any status', async () => {
+      axiosMock.onGet(provisioningUrl).reply(200, {
+        status: 'not ready',
+      });
+
+      const enabled = await client.isObservabilityEnabled();
+
+      expect(enabled).toBe(true);
+    });
+
+    it('throws in case of any non-404 error', async () => {
+      axiosMock.onGet(provisioningUrl).reply(500);
+
+      const e = 'Request failed with status code 500';
+      await expect(client.isObservabilityEnabled()).rejects.toThrow(e);
+      expectErrorToBeReported(new Error(e));
+    });
+
+    it('throws in case of unexpected response', async () => {
+      axiosMock.onGet(provisioningUrl).reply(200, {});
+
+      const e = 'Failed to check provisioning';
+      await expect(client.isObservabilityEnabled()).rejects.toThrow(e);
+      expectErrorToBeReported(new Error(e));
+    });
+  });
+
+  describe('enableObservability', () => {
+    it('makes a PUT request to the provisioning URL', async () => {
+      let putConfig;
+      axiosMock.onPut(provisioningUrl).reply((config) => {
+        putConfig = config;
+        return [200];
+      });
+
+      await client.enableObservability();
+
+      expect(putConfig.withCredentials).toBe(true);
+    });
+
+    it('reports an error if the req fails', async () => {
+      axiosMock.onPut(provisioningUrl).reply(401);
+
+      const e = 'Request failed with status code 401';
+
+      await expect(client.enableObservability()).rejects.toThrow(e);
+      expectErrorToBeReported(new Error(e));
     });
   });
 
@@ -209,29 +280,15 @@ describe('buildClient', () => {
           await client.fetchTraces({
             filters: {
               dateRange: {
-                endDate: new Date('2023-04-01T12:00:00'),
-                startDate: new Date('2023-04-01T00:00:00'),
+                endDate: new Date('2020-07-06'),
+                startDate: new Date('2020-07-05'),
                 value: 'custom',
               },
             },
           });
           expect(getQueryParam()).toContain(
-            'start_time=2023-04-01T00:00:00.000Z&end_time=2023-04-01T12:00:00.000Z',
+            'start_time=2020-07-05T00:00:00.000Z&end_time=2020-07-06T00:00:00.000Z',
           );
-        });
-
-        it('fails if the date range is larger than 12h', async () => {
-          await expect(
-            client.fetchTraces({
-              filters: {
-                dateRange: {
-                  endDate: new Date('2023-04-01T12:00:01'),
-                  startDate: new Date('2023-04-01T00:00:00'),
-                  value: 'custom',
-                },
-              },
-            }),
-          ).rejects.toThrow();
         });
       });
 
@@ -1370,77 +1427,6 @@ describe('buildClient', () => {
         });
         expect(getQueryParam()).toBe('');
       });
-    });
-  });
-
-  describe('fetchUsageData', () => {
-    const mockResponse = {
-      events: {
-        6: {
-          start_ts: 1717200000000000000,
-          end_ts: 1719705600000000000,
-          aggregated_total: 132,
-          aggregated_per_feature: {
-            metrics: 50,
-            logs: 32,
-            tracing: 50,
-          },
-          data: {
-            metrics: [[1719446400000000000, 100]],
-          },
-          data_breakdown: 'daily',
-          data_unit: '',
-        },
-      },
-      storage: {
-        6: {
-          start_ts: 1717200000000000000,
-          end_ts: 1719705600000000000,
-          aggregated_total: 58476,
-          aggregated_per_feature: {
-            metrics: 15000,
-            logs: 15000,
-            tracing: 28476,
-          },
-          data: {
-            metrics: [[1719446400000000000, 58476]],
-          },
-          data_breakdown: 'daily',
-          data_unit: 'bytes',
-        },
-      },
-    };
-    beforeEach(() => {
-      axiosMock.onGet(analyticsUrl).reply(200, mockResponse);
-    });
-
-    it('fetches analytics data from URL', async () => {
-      const result = await client.fetchUsageData();
-
-      expect(axios.get).toHaveBeenCalledTimes(1);
-      expect(axios.get).toHaveBeenCalledWith(analyticsUrl, {
-        withCredentials: true,
-        params: expect.any(URLSearchParams),
-      });
-      expect(result).toEqual(mockResponse);
-    });
-
-    it('adds a month query param if specified', async () => {
-      await client.fetchUsageData({ period: { month: '06' } });
-
-      expect(getQueryParam()).toBe('month=06');
-    });
-
-    it('adds a year query param if specified', async () => {
-      await client.fetchUsageData({ period: { year: '2024' } });
-
-      expect(getQueryParam()).toBe('year=2024');
-    });
-
-    it('ignores empty period param', async () => {
-      await client.fetchUsageData({ period: {} });
-
-      expect(getQueryParam()).toBe('');
     });
   });
 });
