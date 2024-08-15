@@ -129,6 +129,11 @@ export default {
       error() {
         this.error = s__('WorkItems|An error occurred while fetching children');
       },
+      result() {
+        if (this.hasNextPage && this.children.length <= 0) {
+          this.fetchNextPage();
+        }
+      },
     },
   },
   computed: {

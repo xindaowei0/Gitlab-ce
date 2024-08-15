@@ -17,6 +17,7 @@ import { findHierarchyWidgets } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
+import { addHierarchyChild, removeHierarchyChild } from '../../graphql/cache_utils';
 import WorkItemTreeChildren from './work_item_tree_children.vue';
 
 export default {
@@ -207,18 +208,16 @@ export default {
     showScopedLabel(label) {
       return isScopedLabel(label) && this.allowsScopedLabels;
     },
-    async removeChild({ id }) {
+    async removeChild(child) {
       this.cloneChildren();
 
       try {
-        const { data } = await this.updateWorkItem(id, null);
+        const { data } = await this.updateWorkItem(child, null);
         if (!data?.workItemUpdate?.errors?.length) {
-          this.filterRemovedChild(id);
-
           this.activeToast = this.$toast.show(s__('WorkItem|Child removed'), {
             action: {
               text: s__('WorkItem|Undo'),
-              onClick: this.undoChildRemoval.bind(this, id),
+              onClick: this.undoChildRemoval.bind(this, child),
             },
           });
         }
@@ -233,7 +232,6 @@ export default {
         const { data } = await this.updateWorkItem(childId, this.childItem.id);
         if (!data?.workItemUpdate?.errors?.length) {
           this.activeToast?.hide();
-          this.restoreChildren();
         }
       } catch (error) {
         this.showAlert(s__('WorkItem|Something went wrong while undoing child removal.'), error);
@@ -243,10 +241,25 @@ export default {
         this.childrenBeforeRemoval = [];
       }
     },
-    async updateWorkItem(childId, parentId) {
+    async updateWorkItem(child, parentId) {
       return this.$apollo.mutate({
         mutation: updateWorkItemMutation,
-        variables: { input: { id: childId, hierarchyWidget: { parentId } } },
+        variables: { input: { id: child?.id, hierarchyWidget: { parentId } } },
+        update: (cache) => {
+          if (parentId === null) {
+            removeHierarchyChild({
+              cache,
+              id: this.childItemId,
+              workItem: child,
+            });
+          } else {
+            addHierarchyChild({
+              cache,
+              id: this.childItemId,
+              workItem: child,
+            });
+          }
+        },
       });
     },
     cloneChildren() {

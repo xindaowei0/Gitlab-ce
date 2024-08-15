@@ -8,6 +8,7 @@ import { getBaseURL } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import {
   findHierarchyWidgetChildren,
+  findHierarchyWidgets,
   isNotesWidget,
   newWorkItemFullPath,
   newWorkItemId,
@@ -169,11 +170,15 @@ export const addHierarchyChild = ({ cache, id, workItem }) => {
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const existingChild = findHierarchyWidgetChildren(draftState?.workItem).find(
+      const hierarchyWidget = findHierarchyWidgets(draftState?.workItem?.widgets);
+      const existingChild = hierarchyWidget?.children?.nodes?.find(
         (child) => child.id === workItem?.id,
       );
       if (!existingChild) {
-        findHierarchyWidgetChildren(draftState?.workItem).unshift(workItem);
+        const children = hierarchyWidget?.children?.nodes;
+        children?.unshift(workItem);
+        hierarchyWidget.hasChildren = children?.length > 0;
+        hierarchyWidget.count = children?.length || 0;
       }
     }),
   });
@@ -224,9 +229,13 @@ export const removeHierarchyChild = ({ cache, id, workItem }) => {
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const children = findHierarchyWidgetChildren(draftState?.workItem);
-      const index = children.findIndex((child) => child.id === workItem.id);
-      if (index >= 0) children.splice(index, 1);
+      const hierarchyWidget = findHierarchyWidgets(draftState?.workItem?.widgets);
+      const children = hierarchyWidget?.children?.nodes;
+
+      const index = children?.findIndex((child) => child.id === workItem.id);
+      if (index >= 0) children?.splice(index, 1);
+      hierarchyWidget.hasChildren = children?.length > 0;
+      hierarchyWidget.count = children?.length || 0;
     }),
   });
 };
