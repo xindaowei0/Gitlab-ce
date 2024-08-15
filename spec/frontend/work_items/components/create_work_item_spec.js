@@ -2,7 +2,8 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlAlert, GlFormSelect } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
-import namespaceWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/namespace_work_item_types.query.graphql.json';
+import projectWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/project_work_item_types.query.graphql.json';
+import groupWorkItemTypesQueryResponse from 'test_fixtures/graphql/work_items/group_work_item_types.query.graphql.json';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import CreateWorkItem from '~/work_items/components/create_work_item.vue';
@@ -10,20 +11,21 @@ import WorkItemTitle from '~/work_items/components/work_item_title.vue';
 import WorkItemDescription from '~/work_items/components/work_item_description.vue';
 import WorkItemAssignees from '~/work_items/components/work_item_assignees.vue';
 import WorkItemLabels from '~/work_items/components/work_item_labels.vue';
-import WorkItemCrmContacts from '~/work_items/components/work_item_crm_contacts.vue';
 import { WORK_ITEM_TYPE_ENUM_EPIC } from '~/work_items/constants';
-import namespaceWorkItemTypesQuery from '~/work_items/graphql/namespace_work_item_types.query.graphql';
+import groupWorkItemTypesQuery from '~/work_items/graphql/group_work_item_types.query.graphql';
+import projectWorkItemTypesQuery from '~/work_items/graphql/project_work_item_types.query.graphql';
 import createWorkItemMutation from '~/work_items/graphql/create_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '~/work_items/graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import { resolvers } from '~/graphql_shared/issuable_client';
 import { createWorkItemMutationResponse, createWorkItemQueryResponse } from '../mock_data';
 
-const namespaceSingleWorkItemTypeQueryResponse = {
+const projectSingleWorkItemTypeQueryResponse = {
   data: {
     workspace: {
-      ...namespaceWorkItemTypesQueryResponse.data.workspace,
+      ...projectWorkItemTypesQueryResponse.data.workspace,
       workItemTypes: {
-        nodes: [namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes[0]],
+        nodes: [projectWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes[0]],
       },
     },
   },
@@ -34,25 +36,22 @@ Vue.use(VueApollo);
 describe('Create work item component', () => {
   let wrapper;
   let mockApollo;
-  const workItemTypeEpicId =
-    namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.find(
-      ({ name }) => name === 'Epic',
-    ).id;
+  const workItemTypeEpicId = 'gid://gitlab/WorkItems::Type/8';
 
   const createWorkItemSuccessHandler = jest.fn().mockResolvedValue(createWorkItemMutationResponse);
   const errorHandler = jest.fn().mockRejectedValue('Houston, we have a problem');
 
-  const workItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse);
-  const namespaceWorkItemTypesHandler = jest
+  const projectWorkItemQuerySuccessHandler = jest
     .fn()
-    .mockResolvedValue(namespaceWorkItemTypesQueryResponse);
+    .mockResolvedValue(createWorkItemQueryResponse);
+  const groupWorkItemQuerySuccessHandler = jest.fn().mockResolvedValue(createWorkItemQueryResponse);
+
   const findFormTitle = () => wrapper.find('h1');
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findTitleInput = () => wrapper.findComponent(WorkItemTitle);
   const findDescriptionWidget = () => wrapper.findComponent(WorkItemDescription);
   const findAssigneesWidget = () => wrapper.findComponent(WorkItemAssignees);
   const findLabelsWidget = () => wrapper.findComponent(WorkItemLabels);
-  const findCrmContactsWidget = () => wrapper.findComponent(WorkItemCrmContacts);
   const findSelect = () => wrapper.findComponent(GlFormSelect);
   const findConfidentialCheckbox = () => wrapper.find('[data-testid="confidential-checkbox"]');
   const findCreateWorkItemView = () => wrapper.find('[data-testid="create-work-item-view"]');
@@ -69,21 +68,27 @@ describe('Create work item component', () => {
   } = {}) => {
     mockApollo = createMockApollo(
       [
-        [workItemByIidQuery, workItemQuerySuccessHandler],
+        [groupWorkItemByIidQuery, groupWorkItemQuerySuccessHandler],
+        [workItemByIidQuery, projectWorkItemQuerySuccessHandler],
         [createWorkItemMutation, mutationHandler],
-        [namespaceWorkItemTypesQuery, namespaceWorkItemTypesHandler],
       ],
       resolvers,
       { typePolicies: { Project: { merge: true } } },
     );
 
-    const namespaceWorkItemTypeResponse = singleWorkItemType
-      ? namespaceSingleWorkItemTypeQueryResponse
-      : namespaceWorkItemTypesQueryResponse;
+    const projectWorkItemTypeResponse = singleWorkItemType
+      ? projectSingleWorkItemTypeQueryResponse
+      : projectWorkItemTypesQueryResponse;
     mockApollo.clients.defaultClient.cache.writeQuery({
-      query: namespaceWorkItemTypesQuery,
+      query: isGroup ? groupWorkItemTypesQuery : projectWorkItemTypesQuery,
       variables: { fullPath: 'full-path', name: workItemTypeName },
-      data: namespaceWorkItemTypeResponse.data,
+      data: isGroup
+        ? {
+            ...groupWorkItemTypesQueryResponse.data,
+          }
+        : {
+            ...projectWorkItemTypeResponse.data,
+          },
     });
 
     wrapper = shallowMount(CreateWorkItem, {
@@ -168,13 +173,27 @@ describe('Create work item component', () => {
   });
 
   describe('Work item types dropdown', () => {
-    it('displays a list of namespace work item types', async () => {
+    it('displays a list of project work item types', async () => {
       createComponent();
       await waitForPromises();
 
       // +1 for the "None" option
       const expectedOptions =
-        namespaceWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.length + 1;
+        projectWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.length + 1;
+
+      expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
+    });
+
+    it('fetches group work item types when isGroup is true', async () => {
+      createComponent({
+        isGroup: true,
+      });
+
+      await waitForPromises();
+
+      const expectedOptions =
+        groupWorkItemTypesQueryResponse.data.workspace.workItemTypes.nodes.length + 1;
+
       expect(findSelect().attributes('options').split(',')).toHaveLength(expectedOptions);
     });
 
@@ -297,10 +316,6 @@ describe('Create work item component', () => {
 
     it('renders the work item labels widget', () => {
       expect(findLabelsWidget().exists()).toBe(true);
-    });
-
-    it('renders the work item CRM contacts widget', () => {
-      expect(findCrmContactsWidget().exists()).toBe(true);
     });
   });
 });
