@@ -162,6 +162,9 @@ config:
       "YAML",
       "YouTrack"
     ]
+  # Don't lint GraphQL API reference because it takes a very long time
+ignores:
+  - 'doc/api/graphql/reference/index.md'
 customRules:
   - "./doc/.markdownlint/rules/tabs_blank_lines.js"
   - "./doc/.markdownlint/rules/tabs_title_markup.js"

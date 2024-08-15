@@ -32,9 +32,8 @@ in [Removed Items](../removed_items.md).
 <!-- Vale linting disabled after this line. -->
 <!-- See https://docs.gitlab.com/ee/development/documentation/testing/vale.html#disable-vale-tests -->
 
-<!-- markdownlint-disable MD044 -->
-<!-- MD044/proper-names test disabled after this line to make page compatible with markdownlint-cli 0.29.0. -->
-<!-- See https://docs.gitlab.com/ee/development/documentation/testing/markdownlint.html#disable-markdownlint-tests -->
+<!-- Markdown linting disabled to improve performance of linting of the rest of the documentation. -->
+<!-- See configuration in .markdownlint-cli2.yaml -->
 
 ## `Query` type
 

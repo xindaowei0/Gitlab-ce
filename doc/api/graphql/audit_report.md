@@ -13,7 +13,7 @@ DETAILS:
 This page describes how you can use the GraphiQL explorer to set up an audit report
 for a specific subset of users.
 
-You can run the same query directly via a HTTP endpoint, using `cURL`. For more information, see our
+You can run the same query directly by using a HTTP endpoint, using `cURL`. For more information, see our
 guidance on getting started from the [command line](getting_started.md#command-line).
 
 The [example users query](#set-up-the-graphiql-explorer) looks for a subset of users in
