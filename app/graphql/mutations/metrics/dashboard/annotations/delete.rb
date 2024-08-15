@@ -7,8 +7,6 @@ module Mutations
         class Delete < BaseMutation
           graphql_name 'DeleteAnnotation'
 
-          authorize :admin_metrics_dashboard_annotation
-
           argument :id, GraphQL::Types::String,
             required: true,
             description: 'Global ID of the annotation to delete.'
