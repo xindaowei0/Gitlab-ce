@@ -56,6 +56,17 @@ module MergeRequests
       end
     end
 
+    def trigger_updated_work_item_on_closing_issues(merge_request, old_closing_issues_ids)
+      return unless old_closing_issues_ids.present?
+
+      new_issue_ids = merge_request.merge_requests_closing_issues.select(:issue_id).map(&:issue_id)
+      all_issue_ids = new_issue_ids | old_closing_issues_ids
+
+      WorkItem.id_in(all_issue_ids).find_each(batch_size: 100) do |work_item| # rubocop:disable CodeReuse/ActiveRecord -- Implementation would be the same in the model
+        GraphqlTriggers.work_item_updated(work_item)
+      end
+    end
+
     def handle_task_changes(merge_request)
       todo_service.resolve_todos_for_target(merge_request, current_user)
       todo_service.update_merge_request(merge_request, current_user)
@@ -69,14 +80,40 @@ module MergeRequests
       MergeRequests::CloseService
     end
 
-    def after_update(issuable, old_associations)
+    def after_update(merge_request, old_associations)
       super
-      issuable.cache_merge_request_closes_issues!(current_user)
+
+      merge_request.cache_merge_request_closes_issues!(current_user)
+      @trigger_work_item_updated = true
     end
 
     private
 
     attr_reader :target_branch_was_deleted
+
+    override :associations_before_update
+    def associations_before_update(merge_request)
+      super.merge(
+        closing_issues_ids: merge_request.merge_requests_closing_issues.select(:issue_id).map(&:issue_id)
+      )
+    end
+
+    override :change_state
+    def change_state(merge_request)
+      return unless super
+
+      @trigger_work_item_updated = true
+    end
+
+    override :trigger_update_subscriptions
+    def trigger_update_subscriptions(merge_request, old_associations)
+      return unless @trigger_work_item_updated
+
+      trigger_updated_work_item_on_closing_issues(
+        merge_request,
+        old_associations.fetch(:closing_issues_ids, [])
+      )
+    end
 
     def general_fallback(merge_request)
       # We don't allow change of source/target projects and source branch

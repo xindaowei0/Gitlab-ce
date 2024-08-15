@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_review_workflow do
   include ProjectForksHelper
 
-  let(:group) { create(:group, :public) }
+  let_it_be(:group) { create(:group, :public) }
   let(:project) { create(:project, :private, :repository, group: group) }
   let(:user) { create(:user) }
   let(:user2) { create(:user) }
@@ -1088,9 +1088,12 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
       end
     end
 
-    context 'while saving references to issues that the updated merge request closes' do
-      let(:first_issue) { create(:issue, project: project) }
-      let(:second_issue) { create(:issue, project: project) }
+    context 'while saving references to issues that the updated merge request closes', :aggregate_failures do
+      let_it_be(:user) { create(:user) }
+      let_it_be(:project) { create(:project, :private, :repository, group: group, developers: user) }
+      let_it_be(:merge_request, reload: true) { create(:merge_request, :simple, :unchanged, source_project: project) }
+      let_it_be(:first_issue) { create(:issue, project: project) }
+      let_it_be(:second_issue) { create(:issue, project: project) }
 
       it 'creates a `MergeRequestsClosingIssues` record marked as from_mr_description for each issue' do
         issue_closing_opts = { description: "Closes #{first_issue.to_reference} and #{second_issue.to_reference}" }
@@ -1125,6 +1128,50 @@ RSpec.describe MergeRequests::UpdateService, :mailer, feature_category: :code_re
         expect do
           service.execute(merge_request.reload)
         end.to change { MergeRequestsClosingIssues.count }.from(3).to(1)
+      end
+
+      context 'when MergeRequestsClosingIssues already exist' do
+        let_it_be(:third_issue) { create(:issue, project: project) }
+
+        before_all do
+          merge_request.update!(description: "Closes #{first_issue.to_reference} and #{second_issue.to_reference}")
+          merge_request.cache_merge_request_closes_issues!(user)
+        end
+
+        context 'when description updates MergeRequestsClosingIssues records' do
+          it 'triggers a workItemUpdated subscription for all affected records (including deleted)' do
+            issue_closing_opts = { description: "Closes #{third_issue.to_reference} and #{second_issue.to_reference}" }
+            service = described_class.new(project: project, current_user: user, params: issue_closing_opts)
+            allow(service).to receive(:execute_hooks)
+
+            WorkItem.where(id: [first_issue, second_issue, third_issue]).find_each do |work_item|
+              expect(GraphqlTriggers).to receive(:work_item_updated).with(work_item).once.and_call_original
+            end
+
+            expect do
+              service.execute(merge_request)
+            end.to change { merge_request.reload.merge_requests_closing_issues.order(:issue_id).pluck(:issue_id) }
+              .from([first_issue.id, second_issue.id]).to([second_issue.id, third_issue.id])
+          end
+        end
+
+        context 'when description is not updated' do
+          it 'triggers a workItemUpdated subscription for all existing records even if they do not change' do
+            issue_update_opts = { state_event: 'close' }
+            service = described_class.new(project: project, current_user: user, params: issue_update_opts)
+            allow(service).to receive(:execute_hooks)
+
+            WorkItem.where(id: [first_issue, second_issue]).find_each do |work_item|
+              expect(GraphqlTriggers).to receive(:work_item_updated).with(work_item).once.and_call_original
+            end
+
+            expect do
+              service.execute(merge_request)
+            end.to not_change { merge_request.reload.merge_requests_closing_issues.order(:issue_id).pluck(:issue_id) }
+              .from([first_issue.id, second_issue.id])
+              .and change { merge_request.reload.opened? }.from(true).to(false)
+          end
+        end
       end
     end
 
