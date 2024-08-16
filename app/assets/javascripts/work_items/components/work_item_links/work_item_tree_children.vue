@@ -32,6 +32,11 @@ export default {
       required: false,
       default: '',
     },
+    showTaskWeight: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   methods: {
     onClick(event, child) {
@@ -57,6 +62,7 @@ export default {
       :work-item-type="workItemType"
       :work-item-full-path="workItemFullPath"
       :show-labels="showLabels"
+      :show-task-weight="showTaskWeight"
       @removeChild="$emit('removeChild', $event)"
       @click="onClick($event, child)"
     />

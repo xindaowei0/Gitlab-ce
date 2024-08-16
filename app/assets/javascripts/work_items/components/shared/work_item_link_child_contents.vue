@@ -67,6 +67,11 @@ export default {
       required: false,
       default: '',
     },
+    showWeight: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   computed: {
     labels() {
@@ -219,6 +224,7 @@ export default {
         :reference="displayReference"
         :iid="childItem.iid"
         :metadata-widgets="metadataWidgets"
+        :show-weight="showWeight"
         class="ml-xl-0"
       />
       <div v-if="displayLabels" class="gl-display-flex gl-flex-wrap">

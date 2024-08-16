@@ -1,6 +1,6 @@
 <script>
 import { GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
-import { sprintf, s__ } from '~/locale';
+import { sprintf, s__, __ } from '~/locale';
 import { createAlert } from '~/alert';
 import {
   FORM_TYPES,
@@ -13,6 +13,7 @@ import {
   WORK_ITEM_TYPE_ENUM_EPIC,
   CHILD_ITEMS_ANCHOR,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
+  WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../../constants';
 import { findHierarchyWidgets } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
@@ -190,6 +191,12 @@ export default {
     shouldRolledUpWeightBeVisible() {
       return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
+    weightTooltip() {
+      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC ? __('Issue weight') : __('Weight');
+    },
+    showTaskWeight() {
+      return this.workItemType !== WORK_ITEM_TYPE_VALUE_EPIC;
+    },
   },
   methods: {
     genericActionItems(workItem) {
@@ -265,7 +272,7 @@ export default {
         <span data-testid="weight-value" class="gl-font-sm">{{ rolledUpWeight }}</span>
         <gl-tooltip :target="() => $refs.weightData">
           <span class="gl-font-bold">
-            {{ __('Weight') }}
+            {{ weightTooltip }}
           </span>
         </gl-tooltip>
       </span>
@@ -318,6 +325,7 @@ export default {
           :work-item-type="workItemType"
           :show-labels="showLabels"
           :disable-content="disableContent"
+          :show-task-weight="showTaskWeight"
           @error="error = $event"
           @show-modal="showModal"
         />

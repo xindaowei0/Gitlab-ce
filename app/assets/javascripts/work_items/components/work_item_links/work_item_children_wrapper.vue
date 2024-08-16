@@ -59,6 +59,11 @@ export default {
       required: false,
       default: false,
     },
+    showTaskWeight: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   data() {
     return {
@@ -297,6 +302,7 @@ export default {
       :has-indirect-children="hasIndirectChildren"
       :show-labels="showLabels"
       :work-item-full-path="fullPath"
+      :show-task-weight="showTaskWeight"
       is-top-level
       @mouseover="prefetchWorkItem(child)"
       @mouseout="clearPrefetching"
