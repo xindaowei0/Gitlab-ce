@@ -290,7 +290,8 @@
                 "coverage_format": {
                   "description": "Code coverage format used by the test framework.",
                   "enum": [
-                    "cobertura", "jacoco"
+                    "cobertura",
+                    "jacoco"
                   ]
                 },
                 "path": {
@@ -804,6 +805,19 @@
               ],
               "additionalProperties": false
             },
+            "gitlab_secret_manager": {
+              "type": "object",
+              "markdownDescription": "Defines the secret version to be fetched from Gitlab Secret Manager. Name refers to the secret name in Gitlab secret manager.",
+              "properties": {
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
             "azure_key_vault": {
               "type": "object",
               "properties": {
@@ -856,12 +870,20 @@
             },
             {
               "required": [
+                "gitlab_secret_manager"
+              ]
+            },
+            {
+              "required": [
                 "akeyless"
               ]
             }
           ],
           "dependencies": {
             "gcp_secret_manager": [
+              "token"
+            ],
+            "gitlab_secret_manager": [
               "token"
             ]
           },
