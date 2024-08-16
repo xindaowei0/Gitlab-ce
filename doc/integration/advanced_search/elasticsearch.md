@@ -70,9 +70,23 @@ NOTE:
 Before you use a new Elasticsearch cluster in production, see the
 [Elasticsearch documentation on important settings](https://www.elastic.co/guide/en/elasticsearch/reference/current/important-settings.html).
 
-### Elasticsearch access control configuration
+### AWS OpenSearch service-linked IAM role
 
-Elasticsearch offers role based access control to secure the cluster. To access and perform operations in the
+[AWS OpenSearch requires a service-linked role](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/slr.html) to be present in your AWS account named `AWSServiceRoleForAmazonOpenSearchService` when creating OpenSearch domains.
+
+Of note, this role is account wide and is used by _all_ OpenSearch domains.
+
+In most cases the role should be created automatically when the first OpenSearch domain is created via the AWS Management Console. If not using the console the role can be created as [detailed in the AWS documentation](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/slr-aos.html#create-slr).
+
+### Access requirements
+
+GitLab supports both [HTTP and Role based authentication methods](#advanced-search-configuration) depending on your requirements and backend service being used
+
+The available authentication methods vary notably depending on the backend service and are generally beyond the scope of GitLab documentation. In this section several common examples are given to get you started but note it is strongly recommended that you review the authentication method used in full independently to ensure it meets your requirements.
+
+#### Elasticsearch role access control requirements
+
+Elasticsearch can offer role based access control to further secure a cluster. To access and perform operations in the
 Elasticsearch cluster, the `Username` configured in the Admin UI must have role(s) assigned that grant the following
 privileges. The `Username` makes requests from GitLab to the search cluster.
 
@@ -99,25 +113,39 @@ and [Elasticsearch security privileges](https://www.elastic.co/guide/en/elastics
 }
 ```
 
-### AWS OpenSearch service configuration
+#### AWS OpenSearch service access control requirements
 
-AWS OpenSearch offers multiple methods of access control which are supported by GitLab:
+AWS OpenSearch offers multiple methods of access control:
 
-- [Domain level access policy](#domain-level-access-policy-configuration)
-- Fine-grained access control
-  - [With IAM ARN as master user](#connecting-with-an-iam-user)
-  - [With master user](#connecting-with-a-master-user-in-the-internal-database)
+- [VPC domain access policy](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/vpc.html#vpc-security) - Where the AWS OpenSearch Domain is deployed in and is accessible within a VPC internally with further options to restrict via Security Groups
+- [Resource-based policy](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html#ac-types-resource) - Where the AWS OpenSearch Domain is configured with an IAM policy to configure access. This is also known as a Domain access policy.
+- [Identity-based policy](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html#ac-types-identity) - Where clients are configured to use IAM principals that in turn have IAM policies set to configure access.
 
-For more details on fine-grained access control see
-[recommended configurations](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-recommendations)
+In addition to the above advanced options are further available such as [Fine-grained access control](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html).
 
-#### Domain level access policy configuration
+GitLab supports any of the above options or combinations thereof but may have additional requirements depending on the method used as detailed below.
 
-Configure the AWS OpenSearch domain access policy to allow `es:ESHttp*` actions. You can customize
-the following example configuration to limit principals or resources:
+##### Resource-based policy requirements
 
-NOTE:
-All `es:ESHttp` actions are required by GitLab.
+For a Resource-based policy GitLab requires that the `es:ESHttp` actions are at least allowed. For example:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": [
+        "es:ESHttp*"
+      ],
+      "Resource": "arn:aws:es:us-west-1:987654321098:domain/test-domain/*"
+    }
+  ]
+}
+```
+
+If you're wanting to configure IAM based access this is also supported via the [`Using AWS OpenSearch Service with IAM credentials`] setting. An example of a policy for this would be as follows:
 
 ```json
 {
@@ -127,43 +155,23 @@ All `es:ESHttp` actions are required by GitLab.
       "Effect": "Allow",
       "Principal": {
         "AWS": [
-          "*"
+          "arn:aws:iam::123456789012:user/test-user"
         ]
       },
       "Action": [
         "es:ESHttp*"
       ],
-      "Resource": "arn:aws:es:REGION:AWS_ACCOUNT_ID:domain/DOMAIN_NAME/*"
+      "Resource": "arn:aws:es:us-west-1:987654321098:domain/test-domain/*"
     }
   ]
 }
 ```
 
-For more information,
-see [Identity and Access Management in Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/ac.html).
+##### Fine-grained access control requirements
 
-##### Service linked role configuration
-
-The GitLab Rails and Sidekiq nodes require permissions to communicate with the search cluster.
-
-Create an IAM role with the following options and attach the role to the GitLab Rails and Sidekiq nodes:
-
-- Trusted entity type: `AWS Service` for `EC2` service
-- Permission policy: `AmazonOpenSearchServiceFullAccess`
-
-##### Connecting with a domain level access policy only
-
-When using a domain level access policy, you must check the box **Use AWS OpenSearch Service with IAM credentials** and
-fill in **AWS region** while leaving **AWS Access Key** and **AWS Secret Access Key** blank in the advanced search settings.
+To access and perform operations in the AWS OpenSearch cluster when using Fine-grained access control requirements, the user used by GitLab ultimately must be granted the following privileges.
 
 NOTE:
-Domain level access policy can be used standalone or in addition to fine-grained access control policies.
-
-#### Fine-grained access control configuration
-
-To access and perform operations in the AWS OpenSearch cluster, the user in **Username** must have role(s) assigned that
-grant the following privileges. This user makes requests from GitLab to the search cluster.
-
 For more information,
 see [OpenSearch access control permissions](https://opensearch.org/docs/latest/security/access-control/permissions/)
 and [Creating roles](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac.html#fgac-roles).
@@ -204,19 +212,7 @@ The index pattern `*` requires a few permissions for Advanced search to work.
 }
 ```
 
-##### Connecting with a master user in the internal database
-
-When using fine-grained access control with a user in the internal database, you should use HTTP basic
-authentication to connect to AWS OpenSearch. You can provide the master username and password as part of the
-AWS OpenSearch URL or in the **Username** and **Password** text boxes in the advanced search settings. See
-[Tutorial: Internal user database and HTTP basic authentication](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/fgac-walkthrough-basic.html)
-for details.
-
-##### Connecting with an IAM user
-
-When using fine-grained access control with IAM credentials, you must check the box **Use AWS OpenSearch Service with
-IAM credentials** in the **AWS OpenSearch IAM credentials** section in the advanced search settings.
-Provide the **AWS region**, **AWS Access Key**, and **AWS Secret Access Key**.
+When using Fine-grained permissions the user GitLab uses can either be HTTP auth (for the master user) or IAM Role auth based via the [`Using AWS OpenSearch Service with IAM credentials`] setting
 
 ## Upgrade to a new Elasticsearch major version
 
