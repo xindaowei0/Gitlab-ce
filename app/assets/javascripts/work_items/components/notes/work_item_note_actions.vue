@@ -234,7 +234,7 @@ export default {
       {{ __('Contributor') }}
     </user-access-role-badge>
     <gl-button
-      v-if="canResolve"
+      v-if="canResolve && resolvable"
       ref="resolveButton"
       v-gl-tooltip.hover
       data-testid="resolve-line-button"
