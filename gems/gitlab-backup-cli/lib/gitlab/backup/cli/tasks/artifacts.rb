@@ -15,6 +15,7 @@ module Gitlab
 
           def target
             check_object_storage(::Backup::Targets::Files.new(nil, storage_path, options: options, excludes: ['tmp']))
+            # ::Gitlab::Backup::Cli::Targets::Files.new(options: options)
           end
 
           def storage_path = context.ci_job_artifacts_path

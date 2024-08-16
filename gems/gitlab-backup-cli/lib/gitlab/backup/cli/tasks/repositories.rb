@@ -24,6 +24,7 @@ module Gitlab
               paths: options.repositories_paths,
               skip_paths: options.skip_repositories_paths
             )
+            # ::Gitlab::Backup::Cli::Targets::Repositories.new(options: options)
           end
 
           def gitaly_strategy

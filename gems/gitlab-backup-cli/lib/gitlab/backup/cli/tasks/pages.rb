@@ -21,6 +21,7 @@ module Gitlab
             check_object_storage(
               ::Backup::Targets::Files.new(nil, storage_path, options: options, excludes: [LEGACY_PAGES_TMP_PATH])
             )
+            # ::Gitlab::Backup::Cli::Targets::Files.new(options: options)
           end
 
           def storage_path = context.pages_path

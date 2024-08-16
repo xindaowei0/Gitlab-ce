@@ -15,6 +15,7 @@ module Gitlab
 
           def target
             ::Backup::Targets::Files.new(nil, storage_path, options: options)
+            # ::Gitlab::Backup::Cli::Targets::Files.new(options: options)
           end
 
           def storage_path = context.ci_builds_path
