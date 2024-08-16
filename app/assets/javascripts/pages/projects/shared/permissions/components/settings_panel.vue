@@ -9,6 +9,7 @@ import {
   VISIBILITY_LEVEL_INTERNAL_INTEGER,
   VISIBILITY_LEVEL_PUBLIC_INTEGER,
 } from '~/visibility_level/constants';
+import CascadingLockIcon from '~/namespaces/cascading_settings/components/cascading_lock_icon.vue';
 import {
   visibilityLevelDescriptions,
   featureAccessLevelMembers,
@@ -101,6 +102,7 @@ export default {
     CiCatalogSettings,
     ProjectFeatureSetting,
     ProjectSettingRow,
+    CascadingLockIcon,
     GlButton,
     GlIcon,
     GlSprintf,
@@ -114,6 +116,7 @@ export default {
       ),
   },
   mixins: [settingsMixin, glFeatureFlagMixin()],
+  inject: ['cascadingSettingsData'],
   props: {
     requestCveAvailable: {
       type: Boolean,
@@ -1057,6 +1060,14 @@ export default {
         :help-path="$options.duoHelpPath"
         :locked="duoFeaturesLocked"
       >
+        <template v-if="duoFeaturesLocked" #label-icon>
+          <cascading-lock-icon
+            :is-locked-by-group-ancestor="cascadingSettingsData.lockedByAncestor"
+            :is-locked-by-application-settings="cascadingSettingsData.lockedByApplicationSetting"
+            :ancestor-namespace="cascadingSettingsData.ancestorNamespace"
+            class="gl-ml-1"
+          />
+        </template>
         <gl-toggle
           v-model="duoFeaturesEnabled"
           class="gl-mt-2 gl-mb-4"
