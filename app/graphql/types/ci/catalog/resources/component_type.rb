@@ -18,7 +18,7 @@ module Types
             description: 'Path used to include the component.'
 
           field :inputs, [Types::Ci::Catalog::Resources::Components::InputType], null: true,
-            description: 'Inputs for the component.'
+            description: 'Inputs  the component.'
 
           def inputs
             object.spec.fetch('inputs', {}).map do |key, value|
