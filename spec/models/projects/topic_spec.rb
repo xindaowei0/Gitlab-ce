@@ -18,13 +18,14 @@ RSpec.describe Projects::Topic do
   describe 'associations' do
     it { is_expected.to have_many(:project_topics) }
     it { is_expected.to have_many(:projects) }
+    it { is_expected.to belong_to(:organization) }
   end
 
   describe 'validations' do
     let(:name_format_message) { 'has characters that are not allowed' }
 
     it { is_expected.to validate_presence_of(:name) }
-    it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
+    it { is_expected.to validate_uniqueness_of(:name).scoped_to(:organization_id).case_insensitive }
     it { is_expected.to validate_length_of(:name).is_at_most(255) }
     it { is_expected.to validate_length_of(:description).is_at_most(1024) }
     it { expect(described_class.new).to validate_presence_of(:title) }
@@ -37,7 +38,7 @@ RSpec.describe Projects::Topic do
       let(:slug_format_message) { "can contain only letters, digits, '_', '-', '.'" }
 
       it { is_expected.to validate_length_of(:slug).is_at_most(255) }
-      it { is_expected.to validate_uniqueness_of(:slug).case_insensitive }
+      it { is_expected.to validate_uniqueness_of(:slug).scoped_to(:organization_id).case_insensitive }
 
       it { is_expected.not_to allow_value("new\nline").for(:slug).with_message(slug_format_message) }
       it { is_expected.not_to allow_value("space value").for(:slug).with_message(slug_format_message) }

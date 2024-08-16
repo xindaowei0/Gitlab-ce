@@ -13,9 +13,11 @@ RSpec.describe Projects::TopicsFinder do
   let_it_be(:project2) { create(:project, :public, namespace: user.namespace, topic_list: 'topicC, topicA') }
   let_it_be(:project3) { create(:project, :public, namespace: user.namespace, topic_list: 'topicC') }
 
+  let(:organization_id) { Organizations::Organization::DEFAULT_ORGANIZATION_ID }
+
   describe '#execute' do
     it 'returns topics' do
-      topics = described_class.new.execute
+      topics = described_class.new(organization_id: organization_id).execute
 
       expect(topics).to eq([topic2, topic3, topic1])
     end
@@ -35,7 +37,7 @@ RSpec.describe Projects::TopicsFinder do
 
       with_them do
         it 'returns filtered topics' do
-          topics = described_class.new(params: { search: search }).execute
+          topics = described_class.new(params: { search: search }, organization_id: organization_id).execute
 
           expect(topics.map(&:name)).to eq(result)
         end
@@ -46,13 +48,13 @@ RSpec.describe Projects::TopicsFinder do
       let_it_be(:topic4) { create(:topic, name: 'unassigned topic') }
 
       it 'returns topics without assigned projects' do
-        topics = described_class.new(params: { without_projects: true }).execute
+        topics = described_class.new(params: { without_projects: true }, organization_id: organization_id).execute
 
         expect(topics).to contain_exactly(topic4)
       end
 
       it 'returns topics without assigned projects' do
-        topics = described_class.new(params: { without_projects: false }).execute
+        topics = described_class.new(params: { without_projects: false }, organization_id: organization_id).execute
 
         expect(topics).to contain_exactly(topic1, topic2, topic3, topic4)
       end
