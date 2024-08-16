@@ -19,7 +19,7 @@ Use a CI/CD job token to authenticate with certain GitLab features from running 
 The token receives the same access level as the user that triggered the pipeline,
 but has access to fewer resources than a personal access token. A user can cause a job to run
 with an action like pushing a commit, triggering a manual job, or being the owner of a scheduled pipeline.
-This user must have a [role that has the required privileges](../../user/permissions.md#cicd)
+This user must have a [role that has the required privileges](../../user/permissions.md#gitlab-cicd-permissions)
 to access the resources.
 
 You can use a job token to authenticate with GitLab to access another group or project's resources (the target project).
@@ -33,18 +33,17 @@ This access can also [be restricted](#limit-job-token-scope-for-public-or-intern
 |-------------------------------------------------------------------------------------------------------|--------------------|
 | [Container registry API](../../api/container_registry.md)                                             | The token is scoped to the container registry of the job's project only. |
 | [Container registry](../../user/packages/container_registry/build_and_push_images.md#use-gitlab-cicd) | The `$CI_REGISTRY_PASSWORD` [predefined variable](../variables/predefined_variables.md) is the CI/CD job token. |
-| [Deployments API](../../api/deployments.md)                                                           | `GET` requests are public by default. |
-| [Environments API](../../api/environments.md)                                                         | `GET` requests are public by default. |
-| [Job artifacts API](../../api/job_artifacts.md#get-job-artifacts)                                     | `GET` requests are public by default. |
-| [Jobs API](../../api/jobs.md#get-job-tokens-job)                                                      | To get the job token's job. |
-| [Package registry](../../user/packages/package_registry/index.md#to-build-packages)                   |         |
+| [Deployments API](../../api/deployments.md)                                                          | `GET` requests are public by default. |
+| [Environments API](../../api/environments.md)                                                        | `GET` requests are public by default. |
+| [Job artifacts API](../../api/job_artifacts.md#get-job-artifacts)                                    | `GET` requests are public by default. |
+| [Jobs API](../../api/jobs.md#get-job-tokens-job)                                                     | To get the job token's job. |
+| [Package registry](../../user/packages/package_registry/index.md#to-build-packages)                  |         |
 | [Packages API](../../api/packages.md)                                                                 | `GET` requests are public by default. |
 | [Pipeline triggers](../../api/pipeline_triggers.md)                                                   | Used with the `token=` parameter to [trigger a multi-project pipeline](../pipelines/downstream_pipelines.md#trigger-a-multi-project-pipeline-by-using-the-api). |
 | [Pipelines API](../../api/pipelines.md#update-pipeline-metadata)                                      | To update pipeline metadata. |
-| [Release links API](../../api/releases/links.md)                                                      |         |
+| [Release links API](../../api/releases/links.md)                                                     |         |
 | [Releases API](../../api/releases/index.md)                                                           | `GET` requests are public by default. |
-| [Secure files](../secure_files/index.md#use-secure-files-in-cicd-jobs)                                | The `download-secure-files` tool authenticates with a CI/CD job token by default. |
-| [Terraform plan](../../user/infrastructure/index.md)                                                  |         |
+| [Terraform plan](../../user/infrastructure/index.md)                                                 |         |
 
 A job token can access a project's resources without any configuration, but it might
 give extra permissions that aren't necessary. There is [a proposal](https://gitlab.com/groups/gitlab-org/-/epics/3559)

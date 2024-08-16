@@ -173,7 +173,7 @@ export default {
     <template #cell(repository)="{ item: project }">
       <number-to-human-size
         :value="project.statistics.repositorySize"
-        data-testid="project-repository-size-content"
+        data-testid="project-repository-size"
       />
     </template>
 
@@ -190,23 +190,20 @@ export default {
     </template>
 
     <template #cell(wiki)="{ item: project }">
-      <number-to-human-size
-        :value="project.statistics.wikiSize"
-        data-testid="project-wiki-size-content"
-      />
+      <number-to-human-size :value="project.statistics.wikiSize" data-testid="project-wiki-size" />
     </template>
 
     <template #cell(snippets)="{ item: project }">
       <number-to-human-size
         :value="project.statistics.snippetsSize"
-        data-testid="project-snippets-size-content"
+        data-testid="project-snippets-size"
       />
     </template>
 
     <template #cell(containerRegistry)="{ item: project }">
       <number-to-human-size
         :value="project.statistics.containerRegistrySize"
-        data-testid="project-containers-registry-size-content"
+        data-testid="project-containers-registry-size"
       />
     </template>
   </gl-table>

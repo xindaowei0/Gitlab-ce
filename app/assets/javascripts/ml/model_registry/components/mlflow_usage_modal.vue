@@ -56,7 +56,7 @@ export default {
     openDocs() {
       visitUrl(
         helpPagePath('user/project/ml/model_registry/index', {
-          anchor: 'create-machine-learning-models-and-model-versions-by-using-mlflow',
+          anchor: 'creating-machine-learning-models-and-model-versions',
         }),
         true,
       );

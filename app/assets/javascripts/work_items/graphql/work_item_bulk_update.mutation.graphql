@@ -1,5 +1,0 @@
-mutation workItemBulkUpdate($input: LocalWorkItemBulkUpdateInput!) {
-  localWorkItemBulkUpdate(input: $input) @client {
-    updatedIssueCount
-  }
-}

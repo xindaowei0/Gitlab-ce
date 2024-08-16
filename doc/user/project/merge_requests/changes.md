@@ -39,10 +39,10 @@ The diff also includes navigation and comment aids to the left of the file, in t
 
 - **Show more context**: Select **Previous 20 lines** (**{expand-up}**) to display
   the previous 20 unchanged lines, or **Next 20 lines** (**{expand-down}**) to
-  show the next 20 unchanged lines.
+  display the next 20 unchanged lines.
 - **Line numbers** are shown in two columns. Previous line numbers are shown on
   the left, and proposed line numbers on the right. To interact with a line:
-  - To show [comment options](#add-a-comment-to-a-merge-request-file), hover over a line number.
+  - To display [comment options](#add-a-comment-to-a-merge-request-file), hover over a line number.
   - To copy a link to the line, press <kbd>Command</kbd> and select (or right-click)
     a line number, then select **Copy link address**.
   - To highlight a line, select the line number.
@@ -67,38 +67,14 @@ To view the diff of changes included in a merge request:
 1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 1. If the merge request changes many files, you can jump directly to a specific file:
-   1. Select **Show file browser** (**{file-tree}**) or press <kbd>F</kbd> to show the file tree.
+   1. Select **Show file browser** (**{file-tree}**) or press <kbd>F</kbd> to display the file tree.
    1. Select the file you want to view.
    1. To hide the file browser, select **Show file browser** or press <kbd>F</kbd> again.
 
 GitLab collapses files with many changes to improve performance, and displays the message:
 **Some changes are not shown**. To view the changes for that file, select **Expand file**.
 
-### Show a linked file first
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387246) in GitLab 16.9 [with a flag](../../../administration/feature_flags.md) named `pinned_file`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-When you share a merge request link with a team member, you might want to show a specific file
-first in the list of changed files. To copy a merge request link that shows your desired file first:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code > Merge requests** and find your merge request.
-1. Below the merge request title, select **Changes**.
-1. Find the file you want to show first. Right-click the name of the file to copy the link to it.
-1. When you visit that link, your chosen file is shown at the top of the list. The file browser
-   shows a link icon (**{link}**) next to the file name:
-
-   ![A merge request showing a YAML file at the top of the list.](img/linked_file_v17_4.png)
-
-## Collapse generated files
+### Collapse generated files
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -122,14 +98,14 @@ they rarely require code reviews:
 To mark a file or path as generated, set the `gitlab-generated` attribute for it
 in your [`.gitattributes` file](../git_attributes.md).
 
-### View a collapsed file
+#### View a collapsed file
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.
 1. Below the merge request title, select **Changes**.
 1. Find the file you want to view, and select **Expand file**.
 
-### Configure collapse behavior for a file type
+#### Configure collapse behavior for a file type
 
 To change the default collapse behavior for a file type:
 
@@ -159,13 +135,13 @@ For technical details about how GitLab detects generated files, see the
 
 ## Show one file at a time
 
-For larger merge requests, you can review one file at a time. You can change this
-setting in your user preferences, or when you review a merge request. If you change this
-setting in a merge request, it updates your user settings as well.
+For larger merge requests, you can review one file at a time. You can change this setting
+[temporarily in a merge request](#for-this-merge-request-only), or
+so it [applies to all merge requests](#for-all-merge-requests).
 
-::Tabs
+### For this merge request only
 
-:::TabTitle In a merge request
+To temporarily change your viewing preferences for a specific merge request:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.
@@ -173,20 +149,22 @@ setting in a merge request, it updates your user settings as well.
 1. Select **Preferences** (**{preferences}**).
 1. Select or clear **Show one file at a time**.
 
-:::TabTitle In your user preferences
+This change overrides your choice in your user preferences. It persists until you
+clear your browser's cookies or change this behavior again.
+
+### For all merge requests
+
+To view one file at a time for all merge requests:
 
 1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
 1. Scroll to the **Behavior** section and select the **Show one file at a time on merge request's Changes tab** checkbox.
 1. Select **Save changes**.
 
-::EndTabs
-
-To select another file to view when this setting is enabled, either:
+After you enable this setting, GitLab displays only one file at a time when you review
+merge requests. To view other changed files, either:
 
 - Scroll to the end of the file and select either **Prev** or **Next**.
-- If [keyboard shortcuts are enabled](../../shortcuts.md#enable-keyboard-shortcuts),
-  press <kbd>&#91;</kbd>, <kbd>]</kbd>, <kbd>k</kbd>, or <kbd>j</kbd>.
 - Select **Show file browser** (**{file-tree}**) and select another file to view.
 
 ## Compare changes
@@ -222,7 +200,7 @@ To change how a merge request shows changed lines:
 ## Explain code in a merge request
 
 DETAILS:
-**Tier:** Premium or Ultimate for a limited time. In the future, Premium with GitLab Duo Pro or Ultimate [GitLab Duo Pro or Enterprise](../../../subscriptions/subscription-add-ons.md).
+**Tier:** For a limited time, Premium and Ultimate. In the future, [GitLab Duo Pro or Enterprise](../../../subscriptions/subscription-add-ons.md).
 **Offering:** GitLab.com
 **Status:** Experiment
 
