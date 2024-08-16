@@ -118,7 +118,7 @@ module Gitlab
 
       def bulk_access_checks!
         Gitlab::Checks::LfsCheck.new(self).validate!
-        Gitlab::Checks::GlobalFileSizeCheck.new(self).validate!
+        global_filesize_check!
         Gitlab::Checks::IntegrationsCheck.new(self).validate!
       end
 
@@ -132,6 +132,12 @@ module Gitlab
       # the only refs that can contain commits.
       def commitish_ref?(ref)
         Gitlab::Git.branch_ref?(ref) || Gitlab::Git.tag_ref?(ref)
+      end
+
+      def global_filesize_check!
+        Gitlab::Checks::GlobalFileSizeCheck.new(self).validate!
+      rescue Gitlab::Checks::TimedLogger::TimeoutError
+        Gitlab::Checks::GlobalFilesizeCheckBackground.perform_async(project.id, changes)
       end
     end
   end
