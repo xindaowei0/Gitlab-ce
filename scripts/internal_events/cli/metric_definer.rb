@@ -289,7 +289,12 @@ module InternalEventsCli
         cli.say format_prompt(format_subheader('SAVING FILE', metric.description, idx, @metrics.length))
         cli.say "\n"
 
-        prompt_to_save_file(metric.file_path, metric.formatted_output)
+        prompt_to_save_file(metric.file_path, metric.formatted_output) do
+          <<~TEXT.chomp
+              - Where to find this data in tableau --> #{format_info(metric_trend_path(metric.key_path))}
+                  Note: This link can also be accessed from #{format_info('https://metrics.gitlab.com')}
+          TEXT
+        end
       end
     end
 
@@ -297,6 +302,7 @@ module InternalEventsCli
       new_page!
 
       outcome = outcomes.any? ? outcomes.compact.join("\n") : '  No files saved.'
+      metric_group_name = collect_values_for_shared_event_properties[:product_group]
 
       cli.say <<~TEXT
         #{divider}
@@ -307,6 +313,9 @@ module InternalEventsCli
         #{divider}
 
           Have you instrumented the application code to trigger the event yet? View usage examples to easily copy/paste implementation!
+
+          Want to verify the metrics? Check out the #{metric_group_name} Metrics Exploration Dashboard in Tableau: #{metric_exploration_group_path(metric_group_name)}
+            Note: The Metrics Exploration Dashboard data would be available ~1 week after deploy for Gitlab.com, ~1 week after next release for self-managed
 
           Typical flow: Define event > Define metric > Instrument app code > Merge/Deploy MR > Verify data in Tableau/Snowflake
 

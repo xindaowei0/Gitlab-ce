@@ -6,7 +6,7 @@ module InternalEventsCli
     module Files
       MAX_FILENAME_LENGTH = 100
 
-      def prompt_to_save_file(filepath, content)
+      def prompt_to_save_file(filepath, content, &)
         cli.say <<~TEXT.chomp
           #{format_info('Preparing to generate definition with these attributes:')}
           #{filepath}
@@ -20,7 +20,7 @@ module InternalEventsCli
 
           write_to_file(filepath, content, 'update')
         elsif cli.yes?(format_prompt('Create file?'))
-          write_to_file(filepath, content, 'create')
+          write_to_file(filepath, content, 'create', &)
         end
       end
 
@@ -28,10 +28,15 @@ module InternalEventsCli
         attributes = YAML.safe_load(File.read(filepath))
         errors = self.class::SCHEMA.validate(attributes)
 
-        return "    #{format_selection(verb)} #{filepath}" if errors.none?
+        message = <<~TEXT
+            #{format_selection(verb)} #{filepath}
+            #{yield if block_given?}
+        TEXT
+
+        return message if errors.none?
 
         format_prefix "    ", <<~TEXT
-          #{format_selection(verb)} #{filepath}
+          #{message.strip}
 
           #{errors.map { |e| [format_warning('!! WARNING: '), JSONSchemer::Errors.pretty(e)].join }.join("\n")}
 
@@ -41,10 +46,10 @@ module InternalEventsCli
         TEXT
       end
 
-      def write_to_file(filepath, content, verb)
+      def write_to_file(filepath, content, verb, &)
         File.write(filepath, content)
 
-        file_saved_message(verb, filepath).tap do |message|
+        file_saved_message(verb, filepath, &).tap do |message|
           cli.say message
           cli.global.reload_definitions
         end

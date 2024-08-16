@@ -54,6 +54,7 @@ module InternalEventsCli
         { name: 'vue template', value: :vue_template },
         { name: 'haml', value: :haml },
         { name: 'Manual testing in GDK', value: :gdk },
+        { name: 'Data verification in Tableau', value: :tableau },
         { name: 'View examples for a different event', value: :other_event },
         { name: 'Exit', value: :exit }
       ]
@@ -90,6 +91,9 @@ module InternalEventsCli
       when :gdk
         gdk_examples
         prompt_for_usage_location('Manual testing in GDK')
+      when :tableau
+        service_ping_dashboard_examples
+        prompt_for_usage_location('Data verification in Tableau')
       when :other_event
         self.class.new(cli).run
       when :exit
@@ -344,8 +348,38 @@ module InternalEventsCli
       "#{format_warning(args)}\n#{spacer}>"
     end
 
+    def related_metrics
+      cli.global.metrics.select { |metric| metric.actions&.include?(event.action) }
+    end
+
+    def service_ping_dashboard_examples
+      product_group = related_metrics.map(&:product_group).uniq
+
+      cli.say <<~TEXT
+        #{divider}
+        #{format_help('# GROUP DASHBOARDS -- view all service ping metrics for a specific group')}
+
+        #{product_group.map { |group| "#{group}: #{format_warning(metric_exploration_group_path(group))}" }.join("\n")}
+
+        #{divider}
+
+        #{format_help("# METRIC TRENDS -- view data for a service ping metric for #{event.action}")}
+
+        Note: These links can also be accessed from #{format_warning('https://metrics.gitlab.com/')}
+
+        #{related_metrics.map { |metric| "#{metric.key_path}: #{format_warning(metric_trend_path(metric.key_path))}" }.join("\n")}
+
+        #{divider}
+
+        Not what you're looking for? Check these docs:
+          - https://docs.gitlab.com/ee/development/internal_analytics/#data-discovery#{' '}
+
+        #{divider}
+      TEXT
+    end
+
     def gdk_examples
-      key_paths = cli.global.metrics.select { |metric| metric.actions&.include?(event.action) }.map(&:key_path)
+      key_paths = related_metrics.map(&:key_path)
 
       cli.say <<~TEXT
         #{divider}
