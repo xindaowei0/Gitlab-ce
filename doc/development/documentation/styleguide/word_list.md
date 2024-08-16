@@ -435,7 +435,7 @@ Use sentence case for **Code explanation**.
 On first mention on a page, use **GitLab Duo Code explanation**.
 Thereafter, use **Code explanation** by itself.
 
-## code generation
+## Code Generation
 
 Code Suggestions has evolved to include two primary features:
 
@@ -1681,10 +1681,6 @@ For example, you might write something like:
 ## push rules
 
 Use lowercase for **push rules**.
-
-## quite
-
-Do not use **quite** because it's wordy.
 
 ## `README` file
 

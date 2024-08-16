@@ -35,7 +35,7 @@ Parameters:
 | `search`                              | string            | no       | Return the list of authorized groups matching the search criteria |
 | `order_by`                            | string            | no       | Order groups by `name`, `path`, `id`, or `similarity`. Default is `name` |
 | `sort`                                | string            | no       | Order groups in `asc` or `desc` order. Default is `asc` |
-| `statistics`                          | boolean           | no       | Include group statistics (administrators only).<br>*Note:* For top-level groups, the response returns the full `root_storage_statistics` data displayed in the UI. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/469254) in GitLab 17.4. |
+| `statistics`                          | boolean           | no       | Include group statistics (administrators only).<br>*Note:* The REST API response does not provide the full `RootStorageStatistics` data that is shown in the UI. To match the data in the UI, use GraphQL instead of REST. For more information, see the [Group GraphQL API resources](../api/graphql/reference/index.md#group).|
 | `visibility`                          | string            | no       | Limit to groups with `public`, `internal`, or `private` visibility. |
 | `with_custom_attributes`              | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
 | `owned`                               | boolean           | no       | Limit to groups explicitly owned by the current user |
@@ -95,7 +95,7 @@ GET /groups
 ]
 ```
 
-When adding the parameter `statistics=true` and the authenticated user is an administrator, additional group statistics are returned. For top-level groups, `root_storage_statistics` are added as well.
+When adding the parameter `statistics=true` and the authenticated user is an administrator, additional group statistics are returned.
 
 ```plaintext
 GET /groups?statistics=true
@@ -154,20 +154,6 @@ GET /groups?statistics=true
       "snippets_size": 50,
       "uploads_size": 0
     },
-    "root_storage_statistics": {
-      "build_artifacts_size": 0,
-      "container_registry_size": 0,
-      "container_registry_size_is_estimated": false,
-      "dependency_proxy_size": 0,
-      "lfs_objects_size": 0,
-      "packages_size": 0,
-      "pipeline_artifacts_size": 0,
-      "repository_size": 0,
-      "snippets_size": 0,
-      "storage_size": 0,
-      "uploads_size": 0,
-      "wiki_size": 0
-  },
     "wiki_access_level": "private",
     "duo_features_enabled": true,
     "lock_duo_features_enabled": false,
@@ -1987,7 +1973,6 @@ GET /groups/:id/hooks/:hook_id/events
     "request_headers": {
       "Content-Type": "application/json",
       "User-Agent": "GitLab/17.1.0-pre",
-      "Idempotency-Key": "a5461c4d-9c7f-4af9-add6-cddebe3c426f",
       "X-Gitlab-Event": "Push Hook",
       "X-Gitlab-Webhook-UUID": "3c5c0404-c866-44bc-a5f6-452bb1bfc76e",
       "X-Gitlab-Instance": "https://gitlab.example.com",
@@ -2109,7 +2094,6 @@ GET /groups/:id/hooks/:hook_id/events
     "request_headers": {
       "Content-Type": "application/json",
       "User-Agent": "GitLab/17.1.0-pre",
-      "Idempotency-Key": "1f0a54f0-0529-408d-a5b8-a2a98ff5f94a",
       "X-Gitlab-Event": "Push Hook",
       "X-Gitlab-Webhook-UUID": "a753eedb-1d72-4549-9ca7-eac8ea8e50dd",
       "X-Gitlab-Instance": "https://gitlab.example.com:3000",
@@ -2884,7 +2868,6 @@ DELETE /groups/:id/push_rule
 ## Revoke Token
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371117) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `group_agnostic_token_revocation`. Disabled by default.
-> - Revocation of user feed tokens [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/468599) in GitLab 17.3.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -2903,7 +2886,6 @@ The following criteria must be met:
   - Group access token
   - Project access token
   - Group Deploy Token
-  - User Feed Tokens
 
 Additional token types may be supported at a later date.
 
