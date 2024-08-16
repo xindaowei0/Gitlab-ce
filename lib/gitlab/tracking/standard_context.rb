@@ -50,6 +50,7 @@ module Gitlab
         {
           environment: environment,
           source: source,
+          correlation_id: Labkit::Correlation::CorrelationId.current_or_new_id,
           plan: plan_name,
           extra: extra,
           user_id: user_id,
