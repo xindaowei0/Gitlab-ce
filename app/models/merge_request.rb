@@ -1321,8 +1321,28 @@ class MergeRequest < ApplicationRecord
     ]
   end
 
+  def self.pending_mergeability_checks
+    # EE
+  end
+
   def self.all_mergeability_checks
     mergeable_state_checks + mergeable_git_state_checks
+  end
+
+  def set_pending_mergeability_checks(checks: self.pending_mergeability_checks)
+    # rubocop: disable CodeReuse/ServiceClass
+    MergeRequests::Mergeability::SetPendingStatusService
+      .new(merge_request: self)
+      .execute(checks)
+    # rubocop: enable CodeReuse/ServiceClass
+  end
+
+  def set_checked_mergeability_checks(checks:)
+    # rubocop: disable CodeReuse/ServiceClass
+    MergeRequests::Mergeability::SetCheckedStatusService
+      .new(merge_request: self)
+      .execute(checks)
+    # rubocop: enable CodeReuse/ServiceClass
   end
 
   # mergeable_state_check_params allows a hash of merge checks to skip or not

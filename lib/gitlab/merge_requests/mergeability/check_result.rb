@@ -6,6 +6,7 @@ module Gitlab
         SUCCESS_STATUS = :success
         FAILED_STATUS = :failed
         INACTIVE_STATUS = :inactive
+        CHECKING_STATUS = :checking
         WARNING_STATUS = :warning
 
         attr_reader :status, :payload
@@ -24,6 +25,10 @@ module Gitlab
 
         def self.inactive(payload: {})
           new(status: INACTIVE_STATUS, payload: default_payload.merge(**payload))
+        end
+
+        def self.checking(payload: {})
+          new(status: CHECKING_STATUS, payload: default_payload.merge(**payload))
         end
 
         def self.warning(payload: {})

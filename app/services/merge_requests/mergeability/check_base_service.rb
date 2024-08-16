@@ -2,6 +2,8 @@
 module MergeRequests
   module Mergeability
     class CheckBaseService
+      include Gitlab::Utils::StrongMemoize
+
       attr_reader :merge_request, :params
 
       class_attribute :identifier, :description
@@ -49,6 +51,11 @@ module MergeRequests
           .inactive(payload: default_payload(args))
       end
 
+      def checking(**args)
+        Gitlab::MergeRequests::Mergeability::CheckResult
+          .inactive(payload: default_payload(args))
+      end
+
       def warning(**args)
         Gitlab::MergeRequests::Mergeability::CheckResult
           .warning(payload: default_payload(args))
@@ -57,6 +64,11 @@ module MergeRequests
       def default_payload(args)
         args.merge(identifier: self.class.identifier)
       end
+
+      def redis_interface
+        RedisInterface.new
+      end
+      strong_memoize_attr :redis_interface
     end
   end
 end

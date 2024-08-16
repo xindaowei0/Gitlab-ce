@@ -21,6 +21,30 @@ module Gitlab
         def with_redis(&block)
           Gitlab::Redis::Cache.with(&block) # rubocop:disable CodeReuse/ActiveRecord
         end
+
+        def retrieve_pending_check(merge_check:)
+          with_redis do |redis|
+            redis.get(pending_cache_key(merge_check))
+          end
+        end
+
+        def set_pending_check(merge_check:)
+          with_redis do |redis|
+            redis.set(pending_cache_key(merge_check), ex: 1.minute)
+          end
+        end
+
+        def set_checked_check(merge_check:)
+          with_redis do |redis|
+            redis.del(pending_cache_key(merge_check))
+          end
+        end
+
+        private
+
+        def pending_cache_key(merge_check)
+          "#{merge_check.cache_key}:#{VERSION}:pending"
+        end
       end
     end
   end
