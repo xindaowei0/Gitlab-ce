@@ -227,6 +227,16 @@ module.exports = (path, options = {}) => {
     ...gfmParserDependencies,
   ];
 
+  /**
+   * When we use parallel runners in CI, we merge the results of the code coverage with:
+   * `scripts/frontend/merge_coverage_frontend.js`
+   * afterwards. The merge script is able to produce other formats out of the JSON,
+   * so we don't need to generate thousands of HTML files for the lcov format.
+   */
+  const coverageReporters = process.env.CI_NODE_TOTAL
+    ? ['json', 'text-summary']
+    : ['json', 'lcov', 'text-summary', 'clover'];
+
   return {
     globals,
     clearMocks: true,
@@ -235,13 +245,15 @@ module.exports = (path, options = {}) => {
     moduleNameMapper,
     collectCoverageFrom,
     coverageDirectory: coverageDirectory(),
-    coverageReporters: ['json', 'lcov', 'text-summary', 'clover'],
+    coverageReporters,
     coveragePathIgnorePatterns: [
       '<rootDir>/node_modules/',
       // We need ignore _worker code coverage since we are manually transforming it
       '_worker\\.js$',
       // we're using import.meta in main entrypoint with Vite which confuses Babel, so we just ignore it
       '<rootDir>/app/assets/javascripts/entrypoints/main',
+      // We don't need coverage for our internationalization
+      '<rootDir>/app/assets/javascripts/locale/.+?/app.js',
     ],
     cacheDirectory: '<rootDir>/tmp/cache/jest',
     modulePathIgnorePatterns: ['<rootDir>/.yarn-cache/'],
