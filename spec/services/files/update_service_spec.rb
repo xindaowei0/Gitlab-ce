@@ -10,6 +10,7 @@ RSpec.describe Files::UpdateService, feature_category: :source_code_management d
   let(:file_path) { 'files/ruby/popen.rb' }
   let(:new_contents) { 'New Content' }
   let(:branch_name) { project.default_branch }
+  let(:start_branch) { branch_name }
   let(:last_commit_sha) { nil }
   let(:commit) { project.repository.commit }
 
@@ -21,7 +22,7 @@ RSpec.describe Files::UpdateService, feature_category: :source_code_management d
       file_content_encoding: "text",
       last_commit_sha: last_commit_sha,
       start_project: project,
-      start_branch: project.default_branch,
+      start_branch: start_branch,
       branch_name: branch_name
     }
   end
@@ -31,6 +32,10 @@ RSpec.describe Files::UpdateService, feature_category: :source_code_management d
   end
 
   describe "#execute" do
+    before do
+      allow(project).to receive(:lfs_enabled?).and_return(false)
+    end
+
     context "when the file's last commit sha is earlier than the latest change for that branch" do
       let(:last_commit_sha) { Gitlab::Git::Commit.last_for_path(project.repository, project.default_branch, file_path).parent_id }
 
@@ -82,6 +87,23 @@ RSpec.describe Files::UpdateService, feature_category: :source_code_management d
         results = project.repository.blob_at_branch(project.default_branch, file_path)
 
         expect(results.data).to eq(new_contents)
+      end
+    end
+
+    context 'with LFS enabled' do
+      let(:file_path) { 'test_file.lfs' }
+      let(:last_commit_sha) { Gitlab::Git::Commit.last_for_path(project.repository, branch_name, file_path).sha }
+
+      before do
+        allow(project).to receive(:lfs_enabled?).and_return(true)
+      end
+
+      it 'creates an LFS pointer' do
+        subject.execute
+
+        blob = project.repository.blob_at('lfs', file_path)
+
+        expect(blob.data).to start_with(Gitlab::Git::LfsPointerFile::VERSION_LINE)
       end
     end
   end
