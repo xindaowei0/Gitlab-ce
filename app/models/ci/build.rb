@@ -487,7 +487,7 @@ module Ci
     end
 
     def action?
-      ACTIONABLE_WHEN.include?(self.when)
+      %w[manual delayed].include?(self.when)
     end
 
     def can_auto_cancel_pipeline_on_job_failure?

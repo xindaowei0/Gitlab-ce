@@ -81,7 +81,6 @@ issues:
 - issuable_resource_links
 - synced_epic
 - observability_metrics
-- observability_logs
 work_item_type:
 - issues
 - namespace
@@ -891,7 +890,6 @@ project:
 - security_policies
 - approval_policy_rule_project_links
 - approval_policy_rules
-- secrets_manager
 award_emoji:
 - awardable
 - user
