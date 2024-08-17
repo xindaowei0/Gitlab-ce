@@ -13044,10 +13044,7 @@ msgstr ""
 msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} or run a health check to identify problems."
-msgstr ""
-
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
 msgstr ""
 
 msgid "CodeSuggestions|Run health check"
@@ -23404,6 +23401,9 @@ msgstr ""
 msgid "Generate project access tokens scoped to this project for your applications that need access to the GitLab API."
 msgstr ""
 
+msgid "Generate root cause analysis"
+msgstr ""
+
 msgid "Generate site and private keys at"
 msgstr ""
 
@@ -26942,13 +26942,13 @@ msgstr ""
 msgid "IDE|Contact your administrator or try to open the Web IDE again with another domain."
 msgstr ""
 
-msgid "IDE|Could not find a callback URL entry for %{expectedCallbackUrl}."
-msgstr ""
-
 msgid "IDE|Edit"
 msgstr ""
 
 msgid "IDE|Editing this application might affect the functionality of the Web IDE. Ensure the configuration meets the following conditions:"
+msgstr ""
+
+msgid "IDE|Error reloading page"
 msgstr ""
 
 msgid "IDE|GitLab logo"
@@ -31409,16 +31409,7 @@ msgstr ""
 msgid "LearnGitlab|Contact your administrator to start a free Ultimate trial."
 msgstr ""
 
-msgid "LearnGitlab|End tutorial"
-msgstr ""
-
-msgid "LearnGitlab|There was a problem trying to end the Learn GitLab tutorial. Please try again."
-msgstr ""
-
 msgid "LearnGitlab|View administrator list"
-msgstr ""
-
-msgid "LearnGitlab|You've ended the Learn GitLab tutorial."
 msgstr ""
 
 msgid "Leave"
@@ -45519,6 +45510,12 @@ msgid "Roles and Permissions"
 msgstr ""
 
 msgid "Rollback"
+msgstr ""
+
+msgid "Root cause analysis"
+msgstr ""
+
+msgid "Root cause analysis is a feature that analyzes your logs to determine why a job may have failed and the potential ways to fix it. To generate this analysis, we may share information in your job logs with %{linkStart}Third-Party AI providers%{linkEnd}. Before initiating this analysis, please do not include in your logs any information that could impact the security or privacy of your account."
 msgstr ""
 
 msgid "Rotation schedule"
@@ -60230,6 +60227,9 @@ msgid "What is listed here?"
 msgstr ""
 
 msgid "What is repository mirroring?"
+msgstr ""
+
+msgid "What is root cause analysis?"
 msgstr ""
 
 msgid "What is squashing?"
