@@ -10,7 +10,6 @@ import {
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_WEIGHT,
-  WIDGET_TYPE_AWARD_EMOJI,
   ISSUABLE_EPIC,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_EPIC,
@@ -40,9 +39,6 @@ export const isWeightWidget = (widget) => widget.type === WIDGET_TYPE_WEIGHT;
 
 export const findHierarchyWidgets = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_HIERARCHY);
-
-export const findAwardEmojiWidget = (workItem) =>
-  workItem.widgets?.find((widget) => widget.type === WIDGET_TYPE_AWARD_EMOJI);
 
 export const findHierarchyWidgetChildren = (workItem) =>
   findHierarchyWidgets(workItem?.widgets)?.children?.nodes || [];
@@ -157,7 +153,7 @@ export const workItemRoadmapPath = (fullPath, iid) => {
   // We're hard-coding the values of `layout` & `timeframe_range_type` as those exist in `ee/app/assets/javascripts/roadmap/constants.js`
   // and importing those here also requires a corresponding file in non-EE scope and that's overengineering a query param.
   // This won't be needed once https://gitlab.com/gitlab-org/gitlab/-/issues/353191 is resolved.
-  return `${domain}/groups/${fullPath}/-/roadmap?epic_iid=${iid}&layout=MONTHS&timeframe_range_type=CURRENT_YEAR`;
+  return `${domain}/groups/${fullPath}/-/roadmap?epic_iid=${iid}&layout=QUARTERS&timeframe_range_type=THREE_YEARS`;
 };
 
 /**

@@ -13,6 +13,16 @@ module Import
     def execute
       return unless import_source_user.reassignment_in_progress?
 
+      reassign_placeholder_references
+      reassign_group_membership_placeholder_references
+      reassign_project_membership_placeholder_references
+
+      import_source_user.complete!
+    end
+
+    private
+
+    def reassign_placeholder_references
       Import::SourceUserPlaceholderReference.model_groups_for_source_user(import_source_user).each do |reference_group|
         model = reference_group.model
         user_reference_column = reference_group.user_reference_column
@@ -35,11 +45,18 @@ module Import
           next
         end
       end
-
-      import_source_user.complete!
     end
 
-    private
+    def reassign_group_membership_placeholder_references
+      # TODO
+    end
+
+    def reassign_project_membership_placeholder_references
+      # TODO consider what will happen to these records after transfer happens
+      # We might want to delete records where the project/group transferred out of the original namespace
+      # For now, don't code for that scenario.
+      # Import::PlaceholderReferenceForMember.for_project.for_source_user(import_source_user)
+    end
 
     def reassign_placeholder_records_batch(model_relation, placeholder_references, user_reference_column)
       ApplicationRecord.transaction do
