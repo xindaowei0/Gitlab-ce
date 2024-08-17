@@ -307,13 +307,13 @@ class Member < ApplicationRecord
 
   after_create :send_invite, if: :invite?, unless: :importing?
   after_create :create_notification_setting, unless: [:pending?, :importing?]
-  after_create :post_create_hook, unless: [:pending?, :importing?], if: :hook_prerequisites_met?
+  after_create :post_create_hook, unless: [:invite?, :importing?], if: :hook_prerequisites_met?
   after_create :update_two_factor_requirement, unless: :invite?
   after_create :create_organization_user_record
   after_update :post_update_hook, unless: [:pending?, :importing?], if: :hook_prerequisites_met?
   after_update :create_organization_user_record, if: :saved_change_to_user_id? # only occurs on invite acceptance
   after_destroy :destroy_notification_setting
-  after_destroy :post_destroy_hook, unless: :pending?, if: :hook_prerequisites_met?
+  after_destroy :post_destroy_hook, unless: :invite?, if: :hook_prerequisites_met?
   after_destroy :update_two_factor_requirement, unless: :invite?
   after_save :log_invitation_token_cleanup
 
@@ -620,7 +620,8 @@ class Member < ApplicationRecord
       run_after_commit_or_now { notification_service.new_member(self) }
     end
 
-    system_hook_service.execute_hooks_for(self, :create)
+    event_name = pending? ? :request : :create
+    system_hook_service.execute_hooks_for(self, event_name)
   end
 
   def post_update_hook
@@ -636,7 +637,8 @@ class Member < ApplicationRecord
   end
 
   def post_destroy_hook
-    system_hook_service.execute_hooks_for(self, :destroy)
+    event_name = pending? ? :reject : :destroy
+    system_hook_service.execute_hooks_for(self, event_name)
   end
 
   # Refreshes authorizations of the current member.
