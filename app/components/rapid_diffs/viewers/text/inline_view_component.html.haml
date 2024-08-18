@@ -1,0 +1,10 @@
+%table
+  %thead.gl-sr-only
+    %tr
+      %th= s_('RapidDiffs|Original line number')
+      %th= s_('RapidDiffs|Diff line number')
+      %th= s_('RapidDiffs|Diff line')
+  %tbody
+    - line_ranges.each do |line_range|
+      = render line_range_view(line_range)
+

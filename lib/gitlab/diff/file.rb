@@ -76,6 +76,14 @@ module Gitlab
         Gitlab::Git.diff_line_code(file_path, line.new_pos, line.old_pos)
       end
 
+      def line_side_code(line, position)
+        return if line.meta?
+
+        prefix = position == :old ? "L" : "R"
+        number = position == :old ? line.old_pos : line.new_pos
+        "line_#{file_hash}_#{prefix}#{number}"
+      end
+
       def line_for_line_code(code)
         diff_lines.find { |line| line_code(line) == code }
       end
@@ -289,6 +297,7 @@ module Gitlab
       def file_hash
         Digest::SHA1.hexdigest(file_path)
       end
+      strong_memoize_attr :file_hash
 
       def added_lines
         strong_memoize(:added_lines) do
@@ -387,11 +396,6 @@ module Gitlab
         @rich_viewer = rich_viewer_class&.new(self)
       end
 
-      # This is going to be updated with viewer components
-      def view_component_viewer
-        has_renderable? ? rendered.viewer : viewer
-      end
-
       def alternate_viewer
         alternate_viewer_class&.new(self)
       end
@@ -447,6 +451,10 @@ module Gitlab
 
       def ai_reviewable?
         diffable? && !deleted_file?
+      end
+
+      def text_diff?
+        modified_file? && text?
       end
 
       private

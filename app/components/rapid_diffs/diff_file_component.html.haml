@@ -4,6 +4,5 @@
   .rd-diff-file{ id: id, data: server_data }
     = render RapidDiffs::DiffFileHeaderComponent.new(diff_file: @diff_file)
     .rd-diff-file-body
-      -# TODO: replace with ViewComponents for each viewer
-      = render 'projects/diffs/viewer', viewer: viewer
+      = render viewer.new(diff_file: @diff_file)
   %diff-file-mounted
