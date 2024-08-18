@@ -1934,6 +1934,9 @@ msgstr ""
 msgid "500|Page cannot be loaded because of an encoding error."
 msgstr ""
 
+msgid "95th percentile"
+msgstr ""
+
 msgid ":%{startLine} to %{endLine}"
 msgstr ""
 
@@ -26804,6 +26807,9 @@ msgstr ""
 msgid "Hour (UTC)"
 msgstr ""
 
+msgid "Hours"
+msgstr ""
+
 msgid "Housekeeping"
 msgstr ""
 
@@ -32609,6 +32615,9 @@ msgid "Maximum users"
 msgstr ""
 
 msgid "May"
+msgstr ""
+
+msgid "Mean (50th percentile)"
 msgstr ""
 
 msgid "Mean time to merge"

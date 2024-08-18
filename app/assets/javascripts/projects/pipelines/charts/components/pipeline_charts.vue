@@ -1,11 +1,14 @@
 <script>
 import { GlAlert, GlSkeletonLoader } from '@gitlab/ui';
 import { GlColumnChart, GlChartSeriesLabel } from '@gitlab/ui/dist/charts';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import dateFormat from '~/lib/dateformat';
 import { getDateInPast } from '~/lib/utils/datetime_utility';
 import { __, s__, sprintf } from '~/locale';
 import { dateFormats } from '~/analytics/shared/constants';
 import CiCdAnalyticsCharts from '~/vue_shared/components/ci_cd_analytics/ci_cd_analytics_charts.vue';
+import PipelineDurationLineChart from '~/vue_shared/components/ci_cd_analytics/pipeline_duration_line_chart.vue';
+import mockData from '../mock_data';
 import {
   DEFAULT,
   CHART_CONTAINER_HEIGHT,
@@ -55,7 +58,9 @@ export default {
     GlSkeletonLoader,
     StatisticsList,
     CiCdAnalyticsCharts,
+    PipelineDurationLineChart,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: {
     projectPath: {
       type: String,
@@ -321,6 +326,7 @@ export default {
       }),
     };
   },
+  mockData,
 };
 </script>
 <template>
@@ -353,14 +359,21 @@ export default {
         </div>
       </template>
     </ci-cd-analytics-charts>
-    <h4 class="gl-mt-6">{{ __('Pipeline durations for the last 30 commits') }}</h4>
-    <gl-column-chart
+    <pipeline-duration-line-chart
+      v-if="glFeatures.ciImprovedProjectAnalytics"
+      :data="$options.mockData.project.pipelineAnalytics.graph.nodes"
       :height="$options.chartContainerHeight"
-      :option="chartOptions"
-      :bars="timesChartTransformedData"
-      :y-axis-title="__('Minutes')"
-      :x-axis-title="__('Commit')"
-      x-axis-type="category"
     />
+    <div v-else>
+      <h4 class="gl-mt-6">{{ __('Pipeline durations for the last 30 commits') }}</h4>
+      <gl-column-chart
+        :height="$options.chartContainerHeight"
+        :option="chartOptions"
+        :bars="timesChartTransformedData"
+        :y-axis-title="__('Minutes')"
+        :x-axis-title="__('Commit')"
+        x-axis-type="category"
+      />
+    </div>
   </div>
 </template>
