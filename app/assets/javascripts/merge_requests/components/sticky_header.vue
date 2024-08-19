@@ -165,7 +165,7 @@ export default {
     >
       <div
         class="issue-sticky-header-text gl-flex gl-flex-col gl-items-center gl-mx-auto gl-w-full"
-        :class="{ 'container-limited': !isFluidLayout }"
+        :class="{ 'container-limited': !isFluidLayout && activeTab !== 'diffs' }"
       >
         <div class="gl-w-full gl-flex gl-items-center gl-gap-2">
           <status-badge :issuable-type="$options.TYPE_MERGE_REQUEST" :state="badgeState.state" />
