@@ -49,7 +49,7 @@ describe('FilterSortContainer', () => {
         tableSortableFields: [],
       });
 
-      expect(wrapper.html()).toBe('');
+      expect(wrapper.isVisible()).toBe(false);
     });
   });
 

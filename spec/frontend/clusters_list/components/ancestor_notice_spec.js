@@ -25,7 +25,7 @@ describe('ClustersAncestorNotice', () => {
     });
 
     it('displays no notice', () => {
-      expect(wrapper.html()).toBe('');
+      expect(wrapper.isVisible()).toBe(false);
     });
   });
 

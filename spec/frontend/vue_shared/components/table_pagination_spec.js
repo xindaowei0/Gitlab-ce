@@ -30,7 +30,7 @@ describe('Pagination component', () => {
         change: spy,
       });
 
-      expect(wrapper.html()).toBe('');
+      expect(wrapper.isVisible()).toBe(false);
     });
 
     it('renders if there is a next page', () => {

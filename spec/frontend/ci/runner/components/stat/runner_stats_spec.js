@@ -93,6 +93,6 @@ describe('RunnerStats', () => {
       },
     });
 
-    expect(wrapper.html()).toBe('');
+    expect(wrapper.isVisible()).toBe(false);
   });
 });
