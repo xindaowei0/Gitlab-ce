@@ -374,6 +374,11 @@ $command-palette-spacing: px-to-rem(14px);
 
     &.super-sidebar-nav-item-current {
       background-color: var(--super-sidebar-nav-item-current-bg);
+
+      .gl-badge {
+        color: var(--gl-badge-info-text-color-default);
+        background-color: var(--gl-badge-info-background-color-default);
+      }
     }
 
     &:active,
