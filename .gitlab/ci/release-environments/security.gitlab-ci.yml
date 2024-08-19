@@ -1,12 +1,13 @@
-# Referenced in .gitlab/ci/release-environments.gitlab-ci.yml
-# This downstream pipeline should only be run in the security mirror repository.
+# Similar to .gitlab/ci/release-environments/main.gitlab-ci.yml, for release-environment pipelines in the security mirror.
+# Referenced in .gitlab/ci/release-environments.gitlab-ci.yml to differentiate from the canonical (main) version.
+# This file includes .gitlab/ci/cng/security.gitlab-ci.yml, instead of .gitlab/ci/cng/main.gitlab-ci.yml.
 ---
 include:
   - local: .gitlab/ci/cng/main.gitlab-ci.yml
     inputs:
       cng_path: 'charts/components/images'
   - project: 'gitlab-org/quality/pipeline-common'
-    ref: '8.20.0'
+    ref: '8.19.0'
     file: ci/base.gitlab-ci.yml
 
 stages:
@@ -101,8 +102,6 @@ release-environments-qa:
   before_script:
     - !reference [.qa-base, before_script]
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
-  retry:
-    max: 2
 
 release-environments-notification-failure:
   stage: finish

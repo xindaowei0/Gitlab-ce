@@ -3,7 +3,6 @@
 module Import
   class SourceUser < ApplicationRecord
     include Gitlab::SQL::Pattern
-    include EachBatch
 
     self.table_name = 'import_source_users'
 
@@ -28,35 +27,25 @@ module Import
     scope :awaiting_reassignment, -> { where(status: [0, 1, 2, 3, 4]) }
     scope :reassigned, -> { where(status: [5, 6]) }
 
-    STATUSES = {
-      pending_reassignment: 0,
-      awaiting_approval: 1,
-      reassignment_in_progress: 2,
-      rejected: 3,
-      failed: 4,
-      completed: 5,
-      keep_as_placeholder: 6
-    }.freeze
-
-    ACCEPTED_STATUSES = %i[reassignment_in_progress completed failed].freeze
-    REASSIGNABLE_STATUSES = %i[pending_reassignment rejected].freeze
-    CANCELABLE_STATUSES = %i[awaiting_approval rejected].freeze
-
     state_machine :status, initial: :pending_reassignment do
-      STATUSES.each do |status_name, value|
-        state status_name, value: value
-      end
+      state :pending_reassignment, value: 0
+      state :awaiting_approval, value: 1
+      state :reassignment_in_progress, value: 2
+      state :rejected, value: 3
+      state :failed, value: 4
+      state :completed, value: 5
+      state :keep_as_placeholder, value: 6
 
       event :reassign do
-        transition REASSIGNABLE_STATUSES => :awaiting_approval
+        transition [:pending_reassignment, :rejected] => :awaiting_approval
       end
 
       event :cancel_reassignment do
-        transition CANCELABLE_STATUSES => :pending_reassignment
+        transition [:awaiting_approval, :rejected] => :pending_reassignment
       end
 
       event :keep_as_placeholder do
-        transition REASSIGNABLE_STATUSES => :keep_as_placeholder
+        transition [:pending_reassignment, :rejected] => :keep_as_placeholder
       end
 
       event :accept do
@@ -109,20 +98,16 @@ module Import
       accepted_status? ? reassign_to_user : placeholder_user
     end
 
-    def mapped_user_id
-      accepted_status? ? reassign_to_user_id : placeholder_user_id
-    end
-
     def accepted_status?
-      STATUSES.slice(*ACCEPTED_STATUSES).value?(status)
+      reassignment_in_progress? || completed? || failed?
     end
 
     def reassignable_status?
-      STATUSES.slice(*REASSIGNABLE_STATUSES).value?(status)
+      pending_reassignment? || rejected?
     end
 
     def cancelable_status?
-      STATUSES.slice(*CANCELABLE_STATUSES).value?(status)
+      awaiting_approval? || rejected?
     end
   end
 end

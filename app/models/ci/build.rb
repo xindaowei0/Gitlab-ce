@@ -487,7 +487,7 @@ module Ci
     end
 
     def action?
-      ACTIONABLE_WHEN.include?(self.when)
+      %w[manual delayed].include?(self.when)
     end
 
     def can_auto_cancel_pipeline_on_job_failure?
@@ -1154,11 +1154,6 @@ module Ci
       build_source&.source || pipeline.source
     end
     strong_memoize_attr :source
-
-    # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
-    def to_partial_path
-      'jobs/job'
-    end
 
     protected
 
