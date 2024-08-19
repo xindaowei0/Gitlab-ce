@@ -1,7 +1,11 @@
+
 - breadcrumb_title _("Repository Settings")
 - page_title _("Repository")
 - deploy_token_description = s_('DeployTokens|Deploy tokens allow access to packages, your repository, and registry images.')
 - @force_desktop_expanded_sidebar = true
+
+- if Feature.enabled?(:edit_branch_rules, @project)
+  = render 'projects/settings/branch_rules_callout'
 
 - if can?(current_user, :admin_project, @project)
   = render "projects/branch_defaults/show"

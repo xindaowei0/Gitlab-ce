@@ -9358,6 +9358,9 @@ msgstr ""
 msgid "BranchRules|Branch"
 msgstr ""
 
+msgid "BranchRules|Branch Rules Editing"
+msgstr ""
+
 msgid "BranchRules|Branch name or pattern"
 msgstr ""
 
@@ -9416,6 +9419,9 @@ msgid "BranchRules|Edit allowed to merge"
 msgstr ""
 
 msgid "BranchRules|Edit allowed to push and merge"
+msgstr ""
+
+msgid "BranchRules|Edit branch rules"
 msgstr ""
 
 msgid "BranchRules|From users with push access."
@@ -9524,6 +9530,12 @@ msgid "BranchRules|Users & groups"
 msgstr ""
 
 msgid "BranchRules|View details"
+msgstr ""
+
+msgid "BranchRules|You can now edit all branch rule details from a single page. %{branchRulesDocsLinkStart}How to edit branch protections, merge request approval rules, and more?%{branchRulesDocsLinkEnd}"
+msgstr ""
+
+msgid "BranchRules|You can now edit all branch rule details from a single page. %{docs_link_start}How to edit branch protections, merge request approval rules, and more%{docs_link_end}?"
 msgstr ""
 
 msgid "BranchRules|default"
@@ -59548,12 +59560,6 @@ msgstr ""
 msgid "Vulnerability|Explain this vulnerability"
 msgstr ""
 
-msgid "Vulnerability|Explain this vulnerability and how to mitigate it with AI"
-msgstr ""
-
-msgid "Vulnerability|Explain vulnerability"
-msgstr ""
-
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
@@ -59669,9 +59675,6 @@ msgid "Vulnerability|The scanner determined this vulnerability to be a false pos
 msgstr ""
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
-msgstr ""
-
-msgid "Vulnerability|This is a beta feature that uses AI to explain the vulnerability and provide recommendations. Use this feature with caution as we continue to iterate. Please provide your feedback and ideas in %{linkStart}this issue%{linkEnd}."
 msgstr ""
 
 msgid "Vulnerability|Tool:"

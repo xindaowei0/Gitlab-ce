@@ -1,6 +1,7 @@
 import $ from 'jquery';
+import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
 import CreateItemDropdown from '~/create_item_dropdown';
-import { createAlert, VARIANT_SUCCESS } from '~/alert';
+import { createAlert, VARIANT_SUCCESS, VARIANT_TIP } from '~/alert';
 import AccessorUtilities from '~/lib/utils/accessor';
 import axios from '~/lib/utils/axios_utils';
 import { __, s__ } from '~/locale';
@@ -125,22 +126,44 @@ export default class ProtectedBranchCreate {
   }
 
   createSuccessAlert() {
-    this.alert = createAlert({
-      variant: VARIANT_SUCCESS,
-      containerSelector: '.js-alert-protected-branch-created-container',
-      title: s__('ProtectedBranch|View protected branches as branch rules'),
-      message: s__('ProtectedBranch|Manage branch related settings in one area with branch rules.'),
-      primaryButton: {
-        text: s__('ProtectedBranch|View branch rule'),
-        clickHandler: () => {
-          this.expandAndScroll(BRANCH_RULES_ANCHOR);
+    if (gon.features.editBranchRules) {
+      this.alert = createAlert({
+        variant: VARIANT_TIP,
+        containerSelector: '.js-alert-protected-branch-created-container',
+        title: s__('BranchRules|Branch Rules Editing'),
+        message: s__(
+          'BranchRules|You can now edit all branch rule details from a single page. %{branchRulesDocsLinkStart}How to edit branch protections, merge request approval rules, and more?%{branchRulesDocsLinkEnd}',
+        ),
+        messageLinks: {
+          branchRulesDocsLink: `${DOCS_URL_IN_EE_DIR}user/project/repository/branches/#create-a-branch-rule`,
         },
-      },
-      secondaryButton: {
-        text: __('Dismiss'),
-        clickHandler: () => this.alert.dismiss(),
-      },
-    });
+        primaryButton: {
+          text: s__('BranchRules|Edit branch rules'),
+          clickHandler: () => this.expandAndScroll(BRANCH_RULES_ANCHOR),
+        },
+        secondaryButton: {
+          text: __('Dismiss'),
+          clickHandler: () => this.alert.dismiss(),
+        },
+      });
+    } else {
+      this.alert = createAlert({
+        variant: VARIANT_SUCCESS,
+        containerSelector: '.js-alert-protected-branch-created-container',
+        title: s__('ProtectedBranch|View protected branches as branch rules'),
+        message: s__(
+          'ProtectedBranch|Manage branch related settings in one area with branch rules.',
+        ),
+        primaryButton: {
+          text: s__('ProtectedBranch|View branch rule'),
+          clickHandler: () => this.expandAndScroll(BRANCH_RULES_ANCHOR),
+        },
+        secondaryButton: {
+          text: __('Dismiss'),
+          clickHandler: () => this.alert.dismiss(),
+        },
+      });
+    }
   }
 
   showSuccessAlertIfNeeded() {

@@ -1,0 +1,13 @@
+- return unless show_branch_rules_tip?
+= render Pajamas::AlertComponent.new( variant: :tip,
+  title: s_('BranchRules|Branch Rules Editing'),
+  alert_options: { class: 'js-branch-rules-tip-callout gl-mb-6 gl-mt-4', data: { feature_id: Users::CalloutsHelper::BRANCH_RULES_TIP_CALLOUT, dismiss_endpoint: callouts_path, defer_links: 'true' }},
+  close_button_options: { data: { testid: 'close-branch-rules-callout' }}) do |c|
+  - c.with_body do
+    - docs_link = link_to('', help_page_path('user/project/repository/branches/index',  anchor: 'create-a-branch-rule'), target: '_blank', rel: 'noopener noreferrer')
+    = safe_format(s_('BranchRules|You can now edit all branch rule details from a single page. %{docs_link_start}How to edit branch protections, merge request approval rules, and more%{docs_link_end}?'), tag_pair(docs_link, :docs_link_start, :docs_link_end))
+  - c.with_actions do
+    = render Pajamas::ButtonComponent.new(variant: :confirm, href: project_settings_repository_path(@project, anchor: 'js-branch-rules'), button_options: { class: 'deferred-link gl-alert-action', rel: 'noreferrer noopener' }) do
+      = s_('BranchRules|Edit branch rules')
+    = render Pajamas::ButtonComponent.new(button_options: { class: 'js-close'}) do
+      = _('Dismiss')

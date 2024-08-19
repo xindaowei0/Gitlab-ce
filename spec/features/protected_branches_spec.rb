@@ -102,15 +102,36 @@ RSpec.describe 'Protected Branches', :js, feature_category: :source_code_managem
         expect(ProtectedBranch.last.name).to eq('some->branch')
       end
 
-      it "shows success alert once protected branch is created" do
-        visit project_protected_branches_path(project)
+      context "show alert about branch rules when protected branch is created" do
+        it "shows info alert when flag is on" do
+          before do
+            stub_licensed_features(edit_branch_rules: true)
+          end
 
-        show_add_form
-        set_defaults
-        set_protected_branch_name('some->branch')
-        click_on "Protect"
-        wait_for_requests
-        expect(page).to have_content(s_('ProtectedBranch|View protected branches as branch rules'))
+          visit project_protected_branches_path(project)
+
+          show_add_form
+          set_defaults
+          set_protected_branch_name('some->branch')
+          click_on "Protect"
+          wait_for_requests
+          expect(page).to have_content(s_('BranchRules|Branch Rules Editing'))
+        end
+
+        it "shows success alert when flag is off" do
+          before do
+            stub_licensed_features(edit_branch_rules: false)
+          end
+
+          visit project_protected_branches_path(project)
+
+          show_add_form
+          set_defaults
+          set_protected_branch_name('some->branch')
+          click_on "Protect"
+          wait_for_requests
+          expect(page).to have_content(s_('ProtectedBranch|View protected branches as branch rules'))
+        end
       end
 
       it "displays the last commit on the matching branch if it exists" do

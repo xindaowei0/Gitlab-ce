@@ -2,6 +2,9 @@
 - page_title _('Merge requests')
 - @force_desktop_expanded_sidebar = true
 
+- if Feature.enabled?(:edit_branch_rules, @project )
+  = render 'projects/settings/branch_rules_callout', project: @project
+
 = render ::Layouts::SettingsSectionComponent.new(_('Merge requests'),
   id: 'js-merge-request-settings',
   testid: 'merge-request-settings-content',
