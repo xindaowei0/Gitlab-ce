@@ -61,52 +61,9 @@ A user is not counted as a billable user if:
     - [Support Bot](../../user/project/service_desk/configure.md#support-bot-user).
     - [Bot users for projects](../../user/project/settings/project_access_tokens.md#bot-users-for-projects).
     - [Bot users for groups](../../user/group/settings/group_access_tokens.md#bot-users-for-groups).
-    - Other [internal users](../../administration/internal_users.md#internal-users).
+    - Other [internal users](../../development/internal_users.md#internal-users).
 
 The amount of **Billable users** is reported once a day in the **Admin** area.
-
-#### Check daily and historical billable users
-
-Prerequisites:
-
-- You must be an administrator.
-
-You can get a list of daily and historical billable users in your GitLab instance:
-
-1. [Start a Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session).
-1. Count the number of users in the instance:
-
-   ```ruby
-   User.billable.count
-   ```
-
-1. Get the historical maximum number of users on the instance from the past year:
-
-   ```ruby
-   ::HistoricalData.max_historical_user_count(from: 1.year.ago.beginning_of_day, to: Time.current.end_of_day)
-   ```
-
-#### Update daily and historical billable users
-
-Prerequisites:
-
-- You must be an administrator.
-
-You can trigger a manual update of the daily and historical billable users in your GitLab instance.
-
-1. [Start a Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session).
-1. Force an update of the daily billable users:
-
-   ```ruby
-   identifier = Analytics::UsageTrends::Measurement.identifiers[:billable_users]
-   ::Analytics::UsageTrends::CounterJobWorker.new.perform(identifier, User.minimum(:id), User.maximum(:id), Time.zone.now)
-   ```
-
-1. Force an update of the historical max billable users:
-
-   ```ruby
-   ::HistoricalDataWorker.new.perform
-   ```
 
 ### Maximum users
 
@@ -331,37 +288,28 @@ Do not open the license usage file. If you open the file, failures might occur w
 
 You can renew your subscription starting from 15 days before your subscription expires. To renew your subscription:
 
-1. [Prepare for renewal by reviewing your account.](#review-your-account)
+1. [Prepare for renewal by reviewing your account.](#prepare-for-renewal-by-reviewing-your-account)
 1. [Renew your GitLab self-managed subscription.](#renew-subscription-manually)
 
-### Review your account
+### Prepare for renewal by reviewing your account
 
-You should regularly review your billing account settings and purchasing information.
+The [Customers Portal](https://customers.gitlab.com/customers/sign_in) is your
+tool for renewing and modifying your subscription. Before going ahead with renewal,
+sign in and go to **Billing account settings**. Verify or update:
 
-To review your billing account settings:
+- The credit card on file under the **Payment methods** section.
+- Subscription and billing contact details in the **Company information** section.
 
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Billing account settings**.
-1. Verify or update:
-   - Under **Payment methods**, the credit card on file.
-   - Under **Company information**, the subscription and billing contact details.
-1. Save any changes.
-
-You should also regularly review your user accounts to make sure that you are only
-renewing for the correct number of active billable users. Inactive user accounts:
-
-- Might count as billable users. You pay more than
-  you should if you renew inactive user accounts.
-- Can be a security risk. A regular review helps reduce this risk.
-
-For more information, see the:
-
-- [User statistics documentation](../../administration/admin_area.md#users-statistics).
-- [Tips for managing users and subscription seats](#tips-for-managing-users-and-subscription-seats).
-
-Contact the [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293)
+NOTE:
+Contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293)
 if you need assistance accessing the Customers Portal or if you need to change
 the contact person who manages your subscription.
+
+It's important to regularly review your user accounts, because:
+
+- Stale user accounts may count as billable users. You may pay more than you should
+  if you renew for too many users.
+- Stale user accounts can be a security risk. A regular review helps reduce this risk.
 
 #### Users over subscription
 
@@ -387,11 +335,7 @@ Users over subscription = 13 - 10 (Maximum users - users in license)
 
 ### Add seats to a subscription
 
-To increase the number of users covered by your license, add seats to your subscription
-during the subscription period. The cost of seats added during the subscription
-period is prorated from the date of purchase through to the end of the subscription
-period. You can continue to add users even if you reach the number of users in license count. GitLab
-[bills you for the overage](../quarterly_reconciliation.md)
+The users in license count can be increased by adding seats to a subscription any time during the subscription period. The cost of seats added during the subscription period is prorated from the date of purchase through the end of the subscription period. Even if you reach the number of users in license count, you can continue to add users. GitLab [bills you for the overage](../quarterly_reconciliation.md).
 
 To add seats to a subscription:
 
@@ -399,9 +343,7 @@ To add seats to a subscription:
 1. Go to the **Subscriptions & purchases** page.
 1. Select **Add seats** on the relevant subscription card.
 1. Enter the number of additional users.
-1. Review the **Purchase summary** section, which lists the total price for
-   all users on the system and a credit for what you've already paid. You are only
-   charged for the net change.
+1. Review the **Purchase summary** section. The system lists the total price for all users on the system and a credit for what you've already paid. You are only charged for the net change.
 1. Enter your payment information.
 1. Select **Purchase seats**.
 
@@ -437,7 +379,7 @@ An invoice is generated for the renewal and available for viewing or download on
 
 When a subscription is set to auto-renew, it renews automatically on the expiration date (at midnight UTC) without a gap in available service. Subscriptions purchased through the Customers Portal are set to auto-renew by default.
 
-The number of user licenses is adjusted to fit the [number of billable users in your instance](#view-user-totals) at the time of renewal, if that number is higher than the current subscription quantity. Before auto-renewal you should [prepare for the renewal](#review-your-account) at least 2 days before the renewal date, so that your changes synchronize to GitLab in time for your renewal. To auto-renew your subscription,
+The number of user licenses is adjusted to fit the [number of billable users in your instance](#view-user-totals) at the time of renewal, if that number is higher than the current subscription quantity. Before auto-renewal you should [prepare for the renewal](#prepare-for-renewal-by-reviewing-your-account) at least 2 days before the renewal date, so that your changes synchronize to GitLab in time for your renewal. To auto-renew your subscription,
 you must have enabled the [synchronization of subscription data](#subscription-data-synchronization).
 
 You can view and download your renewal invoice on the Customers Portal [Invoices](https://customers.gitlab.com/invoices) page. If your account has a [saved credit card](../customers_portal.md#change-your-payment-method), the card is charged for the invoice amount. If we are unable to process a payment or the auto-renewal fails for any other reason, you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
@@ -452,23 +394,11 @@ You can view and download your renewal invoice on the Customers Portal [Invoices
 
 #### Enable or disable automatic subscription renewal
 
-Use the Customers Portal to enable or disable automatic subscription renewal.
-The subscription is renewed at the same tier as the previous period.
+To view or change automatic subscription renewal (at the same tier as the
+previous period), sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in), and:
 
-To enable or disable automatic subscription renewal:
-
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-   You are taken to the **Subscriptions & purchases** page.
-1. Check the subscription card:
-   - If the card displays **Expires on <date>**, your subscription is not
-     set to automatically renew. To enable automatic renewal, in
-     **Subscription actions** (**{ellipsis_v}**), select **Turn on auto-renew**.
-   - If the card displays **Auto-renews on <date>**, your subscription is set to
-     automatically renew. To disable automatic renewal:
-     1. In **Subscription actions** (**{ellipsis_v}**), select **Cancel subscription**.
-     1. Select a reason for cancelling.
-     1. Optional: In **Would you like to add anything?**, enter any relevant information.
-     1. Select **Cancel subscription**.
+- If the subscription card displays `Expires on DATE`, your subscription is not set to automatically renew. To enable automatic renewal, in **Subscription actions** (**{ellipsis_v}**), select **Turn on auto-renew**.
+- If the subscription card displays `Autorenews on DATE`, your subscription is set to automatically renew at the end of the subscription period. To cancel automatic renewal, in **Subscription actions** (**{ellipsis_v}**), select **Cancel subscription**.
 
 If you have difficulty during the renewal process, contact the
 [Support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293) for assistance.
@@ -533,6 +463,17 @@ For example, if a license has a start date of January 1, 2024 and an end date of
 
 If you have a license file or key, you can activate it [in the **Admin** area](../../administration/license_file.md#activate-gitlab-ee-with-a-license-file-or-key).
 
+## Contact Support
+
+- See the tiers of [GitLab Support](https://about.gitlab.com/support/).
+- [Submit a request](https://support.gitlab.com/hc/en-us/requests/new) through the Support Portal.
+
+We also encourage all users to search our project trackers for known issues and
+existing feature requests in the [GitLab](https://gitlab.com/gitlab-org/gitlab/-/issues/) project.
+
+These issues are the best avenue for getting updates on specific product plans
+and for communicating directly with the relevant GitLab team members.
+
 ## Storage
 
 The amount of storage and transfer for self-managed instances has no application limits. Administrators are responsible for the underlying infrastructure costs and can set [repository size limits](../../administration/settings/account_and_limit_settings.md#repository-size-limit).
@@ -564,3 +505,38 @@ You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitati
 This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
 
 To resolve this issue, wait a few minutes and try the purchase process again.
+
+### Check daily and historical billable users
+
+Administrators can get a list of daily and historical billable users in your GitLab instance.
+
+1. [Start a Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session).
+1. Count the number of users in the instance:
+
+   ```ruby
+   User.billable.count
+   ```
+
+1. Get the historical maximum number of users on the instance from the past year:
+
+   ```ruby
+   ::HistoricalData.max_historical_user_count(from: 1.year.ago.beginning_of_day, to: Time.current.end_of_day)
+   ```
+
+### Update daily billable and historical users
+
+Administrators can trigger a manual update of the daily and historical billable users in your GitLab instance.
+
+1. [Start a Rails console session](../../administration/operations/rails_console.md#starting-a-rails-console-session).
+1. Force an update of the daily billable users:
+
+   ```ruby
+   identifier = Analytics::UsageTrends::Measurement.identifiers[:billable_users]
+   ::Analytics::UsageTrends::CounterJobWorker.new.perform(identifier, User.minimum(:id), User.maximum(:id), Time.zone.now)
+   ```
+
+1. Force an update of the historical max billable users:
+
+   ```ruby
+   ::HistoricalDataWorker.new.perform
+   ```

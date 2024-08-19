@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Search
-  # Generates a list of all available setting sections of a group.
-  # This list is used by the command palette's search functionality.
   class GroupSettings
     include Rails.application.routes.url_helpers
 
@@ -22,7 +20,7 @@ module Search
 
     def general_settings
       [
-        { text: _('Naming, description, visibility'), href: edit_group_path(group, anchor: 'js-general-settings') },
+        { text: _('Naming, visibility'), href: edit_group_path(group, anchor: 'js-general-settings') },
         { text: _('Permissions and group features'), href: edit_group_path(group, anchor: 'js-permissions-settings') },
         { text: _('Badges'), href: edit_group_path(group, anchor: 'js-badge-settings') },
         { text: _('Advanced'), href: edit_group_path(group, anchor: 'js-advanced-settings') }

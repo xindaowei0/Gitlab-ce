@@ -407,8 +407,6 @@
   - 2
 - - import_load_placeholder_references
   - 1
-- - import_reassign_placeholder_user_records
-  - 1
 - - import_refresh_import_jid
   - 1
 - - incident_management
@@ -476,10 +474,6 @@
 - - members_destroyer_clean_up_group_protected_branch_rules
   - 1
 - - members_expiring_email_notification
-  - 1
-- - members_groups_base_memberships_export
-  - 1
-- - members_groups_export_detailed_memberships
   - 1
 - - merge
   - 5
@@ -760,8 +754,6 @@
 - - security_scan_execution_policies_rule_schedule
   - 1
 - - security_scan_result_policies_add_approvers_to_rules
-  - 1
-- - security_scan_result_policies_delete_scan_result_policy_reads
   - 1
 - - security_scan_result_policies_fallback_behavior_tracking
   - 1

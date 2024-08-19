@@ -104,7 +104,7 @@ For more information about our plans for language support in SAST, see the [cate
 
 The following GitLab analyzers have reached [End of Support](../../../update/terminology.md#end-of-support)
 status and do not receive updates. They were replaced by the Semgrep-based analyzer with
-[GitLab-managed rules](rules.md).
+GitLab-managed rules.
 
 | Language / framework         | [Analyzer](analyzers.md) used for scanning                                                                   | Minimum supported GitLab version         | End Of Support GitLab version                                 |
 |------------------------------|--------------------------------------------------------------------------------------------------------------| ---------------------------------        | ------------------------------------------------------------- |
@@ -658,7 +658,7 @@ When using the Semgrep-based analyzer, the following options are also available:
 
 - Ignore a line of code for specific rule - add `// nosemgrep: RULE_ID` comment at the end of the line (the prefix is according to the development language).
 
-- Ignore a file or directory - create a `.semgrepignore` file in your repository's root directory or your project's working directory and add patterns for files and folders there.
+- Ignore a file or directory - create a `.semgrepignore` file in your repository's root directory or your project's working directory and add patterns for files and folders there. 
 
 For more details see [Semgrep documentation](https://semgrep.dev/docs/ignoring-files-folders-code).
 

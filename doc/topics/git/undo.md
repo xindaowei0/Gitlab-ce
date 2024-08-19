@@ -361,7 +361,6 @@ git rebase -i commit-id
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
-> - [Enabled on self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.3.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -573,10 +572,6 @@ git checkout -- <file>
   ```shell
   git rm <filename> --cache
   ```
-
-These commands remove the file from current branches, but do not expunge it from your repository's history.
-To completely remove all traces of the file, past and present, from your repository, see
-[Remove blobs](../../user/project/repository/reducing_the_repo_size_using_git.md#remove-blobs).
 
 ## Related topics
 

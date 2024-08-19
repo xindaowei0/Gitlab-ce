@@ -1194,7 +1194,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         using RSpec::Parameterized::TableSyntax
 
         where(:restricted_visibility_levels, :expected_groups) do
-          nil                                     | lazy { [private_group, internal_group, group] }
           []                                      | lazy { [private_group, internal_group, group] }
           [private_vis]                           | lazy { [internal_group, group] }
           [internal_vis]                          | lazy { [private_group, internal_group, group] }
@@ -3835,13 +3834,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :work_items_alpha }
       let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
-    end
-  end
-
-  describe '#glql_integration_feature_flag_enabled?' do
-    it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :glql_integration }
-      let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
     end
   end
 

@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
@@ -12,11 +12,6 @@ DETAILS:
 
 Migrating groups and projects by using [direct transfer](../../group/import/index.md) is recommended. However, in some
 situations, you might need to migrate groups and project by using file exports.
-
-## Known issue
-
-Because of a known issue, you might see error `PG::QueryCanceled: ERROR: canceling statement due to statement timeout`.
-For more information, see [troubleshooting information](import_export_troubleshooting.md#error-pgquerycanceled-error-canceling-statement-due-to-statement-timeout).
 
 ## Migrate projects by uploading an export file
 

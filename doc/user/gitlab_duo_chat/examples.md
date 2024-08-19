@@ -28,12 +28,6 @@ You can ask questions about how GitLab works. Things like:
 - `Explain the concept of a 'fork' in a concise manner.`
 - `Provide step-by-step instructions on how to reset a user's password.`
 
-GitLab Duo Chat uses the GitLab documentation as source. To keep Chat up to date with the documentation,
-its knowledge base is updated daily.
-
-- On GitLab.com the, the most recent version of the documentation is used. 
-- On Self-managed and GitLab Dedicated, the documentation for the version of the instance is used.
-
 ## Ask about code
 
 DETAILS:
@@ -91,7 +85,7 @@ Alternatively, you can use root cause analysis to [troubleshoot failed CI/CD job
 ## Troubleshoot failed CI/CD jobs with root cause analysis
 
 DETAILS:
-**Tier:** For a limited time, Ultimate. In the future, Ultimate with [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
+**Tier:** Ultimate with [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/123692) in GitLab 16.2 as an [experiment](../../policy/experiment-beta-support.md#experiment) on GitLab.com.
@@ -111,7 +105,7 @@ To troubleshoot a failed CI/CD job:
 1. Select the failed CI/CD job.
 1. From the job log page, do one of the following:
 
-   - Below the job log, select **Troubleshoot**.
+   - Above the job log, select **Troubleshoot**.
    - Open GitLab Duo Chat and type `/troubleshoot`.
 
 An analysis of the reasons for the failure and an example fix is displayed.

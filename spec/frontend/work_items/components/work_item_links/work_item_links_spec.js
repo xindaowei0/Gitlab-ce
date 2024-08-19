@@ -1,5 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+import { GlToggle } from '@gitlab/ui';
 
 import { createAlert } from '~/alert';
 
@@ -15,8 +16,7 @@ import WidgetWrapper from '~/work_items/components/widget_wrapper.vue';
 import WorkItemLinks from '~/work_items/components/work_item_links/work_item_links.vue';
 import WorkItemChildrenWrapper from '~/work_items/components/work_item_links/work_item_children_wrapper.vue';
 import WorkItemDetailModal from '~/work_items/components/work_item_detail_modal.vue';
-import WorkItemAbuseModal from '~/work_items/components/work_item_abuse_modal.vue';
-import WorkItemMoreActions from '~/work_items/components/shared/work_item_more_actions.vue';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import { FORM_TYPES } from '~/work_items/constants';
 import getWorkItemTreeQuery from '~/work_items/graphql/work_item_tree.query.graphql';
 
@@ -49,6 +49,7 @@ describe('WorkItemLinks', () => {
     fetchHandler = responseWithAddChildPermission,
     issueDetailsQueryHandler = jest.fn().mockResolvedValue(getIssueDetailsResponse()),
     hasIterationsFeature = false,
+    isGroup = false,
   } = {}) => {
     mockApollo = createMockApollo(
       [
@@ -62,6 +63,7 @@ describe('WorkItemLinks', () => {
       provide: {
         fullPath: 'project/path',
         hasIterationsFeature,
+        isGroup,
         reportAbusePath: '/report/abuse/path',
       },
       propsData: {
@@ -92,9 +94,9 @@ describe('WorkItemLinks', () => {
   const findAddLinksForm = () => wrapper.findByTestId('add-links-form');
   const findChildrenCount = () => wrapper.findByTestId('children-count');
   const findWorkItemDetailModal = () => wrapper.findComponent(WorkItemDetailModal);
-  const findAbuseCategoryModal = () => wrapper.findComponent(WorkItemAbuseModal);
+  const findAbuseCategorySelector = () => wrapper.findComponent(AbuseCategorySelector);
   const findWorkItemLinkChildrenWrapper = () => wrapper.findComponent(WorkItemChildrenWrapper);
-  const findMoreActions = () => wrapper.findComponent(WorkItemMoreActions);
+  const findShowLabelsToggle = () => wrapper.findComponent(GlToggle);
 
   afterEach(() => {
     mockApollo = null;
@@ -228,15 +230,6 @@ describe('WorkItemLinks', () => {
     expect(findWorkItemDetailModal().props('workItemIid')).toBe('37');
   });
 
-  it('opens the modal if work item id URL parameter is found in child items', async () => {
-    setWindowLocation('?show=31');
-    await createComponent();
-
-    expect(showModal).toHaveBeenCalled();
-    expect(findWorkItemDetailModal().props('workItemId')).toBe('gid://gitlab/WorkItem/31');
-    expect(findWorkItemDetailModal().props('workItemIid')).toBe('37');
-  });
-
   describe('abuse category selector', () => {
     beforeEach(async () => {
       setWindowLocation('?work_item_id=2');
@@ -244,7 +237,7 @@ describe('WorkItemLinks', () => {
     });
 
     it('should not be visible by default', () => {
-      expect(findAbuseCategoryModal().exists()).toBe(false);
+      expect(findAbuseCategorySelector().exists()).toBe(false);
     });
 
     it('should be visible when the work item modal emits `openReportAbuse` event', async () => {
@@ -252,13 +245,13 @@ describe('WorkItemLinks', () => {
 
       await nextTick();
 
-      expect(findAbuseCategoryModal().exists()).toBe(true);
+      expect(findAbuseCategorySelector().exists()).toBe(true);
 
-      findAbuseCategoryModal().vm.$emit('close-modal');
+      findAbuseCategorySelector().vm.$emit('close-drawer');
 
       await nextTick();
 
-      expect(findAbuseCategoryModal().exists()).toBe(false);
+      expect(findAbuseCategorySelector().exists()).toBe(false);
     });
   });
 
@@ -308,35 +301,20 @@ describe('WorkItemLinks', () => {
     });
   });
 
-  describe('more actions', () => {
-    it('renders the `WorkItemMoreActions` component', async () => {
+  it.each`
+    toggleValue
+    ${true}
+    ${false}
+  `(
+    'passes showLabels as $toggleValue to child items when toggle is $toggleValue',
+    async ({ toggleValue }) => {
       await createComponent();
 
-      expect(findMoreActions().exists()).toBe(true);
-    });
-
-    it('does not render `View on a roadmap` action', async () => {
-      await createComponent();
-
-      expect(findMoreActions().props('showViewRoadmapAction')).toBe(false);
-    });
-
-    it('toggles `showLabels` when `toggle-show-labels` is emitted', async () => {
-      await createComponent();
-
-      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(true);
-
-      findMoreActions().vm.$emit('toggle-show-labels');
+      findShowLabelsToggle().vm.$emit('change', toggleValue);
 
       await nextTick();
 
-      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(false);
-
-      findMoreActions().vm.$emit('toggle-show-labels');
-
-      await nextTick();
-
-      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(true);
-    });
-  });
+      expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(toggleValue);
+    },
+  );
 });

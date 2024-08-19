@@ -265,6 +265,12 @@ RSpec.describe SessionsController, feature_category: :system_access do
         end
 
         context 'when new_broadcast_message_dismissal feature flag is enabled' do
+          def expect_logging_cookie_creat(message)
+            expect(Gitlab::AppLogger).to have_received(:info).with(a_string_starting_with(
+              "Creating cookie for broadcast message dismissal: user_id=#{user.id} broadcast_message_id=#{message.id}"
+            ))
+          end
+
           before do
             allow(Gitlab::AppLogger).to receive(:info).and_call_original
             stub_feature_flags(new_broadcast_message_dismissal: true)
@@ -280,6 +286,8 @@ RSpec.describe SessionsController, feature_category: :system_access do
             expect(cookies["hide_broadcast_message_#{message_banner.id}"]).to be(true)
             expect(cookies["hide_broadcast_message_#{message_notification.id}"]).to be(true)
             expect(cookies["hide_broadcast_message_#{other_message.id}"]).to be_nil
+            expect_logging_cookie_creat(message_banner)
+            expect_logging_cookie_creat(message_notification)
           end
 
           context 'when dismissal is expired' do
@@ -701,6 +709,61 @@ RSpec.describe SessionsController, feature_category: :system_access do
       get(:new, params: { user: { login: 'failed' } })
 
       expect(session[:failed_login_attempts]).to eq(1)
+    end
+  end
+
+  describe '#set_current_context' do
+    let_it_be(:user) { create(:user) }
+
+    context 'when signed in' do
+      before do
+        sign_in(user)
+      end
+
+      it 'sets the username and caller_id in the context' do
+        expect(controller).to receive(:destroy).and_wrap_original do |m, *args|
+          expect(Gitlab::ApplicationContext.current)
+            .to include('meta.user' => user.username, 'meta.caller_id' => 'SessionsController#destroy')
+
+          m.call(*args)
+        end
+
+        delete :destroy
+      end
+    end
+
+    context 'when not signed in' do
+      it 'sets the caller_id in the context' do
+        expect(controller).to receive(:new).and_wrap_original do |m, *args|
+          expect(Gitlab::ApplicationContext.current)
+            .to include('meta.caller_id' => 'SessionsController#new')
+          expect(Gitlab::ApplicationContext.current)
+            .not_to include('meta.user')
+
+          m.call(*args)
+        end
+
+        get :new
+      end
+    end
+
+    context 'when the user becomes locked' do
+      before do
+        user.update!(failed_attempts: User.maximum_attempts.pred)
+      end
+
+      it 'sets the caller_id in the context' do
+        allow_any_instance_of(User).to receive(:lock_access!).and_wrap_original do |m, *args|
+          expect(Gitlab::ApplicationContext.current)
+            .to include('meta.caller_id' => 'SessionsController#create')
+          expect(Gitlab::ApplicationContext.current)
+            .not_to include('meta.user')
+
+          m.call(*args)
+        end
+
+        post :create, params: { user: { login: user.username, password: user.password.succ } }
+      end
     end
   end
 

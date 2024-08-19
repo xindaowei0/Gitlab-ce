@@ -6,13 +6,12 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import { getParameterByName, updateHistory, setUrlParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
+import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { isLoggedIn } from '~/lib/utils/common_utils';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import {
   i18n,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_NOTIFICATIONS,
   WIDGET_TYPE_CURRENT_USER_TODOS,
@@ -32,7 +31,6 @@ import {
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
-import workItemByIdQuery from '../graphql/work_item_by_id.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import { findHierarchyWidgetDefinition } from '../utils';
@@ -52,7 +50,6 @@ import WorkItemStickyHeader from './work_item_sticky_header.vue';
 import WorkItemAncestors from './work_item_ancestors/work_item_ancestors.vue';
 import WorkItemTitle from './work_item_title.vue';
 import WorkItemLoading from './work_item_loading.vue';
-import WorkItemAbuseModal from './work_item_abuse_modal.vue';
 import DesignWidget from './design_management/design_management_widget.vue';
 
 export default {
@@ -77,12 +74,12 @@ export default {
     WorkItemTree,
     WorkItemNotes,
     WorkItemDetailModal,
+    AbuseCategorySelector,
     WorkItemRelationships,
     WorkItemStickyHeader,
     WorkItemAncestors,
     WorkItemTitle,
     WorkItemLoading,
-    WorkItemAbuseModal,
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature'],
@@ -91,11 +88,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    workItemId: {
-      type: String,
-      required: false,
-      default: null,
     },
     workItemIid: {
       type: String,
@@ -114,21 +106,15 @@ export default {
     },
   },
   data() {
-    let modalWorkItemId = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-
-    if (modalWorkItemId) {
-      modalWorkItemId = convertToGraphQLId(TYPENAME_WORK_ITEM, modalWorkItemId);
-    }
-
     return {
       error: undefined,
       updateError: undefined,
       workItem: {},
       updateInProgress: false,
-      modalWorkItemId,
+      modalWorkItemId: undefined,
       modalWorkItemIid: getParameterByName('work_item_iid'),
       modalWorkItemNamespaceFullPath: '',
-      isReportModalOpen: false,
+      isReportDrawerOpen: false,
       reportedUrl: '',
       reportedUserId: 0,
       isStickyHeaderShowing: false,
@@ -139,30 +125,17 @@ export default {
   },
   apollo: {
     workItem: {
-      query() {
-        if (this.workItemId) {
-          return workItemByIdQuery;
-        }
-        return workItemByIidQuery;
-      },
+      query: workItemByIidQuery,
       variables() {
-        if (this.workItemId) {
-          return {
-            id: this.workItemId,
-          };
-        }
         return {
           fullPath: this.workItemFullPath,
           iid: this.workItemIid,
         };
       },
       skip() {
-        return !this.workItemIid && !this.workItemId;
+        return !this.workItemIid;
       },
       update(data) {
-        if (this.workItemId) {
-          return data.workItem ?? {};
-        }
         return data.workspace.workItem ?? {};
       },
       error() {
@@ -177,7 +150,7 @@ export default {
         if (isEmpty(this.workItem)) {
           this.setEmptyState();
         }
-        if (!(this.isModal || this.isDrawer) && this.workItem.namespace) {
+        if (!this.isModal && this.workItem.namespace) {
           const path = this.workItem.namespace.fullPath
             ? ` · ${this.workItem.namespace.fullPath}`
             : '';
@@ -227,9 +200,6 @@ export default {
     },
     workItemTypeId() {
       return this.workItem.workItemType?.id;
-    },
-    workItemAuthorId() {
-      return getIdFromGraphQLId(this.workItem.author?.id);
     },
     canUpdate() {
       return this.workItem.userPermissions?.updateWorkItem;
@@ -366,10 +336,10 @@ export default {
     },
   },
   mounted() {
-    if (this.modalWorkItemId) {
+    if (this.modalWorkItemIid) {
       this.openInModal({
         event: undefined,
-        modalWorkItem: { id: this.modalWorkItemId },
+        modalWorkItem: { iid: this.modalWorkItemIid },
       });
     }
   },
@@ -424,9 +394,7 @@ export default {
     },
     updateUrl(modalWorkItem) {
       updateHistory({
-        url: setUrlParams({
-          [DETAIL_VIEW_QUERY_PARAM_NAME]: getIdFromGraphQLId(modalWorkItem?.id),
-        }),
+        url: setUrlParams({ work_item_iid: modalWorkItem?.iid }),
         replace: true,
       });
     },
@@ -454,17 +422,17 @@ export default {
       );
       this.$refs.modal.show();
     },
-    openReportAbuseModal(reply) {
+    openReportAbuseDrawer(reply) {
       if (this.isModal) {
         this.$emit('openReportAbuse', reply);
       } else {
-        this.toggleReportAbuseModal(true, reply);
+        this.toggleReportAbuseDrawer(true, reply);
       }
     },
-    toggleReportAbuseModal(isOpen, workItem = this.workItem) {
-      this.isReportModalOpen = isOpen;
-      this.reportedUrl = workItem.webUrl || workItem.url || {};
-      this.reportedUserId = workItem.author ? getIdFromGraphQLId(workItem.author.id) : 0;
+    toggleReportAbuseDrawer(isOpen, reply = {}) {
+      this.isReportDrawerOpen = isOpen;
+      this.reportedUrl = reply.url || {};
+      this.reportedUserId = reply.author ? getIdFromGraphQLId(reply.author.id) : 0;
     },
     hideStickyHeader() {
       this.isStickyHeaderShowing = false;
@@ -531,7 +499,6 @@ export default {
       :work-item="workItem"
       :is-sticky-header-showing="isStickyHeaderShowing"
       :work-item-notifications-subscribed="workItemNotificationsSubscribed"
-      :work-item-author-id="workItemAuthorId"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -540,7 +507,6 @@ export default {
       @promotedToObjective="$emit('promotedToObjective', workItemIid)"
       @toggleEditMode="enableEditMode"
       @workItemStateUpdated="$emit('workItemStateUpdated')"
-      @toggleReportAbuseModal="toggleReportAbuseModal"
     />
     <section class="work-item-view">
       <section v-if="updateError" class="flash-container flash-container-page sticky">
@@ -626,13 +592,11 @@ export default {
                 :is-modal="isModal"
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
-                :work-item-author-id="workItemAuthorId"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
                 @promotedToObjective="$emit('promotedToObjective', workItemIid)"
                 @workItemStateUpdated="$emit('workItemStateUpdated')"
-                @toggleReportAbuseModal="toggleReportAbuseModal"
               />
             </div>
             <gl-button
@@ -750,7 +714,7 @@ export default {
               :use-h2="!isModal"
               @error="updateError = $event"
               @has-notes="updateHasNotes"
-              @openReportAbuse="openReportAbuseModal"
+              @openReportAbuse="openReportAbuseDrawer"
             />
           </div>
         </div>
@@ -764,14 +728,14 @@ export default {
       :work-item-full-path="modalWorkItemNamespaceFullPath"
       :show="true"
       @close="updateUrl"
-      @openReportAbuse="toggleReportAbuseModal(true, $event)"
+      @openReportAbuse="toggleReportAbuseDrawer(true, $event)"
     />
-    <work-item-abuse-modal
-      v-if="isReportModalOpen"
-      :show-modal="isReportModalOpen"
+    <abuse-category-selector
+      v-if="isReportDrawerOpen"
       :reported-user-id="reportedUserId"
       :reported-from-url="reportedUrl"
-      @close-modal="toggleReportAbuseModal(false)"
+      :show-drawer="true"
+      @close-drawer="toggleReportAbuseDrawer(false)"
     />
   </div>
 </template>

@@ -126,9 +126,6 @@
 .if-merge-request-labels-pipeline-expedite: &if-merge-request-labels-pipeline-expedite
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS =~ /pipeline::expedited/ || $CI_MERGE_REQUEST_LABELS =~ /pipeline:expedite/)'
 
-.if-merge-request-not-labels-pipeline-run-e2e-omnibus-once: &if-merge-request-not-labels-pipeline-run-e2e-omnibus-once
-  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && ($CI_MERGE_REQUEST_LABELS !~ /pipeline:run-e2e-omnibus-once/)'
-
 .if-merge-request-labels-frontend-and-feature-flag: &if-merge-request-labels-frontend-and-feature-flag
   if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /frontend/ && $CI_MERGE_REQUEST_LABELS =~ /feature flag/'
 
@@ -198,6 +195,12 @@
 .if-dot-com-gitlab-org-and-subgroups-merge-train: &if-dot-com-gitlab-org-and-subgroups-merge-train
   if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train" && $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE =~ /^gitlab-org/'
 
+.if-dot-com-gitlab-org-ee-tag: &if-dot-com-gitlab-org-ee-tag
+  if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/gitlab" && $CI_COMMIT_TAG =~ /^v?[\d]+\.[\d]+\.[\d]+[\d\w-]*-ee$/'
+
+.if-dot-com-gitlab-org-security-ee-tag: &if-dot-com-gitlab-org-security-ee-tag
+  if: '$CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_PATH == "gitlab-org/security/gitlab" && $CI_COMMIT_TAG =~ /^v?[\d]+\.[\d]+\.[\d]+[\d\w-]*-ee$/'
+
 .if-ruby-branch: &if-ruby-branch
   if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ || (($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/)'
 
@@ -237,14 +240,12 @@
   - ".gitlab/ci/review-apps/qa.gitlab-ci.yml"
   - ".gitlab/ci/review-apps/rules.gitlab-ci.yml"
   - ".gitlab/ci/test-on-gdk/*.yml"
-  - ".gitlab/ci/version.yml"
 
 .gitaly-patterns: &gitaly-patterns
   - "GITALY_SERVER_VERSION"
   - "lib/gitlab/setup_helper.rb"
 
 .workhorse-patterns: &workhorse-patterns
-  - ".gitlab/ci/version.yml"
   - ".gitlab/ci/workhorse.gitlab-ci.yml"
   - "GITLAB_WORKHORSE_VERSION"
   - "workhorse/**/*"
@@ -433,6 +434,11 @@
 .db-backup-patterns: &db-backup-patterns
   - "lib/backup/**/*"
   - "lib/tasks/gitlab/backup.rake"
+
+.db-library-patterns: &db-library-patterns
+  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database/**/*"
+  - "{,ee/,jh/}{,spec/}lib/{,ee/,jh/}gitlab/database{,_spec}.rb"
+  - "{,ee/,jh/}spec/support/helpers/database/**/*"
 
 .backstage-patterns: &backstage-patterns
   - "Dangerfile"
@@ -637,6 +643,8 @@
   # CI Templates changes
   - "scripts/lint_templates_bash.rb"
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
+  # GLFM specification changes
+  - "glfm_specification/**/*"
 
 .static-analysis-patterns: &static-analysis-patterns
   - ".{codeclimate,eslintrc,haml-lint,haml-lint_todo}.yml"
@@ -663,6 +671,12 @@
 
 .feature-flag-development-config-patterns: &feature-flag-development-config-patterns
   - "{,ee/,jh/}config/feature_flags/**/*.yml"
+
+.glfm-patterns: &glfm-patterns
+  - ".gitlab/ci/rules.gitlab-ci.yml"
+  - "glfm_specification/**/*"
+  - "scripts/glfm/**/*"
+  - "scripts/lib/glfm/**/*"
 
 .gdk-component-patterns: &gdk-component-patterns
   - qa/gdk/**/*
@@ -699,8 +713,7 @@
   - "ee/{lib/,spec/}tasks/gitlab/custom_roles/*"
 
 .cng-orchestrator-patterns: &cng-orchestrator-patterns
-  - "qa/gems/gitlab-cng/**/*.rb"
-  - "qa/gems/gitlab-cng/{Gemfile,Gemfile.lock}"
+  - qa/gems/gitlab-cng/**/*.rb
 
 ##################
 # Conditions set #
@@ -1031,7 +1044,7 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - if: '$ENABLE_BUILD_ASSETS_IMAGE == "true"'
-    - <<: *if-tag
+    - !reference [".release-environments:rules:start-release-environments-pipeline", rules]
     - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
     - !reference [".frontend:rules:assets-shared", rules]
 
@@ -1159,6 +1172,40 @@
   rules:
     - <<: *if-default-refs
       changes: *docs-deprecations-and-removals-patterns
+
+##################
+# GLFM rules     #
+##################
+.glfm:rules:glfm-verify:
+  # NOTES ON RULES:
+  # 1. We only run this job in EE because some of the markdown examples in the generated files depend
+  #    on EE-only features. This means that it may fail when it is first run in a full EE pipeline.
+  # 2. We run this job for the `.setup-test-env-patterns` subset of file changes because:
+  #    A. There are potentially many different source files within the codebase which could
+  #       change the contents of the generated GLFM files, and it is therefore safer to always
+  #       run this job to ensure that no changes are missed.
+  #    B. The `.setup-test-env-patterns` restriction is needed because the job `needs` the
+  #       `setup-test-env` job.
+  # See more context on each rule in the inline comments below:
+  rules:
+    # The `glfm-verify` job has dependencies on EE, so only run it for EE
+    - !reference [".strict-ee-only-rules", rules]
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    # If any of the files that are DIRECTLY related to generating or managing the GLFM specification change,
+    # run `glfm-verify` to get quick feedback on any needed updates, even if the MR is not yet approved
+    - <<: *if-default-refs
+      changes: *glfm-patterns
+    # Otherwise do not run `glfm-verify` if the MR is not approved
+    - <<: *if-merge-request-not-approved
+      when: never
+    # If we passed all the previous rules, run `glfm-verify` if there are any changes that could impact `glfm-verify`.
+    # This could potentially be a wide range of files, so we reuse `setup-test-env-patterns`, which includes
+    # almost all app files except docs files.
+    - <<: *if-default-refs
+      changes: *setup-test-env-patterns
+    # If we are forcing all rspec to run, run this job too.
+    - <<: *if-merge-request-labels-run-all-rspec
 
 ##################
 # GraphQL rules  #
@@ -1444,7 +1491,7 @@
       changes: [".gitlab/ci/rules.gitlab-ci.yml", ".gitlab/ci/frontend.gitlab-ci.yml"]
       allow_failure: true
 
-.frontend:rules:jest-vue3-nightly:
+.frontend:rules:jest-vue3:
   rules:
     - <<: *if-default-branch-schedule-nightly
 
@@ -1610,8 +1657,6 @@
       changes: *qa-patterns
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
-    - <<: *if-merge-request-not-labels-pipeline-run-e2e-omnibus-once
-      when: never
     # Otherwise, only run tests in pipeline::tier-3 and above
     - !reference [".prevent-tier-2-and-below", rules]
     - <<: *if-merge-request
@@ -1823,8 +1868,6 @@
   rules:
     # From .qa:rules:package-and-test-common
     - !reference [".qa:rules:package-and-test-never-run", rules]
-    - <<: *if-merge-request-not-labels-pipeline-run-e2e-omnibus-once
-      when: never
     - <<: *if-ruby-branch
       when: never
     - <<: *if-merge-request-labels-run-all-e2e
@@ -2268,6 +2311,8 @@
 .rails:rules:ee-gitlab-duo-chat-base:
   rules:
     - !reference [".strict-ee-only-rules", rules]
+    - if: '$REAL_AI_REQUEST == null'
+      when: never
     - if: '$ANTHROPIC_API_KEY == null'
       when: never
     - <<: *if-fork-merge-request
@@ -2294,6 +2339,14 @@
       changes: *setup-test-env-patterns
       when: manual
       allow_failure: true
+
+.rails:rules:ee-and-foss-db-library-code:
+  rules:
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-default-refs
+      changes: *db-library-patterns
+    - <<: *if-merge-request-labels-run-all-rspec
 
 .rails:rules:ee-mr-and-default-branch-only:
   rules:
@@ -3309,12 +3362,24 @@
 ##############################
 # release-environments rules #
 ##############################
+.release-environments:rules:start-release-environments-pipeline:
+  rules:
+    - <<: *if-not-ee
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - <<: *if-dot-com-gitlab-org-ee-tag
+      when: always
+    - !reference [".releases:rules:canonical-dot-com-gitlab-stable-branch-only", rules]
+
 .release-environments:rules:start-release-environments-security-pipeline:
   rules:
     - <<: *if-not-ee
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
+    - <<: *if-dot-com-gitlab-org-security-ee-tag
+      when: always
     - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 ###################

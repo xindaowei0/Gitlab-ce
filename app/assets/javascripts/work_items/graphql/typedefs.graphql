@@ -50,11 +50,13 @@ input LocalRolledUpDatesInput {
   startDateFixed: String
 }
 
-scalar LocalWorkItemsParentID
-
 type LocalWorkItemPayload {
   workItem: WorkItem!
   errors: [String!]
+}
+
+extend type Mutation {
+  localUpdateWorkItem(input: LocalUpdateWorkItemInput!): LocalWorkItemPayload
 }
 
 input LocalUpdateNewWorkItemInput {
@@ -71,21 +73,6 @@ input LocalUpdateNewWorkItemInput {
   crmContacts: [LocalCrmContactsInput]
 }
 
-input LocalWorkItemBulkUpdateInput {
-  clientMutationId: String
-  ids: [WorkItemID!]!
-  labelsWidget: WorkItemWidgetLabelsUpdateInput
-  parentId: LocalWorkItemsParentID!
-}
-
-type LocalWorkItemBulkUpdatePayload {
-  clientMutationId: String
-  updatedIssueCount: Int
-  errors: [String!]
-}
-
 extend type Mutation {
-  localWorkItemBulkUpdate(input: LocalWorkItemBulkUpdateInput!): LocalWorkItemBulkUpdatePayload
   updateNewWorkItem(input: LocalUpdateNewWorkItemInput!): LocalWorkItemPayload
-  localUpdateWorkItem(input: LocalUpdateWorkItemInput!): LocalWorkItemPayload
 }

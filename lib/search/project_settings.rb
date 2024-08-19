@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module Search
-  # Generates a list of all available setting sections of a project.
-  # This list is used by the command palette's search functionality.
   class ProjectSettings
     include Rails.application.routes.url_helpers
 
@@ -23,7 +21,7 @@ module Search
 
     def general_settings
       [
-        { text: _("Naming, description, topics"), href: edit_project_path(project, anchor: 'js-general-settings') },
+        { text: _("Naming, topics, avatar"), href: edit_project_path(project, anchor: 'js-general-settings') },
         { text: _("Visibility, project features, permissions"),
           href: edit_project_path(project, anchor: 'js-shared-permissions') },
         { text: _("Badges"), href: edit_project_path(project, anchor: 'js-badges-settings') },

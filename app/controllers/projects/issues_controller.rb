@@ -50,7 +50,6 @@ class Projects::IssuesController < Projects::ApplicationController
     push_frontend_feature_flag(:issues_list_drawer, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
     push_frontend_feature_flag(:comment_tooltips, current_user)
-    push_force_frontend_feature_flag(:glql_integration, project&.glql_integration_feature_flag_enabled?)
   end
 
   before_action only: [:index, :show] do
@@ -59,6 +58,7 @@ class Projects::IssuesController < Projects::ApplicationController
 
   before_action only: [:index, :service_desk] do
     push_frontend_feature_flag(:frontend_caching, project&.group)
+    push_frontend_feature_flag(:group_multi_select_tokens, project)
   end
 
   before_action only: :show do
@@ -121,7 +121,6 @@ class Projects::IssuesController < Projects::ApplicationController
     build_params = issue_params.merge(
       merge_request_to_resolve_discussions_of: params[:merge_request_to_resolve_discussions_of],
       discussion_to_resolve: params[:discussion_to_resolve],
-      observability_links: params[:observability_metric_details],
       confidential: !!Gitlab::Utils.to_boolean(issue_params[:confidential])
     )
     service = ::Issues::BuildService.new(container: project, current_user: current_user, params: build_params)

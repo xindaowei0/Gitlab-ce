@@ -654,7 +654,7 @@ RSpec.describe ApplicationHelper do
 
   describe '#profile_social_links' do
     context 'when discord is set' do
-      let(:user) { build(:user) }
+      let_it_be(:user) { build(:user) }
       let(:discord) { discord_url(user) }
 
       it 'returns an empty string if discord is not set' do
@@ -669,7 +669,7 @@ RSpec.describe ApplicationHelper do
     end
 
     context 'when bluesky is set' do
-      let(:user) { build(:user) }
+      let_it_be(:user) { build(:user) }
       let(:bluesky) { bluesky_url(user) }
 
       it 'returns an empty string if bluesky did id is not set' do
@@ -684,7 +684,7 @@ RSpec.describe ApplicationHelper do
     end
 
     context 'when mastodon is set' do
-      let(:user) { build(:user) }
+      let_it_be(:user) { build(:user) }
       let(:mastodon) { mastodon_url(user) }
 
       it 'returns an empty string if mastodon username is not set' do
@@ -937,7 +937,7 @@ RSpec.describe ApplicationHelper do
 
     shared_examples 'returns icon with tooltip' do
       before do
-        allow(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom').and_return(mock_svg)
+        allow(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-vertical-align-text-bottom').and_return(mock_svg)
       end
 
       it 'returns icon with tooltip' do
@@ -971,7 +971,7 @@ RSpec.describe ApplicationHelper do
       let_it_be(:resource) { build(:issue) }
 
       it 'passes the value to sprite_icon' do
-        expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-align-text-bottom extra-class').and_return(mock_svg)
+        expect(helper).to receive(:sprite_icon).with('spam', css_class: 'gl-vertical-align-text-bottom extra-class').and_return(mock_svg)
 
         helper.hidden_resource_icon(resource, css_class: 'extra-class')
       end

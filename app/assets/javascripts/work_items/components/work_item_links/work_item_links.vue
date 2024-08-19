@@ -5,6 +5,7 @@ import {
   GlIcon,
   GlLoadingIcon,
   GlTooltipDirective,
+  GlToggle,
 } from '@gitlab/ui';
 import { isEmpty } from 'lodash';
 import { s__ } from '~/locale';
@@ -13,23 +14,22 @@ import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_ISSUE, TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
 import getIssueDetailsQuery from 'ee_else_ce/work_items/graphql/get_issue_details.query.graphql';
 import { getParameterByName, setUrlParams, updateHistory } from '~/lib/utils/url_utility';
+import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 
 import {
   FORM_TYPES,
   WIDGET_ICONS,
   WORK_ITEM_STATUS_TEXT,
+  I18N_WORK_ITEM_SHOW_LABELS,
   TASKS_ANCHOR,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '../../constants';
 import { findHierarchyWidgets } from '../../utils';
 import { removeHierarchyChild } from '../../graphql/cache_utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WidgetWrapper from '../widget_wrapper.vue';
-import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
 import WorkItemDetailModal from '../work_item_detail_modal.vue';
-import WorkItemAbuseModal from '../work_item_abuse_modal.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
 
@@ -42,15 +42,15 @@ export default {
     WidgetWrapper,
     WorkItemLinksForm,
     WorkItemDetailModal,
-    WorkItemAbuseModal,
+    AbuseCategorySelector,
     WorkItemChildrenWrapper,
     WorkItemChildrenLoadMore,
-    WorkItemMoreActions,
+    GlToggle,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['fullPath', 'reportAbusePath'],
+  inject: ['fullPath', 'isGroup', 'reportAbusePath'],
   props: {
     issuableId: {
       type: Number,
@@ -82,17 +82,13 @@ export default {
       },
       async result() {
         const iid = getParameterByName('work_item_iid');
-        const id = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        this.activeChild =
-          this.children.find(
-            (child) => getIdFromGraphQLId(child.id) === getIdFromGraphQLId(id) || child.iid === iid,
-          ) ?? {};
+        this.activeChild = this.children.find((child) => child.iid === iid) ?? {};
         await this.$nextTick();
         if (!isEmpty(this.activeChild)) {
           this.$refs.modal.show();
           return;
         }
-        this.updateQueryParam();
+        this.updateWorkItemIdUrlQuery();
       },
     },
     parentIssue: {
@@ -113,13 +109,12 @@ export default {
       parentIssue: null,
       formType: null,
       workItem: null,
-      isReportModalOpen: false,
+      isReportDrawerOpen: false,
       reportedUserId: 0,
       reportedUrl: '',
       widgetName: TASKS_ANCHOR,
       showLabels: true,
       fetchNextPageInProgress: false,
-      disableContent: false,
     };
   },
   computed: {
@@ -175,9 +170,6 @@ export default {
     hasNextPage() {
       return this.pageInfo?.hasNextPage;
     },
-    workItemType() {
-      return this.workItem?.workItemType?.name || '';
-    },
   },
   methods: {
     showAddForm(formType) {
@@ -195,10 +187,10 @@ export default {
       event.preventDefault();
       this.activeChild = child;
       this.$refs.modal.show();
-      this.updateQueryParam(child.id);
+      this.updateWorkItemIdUrlQuery(child);
     },
     async closeModal() {
-      this.updateQueryParam();
+      this.updateWorkItemIdUrlQuery();
     },
     handleWorkItemDeleted(child) {
       const { defaultClient: cache } = this.$apollo.provider.clients;
@@ -206,23 +198,21 @@ export default {
         cache,
         fullPath: this.fullPath,
         iid: this.iid,
+        isGroup: this.isGroup,
         workItem: child,
       });
       this.$toast.show(s__('WorkItem|Task deleted'));
     },
-    updateQueryParam(id) {
-      updateHistory({
-        url: setUrlParams({ [DETAIL_VIEW_QUERY_PARAM_NAME]: getIdFromGraphQLId(id) }),
-        replace: true,
-      });
+    updateWorkItemIdUrlQuery({ iid } = {}) {
+      updateHistory({ url: setUrlParams({ work_item_iid: iid }), replace: true });
     },
-    toggleReportAbuseModal(isOpen, reply = {}) {
-      this.isReportModalOpen = isOpen;
+    toggleReportAbuseDrawer(isOpen, reply = {}) {
+      this.isReportDrawerOpen = isOpen;
       this.reportedUrl = reply.url;
       this.reportedUserId = reply.author ? getIdFromGraphQLId(reply.author.id) : 0;
     },
-    openReportAbuseModal(reply) {
-      this.toggleReportAbuseModal(true, reply);
+    openReportAbuseDrawer(reply) {
+      this.toggleReportAbuseDrawer(true, reply);
     },
     async fetchNextPage() {
       if (this.hasNextPage && !this.fetchNextPageInProgress) {
@@ -256,6 +246,7 @@ export default {
     addChildButtonLabel: s__('WorkItem|Add'),
     addChildOptionLabel: s__('WorkItem|Existing task'),
     createChildOptionLabel: s__('WorkItem|New task'),
+    showLabelsLabel: I18N_WORK_ITEM_SHOW_LABELS,
   },
   WIDGET_TYPE_TASK_ICON: WIDGET_ICONS.TASK,
   WORK_ITEM_STATUS_TEXT,
@@ -279,13 +270,20 @@ export default {
       </span>
     </template>
     <template #header-right>
+      <gl-toggle
+        class="gl-mr-4"
+        :value="showLabels"
+        :label="$options.i18n.showLabelsLabel"
+        label-position="left"
+        label-id="relationship-toggle-labels"
+        @change="showLabels = $event"
+      />
       <gl-disclosure-dropdown
         v-if="canUpdate && canAddTask"
         placement="bottom-end"
         size="small"
         :toggle-text="$options.i18n.addChildButtonLabel"
         data-testid="toggle-form"
-        class="gl-mr-3"
       >
         <gl-disclosure-dropdown-item
           data-testid="toggle-create-form"
@@ -304,14 +302,6 @@ export default {
           </template>
         </gl-disclosure-dropdown-item>
       </gl-disclosure-dropdown>
-      <work-item-more-actions
-        :work-item-iid="iid"
-        :full-path="fullPath"
-        :work-item-type="workItemType"
-        :show-labels="showLabels"
-        :show-view-roadmap-action="false"
-        @toggle-show-labels="showLabels = !showLabels"
-      />
     </template>
     <template #body>
       <div class="gl-new-card-content gl-px-0">
@@ -339,8 +329,7 @@ export default {
             :parent-iteration="issuableIteration"
             :parent-milestone="issuableMilestone"
             :form-type="formType"
-            :parent-work-item-type="workItemType"
-            @update-in-progress="disableContent = $event"
+            :parent-work-item-type="workItem.workItemType.name"
             @cancel="hideAddForm"
           />
           <work-item-children-wrapper
@@ -350,7 +339,6 @@ export default {
             :work-item-id="issuableGid"
             :work-item-iid="iid"
             :show-labels="showLabels"
-            :disable-content="disableContent"
             @error="error = $event"
             @show-modal="openChild"
           />
@@ -367,14 +355,14 @@ export default {
             :work-item-full-path="activeChildNamespaceFullPath"
             @close="closeModal"
             @workItemDeleted="handleWorkItemDeleted(activeChild)"
-            @openReportAbuse="openReportAbuseModal"
+            @openReportAbuse="openReportAbuseDrawer"
           />
-          <work-item-abuse-modal
-            v-if="isReportModalOpen && reportAbusePath"
-            :show-modal="isReportModalOpen"
+          <abuse-category-selector
+            v-if="isReportDrawerOpen && reportAbusePath"
             :reported-user-id="reportedUserId"
             :reported-from-url="reportedUrl"
-            @close-modal="toggleReportAbuseModal(false)"
+            :show-drawer="isReportDrawerOpen"
+            @close-drawer="toggleReportAbuseDrawer(false)"
           />
         </template>
       </div>

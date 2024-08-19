@@ -313,11 +313,9 @@ export const escapeFileUrl = (fileUrl) => encodeURIComponent(fileUrl).replace(/%
 
 export function webIDEUrl(route = undefined) {
   let returnUrl = `${gon.relative_url_root || ''}/-/ide/`;
-
   if (route) {
-    returnUrl += `project${route.replace(new RegExp(`^${gon.relative_url_root || ''}/`), '/')}`;
+    returnUrl += `project${route.replace(new RegExp(`^${gon.relative_url_root || ''}`), '')}`;
   }
-
   return escapeFileUrl(returnUrl);
 }
 
@@ -453,6 +451,19 @@ export function isValidURL(url) {
 }
 
 /**
+ * Returns the sanitized url when not safe
+ *
+ * @param {String} url
+ * @returns {String}
+ */
+export function sanitizeUrl(url) {
+  if (!isValidURL(url)) {
+    return 'about:blank';
+  }
+  return url;
+}
+
+/**
  * Returns a normalized url
  *
  * https://gitlab.com/foo/../baz => https://gitlab.com/baz
@@ -572,7 +583,6 @@ export const setUrlParams = (
   clearParams = false,
   railsArraySyntax = false,
   decodeParams = false,
-  // eslint-disable-next-line max-params
 ) => {
   const urlObj = new URL(url);
   const queryString = urlObj.search;
@@ -779,15 +789,4 @@ export function buildURLwithRefType({ base = window.location.origin, path, refTy
     url.searchParams.delete('ref_type');
   }
   return url.pathname + url.search;
-}
-
-export function stripRelativeUrlRootFromPath(path) {
-  const relativeUrlRoot = joinPaths(window.gon.relative_url_root, '/');
-
-  // If we have no relative url root or path doesn't start with it, just return the path
-  if (relativeUrlRoot === '/' || !path.startsWith(relativeUrlRoot)) {
-    return path;
-  }
-
-  return joinPaths('/', path.substring(relativeUrlRoot.length));
 }

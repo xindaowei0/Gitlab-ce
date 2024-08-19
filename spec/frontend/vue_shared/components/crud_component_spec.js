@@ -26,8 +26,6 @@ describe('CRUD Component', () => {
   const findFormToggle = () => wrapper.findByTestId('crud-form-toggle');
   const findActions = () => wrapper.findByTestId('crud-actions');
   const findForm = () => wrapper.findByTestId('crud-form');
-  const findLoadingIcon = () => wrapper.findByTestId('crud-loading');
-  const findEmpty = () => wrapper.findByTestId('crud-empty');
   const findBody = () => wrapper.findByTestId('crud-body');
   const findFooter = () => wrapper.findByTestId('crud-footer');
   const findPagination = () => wrapper.findByTestId('crud-pagination');
@@ -36,12 +34,6 @@ describe('CRUD Component', () => {
     createComponent();
 
     expect(findTitle().text()).toBe('CRUD Component title');
-  });
-
-  it('renders `title` slot', () => {
-    createComponent({}, { title: '<p>Title slot</p>' });
-
-    expect(findTitle().text()).toBe('Title slot');
   });
 
   it('renders description', () => {
@@ -95,24 +87,9 @@ describe('CRUD Component', () => {
     expect(findForm().text()).toBe('Form slot');
   });
 
-  it("doesn't render content while loading", () => {
-    createComponent({ isLoading: true }, { default: '<p>Body slot</p>' });
-
-    expect(findLoadingIcon().exists()).toBe(true);
-    expect(findBody().text()).toBe('');
-  });
-
-  it('renders `empty` slot', () => {
-    createComponent({}, { empty: '<span>Empty message</span>' });
-
-    expect(findLoadingIcon().exists()).toBe(false);
-    expect(findEmpty().text()).toBe('Empty message');
-  });
-
   it('renders `body` slot', () => {
     createComponent({}, { default: '<p>Body slot</p>' });
 
-    expect(findLoadingIcon().exists()).toBe(false);
     expect(findBody().text()).toBe('Body slot');
   });
 
@@ -123,7 +100,7 @@ describe('CRUD Component', () => {
   });
 
   it('renders `pagination` slot', () => {
-    createComponent({}, { default: '<p>Body slot</p>', pagination: '<p>Pagination slot</p>' });
+    createComponent({}, { pagination: '<p>Pagination slot</p>' });
 
     expect(findPagination().text()).toBe('Pagination slot');
   });

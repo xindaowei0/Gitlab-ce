@@ -513,24 +513,6 @@ export const mockParent = {
   },
 };
 
-export const mockParticipantWidget = {
-  __typename: 'WorkItemWidgetParticipants',
-  type: 'PARTICIPANTS',
-  participants: {
-    nodes: [
-      {
-        __typename: 'UserCore',
-        id: 'gid://gitlab/User/5',
-        avatarUrl: '/avatar2',
-        name: 'rookie',
-        username: 'rookie',
-        webUrl: 'rookie',
-        webPath: '/rookie',
-      },
-    ],
-  },
-};
-
 export const descriptionTextWithCheckboxes = `- [ ] todo 1\n- [ ] todo 2`;
 
 export const descriptionHtmlWithCheckboxes = `
@@ -1961,7 +1943,7 @@ export const workItemHierarchyTreeEmptyResponse = {
 
 export const mockHierarchyChildren = [
   {
-    id: 'gid://gitlab/WorkItem/31',
+    id: 'gid://gitlab/WorkItem/37',
     iid: '37',
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/2411',
@@ -2895,10 +2877,6 @@ export const mockWorkItemNotesResponse = {
     workItem: {
       id: 'gid://gitlab/WorkItem/1',
       iid: '60',
-      namespace: {
-        id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-        __typename: 'Namespace',
-      },
       widgets: [
         {
           __typename: 'WorkItemWidgetIteration',
@@ -3115,10 +3093,6 @@ export const mockWorkItemNotesByIidResponse = {
       workItem: {
         id: 'gid://gitlab/WorkItem/600',
         iid: '51',
-        namespace: {
-          id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-          __typename: 'Namespace',
-        },
         widgets: [
           {
             __typename: 'WorkItemWidgetIteration',
@@ -3353,10 +3327,6 @@ export const mockMoreWorkItemNotesResponse = {
       workItem: {
         id: 'gid://gitlab/WorkItem/600',
         iid: '60',
-        namespace: {
-          id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-          __typename: 'Namespace',
-        },
         widgets: [
           {
             __typename: 'WorkItemWidgetIteration',
@@ -3709,10 +3679,6 @@ export const mockWorkItemNotesResponseWithComments = {
       workItem: {
         id: 'gid://gitlab/WorkItem/600',
         iid: '60',
-        namespace: {
-          id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-          __typename: 'Namespace',
-        },
         widgets: [
           {
             __typename: 'WorkItemWidgetIteration',
@@ -4140,10 +4106,6 @@ export const workItemNotesWithSystemNotesWithChangedDescription = {
       workItem: {
         id: 'gid://gitlab/WorkItem/733',
         iid: '79',
-        namespace: {
-          id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-          __typename: 'Namespace',
-        },
         widgets: [
           {
             __typename: 'WorkItemWidgetAssignees',
@@ -4457,7 +4419,6 @@ export const groupWorkItemsQueryResponse = {
   data: {
     group: {
       id: 'gid://gitlab/Group/3',
-      name: 'Test',
       workItemStateCounts: {
         all: 3,
         closed: 1,

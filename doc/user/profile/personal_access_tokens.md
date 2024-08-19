@@ -49,7 +49,7 @@ You can create as many personal access tokens as you like.
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Access tokens**.
+1. On the left sidebar, select **Access Tokens**.
 1. Select **Add new token**.
 1. Enter a name and expiry date for the token.
    - The token expires on that date at midnight UTC.
@@ -63,7 +63,7 @@ you no longer have access to the token.
 
 ### Prefill personal access token name and scopes
 
-You can link directly to the personal access token page and have the form prefilled with a name and
+You can link directly to the Personal Access Token page and have the form prefilled with a name and
 list of scopes. To do this, you can append a `name` parameter and a list of comma-separated scopes
 to the URL. For example:
 
@@ -72,7 +72,7 @@ https://gitlab.example.com/-/user_settings/personal_access_tokens?name=Example+A
 ```
 
 WARNING:
-Personal access tokens must be treated carefully. Read our [token security considerations](../../security/tokens/index.md#security-considerations)
+Personal access tokens must be treated carefully. Read our [token security considerations](../../security/token_overview.md#security-considerations)
 for guidance on managing personal access tokens (for example, setting a short expiry and using minimal scopes).
 
 ## Revoke a personal access token
@@ -81,7 +81,7 @@ At any time, you can revoke a personal access token.
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Access tokens**.
+1. On the left sidebar, select **Access Tokens**.
 1. In the **Active personal access tokens** area, select **Revoke** for the relevant token.
 1. On the confirmation dialog, select **Revoke**.
 
@@ -95,23 +95,12 @@ Prerequisites:
 
 - You must be an administrator.
 
-Depending on your GitLab version, you can use either the application settings API
-or the Admin UI to disable personal access tokens.
-
-### Use the application settings API
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384201) in GitLab 15.7.
-
-In GitLab 15.7 and later, you can use the [`disable_personal_access_tokens` attribute in the application settings API](../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls) to disable personal access tokens.
+In GitLab 15.7 and later, you can [use the application settings API to disable personal access tokens](../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls).
 
 NOTE:
 After you have used the API to disable personal access tokens, those tokens cannot be used in subsequent API calls to manage this setting. To re-enable personal access tokens, you must use the [GitLab Rails console](../../administration/operations/rails_console.md). You can also upgrade to GitLab 17.3 or later so you can use the Admin UI instead.
 
-### Use the Admin UI
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/436991) in GitLab 17.3.
-
-In GitLab 17.3 and later, you can use the Admin UI to disable personal access tokens:
+In GitLab 17.3 and later, you can disable personal access tokens in the Admin UI:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
@@ -160,7 +149,7 @@ To view the last time a token was used:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
-1. On the left sidebar, select **Access tokens**.
+1. On the left sidebar, select **Access Tokens**.
 1. In the **Active personal access tokens** area, view the **Last Used** date for
    the relevant token.
 

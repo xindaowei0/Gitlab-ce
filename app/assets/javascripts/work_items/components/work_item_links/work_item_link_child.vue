@@ -11,8 +11,9 @@ import {
   WIDGET_TYPE_HIERARCHY,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORK_ITEM_TYPE_VALUE_TASK,
+  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
+import { findHierarchyWidgets } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemLinkChildContents from '../shared/work_item_link_child_contents.vue';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
@@ -87,7 +88,7 @@ export default {
       variables() {
         return {
           id: this.childItemId,
-          pageSize: getDefaultHierarchyChildrenCount(),
+          pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
           endCursor: '',
         };
       },
@@ -208,6 +209,7 @@ export default {
     },
     async removeChild({ id }) {
       this.cloneChildren();
+      this.isLoadingChildren = true;
 
       try {
         const { data } = await this.updateWorkItem(id, null);
@@ -225,9 +227,12 @@ export default {
         this.showAlert(s__('WorkItem|Something went wrong while removing child.'), error);
         Sentry.captureException(error);
         this.restoreChildren();
+      } finally {
+        this.isLoadingChildren = false;
       }
     },
     async undoChildRemoval(childId) {
+      this.isLoadingChildren = true;
       try {
         const { data } = await this.updateWorkItem(childId, this.childItem.id);
         if (!data?.workItemUpdate?.errors?.length) {
@@ -240,6 +245,7 @@ export default {
       } finally {
         this.activeToast?.hide();
         this.childrenBeforeRemoval = [];
+        this.isLoadingChildren = false;
       }
     },
     async updateWorkItem(childId, parentId) {

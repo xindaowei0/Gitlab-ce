@@ -136,7 +136,7 @@ export default {
           <code>{{ searchQuery }}</code>
         </template>
       </gl-collapsible-listbox>
-      <div data-testid="help-text" class="gl-mt-2 gl-text-subtle">
+      <span data-testid="help-text" class="gl-text-secondary">
         <gl-sprintf :message="formDescriptionText">
           <template #link="{ content }">
             <gl-link :href="$options.wildcardsHelpDocLink">
@@ -144,7 +144,7 @@ export default {
             </gl-link>
           </template>
         </gl-sprintf>
-      </div>
+      </span>
     </gl-form-group>
   </gl-modal>
 </template>
