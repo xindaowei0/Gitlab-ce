@@ -153,7 +153,14 @@ module API
       unless can?(current_user, read_project_ability, project)
         return unauthorized! if authenticate_non_public?
 
-        return not_found!('Project')
+        if current_user&.from_ci_job_token? && current_user&.ci_job_token_scope
+          source_project = current_user.ci_job_token_scope.current_project
+          error_message = format("Authentication by CI/CD job token not allowed from %{source_project_path} to %{target_project_path}.", source_project_path: source_project.path, target_project_path: project.path)
+
+          forbidden!(error_message)
+        else
+          return not_found!('Project')
+        end
       end
 
       if project_moved?(id, project)

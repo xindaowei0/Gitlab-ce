@@ -175,7 +175,8 @@ RSpec.describe API::Helpers, feature_category: :shared do
         it_behaves_like 'private project without access'
       end
 
-      context 'user authenticated with job token' do
+      # Container repository request is defined with job_token_scope = :project.
+      context 'user authenticated with job token on container repository request' do
         let_it_be(:job) { create(:ci_build, project: project) }
         let_it_be(:outside_project) { create(:project) }
 
