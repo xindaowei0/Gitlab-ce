@@ -99,11 +99,6 @@ export default {
     idKey(mergeRequest) {
       return getIdFromGraphQLId(mergeRequest.id);
     },
-    displayReference(mergeRequest) {
-      const { fullPath } = mergeRequest.project;
-
-      return `${this.projectPath !== fullPath ? fullPath : ''}${mergeRequest.reference}`;
-    },
   },
 };
 </script>
@@ -111,10 +106,10 @@ export default {
 <template>
   <div v-if="isFetchingMergeRequests || (!isFetchingMergeRequests && totalCount)">
     <div class="gl-new-card">
-      <div class="gl-new-card-header gl-flex-col">
+      <div class="gl-new-card-header gl-flex-direction-column">
         <div class="gl-new-card-title-wrapper">
           <gl-link
-            class="anchor gl-absolute gl-no-underline"
+            class="anchor gl-absolute gl-text-decoration-none"
             href="#related-merge-requests"
             aria-labelledby="related-merge-requests"
           />
@@ -147,11 +142,11 @@ export default {
             <li
               v-for="mr in mergeRequests"
               :key="mr.id"
-              class="list-item !gl-m-0 !gl-border-b-0 !gl-p-0"
+              class="list-item gl-m-0! gl-p-0! gl-border-b-0!"
             >
               <related-issuable-item
                 :id-key="idKey(mr)"
-                :display-reference="displayReference(mr)"
+                :display-reference="mr.reference"
                 :title="mr.title"
                 :milestone="mr.milestone"
                 :assignees="mr.assignees.nodes"

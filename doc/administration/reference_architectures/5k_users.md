@@ -1260,20 +1260,26 @@ To configure the Praefect nodes, on each one:
       # ...
       listen_addr: '0.0.0.0:2305',
       auth: {
-         # ...
-         #
-         # Praefect External Token
-         # This is needed by clients outside the cluster (like GitLab Shell) to communicate with the Praefect cluster
-         token: '<praefect_external_token>',
+        # ...
+        #
+        # Praefect External Token
+        # This is needed by clients outside the cluster (like GitLab Shell) to communicate with the Praefect cluster
+        token: '<praefect_external_token>',
       },
       # Praefect Database Settings
       database: {
-         # ...
-         host: '10.6.0.141',
-         port: 5432,
-         dbname: 'praefect_production',
-         user: 'praefect',
-         password: '<praefect_postgresql_password>',
+        # ...
+        host: '10.6.0.141',
+        port: 5432,
+        # `no_proxy` settings must always be a direct connection for caching
+        session_pooled: {
+           # ...
+           host: '10.6.0.141',
+           port: 5432,
+           dbname: 'praefect_production',
+           user: 'praefect',
+           password: '<praefect_postgresql_password>',
+        },
       },
       # Praefect Virtual Storage config
       # Name of storage hash must match storage name in git_data_dirs on GitLab
@@ -2308,12 +2314,3 @@ An example for the GitLab Helm Charts targetting the above 100 RPS or 5,000 refe
     Back to set up components <i class="fa fa-angle-double-up" aria-hidden="true"></i>
   </a>
 </div>
-
-## Next steps
-
-After following this guide you should now have a fresh GitLab environment with core functionality configured accordingly.
-
-You may want to configure additional optional features of GitLab depending on your requirements. See [Steps after installing GitLab](../../install/next_steps.md) for more information.
-
-NOTE:
-Depending on your environment and requirements, additional hardware requirements or adjustments may be required to set up additional features as desired. Refer to the individual pages for more information.

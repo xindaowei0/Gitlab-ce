@@ -1,6 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlModal, GlCollapsibleListbox, GlToast } from '@gitlab/ui';
+import { GlModal, GlCard, GlCollapsibleListbox, GlToast } from '@gitlab/ui';
 import { sprintf } from '~/locale';
 import * as util from '~/lib/utils/url_utility';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -9,8 +9,6 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { createAlert } from '~/alert';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
-import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import RuleView from '~/projects/settings/branch_rules/components/view/index.vue';
 import RuleDrawer from '~/projects/settings/branch_rules/components/view/rule_drawer.vue';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
@@ -47,7 +45,6 @@ jest.mock('~/lib/utils/url_utility', () => ({
   setUrlParams: jest
     .fn()
     .mockReturnValue('/project/Project/-/settings/repository/branch_rules?branch=main'),
-  setUrlFragment: jest.fn(),
   visitUrl: jest.fn().mockName('visitUrlMock'),
 }));
 
@@ -101,8 +98,7 @@ describe('View branch rules', () => {
         ProtectionToggle,
         BranchRuleModal,
         RuleDrawer,
-        PageHeading,
-        CrudComponent,
+        GlCard: stubComponent(GlCard, { template: RENDER_ALL_SLOTS_TEMPLATE }),
         GlModal: stubComponent(GlModal, { template: RENDER_ALL_SLOTS_TEMPLATE }),
       },
       mocks: {
@@ -125,12 +121,12 @@ describe('View branch rules', () => {
 
   const findBranchName = () => wrapper.findByTestId('branch');
   const findAllBranches = () => wrapper.findByTestId('all-branches');
-  const findBranchProtectionCrud = () => wrapper.findByTestId('status-checks');
-  const findBranchProtectionTitle = () => wrapper.findByTestId('crud-title');
+  const findBranchProtectionTitle = () => wrapper.findByText(I18N.protectBranchTitle);
   const findAllowedToMerge = () => wrapper.findByTestId('allowed-to-merge-content');
   const findAllowedToPush = () => wrapper.findByTestId('allowed-to-push-content');
   const findAllowForcePushToggle = () => wrapper.findByTestId('force-push-content');
   const findApprovalsTitle = () => wrapper.findByText(I18N.approvalsTitle);
+  const findpageTitle = () => wrapper.findByText(I18N.pageTitle);
   const findStatusChecksTitle = () => wrapper.findByText(I18N.statusChecksTitle);
   const findDeleteRuleButton = () => wrapper.findByTestId('delete-rule-button');
   const findEditRuleNameButton = () => wrapper.findByTestId('edit-rule-name-button');
@@ -149,9 +145,7 @@ describe('View branch rules', () => {
     );
 
   it('renders page title', () => {
-    const pageTitle = wrapper.findComponent(PageHeading).props('heading');
-
-    expect(pageTitle).toBe('Branch rule details');
+    expect(findpageTitle().exists()).toBe(true);
   });
 
   it('gets the branch param from url and renders it in the view', () => {
@@ -385,7 +379,7 @@ describe('View branch rules', () => {
     });
 
     it('does not render Protect Branch section', () => {
-      expect(findBranchProtectionCrud().exists()).toBe(false);
+      expect(findBranchProtectionTitle().exists()).toBe(false);
     });
   });
 

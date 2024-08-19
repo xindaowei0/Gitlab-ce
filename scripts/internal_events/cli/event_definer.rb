@@ -27,12 +27,10 @@ module InternalEventsCli
                                '(ex - service_desk_request_received)',
       %w[namespace] => 'Use case: For namespace-level events without user interaction ' \
                        '(ex - stale_runners_cleaned_up)',
-      %w[feature_enabled_by_namespace_ids user] => 'Use case: For user actions attributable to multiple namespaces ' \
-                                                   '(ex - Code-Suggestions / Duo Pro)',
       %w[] => "Use case: For instance-level events without user interaction [LEAST COMMON]"
     }.freeze
 
-    IDENTIFIER_FORMATTING_BUFFER = "[#{IDENTIFIER_OPTIONS.keys.map { |k| k.join(', ') }.max_by(&:length)}]".length
+    IDENTIFIER_FORMATTING_BUFFER = "[#{IDENTIFIER_OPTIONS.keys.max_by(&:length).join(', ')}]".length
 
     attr_reader :cli, :event
 
@@ -97,8 +95,7 @@ module InternalEventsCli
 
       identifiers = prompt_for_array_selection(
         'Which identifiers are available when the event occurs?',
-        IDENTIFIER_OPTIONS.keys,
-        per_page: IDENTIFIER_OPTIONS.length
+        IDENTIFIER_OPTIONS.keys
       ) { |choice| format_identifier_choice(choice) }
 
       event.identifiers = identifiers if identifiers.any?
@@ -203,11 +200,7 @@ module InternalEventsCli
 
         #{divider}
 
-          Do you need to create a metric? Probably!
-
-          Metrics are required to pull any usage data from self-managed instances or GitLab-Dedicated through Service Ping. Collected metric data can viewed in Tableau. Individual event details from GitLab.com can also be accessed through Snowflake.
-
-          Typical flow: Define event > Define metric > Instrument app code > Merge/Deploy MR > Verify data in Tableau/Snowflake
+          Want to have data reported in Snowflake/Tableau/ServicePing? Add a new metric for your event!
 
       TEXT
     end
