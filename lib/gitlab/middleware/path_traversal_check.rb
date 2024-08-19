@@ -9,6 +9,7 @@ module Gitlab
       EXCLUDED_QUERY_PARAM_NAMES = %w[
         search
         search_title
+        search_query
         term
         name
         filter
@@ -17,6 +18,7 @@ module Gitlab
         body
         commit_message
         content
+        description
       ].freeze
 
       def initialize(app)
@@ -57,10 +59,16 @@ module Gitlab
 
       def exclude_query_parameters(request)
         query_params = request.GET
-        return if query_params.empty?
+        cleanup_query_parameters!(query_params)
 
-        query_params.except!(*EXCLUDED_QUERY_PARAM_NAMES)
         request.set_header(Rack::QUERY_STRING, Rack::Utils.build_nested_query(query_params))
+      end
+
+      def cleanup_query_parameters!(params)
+        return if params.empty?
+
+        params.except!(*EXCLUDED_QUERY_PARAM_NAMES)
+        params.each { |k, v| params[k] = cleanup_query_parameters!(v) if v.is_a?(Hash) }
       end
 
       def log(payload)

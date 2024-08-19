@@ -103,6 +103,22 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
 
             it_behaves_like 'no issue'
           end
+
+          context "with the excluded query parameter #{param_name} nested one level" do
+            let(:path) { '/foo/bar' }
+            let(:query_params) { { "level_one[#{param_name}]" => 'an%2F..%2Fattempt', :x => 'test' } }
+            let(:decoded_fullpath) { '/foo/bar?x=test' }
+
+            it_behaves_like 'no issue'
+          end
+
+          context "with the excluded query parameter #{param_name} nested two levels" do
+            let(:path) { '/foo/bar' }
+            let(:query_params) { { "level_one[level_two][#{param_name}]" => 'an%2F..%2Fattempt', :x => 'test' } }
+            let(:decoded_fullpath) { '/foo/bar?x=test' }
+
+            it_behaves_like 'no issue'
+          end
         end
       end
     end
