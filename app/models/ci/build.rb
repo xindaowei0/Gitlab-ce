@@ -1155,6 +1155,13 @@ module Ci
     end
     strong_memoize_attr :source
 
+    # Convenience method for building associated Ci::BuildSource
+    # and setting source_name, build_id and project_id
+    def source=(source_name)
+      build_build_source(build_id: id, source: source_name, project_id: project_id)
+      clear_memoization(:source)
+    end
+
     # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
     def to_partial_path
       'jobs/job'

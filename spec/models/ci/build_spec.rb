@@ -6084,4 +6084,26 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       expect(build.source).to eq('scan_execution_policy')
     end
   end
+
+  describe '#source=' do
+    it 'creates build_source association' do
+      build.source = 'scan_execution_policy'
+
+      expect(build.build_source).to be_a(Ci::BuildSource)
+      expect(build.build_source.attributes).to include({
+        'build_id' => build.id,
+        'project_id' => build.project_id,
+        'source' => 'scan_execution_policy'
+      })
+
+      expect { build.save! }.to change { Ci::BuildSource.count }.by(1)
+    end
+
+    it 'clears memoized source name' do
+      original_source = build.source
+
+      expect { build.source = 'scan_execution_policy' }.to change { build.source }
+        .from(original_source).to('scan_execution_policy')
+    end
+  end
 end

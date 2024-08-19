@@ -8,7 +8,8 @@ module Ci
     self.primary_key = :build_id
 
     enum source: {
-      scan_execution_policy: 1
+      scan_execution_policy: 1,
+      pipeline_execution_policy: 2
     }
 
     query_constraints :build_id, :partition_id
