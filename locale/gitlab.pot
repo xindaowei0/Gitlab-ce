@@ -12253,9 +12253,6 @@ msgstr ""
 msgid "ClusterAgents|All"
 msgstr ""
 
-msgid "ClusterAgents|Allow configuring agents in receptive mode."
-msgstr ""
-
 msgid "ClusterAgents|An error occurred while loading your agent"
 msgstr ""
 
@@ -12355,9 +12352,6 @@ msgstr ""
 msgid "ClusterAgents|Description"
 msgstr ""
 
-msgid "ClusterAgents|Enable receptive mode"
-msgstr ""
-
 msgid "ClusterAgents|Event occurred"
 msgstr ""
 
@@ -12371,9 +12365,6 @@ msgid "ClusterAgents|Failed to register an agent"
 msgstr ""
 
 msgid "ClusterAgents|From a terminal, connect to your cluster and run this command. The token is included in the command."
-msgstr ""
-
-msgid "ClusterAgents|GitLab Agent for Kubernetes"
 msgstr ""
 
 msgid "ClusterAgents|GitLab agent"
@@ -12392,9 +12383,6 @@ msgid "ClusterAgents|How do I update an agent?"
 msgstr ""
 
 msgid "ClusterAgents|Install using Helm (recommended)"
-msgstr ""
-
-msgid "ClusterAgents|Instance wide settings for the GitLab Agent for Kubernetes."
 msgstr ""
 
 msgid "ClusterAgents|Integration Status"
@@ -13056,10 +13044,7 @@ msgstr ""
 msgid "CodeSuggestions|Introducing the GitLab Duo Pro add-on"
 msgstr ""
 
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName} or run a health check to identify problems."
-msgstr ""
-
-msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
+msgid "CodeSuggestions|Manage seat assignments for %{addOnName} across your instance."
 msgstr ""
 
 msgid "CodeSuggestions|Run health check"
@@ -26954,13 +26939,13 @@ msgstr ""
 msgid "IDE|Contact your administrator or try to open the Web IDE again with another domain."
 msgstr ""
 
-msgid "IDE|Could not find a callback URL entry for %{expectedCallbackUrl}."
-msgstr ""
-
 msgid "IDE|Edit"
 msgstr ""
 
 msgid "IDE|Editing this application might affect the functionality of the Web IDE. Ensure the configuration meets the following conditions:"
+msgstr ""
+
+msgid "IDE|Error reloading page"
 msgstr ""
 
 msgid "IDE|GitLab logo"
@@ -28340,10 +28325,10 @@ msgstr ""
 msgid "Insert code"
 msgstr ""
 
-msgid "Insert column left"
+msgid "Insert column after"
 msgstr ""
 
-msgid "Insert column right"
+msgid "Insert column before"
 msgstr ""
 
 msgid "Insert comment template"
@@ -28355,10 +28340,10 @@ msgstr ""
 msgid "Insert or edit diagram"
 msgstr ""
 
-msgid "Insert row above"
+msgid "Insert row after"
 msgstr ""
 
-msgid "Insert row below"
+msgid "Insert row before"
 msgstr ""
 
 msgid "Insert suggestion"
@@ -40129,9 +40114,6 @@ msgid "Please select a Jira project"
 msgstr ""
 
 msgid "Please select a group"
-msgstr ""
-
-msgid "Please select a project."
 msgstr ""
 
 msgid "Please select a valid target branch"
@@ -60781,7 +60763,7 @@ msgstr ""
 msgid "WorkItem|Comments only"
 msgstr ""
 
-msgid "WorkItem|Convert to child item"
+msgid "WorkItem|Convert to task"
 msgstr ""
 
 msgid "WorkItem|Converted to task"
