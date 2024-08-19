@@ -16,6 +16,8 @@ module Clusters
     has_many :agent_tokens, -> { order_last_used_at_desc }, class_name: 'Clusters::AgentToken', inverse_of: :agent
     has_many :active_agent_tokens, -> { active.order_last_used_at_desc }, class_name: 'Clusters::AgentToken', inverse_of: :agent
 
+    has_one :agent_url_configuration, class_name: 'Clusters::Agents::UrlConfiguration', inverse_of: :agent
+
     has_many :ci_access_group_authorizations, class_name: 'Clusters::Agents::Authorizations::CiAccess::GroupAuthorization'
     has_many :ci_access_authorized_groups, class_name: '::Group', through: :ci_access_group_authorizations, source: :group
 
@@ -36,10 +38,9 @@ module Clusters
     scope :with_name, ->(name) { where(name: name) }
     scope :has_vulnerabilities, ->(value = true) { where(has_vulnerabilities: value) }
 
-    enum connection_mode: {
-      outgoing: 0, # agentk -> kas
-      incoming: 1  # kas -> agentk
-    }, _prefix: true
+    # NOTE: we are currently unable to use ignore_column because
+    # it's incompatible with functions in this model.
+    # ignore_column :connection_mode, remove_with: '17.6', remove_after: '2024-11-01'
 
     validates :name,
       presence: true,
