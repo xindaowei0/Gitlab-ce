@@ -5,7 +5,6 @@ import {
   GlForm,
   GlFormGroup,
   GlFormInput,
-  GlFormTextarea,
   GlModal,
   GlModalDirective,
 } from '@gitlab/ui';
@@ -30,7 +29,6 @@ export default {
     GlForm,
     GlFormGroup,
     GlFormInput,
-    GlFormTextarea,
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
   directives: {
@@ -39,6 +37,11 @@ export default {
   inject: ['projectPath', 'maxAllowedFileSize', 'markdownPreviewPath'],
   props: {
     initialValue: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    initialVersionValue: {
       type: String,
       required: false,
       default: '',
@@ -54,7 +57,7 @@ export default {
       name: null,
       version: null,
       description: this.initialValue || '',
-      versionDescription: null,
+      versionDescription: this.initialVersionValue || '',
       errorMessage: null,
       selectedFile: emptyArtifactFile,
       modelData: null,
@@ -190,6 +193,11 @@ export default {
         this.description = newText;
       }
     },
+    setVersionDescription(newVersionText) {
+      if (!this.isSubmitting) {
+        this.versionDescription = newVersionText;
+      }
+    },
   },
   i18n: {},
   descriptionFormFieldProps: {
@@ -271,7 +279,7 @@ export default {
           label-for="descriptionId"
           optional
           :optional-text="$options.modal.optionalText"
-          class="common-note-form gfm-form js-main-target-form gl-flex-grow-1 new-note"
+          class="common-note-form gfm-form js-main-target-form gl-grow new-note"
         >
           <markdown-editor
             ref="markdownEditor"
@@ -316,12 +324,22 @@ export default {
           label-for="versionDescriptionId"
           optional
           :optional-text="$options.modal.optionalText"
+          class="common-note-form gfm-form js-main-target-form gl-flex-grow-1 new-note"
         >
-          <gl-form-textarea
-            id="versionDescriptionId"
-            v-model="versionDescription"
+          <markdown-editor
+            ref="markdownEditor"
             data-testid="versionDescriptionId"
+            :value="versionDescription"
+            enable-autocomplete
+            :autocomplete-data-sources="autocompleteDataSources"
+            :enable-content-editor="true"
+            :form-field-props="$options.descriptionFormFieldProps"
+            :render-markdown-path="markdownPreviewPath"
+            :markdown-docs-path="markdownDocPath"
+            :disable-attachments="disableAttachments"
             :placeholder="$options.modal.versionDescriptionPlaceholder"
+            :restricted-tool-bar-items="markdownEditorRestrictedToolBarItems"
+            @input="setVersionDescription"
           />
         </gl-form-group>
         <gl-form-group

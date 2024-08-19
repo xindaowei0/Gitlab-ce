@@ -34113,6 +34113,9 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model name"
 msgstr ""
 
+msgid "MlModelRegistry|Enter a model version description"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a semantic version"
 msgstr ""
 

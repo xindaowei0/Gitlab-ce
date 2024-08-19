@@ -91,6 +91,7 @@ describe('ml/model_registry/apps/show_ml_model', () => {
         canWriteModelRegistry,
         maxAllowedFileSize: 99999,
         latestVersion: '',
+        markdownPreviewPath: '/markdown-preview',
       },
       stubs: { GlTab, DeleteModel, LoadOrErrorOrShow },
     });
@@ -153,7 +154,11 @@ describe('ml/model_registry/apps/show_ml_model', () => {
     beforeEach(() => createWrapper());
 
     it('displays version creation button', () => {
-      expect(findModelVersionCreate().props()).toEqual({ modelGid: 'gid://gitlab/Ml::Model/1' });
+      expect(findModelVersionCreate().props()).toEqual({
+        modelGid: 'gid://gitlab/Ml::Model/1',
+        disableAttachments: true,
+        initialValue: '',
+      });
     });
 
     describe('when user has no permission to write model registry', () => {
