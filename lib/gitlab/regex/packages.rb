@@ -20,7 +20,7 @@ module Gitlab
       end
 
       def conan_revision_regex
-        @conan_revision_regex ||= %r{\A0\z}
+        @conan_revision_regex ||= %r{\A[a-zA-Z0-9]{1,51}\z}
       end
 
       def conan_recipe_user_channel_regex

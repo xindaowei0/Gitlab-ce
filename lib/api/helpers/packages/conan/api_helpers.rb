@@ -58,6 +58,37 @@ module API
                            end }
           end
 
+          def recipe_files_metadata
+            recipe_files = ::Packages::Conan::PackageFilesFinder
+              .new(
+                package,
+                {
+                  conan_file_type: :recipe_file,
+                  recipe_revision: params[:recipe_revision]
+                }
+              ).execute
+
+            {
+              files: recipe_files.to_h { |file| [file.file_name, {}] }
+            }
+          end
+
+          def package_files_metadata
+            package_files = ::Packages::Conan::PackageFilesFinder
+              .new(
+                package,
+                {
+                  conan_file_type: :package_file,
+                  recipe_revision: params[:recipe_revision],
+                  package_revision: params[:package_revision]
+                }
+              ).execute
+
+            {
+              files: package_files.to_h { |file| [file.file_name, {}] }
+            }
+          end
+
           def recipe_file?(file_name)
             file_name.in?(::Packages::Conan::FileMetadatum::RECIPE_FILES)
           end
@@ -162,12 +193,16 @@ module API
           def download_package_file(file_type)
             authorize_read_package!(project)
 
+            not_found! unless package
+
             package_file = ::Packages::Conan::PackageFileFinder
               .new(
                 package,
                 params[:file_name].to_s,
                 conan_file_type: file_type,
-                conan_package_reference: params[:conan_package_reference]
+                conan_package_reference: params[:conan_package_reference],
+                recipe_revision: params[:recipe_revision],
+                package_revision: params[:package_revision]
               ).execute!
 
             track_package_event('pull_package', :conan, category: 'API::ConanPackages', project: project, namespace: project.namespace) if params[:file_name] == ::Packages::Conan::FileMetadatum::PACKAGE_BINARY
