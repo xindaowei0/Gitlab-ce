@@ -197,7 +197,11 @@ module API
 
     helpers do
       def authorize_read_container_images!
-        authorize! :read_container_image, user_project
+        if current_user&.from_ci_job_token?
+          authorize_job_token_project! :read_container_image, user_project
+        else
+          authorize! :read_container_image, user_project
+        end
       end
 
       def authorize_read_container_image!
