@@ -99,10 +99,7 @@ export default {
       @shown="showDropdown"
       @hidden="hideDropdown"
     >
-      <gl-disclosure-dropdown-item
-        class="work-item-dropdown-toggle"
-        @action="$emit('toggle-show-labels')"
-      >
+      <gl-disclosure-dropdown-item @action="$emit('toggle-show-labels')">
         <template #list-item>
           <gl-toggle :value="showLabels" :label="$options.i18n.showLabels" label-position="left" />
         </template>
