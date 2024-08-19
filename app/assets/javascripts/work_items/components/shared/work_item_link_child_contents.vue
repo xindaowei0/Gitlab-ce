@@ -23,7 +23,9 @@ import {
   WIDGET_TYPE_MILESTONE,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
+  WIDGET_TYPE_LINKED_ITEMS,
 } from '../../constants';
+import WorkItemRelationshipIcons from './work_item_relationship_icons.vue';
 
 export default {
   i18n: {
@@ -44,6 +46,7 @@ export default {
     RichTimestampTooltip,
     WorkItemLinkChildMetadata,
     WorkItemTypeIcon,
+    WorkItemRelationshipIcons,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -137,6 +140,9 @@ export default {
       }
       return this.childItem.reference;
     },
+    linkedWorkItemsWidget() {
+      return this.childItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
+    },
   },
   methods: {
     showScopedLabel(label) {
@@ -197,6 +203,12 @@ export default {
               </gl-avatar-link>
             </template>
           </gl-avatars-inline>
+
+          <work-item-relationship-icons
+            :work-item-type="childItemType"
+            :linked-work-items-widget="linkedWorkItemsWidget"
+          />
+
           <span
             :id="`statusIcon-${childItem.id}`"
             class="gl-cursor-help"
