@@ -10,7 +10,9 @@ module QA
 
       let!(:registry_scope) { Runtime::Namespace.sandbox_name }
       let!(:personal_access_token) do
-        Resource::PersonalAccessToken.fabricate_via_api!.token
+        Flow::Login.sign_in unless Page::Main::Menu.perform(&:signed_in?)
+
+        Resource::PersonalAccessToken.fabricate!.token
       end
 
       let(:project_deploy_token) do
@@ -37,16 +39,14 @@ module QA
 
       let(:package) { build(:package, name: "@#{registry_scope}/mypackage-#{SecureRandom.hex(8)}", project: project) }
 
-      before do
-        Flow::Login.sign_in
-      end
-
       after do
+        package.remove_via_api!
         runner.remove_via_api!
+        project.remove_via_api!
       end
 
       where(:case_name, :authentication_token_type, :token_name, :testcase) do
-        'using personal access token' | :personal_access_token | 'Personal access token' | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347592'
+        'using personal access token' | :personal_access_token | 'Personal Access Token' | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347592'
         'using ci job token'          | :ci_job_token          | 'CI Job Token'          | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347594'
         'using project deploy token'  | :project_deploy_token  | 'Deploy Token'          | 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347593'
       end
@@ -64,8 +64,7 @@ module QA
         end
 
         it 'push and pull a npm package via CI', :smoke, testcase: params[:testcase] do
-          npm_upload_install_yaml = ERB.new(read_fixture('package_managers/npm',
-            'npm_upload_install_package_project.yaml.erb')).result(binding)
+          npm_upload_install_yaml = ERB.new(read_fixture('package_managers/npm', 'npm_upload_install_package_project.yaml.erb')).result(binding)
           package_json = ERB.new(read_fixture('package_managers/npm', 'package.json.erb')).result(binding)
 
           create(:commit, project: project, commit_message: 'Add .gitlab-ci.yml', actions: [
@@ -73,7 +72,6 @@ module QA
             { action: 'create', file_path: 'package.json', content: package_json }
           ])
 
-          Flow::Pipeline.wait_for_pipeline_creation(project: project)
           project.visit!
           Flow::Pipeline.visit_latest_pipeline
 
@@ -85,7 +83,7 @@ module QA
             expect(job).to be_successful(timeout: 800)
           end
 
-          page.go_back
+          Flow::Pipeline.visit_latest_pipeline
 
           Page::Project::Pipeline::Show.perform do |pipeline|
             pipeline.click_job('install')

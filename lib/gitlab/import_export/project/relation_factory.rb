@@ -149,7 +149,7 @@ module Gitlab
         def setup_diff
           diff = @relation_hash.delete('diff_export') || @relation_hash.delete('utf8_diff')
 
-          parsed_relation_hash['diff'] = diff.delete("\x00")
+          parsed_relation_hash['diff'] = diff
         end
 
         def setup_pipeline
@@ -199,7 +199,6 @@ module Gitlab
         def setup_pipeline_schedule
           @relation_hash['active'] = false
           @relation_hash['owner_id'] = @user.id
-          @original_user.delete('owner_id') # unset original user to not push placeholder references
         end
 
         def setup_merge_request

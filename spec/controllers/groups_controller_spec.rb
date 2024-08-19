@@ -689,7 +689,7 @@ RSpec.describe GroupsController, factory_default: :keep, feature_category: :code
         sign_in(user)
       end
 
-      it 'schedules a group destroy', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/469091' do
+      it 'schedules a group destroy' do
         Sidekiq::Testing.fake! do
           expect { delete :destroy, params: { id: group.to_param } }.to change(GroupDestroyWorker.jobs, :size).by(1)
         end
@@ -1418,15 +1418,6 @@ RSpec.describe GroupsController, factory_default: :keep, feature_category: :code
 
           it 'does not update name' do
             expect { subject }.not_to change { group.reload.name }
-          end
-        end
-
-        context 'when default branch name is invalid' do
-          subject { put :update, params: { id: group.to_param, group: { default_branch_name: "***" } } }
-
-          it 'renders an error message' do
-            expect { subject }.not_to change { group.reload.name }
-            expect(flash[:alert]).to eq('Default branch name is invalid.')
           end
         end
       end

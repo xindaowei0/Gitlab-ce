@@ -125,6 +125,15 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
         it { is_expected.not_to allow_value('!!().for(:name)().for(:name)').for(:name) }
       end
 
+      context 'helm package' do
+        subject { build(:helm_package) }
+
+        it { is_expected.to allow_value('prometheus').for(:name) }
+        it { is_expected.to allow_value('rook-ceph').for(:name) }
+        it { is_expected.not_to allow_value('a+b').for(:name) }
+        it { is_expected.not_to allow_value('Hé').for(:name) }
+      end
+
       context 'nuget package' do
         subject { build_stubbed(:nuget_package) }
 
@@ -286,6 +295,16 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
         it { is_expected.not_to allow_value('%2e%2e%2f1.2.3').for(:version) }
         it { is_expected.not_to allow_value('').for(:version) }
         it { is_expected.not_to allow_value(nil).for(:version) }
+      end
+
+      context 'helm package' do
+        subject { build_stubbed(:helm_package) }
+
+        it { is_expected.not_to allow_value(nil).for(:version) }
+        it { is_expected.not_to allow_value('').for(:version) }
+        it { is_expected.to allow_value('v1.2.3').for(:version) }
+        it { is_expected.to allow_value('1.2.3').for(:version) }
+        it { is_expected.not_to allow_value('v1.2').for(:version) }
       end
 
       it_behaves_like 'validating version to be SemVer compliant for', :npm_package
@@ -743,7 +762,17 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
       end
 
       describe '.installable' do
-        it_behaves_like 'installable packages', :maven_package
+        subject { described_class.installable }
+
+        it 'does not include non-installable packages', :aggregate_failures do
+          is_expected.not_to include(error_package)
+          is_expected.not_to include(processing_package)
+        end
+
+        it 'includes installable packages', :aggregate_failures do
+          is_expected.to include(default_package)
+          is_expected.to include(hidden_package)
+        end
       end
 
       describe '.with_status' do
@@ -823,10 +852,6 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     it 'preloads tags' do
       expect(subject.first.association(:tags)).to be_loaded
     end
-  end
-
-  describe '.installable_statuses' do
-    it_behaves_like 'installable statuses'
   end
 
   describe '#versions' do

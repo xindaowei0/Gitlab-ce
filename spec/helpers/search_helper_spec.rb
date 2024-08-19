@@ -459,7 +459,7 @@ RSpec.describe SearchHelper, feature_category: :global_search do
 
     context 'with a search scope' do
       let(:term) { 'bla' }
-      let(:scope) { 'projects' }
+      let(:scope) { 'project' }
 
       it 'returns only scope-specific results' do
         expect(self).to receive(:scope_specific_results).with(term, scope).and_return([])
@@ -469,18 +469,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
         expect(self).not_to receive(:issue_autocomplete)
 
         resource_results(term, scope: scope)
-      end
-    end
-
-    context 'when global_search_users_tab feature flag is disabled' do
-      before do
-        stub_feature_flags(global_search_users_tab: false)
-      end
-
-      it 'does not return results' do
-        results = resource_results('use')
-
-        expect(results).to be_empty
       end
     end
   end
@@ -504,9 +492,9 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
 
     where(:scope, :category) do
-      'users'    | 'Users'
-      'projects' | 'Projects'
-      'issues'   | 'Recent issues'
+      'user'    | 'Users'
+      'project' | 'Projects'
+      'issue'   | 'Recent issues'
     end
 
     with_them do
@@ -520,18 +508,6 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     context 'when scope is unknown' do
       it 'does not return any results' do
         expect(scope_specific_results('sea', 'other')).to eq([])
-      end
-    end
-
-    context 'when global_search_users_tab feature flag is disabled' do
-      before do
-        stub_feature_flags(global_search_users_tab: false)
-      end
-
-      it 'does not return results' do
-        results = scope_specific_results('sea', 'users')
-
-        expect(results).to be_empty
       end
     end
   end
@@ -1186,11 +1162,5 @@ RSpec.describe SearchHelper, feature_category: :global_search do
     end
 
     it { expect(wiki_blob_link(wiki_blob)).to eq("/#{project.namespace.path}/#{project.path}/-/wikis/#{wiki_blob.path}") }
-  end
-
-  describe '#should_show_zoekt_results?' do
-    it 'returns false for any scope and search type' do
-      expect(should_show_zoekt_results?(:any_scope, :any_type)).to be false
-    end
   end
 end

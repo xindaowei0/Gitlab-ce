@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Manage
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -92,9 +92,8 @@ The following API resources are available in the project context:
 | [Project-level variables](project_level_variables.md)                   | `/projects/:id/variables`                                                                                                                                                                             |
 | [Projects](projects.md) including setting Webhooks                      | `/projects`, `/projects/:id/hooks` (also available for users)                                                                                                                                         |
 | [Protected branches](protected_branches.md)                             | `/projects/:id/protected_branches`                                                                                                                                                                    |
-| [Protected container registry](project_container_registry_protection_rules.md)                             | `/projects/:id/registry/protection/rules`                                                                                                                                                                 |
 | [Protected environments](protected_environments.md)                     | `/projects/:id/protected_environments`                                                                                                                                                                |
-| [Protected packages](project_packages_protection_rules.md)         | `/projects/:id/packages/protection/rules`                                                                                                                                                                    |
+| [Protected packages](project_packages_protection_rules.md)         | `/projects/:id/protection/rules`                                                                                                                                                                    |
 | [Protected tags](protected_tags.md)                                     | `/projects/:id/protected_tags`                                                                                                                                                                        |
 | [PyPI packages](packages/pypi.md)                                       | `/projects/:id/packages/pypi` (also available for groups)                                                                                                                                             |
 | [Release links](releases/links.md)                                      | `/projects/:id/releases/.../assets/links`                                                                                                                                                             |
@@ -159,7 +158,7 @@ The following API resources are available outside of project and group contexts 
 |:---------------------------------------------------------------------------------------------|:-------------------------------------------------------------------------------------------------|
 | [Appearance](appearance.md)                                                                  | `/application/appearance`                                                                        |
 | [Applications](applications.md)                                                              | `/applications`                                                                                  |
-| [Audit events](audit_events.md)                                                              | `/audit_events`                                                                                  |
+| [Audit Events](audit_events.md)                                                              | `/audit_events`                                                                                  |
 | [Avatar](avatar.md)                                                                          | `/avatar`                                                                                        |
 | [Broadcast messages](broadcast_messages.md)                                                  | `/broadcast_messages`                                                                            |
 | [Code snippets](snippets.md)                                                                 | `/snippets`                                                                                      |

@@ -133,6 +133,7 @@ export default {
             <gl-badge
               v-if="hasLatestVersion"
               v-gl-tooltip
+              size="sm"
               class="gl-ml-3 gl-my-1"
               variant="info"
               :href="latestVersion.path"
@@ -157,7 +158,7 @@ export default {
           text-sr-only
           icon="ellipsis_v"
           category="tertiary"
-          placement="bottom-end"
+          placement="right"
           class="note-action-button more-actions-toggle"
           no-caret
         >
