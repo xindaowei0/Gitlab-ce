@@ -189,7 +189,7 @@ describe('CI Variable Drawer', () => {
         });
 
         expect(findEnvironmentScopeDropdown().exists()).toBe(false);
-        expect(findDisabledEnvironmentScopeDropdown().attributes('readonly')).toBe('readonly');
+        expect(findDisabledEnvironmentScopeDropdown().attributes('readonly')).toBeDefined();
       });
     });
 
@@ -325,7 +325,7 @@ describe('CI Variable Drawer', () => {
         it(`validates key ${key} correctly`, async () => {
           await findKeyField().vm.$emit('input', key);
 
-          expect(findConfirmBtn().attributes('disabled')).toBe(submitButtonDisabledState);
+          expect(findConfirmBtn().attributes().disabled).toBe(submitButtonDisabledState);
           expect(wrapper.text()).toContain(feedbackMessage);
         });
       });
