@@ -6,9 +6,8 @@ module Gitlab
       LAMBDA_FOR_UNIQUE_USERNAME = ->(username) { User.username_exists?(username) }.freeze
       LAMBDA_FOR_UNIQUE_EMAIL = ->(email) { User.find_by_email(email) || ::Email.find_by_email(email) }.freeze
 
-      def initialize(import_type:, source_hostname:, source_name:, source_username:, namespace:)
+      def initialize(import_type:, source_name:, source_username:, namespace:)
         @import_type = import_type
-        @source_hostname = source_hostname
         @source_name = source_name
         @source_username = source_username
         @namespace = namespace
@@ -28,10 +27,6 @@ module Gitlab
         user
       end
 
-      private
-
-      attr_reader :import_type, :namespace, :source_hostname, :source_name, :source_username
-
       def placeholder_name
         # Some APIs don't expose users' names, so set a default if it's nil
         return "Placeholder #{import_type} Source User" unless source_name
@@ -45,6 +40,10 @@ module Gitlab
 
         uniquify_string(username_pattern, LAMBDA_FOR_UNIQUE_USERNAME)
       end
+
+      private
+
+      attr_reader :import_type, :namespace, :source_name, :source_username
 
       def placeholder_email
         email_pattern = "#{valid_username_segment}_placeholder_user_%s@#{Settings.gitlab.host}"

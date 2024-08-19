@@ -3,11 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe BulkImports::Projects::Stage, feature_category: :importers do
-  subject do
-    entity = build(:bulk_import_entity, :project_entity)
+  let_it_be(:entity) { create(:bulk_import_entity, :project_entity) }
 
-    described_class.new(entity)
-  end
+  subject { described_class.new(entity) }
 
   describe '#pipelines' do
     it 'list all the pipelines' do
@@ -53,6 +51,30 @@ RSpec.describe BulkImports::Projects::Stage, feature_category: :importers do
 
         expected_stages = subject.pipelines.collect { _1[:stage] }
         expect(expected_stages).to eq([0, 1, 2, 2])
+      end
+    end
+
+    context 'when importer user mapping is disabled' do
+      it 'does not include source user attributes pipeline' do
+        allow_next_instance_of(Import::BulkImports::EphemeralData) do |ephemeral_data|
+          allow(ephemeral_data).to receive(:importer_user_mapping_enabled?).and_return(false)
+        end
+
+        expect(described_class.new(entity).pipelines).not_to include(
+          hash_including({ pipeline: Import::BulkImports::Common::Pipelines::SourceUserAttributesPipeline })
+        )
+      end
+    end
+
+    context 'when importer user mapping is enabled' do
+      it 'does not include source user attributes pipeline' do
+        allow_next_instance_of(Import::BulkImports::EphemeralData) do |ephemeral_data|
+          allow(ephemeral_data).to receive(:importer_user_mapping_enabled?).and_return(true)
+        end
+
+        expect(described_class.new(entity).pipelines).to include(
+          hash_including({ pipeline: Import::BulkImports::Common::Pipelines::SourceUserAttributesPipeline })
+        )
       end
     end
   end

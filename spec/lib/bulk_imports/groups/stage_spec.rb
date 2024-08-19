@@ -3,10 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe BulkImports::Groups::Stage, feature_category: :importers do
-  let(:ancestor) { create(:group) }
-  let(:group) { build(:group, parent: ancestor) }
-  let(:bulk_import) { build(:bulk_import) }
-  let(:entity) do
+  let_it_be(:ancestor) { create(:group) }
+  let_it_be(:group) { build(:group, parent: ancestor) }
+  let_it_be(:bulk_import) { build(:bulk_import) }
+  let_it_be(:entity) do
     build(:bulk_import_entity, bulk_import: bulk_import, group: group, destination_namespace: ancestor.full_path)
   end
 
@@ -102,6 +102,30 @@ RSpec.describe BulkImports::Groups::Stage, feature_category: :importers do
 
         expect(described_class.new(entity).pipelines).to include(
           hash_including({ pipeline: BulkImports::Groups::Pipelines::ProjectEntitiesPipeline })
+        )
+      end
+    end
+
+    context 'when importer user mapping is disabled' do
+      it 'does not include source user attributes pipeline' do
+        allow_next_instance_of(Import::BulkImports::EphemeralData) do |ephemeral_data|
+          allow(ephemeral_data).to receive(:importer_user_mapping_enabled?).and_return(false)
+        end
+
+        expect(described_class.new(entity).pipelines).not_to include(
+          hash_including({ pipeline: Import::BulkImports::Common::Pipelines::SourceUserAttributesPipeline })
+        )
+      end
+    end
+
+    context 'when importer user mapping is enabled' do
+      it 'does not include source user attributes pipeline' do
+        allow_next_instance_of(Import::BulkImports::EphemeralData) do |ephemeral_data|
+          allow(ephemeral_data).to receive(:importer_user_mapping_enabled?).and_return(true)
+        end
+
+        expect(described_class.new(entity).pipelines).to include(
+          hash_including({ pipeline: Import::BulkImports::Common::Pipelines::SourceUserAttributesPipeline })
         )
       end
     end

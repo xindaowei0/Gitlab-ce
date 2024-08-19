@@ -24,6 +24,8 @@ module Import
     validates :reassign_to_user_id, presence: true, if: -> { reassignment_in_progress? || completed? }
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
+    scope :by_source_hostname, ->(source_hostname) { where(source_hostname: source_hostname) }
+    scope :by_import_type, ->(import_type) { where(import_type: import_type) }
     scope :by_statuses, ->(statuses) { where(status: statuses) }
     scope :awaiting_reassignment, -> { where(status: [0, 1, 2, 3, 4]) }
     scope :reassigned, -> { where(status: [5, 6]) }
@@ -102,6 +104,14 @@ module Import
         sort_order = SORT_ORDERS[method&.to_sym] || SORT_ORDERS[:source_name_asc]
 
         reorder(sort_order[:order_by] => sort_order[:sort])
+      end
+
+      def source_users_with_missing_information(namespace:, source_hostname:, import_type:)
+        for_namespace(namespace)
+          .by_source_hostname(source_hostname)
+          .by_import_type(import_type)
+          .where(source_name: nil)
+          .or(where(source_username: nil))
       end
     end
 

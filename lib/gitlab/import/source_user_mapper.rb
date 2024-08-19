@@ -68,7 +68,6 @@ module Gitlab
         # If limit is reached, get import user instead, but that's not implemented yet
         Gitlab::Import::PlaceholderUserCreator.new(
           import_type: import_type,
-          source_hostname: source_hostname,
           source_name: source_name,
           source_username: source_username,
           namespace: namespace
