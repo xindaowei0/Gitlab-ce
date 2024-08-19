@@ -5,14 +5,17 @@ module Gitlab
     class SourceUserMapper
       include Gitlab::ExclusiveLeaseHelpers
 
+      LRU_CACHE_SIZE = 2000
+
       def initialize(namespace:, import_type:, source_hostname:)
         @namespace = namespace
         @import_type = import_type
         @source_hostname = source_hostname
+        @cache = LruRedux::Cache.new(LRU_CACHE_SIZE)
       end
 
       def find_source_user(source_user_identifier)
-        ::Import::SourceUser.find_source_user(
+        cache[source_user_identifier] ||= ::Import::SourceUser.find_source_user(
           source_user_identifier: source_user_identifier,
           namespace: namespace,
           source_hostname: source_hostname,
@@ -25,16 +28,18 @@ module Gitlab
 
         return source_user if source_user
 
-        create_source_user(
+        source_user = create_source_user(
           source_name: source_name,
           source_username: source_username,
           source_user_identifier: source_user_identifier
         )
+
+        cache[source_user_identifier] = source_user
       end
 
       private
 
-      attr_reader :namespace, :import_type, :source_hostname
+      attr_reader :namespace, :import_type, :source_hostname, :cache
 
       def create_source_user(source_name:, source_username:, source_user_identifier:)
         in_lock(lock_key(source_user_identifier), sleep_sec: 2.seconds) do |retried|

@@ -76,6 +76,14 @@ RSpec.describe Gitlab::Import::SourceUserMapper, feature_category: :importers do
     context 'when the placeholder user limit has not been reached' do
       it_behaves_like 'creates an import_source_user and a unique placeholder user'
 
+      it 'caches the created object and does not query the database multiple times' do
+        expect(::Import::SourceUser).to receive(:find_source_user).once.and_call_original
+
+        2.times do
+          expect(find_or_create_source_user.source_user_identifier).to eq(source_user_identifier)
+        end
+      end
+
       context 'when retried and another source user is not created while waiting' do
         before do
           allow_next_instance_of(described_class) do |source_user_mapper|
@@ -133,6 +141,30 @@ RSpec.describe Gitlab::Import::SourceUserMapper, feature_category: :importers do
       let(:source_user_identifier) { '999999' }
 
       it { is_expected.to be_nil }
+
+      it 'does not cache the result and query the database multiple times' do
+        expect(::Import::SourceUser).to receive(:find_source_user).twice.and_call_original
+
+        2.times do
+          described_class.new(
+            namespace: namespace,
+            import_type: import_type,
+            source_hostname: source_hostname
+          ).find_source_user(source_user_identifier)
+        end
+      end
+    end
+
+    context 'when called multiples times' do
+      it 'returns the same result' do
+        expect(find_source_user).to eq(find_source_user)
+      end
+
+      it 'caches the result and does not query the database multiple times' do
+        expect(::Import::SourceUser).to receive(:find_source_user).once.and_call_original
+
+        2.times { find_source_user }
+      end
     end
   end
 end
