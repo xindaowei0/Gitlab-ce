@@ -22,10 +22,19 @@ module API
           }.freeze
 
           included do
+            include ::API::Helpers::Authentication
+
+            feature_category :virtual_registry
+            urgency :low
+
             helpers do
               def require_non_web_browser!
                 browser = ::Browser.new(request.user_agent)
                 bad_request!(WEB_BROWSER_ERROR_MESSAGE) if MAJOR_BROWSERS.any? { |b| browser.method(:"#{b}?").call }
+              end
+
+              def require_dependency_proxy_enabled!
+                not_found! unless ::Gitlab.config.dependency_proxy.enabled
               end
 
               def send_successful_response_from(service_response:)
@@ -70,7 +79,12 @@ module API
             end
 
             after_validation do
+              not_found! unless Feature.enabled?(:virtual_registry_maven, current_user)
+
               require_non_web_browser!
+              require_dependency_proxy_enabled!
+
+              authenticate!
             end
           end
         end
