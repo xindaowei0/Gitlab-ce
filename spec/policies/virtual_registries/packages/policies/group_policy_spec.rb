@@ -14,7 +14,7 @@ RSpec.describe VirtualRegistries::Packages::Policies::GroupPolicy, feature_categ
   describe 'read_virtual_registry' do
     where(:group_visibility, :current_user, :allowed?) do
       'PUBLIC' | nil                    | false
-      'PUBLIC' | ref(:non_group_member) | true
+      'PUBLIC' | ref(:non_group_member) | false
       'PUBLIC' | ref(:guest)            | true
       'PUBLIC' | ref(:reporter)         | true
       'PUBLIC' | ref(:developer)        | true
@@ -22,7 +22,7 @@ RSpec.describe VirtualRegistries::Packages::Policies::GroupPolicy, feature_categ
       'PUBLIC' | ref(:owner)            | true
 
       'INTERNAL' | nil                    | false
-      'INTERNAL' | ref(:non_group_member) | true
+      'INTERNAL' | ref(:non_group_member) | false
       'INTERNAL' | ref(:guest)            | true
       'INTERNAL' | ref(:reporter)         | true
       'INTERNAL' | ref(:developer)        | true
