@@ -111,7 +111,7 @@ class NotificationSetting < ApplicationRecord
 
   def notification_email_verified
     return if user.temp_oauth_email?
-    return if notification_email.empty?
+    return if notification_email.blank?
 
     errors.add(:notification_email, _("must be an email you have verified")) unless user.verified_emails.include?(notification_email)
   end

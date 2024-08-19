@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Email do
+  let(:user) { create(:user) }
+
   describe 'modules' do
     subject { described_class }
 
@@ -15,7 +17,6 @@ RSpec.describe Email do
     end
 
     context 'when the email conflicts with the primary email of a different user' do
-      let(:user) { create(:user) }
       let(:email) { build(:email, email: user.email) }
 
       it 'is invalid' do
@@ -30,14 +31,23 @@ RSpec.describe Email do
   end
 
   describe '#update_invalid_gpg_signatures' do
-    let(:user) { create(:user) }
-
     it 'synchronizes the gpg keys when the email is updated' do
       email = user.emails.create!(email: 'new@email.com')
 
       expect(user).to receive(:update_invalid_gpg_signatures)
 
       email.confirm
+    end
+  end
+
+  describe 'after_destroy hook to reset_notification_email' do
+    let(:email) { build(:email, email: 'secondary@example.com', user: user) }
+    let(:notification_setting) { create(:notification_setting, user: user) }
+
+    it 'resets the notification email to the default email (nil)' do
+      expect(email).to receive(:reset_notification_email)
+      email.destroy!
+      expect(notification_setting.notification_email).to eq nil
     end
   end
 
@@ -114,8 +124,6 @@ RSpec.describe Email do
   end
 
   describe 'Devise emails' do
-    let!(:user) { create(:user) }
-
     describe 'behaviour' do
       it 'sends emails asynchronously' do
         expect do

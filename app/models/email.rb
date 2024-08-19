@@ -14,6 +14,7 @@ class Email < ApplicationRecord
   scope :unconfirmed, -> { where(confirmed_at: nil) }
   scope :unconfirmed_and_created_before, ->(created_cut_off) { unconfirmed.where('created_at < ?', created_cut_off) }
 
+  after_destroy :reset_notification_email
   after_commit :update_invalid_gpg_signatures, if: -> { previous_changes.key?('confirmed_at') }
 
   devise :confirmable
@@ -38,6 +39,12 @@ class Email < ApplicationRecord
   # once email is confirmed, update the gpg signatures
   def update_invalid_gpg_signatures
     user.update_invalid_gpg_signatures if confirmed?
+  end
+
+  def reset_notification_email
+    user.notification_settings
+      .where(notification_email: email)
+      .update(notification_email: nil)
   end
 
   def user_primary_email?
