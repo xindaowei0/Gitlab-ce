@@ -135,6 +135,7 @@ export default {
         return {
           projectPath: this.pipelineProjectPath,
           iid: this.pipelineIid,
+          showLinks: this.showLinks,
         };
       },
       skip() {

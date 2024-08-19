@@ -414,45 +414,21 @@ to your instance.
 
 ### Renew subscription manually
 
-30 days before a subscription expires, a banner with the subscription expiry date displays for
-administrators in the GitLab user interface.
+Starting 30 days before a subscription expires, a banner with the expiry date displays for administrators in the GitLab user interface.
 
-You cannot manually renew your subscription more than 15 days before the subscription
-expires. To check when you can renew:
+You should follow these steps during renewal:
 
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Select **Subscription actions** (**{ellipsis_v}**), then select **Renew subscription**
-   to view the date you can renew.
-
-To manually renew your subscription:
-
-1. Before the renewal date, [block any inactive or unwanted users](../../administration/moderate_users.md#block-a-user).
-1. Determine the number of users you need in the next subscription period.
-1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
-1. Under your existing subscription, select **Renew**. This button does not display
-   until 15 days before the subscription expires.
-1. Under **Upgrade your plan**, select the [subscription tier](https://about.gitlab.com/pricing/) you want.
-
-   You can upgrade your subscription tier, but you cannot change to a lower tier.
-
-   To change to a lower tier, [contact the GitLab sales team](https://about.gitlab.com/sales/).
-1. Under **Subscription details**, in the **Billable users** text box, enter the
-   total number of user licenses you'll need for the upcoming year.
+1. Prior to the renewal date, prune any inactive or unwanted users by [blocking them](../../administration/moderate_users.md#block-a-user).
+1. Determine if you have a need for user growth in the upcoming subscription.
+1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in) and beneath your existing subscription, select **Renew**. The **Renew** button displays only 15 days before a subscription expires. If there are more than 15 days before the subscription expires, select **Subscription actions** (**{ellipsis_v}**), then select **Renew subscription** to view the date when you can renew.
 
    NOTE:
-   Make sure this number is equal to, or greater than
-   the number of [billable users](#billable-users) in the system at the time of renewal.
-1. Optional. If the maximum number of users in your instance exceeded the number
-   you were licensed for in the previous subscription term, the
-   [overage](../quarterly_reconciliation.md) is due when you renew.
+   If you need to change your [GitLab tier](https://about.gitlab.com/pricing/), contact our sales team with [the sales contact form](https://about.gitlab.com/sales/) for assistance as this can't be done in the Customers Portal.
 
-   In the **Users over license** text box, enter the number of
-   [users over subscription](#users-over-subscription) for the user overage incurred.
-1. Review your renewal details and select **Renew subscription** to complete the
-   payment process.
-1. On the [Subscriptions & purchases](https://customers.gitlab.com/subscriptions)
-   page on the relevant subscription card, select **Copy activation code** to get
-   a copy of the renewal term activation code.
+1. In the first box, enter the total number of user licenses you'll need for the upcoming year. Be sure this number is at least **equal to, or greater than** the number of billable users in the system at the time of performing the renewal.
+1. If applicable, enter the number of [users over subscription](#users-over-subscription) in the second box for the user overage incurred in your previous subscription term.
+1. Review your renewal details and complete the payment process.
+1. An activation code for the renewal term is available on the [Subscriptions & purchases](https://customers.gitlab.com/subscriptions) page on the relevant subscription card. Select **Copy activation code** to get a copy.
 1. [Add the activation code](../../administration/license.md) to your instance.
 
 An invoice is generated for the renewal and available for viewing or download on the [Invoices](https://customers.gitlab.com/invoices) page. If you have difficulty during the renewal process, contact our [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293) for assistance.
@@ -565,13 +541,8 @@ The amount of storage and transfer for self-managed instances has no application
 
 ### Subscription data fails to synchronize
 
-Your subscription data might fail to synchronize.
-
-This issue can occur when network traffic between your GitLab instance and certain
-IP addresses is not allowed.
-
-To resolve this issue, allow network traffic from your GitLab instance to IP
-addresses `172.64.146.11:443` and `104.18.41.245:443` (`customers.gitlab.com`).
+If the synchronization job is not working, ensure you allow network traffic from your GitLab
+instance to IP addresses `172.64.146.11:443` and `104.18.41.245:443` (`customers.gitlab.com`).
 
 ### Credit card declined
 
@@ -583,20 +554,13 @@ If your credit card is declined when purchasing a GitLab subscription, possible 
 - The transaction exceeds the credit limit.
 - The transaction exceeds the credit card's maximum transaction amount.
 
-Check with your financial institution to confirm if any of these reasons apply. If they do not
+Check with your financial institution to confirm if any of these reasons apply. If they don't
 apply, contact [GitLab Support](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293).
 
-### Error: `Attempt_Exceed_Limitation`
+### Error: `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again`
 
-You might get the following error when purchasing a GitLab subscription:
+You might get the error `Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.` when purchasing a GitLab subscription.
 
-```plaintext
-Attempt_Exceed_Limitation - Attempt exceed the limitation, refresh page to try again.
-```
-
-This issue occurs when the credit card form is re-submitted either:
-
-- Three times or more in one minute.
-- Six times or more in one hour.
+This issue occurs when the credit card form is re-submitted too quickly within a specific time frame (three submissions within one minute or six submissions within one hour).
 
 To resolve this issue, wait a few minutes and try the purchase process again.

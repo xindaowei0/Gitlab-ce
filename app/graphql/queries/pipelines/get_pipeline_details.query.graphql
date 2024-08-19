@@ -44,7 +44,7 @@ fragment LinkedPipelineData on Pipeline {
   }
 }
 
-query getPipelineDetails($projectPath: ID!, $iid: ID!) {
+query getPipelineDetails($projectPath: ID!, $iid: ID!, $showLinks: Boolean!) {
   project(fullPath: $projectPath) {
     __typename
     id
@@ -109,7 +109,7 @@ query getPipelineDetails($projectPath: ID!, $iid: ID!) {
                   name
                   kind
                   scheduledAt
-                  needs {
+                  needs @include(if: $showLinks) {
                     __typename
                     nodes {
                       __typename

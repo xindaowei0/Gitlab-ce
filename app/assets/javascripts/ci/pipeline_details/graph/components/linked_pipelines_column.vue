@@ -101,6 +101,7 @@ export default {
           return {
             projectPath,
             iid: pipeline.iid,
+            showLinks: false,
           };
         },
         update(data) {

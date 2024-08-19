@@ -18,7 +18,6 @@ class ApplicationSetting < ApplicationRecord
   ignore_column %i[sign_in_text help_text], remove_with: '17.3', remove_after: '2024-08-15'
   ignore_column :sign_in_text_html, remove_with: '17.5', remove_after: '2024-10-17'
   ignore_columns %i[openai_api_key anthropic_api_key vertex_ai_credentials vertex_ai_access_token], remove_with: '17.3', remove_after: '2024-08-15'
-  ignore_columns %i[toggle_security_policy_custom_ci lock_toggle_security_policy_custom_ci], remove_with: '17.6', remove_after: '2024-10-17'
 
   columns_changing_default %i[ci_max_total_yaml_size_bytes max_yaml_size_bytes]
 
@@ -643,11 +642,6 @@ class ApplicationSetting < ApplicationRecord
 
   jsonb_accessor :importers,
     silent_admin_exports_enabled: [:boolean, { default: false }]
-
-  jsonb_accessor :cluster_agents,
-    receptive_cluster_agents_enabled: [:boolean, { default: false }]
-
-  validates :cluster_agents, json_schema: { filename: 'application_setting_cluster_agents' }
 
   validates :rate_limits, json_schema: { filename: "application_setting_rate_limits" }
 
