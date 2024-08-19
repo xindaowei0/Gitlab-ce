@@ -62,7 +62,7 @@ for production. However, instructions on how to upgrade such an environment are 
 
 GitLab provides official Docker images for both Community and Enterprise
 editions, and they are based on the Omnibus package. See how to
-[install GitLab using Docker](../install/docker/index.md).
+[install GitLab using Docker](../install/docker.md).
 
 :::TabTitle Self-compiled (source)
 
@@ -202,8 +202,6 @@ later versions. When moving through an upgrade path:
 1. Allow the background migrations for the upgrade to finish.
 1. Upgrade to the next required upgrade stop.
 
-From GitLab 17.5, required upgrade stops consistently land on minor versions X.2, X.5, X.8, and X.11. This schedule provides a predictable upgrade schedule for instance administrators.
-
 To determine your upgrade path:
 
 1. Note where in the upgrade path your current version sits, including required upgrade stops:
@@ -222,7 +220,7 @@ To determine your upgrade path:
      - [`16.3.7`](versions/gitlab_16_changes.md#1630).
      - [`16.7.z`](versions/gitlab_16_changes.md#1670). The latest GitLab 16.7 release.
      - [`16.11.z`](https://gitlab.com/gitlab-org/gitlab/-/releases). The latest GitLab 16.11 release.
-   - GitLab 17: [`17.y.z`](versions/gitlab_17_changes.md). The latest GitLab 17 release.
+   - GitLab 17: [`17.y.z`](versions/gitlab_17_changes.md#1700). The latest GitLab 17 release.
 
 1. Consult the [version-specific upgrade instructions](#version-specific-upgrading-instructions).
 
@@ -273,7 +271,7 @@ Edition, follow the guides below based on the installation method:
   script, start the application and check its status.
 - [Omnibus CE to EE](package/convert_to_ee.md) - Follow this guide to upgrade your Omnibus
   GitLab Community Edition to the Enterprise Edition.
-- [Docker CE to EE](../install/docker/upgrade.md#convert-community-edition-to-enterprise-edition) -
+- [Docker CE to EE](../install/docker.md#convert-community-edition-to-enterprise-edition) -
   Follow this guide to upgrade your GitLab Community Edition container to an Enterprise Edition container.
 - [Helm chart (Kubernetes) CE to EE](https://docs.gitlab.com/charts/installation/deployment.html#convert-community-edition-to-enterprise-edition) -
   Follow this guide to upgrade your GitLab Community Edition Helm deployment to Enterprise Edition.

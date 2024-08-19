@@ -82,9 +82,6 @@ export default {
   },
 
   computed: {
-    isUsingAsyncPipelineCreation() {
-      return this.glFeatures?.asyncMergeRequestPipelineCreation;
-    },
     shouldRenderTable() {
       return !this.isLoading && this.state.pipelines.length > 0 && !this.hasError;
     },
@@ -145,7 +142,7 @@ export default {
       const pipelines = resp.data.pipelines || resp.data;
 
       this.store.storePagination(resp.headers);
-      this.setCommonData(pipelines, this.isUsingAsyncPipelineCreation);
+      this.setCommonData(pipelines);
 
       if (resp.headers?.['x-total']) {
         const updatePipelinesEvent = new CustomEvent('update-pipelines-count', {
@@ -172,7 +169,6 @@ export default {
       eventHub.$emit('runMergeRequestPipeline', {
         projectId: this.projectId,
         mergeRequestId: this.mergeRequestId,
-        isAsync: this.isUsingAsyncPipelineCreation,
       });
     },
     tryRunPipeline() {
@@ -211,7 +207,7 @@ export default {
     anchor: 'prerequisites',
   }),
   userPermissionsDocsPath: helpPagePath('user/permissions.md', {
-    anchor: 'cicd',
+    anchor: 'gitlab-cicd-permissions',
   }),
   runPipelinesInTheParentProjectHelpPath: helpPagePath(
     '/ci/pipelines/merge_request_pipelines.html',

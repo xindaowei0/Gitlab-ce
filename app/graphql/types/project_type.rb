@@ -10,8 +10,6 @@ module Types
 
     expose_permissions Types::PermissionTypes::Project
 
-    implements Types::TodoableInterface
-
     field :id, GraphQL::Types::ID,
       null: false,
       description: 'ID of the project.'
@@ -366,13 +364,13 @@ module Types
       null: true,
       description: 'Build pipelines of the project.',
       extras: [:lookahead],
-      resolver: Resolvers::Ci::ProjectPipelinesResolver
+      resolver: Resolvers::ProjectPipelinesResolver
 
     field :pipeline_schedules,
       type: Types::Ci::PipelineScheduleType.connection_type,
       null: true,
       description: 'Pipeline schedules of the project. This field can only be resolved for one project per request.',
-      resolver: Resolvers::Ci::ProjectPipelineSchedulesResolver
+      resolver: Resolvers::ProjectPipelineSchedulesResolver
 
     field :pipeline_triggers,
       Types::Ci::PipelineTriggerType.connection_type,
@@ -385,7 +383,7 @@ module Types
       null: true,
       description: 'Build pipeline of the project.',
       extras: [:lookahead],
-      resolver: Resolvers::Ci::ProjectPipelineResolver
+      resolver: Resolvers::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
@@ -546,7 +544,7 @@ module Types
     field :pipeline_analytics, Types::Ci::AnalyticsType,
       null: true,
       description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::ProjectPipelineAnalyticsResolver
+      resolver: Resolvers::ProjectPipelineStatisticsResolver
 
     field :ci_template, Types::Ci::TemplateType,
       null: true,

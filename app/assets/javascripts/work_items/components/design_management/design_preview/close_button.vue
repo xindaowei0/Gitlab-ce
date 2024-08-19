@@ -1,12 +1,12 @@
 <script>
 import { GlIcon } from '@gitlab/ui';
-import { ROUTES } from '../../../constants';
+import { WORK_ITEM_ROUTE_NAME } from '../../../constants';
 
 export default {
   components: {
     GlIcon,
   },
-  ROUTES,
+  WORK_ITEM_ROUTE_NAME,
 };
 </script>
 
@@ -14,7 +14,7 @@ export default {
   <div class="gl-border-l">
     <router-link
       :to="{
-        name: $options.ROUTES.workItem,
+        name: $options.WORK_ITEM_ROUTE_NAME,
         query: $route.query,
       }"
       :aria-label="s__('DesignManagement|Go back to designs')"

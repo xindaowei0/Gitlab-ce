@@ -1,5 +1,5 @@
 <script>
-import { GlBadge, GlIntersectionObserver, GlLink } from '@gitlab/ui';
+import { GlBadge, GlIcon, GlIntersectionObserver, GlLink } from '@gitlab/ui';
 import HiddenBadge from '~/issuable/components/hidden_badge.vue';
 import LockedBadge from '~/issuable/components/locked_badge.vue';
 import { issuableStatusText, STATUS_CLOSED, WORKSPACE_PROJECT } from '~/issues/constants';
@@ -11,6 +11,7 @@ export default {
   components: {
     ConfidentialityBadge,
     GlBadge,
+    GlIcon,
     GlIntersectionObserver,
     GlLink,
     HiddenBadge,
@@ -78,12 +79,15 @@ export default {
     <transition name="issuable-header-slide">
       <div
         v-if="show"
-        class="issue-sticky-header gl-border-b gl-fixed gl-z-3 gl-bg-default gl-py-3"
+        class="issue-sticky-header gl-fixed gl-z-3 gl-bg-white gl-border-1 gl-border-b-solid gl-border-b-gray-100 gl-py-3"
         data-testid="issue-sticky-header"
       >
-        <div class="issue-sticky-header-text gl-mx-auto gl-flex gl-items-center gl-gap-2">
-          <gl-badge :variant="statusVariant" :icon="statusIcon" class="gl-shrink-0">
-            {{ statusText }}
+        <div
+          class="issue-sticky-header-text gl-display-flex gl-align-items-center gl-gap-2 gl-mx-auto"
+        >
+          <gl-badge :variant="statusVariant">
+            <gl-icon :name="statusIcon" />
+            <span class="gl-block gl-ml-2">{{ statusText }}</span>
           </gl-badge>
           <confidentiality-badge
             v-if="isConfidential"
@@ -94,7 +98,11 @@ export default {
           <hidden-badge v-if="isHidden" :issuable-type="issuableType" />
           <imported-badge v-if="isImported" :importable-type="issuableType" />
 
-          <gl-link class="gl-truncate gl-font-bold gl-text-default" href="#top" :title="title">
+          <gl-link
+            class="gl-font-bold gl-text-black-normal gl-text-truncate"
+            href="#top"
+            :title="title"
+          >
             {{ title }}
           </gl-link>
         </div>
