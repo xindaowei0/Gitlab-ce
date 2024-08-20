@@ -7,7 +7,7 @@ import {
 } from '~/behaviors/shortcuts/keybindings';
 import { Mousetrap } from '~/lib/mousetrap';
 import { s__, sprintf } from '~/locale';
-import { ROUTES } from '../../../constants';
+import { DESIGN_ROUTE_NAME } from '../../../constants';
 
 export default {
   i18n: {
@@ -69,7 +69,7 @@ export default {
     navigateToDesign(design) {
       if (design) {
         this.$router.push({
-          name: ROUTES.design,
+          name: DESIGN_ROUTE_NAME,
           params: { id: design.filename },
           query: this.$route.query,
         });

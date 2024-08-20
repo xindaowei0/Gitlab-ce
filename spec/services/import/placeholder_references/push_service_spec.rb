@@ -151,9 +151,13 @@ RSpec.describe Import::PlaceholderReferences::PushService, :aggregate_failures, 
   end
 
   def set
-    Import::PlaceholderReferences::Store.new(
+    Gitlab::Cache::Import::Caching.values_from_set(cache_key)
+  end
+
+  def cache_key
+    Import::PlaceholderReferences::BaseService.new(
       import_source: import_source,
       import_uid: import_uid
-    ).get
+    ).send(:cache_key)
   end
 end
