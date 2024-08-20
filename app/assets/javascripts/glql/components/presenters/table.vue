@@ -1,8 +1,13 @@
 <script>
+import { GlIcon } from '@gitlab/ui';
 import { toSentenceCase } from '../../utils/common';
+import { sorterFor } from '../../core/sorter';
 
 export default {
   name: 'TablePresenter',
+  components: {
+    GlIcon,
+  },
   inject: ['presenter'],
   props: {
     data: {
@@ -16,14 +21,38 @@ export default {
       validator: ({ fields }) => Array.isArray(fields) && fields.length > 0,
     },
   },
-  computed: {
-    items() {
-      return this.data.nodes;
+  data() {
+    return {
+      items: this.data.nodes.slice(),
+      fields: this.config.fields.map((field) => ({
+        key: field,
+        label: toSentenceCase(field),
+      })),
+      sortOptions: {
+        field: null,
+        ascending: true,
+      },
+    };
+  },
+  watch: {
+    sortOptions() {
+      this.sort();
     },
-    fields() {
-      return this.config.fields.map((field) => {
-        return { key: field, label: toSentenceCase(field) };
-      });
+  },
+  methods: {
+    updateSortField(sortField) {
+      let { field, ascending } = this.sortOptions;
+      if (field === sortField) ascending = !ascending;
+      else {
+        ascending = true;
+        field = sortField;
+      }
+
+      this.sortOptions = { field, ascending };
+    },
+    sort() {
+      const { field, ascending } = this.sortOptions;
+      this.items = this.items.slice().sort(sorterFor(field, ascending));
     },
   },
 };
@@ -34,7 +63,13 @@ export default {
       <thead>
         <tr>
           <th v-for="field in fields" :key="field.key">
-            {{ field.label }}
+            <div class="gl-cursor-pointer" @click="updateSortField(field.key)">
+              {{ field.label }}
+              <gl-icon
+                v-if="sortOptions.field === field.key"
+                :name="sortOptions.ascending ? 'arrow-up' : 'arrow-down'"
+              />
+            </div>
           </th>
         </tr>
       </thead>
