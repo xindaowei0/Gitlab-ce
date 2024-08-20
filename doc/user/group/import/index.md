@@ -21,10 +21,6 @@ You can migrate GitLab groups:
 - From one self-managed GitLab instance to another.
 - Between groups in the same GitLab instance.
 
-WARNING:
-Migrating GitLab groups and projects by using direct transfer is [currently unavailable](https://status.gitlab.com). We don't have an
-estimated time for resolution. For more information, please [contact support](https://about.gitlab.com/support/).
-
 Migration by direct transfer creates a new copy of the group. If you want to move groups instead of copying groups, you
 can [transfer groups](../manage.md#transfer-a-group) if the groups are in the same GitLab instance. Transferring groups
 instead of migrating them is a faster and more complete option.
@@ -176,7 +172,7 @@ sidekiq['queue_groups'] = [
 ```
 
 If you are using GitLab 16.11 and earlier, explicitly disable any
-[queue selectors](https://archives.docs.gitlab.com/16.11/ee/administration/sidekiq/processing_specific_job_classes.html#queue-selectors-deprecated):
+[queue selectors](../../../administration/sidekiq/processing_specific_job_classes.md#queue-selectors-deprecated):
 
 ```ruby
 sidekiq['queue_selector'] = false
