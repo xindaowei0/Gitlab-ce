@@ -186,7 +186,15 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
       let(:pipeline) { build(:ci_pipeline, user: user) }
 
       it 'tracks the creation event with user information' do
-        expect(Gitlab::InternalEvents).to receive(:track_event).with('create_ci_internal_pipeline', project: project, user: user)
+        expect(Gitlab::InternalEvents).to receive(:track_event).with(
+          'create_ci_internal_pipeline',
+          project: project,
+          user: user,
+          additional_properties: {
+            label: 'push',
+            property: 'unknown_source'
+          }
+        )
 
         pipeline.save!
       end
