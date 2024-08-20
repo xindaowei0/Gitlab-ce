@@ -43,7 +43,7 @@ class TodosFinder
     return Todo.none if current_user.nil?
     raise ArgumentError, invalid_type_message unless valid_types?
 
-    items = current_user.todos
+    items = current_user.todos.not_snoozed # TODO: This just demoes the idea, and doesn't support showing the snoozed items yet.
     items = without_hidden(items)
     items = by_action_id(items)
     items = by_action(items)

@@ -68,6 +68,8 @@ class Todo < ApplicationRecord
   validates :group, presence: true, unless: :project_id
 
   scope :pending, -> { with_state(:pending) }
+  scope :snoozed, -> { where('snoozed_until > ?', Time.zone.now) }
+  scope :not_snoozed, -> { where('snoozed_until IS NULL OR snoozed_until <= ?', Time.zone.now) }
   scope :done, -> { with_state(:done) }
   scope :for_action, ->(action) { where(action: action) }
   scope :for_author, ->(author) { where(author: author) }
