@@ -394,7 +394,6 @@ Lint/RedundantCopDisableDirective:
     - 'spec/lib/gitlab/background_migration/convert_credit_card_validation_data_to_hashes_spec.rb'
     - 'spec/lib/gitlab/background_migration/drop_vulnerabilities_without_finding_id_spec.rb'
     - 'spec/lib/gitlab/background_migration/fix_vulnerability_reads_has_issues_spec.rb'
-    - 'spec/lib/gitlab/background_migration/populate_vulnerability_dismissal_fields_spec.rb'
     - 'spec/lib/gitlab/database/health_status/indicators/patroni_apdex_spec.rb'
     - 'spec/lib/gitlab/database/health_status/indicators/prometheus_alert_indicator_spec.rb'
     - 'spec/lib/gitlab/database/health_status/indicators/wal_rate_spec.rb'

@@ -2591,7 +2591,6 @@ Style/InlineDisableAnnotation:
     - 'spec/lib/gitlab/background_migration/fix_vulnerability_reads_has_issues_spec.rb'
     - 'spec/lib/gitlab/background_migration/legacy_upload_mover_spec.rb'
     - 'spec/lib/gitlab/background_migration/legacy_uploads_migrator_spec.rb'
-    - 'spec/lib/gitlab/background_migration/populate_vulnerability_dismissal_fields_spec.rb'
     - 'spec/lib/gitlab/background_migration/update_ci_pipeline_artifacts_unknown_locked_status_spec.rb'
     - 'spec/lib/gitlab/background_task_spec.rb'
     - 'spec/lib/gitlab/cache/client_spec.rb'
