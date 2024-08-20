@@ -114,6 +114,37 @@ RSpec.describe API::API, feature_category: :system_access do
     end
   end
 
+  describe 'counter metrics', :aggregate_failures do
+    let_it_be(:project) { create(:project, :public) }
+    let_it_be(:user) { project.first_owner }
+    let_it_be(:http_router_rule_counter) { Gitlab::Metrics.counter(:gitlab_http_router_rule_total, 'description') }
+
+    let_it_be(:headers) do
+      {
+        'X-Gitlab-Http-Router-Rule-Action' => 'classify',
+        'X-Gitlab-Http-Router-Rule-Type' => 'FirstCell'
+      }
+    end
+
+    let(:perform_request) { get(api("/projects/#{project.id}", user), headers: headers) }
+
+    context 'when the headers are present' do
+      it 'increments the counter' do
+        expect { perform_request }
+          .to change { http_router_rule_counter.get(action: 'classify', type: 'FirstCell') }.by(1)
+      end
+    end
+
+    context 'when the headers are absent' do
+      let(:headers) { {} }
+
+      it 'does not increment the counter' do
+        expect { perform_request }
+          .not_to change { http_router_rule_counter.get(action: 'classify', type: 'FirstCell') }
+      end
+    end
+  end
+
   describe 'logging', :aggregate_failures do
     let_it_be(:project) { create(:project, :public) }
     let_it_be(:user) { project.first_owner }
