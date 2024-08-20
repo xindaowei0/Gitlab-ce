@@ -4,7 +4,7 @@ import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist/legacy/build/pdf';
 
 import Page from './page/index.vue';
 
-GlobalWorkerOptions.workerSrc = '/assets/webpack/pdfjs/pdf.worker.min.js';
+GlobalWorkerOptions.workerSrc = '/assets/webpack/pdfjs/pdf.worker.min.mjs';
 
 export default {
   components: { Page },
@@ -41,7 +41,6 @@ export default {
         url: this.document,
         cMapUrl: '/assets/webpack/pdfjs/cmaps/',
         cMapPacked: true,
-        isEvalSupported: false,
       })
         .promise.then(this.renderPages)
         .then((pages) => {

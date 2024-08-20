@@ -27,7 +27,7 @@ const copyFilesPatterns = [
     to: path.join(WEBPACK_OUTPUT_PATH, 'pdfjs/cmaps/'),
   },
   {
-    from: path.join(ROOT_PATH, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.min.js'),
+    from: path.join(ROOT_PATH, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs'),
     to: path.join(WEBPACK_OUTPUT_PATH, 'pdfjs/'),
   },
   {

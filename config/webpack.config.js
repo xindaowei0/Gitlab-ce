@@ -326,7 +326,7 @@ module.exports = {
         loader: 'babel-loader',
       },
       {
-        test: /_worker\.js$/,
+        test: /_worker\.js|mjs$/,
         resourceQuery: /worker/,
         use: [
           {
