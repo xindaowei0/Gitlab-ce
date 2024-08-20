@@ -16,7 +16,7 @@ module Ci
 
         validate_job!(job)
 
-        job.user.set_ci_job_token_scope!(job) if job.user
+        job.ci_user.set_ci_job_token_scope!(job) if job.ci_user.present?
       end
     end
 

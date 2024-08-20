@@ -229,6 +229,7 @@ module Ci
 
     add_authentication_token_field :token,
       encrypted: :required,
+      token_generator: ->(build) { build.create_token },
       format_with_prefix: :prefix_and_partition_for_token
 
     after_save :stick_build_if_status_changed
@@ -1165,6 +1166,39 @@ module Ci
     # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
     def to_partial_path
       'jobs/job'
+    end
+
+    def ci_user
+      strong_memoize(:ci_user) do
+        conventional_username = "#{project_id}-ci_user"
+        project&.users&.find_by(username: conventional_username) || user
+      end
+    end
+
+    def create_token
+      return create_legacy_token unless Feature.enabled?(:jwt_ci_job_token, project)
+
+      now = Time.current
+      JWT.encode({
+        jti: SecureRandom.uuid,
+        iss: Gitlab.config.gitlab.url,
+        sub: ci_user&.to_global_id&.to_s,
+        aud: Gitlab.config.gitlab.url,
+        iat: now.to_i,
+        nbf: 5.seconds.before(now).to_i,
+        exp: 20.minutes.from_now(now).to_i,
+        scope: {
+          read_issue: [project&.to_global_id&.to_s],
+          read_repo: [project&.to_global_id&.to_s]
+        }
+      }, nil, 'none')
+    rescue StandardError => error
+      Gitlab::ErrorTracking.track_exception(error)
+      create_legacy_token
+    end
+
+    def create_legacy_token
+      Devise.friendly_token
     end
 
     protected

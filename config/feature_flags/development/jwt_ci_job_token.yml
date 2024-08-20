@@ -1,0 +1,9 @@
+---
+name: jwt_ci_job_token
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.4'
+group: group::authorization
+type: development
+default_enabled: false

@@ -6085,6 +6085,10 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     # 100.to_s(16) -> 64
     let(:ci_build) { described_class.new(partition_id: 100) }
 
+    before do
+      stub_feature_flags(jwt_ci_job_token: false)
+    end
+
     it 'is prefixed with static string and partition id' do
       ci_build.ensure_token
       expect(ci_build.token).to match(/^glcbt-64_[\w-]{20}$/)
@@ -6101,5 +6105,11 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       expect(build.source).to eq('scan_execution_policy')
     end
+  end
+
+  describe "#create_token" do
+    subject(:token) { build.create_token }
+
+    it { is_expected.to be_present }
   end
 end
