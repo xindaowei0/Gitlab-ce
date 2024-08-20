@@ -20,7 +20,6 @@ import {
   WORK_ITEM_STATUS_TEXT,
   TASKS_ANCHOR,
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '../../constants';
 import { findHierarchyWidgets } from '../../utils';
 import { removeHierarchyChild } from '../../graphql/cache_utils';
@@ -82,17 +81,13 @@ export default {
       },
       async result() {
         const iid = getParameterByName('work_item_iid');
-        const id = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-        this.activeChild =
-          this.children.find(
-            (child) => getIdFromGraphQLId(child.id) === getIdFromGraphQLId(id) || child.iid === iid,
-          ) ?? {};
+        this.activeChild = this.children.find((child) => child.iid === iid) ?? {};
         await this.$nextTick();
         if (!isEmpty(this.activeChild)) {
           this.$refs.modal.show();
           return;
         }
-        this.updateQueryParam();
+        this.updateWorkItemIdUrlQuery();
       },
     },
     parentIssue: {
@@ -195,10 +190,10 @@ export default {
       event.preventDefault();
       this.activeChild = child;
       this.$refs.modal.show();
-      this.updateQueryParam(child.id);
+      this.updateWorkItemIdUrlQuery(child);
     },
     async closeModal() {
-      this.updateQueryParam();
+      this.updateWorkItemIdUrlQuery();
     },
     handleWorkItemDeleted(child) {
       const { defaultClient: cache } = this.$apollo.provider.clients;
@@ -210,11 +205,8 @@ export default {
       });
       this.$toast.show(s__('WorkItem|Task deleted'));
     },
-    updateQueryParam(id) {
-      updateHistory({
-        url: setUrlParams({ [DETAIL_VIEW_QUERY_PARAM_NAME]: getIdFromGraphQLId(id) }),
-        replace: true,
-      });
+    updateWorkItemIdUrlQuery({ iid } = {}) {
+      updateHistory({ url: setUrlParams({ work_item_iid: iid }), replace: true });
     },
     toggleReportAbuseModal(isOpen, reply = {}) {
       this.isReportModalOpen = isOpen;

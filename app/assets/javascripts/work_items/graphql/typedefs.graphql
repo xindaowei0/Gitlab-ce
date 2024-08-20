@@ -50,7 +50,7 @@ input LocalRolledUpDatesInput {
   startDateFixed: String
 }
 
-scalar LocalWorkItemsParentID
+scalar WorkItemsParentID
 
 type LocalWorkItemPayload {
   workItem: WorkItem!
@@ -75,7 +75,7 @@ input LocalWorkItemBulkUpdateInput {
   clientMutationId: String
   ids: [WorkItemID!]!
   labelsWidget: WorkItemWidgetLabelsUpdateInput
-  parentId: LocalWorkItemsParentID!
+  parentId: WorkItemsParentID!
 }
 
 type LocalWorkItemBulkUpdatePayload {
@@ -85,7 +85,7 @@ type LocalWorkItemBulkUpdatePayload {
 }
 
 extend type Mutation {
-  localWorkItemBulkUpdate(input: LocalWorkItemBulkUpdateInput!): LocalWorkItemBulkUpdatePayload
+  workItemBulkUpdate(input: LocalWorkItemBulkUpdateInput!): LocalWorkItemBulkUpdatePayload
   updateNewWorkItem(input: LocalUpdateNewWorkItemInput!): LocalWorkItemPayload
   localUpdateWorkItem(input: LocalUpdateWorkItemInput!): LocalWorkItemPayload
 }
