@@ -132,8 +132,8 @@ export default {
         return;
       }
 
-      const { key } = event.target.closest('.gl-label').dataset;
-      this.closeLabel({ key });
+      const { title } = event.target.closest('.gl-label').dataset;
+      this.closeLabel({ title });
     },
     inactiveLabelColor(label) {
       return `rgba(${rgbFromHex(label.color)}, 0.3)`;
