@@ -190,6 +190,10 @@ dast_profiles_tags:
   - table: tags
     column: tag_id
     on_delete: async_delete
+dast_scanner_profiles:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 dast_scanner_profiles_builds:
   - table: ci_builds
     column: ci_build_id
@@ -386,10 +390,6 @@ routes:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-sbom_components:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 sbom_occurrences:
   - table: ci_pipelines
     column: pipeline_id
@@ -481,6 +481,3 @@ vulnerability_statistics:
   - table: ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete

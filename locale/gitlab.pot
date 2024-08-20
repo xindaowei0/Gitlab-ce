@@ -11568,12 +11568,6 @@ msgstr ""
 msgid "CiVariables|%{code_open}Protected:%{code_close} Only exposed to protected branches or protected tags."
 msgstr ""
 
-msgid "CiVariables|%{strong_start}Flags%{strong_end}"
-msgstr ""
-
-msgid "CiVariables|%{strong_start}Visibility:%{strong_end} Set the visibility level for the value. Can be visible, masked, or masked and hidden."
-msgstr ""
-
 msgid "CiVariables|A variable key can only contain letters, numbers, and '_'."
 msgstr ""
 
@@ -11616,9 +11610,6 @@ msgstr ""
 msgid "CiVariables|Group"
 msgstr ""
 
-msgid "CiVariables|Hidden"
-msgstr ""
-
 msgid "CiVariables|Input variable key"
 msgstr ""
 
@@ -11631,13 +11622,7 @@ msgstr ""
 msgid "CiVariables|Masked"
 msgstr ""
 
-msgid "CiVariables|Masked and hidden"
-msgstr ""
-
 msgid "CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements."
-msgstr ""
-
-msgid "CiVariables|Masked in job logs, and can never be revealed in the CI/CD settings after the variable is saved."
 msgstr ""
 
 msgid "CiVariables|Maximum number of Inherited Group CI variables loaded (2000)"
@@ -11680,9 +11665,6 @@ msgid "CiVariables|State"
 msgstr ""
 
 msgid "CiVariables|The description of the variable's value or usage."
-msgstr ""
-
-msgid "CiVariables|The value is masked and hidden permanently."
 msgstr ""
 
 msgid "CiVariables|The value must have at least %{charsAmount} characters."
@@ -34125,9 +34107,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Edit model"
-msgstr ""
-
 msgid "MlModelRegistry|Enter a model description"
 msgstr ""
 
@@ -34270,9 +34249,6 @@ msgid "MlModelRegistry|Provide a subfolder name to organize your artifacts. Ente
 msgstr ""
 
 msgid "MlModelRegistry|Provide the max allowed file size"
-msgstr ""
-
-msgid "MlModelRegistry|Save changes"
 msgstr ""
 
 msgid "MlModelRegistry|Setting up the client"
@@ -40153,9 +40129,6 @@ msgid "Please select a Jira project"
 msgstr ""
 
 msgid "Please select a group"
-msgstr ""
-
-msgid "Please select a project."
 msgstr ""
 
 msgid "Please select a valid target branch"
@@ -59566,6 +59539,12 @@ msgstr ""
 msgid "Vulnerability|Explain this vulnerability"
 msgstr ""
 
+msgid "Vulnerability|Explain this vulnerability and how to mitigate it with AI"
+msgstr ""
+
+msgid "Vulnerability|Explain vulnerability"
+msgstr ""
+
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
@@ -59681,6 +59660,9 @@ msgid "Vulnerability|The scanner determined this vulnerability to be a false pos
 msgstr ""
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
+msgstr ""
+
+msgid "Vulnerability|This is a beta feature that uses AI to explain the vulnerability and provide recommendations. Use this feature with caution as we continue to iterate. Please provide your feedback and ideas in %{linkStart}this issue%{linkEnd}."
 msgstr ""
 
 msgid "Vulnerability|Tool:"
@@ -60796,7 +60778,7 @@ msgstr ""
 msgid "WorkItem|Comments only"
 msgstr ""
 
-msgid "WorkItem|Convert to child item"
+msgid "WorkItem|Convert to task"
 msgstr ""
 
 msgid "WorkItem|Converted to task"
