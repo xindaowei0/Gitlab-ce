@@ -61,4 +61,16 @@ module ImportHelper
       _('Note: Consider asking your GitLab administrator to configure %{github_integration_link}, which will allow login via GitHub and allow importing repositories without generating a personal access token.').html_safe % { github_integration_link: github_integration_link }
     end
   end
+
+  def group_links(namespace_list)
+    placeholders = []
+    tag_pairs = []
+
+    namespace_list.collect do |namespace|
+      placeholders << "%{group_#{namespace.id}_link_start}#{namespace.name}%{group_#{namespace.id}_link_end}"
+      tag_pairs << tag_pair(tag.a(href: group_group_members_path(namespace)), :"group_#{namespace.id}_link_start", :"group_#{namespace.id}_link_end")
+    end
+
+    [placeholders.to_sentence, tag_pairs]
+  end
 end

@@ -7,4 +7,20 @@
 
 - add_page_specific_style 'page_bundles/import'
 
+- namespace_placeholders, namespace_links = group_links(groups_awaiting_placeholder_assignment)
+
+- if groups_awaiting_placeholder_assignment.any?
+  = render Pajamas::AlertComponent.new(variant: :notice, title: s_('UserMapping|Placeholder users awaiting reassignment'), alert_options: { class: 'gl-mt-4' }) do |c|
+    - c.with_body do
+      = safe_format(s_('UserMapping|As part of the import, placeholder users were created on %{group_names} and these users were assigned group membership and contributions from %{source_hostname}. To reassign contributions from placeholder users to GitLab users, visit the Members page of %{group_links}'),
+        tag_pair(tag.strong, :strong_open, :strong_close),
+        tag_pair(tag.a(href: help_page_path('user/project/pages/index', anchor: 'create-multiple-deployments'), target: '_blank'), :docs_link_start, :link_end),
+        group_names: groups_awaiting_placeholder_assignment.collect(&:name).to_sentence,
+        source_hostname: groups_awaiting_placeholder_assignment.first.import_source_users.first.source_hostname,
+        group_links: safe_format(namespace_placeholders, *namespace_links))
+    - c.with_actions do
+      = render Pajamas::ButtonComponent.new(variant: :default, href: help_page_path('user/project/import/index', anchor: 'placeholder-users'), button_options: { class: 'deferred-link gl-alert-action', rel: 'noreferrer noopener' }, target: '_blank') do
+        = _('Learn more')
+
+
 #import-history-mount-element{ data: { id: @bulk_import&.id, details_path: failures_import_bulk_import_path(':id', ':entity_id'), realtime_changes_path: realtime_changes_import_bulk_imports_path(format: :json) } }

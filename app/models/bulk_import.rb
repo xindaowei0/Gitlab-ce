@@ -118,7 +118,21 @@ class BulkImport < ApplicationRecord
   # Finds the root group entity of the BulkImport's entity tree.
   # @return [BulkImports::Entity, nil]
   def parent_group_entity
-    entities.group_entity.where(parent: nil).first
+    parent_group_entities.first
+  end
+
+  def parent_group_entities
+    entities.group_entity.where(parent: nil)
+  end
+
+  def namespaces_with_unassigned_placeholders
+    namespaces = parent_group_entities.collect(&:group).map(&:root_ancestor)
+    namespace_ids = namespaces.collect(&:id)
+
+    source_users = Import::SourceUser.for_namespace(namespace_ids).by_statuses([0, 1])
+    valid_namespace_ids = source_users.collect(&:namespace_id).uniq
+
+    namespaces.select { |namespace| valid_namespace_ids.include?(namespace.id) }
   end
 
   def source_url

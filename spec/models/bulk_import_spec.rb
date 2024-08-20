@@ -230,4 +230,27 @@ RSpec.describe BulkImport, type: :model, feature_category: :importers do
       end
     end
   end
+
+  describe '#namespaces_with_unassigned_placeholders' do
+    let_it_be(:group) { create(:group) }
+    let_it_be(:entity) do
+      create(:bulk_import_entity, :group_entity, bulk_import: finished_bulk_import, group: group)
+    end
+
+    before do
+      create_list(:import_source_user, 5, :completed, namespace: group)
+    end
+
+    context 'when all placeholders have been assigned' do
+      it { expect(finished_bulk_import.namespaces_with_unassigned_placeholders).to be_empty }
+    end
+
+    context 'when some placeholders have not been assigned' do
+      before do
+        create(:import_source_user, :pending_reassignment, namespace: group)
+      end
+
+      it { expect(finished_bulk_import.namespaces_with_unassigned_placeholders).to include(group) }
+    end
+  end
 end

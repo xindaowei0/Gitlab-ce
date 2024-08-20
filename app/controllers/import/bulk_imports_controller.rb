@@ -52,6 +52,17 @@ class Import::BulkImportsController < ApplicationController
 
   def history; end
 
+  def groups_awaiting_placeholder_assignment
+    @bulk_import.namespaces_with_unassigned_placeholders
+  end
+  helper_method :groups_awaiting_placeholder_assignment
+
+  def links_for_groups_awaiting_placeholder_assignment
+    groups_awaiting_placeholder_assignment.collect do |_group|
+      tag_pair(tag.a(href: help_page_path('user/project/pages/index', anchor: 'create-multiple-deployments'), target: '_blank'), :link_start, :link_end)
+    end
+  end
+  helper_method :links_for_groups_awaiting_placeholder_assignment
   def failures
     bulk_import_entity
   end
