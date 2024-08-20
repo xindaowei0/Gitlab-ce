@@ -8,6 +8,10 @@ module Resolvers
 
     type Types::LabelType.connection_type, null: true
 
+    argument :with_title, GraphQL::Types::String,
+      required: false,
+      description: 'Find labels matching title exactly. Cannot be used with searchTerm or searchIn.'
+
     argument :search_term, GraphQL::Types::String,
       required: false,
       description: 'Search term to find labels with.'
@@ -44,6 +48,13 @@ module Resolvers
 
     def parent
       object.respond_to?(:sync) ? object.sync : object
+    end
+
+    def ready?
+      return unless args[:search_term].present? || args[:search_in].present?
+      return unless args[:with_title].present?
+
+      raise Gitlab::Graphql::Errors::ArgumentError, 'withTitle is mutually exclusive with any of searchIn or searchTerm'
     end
 
     def parent_param

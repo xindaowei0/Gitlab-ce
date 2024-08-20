@@ -106,6 +106,28 @@ RSpec.shared_examples 'querying a GraphQL type with labels' do
       end
     end
 
+    context 'withTitle search' do
+      let(:labels_params) { { with_title: 'matching' } }
+
+      it 'finds the labels with exact title matching' do
+        expect(labels_response.pluck('title')).to contain_exactly(
+          label_b.title,
+          label_c.title,
+          label_d.title
+        )
+      end
+
+      context 'when search parameters are also given' do
+        let(:labels_params) { { with_title: 'matching', search_term: 'matching' } }
+
+        it 'generates an error' do
+          expect_graphql_error_to_be_created(Gitlab::Graphql::Errors::ArgumentError, /mutually exclusive/) do
+            labels_response
+          end
+        end
+      end
+    end
+
     context 'the label does not exist' do
       let(:label_title) { 'not-a-label' }
 
