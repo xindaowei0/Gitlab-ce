@@ -232,6 +232,9 @@ export default {
         (boardList) => mapWorkItemWidgetsToIssueFields(boardList, workItem, true),
       );
     },
+    isLastList(index) {
+      return this.boardListsToUse.length - 1 === index;
+    },
   },
 };
 </script>
@@ -263,8 +266,14 @@ export default {
         :highlighted-lists="highlightedLists"
         :data-draggable-item-type="$options.draggableItemTypes.list"
         :class="{ '!gl-hidden sm:!gl-inline-block': addColumnFormVisible }"
+        :last="isLastList(index)"
+        :list-query-variables="listQueryVariables"
+        :lists="boardListsById"
+        :highlight-list="highlightList"
+        :can-admin-list="canAdminList"
         @setActiveList="$emit('setActiveList', $event)"
         @setFilters="$emit('setFilters', $event)"
+        @addNewListAfter="$emit('setAddColumnFormVisibility', $event)"
       />
 
       <transition mode="out-in" name="slide" @after-enter="afterFormEnters">
