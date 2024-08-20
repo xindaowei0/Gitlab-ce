@@ -461,7 +461,7 @@ class NotifyPreview < ActionMailer::Preview
   end
 
   def member
-    @member ||= Member.non_invite.last
+    @member ||= Member.last
   end
 
   def key

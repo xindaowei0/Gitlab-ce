@@ -8,8 +8,8 @@ import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 
-import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
+import { WORK_ITEM_TYPE_VALUE_OBJECTIVE, DEFAULT_PAGE_SIZE_CHILD_ITEMS } from '../../constants';
+import { findHierarchyWidgets } from '../../utils';
 import { addHierarchyChild, removeHierarchyChild } from '../../graphql/cache_utils';
 import reorderWorkItem from '../../graphql/reorder_work_item.mutation.graphql';
 import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
@@ -54,16 +54,10 @@ export default {
       required: false,
       default: true,
     },
-    disableContent: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       prefetchedWorkItem: null,
-      updateInProgress: false,
     };
   },
   computed: {
@@ -91,9 +85,6 @@ export default {
       return this.children
         .map((child) => findHierarchyWidgets(child.widgets) || {})
         .some((hierarchy) => hierarchy.hasChildren);
-    },
-    disableList() {
-      return this.disableContent || this.updateInProgress;
     },
   },
   methods: {
@@ -130,7 +121,6 @@ export default {
     },
     async undoChildRemoval(child) {
       try {
-        this.updateInProgress = true;
         const { data } = await this.$apollo.mutate({
           mutation: updateWorkItemMutation,
           variables: { input: { id: child.id, hierarchyWidget: { parentId: this.workItemId } } },
@@ -150,8 +140,6 @@ export default {
       } catch (error) {
         this.$emit('error', s__('WorkItem|Something went wrong while undoing child removal.'));
         Sentry.captureException(error);
-      } finally {
-        this.updateInProgress = false;
       }
     },
     addWorkItemQuery({ iid }) {
@@ -222,7 +210,6 @@ export default {
       const updatedChildren = this.children.slice();
       updatedChildren.splice(oldIndex, 1);
       updatedChildren.splice(newIndex, 0, targetItem);
-      this.updateInProgress = true;
 
       this.$apollo
         .mutate({
@@ -237,7 +224,7 @@ export default {
             store.updateQuery(
               {
                 query: getWorkItemTreeQuery,
-                variables: { id: this.workItemId, pageSize: getDefaultHierarchyChildrenCount() },
+                variables: { id: this.workItemId, pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS },
               },
               (sourceData) =>
                 produce(sourceData, (draftData) => {
@@ -268,9 +255,6 @@ export default {
         .catch((error) => {
           this.$emit('error', error.message);
           Sentry.captureException(error);
-        })
-        .finally(() => {
-          this.updateInProgress = false;
         });
     },
   },
@@ -282,8 +266,7 @@ export default {
     :is="treeRootWrapper"
     v-bind="treeRootOptions"
     class="content-list"
-    data-testid="child-items-container"
-    :class="{ 'gl-cursor-grab sortable-container': canReorder, 'disabled-content': disableList }"
+    :class="{ 'gl-cursor-grab sortable-container': canReorder }"
     @end="handleDragOnEnd"
   >
     <work-item-link-child
