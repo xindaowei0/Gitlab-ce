@@ -254,6 +254,28 @@
       }
     }
 
+    &.resizable {
+      overflow-y: hidden;
+
+      th {
+        position: relative;
+      }
+    }
+
+    .resize-handle {
+      position: absolute;
+      top: -1px;
+      right: -1.5px;
+      width: 5px;
+      z-index: 1;
+      cursor: col-resize;
+      user-select: none;
+
+      &:hover,
+      &.resizing {
+        border-right: 2px solid $blue-400;
+      }
+    }
 
     &.grid-rows {
       > thead > tr > th,

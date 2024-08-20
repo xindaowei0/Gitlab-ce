@@ -1,8 +1,12 @@
 <script>
 import { toSentenceCase } from '../../utils/common';
+import ThResizable from '../common/th_resizable.vue';
 
 export default {
   name: 'TablePresenter',
+  components: {
+    ThResizable,
+  },
   inject: ['presenter'],
   props: {
     data: {
@@ -33,9 +37,9 @@ export default {
     <table class="!gl-mt-0 !gl-mb-2">
       <thead>
         <tr>
-          <th v-for="field in fields" :key="field.key">
+          <th-resizable v-for="field in fields" :key="field.key">
             {{ field.label }}
-          </th>
+          </th-resizable>
         </tr>
       </thead>
       <tbody>
