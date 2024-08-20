@@ -1,0 +1,9 @@
+---
+table_name: versions
+classes:
+- PaperTrail::Version
+feature_categories: []
+gitlab_schema: gitlab_main_cell
+description:
+introduced_by_url:
+milestone: '17.4'
