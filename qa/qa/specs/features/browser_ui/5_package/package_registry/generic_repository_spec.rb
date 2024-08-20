@@ -23,8 +23,6 @@ module QA
       end
 
       before do
-        Flow::Login.sign_in
-
         generic_packages_yaml = ERB.new(read_fixture('package_managers/generic',
           'generic_upload_install_package.yaml.erb')).result(binding)
 
@@ -33,10 +31,10 @@ module QA
           { action: 'create', file_path: 'file.txt', content: file_txt }
         ])
 
-        Flow::Pipeline.wait_for_pipeline_creation(project: project)
-
+        Flow::Login.sign_in
         project.visit!
-        Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed', wait: 180)
+        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
+        Flow::Pipeline.wait_for_latest_pipeline_via_api(project: project, status: 'success')
       end
 
       after do

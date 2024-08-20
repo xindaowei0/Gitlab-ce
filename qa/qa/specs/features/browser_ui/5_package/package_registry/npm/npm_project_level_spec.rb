@@ -73,23 +73,15 @@ module QA
             { action: 'create', file_path: 'package.json', content: package_json }
           ])
 
-          Flow::Pipeline.wait_for_pipeline_creation(project: project)
-          project.visit!
-          Flow::Pipeline.visit_latest_pipeline
-
-          Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.click_job('deploy')
-          end
+          Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
+          Flow::Pipeline.wait_for_latest_pipeline_to_start(project: project)
+          Flow::Pipeline.visit_job(project: project, job_name: 'deploy')
 
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 800)
           end
 
-          page.go_back
-
-          Page::Project::Pipeline::Show.perform do |pipeline|
-            pipeline.click_job('install')
-          end
+          Flow::Pipeline.visit_job(project: another_project, job_name: 'install')
 
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 180)
