@@ -8,7 +8,7 @@ module Gitlab
       module Targets
         class ObjectStorage
           class Google < Target
-            attr_accessor :object_type, :backup_bucket, :client, :config
+            attr_accessor :object_type, :backup_bucket, :client, :config, :operation
 
             def initialize(object_type, options, config)
               check_env
@@ -19,6 +19,17 @@ module Gitlab
             end
 
             def dump(_, backup_id)
+              @operation = "backup"
+              response = find_or_create_job(backup_id)
+              run_request = {
+                project_id: job_spec(backup_id)[:project_id],
+                job_name: response.name
+              }
+              client.run_transfer_job run_request
+            end
+
+            def restore(_, _)
+              @operation = "restore"
               response = find_or_create_job(backup_id)
               run_request = {
                 project_id: job_spec(backup_id)[:project_id],
@@ -28,7 +39,7 @@ module Gitlab
             end
 
             def job_name
-              "transferJobs/#{object_type}-backup"
+              "transferJobs/#{object_type}-#{type}"
             end
 
             def job_spec(backup_id)
