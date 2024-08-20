@@ -53,7 +53,7 @@ For example:
 
 ```yaml
 test:
-  image: macos-14-xcode-15
+  image: macos-12-xcode-14
   stage: test
   script:
     - fastlane test

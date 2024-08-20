@@ -8461,9 +8461,6 @@ msgstr ""
 msgid "BillingPlans|Free guest users"
 msgstr ""
 
-msgid "BillingPlans|Get the most out of GitLab with Ultimate and GitLab Duo Enterprise"
-msgstr ""
-
 msgid "BillingPlans|Have a question? We're here to help."
 msgstr ""
 
@@ -8471,9 +8468,6 @@ msgid "BillingPlans|If you would like to downgrade your plan please contact %{su
 msgstr ""
 
 msgid "BillingPlans|Includes"
-msgstr ""
-
-msgid "BillingPlans|Introducing GitLab Duo Enterprise"
 msgstr ""
 
 msgid "BillingPlans|Learn more about each plan by reading our %{faq_link}, or start a free 30-day trial of GitLab.com Ultimate."
@@ -8501,9 +8495,6 @@ msgid "BillingPlans|Multiple approval rules"
 msgstr ""
 
 msgid "BillingPlans|No credit card required"
-msgstr ""
-
-msgid "BillingPlans|Not ready to trial the full suite of GitLab and GitLab Duo features? Start a free trial of GitLab Duo Pro instead."
 msgstr ""
 
 msgid "BillingPlans|Not the group you're looking for? %{all_groups_link}"
@@ -8536,12 +8527,6 @@ msgstr ""
 msgid "BillingPlans|See all %{plan_name} features"
 msgstr ""
 
-msgid "BillingPlans|Start a GitLab Duo Enterprise trial to try all end-to-end AI capabilities from GitLab. You can try it for free for %{days} days, no credit card required."
-msgstr ""
-
-msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
-msgstr ""
-
 msgid "BillingPlans|Start a free GitLab Duo Pro trial"
 msgstr ""
 
@@ -8549,15 +8534,6 @@ msgid "BillingPlans|Start a free Ultimate trial"
 msgstr ""
 
 msgid "BillingPlans|Start a free Ultimate trial. No credit card required."
-msgstr ""
-
-msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features."
-msgstr ""
-
-msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features. You can try it for free, no credit card required."
-msgstr ""
-
-msgid "BillingPlans|Start free trial of GitLab Ultimate and GitLab Duo Enterprise"
 msgstr ""
 
 msgid "BillingPlans|Static Application Security Testing"
@@ -8585,9 +8561,6 @@ msgid "BillingPlans|To manage the plan for this group, visit the billing section
 msgstr ""
 
 msgid "BillingPlans|Trusted by"
-msgstr ""
-
-msgid "BillingPlans|Try GitLab Duo Pro"
 msgstr ""
 
 msgid "BillingPlans|Ultimate"
@@ -11595,12 +11568,6 @@ msgstr ""
 msgid "CiVariables|%{code_open}Protected:%{code_close} Only exposed to protected branches or protected tags."
 msgstr ""
 
-msgid "CiVariables|%{strong_start}Flags%{strong_end}"
-msgstr ""
-
-msgid "CiVariables|%{strong_start}Visibility:%{strong_end} Set the visibility level for the value. Can be visible, masked, or masked and hidden."
-msgstr ""
-
 msgid "CiVariables|A variable key can only contain letters, numbers, and '_'."
 msgstr ""
 
@@ -11643,9 +11610,6 @@ msgstr ""
 msgid "CiVariables|Group"
 msgstr ""
 
-msgid "CiVariables|Hidden"
-msgstr ""
-
 msgid "CiVariables|Input variable key"
 msgstr ""
 
@@ -11658,13 +11622,7 @@ msgstr ""
 msgid "CiVariables|Masked"
 msgstr ""
 
-msgid "CiVariables|Masked and hidden"
-msgstr ""
-
 msgid "CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements."
-msgstr ""
-
-msgid "CiVariables|Masked in job logs, and can never be revealed in the CI/CD settings after the variable is saved."
 msgstr ""
 
 msgid "CiVariables|Maximum number of Inherited Group CI variables loaded (2000)"
@@ -11707,9 +11665,6 @@ msgid "CiVariables|State"
 msgstr ""
 
 msgid "CiVariables|The description of the variable's value or usage."
-msgstr ""
-
-msgid "CiVariables|The value is masked and hidden permanently."
 msgstr ""
 
 msgid "CiVariables|The value must have at least %{charsAmount} characters."
@@ -34152,9 +34107,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Edit model"
-msgstr ""
-
 msgid "MlModelRegistry|Enter a model description"
 msgstr ""
 
@@ -34297,9 +34249,6 @@ msgid "MlModelRegistry|Provide a subfolder name to organize your artifacts. Ente
 msgstr ""
 
 msgid "MlModelRegistry|Provide the max allowed file size"
-msgstr ""
-
-msgid "MlModelRegistry|Save changes"
 msgstr ""
 
 msgid "MlModelRegistry|Setting up the client"
@@ -59593,6 +59542,12 @@ msgstr ""
 msgid "Vulnerability|Explain this vulnerability"
 msgstr ""
 
+msgid "Vulnerability|Explain this vulnerability and how to mitigate it with AI"
+msgstr ""
+
+msgid "Vulnerability|Explain vulnerability"
+msgstr ""
+
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
@@ -59708,6 +59663,9 @@ msgid "Vulnerability|The scanner determined this vulnerability to be a false pos
 msgstr ""
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
+msgstr ""
+
+msgid "Vulnerability|This is a beta feature that uses AI to explain the vulnerability and provide recommendations. Use this feature with caution as we continue to iterate. Please provide your feedback and ideas in %{linkStart}this issue%{linkEnd}."
 msgstr ""
 
 msgid "Vulnerability|Tool:"
