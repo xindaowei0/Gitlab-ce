@@ -189,6 +189,7 @@
     "VulnerabilityDetailCommit",
     "VulnerabilityDetailDiff",
     "VulnerabilityDetailFileLocation",
+    "VulnerabilityDetailCodeFlows",
     "VulnerabilityDetailInt",
     "VulnerabilityDetailList",
     "VulnerabilityDetailMarkdown",
