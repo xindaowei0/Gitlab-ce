@@ -5,6 +5,7 @@ class IssuableBaseService < ::BaseContainerService
 
   def available_callbacks
     [
+      Issuable::Callbacks::Description,
       Issuable::Callbacks::Milestone,
       Issuable::Callbacks::TimeTracking
     ].freeze
@@ -356,8 +357,6 @@ class IssuableBaseService < ::BaseContainerService
     if issuable.changed? || params.present? || widget_params.present? || @callbacks.present?
       issuable.assign_attributes(allowed_update_params(params))
 
-      assign_last_edited(issuable)
-
       before_update(issuable)
 
       # We have to perform this check before saving the issuable as Rails resets
@@ -549,12 +548,6 @@ class IssuableBaseService < ::BaseContainerService
       params[:assignee_ids] = assignee_ids
       issuable.touch
     end
-  end
-
-  def assign_last_edited(issuable)
-    return unless issuable.description_changed?
-
-    issuable.assign_attributes(last_edited_at: Time.current, last_edited_by: current_user)
   end
 
   # Arrays of ids are used, but we should really use sets of ids, so
