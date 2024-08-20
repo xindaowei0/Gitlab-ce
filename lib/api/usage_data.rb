@@ -79,6 +79,8 @@ module API
         status :ok
       end
 
+      allow_access_with_scope :ai_workflows
+
       desc 'Track gitlab internal events' do
         detail 'This feature was introduced in GitLab 16.2.'
         success code: 200
