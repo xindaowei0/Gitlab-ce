@@ -60,16 +60,21 @@ module WorkItems
     def interpret_quick_actions!(work_item, widget_params, attributes = {})
       return unless work_item.has_widget?(:description)
 
-      widget_description_param = widget_params[::WorkItems::Widgets::Description.api_symbol]
-      return unless widget_description_param
+      description_param = widget_params[::WorkItems::Widgets::Description.api_symbol]
+      return unless description_param
 
-      merge_quick_actions_into_params!(work_item, params: widget_description_param)
+      target_description = description_param.fetch(:description, work_item.description)
 
-      # cleanup `description` param so that it is not passed into common params after transform_quick_action_params
-      quick_action_params = widget_description_param.dup
-      quick_action_params.delete(:description)
+      description, command_params = QuickActions::InterpretService
+                                      .new(container: work_item.resource_parent, current_user: current_user)
+                                      .execute_with_original_text(
+                                        target_description, work_item,
+                                        original_text: work_item.description_was
+                                      )
 
-      parsed_params = work_item.transform_quick_action_params(quick_action_params)
+      description_param[:description] = description if description && description != target_description
+
+      parsed_params = work_item.transform_quick_action_params(command_params)
 
       widget_params.merge!(parsed_params[:widgets])
       attributes.merge!(parsed_params[:common])
