@@ -5,6 +5,8 @@
 
 %div{ data: { event_tracking_load: 'true', event_tracking: 'view_admin_application_settings_general_pageload' } }
 
+.js-application-settings-organizations-selects-app{ data: { app_data: { sections: application_settings_organization_sections }.to_json } }
+
 = render ::Layouts::SettingsBlockComponent.new(_('Visibility and access controls'),
   id: 'js-visibility-settings',
   testid: 'admin-visibility-access-settings',

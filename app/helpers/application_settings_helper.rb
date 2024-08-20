@@ -626,6 +626,24 @@ module ApplicationSettingsHelper
       pending_user_count: pending_user_count
     }
   end
+
+  def application_setting_organization_select_selector(section_id)
+    "js-#{section_id.dasherize}-organization-select"
+  end
+
+  def application_settings_section_js_id(section_id)
+    "js-#{section_id.dasherize}"
+  end
+
+  def application_settings_organization_sections
+    ApplicationSetting::ORGANIZATION_SETTINGS_SECTIONS.keys.map do |section_id|
+      {
+        id: section_id.to_s,
+        organization_select_selector: application_setting_organization_select_selector(section_id.to_s),
+        js_id: application_settings_section_js_id(section_id.to_s)
+      }
+    end
+  end
 end
 
 ApplicationSettingsHelper.prepend_mod_with('ApplicationSettingsHelper')

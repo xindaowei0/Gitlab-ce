@@ -40,6 +40,30 @@ class ApplicationSetting < ApplicationRecord
 
   USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS = 3
 
+  ORGANIZATION_SETTINGS_SECTIONS = {
+    visibility_settings: [
+      :default_project_creation,
+      :default_project_deletion_protection,
+      :deletion_adjourned_period,
+      :default_project_visibility,
+      :default_snippet_visibility,
+      :default_group_visibility,
+      :restricted_visibility_levels,
+      :enabled_git_access_protocol,
+      :custom_http_clone_url_root,
+      :rsa_key_restriction,
+      :dsa_key_restriction,
+      :ecdsa_key_restriction,
+      :ed25519_key_restriction,
+      :ecdsa_sk_key_restriction,
+      :ed25519_sk_key_restriction,
+      :disable_personal_access_tokens,
+      :disable_feed_token,
+      :globally_allowed_ips
+    ],
+    account_settings: [:gravatar_enabled, :default_projects_limit, :max_attachment_size]
+  }.freeze
+
   enum whats_new_variant: { all_tiers: 0, current_tier: 1, disabled: 2 }, _prefix: true
   enum email_confirmation_setting: { off: 0, soft: 1, hard: 2 }, _prefix: true
 

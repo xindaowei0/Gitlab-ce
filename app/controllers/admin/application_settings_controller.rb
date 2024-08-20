@@ -128,6 +128,7 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
   private
 
   def set_application_setting
+    # check params for `ApplicationSetting::ORGANIZATION_SETTINGS_SECTIONS` and get settings from organization if exists
     @application_setting = ApplicationSetting.current_without_cache
     @plans = Plan.all
   end
@@ -210,6 +211,7 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
   end
 
   def perform_update
+    # check params for `ApplicationSetting::ORGANIZATION_SETTINGS_SECTIONS` and update at organization level if exists
     successful = ::ApplicationSettings::UpdateService
       .new(@application_setting, current_user, application_setting_params)
       .execute
