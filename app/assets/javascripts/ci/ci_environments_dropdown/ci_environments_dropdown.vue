@@ -33,6 +33,11 @@ export default {
   },
   mixins: [glFeatureFlagsMixin()],
   props: {
+    isEnvironmentRequired: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
     areEnvironmentsLoading: {
       type: Boolean,
       required: true,
@@ -45,16 +50,6 @@ export default {
     environments: {
       type: Array,
       required: true,
-    },
-    isEnvironmentRequired: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
-    placeholderText: {
-      type: String,
-      required: false,
-      default: __('Select environment or create wildcard'),
     },
     selectedEnvironmentScope: {
       type: String,
@@ -121,9 +116,6 @@ export default {
     sortedEnvironments() {
       return [...this.environments].sort();
     },
-    toggleText() {
-      return this.environmentScopeLabel || this.placeholderText;
-    },
   },
   methods: {
     debouncedSearch: debounce(function debouncedSearch(searchTerm) {
@@ -159,7 +151,7 @@ export default {
     :items="searchedEnvironments"
     :loading="isDropdownLoading"
     :searching="isDropdownSearching"
-    :toggle-text="toggleText"
+    :toggle-text="environmentScopeLabel"
     @search="debouncedSearch"
     @select="selectEnvironment"
     @shown="toggleDropdownShown(true)"
@@ -168,7 +160,7 @@ export default {
     <template #footer>
       <gl-dropdown-divider v-if="shouldRenderDivider" />
       <div data-testid="max-envs-notice">
-        <gl-dropdown-item class="gl-list-none" disabled>
+        <gl-dropdown-item class="gl-list-style-none" disabled>
           <gl-sprintf :message="$options.i18n.maxEnvsNote" class="gl-font-sm">
             <template #limit>
               {{ $options.ENVIRONMENT_QUERY_LIMIT }}
@@ -179,7 +171,7 @@ export default {
       <div v-if="shouldRenderCreateButton">
         <!-- TODO: Rethink create wildcard button. https://gitlab.com/gitlab-org/gitlab/-/issues/396928 -->
         <gl-dropdown-item
-          class="gl-list-none"
+          class="gl-list-style-none"
           data-testid="create-wildcard-button"
           @click="createEnvironmentScope"
         >

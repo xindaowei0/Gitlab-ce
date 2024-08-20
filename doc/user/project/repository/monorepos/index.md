@@ -29,12 +29,12 @@ to store its objects so that they take up as little space as
 possible. Packfiles are also used to transfer objects when cloning,
 fetching, or pushing between a Git client and a Git server. Using packfiles is
 usually good because it reduces the amount of disk space and network
-bandwidth required.
+bandwith required.
 
 However, creating packfiles requires a lot of CPU and memory to compress object
 content. So when repositories are large, every Git operation
 that requires creating packfiles becomes expensive and slow as more
-and bigger objects need to be processed and transferred.
+and bigger objects need to be processed and transfered.
 
 ### Consequences for GitLab
 
@@ -121,28 +121,6 @@ test:
   script:
     - ls -al
 ```
-
-#### Avoid shallow clones for development
-
-Avoid shallow clones for development because they greatly increase the time it takes to push changes. Shallow clones
-work well with CI/CD jobs because the repository contents aren't changed after being checked out.
-
-Instead, for local development use
-[partial clones](https://www.git-scm.com/docs/git-clone#Documentation/git-clone.txt---filterltfilter-specgt) to:
-
-1. Filter out blobs:
-
-   ```shell
-   git clone --filter=blob:none
-   ```
-
-1. Filter out trees:
-
-   ```shell
-   git clone --filter=tree:0
-   ```
-
-For more information, see [Reduce clone size](../../../../topics/git/clone.md#reduce-clone-size).
 
 ### Git strategy
 
@@ -369,7 +347,7 @@ when doing an object graph walk.
 
 Blobs are the [Git objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects)
 that are used to store and manage the content of the files that users
-have committed into Git repositories.
+have commited into Git repositories.
 
 #### Issues with large blobs
 
@@ -399,8 +377,8 @@ For more information, refer to the [Git LFS documentation](../../../../topics/gi
 
 ### Reference architectures
 
-Large repositories tend to be found in larger organizations with many users. The
-GitLab Test Platform and Support teams provide several [reference architectures](../../../../administration/reference_architectures/index.md) that
+Large repositories tend to be found in larger organisations with many users. The
+GitLab Quality Engineering and Support teams provide several [reference architectures](../../../../administration/reference_architectures/index.md) that
 are the recommended way to deploy GitLab at scale.
 
 In these types of setups, the GitLab environment used should match a reference

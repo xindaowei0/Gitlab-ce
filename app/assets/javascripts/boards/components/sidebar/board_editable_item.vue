@@ -89,7 +89,7 @@ export default {
       v-show="showHeader"
       class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-mb-2"
     >
-      <span class="gl-align-middle">
+      <span class="gl-vertical-align-middle">
         <slot name="title">
           <span data-testid="title">{{ title }}</span>
         </slot>
@@ -99,7 +99,7 @@ export default {
         v-if="canUpdate"
         category="tertiary"
         size="small"
-        class="gl-ml-5 js-sidebar-dropdown-toggle edit-link"
+        class="gl-text-gray-900! gl-ml-5 js-sidebar-dropdown-toggle edit-link"
         data-testid="edit-button"
         @click="toggle"
       >

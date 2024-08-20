@@ -4,11 +4,8 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { throttle, isEmpty } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters, mapState, mapActions } from 'vuex';
-import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
-import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
+import LogTopBar from 'ee_else_ce/ci/job_details/components/job_log_controllers.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { __, sprintf } from '~/locale';
 import delayedJobMixin from '~/ci/mixins/delayed_job_mixin';
@@ -31,8 +28,7 @@ export default {
     ErasedBlock,
     GlIcon,
     Log,
-    JobLogTopBar,
-    RootCauseAnalysisButton,
+    LogTopBar,
     StuckBlock,
     UnmetPrerequisitesBlock,
     Sidebar,
@@ -43,7 +39,7 @@ export default {
   directives: {
     SafeHtml,
   },
-  mixins: [delayedJobMixin, glAbilitiesMixin(), glFeatureFlagMixin()],
+  mixins: [delayedJobMixin],
   props: {
     artifactHelpUrl: {
       type: String,
@@ -61,11 +57,6 @@ export default {
       default: null,
     },
     subscriptionsMoreMinutesUrl: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    logViewerPath: {
       type: String,
       required: false,
       default: null,
@@ -108,7 +99,7 @@ export default {
     ]),
 
     shouldRenderContent() {
-      return (!this.isLoading && !this.hasError) || this.hasJobLog;
+      return !this.isLoading && !this.hasError;
     },
 
     emptyStateTitle() {
@@ -132,16 +123,6 @@ export default {
 
     jobName() {
       return sprintf(__('%{jobName}'), { jobName: this.job.name });
-    },
-    jobConfirmationMessage() {
-      return this.job.status?.action?.confirmation_message;
-    },
-    jobFailed() {
-      const { status } = this.job;
-
-      const failedGroups = ['failed', 'failed-with-warnings'];
-
-      return failedGroups.includes(status.group);
     },
   },
   watch: {
@@ -294,22 +275,21 @@ export default {
 
         <div
           v-if="job.archived"
-          class="gl-mt-3 gl-py-2 gl-px-3 gl-align-items-center gl-z-1 gl-m-auto archived-job"
+          class="gl-mt-3 gl-py-2 gl-px-3 gl-align-items-center gl-z-index-1 gl-m-auto archived-job"
           :class="{ 'sticky-top gl-border-bottom-0': hasJobLog }"
           data-testid="archived-job"
         >
-          <gl-icon name="lock" class="gl-align-bottom" />
+          <gl-icon name="lock" class="gl-vertical-align-bottom" />
           {{ __('This job is archived. Only the complete pipeline can be retried.') }}
         </div>
         <!-- job log -->
         <div v-if="hasJobLog && !showUpdateVariablesState" class="build-log-container gl-relative">
-          <job-log-top-bar
+          <log-top-bar
             :class="{
               'has-archived-block': job.archived,
             }"
             :size="jobLogSize"
             :raw-path="job.raw_path"
-            :log-viewer-path="logViewerPath"
             :is-scroll-bottom-disabled="isScrollBottomDisabled"
             :is-scroll-top-disabled="isScrollTopDisabled"
             :is-job-log-size-visible="isJobLogSizeVisible"
@@ -325,7 +305,6 @@ export default {
             @exitFullscreen="exitFullscreen"
           />
           <log :search-results="searchResults" />
-          <root-cause-analysis-button :job-failed="jobFailed" />
         </div>
         <!-- EO job log -->
 
@@ -336,9 +315,7 @@ export default {
           :illustration-size-class="emptyStateIllustration.size"
           :is-retryable="isJobRetryable"
           :job-id="job.id"
-          :job-name="jobName"
           :title="emptyStateTitle"
-          :confirmation-message="jobConfirmationMessage"
           :content="emptyStateIllustration.content"
           :action="emptyStateAction"
           :playable="job.playable"

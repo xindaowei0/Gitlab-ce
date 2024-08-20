@@ -24,12 +24,11 @@ module MigrationsHelpers
     end
   end
 
-  def partitioned_table(name, database: nil, by: :created_at, strategy: :monthly)
-    klass = Class.new(active_record_base(database: database)) do
+  def partitioned_table(name, by: :created_at, strategy: :monthly)
+    klass = Class.new(active_record_base) do
       include PartitionedTable
 
       self.table_name = name
-      self.inheritance_column = :_type_disabled
       self.primary_key = :id
 
       partitioned_by by, strategy: strategy
@@ -122,10 +121,8 @@ module MigrationsHelpers
   end
 
   def finalized_by_version
-    finalized_by = ::Gitlab::Database::BackgroundMigration::BatchedBackgroundMigrationDictionary
+    ::Gitlab::Database::BackgroundMigration::BatchedBackgroundMigrationDictionary
       .entry(described_class.to_s.demodulize)&.finalized_by
-
-    finalized_by.to_i if finalized_by
   end
 
   def migration_schema_version

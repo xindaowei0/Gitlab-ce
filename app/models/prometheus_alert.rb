@@ -18,6 +18,7 @@ class PrometheusAlert < ApplicationRecord
 
   has_many :prometheus_alert_events, inverse_of: :prometheus_alert
   has_many :related_issues, through: :prometheus_alert_events
+  has_many :alert_management_alerts, class_name: 'AlertManagement::Alert', inverse_of: :prometheus_alert
 
   after_destroy :clear_prometheus_adapter_cache!
   after_save :clear_prometheus_adapter_cache!
@@ -32,9 +33,9 @@ class PrometheusAlert < ApplicationRecord
 
   delegate :title, :query, to: :prometheus_metric
 
-  scope :for_metric, ->(metric) { where(prometheus_metric: metric) }
-  scope :for_project, ->(project) { where(project_id: project) }
-  scope :for_environment, ->(environment) { where(environment_id: environment) }
+  scope :for_metric, -> (metric) { where(prometheus_metric: metric) }
+  scope :for_project, -> (project) { where(project_id: project) }
+  scope :for_environment, -> (environment) { where(environment_id: environment) }
   scope :get_environment_id, -> { select(:environment_id).pluck(:environment_id) }
 
   def self.distinct_projects

@@ -287,8 +287,8 @@ export default {
     onInput(value) {
       this.updatedNoteBody = value;
     },
-    handleKeySubmit(forceUpdate = false) {
-      if (this.showBatchCommentsActions && !forceUpdate) {
+    handleKeySubmit() {
+      if (this.showBatchCommentsActions) {
         this.handleAddToReview();
       } else {
         this.isSubmittingWithKeydown = true;
@@ -372,10 +372,8 @@ export default {
           :disabled="isSubmitting"
           supports-quick-actions
           :autofocus="autofocus"
-          @keydown.shift.meta.enter="handleKeySubmit((forceUpdate = true))"
-          @keydown.shift.ctrl.enter="handleKeySubmit((forceUpdate = true))"
-          @keydown.meta.enter.exact="handleKeySubmit()"
-          @keydown.ctrl.enter.exact="handleKeySubmit()"
+          @keydown.meta.enter="handleKeySubmit()"
+          @keydown.ctrl.enter="handleKeySubmit()"
           @keydown.exact.up="editMyLastNote()"
           @keydown.exact.esc="cancelHandler(true)"
           @input="onInput"
@@ -399,7 +397,7 @@ export default {
         </template>
 
         <template v-if="showBatchCommentsActions">
-          <div class="gl-display-flex gl-flex-wrap -gl-mb-3">
+          <div class="gl-display-flex gl-flex-wrap gl-mb-n3">
             <gl-button
               :disabled="isDisabled"
               category="primary"

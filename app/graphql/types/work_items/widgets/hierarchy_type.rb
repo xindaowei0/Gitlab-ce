@@ -27,14 +27,7 @@ module Types
           resolver: Resolvers::WorkItems::AncestorsResolver
 
         field :has_children, GraphQL::Types::Boolean,
-          null: false, description: 'Indicates if the work item has children.'
-
-        field :has_parent, GraphQL::Types::Boolean,
-          null: false, method: :has_parent?, description: 'Indicates if the work item has a parent.'
-
-        field :rolled_up_counts_by_type, [Types::WorkItems::WorkItemTypeCountsByStateType],
-          null: false, description: 'Counts of descendant work items by work item type and state.',
-          alpha: { milestone: '17.3' }
+              null: false, description: 'Indicates if the work item has children.'
 
         # rubocop: disable CodeReuse/ActiveRecord
         def has_children?

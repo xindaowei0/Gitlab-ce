@@ -17,33 +17,51 @@ module QA
       end
 
       let(:file_txt) do
-        <<~CONTENT
+        <<~EOF
           Hello, world!
-        CONTENT
+        EOF
       end
 
       before do
         Flow::Login.sign_in
 
-        generic_packages_yaml = ERB.new(read_fixture('package_managers/generic',
-          'generic_upload_install_package.yaml.erb')).result(binding)
+        Support::Retrier.retry_on_exception(max_attempts: 3, sleep_interval: 2) do
+          generic_packages_yaml = ERB.new(read_fixture('package_managers/generic', 'generic_upload_install_package.yaml.erb')).result(binding)
 
-        create(:commit, project: project, commit_message: 'Add files', actions: [
-          { action: 'create', file_path: '.gitlab-ci.yml', content: generic_packages_yaml },
-          { action: 'create', file_path: 'file.txt', content: file_txt }
-        ])
-
-        Flow::Pipeline.wait_for_pipeline_creation(project: project)
+          create(:commit, project: project, commit_message: 'Add files', actions: [
+            { action: 'create', file_path: '.gitlab-ci.yml', content: generic_packages_yaml },
+            { action: 'create', file_path: 'file.txt', content: file_txt }
+          ])
+        end
 
         project.visit!
-        Flow::Pipeline.wait_for_latest_pipeline(status: 'Passed', wait: 180)
+        Flow::Pipeline.visit_latest_pipeline
+
+        Page::Project::Pipeline::Show.perform do |pipeline|
+          pipeline.click_job('upload')
+        end
+
+        Page::Project::Job::Show.perform do |job|
+          expect(job).to be_successful(timeout: 180)
+
+          job.go_to_pipeline
+        end
+
+        Page::Project::Pipeline::Show.perform do |pipeline|
+          pipeline.click_job('download')
+        end
+
+        Page::Project::Job::Show.perform do |job|
+          expect(job).to be_successful(timeout: 180)
+        end
       end
 
       after do
         runner.remove_via_api!
+        package.remove_via_api!
       end
 
-      it 'uploads a generic package and downloads it', :blocking,
+      it 'uploads a generic package and downloads it', :reliable,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348017' do
         Page::Project::Menu.perform(&:go_to_package_registry)
 

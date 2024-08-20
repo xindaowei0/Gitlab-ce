@@ -45,5 +45,9 @@ export const pushAccessLevelsMockResult = {
     },
   ],
   groups: [],
-  roles: [40],
+  roles: [
+    {
+      accessLevelDescription: 'Maintainers',
+    },
+  ],
 };

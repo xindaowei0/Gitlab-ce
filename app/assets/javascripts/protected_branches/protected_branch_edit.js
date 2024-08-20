@@ -84,7 +84,6 @@ export default class ProtectedBranchEdit {
     );
   }
 
-  // eslint-disable-next-line max-params
   buildDropdown(selector, accessLevel, accessLevelsData, testId) {
     const [el] = this.$wrap.find(`.${selector}`);
     if (!el) return undefined;
@@ -180,14 +179,6 @@ export default class ProtectedBranchEdit {
           id: currentItem.id,
           group_id: currentItem.group_id,
           type: LEVEL_TYPES.GROUP,
-          persisted: true,
-        };
-      }
-      if (currentItem.deploy_key_id) {
-        return {
-          id: currentItem.id,
-          deploy_key_id: currentItem.deploy_key_id,
-          type: LEVEL_TYPES.DEPLOY_KEY,
           persisted: true,
         };
       }

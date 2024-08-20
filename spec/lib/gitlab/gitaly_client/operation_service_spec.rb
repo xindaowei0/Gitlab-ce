@@ -199,20 +199,17 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
 
   describe '#user_delete_branch' do
     let(:branch_name) { 'my-branch' }
-    let(:start_point) { 'master' }
-    let(:target_sha) { 'sha_for_branch_name' }
     let(:request) do
       Gitaly::UserDeleteBranchRequest.new(
         repository: repository.gitaly_repository,
         branch_name: branch_name,
-        user: gitaly_user,
-        expected_old_oid: target_sha
+        user: gitaly_user
       )
     end
 
     let(:response) { Gitaly::UserDeleteBranchResponse.new }
 
-    subject { client.user_delete_branch(branch_name, user, target_sha: target_sha) }
+    subject { client.user_delete_branch(branch_name, user) }
 
     it 'sends a user_delete_branch message' do
       expect_any_instance_of(Gitaly::OperationService::Stub)
@@ -220,30 +217,6 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         .and_return(response)
 
       subject
-    end
-
-    context 'when target_sha is not provided' do
-      let(:target_sha) { nil }
-
-      it 'sends a user_delete_branch message without target_sha' do
-        expect_any_instance_of(Gitaly::OperationService::Stub)
-          .to receive(:user_delete_branch).with(request, kind_of(Hash))
-          .and_return(response)
-
-        subject
-      end
-    end
-
-    context 'with an invalid target_sha' do
-      let(:target_sha) { 'invalid-target-sha' }
-
-      it 'raises a CommandError' do
-        expect_any_instance_of(Gitaly::OperationService::Stub)
-          .to receive(:user_delete_branch).with(request, kind_of(Hash))
-          .and_raise(GRPC::InvalidArgument.new('Invalid argument'))
-
-        expect { subject }.to raise_error(Gitlab::Git::CommandError)
-      end
     end
 
     context 'with a custom hook error' do
@@ -321,39 +294,30 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
       ) {}
     end
 
-    it 'succeeds' do
+    it 'sends a user_merge_branch message', :freeze_time do
+      first_request =
+        Gitaly::UserMergeBranchRequest.new(
+          repository: repository.gitaly_repository,
+          user: gitaly_user,
+          commit_id: source_sha,
+          branch: target_branch,
+          expected_old_oid: target_sha,
+          message: message,
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
+        )
+
+      second_request = Gitaly::UserMergeBranchRequest.new(apply: true)
+
+      expect_next_instance_of(Gitlab::GitalyClient::QueueEnumerator) do |instance|
+        expect(instance).to receive(:push).with(first_request).and_call_original
+        expect(instance).to receive(:push).with(second_request).and_call_original
+        expect(instance).to receive(:close)
+      end
+
       expect(subject).to be_a(Gitlab::Git::OperationService::BranchUpdate)
       expect(subject.newrev).to be_present
       expect(subject.repo_created).to be(false)
       expect(subject.branch_created).to be(false)
-    end
-
-    it 'receives a bad status' do
-      expect(client).to receive(:gitaly_client_call)
-        .and_wrap_original { |original, *args, **kwargs|
-          response_enum = original.call(*args, **kwargs)
-          Enumerator.new do |y|
-            y << response_enum.next
-            y << response_enum.next
-            raise 'bad status'
-          end
-        }
-
-      expect { subject }.to raise_error(RuntimeError, 'bad status')
-    end
-
-    it 'receives an unexpected response' do
-      expect(client).to receive(:gitaly_client_call)
-        .and_wrap_original { |original, *args, **kwargs|
-          response_enum = original.call(*args, **kwargs)
-          Enumerator.new do |y|
-            y << response_enum.next
-            y << response_enum.next
-            y << 'unexpected response'
-          end
-        }
-
-      expect { subject }.to raise_error(RuntimeError, 'expected response stream to finish')
     end
 
     context 'with an exception with the UserMergeBranchError' do
@@ -475,13 +439,13 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
     context 'with ReferenceUpdateError' do
       let(:reference_update_error) do
         new_detailed_error(GRPC::Core::StatusCodes::FAILED_PRECONDITION,
-          "some ignored error message",
-          Gitaly::UserMergeBranchError.new(
-            reference_update: Gitaly::ReferenceUpdateError.new(
-              reference_name: "refs/heads/something",
-              old_oid: "1234",
-              new_oid: "6789"
-            )))
+                           "some ignored error message",
+                           Gitaly::UserMergeBranchError.new(
+                             reference_update: Gitaly::ReferenceUpdateError.new(
+                               reference_name: "refs/heads/something",
+                               old_oid: "1234",
+                               new_oid: "6789"
+                             )))
       end
 
       it 'returns nil' do
@@ -633,12 +597,10 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         commit_author_name: author_name,
         commit_author_email: author_email,
         timestamp: Google::Protobuf::Timestamp.new(seconds: time.to_i),
-        dry_run: dry_run,
-        expected_old_oid: target_sha
+        dry_run: dry_run
       )
     end
 
-    let(:target_sha) { repository.find_branch(branch_name).dereferenced_target.id }
     let(:response) { Gitaly::UserCherryPickResponse.new(branch_update: branch_update) }
 
     subject do
@@ -651,8 +613,7 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
         start_repository: repository,
         author_name: author_name,
         author_email: author_email,
-        dry_run: dry_run,
-        target_sha: target_sha
+        dry_run: dry_run
       )
     end
 
@@ -714,14 +675,6 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
 
       let(:expected_error) { Gitlab::Git::Repository::CreateTreeError }
       let(:expected_error_message) {}
-
-      it_behaves_like '#user_cherry_pick with a gRPC error'
-    end
-
-    context 'when InvalidArgument is raised' do
-      let(:raised_error) { GRPC::InvalidArgument.new('Invalid argument') }
-      let(:expected_error) { Gitlab::Git::CommandError }
-      let(:expected_error_message) { '3:Invalid argument' }
 
       it_behaves_like '#user_cherry_pick with a gRPC error'
     end
@@ -881,51 +834,17 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
   end
 
   describe '#rebase' do
+    let(:response) { Gitaly::UserRebaseConfirmableResponse.new }
+
     subject do
       client.rebase(
         user,
         '',
-        branch: 'feature',
-        branch_sha: '0b4bc9a49b562e85de7cc9e834518ea6828729b9',
+        branch: 'master',
+        branch_sha: 'b83d6e391c22777fca1ed3012fce84f633d7fed0',
         remote_repository: repository,
         remote_branch: 'master'
-      ) {}
-    end
-
-    context 'with clean repository' do
-      let(:project) { create(:project, :repository) }
-
-      it 'succeeds' do
-        expect(subject).to be_present
-      end
-
-      it 'receives a bad status' do
-        expect(client).to receive(:gitaly_client_call)
-          .and_wrap_original { |original, *args, **kwargs|
-            response_enum = original.call(*args, **kwargs)
-            Enumerator.new do |y|
-              y << response_enum.next
-              y << response_enum.next
-              raise 'bad status'
-            end
-          }
-
-        expect { subject }.to raise_error(RuntimeError, 'bad status')
-      end
-
-      it 'receives an unexpected response' do
-        expect(client).to receive(:gitaly_client_call)
-          .and_wrap_original { |original, *args, **kwargs|
-            response_enum = original.call(*args, **kwargs)
-            Enumerator.new do |y|
-              y << response_enum.next
-              y << response_enum.next
-              y << 'unexpected response'
-            end
-          }
-
-        expect { subject }.to raise_error(RuntimeError, 'expected response stream to finish')
-      end
+      )
     end
 
     shared_examples '#rebase with an error' do
@@ -1104,32 +1023,10 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
   end
 
   describe '#user_commit_files' do
-    let(:force) { false }
-    let(:start_sha) { nil }
-    let(:sign) { true }
-
     subject do
       client.user_commit_files(
-        user, 'my-branch', 'Commit files message', [], 'janedoe@example.com', 'Jane Doe',
-        'master', repository, force, start_sha, sign)
-    end
-
-    context 'when UserCommitFiles RPC is called' do
-      let(:force) { true }
-      let(:start_sha) { project.commit.id }
-      let(:sign) { false }
-
-      it 'successfully builds the header' do
-        expect_any_instance_of(Gitaly::OperationService::Stub).to receive(:user_commit_files) do |_, req_enum|
-          header = req_enum.first.header
-
-          expect(header.force).to eq(force)
-          expect(header.start_sha).to eq(start_sha)
-          expect(header.sign).to eq(sign)
-        end.and_return(Gitaly::UserCommitFilesResponse.new)
-
-        subject
-      end
+        gitaly_user, 'my-branch', 'Commit files message', [], 'janedoe@example.com', 'Jane Doe',
+        'master', repository)
     end
 
     context 'with unstructured errors' do
@@ -1379,14 +1276,9 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
 
     let(:patch_names) { %w[0001-This-does-not-apply-to-the-feature-branch.patch] }
     let(:branch_name) { 'branch-with-patches' }
-    let(:target_sha) { nil }
 
     subject(:commit_patches) do
-      client.user_commit_patches(user,
-        branch_name: branch_name,
-        patches: patch_content,
-        target_sha: target_sha
-      )
+      client.user_commit_patches(user, branch_name, patch_content)
     end
 
     it 'applies the patch correctly' do
@@ -1406,14 +1298,6 @@ RSpec.describe Gitlab::GitalyClient::OperationService, feature_category: :source
 
       it 'raises the correct error' do
         expect { commit_patches }.to raise_error(GRPC::FailedPrecondition)
-      end
-    end
-
-    context 'when an invalid target_sha is provided' do
-      let(:target_sha) { '2df2bff3c5d39d69c49c947a6972212731e8146f' }
-
-      it 'raises the correct error' do
-        expect { commit_patches }.to raise_error(GRPC::Internal)
       end
     end
   end

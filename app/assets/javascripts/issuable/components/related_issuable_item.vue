@@ -10,7 +10,6 @@ import { setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import { sprintf } from '~/locale';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import WorkItemDetailModal from '~/work_items/components/work_item_detail_modal.vue';
-import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import AbuseCategorySelector from '~/abuse_reports/components/abuse_category_selector.vue';
 import relatedIssuableMixin from '../mixins/related_issuable_mixin';
 import IssueAssignees from './issue_assignees.vue';
@@ -24,7 +23,7 @@ export default {
     GlIcon,
     GlLink,
     GlTooltip,
-    IssueWeight: () => import('ee_component/issues/components/issue_weight.vue'),
+    IssueWeight: () => import('ee_component/boards/components/issue_card_weight.vue'),
     IssueDueDate,
     GlButton,
     WorkItemDetailModal,
@@ -72,7 +71,7 @@ export default {
   computed: {
     stateTitle() {
       return sprintf(
-        '<span class="gl-font-bold">%{state}</span> %{timeInWords}<br/><span class="gl-text-tertiary">%{timestamp}</span>',
+        '<span class="bold">%{state}</span> %{timeInWords}<br/><span class="text-tertiary">%{timestamp}</span>',
         {
           state: this.stateText,
           timeInWords: this.stateTimeInWords,
@@ -98,15 +97,15 @@ export default {
         }
         event.preventDefault();
         this.$refs.modal.show();
-        this.updateQueryParam(this.idKey);
+        this.updateWorkItemIidUrlQuery(this.iid);
       }
     },
     handleWorkItemDeleted(workItemId) {
       this.$emit('relatedIssueRemoveRequest', workItemId);
     },
-    updateQueryParam(id) {
+    updateWorkItemIidUrlQuery(iid) {
       updateHistory({
-        url: setUrlParams({ [DETAIL_VIEW_QUERY_PARAM_NAME]: id }),
+        url: setUrlParams({ work_item_iid: iid }),
         replace: true,
       });
     },
@@ -181,7 +180,7 @@ export default {
               v-if="itemPath"
               v-gl-tooltip
               :title="itemPath"
-              class="path-id-text gl-inline-block"
+              class="path-id-text d-inline-block"
               >{{ itemPath }}</span
             >
             <span>{{ pathIdSeparator }}{{ itemId }}</span>
@@ -192,7 +191,7 @@ export default {
           <div
             class="item-attributes-area gl-display-flex gl-align-items-center gl-flex-wrap gl-gap-3"
           >
-            <span v-if="hasPipeline" class="mr-ci-status order-md-last gl-md-ml-3 -gl-mr-2">
+            <span v-if="hasPipeline" class="mr-ci-status order-md-last gl-md-ml-3 gl-mr-n2">
               <ci-icon :status="pipelineStatus" />
             </span>
 
@@ -204,7 +203,11 @@ export default {
 
             <!-- Flex order for slots is defined in the parent component: e.g. related_issues_block.vue -->
             <span v-if="weight > 0" class="order-md-1">
-              <issue-weight :weight="weight" class="item-weight gl-flex gl-items-center" />
+              <issue-weight
+                :weight="weight"
+                class="item-weight gl-display-flex gl-align-items-center"
+                tag-name="span"
+              />
             </span>
 
             <span v-if="dueDate" class="order-md-1">
@@ -229,7 +232,7 @@ export default {
     <span
       v-if="isLocked"
       v-gl-tooltip
-      class="gl-inline-block gl-cursor-not-allowed"
+      class="gl-display-inline-block gl-cursor-not-allowed"
       :title="lockedMessage"
       data-testid="lockIcon"
     >
@@ -252,7 +255,7 @@ export default {
       ref="modal"
       :work-item-id="workItemId"
       :work-item-iid="workItemIid"
-      @close="updateQueryParam"
+      @close="updateWorkItemIidUrlQuery"
       @workItemDeleted="handleWorkItemDeleted"
       @openReportAbuse="openReportAbuseDrawer"
     />
