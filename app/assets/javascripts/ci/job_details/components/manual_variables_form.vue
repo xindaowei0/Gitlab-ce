@@ -253,7 +253,7 @@ export default {
           />
         </gl-form-input-group>
 
-        <gl-form-input-group class="gl-flex-grow-2">
+        <gl-form-input-group class="gl-grow-2">
           <template #prepend>
             <gl-input-group-text>
               {{ $options.i18n.valueLabel }}

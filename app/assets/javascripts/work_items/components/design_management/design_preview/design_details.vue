@@ -176,7 +176,7 @@ export default {
       <div
         class="gl-flex gl-overflow-hidden gl-flex-col gl-lg-flex-direction-row gl-grow gl-relative"
       >
-        <div class="gl-flex gl-overflow-hidden gl-flex-grow-2 gl-flex-col gl-relative">
+        <div class="gl-flex gl-overflow-hidden gl-grow-2 gl-flex-col gl-relative">
           <div v-if="errorMessage" class="gl-p-5">
             <gl-alert variant="danger" @dismiss="errorMessage = null">
               {{ errorMessage }}

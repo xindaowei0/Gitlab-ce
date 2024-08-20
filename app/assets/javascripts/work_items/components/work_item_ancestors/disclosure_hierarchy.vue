@@ -86,7 +86,7 @@ export default {
 <template>
   <div
     v-gl-resize-observer="handleResize"
-    class="disclosure-hierarchy gl-relative gl-display-flex gl-flex-grow-2 gl-min-w-0"
+    class="disclosure-hierarchy gl-relative gl-display-flex gl-grow-2 gl-min-w-0"
   >
     <ul
       class="gl-p-0 gl-m-0 gl-relative gl-list-none gl-inline-flex gl-flex-direction-row gl-max-w-full"
