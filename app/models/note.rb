@@ -353,12 +353,20 @@ class Note < ApplicationRecord
     noteable.is_a?(PersonalSnippet)
   end
 
+  def for_wiki_page?
+    noteable_type == "WikiPage::Meta"
+  end
+
   def for_project_noteable?
-    !(for_personal_snippet? || for_abuse_report? || group_level_issue?)
+    !(for_personal_snippet? || for_abuse_report? || group_level_issue? || group_level_wiki?)
   end
 
   def group_level_issue?
     (for_issue? || for_work_item?) && noteable&.project_id.blank?
+  end
+
+  def group_level_wiki?
+    for_wiki_page? && noteable&.project_id.blank?
   end
 
   def for_design?

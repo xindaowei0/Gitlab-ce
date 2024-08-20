@@ -99,6 +99,8 @@ module Gitlab
           instance.gitlab_snippet_url(note.noteable, anchor: dom_id(note), **options)
         elsif note.for_abuse_report?
           instance.admin_abuse_report_url(note.noteable, anchor: dom_id(note), **options)
+        elsif note.for_wiki_page?
+          instance.wiki_page_meta_url(note.noteable, anchor: dom_id(note), **options)
         end
       end
 
@@ -129,6 +131,13 @@ module Gitlab
       def wiki_page_url(wiki, page, **options)
         options[:action] ||= :show
         options[:id] = page
+
+        wiki_url(wiki, **options)
+      end
+
+      def wiki_page_meta_url(wiki_page_meta, **options)
+        options[:action] ||= :show
+        options[:id] = wiki_page_meta.canonical_slug
 
         wiki_url(wiki, **options)
       end

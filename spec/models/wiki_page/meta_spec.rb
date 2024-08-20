@@ -10,6 +10,8 @@ RSpec.describe WikiPage::Meta do
     it { is_expected.to belong_to(:project) }
     it { is_expected.to have_many(:slugs) }
     it { is_expected.to have_many(:events) }
+    it { is_expected.to have_many(:notes) }
+    it { is_expected.to have_many(:user_mentions).class_name('Wikis::UserMention') }
 
     it 'can find slugs' do
       meta = create(:wiki_page_meta)
