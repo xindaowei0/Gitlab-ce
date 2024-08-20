@@ -4,7 +4,7 @@ require 'webmock'
 require 'webmock/rspec'
 
 def webmock_allowed_hosts
-  %w[elasticsearch registry.gitlab.com-gitlab-org-test-elastic-image].tap do |hosts|
+  %w[elasticsearch registry.gitlab.com-gitlab-org-test-elastic-image cloud.gitlab.com].tap do |hosts|
     if ENV.key?('ELASTIC_URL')
       hosts << URI.parse(ENV['ELASTIC_URL']).host
     end
