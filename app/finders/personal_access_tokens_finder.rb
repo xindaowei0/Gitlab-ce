@@ -8,6 +8,7 @@ class PersonalAccessTokensFinder
   def initialize(params = {}, current_user = nil)
     @params = params
     @current_user = current_user
+    @organization = params[:organization]
   end
 
   def execute
@@ -24,6 +25,7 @@ class PersonalAccessTokensFinder
     tokens = by_last_used_before(tokens)
     tokens = by_last_used_after(tokens)
     tokens = by_search(tokens)
+    tokens = by_organization(tokens)
     tokens = tokens.allow_cross_joins_across_databases(url: "https://gitlab.com/gitlab-org/gitlab/-/issues/436657")
 
     sort(tokens)
@@ -31,7 +33,7 @@ class PersonalAccessTokensFinder
 
   private
 
-  attr_reader :current_user
+  attr_reader :current_user, :organization
 
   def by_current_user(tokens)
     return tokens if current_user.nil? || current_user.can_admin_all_resources?
@@ -128,5 +130,11 @@ class PersonalAccessTokensFinder
     return tokens unless params[:search]
 
     tokens.search(params[:search])
+  end
+
+  def by_organization(tokens)
+    raise "Missing organization" unless organization
+
+    tokens.for_organization(organization)
   end
 end

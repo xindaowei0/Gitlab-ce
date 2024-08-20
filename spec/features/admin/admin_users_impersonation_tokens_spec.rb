@@ -38,7 +38,7 @@ RSpec.describe 'Admin > Users > Impersonation Tokens', :js, feature_category: :s
       expect(active_access_tokens).to have_text('in')
       expect(active_access_tokens).to have_text('read_api')
       expect(active_access_tokens).to have_text('read_user')
-      expect(PersonalAccessTokensFinder.new(impersonation: true).execute.count).to equal(1)
+      expect(PersonalAccessTokensFinder.new(impersonation: true).execute.count).to equal(1) # FIXME
       expect(created_access_token).to match(/[\w-]{20}/)
     end
   end

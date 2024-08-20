@@ -240,7 +240,7 @@ module Gitlab
       def personal_access_token_check(password, project)
         return unless password.present?
 
-        finder_options = { state: 'active' }
+        finder_options = { state: 'active', organization: Organizations::Organization.first } # FIXME
         finder_options[:impersonation] = false unless Gitlab.config.gitlab.impersonation_enabled
 
         token = PersonalAccessTokensFinder.new(finder_options).find_by_token(password)

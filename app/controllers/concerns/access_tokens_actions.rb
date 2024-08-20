@@ -80,7 +80,7 @@ module AccessTokensActions
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
   def finder(options = {})
-    PersonalAccessTokensFinder.new({ user: bot_users, impersonation: false }.merge(options))
+    PersonalAccessTokensFinder.new({ user: bot_users, impersonation: false, organization: Current.organization }.merge(options))
   end
 
   def bot_users

@@ -6,9 +6,9 @@ module API
       def finder_params(current_user)
         user_param =
           if current_user.can_admin_all_resources?
-            { user: user(params[:user_id]) }
+            { user: user(params[:user_id]), organization: Current.organization }
           else
-            { user: current_user, impersonation: false }
+            { user: current_user, impersonation: false, organization: Current.organization }
           end
 
         declared(params, include_missing: false).merge(user_param)

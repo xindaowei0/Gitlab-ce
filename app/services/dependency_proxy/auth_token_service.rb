@@ -50,7 +50,7 @@ module DependencyProxy
     end
 
     def self.get_personal_access_token(raw_token)
-      PersonalAccessTokensFinder.new(state: 'active').find_by_token(raw_token)
+      PersonalAccessTokensFinder.new(state: 'active').find_by_token(raw_token) # FIXME
     end
 
     def self.get_deploy_token(raw_token)

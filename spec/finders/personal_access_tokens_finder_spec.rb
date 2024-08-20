@@ -10,6 +10,8 @@ RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category:
     let_it_be(:user) { create(:user) }
     let_it_be(:other_user) { create(:user) }
     let_it_be(:project_bot) { create(:user, :project_bot) }
+    let_it_be(:first_organization) { create(:organization) }
+    let_it_be(:second_organization) { create(:organization) }
 
     let_it_be(:tokens) do
       {
@@ -20,7 +22,9 @@ RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category:
         active_impersonation: create(:personal_access_token, :impersonation, user: user),
         expired_impersonation: create(:personal_access_token, :expired, :impersonation, user: user),
         revoked_impersonation: create(:personal_access_token, :revoked, :impersonation, user: user),
-        bot: create(:personal_access_token, user: project_bot)
+        bot: create(:personal_access_token, user: project_bot),
+        with_first_organization: create(:personal_access_token, organization: first_organization),
+        with_second_organization: create(:personal_access_token, organization: second_organization)
       }
     end
 
@@ -279,6 +283,22 @@ RSpec.describe PersonalAccessTokensFinder, :enable_admin_mode, feature_category:
 
         it 'returns tokens by search' do
           is_expected.to match_array(tokens.values_at(*expected_tokens))
+        end
+      end
+    end
+
+    describe 'by_organization' do
+      let(:params) { { organization: first_organization } }
+
+      it 'returns tokens by organization' do
+        is_expected.to match_array(PersonalAccessToken.where(organization: first_organization))
+      end
+
+      context 'when orgnzation is not specified' do
+        let(:params) { { organization: nil } }
+
+        it 'returns empty when organization is not specified' do
+          is_expected.to match_array([])
         end
       end
     end

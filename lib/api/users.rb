@@ -994,7 +994,7 @@ module API
           helpers do
             def finder(options = {})
               user = find_user_by_id(params)
-              PersonalAccessTokensFinder.new({ user: user, impersonation: true }.merge(options))
+              PersonalAccessTokensFinder.new({ user: user, impersonation: true, organization: Current.organization }.merge(options))
             end
 
             def find_impersonation_token

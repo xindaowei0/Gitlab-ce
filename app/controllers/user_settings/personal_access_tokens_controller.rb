@@ -64,7 +64,8 @@ module UserSettings
     private
 
     def finder(options = {})
-      PersonalAccessTokensFinder.new({ user: current_user, impersonation: false }.merge(options))
+      PersonalAccessTokensFinder.new({ user: current_user, impersonation: false,
+                                       organization: Current.organization }.merge(options))
     end
 
     def personal_access_token_params
