@@ -2606,14 +2606,30 @@
       when: never
     - <<: *if-default-refs
       changes:
+        - '**/*.c'
+        - '**/*.rb'
+
+.reports:rules:gitlab-advanced-sast:
+  rules:
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - if: $SAST_DISABLED
+      when: never
+    - if:  $SAST_EXCLUDED_ANALYZERS =~ /gitlab-advanced-sast/
+      when: never
+    - <<: *if-default-refs
+      changes:
         - '**/*.py'
+        - '**/*.go'
+        - '**/*.java'
+        - '**/*.jsp'
         - '**/*.js'
         - '**/*.jsx'
         - '**/*.ts'
         - '**/*.tsx'
-        - '**/*.c'
-        - '**/*.go'
-        - '**/*.rb'
+        - '**/*.cjs'
+        - '**/*.mjs'
+        - '**/*.cs'
 
 .reports:rules:secret_detection:
   rules:
