@@ -51,12 +51,19 @@ class BaseDiscussionEntity < Grape::Entity
   end
 
   expose :truncated_diff_lines_path, if: ->(d, _) { !d.expanded? && !render_truncated_diff_lines? } do |discussion|
-    project_discussion_path(discussion.project, discussion.noteable_collection_name, discussion.noteable, discussion)
+    discussion_path_for(discussion)
   end
 
   private
 
   def render_truncated_diff_lines?
     options.fetch(:render_truncated_diff_lines, false)
+  end
+
+  def discussion_path_for(discussion)
+    noteable = discussion.noteable
+    return discussions_group_epic_path(noteable.namespace, noteable) if noteable.becomes(WorkItem).epic_work_item?
+
+    project_discussion_path(discussion.project, discussion.noteable_collection_name, noteable, discussion)
   end
 end
