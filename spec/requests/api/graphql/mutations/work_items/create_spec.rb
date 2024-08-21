@@ -144,7 +144,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
             create(:parent_link, work_item_parent: parent, work_item: adjacent, relative_position: 0)
           end
 
-          it 'creates work item and sets the relative position to be BEFORE adjacent' do
+          it 'creates work item and sets the relative position to be AFTER adjacent' do
             expect do
               post_graphql_mutation(mutation, current_user: current_user)
             end.to change(WorkItem, :count).by(1)
@@ -157,7 +157,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
                 'type' => 'HIERARCHY'
               }
             )
-            expect(work_item.parent_link.relative_position).to be < adjacent.parent_link.relative_position
+            expect(work_item.parent_link.relative_position).to be > adjacent.parent_link.relative_position
           end
         end
       end
@@ -328,12 +328,7 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
 
           expect(response).to have_gitlab_http_status(:success)
           expect(mutation_response['workItem']['widgets']).to include(
-            'labels' => {
-              'nodes' => containing_exactly(
-                hash_including('id' => label_ids.first.to_s),
-                hash_including('id' => label_ids.second.to_s)
-              )
-            },
+            'labels' => { 'nodes' => label_ids.map { |l| { 'id' => l } } },
             'type' => 'LABELS'
           )
         end
@@ -377,16 +372,17 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       let_it_be(:container_params) { { namespace: group } }
       let(:mutation) { graphql_mutation(:workItemCreate, input.merge(namespacePath: group.full_path), fields) }
 
-      it 'does not create the work item' do
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-        end.not_to change(WorkItem, :count)
-      end
+      it_behaves_like 'creates work item'
 
-      it_behaves_like 'a mutation that returns top-level errors', errors: [
-        "The resource that you are attempting to access does not exist or you don't have " \
-          "permission to perform this action"
-      ]
+      context 'when the create_group_level_work_items feature flag is disabled' do
+        before do
+          stub_feature_flags(create_group_level_work_items: false)
+        end
+
+        it_behaves_like 'a mutation that returns top-level errors', errors: [
+          Mutations::WorkItems::Create::DISABLED_FF_ERROR
+        ]
+      end
     end
 
     context 'when both projectPath and namespacePath are passed' do
@@ -523,73 +519,6 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
           'description' => "some description",
           'type' => 'DESCRIPTION'
         )
-      end
-    end
-  end
-
-  context 'with CRM contacts widget input' do
-    let(:mutation) { graphql_mutation(:workItemCreate, input.merge('namespacePath' => project.full_path), fields) }
-    let(:fields) do
-      <<~FIELDS
-        workItem {
-          widgets {
-            ... on WorkItemWidgetCrmContacts {
-              type
-              contacts {
-                nodes {
-                  id
-                  firstName
-                }
-              }
-            }
-          }
-        }
-        errors
-      FIELDS
-    end
-
-    let_it_be(:contact) { create(:contact, group: project.group) }
-
-    shared_examples 'mutation setting work item contacts' do
-      it 'creates work item with contact data' do
-        expect do
-          post_graphql_mutation(mutation, current_user: current_user)
-        end.to change(WorkItem, :count).by(1)
-
-        expect(mutation_response['workItem']['widgets']).to include(
-          'contacts' => {
-            'nodes' => [
-              {
-                'id' => expected_result[:id],
-                'firstName' => expected_result[:first_name]
-              }
-            ]
-          },
-          'type' => 'CRM_CONTACTS'
-        )
-      end
-    end
-
-    context 'when setting the contacts' do
-      context 'when mutating the work item' do
-        let(:input) do
-          {
-            'title' => 'item1',
-            'workItemTypeId' => WorkItems::Type.default_by_type(:issue).to_gid.to_s,
-            'crmContactsWidget' => {
-              'contactIds' => [global_id_of(contact)]
-            }
-          }
-        end
-
-        let(:expected_result) do
-          {
-            id: global_id_of(contact).to_s,
-            first_name: contact.first_name
-          }
-        end
-
-        it_behaves_like 'mutation setting work item contacts'
       end
     end
   end

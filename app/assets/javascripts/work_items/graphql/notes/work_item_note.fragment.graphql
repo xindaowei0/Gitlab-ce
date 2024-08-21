@@ -19,12 +19,6 @@ fragment WorkItemNote on Note {
   }
   discussion {
     id
-    resolved
-    resolvable
-    resolvedBy {
-      id
-      name
-    }
   }
   author {
     ...User

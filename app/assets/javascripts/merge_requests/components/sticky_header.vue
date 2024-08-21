@@ -160,7 +160,7 @@ export default {
     @disappear="setStickyHeaderVisible(true)"
   >
     <div
-      class="issue-sticky-header merge-request-sticky-header gl-fixed gl-bg-default gl-hidden md:gl-flex gl-flex-col gl-justify-end gl-border-b"
+      class="issue-sticky-header merge-request-sticky-header gl-fixed gl-bg-white gl-hidden md:gl-flex gl-flex-col gl-justify-end gl-border-b"
       :class="{ 'gl-invisible': !isStickyHeaderVisible }"
     >
       <div
@@ -179,7 +179,7 @@ export default {
             <gl-sprintf :message="__('%{source} %{copyButton} into %{target}')">
               <template #copyButton>
                 <clipboard-button
-                  tooltip-placement="bottom"
+                  v-gl-tooltip.bottom.html="copySourceBranchTooltip"
                   :title="copySourceBranchTooltip"
                   :text="getNoteableData.source_branch"
                   size="small"

@@ -408,15 +408,11 @@ class IssuableBaseService < ::BaseContainerService
   def transaction_update(issuable, opts = {})
     touch = opts[:save_with_touch] || false
 
-    issuable.save(touch: touch).tap do |saved|
-      @callbacks.each(&:after_save) if saved
-    end
+    issuable.save(touch: touch)
   end
 
   def transaction_create(issuable)
-    issuable.save.tap do |saved|
-      @callbacks.each(&:after_save) if saved
-    end
+    issuable.save
   end
 
   def update_task(issuable)
@@ -675,7 +671,7 @@ class IssuableBaseService < ::BaseContainerService
   end
 
   def allowed_create_params(params)
-    params.except(:observability_links)
+    params
   end
 
   def allowed_update_params(params)

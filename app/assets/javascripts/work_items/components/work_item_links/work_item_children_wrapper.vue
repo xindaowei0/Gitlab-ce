@@ -9,18 +9,19 @@ import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 
 import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
+import { findHierarchyWidgets } from '../../utils';
 import { addHierarchyChild, removeHierarchyChild } from '../../graphql/cache_utils';
 import reorderWorkItem from '../../graphql/reorder_work_item.mutation.graphql';
 import updateWorkItemMutation from '../../graphql/update_work_item.mutation.graphql';
+import groupWorkItemByIidQuery from '../../graphql/group_work_item_by_iid.query.graphql';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
-import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemLinkChild from './work_item_link_child.vue';
 
 export default {
   components: {
     WorkItemLinkChild,
   },
+  inject: ['isGroup'],
   props: {
     fullPath: {
       type: String,
@@ -54,16 +55,10 @@ export default {
       required: false,
       default: true,
     },
-    disableContent: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
       prefetchedWorkItem: null,
-      updateInProgress: false,
     };
   },
   computed: {
@@ -92,9 +87,6 @@ export default {
         .map((child) => findHierarchyWidgets(child.widgets) || {})
         .some((hierarchy) => hierarchy.hasChildren);
     },
-    disableList() {
-      return this.disableContent || this.updateInProgress;
-    },
   },
   methods: {
     async removeChild(child) {
@@ -105,7 +97,9 @@ export default {
           update: (cache) =>
             removeHierarchyChild({
               cache,
-              id: this.workItemId,
+              fullPath: this.fullPath,
+              iid: this.workItemIid,
+              isGroup: this.isGroup,
               workItem: child,
             }),
         });
@@ -130,14 +124,15 @@ export default {
     },
     async undoChildRemoval(child) {
       try {
-        this.updateInProgress = true;
         const { data } = await this.$apollo.mutate({
           mutation: updateWorkItemMutation,
           variables: { input: { id: child.id, hierarchyWidget: { parentId: this.workItemId } } },
           update: (cache) =>
             addHierarchyChild({
               cache,
-              id: this.workItemId,
+              fullPath: this.fullPath,
+              iid: this.workItemIid,
+              isGroup: this.isGroup,
               workItem: child,
             }),
         });
@@ -150,13 +145,11 @@ export default {
       } catch (error) {
         this.$emit('error', s__('WorkItem|Something went wrong while undoing child removal.'));
         Sentry.captureException(error);
-      } finally {
-        this.updateInProgress = false;
       }
     },
     addWorkItemQuery({ iid }) {
       this.$apollo.addSmartQuery('prefetchedWorkItem', {
-        query: workItemByIidQuery,
+        query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
         variables: {
           fullPath: this.fullPath,
           iid,
@@ -222,7 +215,6 @@ export default {
       const updatedChildren = this.children.slice();
       updatedChildren.splice(oldIndex, 1);
       updatedChildren.splice(newIndex, 0, targetItem);
-      this.updateInProgress = true;
 
       this.$apollo
         .mutate({
@@ -236,12 +228,12 @@ export default {
           update: (store) => {
             store.updateQuery(
               {
-                query: getWorkItemTreeQuery,
-                variables: { id: this.workItemId, pageSize: getDefaultHierarchyChildrenCount() },
+                query: this.isGroup ? groupWorkItemByIidQuery : workItemByIidQuery,
+                variables: { fullPath: this.fullPath, iid: this.workItemIid },
               },
               (sourceData) =>
                 produce(sourceData, (draftData) => {
-                  const { widgets } = draftData.workItem;
+                  const { widgets } = draftData.workspace.workItem;
                   const hierarchyWidget = findHierarchyWidgets(widgets);
                   hierarchyWidget.children.nodes = updatedChildren;
                 }),
@@ -268,9 +260,6 @@ export default {
         .catch((error) => {
           this.$emit('error', error.message);
           Sentry.captureException(error);
-        })
-        .finally(() => {
-          this.updateInProgress = false;
         });
     },
   },
@@ -282,8 +271,7 @@ export default {
     :is="treeRootWrapper"
     v-bind="treeRootOptions"
     class="content-list"
-    data-testid="child-items-container"
-    :class="{ 'sortable-container gl-cursor-grab': canReorder, 'disabled-content': disableList }"
+    :class="{ 'gl-cursor-grab sortable-container': canReorder }"
     @end="handleDragOnEnd"
   >
     <work-item-link-child

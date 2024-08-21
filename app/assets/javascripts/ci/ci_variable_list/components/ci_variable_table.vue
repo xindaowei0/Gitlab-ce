@@ -27,6 +27,7 @@ export default {
     {
       key: 'key',
       label: s__('CiVariables|Key'),
+      tdClass: 'text-plain',
       sortable: true,
       thClass: 'gl-w-2/5',
     },
@@ -48,6 +49,7 @@ export default {
     {
       key: 'key',
       label: s__('CiVariables|Key'),
+      tdClass: 'text-plain',
     },
     {
       key: 'environmentScope',
@@ -192,9 +194,6 @@ export default {
       if (item.masked) {
         attributes.push(s__('CiVariables|Masked'));
       }
-      if (item.hidden) {
-        attributes.push(s__('CiVariables|Hidden'));
-      }
       if (!item.raw) {
         attributes.push(s__('CiVariables|Expanded'));
       }
@@ -220,7 +219,7 @@ export default {
       :data-testid="tableDataTestId"
     >
       <template #actions>
-        <div v-if="!isInheritedGroupVars" class="gl-font-size-0">
+        <div v-if="!isInheritedGroupVars" class="gl-new-card-actions gl-font-size-0">
           <gl-button
             v-if="!isTableEmpty"
             category="tertiary"
@@ -302,7 +301,6 @@ export default {
         </template>
         <template v-if="!isInheritedGroupVars" #cell(value)="{ item }">
           <div
-            v-if="!item.hidden"
             class="gl-display-flex gl-align-items-flex-start gl-justify-content-end gl-md-justify-content-start -gl-mr-3"
           >
             <span v-if="areValuesHidden" data-testid="hiddenValue">*****</span>

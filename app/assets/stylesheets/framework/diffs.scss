@@ -56,7 +56,7 @@ $diff-file-header: 41px;
     }
 
     &:hover {
-      background-color: var(--gl-background-color-strong);
+      background-color: $gray-50;
     }
 
     svg {
@@ -955,16 +955,11 @@ table.code {
   }
 }
 
-.diff-file.linked-file .file-title {
+.diff-file.pinned-file .file-title {
   background-color: $blue-50;
   border-color: $blue-200;
 }
 
-.diff-file.linked-file .diff-content {
+.diff-file.pinned-file .diff-content {
   border-color: $blue-200;
-}
-
-// This is not inside page_bundles because then it won't receive a proper color value for the dark theme
-.diff-file-row.is-active.is-linked {
-  background-color: $blue-50;
 }

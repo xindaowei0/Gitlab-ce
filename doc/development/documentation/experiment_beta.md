@@ -31,9 +31,9 @@ DETAILS:
 > - [Introduced](https://issue-link) in GitLab 15.10. This feature is an [experiment](<link_to>/policy/experiment-beta-support.md).
 
 FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
+On self-managed GitLab, by default this feature is not available.
+To make it available, an administrator can enable the feature flag named `example_flag`.
+On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use.
 
 Use this new feature when you need to do this new thing.
 
@@ -42,54 +42,11 @@ the list of users testing this feature, do this thing. If you find a bug,
 [open an issue](https://link).
 ```
 
-## When features become generally available
+When the feature is ready for production, remove:
 
-When the feature changes from experiment or beta to generally available, remove:
-
-- The **Status** from the availability details.
+- The text in parentheses.
 - Any language about the feature not being ready for production in the body
   description.
 - The feature flag information if available.
 
 Ensure the history is up-to-date by adding a note about the production release.
-
-## GitLab Duo features
-
-Follow these guidelines when you document GitLab Duo features.
-
-NOTE:
-As of August, 2024, all GitLab Duo features except Code Suggestions have forward-looking tier statements, for example,
-`For a limited time, Premium. In the future, Premium with GitLab Duo Pro.`
-Use these type of statements until further notice.
-
-### Experiment
-
-When documenting a GitLab Duo experiment:
-
-- On the [top-level GitLab Duo page](../../user/gitlab_duo/index.md), add a topic to the
- `Experimental features` section.
-- Document the feature on the [GitLab Duo experiments page](../../user/gitlab_duo/experiments.md).
-- Make sure you add history and status values, including any
-  [add-on information](styleguide/availability_details.md#gitlab-duo-pro-or-enterprise-add-on).
-
-### Beta
-
-When a GitLab Duo experiment moves to beta:
-
-- On the [top-level GitLab Duo page](../../user/gitlab_duo/index.md), move the topic from the
- `Experimental features` to the `Beta features` section.
-- If the feature is documented on the [GitLab Duo experiments page](../../user/gitlab_duo/experiments.md),
-  move the content somewhere more appropriate (near other related features).
-- Make sure you update the history and status values, including any
-  [add-on information](styleguide/availability_details.md#gitlab-duo-pro-or-enterprise-add-on).
-
-### Generally available
-
-When a GitLab Duo feature becomes generally available:
-
-- On the [top-level GitLab Duo page](../../user/gitlab_duo/index.md), move the topic from the
- `Beta features` or `Experimental features` section to the `Generally available features` section.
-- If the feature is documented on the [GitLab Duo experiments page](../../user/gitlab_duo/experiments.md),
-  move the content somewhere more appropriate (near other related features).
-- Make sure you update the history and status values, including any
-  [add-on information](styleguide/availability_details.md#gitlab-duo-pro-or-enterprise-add-on).

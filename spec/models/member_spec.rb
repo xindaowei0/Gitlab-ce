@@ -823,16 +823,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         expect(group.members.excluding_users(active_group_member.user_id)).not_to include active_group_member
       end
     end
-
-    describe '.no_activity_today' do
-      let_it_be(:active_group_member) { create(:group_member, group: group) }
-      let_it_be(:inactive_group_member) { create(:group_member, group: group, last_activity_on: 1.month.ago) }
-
-      it 'returns members with no activity today' do
-        expect(group.members.no_activity_today).to include inactive_group_member
-        expect(group.members.no_activity_today).not_to include active_group_member
-      end
-    end
   end
 
   describe 'Delegate methods' do
@@ -858,16 +848,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
           expect { create(:group_member) }.not_to have_enqueued_mail(Members::InviteMailer, :initial_email)
         end
       end
-    end
-  end
-
-  describe '.with_created_by' do
-    it 'only returns members that are created_by a user' do
-      invited_member_by_user = create(:group_member, :created_by)
-      another_member_by_user = create(:group_member, :created_by, source: invited_member_by_user.group)
-      create(:group_member)
-
-      expect(described_class.with_created_by).to contain_exactly(invited_member_by_user, another_member_by_user)
     end
   end
 
@@ -937,14 +917,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         expect(described_class.order_updated_desc).to eq([another_member, member])
       end
     end
-  end
-
-  describe '.with_static_role' do
-    let_it_be(:membership_without_custom_role) { create(:group_member) }
-
-    subject { described_class.with_static_role }
-
-    it { is_expected.to contain_exactly(membership_without_custom_role) }
   end
 
   describe '.with_group_group_sharing_access' do
@@ -1228,16 +1200,15 @@ RSpec.describe Member, feature_category: :groups_and_projects do
   end
 
   describe '#send_invitation_reminder' do
-    subject(:send_invitation_reminder) { member.send_invitation_reminder(0) }
+    subject { member.send_invitation_reminder(0) }
 
     context 'an invited group member' do
       let!(:member) { create(:group_member, :invited) }
 
-      it 'enqueues a reminder email' do
-        expect(Members::InviteReminderMailer)
-          .to receive(:email).with(member, member.raw_invite_token, 0).and_call_original
+      it 'sends a reminder' do
+        expect_any_instance_of(NotificationService).to receive(:invite_member_reminder).with(member, member.raw_invite_token, 0)
 
-        expect { send_invitation_reminder }.to have_enqueued_mail(Members::InviteReminderMailer, :email)
+        subject
       end
     end
 
@@ -1246,13 +1217,13 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       before do
         member.instance_variable_set(:@raw_invite_token, nil)
-        allow(Members::InviteReminderMailer).to receive(:email).and_call_original
+        allow_any_instance_of(NotificationService).to receive(:invite_member_reminder)
       end
 
       it 'generates a new token' do
         expect(member).to receive(:generate_invite_token!)
 
-        send_invitation_reminder
+        subject
       end
     end
 
@@ -1260,9 +1231,9 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       let!(:member) { create(:group_member) }
 
       it 'does not send a reminder' do
-        expect(Members::InviteReminderMailer).not_to receive(:email)
+        expect_any_instance_of(NotificationService).not_to receive(:invite_member_reminder)
 
-        send_invitation_reminder
+        subject
       end
     end
   end
@@ -1298,7 +1269,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
   end
 
   context 'for updating organization_users' do
-    let_it_be(:group) { create(:group) }
+    let_it_be(:group) { create(:group, :with_organization) }
     let_it_be(:user) { create(:user) }
     let(:member) { create(:group_member, source: group, user: user) }
 
@@ -1380,6 +1351,12 @@ RSpec.describe Member, feature_category: :groups_and_projects do
 
       context 'when member is an invite' do
         let(:member) { create(:group_member, :invited, source: group, user: nil) }
+
+        it_behaves_like 'does not create an organization_user entry'
+      end
+
+      context 'when organization does not exist' do
+        let(:member) { create(:group_member, user: user) }
 
         it_behaves_like 'does not create an organization_user entry'
       end
