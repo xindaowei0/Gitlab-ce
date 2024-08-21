@@ -357,7 +357,7 @@ describe('RegistrationDropdown', () => {
     });
 
     it('the component is not shown', () => {
-      expect(wrapper.find('*').exists()).toBe(false);
+      expect(wrapper.html()).toBe('');
     });
   });
 });

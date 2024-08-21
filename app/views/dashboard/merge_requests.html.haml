@@ -1,7 +1,6 @@
 :ruby
-  # rubocop: disable Lint/DuplicateBranch -- The feature enabled needs to take precedence
   title = if merge_request_dashboard_enabled?(current_user)
-            _('Merge requests')
+            _('Merge Requests')
           elsif params[:reviewer_username] == current_user.username
             _("Review requests")
           elsif params[:assignee_username] == current_user.username
@@ -9,7 +8,6 @@
           else
             _("Merge requests")
           end
-  # rubocop: enable Lint/DuplicateBranch
   page_title title
   @breadcrumb_link = merge_requests_dashboard_path(assignee_username: current_user.username)
   add_page_specific_style 'page_bundles/issuable_list'

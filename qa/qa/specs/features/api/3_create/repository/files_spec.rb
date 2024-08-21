@@ -1,14 +1,11 @@
 # frozen_string_literal: true
 
-require 'airborne'
-
 module QA
   RSpec.describe 'Create' do
-    describe 'API basics', product_group: :source_code do
-      before(:context) do
-        @api_client = Runtime::API::Client.new(:gitlab)
-      end
+    include Support::API
 
+    describe 'API basics', product_group: :source_code do
+      let(:api_client) { Runtime::API::Client.new(:gitlab) }
       let(:project_name) { "api-basics-#{SecureRandom.hex(8)}" }
       let(:sanitized_project_path) { CGI.escape("#{Runtime::User.username}/#{project_name}") }
       let(:file_name) { 'bã®' }
@@ -16,8 +13,8 @@ module QA
       let(:file_path) { CGI.escape("føo/#{file_name}/føo/#{file_name}") }
 
       it 'user creates a project with a file and deletes them afterwards', :blocking, testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347745' do
-        create_project_request = Runtime::API::Request.new(@api_client, '/projects')
-        post create_project_request.url, path: project_name, name: project_name
+        create_project_request = Runtime::API::Request.new(api_client, '/projects')
+        Support::API.post(create_project_request.url, path: project_name, name: project_name)
 
         aggregate_failures do
           expect_status(201)
@@ -28,8 +25,8 @@ module QA
 
         default_branch = json_body[:default_branch].to_s.empty? ? Runtime::Env.default_branch : json_body[:default_branch]
 
-        create_file_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}/repository/files/#{file_path}")
-        post create_file_request.url, branch: default_branch, content: 'Hello world', commit_message: 'Add README.md'
+        create_file_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}/repository/files/#{file_path}")
+        Support::API.post(create_file_request.url, branch: default_branch, content: 'Hello world', commit_message: 'Add README.md')
 
         aggregate_failures do
           expect_status(201)
@@ -38,8 +35,8 @@ module QA
           )
         end
 
-        get_file_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}/repository/files/#{file_path}", ref: default_branch)
-        get get_file_request.url
+        get_file_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}/repository/files/#{file_path}", ref: default_branch)
+        Support::API.get(get_file_request.url)
 
         aggregate_failures do
           expect_status(200)
@@ -52,21 +49,21 @@ module QA
           )
         end
 
-        delete_file_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}/repository/files/#{file_path}", branch: default_branch, commit_message: 'Remove README.md')
-        delete delete_file_request.url
+        delete_file_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}/repository/files/#{file_path}", branch: default_branch, commit_message: 'Remove README.md')
+        Support::API.delete(delete_file_request.url)
 
         expect_status(204)
 
-        get_tree_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}/repository/tree")
-        get get_tree_request.url
+        get_tree_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}/repository/tree")
+        Support::API.get(get_tree_request.url)
 
         aggregate_failures do
           expect_status(200)
           expect(json_body).to eq([])
         end
 
-        delete_project_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}")
-        delete delete_project_request.url
+        delete_project_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}")
+        Support::API.delete(delete_project_request.url)
 
         aggregate_failures do
           expect_status(202)
@@ -93,18 +90,18 @@ module QA
 
         it 'sets no-cache headers as expected', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347746' do
-          create_project_request = Runtime::API::Request.new(@api_client, '/projects')
-          post create_project_request.url, path: project_name, name: project_name
+          create_project_request = Runtime::API::Request.new(api_client, '/projects')
+          Support::API.post(create_project_request.url, path: project_name, name: project_name)
 
           default_branch = json_body[:default_branch].to_s.empty? ? Runtime::Env.default_branch : json_body[:default_branch]
 
-          create_file_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}/repository/files/test.svg")
-          post create_file_request.url, branch: default_branch, content: svg_file, commit_message: 'Add test.svg'
+          create_file_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}/repository/files/test.svg")
+          Support::API.post(create_file_request.url, branch: default_branch, content: svg_file, commit_message: 'Add test.svg')
 
-          get_file_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}/repository/files/test.svg/raw", ref: default_branch)
+          get_file_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}/repository/files/test.svg/raw", ref: default_branch)
 
           3.times do
-            response = get get_file_request.url
+            response = Support::API.get(get_file_request.url)
 
             # Subsequent responses aren't cached, so headers should match from
             #   request to request, especially a 200 response rather than a 304
@@ -121,8 +118,8 @@ module QA
             end
           end
 
-          delete_project_request = Runtime::API::Request.new(@api_client, "/projects/#{sanitized_project_path}")
-          delete delete_project_request.url
+          delete_project_request = Runtime::API::Request.new(api_client, "/projects/#{sanitized_project_path}")
+          Support::API.delete(delete_project_request.url)
 
           aggregate_failures do
             expect_status(202)
