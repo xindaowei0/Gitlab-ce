@@ -54,3 +54,5 @@ module Resolvers
     end
   end
 end
+
+Resolvers::Analytics::CycleAnalytics::ValueStreams::StageMetricsResolver.prepend_mod
