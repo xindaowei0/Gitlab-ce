@@ -1,3 +1,9 @@
+.if-merge-request-labels-run-observability-e2e-tests: &if-merge-request-labels-run-observability-e2e-tests
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-observability-e2e-tests/'
+
+.if-merge-request-labels-run-observability-e2e-tests-current-branch: &if-merge-request-labels-run-observability-e2e-tests-current-branch
+  if: '($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-observability-e2e-tests-current-branch/'
+
 # Triggers downstream e2e tests in gitlab-org/opstrace/opstrace
 # These e2e tests live in gitlab-org/opstrace/opstrace as a result
 # of opstrace being brought in through an acquisition.
@@ -21,6 +27,8 @@
 # commit SHA.
 e2e:observability-backend:
   extends: .e2e-observability-backend-base
+  rules:
+    - <<: *if-merge-request-labels-run-observability-e2e-tests
   trigger:
     project: gitlab-org/opstrace/opstrace
     branch: $CI_COMMIT_REF_NAME
@@ -34,6 +42,8 @@ e2e:observability-backend:
 # and testing reliablity.
 e2e:observability-backend-main-branch:
   extends: .e2e-observability-backend-base
+  rules:
+    - <<: *if-merge-request-labels-run-observability-e2e-tests-current-branch
   trigger:
     project: gitlab-org/opstrace/opstrace
     branch: main
