@@ -14,6 +14,7 @@ module Projects
     validate :validate_name_format, if: :name_changed?
 
     validates :slug,
+      presence: true,
       length: { maximum: 255 },
       uniqueness: { case_sensitive: false },
       format: { with: SLUG_ALLOWED_REGEX, message: "can contain only letters, digits, '_', '-', '.'" },

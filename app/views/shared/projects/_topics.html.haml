@@ -3,7 +3,7 @@
 - if project.topics.present?
   .gl-w-full.gl-inline-flex.gl-flex-wrap.gl-text-base.gl-font-normal.gl-items-center.-gl-mx-2.-gl-my-2{ 'data-testid': 'project_topic_list' }
     - project.topics_to_show.each do |topic|
-      - explore_project_topic_path = topic_explore_projects_cleaned_path(topic_name: topic[:name])
+      - explore_project_topic_path = topic_explore_projects_cleaned_path(topic_slug: topic[:slug])
       - if topic[:title].length > max_project_topic_length
         %a.gl-p-2.has-tooltip{ data: { container: "body" }, title: topic[:title], href: explore_project_topic_path, itemprop: 'keywords' }
           = gl_badge_tag truncate(topic[:title], length: max_project_topic_length)
@@ -16,7 +16,7 @@
       - content = capture do
         %span.gl-inline-flex.gl-flex-wrap
           - project.topics_not_shown.each do |topic|
-            - explore_project_topic_path = topic_explore_projects_cleaned_path(topic_name: topic[:name])
+            - explore_project_topic_path = topic_explore_projects_cleaned_path(topic_slug: topic[:slug])
             - if topic[:title].length > max_project_topic_length
               %a.gl-mr-3.gl-mb-3.has-tooltip{ data: { container: "body" }, title: topic[:title], href: explore_project_topic_path, itemprop: 'keywords' }
                 = gl_badge_tag truncate(topic[:title], length: max_project_topic_length)
