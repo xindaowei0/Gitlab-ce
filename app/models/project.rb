@@ -580,6 +580,7 @@ class Project < ApplicationRecord
     delegate :mr_default_target_self, :mr_default_target_self=
     delegate :previous_default_branch, :previous_default_branch=
     delegate :squash_option, :squash_option=
+    delegate :merge_commit_when_squashing?, :merge_commit_when_squashing=
 
     with_options allow_nil: true do
       delegate :merge_commit_template, :merge_commit_template=
@@ -2750,6 +2751,12 @@ class Project < ApplicationRecord
   def merge_method
     if self.merge_requests_ff_only_enabled
       :ff
+    elsif Feature.enabled?(:merge_commit_except_when_squashing, self) && !self.merge_commit_when_squashing?
+      if self.merge_requests_rebase_enabled
+        :rebase_merge_commit_except_when_squashing
+      else
+        :merge_commit_except_when_squashing
+      end
     elsif self.merge_requests_rebase_enabled
       :rebase_merge
     else
@@ -2762,12 +2769,27 @@ class Project < ApplicationRecord
     when "ff"
       self.merge_requests_ff_only_enabled = true
       self.merge_requests_rebase_enabled = true
+      self.merge_commit_when_squashing = true
     when "rebase_merge"
       self.merge_requests_ff_only_enabled = false
       self.merge_requests_rebase_enabled = true
-    when "merge"
+      self.merge_commit_when_squashing = true
+    when "merge",
       self.merge_requests_ff_only_enabled = false
       self.merge_requests_rebase_enabled = false
+      self.merge_commit_when_squashing = true
+    when "merge_commit_except_when_squashing"
+      return unless Feature.enabled?(:merge_commit_except_when_squashing, self)
+
+      self.merge_requests_ff_only_enabled = false
+      self.merge_requests_rebase_enabled = false
+      self.merge_commit_when_squashing = false
+    when "rebase_merge_commit_except_when_squashing"
+      return unless Feature.enabled?(:merge_commit_except_when_squashing, self)
+
+      self.merge_requests_ff_only_enabled = false
+      self.merge_requests_rebase_enabled = true
+      self.merge_commit_when_squashing = false
     end
   end
 

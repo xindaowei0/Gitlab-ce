@@ -42297,6 +42297,9 @@ msgstr ""
 msgid "ProjectSettings|Environments"
 msgstr ""
 
+msgid "ProjectSettings|Every merge creates a merge commit except when squashing commits."
+msgstr ""
+
 msgid "ProjectSettings|Every merge creates a merge commit."
 msgstr ""
 
@@ -42397,6 +42400,12 @@ msgid "ProjectSettings|Manages large files such as audio, video, and graphics fi
 msgstr ""
 
 msgid "ProjectSettings|Maximum %{maxLength} characters."
+msgstr ""
+
+msgid "ProjectSettings|Merge Commit except when squashing"
+msgstr ""
+
+msgid "ProjectSettings|Merge Commit except when squashing with semi-linear history"
 msgstr ""
 
 msgid "ProjectSettings|Merge checks"

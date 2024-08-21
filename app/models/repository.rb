@@ -888,25 +888,27 @@ class Repository
     with_cache_hooks { raw.commit_files(user, **options) }
   end
 
-  def merge(user, source_sha, merge_request, message)
+  def merge(user, source_sha, merge_request, message, squash: false)
     merge_to_branch(
       user,
       source_sha: source_sha,
       target_branch: merge_request.target_branch,
-      message: message
+      message: message,
+      squash: squash
     ) do |commit_id|
       merge_request.update_and_mark_in_progress_merge_commit_sha(commit_id)
       nil # Return value does not matter.
     end
   end
 
-  def merge_to_branch(user, source_sha:, target_branch:, message:, target_sha: nil)
+  def merge_to_branch(user, source_sha:, target_branch:, message:, target_sha: nil, squash: false)
     with_cache_hooks do
       raw_repository.merge(user,
         source_sha: source_sha,
         target_branch: target_branch,
         message: message,
-        target_sha: target_sha
+        target_sha: target_sha,
+        squash: squash
       ) do |commit_id|
         yield commit_id if block_given?
       end

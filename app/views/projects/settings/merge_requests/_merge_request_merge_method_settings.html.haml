@@ -25,10 +25,20 @@
     :merge,
     labelMerge,
     help_text: everyMergeCommit
+  - if Feature.enabled?(:merge_commit_except_when_squashing, project)
+    = form.gitlab_ui_radio_component :merge_method,
+      :merge_commit_except_when_squashing,
+      s_('ProjectSettings|Merge Commit except when squashing'),
+      help_text: s_('ProjectSettings|Every merge creates a merge commit except when squashing commits.')
   = form.gitlab_ui_radio_component :merge_method,
     :rebase_merge,
     labelRebase,
     help_text: (everyMergeCommit + "<br />" + rebaseUpToDate + "<br />" + rebaseSemiLinear).html_safe
+  - if Feature.enabled?(:merge_commit_except_when_squashing, project)
+    = form.gitlab_ui_radio_component :merge_method,
+      :rebase_merge_commit_except_when_squashing,
+      s_('ProjectSettings|Merge Commit except when squashing with semi-linear history'),
+      help_text: (s_('ProjectSettings|Every merge creates a merge commit except when squashing commits.') + "<br />" + rebaseUpToDate + "<br />" + rebaseSemiLinear).html_safe
   = form.gitlab_ui_radio_component :merge_method,
     :ff,
     labelFastForward,

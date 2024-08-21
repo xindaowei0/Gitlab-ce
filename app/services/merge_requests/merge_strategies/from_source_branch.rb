@@ -35,13 +35,17 @@ module MergeRequests
         result =
           if project.merge_requests_ff_only_enabled
             fast_forward!
+          elsif merge_request.squash_on_merge? && !merge_commit_when_squashing?
+            merge_with_squash!
           else
             merge_commit!
           end
 
-        result[:squash_commit_sha] = source_sha if merge_request.squash_on_merge?
-
-        result
+        result.tap do |r|
+          if merge_request.squash_on_merge?
+            r[:squash_commit_sha] = merge_commit_when_squashing? ? source_sha : r[:commit_sha]
+          end
+        end
       end
 
       private
@@ -49,7 +53,7 @@ module MergeRequests
       attr_reader :merge_request, :current_user, :merge_params, :options, :project
 
       def source_sha
-        if merge_request.squash_on_merge?
+        if merge_request.squash_on_merge? && merge_commit_when_squashing?
           squash_sha!
         else
           merge_request.diff_head_sha
@@ -95,6 +99,18 @@ module MergeRequests
         { commit_sha: commit_sha, merge_commit_sha: commit_sha }
       end
 
+      def merge_with_squash!
+        commit_sha = repository.merge(
+          current_user,
+          source_sha,
+          merge_request,
+          merge_params[:squash_commit_message],
+          squash: true
+        )
+
+        { commit_sha: commit_sha }
+      end
+
       def merge_commit_message
         merge_params[:commit_message] ||
           merge_request.default_merge_commit_message(user: current_user)
@@ -105,6 +121,12 @@ module MergeRequests
           skip_discussions_check: options[:skip_discussions_check],
           check_mergeability_retry_lease: options[:check_mergeability_retry_lease]
         )
+      end
+
+      def merge_commit_when_squashing?
+        return true unless Feature.enabled?(:merge_commit_except_when_squashing, project)
+
+        project.merge_commit_when_squashing?
       end
 
       def raise_error(message)

@@ -8,8 +8,9 @@ RSpec.describe MergeRequests::MergeService, feature_category: :code_review_workf
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
 
-  let(:merge_request) { create(:merge_request, :simple, author: user2, assignees: [user2]) }
+  let(:merge_request) { create(:merge_request, :simple, author: user2, assignees: [user2], squash: squashing) }
   let(:project) { merge_request.project }
+  let(:squashing) { false }
 
   before do
     project.add_maintainer(user)
@@ -107,17 +108,21 @@ RSpec.describe MergeRequests::MergeService, feature_category: :code_review_workf
       end
     end
 
-    context 'when merge strategy is merge commit' do
-      it 'persists merge_commit_sha and merged_commit_sha and nullifies in_progress_merge_commit_sha' do
+    shared_examples 'merge commit' do
+      before do
         service.execute(merge_request)
+      end
 
+      it 'persists merge_commit_sha and merged_commit_sha and nullifies in_progress_merge_commit_sha' do
         expect(merge_request.merge_commit_sha).not_to be_nil
         expect(merge_request.merged_commit_sha).to eq merge_request.merge_commit_sha
         expect(merge_request.in_progress_merge_commit_sha).to be_nil
       end
+    end
 
+    context 'when merge strategy is merge commit' do
+      it_behaves_like 'merge commit'
       it_behaves_like 'with valid params'
-
       it_behaves_like 'squashing'
     end
 
@@ -159,6 +164,73 @@ RSpec.describe MergeRequests::MergeService, feature_category: :code_review_workf
         expect(merge_request.merge_commit_sha).to be_nil
         expect(merge_request.merged_commit_sha).to eq merge_request.squash_commit_sha
         expect(merge_request.in_progress_merge_commit_sha).to be_nil
+      end
+    end
+
+    shared_examples 'merge commits except when squashing' do
+      let(:merge_params) do
+        { commit_message: 'Merge commit message',
+          squash_commit_message: 'Squash commit message',
+          sha: merge_request.diff_head_sha }
+      end
+
+      let(:target_branch) { project.repository.find_branch(merge_request.target_branch) }
+
+      subject(:execute) { service.execute(merge_request) }
+
+      it_behaves_like 'merge commit'
+      it_behaves_like 'with valid params'
+
+      context 'when squashing' do
+        let(:squashing) { true }
+
+        it 'merges without merge commit' do
+          expect(merge_request).to receive(:update_and_mark_in_progress_merge_commit_sha).twice.and_call_original
+          execute
+
+          expect(merge_request).to be_merged
+          expect(merge_request.merge_commit_sha).to be_nil
+          expect(merge_request.squash_commit.message).to eq("Squash commit message")
+          expect(target_branch.dereferenced_target.message).to eq("Squash commit message")
+          expect(target_branch.dereferenced_target.id).to eq(merge_request.squash_commit.id)
+        end
+      end
+    end
+
+    context 'when merge method is merge_commit_except_when_squashing' do
+      before do
+        project.update!(merge_method: :merge_commit_except_when_squashing)
+      end
+
+      it_behaves_like 'merge commits except when squashing'
+    end
+
+    context 'when merge method is rebase_merge_commit_except_when_squashing' do
+      before do
+        project.update!(merge_method: :rebase_merge_commit_except_when_squashing)
+      end
+
+      context 'when source branch cannot be fast-forward merged' do
+        let(:error_message) { 'Only fast-forward merge is allowed for your project. Please update your source branch' }
+
+        it 'persists a merge error' do
+          service.execute(merge_request)
+
+          expect(merge_request.merge_error).to eq(error_message)
+        end
+      end
+
+      context 'and merge request ' do
+        let(:merge_request) do
+          create(
+            :merge_request,
+            source_branch: 'flatten-dir',
+            target_branch: 'improve/awesome',
+            squash: squashing
+          )
+        end
+
+        it_behaves_like 'merge commits except when squashing'
       end
     end
 

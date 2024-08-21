@@ -1636,38 +1636,91 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#merge_method' do
-    where(:ff, :rebase, :method) do
-      true  | true  | :ff
-      true  | false | :ff
-      false | true  | :rebase_merge
-      false | false | :merge
+    where(:ff, :rebase, :merge_commit_when_squashing, :method) do
+      true  | true  | true  | :ff
+      true  | false | true  | :ff
+      false | true  | true  | :rebase_merge
+      false | false | true  | :merge
+      true  | true  | false | :ff
+      true  | false | false | :ff
+      false | true  | false | :rebase_merge_commit_except_when_squashing
+      false | false | false | :merge_commit_except_when_squashing
+    end
+
+    let(:project) do
+      build(
+        :project,
+        merge_requests_rebase_enabled: rebase,
+        merge_requests_ff_only_enabled: ff,
+        merge_commit_when_squashing: merge_commit_when_squashing
+      )
     end
 
     with_them do
-      let(:project) { build(:project, merge_requests_rebase_enabled: rebase, merge_requests_ff_only_enabled: ff) }
-
       subject { project.merge_method }
 
       it { is_expected.to eq(method) }
     end
+
+    context 'when the merge_commit_except_when_squashing feature flag is disabled' do
+      before do
+        stub_feature_flags(merge_commit_except_when_squashing: false)
+      end
+
+      context 'and merge_commit_when_squashing is false' do
+        let(:rebase) { false }
+        let(:ff) { false }
+        let(:merge_commit_when_squashing) { false }
+
+        subject { project.merge_method }
+
+        it { is_expected.to eq(:merge) }
+
+        context 'and merge_requests_ff_only_enabled is enabled' do
+          let(:rebase) { true }
+
+          it { is_expected.to eq(:rebase_merge) }
+        end
+      end
+    end
   end
 
   describe '#merge_method=' do
-    where(:merge_method, :ff_only_enabled, :rebase_enabled) do
-      :ff           | true | true
-      :rebase_merge | false | true
-      :merge        | false | false
+    where(:merge_method, :ff_only_enabled, :rebase_enabled, :merge_commit_when_squashing) do
+      :ff                                        | true  | true  | true
+      :rebase_merge                              | false | true  | true
+      :merge                                     | false | false | true
+      :merge_commit_except_when_squashing        | false | false | false
+      :rebase_merge_commit_except_when_squashing | false | true | false
     end
 
+    let(:project) { build :project }
+
+    subject { project.merge_method = merge_method }
+
     with_them do
-      let(:project) { build :project }
-
-      subject { project.merge_method = merge_method }
-
-      it 'sets merge_requests_ff_only_enabled and merge_requests_rebase_enabled' do
+      it 'sets merge method attributes' do
         subject
         expect(project.merge_requests_ff_only_enabled).to eq(ff_only_enabled)
         expect(project.merge_requests_rebase_enabled).to eq(rebase_enabled)
+        expect(project.merge_commit_when_squashing?).to eq(merge_commit_when_squashing)
+      end
+    end
+
+    context 'when the merge_commit_except_when_squashing feature flag is disabled' do
+      before do
+        stub_feature_flags(merge_commit_except_when_squashing: false)
+      end
+
+      context 'and merge method is set to merge_commit_except_when_squashing' do
+        let(:merge_method) { :merge_commit_except_when_squashing }
+
+        it 'does not change merge method attributes' do
+          expect { subject }.to not_change(project, :merge_method)
+          .and not_change(project, :merge_requests_ff_only_enabled)
+          .and not_change(project, :merge_requests_rebase_enabled)
+          .and not_change(project, :merge_commit_when_squashing?)
+        end
       end
     end
   end
