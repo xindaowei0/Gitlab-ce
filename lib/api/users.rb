@@ -1135,7 +1135,7 @@ module API
           optional :emoji, type: String, desc: "The emoji to set on the status"
           optional :message, type: String, desc: "The status message to set"
           optional :availability, type: String, desc: "The availability of user to set"
-          optional :clear_status_after, type: String, desc: "Automatically clear emoji, message and availability fields after a certain time", values: UserStatus::CLEAR_STATUS_QUICK_OPTIONS.keys
+          optional :clear_status_after, type: String, desc: "Automatically clear emoji, message and availability fields after a certain time", values: ->(v) { UserStatus::CLEAR_STATUS_QUICK_OPTIONS.key?(v) || /\A\d+\z/.match?(v) }
         end
       end
 

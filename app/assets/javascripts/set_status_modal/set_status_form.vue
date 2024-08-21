@@ -1,6 +1,7 @@
 <script>
 import {
   GlButton,
+  GlDatepicker,
   GlTooltipDirective,
   GlIcon,
   GlFormCheckbox,
@@ -17,9 +18,15 @@ import { s__ } from '~/locale';
 import { cloneDate, nSecondsAfter, isToday, localeDateFormat } from '~/lib/utils/datetime_utility';
 import { TIME_RANGES_WITH_NEVER, AVAILABILITY_STATUS, NEVER_TIME_RANGE } from './constants';
 
+const CUSTOM_LABEL = s__('SetStatusModal|Custom...');
+
+const CUSTOM_OPTION = { text: CUSTOM_LABEL, value: 'custom' };
+const CUSTOM_EMIT = { name: 'custom' };
+
 export default {
   components: {
     GlButton,
+    GlDatepicker,
     GlIcon,
     GlFormCheckbox,
     GlFormInput,
@@ -60,11 +67,18 @@ export default {
       required: false,
       default: '',
     },
+    customDateError: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
       defaultEmojiTag: '',
       emojiTag: '',
+      customDate: null,
+      customDateMin: new Date(),
     };
   },
   computed: {
@@ -93,10 +107,44 @@ export default {
         return this.formatClearStatusAfterDate(clearStatusAfterDate);
       }
 
+      if (this.isCustomClearAfter) {
+        return this.$options.i18n.customLabel;
+      }
+
       return NEVER_TIME_RANGE.label;
     },
+    isCustomClearAfter() {
+      return this.clearStatusAfter === CUSTOM_EMIT;
+    },
+    customClearAfter() {
+      if (this.customDate) {
+        return this.formatClearStatusAfterDate(this.customDate);
+      }
+      return '';
+    },
     clearStatusAfterDropdownItems() {
-      return TIME_RANGES_WITH_NEVER.map((item) => ({ text: item.label, value: item.name }));
+      return [
+        ...TIME_RANGES_WITH_NEVER.map((item) => ({ text: item.label, value: item.name })),
+        CUSTOM_OPTION,
+      ];
+    },
+  },
+  watch: {
+    customDate(newCustomDate) {
+      if (newCustomDate !== null) {
+        this.onChooseCustomDate(newCustomDate);
+        this.$emit('custom-date-change', true);
+      }
+    },
+    isCustomClearAfter(newCustomClearAfter) {
+      if (newCustomClearAfter === false) {
+        this.$emit('custom-date-change', false);
+      }
+    },
+    clearStatusAfter(newClearStatusAfter) {
+      if (newClearStatusAfter === CUSTOM_EMIT) {
+        this.customDate = null;
+      }
     },
   },
   mounted() {
@@ -104,8 +152,26 @@ export default {
   },
   methods: {
     onClearStatusAfterValueChange(value) {
-      const selectedValue = TIME_RANGES_WITH_NEVER.find((i) => i.name === value);
+      if (value !== 'custom') {
+        const selectedValue = TIME_RANGES_WITH_NEVER.find((i) => i.name === value);
+        this.$emit('clear-status-after-click', selectedValue);
+      } else {
+        this.$emit('clear-status-after-click', CUSTOM_EMIT);
+      }
+    },
+    onChooseCustomDate(newCustomDate) {
+      const seconds = Math.round(Math.abs(new Date().getTime() - newCustomDate.getTime()) / 1000);
+
+      const selectedValue = {
+        label: this.customClearAfter,
+        duration: { seconds },
+      };
+
       this.$emit('clear-status-after-click', selectedValue);
+    },
+    onClearCustomDate() {
+      this.customDate = null;
+      this.$emit('clear-status-after-click', CUSTOM_EMIT);
     },
     async setupEmojiListAndAutocomplete() {
       const emojiAutocomplete = new GfmAutoComplete();
@@ -166,6 +232,9 @@ export default {
     ),
     clearStatusAfterDropdownLabel: s__('SetStatusModal|Clear status after'),
     clearStatusAfterMessage: s__('SetStatusModal|Your status resets on %{date}.'),
+    customLabel: CUSTOM_LABEL,
+    customClearAfterNotSelectedYetError: s__('SetStatusModal|Please select a custom date.'),
+    customDateAriaLabel: s__('SetStatusModal|Select custom date'),
   },
 };
 </script>
@@ -227,14 +296,36 @@ export default {
       </template>
     </gl-form-checkbox>
 
-    <gl-form-group :label="$options.i18n.clearStatusAfterDropdownLabel" class="gl-mb-0">
-      <gl-collapsible-listbox
-        :selected="clearStatusAfterValue"
-        :toggle-text="clearStatusAfterDropdownText"
-        :items="clearStatusAfterDropdownItems"
-        data-testid="clear-status-at-dropdown"
-        @select="onClearStatusAfterValueChange"
-      />
-    </gl-form-group>
+    <div class="gl-display-flex gl-gap-2">
+      <gl-form-group :label="$options.i18n.clearStatusAfterDropdownLabel" class="gl-mb-0">
+        <gl-collapsible-listbox
+          :selected="clearStatusAfterValue"
+          :toggle-text="clearStatusAfterDropdownText"
+          :items="clearStatusAfterDropdownItems"
+          data-testid="clear-status-at-dropdown"
+          @select="onClearStatusAfterValueChange"
+        />
+      </gl-form-group>
+      <gl-form-group
+        v-if="isCustomClearAfter"
+        :aria-label="$options.i18n.customDateAriaLabel"
+        label-for="custom-clear-after-date-input"
+        class="gl-mt-5 gl-mb-0"
+        :state="!customDateError"
+        :invalid-feedback="$options.i18n.customClearAfterNotSelectedYetError"
+      >
+        <gl-datepicker
+          v-if="isCustomClearAfter"
+          v-model="customDate"
+          input-id="custom-clear-after-date-input"
+          input-name="custom-clear-after-date-input"
+          data-testid="custom-clear-after-date-input"
+          :min-date="customDateMin"
+          show-clear-button
+          :start-opened="customDate === null"
+          @clear="onClearCustomDate"
+        />
+      </gl-form-group>
+    </div>
   </div>
 </template>

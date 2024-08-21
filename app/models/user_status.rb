@@ -34,7 +34,11 @@ class UserStatus < ApplicationRecord
   end
 
   def clear_status_after=(value)
-    self.clear_status_at = CLEAR_STATUS_QUICK_OPTIONS[value]&.from_now
+    if CLEAR_STATUS_QUICK_OPTIONS.key?(value)
+      self.clear_status_at = CLEAR_STATUS_QUICK_OPTIONS[value]&.from_now
+    elsif /\A\d+\z/.match?(value)
+      self.clear_status_at = Integer(value).seconds.from_now
+    end
   end
 
   def customized?

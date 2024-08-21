@@ -8,5 +8,5 @@ export const computedClearStatusAfterValue = (value) => {
     return null;
   }
 
-  return value.shortcut;
+  return value.duration.seconds;
 };

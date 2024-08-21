@@ -56,6 +56,7 @@ export default {
       message: this.currentMessage,
       availability: isUserBusy(this.currentAvailability),
       clearStatusAfter: null,
+      customDateError: false,
     };
   },
   computed: {
@@ -63,7 +64,13 @@ export default {
       return this.clearStatusAfter !== null;
     },
     clearStatusAfterApiRequestValue() {
+      if (this.clearStatusAfter?.name === 'custom') {
+        return null;
+      }
       return computedClearStatusAfterValue(this.clearStatusAfter);
+    },
+    customClearAfterNotSelectedYet() {
+      return this.clearStatusAfter?.name === 'custom';
     },
   },
   mounted() {
@@ -77,6 +84,14 @@ export default {
       this.availability = false;
       this.emoji = '';
       this.message = '';
+      this.setStatus();
+    },
+    primaryClick(e) {
+      if (this.customClearAfterNotSelectedYet) {
+        e.preventDefault();
+        this.customDateError = true;
+        return;
+      }
       this.setStatus();
     },
     setStatus() {
@@ -138,7 +153,7 @@ export default {
     :action-primary="$options.actionPrimary"
     :action-secondary="$options.actionSecondary"
     modal-class="set-user-status-modal"
-    @primary="setStatus"
+    @primary="primaryClick"
     @secondary="removeStatus"
   >
     <set-status-form
@@ -148,10 +163,12 @@ export default {
       :availability="availability"
       :clear-status-after="clearStatusAfter"
       :current-clear-status-after="currentClearStatusAfter"
+      :custom-date-error="customDateError"
       @message-input="handleMessageInput"
       @emoji-click="handleEmojiClick"
       @clear-status-after-click="handleClearStatusAfterClick"
       @availability-input="handleAvailabilityInput"
+      @custom-date-change="customDateError = $event"
     />
   </gl-modal>
 </template>

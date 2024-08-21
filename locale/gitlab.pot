@@ -50329,13 +50329,22 @@ msgstr ""
 msgid "SetStatusModal|Clear status after"
 msgstr ""
 
+msgid "SetStatusModal|Custom..."
+msgstr ""
+
 msgid "SetStatusModal|Displays that you are busy or not able to respond"
 msgstr ""
 
 msgid "SetStatusModal|Edit status"
 msgstr ""
 
+msgid "SetStatusModal|Please select a custom date."
+msgstr ""
+
 msgid "SetStatusModal|Remove status"
+msgstr ""
+
+msgid "SetStatusModal|Select custom date"
 msgstr ""
 
 msgid "SetStatusModal|Set a status"

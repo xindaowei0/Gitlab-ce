@@ -13,6 +13,7 @@ export default {
       availability: isUserBusy(this.fields.availability.value),
       clearStatusAfter: null,
       currentClearStatusAfter: this.fields.clearStatusAfter.value,
+      customDateError: false,
     };
   },
   computed: {
@@ -20,6 +21,9 @@ export default {
       return this.clearStatusAfter !== null;
     },
     clearStatusAfterHiddenInputValue() {
+      if (this.clearStatusAfter?.name === 'custom') {
+        return computedClearStatusAfterValue(null);
+      }
       return computedClearStatusAfterValue(this.clearStatusAfter);
     },
     availabilityInputValue() {
@@ -36,6 +40,9 @@ export default {
       this.emoji = emoji;
     },
     handleClearStatusAfterClick(after) {
+      if (after.name === 'custom') {
+        this.clearStatusAfter = null;
+      }
       this.clearStatusAfter = after;
     },
     handleAvailabilityInput(value) {
