@@ -461,6 +461,10 @@ vulnerability_historical_statistics:
   - table: projects
     column: project_id
     on_delete: async_delete
+vulnerability_identifiers:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 vulnerability_namespace_historical_statistics:
   - table: namespaces
     column: namespace_id
