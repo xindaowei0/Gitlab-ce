@@ -13,7 +13,9 @@ module Packages
       end
 
       def body
+        # We should not have leading spaces because the pip HTML5 validator does not strip leading spaces
         <<-HTML
+<!DOCTYPE html>
         <!DOCTYPE html>
         <html>
           <head>
