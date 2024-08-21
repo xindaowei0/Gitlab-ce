@@ -41,7 +41,6 @@ describe('WorkItemRelationships', () => {
   const createComponent = async ({
     workItemQueryHandler = emptyLinkedWorkItemsQueryHandler,
     workItemType = 'Task',
-    isGroup = false,
     removeLinkedWorkItemMutationHandler = removeLinkedWorkItemSuccessMutationHandler,
   } = {}) => {
     const mockApollo = createMockApollo([
@@ -56,9 +55,6 @@ describe('WorkItemRelationships', () => {
         workItemIid: '1',
         workItemFullPath: 'test-project-path',
         workItemType,
-      },
-      provide: {
-        isGroup,
       },
       mocks: {
         $toast,

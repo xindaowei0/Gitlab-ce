@@ -9451,6 +9451,9 @@ msgstr ""
 msgid "BranchRules|Edit allowed to push and merge"
 msgstr ""
 
+msgid "BranchRules|Edit status check"
+msgstr ""
+
 msgid "BranchRules|From users with push access."
 msgstr ""
 
@@ -9539,6 +9542,9 @@ msgid "BranchRules|Something went wrong while updating branch rule."
 msgstr ""
 
 msgid "BranchRules|Status checks"
+msgstr ""
+
+msgid "BranchRules|Status checks created"
 msgstr ""
 
 msgid "BranchRules|Target branch"
@@ -19316,6 +19322,12 @@ msgstr ""
 msgid "Disable"
 msgstr ""
 
+msgid "Disable SSL verification for requests to GitLab Observability Backend"
+msgstr ""
+
+msgid "Disable SSL verification if GitLab Observability Backend is using a self-signed certificate inside a private network."
+msgstr ""
+
 msgid "Disable Two-factor Authentication"
 msgstr ""
 
@@ -24165,6 +24177,9 @@ msgid "GitLab Logo"
 msgstr ""
 
 msgid "GitLab Next|Next"
+msgstr ""
+
+msgid "GitLab Observability Backend requests"
 msgstr ""
 
 msgid "GitLab Pages"
@@ -36640,10 +36655,16 @@ msgstr ""
 msgid "Observability|%{events} events"
 msgstr ""
 
+msgid "Observability|Create issues from this page to view them as related items here."
+msgstr ""
+
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
 msgid "Observability|Failed to load observability usage data."
+msgstr ""
+
+msgid "Observability|Failed to load related issues. Try reloading the page."
 msgstr ""
 
 msgid "Observability|Filter data by month:"
@@ -36680,6 +36701,9 @@ msgid "Observability|Last 5 minutes"
 msgstr ""
 
 msgid "Observability|Last 7 days"
+msgstr ""
+
+msgid "Observability|Related issues"
 msgstr ""
 
 msgid "Observability|Sorry, there is no usage data for the selected period"
@@ -51899,6 +51923,9 @@ msgstr ""
 msgid "StatusChecks|Service name"
 msgstr ""
 
+msgid "StatusChecks|Unable to create status check. Please try again."
+msgstr ""
+
 msgid "StatusCheck|%{failed} failed"
 msgstr ""
 
@@ -51935,6 +51962,9 @@ msgstr ""
 msgid "StatusCheck|External API is already in use by another status check."
 msgstr ""
 
+msgid "StatusCheck|External API is already in use."
+msgstr ""
+
 msgid "StatusCheck|Failed to load status checks"
 msgstr ""
 
@@ -51944,7 +51974,16 @@ msgstr ""
 msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
+msgid "StatusCheck|Name already exists."
+msgstr ""
+
 msgid "StatusCheck|No status checks are defined yet."
+msgstr ""
+
+msgid "StatusCheck|Please provide a name."
+msgstr ""
+
+msgid "StatusCheck|Please provide a valid URL."
 msgstr ""
 
 msgid "StatusCheck|Provide a shared secret to be used when sending a request for a status check to authenticate request using HMAC."

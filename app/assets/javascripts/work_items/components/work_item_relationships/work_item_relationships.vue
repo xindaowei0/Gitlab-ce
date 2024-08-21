@@ -31,6 +31,11 @@ export default {
     WorkItemMoreActions,
   },
   props: {
+    isGroup: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
     workItemId: {
       type: String,
       required: false,
@@ -244,6 +249,7 @@ export default {
       <div class="gl-new-card-content gl-px-0">
         <work-item-add-relationship-form
           v-if="isShownLinkItemForm"
+          :is-group="isGroup"
           :work-item-id="workItemId"
           :work-item-iid="workItemIid"
           :work-item-full-path="workItemFullPath"
