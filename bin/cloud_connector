@@ -1,0 +1,244 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'optparse'
+require 'net/http'
+require 'socket'
+require 'json'
+
+module CloudConnector
+  class HealthCheck
+    CLOUD_CONNECTOR_URL = "https://cloud.gitlab.com/ai/"
+    CUSTOMERS_DOT_URL = "https://customers.gitlab.com"
+    HOST_REACHABLE_TEXT = "%<host>s reachable."
+    HOST_UNREACHABLE_TEXT = "%<host>s could not be reached. If you use firewalls or proxy servers, " \
+                            "they must allow traffic to this host."
+    TEST_COMPLETIONS_ERROR_TEXT = "Authentication with GitLab Cloud services failed: %<error>s"
+    TEST_COMPLETIONS_TEXT = 'Authentication with GitLab Cloud services succeeded.'
+    CONNECTION_FAILED_DEBUG_TEXT = "%<host>s connection failed: %<error>s."
+    CONNECTION_FAILED_TEST = "%<host>s connection failed. For more details use --debug option"
+    MISSING_ACCESS_DATA_TEXT = 'Subscription has not yet been synchronized. Synchronize your subscription.'
+    STALE_ACCESS_DATA_TEXT = 'Subscription has not been synchronized recently. Synchronize your subscription.'
+    MISSING_ACCESS_TOKEN_TEXT = 'Access credentials not found. Synchronize your subscription.'
+    EXPIRED_ACCESS_TOKEN_TEXT = 'Access credentials expired. Synchronize your subscription.'
+    MISSING_LICENSE_TEXT = 'Subscription for this instance cannot be synchronized. ' \
+                           'Contact GitLab customer support to obtain a license.'
+    WRONG_LICENSE_TEXT = 'Subscription for this instance cannot be synchronized. ' \
+                         'Contact GitLab customer support to upgrade your license.'
+    SERVICE_HAS_ACCESS_TEXT = "%<service_name>s is accessible."
+    SERVICE_HAS_NO_ACCESS_TEXT = "%<service_name>s is not accessible."
+
+    def initialize(options = {})
+      @debug = options[:debug]
+      @output_file = options[:output_file]
+      @username = options[:username]
+      @skips = options[:skips]&.map(&:to_sym) || []
+      @log = []
+      find_and_validate_user if @username
+    end
+
+    def perform_check
+      log "\nStarting health check..."
+      check_access_data unless skip?(:access_data)
+      check_token unless skip?(:token)
+      check_license unless skip?(:license)
+      check_host(CLOUD_CONNECTOR_URL) unless skip?(:host)
+      check_host(CUSTOMERS_DOT_URL) unless skip?(:host)
+      check_access_to_features unless skip?(:features)
+      check_end_to_end unless skip?(:end_to_end)
+      log "\nHealth check complete."
+      write_output
+    end
+
+    private
+
+    def find_and_validate_user
+      @user = User.find_by(username: @username)
+      unless @user
+        log "Error: Username '#{@username}' not found."
+        exit 1
+      end
+      log_debug("Username '#{@username}' found.")
+    end
+
+    def log(message)
+      puts message
+      @log << message
+    end
+
+    def write_output
+      return unless @output_file
+
+      File.open(@output_file, 'w') do |file|
+        @log.each { |line| file.puts(line) }
+      end
+    end
+
+    def skip?(check)
+      result = @skips.include?(check)
+      log "Skipping #{check.to_s.titleize} check..." if result && @debug
+
+      result
+    end
+
+    def check_access_data
+      log "\nRunning Access Data Check..."
+      access_record = CloudConnector::Access.last
+      return failure(MISSING_ACCESS_DATA_TEXT) unless access_record
+
+      is_stale = (Time.current - access_record.updated_at) > CloudConnector::Access::STALE_PERIOD
+
+      log_debug("AccessData - #{is_stale ? 'data is stale' : 'data is up-to-date'}")
+      log_debug("AccessData - updated_at: #{access_record.updated_at}")
+      log_debug("AccessData - data: #{JSON.pretty_generate(access_record.data)}")
+
+      return failure(STALE_ACCESS_DATA_TEXT) if is_stale
+
+      success("Subscription synchronized successfully.")
+    end
+
+    def check_token
+      log "\nRunning Token Check..."
+      last_token = CloudConnector::ServiceAccessToken.last
+
+      return failure(MISSING_ACCESS_TOKEN_TEXT) unless last_token
+
+      if @debug
+        token = JWT.decode(last_token.token, nil, false).first
+        log_debug("Token audience: #{token['aud'].join(', ')}")
+        log_debug("Token issuer: #{token['iss']}")
+        log_debug("Token gitlab_realm: #{token['gitlab_realm']}")
+        log_debug("Token scopes: :#{token['scopes'].join(', :')}")
+        log_debug("Token expiration day: #{Time.at(token['exp'].to_i)}")
+        log_debug("Token expired: #{last_token.expired?}")
+      end
+
+      return failure(EXPIRED_ACCESS_TOKEN_TEXT) if last_token.expired?
+
+      success("Access Credentials are correct.")
+    end
+
+    def check_license
+      log "\nRunning License Check..."
+      license = License.current
+      return failure(MISSING_LICENSE_TEXT) unless license
+
+      errors = []
+      errors << 'License is not an online cloud license' unless license.online_cloud_license?
+      errors << 'License grace period has been expired' if license.grace_period_expired?
+      errors << 'License can\'t be on trial' if license.trial?
+      errors << 'License has no expiration date' unless license.expires_at
+      errors.each { |error| log_debug(error) }
+      log_debug("License is on #{license.plan} plan.")
+
+      return failure(WRONG_LICENSE_TEXT) unless errors.empty?
+
+      success("License is valid.")
+    end
+
+    def check_host(url)
+      log "\nRunning Host Check..."
+      succeeded, message = connection_succeeded?(url)
+      succeeded ? success(message) : failure(message)
+    end
+
+    def check_access_to_features
+      log "\nRunning access to features check..."
+
+      CloudConnector::AvailableServices.available_services.each do |service_name, service|
+        log_debug("#{service_name}:")
+        log_debug("  cut_off_date: #{service.cut_off_date}")
+        log_debug("  purchased: #{service.purchased?}")
+        user_allowed = true
+        if @user
+          user_allowed = service.allowed_for?(@user)
+          log_debug("  #{@username} is #{user_allowed ? '' : 'not '}assigned to a seat.")
+        else
+          log_debug("Use --username option to check if user is assigned to a seat.")
+        end
+
+        if service.free_access? || (service.purchased? && user_allowed)
+          success(format(SERVICE_HAS_ACCESS_TEXT, service_name: service_name))
+        else
+          failure(format(SERVICE_HAS_NO_ACCESS_TEXT, service_name: service_name))
+        end
+      end
+
+      log_debug_add_ons if @debug
+    end
+
+    def log_debug_add_ons
+      add_on_purchases = GitlabSubscriptions::AddOnPurchase.active
+      log_debug("Purchased add-ons:")
+      add_on_purchases.each do |add_on_purchase|
+        log_debug("  - #{add_on_name(add_on_purchase.add_on)}")
+      end
+    end
+
+    def check_end_to_end
+      log "\nRunning end to end check..."
+      error = ::Gitlab::Llm::AiGateway::CodeSuggestionsClient.new(@user).test_completion
+      return failure(format(TEST_COMPLETIONS_ERROR_TEXT, error: error)) if error.present?
+
+      success(TEST_COMPLETIONS_TEXT)
+    end
+
+    def add_on_name(add_on)
+      add_on.name == 'code_suggestions' ? 'duo_pro' : add_on.name
+    end
+
+    def connection_succeeded?(url)
+      uri = URI.parse(url)
+      host = uri.host
+      port = uri.port
+      TCPSocket.new(host, port).close
+      [true, format(HOST_REACHABLE_TEXT, host: host)]
+    rescue Errno::ENETUNREACH, Errno::EHOSTUNREACH
+      [false, format(HOST_UNREACHABLE_TEXT, host: host)]
+    rescue StandardError => e
+      log_debug(format(CONNECTION_FAILED_DEBUG_TEXT, host: host, error: e))
+      [false, format(CONNECTION_FAILED_TEST, host: host)]
+    end
+
+    def success(message)
+      log("\e[32m✔ Success:\e[0m #{message}")
+    end
+
+    def failure(message)
+      log("\e[31m✖ Failure:\e[0m #{message}")
+    end
+
+    def log_debug(message)
+      log("  \e[34mDEBUG:\e[0m #{message}") if @debug
+    end
+  end
+end
+
+TEST_OPTIONS = %i[access_data token license host features end_to_end].freeze
+
+options = {}
+
+OptionParser.new do |opts|
+  opts.banner = "Usage: ./healthcheck"
+
+  opts.on("--debug", "Enable debug mode") do
+    options[:debug] = true
+  end
+
+  opts.on("--output-file FILE", "Write report to FILE") do |file|
+    options[:output_file] = file
+  end
+
+  opts.on("--username USERNAME", "Provide a username to test seat assignments") do |username|
+    options[:username] = username
+  end
+
+  opts.on("--skip [CHECK]", "Skip specific check (options: #{TEST_OPTIONS.join(', ')})") do |check|
+    options[:skips] ||= []
+    options[:skips] << check
+  end
+end.parse!
+
+# Perform health check
+health_check = CloudConnector::HealthCheck.new(options)
+health_check.perform_check
