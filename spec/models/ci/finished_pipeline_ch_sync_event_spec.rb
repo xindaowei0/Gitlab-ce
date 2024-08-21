@@ -13,8 +13,8 @@ RSpec.describe Ci::FinishedPipelineChSyncEvent, type: :model, feature_category: 
     it { is_expected.to validate_presence_of(:project_namespace_id) }
   end
 
-  describe '.for_partition', :freeze_time do
-    subject(:scope) { described_class.for_partition(partition) }
+  describe '.in_partition', :freeze_time do
+    subject(:scope) { described_class.in_partition(partition) }
 
     let_it_be(:partition_manager) { Gitlab::Database::Partitioning::PartitionManager.new(described_class) }
 
@@ -169,7 +169,7 @@ RSpec.describe Ci::FinishedPipelineChSyncEvent, type: :model, feature_category: 
         end.not_to raise_error
 
         # after processing old records
-        described_class.for_partition([1, 2]).update_all(processed: true)
+        described_class.in_partition([1, 2]).update_all(processed: true)
 
         partition_manager.sync_partitions
 

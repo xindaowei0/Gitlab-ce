@@ -23,6 +23,9 @@ module Ci
         detach_partition?(partition)
       end
 
+    belongs_to :pipeline, # rubocop: disable Rails/InverseOf -- this relation is not present on pipeline
+      class_name: 'Ci::Pipeline'
+
     validates :pipeline_id, presence: true
     validates :pipeline_finished_at, presence: true
     validates :project_namespace_id, presence: true
@@ -45,10 +48,9 @@ module Ci
     end
 
     scope :pending, -> { where(processed: false) }
-    scope :for_partition, ->(partition) { where(partition: partition) }
 
     def self.next_partition_if(active_partition)
-      oldest_record_in_partition = FinishedPipelineChSyncEvent.for_partition(active_partition.value)
+      oldest_record_in_partition = FinishedPipelineChSyncEvent.in_partition(active_partition.value)
         .order(:pipeline_finished_at).first
 
       oldest_record_in_partition.present? &&
@@ -57,10 +59,10 @@ module Ci
 
     def self.detach_partition?(partition)
       # if there are no pending events
-      return true unless FinishedPipelineChSyncEvent.pending.for_partition(partition.value).exists?
+      return true unless FinishedPipelineChSyncEvent.pending.in_partition(partition.value).exists?
 
       # if partition only has the very old data
-      newest_record_in_partition = FinishedPipelineChSyncEvent.for_partition(partition.value)
+      newest_record_in_partition = FinishedPipelineChSyncEvent.in_partition(partition.value)
         .order(:pipeline_finished_at).last
 
       newest_record_in_partition.present? &&
