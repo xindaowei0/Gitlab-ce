@@ -39,6 +39,12 @@ describe('SentryConfig', () => {
       sentry_clientside_traces_sample_rate: mockSentryClientsideTracesSampleRate,
     };
 
+    // This is used internally by Sentry
+    // https://github.com/getsentry/sentry-javascript/blob/8.26.0/packages/browser/src/tracing/browserTracingIntegration.ts#L221
+    window.PerformanceObserver = class {
+      static supportedEntryTypes = ['noop'];
+    };
+
     document.body.dataset.page = mockPage;
 
     mockSentryInit = jest.spyOn(Sentry, 'init');
