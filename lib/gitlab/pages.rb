@@ -35,9 +35,7 @@ module Gitlab
         return if project.project_setting.pages_unique_domain_in_database.present?
 
         project.project_setting.pages_unique_domain_enabled = true
-        project.project_setting.pages_unique_domain = Gitlab::Pages::RandomDomain.generate(
-          project_path: project.path,
-          namespace_path: project.parent.full_path)
+        project.project_setting.pages_unique_domain = Gitlab::Pages::RandomDomain.generate(project_path: project.path)
       end
 
       def multiple_versions_enabled_for?(project)
