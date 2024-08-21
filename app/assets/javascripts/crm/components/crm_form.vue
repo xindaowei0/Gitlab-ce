@@ -289,10 +289,7 @@ export default {
           >
           <gl-form-input v-else :id="field.name" v-bind="field.input" v-model="model[field.name]" />
         </gl-form-group>
-        <span class="gl-float-right">
-          <gl-button data-testid="cancel-button" @click="close(false)">
-            {{ $options.MSG_CANCEL }}
-          </gl-button>
+        <span>
           <gl-button
             variant="confirm"
             :disabled="isInvalid"
@@ -301,6 +298,9 @@ export default {
             type="submit"
             >{{ buttonLabel }}</gl-button
           >
+          <gl-button data-testid="cancel-button" @click="close(false)">
+            {{ $options.MSG_CANCEL }}
+          </gl-button>
         </span>
       </form>
     </gl-drawer>
