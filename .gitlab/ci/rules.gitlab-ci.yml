@@ -198,6 +198,9 @@
 .if-ruby-branch: &if-ruby-branch
   if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ || (($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/)'
 
+.if-is-backend-only: &if-is-backend-only
+  if: $CI_MERGE_REQUEST_LABELS =~ /^backend$/
+
 ####################
 # Changes patterns #
 ####################
