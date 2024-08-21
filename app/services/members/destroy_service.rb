@@ -98,7 +98,7 @@ module Members
       delete_project_invitations_by(member) unless skip_subresources
       resolve_access_request_todos(member)
 
-      after_execute(member: member, skip_saml_identity: skip_saml_identity)
+      after_execute(member: member, skip_saml_identity: skip_saml_identity, action: destroy)
     end
 
     def authorized?(member, destroy_bot)

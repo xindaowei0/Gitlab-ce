@@ -125,7 +125,7 @@ module Members
       if member.invalid? || existing_errors.present?
         add_error_for_member(member, existing_errors)
       else
-        after_execute(member: member)
+        after_execute(member: member, action: create)
         @member_created_namespace_id ||= member.namespace_id
       end
     end
@@ -145,7 +145,7 @@ module Members
       # overridden in subclasses/ee
     end
 
-    def after_execute(member:)
+    def after_execute(member:, action:)
       super
 
       track_invite_source(member)

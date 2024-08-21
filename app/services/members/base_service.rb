@@ -2,6 +2,8 @@
 
 module Members
   class BaseService < ::BaseService
+    include ComplianceManagement::FedrampAuditEventUtility
+
     # current_user - The user that performs the action
     # params - A hash of parameters
     def initialize(current_user = nil, params = {})
@@ -16,6 +18,9 @@ module Members
 
     def after_execute(args)
       # overridden in EE::Members modules
+
+      create_audit_event("members_service", current_user, member.source,
+        "#{args[:action]} for member - #{member.email}")
     end
 
     private
