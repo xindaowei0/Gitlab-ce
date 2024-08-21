@@ -14,7 +14,7 @@ RSpec.describe Import::BulkImportsController, feature_category: :importers do
   end
 
   context 'when user is signed in' do
-    context 'when bulk_import feature flag is enabled' do
+    context 'when importing group and projects by direct transfer is enabled' do
       describe 'POST configure' do
         before do
           allow_next_instance_of(BulkImports::Clients::HTTP) do |instance|
@@ -492,7 +492,7 @@ RSpec.describe Import::BulkImportsController, feature_category: :importers do
       end
     end
 
-    context 'when feature is disabled' do
+    context 'when importing groups and projects by direct transfer is disabled' do
       before do
         stub_application_setting(bulk_import_enabled: false)
       end
