@@ -760,9 +760,6 @@ msgstr[1] ""
 msgid "%{count} related %{pluralized_subject}: %{links}"
 msgstr ""
 
-msgid "%{count} releases"
-msgstr ""
-
 msgid "%{count} selected"
 msgstr ""
 
@@ -1688,9 +1685,6 @@ msgid "+%{tags} more"
 msgstr ""
 
 msgid ", "
-msgstr ""
-
-msgid ", and %{number} more"
 msgstr ""
 
 msgid ", or "
@@ -5437,6 +5431,9 @@ msgstr ""
 msgid "All child items must be confidential in order to turn on confidentiality."
 msgstr ""
 
+msgid "All eligible users"
+msgstr ""
+
 msgid "All environments"
 msgstr ""
 
@@ -6466,9 +6463,6 @@ msgid "Any Author"
 msgstr ""
 
 msgid "Any Milestone"
-msgstr ""
-
-msgid "Any eligible user"
 msgstr ""
 
 msgid "Any encrypted tokens"
@@ -9451,9 +9445,6 @@ msgstr ""
 msgid "BranchRules|Edit allowed to push and merge"
 msgstr ""
 
-msgid "BranchRules|Edit status check"
-msgstr ""
-
 msgid "BranchRules|From users with push access."
 msgstr ""
 
@@ -9542,9 +9533,6 @@ msgid "BranchRules|Something went wrong while updating branch rule."
 msgstr ""
 
 msgid "BranchRules|Status checks"
-msgstr ""
-
-msgid "BranchRules|Status checks created"
 msgstr ""
 
 msgid "BranchRules|Target branch"
@@ -17726,9 +17714,6 @@ msgstr ""
 msgid "Delete deploy key"
 msgstr ""
 
-msgid "Delete deployment"
-msgstr ""
-
 msgid "Delete diagram"
 msgstr ""
 
@@ -19323,12 +19308,6 @@ msgid "Directory name"
 msgstr ""
 
 msgid "Disable"
-msgstr ""
-
-msgid "Disable SSL verification for requests to GitLab Observability Backend"
-msgstr ""
-
-msgid "Disable SSL verification if GitLab Observability Backend is using a self-signed certificate inside a private network."
 msgstr ""
 
 msgid "Disable Two-factor Authentication"
@@ -24182,9 +24161,6 @@ msgstr ""
 msgid "GitLab Next|Next"
 msgstr ""
 
-msgid "GitLab Observability Backend requests"
-msgstr ""
-
 msgid "GitLab Pages"
 msgstr ""
 
@@ -24728,10 +24704,10 @@ msgstr ""
 msgid "GlobalSearch|List of filtered labels."
 msgstr ""
 
-msgid "GlobalSearch|Merge request"
+msgid "GlobalSearch|Merge Requests"
 msgstr ""
 
-msgid "GlobalSearch|Merge requests"
+msgid "GlobalSearch|Merge request"
 msgstr ""
 
 msgid "GlobalSearch|Merge requests I've created"
@@ -28697,9 +28673,6 @@ msgid "Integrations|Includes commit title and branch."
 msgstr ""
 
 msgid "Integrations|Instance-level integration management"
-msgstr ""
-
-msgid "Integrations|Integration cannot be reset."
 msgstr ""
 
 msgid "Integrations|Integration details"
@@ -33821,6 +33794,9 @@ msgstr ""
 msgid "Milestones|Failed to delete milestone %{milestoneTitle}"
 msgstr ""
 
+msgid "Milestones|Group Milestone"
+msgstr ""
+
 msgid "Milestones|Labels from issues in this milestone will appear here."
 msgstr ""
 
@@ -33834,6 +33810,9 @@ msgid "Milestones|Ongoing Issues (open and assigned)"
 msgstr ""
 
 msgid "Milestones|Organize issues and merge requests into a cohesive group, and set optional start and due dates. %{learn_more_link}"
+msgstr ""
+
+msgid "Milestones|Project Milestone"
 msgstr ""
 
 msgid "Milestones|Promote %{milestoneTitle} to group milestone?"
@@ -33860,7 +33839,7 @@ msgstr ""
 msgid "Milestones|Use milestones to track issues and merge requests over a fixed period of time"
 msgstr ""
 
-msgid "Milestone|%{percentage}%{percent}"
+msgid "Milestone|%{percentage}%{percent} complete"
 msgstr ""
 
 msgid "Milestone|Copy milestone ID: %{id}"
@@ -33879,9 +33858,6 @@ msgid "Minimal Access"
 msgstr ""
 
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
-msgstr ""
-
-msgid "Minimum required approvals"
 msgstr ""
 
 msgid "Minimum role required to cancel a pipeline or job"
@@ -36658,16 +36634,10 @@ msgstr ""
 msgid "Observability|%{events} events"
 msgstr ""
 
-msgid "Observability|Create issues from this page to view them as related items here."
-msgstr ""
-
 msgid "Observability|Enable tracing, metrics, or logs on your project."
 msgstr ""
 
 msgid "Observability|Failed to load observability usage data."
-msgstr ""
-
-msgid "Observability|Failed to load related issues. Try reloading the page."
 msgstr ""
 
 msgid "Observability|Filter data by month:"
@@ -36704,9 +36674,6 @@ msgid "Observability|Last 5 minutes"
 msgstr ""
 
 msgid "Observability|Last 7 days"
-msgstr ""
-
-msgid "Observability|Related issues"
 msgstr ""
 
 msgid "Observability|Sorry, there is no usage data for the selected period"
@@ -38484,31 +38451,16 @@ msgstr ""
 msgid "PagesUsageQuota|Learn about Pages deployments limits"
 msgstr ""
 
-msgid "Pages|+ %{n} more deployments"
-msgstr ""
-
 msgid "Pages|Active"
-msgstr ""
-
-msgid "Pages|An error occurred trying to load the Pages deployments."
 msgstr ""
 
 msgid "Pages|An error occurred while deleting the deployment. Check your connection and try again."
 msgstr ""
 
-msgid "Pages|An error occurred while deleting the deployment. Please check your connection and try again."
-msgstr ""
-
 msgid "Pages|Created"
 msgstr ""
 
-msgid "Pages|Created at"
-msgstr ""
-
 msgid "Pages|Delete"
-msgstr ""
-
-msgid "Pages|Deploy Job"
 msgstr ""
 
 msgid "Pages|Deploy job"
@@ -38518,9 +38470,6 @@ msgid "Pages|Deployments"
 msgstr ""
 
 msgid "Pages|Environment deployments"
-msgstr ""
-
-msgid "Pages|Extra deployments: %{count}"
 msgstr ""
 
 msgid "Pages|Files"
@@ -38562,22 +38511,7 @@ msgstr ""
 msgid "Pages|Some Pages deployments could not be loaded. Try reloading the page."
 msgstr ""
 
-msgid "Pages|State"
-msgstr ""
-
 msgid "Pages|Stopped"
-msgstr ""
-
-msgid "Pages|There was an error trying to delete the deployment"
-msgstr ""
-
-msgid "Pages|There was an error trying to restore the deployment"
-msgstr ""
-
-msgid "Pages|URL"
-msgstr ""
-
-msgid "Pages|We did not find any Projects with Pages deployments in this namespace."
 msgstr ""
 
 msgid "Pagination|First"
@@ -40354,9 +40288,6 @@ msgid "Popularity"
 msgstr ""
 
 msgid "Port"
-msgstr ""
-
-msgid "Possible LFS configuration issue. This project contains LFS objects but there is no .gitattributes file. You can ignore this message if you recently added a `.gitattributes` file."
 msgstr ""
 
 msgid "Possible to override in each project."
@@ -45498,9 +45429,6 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
-msgid "Restore deployment"
-msgstr ""
-
 msgid "Restore group"
 msgstr ""
 
@@ -48145,9 +48073,6 @@ msgstr ""
 msgid "SecurityConfiguration|Vulnerability details and statistics in the merge request"
 msgstr ""
 
-msgid "SecurityDescription|The linked group refers to the groups that are linked to security policy projects. Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "SecurityOrchestration| and "
 msgstr ""
 
@@ -48279,7 +48204,7 @@ msgstr ""
 msgid "SecurityOrchestration|Any merge request"
 msgstr ""
 
-msgid "SecurityOrchestration|Apply this policy to %{projectScopeType} %{projectSelector}"
+msgid "SecurityOrchestration|Apply this policy to %{projectScopeType} %{exceptionType} %{projectSelector}"
 msgstr ""
 
 msgid "SecurityOrchestration|Apply this policy to %{projectScopeType}named %{frameworkSelector}"
@@ -48438,13 +48363,7 @@ msgstr ""
 msgid "SecurityOrchestration|Failed to load group projects"
 msgstr ""
 
-msgid "SecurityOrchestration|Failed to load groups"
-msgstr ""
-
 msgid "SecurityOrchestration|Failed to load images."
-msgstr ""
-
-msgid "SecurityOrchestration|Failed to load projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Fallback behavior in case of policy failure"
@@ -48890,9 +48809,6 @@ msgstr ""
 msgid "SecurityOrchestration|What does an example message look like?"
 msgstr ""
 
-msgid "SecurityOrchestration|What is linked group?"
-msgstr ""
-
 msgid "SecurityOrchestration|When %{scanners} %{vulnerabilitiesAllowed} %{vulnerability} in an open merge request %{targeting}%{branches}%{branchExceptionsString}%{criteriaApply}"
 msgstr ""
 
@@ -48932,9 +48848,6 @@ msgstr ""
 msgid "SecurityOrchestration|You must select one or more compliance frameworks to which this policy should apply."
 msgstr ""
 
-msgid "SecurityOrchestration|You must select one or more groups from this policy."
-msgstr ""
-
 msgid "SecurityOrchestration|You must select one or more projects to be excluded from this policy."
 msgstr ""
 
@@ -48962,10 +48875,7 @@ msgstr ""
 msgid "SecurityOrchestration|all namespaces"
 msgstr ""
 
-msgid "SecurityOrchestration|all projects in the linked groups"
-msgstr ""
-
-msgid "SecurityOrchestration|all projects in this group"
+msgid "SecurityOrchestration|all subgroups/projects in this group"
 msgstr ""
 
 msgid "SecurityOrchestration|any"
@@ -49005,9 +48915,6 @@ msgid "SecurityOrchestration|default"
 msgstr ""
 
 msgid "SecurityOrchestration|except branches"
-msgstr ""
-
-msgid "SecurityOrchestration|except groups"
 msgstr ""
 
 msgid "SecurityOrchestration|except projects"
@@ -51962,9 +51869,6 @@ msgstr ""
 msgid "StatusChecks|Service name"
 msgstr ""
 
-msgid "StatusChecks|Unable to create status check. Please try again."
-msgstr ""
-
 msgid "StatusCheck|%{failed} failed"
 msgstr ""
 
@@ -52001,9 +51905,6 @@ msgstr ""
 msgid "StatusCheck|External API is already in use by another status check."
 msgstr ""
 
-msgid "StatusCheck|External API is already in use."
-msgstr ""
-
 msgid "StatusCheck|Failed to load status checks"
 msgstr ""
 
@@ -52013,16 +51914,7 @@ msgstr ""
 msgid "StatusCheck|Invoke an external API as part of the pipeline process."
 msgstr ""
 
-msgid "StatusCheck|Name already exists."
-msgstr ""
-
 msgid "StatusCheck|No status checks are defined yet."
-msgstr ""
-
-msgid "StatusCheck|Please provide a name."
-msgstr ""
-
-msgid "StatusCheck|Please provide a valid URL."
 msgstr ""
 
 msgid "StatusCheck|Provide a shared secret to be used when sending a request for a status check to authenticate request using HMAC."

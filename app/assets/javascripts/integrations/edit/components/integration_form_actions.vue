@@ -47,11 +47,7 @@ export default {
       );
     },
     showResetButton() {
-      return (
-        this.isInstanceOrGroupLevel &&
-        this.propsSource.resetPath &&
-        this.propsSource.manualActivation
-      );
+      return this.isInstanceOrGroupLevel && this.propsSource.resetPath;
     },
     showTestButton() {
       return this.propsSource.canTest;
