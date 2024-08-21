@@ -20,7 +20,11 @@ module Gitlab
               pipeline
                 .variables_builder
                 .scoped_variables_for_pipeline_seed(
-                  attributes, environment: seed_environment, kubernetes_namespace: seed_kubernetes_namespace
+                  attributes,
+                  user: pipeline.user,
+                  trigger_request: pipeline.legacy_trigger,
+                  environment: seed_environment,
+                  kubernetes_namespace: seed_kubernetes_namespace
                 )
             else
               stub_build.scoped_variables
