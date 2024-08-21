@@ -1,3 +1,4 @@
+import { newDate } from '~/lib/utils/datetime/date_calculation_utility';
 import { createDateTimeFormat } from '~/locale';
 
 /**
@@ -208,30 +209,11 @@ class DateTimeFormat {
     const intlFormatter = createDateTimeFormat(format);
 
     this.#formatters[name] = {
-      format: (date) => intlFormatter.format(DateTimeFormat.castToDate(date)),
-      formatRange: (date1, date2) => {
-        return intlFormatter.formatRange(
-          DateTimeFormat.castToDate(date1),
-          DateTimeFormat.castToDate(date2),
-        );
-      },
+      format: (date) => intlFormatter.format(newDate(date)),
+      formatRange: (date1, date2) => intlFormatter.formatRange(newDate(date1), newDate(date2)),
     };
 
     return this.#formatters[name];
-  }
-
-  /**
-   * Casts a Dateish to a Date.
-   * @param dateish {Dateish}
-   * @returns {Date}
-   */
-  static castToDate(dateish) {
-    const date = dateish instanceof Date ? dateish : new Date(dateish);
-    if (Number.isNaN(date)) {
-      // eslint-disable-next-line @gitlab/require-i18n-strings
-      throw new Error('Invalid date provided');
-    }
-    return date;
   }
 
   /**
