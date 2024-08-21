@@ -896,6 +896,7 @@ project:
 - approval_policy_rules
 - secrets_manager
 - observability_metrics
+- observability_traces
 award_emoji:
 - awardable
 - user
