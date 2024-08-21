@@ -13077,12 +13077,6 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
-msgid "CodeSuggestions|%{title}"
-msgstr ""
-
-msgid "CodeSuggestions|%{title} seats used"
-msgstr ""
-
 msgid "CodeSuggestions|A user can be assigned a %{title} seat only once each billable month."
 msgstr ""
 
@@ -13114,6 +13108,15 @@ msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
 msgid "CodeSuggestions|Run health check"
+msgstr ""
+
+msgid "CodeSuggestions|Seats used"
+msgstr ""
+
+msgid "CodeSuggestions|Subscription"
+msgstr ""
+
+msgid "CodeSuggestions|Trial"
 msgstr ""
 
 msgid "CodeSuggestions|trial"
@@ -20628,6 +20631,9 @@ msgid "Enables a free GitLab Ultimate trial when you create a new project."
 msgstr ""
 
 msgid "End Time"
+msgstr ""
+
+msgid "End date:"
 msgstr ""
 
 msgid "End time"
@@ -51785,6 +51791,9 @@ msgstr ""
 msgid "Start date"
 msgstr ""
 
+msgid "Start date:"
+msgstr ""
+
 msgid "Start free trial"
 msgstr ""
 
@@ -52202,9 +52211,6 @@ msgstr ""
 msgid "Subscription deletion failed."
 msgstr ""
 
-msgid "Subscription end date"
-msgstr ""
-
 msgid "Subscription for %{subscription} will be removed. Do you want to continue?"
 msgstr ""
 
@@ -52221,9 +52227,6 @@ msgid "Subscription has not yet been synchronized. %{cta}"
 msgstr ""
 
 msgid "Subscription service outage"
-msgstr ""
-
-msgid "Subscription start date"
 msgstr ""
 
 msgid "Subscription successfully applied to \"%{group_name}\""
@@ -56478,12 +56481,6 @@ msgid "Trend"
 msgstr ""
 
 msgid "Trending"
-msgstr ""
-
-msgid "Trial end date"
-msgstr ""
-
-msgid "Trial start date"
 msgstr ""
 
 msgid "TrialDiscoverPage|A single application eliminates complex integrations, data checkpoints, and toolchain maintenance, resulting in greater productivity and lower cost."
