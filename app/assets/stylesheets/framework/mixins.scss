@@ -42,7 +42,7 @@
     @include clearfix;
 
     padding: 10px 0;
-    border-bottom: 1px solid $gray-100;
+    border-bottom: 1px solid $gray-50;
     display: block;
     margin: 0;
 
@@ -246,8 +246,8 @@
   height: $height;
   min-height: $height;
   background: var(--white, $white);
-  border: 1px solid var(--gl-border-color-default);
-  color: var(--gl-text-color-default);
+  border: 1px solid var(--border-color, $border-color);
+  color: var(--gl-text-color, $gl-text-color);
   padding: $grid-size;
 }
 
@@ -334,6 +334,15 @@
 
   &:hover,
   &.is-active {
+    .danger-highlight {
+      color: $red-500;
+    }
+
+    .link-highlight {
+      color: $blue-600;
+      fill: $blue-600;
+    }
+
     .award-control-icon-neutral {
       opacity: 0;
     }
@@ -426,7 +435,7 @@
 }
 
 @mixin side-panel-toggle {
-  @apply gl-transition-width;
+  transition: width $gl-transition-duration-medium;
   height: $toggle-sidebar-height;
   padding: 0 $gl-padding;
   background-color: $gray-10;

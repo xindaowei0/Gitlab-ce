@@ -222,8 +222,7 @@ export const createContainerProtectionRuleMutationInput = {
 };
 
 export const createContainerProtectionRuleMutationPayloadErrors = [
-  'Repository path pattern should be a valid container repository path with optional wildcard characters.',
-  "Repository path pattern should start with the project's full path",
+  'Repository path pattern has already been taken',
 ];
 
 export const deleteContainerProtectionRuleMutationPayload = ({

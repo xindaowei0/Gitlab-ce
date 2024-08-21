@@ -7,8 +7,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 # Mobile DevOps
 
 DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
 Use GitLab Mobile DevOps to quickly build, sign, and release native and cross-platform mobile apps
@@ -53,7 +51,7 @@ For example:
 
 ```yaml
 test:
-  image: macos-14-xcode-15
+  image: macos-12-xcode-14
   stage: test
   script:
     - fastlane test

@@ -3,12 +3,48 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import axios from '~/lib/utils/axios_utils';
 import { logError } from '~/lib/logger';
 import { DEFAULT_SORTING_OPTION, SORTING_OPTIONS, CUSTOM_DATE_RANGE_OPTION } from './constants';
-import { isTracingDateRangeOutOfBounds } from './utils';
 
 function reportErrorAndThrow(e) {
   logError(e);
   Sentry.captureException(e);
   throw e;
+}
+
+/** ****
+ *
+ * Provisioning API
+ *
+ * ***** */
+
+// Provisioning API spec: https://gitlab.com/gitlab-org/opstrace/opstrace/-/blob/main/provisioning-api/pkg/provisioningapi/routes.go#L59
+async function enableObservability(provisioningUrl) {
+  try {
+    // Note: axios.put(url, undefined, {withCredentials: true}) does not send cookies properly, so need to use the API below for the correct behaviour
+    return await axios(provisioningUrl, {
+      method: 'put',
+      withCredentials: true,
+    });
+  } catch (e) {
+    return reportErrorAndThrow(e);
+  }
+}
+
+// Provisioning API spec: https://gitlab.com/gitlab-org/opstrace/opstrace/-/blob/main/provisioning-api/pkg/provisioningapi/routes.go#L37
+async function isObservabilityEnabled(provisioningUrl) {
+  try {
+    const { data } = await axios.get(provisioningUrl, { withCredentials: true });
+    if (data && data.status) {
+      // we currently ignore the 'status' payload and just check if the request was successful
+      // We might improve this as part of https://gitlab.com/gitlab-org/opstrace/opstrace/-/issues/2315
+      return true;
+    }
+  } catch (e) {
+    if (e.response.status === 404) {
+      return false;
+    }
+    return reportErrorAndThrow(e);
+  }
+  return reportErrorAndThrow(new Error('Failed to check provisioning')); // eslint-disable-line @gitlab/require-i18n-strings
 }
 
 /** ****
@@ -72,7 +108,6 @@ function getFilterParamName(filterName, operator, filterToQueryMapping) {
  *        it adds { attr_name: 'foo', attr_value: 'bar'} to `searchParams`
  *
  */
-// eslint-disable-next-line max-params
 function handleAttributeFilter(filterValue, filterOperator, searchParams, nameParam, valueParam) {
   const [attrName, attrValue] = filterValue.split('=');
   if (attrName && attrValue) {
@@ -215,9 +250,6 @@ async function fetchTraces(
     addTracingAttributesFiltersToQueryParams(attributes, params);
   }
   if (dateRange) {
-    if (isTracingDateRangeOutOfBounds(dateRange)) {
-      throw new Error('Selected date range is out of allowed limits.'); // eslint-disable-line @gitlab/require-i18n-strings
-    }
     addDateRangeFilterToQueryParams(dateRange, params);
   }
 
@@ -393,7 +425,6 @@ function addMetricsGroupByFilterToQueryParams(groupByFilter, params) {
   }
 }
 
-// eslint-disable-next-line max-params
 async function fetchMetric(searchUrl, name, type, options = {}) {
   try {
     if (!name) {
@@ -608,27 +639,6 @@ export async function fetchLogsSearchMetadata(
   }
 }
 
-export async function fetchUsageData(analyticsUrl, { period } = {}) {
-  try {
-    const params = new URLSearchParams();
-
-    if (period?.month) {
-      params.append('month', period?.month);
-    }
-    if (period?.year) {
-      params.append('year', period?.year);
-    }
-
-    const { data } = await axios.get(analyticsUrl, {
-      withCredentials: true,
-      params,
-    });
-    return data;
-  } catch (e) {
-    return reportErrorAndThrow(e);
-  }
-}
-
 /** ****
  *
  * ObservabilityClient
@@ -641,6 +651,7 @@ export function buildClient(config) {
   }
 
   const {
+    provisioningUrl,
     tracingUrl,
     tracingAnalyticsUrl,
     servicesUrl,
@@ -650,8 +661,11 @@ export function buildClient(config) {
     metricsSearchMetadataUrl,
     logsSearchUrl,
     logsSearchMetadataUrl,
-    analyticsUrl,
   } = config;
+
+  if (typeof provisioningUrl !== 'string') {
+    throw new Error('provisioningUrl param must be a string');
+  }
 
   if (typeof tracingUrl !== 'string') {
     throw new Error('tracingUrl param must be a string');
@@ -689,11 +703,9 @@ export function buildClient(config) {
     throw new Error('logsSearchMetadataUrl param must be a string');
   }
 
-  if (typeof analyticsUrl !== 'string') {
-    throw new Error('analyticsUrl param must be a string');
-  }
-
   return {
+    enableObservability: () => enableObservability(provisioningUrl),
+    isObservabilityEnabled: () => isObservabilityEnabled(provisioningUrl),
     fetchTraces: (options) => fetchTraces(tracingUrl, options),
     fetchTracesAnalytics: (options) => fetchTracesAnalytics(tracingAnalyticsUrl, options),
     fetchTrace: (traceId) => fetchTrace(tracingUrl, traceId),
@@ -706,6 +718,5 @@ export function buildClient(config) {
       fetchMetricSearchMetadata(metricsSearchMetadataUrl, metricName, metricType),
     fetchLogs: (options) => fetchLogs(logsSearchUrl, options),
     fetchLogsSearchMetadata: (options) => fetchLogsSearchMetadata(logsSearchMetadataUrl, options),
-    fetchUsageData: (options) => fetchUsageData(analyticsUrl, options),
   };
 }

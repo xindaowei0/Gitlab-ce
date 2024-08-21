@@ -217,9 +217,9 @@ export default {
 </script>
 
 <template>
-  <section class="gl-pb-4" data-testid="work-item-start-due-dates">
-    <div class="gl-flex gl-items-center gl-gap-3">
-      <h3 :class="{ 'gl-sr-only': isEditing }" class="gl-heading-5 !gl-mb-0">
+  <section class="gl-pb-4">
+    <div class="gl-display-flex gl-align-items-center gl-gap-3">
+      <h3 :class="{ 'gl-sr-only': isEditing }" class="gl-mb-0! gl-heading-5">
         {{ $options.i18n.dates }}
       </h3>
       <gl-button
@@ -234,8 +234,8 @@ export default {
       >
     </div>
     <fieldset v-if="isEditing" data-testid="datepicker-wrapper">
-      <div class="gl-flex gl-items-center gl-justify-between">
-        <legend class="gl-mb-0 gl-border-b-0 gl-text-base gl-font-bold">
+      <div class="gl-display-flex gl-justify-content-space-between gl-align-items-center">
+        <legend class="gl-mb-0 gl-border-b-0 gl-font-bold gl-font-base">
           {{ $options.i18n.dates }}
         </legend>
         <gl-button
@@ -247,15 +247,12 @@ export default {
           >{{ __('Apply') }}</gl-button
         >
       </div>
-      <div
-        v-outside="collapseWidget"
-        class="gl-flex gl-flex-wrap gl-gap-2 gl-pt-2 md:gl-flex-nowrap"
-      >
+      <div v-outside="collapseWidget" class="gl-display-flex gl-pt-2">
         <gl-form-group
           class="gl-m-0"
           :label="$options.i18n.startDate"
           :label-for="$options.startDateInputId"
-          label-class="!gl-font-normal !gl-pb-2"
+          label-class="!gl-font-normal gl-pb-2!"
         >
           <gl-datepicker
             ref="startDatePicker"
@@ -272,10 +269,10 @@ export default {
           />
         </gl-form-group>
         <gl-form-group
-          class="gl-m-0"
+          class="gl-m-0 gl-pl-3 gl-pr-2"
           :label="$options.i18n.dueDate"
           :label-for="$options.dueDateInputId"
-          label-class="!gl-font-normal !gl-pb-2"
+          label-class="!gl-font-normal gl-pb-2!"
         >
           <gl-datepicker
             v-model="dirtyDueDate"
@@ -300,7 +297,7 @@ export default {
           {{ startDateValue }}
         </span>
       </p>
-      <p class="gl-m-0 gl-pb-3 gl-pt-1">
+      <p class="gl-m-0 gl-pt-1 gl-pb-3">
         {{ $options.i18n.dueDate }}:
         <span data-testid="due-date-value" :class="{ 'gl-text-secondary': !dueDate }">
           {{ dueDateValue }}

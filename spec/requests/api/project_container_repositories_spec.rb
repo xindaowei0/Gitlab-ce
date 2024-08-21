@@ -77,17 +77,6 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
   describe 'GET /projects/:id/registry/repositories' do
     let(:url) { "/projects/#{project.id}/registry/repositories" }
 
-    context 'using job token' do
-      include_context 'using job token' do
-        context "when requested project is not equal job's project" do
-          let(:url) { "/projects/#{project2.id}/registry/repositories" }
-
-          it_behaves_like 'rejected container repository access',
-            :maintainer, :forbidden, "403 Forbidden - This project's CI/CD job token cannot be used to authenticate with the container registry of a different project."
-        end
-      end
-    end
-
     ['using API user', 'using job token'].each do |context|
       context context do
         include_context context
@@ -232,9 +221,7 @@ RSpec.describe API::ProjectContainerRepositories, feature_category: :container_r
                 let(:url) { "/projects/#{project.id}/registry/repositories/#{root_repository.id}/tags?pagination=keyset&#{parameter}" }
 
                 it "passes the parameters correctly to the Container Registry API" do
-                  expect_next_instances_of(ContainerRegistry::GitlabApiClient, 1) do |client|
-                    allow(client).to receive(:supports_gitlab_api?).and_return(true)
-
+                  expect_next_instance_of(ContainerRegistry::GitlabApiClient) do |client|
                     expect(client).to receive(:tags).with(
                       root_repository.path,
                       page_size: per_page,

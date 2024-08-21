@@ -11,15 +11,13 @@ module Banzai
     #
     # Extends HTML::Pipeline::SanitizationFilter with common rules.
     class BaseSanitizationFilter < HTML::Pipeline::SanitizationFilter
-      prepend Concerns::TimeoutFilterHandler
+      include Concerns::TimeoutFilterHandler
       include Gitlab::Utils::StrongMemoize
       extend Gitlab::Utils::SanitizeNodeLink
 
-      RENDER_TIMEOUT = 5.seconds
-
       UNSAFE_PROTOCOLS = %w[data javascript vbscript].freeze
 
-      def call
+      def call_with_timeout
         Sanitize.clean_node!(doc, allowlist)
       end
 
@@ -74,10 +72,6 @@ module Banzai
 
       private
 
-      def render_timeout
-        SANITIZATION_RENDER_TIMEOUT
-      end
-
       # If sanitization times out, we can not return partial un-sanitized results.
       # It's ok to allow any following filters to run since this is safe HTML.
       def returned_timeout_value
@@ -86,7 +80,7 @@ module Banzai
 
       class << self
         def remove_rel
-          ->(env) do
+          lambda do |env|
             if env[:node_name] == 'a'
               # we allow rel="license" to support the Rel-license microformat
               # http://microformats.org/wiki/rel-license

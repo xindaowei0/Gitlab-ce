@@ -1,7 +1,7 @@
 ---
 table_name: taggings
 classes:
-- Ci::Tagging
+- ActsAsTaggableOn::Tagging
 feature_categories:
 - continuous_integration
 - runner
