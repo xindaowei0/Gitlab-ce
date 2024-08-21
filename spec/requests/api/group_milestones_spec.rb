@@ -118,6 +118,19 @@ RSpec.describe API::GroupMilestones, feature_category: :team_planning do
           let(:milestones) { [closed_milestone] }
         end
       end
+
+      context 'when containing_date param is present' do
+        let_it_be(:milestone_with_timeframe) do
+          create(:milestone, group: group, title: 'version3', description: 'open milestone',
+            start_date: 10.days.ago, due_date: 10.days.from_now)
+        end
+
+        let(:params) { { containing_date: Time.now.iso8601 } }
+
+        it_behaves_like 'listing all milestones' do
+          let(:milestones) { [milestone_with_timeframe] }
+        end
+      end
     end
 
     context 'for common GraphQL/REST' do

@@ -101,6 +101,7 @@ class Groups::MilestonesController < Groups::ApplicationController
     .permit(
       :description,
       :due_date,
+      :containing_date,
       :lock_version,
       :start_date,
       :state_event,
