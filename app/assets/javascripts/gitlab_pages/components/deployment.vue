@@ -146,7 +146,7 @@ export default {
         <div data-testid="deployment-state">
           <gl-badge
             v-if="deployment.active"
-            variant="info"
+            variant="success"
             size="sm"
             icon="status_success"
             icon-size="sm"
