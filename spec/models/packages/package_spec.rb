@@ -111,6 +111,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
       it { is_expected.to allow_value("my.app-11.07.2018").for(:name) }
       it { is_expected.not_to allow_value("my(dom$$$ain)com.my-app").for(:name) }
 
+      # TODO: Remove with the rollout of the FF generic_extract_generic_package_model
       context 'generic package' do
         subject { build_stubbed(:generic_package) }
 
@@ -262,6 +263,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
         it { is_expected.not_to allow_value('%2e%2e%2f1.2.3').for(:version) }
       end
 
+      # TODO: Remove with the rollout of the FF generic_extract_generic_package_model
       context 'generic package' do
         subject { build_stubbed(:generic_package) }
 
@@ -1173,6 +1175,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     it { is_expected.to eq(normalized_version) }
   end
 
+  # TODO: Remove with the rollout of the FF generic_extract_generic_package_model
   describe "#publish_creation_event" do
     let_it_be(:project) { create(:project) }
 
@@ -1234,6 +1237,20 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
           it 'maps to the correct class' do
             is_expected.to eq(described_class.inheritance_column_to_class_map[package_format].constantize)
           end
+        end
+      end
+    end
+
+    context 'when generic_extract_generic_package_model is disabled' do
+      before do
+        stub_feature_flags(generic_extract_generic_package_model: false)
+      end
+
+      context 'for package format generic' do
+        let(:format) { :generic }
+
+        it 'maps to Packages::Package' do
+          is_expected.to eq(described_class)
         end
       end
     end
