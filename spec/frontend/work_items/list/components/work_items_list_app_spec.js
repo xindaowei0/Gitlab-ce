@@ -3,6 +3,7 @@ import { shallowMount } from '@vue/test-utils';
 import { cloneDeep } from 'lodash';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+import VueRouter from 'vue-router';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
@@ -54,6 +55,13 @@ describeSkipVue3(skipReason, () => {
   let wrapper;
 
   Vue.use(VueApollo);
+  Vue.use(VueRouter);
+
+  const router = new VueRouter({
+    routes: [{ path: '/', name: 'index', component: WorkItemsListApp }],
+    mode: 'history',
+    base: '/work_items',
+  });
 
   const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponse);
 
@@ -68,6 +76,7 @@ describeSkipVue3(skipReason, () => {
     sortPreferenceMutationResponse = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse),
   } = {}) => {
     wrapper = shallowMount(WorkItemsListApp, {
+      router,
       apolloProvider: createMockApollo([
         [getWorkItemsQuery, queryHandler],
         [setSortPreferenceMutation, sortPreferenceMutationResponse],
