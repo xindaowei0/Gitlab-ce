@@ -12,7 +12,9 @@ module Ci
 
     alias_attribute :runner_manager_id, :runner_machine_id
 
-    belongs_to :build, inverse_of: :runner_manager_build, class_name: 'Ci::Build'
+    belongs_to :build,
+      ->(runner_manager_build) { in_partition(runner_manager_build) },
+      inverse_of: :runner_manager_build, class_name: 'Ci::Build', partition_foreign_key: :partition_id
     belongs_to :runner_manager, foreign_key: :runner_machine_id, inverse_of: :runner_manager_builds,
       class_name: 'Ci::RunnerManager'
 
