@@ -522,7 +522,7 @@ class Integration < ApplicationRecord
     active && persisted?
   end
 
-  def manual_activation?
+  def show_active_box?
     true
   end
 

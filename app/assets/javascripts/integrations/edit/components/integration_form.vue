@@ -237,7 +237,7 @@ export default {
 
     <section v-if="!hasSections">
       <active-checkbox
-        v-if="propsSource.manualActivation"
+        v-if="propsSource.showActive"
         :key="`${currentKey}-active-checkbox`"
         @toggle-integration-active="onToggleIntegrationState"
       />

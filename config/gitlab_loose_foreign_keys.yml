@@ -386,10 +386,6 @@ routes:
   - table: namespaces
     column: namespace_id
     on_delete: async_delete
-sbom_components:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
 sbom_occurrences:
   - table: ci_pipelines
     column: pipeline_id
@@ -411,9 +407,6 @@ security_scans:
     on_delete: async_delete
   - table: p_ci_builds
     column: build_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
     on_delete: async_delete
 security_trainings:
   - table: projects
@@ -461,10 +454,6 @@ vulnerability_historical_statistics:
   - table: projects
     column: project_id
     on_delete: async_delete
-vulnerability_namespace_historical_statistics:
-  - table: namespaces
-    column: namespace_id
-    on_delete: async_delete
 vulnerability_occurrence_pipelines:
   - table: ci_pipelines
     column: pipeline_id
@@ -488,6 +477,3 @@ vulnerability_statistics:
   - table: ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-  - table: projects
-    column: project_id
-    on_delete: async_delete

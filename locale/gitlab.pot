@@ -760,9 +760,6 @@ msgstr[1] ""
 msgid "%{count} related %{pluralized_subject}: %{links}"
 msgstr ""
 
-msgid "%{count} releases"
-msgstr ""
-
 msgid "%{count} selected"
 msgstr ""
 
@@ -1688,9 +1685,6 @@ msgid "+%{tags} more"
 msgstr ""
 
 msgid ", "
-msgstr ""
-
-msgid ", and %{number} more"
 msgstr ""
 
 msgid ", or "
@@ -5437,6 +5431,9 @@ msgstr ""
 msgid "All child items must be confidential in order to turn on confidentiality."
 msgstr ""
 
+msgid "All eligible users"
+msgstr ""
+
 msgid "All environments"
 msgstr ""
 
@@ -6466,9 +6463,6 @@ msgid "Any Author"
 msgstr ""
 
 msgid "Any Milestone"
-msgstr ""
-
-msgid "Any eligible user"
 msgstr ""
 
 msgid "Any encrypted tokens"
@@ -8467,9 +8461,6 @@ msgstr ""
 msgid "BillingPlans|Free guest users"
 msgstr ""
 
-msgid "BillingPlans|Get the most out of GitLab with Ultimate and GitLab Duo Enterprise"
-msgstr ""
-
 msgid "BillingPlans|Have a question? We're here to help."
 msgstr ""
 
@@ -8477,9 +8468,6 @@ msgid "BillingPlans|If you would like to downgrade your plan please contact %{su
 msgstr ""
 
 msgid "BillingPlans|Includes"
-msgstr ""
-
-msgid "BillingPlans|Introducing GitLab Duo Enterprise"
 msgstr ""
 
 msgid "BillingPlans|Learn more about each plan by reading our %{faq_link}, or start a free 30-day trial of GitLab.com Ultimate."
@@ -8507,9 +8495,6 @@ msgid "BillingPlans|Multiple approval rules"
 msgstr ""
 
 msgid "BillingPlans|No credit card required"
-msgstr ""
-
-msgid "BillingPlans|Not ready to trial the full suite of GitLab and GitLab Duo features? Start a free trial of GitLab Duo Pro instead."
 msgstr ""
 
 msgid "BillingPlans|Not the group you're looking for? %{all_groups_link}"
@@ -8542,12 +8527,6 @@ msgstr ""
 msgid "BillingPlans|See all %{plan_name} features"
 msgstr ""
 
-msgid "BillingPlans|Start a GitLab Duo Enterprise trial to try all end-to-end AI capabilities from GitLab. You can try it for free for %{days} days, no credit card required."
-msgstr ""
-
-msgid "BillingPlans|Start a free GitLab Duo Enterprise Trial"
-msgstr ""
-
 msgid "BillingPlans|Start a free GitLab Duo Pro trial"
 msgstr ""
 
@@ -8555,15 +8534,6 @@ msgid "BillingPlans|Start a free Ultimate trial"
 msgstr ""
 
 msgid "BillingPlans|Start a free Ultimate trial. No credit card required."
-msgstr ""
-
-msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features."
-msgstr ""
-
-msgid "BillingPlans|Start an Ultimate trial with GitLab Duo Enterprise to try the complete set of features from GitLab. GitLab Duo Enterprise gives you access to the full product offering from GitLab, including AI-powered features. You can try it for free, no credit card required."
-msgstr ""
-
-msgid "BillingPlans|Start free trial of GitLab Ultimate and GitLab Duo Enterprise"
 msgstr ""
 
 msgid "BillingPlans|Static Application Security Testing"
@@ -8591,9 +8561,6 @@ msgid "BillingPlans|To manage the plan for this group, visit the billing section
 msgstr ""
 
 msgid "BillingPlans|Trusted by"
-msgstr ""
-
-msgid "BillingPlans|Try GitLab Duo Pro"
 msgstr ""
 
 msgid "BillingPlans|Ultimate"
@@ -11601,12 +11568,6 @@ msgstr ""
 msgid "CiVariables|%{code_open}Protected:%{code_close} Only exposed to protected branches or protected tags."
 msgstr ""
 
-msgid "CiVariables|%{strong_start}Flags%{strong_end}"
-msgstr ""
-
-msgid "CiVariables|%{strong_start}Visibility:%{strong_end} Set the visibility level for the value. Can be visible, masked, or masked and hidden."
-msgstr ""
-
 msgid "CiVariables|A variable key can only contain letters, numbers, and '_'."
 msgstr ""
 
@@ -11649,9 +11610,6 @@ msgstr ""
 msgid "CiVariables|Group"
 msgstr ""
 
-msgid "CiVariables|Hidden"
-msgstr ""
-
 msgid "CiVariables|Input variable key"
 msgstr ""
 
@@ -11664,13 +11622,7 @@ msgstr ""
 msgid "CiVariables|Masked"
 msgstr ""
 
-msgid "CiVariables|Masked and hidden"
-msgstr ""
-
 msgid "CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements."
-msgstr ""
-
-msgid "CiVariables|Masked in job logs, and can never be revealed in the CI/CD settings after the variable is saved."
 msgstr ""
 
 msgid "CiVariables|Maximum number of Inherited Group CI variables loaded (2000)"
@@ -11713,9 +11665,6 @@ msgid "CiVariables|State"
 msgstr ""
 
 msgid "CiVariables|The description of the variable's value or usage."
-msgstr ""
-
-msgid "CiVariables|The value is masked and hidden permanently."
 msgstr ""
 
 msgid "CiVariables|The value must have at least %{charsAmount} characters."
@@ -12612,6 +12561,12 @@ msgstr ""
 msgid "ClusterAgent|An agent can have only two active tokens at a time"
 msgstr ""
 
+msgid "ClusterAgent|Receptive agents are disabled for this GitLab instance"
+msgstr ""
+
+msgid "ClusterAgent|URL configuration already exists for this agent"
+msgstr ""
+
 msgid "ClusterAgent|User has insufficient permissions to create a token for this project"
 msgstr ""
 
@@ -12619,6 +12574,12 @@ msgid "ClusterAgent|User has insufficient permissions to revoke the token for th
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to create a cluster agent for this project"
+msgstr ""
+
+msgid "ClusterAgent|You have insufficient permissions to create an url configuration for this agent"
+msgstr ""
+
+msgid "ClusterAgent|You have insufficient permissions to delete this agent url configuration"
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to delete this cluster agent"
@@ -15633,7 +15594,7 @@ msgstr ""
 msgid "Couldn't delete work item link due to an internal error."
 msgstr ""
 
-msgid "Couldn't fetch the linked file."
+msgid "Couldn't fetch the pinned file."
 msgstr ""
 
 msgid "Couldn't find event type filters where audit event type(s): %{missing_filters}"
@@ -24710,10 +24671,10 @@ msgstr ""
 msgid "GlobalSearch|List of filtered labels."
 msgstr ""
 
-msgid "GlobalSearch|Merge request"
+msgid "GlobalSearch|Merge Requests"
 msgstr ""
 
-msgid "GlobalSearch|Merge requests"
+msgid "GlobalSearch|Merge request"
 msgstr ""
 
 msgid "GlobalSearch|Merge requests I've created"
@@ -28391,10 +28352,10 @@ msgstr ""
 msgid "Insert code"
 msgstr ""
 
-msgid "Insert column left"
+msgid "Insert column after"
 msgstr ""
 
-msgid "Insert column right"
+msgid "Insert column before"
 msgstr ""
 
 msgid "Insert comment template"
@@ -28406,10 +28367,10 @@ msgstr ""
 msgid "Insert or edit diagram"
 msgstr ""
 
-msgid "Insert row above"
+msgid "Insert row after"
 msgstr ""
 
-msgid "Insert row below"
+msgid "Insert row before"
 msgstr ""
 
 msgid "Insert suggestion"
@@ -28679,9 +28640,6 @@ msgid "Integrations|Includes commit title and branch."
 msgstr ""
 
 msgid "Integrations|Instance-level integration management"
-msgstr ""
-
-msgid "Integrations|Integration cannot be reset."
 msgstr ""
 
 msgid "Integrations|Integration details"
@@ -33803,6 +33761,9 @@ msgstr ""
 msgid "Milestones|Failed to delete milestone %{milestoneTitle}"
 msgstr ""
 
+msgid "Milestones|Group Milestone"
+msgstr ""
+
 msgid "Milestones|Labels from issues in this milestone will appear here."
 msgstr ""
 
@@ -33816,6 +33777,9 @@ msgid "Milestones|Ongoing Issues (open and assigned)"
 msgstr ""
 
 msgid "Milestones|Organize issues and merge requests into a cohesive group, and set optional start and due dates. %{learn_more_link}"
+msgstr ""
+
+msgid "Milestones|Project Milestone"
 msgstr ""
 
 msgid "Milestones|Promote %{milestoneTitle} to group milestone?"
@@ -33842,7 +33806,7 @@ msgstr ""
 msgid "Milestones|Use milestones to track issues and merge requests over a fixed period of time"
 msgstr ""
 
-msgid "Milestone|%{percentage}%{percent}"
+msgid "Milestone|%{percentage}%{percent} complete"
 msgstr ""
 
 msgid "Milestone|Copy milestone ID: %{id}"
@@ -33861,9 +33825,6 @@ msgid "Minimal Access"
 msgstr ""
 
 msgid "Minimum capacity to be available before we schedule more mirrors preemptively."
-msgstr ""
-
-msgid "Minimum required approvals"
 msgstr ""
 
 msgid "Minimum role required to cancel a pipeline or job"
@@ -34158,9 +34119,6 @@ msgstr ""
 msgid "MlModelRegistry|Drop to start upload"
 msgstr ""
 
-msgid "MlModelRegistry|Edit model"
-msgstr ""
-
 msgid "MlModelRegistry|Enter a model description"
 msgstr ""
 
@@ -34303,9 +34261,6 @@ msgid "MlModelRegistry|Provide a subfolder name to organize your artifacts. Ente
 msgstr ""
 
 msgid "MlModelRegistry|Provide the max allowed file size"
-msgstr ""
-
-msgid "MlModelRegistry|Save changes"
 msgstr ""
 
 msgid "MlModelRegistry|Setting up the client"
@@ -40188,9 +40143,6 @@ msgstr ""
 msgid "Please select a group"
 msgstr ""
 
-msgid "Please select a project."
-msgstr ""
-
 msgid "Please select a valid target branch"
 msgstr ""
 
@@ -40294,9 +40246,6 @@ msgid "Popularity"
 msgstr ""
 
 msgid "Port"
-msgstr ""
-
-msgid "Possible LFS configuration issue. This project contains LFS objects but there is no .gitattributes file. You can ignore this message if you recently added a `.gitattributes` file."
 msgstr ""
 
 msgid "Possible to override in each project."
@@ -48082,9 +48031,6 @@ msgstr ""
 msgid "SecurityConfiguration|Vulnerability details and statistics in the merge request"
 msgstr ""
 
-msgid "SecurityDescription|The linked group refers to the groups that are linked to security policy projects. Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "SecurityOrchestration| and "
 msgstr ""
 
@@ -48216,7 +48162,7 @@ msgstr ""
 msgid "SecurityOrchestration|Any merge request"
 msgstr ""
 
-msgid "SecurityOrchestration|Apply this policy to %{projectScopeType} %{projectSelector}"
+msgid "SecurityOrchestration|Apply this policy to %{projectScopeType} %{exceptionType} %{projectSelector}"
 msgstr ""
 
 msgid "SecurityOrchestration|Apply this policy to %{projectScopeType}named %{frameworkSelector}"
@@ -48375,13 +48321,7 @@ msgstr ""
 msgid "SecurityOrchestration|Failed to load group projects"
 msgstr ""
 
-msgid "SecurityOrchestration|Failed to load groups"
-msgstr ""
-
 msgid "SecurityOrchestration|Failed to load images."
-msgstr ""
-
-msgid "SecurityOrchestration|Failed to load projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Fallback behavior in case of policy failure"
@@ -48827,9 +48767,6 @@ msgstr ""
 msgid "SecurityOrchestration|What does an example message look like?"
 msgstr ""
 
-msgid "SecurityOrchestration|What is linked group?"
-msgstr ""
-
 msgid "SecurityOrchestration|When %{scanners} %{vulnerabilitiesAllowed} %{vulnerability} in an open merge request %{targeting}%{branches}%{branchExceptionsString}%{criteriaApply}"
 msgstr ""
 
@@ -48869,9 +48806,6 @@ msgstr ""
 msgid "SecurityOrchestration|You must select one or more compliance frameworks to which this policy should apply."
 msgstr ""
 
-msgid "SecurityOrchestration|You must select one or more groups from this policy."
-msgstr ""
-
 msgid "SecurityOrchestration|You must select one or more projects to be excluded from this policy."
 msgstr ""
 
@@ -48899,10 +48833,7 @@ msgstr ""
 msgid "SecurityOrchestration|all namespaces"
 msgstr ""
 
-msgid "SecurityOrchestration|all projects in the linked groups"
-msgstr ""
-
-msgid "SecurityOrchestration|all projects in this group"
+msgid "SecurityOrchestration|all subgroups/projects in this group"
 msgstr ""
 
 msgid "SecurityOrchestration|any"
@@ -48942,9 +48873,6 @@ msgid "SecurityOrchestration|default"
 msgstr ""
 
 msgid "SecurityOrchestration|except branches"
-msgstr ""
-
-msgid "SecurityOrchestration|except groups"
 msgstr ""
 
 msgid "SecurityOrchestration|except projects"
@@ -59623,6 +59551,12 @@ msgstr ""
 msgid "Vulnerability|Explain this vulnerability"
 msgstr ""
 
+msgid "Vulnerability|Explain this vulnerability and how to mitigate it with AI"
+msgstr ""
+
+msgid "Vulnerability|Explain vulnerability"
+msgstr ""
+
 msgid "Vulnerability|External Security Report"
 msgstr ""
 
@@ -59738,6 +59672,9 @@ msgid "Vulnerability|The scanner determined this vulnerability to be a false pos
 msgstr ""
 
 msgid "Vulnerability|The unmodified response is the original response that had no mutations done to the request"
+msgstr ""
+
+msgid "Vulnerability|This is a beta feature that uses AI to explain the vulnerability and provide recommendations. Use this feature with caution as we continue to iterate. Please provide your feedback and ideas in %{linkStart}this issue%{linkEnd}."
 msgstr ""
 
 msgid "Vulnerability|Tool:"
@@ -60853,7 +60790,7 @@ msgstr ""
 msgid "WorkItem|Comments only"
 msgstr ""
 
-msgid "WorkItem|Convert to child item"
+msgid "WorkItem|Convert to task"
 msgstr ""
 
 msgid "WorkItem|Converted to task"

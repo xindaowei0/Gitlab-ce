@@ -295,15 +295,14 @@ $command-palette-spacing: px-to-rem(14px);
     }
 
     .organization-switcher-button {
-      &:not(:active),
-      &:not(:hover),
-      &:not(:focus) {
-        background-color: transparent;
-        box-shadow: none;
-      }
+      background-color: transparent;
+      color: var(--super-sidebar-user-bar-button-color);
 
-      .gl-avatar {
-        color: var(--super-sidebar-user-bar-button-color);
+      &:active,
+      &:hover,
+      &:focus {
+        background-color: var(--super-sidebar-user-bar-button-hover-bg);
+        color: var(--super-sidebar-user-bar-button-hover-color);
       }
     }
 

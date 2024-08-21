@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::Clusters::AgentsResolver do
+RSpec.describe Resolvers::Clusters::AgentsResolver, feature_category: :deployment_management do
   include GraphqlHelpers
 
   specify do
@@ -33,6 +33,19 @@ RSpec.describe Resolvers::Clusters::AgentsResolver do
       it 'finds all agents' do
         expect(subject).to match_array(agents)
       end
+
+      context 'when agent is receptive' do
+        let_it_be(:receptive_agent) { create(:cluster_agent, project: project, is_receptive: true) }
+        let_it_be(:url_configuration) { create(:cluster_agent_url_configuration, agent: receptive_agent) }
+
+        it 'flags as is receptive' do
+          expect(subject.items[2].is_receptive).to be(true)
+        end
+
+        it 'returns URL configuration' do
+          expect(subject.items[2].agent_url_configuration.id).to eq(url_configuration.id)
+        end
+      end
     end
 
     context 'the current user does not have access to clusters' do
@@ -49,7 +62,7 @@ RSpec.describe Resolvers::Clusters::AgentsResolver do
   end
 end
 
-RSpec.describe Resolvers::Clusters::AgentsResolver.single do
+RSpec.describe Resolvers::Clusters::AgentsResolver.single, feature_category: :deployment_management do
   it { expect(described_class).to be < Resolvers::Clusters::AgentsResolver }
 
   it { expect(described_class.type).to eq(::Types::Clusters::AgentType) }

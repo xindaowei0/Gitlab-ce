@@ -152,7 +152,7 @@ export default {
       <router-link
         v-else
         ref="imageName"
-        class="gl-font-bold gl-text-primary"
+        class="gl-text-body gl-font-bold"
         data-testid="details-link"
         :to="{ name: 'details', params: { id } }"
       >
@@ -172,7 +172,7 @@ export default {
       <template v-if="!metadataLoading">
         <span v-if="deleting">{{ $options.i18n.ROW_SCHEDULED_FOR_DELETION }}</span>
         <template v-else>
-          <span class="gl-flex gl-items-center" data-testid="tags-count">
+          <span class="gl-display-flex gl-align-items-center" data-testid="tags-count">
             <gl-sprintf :message="tagsCountText">
               <template #count>
                 {{ item.tagsCount }}

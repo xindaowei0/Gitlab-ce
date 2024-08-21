@@ -29,7 +29,7 @@ module Types
         description: 'Name of the cluster agent.'
 
       field :project, Types::ProjectType,
-        description: 'Project the cluster agent is associated with.',
+        description: 'Project this cluster agent is associated with.',
         null: true,
         authorize: :read_project
 
@@ -65,6 +65,16 @@ module Types
         Clusters::Agents::Authorizations::UserAccessType,
         null: true,
         description: 'User access config for the cluster agent.'
+
+      field :is_receptive,
+        GraphQL::Types::Boolean,
+        null: true,
+        description: 'Wether the cluster agent is receptive or not.'
+
+      field :agent_url_configuration,
+        AgentUrlConfigurationType,
+        null: true,
+        description: 'URL configuration for the cluster agent in case it is a receptive agent.'
 
       def project
         Gitlab::Graphql::Loaders::BatchModelLoader.new(Project, object.project_id).find
