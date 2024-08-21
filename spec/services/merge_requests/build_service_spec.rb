@@ -263,6 +263,10 @@ RSpec.describe MergeRequests::BuildService, feature_category: :code_review_workf
       context 'merge request already has a description set' do
         let(:description) { 'Merge request description' }
 
+        before do
+          project.add_developer(user)
+        end
+
         it 'keeps the description from the initial params' do
           expect(merge_request.description).to eq(description)
         end
@@ -387,6 +391,10 @@ RSpec.describe MergeRequests::BuildService, feature_category: :code_review_workf
 
       context 'merge request already has a description set' do
         let(:description) { 'Merge request description' }
+
+        before do
+          project.add_developer(user)
+        end
 
         it 'keeps the description from the initial params' do
           expect(merge_request.description).to eq(description)
@@ -752,6 +760,10 @@ RSpec.describe MergeRequests::BuildService, feature_category: :code_review_workf
   end
 
   describe '#replace_variables_in_description' do
+    before do
+      project.add_developer(user)
+    end
+
     context 'when the merge request description is blank' do
       let(:description) { nil }
 

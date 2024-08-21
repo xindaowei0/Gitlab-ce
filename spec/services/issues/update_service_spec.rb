@@ -438,7 +438,7 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
 
           expect(issue).to be_valid
           expect(issue.title).to eq 'New title'
-          expect(issue.description).to eq 'Also please fix'
+          expect(issue.description).to eq "for #{user2.to_reference}"
           expect(issue.assignees).to match_array [user3]
           expect(issue.labels).to be_empty
           expect(issue.milestone).to be_nil
