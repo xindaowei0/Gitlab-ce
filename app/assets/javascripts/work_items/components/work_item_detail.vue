@@ -85,7 +85,7 @@ export default {
     WorkItemAbuseModal,
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature'],
+  inject: ['fullPath', 'reportAbusePath', 'groupPath', 'hasSubepicsFeature', 'isGroup'],
   props: {
     isModal: {
       type: Boolean,
@@ -106,6 +106,11 @@ export default {
       type: String,
       required: false,
       default: '',
+    },
+    modalIsGroup: {
+      type: Boolean,
+      required: false,
+      default: null,
     },
     isDrawer: {
       type: Boolean,
@@ -363,6 +368,9 @@ export default {
     },
     workItemPresent() {
       return !isEmpty(this.workItem);
+    },
+    workItemIsGroup() {
+      return this.modalIsGroup ?? this.isGroup;
     },
   },
   mounted() {
@@ -697,6 +705,7 @@ export default {
                 :full-path="workItemFullPath"
                 :work-item="workItem"
                 :group-path="groupPath"
+                :is-group="workItemIsGroup"
                 @error="updateError = $event"
                 @attributesUpdated="$emit('attributesUpdated', $event)"
               />
