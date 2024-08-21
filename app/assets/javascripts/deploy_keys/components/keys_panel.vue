@@ -43,7 +43,7 @@ export default {
         :project-id="projectId"
       />
     </template>
-    <div v-else class="gl-new-card-empty gl-bg-gray-10 gl-text-center gl-p-5">
+    <div v-else class="gl-text-subtle gl-bg-gray-10 gl-p-5">
       {{ s__('DeployKeys|No deploy keys found, start by adding a new one above.') }}
     </div>
   </div>
