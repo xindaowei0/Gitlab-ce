@@ -1,5 +1,5 @@
 <script>
-import { GlTableLite, GlTooltipDirective } from '@gitlab/ui';
+import { GlSkeletonLoader, GlTableLite, GlTooltipDirective } from '@gitlab/ui';
 import { cleanLeadingSeparator } from '~/lib/utils/url_utility';
 import { s__, __ } from '~/locale';
 import Tracking from '~/tracking';
@@ -33,6 +33,7 @@ const HIDE_TD_ON_MOBILE = '!gl-hidden lg:!gl-table-cell';
 
 export default {
   components: {
+    GlSkeletonLoader,
     GlTableLite,
     LegacyPipelineMiniGraph,
     PipelineFailedJobsWidget,
@@ -51,14 +52,14 @@ export default {
     },
   },
   props: {
-    pipelines: {
-      type: Array,
-      required: true,
-    },
-    updateGraphDropdown: {
+    isCreatingPipeline: {
       type: Boolean,
       required: false,
       default: false,
+    },
+    pipelines: {
+      type: Array,
+      required: true,
     },
     pipelineIdType: {
       type: String,
@@ -67,6 +68,11 @@ export default {
       validator(value) {
         return value === PIPELINE_IID_KEY || value === PIPELINE_ID_KEY;
       },
+    },
+    updateGraphDropdown: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   computed: {
@@ -112,13 +118,19 @@ export default {
       return this.useFailedJobsWidget ? '!gl-pb-0 !gl-border-none' : 'pl-p-5!';
     },
     pipelinesWithDetails() {
+      let { pipelines } = this;
+
+      if (this.isCreatingPipeline) {
+        pipelines = [{ isLoading: true }, ...this.pipelines];
+      }
+
       if (this.useFailedJobsWidget) {
-        return this.pipelines.map((p) => {
+        pipelines = pipelines.map((p) => {
           return { ...p, _showDetails: true };
         });
       }
 
-      return this.pipelines;
+      return pipelines;
     },
   },
   methods: {
@@ -172,11 +184,19 @@ export default {
       </template>
 
       <template #cell(status)="{ item }">
-        <pipeline-status-badge :pipeline="item" />
+        <gl-skeleton-loader v-if="item.isLoading">
+          <rect x="0" y="0" width="250" height="100" rx="4" ry="4" />
+        </gl-skeleton-loader>
+        <pipeline-status-badge v-else :pipeline="item" />
       </template>
 
       <template #cell(pipeline)="{ item }">
+        <gl-skeleton-loader v-if="item.isLoading" :height="55">
+          <rect x="0" y="0" width="280" height="20" rx="2" ry="2" />
+          <rect x="0" y="28" width="150" height="10" rx="2" ry="2" />
+        </gl-skeleton-loader>
         <pipeline-url
+          v-else
           :pipeline="item"
           :pipeline-id-type="pipelineIdType"
           ref-color="gl-text-default"
@@ -184,11 +204,18 @@ export default {
       </template>
 
       <template #cell(triggerer)="{ item }">
-        <pipeline-triggerer :pipeline="item" />
+        <gl-skeleton-loader v-if="item.isLoading">
+          <rect x="31" y="0" width="105" height="105" rx="50" ry="50" />
+        </gl-skeleton-loader>
+        <pipeline-triggerer v-else :pipeline="item" />
       </template>
 
       <template #cell(stages)="{ item }">
+        <gl-skeleton-loader v-if="item.isLoading" :height="55">
+          <rect x="0" y="0" width="250" height="30" rx="20" ry="20" />
+        </gl-skeleton-loader>
         <legacy-pipeline-mini-graph
+          v-else
           :downstream-pipelines="getDownstreamPipelines(item)"
           :pipeline-path="item.path"
           :stages="getStages(item)"
@@ -200,6 +227,7 @@ export default {
 
       <template #cell(actions)="{ item }">
         <pipeline-operations
+          v-if="!item.isLoading"
           :pipeline="item"
           @cancel-pipeline="onCancelPipeline"
           @refresh-pipelines-table="onRefreshPipelinesTable"
@@ -209,7 +237,7 @@ export default {
 
       <template #row-details="{ item }">
         <pipeline-failed-jobs-widget
-          v-if="useFailedJobsWidget"
+          v-if="useFailedJobsWidget && !item.isLoading"
           :failed-jobs-count="failedJobsCount(item)"
           :is-pipeline-active="item.active"
           :pipeline-iid="item.iid"

@@ -300,6 +300,7 @@ export default {
         :update-graph-dropdown="updateGraphDropdown"
         :view-type="viewType"
         :pipeline-id-type="$options.pipelineIdKey"
+        :is-creating-pipeline="state.isRunningMergeRequestPipeline"
         @cancel-pipeline="onCancelPipeline"
         @refresh-pipelines-table="onRefreshPipelinesTable"
         @retry-pipeline="onRetryPipeline"
