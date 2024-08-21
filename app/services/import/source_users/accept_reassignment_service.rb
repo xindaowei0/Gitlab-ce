@@ -12,7 +12,10 @@ module Import
         return error_invalid_permissions unless current_user_matches_reassign_to_user
 
         if import_source_user.accept
-          Import::ReassignPlaceholderUserRecordsWorker.perform_async(import_source_user.id)
+          Import::ReassignPlaceholderUserRecordsWorker.perform_async(
+            import_source_user.id,
+            { current_user: current_user }
+          )
           ServiceResponse.success(payload: import_source_user)
         else
           ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)

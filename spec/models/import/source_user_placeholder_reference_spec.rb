@@ -20,6 +20,7 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
     it { is_expected.not_to allow_value({}).for(:composite_key) }
     it { is_expected.not_to allow_value({ id: 'foo' }).for(:composite_key) }
     it { is_expected.not_to allow_value(1).for(:composite_key) }
+    it { is_expected.not_to allow_values('Member', 'GroupMember', 'ProjectMember').for(:model) }
 
     describe '#validate_numeric_or_composite_key_present' do
       def validation_errors(...)
@@ -136,7 +137,7 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
       end
 
       before do
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_model).and_return(Note)
+        allow(Import::PlaceholderReferenceAliasResolver).to receive(:aliased_model).and_return(Note)
       end
 
       it "uses the new model" do
@@ -158,7 +159,7 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
 
     context "when the column name has changed" do
       before do
-        allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column).and_return("user_id")
+        allow(Import::PlaceholderReferenceAliasResolver).to receive(:aliased_column).and_return("user_id")
       end
 
       it "uses the new column" do
@@ -177,8 +178,8 @@ RSpec.describe Import::SourceUserPlaceholderReference, feature_category: :import
     end
 
     before do
-      allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column).and_call_original
-      allow(Import::PlaceholderReferences::AliasResolver).to receive(:aliased_column)
+      allow(Import::PlaceholderReferenceAliasResolver).to receive(:aliased_column).and_call_original
+      allow(Import::PlaceholderReferenceAliasResolver).to receive(:aliased_column)
         .with("Note", "old_id").and_return("new_id")
     end
 

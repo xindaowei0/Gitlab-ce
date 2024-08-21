@@ -16,7 +16,7 @@ module Import
       new.perform_failure(exception, msg['args'])
     end
 
-    def perform(import_source_user_id, _params = {})
+    def perform(import_source_user_id, params = {})
       @import_source_user = Import::SourceUser.find_by_id(import_source_user_id)
 
       return unless Feature.enabled?(
@@ -26,7 +26,10 @@ module Import
 
       return unless import_source_user_valid?
 
-      Import::ReassignPlaceholderUserRecordsService.new(import_source_user).execute
+      Import::ReassignPlaceholderUserRecordsService.new(
+        import_source_user,
+        current_user: params['current_user']
+      ).execute
     end
 
     def perform_failure(exception, import_source_user_id)

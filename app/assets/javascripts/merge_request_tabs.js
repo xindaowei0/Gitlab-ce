@@ -433,20 +433,18 @@ export default class MergeRequestTabs {
   setCurrentAction(action) {
     this.currentAction = action;
 
-    const pathname = location.pathname.replace(/\/*$/, '');
-
     // Remove a trailing '/commits' '/diffs' '/pipelines'
-    let newStatePathname = pathname.replace(this.actionRegex, '');
+    let newState = location.pathname.replace(this.actionRegex, '');
 
     // Append the new action if we're on a tab other than 'notes'
     if (this.currentAction !== 'show' && this.currentAction !== 'new') {
-      newStatePathname += `/${this.currentAction}`;
+      newState += `/${this.currentAction}`;
     }
 
     // Ensure parameters and hash come along for the ride
-    const newState = newStatePathname + location.search + location.hash;
+    newState += location.search + location.hash;
 
-    if (pathname !== newStatePathname) {
+    if (window.location.pathname !== newState) {
       window.history.pushState(
         {
           url: newState,

@@ -12,8 +12,9 @@ import {
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_EPIC,
   CHILD_ITEMS_ANCHOR,
+  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
+import { findHierarchyWidgets } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WidgetWrapper from '../widget_wrapper.vue';
@@ -112,7 +113,7 @@ export default {
       variables() {
         return {
           id: this.workItemId,
-          pageSize: getDefaultHierarchyChildrenCount(),
+          pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
           endCursor: '',
         };
       },
@@ -258,10 +259,10 @@ export default {
         v-if="shouldRolledUpWeightBeVisible"
         ref="weightData"
         data-testid="rollup-weight"
-        class="gl-ml-3 gl-flex gl-cursor-help gl-items-center gl-gap-2 gl-font-normal gl-text-secondary"
+        class="gl-font-normal gl-ml-3 gl-display-flex gl-align-items-center gl-cursor-help gl-gap-2 gl-text-secondary"
       >
         <gl-icon name="weight" class="gl-text-secondary" />
-        <span data-testid="weight-value" class="gl-text-sm">{{ rolledUpWeight }}</span>
+        <span data-testid="weight-value" class="gl-font-sm">{{ rolledUpWeight }}</span>
         <gl-tooltip :target="() => $refs.weightData">
           <span class="gl-font-bold">
             {{ __('Weight') }}

@@ -22,6 +22,16 @@ module BulkImports
         def load(_context, data)
           return unless data
 
+          if data[:source_user]
+            create_placeholder_membership(data)
+          else
+            create_member(data)
+          end
+        end
+
+        private
+
+        def create_member(data)
           user_id = data[:user_id]
 
           # Current user is already a member
@@ -38,7 +48,9 @@ module BulkImports
           member.save!
         end
 
-        private
+        def create_placeholder_membership(data)
+          Import::PlaceholderMemberships::CreateService.new(**data).execute
+        end
 
         def graphql_extractor
           @graphql_extractor ||= BulkImports::Common::Extractors::GraphqlExtractor
