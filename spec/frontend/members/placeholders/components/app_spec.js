@@ -59,7 +59,7 @@ describe('PlaceholdersTabApp', () => {
       apolloProvider: mockApollo,
       store,
       provide: {
-        reassignmentCsvPath: 'foo/bar',
+        reassignmentCsvDownloadPath: 'foo/bar',
         group: mockGroup,
         ...provide,
       },

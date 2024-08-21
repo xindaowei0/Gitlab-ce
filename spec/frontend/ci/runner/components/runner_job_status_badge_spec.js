@@ -42,7 +42,7 @@ describe('RunnerTypeBadge', () => {
   it('does not render an unknown status', () => {
     createComponent({ props: { jobStatus: 'UNKNOWN_STATUS' } });
 
-    expect(wrapper.find('*').exists()).toBe(false);
+    expect(wrapper.html()).toBe('');
   });
 
   it('adds arbitrary attributes', () => {

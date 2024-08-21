@@ -81,8 +81,6 @@ issues:
 - issuable_resource_links
 - synced_epic
 - observability_metrics
-- observability_logs
-- observability_traces
 work_item_type:
 - issues
 - namespace
@@ -457,7 +455,6 @@ builds:
 - terraform_state_versions
 - taggings
 - base_tags
-- tag_links
 - tag_taggings
 - tags
 - security_scans
@@ -833,7 +830,6 @@ project:
 - build_report_results
 - vulnerability_statistic
 - vulnerability_historical_statistics
-- vulnerability_namespace_historical_statistics
 - vulnerability_remediations
 - product_analytics_events
 - pipeline_artifacts
@@ -894,8 +890,6 @@ project:
 - security_policies
 - approval_policy_rule_project_links
 - approval_policy_rules
-- secrets_manager
-- observability_metrics
 award_emoji:
 - awardable
 - user
