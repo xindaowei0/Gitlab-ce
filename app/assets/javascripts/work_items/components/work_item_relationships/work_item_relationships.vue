@@ -5,7 +5,9 @@ import { GlLoadingIcon, GlIcon, GlButton, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 
+import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
+import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
 import {
   WIDGET_TYPE_LINKED_ITEMS,
@@ -68,6 +70,26 @@ export default {
       error(e) {
         this.error = e.message || this.$options.i18n.fetchError;
       },
+    },
+    linkedWorkItems: {
+      query: workItemLinkedItemsQuery,
+      variables() {
+        return {
+          fullPath: this.workItemFullPath,
+          iid: this.workItemIid,
+        };
+      },
+      skip() {
+        return !this.workItemIid;
+      },
+      update({ workspace }) {
+        if (!workspace?.workItem) return [];
+
+        return (
+          workspace.workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS)
+            .linkedItems?.nodes || []
+        );
+      },
       async result() {
         // When work items are switched in a modal, the data props are not getting reset.
         // Thus, duplicating the work items in the list.
@@ -86,6 +108,9 @@ export default {
           }
         });
       },
+      error(e) {
+        Sentry.captureException(e);
+      },
     },
   },
   data() {
@@ -97,6 +122,7 @@ export default {
       isShownLinkItemForm: false,
       widgetName: LINKED_ITEMS_ANCHOR,
       showLabels: true,
+      linkedWorkItems: [],
     };
   },
   computed: {
@@ -105,12 +131,6 @@ export default {
     },
     isLoading() {
       return this.$apollo.queries.workItem.loading;
-    },
-    linkedWorkItemsWidget() {
-      return this.workItem?.widgets?.find((widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS);
-    },
-    linkedWorkItems() {
-      return this.linkedWorkItemsWidget?.linkedItems?.nodes || [];
     },
     childrenIds() {
       return this.linkedWorkItems.map((item) => item.workItem.id);
@@ -150,7 +170,7 @@ export default {
               return;
             }
             const queryArgs = {
-              query: workItemByIidQuery,
+              query: workItemLinkedItemsQuery,
               variables: { fullPath: this.workItemFullPath, iid: this.workItemIid },
             };
             const sourceData = cache.readQuery(queryArgs);

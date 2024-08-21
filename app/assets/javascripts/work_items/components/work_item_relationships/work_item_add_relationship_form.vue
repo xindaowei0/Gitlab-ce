@@ -4,7 +4,7 @@ import { GlFormGroup, GlForm, GlFormRadioGroup, GlButton, GlAlert } from '@gitla
 import { __, s__ } from '~/locale';
 import WorkItemTokenInput from '../shared/work_item_token_input.vue';
 import addLinkedItemsMutation from '../../graphql/add_linked_items.mutation.graphql';
-import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
+import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
 import {
   LINK_ITEM_FORM_HEADER_LABEL,
   WIDGET_TYPE_LINKED_ITEMS,
@@ -112,16 +112,9 @@ export default {
               workItemsIds: this.workItemsToAdd.map((wi) => wi.id),
             },
           },
-          update: (
-            cache,
-            {
-              data: {
-                workItemAddLinkedItems: { workItem },
-              },
-            },
-          ) => {
+          update: (cache) => {
             const queryArgs = {
-              query: workItemByIidQuery,
+              query: workItemLinkedItemsQuery,
               variables: { fullPath: this.workItemFullPath, iid: this.workItemIid },
             };
             const sourceData = cache.readQuery(queryArgs);
@@ -137,7 +130,7 @@ export default {
                   (widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS,
                 );
 
-                linkedItemsWidget.linkedItems = workItem.widgets?.find(
+                linkedItemsWidget.linkedItems = sourceData.workspace.workItem?.widgets?.find(
                   (widget) => widget.type === WIDGET_TYPE_LINKED_ITEMS,
                 ).linkedItems;
               }),
