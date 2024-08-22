@@ -13,9 +13,19 @@ module Gitlab
           url: 'https://gitlab.com/groups/gitlab-org/-/epics/14116#identified-cross-joins'
         ) do
           each_sub_batch do |sub_batch|
-            sub_batch.connection.execute(construct_query(sub_batch: sub_batch))
+            if partitioned_table?
+              sub_batch.connection.execute(construct_partitioned_query(sub_batch: sub_batch))
+            else
+              sub_batch.connection.execute(construct_query(sub_batch: sub_batch))
+            end
           end
         end
+      end
+
+      private
+
+      def partitioned_table?
+        backfill_via_table.starts_with?('p_')
       end
 
       def construct_query(sub_batch:)
@@ -24,6 +34,17 @@ module Gitlab
           SET #{backfill_column} = #{backfill_via_table}.#{backfill_via_column}
           FROM #{backfill_via_table}
           WHERE #{backfill_via_table}.id = #{batch_table}.#{backfill_via_foreign_key}
+          AND #{batch_table}.id IN (#{sub_batch.select(:id).to_sql})
+        SQL
+      end
+
+      def construct_partitioned_query(sub_batch:)
+        <<~SQL
+          UPDATE #{batch_table}
+          SET #{backfill_column} = #{backfill_via_table}.#{backfill_via_column}
+          FROM #{backfill_via_table}
+          WHERE #{backfill_via_table}.id = #{batch_table}.#{backfill_via_foreign_key}
+          AND #{backfill_via_table}.partition_id = #{batch_table}.partition_id
           AND #{batch_table}.id IN (#{sub_batch.select(:id).to_sql})
         SQL
       end
