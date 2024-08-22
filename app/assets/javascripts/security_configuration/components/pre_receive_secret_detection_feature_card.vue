@@ -1,5 +1,14 @@
 <script>
-import { GlCard, GlIcon, GlLink, GlPopover, GlToggle, GlAlert } from '@gitlab/ui';
+import {
+  GlCard,
+  GlIcon,
+  GlLink,
+  GlPopover,
+  GlToggle,
+  GlAlert,
+  GlButton,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import ProjectSetPreReceiveSecretDetection from '~/security_configuration/graphql/set_pre_receive_secret_detection.graphql';
 import BetaBadge from '~/vue_shared/components/badges/beta_badge.vue';
 import { __, s__ } from '~/locale';
@@ -14,6 +23,10 @@ export default {
     GlToggle,
     GlAlert,
     BetaBadge,
+    GlButton,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   inject: [
     'preReceiveSecretDetectionAvailable',
@@ -114,6 +127,7 @@ export default {
         this.reportError(error);
       }
     },
+    openSettings() {},
   },
   i18n: {
     enabled: s__('SecurityConfiguration|Enabled'),
@@ -129,6 +143,7 @@ export default {
     ),
     toastMessageEnabled: s__('SecretDetection|Secret push protection is enabled'),
     toastMessageDisabled: s__('SecretDetection|Secret push protection is disabled'),
+    settingTooltip: s__('SecretDetection|Configure Secret Detection'),
   },
 };
 </script>
@@ -184,14 +199,22 @@ export default {
         @dismiss="isAlertDismissed = true"
         >{{ errorMessage }}</gl-alert
       >
-      <gl-toggle
-        class="gl-mt-5"
-        :disabled="isToggleDisabled"
-        :value="toggleValue"
-        :label="s__('SecurityConfiguration|Toggle secret push protection')"
-        label-position="hidden"
-        @change="togglePreReceiveSecretDetection"
-      />
+      <div class="gl-display-flex gl-justify-between gl-mt-5">
+        <gl-toggle
+          class="gl-mt-2"
+          :disabled="isToggleDisabled"
+          :value="toggleValue"
+          :label="s__('SecurityConfiguration|Toggle secret push protection')"
+          label-position="hidden"
+          @change="togglePreReceiveSecretDetection"
+        />
+        <gl-button
+          v-gl-tooltip.left.viewport="$options.i18n.settingTooltip"
+          icon="settings"
+          category="secondary"
+          @click="openSettings"
+        />
+      </div>
     </template>
   </gl-card>
 </template>
