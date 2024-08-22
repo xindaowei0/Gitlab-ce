@@ -331,25 +331,7 @@ Implementing a new AI action will require changes in the GitLab monolith as well
 We'll use the example of wanting to implement an action that allows users to rewrite issue descriptions according to
 a given prompt.
 
-### 1. Add your action to the Cloud Connector feature list
-
-The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
-For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
-
-```yaml
-# ee/config/cloud_connector/access_data.yml
-
-services:
-  # ...
-  rewrite_description:
-    backend: 'gitlab-ai-gateway'
-    bundled_with:
-      duo_enterprise:
-        unit_primitives:
-          - rewrite_issue_description
-```
-
-### 2. Create an Agent definition in the AI Gateway
+### 1. Create an Agent definition in the AI Gateway
 
 In [the AI Gateway project](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist), create a
 new agent definition under `ai_gateway/agents/definitions`. Create a new subfolder corresponding to the name of your
@@ -399,6 +381,24 @@ model:
 ...
 ```
 
+### 2. Add your action to the Cloud Connector feature list
+
+The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
+For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
+
+```yaml
+# ee/config/cloud_connector/access_data.yml
+
+services:
+  # ...
+  rewrite_description:
+    backend: 'gitlab-ai-gateway'
+    bundled_with:
+      duo_enterprise:
+        unit_primitives:
+          - rewrite_issue_description
+```
+
 ### 3. Create a Completion class
 
 1. Create a new completion under `ee/lib/gitlab/llm/ai_gateway/completions/` and inherit it from the `Base`
@@ -412,7 +412,7 @@ module Gitlab
     module AiGateway
       module Completions
         class RewriteDescription < Base
-          def agent_name
+          def prompt_name
             'base' # Must match the name of the agent you defined on the AI Gateway
           end
 
@@ -490,7 +490,7 @@ migrate an existing action:
 class AiFeaturesCatalogue
   LIST = {
     # ...
-    generate_description: {
+    generate_issue_description: {
       service_class: ::Gitlab::Llm::Anthropic::Completions::GenerateDescription,
       aigw_service_class: ::Gitlab::Llm::AiGateway::Completions::GenerateDescription,
       prompt_class: ::Gitlab::Llm::Templates::GenerateDescription,
