@@ -17,7 +17,7 @@ module Gitlab
 
           def target
             # TODO: migrate to the new codebase and rewrite portions to format output in a readable way
-            ::Backup::Targets::Repositories.new($stdout,
+            Gitlab::Backup::Cli::Targets::Repositories.new(
               strategy: gitaly_strategy,
               options: options,
               storages: options.repositories_storages,
