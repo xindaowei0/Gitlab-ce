@@ -136,4 +136,17 @@ describe('AdminUserAvatar component', () => {
       expect(avatar.props('subLabelLink')).toBe('');
     });
   });
+
+  describe('when user id is a graphql id', () => {
+    beforeEach(() => {
+      initComponent({ user: { ...user, id: 'gid://gitlab/User/2177' } });
+    });
+
+    it('converts the gid to normal id and renders the popover', () => {
+      expect(findUserLink().attributes()).toMatchObject({
+        'data-user-id': user.id.toString(),
+        'data-username': user.username,
+      });
+    });
+  });
 });
