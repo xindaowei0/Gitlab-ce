@@ -26,7 +26,7 @@ module QA
           end
 
           def successful?(timeout: 60)
-            raise "Timed out waiting for the build trace to load" unless loaded?
+            raise "Timed out waiting for the build trace to load" unless loaded?(wait: timeout)
             raise "Timed out waiting for the status to be a valid completed state" unless completed?(timeout: timeout)
 
             QA::Runtime::Logger.debug(" \n\n ------- Job log: ------- \n\n #{job_log} \n -------")
