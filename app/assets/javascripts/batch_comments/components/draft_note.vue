@@ -86,7 +86,7 @@ export default {
     :note="draft"
     :line="line"
     :discussion-root="true"
-    class="draft-note-component draft-note gl-mb-0!"
+    class="draft-note-v2 gl-mb-0!"
     @handleEdit="handleEditing"
     @cancelForm="handleNotEditing"
     @updateSuccess="handleNotEditing"
@@ -110,7 +110,7 @@ export default {
       <div
         v-if="draftCommands"
         v-safe-html:[$options.safeHtmlConfig]="draftCommands"
-        class="referenced-commands draft-note-commands"
+        class="gl-text-subtle gl-text-sm gl-mb-2 gl-ml-3 referenced-commands-v2"
       ></div>
     </template>
   </noteable-note>

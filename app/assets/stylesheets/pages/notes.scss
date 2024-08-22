@@ -40,7 +40,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     }
   }
 
-  .timeline-entry:not(.draft-note):last-child::before {
+  .timeline-entry:last-child::before {
     background: var(--white);
 
     .gl-dark & {
@@ -87,8 +87,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     }
 
     &.note-comment,
-    &.note-skeleton,
-    .draft-note {
+    &.note-skeleton {
       .timeline-avatar {
         margin-top: 5px;
       }
@@ -104,9 +103,9 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
         background-color: $white;
       }
 
-      &.draft-note .timeline-content {
-        border: 0;
-      }
+      // &.draft-note .timeline-content {
+      //   border: 0;
+      // }
 
       .note-header-info {
         min-height: 2rem;
@@ -147,11 +146,11 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
             background-color: $white;
           }
 
-          &.draft-note .timeline-content {
-            margin-left: 0;
-            border-top-left-radius: 0;
-            border-top-right-radius: 0;
-          }
+          // &.draft-note .timeline-content {
+          //   margin-left: 0;
+          //   border-top-left-radius: 0;
+          //   border-top-right-radius: 0;
+          // }
 
           &:not(:first-of-type) .timeline-entry-inner {
             margin-left: 2.5rem;
@@ -1036,15 +1035,15 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     }
   }
 
-  .draft-note-component.draft-note.timeline-entry {
-    .timeline-content {
-      padding: $gl-padding-8 $gl-padding-8 $gl-padding-8 $gl-padding;
-    }
+  // .draft-note-component.draft-note.timeline-entry {
+  //   .timeline-content {
+  //     padding: $gl-padding-8 $gl-padding-8 $gl-padding-8 $gl-padding;
+  //   }
 
-    .timeline-avatar {
-      margin: $avatar-m-top 0 0 $avatar-m-left;
-    }
-  }
+  //   .timeline-avatar {
+  //     margin: $avatar-m-top 0 0 $avatar-m-left;
+  //   }
+  // }
 
   .diff-comment-form {
     display: block;
