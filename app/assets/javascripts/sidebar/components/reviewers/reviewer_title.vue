@@ -4,8 +4,9 @@
 import { MountingPortal } from 'portal-vue';
 import { GlLoadingIcon, GlButton, GlTooltipDirective } from '@gitlab/ui';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { n__ } from '~/locale';
+import { n__, s__ } from '~/locale';
 import ReviewerDrawer from '~/merge_requests/components/reviewers/reviewer_drawer.vue';
+import ReviewerDropdown from '~/merge_requests/components/reviewers/reviewer_dropdown.vue';
 
 export default {
   name: 'ReviewerTitle',
@@ -14,6 +15,7 @@ export default {
     GlLoadingIcon,
     GlButton,
     ReviewerDrawer,
+    ReviewerDropdown,
   },
   directives: {
     Tooltip: GlTooltipDirective,
@@ -33,6 +35,10 @@ export default {
       type: Boolean,
       required: true,
     },
+    reviewers: {
+      type: Array,
+      required: true,
+    },
   },
   data() {
     return {
@@ -44,6 +50,11 @@ export default {
       const reviewers = this.numberOfReviewers;
       return n__('Reviewer', `%d Reviewers`, reviewers);
     },
+    reviewerDropdownTitle() {
+      return this.glFeatures.reviewerAssignDrawer
+        ? this.$options.i18n.quickAdd
+        : this.$options.i18n.changeReviewer;
+    },
   },
   methods: {
     toggleDrawerOpen(drawerOpen = !this.drawerOpen) {
@@ -51,6 +62,11 @@ export default {
 
       this.drawerOpen = drawerOpen;
     },
+  },
+  i18n: {
+    addEditReviewers: s__('MergeRequest|Add or edit reviewers'),
+    changeReviewer: s__('MergeRequest|Change reviewer'),
+    quickAdd: s__('MergeRequest|Quick add reviewers'),
   },
 };
 </script>
@@ -62,9 +78,12 @@ export default {
     <gl-loading-icon v-if="loading" size="sm" inline class="align-bottom" />
     <template v-if="editable">
       <gl-button
+        v-if="glFeatures.reviewerAssignDrawer"
         v-tooltip.hover
         :title="
-          glFeatures.reviewerAssignDrawer ? __('Add or edit reviewers') : __('Change reviewer')
+          glFeatures.reviewerAssignDrawer
+            ? $options.i18n.addEditReviewers
+            : $options.i18n.changeReviewer
         "
         class="gl-ml-auto hide-collapsed gl-float-right"
         :class="{ 'js-sidebar-dropdown-toggle edit-link': !glFeatures.reviewerAssignDrawer }"
@@ -78,6 +97,13 @@ export default {
       >
         {{ __('Edit') }}
       </gl-button>
+      <reviewer-dropdown
+        v-tooltip.hover
+        :title="reviewerDropdownTitle"
+        :aria-label="reviewerDropdownTitle"
+        :selected-reviewers="reviewers"
+        :class="{ 'gl-ml-auto': !glFeatures.reviewerAssignDrawer }"
+      />
     </template>
     <mounting-portal v-if="glFeatures.reviewerAssignDrawer" mount-to="#js-reviewer-drawer-portal">
       <reviewer-drawer

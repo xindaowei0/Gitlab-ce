@@ -3329,9 +3329,6 @@ msgstr ""
 msgid "Add new webhook"
 msgstr ""
 
-msgid "Add or edit reviewers"
-msgstr ""
-
 msgid "Add or remove a user."
 msgstr ""
 
@@ -10744,9 +10741,6 @@ msgid "Change parent"
 msgstr ""
 
 msgid "Change path"
-msgstr ""
-
-msgid "Change reviewer"
 msgstr ""
 
 msgid "Change reviewers"
@@ -19302,9 +19296,6 @@ msgid "Diffs|with %{additions} and %{deletions}"
 msgstr ""
 
 msgid "Dimension"
-msgstr ""
-
-msgid "Direct member"
 msgstr ""
 
 msgid "Direct members"
@@ -28315,9 +28306,6 @@ msgstr ""
 msgid "Indexing status"
 msgstr ""
 
-msgid "Indirect"
-msgstr ""
-
 msgid "Inform users without uploaded SSH keys that they can't push over SSH until one is added"
 msgstr ""
 
@@ -28361,9 +28349,6 @@ msgid "InfrastructureRegistry|You have no Terraform modules in your group"
 msgstr ""
 
 msgid "InfrastructureRegistry|You have no Terraform modules in your project"
-msgstr ""
-
-msgid "Inherited"
 msgstr ""
 
 msgid "Inherited:"
@@ -32980,9 +32965,6 @@ msgstr[1] ""
 msgid "Membership"
 msgstr ""
 
-msgid "Members|%{group} by %{createdBy}"
-msgstr ""
-
 msgid "Members|%{time} by %{user}"
 msgstr ""
 
@@ -33052,6 +33034,9 @@ msgstr ""
 msgid "Members|Direct"
 msgstr ""
 
+msgid "Members|Direct member"
+msgstr ""
+
 msgid "Members|Direct member by %{createdBy}"
 msgstr ""
 
@@ -33083,6 +33068,12 @@ msgid "Members|Indirect"
 msgstr ""
 
 msgid "Members|Inherited"
+msgstr ""
+
+msgid "Members|Inherited from %{group}"
+msgstr ""
+
+msgid "Members|Invited group %{group}"
 msgstr ""
 
 msgid "Members|LDAP override enabled."
@@ -33483,6 +33474,9 @@ msgstr ""
 msgid "MergeRequests|started a thread on commit %{linkStart}%{commitDisplay}%{linkEnd}"
 msgstr ""
 
+msgid "MergeRequest|Add or edit reviewers"
+msgstr ""
+
 msgid "MergeRequest|Awaiting review"
 msgstr ""
 
@@ -33504,6 +33498,9 @@ msgstr ""
 msgid "MergeRequest|Can't show this merge request because the target branch %{branch_badge} is missing from project %{path_badge}. Close this merge request or update the target branch."
 msgstr ""
 
+msgid "MergeRequest|Change reviewer"
+msgstr ""
+
 msgid "MergeRequest|Compare %{target} and %{source}"
 msgstr ""
 
@@ -33517,6 +33514,9 @@ msgid "MergeRequest|Failed to load the page"
 msgstr ""
 
 msgid "MergeRequest|No files found"
+msgstr ""
+
+msgid "MergeRequest|Quick add reviewers"
 msgstr ""
 
 msgid "MergeRequest|Reviewed by @%{username} but not yet approved"

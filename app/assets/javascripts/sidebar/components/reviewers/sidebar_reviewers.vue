@@ -175,6 +175,7 @@ export default {
     <reviewer-title
       :number-of-reviewers="reviewers.length"
       :loading="isLoading"
+      :reviewers="reviewers"
       :editable="canUpdate"
       @request-review="requestReview"
     />

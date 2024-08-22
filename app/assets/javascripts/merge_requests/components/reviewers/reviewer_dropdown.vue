@@ -2,6 +2,7 @@
 import { debounce } from 'lodash';
 import { GlCollapsibleListbox, GlAvatar, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -28,6 +29,7 @@ export default {
     GlIcon,
     UpdateReviewers,
   },
+  mixins: [glFeatureFlagsMixin()],
   inject: ['projectPath', 'issuableId', 'issuableIid'],
   props: {
     users: {
@@ -78,6 +80,12 @@ export default {
       });
 
       return items;
+    },
+    toggleText() {
+      return this.glFeatures.reviewerAssignDrawer ? __('Select reviewer') : __('Edit');
+    },
+    showIcon() {
+      return this.glFeatures.reviewerAssignDrawer ? 'plus' : '';
     },
   },
   watch: {
@@ -137,10 +145,10 @@ export default {
     <template #default="{ loading, updateReviewers }">
       <gl-collapsible-listbox
         v-model="currentSelectedReviewers"
-        icon="plus"
-        :toggle-text="__('Select reviewer')"
-        :header-text="__('Select reviewer')"
-        text-sr-only
+        :icon="showIcon"
+        :toggle-text="toggleText"
+        :header-text="toggleText"
+        :text-sr-only="glFeatures.reviewerAssignDrawer"
         category="tertiary"
         no-caret
         size="small"
