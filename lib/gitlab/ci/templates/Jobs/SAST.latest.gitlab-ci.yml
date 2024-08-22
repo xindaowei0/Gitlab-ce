@@ -93,6 +93,56 @@ gitlab-advanced-sast:
         - '**/*.mjs'
         - '**/*.cs'
 
+
+gitlab-static-reachability:
+  extends: gitlab-advanced-sast
+  variables:
+    SAST_SCANNER_ALLOWED_CLI_OPTS: --sca-output-path . --max-memory=0
+  before_script:
+    - |
+      echo keep-builtin-rules: false >> /lightz-aio_default_config.yaml
+  artifacts:
+    paths:
+      - gitlab-advanced-sast.sarif
+  rules:
+    - if: $SAST_DISABLED == 'true' || $SAST_DISABLED == '1'
+      when: never
+    - if: $SAST_EXCLUDED_ANALYZERS =~ /gitlab-advanced-sast/
+      when: never
+      # Add the job to merge request pipelines if there's an open merge request.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" &&
+          $GITLAB_FEATURES =~ /\bsast_advanced\b/
+      exists:
+        - '**/*.py'
+        - '**/*.java'
+    - if: $CI_OPEN_MERGE_REQUESTS  # Don't add it to a *branch* pipeline if it's already in a merge request pipeline.
+      when: never
+    # If there's no open merge request, add it to a *branch* pipeline instead.
+    - if: $CI_COMMIT_BRANCH &&
+          $GITLAB_FEATURES =~ /\bsast_advanced\b/
+      exists:
+        - '**/*.py'
+        - '**/*.java'
+
+match-sca-to-sarif:
+  stage: post-build
+  variables:
+    MATCHER_VERSION: "v0.0.1"
+    SARIF_PATH: gitlab-advanced-sast.sarif
+  needs: ["gitlab-static-reachability"]
+  image: $IMAGE_NAME
+  before_script:
+    - |
+        wget --header "JOB-TOKEN: ${CI_JOB_TOKEN}" -O /matcher \
+        "${CI_API_V4_URL}/projects/60962090/packages/generic/sca-to-sarif-matcher/${MATCHER_VERSION}/matcher"
+    - chmod +x /matcher
+  script:
+    - /matcher
+  artifacts:
+    paths:
+      - sca.json
+
+
 bandit-sast:
   extends: .sast-analyzer
   script:
