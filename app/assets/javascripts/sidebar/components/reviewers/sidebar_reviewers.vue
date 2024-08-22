@@ -166,6 +166,10 @@ export default {
     requestReview(data) {
       this.mediator.requestReview(data);
     },
+    removeReviewerById(userId) {
+      this.store.reviewers = this.store.reviewers.filter((user) => user.id !== userId);
+      this.saveReviewers();
+    },
   },
 };
 </script>
@@ -187,6 +191,7 @@ export default {
       class="gl-pt-2"
       @request-review="requestReview"
       @assign-self="reviewBySelf"
+      @remove-reviewer="removeReviewerById"
     />
   </div>
 </template>

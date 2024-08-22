@@ -1,5 +1,6 @@
 <script>
 import { GlButton, GlTooltipDirective, GlIcon } from '@gitlab/ui';
+import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPE_ISSUE } from '~/issues/constants';
 import { __, sprintf, s__ } from '~/locale';
 import ReviewerAvatarLink from './reviewer_avatar_link.vue';
@@ -38,6 +39,7 @@ const REVIEW_STATE_ICONS = {
 export default {
   i18n: {
     reRequestReview: __('Re-request review'),
+    removeReviewer: s__('MergeRequest|Remove reviewer'),
   },
   components: {
     GlButton,
@@ -95,6 +97,9 @@ export default {
     },
   },
   methods: {
+    userId(userId) {
+      return isGid(userId) ? getIdFromGraphQLId(userId) : userId;
+    },
     showApprovalAnimation(userId) {
       this.loadingStates[userId] = JUST_APPROVED;
 
@@ -112,7 +117,9 @@ export default {
       this.loadingStates[userId] = LOADING_STATE;
       this.$emit('request-review', { userId, callback: this.requestReviewComplete });
     },
-
+    removeReviewer(userId) {
+      this.$emit('remove-reviewer', this.userId(userId));
+    },
     requestReviewComplete(userId, success) {
       if (success) {
         this.loadingStates[userId] = SUCCESS_STATE;
@@ -180,7 +187,7 @@ export default {
         :title="$options.i18n.reRequestReview"
         :aria-label="$options.i18n.reRequestReview"
         :loading="loadingStates[user.id] === $options.LOADING_STATE"
-        class="gl-float-right gl-text-gray-500! gl-mr-2"
+        class="gl-float-right !gl-text-subtle gl-mr-2"
         size="small"
         icon="redo"
         variant="link"
@@ -199,6 +206,20 @@ export default {
           :name="reviewStateIcon(user).name"
           :aria-label="reviewStateIcon(user).title"
           data-testid="reviewer-state-icon"
+        />
+      </span>
+      <span class="gl-inline-flex gl-w-6 gl-h-6">
+        <gl-button
+          v-gl-tooltip.top.viewport
+          :title="$options.i18n.removeReviewer"
+          :aria-label="$options.i18n.removeReviewer"
+          :loading="loadingStates[user.id] === $options.LOADING_STATE"
+          class="gl-float-right !gl-text-subtle gl-ml-2 -gl-mr-2"
+          size="small"
+          icon="close"
+          variant="link"
+          data-testid="remove-request-button"
+          @click="removeReviewer(user.id)"
         />
       </span>
     </div>

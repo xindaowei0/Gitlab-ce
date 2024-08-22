@@ -51,6 +51,9 @@ export default {
     requestReview(data) {
       this.$emit('request-review', data);
     },
+    removeReviewer(userId) {
+      this.$emit('remove-reviewer', userId);
+    },
   },
 };
 </script>
@@ -84,6 +87,7 @@ export default {
         :root-path="rootPath"
         :issuable-type="issuableType"
         @request-review="requestReview"
+        @remove-reviewer="removeReviewer"
       />
     </div>
   </div>
