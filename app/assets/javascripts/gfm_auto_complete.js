@@ -124,6 +124,8 @@ export function membersBeforeSave(members) {
       search: createMemberSearchString(member),
       icon: avatarIcon,
       availability: member?.availability,
+      statusText: member?.status?.message,
+      statusEmoji: member?.status?.emoji,
     };
   });
 }
@@ -404,7 +406,7 @@ class GfmAutoComplete {
       maxLen: 100,
       displayTpl(value) {
         let tmpl = GfmAutoComplete.Loading.template;
-        const { avatarTag, username, title, icon, availability } = value;
+        const { avatarTag, username, title, icon, availability, statusText, statusEmoji } = value;
         if (username != null) {
           tmpl = GfmAutoComplete.Members.templateFunction({
             avatarTag,
@@ -412,6 +414,9 @@ class GfmAutoComplete {
             title,
             icon,
             availabilityStatus: availability && isUserBusy(availability) ? busyBadge() : '',
+            availability,
+            statusText,
+            statusEmoji,
           });
         }
         return tmpl;
@@ -1130,10 +1135,19 @@ GfmAutoComplete.Emoji = {
 };
 // Team Members
 GfmAutoComplete.Members = {
-  templateFunction({ avatarTag, username, title, icon, availabilityStatus }) {
-    return `<li>${avatarTag} ${username} <small>${escape(
+  templateFunction({
+    avatarTag,
+    username,
+    title,
+    icon,
+    availabilityStatus,
+    statusText,
+    statusEmoji,
+    availability,
+  }) {
+    return `<li><div class="gl-flex gl-items-center gl-overflow-x-clip gl-gap-2">${avatarTag}<div class="gl-inline-flex gl-flex-col"><div>${username} <small>${escape(
       title,
-    )}${availabilityStatus}</small> ${icon}</li>`;
+    )}${availabilityStatus}</small> ${icon}</div>${statusText && isUserBusy(availability) ? `<div class="gl-text-sm gl-text-subtle"><div>${statusEmoji ? Emoji.glEmojiTag(statusEmoji) : ''} ${statusText}</div></div>` : ''}</div></div></li>`;
   },
   nameOrUsernameStartsWith(member, query) {
     // `member.search` is a name:username string like `MargeSimpson msimpson`

@@ -82,6 +82,7 @@ module Users
         username: user.username,
         name: user.name,
         avatar_url: user.avatar_url,
+        status: user.status,
         availability: lazy_user_availability(user).itself # calling #itself to avoid returning a BatchLoader instance
       }
     end
