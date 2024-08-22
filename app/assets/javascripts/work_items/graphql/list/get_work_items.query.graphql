@@ -27,28 +27,8 @@ query getWorkItems(
   group(fullPath: $fullPath) {
     id
     name
-    workItemStateCounts(
-      includeDescendants: $includeDescendants
-      sort: $sort
-      state: $state
-      assigneeUsernames: $assigneeUsernames
-      assigneeWildcardId: $assigneeWildcardId
-      authorUsername: $authorUsername
-      confidential: $confidential
-      labelName: $labelName
-      milestoneTitle: $milestoneTitle
-      milestoneWildcardId: $milestoneWildcardId
-      myReactionEmoji: $myReactionEmoji
-      types: $types
-      not: $not
-      or: $or
-    ) {
-      all
-      closed
-      opened
-    }
     workItems(
-      includeDescendants: true
+      includeDescendants: $includeDescendants
       search: $search
       sort: $sort
       state: $state
