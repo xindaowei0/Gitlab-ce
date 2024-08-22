@@ -141,6 +141,19 @@ gdk-qa-blocking:
   variables:
     QA_SCENARIO: Test::Instance::Blocking
     QA_RUN_TYPE: gdk-qa-blocking
+    QA_PARALLEL_RUN: false
+
+gdk-qa-blocking-parallel:
+  extends:
+    - .gdk-qa-base
+    - .with-parallel
+    - .rules:gdk:qa-parallel
+    - .rules:test:never-schedule-pipeline
+    - .rules:test:if-merge-request
+  variables:
+    QA_SCENARIO: Test::Instance::Blocking
+    QA_RUN_TYPE: gdk-qa-blocking
+    QA_PARALLEL_RUN: true
 
 gdk-qa-blocking-ff-inverse:
   extends: gdk-qa-blocking

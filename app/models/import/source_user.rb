@@ -22,9 +22,6 @@ module Import
     validates :namespace_id, :import_type, :source_hostname, :source_user_identifier, :status, presence: true
     validates :placeholder_user_id, presence: true, unless: :completed?
     validates :reassign_to_user_id, presence: true, if: -> { reassignment_in_progress? || completed? }
-    validates :reassign_to_user_id, absence: true, if: -> {
-                                                         pending_reassignment? || keep_as_placeholder?
-                                                       }
 
     scope :for_namespace, ->(namespace_id) { where(namespace_id: namespace_id) }
     scope :by_statuses, ->(statuses) { where(status: statuses) }
@@ -77,6 +74,10 @@ module Import
       event :fail_reassignment do
         transition reassignment_in_progress: :failed
       end
+
+      after_transition any => [:pending_reassignment, :rejected, :keep_as_placeholder] do |status|
+        status.update!(reassign_to_user: nil)
+      end
     end
 
     class << self
@@ -106,10 +107,6 @@ module Import
 
     def mapped_user
       accepted_status? ? reassign_to_user : placeholder_user
-    end
-
-    def mapped_user_id
-      accepted_status? ? reassign_to_user_id : placeholder_user_id
     end
 
     def accepted_status?

@@ -50,6 +50,7 @@ include:
 .if-schedule-pipeline: &if-schedule-pipeline
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SCHEDULE_TYPE == "maintenance"'
 
+
 .never-if-skip-omnibus-trigger: &never-if-skip-omnibus-trigger
   if: '$SKIP_OMNIBUS_TRIGGER == "true"'
   when: never
