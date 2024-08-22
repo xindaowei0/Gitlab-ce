@@ -2507,6 +2507,91 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
   end
 
   describe 'GET /projects/:id' do
+    shared_examples_for 'project response' do
+      it 'returns a project by id' do
+        group = create(:group)
+        link = create(:project_group_link, project: project, group: group)
+
+        get api(path, api_user, oauth_access_token: oauth_access_token)
+
+        expect(response).to have_gitlab_http_status(:ok)
+        expect(json_response['id']).to eq(project.id)
+        expect(json_response['description']).to eq(project.description)
+        expect(json_response['default_branch']).to eq(project.default_branch)
+        expect(json_response['tag_list']).to be_an Array # deprecated in favor of 'topics'
+        expect(json_response['topics']).to be_an Array
+        expect(json_response['archived']).to be_falsey
+        expect(json_response['visibility']).to be_present
+        expect(json_response['ssh_url_to_repo']).to be_present
+        expect(json_response['http_url_to_repo']).to be_present
+        expect(json_response['web_url']).to be_present
+        expect(json_response['container_registry_image_prefix']).to eq("registry.example.org:5000/#{project.full_path}")
+        expect(json_response['owner']).to be_a Hash
+        expect(json_response['name']).to eq(project.name)
+        expect(json_response['path']).to be_present
+        expect(json_response['issues_enabled']).to be_present
+        expect(json_response['merge_requests_enabled']).to be_present
+        expect(json_response['can_create_merge_request_in']).to be_present
+        expect(json_response['wiki_enabled']).to be_present
+        expect(json_response['jobs_enabled']).to be_present
+        expect(json_response['snippets_enabled']).to be_present
+        expect(json_response['snippets_access_level']).to be_present
+        expect(json_response['pages_access_level']).to be_present
+        expect(json_response['repository_access_level']).to be_present
+        expect(json_response['issues_access_level']).to be_present
+        expect(json_response['merge_requests_access_level']).to be_present
+        expect(json_response['forking_access_level']).to be_present
+        expect(json_response['analytics_access_level']).to be_present
+        expect(json_response['wiki_access_level']).to be_present
+        expect(json_response['builds_access_level']).to be_present
+        expect(json_response['security_and_compliance_access_level']).to be_present
+        expect(json_response['releases_access_level']).to be_present
+        expect(json_response['environments_access_level']).to be_present
+        expect(json_response['feature_flags_access_level']).to be_present
+        expect(json_response['infrastructure_access_level']).to be_present
+        expect(json_response['monitor_access_level']).to be_present
+        expect(json_response['resolve_outdated_diff_discussions']).to eq(project.resolve_outdated_diff_discussions)
+        expect(json_response['remove_source_branch_after_merge']).to be_truthy
+        expect(json_response['container_registry_enabled']).to be_present
+        expect(json_response['container_registry_access_level']).to be_present
+        expect(json_response['created_at']).to be_present
+        expect(json_response['last_activity_at']).to be_present
+        expect(json_response['shared_runners_enabled']).to be_present
+        expect(json_response['group_runners_enabled']).to be_present
+        expect(json_response['creator_id']).to be_present
+        expect(json_response['namespace']).to be_present
+        expect(json_response['import_status']).to be_present
+        expect(json_response).to include("import_error")
+        expect(json_response).to have_key('avatar_url')
+        expect(json_response['star_count']).to be_present
+        expect(json_response['forks_count']).to be_present
+        expect(json_response['public_jobs']).to be_present
+        expect(json_response).to have_key('ci_config_path')
+        expect(json_response['shared_with_groups']).to be_an Array
+        expect(json_response['shared_with_groups'].length).to eq(1)
+        expect(json_response['shared_with_groups'][0]['group_id']).to eq(group.id)
+        expect(json_response['shared_with_groups'][0]['group_name']).to eq(group.name)
+        expect(json_response['shared_with_groups'][0]['group_full_path']).to eq(group.full_path)
+        expect(json_response['shared_with_groups'][0]['group_access_level']).to eq(link.group_access)
+        expect(json_response['shared_with_groups'][0]).to have_key('expires_at')
+        expect(json_response['only_allow_merge_if_pipeline_succeeds']).to eq(project.only_allow_merge_if_pipeline_succeeds)
+        expect(json_response['allow_merge_on_skipped_pipeline']).to eq(project.allow_merge_on_skipped_pipeline)
+        expect(json_response['restrict_user_defined_variables']).to eq(project.restrict_user_defined_variables?)
+        expect(json_response['only_allow_merge_if_all_discussions_are_resolved']).to eq(project.only_allow_merge_if_all_discussions_are_resolved)
+        expect(json_response['ci_default_git_depth']).to eq(project.ci_default_git_depth)
+        expect(json_response['ci_forward_deployment_enabled']).to eq(project.ci_forward_deployment_enabled)
+        expect(json_response['ci_forward_deployment_rollback_allowed']).to eq(project.ci_forward_deployment_rollback_allowed)
+        expect(json_response['ci_allow_fork_pipelines_to_run_in_parent_project']).to eq(project.ci_allow_fork_pipelines_to_run_in_parent_project)
+        expect(json_response['ci_separated_caches']).to eq(project.ci_separated_caches)
+        expect(json_response['merge_method']).to eq(project.merge_method.to_s)
+        expect(json_response['squash_option']).to eq(project.squash_option.to_s)
+        expect(json_response['readme_url']).to eq(project.readme_url)
+        expect(json_response).to have_key 'packages_enabled'
+        expect(json_response['keep_latest_artifact']).to be_present
+        expect(json_response['warn_about_potentially_unwanted_characters']).to be_present
+      end
+    end
+
     let(:path) { "/projects/#{project.id}" }
 
     it_behaves_like 'GET request permissions for admin mode' do
@@ -2738,87 +2823,9 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
         stub_container_registry_config(enabled: true, host_port: 'registry.example.org:5000')
       end
 
-      it 'returns a project by id' do
-        group = create(:group)
-        link = create(:project_group_link, project: project, group: group)
-
-        get api(path, user)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['id']).to eq(project.id)
-        expect(json_response['description']).to eq(project.description)
-        expect(json_response['default_branch']).to eq(project.default_branch)
-        expect(json_response['tag_list']).to be_an Array # deprecated in favor of 'topics'
-        expect(json_response['topics']).to be_an Array
-        expect(json_response['archived']).to be_falsey
-        expect(json_response['visibility']).to be_present
-        expect(json_response['ssh_url_to_repo']).to be_present
-        expect(json_response['http_url_to_repo']).to be_present
-        expect(json_response['web_url']).to be_present
-        expect(json_response['container_registry_image_prefix']).to eq("registry.example.org:5000/#{project.full_path}")
-        expect(json_response['owner']).to be_a Hash
-        expect(json_response['name']).to eq(project.name)
-        expect(json_response['path']).to be_present
-        expect(json_response['issues_enabled']).to be_present
-        expect(json_response['merge_requests_enabled']).to be_present
-        expect(json_response['can_create_merge_request_in']).to be_present
-        expect(json_response['wiki_enabled']).to be_present
-        expect(json_response['jobs_enabled']).to be_present
-        expect(json_response['snippets_enabled']).to be_present
-        expect(json_response['snippets_access_level']).to be_present
-        expect(json_response['pages_access_level']).to be_present
-        expect(json_response['repository_access_level']).to be_present
-        expect(json_response['issues_access_level']).to be_present
-        expect(json_response['merge_requests_access_level']).to be_present
-        expect(json_response['forking_access_level']).to be_present
-        expect(json_response['analytics_access_level']).to be_present
-        expect(json_response['wiki_access_level']).to be_present
-        expect(json_response['builds_access_level']).to be_present
-        expect(json_response['security_and_compliance_access_level']).to be_present
-        expect(json_response['releases_access_level']).to be_present
-        expect(json_response['environments_access_level']).to be_present
-        expect(json_response['feature_flags_access_level']).to be_present
-        expect(json_response['infrastructure_access_level']).to be_present
-        expect(json_response['monitor_access_level']).to be_present
-        expect(json_response['resolve_outdated_diff_discussions']).to eq(project.resolve_outdated_diff_discussions)
-        expect(json_response['remove_source_branch_after_merge']).to be_truthy
-        expect(json_response['container_registry_enabled']).to be_present
-        expect(json_response['container_registry_access_level']).to be_present
-        expect(json_response['created_at']).to be_present
-        expect(json_response['last_activity_at']).to be_present
-        expect(json_response['shared_runners_enabled']).to be_present
-        expect(json_response['group_runners_enabled']).to be_present
-        expect(json_response['creator_id']).to be_present
-        expect(json_response['namespace']).to be_present
-        expect(json_response['import_status']).to be_present
-        expect(json_response).to include("import_error")
-        expect(json_response).to have_key('avatar_url')
-        expect(json_response['star_count']).to be_present
-        expect(json_response['forks_count']).to be_present
-        expect(json_response['public_jobs']).to be_present
-        expect(json_response).to have_key('ci_config_path')
-        expect(json_response['shared_with_groups']).to be_an Array
-        expect(json_response['shared_with_groups'].length).to eq(1)
-        expect(json_response['shared_with_groups'][0]['group_id']).to eq(group.id)
-        expect(json_response['shared_with_groups'][0]['group_name']).to eq(group.name)
-        expect(json_response['shared_with_groups'][0]['group_full_path']).to eq(group.full_path)
-        expect(json_response['shared_with_groups'][0]['group_access_level']).to eq(link.group_access)
-        expect(json_response['shared_with_groups'][0]).to have_key('expires_at')
-        expect(json_response['only_allow_merge_if_pipeline_succeeds']).to eq(project.only_allow_merge_if_pipeline_succeeds)
-        expect(json_response['allow_merge_on_skipped_pipeline']).to eq(project.allow_merge_on_skipped_pipeline)
-        expect(json_response['restrict_user_defined_variables']).to eq(project.restrict_user_defined_variables?)
-        expect(json_response['only_allow_merge_if_all_discussions_are_resolved']).to eq(project.only_allow_merge_if_all_discussions_are_resolved)
-        expect(json_response['ci_default_git_depth']).to eq(project.ci_default_git_depth)
-        expect(json_response['ci_forward_deployment_enabled']).to eq(project.ci_forward_deployment_enabled)
-        expect(json_response['ci_forward_deployment_rollback_allowed']).to eq(project.ci_forward_deployment_rollback_allowed)
-        expect(json_response['ci_allow_fork_pipelines_to_run_in_parent_project']).to eq(project.ci_allow_fork_pipelines_to_run_in_parent_project)
-        expect(json_response['ci_separated_caches']).to eq(project.ci_separated_caches)
-        expect(json_response['merge_method']).to eq(project.merge_method.to_s)
-        expect(json_response['squash_option']).to eq(project.squash_option.to_s)
-        expect(json_response['readme_url']).to eq(project.readme_url)
-        expect(json_response).to have_key 'packages_enabled'
-        expect(json_response['keep_latest_artifact']).to be_present
-        expect(json_response['warn_about_potentially_unwanted_characters']).to be_present
+      it_behaves_like 'project response' do
+        let(:api_user) { user }
+        let(:oauth_access_token) { nil }
       end
 
       it 'returns a group link with expiration date' do
@@ -3215,6 +3222,19 @@ RSpec.describe API::Projects, :aggregate_failures, feature_category: :groups_and
           'import_error',
           'ci_push_repository_for_job_token_allowed'
         )
+      end
+    end
+
+    context 'when authenticated with an oauth token' do
+      before do
+        project
+        project_member
+        stub_container_registry_config(enabled: true, host_port: 'registry.example.org:5000')
+      end
+
+      it_behaves_like 'project response' do
+        let(:api_user) { nil }
+        let(:oauth_access_token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
       end
     end
 
