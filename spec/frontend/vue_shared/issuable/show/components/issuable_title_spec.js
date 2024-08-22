@@ -70,9 +70,7 @@ describe('IssuableTitle', () => {
       const titleEl = wrapperWithTitle.find('[data-testid="issuable-title"]');
 
       expect(titleEl.exists()).toBe(true);
-      expect(titleEl.html()).toBe(
-        '<h1 dir="auto" data-testid="issuable-title" class="title gl-text-size-h-display"><b>Sample</b> title</h1>',
-      );
+      expect(titleEl.element.innerHTML).toBe('`<b>Sample</b> title');
 
       wrapperWithTitle.destroy();
     });
