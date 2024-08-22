@@ -558,6 +558,7 @@ Gitlab/BoundedContexts:
     - '**/app/serializers/**/*'
     - '**/lib/tasks/**/*'
     - '**/app/views/**/*'
+    - '**/app/models/concerns/**/*'
   Include:
     - 'app/**/*'
     - 'ee/app/**/*'
