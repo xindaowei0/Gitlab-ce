@@ -8,6 +8,7 @@ import {
   isTracingDateRangeOutOfBounds,
   validatedDateRangeQuery,
   urlWithStringifiedPayloadParam,
+  parseGraphQLIssueObjectToRelatedIssue,
 } from '~/observability/utils';
 import {
   CUSTOM_DATE_RANGE_OPTION,
@@ -17,6 +18,8 @@ import {
   TIMESTAMP_QUERY_KEY,
   TIME_RANGE_OPTIONS_VALUES,
 } from '~/observability/constants';
+
+import { mockGraphQlIssues, mockRelatedIssues } from './mock_data';
 
 const MOCK_NOW_DATE = new Date('2023-10-09 15:30:00');
 const realDateNow = Date.now;
@@ -282,5 +285,11 @@ describe('urlWithStringifiedPayloadParam', () => {
         'my_param',
       ),
     ).toBe('http://gdk.test:3443/?foo=bar&my_param=%7B%22a%22%3A%22b%22%2C%22c%22%3A%22d%22%7D');
+  });
+});
+
+describe('parseGraphQLIssueObjectToRelatedIssue', () => {
+  it('converts a graphql issue object to a related issue', () => {
+    expect(parseGraphQLIssueObjectToRelatedIssue(mockGraphQlIssues)).toEqual(mockRelatedIssues);
   });
 });
