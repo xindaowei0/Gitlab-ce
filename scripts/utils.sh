@@ -486,6 +486,9 @@ function log_disk_usage() {
   echo -e "df -h"
   df -h
 
+  echo -e "du -h -d=1"
+  du -h -d=1
+
   echo -e "\n\nls -lhS tmp"
   ls -lhS tmp
 
