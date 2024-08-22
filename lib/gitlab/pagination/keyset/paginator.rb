@@ -58,14 +58,18 @@ module Gitlab
         # Defining these scopes on the model would encourage duplication.
         def keyset_relation
           if paginate_backward?
-            reversed_order
+            relation = reversed_order
               .apply_cursor_conditions(keyset_scope, cursor_attributes, keyset_order_options)
               .reorder(reversed_order)
               .limit(per_page_plus_one)
+
+            cancel_relation_if_necessary(relation)
           else
-            order
+            relation = order
               .apply_cursor_conditions(keyset_scope, cursor_attributes, keyset_order_options)
               .limit(per_page_plus_one)
+
+            cancel_relation_if_necessary(relation)
           end
         end
         # rubocop: enable CodeReuse/ActiveRecord
@@ -127,6 +131,43 @@ module Gitlab
         attr_reader :keyset_scope, :order, :per_page, :cursor_converter, :direction_key, :cursor_attributes, :keyset_order_options
 
         delegate :reversed_order, to: :order
+        delegate :where_values_hash, :attribute_types, to: :keyset_scope
+
+        def cancel_relation_if_necessary(relation)
+          cancel = false
+
+          if paginate_backward?
+            serialized_cursor_attributes.each do |attribute, value|
+              cancel = where_values_hash[attribute] && where_values_hash[attribute] <= value
+
+              break if cancel
+            end
+          else
+            serialized_cursor_attributes.each do |attribute, value|
+              cancel = where_values_hash[attribute] && where_values_hash[attribute] >= value
+
+              break if cancel
+            end
+          end
+
+          cancel ? cancel_relation(relation) : relation
+        end
+
+        def serialized_cursor_attributes
+          @serialized_cursor_attributes ||= cursor_attributes.each_with_object({}) do |(key, value), memo|
+            new_value = attribute_types[key].serialize(value)
+
+            memo[key] = new_value
+          end
+        end
+
+        def common_keys
+          @common_keys ||= cursor_attributes.keys & where_values_hash.keys
+        end
+
+        def cancel_relation(relation)
+          relation.where('1 = 0')
+        end
 
         def at_last_page?
           @at_last_page

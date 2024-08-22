@@ -105,6 +105,18 @@ RSpec.describe Gitlab::Pagination::Keyset::Paginator do
       it { expect(paginator.records).to eq(expected_order) }
     end
 
+    context 'when the applied cursor tries to read records conflicting with original predicates' do
+      let(:per_page) { 1 }
+      let(:scope) { Project.order(namespace_id: :asc, id: :asc) }
+      let(:cursor) { scope.keyset_paginate(per_page: per_page).cursor_for_next_page }
+
+      subject(:paginator) { scope.where(id: project_1.id).keyset_paginate(cursor: cursor, per_page: per_page) }
+
+      it 'does not return any records' do
+        expect(paginator.records).to eq([])
+      end
+    end
+
     describe 'default keyset direction parameter' do
       let(:cursor_converter_class) { Gitlab::Pagination::Keyset::Paginator::Base64CursorConverter }
       let(:per_page) { 2 }
