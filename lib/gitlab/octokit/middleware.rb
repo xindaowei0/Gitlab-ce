@@ -2,7 +2,7 @@
 
 module Gitlab
   module Octokit
-    class UrlValidation
+    class Middleware
       def initialize(app)
         @app = app
       end

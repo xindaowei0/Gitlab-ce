@@ -336,13 +336,10 @@ return this error:
 
 To resolve this issue, you can update the password expiration by either:
 
-- Using the [GitLab Rails console](../../administration/operations/rails_console.md)
-  to check and update the user data:
+- Using the `gitlab-rails console`:
 
   ```ruby
-  user = User.find_by_username('<USERNAME>')
-  user.password_expired?
-  user.password_expires_at
+  gitlab-rails console
   user.update!(password_expires_at: nil)
   ```
 

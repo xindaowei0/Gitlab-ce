@@ -1,0 +1,9 @@
+---
+name: instrument_user_devise_rememberable_overrides
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.4'
+group: group::authentication
+type: experiment
+default_enabled: false

@@ -1142,7 +1142,34 @@ class User < ApplicationRecord
   # to the session cookie. When remember me is disabled this method ensures these
   # values aren't set.
   def remember_me!
-    super if ::Gitlab::Database.read_write? && ::Gitlab::CurrentSettings.remember_me_enabled?
+    unless ::Gitlab::Database.read_write?
+      if Feature.enabled?(:instrument_user_devise_rememberable_overrides, self, type: :experiment)
+          Gitlab::AppJsonLogger.info(Gitlab::ApplicationContext.current.merge(
+            'class' => self.class.name.to_s,
+            'method' => 'remember_me!',
+            'user' => self.name,
+            'check' => 'read_write?',
+            'value' => 'false'
+          ))
+
+      return
+    end
+
+    unless Gitlab::CurrentSettings.remember_me_enabled?
+      if Feature.enabled?(:instrument_user_devise_rememberable_overrides, self, type: :experiment)
+          Gitlab::AppJsonLogger.info(Gitlab::ApplicationContext.current.merge(
+            'class' => self.class.name.to_s,
+            'method' => 'remember_me!',
+            'user' => self.name,
+            'check' => 'remember_me_enabled?',
+            'value' => 'false'
+          ))
+      end
+
+      return
+    end
+
+    super
   end
 
   def forget_me!
@@ -1155,9 +1182,31 @@ class User < ApplicationRecord
   # and compares to the stored value. When remember me is disabled this method ensures
   # the upstream comparison does not happen.
   def remember_me?(token, generated_at)
-    return false unless ::Gitlab::CurrentSettings.remember_me_enabled?
+    unless ::Gitlab::CurrentSettings.remember_me_enabled?
+      if Feature.enabled?(:instrument_user_devise_rememberable_overrides, self, type: :experiment)
+          Gitlab::AppJsonLogger.info(Gitlab::ApplicationContext.current.merge(
+            'class' => self.class.name.to_s,
+            'method' => 'remember_me?',
+            'user' => self.name,
+            'check' => 'remember_me_enabled?',
+            'value' => 'false'
+          ))
+      end
 
-    super
+      return false
+    end
+
+    super.tap do |remember_me|
+      if !remember_me && Feature.enabled?(:instrument_user_devise_rememberable_overrides, self, type: :experiment)
+          Gitlab::AppJsonLogger.info(Gitlab::ApplicationContext.current.merge(
+            'class' => self.class.name.to_s,
+            'method' => 'remember_me?',
+            'user' => self.name,
+            'check' => 'super',
+            'value' => remember_me.to_s
+          ))
+      end
+    end
   end
 
   def disable_two_factor!

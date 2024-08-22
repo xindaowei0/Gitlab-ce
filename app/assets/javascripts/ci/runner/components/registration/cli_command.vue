@@ -42,7 +42,7 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-flex gl-items-start gl-gap-3">
+  <div class="gl-flex gl-gap-3 gl-items-start">
     <!-- eslint-disable vue/require-v-for-key-->
     <pre
       class="gl-w-full"

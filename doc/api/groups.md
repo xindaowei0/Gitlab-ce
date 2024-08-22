@@ -557,7 +557,6 @@ Parameters:
 | `id`                                  | integer/string    | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
 | `search`                              | string            | no       | Return the list of authorized groups matching the search criteria |
 | `min_access_level`                    | integer           | no       | Limit to groups where current user has at least the specified [role (`access_level`)](members.md#roles) |
-| `relation`                            | array of strings  | no       | Filter the groups by relation (direct or inherited) |
 | `with_custom_attributes`              | boolean           | no       | Include [custom attributes](custom_attributes.md) in response (administrators only) |
 
 ```plaintext
@@ -2046,31 +2045,6 @@ GET /groups/:id/hooks/:hook_id/events
     "response_status": "200"
   }
 ]
-```
-
-### Resend group hook event
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151130) in GitLab 17.4.
-
-Resends a specific hook event.
-
-This endpoint has a rate limit of five requests per minute for each hook and authenticated user.
-To disable this limit on self-managed GitLab and GitLab Dedicated, an administrator can
-[disable the feature flag](../administration/feature_flags.md) named `web_hook_event_resend_api_endpoint_rate_limit`.
-
-```plaintext
-POST /groups/:id/hooks/:hook_id/events/:hook_event_id/resend
-```
-
-| Attribute | Type             | Required | Description             |
-|-----------|------------------|----------|-------------------------|
-| `hook_id` | integer          | Yes      | The ID of a group hook. |
-| `hook_event_id`      | integer | Yes      | The ID of a hook event. |
-
-```json
-{
-  "response_status": 200
-}
 ```
 
 ### Add group hook

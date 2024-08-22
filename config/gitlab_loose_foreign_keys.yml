@@ -190,10 +190,6 @@ dast_profiles_tags:
   - table: tags
     column: tag_id
     on_delete: async_delete
-dast_scanner_profiles:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 dast_scanner_profiles_builds:
   - table: ci_builds
     column: ci_build_id
@@ -213,10 +209,6 @@ dast_site_tokens:
     column: project_id
     on_delete: async_delete
 dast_site_validations:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-dast_sites:
   - table: projects
     column: project_id
     on_delete: async_delete
