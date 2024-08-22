@@ -1,0 +1,9 @@
+---
+table_name: workspace_agent_config_versions
+classes:
+- Workspace::WorkspaceAgentConfigVersion
+feature_categories: []
+gitlab_schema: gitlab_main_cell
+description:
+introduced_by_url:
+milestone: '17.5'

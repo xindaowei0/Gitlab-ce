@@ -17807,6 +17807,7 @@ CREATE TABLE security_orchestration_policy_rule_schedules (
     rule_index integer DEFAULT 0 NOT NULL,
     project_id bigint,
     namespace_id bigint,
+    policy_type smallint DEFAULT 0 NOT NULL,
     CONSTRAINT check_915825a76e CHECK ((char_length(cron) <= 255))
 );
 
@@ -20331,6 +20332,29 @@ CREATE SEQUENCE work_item_widget_definitions_id_seq
 
 ALTER SEQUENCE work_item_widget_definitions_id_seq OWNED BY work_item_widget_definitions.id;
 
+CREATE TABLE workspace_agent_config_versions (
+    id bigint NOT NULL,
+    item_type text NOT NULL,
+    item_id bigint NOT NULL,
+    event text NOT NULL,
+    whodunnit text,
+    object jsonb,
+    object_changes jsonb,
+    created_at timestamp with time zone,
+    CONSTRAINT check_56e11c9f99 CHECK ((char_length(event) <= 255)),
+    CONSTRAINT check_64c298a27f CHECK ((char_length(whodunnit) <= 255)),
+    CONSTRAINT check_8cff90eaaa CHECK ((char_length(item_type) <= 255))
+);
+
+CREATE SEQUENCE workspace_agent_config_versions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE workspace_agent_config_versions_id_seq OWNED BY workspace_agent_config_versions.id;
+
 CREATE TABLE workspace_variables (
     id bigint NOT NULL,
     workspace_id bigint NOT NULL,
@@ -22245,6 +22269,8 @@ ALTER TABLE ONLY work_item_related_link_restrictions ALTER COLUMN id SET DEFAULT
 ALTER TABLE ONLY work_item_types ALTER COLUMN id SET DEFAULT nextval('work_item_types_id_seq'::regclass);
 
 ALTER TABLE ONLY work_item_widget_definitions ALTER COLUMN id SET DEFAULT nextval('work_item_widget_definitions_id_seq'::regclass);
+
+ALTER TABLE ONLY workspace_agent_config_versions ALTER COLUMN id SET DEFAULT nextval('workspace_agent_config_versions_id_seq'::regclass);
 
 ALTER TABLE ONLY workspace_variables ALTER COLUMN id SET DEFAULT nextval('workspace_variables_id_seq'::regclass);
 
@@ -25036,6 +25062,9 @@ ALTER TABLE ONLY work_item_types
 
 ALTER TABLE ONLY work_item_widget_definitions
     ADD CONSTRAINT work_item_widget_definitions_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY workspace_agent_config_versions
+    ADD CONSTRAINT workspace_agent_config_versions_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY workspace_variables
     ADD CONSTRAINT workspace_variables_pkey PRIMARY KEY (id);
@@ -30539,6 +30568,8 @@ CREATE UNIQUE INDEX index_work_item_widget_definitions_on_default_witype_and_nam
 CREATE UNIQUE INDEX index_work_item_widget_definitions_on_namespace_type_and_name ON work_item_widget_definitions USING btree (namespace_id, work_item_type_id, name);
 
 CREATE INDEX index_work_item_widget_definitions_on_work_item_type_id ON work_item_widget_definitions USING btree (work_item_type_id);
+
+CREATE INDEX index_workspace_agent_config_versions_on_item_type_and_item_id ON workspace_agent_config_versions USING btree (item_type, item_id);
 
 CREATE INDEX index_workspace_variables_on_project_id ON workspace_variables USING btree (project_id);
 
