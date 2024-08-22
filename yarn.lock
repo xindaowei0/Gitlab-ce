@@ -1362,10 +1362,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.112.0.tgz#9789d6766de222762594c8512bc3b32b619dfe6b"
   integrity sha512-lemHTryUoeWcOPd1V8B4Iag6uXU0DvEqfKibPS6PhXAsPdMTCObMb7RPEeVvGp0KI/05fWYJ5EpEBDm5nv0EIw==
 
-"@gitlab/ui@89.0.0":
-  version "89.0.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-89.0.0.tgz#035044374933a388f82513d487cbfa97bd1963a3"
-  integrity sha512-4JXnu045IP7PDybW7kRdlkx7pMJgO9fB6DJ1mWj4tJdjw9p/fPFkl7owvdULnZEAFiZrSF0U+K/e52Z2tdZ/DQ==
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7637666956/artifacts/raw/gitlab-ui.2719-use-design-tokens-in-glpaginatedlist.tgz":
+  version "89.7.0"
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/7637666956/artifacts/raw/gitlab-ui.2719-use-design-tokens-in-glpaginatedlist.tgz#97da9e3f4bdf1ea33b21140fdfb29f7935a53763"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
