@@ -82,9 +82,6 @@ const hardcodedColorsToCSSVarsMap = {
     '#dcdcde': '--gray-100',
     '#ececef': '--gray-50',
   },
-  'inset-border-b-2-theme-accent': {
-    '#6666c4': '--theme-indigo-500', // This gives us `var(--gl-theme-accent, var(--theme-indigo-500, #6666c4))` which I think is good
-  },
   shadow: {}, // This util already uses hardcoded colors in its legacy version
   'shadow-x0-y2-b4-s0': {}, // This util already uses hardcoded colors in its legacy version
   'shadow-sm': {
