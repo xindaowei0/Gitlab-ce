@@ -5713,6 +5713,9 @@ msgstr ""
 msgid "An error occurred previewing the blob"
 msgstr ""
 
+msgid "An error occurred when trying to display this GLQL block:"
+msgstr ""
+
 msgid "An error occurred when updating the title"
 msgstr ""
 
@@ -32560,6 +32563,9 @@ msgstr ""
 msgid "Maximum number of %{name} (%{count}) exceeded"
 msgstr ""
 
+msgid "Maximum number of GLQL blocks exceeded. Only 10 blocks can be displayed per page."
+msgstr ""
+
 msgid "Maximum number of changes (branches or tags) in a single push above which a bulk push event is created (default is 3). Setting to 0 does not disable throttling."
 msgstr ""
 
@@ -56140,9 +56146,6 @@ msgid "Todos|set %{who} as an approver"
 msgstr ""
 
 msgid "Todos|yourself"
-msgstr ""
-
-msgid "Toggle DuoChat"
 msgstr ""
 
 msgid "Toggle GitLab Next"
