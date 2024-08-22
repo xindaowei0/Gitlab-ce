@@ -2108,7 +2108,6 @@ Example response:
 ## List a project's invited groups
 
 Get a list of invited groups in the given project. When accessed without authentication, only public invited groups are returned.
-This endpoint is rate-limited to 60 requests per minute per user (for authenticated users) or IP (for unauthenticated users).
 
 By default, this request returns 20 results at a time because the API results [are paginated](rest/index.md#pagination).
 
@@ -3260,31 +3259,6 @@ GET /projects/:id/hooks/:hook_id/events
     "response_status": "200"
   }
 ]
-```
-
-### Resend project hook event
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151130) in GitLab 17.4.
-
-Resends a specific hook event.
-
-This endpoint has a rate limit of five requests per minute for each hook and authenticated user.
-To disable this limit on self-managed GitLab and GitLab Dedicated, an administrator can
-[disable the feature flag](../administration/feature_flags.md) named `web_hook_event_resend_api_endpoint_rate_limit`.
-
-```plaintext
-POST /projects/:id/hooks/:hook_id/events/:hook_event_id/resend
-```
-
-| Attribute | Type             | Required | Description              |
-|-----------|------------------|----------|--------------------------|
-| `hook_id` | integer          | Yes      | The ID of a project hook. |
-| `hook_event_id`      | integer | Yes      | The ID of a hook event. |
-
-```json
-{
-  "response_status": 200
-}
 ```
 
 ### Add project hook

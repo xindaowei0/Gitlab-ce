@@ -5770,9 +5770,6 @@ msgstr ""
 msgid "An error occurred while fetching ancestors"
 msgstr ""
 
-msgid "An error occurred while fetching branches."
-msgstr ""
-
 msgid "An error occurred while fetching branches. Retry the search."
 msgstr ""
 
@@ -10150,9 +10147,6 @@ msgstr ""
 msgid "Buy now"
 msgstr ""
 
-msgid "Buy subscription"
-msgstr ""
-
 msgid "By default, all projects and groups use the global notifications setting."
 msgstr ""
 
@@ -13098,9 +13092,6 @@ msgstr ""
 msgid "CodeSuggestions|A user can be assigned a %{title} seat only once each billable month."
 msgstr ""
 
-msgid "CodeSuggestions|Before you can buy GitLab Duo seats, you'll need a Premium or Ultimate subscription."
-msgstr ""
-
 msgid "CodeSuggestions|Boost productivity across the software development life cycle by using Code Suggestions and GitLab Duo Chat as part of the %{duoLinkStart}GitLab Duo Pro%{duoLinkEnd} add-on. You can now try GitLab Duo Pro for free for %{days} days, no credit card required."
 msgstr ""
 
@@ -13129,12 +13120,6 @@ msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
 msgid "CodeSuggestions|Run health check"
-msgstr ""
-
-msgid "CodeSuggestions|To buy GitLab Duo seats and regain access, you'll need a Premium or Ultimate subscription."
-msgstr ""
-
-msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
 msgstr ""
 
 msgid "CodeSuggestions|trial"
@@ -19319,6 +19304,9 @@ msgstr ""
 msgid "Dimension"
 msgstr ""
 
+msgid "Direct member"
+msgstr ""
+
 msgid "Direct members"
 msgstr ""
 
@@ -22162,9 +22150,6 @@ msgid "Export project"
 msgstr ""
 
 msgid "Export requirements"
-msgstr ""
-
-msgid "Export seat usage history"
 msgstr ""
 
 msgid "Export this group with all related data."
@@ -27223,6 +27208,9 @@ msgstr ""
 msgid "IdentityVerification|For added security, you'll need to verify your identity."
 msgstr ""
 
+msgid "IdentityVerification|For added security, you'll need to verify your identity. We've sent a verification code to %{email}"
+msgstr ""
+
 msgid "IdentityVerification|GitLab will not charge or store your payment information, it will only be used for verification."
 msgstr ""
 
@@ -27359,9 +27347,6 @@ msgid "IdentityVerification|We've sent a verification code to +%{phoneNumber}"
 msgstr ""
 
 msgid "IdentityVerification|You are signed in as %{username}. For added security, you'll need to verify your identity in a few quick steps."
-msgstr ""
-
-msgid "IdentityVerification|You are signed in as %{username}. For added security, you'll need to verify your identity. We've sent a verification code to %{email}"
 msgstr ""
 
 msgid "IdentityVerification|You will receive a text containing a code. Standard charges may apply."
@@ -28330,6 +28315,9 @@ msgstr ""
 msgid "Indexing status"
 msgstr ""
 
+msgid "Indirect"
+msgstr ""
+
 msgid "Inform users without uploaded SSH keys that they can't push over SSH until one is added"
 msgstr ""
 
@@ -28373,6 +28361,9 @@ msgid "InfrastructureRegistry|You have no Terraform modules in your group"
 msgstr ""
 
 msgid "InfrastructureRegistry|You have no Terraform modules in your project"
+msgstr ""
+
+msgid "Inherited"
 msgstr ""
 
 msgid "Inherited:"
@@ -32617,9 +32608,6 @@ msgstr ""
 msgid "Maximum number of variables loaded (2000)"
 msgstr ""
 
-msgid "Maximum of %{limit} branches listed. For more branches, enter a search query."
-msgstr ""
-
 msgid "Maximum of 255 characters"
 msgstr ""
 
@@ -32992,6 +32980,9 @@ msgstr[1] ""
 msgid "Membership"
 msgstr ""
 
+msgid "Members|%{group} by %{createdBy}"
+msgstr ""
+
 msgid "Members|%{time} by %{user}"
 msgstr ""
 
@@ -33061,9 +33052,6 @@ msgstr ""
 msgid "Members|Direct"
 msgstr ""
 
-msgid "Members|Direct member"
-msgstr ""
-
 msgid "Members|Direct member by %{createdBy}"
 msgstr ""
 
@@ -33095,12 +33083,6 @@ msgid "Members|Indirect"
 msgstr ""
 
 msgid "Members|Inherited"
-msgstr ""
-
-msgid "Members|Inherited from %{group}"
-msgstr ""
-
-msgid "Members|Invited group %{group}"
 msgstr ""
 
 msgid "Members|LDAP override enabled."
@@ -37429,12 +37411,6 @@ msgstr ""
 msgid "Organization|A group is a collection of several projects. If you organize your projects under a group, it works like a folder."
 msgstr ""
 
-msgid "Organization|Accessible by any signed in user except external users."
-msgstr ""
-
-msgid "Organization|Accessible without any authentication."
-msgstr ""
-
 msgid "Organization|An error occurred changing your organization URL. Please try again."
 msgstr ""
 
@@ -37477,9 +37453,6 @@ msgstr ""
 msgid "Organization|Changing an organization's URL can have unintended side effects."
 msgstr ""
 
-msgid "Organization|Choose organization visibility level."
-msgstr ""
-
 msgid "Organization|Choose what organization you want to see by default."
 msgstr ""
 
@@ -37501,12 +37474,6 @@ msgstr ""
 msgid "Organization|Home organization"
 msgstr ""
 
-msgid "Organization|Internal - The organization can be accessed by any signed in user except external users."
-msgstr ""
-
-msgid "Organization|Learn more about visibility levels"
-msgstr ""
-
 msgid "Organization|Manage"
 msgstr ""
 
@@ -37520,9 +37487,6 @@ msgid "Organization|New organization"
 msgstr ""
 
 msgid "Organization|No organizations available to switch to."
-msgstr ""
-
-msgid "Organization|Only accessible by organization members."
 msgstr ""
 
 msgid "Organization|Org ID"
@@ -37579,9 +37543,6 @@ msgstr ""
 msgid "Organization|Perform advanced options such as deleting the organization."
 msgstr ""
 
-msgid "Organization|Private - The organization can only be viewed by members."
-msgstr ""
-
 msgid "Organization|Projects are hosted/created in groups. Before creating a project, you must create a group."
 msgstr ""
 
@@ -37619,9 +37580,6 @@ msgid "Organization|Update your organization name, description, and avatar."
 msgstr ""
 
 msgid "Organization|View all"
-msgstr ""
-
-msgid "Organization|Who can see this organization?"
 msgstr ""
 
 msgid "Organization|You can now start using your new organization."
@@ -47908,6 +47866,9 @@ msgstr ""
 msgid "Secrets|Enter a value for the secret"
 msgstr ""
 
+msgid "Secrets|Environments"
+msgstr ""
+
 msgid "Secrets|Expires"
 msgstr ""
 
@@ -48249,11 +48210,6 @@ msgstr ""
 msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
-msgid "SecurityOrchestration|%{scanners} of %{severities} severity level"
-msgid_plural "SecurityOrchestration|%{scanners} of %{severities} severity levels"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
 
@@ -48309,9 +48265,6 @@ msgid "SecurityOrchestration|All projects linked to security policy project."
 msgstr ""
 
 msgid "SecurityOrchestration|All projects linked to this project except:"
-msgstr ""
-
-msgid "SecurityOrchestration|All scanners"
 msgstr ""
 
 msgid "SecurityOrchestration|All sources"
@@ -48698,9 +48651,6 @@ msgid "SecurityOrchestration|Required approvals exceed eligible approvers."
 msgstr ""
 
 msgid "SecurityOrchestration|Requires no approvals if any of the following occur:"
-msgstr ""
-
-msgid "SecurityOrchestration|Resolve the following vulnerabilities that are no longer detected on the default branch:"
 msgstr ""
 
 msgid "SecurityOrchestration|Resolved"
@@ -56171,6 +56121,9 @@ msgstr ""
 msgid "Todos|yourself"
 msgstr ""
 
+msgid "Toggle DuoChat"
+msgstr ""
+
 msgid "Toggle GitLab Next"
 msgstr ""
 
@@ -60052,9 +60005,6 @@ msgid "WebAuthn Devices (%{length})"
 msgstr ""
 
 msgid "WebAuthn only works with HTTPS-enabled websites. Contact your administrator for more details."
-msgstr ""
-
-msgid "WebHooks|The current user is not authorized to resend a hook event"
 msgstr ""
 
 msgid "WebIDE|Fork project"

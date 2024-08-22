@@ -22,6 +22,7 @@ module RuboCop
     CUSTOM_CATEGORIES = %w[
       tooling
       shared
+      test_platforms
     ].to_set.freeze
 
     def self.available

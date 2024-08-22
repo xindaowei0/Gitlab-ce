@@ -3,7 +3,7 @@
 require 'spec_helper'
 require_migration!
 
-RSpec.describe QueueRerunEpicDatesToWorkItemDatesSourcesSync, feature_category: :team_planning do
+RSpec.describe QueueBackfillDeployTokensShardingKey, feature_category: :continuous_delivery do
   let!(:batched_migration) { described_class::MIGRATION }
 
   it 'schedules a new batched migration' do
@@ -14,7 +14,7 @@ RSpec.describe QueueRerunEpicDatesToWorkItemDatesSourcesSync, feature_category: 
 
       migration.after -> {
         expect(batched_migration).to have_scheduled_batched_migration(
-          table_name: :epics,
+          table_name: :deploy_tokens,
           column_name: :id,
           interval: described_class::DELAY_INTERVAL,
           batch_size: described_class::BATCH_SIZE,
