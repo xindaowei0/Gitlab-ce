@@ -49009,7 +49009,7 @@ msgstr ""
 msgid "SecurityOrchestration|a license scanner found license violations"
 msgstr ""
 
-msgid "SecurityOrchestration|a merge request has been opened against a protected branch"
+msgid "SecurityOrchestration|a merge request has been opened against a %{ruleBranchType}"
 msgstr ""
 
 msgid "SecurityOrchestration|a security policy has been violated"
@@ -55203,8 +55203,8 @@ msgstr ""
 msgid "This pipeline was triggered using the api"
 msgstr ""
 
-msgid "This policy needs %{approvals} approval because %{rules}"
-msgid_plural "This policy needs %{approvals} approvals because %{rules}"
+msgid "This policy needs %{approvals} approval because %{rules}."
+msgid_plural "This policy needs %{approvals} approvals because %{rules}."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -64753,6 +64753,9 @@ msgid "projects"
 msgstr ""
 
 msgid "protected"
+msgstr ""
+
+msgid "protected branch"
 msgstr ""
 
 msgid "push option"

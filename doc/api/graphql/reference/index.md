@@ -17446,6 +17446,8 @@ Represents the scan result policy.
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="approvalscanresultpolicyapprovalsrequired"></a>`approvalsRequired` | [`Int!`](#int) | Represents the required approvals defined in the policy. |
+| <a id="approvalscanresultpolicybranchtype"></a>`branchType` | [`String`](#string) | Represents the branch_type the policy targets. |
+| <a id="approvalscanresultpolicydescription"></a>`description` | [`String`](#string) | Represents the description of the policy. |
 | <a id="approvalscanresultpolicyname"></a>`name` | [`String!`](#string) | Represents the name of the policy. |
 | <a id="approvalscanresultpolicyreporttype"></a>`reportType` | [`ApprovalReportType!`](#approvalreporttype) | Represents the report_type of the approval rule. |
 
