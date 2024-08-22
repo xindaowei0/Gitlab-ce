@@ -30,9 +30,16 @@ module Gitlab
         @excluded_keys = excluded_keys
       end
 
+      # The attribute_alias call can be removed in Rails 7.2 when the following commit
+      # is in place:
+      #
+      # https://github.com/rails/rails/commit/403743ed88dd92770faa96334de877c392547f21
       def clean
         @relation_hash.reject do |key, _value|
-          prohibited_key?(key) || !@relation_class.attribute_method?(key) || excluded_key?(key)
+          prohibited_key?(key) ||
+            !@relation_class.attribute_method?(key) ||
+            !@relation_class.attribute_alias?(key) ||
+            excluded_key?(key)
         end.except('id')
       end
 
