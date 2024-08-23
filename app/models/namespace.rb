@@ -20,7 +20,6 @@ class Namespace < ApplicationRecord
   include CrossDatabaseIgnoredTables
   include IgnorableColumns
   include UseSqlFunctionForPrimaryKeyLookups
-  include Todoable
 
   ignore_column :unlock_membership_to_ldap, remove_with: '16.7', remove_after: '2023-11-16'
 
@@ -361,10 +360,6 @@ class Namespace < ApplicationRecord
       yield
     ensure
       Gitlab::SafeRequestStore[:require_organization] = current_value
-    end
-
-    def username_reserved?(username)
-      without_project_namespaces.where(parent_id: nil).find_by_path_or_name(username).present?
     end
   end
 
@@ -725,10 +720,6 @@ class Namespace < ApplicationRecord
       :project_setting,
       :project_feature,
       :active_pages_deployments)
-  end
-
-  def web_url(only_path: nil)
-    Gitlab::UrlBuilder.build(self, only_path: only_path)
   end
 
   private

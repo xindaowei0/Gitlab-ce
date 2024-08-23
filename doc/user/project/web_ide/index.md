@@ -226,7 +226,8 @@ For more information, see [Remote development](../remote_development/index.md).
 DETAILS:
 **Status**: Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) as a [beta](../../../policy/experiment-beta-support.md#beta) in GitLab 17.0 [with flags](../../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/151352) in GitLab 17.0 [with flags](../../../administration/feature_flags.md) named `web_ide_oauth` and `web_ide_extensions_marketplace`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/459028) in GitLab 17.0.
 
 FLAG:
 The availability of this feature is controlled by feature flags.
@@ -234,10 +235,7 @@ For more information, see the history.
 
 Prerequisites:
 
-- In user preferences, you must
-  [enable the extension marketplace](../../profile/preferences.md#integrate-with-the-extension-marketplace).
-- In group settings, users with the Owner role must
-  [enable the extension marketplace](../../enterprise_user/index.md#enable-the-extension-marketplace-for-the-web-ide-and-workspaces) for enterprise users.
+- You must [enable the extension marketplace](../../profile/preferences.md#integrate-with-the-extension-marketplace) in user preferences.
 
 You can use the extension marketplace to download and run VS Code extensions in the Web IDE.
 

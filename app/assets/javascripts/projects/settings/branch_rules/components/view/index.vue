@@ -204,9 +204,6 @@ export default {
     accessLevelsDrawerData() {
       return this.isAllowedToMergeDrawerOpen ? this.mergeAccessLevels : this.pushAccessLevels;
     },
-    showStatusChecksWithDrawer() {
-      return this.glFeatures.editBranchRules && !this.isPredefinedRule;
-    },
   },
   methods: {
     ...mapActions(['setRulesFilter', 'fetchRules']),
@@ -334,6 +331,9 @@ export default {
           this.isCodeOwnersLoading = false;
         });
     },
+    saveStatusChecksChanges() {
+      // TODO: add mutations to save status check changes
+    },
   },
 };
 </script>
@@ -371,7 +371,7 @@ export default {
         <div v-if="allBranches" class="gl-mt-2" data-testid="all-branches">
           {{ $options.i18n.allBranches }}
         </div>
-        <code v-else class="gl-bg-transparent gl-p-0 gl-text-base" data-testid="branch">{{
+        <code v-else class="gl-p-0 gl-bg-transparent gl-text-base" data-testid="branch">{{
           branch
         }}</code>
         <p v-if="matchingBranchesCount" class="gl-mb-0 gl-mt-3">
@@ -517,11 +517,10 @@ export default {
 
         <!-- eslint-disable-next-line vue/no-undef-components -->
         <status-checks
-          v-if="showStatusChecksWithDrawer"
-          :branch-rule-id="branchRule.id"
+          v-if="glFeatures.editBranchRules"
           :status-checks="statusChecks"
-          :project-path="projectPath"
           class="gl-mt-3"
+          @saveChanges="saveStatusChecksChanges"
         />
 
         <protection
