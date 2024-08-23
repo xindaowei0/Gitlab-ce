@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Gitlab::BackgroundMigration::BackfillUpstreamPipelinePartitionIdOnPCiBuilds, feature_category: :continuous_integration do
   let(:pipelines_table) { table(:ci_pipelines, primary_key: :id, database: :ci) }
 
-  let(:jobs_table) { partitioned_table(:p_ci_builds, database: :ci) }
+  let(:jobs_table) { table(:p_ci_builds, database: :ci) { |model| model.primary_key = :id } }
 
   let!(:pipeline_1) { pipelines_table.create!(partition_id: 100, project_id: 1) }
   let!(:pipeline_2) { pipelines_table.create!(partition_id: 100, project_id: 1) }

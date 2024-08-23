@@ -710,6 +710,13 @@ rspec:predictive:trigger single-db-ci-connection:
   variables:
     PIPELINE_NAME: 'rspec:predictive single-db-ci-connection'
 
+rspec:predictive:trigger rails-next:
+  extends:
+    - rspec:predictive:trigger
+  variables:
+    PIPELINE_NAME: 'rspec:predictive rails-next'
+    BUNDLE_GEMFILE: Gemfile.next
+
 rspec-ee:predictive:trigger:
   extends: rspec:predictive:trigger
   trigger:
@@ -736,6 +743,15 @@ rspec-ee:predictive:trigger single-db-ci-connection:
         job: rspec-predictive:pipeline-generate
   variables:
     PIPELINE_NAME: 'rspec-ee:predictive single-db-ci-connection'
+
+rspec-ee:predictive:trigger rails-next:
+  extends: rspec:predictive:trigger single-db
+  trigger:
+    include:
+      - artifact: "${RSPEC_PREDICTIVE_PIPELINE_TEMPLATE_YML}-ee.yml"
+        job: rspec-predictive:pipeline-generate
+  variables:
+    PIPELINE_NAME: 'rspec-ee:predictive rails-next'
 
 .rspec-ee-base-gitlab-duo:
   extends:
