@@ -171,7 +171,8 @@ it_behaves_like 'internal event tracking' do
   let(:event) { 'create_new_issue' }
   let(:project) { issue.project }
   let(:user) { issue.author }
-  let(:namespace) { group }
+  let(:namespace) { issue.project.namespace }
+  let(:additional_properties) { property: issue.issueable_severity }
   subject(:service_action) { described_class.new(issue).save }
 end
 ```
@@ -187,9 +188,7 @@ Optionally, the context can contain:
 - `project`
 - `namespace`. If not provided, `project.namespace` will be used (if `project` is available).
 - `category`
-- `label`
-- `property`
-- `value`
+- `additional_properties`
 - `event_attribute_overrides` - is used when its necessary to override the attributes available in parent context. For example:
 
 ```ruby

@@ -7,8 +7,15 @@ module InternalEventsCli
     include Helpers
 
     IDENTIFIER_EXAMPLES = {
-      %w[namespace project user] => { "namespace" => "project.namespace" },
-      %w[namespace user] => { "namespace" => "group" }
+      %w[namespace project user] => {
+        "user" => "current_user",
+        "project" => "current_project",
+        "namespace" => "current_project.namespace"
+      },
+      %w[namespace user] => {
+        "user" => "current_user",
+        "namespace" => "current_namespace"
+      }
     }.freeze
 
     PROPERTY_EXAMPLES = {
@@ -132,11 +139,17 @@ module InternalEventsCli
         "  let(:#{identifier}) { #{identifier_examples[identifier]} }\n"
       end.join('')
 
-      property_args = format_additional_properties do |property, value, _|
-        "  let(:#{property}) { #{value} }\n"
-      end.join('')
+      property_args = format_additional_properties do |property, value|
+        "    #{property}: #{value}"
+      end
 
-      args = [*identifier_args, *property_args].join('')
+      if property_args.any?
+        # remove trailing comma after last arg but keep any other commas
+        property_args.last.sub!(',', '')
+        property_arg = "  let(:additional_properties) {\n#{property_args.join("\n")}\n  }"
+      end
+
+      args = [*identifier_args, *property_arg].join('')
 
       cli.say format_warning <<~TEXT
         #{divider}
@@ -144,7 +157,8 @@ module InternalEventsCli
 
         it_behaves_like 'internal event tracking' do
           let(:event) { '#{action}' }
-        #{args}end
+        #{args}
+        end
 
         #{divider}
       TEXT
