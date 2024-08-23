@@ -75,6 +75,14 @@ class AutoMergeService < BaseService
       self.class.get_service_class(strategy)&.new(project, current_user, params)
     end
   end
+
+  def iowefioa
+    oirhgoierhg
+    #commentinline
+    non sensiCqaG8@f
+
+    
+  end
 end
 
 AutoMergeService.prepend_mod_with('AutoMergeService')
