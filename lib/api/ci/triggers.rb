@@ -46,6 +46,11 @@ module API
           project = find_project(params[:id])
           not_found! unless project
 
+          pipeline_creation_id = SecureRandom.uuid
+          params[:pipeline_creation_id] = pipeline_creation_id
+          redis_key = "ci:pipeline_creation:{#{uuid}}:status"
+          Rails.cache.write(redis_key, :creating, expires_in: 5.minutes)
+
           result = ::Ci::PipelineTriggerService.new(project, nil, params).execute
           not_found! unless result
 

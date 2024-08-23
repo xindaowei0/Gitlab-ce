@@ -41,6 +41,15 @@ RSpec.describe API::Ci::Triggers, feature_category: :pipeline_composition do
       end
     end
 
+    context 'Adds a pipeline_creation_id to redis' do
+      it 'createas a random UUID' do
+        post api("/projects/#{project.id}/trigger/pipeline"), params: { ref: 'master' }
+
+        allow(Rails.cache).to receive(:write).with(
+          "ci:pipeline_creation:1", :creating, { expires_in: 5.minutes })
+      end
+    end
+
     context 'Have a commit' do
       let(:pipeline) { project.ci_pipelines.last }
 

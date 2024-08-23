@@ -21,8 +21,16 @@ class CreatePipelineWorker # rubocop:disable Scalability/IdempotentWorker
     user = User.find(user_id)
     params = params.deep_symbolize_keys
 
-    Ci::CreatePipelineService
+    pipeline = Ci::CreatePipelineService
       .new(project, user, ref: ref)
       .execute(source, **params)
+
+    if pipeline
+      # Update the redis cache thingy here
+      # Rails.cache.write?
+      # succ
+    else
+      # send fail
+    end
   end
 end
