@@ -44,7 +44,6 @@ issues:
 - issuable_severity
 - issuable_sla
 - issue_assignees
-- issue_stage_events
 - search_data
 - closed_by
 - epic_issue
@@ -82,8 +81,6 @@ issues:
 - issuable_resource_links
 - synced_epic
 - observability_metrics
-- observability_logs
-- observability_traces
 work_item_type:
 - issues
 - namespace
@@ -229,7 +226,6 @@ merge_requests:
 - merge_head_diff
 - merge_request_context_commits
 - merge_request_context_commit_diff_files
-- merge_request_stage_events
 - events
 - merge_requests_closing_issues
 - cached_closes_issues
@@ -459,7 +455,6 @@ builds:
 - terraform_state_versions
 - taggings
 - base_tags
-- tag_links
 - tag_taggings
 - tags
 - security_scans
@@ -825,6 +820,7 @@ project:
 - jira_imports
 - compliance_framework_settings
 - compliance_management_frameworks
+- metrics_users_starred_dashboards
 - alert_management_alerts
 - repository_storage_moves
 - freeze_periods
@@ -834,7 +830,6 @@ project:
 - build_report_results
 - vulnerability_statistic
 - vulnerability_historical_statistics
-- vulnerability_namespace_historical_statistics
 - vulnerability_remediations
 - product_analytics_events
 - pipeline_artifacts
@@ -895,8 +890,6 @@ project:
 - security_policies
 - approval_policy_rule_project_links
 - approval_policy_rules
-- secrets_manager
-- observability_metrics
 award_emoji:
 - awardable
 - user

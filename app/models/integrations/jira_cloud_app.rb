@@ -101,8 +101,8 @@ module Integrations
       ]
     end
 
-    override :manual_activation?
-    def manual_activation?
+    override :show_active_box?
+    def show_active_box?
       false
     end
 

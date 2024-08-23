@@ -21,15 +21,9 @@ export default {
       type: String,
       required: true,
     },
-    icon: {
-      type: String,
-      required: false,
-      default: 'shield',
-    },
     count: {
-      type: Number,
-      required: false,
-      default: null,
+      type: String,
+      required: true,
     },
     headerLinkTitle: {
       type: String,
@@ -101,7 +95,7 @@ export default {
 </script>
 
 <template>
-  <crud-component :title="header" :icon="icon" :count="count" data-testid="status-checks">
+  <crud-component :title="header" icon="check-circle" :count="count" data-testid="status-checks">
     <template v-if="showHelpText" #description>
       {{ helpText }}
     </template>

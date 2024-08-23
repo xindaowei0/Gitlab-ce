@@ -14,8 +14,12 @@ module Gitlab
       'https://observe.gitlab.com'
     end
 
-    def alerts_url
-      "#{Gitlab::Observability.observability_url}/observability/v1/alerts"
+    def oauth_url
+      "#{Gitlab::Observability.observability_url}/v1/auth/start"
+    end
+
+    def provisioning_url(project)
+      "#{Gitlab::Observability.observability_url}/v3/tenant/#{project.id}"
     end
 
     def should_enable_observability_auth_scopes?(resource)

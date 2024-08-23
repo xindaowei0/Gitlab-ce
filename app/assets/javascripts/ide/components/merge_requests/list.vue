@@ -78,7 +78,7 @@ export default {
 <template>
   <div>
     <label
-      class="dropdown-input gl-mb-0 gl-block gl-border-b-1 gl-pb-5 gl-pt-3 gl-border-b-solid"
+      class="dropdown-input gl-pt-3 gl-pb-5 gl-mb-0 gl-border-b-1 gl-border-b-solid gl-block"
       @click.stop
     >
       <tokened-input
@@ -103,10 +103,10 @@ export default {
             <li v-for="searchType in $options.searchTypes" :key="searchType.type">
               <button
                 type="button"
-                class="btn-link gl-button gl-flex gl-items-center"
+                class="btn-link gl-flex gl-items-center"
                 @click.stop="setSearchType(searchType)"
               >
-                <span class="ide-search-list-current-icon gl-mr-3 gl-flex">
+                <span class="gl-flex gl-mr-3 ide-search-list-current-icon">
                   <gl-icon :size="16" name="search" />
                 </span>
                 <span>{{ searchType.label }}</span>
@@ -122,7 +122,7 @@ export default {
               />
             </li>
           </template>
-          <li v-else class="ide-search-list-empty justify-content-center gl-flex gl-items-center">
+          <li v-else class="ide-search-list-empty gl-flex gl-items-center justify-content-center">
             {{ __('No merge requests found') }}
           </li>
         </ul>
