@@ -8,7 +8,7 @@ module Gitlab
       LRU_CACHE_SIZE = 8000
 
       def initialize(namespace:, import_type:, source_hostname:)
-        @namespace = namespace.root_ancestor
+        @namespace = namespace
         @import_type = import_type
         @source_hostname = source_hostname
       end
@@ -73,8 +73,7 @@ module Gitlab
       end
 
       def create_placeholder_user(source_name, source_username)
-        return namespace_import_user if placeholder_user_limit_exceeded?
-
+        # If limit is reached, get import user instead, but that's not implemented yet
         Gitlab::Import::PlaceholderUserCreator.new(
           import_type: import_type,
           source_hostname: source_hostname,
@@ -82,14 +81,6 @@ module Gitlab
           source_username: source_username,
           namespace: namespace
         ).execute
-      end
-
-      def namespace_import_user
-        Gitlab::Import::ImportUserCreator.new(portable: namespace).execute
-      end
-
-      def placeholder_user_limit_exceeded?
-        ::Import::PlaceholderUserLimit.new(namespace: namespace).exceeded?
       end
 
       def lock_key(source_user_identifier)
