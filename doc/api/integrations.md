@@ -872,6 +872,13 @@ Get the GitHub integration settings for a project.
 GET /projects/:id/integrations/github
 ```
 
+## GitLab for Jira Cloud app
+
+TODO, mention
+
+- Jira must be enabled on instance
+- flag must be enabled
+
 ## GitLab for Slack app
 
 > - `use_inherited_settings` parameter [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467089) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `integration_api_inheritance`. Disabled by default.
