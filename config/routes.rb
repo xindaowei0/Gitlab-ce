@@ -212,6 +212,9 @@ InitializerConnections.raise_if_new_database_connection do
         end
       end
 
+      # Web commits (commits created via web UI)
+      get '/web-commits.ssh' => 'web_commits#public_key'
+
       # Spam reports
       resources :abuse_reports, only: [:create] do
         collection do
