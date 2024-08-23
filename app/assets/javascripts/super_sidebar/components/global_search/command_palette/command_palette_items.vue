@@ -9,6 +9,7 @@ import Tracking from '~/tracking';
 import { logError } from '~/lib/logger';
 import { getFormattedItem } from '../utils';
 
+import { EVENT_CLICK_PROJECT_SETTING_IN_COMMAND_PALETTE } from '../tracking_constants';
 import {
   COMMON_HANDLES,
   COMMAND_HANDLE,
@@ -261,6 +262,12 @@ export default {
         this.loading = false;
       }
     },
+    trackingCommands(command) {
+      console.log('trackingCommands command', command);
+      this.track(TRACKING_EXECUTE_COMMAND, {
+        label: command,
+      });
+    },
   },
 };
 </script>
@@ -276,6 +283,7 @@ export default {
         :group="group"
         bordered
         :class="{ '!gl-mt-0': index === 0 }"
+        @action="trackingTypes"
       >
         <template #list-item="{ item }">
           <search-item :item="item" :search-query="searchQuery" />
