@@ -437,10 +437,10 @@ export default {
         {{ error }}
       </gl-alert>
       <h1 v-if="!hideFormTitle" class="page-title gl-text-xl gl-pb-5">{{ titleText }}</h1>
-      <div class="gl-flex gl-items-center gl-gap-4">
+      <div class="gl-flex gl-align-items-center gl-gap-4">
         <gl-form-group
           v-if="showProjectSelector"
-          class="gl-max-w-26 gl-flex-grow"
+          class="gl-flex-grow gl-max-w-26"
           :label="__('Project')"
         >
           <work-item-projects-listbox
@@ -453,7 +453,7 @@ export default {
         <gl-loading-icon v-if="$apollo.queries.workItemTypes.loading" size="lg" />
         <gl-form-group
           v-else-if="showWorkItemTypeSelect"
-          class="gl-max-w-26 gl-flex-grow"
+          class="gl-flex-grow gl-max-w-26"
           :label="__('Type')"
           label-for="work-item-type"
         >
@@ -507,7 +507,7 @@ export default {
           >
             <template v-if="workItemAssignees">
               <work-item-assignees
-                class="js-assignee gl-mb-5"
+                class="gl-mb-5 js-assignee"
                 :can-update="canUpdate"
                 :full-path="fullPath"
                 :work-item-id="workItemId"
@@ -532,7 +532,7 @@ export default {
             </template>
             <template v-if="workItemLabels">
               <work-item-labels
-                class="js-labels gl-mb-5"
+                class="gl-mb-5 js-labels"
                 :can-update="canUpdate"
                 :full-path="fullPath"
                 :work-item-id="workItemId"
@@ -576,7 +576,7 @@ export default {
               />
             </template>
           </aside>
-          <div class="gl-col-start-1 gl-flex gl-gap-3 gl-py-3">
+          <div class="gl-py-3 gl-flex gl-gap-3 gl-col-start-1">
             <gl-button
               variant="confirm"
               :loading="loading"

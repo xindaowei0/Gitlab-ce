@@ -29,7 +29,7 @@ The following policy types are available:
 
 - [Scan execution policy](scan_execution_policies.md). Enforce security scans, either as part of the
   pipeline or on a specified schedule.
-- [Merge request approval policy](merge_request_approval_policies.md). Enforce project-level settings and
+- [Merge request approval policy](scan-result-policies.md). Enforce project-level settings and
   approval rules based on scan results.
 - [Pipeline execution policy](pipeline_execution_policies.md). Enforce CI/CD jobs as part of project pipelines.
 
@@ -327,8 +327,6 @@ If you have group or instance [push rules that do not allow branch name patterns
 
 The workaround is to amend your group or instance push rules to allow branches following the pattern `update-policy-` followed by an integer timestamp.
 
-Starting from GitLab 17.4, newly created security policy projects will bypass the existing group or instance push rules to allow branches and commit message with any patterns. This exception applies only to the security policy project and does not affect other projects.
-
 ### Troubleshooting common security policy issues
 
 - Confirm that scanners are properly configured and producing results for the latest branch.
@@ -367,7 +365,7 @@ Starting from GitLab 17.4, newly created security policy projects will bypass th
   subgroup the development project belongs to. Linking this way results in approval
   rules from the merge request approval policies not being applied to merge requests in the development project.
 - When creating a merge request approval policy, neither the array `severity_levels` nor the array
-  `vulnerability_states` in the [`scan_finding` rule](../policies/merge_request_approval_policies.md#scan_finding-rule-type)
+  `vulnerability_states` in the [`scan_finding` rule](../policies/scan-result-policies.md#scan_finding-rule-type)
   can be left empty. For a working rule, at least one entry must exist.
 - When merge request approval policies are enforced on projects containing manual jobs in their
   pipeline, policies evaluate the completed pipeline jobs and ignore the manual jobs. When the

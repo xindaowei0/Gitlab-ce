@@ -67,10 +67,7 @@ export default {
 </script>
 
 <template>
-  <small
-    v-if="taskStatus || updatedAt"
-    class="js-issue-widgets gl-inline-block gl-text-sm gl-text-subtle"
-  >
+  <small class="js-issue-widgets gl-inline-block gl-text-sm gl-text-secondary">
     <template v-if="taskStatus">
       <template v-if="showCheck">&check;</template>
       {{ taskStatus }}

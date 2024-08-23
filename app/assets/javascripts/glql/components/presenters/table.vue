@@ -1,13 +1,8 @@
 <script>
-import { GlIcon } from '@gitlab/ui';
 import { toSentenceCase } from '../../utils/common';
-import Sorter from '../../core/sorter';
 
 export default {
   name: 'TablePresenter',
-  components: {
-    GlIcon,
-  },
   inject: ['presenter'],
   props: {
     data: {
@@ -21,17 +16,15 @@ export default {
       validator: ({ fields }) => Array.isArray(fields) && fields.length > 0,
     },
   },
-  data() {
-    const items = this.data.nodes.slice();
-
-    return {
-      items,
-      fields: this.config.fields.map((field) => ({
-        key: field,
-        label: toSentenceCase(field),
-      })),
-      sorter: new Sorter(items),
-    };
+  computed: {
+    items() {
+      return this.data.nodes;
+    },
+    fields() {
+      return this.config.fields.map((field) => {
+        return { key: field, label: toSentenceCase(field) };
+      });
+    },
   },
 };
 </script>
@@ -40,28 +33,18 @@ export default {
     <table class="!gl-mt-0 !gl-mb-2">
       <thead>
         <tr>
-          <th v-for="(field, fieldIndex) in fields" :key="field.key">
-            <div
-              :data-testid="`column-${fieldIndex}`"
-              class="gl-cursor-pointer"
-              @click="sorter.sortBy(field.key)"
-            >
-              {{ field.label }}
-              <gl-icon
-                v-if="sorter.options.fieldName === field.key"
-                :name="sorter.options.ascending ? 'arrow-up' : 'arrow-down'"
-              />
-            </div>
+          <th v-for="field in fields" :key="field.key">
+            {{ field.label }}
           </th>
         </tr>
       </thead>
       <tbody>
         <tr
           v-for="(item, itemIndex) in items"
-          :key="item.id"
+          :key="itemIndex"
           :data-testid="`table-row-${itemIndex}`"
         >
-          <td v-for="field in fields" :key="field.key">
+          <td v-for="(field, fieldIndex) in fields" :key="fieldIndex">
             <component :is="presenter.forField(item, field.key)" />
           </td>
         </tr>

@@ -23,7 +23,7 @@ export default {
     },
   },
   docsLink: helpPagePath('user/project/import/index', {
-    anchor: 'reassign-contributions-and-memberships',
+    anchor: 'request-reassignment-by-using-a-csv-file',
   }),
   i18n: {
     description: s__(

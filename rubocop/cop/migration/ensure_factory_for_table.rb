@@ -45,7 +45,7 @@ module RuboCop
 
           table_definition(node) do |table_name_node, table_name|
             unless factory?(table_name.to_s)
-              msg = format(MSG, name: table_name)
+              msg = format(MSG, name: table_name_node)
               add_offense(table_name_node, message: msg)
             end
           end

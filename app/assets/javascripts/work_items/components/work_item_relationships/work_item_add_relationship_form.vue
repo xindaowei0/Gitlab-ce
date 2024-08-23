@@ -181,7 +181,11 @@ export default {
 </script>
 
 <template>
-  <gl-form data-testid="link-work-item-form" @submit.stop.prevent="linkWorkItem">
+  <gl-form
+    class="gl-new-card-add-form"
+    data-testid="link-work-item-form"
+    @submit.stop.prevent="linkWorkItem"
+  >
     <gl-alert v-if="error" variant="danger" class="gl-mb-3" @dismiss="unsetError">
       {{ error }}
     </gl-alert>
@@ -198,7 +202,7 @@ export default {
         :checked="linkedItemType"
       />
     </gl-form-group>
-    <p class="gl-mb-2 gl-font-bold">
+    <p class="gl-font-bold gl-mb-2">
       {{ $options.i18n.linkItemInputLabel }}
     </p>
     <div class="gl-mb-5">
@@ -212,35 +216,34 @@ export default {
         :max-selection-limit="maxWorkItems"
         @searching="searchInProgress = $event"
       />
-      <div v-if="errorMessage" class="gl-mb-2 gl-text-danger">
+      <div v-if="errorMessage" class="gl-mb-2 gl-text-red-500">
         {{ $options.i18n.maxItemsErrorMessage }}
       </div>
-      <div v-if="!errorMessage" data-testid="max-work-item-note" class="gl-text-subtle">
+      <div v-if="!errorMessage" data-testid="max-work-item-note" class="gl-text-gray-500">
         {{ $options.i18n.maxItemsNoteLabel }}
       </div>
       <div
         v-if="showWorkItemsToAddInvalidMessage"
-        class="gl-text-danger"
+        class="gl-text-red-500"
         data-testid="work-items-invalid"
       >
         {{ workItemsToAddInvalidMessage }}
       </div>
     </div>
-    <div class="gl-flex gl-gap-3">
-      <gl-button
-        data-testid="link-work-item-button"
-        category="primary"
-        variant="confirm"
-        size="small"
-        type="submit"
-        :disabled="isSubmitButtonDisabled"
-        :loading="isSubmitting"
-      >
-        {{ $options.i18n.addButtonLabel }}
-      </gl-button>
-      <gl-button category="secondary" size="small" @click="$emit('cancel')">
-        {{ s__('WorkItem|Cancel') }}
-      </gl-button>
-    </div>
+    <gl-button
+      data-testid="link-work-item-button"
+      category="primary"
+      variant="confirm"
+      size="small"
+      type="submit"
+      :disabled="isSubmitButtonDisabled"
+      :loading="isSubmitting"
+      class="gl-mr-2"
+    >
+      {{ $options.i18n.addButtonLabel }}
+    </gl-button>
+    <gl-button category="secondary" size="small" @click="$emit('cancel')">
+      {{ s__('WorkItem|Cancel') }}
+    </gl-button>
   </gl-form>
 </template>

@@ -260,7 +260,14 @@ export default {
       </template>
 
       <template #cell(source)="{ item: member }">
-        <member-source :member="member" />
+        <members-table-cell #default="{ isDirectMember }" :member="member">
+          <member-source
+            :is-direct-member="isDirectMember"
+            :member-source="member.source"
+            :created-by="member.createdBy"
+            :is-shared-with-group-private="member.isSharedWithGroupPrivate"
+          />
+        </members-table-cell>
       </template>
 
       <template #cell(granted)="{ item: { createdAt, createdBy } }">

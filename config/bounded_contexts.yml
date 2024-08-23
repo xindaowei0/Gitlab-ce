@@ -141,7 +141,7 @@ domains:
       - geo_replication
 
   GitlabSubscriptions:
-    description: Managing subscription related code for GitLab.com and Self-Managed
+    description:
     feature_categories:
       - seat_cost_management
       - plan_provisioning
@@ -282,6 +282,7 @@ domains:
       - security_policy_management
       - software_composition_analysis
       - static_application_security_testing
+      - secret_detection
 
   ServiceDesk:
     description:
