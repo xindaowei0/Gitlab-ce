@@ -67,4 +67,7 @@ def webmock_enable!(options = {})
   )
 end
 
+# To prevent leaking sensitive headers in CI, we hide the stubbing instructions.
+WebMock.hide_stubbing_instructions! if ENV['CI']
+
 webmock_enable!
