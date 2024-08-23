@@ -13,7 +13,9 @@ import WorkItemAddRelationshipForm from '~/work_items/components/work_item_relat
 import WorkItemMoreActions from '~/work_items/components/shared/work_item_more_actions.vue';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import removeLinkedItemsMutation from '~/work_items/graphql/remove_linked_items.mutation.graphql';
+import { WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY } from '~/work_items/constants';
 
+import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import {
   workItemByIidResponseFactory,
   mockLinkedItems,
@@ -210,6 +212,12 @@ describe('WorkItemRelationships', () => {
   );
 
   describe('more actions', () => {
+    useLocalStorageSpy();
+
+    afterEach(() => {
+      localStorage.clear();
+    });
+
     it('renders the `WorkItemMoreActions` component', async () => {
       await createComponent();
 
@@ -242,6 +250,24 @@ describe('WorkItemRelationships', () => {
       await nextTick();
 
       expect(findAllWorkItemRelationshipListComponents().at(0).props('showLabels')).toBe(true);
+    });
+
+    it('Reads showLabels value from localStorage and sets it on mount', async () => {
+      expect(localStorage.getItem(WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY)).toBe(null);
+
+      await createComponent();
+
+      expect(localStorage.getItem).toHaveBeenCalled();
+
+      findMoreActions().vm.$emit('toggle-show-labels');
+
+      expect(localStorage.setItem).toHaveBeenCalled();
+      expect(localStorage.getItem(WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY)).toBe(false);
+
+      findMoreActions().vm.$emit('toggle-show-labels');
+
+      expect(localStorage.setItem).toHaveBeenCalled();
+      expect(localStorage.getItem(WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY)).toBe(true);
     });
   });
 });

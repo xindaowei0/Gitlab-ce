@@ -2,6 +2,8 @@
 import { GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
+import AccessorUtilities from '~/lib/utils/accessor';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import {
   FORM_TYPES,
   WIDGET_TYPE_HIERARCHY,
@@ -12,6 +14,7 @@ import {
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_EPIC,
   CHILD_ITEMS_ANCHOR,
+  WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
 } from '../../constants';
 import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
@@ -100,10 +103,12 @@ export default {
       formType: null,
       childType: null,
       widgetName: CHILD_ITEMS_ANCHOR,
+      defaultShowLabels: true,
       showLabels: true,
       fetchNextPageInProgress: false,
       workItem: null,
       disableContent: false,
+      showLabelsLocalStorageKey: WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
     };
   },
   apollo: {
@@ -190,6 +195,9 @@ export default {
       return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
   },
+  mounted() {
+    this.setShowLabelsFromLocalStorage();
+  },
   methods: {
     genericActionItems(workItem) {
       const enumType = WORK_ITEM_TYPE_VALUE_MAP[workItem];
@@ -219,6 +227,19 @@ export default {
     },
     showModal({ event, child }) {
       this.$emit('show-modal', { event, modalWorkItem: child });
+    },
+    toggleShowLabels() {
+      this.showLabels = !this.showLabels;
+      if (AccessorUtilities.canUseLocalStorage()) {
+        localStorage.setItem(this.showLabelsLocalStorageKey, this.showLabels);
+      }
+    },
+    setShowLabelsFromLocalStorage() {
+      if (AccessorUtilities.canUseLocalStorage()) {
+        this.showLabels = parseBoolean(
+          localStorage.getItem(this.showLabelsLocalStorageKey) ?? this.defaultShowLabels,
+        );
+      }
     },
     async fetchNextPage() {
       if (this.hasNextPage && !this.fetchNextPageInProgress) {
@@ -281,7 +302,7 @@ export default {
         :work-item-type="workItemType"
         :show-labels="showLabels"
         show-view-roadmap-action
-        @toggle-show-labels="showLabels = !showLabels"
+        @toggle-show-labels="toggleShowLabels"
       />
     </template>
     <template #body>

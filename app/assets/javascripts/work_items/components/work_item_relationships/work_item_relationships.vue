@@ -6,12 +6,15 @@ import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 
+import AccessorUtilities from '~/lib/utils/accessor';
+import { parseBoolean } from '~/lib/utils/common_utils';
 import workItemByIidQuery from '../../graphql/work_item_by_iid.query.graphql';
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
 import {
   WIDGET_TYPE_LINKED_ITEMS,
   LINKED_CATEGORIES_MAP,
   LINKED_ITEMS_ANCHOR,
+  WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
 } from '../../constants';
 
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
@@ -94,7 +97,9 @@ export default {
       linksIsBlockedBy: [],
       linksBlocks: [],
       widgetName: LINKED_ITEMS_ANCHOR,
+      defaultShowLabels: true,
       showLabels: true,
+      showLabelsLocalStorageKey: WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
     };
   },
   computed: {
@@ -120,12 +125,28 @@ export default {
       return !this.error && this.linkedWorkItems.length === 0;
     },
   },
+  mounted() {
+    this.setShowLabelsFromLocalStorage();
+  },
   methods: {
     showLinkItemForm() {
       this.$refs.widget.showForm();
     },
     hideLinkItemForm() {
       this.$refs.widget.hideForm();
+    },
+    toggleShowLabels() {
+      this.showLabels = !this.showLabels;
+      if (AccessorUtilities.canUseLocalStorage()) {
+        localStorage.setItem(this.showLabelsLocalStorageKey, this.showLabels);
+      }
+    },
+    setShowLabelsFromLocalStorage() {
+      if (AccessorUtilities.canUseLocalStorage()) {
+        this.showLabels = parseBoolean(
+          localStorage.getItem(this.showLabelsLocalStorageKey) ?? this.defaultShowLabels,
+        );
+      }
     },
     async removeLinkedItem(linkedItem) {
       try {
@@ -228,7 +249,7 @@ export default {
         :work-item-type="workItemType"
         :show-labels="showLabels"
         :show-view-roadmap-action="false"
-        @toggle-show-labels="showLabels = !showLabels"
+        @toggle-show-labels="toggleShowLabels"
       />
     </template>
 

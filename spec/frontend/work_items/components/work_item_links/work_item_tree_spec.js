@@ -20,7 +20,9 @@ import {
   WORK_ITEM_TYPE_ENUM_ISSUE,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
+  WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY,
 } from '~/work_items/constants';
+import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import {
   workItemHierarchyTreeResponse,
   workItemHierarchyPaginatedTreeResponse,
@@ -267,6 +269,12 @@ describe('WorkItemTree', () => {
   });
 
   describe('more actions', () => {
+    useLocalStorageSpy();
+
+    afterEach(() => {
+      localStorage.clear();
+    });
+
     it.each`
       visible | workItemType
       ${true} | ${WORK_ITEM_TYPE_VALUE_EPIC}
@@ -299,6 +307,24 @@ describe('WorkItemTree', () => {
       await nextTick();
 
       expect(findWorkItemLinkChildrenWrapper().props('showLabels')).toBe(true);
+    });
+
+    it('Reads showLabels value from localStorage and sets it on mount', async () => {
+      expect(localStorage.getItem(WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY)).toBe(null);
+
+      await createComponent();
+
+      expect(localStorage.getItem).toHaveBeenCalled();
+
+      findMoreActions().vm.$emit('toggle-show-labels');
+
+      expect(localStorage.setItem).toHaveBeenCalled();
+      expect(localStorage.getItem(WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY)).toBe(false);
+
+      findMoreActions().vm.$emit('toggle-show-labels');
+
+      expect(localStorage.setItem).toHaveBeenCalled();
+      expect(localStorage.getItem(WORKITEM_TREE_SHOWLABELS_LOCALSTORAGEKEY)).toBe(true);
     });
   });
 
