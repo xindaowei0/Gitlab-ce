@@ -759,6 +759,24 @@
   :weight: 1
   :idempotent: false
   :tags: []
+- :name: cronjob:personal_access_tokens_expiring_bot_token
+  :worker_name: PersonalAccessTokens::ExpiringBotTokenWorker
+  :feature_category: :system_access
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+- :name: cronjob:personal_access_tokens_expiring_personal_token
+  :worker_name: PersonalAccessTokens::ExpiringPersonalTokenWorker
+  :feature_category: :system_access
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
 - :name: cronjob:pipeline_schedule
   :worker_name: PipelineScheduleWorker
   :feature_category: :continuous_integration

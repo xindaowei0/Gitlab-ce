@@ -334,6 +334,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       let_it_be(:expired_token) { create(:personal_access_token, expires_at: 2.days.ago) }
       let_it_be(:revoked_token) { create(:personal_access_token, revoked: true) }
       let_it_be(:valid_token_and_notified) { create(:personal_access_token, expires_at: 2.days.from_now, expire_notification_delivered: true) }
+      let_it_be(:valid_token_and_7d_notified) { create(:personal_access_token, expires_at: 2.days.from_now, seven_days_notification_sent_at: Time.current) }
       let_it_be(:valid_token) { create(:personal_access_token, expires_at: 2.days.from_now) }
       let_it_be(:long_expiry_token) { create(:personal_access_token, expires_at: described_class::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now) }
 
@@ -354,6 +355,7 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
       let_it_be(:expired_token) { create(:personal_access_token, expires_at: 2.days.ago) }
       let_it_be(:revoked_token) { create(:personal_access_token, revoked: true) }
       let_it_be(:valid_token_and_notified) { create(:personal_access_token, expires_at: 2.days.from_now, expire_notification_delivered: true) }
+      let_it_be(:valid_token_and_7d_notified) { create(:personal_access_token, expires_at: 2.days.from_now, seven_days_notification_sent_at: Time.current) }
       let_it_be(:valid_token) { create(:personal_access_token, expires_at: 2.days.from_now, impersonation: false) }
       let_it_be(:long_expiry_token) { create(:personal_access_token, expires_at: described_class::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now) }
 
@@ -411,6 +413,22 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
   describe '.simple_sorts' do
     it 'includes overridden keys' do
       expect(described_class.simple_sorts.keys).to include(*%w[expires_at_asc_id_desc])
+    end
+  end
+
+  describe '.notification_interval' do
+    let(:interval) { :seven_days }
+
+    subject(:notification_interval) { described_class.notification_interval(interval) }
+
+    it { is_expected.to eq(7) }
+
+    context 'with invalid interval' do
+      let(:interval) { :not_real_interval }
+
+      it 'raises error' do
+        expect { notification_interval }.to raise_error(KeyError)
+      end
     end
   end
 

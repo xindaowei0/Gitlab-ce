@@ -15,9 +15,16 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
       worker.perform
     end
 
-    it 'marks the notification as delivered' do
+    it 'marks the notification as delivered', :freeze_time do
       expect { worker.perform }.to change { expiring_token.reload.expire_notification_delivered }.from(false).to(true)
+        .and change { expiring_token.reload.seven_days_notification_sent_at }.from(nil).to(Time.current)
     end
+  end
+
+  # this worker is being replaced with ExpiringPersonalTokenWorker and ExpiringBotTokenWorker
+  # Once the feature flag is enabled, this worker should be removed along with all specs
+  before do
+    stub_feature_flags(expiring_pats_30d_60d_notifications: false)
   end
 
   describe '#perform' do
@@ -37,8 +44,19 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
         worker.perform
       end
 
-      it 'marks the notification as delivered' do
+      it 'marks the notification as delivered', :freeze_time do
         expect { worker.perform }.to change { expiring_token.reload.expire_notification_delivered }.from(false).to(true)
+          .and change { expiring_token.reload.seven_days_notification_sent_at }.from(nil).to(Time.current)
+      end
+
+      context 'when expiring_pats_30d_60d_notifications is enabled' do
+        before do
+          stub_feature_flags(expiring_pats_30d_60d_notifications: true)
+        end
+
+        it 'does not send the notification' do
+          expect { worker.perform }.not_to change { expiring_token.reload.expire_notification_delivered }
+        end
       end
 
       it 'avoids N+1 queries', :use_sql_query_cache do
@@ -64,6 +82,9 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
 
     context 'when no tokens need to be notified' do
       let_it_be(:pat) { create(:personal_access_token, expires_at: 5.days.from_now, expire_notification_delivered: true) }
+      let_it_be(:seven_days_pat) do
+        create(:personal_access_token, expires_at: 5.days.from_now, seven_days_notification_sent_at: Time.current - 2.days)
+      end
 
       it "doesn't call notification services" do
         expect(worker).not_to receive(:notification_service)

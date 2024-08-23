@@ -18,6 +18,9 @@ module PersonalAccessTokens
     BATCH_SIZE = 100
 
     def perform(*args)
+      # if feature enabled, two other cron jobs will be enqueued instead
+      return if Feature.enabled?(:expiring_pats_30d_60d_notifications, :instance)
+
       process_user_tokens
       process_project_bot_tokens
     end
@@ -52,7 +55,10 @@ module PersonalAccessTokens
 
             deliver_user_notifications(user, token_names)
 
-            expiring_user_tokens.update_all(expire_notification_delivered: true)
+            expiring_user_tokens.update_all(
+              expire_notification_delivered: true,
+              seven_days_notification_sent_at: Time.current
+            )
           end
         end
       end
@@ -102,7 +108,10 @@ module PersonalAccessTokens
         tokens_with_delivered_notifications =
           tokens
             .where.not(user_id: project_bot_ids_without_resource | project_bot_ids_with_failed_delivery)
-        tokens_with_delivered_notifications.update_all(expire_notification_delivered: true)
+        tokens_with_delivered_notifications.update_all(
+          expire_notification_delivered: true,
+          seven_days_notification_sent_at: Time.current
+        )
 
         notifications_delivered += tokens_with_delivered_notifications.count
       end
