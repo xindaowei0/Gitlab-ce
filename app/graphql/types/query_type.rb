@@ -240,6 +240,12 @@ module Types
       description: 'Check if a feature flag is enabled',
       resolver: Resolvers::FeatureFlagResolver
 
+    field :project_secrets_manager, ::Types::SecretsManagement::ProjectSecretsManagerType,
+      null: true,
+      alpha: { milestone: '16.3' },
+      description: 'Find a project secrets manager.',
+      resolver: Resolvers::SecretsManagement::ProjectSecretsManagerResolver
+
     def design_management
       DesignManagementObject.new(nil)
     end
