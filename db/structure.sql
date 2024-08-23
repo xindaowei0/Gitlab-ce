@@ -17158,6 +17158,12 @@ CREATE TABLE remote_development_agent_configs (
     project_id bigint,
     default_max_hours_before_termination smallint DEFAULT 24 NOT NULL,
     max_hours_before_termination_limit smallint DEFAULT 120 NOT NULL,
+    allow_privilege_escalation boolean DEFAULT false NOT NULL,
+    use_kubernetes_user_namespaces boolean DEFAULT false NOT NULL,
+    default_runtime_class text DEFAULT ''::text NOT NULL,
+    annotations jsonb DEFAULT '{}'::jsonb NOT NULL,
+    labels jsonb DEFAULT '{}'::jsonb NOT NULL,
+    CONSTRAINT check_5c2aeb4ccc CHECK ((char_length(default_runtime_class) <= 253)),
     CONSTRAINT check_72947a4495 CHECK ((char_length(gitlab_workspaces_proxy_namespace) <= 63)),
     CONSTRAINT check_9f5cd54d1c CHECK ((char_length(dns_zone) <= 256))
 );
