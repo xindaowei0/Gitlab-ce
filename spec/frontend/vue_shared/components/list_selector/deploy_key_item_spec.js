@@ -5,7 +5,7 @@ import DeployKeyItem from '~/vue_shared/components/list_selector/deploy_key_item
 describe('DeployKeyItem spec', () => {
   let wrapper;
 
-  const MOCK_DATA = { title: 'Some key', owner: 'root', id: '123' };
+  const MOCK_DATA = { title: 'Some key', user: { name: 'root' }, id: '123' };
 
   const createComponent = (props) => {
     wrapper = shallowMountExtended(DeployKeyItem, {

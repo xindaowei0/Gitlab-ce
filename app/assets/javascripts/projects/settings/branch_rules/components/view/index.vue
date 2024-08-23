@@ -414,6 +414,7 @@ export default {
           :roles="accessLevelsDrawerData.roles"
           :users="accessLevelsDrawerData.users"
           :groups="accessLevelsDrawerData.groups"
+          :deploy-keys="accessLevelsDrawerData.deployKeys"
           :is-loading="isRuleUpdating"
           :group-id="groupId"
           :title="accessLevelsDrawerTitle"

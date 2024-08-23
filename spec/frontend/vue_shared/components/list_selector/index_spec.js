@@ -368,7 +368,7 @@ describe('List Selector spec', () => {
     });
 
     describe('selected items', () => {
-      const selectedKey = { title: 'MyKey', owner: 'peter', id: '123' };
+      const selectedKey = { title: 'MyKey', user: { name: 'peter' }, id: '123' };
       const selectedItems = [selectedKey];
       beforeEach(() => createComponent({ ...DEPLOY_KEYS_MOCK_PROPS, selectedItems }));
 

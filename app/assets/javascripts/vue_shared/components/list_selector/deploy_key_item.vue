@@ -1,10 +1,13 @@
 <script>
-import { GlButton, GlIcon } from '@gitlab/ui';
+import { GlButton, GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
 
 export default {
   name: 'DeployKeyItem',
   components: { GlButton, GlIcon },
+  directives: {
+    GlTooltip: GlTooltipDirective,
+  },
   props: {
     data: {
       type: Object,
@@ -17,11 +20,11 @@ export default {
     },
   },
   data() {
-    const { title, owner, id } = this.data;
+    const { title, user, id } = this.data;
     return {
       deleteButtonLabel: sprintf(__('Delete %{name}'), { name: title }),
       title,
-      owner,
+      user,
       id,
     };
   },
@@ -37,11 +40,12 @@ export default {
     <gl-icon name="key" />
     <span class="gl-flex gl-grow gl-flex-col">
       <span class="gl-font-bold">{{ title }}</span>
-      <span class="gl-text-gray-600">@{{ owner }}</span>
+      <span class="gl-text-gray-600">@{{ user.name }}</span>
     </span>
 
     <gl-button
       v-if="canDelete"
+      v-gl-tooltip="deleteButtonLabel"
       icon="remove"
       :aria-label="deleteButtonLabel"
       category="tertiary"
