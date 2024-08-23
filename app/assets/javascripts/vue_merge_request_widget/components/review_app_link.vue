@@ -12,7 +12,8 @@ export default {
   props: {
     cssClass: {
       type: String,
-      required: true,
+      required: false,
+      default: '',
     },
     display: {
       type: Object,

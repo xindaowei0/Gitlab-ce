@@ -54885,7 +54885,7 @@ msgstr ""
 msgid "This endpoint has been requested too many times. Try again later."
 msgstr ""
 
-msgid "This environment has no deployments yet."
+msgid "This environment has no deployments yet"
 msgstr ""
 
 msgid "This environment is being deployed"
