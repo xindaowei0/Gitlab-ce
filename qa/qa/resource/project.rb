@@ -15,8 +15,7 @@ module QA
         :github_repository_path,
         :gitlab_repository_path,
         :personal_namespace,
-        :import_wait_duration,
-        :repository_object_format
+        :import_wait_duration
 
       attr_reader :repository_storage
 
@@ -30,8 +29,7 @@ module QA
         :import,
         :import_status,
         :import_error,
-        :description,
-        :created_at
+        :description
 
       attribute :group do
         Group.fabricate! do |group|
@@ -264,9 +262,6 @@ module QA
 
         post_body[:repository_storage] = repository_storage if repository_storage
         post_body[:template_name] = @template_name if @template_name
-
-        # Use experimental SHA256 support https://gitlab.com/groups/gitlab-org/-/epics/794
-        post_body[:repository_object_format] = 'sha256' if Runtime::Env.use_sha256_repository_object_storage
 
         post_body
       end
@@ -578,8 +573,7 @@ module QA
           :snippets_enabled,
           :shared_runners_enabled,
           :request_access_enabled,
-          :avatar_url,
-          :created_at
+          :avatar_url
         )
       end
 

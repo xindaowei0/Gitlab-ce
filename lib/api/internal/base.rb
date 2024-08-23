@@ -149,7 +149,7 @@ module API
           actor.update_last_used_at!
 
           Gitlab::LfsToken
-            .new(actor.key_or_user, container)
+            .new(actor.key_or_user)
             .authentication_payload(lfs_authentication_url(container))
         end
 
@@ -247,7 +247,7 @@ module API
           end
 
           result = ::PersonalAccessTokens::CreateService.new(
-            current_user: user, target_user: user, organization_id: Current.organization_id, params: { name: params[:name], scopes: params[:scopes], expires_at: expires_at }
+            current_user: user, target_user: user, params: { name: params[:name], scopes: params[:scopes], expires_at: expires_at }
           ).execute
 
           unless result.status == :success

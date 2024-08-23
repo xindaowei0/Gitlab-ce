@@ -10,7 +10,7 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default. [Feature flag removed in GitLab 17.3](https://gitlab.com/gitlab-org/gitlab/-/issues/454278).
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -48,6 +48,7 @@ the following sections and tables provide an alternative.
 
 Note the following:
 
+- Jobs variables from pipeline execution policies take precedence over the project's CI/CD configuration.
 - Users triggering a pipeline must have at least read access to the pipeline execution file specified in the pipeline execution policy, otherwise the pipelines do not start.
 - If the pipeline execution file gets deleted or renamed, the pipelines in projects with the policy enforced might stop working.
 - Pipeline execution policy jobs can be assigned to one of the two reserved stages:
@@ -59,6 +60,7 @@ Note the following:
 - The `override_project_ci` strategy takes precedence over other policies using the `inject` strategy. If any policy with `override_project_ci` applies, the project CI configuration will be ignored.
 - You should choose unique job names for pipeline execution policies. Some CI/CD configurations are based on job names and it can lead to unwanted results if a job exists multiple times in the same pipeline. The `needs` keyword, for example makes one job dependent on another. In case of multiple jobs with the same name, it will randomly depend on one of them.
 - Pipeline execution policies remain in effect even if the project lacks a CI/CD configuration file.
+- The ability to enforce a scan execution policy and pipeline execution policy concurrently against the same project is not currently supported. You can use pipeline execution policies in isolation, or you can create scan execution policies and pipeline execution policies that target a different set of projects within the scope. Support for enforcing both a scan execution policy and pipeline execution policy on the same project is proposed in [issue 473112](https://gitlab.com/gitlab-org/gitlab/-/issues/473112).
 
 ### Job naming best practice
 
@@ -84,22 +86,7 @@ Examples:
 | `compliance_frameworks` | `array` |  | List of IDs of the compliance frameworks in scope of enforcement, in an array of objects with key `id`. |
 | `projects` | `object` |  `including`, `excluding` | Use `excluding:` or `including:` then list the IDs of the projects you wish to include or exclude, in an array of objects with key `id`. |
 
-## CI/CD variables
-
-Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy 
-and cannot be overwritten from the outside.
-
-Variables can be shared with pipeline execution policies using group or project settings. If a variable is not defined in a pipeline execution policy, the value from group or project settings is applied.
-If the variable is defined in the pipeline execution policy, the group or project setting is overwritten.
-This behavior is independent from the pipeline execution policy strategy.
-
-You can [define project or group variables in the UI](../../../ci/variables/index.md#define-a-cicd-variable-in-the-ui).
-
-## Examples
-
-These examples demonstrate what you can achieve with pipeline execution policies.
-
-### Pipeline execution policy
+### Example security policies project
 
 You can use the following example in a `.gitlab/security-policies/policy.yml` file stored in a
 [security policy project](index.md#security-policy-project):
@@ -120,56 +107,4 @@ pipeline_execution_policy:
     projects:
       including:
       - id: 361
-```
-
-### Customize enforced jobs based on project variables
-
-You can customize enforced jobs, based on the presence of a project variable. In this example,
-the value of `CS_IMAGE` is defined in the policy as `alpine:latest`. However, if the project
-also defines the value of `CS_IMAGE`, that value is used instead. The CI/CD variable must be a
-predefined project variable, not defined in the project's `.gitlab-ci.yml` file.
-
-```yaml
-variables:
-  CS_ANALYZER_IMAGE: "$CI_TEMPLATE_REGISTRY_HOST/security-products/container-scanning:7"
-  CS_IMAGE: alpine:latest
-
-policy::container-security:
-  stage: .pipeline-policy-pre
-  rules:
-    - if: $CS_IMAGE
-      variables:
-        CS_IMAGE: $PROJECT_CS_IMAGE
-    - when: always
-  script:
-    - echo "CS_ANALYZER_IMAGE:$CS_ANALYZER_IMAGE"
-    - echo "CS_IMAGE:$CS_IMAGE"
-```
-
-### Use group or project variables in a pipeline execution policy
-
-You can use group or project variables in a pipeline execution policy.
-
-With a project variable of `PROJECT_VAR="I'm a project"` the following pipeline execution policy job results in: `I'm a project`.
-
-```yaml
-pipeline execution policy job:
-    stage: .pipeline-policy-pre
-    script:
-    - echo "$PROJECT_VAR"
-```
-
-### Enforce a variable's value by using a pipeline execution policy
-
-The value of a variable defined in a pipeline execution policy overrides the value of a group or policy variable with the same name.
-In this example, the project value of variable `PROJECT_VAR` is overwritten and the job results in: `I'm a pipeline execution policy`.
-
-```yaml
-variables:
-  PROJECT_VAR: "I'm a pipeline execution policy"
-
-pipeline execution policy job:
-    stage: .pipeline-policy-pre
-    script:
-    - echo "$PROJECT_VAR"
 ```

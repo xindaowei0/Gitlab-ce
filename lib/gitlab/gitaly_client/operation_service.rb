@@ -114,18 +114,15 @@ module Gitlab
         end
       end
 
-      def user_delete_branch(branch_name, user, target_sha: nil)
+      def user_delete_branch(branch_name, user)
         request = Gitaly::UserDeleteBranchRequest.new(
           repository: @gitaly_repo,
           branch_name: encode_binary(branch_name),
-          user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
-          expected_old_oid: target_sha
+          user: Gitlab::Git::User.from_gitlab(user).to_gitaly
         )
 
         gitaly_client_call(@repository.storage, :operation_service,
           :user_delete_branch, request, timeout: GitalyClient.long_timeout)
-      rescue GRPC::InvalidArgument => ex
-        raise Gitlab::Git::CommandError, ex
       rescue GRPC::BadStatus => e
         detailed_error = GitalyClient.decode_detailed_error(e)
 
@@ -237,31 +234,14 @@ module Gitlab
         end
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
-      rescue GRPC::BadStatus => e
-        detailed_error = GitalyClient.decode_detailed_error(e)
-
-        case detailed_error.try(:error)
-        when :custom_hook
-          raise Gitlab::Git::PreReceiveError.new(custom_hook_error_message(detailed_error.custom_hook),
-            fallback_message: CUSTOM_HOOK_FALLBACK_MESSAGE)
-        when :reference_update
-          # Historically UserFFBranch returned a successful response with a missing BranchUpdate if
-          # updating the reference failed. The RPC has been updated to return a bad status when the
-          # reference update fails. Match the previous behavior until call sites have been adapted.
-          nil
-        else
-          if e.code == GRPC::Core::StatusCodes::FAILED_PRECONDITION
-            raise Gitlab::Git::CommitError, e
-          end
-
-          raise
-        end
+      rescue GRPC::FailedPrecondition => e
+        raise Gitlab::Git::CommitError, e
       end
 
       # rubocop:disable Metrics/ParameterLists
       def user_cherry_pick(
         user:, commit:, branch_name:, message:,
-        start_branch_name:, start_repository:, author_name: nil, author_email: nil, dry_run: false, target_sha: nil)
+        start_branch_name:, start_repository:, author_name: nil, author_email: nil, dry_run: false)
 
         request = Gitaly::UserCherryPickRequest.new(
           repository: @gitaly_repo,
@@ -274,8 +254,7 @@ module Gitlab
           commit_author_name: encode_binary(author_name),
           commit_author_email: encode_binary(author_email),
           dry_run: dry_run,
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          expected_old_oid: target_sha
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
 
         response = gitaly_client_call(
@@ -288,8 +267,6 @@ module Gitlab
         )
 
         Gitlab::Git::OperationService::BranchUpdate.from_gitaly(response.branch_update)
-      rescue GRPC::InvalidArgument => ex
-        raise Gitlab::Git::CommandError, ex
       rescue GRPC::BadStatus => e
         detailed_error = GitalyClient.decode_detailed_error(e)
 
@@ -574,13 +551,12 @@ module Gitlab
       end
 
       # rubocop:enable Metrics/ParameterLists
-      def user_commit_patches(user, branch_name:, patches:, target_sha: nil)
+      def user_commit_patches(user, branch_name, patches)
         header = Gitaly::UserApplyPatchRequest::Header.new(
           repository: @gitaly_repo,
           user: Gitlab::Git::User.from_gitlab(user).to_gitaly,
           target_branch: encode_binary(branch_name),
-          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i),
-          expected_old_oid: target_sha
+          timestamp: Google::Protobuf::Timestamp.new(seconds: Time.now.utc.to_i)
         )
         reader = binary_io(patches)
 

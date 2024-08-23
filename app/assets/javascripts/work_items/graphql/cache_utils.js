@@ -27,7 +27,6 @@ import {
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_HEALTH_STATUS,
   WIDGET_TYPE_DESCRIPTION,
-  WIDGET_TYPE_CRM_CONTACTS,
   NEW_WORK_ITEM_IID,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
@@ -179,37 +178,6 @@ export const addHierarchyChild = ({ cache, id, workItem }) => {
   });
 };
 
-export const addHierarchyChildren = ({ cache, id, workItem, newItemsToAddCount }) => {
-  const queryArgs = {
-    query: getWorkItemTreeQuery,
-    variables: {
-      id,
-    },
-  };
-  const sourceData = cache.readQuery(queryArgs);
-
-  if (!sourceData) {
-    return;
-  }
-
-  cache.writeQuery({
-    ...queryArgs,
-    data: produce(sourceData, (draftState) => {
-      const newChildren = findHierarchyWidgetChildren(workItem);
-
-      const existingChildren = findHierarchyWidgetChildren(draftState?.workItem);
-
-      const childrenToAdd = newChildren.slice(0, newItemsToAddCount);
-
-      for (const item of childrenToAdd) {
-        if (item) {
-          existingChildren.unshift(item);
-        }
-      }
-    }),
-  });
-};
-
 export const removeHierarchyChild = ({ cache, id, workItem }) => {
   const queryArgs = {
     query: getWorkItemTreeQuery,
@@ -231,9 +199,9 @@ export const removeHierarchyChild = ({ cache, id, workItem }) => {
   });
 };
 
-export const updateParent = ({ cache, fullPath, iid, workItem }) => {
+export const updateParent = ({ cache, query, fullPath, iid, workItem }) => {
   const queryArgs = {
-    query: workItemByIidQuery,
+    query,
     variables: { fullPath, iid },
   };
   const sourceData = cache.readQuery(queryArgs);
@@ -257,7 +225,6 @@ export const setNewWorkItemCache = async (
   widgetDefinitions,
   workItemType,
   workItemTypeId,
-  // eslint-disable-next-line max-params
 ) => {
   const workItemAttributesWrapperOrder = [
     WIDGET_TYPE_ASSIGNEES,
@@ -273,7 +240,6 @@ export const setNewWorkItemCache = async (
     WIDGET_TYPE_HIERARCHY,
     WIDGET_TYPE_TIME_TRACKING,
     WIDGET_TYPE_PARTICIPANTS,
-    WIDGET_TYPE_CRM_CONTACTS,
   ];
 
   if (!widgetDefinitions) {
@@ -331,17 +297,6 @@ export const setNewWorkItemCache = async (
             __typename: 'UserCoreConnection',
           },
           __typename: 'WorkItemWidgetAssignees',
-        });
-      }
-
-      if (widgetName === WIDGET_TYPE_CRM_CONTACTS) {
-        widgets.push({
-          type: 'CRM_CONTACTS',
-          contacts: {
-            nodes: [],
-            __typename: 'CustomerRelationsContactConnection',
-          },
-          __typename: 'WorkItemWidgetCrmContacts',
         });
       }
 
@@ -445,7 +400,6 @@ export const setNewWorkItemCache = async (
         widgets.push({
           type: 'HIERARCHY',
           hasChildren: false,
-          hasParent: false,
           parent: null,
           children: {
             nodes: [],

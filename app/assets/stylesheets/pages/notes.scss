@@ -344,7 +344,6 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
       .suggestions {
         margin-top: 4px;
-        z-index: auto;
       }
     }
 
@@ -415,8 +414,20 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
         margin-left: 1rem;
       }
 
-      .description-version pre {
-        max-height: $dropdown-max-height-lg;
+      .description-version {
+        position: relative;
+
+        .btn.delete-description-history {
+          position: absolute;
+          top: 18px;
+          right: 10px;
+        }
+
+        pre {
+          max-height: $dropdown-max-height-lg;
+          white-space: pre-wrap;
+          padding-right: 30px;
+        }
       }
 
       .system-note-commit-list-toggler {
@@ -495,6 +506,10 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
   .diff-content {
     margin-left: 2.5rem;
+
+    &.outdated-lines-wrapper {
+      margin-left: 0;
+    }
 
     .line_holder td:first-of-type {
       @include gl-border-l;
@@ -932,27 +947,9 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 }
 
 .note-button.add-diff-note {
+  @include btn-comment-icon;
   opacity: 0;
   will-change: opacity;
-  border-radius: 50%;
-  background: $white;
-  padding: 1px;
-  font-size: 12px;
-  color: $blue-500;
-  border: 1px solid $blue-500;
-  width: 24px;
-  height: 24px;
-
-  &:hover,
-  &.inverted {
-    background: $blue-500;
-    border-color: $blue-600;
-    color: $white;
-  }
-
-  &:active {
-    outline: 0;
-  }
 
   &[disabled] {
     background: $white;
@@ -996,6 +993,57 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
 
   a:not(.learn-more) {
     color: $blue-600;
+  }
+}
+
+.line-resolve-btn {
+  position: relative;
+  top: 0;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  outline: 0;
+  transition: color $general-hover-transition-duration $general-hover-transition-curve;
+
+  &[disabled] {
+    padding: 0 8px !important;
+    box-shadow: none !important;
+
+    // stylelint-disable-next-line gitlab/no-gl-class
+    .gl-button-loading-indicator {
+      margin-right: 0 !important;
+    }
+  }
+
+  &.is-disabled {
+    cursor: default;
+  }
+
+  &:not(.is-disabled) {
+    &:hover,
+    &:focus {
+      svg {
+        color: $green-600;
+      }
+    }
+  }
+
+  &.is-active {
+    svg {
+      color: $green-500;
+    }
+
+    &:hover,
+    &:focus {
+      svg {
+        color: $green-700;
+      }
+    }
+  }
+
+  .loading {
+    margin: 0;
+    height: auto;
   }
 }
 

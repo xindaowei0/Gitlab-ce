@@ -25,7 +25,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     subject(:project_access_token) { create(:personal_access_token) }
 
     it { is_expected.to belong_to(:previous_personal_access_token).class_name('PersonalAccessToken') }
-    it { is_expected.to belong_to(:organization).class_name('Organizations::Organization') }
   end
 
   describe 'scopes' do
@@ -171,16 +170,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
 
       it { is_expected.to contain_exactly(old_unused_token, old_formerly_used_token) }
     end
-
-    describe ".for_organization" do
-      let_it_be(:organization) { create(:organization) }
-      let_it_be(:personal_access_token) { create(:personal_access_token, organization: organization) }
-      let_it_be(:personal_access_token_2) { create(:personal_access_token) }
-
-      it "returns personal access tokens for the specified organization only" do
-        expect(described_class.for_organization(organization)).to contain_exactly(personal_access_token)
-      end
-    end
   end
 
   describe ".active?" do
@@ -299,18 +288,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
           expect(personal_access_token.errors.full_messages.to_sentence).to eq(
             "Expiration date must be before #{max_expiration_date}"
           )
-        end
-      end
-
-      context 'when application settings does not enforce expiry' do
-        before do
-          stub_application_setting(require_personal_access_token_expiry: false)
-        end
-
-        it 'is valid' do
-          personal_access_token.expires_at = nil
-
-          expect(personal_access_token).to be_valid
         end
       end
     end

@@ -270,7 +270,6 @@ MergeRequestDiffFile:
 - b_mode
 - too_large
 - binary
-- encoded_file_path
 MergeRequestContextCommit:
 - id
 - authored_date
@@ -1013,7 +1012,6 @@ Epic:
 EpicIssue:
   - id
   - relative_position
-  - namespace_id
 SystemNoteMetadata:
   - id
   - commit_count

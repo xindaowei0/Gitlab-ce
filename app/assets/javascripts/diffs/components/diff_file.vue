@@ -32,7 +32,6 @@ import { DIFF_FILE, SOMETHING_WENT_WRONG, SAVING_THE_COMMENT_FAILED, CONFLICT_TE
 import { collapsedType, getShortShaFromFile } from '../utils/diff_file';
 import DiffDiscussions from './diff_discussions.vue';
 import DiffFileHeader from './diff_file_header.vue';
-import DiffFileDiscussionExpansion from './diff_file_discussion_expansion.vue';
 
 export default {
   components: {
@@ -46,7 +45,6 @@ export default {
     DiffFileDrafts,
     NoteForm,
     DiffDiscussions,
-    DiffFileDiscussionExpansion,
   },
   directives: {
     SafeHtml,
@@ -120,9 +118,9 @@ export default {
   computed: {
     ...mapState('diffs', ['currentDiffFileId', 'conflictResolutionPath', 'canMerge']),
     ...mapGetters(['isNotesFetched', 'getNoteableData', 'noteableType']),
-    ...mapGetters('diffs', ['getDiffFileDiscussions', 'isVirtualScrollingEnabled', 'linkedFile']),
-    isLinkedFile() {
-      return this.file === this.linkedFile;
+    ...mapGetters('diffs', ['getDiffFileDiscussions', 'isVirtualScrollingEnabled', 'pinnedFile']),
+    isPinnedFile() {
+      return this.file === this.pinnedFile;
     },
     viewBlobHref() {
       return escape(this.file.view_path);
@@ -222,9 +220,6 @@ export default {
     fileId() {
       return fileContentsId(this.file);
     },
-    isFileDiscussionsExpanded() {
-      return this.fileDiscussions.every((d) => d.expandedOnDiff);
-    },
   },
   watch: {
     'file.id': {
@@ -276,7 +271,6 @@ export default {
       'setFileCollapsedByUser',
       'saveDiffDiscussion',
       'toggleFileCommentForm',
-      'toggleFileDiscussion',
     ]),
     manageViewedEffects() {
       if (
@@ -390,12 +384,8 @@ export default {
         errorCallback();
       });
     },
-    // eslint-disable-next-line max-params
     handleSaveDraftNote(note, _, parentElement, errorCallback) {
       this.addToReview(note, this.$options.FILE_DIFF_POSITION_TYPE, parentElement, errorCallback);
-    },
-    toggleFileDiscussionVisibility() {
-      this.fileDiscussions.forEach((d) => this.toggleFileDiscussion(d));
     },
   },
   CONFLICT_TEXT,
@@ -414,7 +404,7 @@ export default {
       'comments-disabled': Boolean(file.brokenSymlink),
       'has-body': showBody,
       'is-virtual-scrolling': isVirtualScrollingEnabled,
-      'linked-file': isLinkedFile,
+      'pinned-file': isPinnedFile,
     }"
     :data-path="file.new_path"
     class="diff-file file-holder gl-mb-5"
@@ -477,6 +467,7 @@ export default {
       :add-merge-request-buttons="true"
       :view-diffs-file-by-file="viewDiffsFileByFile"
       :show-local-file-reviews="showLocalFileReviews"
+      :pinned="isPinnedFile"
       class="js-file-title file-title"
       :class="[
         hasBodyClasses.header,
@@ -524,24 +515,17 @@ export default {
       >
         <div v-if="showFileDiscussions" data-testid="file-discussions">
           <div class="diff-file-discussions-wrapper">
-            <template v-if="isFileDiscussionsExpanded">
-              <diff-discussions
-                v-if="fileDiscussions.length"
-                class="diff-file-discussions"
-                data-testid="diff-file-discussions"
-                :discussions="fileDiscussions"
-              />
-              <diff-file-drafts
-                :file-hash="file.file_hash"
-                :show-pin="false"
-                :position-type="$options.FILE_DIFF_POSITION_TYPE"
-                class="diff-file-discussions"
-              />
-            </template>
-            <diff-file-discussion-expansion
-              v-else
+            <diff-discussions
+              v-if="fileDiscussions.length"
+              class="diff-file-discussions"
+              data-testid="diff-file-discussions"
               :discussions="fileDiscussions"
-              @toggle="toggleFileDiscussionVisibility"
+            />
+            <diff-file-drafts
+              :file-hash="file.file_hash"
+              :show-pin="false"
+              :position-type="$options.FILE_DIFF_POSITION_TYPE"
+              class="diff-file-discussions"
             />
             <note-form
               v-if="file.hasCommentForm"

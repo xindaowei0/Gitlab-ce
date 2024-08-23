@@ -28,7 +28,7 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 
 const ALLOWED_ICONS = ['issue-close'];
 const ICON_COLORS = {
-  'issue-close': '!gl-bg-blue-100 gl-text-blue-700',
+  'issue-close': 'gl-bg-blue-100! gl-text-blue-700',
 };
 
 export default {
@@ -95,12 +95,6 @@ export default {
     descriptionVersion() {
       return this.descriptionVersions[this.descriptionVersionId];
     },
-    singleLineDescription() {
-      return !this.descriptionVersion?.match(/\n/g);
-    },
-    deleteButtonClasses() {
-      return this.singleLineDescription ? 'gl-top-5 gl-right-2 gl-mt-2' : 'gl-top-6 gl-right-3';
-    },
   },
   mounted() {
     renderGFM(this.$refs['gfm-content']);
@@ -122,11 +116,11 @@ export default {
       :class="[
         getIconColor,
         {
-          'system-note-icon gl-bg-gray-50 gl-text-gray-600': isAllowedIcon,
-          'system-note-tiny-dot !gl-bg-gray-900': !isAllowedIcon,
+          'gl-bg-gray-50 gl-text-gray-600 system-note-icon': isAllowedIcon,
+          'system-note-tiny-dot gl-bg-gray-900!': !isAllowedIcon,
         },
       ]"
-      class="gl-relative gl-float-left gl-flex gl-items-center gl-justify-center gl-rounded-full"
+      class="gl-float-left gl-flex gl-justify-center gl-items-center gl-rounded-full gl-relative"
     >
       <gl-icon v-if="isAllowedIcon" :size="12" :name="note.systemNoteIconName" />
     </div>
@@ -146,7 +140,7 @@ export default {
               variant="link"
               :icon="descriptionVersionToggleIcon"
               data-testid="compare-btn"
-              class="gl-align-text-bottom !gl-text-sm"
+              class="gl-vertical-align-text-bottom gl-font-sm!"
               @click="toggleDescriptionVersion"
               >{{ __('Compare with previous version') }}</gl-button
             >
@@ -154,10 +148,7 @@ export default {
         </note-header>
       </div>
       <div class="note-body">
-        <div
-          v-if="shouldShowDescriptionVersion"
-          class="description-version gl-relative !gl-pt-3 gl-pl-4"
-        >
+        <div v-if="shouldShowDescriptionVersion" class="description-version gl-pt-3! gl-pl-4">
           <pre v-if="isLoadingDescriptionVersion" class="loading-state">
             <gl-skeleton-loader />
           </pre>
@@ -165,7 +156,7 @@ export default {
             v-else
             v-safe-html="descriptionVersion"
             data-testid="description-version-diff"
-            class="wrapper gl-mt-3 gl-whitespace-pre-wrap gl-pr-7"
+            class="wrapper gl-mt-3"
           ></pre>
           <gl-button
             v-if="displayDeleteButton"
@@ -175,8 +166,7 @@ export default {
             variant="default"
             category="tertiary"
             icon="remove"
-            class="gl-absolute"
-            :class="deleteButtonClasses"
+            class="delete-description-history"
             data-testid="delete-description-version-button"
             @click="deleteDescriptionVersion"
           />

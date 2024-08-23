@@ -112,7 +112,7 @@ To change who can create subgroups on a group:
   1. From **Roles allowed to create subgroups**, select an option.
   1. Select **Save changes**.
 - As an administrator:
-  1. On the left sidebar, at the bottom, select **Admin**.
+  1. On the left sidebar, at the bottom, select **Admin area**.
   1. On the left sidebar, select **Overview > Groups** and find your group.
   1. In the group's row, select **Edit**.
   1. From the **Allowed to create subgroups** dropdown list, select an option.
@@ -135,9 +135,9 @@ The member's permissions are inherited from the group into all subgroups.
 Subgroup members can be:
 
 1. [Direct members](../../project/members/index.md#add-users-to-a-project) of the subgroup.
-1. [Inherited members](../../project/members/index.md#membership-types) of the subgroup from the subgroup's parent group.
+1. [Inherited members](../../project/members/index.md#inherited-membership) of the subgroup from the subgroup's parent group.
 1. Members of a group that was [shared with the subgroup's top-level group](../manage.md#share-a-group-with-another-group).
-1. [Indirect members](../../project/members/index.md#membership-types) include [inherited members](../../project/members/index.md#membership-types) and members of a group that was [invited to the subgroup or its ancestors](../manage.md#share-a-group-with-another-group).
+1. [Indirect members](../../project/members/index.md#indirect-membership) include [inherited members](../../project/members/index.md#inherited-membership) and members of a group that was [invited to the subgroup or its ancestors](../manage.md#share-a-group-with-another-group).
 
 ```mermaid
 %%{init: { "fontFamily": "GitLab Sans" }}%%

@@ -36,6 +36,13 @@ fragment WorkItemWidgets on WorkItemWidget {
       }
     }
   }
+  ... on WorkItemWidgetParticipants {
+    participants {
+      nodes {
+        ...User
+      }
+    }
+  }
   ... on WorkItemWidgetStartAndDueDate {
     dueDate
     startDate
@@ -51,7 +58,6 @@ fragment WorkItemWidgets on WorkItemWidget {
   }
   ... on WorkItemWidgetHierarchy {
     hasChildren
-    hasParent
     parent {
       id
       iid
@@ -113,7 +119,6 @@ fragment WorkItemWidgets on WorkItemWidget {
   }
   ... on WorkItemWidgetDevelopment {
     type
-    willAutoCloseByMergeRequest
     closingMergeRequests {
       nodes {
         fromMrDescription
@@ -139,22 +144,6 @@ fragment WorkItemWidgets on WorkItemWidget {
               avatarUrl
             }
           }
-        }
-      }
-    }
-  }
-  ... on WorkItemWidgetCrmContacts {
-    contacts {
-      nodes {
-        id
-        email
-        firstName
-        lastName
-        phone
-        description
-        organization {
-          id
-          name
         }
       }
     }

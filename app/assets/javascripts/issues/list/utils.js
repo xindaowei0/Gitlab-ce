@@ -3,7 +3,7 @@ import { TYPENAME_ITERATIONS_CADENCE } from '~/graphql_shared/constants';
 import { getIdFromGraphQLId, convertToGraphQLId } from '~/graphql_shared/utils';
 import { isPositiveInteger } from '~/lib/utils/number_utils';
 import { getParameterByName } from '~/lib/utils/url_utility';
-import { __, s__ } from '~/locale';
+import { __ } from '~/locale';
 import {
   FILTERED_SEARCH_TERM,
   OPERATOR_NOT,
@@ -33,9 +33,6 @@ import {
   EMOJI_THUMBSDOWN,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_TASK,
 } from '~/work_items/constants';
 import { STATUS_CLOSED, STATUS_OPEN } from '../constants';
 import {
@@ -63,8 +60,8 @@ import {
   PRIORITY_ASC,
   PRIORITY_DESC,
   RELATIVE_POSITION_ASC,
-  WILDCARD_FILTER,
-  wildcardFilterValues,
+  SPECIAL_FILTER,
+  specialFilterValues,
   TITLE_ASC,
   TITLE_DESC,
   UPDATED_ASC,
@@ -75,31 +72,12 @@ import {
   WEIGHT_DESC,
 } from './constants';
 
-/**
- * Get the types of work items that should be displayed on issues lists.
- * This should be consistent with `Issue::TYPES_FOR_LIST` in the backend.
- *
- * @returns {Array<string>}
- */
-export const getDefaultWorkItemTypes = () => [
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-  WORK_ITEM_TYPE_ENUM_TASK,
-];
-
-export const getTypeTokenOptions = () => [
-  { icon: 'issue-type-issue', title: s__('WorkItem|Issue'), value: 'issue' },
-  { icon: 'issue-type-incident', title: s__('WorkItem|Incident'), value: 'incident' },
-  { icon: 'issue-type-task', title: s__('WorkItem|Task'), value: 'task' },
-];
-
 export const getInitialPageParams = (
   pageSize,
   firstPageSize = pageSize ?? DEFAULT_PAGE_SIZE,
   lastPageSize,
   afterCursor,
   beforeCursor,
-  // eslint-disable-next-line max-params
 ) => ({
   firstPageSize: lastPageSize ? undefined : firstPageSize,
   lastPageSize,
@@ -336,29 +314,33 @@ const getFilterType = ({ type, value: { data, operator } }) => {
   ) {
     return ALTERNATIVE_FILTER;
   }
-  if (wildcardFilterValues.includes(data)) {
-    return WILDCARD_FILTER;
+  if (specialFilterValues.includes(data)) {
+    return SPECIAL_FILTER;
   }
 
   return NORMAL_FILTER;
 };
 
 const wildcardTokens = [
-  TOKEN_TYPE_ASSIGNEE,
-  TOKEN_TYPE_EPIC,
-  TOKEN_TYPE_HEALTH,
   TOKEN_TYPE_ITERATION,
   TOKEN_TYPE_MILESTONE,
   TOKEN_TYPE_RELEASE,
+  TOKEN_TYPE_EPIC,
+  TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_REVIEWER,
   TOKEN_TYPE_WEIGHT,
 ];
 
 const isWildcardValue = (tokenType, value) =>
-  wildcardTokens.includes(tokenType) && wildcardFilterValues.includes(value);
+  wildcardTokens.includes(tokenType) && specialFilterValues.includes(value);
+
+const isHealthStatusSpecialFilter = (tokenType, value) =>
+  tokenType === TOKEN_TYPE_HEALTH && specialFilterValues.includes(value);
 
 const requiresUpperCaseValue = (tokenType, value) =>
-  tokenType === TOKEN_TYPE_TYPE || isWildcardValue(tokenType, value);
+  tokenType === TOKEN_TYPE_TYPE ||
+  isWildcardValue(tokenType, value) ||
+  isHealthStatusSpecialFilter(tokenType, value);
 
 const formatData = (token) => {
   if (requiresUpperCaseValue(token.type, token.value.data)) {
@@ -401,7 +383,7 @@ export const convertToApiParams = (filterTokens) => {
       const cadenceId = fullIterationCadenceId(cadence);
       const iterationWildCardId = iteration.toUpperCase();
       obj.set(apiField, obj.has(apiField) ? [obj.get(apiField), cadenceId].flat() : cadenceId);
-      const secondApiField = filtersMap[token.type][API_PARAM][WILDCARD_FILTER];
+      const secondApiField = filtersMap[token.type][API_PARAM][SPECIAL_FILTER];
       obj.set(
         secondApiField,
         obj.has(secondApiField)

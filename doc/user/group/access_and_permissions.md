@@ -35,7 +35,7 @@ In GitLab 15.3 and earlier, to configure push rules for a group:
 The group's new subgroups have push rules set for them based on either:
 
 - The closest parent group with push rules defined.
-- Push rules set for the entire instance, if no parent groups have push rules defined.
+- Push rules set at the instance level, if no parent groups have push rules defined.
 
 ## Restrict Git access protocols
 
@@ -305,7 +305,7 @@ DETAILS:
 
 To create group links via CN:
 
-<!-- vale gitlab_base.Spelling = NO -->
+<!-- vale gitlab.Spelling = NO -->
 
 1. Select the **LDAP Server** for the link.
 1. As the **Sync method**, select `LDAP Group cn`.
@@ -313,7 +313,7 @@ To create group links via CN:
 1. In the **LDAP Access** section, select the [permission level](../permissions.md) for users synced in this group.
 1. Select **Add Synchronization**.
 
-<!-- vale gitlab_base.Spelling = YES -->
+<!-- vale gitlab.Spelling = YES -->
 
 ### Create group links via filter
 
@@ -343,7 +343,7 @@ LDAP user permissions can be manually overridden by an administrator. To overrid
    - More permissions than the parent group membership, that user is displayed as having
      [direct membership](../project/members/index.md#display-direct-members) of the group.
    - The same or fewer permissions than the parent group membership, that user is displayed as having
-     [inherited membership](../project/members/index.md#membership-types) of the group.
+     [inherited membership](../project/members/index.md#display-inherited-members) of the group.
 1. Optional. If the user you want to edit is displayed as having inherited membership,
    [filter the subgroup to show direct members](index.md#filter-a-group) before
    overriding LDAP user permissions.
@@ -369,7 +369,7 @@ If a group Owner cannot update permissions for a group member, check which membe
 are listed. Group Owners can only update direct memberships.
 
 If a parent group membership has the same or higher role than a subgroup, the
-[inherited membership](../project/members/index.md#membership-types) is
+[inherited membership](../project/members/index.md#inherited-membership) is
 listed on the subgroup members page, even if a [direct membership](../project/members/index.md#membership-types)
 on the group exists.
 

@@ -11,11 +11,10 @@ module MigrationsHelpers
     Gitlab::Database.database_base_models[database_name] || Gitlab::Database.database_base_models[:main]
   end
 
-  def table(name, database: nil, primary_key: nil)
+  def table(name, database: nil)
     Class.new(active_record_base(database: database)) do
       self.table_name = name
       self.inheritance_column = :_type_disabled
-      self.primary_key = primary_key if primary_key.present?
 
       def self.name
         table_name.singularize.camelcase
@@ -25,12 +24,11 @@ module MigrationsHelpers
     end
   end
 
-  def partitioned_table(name, database: nil, by: :created_at, strategy: :monthly)
-    klass = Class.new(active_record_base(database: database)) do
+  def partitioned_table(name, by: :created_at, strategy: :monthly)
+    klass = Class.new(active_record_base) do
       include PartitionedTable
 
       self.table_name = name
-      self.inheritance_column = :_type_disabled
       self.primary_key = :id
 
       partitioned_by by, strategy: strategy

@@ -99,7 +99,7 @@ class WorkItem < Issue
           ::Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
             attribute_name: 'issue_link_id',
             column_expression: IssueLink.arel_table[:id],
-            order_expression: IssueLink.arel_table[:id].desc,
+            order_expression: IssueLink.arel_table[:id].asc,
             nullable: :not_nullable
           )
         ])
@@ -141,10 +141,6 @@ class WorkItem < Issue
 
   def ancestors
     hierarchy.ancestors(hierarchy_order: :asc)
-  end
-
-  def descendants
-    hierarchy.descendants
   end
 
   def same_type_base_and_ancestors

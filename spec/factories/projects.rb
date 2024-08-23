@@ -223,7 +223,7 @@ FactoryBot.define do
     end
 
     trait :with_namespace_settings do
-      association :namespace, :with_namespace_settings
+      namespace factory: [:namespace, :with_namespace_settings]
     end
 
     trait :with_avatar do
@@ -231,15 +231,8 @@ FactoryBot.define do
     end
 
     trait :with_export do
-      transient do
-        export_user { nil }
-      end
-
-      after(:create) do |project, evaluator|
-        export_user = evaluator.export_user || project.creator
-
-        project.add_maintainer(export_user)
-        ProjectExportWorker.new.perform(export_user.id, project.id)
+      after(:create) do |project, _evaluator|
+        ProjectExportWorker.new.perform(project.creator.id, project.id)
       end
     end
 
@@ -626,7 +619,7 @@ FactoryBot.define do
   end
 
   trait :in_group do
-    namespace factory: :group
+    namespace factory: [:group]
   end
 
   trait :in_subgroup do

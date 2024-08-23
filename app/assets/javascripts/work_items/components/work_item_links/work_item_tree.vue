@@ -1,30 +1,32 @@
 <script>
-import { GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
+import { GlToggle, GlIcon, GlTooltip, GlLoadingIcon } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import {
   FORM_TYPES,
   WIDGET_TYPE_HIERARCHY,
-  WORK_ITEMS_TREE_TEXT,
+  WORK_ITEMS_TREE_TEXT_MAP,
   WORK_ITEM_TYPE_VALUE_MAP,
   WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_ENUM_EPIC,
+  I18N_WORK_ITEM_SHOW_LABELS,
   CHILD_ITEMS_ANCHOR,
+  DEFAULT_PAGE_SIZE_CHILD_ITEMS,
 } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
+import { findHierarchyWidgets } from '../../utils';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WidgetWrapper from '../widget_wrapper.vue';
-import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
+import WorkItemTreeActions from './work_item_tree_actions.vue';
 
 export default {
   FORM_TYPES,
-  WORK_ITEMS_TREE_TEXT,
+  WORK_ITEMS_TREE_TEXT_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   components: {
@@ -33,7 +35,8 @@ export default {
     WorkItemLinksForm,
     WorkItemChildrenWrapper,
     WorkItemChildrenLoadMore,
-    WorkItemMoreActions,
+    WorkItemTreeActions,
+    GlToggle,
     GlLoadingIcon,
     GlIcon,
     GlTooltip,
@@ -102,8 +105,6 @@ export default {
       widgetName: CHILD_ITEMS_ANCHOR,
       showLabels: true,
       fetchNextPageInProgress: false,
-      workItem: null,
-      disableContent: false,
     };
   },
   apollo: {
@@ -112,7 +113,7 @@ export default {
       variables() {
         return {
           id: this.workItemId,
-          pageSize: getDefaultHierarchyChildrenCount(),
+          pageSize: DEFAULT_PAGE_SIZE_CHILD_ITEMS,
           endCursor: '',
         };
       },
@@ -122,7 +123,6 @@ export default {
       update({ workItem = {} }) {
         const { children } = findHierarchyWidgets(workItem.widgets);
         this.$emit('childrenLoaded', Boolean(children?.count));
-        this.workItem = workItem;
         return children || {};
       },
       error() {
@@ -165,6 +165,14 @@ export default {
         };
       });
     },
+    /**
+     * Based on the type of work item, should the actions menu be rendered?
+     *
+     * Currently only renders for `epic` work items
+     */
+    canShowActionsMenu() {
+      return this.workItemType.toUpperCase() === WORK_ITEM_TYPE_ENUM_EPIC && this.workItemIid;
+    },
     children() {
       return this.hierarchyWidget?.nodes || [];
     },
@@ -182,12 +190,6 @@ export default {
     },
     hasNextPage() {
       return this.pageInfo?.hasNextPage;
-    },
-    workItemNamespaceName() {
-      return this.workItem?.namespace.fullName;
-    },
-    shouldRolledUpWeightBeVisible() {
-      return this.showRolledUpWeight && this.rolledUpWeight !== null;
     },
   },
   methods: {
@@ -241,6 +243,9 @@ export default {
       }
     },
   },
+  i18n: {
+    showLabelsLabel: I18N_WORK_ITEM_SHOW_LABELS,
+  },
 };
 </script>
 
@@ -253,15 +258,15 @@ export default {
     @dismissAlert="error = undefined"
   >
     <template #header>
-      {{ $options.WORK_ITEMS_TREE_TEXT.title }}
+      {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].title }}
       <span
-        v-if="shouldRolledUpWeightBeVisible"
+        v-if="showRolledUpWeight"
         ref="weightData"
         data-testid="rollup-weight"
-        class="gl-ml-3 gl-flex gl-cursor-help gl-items-center gl-gap-2 gl-font-normal gl-text-secondary"
+        class="gl-font-normal gl-ml-3 gl-display-flex gl-align-items-center gl-cursor-help gl-gap-2 gl-text-secondary"
       >
         <gl-icon name="weight" class="gl-text-secondary" />
-        <span data-testid="weight-value" class="gl-text-sm">{{ rolledUpWeight }}</span>
+        <span data-testid="weight-value" class="gl-font-sm">{{ rolledUpWeight }}</span>
         <gl-tooltip :target="() => $refs.weightData">
           <span class="gl-font-bold">
             {{ __('Weight') }}
@@ -270,25 +275,30 @@ export default {
       </span>
     </template>
     <template #header-right>
+      <gl-toggle
+        class="gl-mr-4"
+        :value="showLabels"
+        :label="$options.i18n.showLabelsLabel"
+        label-position="left"
+        label-id="relationship-toggle-labels"
+        @change="showLabels = $event"
+      />
       <work-item-actions-split-button
         v-if="canUpdateChildren"
         :actions="addItemsActions"
         class="gl-mr-3"
       />
-      <work-item-more-actions
+      <work-item-tree-actions
+        v-if="canShowActionsMenu"
         :work-item-iid="workItemIid"
         :full-path="fullPath"
-        :work-item-type="workItemType"
-        :show-labels="showLabels"
-        show-view-roadmap-action
-        @toggle-show-labels="showLabels = !showLabels"
       />
     </template>
     <template #body>
       <div class="gl-new-card-content gl-px-0">
         <div v-if="showEmptyMessage" data-testid="tree-empty">
           <p class="gl-new-card-empty">
-            {{ $options.WORK_ITEMS_TREE_TEXT.empty }}
+            {{ $options.WORK_ITEMS_TREE_TEXT_MAP[workItemType].empty }}
           </p>
         </div>
         <work-item-links-form
@@ -296,7 +306,6 @@ export default {
           ref="wiLinksForm"
           data-testid="add-tree-form"
           :full-path="fullPath"
-          :full-name="workItemNamespaceName"
           :issuable-gid="workItemId"
           :work-item-iid="workItemIid"
           :form-type="formType"
@@ -306,7 +315,6 @@ export default {
           :parent-confidential="confidential"
           @cancel="hideAddForm"
           @addChild="$emit('addChild')"
-          @update-in-progress="disableContent = $event"
         />
         <work-item-children-wrapper
           :children="children"
@@ -316,7 +324,6 @@ export default {
           :work-item-iid="workItemIid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
-          :disable-content="disableContent"
           @error="error = $event"
           @show-modal="showModal"
         />

@@ -1,6 +1,5 @@
 import { padWithZeros } from '~/lib/utils/datetime/date_format_utility';
 import { isValidDate, differenceInMinutes } from '~/lib/utils/datetime_utility';
-import { mergeUrlParams } from '~/lib/utils/url_utility';
 
 import {
   CUSTOM_DATE_RANGE_OPTION,
@@ -42,25 +41,6 @@ export const periodToDate = (timePeriod) => {
       return {};
   }
   return { min: new Date(maxMs - minMs), max: new Date(maxMs) };
-};
-
-/**
- * Converts a time period string to a date range object.
- *
- * @param {string} timePeriod - The time period string (e.g., '5m', '3h', '7d').
- * @returns {{value: string, startDate: Date, endDate: Date}} An object containing the date range.
- *   - value: Always set to CUSTOM_DATE_RANGE_OPTION.
- *   - startDate: The start date of the range.
- *   - endDate: The end date of the range (current time).
- */
-
-export const periodToDateRange = (timePeriod) => {
-  const { min, max } = periodToDate(timePeriod);
-  return {
-    startDate: min,
-    endDate: max,
-    value: CUSTOM_DATE_RANGE_OPTION,
-  };
 };
 
 /**
@@ -193,10 +173,4 @@ export function isTracingDateRangeOutOfBounds({ value, startDate, endDate }) {
     return differenceInMinutes(startDate, endDate) > HOURS_QUERY_LIMIT * 60;
   }
   return false;
-}
-
-export function urlWithStringifiedPayloadParam(url, payload, paramName) {
-  return mergeUrlParams({ [paramName]: JSON.stringify(payload) }, url, {
-    spreadArrays: true,
-  });
 }

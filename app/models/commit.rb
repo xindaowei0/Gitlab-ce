@@ -323,8 +323,7 @@ class Commit
   end
 
   def parents
-    # Usage of `reject` is intentional. `compact` doesn't work here, because of BatchLoader specifics
-    @parents ||= parent_ids.map { |oid| Commit.lazy(container, oid) }.reject(&:nil?)
+    @parents ||= parent_ids.map { |oid| Commit.lazy(container, oid) }
   end
 
   def parent
@@ -593,10 +592,6 @@ class Commit
     excluded = exclude_tipped ? tipping_tags : []
 
     repository.tag_names_contains(id, limit: limit, exclude_refs: excluded) || []
-  end
-
-  def has_encoded_file_paths?
-    raw_diffs.any?(&:encoded_file_path)
   end
 
   private

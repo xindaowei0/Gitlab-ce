@@ -14,8 +14,9 @@ DETAILS:
 In accordance with [the GitLab Subscription Agreement](https://about.gitlab.com/terms/), GitLab reviews your seat usage and sends you an invoice for any overages.
 This review can occur:
 
-- **Annually**. This process is also known as **the annual true-up process**. This process requires you to pay the full annual subscription fee for users added anytime during the year.
-- **Quarterly**. With this process, you pay on a prorated basis for the remaining portion of the subscription term.
+- **Annually**. This process is also known as **the annual true-up process**. This process requires you to pay the full annual subscription fee
+  for users added anytime during the year.
+- **Quarterly**. With this process, you pay only for the remaining period of your subscription term.
 
 ## Quarterly reconciliation vs. annual true-ups
 
@@ -34,7 +35,7 @@ If you are being billed annually:
 Annual total: **$2000**
 
 If you are being billed quarterly, you pay for the maximum number of seats you used during the quarter,
-and for only the remaining quarters. Your invoice is prorated for the remaining portion of the subscription term.
+and for only the remaining quarters.
 
 Using the same example, if a seat is $100 per year, then it is $25 per quarter.
 
@@ -55,13 +56,13 @@ With quarterly reconciliation, you pay less annually.
 If it's not possible for you to participate in quarterly reconciliations, you can opt out of the
 process by using a contract amendment. In that case, you default to the annual review.
 
-## Quarterly invoicing and payment
+## Timeline for quarterly invoicing and payment
 
 At the end of each subscription quarter, GitLab notifies you about overages.
 The date you're notified about the overage is not the same as the date
 you are billed.
 
-### On GitLab.com
+### GitLab SaaS
 
 Group owners receive an email **on the reconciliation date**.
 The email communicates the [overage seat quantity](gitlab_com/index.md#seats-owed)
@@ -72,7 +73,7 @@ seats, and an invoice is generated for a prorated amount. If a credit card
 is on file, a payment is automatically applied. Otherwise, an invoice is
 sent and subject to your terms.
 
-### On GitLab self-managed
+### Self-managed instances
 
 Administrators receive an email **six days after the reconciliation date**.
 This email communicates the [overage seat quantity](self_managed/index.md#users-over-subscription)
@@ -83,33 +84,31 @@ seats, and an invoice is generated for a prorated amount. If a credit card
 is on file, a payment is automatically applied. Otherwise, an invoice is
 sent and subject to your payment terms.
 
-## Quarterly reconciliation eligibility
-
-You are automatically enrolled in quarterly reconciliation if:
-
-- The credit card you used to purchase your subscription is still linked to your GitLab account.
-- You purchased your subscription through an invoice.
-
-You are excluded from quarterly reconciliation if you:
-
-- Purchased your subscription from a reseller or another channel partner.
-- Purchased a multi-year subscription.
-- Purchased your subscription with a purchasing order.
-- Are a public sector customer.
-- Have an offline environment and used a license file to activate your subscription.
-- Are enrolled in a program that provides a free tier such as the GitLab for Education, GitLab for Open Source Program, or GitLab for Startups.
-
-If you are excluded from quarterly reconciliation and not on a free tier, your true-ups are reconciled annually.
-
-## Troubleshooting
-
-### Failed payment
+### Troubleshooting failed payment
 
 If your credit card is declined during the reconciliation process, an email will be sent with the subject `Your GitLab subscription failed to reconcile`. Follow these instructions to update your payment information, and the reconciliation will be automatically retried:
 
-1. Sign in to your account at `https://customers.gitlab.com`.
+1. Log in to your account at `https://customers.gitlab.com`.
 1. On the left sidebar, select **Billing account settings**.
 1. Under **Payment methods**, select **Add new payment method**.
 1. After the new payment method has been added, select **Edit**, then select **Default** to mark it as the default payment method.
 
 Reconciliation is retried automatically as soon as the payment method is updated.
+
+## Quarterly reconciliation eligibility
+
+### You are automatically enrolled in quarterly reconciliation if
+
+- The credit card you used to purchase your subscription is still linked to your GitLab account.
+- You purchased your subscription through an invoice.
+
+### You are excluded from quarterly reconciliation if
+
+- You purchased your subscription from a reseller or another channel partner.
+- You purchased a multi-year subscription.
+- You purchased your subscription with a purchasing order.
+- You are a public sector customer.
+- You have an offline environment and used a license file to activate your subscription.
+- You are enrolled in a program that provides a free tier such as the GitLab for Education, GitLab for Open Source Program, or GitLab for Startups.
+
+If you are excluded from quarterly reconciliation and not on a free tier, your true-ups are reconciled annually.
