@@ -254,4 +254,30 @@ RSpec.describe BulkImports::TransformReferencesWorker, feature_category: :import
 
     include_examples 'transforms and saves references'
   end
+
+  context 'when importer_user_mapping is enabled' do
+    let(:object) { merge_request }
+    let(:body) { object.reload.description }
+    let(:expected_body) do
+      "#{expected_url}/-/merge_requests/#{issue.iid} @source_username? @bob, @alice!"
+    end
+
+    it 'updates url references but does not map usernames in legacy manner' do
+      ephemeral_data_instance = instance_double(
+        Import::BulkImports::EphemeralData,
+        importer_user_mapping_enabled?: true
+      )
+      allow(Import::BulkImports::EphemeralData)
+        .to receive(:new).with(bulk_import.id)
+        .and_return(ephemeral_data_instance)
+
+      expect_any_instance_of(object.class) do |object|
+        expect(object).to receive(:save!)
+      end
+
+      expect { subject }.not_to change { object.updated_at } # rubocop:disable RSpec/NamedSubject -- using `subject` here is intentional
+
+      expect(body).to eq(expected_body)
+    end
+  end
 end

@@ -71,6 +71,16 @@ module Gitlab
           WorkItems::Type
         ].freeze
 
+        RELATIONS_WITH_REWRITABLE_USERNAMES = %i[
+          milestone
+          merge_request
+          issue
+          note
+          epic
+          snippets
+          WorkItems::Type
+        ].freeze
+
         def create
           @object = super
 
@@ -89,7 +99,7 @@ module Gitlab
           legacy_trigger?
         end
 
-        def setup_models
+        def setup_models # rubocop:disable Metrics/CyclomaticComplexity -- required
           case @relation_name
           when :merge_request_diff_files then setup_diff
           when :note_diff_file then setup_diff
@@ -103,6 +113,7 @@ module Gitlab
           when :ApprovalProjectRulesProtectedBranch then setup_merge_approval_protected_branch
           when :releases then setup_release
           when :merge_requests, :MergeRequest, :merge_request then setup_merge_request
+          when *RELATIONS_WITH_REWRITABLE_USERNAMES && @rewrite_mentions then update_username_mentions
           end
 
           update_project_references

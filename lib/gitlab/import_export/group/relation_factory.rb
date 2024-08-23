@@ -23,15 +23,26 @@ module Gitlab
           group_labels
         ].freeze
 
+        RELATIONS_WITH_REWRITABLE_USERNAMES = %i[
+          milestone
+          epic
+          release
+          note
+        ].freeze
+
         private
 
         def setup_models
           case @relation_name
           when :notes then setup_note
           when :'Iterations::Cadence' then setup_iterations_cadence
+          when *RELATIONS_WITH_REWRITABLE_USERNAMES && @rewrite_mentions then update_username_mentions
           end
 
           update_group_references
+
+          update_username_mentions if Feature.enabled?(:importer_user_mapping, current_user) &&
+            Feature.enabled?(:bulk_import_importer_user_mapping, current_user)
         end
 
         def invalid_relation?

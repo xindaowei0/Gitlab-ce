@@ -11,6 +11,7 @@ RSpec.describe Gitlab::ImportExport::Base::RelationFactory, feature_category: :i
   let(:excluded_keys) { [] }
   let(:import_source) { Import::SOURCE_DIRECT_TRANSFER }
   let(:original_users_map) { nil }
+  let(:rewrite_mentions) { false }
 
   subject do
     described_class.create( # rubocop:disable Rails/SaveBang
@@ -23,7 +24,8 @@ RSpec.describe Gitlab::ImportExport::Base::RelationFactory, feature_category: :i
       importable: project,
       excluded_keys: excluded_keys,
       import_source: import_source,
-      original_users_map: original_users_map
+      original_users_map: original_users_map,
+      rewrite_mentions: rewrite_mentions
     )
   end
 
@@ -234,6 +236,23 @@ RSpec.describe Gitlab::ImportExport::Base::RelationFactory, feature_category: :i
 
       it 'returns constantized class' do
         expect(described_class.relation_class(relation_name)).to eq(User)
+      end
+    end
+  end
+
+  describe '.update_username_mentions' do
+    let(:original_text) { 'The @cat jumped on the @mat!' }
+    let(:expected_text) { 'The `@cat` jumped on the `@mat`!' }
+
+    context 'when the relation hash has a description and a note' do
+      it 'wraps @usernames in backticks' do
+        described_class.instance_variable_set(:@relation_hash,
+          { 'description' => original_text, 'note' => original_text })
+
+        described_class.update_username_mentions
+
+        expect(described_class.instance_variable_get(:@relation_hash)['description']).to eq(expected_text)
+        expect(described_class.instance_variable_get(:@relation_hash)['note']).to eq(expected_text)
       end
     end
   end
