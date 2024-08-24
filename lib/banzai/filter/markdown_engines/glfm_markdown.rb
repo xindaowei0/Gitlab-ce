@@ -20,7 +20,7 @@ module Banzai
           math_code: true,
           math_dollars: true,
           multiline_block_quotes: true,
-          relaxed_autolinks: true,
+          relaxed_autolinks: false,
           sourcepos: true,
           experimental_inline_sourcepos: true,
           smart: false,
