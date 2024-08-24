@@ -223,12 +223,53 @@ export default {
       v-gl-tooltip.hover.top
       category="secondary"
       data-testid="subscribe-button"
-      class="hide-collapsed"
+      class="hide-collapsed animated-notification"
       :title="notificationTooltip"
-      :class="{ 'gl-ml-2': isIssuable, 'btn-icon': isNotificationsTodosButtons }"
+      :class="{
+        'gl-ml-2': isIssuable,
+        'btn-icon': isNotificationsTodosButtons,
+        'animated-notification-on gl-color-blue-500': subscribed,
+        'animated-notification-off': !subscribed,
+      }"
       @click="toggleSubscribed"
     >
-      <gl-icon :name="notificationIcon" :size="16" :class="{ '!gl-fill-blue-500': subscribed }" />
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          class="bottom-part"
+          d="M3.72 11.25L2.35519 12.837C2.21579 12.9991 2.33095 13.25 2.54473 13.25H13.4428C13.6586 13.25 13.773 12.995 13.6296 12.8338L12.22 11.25V7C12.22 6.06556 11.9184 5.20155 11.4073 4.5"
+          stroke="black"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          class="top-part"
+          d="M3.72 11.75V7C3.72 4.65279 5.62279 2.75 7.97 2.75C9.38277 2.75 10.6345 3.43933 11.4073 4.5"
+          stroke="black"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          class="line"
+          d="M1.75 14.25L14.2461 1.75391"
+          stroke="black"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          d="M6 13H10V13C10 14.1046 9.10457 15 8 15V15C6.89543 15 6 14.1046 6 13V13Z"
+          fill="black"
+        />
+        <path
+          d="M7 2C7 1.44772 7.44772 1 8 1V1C8.55228 1 9 1.44772 9 2V2C9 2.55228 8.55228 3 8 3V3C7.44772 3 7 2.55228 7 2V2Z"
+          fill="black"
+        />
+      </svg>
     </gl-button>
     <gl-button
       v-if="!isMergeRequest"
@@ -282,3 +323,51 @@ export default {
     <template #default> </template>
   </sidebar-editable-item>
 </template>
+
+<style>
+.animated-notification .gl-button-text {
+  height: 1rem;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.animated-notification svg {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+.animated-notification .bottom-part,
+.animated-notification .top-part,
+.animated-notification .line {
+  transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (prefers-reduced-motion) {
+  .animated-notification .bottom-part,
+  .animated-notification .top-part,
+  .animated-notification .line {
+    transition-duration: 0;
+  }
+}
+.animated-notification-on .bottom-part {
+  stroke-dasharray: 80% 100%;
+  stroke-dashoffset: -43%;
+}
+.animated-notification-off .bottom-part {
+  stroke-dasharray: 145% 100%;
+  stroke-dashoffset: 0%;
+}
+.animated-notification-on .top-part {
+  stroke-dashoffset: -3%;
+  stroke-dashoffset: 0%;
+}
+.animated-notification-off .top-part {
+  stroke-dasharray: 100% 100%;
+  stroke-dashoffset: 0%;
+}
+.animated-notification-on .line {
+  stroke-dasharray: 115% 120%;
+  stroke-dashoffset: 0%;
+}
+.animated-notification-off .line {
+  stroke-dasharray: 115% 120%;
+  stroke-dashoffset: -111%;
+}
+</style>

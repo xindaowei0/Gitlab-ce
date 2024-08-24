@@ -199,10 +199,47 @@ export default {
       :is-todo="hasTodo"
       :disabled="isLoading"
       :is-icon-button="true"
-      class="hide-collapsed"
+      class="hide-collapsed animated-todo"
+      :class="{ 'animated-todo-undone gl-color-blue-500': hasTodo, 'animated-todo-done': !hasTodo }"
       @click.stop.prevent="toggleTodo"
     >
-      <gl-icon :class="{ 'todo-undone !gl-fill-blue-500': hasTodo }" :name="collapsedButtonIcon" />
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          class="box"
+          d="M14.25 6.75L14.25 13C14.25 13.6904 13.6904 14.25 13 14.25L3 14.25C2.30964 14.25 1.75 13.6904 1.75 13L1.75 3C1.75 2.30964 2.30964 1.75 3 1.75L13.25 1.75"
+          stroke="black"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          class="plus-line"
+          d="M10.75 3L15.25 3"
+          stroke="black"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          class="plus-line"
+          d="M13 5.25L13 0.75"
+          stroke="black"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+        <path
+          class="check"
+          d="M6.75 7.76299L9.15312 10.2469L15.25 4.15"
+          stroke="black"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
     </todo-button>
     <todo-button
       v-else
@@ -227,3 +264,55 @@ export default {
     </gl-button>
   </div>
 </template>
+
+<style>
+.animated-todo .gl-button-text {
+  height: 1rem;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.animated-todo svg {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+.animated-todo .box,
+.animated-todo .plus-line,
+.animated-todo .check {
+  transition: all 0.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@media (prefers-reduced-motion) {
+  .animated-todo .box,
+  .animated-todo .plus-line,
+  .animated-todo .check {
+    transition-duration: 0;
+  }
+}
+.animated-todo-undone .box {
+  stroke-dasharray: 215% 100%;
+  stroke-dashoffset: -12%;
+}
+.animated-todo-done .box {
+  stroke-dasharray: 240% 100%;
+  stroke-dashoffset: -19%;
+}
+
+.animated-todo-undone .plus-line {
+  stroke-dasharray: 30% 100%;
+  stroke-dashoffset: 0%;
+  translate: 0 0;
+}
+.animated-todo-done .plus-line {
+  stroke-dasharray: 0% 100%;
+  stroke-dashoffset: -14%;
+  translate: 14% 7%;
+}
+
+.animated-todo-undone .check {
+  stroke-dasharray: 76% 100%;
+  stroke-dashoffset: -76%;
+}
+.animated-todo-done .check {
+  stroke-dasharray: 76% 100%;
+  stroke-dashoffset: 0%;
+}
+</style>
