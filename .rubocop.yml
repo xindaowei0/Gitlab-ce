@@ -27,8 +27,9 @@ inherit_mode:
     - AllowedPatterns
 
 AllCops:
-  # The oldest supported Ruby version.
-  TargetRubyVersion: 3.1
+  ParserEngine: parser_prism
+  # # The oldest supported Ruby version.
+  TargetRubyVersion: 3.3
   TargetRailsVersion: 7.0
   Exclude:
     - 'gems/**/*'
