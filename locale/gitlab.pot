@@ -2936,9 +2936,6 @@ msgstr ""
 msgid "Account and limit"
 msgstr ""
 
-msgid "Account:"
-msgstr ""
-
 msgid "Account: %{account}"
 msgstr ""
 
@@ -16257,13 +16254,13 @@ msgstr ""
 msgid "CredentialsInventory|SSH Keys"
 msgstr ""
 
+msgid "Credit card"
+msgstr ""
+
 msgid "Credit card required to be on file in order to run CI jobs"
 msgstr ""
 
 msgid "Credit card validation record saved"
-msgstr ""
-
-msgid "Credit card:"
 msgstr ""
 
 msgid "Critical - S1"
@@ -34263,6 +34260,9 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model name"
 msgstr ""
 
+msgid "MlModelRegistry|Enter a model version description"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a semantic version"
 msgstr ""
 
@@ -34416,7 +34416,7 @@ msgstr ""
 msgid "MlModelRegistry|Store and manage your machine learning models and versions"
 msgstr ""
 
-msgid "MlModelRegistry|Subfolder (optional)"
+msgid "MlModelRegistry|Subfolder"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
@@ -39073,9 +39073,6 @@ msgid "PersonalProject|Your project %{projectName} is not in a group"
 msgstr ""
 
 msgid "Phone"
-msgstr ""
-
-msgid "Phone:"
 msgstr ""
 
 msgid "PhoneVerification|Enter a valid code."
