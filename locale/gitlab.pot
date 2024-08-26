@@ -1610,9 +1610,6 @@ msgstr ""
 msgid "(Unlimited compute minutes)"
 msgstr ""
 
-msgid "(code expired)"
-msgstr ""
-
 msgid "(deleted)"
 msgstr ""
 
@@ -5728,9 +5725,6 @@ msgstr ""
 msgid "An error occurred previewing the blob"
 msgstr ""
 
-msgid "An error occurred when trying to display this GLQL block:"
-msgstr ""
-
 msgid "An error occurred when updating the title"
 msgstr ""
 
@@ -8942,6 +8936,9 @@ msgid "Block secrets such as keys and API tokens from being pushed to your repos
 msgstr ""
 
 msgid "Block user"
+msgstr ""
+
+msgid "BlockSeatOverages|Your top-level group is over the number of seats in its subscription and has been placed in a read-only state."
 msgstr ""
 
 msgid "Blocked"
@@ -12639,12 +12636,6 @@ msgstr ""
 msgid "ClusterAgent|An agent can have only two active tokens at a time"
 msgstr ""
 
-msgid "ClusterAgent|Receptive agents are disabled for this GitLab instance"
-msgstr ""
-
-msgid "ClusterAgent|URL configuration already exists for this agent"
-msgstr ""
-
 msgid "ClusterAgent|User has insufficient permissions to create a token for this project"
 msgstr ""
 
@@ -12652,12 +12643,6 @@ msgid "ClusterAgent|User has insufficient permissions to revoke the token for th
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to create a cluster agent for this project"
-msgstr ""
-
-msgid "ClusterAgent|You have insufficient permissions to create an url configuration for this agent"
-msgstr ""
-
-msgid "ClusterAgent|You have insufficient permissions to delete this agent url configuration"
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to delete this cluster agent"
@@ -15700,9 +15685,6 @@ msgid "Couldn't re-order due to an internal error."
 msgstr ""
 
 msgid "Couldn't reorder child due to an internal error."
-msgstr ""
-
-msgid "Counter exceeded max value"
 msgstr ""
 
 msgid "Country or region"
@@ -19522,9 +19504,6 @@ msgid "Display as:"
 msgstr ""
 
 msgid "Display blame info"
-msgstr ""
-
-msgid "Display block"
 msgstr ""
 
 msgid "Display by"
@@ -27874,9 +27853,6 @@ msgstr ""
 msgid "Import|You have insufficient permissions to update the import source user"
 msgstr ""
 
-msgid "Import|already assigned to another placeholder"
-msgstr ""
-
 msgid "Improve customer support with Service Desk"
 msgstr ""
 
@@ -32836,9 +32812,6 @@ msgstr ""
 msgid "MemberRole|Custom role"
 msgstr ""
 
-msgid "MemberRole|Custom role created on %{dateTime}"
-msgstr ""
-
 msgid "MemberRole|Custom roles"
 msgstr ""
 
@@ -32867,9 +32840,6 @@ msgid "MemberRole|Failed to delete role."
 msgstr ""
 
 msgid "MemberRole|Failed to delete role. %{error}"
-msgstr ""
-
-msgid "MemberRole|Failed to fetch role."
 msgstr ""
 
 msgid "MemberRole|Failed to fetch roles."
@@ -32962,13 +32932,7 @@ msgstr ""
 msgid "MemberRole|This role has been manually selected and will not sync to the LDAP sync role."
 msgstr ""
 
-msgid "MemberRole|This role is available by default and cannot be changed."
-msgstr ""
-
 msgid "MemberRole|To delete custom role, remove role from all group members."
-msgstr ""
-
-msgid "MemberRole|To delete custom role, remove role from all users."
 msgstr ""
 
 msgid "MemberRole|Update role"
@@ -37274,9 +37238,6 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} GLQL blocks can be automatically displayed on a page. Click the button below to manually display this block."
-msgstr ""
-
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
 msgstr ""
 
@@ -40348,6 +40309,9 @@ msgid "Please review the updated escalation policies for %{project}. It is recom
 msgstr ""
 
 msgid "Please select a Jira project"
+msgstr ""
+
+msgid "Please select a group"
 msgstr ""
 
 msgid "Please select a project."
@@ -52495,6 +52459,9 @@ msgstr ""
 msgid "SubscriptionTable|Last updated at %{seatsLastUpdated} UTC"
 msgstr ""
 
+msgid "SubscriptionTable|Loading subscriptions"
+msgstr ""
+
 msgid "SubscriptionTable|Manage"
 msgstr ""
 
@@ -53327,9 +53294,6 @@ msgid "Terminates"
 msgstr ""
 
 msgid "Terms"
-msgstr ""
-
-msgid "Terms and privacy"
 msgstr ""
 
 msgid "Terms of Service Agreement and Privacy Policy"
@@ -58534,9 +58498,6 @@ msgstr ""
 msgid "UserMapping|Review reassignment details"
 msgstr ""
 
-msgid "UserMapping|Search placeholder users"
-msgstr ""
-
 msgid "UserMapping|Select user"
 msgstr ""
 
@@ -58624,7 +58585,7 @@ msgstr ""
 msgid "UserProfile|Edit profile"
 msgstr ""
 
-msgid "UserProfile|Email confirmation code last sent at:"
+msgid "UserProfile|Email verification last sent at:"
 msgstr ""
 
 msgid "UserProfile|Explore public groups to find projects to contribute to"
@@ -58652,9 +58613,6 @@ msgid "UserProfile|Info"
 msgstr ""
 
 msgid "UserProfile|Join or create a group to start contributing by commenting on issues or submitting merge requests!"
-msgstr ""
-
-msgid "UserProfile|Locked account email verification code last sent at:"
 msgstr ""
 
 msgid "UserProfile|No activities found"
@@ -62635,10 +62593,10 @@ msgstr ""
 msgid "Your account has been deactivated. You will not be able to: "
 msgstr ""
 
-msgid "Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password."
+msgid "Your account is authenticated with SSO or SAML. To %{push_pull_link_start}push and pull%{link_end} over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password. For more information, see %{clone_with_https_link_start}Clone with HTTPS%{link_end}."
 msgstr ""
 
-msgid "Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password."
+msgid "Your account is authenticated with SSO or SAML. To %{push_pull_link_start}push and pull%{link_end} over %{protocol} with Git using this account, you must %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password. For more information, see %{clone_with_https_link_start}Clone with HTTPS%{link_end}."
 msgstr ""
 
 msgid "Your account is locked."
@@ -64065,6 +64023,18 @@ msgstr ""
 msgid "key result"
 msgstr ""
 
+msgid "key: %{key} is reserved for internal usage"
+msgstr ""
+
+msgid "key: %{key} must be a string"
+msgstr ""
+
+msgid "key: %{key} must have name component with 63 characters or less, and start/end with an alphanumeric character"
+msgstr ""
+
+msgid "key: %{key} must have prefix component with 253 characters or less, and have a valid DNS subdomain as a prefix"
+msgstr ""
+
 msgid "kuromoji custom analyzer"
 msgstr ""
 
@@ -64541,6 +64511,12 @@ msgid "must be an array of hash containing 'allow' attribute of type string"
 msgstr ""
 
 msgid "must be an email you have verified"
+msgstr ""
+
+msgid "must be an hash"
+msgstr ""
+
+msgid "must be an string"
 msgstr ""
 
 msgid "must be associated with a Group or a Project"
@@ -65163,6 +65139,12 @@ msgid "value for '%{storage}' must be an integer"
 msgstr ""
 
 msgid "value for '%{storage}' must be between 0 and 100"
+msgstr ""
+
+msgid "value: %{value} must be 63 characters or less, and start/end with an alphanumeric character"
+msgstr ""
+
+msgid "value: %{value} must be a string"
 msgstr ""
 
 msgid "verify ownership"

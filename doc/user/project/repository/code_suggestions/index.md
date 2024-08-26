@@ -59,14 +59,14 @@ Prerequisites:
 
 - You must have [one of the supported IDE extensions](supported_extensions.md#supported-editor-extensions).
 - Your organization must have purchased the GitLab Duo Pro add-on and
-  [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats).
+  [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats).
 - For self-managed GitLab, you must have GitLab 16.8 or later, and have
   [configured proxy settings](../../../../subscriptions/subscription-add-ons.md#configure-network-and-proxy-settings).
 To use Code Suggestions:
 
 1. Open your Git project in a supported IDE.
 1. Add the project as a remote of your local repository using
-   [`git remote add`](../../../../topics/git/commands.md#git-remote-add).
+   [`git remote add`](../../../../gitlab-basics/start-using-git.md#git-remote-add).
 1. Add your project directory, including the hidden `.git/` folder, to your IDE workspace or project.
 1. Author your code.
    As you type, suggestions are displayed. Code Suggestions provides code snippets

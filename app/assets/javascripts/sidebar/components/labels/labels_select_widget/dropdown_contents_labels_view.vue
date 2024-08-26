@@ -155,7 +155,7 @@ export default {
       <div ref="labelsListContainer" data-testid="dropdown-content">
         <gl-loading-icon
           v-if="labelsFetchInProgress"
-          class="labels-fetch-loading gl-mb-3 gl-h-full gl-w-full gl-items-center"
+          class="labels-fetch-loading gl-align-items-center gl-w-full gl-h-full gl-mb-3"
           size="sm"
         />
         <template v-else>
