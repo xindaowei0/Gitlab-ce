@@ -111,9 +111,7 @@ describe('Keep latest artifact toggle', () => {
     });
 
     it('sets correct setting value in toggle with query result', () => {
-      expect(findToggle().props().value).toBe(
-        keepLatestArtifactProjectMock.data.project.ciCdSettings.keepLatestArtifact,
-      );
+      expect(wrapper.element).toMatchSnapshot();
     });
 
     it('toggle is enabled when application setting is enabled', () => {
