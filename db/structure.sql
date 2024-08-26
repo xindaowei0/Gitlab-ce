@@ -12999,6 +12999,27 @@ CREATE SEQUENCE merge_request_diffs_id_seq
 
 ALTER SEQUENCE merge_request_diffs_id_seq OWNED BY merge_request_diffs.id;
 
+CREATE TABLE merge_request_merge_periods (
+    id bigint NOT NULL,
+    merge_request_id bigint,
+    period_start text,
+    period_end text,
+    cron_timezone text,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL,
+    CONSTRAINT check_8758435f97 CHECK ((char_length(period_start) <= 15)),
+    CONSTRAINT check_b182ee48cc CHECK ((char_length(period_end) <= 15))
+);
+
+CREATE SEQUENCE merge_request_merge_periods_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_merge_periods_id_seq OWNED BY merge_request_merge_periods.id;
+
 CREATE TABLE merge_request_metrics (
     merge_request_id integer NOT NULL,
     latest_build_started_at timestamp without time zone,
@@ -21683,6 +21704,8 @@ ALTER TABLE ONLY merge_request_diff_details ALTER COLUMN merge_request_diff_id S
 
 ALTER TABLE ONLY merge_request_diffs ALTER COLUMN id SET DEFAULT nextval('merge_request_diffs_id_seq'::regclass);
 
+ALTER TABLE ONLY merge_request_merge_periods ALTER COLUMN id SET DEFAULT nextval('merge_request_merge_periods_id_seq'::regclass);
+
 ALTER TABLE ONLY merge_request_metrics ALTER COLUMN id SET DEFAULT nextval('merge_request_metrics_id_seq'::regclass);
 
 ALTER TABLE ONLY merge_request_predictions ALTER COLUMN merge_request_id SET DEFAULT nextval('merge_request_predictions_merge_request_id_seq'::regclass);
@@ -24003,6 +24026,9 @@ ALTER TABLE ONLY merge_request_diff_files
 
 ALTER TABLE ONLY merge_request_diffs
     ADD CONSTRAINT merge_request_diffs_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY merge_request_merge_periods
+    ADD CONSTRAINT merge_request_merge_periods_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY merge_request_metrics
     ADD CONSTRAINT merge_request_metrics_pkey PRIMARY KEY (id);
@@ -28619,6 +28645,8 @@ CREATE INDEX index_merge_request_diffs_on_project_id ON merge_request_diffs USIN
 
 CREATE UNIQUE INDEX index_merge_request_diffs_on_unique_merge_request_id ON merge_request_diffs USING btree (merge_request_id) WHERE (diff_type = 2);
 
+CREATE INDEX index_merge_request_merge_periods_on_merge_request_id ON merge_request_merge_periods USING btree (merge_request_id);
+
 CREATE INDEX index_merge_request_metrics_on_first_deployed_to_production_at ON merge_request_metrics USING btree (first_deployed_to_production_at);
 
 CREATE INDEX index_merge_request_metrics_on_latest_closed_at ON merge_request_metrics USING btree (latest_closed_at) WHERE (latest_closed_at IS NOT NULL);
@@ -30242,6 +30270,8 @@ CREATE UNIQUE INDEX index_user_details_on_user_id ON user_details USING btree (u
 CREATE INDEX index_user_group_callouts_on_group_id ON user_group_callouts USING btree (group_id);
 
 CREATE INDEX index_user_highest_roles_on_user_id_and_highest_access_level ON user_highest_roles USING btree (user_id, highest_access_level);
+
+CREATE INDEX index_user_id_and_notification_email_to_notification_settings ON notification_settings USING btree (user_id, notification_email, id) WHERE (notification_email IS NOT NULL);
 
 CREATE INDEX index_user_namespace_callouts_on_namespace_id ON user_namespace_callouts USING btree (namespace_id);
 
@@ -34350,6 +34380,9 @@ ALTER TABLE ONLY packages_conan_file_metadata
 
 ALTER TABLE ONLY related_epic_links
     ADD CONSTRAINT fk_rails_0b72027748 FOREIGN KEY (target_id) REFERENCES epics(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_request_merge_periods
+    ADD CONSTRAINT fk_rails_0b8136ea93 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id);
 
 ALTER TABLE ONLY audit_events_external_audit_event_destinations
     ADD CONSTRAINT fk_rails_0bc80a4edc FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;

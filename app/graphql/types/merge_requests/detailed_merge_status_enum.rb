@@ -66,6 +66,9 @@ module Types
       value 'SECURITY_POLICIES_EVALUATING',
         value: :security_policy_evaluation,
         description: 'All security policies must be evaluated.'
+      value 'MERGE_PERIOD_NOT_ACTIVE',
+        value: :merge_period_not_active,
+        description: 'Merge period must be active.'
     end
   end
 end

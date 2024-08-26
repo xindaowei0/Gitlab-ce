@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class CronValidator < ActiveModel::EachValidator
-  ATTRIBUTE_ALLOWLIST = %i[cron freeze_start freeze_end].freeze
+  ATTRIBUTE_ALLOWLIST = %i[cron freeze_start freeze_end period_start period_end].freeze
 
   NonAllowlistedAttributeError = Class.new(StandardError)
 
