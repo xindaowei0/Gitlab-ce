@@ -46,7 +46,7 @@ module Resolvers
       type_asc: { order_by: 'type', sort: 'asc' }
     }.freeze
 
-    def resolve
+    def resolve(sort:, package_name:, package_type:, package_version:, status:, include_versionless:)
       raise NotImplementedError
     end
 
