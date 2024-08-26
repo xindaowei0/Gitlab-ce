@@ -335,6 +335,10 @@ p_ci_builds_metadata:
   - table: projects
     column: project_id
     on_delete: async_delete
+p_ci_finished_build_ch_sync_events:
+  - table: projects
+    column: build_project_id
+    on_delete: async_nullify
 p_ci_job_artifacts:
   - table: projects
     column: project_id
