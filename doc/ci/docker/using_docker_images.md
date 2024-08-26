@@ -18,7 +18,7 @@ rather than testing on a dedicated CI/CD server.
 To run CI/CD jobs in a Docker container, you need to:
 
 1. Register a runner so that all jobs run in Docker containers. Do this by choosing the Docker executor during registration.
-1. Specify which container to run the jobs in. Do this by specifying an image in your `.gitlab-ci.yml` file.
+1. Specify the container image where you want to run the CI/CD jobs in the `.gitlab-ci.yml` file.
 1. Optional. Run other services, like MySQL, in containers. Do this by specifying [services](../services/index.md)
    in your `.gitlab-ci.yml` file.
 
@@ -45,7 +45,7 @@ Then use this template to register the runner:
 ```shell
 sudo gitlab-runner register \
   --url "https://gitlab.example.com/" \
-  --registration-token "PROJECT_REGISTRATION_TOKEN" \
+  --token "$RUNNER_TOKEN" \
   --description "docker-ruby:2.6" \
   --executor "docker" \
   --template-config /tmp/test-config.template.toml \
