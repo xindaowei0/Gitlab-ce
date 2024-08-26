@@ -72,7 +72,8 @@ module Ci
 
     AVAILABLE_TYPES_LEGACY = %w[specific shared].freeze
     AVAILABLE_TYPES = runner_types.keys.freeze
-    AVAILABLE_STATUSES = %w[active paused online offline never_contacted stale].freeze # TODO: Remove in %16.0: active, paused. Relevant issue: https://gitlab.com/gitlab-org/gitlab/-/issues/344648
+    DEPRECATED_STATUSES = %w[active paused].freeze # TODO: Remove in REST v5. Relevant issue: https://gitlab.com/gitlab-org/gitlab/-/issues/344648
+    AVAILABLE_STATUSES = (DEPRECATED_STATUSES + %w[online offline never_contacted stale]).freeze
     AVAILABLE_SCOPES = (AVAILABLE_TYPES_LEGACY + AVAILABLE_TYPES + AVAILABLE_STATUSES).freeze
 
     FORM_EDITABLE = %i[description tag_list active run_untagged locked access_level maximum_timeout_human_readable].freeze
@@ -232,6 +233,7 @@ module Ci
     validate :no_groups, unless: :group_type?
     validate :any_project, if: :project_type?
     validate :exactly_one_group, if: :group_type?
+    validate :no_allowed_plan_ids, unless: :instance_type?
 
     scope :with_version_prefix, ->(value) { joins(:runner_managers).merge(RunnerManager.with_version_prefix(value)) }
     scope :with_runner_type, ->(runner_type) do
@@ -309,7 +311,8 @@ module Ci
         :private_projects_minutes_cost_factor,
         :run_untagged,
         :access_level,
-        Arel.sql("(#{arel_tag_names_array.to_sql})")
+        Arel.sql("(#{arel_tag_names_array.to_sql})"),
+        :allowed_plan_ids
       ]
 
       group(*unique_params).pluck('array_agg(ci_runners.id)', *unique_params).map do |values|
@@ -320,7 +323,8 @@ module Ci
           private_projects_minutes_cost_factor: values[3],
           run_untagged: values[4],
           access_level: values[5],
-          tag_list: values[6]
+          tag_list: values[6],
+          allowed_plan_ids: values[7]
         })
       end
     end
@@ -334,7 +338,8 @@ module Ci
           private_projects_minutes_cost_factor: private_projects_minutes_cost_factor,
           run_untagged: run_untagged,
           access_level: access_level,
-          tag_list: tag_list
+          tag_list: tag_list,
+          allowed_plan_ids: allowed_plan_ids
         })
       end
     end
@@ -586,6 +591,12 @@ module Ci
     def exactly_one_group
       unless runner_namespaces.size == 1
         errors.add(:runner, 'needs to be assigned to exactly one group')
+      end
+    end
+
+    def no_allowed_plan_ids
+      unless allowed_plan_ids.empty?
+        errors.add(:runner, 'cannot have allowed plans assigned')
       end
     end
 
