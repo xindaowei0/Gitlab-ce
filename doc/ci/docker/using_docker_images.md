@@ -10,11 +10,14 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can run your CI/CD jobs in Docker containers hosted on dedicated CI/CD build servers or your local machine.
+You can run your CI/CD jobs in separate, isolated Docker containers.
+
+If you run Docker on your local machine, you can run tests in the container,
+rather than testing on a dedicated CI/CD server.
 
 To run CI/CD jobs in a Docker container, you need to:
 
-1. Register a runner and configure it to use the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html).
+1. Register a runner so that all jobs run in Docker containers. Do this by choosing the Docker executor during registration.
 1. Specify the container image where you want to run the CI/CD jobs in the `.gitlab-ci.yml` file.
 1. Optional. Run other services, like MySQL, in containers. Do this by specifying [services](../services/index.md)
    in your `.gitlab-ci.yml` file.
@@ -198,12 +201,7 @@ image:
 
 ## Define image and services in `config.toml`
 
-In the `config.toml` file, you can define:
-
-- In the [`[runners.docker]`](https://docs.gitlab.com/runner/configuration/advanced-configuration#the-runnersdocker-section) section,
-  the container image used to run CI/CD jobs
-- In the [`[[runners.docker.services]]`](https://docs.gitlab.com/runner/configuration/advanced-configuration#the-runnersdockerservices-section) section,
-  the [services](../services/index.md) container
+Look for the `[runners.docker]` section:
 
 ```toml
 [runners.docker]
