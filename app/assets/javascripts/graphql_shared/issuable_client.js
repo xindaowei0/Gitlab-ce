@@ -13,6 +13,7 @@ import {
   WIDGET_TYPE_HIERARCHY,
 } from '~/work_items/constants';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
+import activeDiscussionQuery from '~/work_items/components/design_management/graphql/client/active_discussion.query.graphql';
 import { updateNewWorkItemCache, workItemBulkEdit } from '~/work_items/graphql/resolvers';
 
 export const config = {
@@ -256,6 +257,19 @@ export const resolvers = {
     },
     localWorkItemBulkUpdate(_, { input }) {
       return workItemBulkEdit(input);
+    },
+    updateActiveDiscussion: (_, { id = null, source }, { cache }) => {
+      const sourceData = cache.readQuery({ query: activeDiscussionQuery });
+
+      const data = produce(sourceData, (draftData) => {
+        draftData.activeDiscussion = {
+          __typename: 'ActiveDiscussion',
+          id,
+          source,
+        };
+      });
+
+      cache.writeQuery({ query: activeDiscussionQuery, data });
     },
   },
 };

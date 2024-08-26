@@ -7,7 +7,7 @@ import { Mousetrap } from '~/lib/mousetrap';
 import { keysFor, ISSUE_CLOSE_DESIGN } from '~/behaviors/shortcuts/keybindings';
 import { ROUTES } from '../../../constants';
 import getDesignQuery from '../graphql/design_details.query.graphql';
-import { extractDesign, getPageLayoutElement } from '../utils';
+import { extractDesign, extractDiscussions, getPageLayoutElement } from '../utils';
 import { DESIGN_DETAIL_LAYOUT_CLASSLIST } from '../constants';
 import { DESIGN_NOT_FOUND_ERROR, DESIGN_VERSION_NOT_EXIST_ERROR } from '../error_messages';
 import DesignPresentation from './design_presentation.vue';
@@ -66,7 +66,6 @@ export default {
       resolvedDiscussionsExpanded: false,
       prevCurrentUserTodos: null,
       maxScale: DEFAULT_MAX_SCALE,
-      discussions: [],
       workItemId: '',
       workItemTitle: '',
       isSidebarOpen: true,
@@ -110,6 +109,12 @@ export default {
       return this.hasValidVersion
         ? `gid://gitlab/DesignManagement::Version/${this.$route.query.version}`
         : null;
+    },
+    discussions() {
+      if (!this.design.discussions) {
+        return [];
+      }
+      return extractDiscussions(this.design.discussions);
     },
   },
   mounted() {
