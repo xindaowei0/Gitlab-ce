@@ -112,7 +112,7 @@ RSpec.describe Ci::RunnersFinder, feature_category: :fleet_visibility do
           end
 
           context 'by status' do
-            Ci::Runner::AVAILABLE_STATUSES.each do |status|
+            Ci::Runner::AVAILABLE_STATUSES_INCL_DEPRECATED.each do |status|
               it "calls the corresponding :#{status} scope on Ci::Runner" do
                 expect(Ci::Runner).to receive(:with_status).with(status).and_call_original
 
