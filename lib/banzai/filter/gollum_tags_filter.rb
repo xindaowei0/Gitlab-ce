@@ -77,7 +77,7 @@ module Banzai
       def sanitized_content_tag(name, content, options = {})
         html = content_tag(name, content, options)
         node = Banzai::Filter::SanitizationFilter.new(html).call
-
+Filter::SanitizeLinkFilter,
         node&.children&.first
       end
     end

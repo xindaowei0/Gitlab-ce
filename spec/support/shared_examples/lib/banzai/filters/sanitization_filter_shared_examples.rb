@@ -13,18 +13,6 @@ RSpec.shared_examples 'default allowlist' do
     expect(filter(act).to_html).to eq exp
   end
 
-  it 'sanitizes javascript in attributes' do
-    act = %q(<a href="javascript:alert('foo')">Text</a>)
-    exp = '<a>Text</a>'
-    expect(filter(act).to_html).to eq exp
-  end
-
-  it 'sanitizes mixed-cased javascript in attributes' do
-    act = %q(<a href="javaScript:alert('foo')">Text</a>)
-    exp = '<a>Text</a>'
-    expect(filter(act).to_html).to eq exp
-  end
-
   it 'allows allowlisted HTML tags from the user' do
     exp = act = "<dl>\n<dt>Term</dt>\n<dd>Definition</dd>\n</dl>"
     expect(filter(act).to_html).to eq exp
@@ -131,6 +119,18 @@ RSpec.shared_examples 'XSS prevention' do
 
       expect(doc.to_html).to eq data[:output]
     end
+  end
+
+  it 'sanitizes javascript in attributes' do
+    act = %q(<a href="javascript:alert('foo')">Text</a>)
+    exp = '<a>Text</a>'
+    expect(filter(act).to_html).to eq exp
+  end
+
+  it 'sanitizes mixed-cased javascript in attributes' do
+    act = %q(<a href="javaScript:alert('foo')">Text</a>)
+    exp = '<a>Text</a>'
+    expect(filter(act).to_html).to eq exp
   end
 
   it 'disallows data links' do

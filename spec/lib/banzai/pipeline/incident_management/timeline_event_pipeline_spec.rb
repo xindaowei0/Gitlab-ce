@@ -11,6 +11,7 @@ RSpec.describe Banzai::Pipeline::IncidentManagement::TimelineEventPipeline do
         [
           *Banzai::Pipeline::PlainMarkdownPipeline.filters,
           Banzai::Filter::SanitizationFilter,
+          Banzai::Filter::SanitizeLinkFilter,
           *Banzai::Pipeline::GfmPipeline.reference_filters,
           Banzai::Filter::EmojiFilter,
           Banzai::Filter::ExternalLinkFilter,
