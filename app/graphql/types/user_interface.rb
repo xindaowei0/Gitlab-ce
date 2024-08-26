@@ -151,6 +151,11 @@ module Types
     field :gitpod_enabled, GraphQL::Types::Boolean, null: true,
       description: 'Whether Gitpod is enabled at the user level.'
 
+    field :user_preferences, ::Types::UserPreferencesType,
+      null: true,
+      description: 'Preferences for the user.',
+      method: :itself
+
     field :preferences_gitpod_path,
       GraphQL::Types::String,
       null: true,

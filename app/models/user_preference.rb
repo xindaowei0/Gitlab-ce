@@ -45,6 +45,7 @@ class UserPreference < ApplicationRecord
   attribute :keyboard_shortcuts_enabled, default: true
   attribute :use_web_ide_extension_marketplace, default: false
   attribute :dpop_enabled, default: false
+  attribute :use_work_items_view, default: false
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
 
