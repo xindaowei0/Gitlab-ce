@@ -2498,6 +2498,7 @@ CREATE TABLE p_ci_job_annotations (
     job_id bigint NOT NULL,
     name text NOT NULL,
     data jsonb DEFAULT '[]'::jsonb NOT NULL,
+    project_id bigint,
     CONSTRAINT check_bac9224e45 CHECK ((char_length(name) <= 255)),
     CONSTRAINT data_is_array CHECK ((jsonb_typeof(data) = 'array'::text))
 )
@@ -11615,6 +11616,7 @@ CREATE TABLE import_source_user_placeholder_references (
     model text NOT NULL,
     user_reference_column text NOT NULL,
     composite_key jsonb,
+    alias_version smallint NOT NULL,
     CONSTRAINT check_782140eb9d CHECK ((char_length(user_reference_column) <= 50)),
     CONSTRAINT check_d17bd9dd4d CHECK ((char_length(model) <= 150))
 );
@@ -29077,6 +29079,8 @@ CREATE INDEX index_p_ci_builds_execution_configs_on_project_id ON ONLY p_ci_buil
 CREATE INDEX index_p_ci_finished_build_ch_sync_events_finished_at ON ONLY p_ci_finished_build_ch_sync_events USING btree (partition, build_finished_at);
 
 CREATE UNIQUE INDEX index_p_ci_job_annotations_on_partition_id_job_id_name ON ONLY p_ci_job_annotations USING btree (partition_id, job_id, name);
+
+CREATE INDEX index_p_ci_job_annotations_on_project_id ON ONLY p_ci_job_annotations USING btree (project_id);
 
 CREATE INDEX index_p_ci_runner_machine_builds_on_runner_machine_id ON ONLY p_ci_runner_machine_builds USING btree (runner_machine_id);
 
