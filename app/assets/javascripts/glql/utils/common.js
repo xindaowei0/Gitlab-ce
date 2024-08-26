@@ -1,5 +1,7 @@
 import jsYaml from 'js-yaml';
 import { uniq, upperFirst, lowerCase } from 'lodash';
+import { parseFields } from '../core/parser/fields';
+import { mapValue, mapToDisplayFields } from '../core/parser/mappers';
 
 export const extractGroupOrProject = (url = window.location.href) => {
   let fullPath = url
@@ -26,7 +28,11 @@ export const parseQueryText = (text) => {
 
 export const parseFrontmatter = (frontmatter, defaults = {}) => {
   const config = jsYaml.safeLoad(frontmatter) || {};
-  config.fields = uniq(config.fields?.split(',').map((f) => f.trim()) || defaults?.fields);
+  const parsedFields = parseFields(config.fields || '');
+
+  config.fields = uniq(mapValue(parsedFields) || defaults?.fields);
+  config.displayFields = mapToDisplayFields(parsedFields);
+
   config.display = config.display || 'list';
   return config;
 };

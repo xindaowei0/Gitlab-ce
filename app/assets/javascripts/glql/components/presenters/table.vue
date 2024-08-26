@@ -1,6 +1,5 @@
 <script>
 import { GlIcon } from '@gitlab/ui';
-import { toSentenceCase } from '../../utils/common';
 import Sorter from '../../core/sorter';
 
 export default {
@@ -23,13 +22,15 @@ export default {
   },
   data() {
     const items = this.data.nodes.slice();
+    const { displayFields } = this.config;
+
+    displayFields.forEach((f) => {
+      f.exec?.(this.data);
+    });
 
     return {
       items,
-      fields: this.config.fields.map((field) => ({
-        key: field,
-        label: toSentenceCase(field),
-      })),
+      fields: this.config.displayFields,
       sorter: new Sorter(items),
     };
   },

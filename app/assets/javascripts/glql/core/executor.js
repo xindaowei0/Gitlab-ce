@@ -86,6 +86,6 @@ export default class Executor {
       `,
     });
 
-    return { data, config };
+    return { data: JSON.parse(JSON.stringify(data)), config };
   }
 }
