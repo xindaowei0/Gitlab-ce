@@ -8086,8 +8086,7 @@ CREATE TABLE ci_job_variables (
     variable_type smallint DEFAULT 1 NOT NULL,
     source smallint DEFAULT 0 NOT NULL,
     raw boolean DEFAULT false NOT NULL,
-    partition_id bigint NOT NULL,
-    project_id bigint
+    partition_id bigint NOT NULL
 );
 
 CREATE SEQUENCE ci_job_variables_id_seq
@@ -11616,7 +11615,6 @@ CREATE TABLE import_source_user_placeholder_references (
     model text NOT NULL,
     user_reference_column text NOT NULL,
     composite_key jsonb,
-    alias_version smallint NOT NULL,
     CONSTRAINT check_782140eb9d CHECK ((char_length(user_reference_column) <= 50)),
     CONSTRAINT check_d17bd9dd4d CHECK ((char_length(model) <= 150))
 );
@@ -23163,9 +23161,6 @@ ALTER TABLE vulnerability_scanners
 ALTER TABLE ci_runners
     ADD CONSTRAINT check_46c685e76f CHECK ((char_length((description)::text) <= 1024)) NOT VALID;
 
-ALTER TABLE ci_job_variables
-    ADD CONSTRAINT check_567d1ccb72 CHECK ((project_id IS NOT NULL)) NOT VALID;
-
 ALTER TABLE ci_runners
     ADD CONSTRAINT check_91230910ec CHECK ((char_length((name)::text) <= 256)) NOT VALID;
 
@@ -27266,8 +27261,6 @@ CREATE INDEX index_ci_job_variables_on_job_id ON ci_job_variables USING btree (j
 CREATE UNIQUE INDEX index_ci_job_variables_on_key_and_job_id ON ci_job_variables USING btree (key, job_id);
 
 CREATE INDEX index_ci_job_variables_on_partition_id_job_id ON ci_job_variables USING btree (partition_id, job_id);
-
-CREATE INDEX index_ci_job_variables_on_project_id ON ci_job_variables USING btree (project_id);
 
 CREATE INDEX index_ci_minutes_additional_packs_on_namespace_id_purchase_xid ON ci_minutes_additional_packs USING btree (namespace_id, purchase_xid);
 
