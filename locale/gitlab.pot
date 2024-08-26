@@ -34263,6 +34263,9 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model name"
 msgstr ""
 
+msgid "MlModelRegistry|Enter a model version description"
+msgstr ""
+
 msgid "MlModelRegistry|Enter a semantic version"
 msgstr ""
 
@@ -34416,7 +34419,7 @@ msgstr ""
 msgid "MlModelRegistry|Store and manage your machine learning models and versions"
 msgstr ""
 
-msgid "MlModelRegistry|Subfolder (optional)"
+msgid "MlModelRegistry|Subfolder"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
@@ -36716,6 +36719,9 @@ msgid "ObservabilityMetrics|Select function"
 msgstr ""
 
 msgid "ObservabilityMetrics|Selected dimensions"
+msgstr ""
+
+msgid "ObservabilityMetrics|Trace ID"
 msgstr ""
 
 msgid "ObservabilityMetrics|Track health data from your systems. Send metric data to this project using OpenTelemetry. %{docsLink}"
