@@ -369,6 +369,7 @@ export const setNewWorkItemCache = async (
           type: 'WEIGHT',
           weight: null,
           rolledUpWeight: 0,
+          rolledUpCompletedWeight: 0,
           widgetDefinition: {
             editable: weightWidgetData?.editable,
             rollUp: weightWidgetData?.rollUp,
@@ -428,6 +429,7 @@ export const setNewWorkItemCache = async (
         widgets.push({
           type: 'HEALTH_STATUS',
           healthStatus: null,
+          rolledUpHealthStatus: [],
           __typename: 'WorkItemWidgetHealthStatus',
         });
       }
