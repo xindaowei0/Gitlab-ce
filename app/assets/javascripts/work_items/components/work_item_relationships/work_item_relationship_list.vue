@@ -45,7 +45,7 @@ export default {
         <li
           v-for="linkedItem in linkedItems"
           :key="linkedItem.workItem.id"
-          class="!-gl-mx-3 !gl-border-b-0 !gl-py-0"
+          class="!gl-py-0 !gl-border-b-2 !gl-border-x-0 !gl-border-t-0 !gl-border-gray-50 !gl-border-solid"
         >
           <work-item-link-child-contents
             :child-item="linkedItem.workItem"

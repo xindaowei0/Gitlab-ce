@@ -160,6 +160,8 @@ export default {
       return {
         'gl-ml-5': !this.hasChildren,
         '!gl-ml-0': this.hasChildren || (!this.hasIndirectChildren && this.isTopLevel),
+        '!gl-border-b-2 !gl-border-gray-50 !gl-border-solid !gl-border-x-0 !gl-border-t-0':
+          this.isExpanded,
       };
     },
   },
@@ -269,7 +271,9 @@ export default {
 </script>
 
 <template>
-  <li class="tree-item !gl-border-b-0 !gl-p-0">
+  <li
+    class="tree-item !gl-border-b-2 !gl-border-x-0 !gl-border-t-0 !gl-border-gray-50 !gl-border-solid !gl-p-0"
+  >
     <div class="gl-flex gl-items-start">
       <gl-button
         v-if="hasChildren"
