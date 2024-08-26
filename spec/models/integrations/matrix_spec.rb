@@ -8,7 +8,8 @@ RSpec.describe Integrations::Matrix, feature_category: :integrations do
       {
         body: be_present,
         msgtype: 'm.text',
-        format: 'org.matrix.custom.html'
+        format: 'org.matrix.custom.html',
+        formatted_body: be_present
       }
     end
   end
