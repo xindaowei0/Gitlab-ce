@@ -12639,12 +12639,6 @@ msgstr ""
 msgid "ClusterAgent|An agent can have only two active tokens at a time"
 msgstr ""
 
-msgid "ClusterAgent|Receptive agents are disabled for this GitLab instance"
-msgstr ""
-
-msgid "ClusterAgent|URL configuration already exists for this agent"
-msgstr ""
-
 msgid "ClusterAgent|User has insufficient permissions to create a token for this project"
 msgstr ""
 
@@ -12652,12 +12646,6 @@ msgid "ClusterAgent|User has insufficient permissions to revoke the token for th
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to create a cluster agent for this project"
-msgstr ""
-
-msgid "ClusterAgent|You have insufficient permissions to create an url configuration for this agent"
-msgstr ""
-
-msgid "ClusterAgent|You have insufficient permissions to delete this agent url configuration"
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to delete this cluster agent"
@@ -16329,13 +16317,7 @@ msgstr ""
 msgid "Crm|Organizations"
 msgstr ""
 
-msgid "Crm|Rate"
-msgstr ""
-
 msgid "Crm|Select contacts"
-msgstr ""
-
-msgid "Crm|View contact details"
 msgstr ""
 
 msgid "Cron time zone"
@@ -32797,16 +32779,10 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
-msgid "MemberRole|%{count} of %{total} permissions added"
-msgstr ""
-
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr ""
 
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
-msgstr ""
-
-msgid "MemberRole|Access level"
 msgstr ""
 
 msgid "MemberRole|Actions"
@@ -32852,9 +32828,6 @@ msgid "MemberRole|Custom role created on %{dateTime}"
 msgstr ""
 
 msgid "MemberRole|Custom roles"
-msgstr ""
-
-msgid "MemberRole|Default"
 msgstr ""
 
 msgid "MemberRole|Delete custom role?"
@@ -32932,9 +32905,6 @@ msgstr ""
 msgid "MemberRole|Role"
 msgstr ""
 
-msgid "MemberRole|Role ID"
-msgstr ""
-
 msgid "MemberRole|Role details"
 msgstr ""
 
@@ -32942,9 +32912,6 @@ msgid "MemberRole|Role is assigned to one or more group members. Remove role fro
 msgstr ""
 
 msgid "MemberRole|Role successfully deleted."
-msgstr ""
-
-msgid "MemberRole|Role type"
 msgstr ""
 
 msgid "MemberRole|Save role"
@@ -34284,9 +34251,6 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model name"
 msgstr ""
 
-msgid "MlModelRegistry|Enter a model version description"
-msgstr ""
-
 msgid "MlModelRegistry|Enter a semantic version"
 msgstr ""
 
@@ -34440,7 +34404,7 @@ msgstr ""
 msgid "MlModelRegistry|Store and manage your machine learning models and versions"
 msgstr ""
 
-msgid "MlModelRegistry|Subfolder"
+msgid "MlModelRegistry|Subfolder (optional)"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
@@ -53353,9 +53317,6 @@ msgstr ""
 msgid "Terms"
 msgstr ""
 
-msgid "Terms and privacy"
-msgstr ""
-
 msgid "Terms of Service Agreement and Privacy Policy"
 msgstr ""
 
@@ -61009,9 +60970,6 @@ msgid "WorkItem|Add a to do"
 msgstr ""
 
 msgid "WorkItem|All activity"
-msgstr ""
-
-msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
 msgid "WorkItem|Ancestor"
