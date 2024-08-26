@@ -205,18 +205,15 @@ describe('WorkItemNotes component', () => {
     });
 
     it('puts form at start of list in when sorting by newest first', async () => {
-      findActivityHeader().vm.$emit('changeSort', DESC);
-      await nextTick();
+      await findActivityHeader().vm.$emit('changeSort', DESC);
 
-      expect(findAllListItems().at(0).element.tagName).toBe('WORK-ITEM-ADD-NOTE-STUB');
+      expect(findAllListItems().at(0).is(WorkItemAddNote)).toEqual(true);
     });
 
     it('puts form at end of list in when sorting by oldest first', async () => {
-      findActivityHeader().vm.$emit('changeSort', ASC);
-      await nextTick();
+      await findActivityHeader().vm.$emit('changeSort', ASC);
 
-      const lastIndex = findAllListItems().length - 1;
-      expect(findAllListItems().at(lastIndex).element.tagName).toBe('WORK-ITEM-ADD-NOTE-STUB');
+      expect(findAllListItems().at(-1).is(WorkItemAddNote)).toEqual(true);
     });
   });
 

@@ -36,11 +36,6 @@ export default {
   mixins: [Tracking.mixin()],
   inject: ['isGroup'],
   props: {
-    description: {
-      type: String,
-      required: false,
-      default: '',
-    },
     fullPath: {
       type: String,
       required: true,
@@ -89,7 +84,7 @@ export default {
       isEditing: this.editMode,
       isSubmitting: false,
       isSubmittingWithKeydown: false,
-      descriptionText: this.description,
+      descriptionText: '',
       conflictedDescription: '',
       formFieldProps: {
         'aria-label': __('Description'),
@@ -310,7 +305,7 @@ export default {
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"
         />
-        <div class="gl-flex">
+        <div class="gl-display-flex">
           <gl-alert v-if="hasConflicts" :dismissible="false" variant="danger" class="gl-w-full">
             <p>
               {{
@@ -370,7 +365,6 @@ export default {
       :work-item-type="workItemType"
       :can-edit="canEdit"
       :disable-truncation="disableTruncation"
-      :is-group="isGroup"
       :is-updating="isSubmitting"
       @startEditing="startEditing"
       @descriptionUpdated="handleDescriptionTextUpdated"

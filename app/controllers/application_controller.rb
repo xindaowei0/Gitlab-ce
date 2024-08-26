@@ -4,8 +4,6 @@ require 'gon'
 require 'fogbugz'
 
 class ApplicationController < BaseActionController
-  use Gitlab::Middleware::ActionControllerStaticContext
-
   include Gitlab::GonHelper
   include Gitlab::NoCacheHeaders
   include GitlabRoutingHelper
@@ -28,8 +26,7 @@ class ApplicationController < BaseActionController
   include CheckRateLimit
   include RequestPayloadLogger
   include StrongPaginationParams
-  include Gitlab::HttpRouter::RuleContext
-  include Gitlab::HttpRouter::RuleMetrics
+  include Gitlab::HttpRouterRuleContext
 
   before_action :authenticate_user!, except: [:route_not_found]
   before_action :set_current_organization
@@ -43,7 +40,6 @@ class ApplicationController < BaseActionController
   before_action :active_user_check, unless: :devise_controller?
   before_action :set_usage_stats_consent_flag
   before_action :check_impersonation_availability
-  before_action :increment_http_router_metrics
 
   # Make sure the `auth_user` is memoized so it can be logged, we do this after
   # all other before filters that could have set the user.
@@ -443,27 +439,14 @@ class ApplicationController < BaseActionController
   end
 
   def set_current_context(&block)
-    static_context =
-      if Feature.enabled?(:controller_static_context, Feature.current_request)
-        {} # middleware should've included caller_id and feature_category
-      else
-        { caller_id: self.class.endpoint_id_for_action(action_name) }
-      end
-
-    # even though feature_category is pre-populated by
-    # Gitlab::Middleware::ActionControllerStaticContext
-    # using the static annotation on controllers, the
-    # controllers can override feature_category conditionally
-    static_context[:feature_category] = feature_category if feature_category.present?
-
     Gitlab::ApplicationContext.push(
-      static_context.merge({
-        user: -> { context_user },
-        project: -> { @project if @project&.persisted? },
-        namespace: -> { @group if @group&.persisted? },
-        remote_ip: request.ip,
-        **http_router_rule_context
-      })
+      user: -> { context_user },
+      project: -> { @project if @project&.persisted? },
+      namespace: -> { @group if @group&.persisted? },
+      caller_id: self.class.endpoint_id_for_action(action_name),
+      remote_ip: request.ip,
+      feature_category: feature_category,
+      **http_router_rule_context
     )
     yield
   ensure
