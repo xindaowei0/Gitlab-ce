@@ -409,6 +409,8 @@
   - 2
 - - import_load_placeholder_references
   - 1
+- - import_placeholder_user_deletion
+  - 1
 - - import_reassign_placeholder_user_records
   - 1
 - - import_refresh_import_jid

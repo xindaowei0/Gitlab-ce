@@ -3270,6 +3270,15 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: import_placeholder_user_deletion
+  :worker_name: Import::PlaceholderUserDeletionWorker
+  :feature_category: :importers
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: import_reassign_placeholder_user_records
   :worker_name: Import::ReassignPlaceholderUserRecordsWorker
   :feature_category: :importers
