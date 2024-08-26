@@ -448,7 +448,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     end
   end
 
-  context 'index names' do
+  context 'indexes' do
     it 'disallows index names with a _ccnew[0-9]* suffix' do
       # During REINDEX operations, Postgres generates a temporary index with a _ccnew[0-9]* suffix
       # Since indexes are being considered temporary and subject to removal if they stick around for longer. See Gitlab::Database::Reindexing.
@@ -457,6 +457,46 @@ RSpec.describe 'Database schema', feature_category: :database do
       problematic_indexes = Gitlab::Database::PostgresIndex.match("#{Gitlab::Database::Reindexing::ReindexConcurrently::TEMPORARY_INDEX_PATTERN}$").all
 
       expect(problematic_indexes).to be_empty
+    end
+
+    it 'limits the number of indexes per table', :aggregate_failures do
+      known_offences = {
+        # table => number of indexes
+        "projects" => 55,
+        "issues" => 37,
+        "merge_requests" => 33,
+        "users" => 32,
+        "ci_builds" => 26,
+        "namespaces" => 26,
+        "p_ci_builds" => 26,
+        "packages_packages" => 26,
+        "ci_pipelines" => 24,
+        "vulnerability_reads" => 23,
+        "sbom_occurrences" => 22,
+        "members" => 20,
+        "deployments" => 18,
+        "epics" => 18
+      }
+
+      sql = "select tablename, count(*) from postgres_indexes where schema = 'public' group by tablename having count(*) > 16"
+
+      actual_offences = Hash[ApplicationRecord.connection.select_rows(sql)]
+
+      corrected_offences = known_offences.keys.to_set - actual_offences.keys.to_set
+      expect(corrected_offences).to be_empty, "The following tables no longer exceed the maximum allowed number of indexes, " \
+        "please remove them from the list of existing offences: #{corrected_offences.join(', ')}"
+
+      new_offences = actual_offences.keys.to_set - known_offences.keys.to_set
+      expect(new_offences).to be_empty, "The following tables exceed the maximum allowed number of indexes, " \
+        "please reconsider adding new index or add them the list of existing offences: #{new_offences.join(', ')}"
+
+      outdated_offences = known_offences.filter_map do |table, expected|
+        actual = actual_offences[table]
+
+        "#{table} (expected #{expected}, actual #{actual})" if actual && expected != actual
+      end
+      expect(outdated_offences).to be_empty, "The following tables are listed as exceeding the maximum allowed number of indexes, " \
+        "but the number of indexes is oudated, please update the list of existing offences: #{outdated_offences.join(', ')}"
     end
   end
 
