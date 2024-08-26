@@ -84,6 +84,7 @@ $system-note-icon-m-left: $avatar-m-left + $icon-size-diff / $avatar-m-ratio;
     // stylelint-disable-next-line gitlab/no-gl-class
     .gl-avatar {
       border-color: var(--gray-50, $gray-50);
+      @apply gl-bg-default;
     }
 
     &.note-comment,

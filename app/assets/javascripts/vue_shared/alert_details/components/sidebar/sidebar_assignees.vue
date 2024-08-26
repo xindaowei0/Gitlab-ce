@@ -282,7 +282,12 @@ export default {
     >
       <div v-if="userName" class="gl-mt-2 gl-inline-flex" data-testid="assigned-users">
         <span class="gl-relative gl-mr-4">
-          <img :alt="userName" :src="userImg" :width="32" class="avatar avatar-inline s32 gl-m-0" />
+          <img
+            :alt="userName"
+            :src="userImg"
+            :width="32"
+            class="gl-avatar gl-avatar-circle gl-avatar-s32 gl-m-0"
+          />
         </span>
         <span class="gl-flex gl-flex-col gl-overflow-hidden">
           <strong class="dropdown-menu-user-full-name">

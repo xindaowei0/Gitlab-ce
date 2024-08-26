@@ -37,10 +37,10 @@ export default {
     :title="showAuthorName ? null : author.name"
     class="mr-widget-author"
   >
-    <img :src="avatarUrl" :alt="author.name" class="avatar avatar-inline s16" /><span
-      v-if="showAuthorName"
-      class="author"
-      >{{ author.name }}</span
-    >
+    <img
+      :src="avatarUrl"
+      :alt="author.name"
+      class="gl-avatar gl-avatar-circle gl-avatar-s16"
+    /><span v-if="showAuthorName" class="author">{{ author.name }}</span>
   </gl-link>
 </template>

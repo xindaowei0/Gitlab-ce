@@ -1,11 +1,12 @@
 <script>
 // NOTE! For the first iteration, we are simply copying the implementation of Assignees
 // It will soon be overhauled in Issue https://gitlab.com/gitlab-org/gitlab/-/issues/233736
-import { GlIcon } from '@gitlab/ui';
+import { GlAvatar, GlIcon } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 
 export default {
   components: {
+    GlAvatar,
     GlIcon,
   },
   props: {
@@ -33,13 +34,13 @@ export default {
 </script>
 
 <template>
-  <span class="position-relative">
-    <img
-      :alt="reviewerAlt"
+  <span class="gl-relative">
+    <gl-avatar
+      :label="user.name"
       :src="avatarUrl"
-      :width="imgSize"
-      :class="`s${imgSize}`"
-      class="avatar avatar-inline m-0"
+      :url="avatarUrl"
+      :entity-name="assigneeAlt"
+      :size="imgSize"
     />
     <gl-icon
       v-if="hasMergeIcon"

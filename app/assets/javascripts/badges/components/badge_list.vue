@@ -136,7 +136,7 @@ export default {
         <template #cell(actions)="{ item }">
           <div
             v-if="canEditBadge(item)"
-            class="table-action-buttons gl-flex gl-justify-end gl-gap-2"
+            class="table-action-buttons gl-flex gl-gap-2 gl-justify-end"
             data-testid="badge-actions"
           >
             <gl-button

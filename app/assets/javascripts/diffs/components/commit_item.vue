@@ -125,7 +125,7 @@ export default {
             :img-src="authorAvatar"
             :img-alt="authorName"
             :img-size="32"
-            class="avatar-cell gl-hidden sm:gl-block gl-my-2 gl-mr-4"
+            class="gl-self-start gl-hidden sm:gl-block gl-my-2 gl-mr-4"
           />
         </div>
         <div
