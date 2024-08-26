@@ -26,24 +26,26 @@ If you're purchasing a subscription for an existing **Free** GitLab self-managed
 instance, ensure you're purchasing enough seats to
 [cover your users](../../administration/admin_area.md#administering-users).
 
-## How GitLab bills for users
+### Subscription seats
 
 A GitLab self-managed subscription uses a hybrid model. You pay for a subscription
-according to the [maximum number](#maximum-users) of users enabled during the
-subscription period.
-
-For instances that are not offline or on a closed network, the maximum number of
+according to the [maximum number](#maximum-users) of users enabled during the subscription period.
+For instances that aren't offline or on a closed network, the maximum number of
 simultaneous users in the GitLab self-managed installation is checked each quarter.
 
-If an instance is unable to generate a quarterly usage report, the existing
-[true up model](#users-over-subscription) is used. Prorated charges are not
-possible without a quarterly usage report.
+If an instance is unable to generate a quarterly usage report, the existing [true up model](#users-over-subscription) is used.
+Prorated charges are not possible without a quarterly usage report.
+
+## View user totals
+
+View the lists of users in your instance:
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Users**.
 
 ### Billable users
 
 Billable users count toward the number of subscription seats purchased in your subscription.
-
-The number of billable users changes when you block, deactivate, or [add](#add-seats-to-a-subscription) users to your instance during your current subscription period.
 
 A user is not counted as a billable user if:
 
@@ -59,77 +61,11 @@ A user is not counted as a billable user if:
     - [Support Bot](../../user/project/service_desk/configure.md#support-bot-user).
     - [Bot users for projects](../../user/project/settings/project_access_tokens.md#bot-users-for-projects).
     - [Bot users for groups](../../user/group/settings/group_access_tokens.md#bot-users-for-groups).
-    - Other [internal users](../../administration/internal_users.md).
+    - Other [internal users](../../administration/internal_users.md#internal-users).
 
 The amount of **Billable users** is reported once a day in the **Admin** area.
 
-### Users in license
-
-The number of users you've paid for in the current license loaded on the system.
-The number does not change unless you add seats during your current subscription period.
-
-### Maximum users
-
-The number of maximum users reflects the highest number of billable users on
-your system for the current license period.
-
-### Users over subscription
-
-A GitLab subscription is valid for a specific number of seats.
-The number of users over subscription shows how many users are in excess of the
-number allowed by the subscription, in the current subscription period.
-
-Calculated as `Maximum users` - `Users in subscription` for the current license
-term. For example, you purchase a subscription for 10 users.
-
-| Event                                              | Billable users   | Maximum users |
-|:---------------------------------------------------|:-----------------|:--------------|
-| Ten users occupy all 10 seats.                     | 10               | 10            |
-| Two new users join.                                | 12               | 12            |
-| Three users leave and their accounts are blocked.  | 9                | 12            |
-| Four new users join.                               | 13               | 13            |
-
-Users over subscription = 13 - 10 (Maximum users - users in license)
-
-The users over subscription value is always zero for trial license.
-
-If users over subscription value is above zero, then you have more users in your
-GitLab instance than you are licensed for. You must pay for the additional users
-[before or at the time of renewal](../quarterly_reconciliation.md). This is
-called the _true up_ process. If you do not do this, your license key does not work.
-
-To view the number of users over subscription, go to the **Admin** area.
-
-### Free Guest users
-
-DETAILS:
-**Tier:** Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-In the **Ultimate** tier, users who are assigned the Guest role do not consume a seat.
-The user must not be assigned any other role, anywhere in the instance.
-
-- If your project is private or internal, a user with the Guest role has
-  [a set of permissions](../../user/permissions.md#project-members-permissions).
-- If your project is public, all users, including those with the Guest role
-  can access your project.
-- A user's highest assigned role is updated asynchronously and may take some time to update.
-
-NOTE:
-If a user creates a project, they are assigned the Maintainer or Owner role.
-To prevent a user from creating projects, as an administrator, you can mark the user
-as [external](../../administration/external_users.md).
-
-## View users
-
-View the lists of users in your instance:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Users**.
-
-Select a user to view their account information.
-
-### Check daily and historical billable users
+#### Check daily and historical billable users
 
 Prerequisites:
 
@@ -150,7 +86,7 @@ You can get a list of daily and historical billable users in your GitLab instanc
    ::HistoricalData.max_historical_user_count(from: 1.year.ago.beginning_of_day, to: Time.current.end_of_day)
    ```
 
-### Update daily and historical billable users
+#### Update daily and historical billable users
 
 Prerequisites:
 
@@ -172,79 +108,102 @@ You can trigger a manual update of the daily and historical billable users in yo
    ::HistoricalDataWorker.new.perform
    ```
 
-## Manage users and subscription seats
+### Maximum users
 
-Managing the number of users against the number of subscription seats can be difficult:
+The number of _maximum users_ reflects the highest peak of billable users for the current license period.
 
-- If [LDAP is integrated with GitLab](../../administration/auth/ldap/index.md), anyone
-  in the configured domain can sign up for a GitLab account. This can result in
-  an unexpected bill at time of renewal.
-- If sign-up is turned on in your instance, anyone who can access the instance can
-  sign up for an account.
+### Users over subscription
 
-GitLab has several features to help you manage the number of users. You can:
+The number of _users over subscription_ shows how many users are in excess of the number allowed by the subscription. This number reflects the current subscription period.
 
-- [Require administrator approval for new sign ups](../../administration/settings/sign_up_restrictions.md#require-administrator-approval-for-new-sign-ups).
-- Automatically block new users, either through
-  [LDAP](../../administration/auth/ldap/index.md#basic-configuration-settings) or
-  [OmniAuth](../../integration/omniauth.md#configure-common-settings).
-- [Limit the number of billable users](../../administration/settings/sign_up_restrictions.md#user-cap)
-  who can sign up or be added to a subscription without administrator approval.
-- [Disable new sign-ups](../../administration/settings/sign_up_restrictions.md),
-  and instead manage new users manually.
-- View a breakdown of users by role in the
-  [Users statistics](../../administration/admin_area.md#users-statistics) page.
+For example, if:
+
+- The subscription allows 100 users and
+- **Maximum users** is 150,
+
+Then this value would be 50.
+
+If the **Maximum users** value is less than or equal to 100, then this value is 0.
+
+A trial license always displays zero for **Users over subscription**.
+
+If you add more users to your GitLab instance than you are licensed for, payment for the additional users is due [at the time of renewal](../quarterly_reconciliation.md).
+
+If you do not add these users during the renewal process, your license key will not work.
+
+### Free Guest users
+
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+
+In the **Ultimate** tier, users who are assigned the Guest role do not consume a seat.
+The user must not be assigned any other role, anywhere in the instance.
+
+- If your project is private or internal, a user with the Guest role has
+  [a set of permissions](../../user/permissions.md#project-members-permissions).
+- If your project is public, all users, including those with the Guest role
+  can access your project.
+- A user's highest assigned role is updated asynchronously and may take some time to update.
+
+NOTE:
+If a user creates a project, they are assigned the Maintainer or Owner role.
+To prevent a user from creating projects, as an administrator, you can mark the user
+as [external](../../administration/external_users.md).
+
+## Tips for managing users and subscription seats
+
+Managing the number of users against the number of subscription seats can be a challenge:
+
+- If LDAP integration is enabled, anyone in the configured domain can sign up for a GitLab account.
+  This can result in an unexpected bill at time of renewal.
+- If sign-up is enabled on your instance, anyone who can access the instance can sign up for an
+  account.
+
+GitLab has several features which can help you manage the number of users:
+
+- Enable the [**Require administrator approval for new sign ups**](../../administration/settings/sign_up_restrictions.md#require-administrator-approval-for-new-sign-ups)
+  option.
+- Enable `block_auto_created_users` for new sign-ups via [LDAP](../../administration/auth/ldap/index.md#basic-configuration-settings) or [OmniAuth](../../integration/omniauth.md#configure-common-settings).
+- Enable the [User cap](../../administration/settings/sign_up_restrictions.md#user-cap)
+  option.
+- [Disable new sign-ups](../../administration/settings/sign_up_restrictions.md), and instead manage new
+  users manually.
+- View a breakdown of users by role in the [Users statistics](../../administration/admin_area.md#users-statistics) page.
 
 ## Subscription data synchronization
 
-Prerequisites:
+Subscription data can be automatically synchronized between your self-managed instance and GitLab.
+To enable subscription data synchronization you must have:
 
 - GitLab Enterprise Edition (EE).
 - Connection to the internet, and must not have an offline environment.
 - [Activated](../../administration/license.md) your instance with an activation code.
 
-Your [subscription data](#subscription-data) is automatically synchronized once
-a day between your self-managed instance and GitLab.
-
-At approximately 3:00 AM (UTC), this daily synchronization job sends
-[subscription data](#subscription-data) to the Customers Portal. For this reason,
-updates and renewals might not apply immediately.
-
-The data is sent securely through an encrypted HTTPS connection to
-`customers.gitlab.com` on port `443`. If the job fails, it retries up to 12 times
-over approximately 17 hours.
-
-After you have set up automatic data synchronization, the following processes are
-also automated.
+When your instance is activated, and data is synchronized, the following processes are automated:
 
 - [Quarterly subscription reconciliation](../quarterly_reconciliation.md).
 - Subscription renewals.
 - Subscription updates, such as adding more seats or upgrading a GitLab tier.
 
-### Manually synchronize subscription data
+At approximately 03:00 UTC, a daily synchronization job sends subscription data to the Customers
+Portal. For this reason, updates and renewals might not apply immediately.
 
-You can also manually synchronize subscription data at any time.
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Subscription**.
-1. In the **Subscription details** section, select **Sync** (**{retry}**).
-
-A synchronization job is then queued. When the job finishes, the subscription
-details are updated.
+The data is sent securely through an encrypted HTTPS connection to `customers.gitlab.com` on port
+`443`. If the job fails, it retries up to 12 times over approximately 17 hours.
 
 ### Subscription data
 
-The daily synchronization job sends the following information to the
-Customers Portal:
+The daily synchronization job sends **only** the following information to the Customers Portal:
 
 - Date
 - Timestamp
-- License key, with the following encrypted within the key:
-  - Company name
-  - Licensee name
-  - Licensee email
-- Historical [maximum user count](#maximum-users)
-- [Billable users count](#billable-users)
+- License key
+  - Company name (encrypted within license key)
+  - Licensee name (encrypted within license key)
+  - Licensee email (encrypted within license key)
+- Historical maximum user count
+- Billable users count
 - GitLab version
 - Hostname
 - Instance ID
@@ -300,6 +259,22 @@ Example of a license sync request:
 }
 ```
 
+### Manually synchronize subscription data
+
+Prerequisites:
+
+- GitLab Enterprise Edition (EE).
+- Connection to the internet, and must not have an offline environment.
+- [Activated](../../administration/license.md) your instance with an activation code.
+
+You can manually synchronize your subscription details at any time.
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Subscription**.
+1. In the **Subscription details** section, select **Sync** (**{retry}**).
+
+A job is queued. When the job finishes, the subscription details are updated.
+
 ## View your subscription
 
 Prerequisites:
@@ -311,15 +286,20 @@ You can view the status of your subscription:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Subscription**.
 
-The **Subscription** page includes the following information:
+The **Subscription** page includes the following details:
 
 - Licensee
 - Plan
 - When it was uploaded, started, and when it expires
-- Number of [users in license](#users-in-license)
-- Number of [billable users](#billable-users)
-- [Maximum users](#maximum-users)
-- Number of [users over subscription](#users-over-subscription)
+
+It also displays the following information:
+
+| Field              | Description |
+|:-------------------|:------------|
+| Users in License   | The number of users you've paid for in the current license loaded on the system. The number does not change unless you [add seats](#add-seats-to-a-subscription) during your current subscription period. |
+| Billable users     | The daily count of billable users on your system. The count may change as you block, deactivate, or add users to your instance. |
+| Maximum users      | The highest number of billable users on your system during the term of the loaded license. |
+| Users over subscription | Calculated as `Maximum users` - `Users in subscription` for the current license term. This number incurs a retroactive charge that must be paid before renewal. |
 
 ## Export your license usage
 
@@ -341,7 +321,7 @@ The **License Usage** CSV includes the following details:
 - Generated at (the timestamp for when the file was exported)
 - Table of historical user counts for each day in the period:
   - Timestamp the count was recorded
-  - [Billable user](#billable-users) count
+  - Billable user count
 
 NOTES:
 
@@ -355,8 +335,8 @@ Do not open the license usage file. If you open the file, failures might occur w
 
 You can renew your subscription starting from 15 days before your subscription expires. To renew your subscription:
 
-1. [Prepare for renewal by reviewing your account](#review-your-account).
-1. [Renew your GitLab self-managed subscription](#renew-subscription-manually).
+1. [Prepare for renewal by reviewing your account.](#review-your-account)
+1. [Renew your GitLab self-managed subscription.](#renew-subscription-manually)
 
 ### Review your account
 
@@ -378,14 +358,36 @@ renewing for the correct number of active billable users. Inactive user accounts
   you should if you renew inactive user accounts.
 - Can be a security risk. A regular review helps reduce this risk.
 
-For more information, see the documentation on:
+For more information, see the:
 
-- [User statistics](../../administration/admin_area.md#users-statistics).
-- [Managing users and subscription seats](#manage-users-and-subscription-seats).
+- [User statistics documentation](../../administration/admin_area.md#users-statistics).
+- [Tips for managing users and subscription seats](#tips-for-managing-users-and-subscription-seats).
 
 Contact the [support team](https://support.gitlab.com/hc/en-us/requests/new?ticket_form_id=360000071293)
 if you need assistance accessing the Customers Portal or if you need to change
 the contact person who manages your subscription.
+
+#### Users over subscription
+
+A GitLab subscription is valid for a specific number of seats. The number of users over subscription
+is the number of _maximum users_ that exceed the users in subscription for the current subscription term.
+You must pay for this number of users either before renewal, or at the time of renewal. This is
+called the _true up_ process.
+
+To view the number of users over subscription go to the **Admin area**.
+
+##### Users over subscription example
+
+You purchase a subscription for 10 users.
+
+| Event                                              | Billable users | Maximum users |
+|:---------------------------------------------------|:-----------------|:--------------|
+| Ten users occupy all 10 seats.                     | 10               | 10            |
+| Two new users join.                                | 12               | 12            |
+| Three users leave and their accounts are blocked.  | 9                | 12            |
+| Four new users join.                               | 13               | 13            |
+
+Users over subscription = 13 - 10 (Maximum users - users in license)
 
 ### Add seats to a subscription
 
@@ -463,7 +465,7 @@ An invoice is generated for the renewal and available for viewing or download on
 
 When a subscription is set to auto-renew, it renews automatically on the expiration date (at midnight UTC) without a gap in available service. Subscriptions purchased through the Customers Portal are set to auto-renew by default.
 
-The number of user licenses is adjusted to fit the [number of billable users in your instance](#view-users) at the time of renewal, if that number is higher than the current subscription quantity. Before auto-renewal you should [prepare for the renewal](#review-your-account) at least 2 days before the renewal date, so that your changes synchronize to GitLab in time for your renewal. To auto-renew your subscription,
+The number of user licenses is adjusted to fit the [number of billable users in your instance](#view-user-totals) at the time of renewal, if that number is higher than the current subscription quantity. Before auto-renewal you should [prepare for the renewal](#review-your-account) at least 2 days before the renewal date, so that your changes synchronize to GitLab in time for your renewal. To auto-renew your subscription,
 you must have enabled the [synchronization of subscription data](#subscription-data-synchronization).
 
 You can view and download your renewal invoice on the Customers Portal [Invoices](https://customers.gitlab.com/invoices) page. If your account has a [saved credit card](../customers_portal.md#change-your-payment-method), the card is charged for the invoice amount. If we are unable to process a payment or the auto-renewal fails for any other reason, you have 14 days to renew your subscription, after which your GitLab tier is downgraded.
@@ -486,10 +488,10 @@ To enable or disable automatic subscription renewal:
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/customers/sign_in).
    You are taken to the **Subscriptions & purchases** page.
 1. Check the subscription card:
-   - If the card displays **Expires on DATE**, your subscription is not
+   - If the card displays **Expires on <date>**, your subscription is not
      set to automatically renew. To enable automatic renewal, in
      **Subscription actions** (**{ellipsis_v}**), select **Turn on auto-renew**.
-   - If the card displays **Auto-renews on DATE**, your subscription is set to
+   - If the card displays **Auto-renews on <date>**, your subscription is set to
      automatically renew. To disable automatic renewal:
      1. In **Subscription actions** (**{ellipsis_v}**), select **Cancel subscription**.
      1. Select a reason for cancelling.

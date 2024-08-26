@@ -437,10 +437,10 @@ export default {
         {{ error }}
       </gl-alert>
       <h1 v-if="!hideFormTitle" class="page-title gl-text-xl gl-pb-5">{{ titleText }}</h1>
-      <div class="gl-flex gl-items-center gl-gap-4">
+      <div class="gl-flex gl-align-items-center gl-gap-4">
         <gl-form-group
           v-if="showProjectSelector"
-          class="gl-max-w-26 gl-flex-grow"
+          class="gl-flex-grow gl-max-w-26"
           :label="__('Project')"
         >
           <work-item-projects-listbox
@@ -453,7 +453,7 @@ export default {
         <gl-loading-icon v-if="$apollo.queries.workItemTypes.loading" size="lg" />
         <gl-form-group
           v-else-if="showWorkItemTypeSelect"
-          class="gl-max-w-26 gl-flex-grow"
+          class="gl-flex-grow gl-max-w-26"
           :label="__('Type')"
           label-for="work-item-type"
         >
@@ -520,6 +520,16 @@ export default {
                 @error="$emit('error', $event)"
               />
             </template>
+            <template v-if="workItemCrmContacts">
+              <work-item-crm-contacts
+                class="gl-mb-5"
+                :full-path="fullPath"
+                :work-item-id="workItemId"
+                :work-item-iid="workItemIid"
+                :work-item-type="selectedWorkItemTypeName"
+                @error="$emit('error', $event)"
+              />
+            </template>
             <template v-if="workItemLabels">
               <work-item-labels
                 class="js-labels gl-mb-5"
@@ -562,16 +572,6 @@ export default {
                 :work-item="workItem"
                 :full-path="fullPath"
                 :can-update="canUpdate"
-                @error="$emit('error', $event)"
-              />
-            </template>
-            <template v-if="workItemCrmContacts">
-              <work-item-crm-contacts
-                class="gl-mb-5"
-                :full-path="fullPath"
-                :work-item-id="workItemId"
-                :work-item-iid="workItemIid"
-                :work-item-type="selectedWorkItemTypeName"
                 @error="$emit('error', $event)"
               />
             </template>

@@ -480,13 +480,9 @@ function define_trigger_branch_in_build_env() {
 }
 
 function log_disk_usage() {
-  caller=$1
-  echo "[log_disk_usage ${caller}] start"
-
   echo -e "df -h"
   df -h
 
-  echo -e "du -h -d 1"
-  du -h -d 1
-  echo "[log_disk_usage ${caller}] end"
+  echo -e "\n\nls -lhS tmp"
+  ls -lhS tmp
 }

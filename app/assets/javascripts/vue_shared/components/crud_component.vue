@@ -131,18 +131,12 @@ export default {
     :class="{ 'gl-mt-5': isCollapsible }"
   >
     <header
-      class="crud-header gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-default gl-bg-default gl-px-5 gl-py-4"
-      :class="[
-        headerClass,
-        {
-          'gl-rounded-base gl-border-b-0': !isContentVisible,
-          'gl-relative gl-pr-9': isCollapsible,
-        },
-      ]"
+      class="gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-default gl-bg-default gl-px-5 gl-py-4 gl-leading-24"
+      :class="[headerClass, { 'gl-border-b-0 gl-rounded-base': !isContentVisible }]"
     >
       <div class="gl-flex gl-flex-col gl-self-center">
         <h2
-          class="gl-m-0 gl-inline-flex gl-items-start gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
+          class="gl-m-0 gl-inline-flex gl-gap-3 gl-text-base gl-font-bold gl-leading-24"
           data-testid="crud-title"
         >
           <gl-link
@@ -168,7 +162,7 @@ export default {
         </h2>
         <p
           v-if="description || $scopedSlots.description"
-          class="gl-mb-0 gl-mt-2 gl-text-sm gl-leading-normal gl-text-subtle"
+          class="gl-mb-0 gl-mt-1 gl-text-sm gl-text-subtle"
           data-testid="crud-description"
         >
           <slot v-if="$scopedSlots.description" name="description"></slot>
@@ -185,7 +179,10 @@ export default {
           @click="showForm"
           >{{ toggleText }}</gl-button
         >
-        <div v-if="isCollapsible" class="gl-absolute gl-right-5 gl-top-4 gl-h-6">
+        <div
+          v-if="isCollapsible"
+          class="gl-border-l-1 gl-border-l-solid gl-border-default gl-pl-3 gl-h-6"
+        >
           <gl-button
             v-gl-tooltip
             :title="toggleLabel"
@@ -195,7 +192,7 @@ export default {
             :aria-label="toggleLabel"
             :aria-expanded="ariaExpandedAttr"
             :aria-controls="anchorId"
-            class="-gl-mr-2 gl-self-start"
+            class="gl-self-start -gl-mr-2"
             data-testid="crud-collapse-toggle"
             @click="toggleCollapse"
           />
@@ -225,7 +222,7 @@ export default {
 
       <div
         v-if="$scopedSlots.pagination"
-        class="crud-pagination gl-border-t gl-flex gl-justify-center gl-p-5"
+        class="crud-pagination gl-flex gl-justify-center gl-p-5 gl-border-t"
         data-testid="crud-pagination"
       >
         <slot name="pagination"></slot>

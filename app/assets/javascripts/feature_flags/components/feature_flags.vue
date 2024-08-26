@@ -66,7 +66,7 @@ export default {
       'rotateEndpoint',
     ]),
     topAreaBaseClasses() {
-      return ['gl-flex', 'gl-flex-col'];
+      return ['gl-display-flex', 'gl-flex-direction-column'];
     },
     canUserRotateToken() {
       return this.rotateEndpoint !== '';
@@ -161,7 +161,7 @@ export default {
           <span>{{ featureFlagsLimit }}</span>
         </template>
         <template #pricingLink="{ content }">
-          <promo-page-link path="/pricing" target="_blank">{{ content }}</promo-page-link>
+          <promo-page-link href="/pricing" target="_blank">{{ content }}</promo-page-link>
         </template>
       </gl-sprintf>
     </gl-alert>
@@ -175,7 +175,7 @@ export default {
       @token="rotateInstanceId()"
     />
     <div :class="topAreaBaseClasses">
-      <div class="gl-flex gl-flex-col md:!gl-hidden">
+      <div class="gl-flex md:!gl-hidden gl-flex-direction-column">
         <gl-button
           v-if="userListPath"
           :href="userListPath"
@@ -206,9 +206,11 @@ export default {
           {{ s__('FeatureFlags|New feature flag') }}
         </gl-button>
       </div>
-      <div class="gl-mt-6 gl-flex gl-flex-row gl-items-baseline gl-justify-between">
-        <div class="gl-flex gl-items-center">
-          <h2 class="page-title gl-my-0 gl-text-size-h-display">
+      <div
+        class="gl-display-flex gl-align-items-baseline gl-flex-direction-row gl-justify-content-space-between gl-mt-6"
+      >
+        <div class="gl-display-flex gl-align-items-center">
+          <h2 class="page-title gl-font-size-h-display gl-my-0">
             {{ s__('FeatureFlags|Feature flags') }}
           </h2>
           <gl-badge
@@ -219,7 +221,7 @@ export default {
             >{{ countBadgeContents }}</gl-badge
           >
         </div>
-        <div class="gl-hidden gl-items-center gl-justify-end md:gl-flex">
+        <div class="gl-hidden md:gl-flex gl-align-items-center gl-justify-content-end">
           <gl-button
             v-if="userListPath"
             :href="userListPath"

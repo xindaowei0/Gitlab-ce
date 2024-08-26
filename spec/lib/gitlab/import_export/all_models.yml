@@ -44,7 +44,6 @@ issues:
 - issuable_severity
 - issuable_sla
 - issue_assignees
-- issue_stage_events
 - search_data
 - closed_by
 - epic_issue
@@ -54,6 +53,9 @@ issues:
 - designs
 - design_versions
 - description_versions
+- prometheus_alerts
+- prometheus_alert_events
+- self_managed_prometheus_alert_events
 - zoom_meetings
 - vulnerability_links
 - related_vulnerabilities
@@ -226,7 +228,6 @@ merge_requests:
 - merge_head_diff
 - merge_request_context_commits
 - merge_request_context_commit_diff_files
-- merge_request_stage_events
 - events
 - merge_requests_closing_issues
 - cached_closes_issues
@@ -778,6 +779,9 @@ project:
 - operations_feature_flags
 - operations_feature_flags_client
 - operations_feature_flags_user_lists
+- prometheus_alerts
+- prometheus_alert_events
+- self_managed_prometheus_alert_events
 - software_license_policies
 - software_licenses
 - custom_software_licenses
@@ -819,6 +823,7 @@ project:
 - jira_imports
 - compliance_framework_settings
 - compliance_management_frameworks
+- metrics_users_starred_dashboards
 - alert_management_alerts
 - repository_storage_moves
 - freeze_periods
@@ -898,6 +903,7 @@ priorities:
 - label
 prometheus_metrics:
 - project
+- prometheus_alerts
 timelogs:
 - issue
 - merge_request
@@ -953,6 +959,13 @@ unprotect_access_levels:
 - user
 - protected_branch
 - group
+prometheus_alerts:
+- project
+- prometheus_alert_events
+prometheus_alert_events:
+- project
+self_managed_prometheus_alert_events:
+- project
 epic_issues:
 - issue
 - epic
