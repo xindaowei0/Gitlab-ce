@@ -12,7 +12,7 @@ import {
 } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState, mapGetters } from 'vuex';
-import { uniq } from 'lodash';
+import { difference, uniq } from 'lodash';
 import { rgbFromHex } from '@gitlab/ui/dist/utils/utils';
 import { slugify } from '~/lib/utils/text_utility';
 
@@ -26,7 +26,7 @@ import {
   SEARCH_BOX_INDEX,
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_INPUT_DESCRIPTION,
-  labelFilterData,
+  LABEL_FILTER_PARAM,
 } from './data';
 
 import { trackSelectCheckbox, trackOpenDropdown } from './tracking';
@@ -50,6 +50,7 @@ export default {
     return {
       currentFocusIndex: SEARCH_BOX_INDEX,
       isFocused: false,
+      combinedSelectedLabels: [],
     };
   },
   i18n: I18N,
@@ -83,7 +84,6 @@ export default {
     combinedSelectedFilters() {
       const appliedSelectedLabelKeys = this.appliedSelectedLabels.map((label) => label.key);
       const { labels = [] } = this.query;
-
       return uniq([...appliedSelectedLabelKeys, ...labels]);
     },
     searchLabels: {
@@ -96,16 +96,29 @@ export default {
     },
     selectedLabels: {
       get() {
-        return this.combinedSelectedFilters;
+        return this.combinedSelectedLabels;
       },
       set(value) {
-        this.setQuery({ key: this.$options.labelFilterData?.filterParam, value });
+        this.setQuery({ key: this.$options.LABEL_FILTER_PARAM, value });
         trackSelectCheckbox(value);
       },
     },
   },
+  watch: {
+    combinedSelectedFilters(newLabels, oldLabels) {
+      const hasDifference = difference(newLabels, oldLabels).length > 0;
+      if (hasDifference) {
+        this.combinedSelectedLabels = newLabels;
+      }
+    },
+    filteredAppliedSelectedLabels(newCount, oldCount) {
+      if (newCount.length !== oldCount.length) {
+        this.currentFocusIndex = FIRST_DROPDOWN_INDEX;
+      }
+    },
+  },
   async created() {
-    if (this.urlQuery?.[labelFilterData.filterParam]?.length > 0) {
+    if (this.urlQuery?.[LABEL_FILTER_PARAM]?.length > 0) {
       await this.fetchAllAggregation();
     }
   },
@@ -142,20 +155,20 @@ export default {
   FIRST_DROPDOWN_INDEX,
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_INPUT_DESCRIPTION,
-  labelFilterData,
+  LABEL_FILTER_PARAM,
 };
 </script>
 
 <template>
-  <div class="label-filter gl-relative gl-pb-0 md:gl-pt-0">
-    <div class="gl-mb-2 gl-text-sm gl-font-bold" data-testid="label-filter-title">
-      {{ $options.labelFilterData.header }}
+  <div class="gl-pb-0 gl-md-pt-0 label-filter gl-relative">
+    <div class="gl-mb-2 gl-font-bold gl-font-sm" data-testid="label-filter-title">
+      {{ $options.LABEL_FILTER_HEADER }}
     </div>
     <div>
       <gl-label
         v-for="label in unappliedNewLabels"
         :key="label.key"
-        class="gl-mb-2 gl-mr-2 gl-bg-gray-10"
+        class="gl-mr-2 gl-mb-2 gl-bg-gray-10"
         :data-key="label.key"
         :background-color="inactiveLabelColor(label)"
         :title="label.title"
@@ -165,7 +178,7 @@ export default {
       <gl-label
         v-for="label in unselectedLabels"
         :key="label.key"
-        class="gl-mb-2 gl-mr-2 gl-bg-gray-10"
+        class="gl-mr-2 gl-mb-2 gl-bg-gray-10"
         :data-key="label.key"
         :background-color="inactiveLabelColor(label)"
         :title="label.title"
@@ -175,7 +188,7 @@ export default {
       <gl-label
         v-for="label in appliedSelectedLabels"
         :key="label.key"
-        class="gl-mb-2 gl-mr-2 gl-bg-gray-10"
+        class="gl-mr-2 gl-mb-2 gl-bg-gray-10"
         :data-key="label.key"
         :background-color="label.color"
         :title="label.title"
@@ -211,7 +224,7 @@ export default {
       v-if="isFocused"
       v-outside="closeDropdown"
       data-testid="header-search-dropdown-menu"
-      class="header-search-dropdown-menu gl-absolute gl-z-2 gl-mt-3 !gl-w-full !gl-min-w-full !gl-max-w-none gl-overflow-y-auto gl-rounded-base gl-border-1 gl-border-solid gl-border-gray-200 gl-bg-white gl-shadow-x0-y2-b4-s0"
+      class="header-search-dropdown-menu gl-overflow-y-auto gl-absolute gl-bg-white gl-border-1 gl-rounded-base gl-border-solid gl-border-gray-200 gl-shadow-x0-y2-b4-s0 gl-mt-3 gl-z-2 !gl-w-full gl-min-w-full! gl-max-w-none!"
     >
       <div class="header-search-dropdown-content gl-py-2">
         <dropdown-keyboard-navigation

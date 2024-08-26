@@ -96,13 +96,6 @@ module Ci
 
     has_many :pages_deployments, foreign_key: :ci_build_id, inverse_of: :ci_build
 
-    has_many :tag_links,
-      ->(build) { in_partition(build) },
-      class_name: 'Ci::BuildTag',
-      foreign_key: :build_id,
-      partition_foreign_key: :partition_id,
-      inverse_of: :build
-
     Ci::JobArtifact.file_types.each_key do |key|
       has_one :"job_artifacts_#{key}", ->(build) { in_partition(build).with_file_types([key]) },
         class_name: 'Ci::JobArtifact',
@@ -494,7 +487,7 @@ module Ci
     end
 
     def action?
-      ACTIONABLE_WHEN.include?(self.when)
+      %w[manual delayed].include?(self.when)
     end
 
     def can_auto_cancel_pipeline_on_job_failure?
@@ -1162,11 +1155,6 @@ module Ci
     end
     strong_memoize_attr :source
 
-    # Can be removed in Rails 7.1. Related to: Gitlab.next_rails?
-    def to_partial_path
-      'jobs/job'
-    end
-
     protected
 
     def run_status_commit_hooks!
@@ -1300,30 +1288,6 @@ module Ci
 
     def prefix_and_partition_for_token
       TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
-    end
-
-    override :save_tags
-    def save_tags
-      super do |new_tags, old_tags|
-        if old_tags.present?
-          tag_links
-            .where(tag_id: old_tags)
-            .delete_all
-        end
-
-        ci_builds_tags = new_tags.map do |tag|
-          Ci::BuildTag.new(
-            build_id: id, partition_id: partition_id,
-            tag_id: tag.id, project_id: project_id)
-        end
-
-        ::Ci::BuildTag.bulk_insert!(
-          ci_builds_tags,
-          validate: false,
-          unique_by: [:tag_id, :build_id, :partition_id],
-          returns: :id
-        )
-      end
     end
   end
 end

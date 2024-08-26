@@ -12,7 +12,7 @@ export default {
     GlAlert,
   },
   inject: {
-    reassignmentCsvPath: {
+    reassignmentCsvDownloadPath: {
       default: '',
     },
   },
@@ -23,7 +23,7 @@ export default {
     },
   },
   docsLink: helpPagePath('user/project/import/index', {
-    anchor: 'reassign-contributions-and-memberships',
+    anchor: 'request-reassignment-by-using-a-csv-file',
   }),
   i18n: {
     description: s__(
@@ -56,7 +56,7 @@ export default {
     <ol class="gl-ml-0 gl-mt-5">
       <li>
         <gl-button
-          :href="reassignmentCsvPath"
+          :href="reassignmentCsvDownloadPath"
           variant="link"
           icon="download"
           data-testid="csv-download-button"

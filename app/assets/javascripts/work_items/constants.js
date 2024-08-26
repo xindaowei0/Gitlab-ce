@@ -52,6 +52,9 @@ export const WORK_ITEM_TYPE_VALUE_OBJECTIVE = 'Objective';
 
 export const WORK_ITEM_TITLE_MAX_LENGTH = 255;
 
+export const WORK_ITEM_ROUTE_NAME = 'workItem';
+export const DESIGN_ROUTE_NAME = 'design';
+
 export const SEARCH_DEBOUNCE = 500;
 
 export const i18n = {
@@ -140,6 +143,7 @@ export const I18N_MAX_WORK_ITEMS_NOTE_LABEL = sprintf(
   s__('WorkItem|Add a maximum of %{MAX_WORK_ITEMS} items at a time.'),
   { MAX_WORK_ITEMS },
 );
+export const I18N_WORK_ITEM_SHOW_LABELS = s__('WorkItem|Show labels');
 
 export const sprintfWorkItem = (msg, workItemTypeArg, parentWorkItemType = '') => {
   const workItemType = workItemTypeArg || s__('WorkItem|item');
@@ -353,11 +357,3 @@ export const NEW_EPIC_FEEDBACK_PROMPT_EXPIRY = '2024-11-01';
 export const FEATURE_NAME = 'work_item_epic_feedback';
 
 export const CLEAR_VALUE = 'CLEAR_VALUE';
-
-export const DETAIL_VIEW_QUERY_PARAM_NAME = 'show';
-export const ROUTES = {
-  index: 'workItemList',
-  workItem: 'workItem',
-  new: 'new',
-  design: 'design',
-};

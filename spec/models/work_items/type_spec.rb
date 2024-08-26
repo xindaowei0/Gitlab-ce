@@ -145,7 +145,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
   end
 
   describe '.default_by_type' do
-    let(:default_issue_type) { described_class.find_by(base_type: :issue) }
+    let(:default_issue_type) { described_class.find_by(namespace_id: nil, base_type: :issue) }
     let(:base_type) { :issue }
 
     subject { described_class.default_by_type(base_type) }
@@ -190,6 +190,23 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
           expect do
             subject
           end.not_to raise_error
+        end
+      end
+
+      context 'when rely_on_work_item_type_seeder feature flag is disabled' do
+        before do
+          stub_feature_flags(rely_on_work_item_type_seeder: false)
+        end
+
+        it 'creates types and restrictions and returns default work item type by base type' do
+          expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).to receive(:upsert_types).and_call_original
+          expect(Gitlab::DatabaseImporters::WorkItems::BaseTypeImporter).to receive(:upsert_widgets)
+          expect(Gitlab::DatabaseImporters::WorkItems::HierarchyRestrictionsImporter).to receive(:upsert_restrictions)
+          expect(
+            Gitlab::DatabaseImporters::WorkItems::RelatedLinksRestrictionsImporter
+          ).to receive(:upsert_restrictions)
+
+          expect(subject).to eq(default_issue_type)
         end
       end
     end

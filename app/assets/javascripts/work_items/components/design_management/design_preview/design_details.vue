@@ -5,7 +5,7 @@ import { createAlert } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
 import { Mousetrap } from '~/lib/mousetrap';
 import { keysFor, ISSUE_CLOSE_DESIGN } from '~/behaviors/shortcuts/keybindings';
-import { ROUTES } from '../../../constants';
+import { WORK_ITEM_ROUTE_NAME } from '../../../constants';
 import getDesignQuery from '../graphql/design_details.query.graphql';
 import { extractDesign, getPageLayoutElement } from '../utils';
 import { DESIGN_DETAIL_LAYOUT_CLASSLIST } from '../constants';
@@ -18,6 +18,7 @@ const DEFAULT_SCALE = 1;
 const DEFAULT_MAX_SCALE = 2;
 
 export default {
+  WORK_ITEM_ROUTE_NAME,
   components: {
     DesignPresentation,
     DesignSidebar,
@@ -137,7 +138,7 @@ export default {
       // because we redirect user to work item page,
       // we want to create these alerts on the work item page
       createAlert({ message });
-      this.$router.push({ name: ROUTES.workItem });
+      this.$router.push({ name: this.$options.WORK_ITEM_ROUTE_NAME });
     },
     onError(message, e) {
       this.errorMessage = message;
@@ -145,7 +146,7 @@ export default {
     },
     closeDesign() {
       this.$router.push({
-        name: ROUTES.workItem,
+        name: this.$options.WORK_ITEM_ROUTE_NAME,
         query: this.$route.query,
       });
     },
@@ -161,9 +162,9 @@ export default {
 
 <template>
   <div
-    class="design-detail js-design-detail fixed-top gl-flex gl-w-full gl-flex-col gl-justify-center gl-bg-gray-10 lg:gl-flex-row"
+    class="design-detail js-design-detail fixed-top gl-w-full gl-flex gl-justify-content-center gl-flex-col gl-lg-flex-direction-row gl-bg-gray-10"
   >
-    <div class="gl-relative gl-flex gl-grow gl-flex-col gl-overflow-hidden">
+    <div class="gl-flex gl-overflow-hidden gl-grow gl-flex-col gl-relative">
       <design-toolbar
         :work-item-title="workItemTitle"
         :design="design"
@@ -173,8 +174,10 @@ export default {
         :all-designs="allDesigns"
         @toggle-sidebar="toggleSidebar"
       />
-      <div class="gl-relative gl-flex gl-grow gl-flex-col gl-overflow-hidden lg:gl-flex-row">
-        <div class="gl-relative gl-flex gl-grow-2 gl-flex-col gl-overflow-hidden">
+      <div
+        class="gl-flex gl-overflow-hidden gl-flex-col gl-lg-flex-direction-row gl-grow gl-relative"
+      >
+        <div class="gl-flex gl-overflow-hidden gl-flex-grow-2 gl-flex-col gl-relative">
           <div v-if="errorMessage" class="gl-p-5">
             <gl-alert variant="danger" @dismiss="errorMessage = null">
               {{ errorMessage }}

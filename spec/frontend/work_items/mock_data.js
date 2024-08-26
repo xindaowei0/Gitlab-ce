@@ -513,24 +513,6 @@ export const mockParent = {
   },
 };
 
-export const mockParticipantWidget = {
-  __typename: 'WorkItemWidgetParticipants',
-  type: 'PARTICIPANTS',
-  participants: {
-    nodes: [
-      {
-        __typename: 'UserCore',
-        id: 'gid://gitlab/User/5',
-        avatarUrl: '/avatar2',
-        name: 'rookie',
-        username: 'rookie',
-        webUrl: 'rookie',
-        webPath: '/rookie',
-      },
-    ],
-  },
-};
-
 export const descriptionTextWithCheckboxes = `- [ ] todo 1\n- [ ] todo 2`;
 
 export const descriptionHtmlWithCheckboxes = `
@@ -1961,7 +1943,7 @@ export const workItemHierarchyTreeEmptyResponse = {
 
 export const mockHierarchyChildren = [
   {
-    id: 'gid://gitlab/WorkItem/31',
+    id: 'gid://gitlab/WorkItem/37',
     iid: '37',
     workItemType: {
       id: 'gid://gitlab/WorkItems::Type/2411',
@@ -4457,7 +4439,6 @@ export const groupWorkItemsQueryResponse = {
   data: {
     group: {
       id: 'gid://gitlab/Group/3',
-      name: 'Test',
       workItemStateCounts: {
         all: 3,
         closed: 1,

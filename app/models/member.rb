@@ -66,11 +66,7 @@ class Member < ApplicationRecord
   end
 
   scope :in_hierarchy, ->(source) do
-    for_self_and_descendants(source.root_ancestor)
-  end
-
-  scope :for_self_and_descendants, ->(source) do
-    groups = source.self_and_descendants
+    groups = source.root_ancestor.self_and_descendants
     group_members = Member.default_scoped.where(source: groups).select(*Member.cached_column_list)
 
     projects = source.root_ancestor.all_projects
@@ -158,7 +154,6 @@ class Member < ApplicationRecord
   scope :not_accepted_invitations_by_user, ->(user) { not_accepted_invitations.where(created_by: user) }
   scope :not_expired, ->(today = Date.current) { where(arel_table[:expires_at].gt(today).or(arel_table[:expires_at].eq(nil))) }
   scope :expiring_and_not_notified, ->(date) { where("expiry_notified_at is null AND expires_at >= ? AND expires_at <= ?", Date.current, date) }
-  scope :with_created_by, -> { where.associated(:created_by) }
 
   scope :created_today, -> do
     now = Date.current
@@ -531,9 +526,7 @@ class Member < ApplicationRecord
 
     generate_invite_token! unless @raw_invite_token
 
-    run_after_commit_or_now do
-      Members::InviteReminderMailer.email(self, @raw_invite_token, reminder_index).deliver_later
-    end
+    run_after_commit_or_now { notification_service.invite_member_reminder(self, @raw_invite_token, reminder_index) }
   end
 
   def create_notification_setting

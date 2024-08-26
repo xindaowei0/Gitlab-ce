@@ -9,8 +9,7 @@ module Gitlab
       # - Parameter is used by on-demand security scanning which passes the actual CI YAML to use as argument.
       # - Bridge is used for downstream pipelines since the config is defined in the bridge job. If lower in priority,
       #   it would evaluate the project's YAML file instead.
-      # - ProjectSetting takes care of CI config coming defined in a project.
-      #   This can be the project itself, remote or external.
+      # - Repository / ExternalProject / Remote: their order is not important between each other.
       # - EE uses PipelineExecutionPolicyForced and it must come before AutoDevops because
       #   it handles the empty CI config case.
       #   We want to run Pipeline Execution Policies instead of AutoDevops (if they are present).
@@ -20,7 +19,9 @@ module Gitlab
         ProjectConfig::Compliance,
         ProjectConfig::Parameter,
         ProjectConfig::Bridge,
-        ProjectConfig::ProjectSetting,
+        ProjectConfig::Repository,
+        ProjectConfig::ExternalProject,
+        ProjectConfig::Remote,
         ProjectConfig::PipelineExecutionPolicyForced,
         ProjectConfig::AutoDevops,
         ProjectConfig::SecurityPolicyDefault
@@ -28,7 +29,7 @@ module Gitlab
 
       def initialize(
         project:, sha:, custom_content: nil, pipeline_source: nil, pipeline_source_bridge: nil,
-        triggered_for_branch: nil, ref: nil, pipeline_policy_context: nil)
+        triggered_for_branch: nil, ref: nil, has_pipeline_execution_policies: nil)
         @config = nil
 
         sources.each do |source|
@@ -39,8 +40,7 @@ module Gitlab
             pipeline_source_bridge: pipeline_source_bridge,
             triggered_for_branch: triggered_for_branch,
             ref: ref,
-            pipeline_policy_context: pipeline_policy_context
-          )
+            has_pipeline_execution_policies: has_pipeline_execution_policies)
 
           if source_config.exists?
             @config = source_config

@@ -42,22 +42,13 @@ describe('Pipelines table in Commits and Merge requests', () => {
   const findUserPermissionsDocsLink = () => wrapper.findByTestId('user-permissions-docs-link');
   const findPipelinesTable = () => wrapper.findComponent(PipelinesTable);
 
-  const createComponent = ({
-    props = {},
-    mountFn = mountExtended,
-    asyncMergeRequestPipelineCreation = true,
-  } = {}) => {
+  const createComponent = ({ props = {}, mountFn = mountExtended } = {}) => {
     wrapper = mountFn(LegacyPipelinesTableWrapper, {
       propsData: {
         endpoint: 'endpoint.json',
         emptyStateSvgPath: 'foo',
         errorStateSvgPath: 'foo',
         ...props,
-      },
-      provide: {
-        glFeatures: {
-          asyncMergeRequestPipelineCreation,
-        },
       },
       mocks: {
         $toast,
@@ -102,7 +93,7 @@ describe('Pipelines table in Commits and Merge requests', () => {
           '/help/ci/pipelines/merge_request_pipelines.md#prerequisites',
         );
         expect(findUserPermissionsDocsLink().attributes('href')).toBe(
-          '/help/user/permissions.md#cicd',
+          '/help/user/permissions.md#gitlab-cicd-permissions',
         );
         expect(findEmptyState().text()).toContain(
           'To run a merge request pipeline, the jobs in the CI/CD configuration file must be configured to run in merge request pipelines ' +
@@ -230,78 +221,35 @@ describe('Pipelines table in Commits and Merge requests', () => {
 
         await waitForPromises();
       });
-
       describe('success', () => {
         beforeEach(() => {
           jest.spyOn(Api, 'postMergeRequestPipeline').mockResolvedValue();
         });
+        it('displays a toast message during pipeline creation', async () => {
+          await findRunPipelineBtn().trigger('click');
 
-        describe('when asyncMergeRequestPipelineCreation is enabled', () => {
-          it('on desktop, shows a loading button', async () => {
-            await findRunPipelineBtn().trigger('click');
-
-            expect(findRunPipelineBtn().props('loading')).toBe(true);
-          });
-
-          it('on mobile, shows a loading button', async () => {
-            await findRunPipelineBtnMobile().trigger('click');
-
-            expect(findRunPipelineBtn().props('loading')).toBe(true);
-
-            await waitForPromises();
-
-            expect(findRunPipelineBtn().props('disabled')).toBe(false);
-          });
-
-          it('sets isCreatingPipeline to true in pipelines table', async () => {
-            expect(findPipelinesTable().props('isCreatingPipeline')).toBe(false);
-
-            await findRunPipelineBtn().trigger('click');
-
-            expect(findPipelinesTable().props('isCreatingPipeline')).toBe(true);
-          });
+          expect($toast.show).toHaveBeenCalledWith(TOAST_MESSAGE);
         });
 
-        describe('when asyncMergeRequestPipelineCreation is disabled', () => {
-          beforeEach(async () => {
-            createComponent({
-              props: {
-                canRunPipeline: true,
-                projectId: '5',
-                mergeRequestId: 3,
-              },
-              asyncMergeRequestPipelineCreation: false,
-            });
+        it('on desktop, shows a loading button', async () => {
+          await findRunPipelineBtn().trigger('click');
 
-            await waitForPromises();
-          });
+          expect(findRunPipelineBtn().props('loading')).toBe(true);
 
-          it('displays a toast message during pipeline creation', async () => {
-            await findRunPipelineBtn().trigger('click');
+          await waitForPromises();
 
-            expect($toast.show).toHaveBeenCalledWith(TOAST_MESSAGE);
-          });
+          expect(findRunPipelineBtn().props('loading')).toBe(false);
+        });
 
-          it('on desktop, shows a loading button', async () => {
-            await findRunPipelineBtn().trigger('click');
+        it('on mobile, shows a loading button', async () => {
+          await findRunPipelineBtnMobile().trigger('click');
 
-            expect(findRunPipelineBtn().props('loading')).toBe(true);
+          expect(findRunPipelineBtn().props('loading')).toBe(true);
 
-            await waitForPromises();
+          await waitForPromises();
 
-            expect(findRunPipelineBtn().props('loading')).toBe(false);
-          });
-
-          it('on mobile, shows a loading button', async () => {
-            await findRunPipelineBtnMobile().trigger('click');
-
-            expect(findRunPipelineBtn().props('loading')).toBe(true);
-
-            await waitForPromises();
-
-            expect(findRunPipelineBtn().props('disabled')).toBe(false);
-            expect(findRunPipelineBtn().props('loading')).toBe(false);
-          });
+          expect(findRunPipelineBtn().props('disabled')).toBe(false);
+          expect(findRunPipelineBtn().props('loading')).toBe(false);
         });
       });
 
