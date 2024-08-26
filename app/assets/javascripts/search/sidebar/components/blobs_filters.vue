@@ -7,6 +7,7 @@ import LanguageFilter from './language_filter/index.vue';
 import ArchivedFilter from './archived_filter/index.vue';
 import ForksFilter from './forks_filter/index.vue';
 import FiltersTemplate from './filters_template.vue';
+import SourceBranchFilter from './source_branch_filter/index.vue';
 
 export default {
   name: 'BlobsFilters',
@@ -15,6 +16,7 @@ export default {
     FiltersTemplate,
     ArchivedFilter,
     ForksFilter,
+    SourceBranchFilter,
   },
   mixins: [glFeatureFlagsMixin()],
   computed: {
@@ -35,5 +37,6 @@ export default {
     <language-filter v-if="showLanguageFilter" class="gl-mb-5" />
     <archived-filter v-if="hasProjectContext" class="gl-mb-5" />
     <forks-filter v-if="shouldShowZoektForksFilter" class="gl-mb-5" />
+    <
   </filters-template>
 </template>
