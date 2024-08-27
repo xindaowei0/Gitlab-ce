@@ -82,7 +82,6 @@ RSpec.describe 'Database schema', feature_category: :database do
     ci_pipeline_metadata: %w[partition_id],
     ci_pipeline_variables: %w[partition_id],
     ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
-    p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id],
     ci_runner_projects: %w[runner_id],
     ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
     ci_sources_projects: %w[partition_id],
@@ -176,7 +175,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     vulnerability_scanners: %w[external_id],
     security_scans: %w[pipeline_id project_id], # foreign key is not added as ci_pipeline table will be moved into different db soon
     dependency_list_exports: %w[pipeline_id], # foreign key is not added as ci_pipeline table is in different db
-    vulnerability_reads: %w[cluster_agent_id namespace_id], # namespace_id is a denormalization of `project.namespace`
+    vulnerability_reads: %w[cluster_agent_id],
     # See: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/87584
     # Fixes performance issues with the deletion of web-hooks with many log entries
     web_hook_logs: %w[web_hook_id],
@@ -326,7 +325,8 @@ RSpec.describe 'Database schema', feature_category: :database do
     'PrometheusMetric' => %w[group],
     'ResourceLabelEvent' => %w[action],
     'User' => %w[layout dashboard project_view],
-    'Users::Callout' => %w[feature_name]
+    'Users::Callout' => %w[feature_name],
+    'PrometheusAlert' => %w[operator]
   }.freeze
 
   context 'for enums', :eager_load do

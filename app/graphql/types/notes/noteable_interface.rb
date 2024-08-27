@@ -23,6 +23,8 @@ module Types
           Types::AlertManagement::AlertType
         when AbuseReport
           Types::AbuseReportType
+        when WikiPage::Meta
+          Types::WikiPageType
         else
           raise "Unknown GraphQL type for #{object}"
         end

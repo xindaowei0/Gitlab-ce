@@ -20,7 +20,6 @@ module Ci
     include FastDestroyAll::Helpers
 
     self.primary_key = :id
-    self.sequence_name = :ci_pipelines_id_seq
 
     MAX_OPEN_MERGE_REQUESTS_REFS = 4
 
@@ -1505,15 +1504,7 @@ module Ci
     end
 
     def track_ci_pipeline_created_event
-      Gitlab::InternalEvents.track_event(
-        'create_ci_internal_pipeline',
-        project: project,
-        user: user,
-        additional_properties: {
-          label: source,
-          property: config_source
-        }
-      )
+      Gitlab::InternalEvents.track_event('create_ci_internal_pipeline', project: project, user: user)
     end
   end
 end

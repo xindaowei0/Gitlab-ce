@@ -1,0 +1,25 @@
+#import "./notes/wiki_page_note.fragment.graphql"
+
+query wikiPageQuery($id: WikiPageID!) {
+  wikiPage(id: $id) {
+    id
+    discussions {
+      nodes {
+        id
+        replyId
+        resolvable
+        resolved
+        resolvedAt
+        resolvedBy {
+          id
+          name
+        }
+        notes {
+          nodes {
+            ...WikiPageNote
+          }
+        }
+      }
+    }
+  }
+}

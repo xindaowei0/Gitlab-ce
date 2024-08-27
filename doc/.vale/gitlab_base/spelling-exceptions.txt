@@ -152,6 +152,7 @@ ChatOps
 checksummable
 checksummed
 checksumming
+Chemlab
 chipset
 chipsets
 CIDRs
@@ -456,8 +457,6 @@ hyperparameters
 iCalendar
 iCloud
 idempotence
-IDEs
-IDE's
 idmapper
 Iglu
 IIFEs
