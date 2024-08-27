@@ -116,6 +116,19 @@ RSpec.describe Gitlab::Import::PlaceholderUserCreator, feature_category: :import
           expect(placeholder_user.username).to match(/^#{'a' * 200}_placeholder_user_\d+$/)
         end
       end
+
+      context 'with exclusive lease' do
+        include ExclusiveLeaseHelpers
+
+        let(:lock_key) { service.send(:lock_key) }
+        let(:timeout) { described_class::LOCK_TTL }
+
+        it 'obtains a new exclusive lease' do
+          expect_to_obtain_exclusive_lease(lock_key, timeout: timeout)
+
+          service.execute
+        end
+      end
     end
   end
 end

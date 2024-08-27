@@ -3,6 +3,12 @@
 module Gitlab
   module Import
     class PlaceholderUserCreator
+      include Gitlab::ExclusiveLeaseHelpers
+
+      LOCK_TTL = 15.seconds.freeze
+      LOCK_SLEEP = 0.3.seconds.freeze
+      LOCK_RETRY = 100
+
       LAMBDA_FOR_UNIQUE_USERNAME = ->(username) { User.username_exists?(username) }.freeze
       LAMBDA_FOR_UNIQUE_EMAIL = ->(email) { User.find_by_email(email) || ::Email.find_by_email(email) }.freeze
 
@@ -15,17 +21,19 @@ module Gitlab
       end
 
       def execute
-        user = User.new(
-          user_type: :placeholder,
-          name: placeholder_name,
-          username: placeholder_username,
-          email: placeholder_email
-        )
+        in_lock(lock_key, ttl: LOCK_TTL, sleep_sec: LOCK_SLEEP, retries: LOCK_RETRY) do
+          user = User.new(
+            user_type: :placeholder,
+            name: placeholder_name,
+            username: placeholder_username,
+            email: placeholder_email
+          )
 
-        user.assign_personal_namespace(namespace.organization)
-        user.save!
+          user.assign_personal_namespace(namespace.organization)
+          user.save!
 
-        user
+          user
+        end
       end
 
       private
@@ -71,6 +79,12 @@ module Gitlab
         uniquify.string(->(unique_number) { format(base_pattern, unique_number) }) do |str|
           lambda_for_uniqueness.call(str)
         end
+      end
+
+      def lock_key
+        dynamic_part = [namespace.id, import_type, source_hostname, source_name, source_username].join(':')
+
+        "import:placeholder_user_creator:#{dynamic_part}"
       end
     end
   end
