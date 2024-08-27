@@ -20044,16 +20044,16 @@ msgstr ""
 msgid "DuoProTrial|Apply your GitLab Duo Pro trial to an existing group"
 msgstr ""
 
-msgid "DuoProTrial|Chat"
+msgid "DuoProTrial|Chat within the IDE"
+msgstr ""
+
+msgid "DuoProTrial|Code Explanation"
 msgstr ""
 
 msgid "DuoProTrial|Code completion and code generation with Code Suggestions"
 msgstr ""
 
-msgid "DuoProTrial|Code explanation"
-msgstr ""
-
-msgid "DuoProTrial|Code refactorization"
+msgid "DuoProTrial|Code refactoring"
 msgstr ""
 
 msgid "DuoProTrial|Congratulations, your free GitLab Duo Pro trial is activated and will expire on %{exp_date}. The new license might take a minute to show on the page. To give members access to new GitLab Duo Pro features, %{assign_link_start}assign them%{assign_link_end} to GitLab Duo Pro seats."
@@ -20080,7 +20080,7 @@ msgstr ""
 msgid "DuoProTrial|Looking to do more with AI?"
 msgstr ""
 
-msgid "DuoProTrial|Organizational controls"
+msgid "DuoProTrial|Organizational User Controls"
 msgstr ""
 
 msgid "DuoProTrial|Purchase now"
@@ -25755,6 +25755,9 @@ msgid "Group was successfully updated."
 msgstr ""
 
 msgid "Group wikis"
+msgstr ""
+
+msgid "Group work item bulk edit is a licensed feature not available for this group."
 msgstr ""
 
 msgid "Group-level wiki is disabled."
@@ -35705,6 +35708,9 @@ msgid "No more than %{max_issues} issues can be updated at the same time"
 msgstr ""
 
 msgid "No more than %{max_work_items} work items can be modified at the same time."
+msgstr ""
+
+msgid "No more than %{max_work_items} work items can be updated at the same time"
 msgstr ""
 
 msgid "No open merge requests"
@@ -55474,6 +55480,9 @@ msgid "This setting is allowed for forked projects only"
 msgstr ""
 
 msgid "This stage has one or more manual jobs that require confirmation before retrying. Do you want to proceed?"
+msgstr ""
+
+msgid "This subscription is for"
 msgstr ""
 
 msgid "This suggestion already matches its content."
