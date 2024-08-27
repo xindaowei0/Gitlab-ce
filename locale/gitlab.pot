@@ -25757,6 +25757,9 @@ msgstr ""
 msgid "Group wikis"
 msgstr ""
 
+msgid "Group work item bulk edit is a licensed feature not available for this group."
+msgstr ""
+
 msgid "Group-level wiki is disabled."
 msgstr ""
 
@@ -35705,6 +35708,9 @@ msgid "No more than %{max_issues} issues can be updated at the same time"
 msgstr ""
 
 msgid "No more than %{max_work_items} work items can be modified at the same time."
+msgstr ""
+
+msgid "No more than %{max_work_items} work items can be updated at the same time"
 msgstr ""
 
 msgid "No open merge requests"
@@ -56917,7 +56923,7 @@ msgstr[1] ""
 msgid "Trials|Your 30-day trial has ended"
 msgstr ""
 
-msgid "Trials|Your trial ends on %{boldStart}%{trialEndDate}%{boldEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
+msgid "Trials|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
 msgid "Trial|Activate my trial"
