@@ -1213,6 +1213,10 @@ class Project < ApplicationRecord
     super.presence || build_project_setting
   end
 
+  def ci_cd_settings
+    super.presence || build_ci_cd_settings
+  end
+
   def show_default_award_emojis?
     !!project_setting&.show_default_award_emojis?
   end

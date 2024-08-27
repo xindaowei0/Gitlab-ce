@@ -358,6 +358,11 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
         expect(project.project_setting).to be_new_record
       end
 
+      it 'automatically builds a ci cd setting row' do
+        expect(project.ci_cd_settings).to be_an_instance_of(ProjectCiCdSetting)
+        expect(project.ci_cd_settings).to be_new_record
+      end
+
       context 'with project namespaces' do
         shared_examples 'creates project namespace' do
           it 'automatically creates a project namespace' do
