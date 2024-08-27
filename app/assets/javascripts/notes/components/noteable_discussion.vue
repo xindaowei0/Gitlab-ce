@@ -204,11 +204,17 @@ export default {
       'removeConvertedDiscussion',
       'expandDiscussion',
     ]),
-    showReplyForm() {
+    showReplyForm(text) {
       this.isReplying = true;
 
       if (!this.discussion.expanded) {
         this.expandDiscussion({ discussionId: this.discussion.id });
+      }
+
+      if (typeof text !== 'undefined') {
+        this.$nextTick(() => {
+          this.$refs.noteForm.append(text);
+        });
       }
     },
     cancelReplyForm: ignoreWhilePending(async function cancelReplyForm(shouldConfirm, isDirty) {
@@ -307,7 +313,7 @@ export default {
         :data-discussion-id="discussion.id"
         :data-discussion-resolvable="discussion.resolvable"
         :data-discussion-resolved="discussion.resolved"
-        class="discussion js-discussion-container"
+        class="discussion"
         data-testid="discussion-content"
       >
         <diff-discussion-header v-if="shouldRenderDiffs" :discussion="discussion" />
