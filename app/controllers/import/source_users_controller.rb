@@ -37,14 +37,12 @@ module Import
 
     private
 
-    def check_source_user_status!
-      return if source_user.awaiting_approval?
-
-      redirect_to(dashboard_groups_path, alert: s_('UserMapping|The invitation is no longer valid.'))
+    def check_current_user_matches_invite!
+      render_403 unless current_user_matches_invite?
     end
 
-    def check_current_user_matches_invite!
-      return if current_user_matches_invite?
+    def check_source_user_status!
+      return if source_user.awaiting_approval?
 
       flash[:raw] = banner('cancel_invite')
       redirect_to(dashboard_groups_path)
