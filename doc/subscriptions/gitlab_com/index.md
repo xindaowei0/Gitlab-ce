@@ -153,20 +153,9 @@ For example:
 To export seat usage data as a CSV file:
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
-1. In the **Seats** tab, select **Export list**.
-
-### Export seat usage history
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-To export seat usage history as a CSV file:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > Usage Quotas**.
-1. In the **Seats** tab, select **Export seat usage history**.
+1. Select **Settings > Billing**.
+1. Under **Seats currently in use**, select **See usage**.
+1. Select **Export list**.
 
 The generated list contains all seats being used,
 and is not affected by the current search.
@@ -199,7 +188,6 @@ The user must not be assigned any other role, anywhere in the instance or in the
   [a set of permissions](../../user/permissions.md#project-members-permissions).
 - If your project is public, all users, including those with the Guest role
   can access your project.
-- For GitLab.com, if a user with the Guest role creates a project in their personal namespace, it does not consume a seat. The project is under the user's personal namespace and does not relate to the group with the Ultimate subscription.
 
 ### Add seats to your subscription
 

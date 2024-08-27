@@ -12,6 +12,9 @@ module Resolvers
       return false unless current_user.present?
 
       Feature.enabled?(name.to_sym, current_user)
+    rescue InvalidFeatureFlagError => e
+      Rails.logger.warn("Invalid feature flag: #{e.message}") # rubocop:disable Gitlab/RailsLogger,Style/InlineDisableAnnotation
+      false
     end
   end
 end
