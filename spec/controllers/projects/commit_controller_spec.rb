@@ -39,6 +39,14 @@ RSpec.describe Projects::CommitController, feature_category: :source_code_manage
         expect(assigns(:ref)).to eq commit.id
       end
 
+      context 'when assigning ai_resource_id' do
+        it 'sets the ApplicationContext with an ai_resource key' do
+          go(id: commit.id)
+
+          expect(Gitlab::ApplicationContext.current).to include('meta.ai_resource' => commit.try(:to_global_id))
+        end
+      end
+
       context 'when a pipeline job is running' do
         before do
           build.run

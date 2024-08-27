@@ -22,6 +22,7 @@ class Projects::CommitController < Projects::ApplicationController
   before_action do
     push_frontend_feature_flag(:ci_graphql_pipeline_mini_graph, @project)
   end
+  before_action :set_application_context!, only: :show
 
   BRANCH_SEARCH_LIMIT = 1000
   COMMIT_DIFFS_PER_PAGE = 20
@@ -260,5 +261,9 @@ class Projects::CommitController < Projects::ApplicationController
 
     payload[:metadata] ||= {}
     payload[:metadata]['meta.diffs_files_count'] = @diffs.size
+  end
+
+  def set_application_context!
+    ::Gitlab::ApplicationContext.push(ai_resource: commit.try(:to_global_id))
   end
 end
