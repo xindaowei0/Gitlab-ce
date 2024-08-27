@@ -98,6 +98,8 @@ function renderMermaidEl(el, source) {
   // Hide the markdown but keep it "visible enough" to allow Copy-as-GFM
   // https://gitlab.com/gitlab-org/gitlab/-/merge_requests/83202
   el.closest('pre').classList.add('gl-sr-only');
+  // Remove padding from the pre element to prevent errant scrollbar appearing
+  el.closest('pre').classList.add('!gl-p-0');
   el.closest('pre').parentNode.appendChild(wrapper);
 
   // Event Listeners
