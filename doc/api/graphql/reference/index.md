@@ -18839,6 +18839,15 @@ CI/CD variables given to a manual job.
 | <a id="ciminutesprojectmonthlyusageproject"></a>`project` | [`Project`](#project) | Project having the recorded usage. |
 | <a id="ciminutesprojectmonthlyusagesharedrunnersduration"></a>`sharedRunnersDuration` | [`Int`](#int) | Total duration (in seconds) of shared runners use by the project for the month. |
 
+### `CiPipelineCreation`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cipipelinecreationpipelineid"></a>`pipelineId` | [`ID`](#id) | ID of the created pipeline. |
+| <a id="cipipelinecreationstatus"></a>`status` | [`CiPipelineCreationStatus`](#cipipelinecreationstatus) | Pipeline creation status. |
+
 ### `CiProjectVariable`
 
 CI/CD variables for a project.
@@ -29135,6 +29144,18 @@ Returns [`[CiConfigVariable!]`](#ciconfigvariable).
 | ---- | ---- | ----------- |
 | <a id="projectciconfigvariablesref"></a>`ref` | [`String!`](#string) | Ref. |
 
+##### `Project.ciPipelineCreation`
+
+Information about a pipeline creation.
+
+Returns [`CiPipelineCreation`](#cipipelinecreation).
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectcipipelinecreationid"></a>`id` | [`String!`](#string) | Unique ID associated with the pipeline creation. |
+
 ##### `Project.ciTemplate`
 
 Find a single CI/CD template by name.
@@ -35202,6 +35223,14 @@ Direction of access.
 | ----- | ----------- |
 | <a id="cijobtokenscopedirectioninbound"></a>`INBOUND` | Target projects in the inbound allowlist can access the scope project through their job tokens. |
 | <a id="cijobtokenscopedirectionoutbound"></a>`OUTBOUND` | Job token scope project can access target project in the outbound allowlist. |
+
+### `CiPipelineCreationStatus`
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="cipipelinecreationstatuscreating"></a>`CREATING` | Pipeline is creating. |
+| <a id="cipipelinecreationstatusfailed"></a>`FAILED` | Pipeline has failed. |
+| <a id="cipipelinecreationstatussucceeded"></a>`SUCCEEDED` | Pipeline has succeeded. |
 
 ### `CiRunnerAccessLevel`
 
