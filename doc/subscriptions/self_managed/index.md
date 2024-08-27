@@ -197,54 +197,37 @@ GitLab has several features to help you manage the number of users. You can:
 
 ## Subscription data synchronization
 
-Prerequisites:
+Subscription data can be automatically synchronized between your self-managed instance and GitLab.
+To enable subscription data synchronization you must have:
 
 - GitLab Enterprise Edition (EE).
 - Connection to the internet, and must not have an offline environment.
 - [Activated](../../administration/license.md) your instance with an activation code.
 
-Your [subscription data](#subscription-data) is automatically synchronized once
-a day between your self-managed instance and GitLab.
-
-At approximately 3:00 AM (UTC), this daily synchronization job sends
-[subscription data](#subscription-data) to the Customers Portal. For this reason,
-updates and renewals might not apply immediately.
-
-The data is sent securely through an encrypted HTTPS connection to
-`customers.gitlab.com` on port `443`. If the job fails, it retries up to 12 times
-over approximately 17 hours.
-
-After you have set up automatic data synchronization, the following processes are
-also automated.
+When your instance is activated, and data is synchronized, the following processes are automated:
 
 - [Quarterly subscription reconciliation](../quarterly_reconciliation.md).
 - Subscription renewals.
 - Subscription updates, such as adding more seats or upgrading a GitLab tier.
 
-### Manually synchronize subscription data
+At approximately 03:00 UTC, a daily synchronization job sends subscription data to the Customers
+Portal. For this reason, updates and renewals might not apply immediately.
 
-You can also manually synchronize subscription data at any time.
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Subscription**.
-1. In the **Subscription details** section, select **Sync** (**{retry}**).
-
-A synchronization job is then queued. When the job finishes, the subscription
-details are updated.
+The data is sent securely through an encrypted HTTPS connection to `customers.gitlab.com` on port
+`443`. If the job fails, it retries up to 12 times over approximately 17 hours.
 
 ### Subscription data
 
-The daily synchronization job sends the following information to the
-Customers Portal:
+The daily synchronization job sends **only** the following information to the Customers Portal:
 
 - Date
 - Timestamp
-- License key, with the following encrypted within the key:
-  - Company name
-  - Licensee name
-  - Licensee email
-- Historical [maximum user count](#maximum-users)
-- [Billable users count](#billable-users)
+- License key
+  - Company name (encrypted within license key)
+  - Licensee name (encrypted within license key)
+  - Licensee email (encrypted within license key)
+- Historical maximum user count
+- Billable users count
 - GitLab version
 - Hostname
 - Instance ID
@@ -300,6 +283,22 @@ Example of a license sync request:
 }
 ```
 
+### Manually synchronize subscription data
+
+Prerequisites:
+
+- GitLab Enterprise Edition (EE).
+- Connection to the internet, and must not have an offline environment.
+- [Activated](../../administration/license.md) your instance with an activation code.
+
+You can manually synchronize your subscription details at any time.
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Subscription**.
+1. In the **Subscription details** section, select **Sync** (**{retry}**).
+
+A job is queued. When the job finishes, the subscription details are updated.
+
 ## View your subscription
 
 Prerequisites:
@@ -323,40 +322,33 @@ The **Subscription** page includes the following information:
 
 ## Export your license usage
 
-Prerequisites:
-
-- You must be an administrator.
-
-You can export your license usage into a CSV file.
-
-This file contains the information GitLab uses to manually process
-[quarterly reconciliations](../../subscriptions/quarterly_reconciliation.md)
-or [renewals](#renew-your-subscription). If your instance is firewalled or an
-offline environment, you must provide GitLab with this information.
-
-WARNING:
-Do not open the license usage file. If you open the file, failures might occur when [you submit your license usage data](../../administration/license_file.md#submit-license-usage-data).
+If you are an administrator, you can export your license usage into a CSV:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Subscription**.
 1. In the upper-right corner, select **Export license usage file**.
 
-### License usage file contents
+This file contains the information GitLab uses to manually process quarterly reconciliations or renewals. If your instance is firewalled or an offline environment, you must provide GitLab with this information.
 
-The license usage file includes the following information:
+The **License Usage** CSV includes the following details:
 
 - License key
 - Licensee email
-- License start date (UTC)
-- License end date (UTC)
+- License start date
+- License end date
 - Company
-- Timestamp the file was generated at and exported (UTC)
+- Generated at (the timestamp for when the file was exported)
 - Table of historical user counts for each day in the period:
-  - Timestamp the count was recorded (UTC)
+  - Timestamp the count was recorded
   - [Billable user](#billable-users) count
 
-NOTE:
-A custom format is used for [dates](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L7) and [times](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L13) in CSV files.
+NOTES:
+
+- All date timestamps are displayed in UTC.
+- A custom format is used for [dates](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L7) and [times](https://gitlab.com/gitlab-org/gitlab/blob/3be39f19ac3412c089be28553e6f91b681e5d739/config/initializers/date_time_formats.rb#L13) in CSV files.
+
+WARNING:
+Do not open the license usage file. If you open the file, failures might occur when [you submit your license usage data](../../administration/license_file.md#submit-license-usage-data).
 
 ## Renew your subscription
 

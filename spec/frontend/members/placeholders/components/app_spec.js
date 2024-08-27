@@ -61,8 +61,8 @@ describe('PlaceholdersTabApp', () => {
       apolloProvider: mockApollo,
       store,
       provide: {
-        group: mockGroup,
         reassignmentCsvPath: 'foo/bar',
+        group: mockGroup,
         ...provide,
       },
       mocks: { $toast },
