@@ -16,6 +16,10 @@ module AntiAbuse
       include ResolvableNote
       include Sortable
 
+      cache_markdown_field :note, pipeline: :note, issuable_reference_expansion_enabled: true
+
+      redact_field :description
+
       self.table_name = 'abuse_report_notes'
 
       belongs_to :abuse_report
@@ -29,6 +33,10 @@ module AntiAbuse
 
       def discussion_class(_noteable = nil)
         AntiAbuse::Reports::IndividualNoteDiscussion
+      end
+
+      def skip_project_check?
+        true
       end
     end
   end
