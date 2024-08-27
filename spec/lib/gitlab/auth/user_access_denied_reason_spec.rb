@@ -66,5 +66,9 @@ RSpec.describe Gitlab::Auth::UserAccessDeniedReason do
 
       it { is_expected.to eq('Your password expired. Please access GitLab from a web browser to update your password.') }
     end
+
+    context 'when the user access is denied with unknown reason' do
+      it { is_expected.to eq('Your request has been rejected for an unknown reason. Please contact your GitLab administrator and/or GitLab Support.') }
+    end
   end
 end
