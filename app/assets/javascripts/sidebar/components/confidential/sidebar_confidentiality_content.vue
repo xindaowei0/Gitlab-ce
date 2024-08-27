@@ -51,7 +51,7 @@ export default {
       <gl-icon
         :size="16"
         :name="confidentialIcon"
-        class="sidebar-item-icon inline"
+        class="sidebar-item-icon gl-inline-block"
         :class="{ 'is-active': confidential }"
       />
     </div>
