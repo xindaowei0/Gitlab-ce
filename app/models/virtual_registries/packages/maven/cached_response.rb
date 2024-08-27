@@ -31,6 +31,19 @@ module VirtualRegistries
           if: -> { object_storage_key.blank? && relative_path && upstream && upstream.registry }
         attr_readonly :object_storage_key
 
+        def can_be_used?
+          return false unless upstream.registry
+
+          Time.zone.now.before?(upstream_checked_at + upstream.registry.cache_validity_hours.hours)
+        end
+
+        def bump_statistics(include_upstream_checked_at: false)
+          now = Time.zone.now
+          updates = { downloaded_at: now, downloads_count: downloads_count + 1 }
+          updates[:upstream_checked_at] = now if include_upstream_checked_at
+          update_columns(**updates)
+        end
+
         private
 
         def set_object_storage_key

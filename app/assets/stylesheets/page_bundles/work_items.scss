@@ -1,5 +1,5 @@
 @import 'mixins_and_variables_and_functions';
-@import './notes/system_notes_v2';
+@import 'system_note_styles';
 
 $work-item-field-inset-shadow: inset 0 0 0 $gl-border-size-1 var(--gray-200, $gray-200) !important;
 $work-item-overview-right-sidebar-width: 20rem;
@@ -21,6 +21,7 @@ $work-item-overview-gap-width: 2rem;
   }
 }
 
+.work-item-view,
 .work-item-drawer .work-item-view:not(:has(.design-detail)) {
   container-name: work-item-view;
   container-type: inline-size;

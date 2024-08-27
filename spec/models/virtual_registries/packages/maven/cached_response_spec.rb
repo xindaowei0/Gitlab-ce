@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model, feature_category: :virtual_registry do
+  using RSpec::Parameterized::TableSyntax
+
   subject(:cached_response) { build(:virtual_registries_packages_maven_cached_response) }
 
   it { is_expected.to include_module(FileStoreMounter) }
@@ -96,6 +98,73 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
         cached_response.save!
 
         expect(cached_response.reload.object_storage_key).to eq(key)
+      end
+    end
+  end
+
+  describe '#can_be_used?' do
+    let(:cached_response) do
+      build(:virtual_registries_packages_maven_cached_response, upstream_checked_at: 10.hours.ago)
+    end
+
+    let(:threshold) do
+      cached_response.upstream_checked_at + cached_response.upstream.registry.cache_validity_hours.hours
+    end
+
+    subject { cached_response.can_be_used? }
+
+    context 'when before the threshold' do
+      before do
+        allow(Time.zone).to receive(:now).and_return(threshold - 1.hour)
+      end
+
+      it { is_expected.to eq(true) }
+    end
+
+    context 'when on the threshold' do
+      before do
+        allow(Time.zone).to receive(:now).and_return(threshold)
+      end
+
+      it { is_expected.to eq(false) }
+    end
+
+    context 'when after the threshold' do
+      before do
+        allow(Time.zone).to receive(:now).and_return(threshold + 1.hour)
+      end
+
+      it { is_expected.to eq(false) }
+    end
+
+    context 'with no registry' do
+      before do
+        cached_response.upstream.registry = nil
+      end
+
+      it { is_expected.to be_falsey }
+    end
+  end
+
+  describe '#bump_statistics', :freeze_time do
+    let(:cached_response) { create(:virtual_registries_packages_maven_cached_response) }
+
+    subject(:bump) { cached_response.bump_statistics }
+
+    it 'updates the correct statistics' do
+      expect { bump }
+        .to change { cached_response.reload.downloaded_at }.to(Time.zone.now)
+        .and change { cached_response.reload.downloads_count }.by(1)
+    end
+
+    context 'with include_upstream_checked_at' do
+      subject(:bump) { cached_response.bump_statistics(include_upstream_checked_at: true) }
+
+      it 'updates the correct statistics' do
+        expect { bump }
+          .to change { cached_response.reload.downloaded_at }.to(Time.zone.now)
+          .and change { cached_response.reload.upstream_checked_at }.to(Time.zone.now)
+          .and change { cached_response.reload.downloads_count }.by(1)
       end
     end
   end

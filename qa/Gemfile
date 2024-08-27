@@ -3,10 +3,10 @@
 source 'https://rubygems.org'
 
 gem 'gitlab-qa', '~> 14', '>= 14.13.0', require: 'gitlab/qa'
-gem 'gitlab_quality-test_tooling', '~> 1.34.0', require: false
+gem 'gitlab_quality-test_tooling', '~> 1.33.0', require: false
 gem 'gitlab-utils', path: '../gems/gitlab-utils'
 gem 'activesupport', '~> 7.0.8.4' # This should stay in sync with the root's Gemfile
-gem 'allure-rspec', '~> 2.25.0'
+gem 'allure-rspec', '~> 2.24.5'
 gem 'capybara', '~> 3.40.0'
 gem 'capybara-screenshot', '~> 1.0.26'
 gem 'rake', '~> 13', '>= 13.2.1'
@@ -36,7 +36,7 @@ gem "warning", "~> 1.4"
 # dependencies for jenkins client
 gem 'nokogiri', '~> 1.16', '>= 1.16.7'
 
-gem 'deprecation_toolkit', '~> 2.2.1', require: false
+gem 'deprecation_toolkit', '~> 2.2.0', require: false
 
 gem 'factory_bot', '~> 6.4.6'
 
