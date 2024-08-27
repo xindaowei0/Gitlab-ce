@@ -13,13 +13,16 @@ RSpec.describe BatchedBackgroundMigration::BatchedBackgroundMigrationGenerator, 
   include Rails::Generators::Testing::Behaviour
   include Rails::Generators::Testing::Assertions
   include FileUtils
+  include StubVersion
 
   tests described_class
   destination File.expand_path('tmp', __dir__)
 
   before do
     prepare_destination
-    allow(Gitlab).to receive(:current_milestone).and_return('16.6')
+    stub_version('16.6.0', 'revision')
+    stub_request(:get, "https://gitlab.com/gitlab-com/www-gitlab-com/-/raw/master/data/releases.yml")
+      .to_return(status: 200, body: File.read(File.expand_path("mock_releases.yml", __dir__)))
   end
 
   after do

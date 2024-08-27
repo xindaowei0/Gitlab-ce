@@ -1,0 +1,43 @@
+- version: '16.9'
+  date: '2024-02-15'
+  manager_americas:
+    - Mayra Cabrera
+  manager_apac_emea:
+    - Vladimir Glafirov
+    - Graeme Gillies
+  appsec:
+    - Ottilia Westerlund
+    - Kevin Morrison
+
+- version: '16.8'
+  date: '2024-01-18'
+  manager_americas:
+    - Jenny Kim
+  manager_apac_emea:
+    - Ahmad Tolba
+    - Graeme Gillies
+  appsec:
+    - Costel Maxim
+    - Greg Myers
+
+- version: '16.7'
+  date: '2023-12-21'
+  manager_americas:
+    - Mayra Cabrera
+  manager_apac_emea:
+    - Dat Tang
+    - Graeme Gillies
+  appsec:
+    - Costel Maxim
+    - Greg Myers
+
+- version: '16.6'
+  date: '2023-11-16'
+  manager_americas:
+    - Steve Abrams
+  manager_apac_emea:
+    - Reuben Pereira
+    - Dat Tang
+  appsec:
+    - Ameya Darshan
+    - Greg Myers

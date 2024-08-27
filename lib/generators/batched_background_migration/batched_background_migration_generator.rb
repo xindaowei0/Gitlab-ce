@@ -89,9 +89,48 @@ module BatchedBackgroundMigration
       options[:ee_only]
     end
 
+    def version
+      @version ||= Gitlab.version_info
+    end
+
+    def major
+      version.major
+    end
+
+    def minor
+      version.minor
+    end
+
     def current_milestone
-      version = Gem::Version.new(File.read('VERSION'))
-      version.release.segments.first(2).join('.')
+      "#{major}.#{minor}"
+    end
+
+    def finalize_after
+      release = releases.find { |release| release['version'] == finalization_milestone }
+      release['date'] if release
+    end
+
+    def releases
+      YAML.load(URI.open("https://gitlab.com/gitlab-com/www-gitlab-com/-/raw/master/data/releases.yml").read)
+    end
+
+    def finalization_milestone
+      # Required stops are at X.2, X.5, X.8 and X.11
+      # https://docs.gitlab.com/ee/development/database/required_stops.html
+      # Migrations may be finalized on the milestone _after_ a required stop.
+
+      case minor
+      when 0..2
+        "#{major}.3"
+      when 3..5
+        "#{major}.6"
+      when 6..8
+        "#{major}.9"
+      when 9..11
+        "#{major}.12"
+      when (12..)
+        "#{major + 1}.3"
+      end
     end
   end
 end
