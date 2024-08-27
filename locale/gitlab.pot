@@ -2936,6 +2936,9 @@ msgstr ""
 msgid "Account and limit"
 msgstr ""
 
+msgid "Account:"
+msgstr ""
+
 msgid "Account: %{account}"
 msgstr ""
 
@@ -3587,9 +3590,6 @@ msgid "AdminAIPoweredFeatures|AI-powered features"
 msgstr ""
 
 msgid "AdminAIPoweredFeatures|AI-powered features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
-msgstr ""
-
-msgid "AdminAIPoweredFeatures|Features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
 msgid "AdminAiPoweredFeatures|%{feature_name}"
@@ -12639,12 +12639,6 @@ msgstr ""
 msgid "ClusterAgent|An agent can have only two active tokens at a time"
 msgstr ""
 
-msgid "ClusterAgent|Receptive agents are disabled for this GitLab instance"
-msgstr ""
-
-msgid "ClusterAgent|URL configuration already exists for this agent"
-msgstr ""
-
 msgid "ClusterAgent|User has insufficient permissions to create a token for this project"
 msgstr ""
 
@@ -12652,12 +12646,6 @@ msgid "ClusterAgent|User has insufficient permissions to revoke the token for th
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to create a cluster agent for this project"
-msgstr ""
-
-msgid "ClusterAgent|You have insufficient permissions to create an url configuration for this agent"
-msgstr ""
-
-msgid "ClusterAgent|You have insufficient permissions to delete this agent url configuration"
 msgstr ""
 
 msgid "ClusterAgent|You have insufficient permissions to delete this cluster agent"
@@ -13050,6 +13038,12 @@ msgstr ""
 msgid "Code block"
 msgstr ""
 
+msgid "Code completion test failed: %{error}"
+msgstr ""
+
+msgid "Code completion test was successful"
+msgstr ""
+
 msgid "Code coverage results are not yet available. Try again later."
 msgstr ""
 
@@ -13116,9 +13110,6 @@ msgstr ""
 msgid "CodeSuggestions|%{title} seats used"
 msgstr ""
 
-msgid "CodeSuggestions|A code snippet must be passable to the AI-gateway for users to utilize GitLab Duo in their IDE."
-msgstr ""
-
 msgid "CodeSuggestions|A user can be assigned a %{title} seat only once each billable month."
 msgstr ""
 
@@ -13140,9 +13131,6 @@ msgstr ""
 msgid "CodeSuggestions|GitLab Duo Pro"
 msgstr ""
 
-msgid "CodeSuggestions|GitLab Duo should be operational."
-msgstr ""
-
 msgid "CodeSuggestions|Introducing GitLab Duo"
 msgstr ""
 
@@ -13155,31 +13143,10 @@ msgstr ""
 msgid "CodeSuggestions|Manage seat assignments for %{addOnName}."
 msgstr ""
 
-msgid "CodeSuggestions|No health problems detected"
-msgstr ""
-
-msgid "CodeSuggestions|Not operational. Resolve issues to use GitLab Duo."
-msgstr ""
-
-msgid "CodeSuggestions|Outbound and inbound connections from clients to the GitLab instance must be allowed."
-msgstr ""
-
-msgid "CodeSuggestions|Problems detected with setup"
-msgstr ""
-
 msgid "CodeSuggestions|Run health check"
 msgstr ""
 
-msgid "CodeSuggestions|Tests are running"
-msgstr ""
-
-msgid "CodeSuggestions|The active subscription must sync with customers.gitlab.com every 72 hours."
-msgstr ""
-
 msgid "CodeSuggestions|To buy GitLab Duo seats and regain access, you'll need a Premium or Ultimate subscription."
-msgstr ""
-
-msgid "CodeSuggestions|Updating..."
 msgstr ""
 
 msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
@@ -13876,12 +13843,6 @@ msgid "ComplianceFrameworks|New framework"
 msgstr ""
 
 msgid "ComplianceFrameworks|No framework"
-msgstr ""
-
-msgid "ComplianceFrameworks|No frameworks found. Create a framework in top-level group"
-msgstr ""
-
-msgid "ComplianceFrameworks|No frameworks found. Create a framework in top-level group %{linkStart}namespace%{linkEnd} to assign it to a project."
 msgstr ""
 
 msgid "ComplianceFrameworks|Policy"
@@ -16284,13 +16245,13 @@ msgstr ""
 msgid "CredentialsInventory|SSH Keys"
 msgstr ""
 
-msgid "Credit card"
-msgstr ""
-
 msgid "Credit card required to be on file in order to run CI jobs"
 msgstr ""
 
 msgid "Credit card validation record saved"
+msgstr ""
+
+msgid "Credit card:"
 msgstr ""
 
 msgid "Critical - S1"
@@ -16356,13 +16317,7 @@ msgstr ""
 msgid "Crm|Organizations"
 msgstr ""
 
-msgid "Crm|Rate"
-msgstr ""
-
 msgid "Crm|Select contacts"
-msgstr ""
-
-msgid "Crm|View contact details"
 msgstr ""
 
 msgid "Cron time zone"
@@ -26876,9 +26831,6 @@ msgstr ""
 msgid "Hide payload"
 msgstr ""
 
-msgid "Hide results"
-msgstr ""
-
 msgid "Hide shared projects"
 msgstr ""
 
@@ -32827,16 +32779,10 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
-msgid "MemberRole|%{count} of %{total} permissions added"
-msgstr ""
-
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr ""
 
 msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
-msgstr ""
-
-msgid "MemberRole|Access level"
 msgstr ""
 
 msgid "MemberRole|Actions"
@@ -32882,9 +32828,6 @@ msgid "MemberRole|Custom role created on %{dateTime}"
 msgstr ""
 
 msgid "MemberRole|Custom roles"
-msgstr ""
-
-msgid "MemberRole|Default"
 msgstr ""
 
 msgid "MemberRole|Delete custom role?"
@@ -32962,9 +32905,6 @@ msgstr ""
 msgid "MemberRole|Role"
 msgstr ""
 
-msgid "MemberRole|Role ID"
-msgstr ""
-
 msgid "MemberRole|Role details"
 msgstr ""
 
@@ -32972,9 +32912,6 @@ msgid "MemberRole|Role is assigned to one or more group members. Remove role fro
 msgstr ""
 
 msgid "MemberRole|Role successfully deleted."
-msgstr ""
-
-msgid "MemberRole|Role type"
 msgstr ""
 
 msgid "MemberRole|Save role"
@@ -34314,9 +34251,6 @@ msgstr ""
 msgid "MlModelRegistry|Enter a model name"
 msgstr ""
 
-msgid "MlModelRegistry|Enter a model version description"
-msgstr ""
-
 msgid "MlModelRegistry|Enter a semantic version"
 msgstr ""
 
@@ -34470,7 +34404,7 @@ msgstr ""
 msgid "MlModelRegistry|Store and manage your machine learning models and versions"
 msgstr ""
 
-msgid "MlModelRegistry|Subfolder"
+msgid "MlModelRegistry|Subfolder (optional)"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
@@ -39127,6 +39061,9 @@ msgid "PersonalProject|Your project %{projectName} is not in a group"
 msgstr ""
 
 msgid "Phone"
+msgstr ""
+
+msgid "Phone:"
 msgstr ""
 
 msgid "PhoneVerification|Enter a valid code."
@@ -47192,9 +47129,6 @@ msgstr ""
 msgid "ScanExecutionPolicy|Add new CI variable"
 msgstr ""
 
-msgid "ScanExecutionPolicy|Add new CI variables"
-msgstr ""
-
 msgid "ScanExecutionPolicy|Add new condition"
 msgstr ""
 
@@ -50793,9 +50727,6 @@ msgstr ""
 msgid "Show project milestones"
 msgstr ""
 
-msgid "Show results"
-msgstr ""
-
 msgid "Show sub-group milestones"
 msgstr ""
 
@@ -53059,9 +52990,6 @@ msgstr ""
 msgid "Synced"
 msgstr ""
 
-msgid "Synchronization"
-msgstr ""
-
 msgid "Synchronize LDAP"
 msgstr ""
 
@@ -53096,9 +53024,6 @@ msgid "SynthaxHighlightingTheme|Solarized Light"
 msgstr ""
 
 msgid "System default (%{default})"
-msgstr ""
-
-msgid "System exchange"
 msgstr ""
 
 msgid "System header and footer"
@@ -57750,7 +57675,25 @@ msgstr ""
 msgid "UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total."
 msgstr ""
 
+msgid "UsageQuotas|Failed"
+msgstr ""
+
+msgid "UsageQuotas|GitLab Duo should be operational."
+msgstr ""
+
+msgid "UsageQuotas|Health check results"
+msgstr ""
+
 msgid "UsageQuotas|Namespace transfer data used"
+msgstr ""
+
+msgid "UsageQuotas|Not operational. Resolve issues to use GitLab Duo."
+msgstr ""
+
+msgid "UsageQuotas|Passed"
+msgstr ""
+
+msgid "UsageQuotas|Tests are running..."
 msgstr ""
 
 msgid "UsageQuota|%{linkTitle} help link"
@@ -58459,9 +58402,6 @@ msgstr ""
 msgid "UserMapping|Download the pre-filled CSV template."
 msgstr ""
 
-msgid "UserMapping|Drop your file here or %{linkStart}click to upload%{linkEnd}."
-msgstr ""
-
 msgid "UserMapping|Import details:"
 msgstr ""
 
@@ -58483,7 +58423,7 @@ msgstr ""
 msgid "UserMapping|Notify again"
 msgstr ""
 
-msgid "UserMapping|Once you select \"Reassign\", the processing will start and users will receive an email to accept the contribution reassignment. Once a user has accepted the reassignment, it cannot be undone. Check all data is correct before continuing."
+msgid "UserMapping|Once you select \"Reassign\", the processing will start and users will receive and email to accept the contribution reassignment. Once a users has accepted the reassignment, it cannot be undone. Check all data is correct before continuing."
 msgstr ""
 
 msgid "UserMapping|Original user: %{source_name} (%{source_username})"
@@ -58616,9 +58556,6 @@ msgid "UserMapping|To learn more about reassignments, %{link_start}visit the doc
 msgstr ""
 
 msgid "UserMapping|To learn more about reassignments, visit the docs (%{help_link}). If you don't recognize this request, report abuse (%{report_link})."
-msgstr ""
-
-msgid "UserMapping|Unable to upload the file. Check that the file follows the CSV template and try again."
 msgstr ""
 
 msgid "UserMapping|Upload reviewed and completed CSV file."
@@ -61036,9 +60973,6 @@ msgid "WorkItem|Add a to do"
 msgstr ""
 
 msgid "WorkItem|All activity"
-msgstr ""
-
-msgid "WorkItem|An error occurred while getting work item counts."
 msgstr ""
 
 msgid "WorkItem|Ancestor"
@@ -63850,10 +63784,10 @@ msgstr[1] ""
 msgid "finding is not found or is already attached to a vulnerability"
 msgstr ""
 
-msgid "for Workspace must have an associated RemoteDevelopmentAgentConfig"
+msgid "for Workspace must have an associated WorkspacesAgentConfig"
 msgstr ""
 
-msgid "for Workspace must match the dns_zone of the associated RemoteDevelopmentAgentConfig"
+msgid "for Workspace must match the dns_zone of the associated WorkspacesAgentConfig"
 msgstr ""
 
 msgid "for this project"

@@ -55,10 +55,6 @@ ci_job_token_project_scope_links:
   - table: projects
     column: target_project_id
     on_delete: async_delete
-ci_job_variables:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 ci_minutes_additional_packs:
   - table: namespaces
     column: namespace_id
@@ -73,9 +69,6 @@ ci_pending_builds:
     on_delete: async_delete
   - table: projects
     column: project_id
-    on_delete: async_delete
-  - table: plans
-    column: plan_id
     on_delete: async_delete
 ci_pipeline_artifacts:
   - table: projects
