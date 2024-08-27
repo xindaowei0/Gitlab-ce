@@ -22,6 +22,8 @@ import { editor as monacoEditor } from 'monaco-editor';
 import { getBlobLanguage } from '~/editor/utils';
 import { logError } from '~/lib/logger';
 import { sprintf } from '~/locale';
+/* eslint-disable-next-line import/extensions */
+import YamlWorker from './monaco_yaml.worker.js?worker';
 import EditorExtension from './source_editor_extension';
 import {
   EDITOR_EXTENSION_DEFINITION_TYPE_ERROR,
@@ -31,6 +33,22 @@ import {
   EDITOR_EXTENSION_NOT_SPECIFIED_FOR_UNUSE_ERROR,
   EDITOR_EXTENSION_STORE_IS_MISSING_ERROR,
 } from './constants';
+
+if (typeof import.meta?.env !== 'undefined') {
+  // This is required for monaco-yaml to work with Vite
+  // See https://gitlab.com/gitlab-org/gitlab/-/issues/461252 for details
+  window.MonacoEnvironment = {
+    getWorker(moduleId, label) {
+      switch (label) {
+        // Handle other cases
+        case 'yaml':
+          return new YamlWorker();
+        default:
+          throw new Error(`Unknown label ${label}`);
+      }
+    },
+  };
+}
 
 const utils = {
   removeExtFromMethod: (method, extensionName, container) => {
