@@ -466,6 +466,22 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
+vulnerabilities:
+  - table: users
+    column: dismissed_by_id
+    on_delete: async_nullify
+  - table: users
+    column: resolved_by_id
+    on_delete: async_nullify
+  - table: users
+    column: confirmed_by_id
+    on_delete: async_nullify
+  - table: users
+    column: author_id
+    on_delete: async_nullify
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 vulnerability_export_parts:
   - table: organizations
     column: organization_id
