@@ -27,6 +27,12 @@ import {
   TIMESTAMP_TYPE_CREATED_AT,
   TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
+import { deleteProject } from '~/rest_api';
+import {
+  renderDeleteSuccessToast,
+  deleteParams,
+} from 'ee_else_ce/vue_shared/components/projects_list/utils';
+import { createAlert } from '~/alert';
 
 const MAX_TOPICS_TO_SHOW = 3;
 const MAX_TOPIC_TITLE_LENGTH = 15;
@@ -45,6 +51,9 @@ export default {
     actions: __('Actions'),
     showMore: __('Show more'),
     showLess: __('Show less'),
+    deleteErrorMessage: __(
+      'An error occurred deleting the project. Please refresh the page to try again.',
+    ),
   },
   truncateTextToggleButtonProps: { class: '!gl-text-sm' },
   components: {
@@ -116,6 +125,7 @@ export default {
     return {
       topicsPopoverTarget: uniqueId('project-topics-popover-'),
       isDeleteModalVisible: false,
+      isActionDeleteLoading: false,
     };
   },
   computed: {
@@ -216,9 +226,6 @@ export default {
     hasActionDelete() {
       return this.project.availableActions?.includes(ACTION_DELETE);
     },
-    isActionDeleteLoading() {
-      return this.project.actionLoadingStates[ACTION_DELETE];
-    },
     timestampText() {
       return this.$options.i18n[this.timestampType];
     },
@@ -243,6 +250,19 @@ export default {
     },
     onActionDelete() {
       this.isDeleteModalVisible = true;
+    },
+    async onDeleteModalPrimary() {
+      this.isActionDeleteLoading = true;
+      try {
+        await deleteProject(this.project.id, deleteParams(this.project));
+
+        this.$emit('delete-complete');
+        renderDeleteSuccessToast(this.project, this.$options.i18n.project);
+      } catch (error) {
+        createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
+      } finally {
+        this.isActionDeleteLoading = false;
+      }
     },
   },
 };
@@ -408,7 +428,7 @@ export default {
       :issues-count="openIssuesCount"
       :forks-count="forksCount"
       :stars-count="starCount"
-      @primary="$emit('delete', project)"
+      @primary="onDeleteModalPrimary"
     >
       <template #modal-footer
         ><project-list-item-delayed-deletion-modal-footer :project="project"
