@@ -6292,6 +6292,9 @@ msgstr ""
 msgid "Analytics|Dashboards are created by editing the projects dashboard files."
 msgstr ""
 
+msgid "Analytics|Data can not be loaded"
+msgstr ""
+
 msgid "Analytics|Data table"
 msgstr ""
 
@@ -6470,6 +6473,9 @@ msgid "Analytics|Visualize the relation between AI usage and SDLC trends. Learn 
 msgstr ""
 
 msgid "Analytics|Would you like to replace your existing selection with a new visualization generated through GitLab Duo?"
+msgstr ""
+
+msgid "Analytics|You have insufficient permissions to view this data"
 msgstr ""
 
 msgid "Analyze your dependencies for known vulnerabilities."
@@ -36849,6 +36855,9 @@ msgid "ObservabilityMetrics|Select function"
 msgstr ""
 
 msgid "ObservabilityMetrics|Selected dimensions"
+msgstr ""
+
+msgid "ObservabilityMetrics|Trace ID"
 msgstr ""
 
 msgid "ObservabilityMetrics|Track health data from your systems. Send metric data to this project using OpenTelemetry. %{docsLink}"
