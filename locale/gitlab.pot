@@ -48543,6 +48543,9 @@ msgstr ""
 msgid "SecurityOrchestration|At least one framework label should be selected"
 msgstr ""
 
+msgid "SecurityOrchestration|At least one policy rule requires this project's default branch to be protected."
+msgstr ""
+
 msgid "SecurityOrchestration|Automate vulnerability management workflows."
 msgstr ""
 
