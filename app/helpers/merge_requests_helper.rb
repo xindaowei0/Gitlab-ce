@@ -113,6 +113,8 @@ module MergeRequestsHelper
             method(:pipelines_project_merge_request_path)
           when :diffs
             method(:diffs_project_merge_request_path)
+          when :reports
+            method(:reports_project_merge_request_path)
           else
             raise "Cannot create tab #{tab}."
           end
