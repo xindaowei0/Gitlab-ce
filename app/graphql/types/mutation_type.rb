@@ -44,8 +44,6 @@ module Types
     mount_mutation Mutations::Clusters::Agents::Delete
     mount_mutation Mutations::Clusters::AgentTokens::Create
     mount_mutation Mutations::Clusters::AgentTokens::Revoke
-    mount_mutation Mutations::Clusters::AgentUrlConfigurations::Create
-    mount_mutation Mutations::Clusters::AgentUrlConfigurations::Delete
     mount_mutation Mutations::Commits::Create, calls_gitaly: true
     mount_mutation Mutations::CustomEmoji::Create
     mount_mutation Mutations::CustomEmoji::Destroy
@@ -212,7 +210,6 @@ module Types
     mount_mutation Mutations::WorkItems::LinkedItems::Remove, alpha: { milestone: '16.3' }
     mount_mutation Mutations::WorkItems::AddClosingMergeRequest, alpha: { milestone: '17.1' }
     mount_mutation Mutations::WorkItems::Hierarchy::Reorder, alpha: { milestone: '17.3' }
-    mount_mutation Mutations::WorkItems::BulkUpdate, alpha: { milestone: '17.4' }
     mount_mutation Mutations::Users::SavedReplies::Create
     mount_mutation Mutations::Users::SavedReplies::Update
     mount_mutation Mutations::Users::SavedReplies::Destroy
