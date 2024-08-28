@@ -47,7 +47,7 @@ For a full list of checks and their API equivalents, see
 
 Prerequisites:
 
-- You must have at least the Developer role for the project.
+- You must have at least the Developer role in the project.
 - If your project configuration requires it, all threads in the
   merge request [must be resolved](index.md#resolve-a-thread).
 - The merge request must have received all required approvals.
@@ -65,10 +65,6 @@ To do this from the GitLab user interface:
 1. Scroll to the merge request reports section.
 1. Optional. Select your desired merge options, such as **Delete source branch**,
    **Squash commits**, or **Edit commit message**.
-1. Review the contents of the merge request widget. If it contains an
-   [issue closing pattern](../issues/managing_issues.md#closing-issues-automatically), confirm
-   that the issue should close when this work merges:
-   ![This merge request closes issue #2754.](img/closing_pattern_v17_4.png)
 1. Select **Auto-merge**.
 
 Commenting on a merge request after you select **Auto-merge**,
@@ -142,7 +138,7 @@ CI providers with it.
 Prerequisites:
 
 - Ensure your project's CI/CD configuration runs a pipeline for every merge request.
-- You must have at least the Maintainer role for the project.
+- You must have at least the Maintainer role in the project.
 
 To enable this setting:
 
@@ -166,7 +162,7 @@ merge requests from merging.
 
 Prerequisites:
 
-- You must have at least the Maintainer role for the project.
+- You must have at least the Maintainer role in the project.
 
 To change this behavior:
 

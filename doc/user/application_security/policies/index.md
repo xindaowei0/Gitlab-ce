@@ -29,7 +29,7 @@ The following policy types are available:
 
 - [Scan execution policy](scan_execution_policies.md). Enforce security scans, either as part of the
   pipeline or on a specified schedule.
-- [Merge request approval policy](merge_request_approval_policies.md). Enforce project-level settings and
+- [Merge request approval policy](scan-result-policies.md). Enforce project-level settings and
   approval rules based on scan results.
 - [Pipeline execution policy](pipeline_execution_policies.md). Enforce CI/CD jobs as part of project pipelines.
 
@@ -105,31 +105,23 @@ Assuming no policies are enforced, consider the following examples:
 
 ### Separation of duties
 
-Separation of duties is vital to successfully implementing policies. Implement
-policies that achieve the necessary compliance and security requirements, while allowing development teams to
-achieve their goals.
+Separation of duties is vital to successfully implementing policies. Security and compliance teams
+should be responsible for defining policies and working with development teams. Development teams
+should not be able to disable, modify, or circumvent the policies, in any way, or for any
+exceptions. Implement policies that achieve the necessary compliance and security requirements, while
+allowing development teams to achieve their goals.
 
-Security and compliance teams:
+By default, to enforce a security policy project on a group, subgroup, or project, you must have the Owner role at the
+same hierarchy level.
 
-- Should be responsible for defining policies and working with development teams to ensure the policies meet
-their needs.
+| Organization unit | Group owner            | Subgroup owner         | Project owner          |
+|-------------------|------------------------|------------------------|------------------------|
+| Group             | **{check-circle}** Yes | **{dotted-circle}** No | **{dotted-circle}** No |
+| Subgroup          | **{check-circle}** Yes | **{check-circle}** Yes | **{dotted-circle}** No |
+| Project           | **{check-circle}** Yes | **{check-circle}** Yes | **{check-circle}** Yes |
 
-Development teams:
-
-- Should not be able to disable, modify, or circumvent the policies in any way.
-
-To enforce a security policy project on a group, subgroup, or project, you must have either:
-
-- The Owner role in that group, subgroup, or project.
-- A [custom role](../../../user/custom_roles.md) in that group, subgroup, or project with the `manage_security_policy_link` permission.
-
-The Owner role and custom roles with the `manage_security_policy_link` permission follow the standard hierarchy rules across groups, subgroups, and projects:
-
-| Organization unit | Group owner or group `manage_security_policy_link` permission | Subgroup owner or subgroup `manage_security_policy_link` permission | Project owner or project `manage_security_policy_link` permission |
-|-------------------|---------------------------------------------------------------|---------------------------------------------------------------------|-------------------------------------------------------------------|
-| Group             | **{check-circle}** Yes                                        | **{dotted-circle}** No                                              | **{dotted-circle}** No                                            |
-| Subgroup          | **{check-circle}** Yes                                        | **{check-circle}** Yes                                              | **{dotted-circle}** No                                            |
-| Project           | **{check-circle}** Yes                                        | **{check-circle}** Yes                                              | **{check-circle}** Yes                                            |
+Optionally, you can create a custom role with the `manage_security_policy_link` permission. For more
+information, see [Custom roles](../../../user/custom_roles.md).
 
 ## Policy implementation
 
@@ -259,33 +251,6 @@ the dialog.
 All users who have access to the project policy page and are not project owners instead view a
 button linking out to the associated security policy project.
 
-## Policy recommendations
-
-When implementing policies, consider the following recommendations.
-
-### Branch names
-
-When specifying branch names in a policy, use a generic category of protected branches, such as
-**default branch** or **all protected branches**, not individual branch names.
-
-A policy is enforced on a project only if the specified branch exists in that project. For example,
-if your policy enforces rules on branch `main` but some projects in scope are using `production` as
-their default branch, the policy is not applied for the latter.
-
-### Push rules
-
-In GitLab 17.3 and earlier, if you use push rules to
-[validate branch names](../../project/repository/push_rules.md#validate-branch-names)
-ensure they allow creation of branches with the prefix `update-policy-`. This branch naming prefix
-is used when a security policy is created or amended. For example, `update-policy-1659094451`, where
-`1659094451` is the timestamp. If push rules block the creation of the branch the following error
-occurs:
-
-> Branch name `update-policy-<timestamp>` does not follow the pattern `<branch_name_regex>`.
-
-In [GitLab 17.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/463064), security policy
-projects are excluded from push rules that enforce branch name validation.
-
 ## Policy management
 
 The Policies page displays deployed policies for all available environments. You can check a
@@ -344,7 +309,17 @@ instructions and a demonstration of how to use the Vulnerability-Check Migration
 
 ## Troubleshooting
 
-When working with security policies, consider these troubleshooting tips:
+### `Branch name 'update-policy-<timestamp>' does not follow the pattern '<branch_name_regex>'`
+
+When you create a new security policy or change an existing policy, a new branch is automatically
+created with the branch name following the pattern `update-policy-<timestamp>`. For example:
+`update-policy-1659094451`.
+
+If you have group or instance [push rules that do not allow branch name patterns](../../project/repository/push_rules.md#validate-branch-names) that contain the text `update-policy-<timestamp>`, you will get an error that states `Branch name 'update-policy-<timestamp>' does not follow the pattern '<branch_name_regex>'`.
+
+The workaround is to amend your group or instance push rules to allow branches following the pattern `update-policy-` followed by an integer timestamp.
+
+### Troubleshooting common security policy issues
 
 - Confirm that scanners are properly configured and producing results for the latest branch.
   Security Policies are designed to require approval when there are no results (no security report),
@@ -363,6 +338,11 @@ When working with security policies, consider these troubleshooting tips:
   and if no supported files are found it does not run any jobs. See the
   [SAST CI template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml)
   for more details.
+- Check for any branch configuration conflicts. For example, if your policy is configured to enforce
+  rules on `main` but some projects in the scope are using `master` as their default branch, the
+  policy is not applied for the latter. You can define policies to enforce rules generically on
+  `default` branches regardless of the name used in the project or on `all protected branches` to
+  address this issue.
 - Merge request approval policies created at the group or subgroup level can take some time to apply
   to all the merge requests in the group.
 - Scheduled scan execution policies run with a minimum 15 minute cadence. Learn more
@@ -377,7 +357,7 @@ When working with security policies, consider these troubleshooting tips:
   subgroup the development project belongs to. Linking this way results in approval
   rules from the merge request approval policies not being applied to merge requests in the development project.
 - When creating a merge request approval policy, neither the array `severity_levels` nor the array
-  `vulnerability_states` in the [`scan_finding` rule](../policies/merge_request_approval_policies.md#scan_finding-rule-type)
+  `vulnerability_states` in the [`scan_finding` rule](../policies/scan-result-policies.md#scan_finding-rule-type)
   can be left empty. For a working rule, at least one entry must exist.
 - When merge request approval policies are enforced on projects containing manual jobs in their
   pipeline, policies evaluate the completed pipeline jobs and ignore the manual jobs. When the

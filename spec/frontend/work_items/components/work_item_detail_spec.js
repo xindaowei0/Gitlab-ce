@@ -24,7 +24,6 @@ import WorkItemAbuseModal from '~/work_items/components/work_item_abuse_modal.vu
 import WorkItemTodos from '~/work_items/components/work_item_todos.vue';
 import DesignWidget from '~/work_items/components/design_management/design_management_widget.vue';
 import { i18n } from '~/work_items/constants';
-import workItemByIdQuery from '~/work_items/graphql/work_item_by_id.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import workItemUpdatedSubscription from '~/work_items/graphql/work_item_updated.subscription.graphql';
@@ -33,7 +32,6 @@ import getAllowedWorkItemChildTypes from '~/work_items/graphql/work_item_allowed
 import {
   mockParent,
   workItemByIidResponseFactory,
-  workItemQueryResponse,
   objectiveType,
   epicType,
   mockWorkItemCommentNote,
@@ -48,10 +46,7 @@ describe('WorkItemDetail component', () => {
 
   Vue.use(VueApollo);
 
-  const workItemByIidQueryResponse = workItemByIidResponseFactory({
-    canUpdate: true,
-    canDelete: true,
-  });
+  const workItemQueryResponse = workItemByIidResponseFactory({ canUpdate: true, canDelete: true });
   const workItemQueryResponseWithNoPermissions = workItemByIidResponseFactory({
     canUpdate: false,
     canDelete: false,
@@ -61,13 +56,12 @@ describe('WorkItemDetail component', () => {
     canUpdate: true,
     canDelete: true,
   });
-  const workItemByIdQueryHandler = jest.fn().mockResolvedValue(workItemQueryResponse);
-  const successHandler = jest.fn().mockResolvedValue(workItemByIidQueryResponse);
+  const successHandler = jest.fn().mockResolvedValue(workItemQueryResponse);
   const successHandlerWithNoPermissions = jest
     .fn()
     .mockResolvedValue(workItemQueryResponseWithNoPermissions);
   const showModalHandler = jest.fn();
-  const { id } = workItemByIidQueryResponse.data.workspace.workItem;
+  const { id } = workItemQueryResponse.data.workspace.workItem;
   const workItemUpdatedSubscriptionHandler = jest
     .fn()
     .mockResolvedValue({ data: { workItemUpdated: null } });
@@ -103,10 +97,8 @@ describe('WorkItemDetail component', () => {
     isModal = false,
     isDrawer = false,
     updateInProgress = false,
-    workItemId = '',
     workItemIid = '1',
     handler = successHandler,
-    workItemByIdHandler = workItemByIdQueryHandler,
     mutationHandler,
     error = undefined,
     workItemsAlphaEnabled = false,
@@ -118,14 +110,12 @@ describe('WorkItemDetail component', () => {
     wrapper = shallowMountExtended(WorkItemDetail, {
       apolloProvider: createMockApollo([
         [workItemByIidQuery, handler],
-        [workItemByIdQuery, workItemByIdHandler],
         [updateWorkItemMutation, mutationHandler],
         [workItemUpdatedSubscription, workItemUpdatedSubscriptionHandler],
         [getAllowedWorkItemChildTypes, allowedChildrenTypesHandler],
       ]),
       isLoggedIn: isLoggedIn(),
       propsData: {
-        workItemId,
         isModal,
         workItemIid,
         isDrawer,
@@ -479,28 +469,8 @@ describe('WorkItemDetail component', () => {
     expect(successHandler).toHaveBeenCalledWith({ fullPath: 'group/project', iid: '1' });
   });
 
-  it('calls the work item query by workItemId', async () => {
-    const workItemId = workItemQueryResponse.data.workItem.id;
-    createComponent({ workItemId });
-    await waitForPromises();
-
-    expect(workItemByIdQueryHandler).toHaveBeenCalledWith({ id: workItemId });
-    expect(successHandler).not.toHaveBeenCalled();
-  });
-
-  it('shows work item modal if "show" query param set', async () => {
-    const workItemId = workItemQueryResponse.data.workItem.id;
-    setWindowLocation(`?show=${workItemId}`);
-
-    createComponent();
-    await waitForPromises();
-
-    expect(findModal().exists()).toBe(true);
-    expect(findModal().props('workItemId')).toBe(workItemId);
-  });
-
-  it('skips calling the work item query when there is no workItemIid and no workItemId', async () => {
-    createComponent({ workItemIid: null, workItemId: null });
+  it('skips calling the work item query when there is no workItemIid', async () => {
+    createComponent({ workItemIid: null });
     await waitForPromises();
 
     expect(successHandler).not.toHaveBeenCalled();
@@ -704,7 +674,7 @@ describe('WorkItemDetail component', () => {
       createComponent();
       await waitForPromises();
 
-      const { confidential } = workItemByIidQueryResponse.data.workspace.workItem;
+      const { confidential } = workItemQueryResponse.data.workspace.workItem;
 
       expect(findNotesWidget().exists()).toBe(true);
       expect(findNotesWidget().props('isWorkItemConfidential')).toBe(confidential);
