@@ -80,11 +80,6 @@ $diff-file-header: 41px;
       cursor: pointer;
     }
 
-    .file-mode-changed {
-      padding: 10px;
-      color: $gray-500;
-    }
-
     .suppressed-container {
       padding: ($padding-base-vertical + 5px) $padding-base-horizontal;
       text-align: center;
@@ -448,12 +443,6 @@ table.code {
 
     span {
       white-space: break-spaces;
-
-      &.context-cell {
-        display: inline-block;
-        width: 100%;
-        height: 100%;
-      }
 
       &.line {
         word-wrap: break-word;
@@ -872,10 +861,6 @@ table.code {
     li.toggle-replies-widget,
     .discussion-reply-holder {
       margin-left: 2.5rem;
-
-      .reply-author-avatar {
-        height: 1.5rem;
-      }
     }
   }
 }

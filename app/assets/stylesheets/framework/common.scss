@@ -199,12 +199,6 @@ p.time {
 // Fix issue with notes & lists creating a bunch of bottom borders.
 li.note {
   img { max-width: 100%; }
-
-  .note-title {
-    li {
-      border-bottom: 0 !important;
-    }
-  }
 }
 
 .markdown {
@@ -287,13 +281,8 @@ li.note {
   }
 }
 
-.dropzone .dz-preview .dz-progress {
+.dropzone .dz-preview {
   border-color: $border-color !important;
-
-  .dz-upload {
-    background: $green-500 !important;
-  }
-
 }
 
 .dz-message {
@@ -345,16 +334,6 @@ li.note {
   word-wrap: break-word;
 }
 
-.checkbox-icon-inline-wrapper {
-  .checkbox {
-    display: inline;
-
-    label {
-      display: inline;
-    }
-  }
-}
-
 /** COMMON CLASSES **/
 /**
   🚨 Do not use these classes — they are deprecated and being removed. 🚨
@@ -367,17 +346,11 @@ li.note {
 .center { text-align: center; }
 .block { display: block; }
 .flex { display: flex; }
-.vertical-align-top { vertical-align: top; }
 .vertical-align-text-top { vertical-align: text-top; }
 .vertical-align-middle { vertical-align: middle; }
-.vertical-align-sub { vertical-align: sub; }
-.flex-align-self-center { align-self: center; }
 .flex-grow { flex-grow: 1; }
-.flex-no-shrink { flex-shrink: 0; }
-.ws-initial { white-space: initial; }
 .ws-normal { white-space: normal; }
 .overflow-auto { overflow: auto; }
-.overflow-visible { overflow: visible; }
 
 .d-flex-center {
   display: flex;
@@ -403,24 +376,6 @@ li.note {
 // To change this, these clases set a min-width or min-height
 .min-width-0 { min-width: 0; }
 .min-height-0 { min-height: 0; }
-
-.svg-w-100 {
-  svg {
-    width: 100%;
-  }
-}
-
-
-/**
- * Removes browser specific clear icon from input fields in
- * Internet Explorer 10, Internet Explorer 11, and Microsoft Edge.
- * This is intended for elements which add a customized clear icon.
- *
- * see also https://developer.mozilla.org/en-US/docs/Web/CSS/::-ms-clear
- */
-.ms-no-clear ::-ms-clear {
-  display: none;
-}
 
 /** COMMON POSITIONING CLASSES */
 .position-bottom-0 { bottom: 0 !important; }

@@ -258,8 +258,7 @@ ul.related-merge-requests > li gl-emoji {
   @apply gl-transition-all;
 }
 
-.issuable-header-slide-enter,
-.issuable-header-slide-leave-to {
+.issuable-header-slide-enter {
   transform: translateY(-100%);
 }
 
