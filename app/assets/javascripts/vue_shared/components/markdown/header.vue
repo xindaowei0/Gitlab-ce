@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlPopover, GlButton, GlTooltipDirective } from '@gitlab/ui';
+import { GlPopover, GlButton, GlTooltipDirective, GlFormInput } from '@gitlab/ui';
 import $ from 'jquery';
 import {
   keysFor,
@@ -28,6 +28,7 @@ export default {
     ToolbarButton,
     GlPopover,
     GlButton,
+    GlFormInput,
     DrawioToolbarButton,
     CommentTemplatesModal,
     AiActionsDropdown: () => import('ee_component/ai/components/ai_actions_dropdown.vue'),
@@ -105,6 +106,7 @@ export default {
     return {
       tag: '> ',
       suggestPopoverVisible: false,
+      shouldShowFindAndReplaceBar: false,
       modifierKey,
       shiftKey: modifierKey === '⌘' ? '⇧' : 'Shift+',
     };
@@ -239,6 +241,19 @@ export default {
       setTimeout(() => {
         this.$el.closest('.md-area')?.querySelector('textarea')?.focus();
       }, 500);
+    },
+    toggleFindAndReplaceBar(value) {
+      this.shouldShowFindAndReplaceBar = value;
+    },
+    handleKeyDown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+      }
+    },
+    handleKeyUp(e) {
+      if (e.key === 'Enter') {
+        alert('should replace');
+      }
     },
   },
   shortcuts: {
@@ -512,6 +527,15 @@ export default {
             :uploads-path="uploadsPath"
             :markdown-preview-path="markdownPreviewPath"
           />
+          <toolbar-button
+            v-if="!restrictedToolBarItems.includes('find-and-replace')"
+            v-show="!previewMarkdown"
+            :prepend="true"
+            :button-title="__('Find and replace')"
+            icon="retry"
+            tracking-property="findAndReplace"
+            @click="toggleFindAndReplaceBar(true)"
+          />
           <!-- TODO Add icon and trigger functionality from here -->
           <toolbar-button
             v-if="supportsQuickActions"
@@ -539,6 +563,13 @@ export default {
           />
         </div>
       </div>
+    </div>
+    <div
+      v-if="shouldShowFindAndReplaceBar"
+      class="gl-border gl-absolute gl-left-1/2 gl-right-0 gl-z-1 gl-flex gl-rounded-bl-base gl-border-r-0 gl-border-gray-300 gl-bg-inherit gl-p-2 gl-shadow-sm"
+    >
+      <gl-form-input :placeholder="__('Find')" class="gl-mr-2" autofocus @keydown="handleKeyDown" />
+      <gl-form-input :placeholder="__('Replace')" @keyup="handleKeyUp" @keydown="handleKeyDown" />
     </div>
   </div>
 </template>
