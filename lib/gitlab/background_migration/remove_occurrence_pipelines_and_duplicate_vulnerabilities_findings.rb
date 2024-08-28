@@ -1,32 +1,17 @@
 # frozen_string_literal: true
 
 # This migration will look for Vulnerabilities::Finding objects that would have a duplicate UUIDv5 if the UUID was
-# recalculated. Then it removes Vulnerabilities::FindingPipeline objects associated with those Findings.
-# We can't just drop those Findings directly since the cascade drop will timeout if any given Finding has too many
-# associated FindingPipelines
+# recalculated. Then it just drops those Findings directly
 class Gitlab::BackgroundMigration::RemoveOccurrencePipelinesAndDuplicateVulnerabilitiesFindings
   # rubocop:disable Gitlab/NamespacedClass, Style/Documentation
   class VulnerabilitiesFinding < ActiveRecord::Base
     self.table_name = "vulnerability_occurrences"
   end
-
-  class VulnerabilitiesFindingPipeline < ActiveRecord::Base
-    include EachBatch
-    self.table_name = "vulnerability_occurrence_pipelines"
-  end
   # rubocop:enable Gitlab/NamespacedClass, Style/Documentation
 
   def perform(start_id, end_id)
     ids_to_look_for = findings_that_would_produce_duplicate_uuids(start_id, end_id)
-
-    ids_to_look_for.each do |finding_id|
-      VulnerabilitiesFindingPipeline.where(occurrence_id: finding_id).each_batch(of: 1000) do |pipelines|
-        pipelines.delete_all
-      end
-    end
-
     VulnerabilitiesFinding.where(id: ids_to_look_for).delete_all
-
     mark_job_as_succeeded(start_id, end_id)
   end
 
