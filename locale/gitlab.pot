@@ -880,6 +880,9 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
+msgid "%{groupsLength} %{groups}"
+msgstr ""
+
 msgid "%{host} connection failed: %{error}."
 msgstr ""
 
@@ -5520,6 +5523,12 @@ msgid "All project members"
 msgstr ""
 
 msgid "All projects"
+msgstr ""
+
+msgid "All projects in %{groupsLength} %{groups} with exceptions:"
+msgstr ""
+
+msgid "All projects in %{groupsLength} %{groups}:"
 msgstr ""
 
 msgid "All projects selected"
@@ -48450,6 +48459,9 @@ msgstr[1] ""
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
 
+msgid "SecurityOrchestration|(%{groups})"
+msgstr ""
+
 msgid "SecurityOrchestration|+%{numberOfAdditionalLabels} more"
 msgstr ""
 
@@ -48490,6 +48502,9 @@ msgid "SecurityOrchestration|Add regular branches"
 msgstr ""
 
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
+msgstr ""
+
+msgid "SecurityOrchestration|All projects in linked groups"
 msgstr ""
 
 msgid "SecurityOrchestration|All projects in the group."
@@ -48672,6 +48687,9 @@ msgstr ""
 msgid "SecurityOrchestration|Exception branches"
 msgstr ""
 
+msgid "SecurityOrchestration|Exception projects"
+msgstr ""
+
 msgid "SecurityOrchestration|Exceptions"
 msgstr ""
 
@@ -48760,6 +48778,9 @@ msgid "SecurityOrchestration|Latest scan run against %{agent}"
 msgstr ""
 
 msgid "SecurityOrchestration|License Scan"
+msgstr ""
+
+msgid "SecurityOrchestration|Linked groups"
 msgstr ""
 
 msgid "SecurityOrchestration|List branches in the format %{boldStart}branch-name@group-name/project-name,%{boldEnd} separated by a comma (,)."
@@ -63968,7 +63989,9 @@ msgid "frontmatter"
 msgstr ""
 
 msgid "group"
-msgstr ""
+msgid_plural "groups"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "group access token"
 msgstr ""
