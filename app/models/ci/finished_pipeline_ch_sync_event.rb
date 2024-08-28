@@ -59,12 +59,9 @@ module Ci
       # if there are no pending events
       return true unless FinishedPipelineChSyncEvent.pending.for_partition(partition.value).exists?
 
-      # if partition only has the very old data
-      newest_record_in_partition = FinishedPipelineChSyncEvent.for_partition(partition.value)
-        .order(:pipeline_finished_at).last
-
-      newest_record_in_partition.present? &&
-        newest_record_in_partition.pipeline_finished_at < PARTITION_CLEANUP_THRESHOLD.ago
+      # detach if partition does not have any recent data
+      !FinishedPipelineChSyncEvent.for_partition(partition.value)
+        .where(arel_table[:pipeline_finished_at].gt(PARTITION_CLEANUP_THRESHOLD.ago)).exists?
     end
   end
 end
