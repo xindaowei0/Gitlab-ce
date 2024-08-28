@@ -679,15 +679,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
   end
 
   describe 'for runner with status' do
-    let_it_be(:stale_runner) do
-      create(
-        :ci_runner,
-        description: 'Stale runner 1',
-        created_at: (3.months + 1.second).ago,
-        contacted_at: (3.months + 1.second).ago
-      )
-    end
-
+    let_it_be(:stale_runner) { create(:ci_runner, :stale, description: 'Stale runner 1') }
     let_it_be(:never_contacted_instance_runner) do
       create(:ci_runner, :unregistered, :created_within_stale_deadline, description: 'Missing runner 1')
     end
@@ -702,7 +694,7 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       )
     end
 
-    it 'retrieves status fields with expected values' do
+    it 'retrieves status fields with expected values', :aggregate_failures do
       post_graphql(query, current_user: user)
 
       stale_runner_data = graphql_data_at(:stale_runner)
@@ -719,6 +711,8 @@ RSpec.describe 'Query.runner(id)', :freeze_time, feature_category: :fleet_visibi
       expect(never_contacted_instance_runner_data).to match a_hash_including(
         'status' => 'NEVER_CONTACTED'
       )
+      expect(never_contacted_instance_runner.contacted_at).to be_nil
+      expect(never_contacted_instance_runner.created_at).to eq(0.000001.seconds.after(Ci::Runner.stale_deadline))
     end
   end
 

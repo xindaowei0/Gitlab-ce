@@ -59,11 +59,11 @@ FactoryBot.define do
     end
 
     trait :contacted_within_stale_deadline do
-      contacted_at { 1.second.after(Ci::Runner.stale_deadline) }
+      contacted_at { 0.000001.seconds.after(Ci::Runner.stale_deadline) }
     end
 
     trait :created_within_stale_deadline do
-      created_at { 1.second.after(Ci::Runner.stale_deadline) }
+      created_at { 0.000001.seconds.after(Ci::Runner.stale_deadline) }
     end
 
     trait :instance do
