@@ -167,7 +167,6 @@
 - i_code_review_user_vs_code_api_request
 - i_code_review_widget_nothing_merge_click_new_file
 - i_compliance_audit_events
-- i_compliance_credential_inventory
 - i_container_registry_create_repository_deploy_token
 - i_container_registry_create_repository_user
 - i_container_registry_delete_repository_deploy_token

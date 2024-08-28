@@ -254,52 +254,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
     end
   end
 
-  describe '#branch_or_tag?' do
-    using RSpec::Parameterized::TableSyntax
-
-    where(:ref, :result) do
-      'markdown'                   | true
-      'v1.1.1'                     | true
-      'xyz-invalid'                | false
-      'refs/heads/master'          | true
-      'refs/heads/invalid-xyz'     | false
-      'refs/tags/v1.0.0'           | true
-      'refs/tags/v9.8.7'           | false
-    end
-
-    subject(:branch_or_tag?) { repository.branch_or_tag?(ref) }
-
-    with_them do
-      it { is_expected.to eq(result) }
-    end
-
-    context 'when a refs/remotes ref is passed' do
-      let(:ref) { 'refs/remotes/origin/master' }
-
-      it { is_expected.to be_falsey }
-
-      context 'when the ref is a branch' do
-        let_it_be(:project) { create(:project, :repository) }
-
-        before do
-          repository.add_branch(user, 'refs/remotes/origin/master', 'master')
-        end
-
-        it { is_expected.to be_truthy }
-      end
-
-      context 'when the naked ref is a branch' do
-        let_it_be(:project) { create(:project, :repository) }
-
-        before do
-          repository.add_branch(user, 'origin/master', 'master')
-        end
-
-        it { is_expected.to be_falsey }
-      end
-    end
-  end
-
   describe '#search_branch_names' do
     subject(:search_branch_names) { repository.search_branch_names('conflict-*') }
 
@@ -4353,16 +4307,19 @@ RSpec.describe Repository, feature_category: :source_code_management do
   end
 
   describe '#commit_files' do
-    let_it_be(:project) { create(:project, :repository) }
-    let(:target_sha) { repository.commit('master').sha }
-    let(:expected_params) do
-      [user, 'master', 'commit message', [], 'author email', 'author name', nil, nil, true, nil, false, target_sha]
-    end
+    let(:project) { create(:project, :empty_repo) }
 
-    subject do
+    it 'calls UserCommitFiles RPC' do
+      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
+        expect(client).to receive(:user_commit_files).with(
+          user, 'extra-branch', 'commit message', [],
+          'author email', 'author name', nil, nil, true, nil, false
+        )
+      end
+
       repository.commit_files(
         user,
-        branch_name: 'master',
+        branch_name: 'extra-branch',
         message: 'commit message',
         author_name: 'author name',
         author_email: 'author email',
@@ -4370,45 +4327,6 @@ RSpec.describe Repository, feature_category: :source_code_management do
         force: true,
         sign: false
       )
-    end
-
-    it 'finds and passes the branches target_sha' do
-      expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-        expect(client).to receive(:user_commit_files).with(*expected_params)
-      end
-
-      subject
-    end
-
-    context 'when validate_target_sha_in_user_commit_files feature flag is disabled' do
-      let_it_be(:project) { create(:project, :repository) }
-      let(:target_sha) { nil }
-
-      before do
-        stub_feature_flags(validate_target_sha_in_user_commit_files: false)
-      end
-
-      it 'does not find or pass the branches target_sha' do
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-          expect(client).to receive(:user_commit_files).with(*expected_params)
-        end
-        expect(repository).not_to receive(:commit)
-
-        subject
-      end
-    end
-
-    context 'with an empty branch' do
-      let_it_be(:project) { create(:project, :empty_repo) }
-      let(:target_sha) { nil }
-
-      it 'calls UserCommitFiles RPC' do
-        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
-          expect(client).to receive(:user_commit_files).with(*expected_params)
-        end
-
-        subject
-      end
     end
   end
 end
