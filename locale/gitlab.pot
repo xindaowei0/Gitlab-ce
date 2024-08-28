@@ -3608,6 +3608,15 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|Features that can be enabled, disabled, or linked to a cloud-based or self-hosted model."
 msgstr ""
 
+msgid "AdminAIPoweredFeatures|Main feature"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Model name"
+msgstr ""
+
+msgid "AdminAIPoweredFeatures|Sub feature"
+msgstr ""
+
 msgid "AdminAiPoweredFeatures|%{feature_name}"
 msgstr ""
 
@@ -8156,7 +8165,22 @@ msgstr ""
 msgid "Badges|Badge image URL"
 msgstr ""
 
+msgid "Badges|Badge image URL is invalid."
+msgstr ""
+
+msgid "Badges|Badge image URL is required."
+msgstr ""
+
 msgid "Badges|Badge image preview"
+msgstr ""
+
+msgid "Badges|Badge link is invalid."
+msgstr ""
+
+msgid "Badges|Badge link is required."
+msgstr ""
+
+msgid "Badges|Badge name is required."
 msgstr ""
 
 msgid "Badges|Badge saved."
@@ -8166,9 +8190,6 @@ msgid "Badges|Delete badge?"
 msgstr ""
 
 msgid "Badges|Edit badge"
-msgstr ""
-
-msgid "Badges|Enter a valid URL"
 msgstr ""
 
 msgid "Badges|Example: %{exampleUrl}"
@@ -8207,10 +8228,10 @@ msgstr ""
 msgid "Badges|Reload badge image"
 msgstr ""
 
-msgid "Badges|Save changes"
+msgid "Badges|Saving the badge failed, please check the entered URLs and try again."
 msgstr ""
 
-msgid "Badges|Saving the badge failed, please check the entered URLs and try again."
+msgid "Badges|Supported %{docsLinkStart}placeholders%{docsLinkEnd}: %{placeholders}"
 msgstr ""
 
 msgid "Badges|Supported %{docsLinkStart}variables%{docsLinkEnd}: %{placeholders}"
