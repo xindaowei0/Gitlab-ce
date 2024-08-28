@@ -58649,6 +58649,12 @@ msgstr ""
 msgid "UserMapping|Select user"
 msgstr ""
 
+msgid "UserMapping|Sort by name"
+msgstr ""
+
+msgid "UserMapping|Sort by status"
+msgstr ""
+
 msgid "UserMapping|The invitation could not be accepted."
 msgstr ""
 

@@ -12,6 +12,10 @@ import {
   PLACEHOLDER_STATUS_FAILED,
   QUERY_PARAM_FAILED,
   PLACEHOLDER_USER_STATUS,
+  PLACEHOLDER_SORT_STATUS_DESC,
+  PLACEHOLDER_SORT_STATUS_ASC,
+  PLACEHOLDER_SORT_SOURCE_NAME_ASC,
+  PLACEHOLDER_SORT_SOURCE_NAME_DESC,
 } from '~/import_entities/import_groups/constants';
 
 import FilteredSearchBar from '~/vue_shared/components/filtered_search_bar/filtered_search_bar_root.vue';
@@ -43,6 +47,7 @@ export default {
       unassignedCount: null,
       reassignedCount: null,
       filterParams: {},
+      sortBy: PLACEHOLDER_SORT_SOURCE_NAME_ASC,
     };
   },
   computed: {
@@ -70,6 +75,7 @@ export default {
         [ACTIVE_TAB_QUERY_PARAM_NAME]: TAB_QUERY_PARAM_VALUES.placeholder,
         status: this.filterParams.status,
         search: this.filterParams.search,
+        sort: this.sortBy,
       };
     },
     unassignedUserStatuses() {
@@ -84,6 +90,26 @@ export default {
     },
     isCsvReassignmentEnabled() {
       return this.glFeatures.importerUserMappingReassignmentCsv;
+    },
+    sortOptions() {
+      return [
+        {
+          id: 1,
+          title: s__('UserMapping|Sort by status'),
+          sortDirection: {
+            descending: PLACEHOLDER_SORT_STATUS_DESC,
+            ascending: PLACEHOLDER_SORT_STATUS_ASC,
+          },
+        },
+        {
+          id: 2,
+          title: s__('UserMapping|Sort by name'),
+          sortDirection: {
+            descending: PLACEHOLDER_SORT_SOURCE_NAME_DESC,
+            ascending: PLACEHOLDER_SORT_SOURCE_NAME_ASC,
+          },
+        },
+      ];
     },
   },
   watch: {
@@ -101,14 +127,18 @@ export default {
     },
   },
   created() {
-    this.filterParams = Object.assign(
-      convertObjectPropsToCamelCase(
-        queryToObject(window.location.search.substring(1), { gatherArrays: true }),
-        {
-          dropKeys: ['scope', 'utf8', 'tab', 'sort'], // These keys are unsupported/unnecessary
-        },
-      ),
+    const queryParams = convertObjectPropsToCamelCase(
+      queryToObject(window.location.search.substring(1), { gatherArrays: true }),
+      {
+        dropKeys: ['scope', 'utf8', 'tab'], // These keys are unsupported/unnecessary
+      },
     );
+
+    this.filterParams = { ...queryParams };
+
+    if (queryParams.sort) {
+      this.sortBy = queryParams.sort;
+    }
   },
   mounted() {
     this.unassignedCount = this.pagination.awaitingReassignmentItems;
@@ -150,6 +180,9 @@ export default {
       this.reassignedCount += 1;
       this.unassignedCount -= 1;
     },
+    onSort(sort) {
+      this.sortBy = sort;
+    },
   },
   uploadCsvModalId: UPLOAD_CSV_PLACEHOLDERS_MODAL_ID,
 };
@@ -173,14 +206,17 @@ export default {
           :initial-filter-value="initialFilterValue"
           :tokens="filteredSearchTokens"
           :search-input-placeholder="s__('UserMapping|Search placeholder users')"
+          :sort-options="sortOptions"
           class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
           @onFilter="onFilter"
+          @onSort="onSort"
         />
         <placeholders-table
           key="unassigned"
           data-testid="placeholders-table-unassigned"
           :query-statuses="unassignedUserStatuses"
           :query-search="filterParams.search"
+          :query-sort="sortBy"
           @confirm="onConfirm"
         />
       </gl-tab>
@@ -197,13 +233,16 @@ export default {
           :tokens="filteredSearchTokens"
           :search-input-placeholder="s__('UserMapping|Search placeholder users')"
           class="row-content-block gl-grow gl-border-t-0 sm:gl-flex"
+          :sort-options="sortOptions"
           @onFilter="onFilter"
+          @onSort="onSort"
         />
         <placeholders-table
           key="reassigned"
           data-testid="placeholders-table-reassigned"
           :query-statuses="reassignedUserStatuses"
           :query-search="filterParams.search"
+          :query-sort="sortBy"
           reassigned
         />
       </gl-tab>
