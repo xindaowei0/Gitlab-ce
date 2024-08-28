@@ -5,6 +5,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+import { ESC_KEY_CODE } from '~/lib/utils/keycodes';
 import { s__ } from '~/locale';
 import { defaultSortableOptions, DRAG_DELAY } from '~/sortable/constants';
 
@@ -87,6 +88,7 @@ export default {
       currentClientY: 0,
       childrenWorkItems: [],
       toParent: {},
+      dragCancelled: false,
     };
   },
   computed: {
@@ -279,8 +281,19 @@ export default {
         parentId: toParentId,
       };
     },
+    handleDragOnStart() {
+      document.body.classList.add('is-dragging');
+      this.dragCancelled = false;
+      // Attach listener to detect `ESC` key press to cancel drag.
+      document.addEventListener('keyup', this.handleKeyUp.bind(this));
+    },
     async handleDragOnEnd(params) {
       clearTimeout(this.toggleTimer);
+      document.body.classList.remove('is-dragging');
+      document.removeEventListener('keyup', this.handleKeyUp.bind(this));
+      // Drag was cancelled, prevent reordering.
+      if (this.dragCancelled) return;
+
       const { oldIndex, newIndex, from, to } = params;
       const fromParentId = from.dataset.parentId;
       const toParentId = to.dataset.parentId;
@@ -458,6 +471,16 @@ export default {
         },
       });
     },
+    handleKeyUp(e) {
+      if (e.keyCode === ESC_KEY_CODE) {
+        this.dragCancelled = true;
+        // Sortable.js internally listens for `mouseup` event on document
+        // to register drop event, see https://github.com/SortableJS/Sortable/blob/master/src/Sortable.js#L625
+        // We need to manually trigger it to simulate cancel behaviour as VueDraggable doesn't
+        // natively support it, see https://github.com/SortableJS/Vue.Draggable/issues/968.
+        document.dispatchEvent(new Event('mouseup'));
+      }
+    },
   },
 };
 </script>
@@ -470,6 +493,7 @@ export default {
     data-testid="child-items-container"
     :class="{ 'sortable-container gl-cursor-grab': canReorder, 'disabled-content': disableList }"
     :move="onMove"
+    @start="handleDragOnStart"
     @end="handleDragOnEnd"
   >
     <work-item-link-child
