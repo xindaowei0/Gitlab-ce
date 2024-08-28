@@ -99,6 +99,43 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
       end
     end
 
+    describe 'resending a new code when an existing code expires' do
+      it 'resends a new code' do
+        perform_enqueued_jobs do
+          # When logging in
+          gitlab_sign_in(user)
+
+          # Expect an instructions email to be sent with a code
+          code = expect_instructions_email_and_extract_code
+
+          # Expire the token
+          token_valid_for = Users::EmailVerification::ValidateTokenService::TOKEN_VALID_FOR_MINUTES
+          user.update!(locked_at: (token_valid_for + 5).minutes.ago)
+
+          # Signing in again prompts for the code and sends a new one when the current code is expired
+          gitlab_sign_out
+          gitlab_sign_in(user)
+          expect(page).to have_current_path(new_user_session_path)
+          expect(page).to have_content(s_('IdentityVerification|Help us protect your account'))
+
+          # Expect an instructions email to be sent with a new code
+          new_code = expect_instructions_email_and_extract_code
+
+          # Verify the old code is different from the new code
+          expect(code).not_to eq(new_code)
+
+          # Verify the new code
+          verify_code(new_code)
+          expect_log_message('Successful')
+          expect_log_message(message: "Successful Login: username=#{user.username} "\
+                                      "ip=127.0.0.1 method=standard admin=false")
+
+          # Expect the user to be unlocked
+          expect_user_to_be_unlocked
+        end
+      end
+    end
+
     describe 'updating the email address' do
       it 'offers to update the email address' do
         perform_enqueued_jobs do
