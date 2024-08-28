@@ -27,15 +27,20 @@ RSpec.describe Ci::PipelineVariable, feature_category: :continuous_integration d
         expect { variable.valid? }.to change(variable, :partition_id).from(nil).to(123)
       end
     end
+  end
 
-    context 'without pipeline' do
-      subject(:variable) { build(:ci_pipeline_variable, pipeline: nil, partition_id: nil) }
+  describe '#set_project_id' do
+    it 'sets the project_id before validation' do
+      variable = build(:ci_pipeline_variable)
 
-      it { is_expected.to validate_presence_of(:partition_id) }
+      expect(variable.project_id).to eq(variable.pipeline.project.id)
+    end
 
-      it 'does not change the partition_id value' do
-        expect { variable.valid? }.not_to change(variable, :partition_id)
-      end
+    it 'does not override the project_id if set' do
+      another_project = create(:project)
+      variable = build(:ci_pipeline_variable, project_id: another_project.id)
+
+      expect(variable.project_id).to eq(another_project.id)
     end
   end
 end

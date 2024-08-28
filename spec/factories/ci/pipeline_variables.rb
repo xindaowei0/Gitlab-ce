@@ -11,5 +11,7 @@ FactoryBot.define do
     trait(:file) do
       variable_type { :file }
     end
+
+    project_id { pipeline.project.id }
   end
 end

@@ -21,9 +21,16 @@ module Ci
     alias_attribute :secret_value, :value
 
     validates :key, :pipeline, presence: true
+    before_validation :set_project_id, on: :create
 
     def hook_attrs
       { key: key, value: value }
+    end
+
+    private
+
+    def set_project_id
+      self.project_id ||= pipeline&.project_id
     end
   end
 end
