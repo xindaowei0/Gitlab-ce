@@ -200,7 +200,7 @@
   }
 }
 
-.sidebar-collapsed-icon .sidebar-collapsed-value {
+.sidebar-collapsed-icon {
   font-size: 12px;
 }
 
@@ -235,7 +235,7 @@
       z-index: 1;
       position: relative;
       padding: $gl-padding-4 0;
-      
+
       &.opened {
         color: $green-500;
       }
@@ -243,7 +243,7 @@
       &.closed {
         color: $blue-500;
       }
-      
+
       svg {
         vertical-align: baseline;
       }
@@ -277,11 +277,6 @@
 .reviewer-grid {
   grid-template-areas: ' user approval    rerequest';
   grid-template-columns: 1fr  min-content min-content;
-
-  &.attention-requests {
-    grid-template-areas: ' attention   user approval';
-    grid-template-columns: min-content 1fr  min-content;
-  }
 }
 
 .merge-request-approved-icon {
@@ -365,10 +360,6 @@
     color: inherit;
   }
 
-  .issuable-header-text {
-    margin-top: 7px;
-  }
-
   .gutter-toggle {
     display: flex;
     align-items: center;
@@ -440,10 +431,6 @@
     &.with-sub-blocks {
       padding-top: $gl-spacing-scale-5;
     }
-  }
-
-  .block-first {
-    padding-top: 0;
   }
 
   .title {
@@ -832,29 +819,6 @@
 
   .compare-display-container {
     font-size: 13px;
-  }
-}
-
-/*
- * Following overrides are done to prevent
- * legacy dropdown styles from influencing
- * GitLab UI components used within GlDropdown
- */
-.right-sidebar-collapsed {
-  .sidebar-grouped-item {
-    .sidebar-collapsed-icon {
-      margin-bottom: 0;
-    }
-
-    .sidebar-collapsed-divider {
-      line-height: 5px;
-      font-size: 12px;
-      color: $gray-500;
-
-      + .sidebar-collapsed-icon {
-        padding-top: 0;
-      }
-    }
   }
 }
 
