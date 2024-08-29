@@ -105,6 +105,9 @@ module Gitlab
       def find_user_from_personal_access_token
         return unless access_token
 
+        # Update last_used_at
+        ::PersonalAccessTokens::LastUsedService.new(access_token).execute
+
         validate_and_save_access_token!
 
         access_token&.user || raise(UnauthorizedError)
