@@ -99,7 +99,7 @@ export default {
       return this.wasInView && this.imageError;
     },
     showImage() {
-      return !this.showLoadingSpinner && !this.showImageErrorIcon;
+      return !this.showLoadingSpinner && !this.showImageErrorIcon && this.imageLink !== '';
     },
   },
   methods: {

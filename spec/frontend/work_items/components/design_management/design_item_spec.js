@@ -61,7 +61,7 @@ describe('Design item component', () => {
     it('image is not rendered', () => {
       createComponent();
 
-      expect(findImage().attributes('src')).toBe('');
+      expect(findImage().isVisible()).toBe(false);
     });
   });
 

@@ -59,7 +59,7 @@ describe('Design management list item component', () => {
       createComponent();
 
       const image = wrapper.find('img');
-      expect(image.attributes('src')).toBe('');
+      expect(image.isVisible()).toBe(false);
     });
   });
 
@@ -93,7 +93,7 @@ describe('Design management list item component', () => {
       });
 
       it('renders an image', () => {
-        expect(image.attributes('src')).toBe('http://via.placeholder.com/300');
+        expect(image.element.src).toBe('http://via.placeholder.com/300');
         expect(image.isVisible()).toBe(true);
       });
 
@@ -110,7 +110,7 @@ describe('Design management list item component', () => {
           wrapper.setProps({ imageV432x230: mockSrc });
 
           await nextTick();
-          expect(image.attributes('src')).toBe(mockSrc);
+          expect(image.element.src).toBe(mockSrc);
         });
       });
 

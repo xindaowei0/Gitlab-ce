@@ -29,6 +29,7 @@ exports[`Design management list item component with notes renders item with mult
         class="design-img gl-block gl-max-h-full gl-max-w-full gl-mx-auto gl-w-auto"
         data-testid="design-img-1"
         src="null"
+        style="display: none;"
       />
     </gl-intersection-observer-stub>
     <div
@@ -92,6 +93,7 @@ exports[`Design management list item component with notes renders item with sing
         class="design-img gl-block gl-max-h-full gl-max-w-full gl-mx-auto gl-w-auto"
         data-testid="design-img-1"
         src="null"
+        style="display: none;"
       />
     </gl-intersection-observer-stub>
     <div
