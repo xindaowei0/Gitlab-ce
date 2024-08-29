@@ -61,7 +61,6 @@
 - error_budgets
 - error_tracking
 - feature_flags
-- five_minute_production_app
 - fleet_visibility
 - fulfillment_infradev
 - fulfillment_internal_admin_tooling
