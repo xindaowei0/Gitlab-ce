@@ -100,7 +100,7 @@ the following sections and tables provide an alternative.
 | `description` (optional) | `string` | true |  | Description of the policy. |
 | `enabled` | `boolean` | true | `true`, `false` | Flag to enable (`true`) or disable (`false`) the policy. |
 | `rules` | `array` of rules | true |  | List of rules that the policy applies. |
-| `actions` | `array` of actions | true |  | List of actions that the policy enforces. |
+| `actions` | `array` of actions | true |  | List of actions that the policy enforces. Limited to a maximum of 10 starting from 18.0 |
 
 ## `pipeline` rule type
 

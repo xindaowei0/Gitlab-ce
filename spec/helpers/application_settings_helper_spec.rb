@@ -71,6 +71,7 @@ RSpec.describe ApplicationSettingsHelper do
           group_shared_groups_api_limit
           group_invited_groups_api_limit
           project_invited_groups_api_limit
+          scan_execution_policies_action_limit
         ])
     end
 

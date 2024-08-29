@@ -658,6 +658,10 @@ class ApplicationSetting < ApplicationRecord
 
   validates :importers, json_schema: { filename: "application_setting_importers" }
 
+  validates :security_policies, json_schema: { filename: "application_setting_security_policies" }
+
+  jsonb_accessor :security_policies, scan_execution_policies_action_limit: [:integer, { default: 10 }]
+
   jsonb_accessor :package_registry, nuget_skip_metadata_url_validation: [:boolean, { default: false }]
 
   validates :package_registry, json_schema: { filename: 'application_setting_package_registry' }
