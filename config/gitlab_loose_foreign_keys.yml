@@ -189,6 +189,10 @@ dast_pre_scan_verifications:
   - table: ci_pipelines
     column: ci_pipeline_id
     on_delete: async_delete
+dast_profiles:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 dast_profiles_pipelines:
   - table: ci_pipelines
     column: ci_pipeline_id
@@ -196,6 +200,9 @@ dast_profiles_pipelines:
 dast_profiles_tags:
   - table: tags
     column: tag_id
+    on_delete: async_delete
+  - table: projects
+    column: project_id
     on_delete: async_delete
 dast_scanner_profiles:
   - table: projects
@@ -207,6 +214,10 @@ dast_scanner_profiles_builds:
     on_delete: async_delete
   - table: p_ci_builds
     column: ci_build_id
+    on_delete: async_delete
+dast_site_profiles:
+  - table: projects
+    column: project_id
     on_delete: async_delete
 dast_site_profiles_builds:
   - table: ci_builds
