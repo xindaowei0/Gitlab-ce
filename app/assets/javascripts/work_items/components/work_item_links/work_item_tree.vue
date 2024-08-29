@@ -103,6 +103,7 @@ export default {
       fetchNextPageInProgress: false,
       workItem: {},
       disableContent: false,
+      totalCount: 0,
     };
   },
   apollo: {
@@ -121,6 +122,7 @@ export default {
       update({ workItem = {} }) {
         const { children } = findHierarchyWidgets(workItem.widgets);
         this.$emit('childrenLoaded', Boolean(children?.count));
+        this.totalCount = children.count || 0;
         this.workItem = workItem;
         return children || {};
       },
@@ -247,8 +249,6 @@ export default {
     ref="workItemTree"
     :title="$options.WORK_ITEMS_TREE_TEXT.title"
     :anchor-id="widgetName"
-    :count="childrenIds.length"
-    icon="issue-type-task"
     :is-loading="isLoadingChildren && !fetchNextPageInProgress"
     is-collapsible
     data-testid="work-item-tree"
@@ -258,7 +258,7 @@ export default {
         v-if="shouldRolledUpWeightBeVisible"
         ref="weightData"
         data-testid="rollup-weight"
-        class="gl-ml-3 gl-flex gl-cursor-help gl-items-center gl-gap-2 gl-font-normal gl-text-secondary"
+        class="gl-flex gl-cursor-help gl-items-center gl-gap-2 gl-font-normal gl-text-secondary"
       >
         <gl-icon name="weight" class="gl-text-subtle" />
         <span data-testid="weight-value" class="gl-text-sm">{{ rolledUpWeight }}</span>
@@ -332,7 +332,7 @@ export default {
       <work-item-children-load-more
         v-if="hasNextPage"
         data-testid="work-item-load-more"
-        class="gl-ml-4 gl-pl-1"
+        class="gl-mb-3 gl-ml-4 gl-pl-1"
         :fetch-next-page-in-progress="fetchNextPageInProgress"
         @fetch-next-page="fetchNextPage"
       />

@@ -91,7 +91,7 @@ export default {
       return this.collapsed ? 'false' : 'true';
     },
     displayedCount() {
-      if (this.isLoading) {
+      if (this.isLoading && this.icon) {
         return '...';
       }
 
