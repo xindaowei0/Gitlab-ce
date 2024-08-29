@@ -2,12 +2,11 @@
 
 module Types
   module Notes
+    # rubocop: disable Graphql/AuthorizeTypes -- the read_note ability is checked at resolver or service level
     class DiscussionType < BaseObject
       graphql_name 'Discussion'
 
       DiscussionID = ::Types::GlobalIDType[::Discussion]
-
-      authorize :read_note
 
       implements Types::ResolvableInterface
 
@@ -37,5 +36,6 @@ module Types
         noteable
       end
     end
+    # rubocop: enable Graphql/AuthorizeTypes
   end
 end

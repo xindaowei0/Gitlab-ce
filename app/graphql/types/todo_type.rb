@@ -60,6 +60,7 @@ module Types
       null: false
 
     field :note, Types::Notes::NoteType,
+      authorize: :read_note,
       description: 'Note which created this to-do item.',
       null: true
 

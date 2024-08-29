@@ -111,6 +111,7 @@ module Types
     field :note,
       ::Types::Notes::NoteType,
       null: true,
+      authorize: :read_note,
       description: 'Find a note.',
       alpha: { milestone: '15.9' } do
       argument :id, ::Types::GlobalIDType[::Note],
@@ -163,6 +164,7 @@ module Types
       description: 'Find Snippets visible to the current user.'
     field :synthetic_note,
       Types::Notes::NoteType,
+      authorize: :read_note,
       null: true,
       description: 'Find a synthetic note',
       resolver: ::Resolvers::Notes::SyntheticNoteResolver,

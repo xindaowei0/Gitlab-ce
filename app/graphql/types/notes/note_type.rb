@@ -2,6 +2,7 @@
 
 module Types
   module Notes
+    # rubocop: disable Graphql/AuthorizeTypes -- the read_note ability is checked at resolver or service level
     class NoteType < BaseObject
       graphql_name 'Note'
 
@@ -10,7 +11,12 @@ module Types
 
       connection_type_class Types::CountableConnectionType
 
-      authorize :read_note
+      # note authorization is avoided in NoteType because it generates N+1 calls in case when a collection of notes
+      # are being loaded. For notes collections, read_note ability is checked at resolver or service level in a more
+      # optimised way.
+      #
+      # For single note fields please specify the `authorize :read_note` on the specific note field.
+      # authorize :read_note
 
       expose_permissions Types::PermissionTypes::Note
 
@@ -132,5 +138,6 @@ module Types
         first_line_in_markdown(object, :note, 125, project: object.project)
       end
     end
+    # rubocop: enable Graphql/AuthorizeTypes
   end
 end

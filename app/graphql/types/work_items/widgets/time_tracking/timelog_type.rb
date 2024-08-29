@@ -28,6 +28,7 @@ module Types
             description: 'User that logged the time.'
 
           field :note, Types::Notes::NoteType,
+            authorize: :read_note,
             null: true,
             description: 'Note where the quick action was executed to add the logged time.'
 

@@ -35,6 +35,7 @@ module Types
 
       field :promoted_from_note,
         Types::Notes::NoteType,
+        authorize: :read_note,
         null: true,
         description: 'Note from which the timeline event was created.'
 
