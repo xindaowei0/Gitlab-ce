@@ -27171,6 +27171,9 @@ msgstr ""
 msgid "HttpDestinationValidator validates only http external audit event destinations."
 msgstr ""
 
+msgid "I agree that GitLab may contact me via email and telephone about its product, services and events."
+msgstr ""
+
 msgid "I forgot my password"
 msgstr ""
 
