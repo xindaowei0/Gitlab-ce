@@ -408,6 +408,7 @@ $diff-file-header: 41px;
   --highlight-border-color: #{$blue-300};
   background-color: $blue-50;
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
     --highlight-border-color: #{$blue-600};
     background-color: $blue-900;

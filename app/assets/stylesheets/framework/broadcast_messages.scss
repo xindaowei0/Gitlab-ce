@@ -54,6 +54,7 @@
 // Manually override text color
 // to fix darkmode contrast issues
 // See https://gitlab.com/gitlab-org/gitlab-ui/-/merge_requests/4114#note_1875136307
+// stylelint-disable-next-line gitlab/no-gl-class
 .gl-dark .gl-broadcast-message.banner {
   &.indigo,
   &.blue,

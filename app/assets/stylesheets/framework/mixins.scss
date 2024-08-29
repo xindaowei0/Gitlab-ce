@@ -259,6 +259,7 @@
   border-radius: $gl-border-radius-base $gl-border-radius-base 0 0;
   box-shadow: 0 -4px 0 0 var(--white);
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
     box-shadow: 0 -4px 0 0 var(--gray-10);
   }

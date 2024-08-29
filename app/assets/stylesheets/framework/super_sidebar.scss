@@ -41,6 +41,7 @@ $command-palette-spacing: px-to-rem(14px);
 
   --super-sidebar-hr-mix-blend-mode: multiply;
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
     --super-sidebar-bg: var(--gl-background-color-default);
     --super-sidebar-border-color: var(--gl-color-alpha-light-8);
@@ -90,6 +91,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-blue-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -110,6 +112,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-neutral-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -130,6 +133,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-green-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -150,6 +154,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-indigo-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -170,6 +175,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-light-blue-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -190,6 +196,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-green-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -210,6 +217,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-indigo-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -230,6 +238,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-light-red-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -250,6 +259,7 @@ $command-palette-spacing: px-to-rem(14px);
     $accent-color: var(--gl-color-theme-red-900),
   );
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   &.gl-dark {
     @include super-sidebar-theme(
       $background: var(--gl-background-color-default),
@@ -512,6 +522,7 @@ $command-palette-spacing: px-to-rem(14px);
   }
 }
 
+// stylelint-disable-next-line gitlab/no-gl-class
 .gl-dark {
   .super-sidebar {
     .gl-new-dropdown-custom-toggle {
@@ -671,6 +682,7 @@ $command-palette-spacing: px-to-rem(14px);
 .super-sidebar-mix-blend-mode {
   mix-blend-mode: multiply;
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
     mix-blend-mode: screen;
   }

@@ -359,6 +359,7 @@ span.idiff {
     border: transparent;
   }
 
+  // stylelint-disable-next-line gitlab/no-gl-class
   .gl-dark & {
     background: transparent;
     filter: invert(1) hue-rotate(180deg);

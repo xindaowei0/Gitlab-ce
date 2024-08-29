@@ -83,6 +83,7 @@ a.ci-icon:focus {
     background-color: $bg-color;
     border: 2px solid $border-color;
 
+    // stylelint-disable-next-line gitlab/no-gl-class
     .gl-dark & {
       color: $dark-text-color;
       background-color: $dark-bg-color;
@@ -94,6 +95,7 @@ a.ci-icon:focus {
       background-color: $icon-bg-color;
       color: $icon-color;
 
+      // stylelint-disable-next-line gitlab/no-gl-class
       .gl-dark & {
         border-color: $dark-border-color;
         background-color: $dark-icon-bg-color;
