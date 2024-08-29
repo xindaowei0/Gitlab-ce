@@ -696,15 +696,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: cronjob:pages_deactivate_expired_deployments_cron
-  :worker_name: Pages::DeactivateExpiredDeploymentsCronWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: cronjob:pages_deactivated_deployments_delete_cron
   :worker_name: Pages::DeactivatedDeploymentsDeleteCronWorker
   :feature_category: :pages
@@ -3256,6 +3247,15 @@
   :worker_name: Groups::UpdateTwoFactorRequirementForMembersWorker
   :feature_category: :system_access
   :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: import_bulk_imports_source_users_attributes
+  :worker_name: Import::BulkImports::SourceUsersAttributesWorker
+  :feature_category: :importers
+  :has_external_dependencies: true
   :urgency: :low
   :resource_boundary: :unknown
   :weight: 1

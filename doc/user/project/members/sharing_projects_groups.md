@@ -11,8 +11,11 @@ DETAILS:
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-> - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
-> - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
+> - Feature flag `webui_members_inherited_users` [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. To hide the feature per user, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`.
+On GitLab.com and GitLab Dedicated, this feature is available.
 
 You can share by invitation:
 
@@ -64,10 +67,10 @@ Each member's access is based on the:
 - Role they're assigned in the group.
 - Maximum role you choose when you invite the group.
 
-If a group member has a role for the group with fewer permissions than the maximum project role,
+If a group member has a role in the group with fewer permissions than the maximum project role,
 the member keeps the permissions of their group role.
 For example, if you add a member with the Guest role to a project with a maximum role of Maintainer,
-the member has only the permissions of the Guest role for the project.
+the member has only the permissions of the Guest role in the project.
 
 In addition:
 
@@ -129,7 +132,6 @@ To invite a group to a project:
 1. Select **Invite**.
 
 The invited group is displayed on the **Groups** tab.
-You can also use the REST API to [list a project's invited groups](../../../api/projects.md#list-a-projects-invited-groups).
 
 Private groups are:
 
@@ -153,7 +155,6 @@ To view a group's shared projects:
 1. On the group page, select the **Shared projects** tab.
 
 A list of shared projects is displayed.
-You can also use the REST API to [list a group's shared projects](../../../api/groups.md#list-a-groups-shared-projects).
 
 ### Prevent a project from being shared with groups
 
@@ -205,7 +206,7 @@ This behavior is intended to help group Owners to better manage the memberships 
 
 ### Examples
 
-`User A` is a direct member of `Group 1` and has the Maintainer role for the group.
+`User A` is a direct member of `Group 1` and has the Maintainer role in the group.
 `Group 2` invites `Group 1` with the Developer role.
 `User A` has the Developer role in `Group 2`.
 

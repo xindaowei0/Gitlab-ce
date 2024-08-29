@@ -15,7 +15,15 @@ module BulkImports
       return unless bulk_import
       return if bulk_import.completed?
       return bulk_import.fail_op! if all_entities_failed?
-      return bulk_import.finish! if all_entities_processed? && bulk_import.started?
+
+      if all_entities_processed? && bulk_import.started?
+        if importer_user_mapping_enabled?
+          Import::BulkImports::SourceUsersAttributesWorker.perform_async(bulk_import.id, true)
+        end
+
+        return bulk_import.finish!
+      end
+
       return re_enqueue if max_batch_size_exceeded? # Do not start more jobs if max allowed are already running
 
       process_bulk_import
@@ -116,6 +124,10 @@ module BulkImports
 
     def logger
       @logger ||= Logger.build
+    end
+
+    def importer_user_mapping_enabled?
+      ::Import::BulkImports::EphemeralData.new(bulk_import.id).importer_user_mapping_enabled?
     end
   end
 end

@@ -36,8 +36,7 @@ RSpec.describe 'Database schema', feature_category: :database do
     search_namespace_index_assignments: [%w[search_index_id index_type]],
     slack_integrations_scopes: [%w[slack_api_scope_id]],
     snippets: %w[organization_id], # this index is added in an async manner, hence it needs to be ignored in the first phase.
-    users: [%w[accepted_term_id]],
-    subscription_add_on_purchases: [["subscription_add_on_id"]] # index handled via composite index with namespace_id
+    users: [%w[accepted_term_id]]
   }.with_indifferent_access.freeze
 
   # If splitting FK and table removal into two MRs as suggested in the docs, use this constant in the initial FK removal MR.
@@ -83,7 +82,6 @@ RSpec.describe 'Database schema', feature_category: :database do
     ci_pipeline_metadata: %w[partition_id],
     ci_pipeline_variables: %w[partition_id],
     ci_pipelines: %w[partition_id auto_canceled_by_partition_id],
-    p_ci_pipelines: %w[partition_id auto_canceled_by_partition_id auto_canceled_by_id],
     ci_runner_projects: %w[runner_id],
     ci_sources_pipelines: %w[partition_id source_partition_id source_job_id],
     ci_sources_projects: %w[partition_id],
@@ -324,9 +322,11 @@ RSpec.describe 'Database schema', feature_category: :database do
     'NotificationSetting' => %w[level],
     'Project' => %w[auto_cancel_pending_pipelines],
     'ProjectAutoDevops' => %w[deploy_strategy],
+    'PrometheusMetric' => %w[group],
     'ResourceLabelEvent' => %w[action],
     'User' => %w[layout dashboard project_view],
-    'Users::Callout' => %w[feature_name]
+    'Users::Callout' => %w[feature_name],
+    'PrometheusAlert' => %w[operator]
   }.freeze
 
   context 'for enums', :eager_load do

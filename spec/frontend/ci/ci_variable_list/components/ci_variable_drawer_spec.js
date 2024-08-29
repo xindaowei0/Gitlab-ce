@@ -150,14 +150,14 @@ describe('CI Variable Drawer', () => {
 
       it('renders the selected variable type', () => {
         createComponent({
-          mountFn: shallowMountExtended,
+          mountFn: mountExtended,
           props: {
             areEnvironmentsLoading: true,
             selectedVariable: mockProjectVariableFileType,
           },
         });
 
-        expect(findTypeDropdown().attributes('value')).toBe(variableTypes.fileType);
+        expect(findTypeDropdown().element.value).toBe(variableTypes.fileType);
       });
     });
 

@@ -55,10 +55,6 @@ ci_job_token_project_scope_links:
   - table: projects
     column: target_project_id
     on_delete: async_delete
-ci_job_variables:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 ci_minutes_additional_packs:
   - table: namespaces
     column: namespace_id
@@ -73,9 +69,6 @@ ci_pending_builds:
     on_delete: async_delete
   - table: projects
     column: project_id
-    on_delete: async_delete
-  - table: plans
-    column: plan_id
     on_delete: async_delete
 ci_pipeline_artifacts:
   - table: projects
@@ -338,21 +331,7 @@ p_ci_builds_metadata:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_finished_pipeline_ch_sync_events:
-  - table: namespaces
-    column: project_namespace_id
-    on_delete: async_delete
 p_ci_job_artifacts:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_pipelines:
-  - table: merge_requests
-    column: merge_request_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_nullify
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -470,19 +449,6 @@ vulnerability_export_parts:
   - table: organizations
     column: organization_id
     on_delete: async_delete
-vulnerability_exports:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
-  - table: namespaces
-    column: group_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: author_id
-    on_delete: async_delete
 vulnerability_feedback:
   - table: ci_pipelines
     column: pipeline_id
@@ -503,13 +469,6 @@ vulnerability_historical_statistics:
   - table: projects
     column: project_id
     on_delete: async_delete
-vulnerability_merge_request_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: merge_requests
-    column: merge_request_id
-    on_delete: async_delete
 vulnerability_namespace_historical_statistics:
   - table: namespaces
     column: namespace_id
@@ -525,10 +484,6 @@ vulnerability_occurrences:
   - table: ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-vulnerability_remediations:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_scanners:
   - table: projects
     column: project_id

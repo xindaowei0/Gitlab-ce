@@ -7,7 +7,7 @@ import { s__ } from '~/locale';
 import { getParameterByName, updateHistory, setUrlParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { TYPENAME_GROUP, TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
+import { TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import {
@@ -243,17 +243,11 @@ export default {
     canSetWorkItemMetadata() {
       return this.workItem.userPermissions?.setWorkItemMetadata;
     },
-    canAdminWorkItemLink() {
-      return this.workItem.userPermissions?.adminWorkItemLink;
-    },
     canAssignUnassignUser() {
       return this.workItemAssignees && this.canSetWorkItemMetadata;
     },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
-    },
-    isGroupWorkItem() {
-      return this.workItem.namespace?.id.includes(TYPENAME_GROUP);
     },
     workItemsAlphaEnabled() {
       return this.glFeatures.workItemsAlpha;
@@ -265,7 +259,13 @@ export default {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
     hasParent() {
-      const { workItemType, parentWorkItem, hasSubepicsFeature } = this;
+      // TODO: This is a temporary check till the issue work item migration is completed
+      // Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/468114
+      const { workItemType, glFeatures, parentWorkItem, hasSubepicsFeature } = this;
+
+      if (workItemType === WORK_ITEM_TYPE_VALUE_TASK) {
+        return glFeatures.namespaceLevelWorkItems && parentWorkItem;
+      }
 
       if (workItemType === WORK_ITEM_TYPE_VALUE_EPIC) {
         return hasSubepicsFeature && parentWorkItem;
@@ -274,15 +274,6 @@ export default {
       return Boolean(parentWorkItem);
     },
     shouldShowAncestors() {
-      // TODO: This is a temporary check till the issue work item migration is completed
-      // Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/468114
-      if (
-        this.workItemType === WORK_ITEM_TYPE_VALUE_TASK &&
-        !this.glFeatures.namespaceLevelWorkItems
-      ) {
-        return false;
-      }
-
       // Checks whether current work item has parent
       // or it is in hierarchy but there is no permission to view the parent
       return this.hasParent || this.workItemHierarchy?.hasParent;
@@ -704,7 +695,6 @@ export default {
               <work-item-attributes-wrapper
                 :class="{ 'gl-top-3': isDrawer }"
                 :full-path="workItemFullPath"
-                :is-group="isGroupWorkItem"
                 :work-item="workItem"
                 :group-path="groupPath"
                 @error="updateError = $event"
@@ -722,7 +712,6 @@ export default {
             <work-item-tree
               v-if="showWorkItemTree"
               :full-path="workItemFullPath"
-              :is-group="isGroupWorkItem"
               :work-item-type="workItemType"
               :parent-work-item-type="workItem.workItemType.name"
               :work-item-id="workItem.id"
@@ -739,12 +728,10 @@ export default {
             />
             <work-item-relationships
               v-if="workItemLinkedItems"
-              :is-group="isGroupWorkItem"
               :work-item-id="workItem.id"
               :work-item-iid="workItemIid"
               :work-item-full-path="workItemFullPath"
               :work-item-type="workItem.workItemType.name"
-              :can-admin-work-item-link="canAdminWorkItemLink"
               @showModal="openInModal"
             />
             <work-item-notes

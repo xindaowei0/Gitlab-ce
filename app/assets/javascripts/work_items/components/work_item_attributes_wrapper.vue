@@ -60,11 +60,6 @@ export default {
       type: String,
       required: true,
     },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     workItem: {
       type: Object,
       required: true,
@@ -190,7 +185,6 @@ export default {
         class="js-assignee gl-mb-5"
         :can-update="canUpdate"
         :full-path="fullPath"
-        :is-group="isGroup"
         :work-item-id="workItem.id"
         :assignees="workItemAssignees.assignees.nodes"
         :participants="workItemParticipants"
@@ -204,12 +198,20 @@ export default {
         "
       />
     </template>
+    <template v-if="workItemCrmContacts">
+      <work-item-crm-contacts
+        class="gl-mb-5"
+        :full-path="fullPath"
+        :work-item-id="workItem.id"
+        :work-item-iid="workItem.iid"
+        :work-item-type="workItemType"
+      />
+    </template>
     <template v-if="workItemLabels">
       <work-item-labels
         class="js-labels gl-mb-5"
         :can-update="canUpdate"
         :full-path="fullPath"
-        :is-group="isGroup"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
@@ -321,7 +323,6 @@ export default {
         :parent="workItemParent"
         :has-parent="hasParent"
         :group-path="groupPath"
-        :is-group="isGroup"
         @error="$emit('error', $event)"
       />
     </template>
@@ -342,15 +343,6 @@ export default {
       :work-item-iid="workItem.iid"
       :work-item-type="workItemType"
     />
-    <template v-if="workItemCrmContacts">
-      <work-item-crm-contacts
-        class="gl-border-t gl-mb-5 gl-border-gray-50 gl-pt-5"
-        :full-path="fullPath"
-        :work-item-id="workItem.id"
-        :work-item-iid="workItem.iid"
-        :work-item-type="workItemType"
-      />
-    </template>
     <participants
       v-if="workItemParticipants.length"
       class="gl-border-t gl-mb-5 gl-border-gray-50 gl-pt-5"

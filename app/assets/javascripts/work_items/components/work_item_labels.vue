@@ -33,16 +33,11 @@ export default {
     WorkItemSidebarDropdownWidget,
   },
   mixins: [Tracking.mixin()],
-  inject: ['canAdminLabel', 'issuesListPath', 'labelsManagePath'],
+  inject: ['canAdminLabel', 'isGroup', 'issuesListPath', 'labelsManagePath'],
   props: {
     fullPath: {
       type: String,
       required: true,
-    },
-    isGroup: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     workItemId: {
       type: String,
@@ -255,7 +250,7 @@ export default {
             input: {
               workItemType: this.workItemType,
               fullPath: this.fullPath,
-              labels: this.labelsCache.filter(({ id }) => selectedIds.includes(id)),
+              labels: this.visibleLabels.filter(({ id }) => selectedIds.includes(id)),
             },
           },
         });
