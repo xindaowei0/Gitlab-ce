@@ -26,10 +26,8 @@ module Network
     def collect_commits
       # https://gitlab.com/gitlab-org/gitlab-foss/issues/58013
       Gitlab::GitalyClient.allow_n_plus_1_calls do
-        find_commits(count_to_display_commit_in_center).map do |commit|
-          # Decorate with app/model/network/commit.rb
-          Network::Commit.new(commit)
-        end
+        # Decorate with app/model/network/commit.rb
+        list_commits.map { |commit| Network::Commit.new(commit) }
       end
     end
 
@@ -62,49 +60,18 @@ module Network
       days
     end
 
-    # Skip count that the target commit is displayed in center.
-    def count_to_display_commit_in_center
-      offset = -1
-      skip = 0
-      while offset == -1
-        tmp_commits = find_commits(skip)
-
-        if tmp_commits.present?
-          index = tmp_commits.index do |c|
-            c.id == @commit.id
-          end
-
-          if index
-            # Find the target commit
-            offset = index + skip
-          else
-            skip += self.class.max_count
-          end
-        else
-          # Can't find the target commit in the repo.
-          offset = 0
-        end
-      end
-
-      if self.class.max_count / 2 < offset
-        # get max index that commit is displayed in the center.
-        offset - (self.class.max_count / 2)
-      else
-        0
-      end
-    end
-
-    def find_commits(skip = 0)
-      Gitlab::SafeRequestStore.fetch([@project, :network_graph_commits, skip]) do
+    def list_commits
+      Gitlab::SafeRequestStore.fetch([@project, :network_graph_commits]) do
         opts = {
-          max_count: self.class.max_count,
-          skip: skip,
+          revisions: %w[--branches --tags],
+          pagination_params: { limit: self.class.max_count },
+          reverse: false,
           order: :date
         }
 
         opts[:ref] = @commit.id if @filter_ref
 
-        Gitlab::Git::Commit.find_all(@repo.raw_repository, opts)
+        Gitlab::Git::Commit.list_all(@repo.raw_repository, opts)
       end
     end
 

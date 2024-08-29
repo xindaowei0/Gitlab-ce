@@ -168,6 +168,12 @@ module Gitlab
           end
         end
 
+        def list_all(repo, options = {})
+          wrapped_gitaly_errors do
+            Gitlab::GitalyClient::CommitService.new(repo).list_commits(options[:revisions], options.except(:revisions))
+          end
+        end
+
         def decorate(repository, commit, ref = nil)
           Gitlab::Git::Commit.new(repository, commit, ref)
         end
