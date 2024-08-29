@@ -239,6 +239,10 @@ external_pull_requests:
   - table: projects
     column: project_id
     on_delete: async_delete
+group_security_ignorelist_entries:
+  - table: namespaces
+    column: group_id
+    on_delete: async_delete
 groups_visits:
   - table: namespaces
     column: entity_id
@@ -383,6 +387,10 @@ project_authorizations:
   - table: users
     column: user_id
     on_delete: async_delete
+project_security_ignorelist_entries:
+  - table: projects
+    column: project_id
+    on_delete: async_delete
 projects:
   - table: organizations
     column: organization_id
@@ -489,13 +497,6 @@ vulnerability_flags:
 vulnerability_historical_statistics:
   - table: projects
     column: project_id
-    on_delete: async_delete
-vulnerability_merge_request_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: merge_requests
-    column: merge_request_id
     on_delete: async_delete
 vulnerability_namespace_historical_statistics:
   - table: namespaces

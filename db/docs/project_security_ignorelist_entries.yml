@@ -1,0 +1,12 @@
+---
+table_name: project_security_ignorelist_entries
+classes:
+- Security::ProjectSecurityIgnorelistEntry
+feature_categories:
+- secret_detection
+description: Store entries of project-level ignorelists for security scanners
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163732
+milestone: '17.4'
+gitlab_schema: gitlab_sec
+sharding_key:
+  project_id: projects

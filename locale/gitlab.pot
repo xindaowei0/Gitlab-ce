@@ -880,11 +880,6 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
-msgid "%{groupsLength} group"
-msgid_plural "%{groupsLength} groups"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{host} connection failed: %{error}."
 msgstr ""
 
@@ -4024,9 +4019,6 @@ msgstr ""
 msgid "AdminSettings|Cube API URL"
 msgstr ""
 
-msgid "AdminSettings|Default expiration time for extra deployments (in seconds)"
-msgstr ""
-
 msgid "AdminSettings|Delete inactive projects"
 msgstr ""
 
@@ -4286,9 +4278,6 @@ msgid "AdminSettings|Session duration for Git operations when 2FA is enabled (mi
 msgstr ""
 
 msgid "AdminSettings|Set options for cost factors of forks"
-msgstr ""
-
-msgid "AdminSettings|Set the default time after which extra deployments expire (0 for unlimited). %{link_start}What are extra deployments%{link_end}?"
 msgstr ""
 
 msgid "AdminSettings|Set the expiration time of authentication tokens of newly registered group runners."
@@ -5532,16 +5521,6 @@ msgstr ""
 
 msgid "All projects"
 msgstr ""
-
-msgid "All projects in %{groupsLength} group with exceptions:"
-msgid_plural "All projects in %{groupsLength} groups with exceptions:"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "All projects in %{groupsLength} group:"
-msgid_plural "All projects in %{groupsLength} groups:"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "All projects selected"
 msgstr ""
@@ -10220,6 +10199,9 @@ msgstr ""
 msgid "Burnup chart could not be generated due to too many events"
 msgstr ""
 
+msgid "Business metrics (Custom)"
+msgstr ""
+
 msgid "Busy"
 msgstr ""
 
@@ -12333,6 +12315,9 @@ msgid "CloudSeed|Vision AI"
 msgstr ""
 
 msgid "Cluster"
+msgstr ""
+
+msgid "Cluster Health"
 msgstr ""
 
 msgid "Cluster cache cleared."
@@ -16571,6 +16556,9 @@ msgid "Custom emoji will be available to use in every project in the group."
 msgstr ""
 
 msgid "Custom hostname (for private commit emails)"
+msgstr ""
+
+msgid "Custom metrics"
 msgstr ""
 
 msgid "Custom notification events"
@@ -36863,9 +36851,6 @@ msgstr ""
 msgid "ObservabilityMetrics|Selected dimensions"
 msgstr ""
 
-msgid "ObservabilityMetrics|Trace ID"
-msgstr ""
-
 msgid "ObservabilityMetrics|Track health data from your systems. Send metric data to this project using OpenTelemetry. %{docsLink}"
 msgstr ""
 
@@ -38774,9 +38759,6 @@ msgid "Pages|Deployments"
 msgstr ""
 
 msgid "Pages|Environment deployments"
-msgstr ""
-
-msgid "Pages|Expires at"
 msgstr ""
 
 msgid "Pages|Extra deployments: %{count}"
@@ -45721,6 +45703,24 @@ msgstr ""
 msgid "Response initiated"
 msgstr ""
 
+msgid "Response metrics (AWS ELB)"
+msgstr ""
+
+msgid "Response metrics (Custom)"
+msgstr ""
+
+msgid "Response metrics (HA Proxy)"
+msgstr ""
+
+msgid "Response metrics (NGINX Ingress VTS)"
+msgstr ""
+
+msgid "Response metrics (NGINX Ingress)"
+msgstr ""
+
+msgid "Response metrics (NGINX)"
+msgstr ""
+
 msgid "Response text"
 msgstr ""
 
@@ -48450,9 +48450,6 @@ msgstr[1] ""
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
 
-msgid "SecurityOrchestration|(%{groups})"
-msgstr ""
-
 msgid "SecurityOrchestration|+%{numberOfAdditionalLabels} more"
 msgstr ""
 
@@ -48493,9 +48490,6 @@ msgid "SecurityOrchestration|Add regular branches"
 msgstr ""
 
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
-msgstr ""
-
-msgid "SecurityOrchestration|All projects in linked groups"
 msgstr ""
 
 msgid "SecurityOrchestration|All projects in the group."
@@ -48678,9 +48672,6 @@ msgstr ""
 msgid "SecurityOrchestration|Exception branches"
 msgstr ""
 
-msgid "SecurityOrchestration|Exception projects"
-msgstr ""
-
 msgid "SecurityOrchestration|Exceptions"
 msgstr ""
 
@@ -48769,9 +48760,6 @@ msgid "SecurityOrchestration|Latest scan run against %{agent}"
 msgstr ""
 
 msgid "SecurityOrchestration|License Scan"
-msgstr ""
-
-msgid "SecurityOrchestration|Linked groups"
 msgstr ""
 
 msgid "SecurityOrchestration|List branches in the format %{boldStart}branch-name@group-name/project-name,%{boldEnd} separated by a comma (,)."
@@ -53216,6 +53204,12 @@ msgstr ""
 msgid "System information"
 msgstr ""
 
+msgid "System metrics (Custom)"
+msgstr ""
+
+msgid "System metrics (Kubernetes)"
+msgstr ""
+
 msgid "System output"
 msgstr ""
 
@@ -56980,7 +56974,7 @@ msgstr[1] ""
 msgid "Trials|Your 30-day trial has ended"
 msgstr ""
 
-msgid "Trials|Your trial ends on %{strongStart}%{trialEndDate}%{strongEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
+msgid "Trials|Your trial ends on %{boldStart}%{trialEndDate}%{boldEnd}. We hope you’re enjoying the features of GitLab %{planName}. To keep those features after your trial ends, you’ll need to buy a subscription. (You can also choose GitLab Premium if it meets your needs.)"
 msgstr ""
 
 msgid "Trial|Activate my trial"
@@ -58544,10 +58538,10 @@ msgstr ""
 msgid "UserMapping|%{reassigned_by_name} (%{reassigned_by_username}) wants to reassign contributions made by %{source_name} (%{source_username}) on %{source_hostname} to you in %{destination_group}."
 msgstr ""
 
-msgid "UserMapping|Approve reassignment"
+msgid "UserMapping|Accept reassignments only from users that you trust. Reassignment of contributions is permanent. Accepting these reassignments might cause contributions to be incorrectly attributed to you."
 msgstr ""
 
-msgid "UserMapping|Approve reassignments only from users that you trust. After approval, contributions will be assigned to you. The assignment is permanent."
+msgid "UserMapping|Approve reassignment"
 msgstr ""
 
 msgid "UserMapping|Awaiting reassignment"
@@ -63947,10 +63941,10 @@ msgstr[1] ""
 msgid "finding is not found or is already attached to a vulnerability"
 msgstr ""
 
-msgid "for Workspace must have an associated WorkspacesAgentConfig"
+msgid "for Workspace must have an associated RemoteDevelopmentAgentConfig"
 msgstr ""
 
-msgid "for Workspace must match the dns_zone of the associated WorkspacesAgentConfig"
+msgid "for Workspace must match the dns_zone of the associated RemoteDevelopmentAgentConfig"
 msgstr ""
 
 msgid "for this project"
@@ -63974,9 +63968,7 @@ msgid "frontmatter"
 msgstr ""
 
 msgid "group"
-msgid_plural "groups"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "group access token"
 msgstr ""
@@ -64769,9 +64761,6 @@ msgid "must match %{association}.project_id"
 msgstr ""
 
 msgid "must match one of the following file types: %{extension_list}"
-msgstr ""
-
-msgid "must match the parent organization's ID"
 msgstr ""
 
 msgid "must not be an owner of the namespace"

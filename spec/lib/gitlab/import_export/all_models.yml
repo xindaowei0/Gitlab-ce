@@ -762,6 +762,7 @@ project:
 - wiki_repository_state
 - source_pipelines
 - sourced_pipelines
+- prometheus_metrics
 - vulnerabilities
 - vulnerability_exports
 - vulnerability_findings
@@ -890,13 +891,15 @@ project:
 - approval_policy_rules
 - secrets_manager
 - observability_metrics
-- observability_traces
 - observability_logs
+- security_ignorelist_entries
 award_emoji:
 - awardable
 - user
 priorities:
 - label
+prometheus_metrics:
+- project
 timelogs:
 - issue
 - merge_request
