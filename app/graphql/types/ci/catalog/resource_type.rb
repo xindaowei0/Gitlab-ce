@@ -42,11 +42,6 @@ module Types
         field :starrers_path, GraphQL::Types::String, null: true,
           description: 'Relative path to the starrers page for the catalog resource project.'
 
-        field :last_30_day_usage_count, GraphQL::Types::Int, null: false,
-          description: 'Number of projects that used a component from this catalog resource in a pipeline, by using ' \
-                       '`include:component`, in the last 30 days.',
-          alpha: { milestone: '17.0' }
-
         def web_path
           ::Gitlab::Routing.url_helpers.project_path(object.project)
         end
