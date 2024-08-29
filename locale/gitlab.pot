@@ -880,11 +880,6 @@ msgstr ""
 msgid "%{group_name}&%{epic_iid} &middot; created %{epic_created} by %{author}"
 msgstr ""
 
-msgid "%{groupsLength} group"
-msgid_plural "%{groupsLength} groups"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%{host} connection failed: %{error}."
 msgstr ""
 
@@ -4024,9 +4019,6 @@ msgstr ""
 msgid "AdminSettings|Cube API URL"
 msgstr ""
 
-msgid "AdminSettings|Default expiration time for extra deployments (in seconds)"
-msgstr ""
-
 msgid "AdminSettings|Delete inactive projects"
 msgstr ""
 
@@ -4286,9 +4278,6 @@ msgid "AdminSettings|Session duration for Git operations when 2FA is enabled (mi
 msgstr ""
 
 msgid "AdminSettings|Set options for cost factors of forks"
-msgstr ""
-
-msgid "AdminSettings|Set the default time after which extra deployments expire (0 for unlimited). %{link_start}What are extra deployments%{link_end}?"
 msgstr ""
 
 msgid "AdminSettings|Set the expiration time of authentication tokens of newly registered group runners."
@@ -5056,12 +5045,6 @@ msgstr ""
 msgid "AiPowered|Configure AI-powered GitLab Duo features. %{linkStart}Which features?%{linkEnd}"
 msgstr ""
 
-msgid "AiPowered|Connection method"
-msgstr ""
-
-msgid "AiPowered|Direct connections"
-msgstr ""
-
 msgid "AiPowered|Enabling these features is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5074,15 +5057,6 @@ msgstr ""
 msgid "AiPowered|Features are not available. However, any group, subgroup, or project can turn them on."
 msgstr ""
 
-msgid "AiPowered|Ideal for lowest latency. An IDE must be able to connect to https://gitlab.com:443."
-msgstr ""
-
-msgid "AiPowered|Indirect connections through GitLab self-managed instance"
-msgstr ""
-
-msgid "AiPowered|Might result in requests having higher latency."
-msgstr ""
-
 msgid "AiPowered|Never on"
 msgstr ""
 
@@ -5093,9 +5067,6 @@ msgid "AiPowered|On by default"
 msgstr ""
 
 msgid "AiPowered|Setting unavailable"
-msgstr ""
-
-msgid "AiPowered|Specify how code completion requests are sent to the AI gateway."
 msgstr ""
 
 msgid "AiPowered|These features are being developed and might be unstable. %{linkStart}What do experiment and beta mean?%{linkEnd}"
@@ -5532,16 +5503,6 @@ msgstr ""
 
 msgid "All projects"
 msgstr ""
-
-msgid "All projects in %{groupsLength} group with exceptions:"
-msgid_plural "All projects in %{groupsLength} groups with exceptions:"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "All projects in %{groupsLength} group:"
-msgid_plural "All projects in %{groupsLength} groups:"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "All projects selected"
 msgstr ""
@@ -7144,12 +7105,6 @@ msgstr ""
 msgid "Approved"
 msgstr ""
 
-msgid "Approved by others"
-msgstr ""
-
-msgid "Approved by you"
-msgstr ""
-
 msgid "Approved members will use an additional seat in your subscription, which may override your user cap."
 msgid_plural "Approved members will use an additional %d seats in your subscription, which may override your user cap."
 msgstr[0] ""
@@ -7542,9 +7497,6 @@ msgid "Assigned to %{assignee_name}"
 msgstr ""
 
 msgid "Assigned to me"
-msgstr ""
-
-msgid "Assigned to you"
 msgstr ""
 
 msgid "Assignee"
@@ -8177,22 +8129,7 @@ msgstr ""
 msgid "Badges|Badge image URL"
 msgstr ""
 
-msgid "Badges|Badge image URL is invalid."
-msgstr ""
-
-msgid "Badges|Badge image URL is required."
-msgstr ""
-
 msgid "Badges|Badge image preview"
-msgstr ""
-
-msgid "Badges|Badge link is invalid."
-msgstr ""
-
-msgid "Badges|Badge link is required."
-msgstr ""
-
-msgid "Badges|Badge name is required."
 msgstr ""
 
 msgid "Badges|Badge saved."
@@ -8202,6 +8139,9 @@ msgid "Badges|Delete badge?"
 msgstr ""
 
 msgid "Badges|Edit badge"
+msgstr ""
+
+msgid "Badges|Enter a valid URL"
 msgstr ""
 
 msgid "Badges|Example: %{exampleUrl}"
@@ -8240,10 +8180,10 @@ msgstr ""
 msgid "Badges|Reload badge image"
 msgstr ""
 
-msgid "Badges|Saving the badge failed, please check the entered URLs and try again."
+msgid "Badges|Save changes"
 msgstr ""
 
-msgid "Badges|Supported %{docsLinkStart}placeholders%{docsLinkEnd}: %{placeholders}"
+msgid "Badges|Saving the badge failed, please check the entered URLs and try again."
 msgstr ""
 
 msgid "Badges|Supported %{docsLinkStart}variables%{docsLinkEnd}: %{placeholders}"
@@ -13195,9 +13135,6 @@ msgstr ""
 msgid "CodeSuggestions|%{linkStart}Code Suggestions%{linkEnd} uses generative AI to suggest code while you're developing."
 msgstr ""
 
-msgid "CodeSuggestions|%{linkStart}GitLab Duo%{linkEnd} is only available to instances with a synchronized subscription. Add an activation code to synchronize your subscription."
-msgstr ""
-
 msgid "CodeSuggestions|%{title}"
 msgstr ""
 
@@ -13258,9 +13195,6 @@ msgstr ""
 msgid "CodeSuggestions|Run health check"
 msgstr ""
 
-msgid "CodeSuggestions|Subscription not synchronized"
-msgstr ""
-
 msgid "CodeSuggestions|Tests are running"
 msgstr ""
 
@@ -13273,13 +13207,7 @@ msgstr ""
 msgid "CodeSuggestions|Updating..."
 msgstr ""
 
-msgid "CodeSuggestions|You have successfully added a license that activates on %{date}."
-msgstr ""
-
 msgid "CodeSuggestions|Your GitLab Duo Pro trial has expired"
-msgstr ""
-
-msgid "CodeSuggestions|Your subscription was successfully activated."
 msgstr ""
 
 msgid "CodeSuggestions|trial"
@@ -25829,9 +25757,6 @@ msgstr ""
 msgid "Group wikis"
 msgstr ""
 
-msgid "Group work item bulk edit is a licensed feature not available for this group."
-msgstr ""
-
 msgid "Group-level wiki is disabled."
 msgstr ""
 
@@ -29154,9 +29079,6 @@ msgid "Invitation"
 msgstr ""
 
 msgid "Invitation declined"
-msgstr ""
-
-msgid "Invitations above seat count are blocked"
 msgstr ""
 
 msgid "Invitations do not require administrator approval"
@@ -33299,6 +33221,9 @@ msgstr ""
 msgid "Members|Indirect"
 msgstr ""
 
+msgid "Members|Inherited"
+msgstr ""
+
 msgid "Members|Inherited from %{group}"
 msgstr ""
 
@@ -33796,13 +33721,16 @@ msgstr ""
 msgid "Merged %{timeAgo} by"
 msgstr ""
 
+msgid "Merged as assignee (1 week ago)"
+msgstr ""
+
+msgid "Merged as reviewer (1 week ago)"
+msgstr ""
+
 msgid "Merged branches are being deleted. This can take some time depending on the number of branches. Please refresh the page to see changes."
 msgstr ""
 
 msgid "Merged by"
-msgstr ""
-
-msgid "Merged recently"
 msgstr ""
 
 msgid "Merged this merge request."
@@ -35776,9 +35704,6 @@ msgstr ""
 msgid "No more than %{max_work_items} work items can be modified at the same time."
 msgstr ""
 
-msgid "No more than %{max_work_items} work items can be updated at the same time"
-msgstr ""
-
 msgid "No open merge requests"
 msgstr ""
 
@@ -36872,9 +36797,6 @@ msgstr ""
 msgid "ObservabilityMetrics|Selected dimensions"
 msgstr ""
 
-msgid "ObservabilityMetrics|Trace ID"
-msgstr ""
-
 msgid "ObservabilityMetrics|Track health data from your systems. Send metric data to this project using OpenTelemetry. %{docsLink}"
 msgstr ""
 
@@ -37510,9 +37432,6 @@ msgid "Open"
 msgstr ""
 
 msgid "Open Selection"
-msgstr ""
-
-msgid "Open action menu"
 msgstr ""
 
 msgid "Open color picker"
@@ -38783,9 +38702,6 @@ msgid "Pages|Deployments"
 msgstr ""
 
 msgid "Pages|Environment deployments"
-msgstr ""
-
-msgid "Pages|Expires at"
 msgstr ""
 
 msgid "Pages|Extra deployments: %{count}"
@@ -40898,9 +40814,6 @@ msgid "Preferences|When you type in a description or comment box, pressing %{kbd
 msgstr ""
 
 msgid "Preferences|When you type in a description or comment box, selected text is surrounded by the corresponding character after typing one of the following characters: %{supported_characters}."
-msgstr ""
-
-msgid "Premium plan"
 msgstr ""
 
 msgid "Preparing the report for the scan."
@@ -43470,7 +43383,7 @@ msgstr ""
 msgid "Promotions|Repository Mirroring is a way to mirror repositories from external sources. It can be used to mirror all branches, tags, and commits that you have in your repository."
 msgstr ""
 
-msgid "Promotions|See the other features in the %{subscription_link}"
+msgid "Promotions|See the other features in the %{subscription_link_start}Premium plan%{subscription_link_end}"
 msgstr ""
 
 msgid "Promotions|Set the number of necessary approvals and define a list of approvers needed for every merge request in a project."
@@ -45790,12 +45703,6 @@ msgstr ""
 msgid "Restrict projects for this runner"
 msgstr ""
 
-msgid "Restricted access"
-msgstr ""
-
-msgid "Restricted access and user cap cannot be turned on. The group or one of its subgroups or projects is shared externally."
-msgstr ""
-
 msgid "Restricted shift times are not available for hourly shifts"
 msgstr ""
 
@@ -45865,6 +45772,9 @@ msgstr ""
 msgid "Review time is the amount of time since the first comment in a merge request."
 msgstr ""
 
+msgid "Reviewed"
+msgstr ""
+
 msgid "Reviewer"
 msgid_plural "%d Reviewers"
 msgstr[0] ""
@@ -45877,6 +45787,9 @@ msgid "Reviewing"
 msgstr ""
 
 msgid "Reviewing (merge request !%{mergeRequestId})"
+msgstr ""
+
+msgid "Reviews approved"
 msgstr ""
 
 msgid "Reviews requested"
@@ -48477,9 +48390,6 @@ msgstr[1] ""
 msgid "SecurityOrchestration|%{state} and %{statuses}"
 msgstr ""
 
-msgid "SecurityOrchestration|(%{groups})"
-msgstr ""
-
 msgid "SecurityOrchestration|+%{numberOfAdditionalLabels} more"
 msgstr ""
 
@@ -48520,9 +48430,6 @@ msgid "SecurityOrchestration|Add regular branches"
 msgstr ""
 
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
-msgstr ""
-
-msgid "SecurityOrchestration|All projects in linked groups"
 msgstr ""
 
 msgid "SecurityOrchestration|All projects in the group."
@@ -48705,9 +48612,6 @@ msgstr ""
 msgid "SecurityOrchestration|Exception branches"
 msgstr ""
 
-msgid "SecurityOrchestration|Exception projects"
-msgstr ""
-
 msgid "SecurityOrchestration|Exceptions"
 msgstr ""
 
@@ -48796,9 +48700,6 @@ msgid "SecurityOrchestration|Latest scan run against %{agent}"
 msgstr ""
 
 msgid "SecurityOrchestration|License Scan"
-msgstr ""
-
-msgid "SecurityOrchestration|Linked groups"
 msgstr ""
 
 msgid "SecurityOrchestration|List branches in the format %{boldStart}branch-name@group-name/project-name,%{boldEnd} separated by a comma (,)."
@@ -53163,12 +53064,6 @@ msgid "Switch branch"
 msgstr ""
 
 msgid "Switch branch/tag"
-msgstr ""
-
-msgid "Switch to new dashboard"
-msgstr ""
-
-msgid "Switch to old dashboard"
 msgstr ""
 
 msgid "Switch to plain text editing"
@@ -58386,7 +58281,7 @@ msgstr ""
 msgid "User and IP rate limits"
 msgstr ""
 
-msgid "User cap cannot be turned on. The group or one of its subgroups or projects is shared externally."
+msgid "User cap cannot be enabled. The group or one of its subgroups or projects is shared externally."
 msgstr ""
 
 msgid "User caps is enabled for this group. You can manage members on the %{pending_members_link_start}pending members%{pending_members_link_end} page."
@@ -60175,7 +60070,7 @@ msgstr ""
 msgid "Waiting for merge (open and assigned)"
 msgstr ""
 
-msgid "Waiting for others"
+msgid "Waiting for reviewers"
 msgstr ""
 
 msgid "Want to see the data? Please ask an administrator for access."
@@ -63048,6 +62943,9 @@ msgstr ""
 msgid "Your work items are being imported. Once finished, you'll receive a confirmation email."
 msgstr ""
 
+msgid "Yours approved"
+msgstr ""
+
 msgid "You’re about to permanently delete the %{issuableType} ‘%{strongOpen}%{issuableTitle}%{strongClose}’. To avoid data loss, consider %{strongOpen}closing this %{issuableType}%{strongClose} instead. Once deleted, it cannot be undone or recovered."
 msgstr ""
 
@@ -63980,10 +63878,10 @@ msgstr[1] ""
 msgid "finding is not found or is already attached to a vulnerability"
 msgstr ""
 
-msgid "for Workspace must have an associated WorkspacesAgentConfig"
+msgid "for Workspace must have an associated RemoteDevelopmentAgentConfig"
 msgstr ""
 
-msgid "for Workspace must match the dns_zone of the associated WorkspacesAgentConfig"
+msgid "for Workspace must match the dns_zone of the associated RemoteDevelopmentAgentConfig"
 msgstr ""
 
 msgid "for this project"
@@ -64007,9 +63905,7 @@ msgid "frontmatter"
 msgstr ""
 
 msgid "group"
-msgid_plural "groups"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "group access token"
 msgstr ""
