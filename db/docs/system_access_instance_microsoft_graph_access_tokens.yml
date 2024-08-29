@@ -1,0 +1,3 @@
+table_name: system_access_instance_microsoft_graph_access_tokens
+milestone: '17.04'
+gitlab_schema: gitlab_main_clusterwide
