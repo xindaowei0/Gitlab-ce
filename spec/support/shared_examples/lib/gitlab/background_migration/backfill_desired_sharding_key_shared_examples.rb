@@ -34,6 +34,17 @@ RSpec.shared_examples 'desired sharding key backfill job' do
   let!(:connection) { table(batch_table).connection }
   let!(:starting_id) { table(batch_table).pluck(:id).min }
   let!(:end_id) { table(batch_table).pluck(:id).max }
+  let(:job_arguments) do
+    args = [
+      backfill_column,
+      backfill_via_table,
+      backfill_via_column,
+      backfill_via_foreign_key
+    ]
+    args << partition_column if defined?(partition_column)
+    args
+  end
+
   let!(:migration) do
     described_class.new(
       start_id: starting_id,
@@ -43,12 +54,7 @@ RSpec.shared_examples 'desired sharding key backfill job' do
       sub_batch_size: 10,
       pause_ms: 2,
       connection: connection,
-      job_arguments: [
-        backfill_column,
-        backfill_via_table,
-        backfill_via_column,
-        backfill_via_foreign_key
-      ]
+      job_arguments: job_arguments
     )
   end
 
@@ -58,6 +64,10 @@ RSpec.shared_examples 'desired sharding key backfill job' do
 
   it 'constructs a valid query' do
     query = migration.construct_query(sub_batch: table(batch_table).all)
+
+    if defined?(partition_column)
+      expect(query).to include("AND #{backfill_via_table}.#{partition_column} = #{batch_table}.#{partition_column}")
+    end
 
     if known_cross_joins.dig(batch_table, backfill_via_table).present?
       ::Gitlab::Database.allow_cross_joins_across_databases(
