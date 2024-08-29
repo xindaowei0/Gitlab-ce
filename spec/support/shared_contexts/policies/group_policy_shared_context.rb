@@ -98,5 +98,5 @@ RSpec.shared_context 'GroupPolicy context' do
 
   let(:admin_permissions) { %i[admin_organization read_confidential_issues read_internal_note] }
 
-  subject { described_class.new(current_user, group) }
+  subject(:policy) { described_class.new(current_user, group) }
 end
