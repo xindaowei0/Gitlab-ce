@@ -63,6 +63,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
   if (isGroup)
     injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, {
       workItemType: listWorkItemType,
+      epicsListPath,
     });
 
   return new Vue({

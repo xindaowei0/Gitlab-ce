@@ -16,6 +16,9 @@ export default {
     workItemType: {
       default: null,
     },
+    epicsListPath: {
+      default: null,
+    },
   },
   computed: {
     isEpicsList() {
@@ -25,7 +28,8 @@ export default {
       const crumbs = [
         {
           text: this.isEpicsList ? __('Epics') : s__('WorkItem|Work items'),
-          to: { name: ROUTES.index, query: this.$route.query },
+          // to: { name: ROUTES.index, query: this.$route.query },
+          href: this.epicsListPath,
         },
       ];
 

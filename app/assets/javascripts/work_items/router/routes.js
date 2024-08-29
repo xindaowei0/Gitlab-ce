@@ -1,8 +1,8 @@
-import WorkItemList from 'ee_else_ce/work_items/pages/work_items_list_app.vue';
+// import WorkItemList from 'ee_else_ce/work_items/pages/work_items_list_app.vue';
 import DesignDetail from '../components/design_management/design_preview/design_details.vue';
 import { ROUTES } from '../constants';
 
-function getRoutes(isGroup) {
+function getRoutes(/* isGroup */) {
   const routes = [
     {
       path: '/:iid',
@@ -25,13 +25,13 @@ function getRoutes(isGroup) {
     },
   ];
 
-  if (isGroup) {
-    routes.unshift({
-      path: '/',
-      name: ROUTES.index,
-      component: WorkItemList,
-    });
-  }
+  // if (isGroup) {
+  //   routes.unshift({
+  //     path: '/',
+  //     name: ROUTES.index,
+  //     component: WorkItemList,
+  //   });
+  // }
 
   if (gon.features?.workItemsAlpha) {
     routes.unshift({
