@@ -13,8 +13,13 @@ module Database
 
     def perform
       Gitlab::Database::Partitioning.sync_partitions
+      partition_builds_trace_metadata
     ensure
       Gitlab::Database::Partitioning.report_metrics
+    end
+
+    def partition_builds_trace_metadata
+      Gitlab::Database::Partitioning::PartitionBuildTraceMetadata.new.execute
     end
   end
 end
