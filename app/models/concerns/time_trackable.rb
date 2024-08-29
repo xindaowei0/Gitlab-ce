@@ -17,13 +17,13 @@ module TimeTrackable
 
     alias_method :time_spent?, :time_spent
 
-    attribute :time_estimate, default: 0
+    # attribute :time_estimate, default: 0
 
     validate :check_time_estimate
     validate :check_negative_time_spent
 
     has_many :timelogs, dependent: :destroy, autosave: true # rubocop:disable Cop/ActiveRecordDependent
-    after_initialize :set_time_estimate_default_value
+    # after_initialize :set_time_estimate_default_value
     after_save :clear_memoized_total_time_spent
   end
 
