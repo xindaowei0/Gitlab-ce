@@ -16,6 +16,7 @@ import WorkItemRelationshipList from './work_item_relationship_list.vue';
 import WorkItemAddRelationshipForm from './work_item_add_relationship_form.vue';
 
 export default {
+  linkedCategories: LINKED_CATEGORIES_MAP,
   helpPath: helpPagePath('/user/okrs.md#linked-items-in-okrs'),
   components: {
     GlAlert,
@@ -256,7 +257,10 @@ export default {
           'gl-mb-5 gl-border-b-1 gl-border-b-default gl-border-b-solid':
             linksIsBlockedBy.length || linksRelatesTo.length,
         }"
+        :parent-work-item-id="workItemId"
+        :parent-work-item-iid="workItemIid"
         :linked-items="linksBlocks"
+        :relationship-type="$options.linkedCategories.BLOCKS"
         :heading="$options.i18n.blockingTitle"
         :can-update="canAdminWorkItemLink"
         :show-labels="showLabels"
@@ -276,7 +280,10 @@ export default {
         :class="{
           'gl-mb-5 gl-border-b-1 gl-border-b-default gl-border-b-solid': linksRelatesTo.length,
         }"
+        :parent-work-item-id="workItemId"
+        :parent-work-item-iid="workItemIid"
         :linked-items="linksIsBlockedBy"
+        :relationship-type="$options.linkedCategories.IS_BLOCKED_BY"
         :heading="$options.i18n.blockedByTitle"
         :can-update="canAdminWorkItemLink"
         :show-labels="showLabels"
@@ -293,7 +300,10 @@ export default {
       <work-item-relationship-list
         v-if="linksRelatesTo.length"
         class="gl-pb-3"
+        :parent-work-item-id="workItemId"
+        :parent-work-item-iid="workItemIid"
         :linked-items="linksRelatesTo"
+        :relationship-type="$options.linkedCategories.RELATES_TO"
         :heading="$options.i18n.relatedToTitle"
         :can-update="canAdminWorkItemLink"
         :show-labels="showLabels"
