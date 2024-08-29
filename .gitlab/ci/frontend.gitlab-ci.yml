@@ -48,6 +48,14 @@ compile-production-assets:
     - .compile-assets-base
     - .production
     - .frontend:rules:compile-production-assets
+  tags:
+    - saas-linux-large-amd64
+  variables:
+    SETUP_DB: "false"
+    WEBPACK_VENDOR_DLL: "true"
+    BROWSERSLIST_IGNORE_OLD_DATA: "true"
+    WEBPACK_COMPILE_LOG_PATH: "tmp/webpack-output.log"
+    CACHE_ASSETS_AS_PACKAGE: false # test for this MR
   artifacts:
     name: webpack-report
     expire_in: 31d
