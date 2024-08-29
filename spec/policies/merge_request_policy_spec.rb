@@ -25,7 +25,8 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
                 approve_merge_request
                 create_note
                 update_subscription
-                mark_note_as_internal].freeze
+                mark_note_as_internal
+                read_external_status_checks].freeze
 
   shared_examples_for 'a denied user' do
     let(:perms) { permissions(subject, merge_request) }
@@ -41,15 +42,16 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
     using RSpec::Parameterized::TableSyntax
 
     where(:policy, :is_allowed) do
-      :create_merge_request_in   | true
-      :read_merge_request        | true
-      :create_todo               | true
-      :create_note               | true
-      :update_subscription       | true
-      :create_merge_request_from | false
-      :approve_merge_request     | false
-      :update_merge_request      | false
-      :mark_note_as_internal     | true
+      :create_merge_request_in     | true
+      :read_merge_request          | true
+      :create_todo                 | true
+      :create_note                 | true
+      :update_subscription         | true
+      :create_merge_request_from   | false
+      :approve_merge_request       | false
+      :update_merge_request        | false
+      :mark_note_as_internal       | true
+      :read_external_status_checks | false
     end
 
     with_them do
@@ -73,11 +75,11 @@ RSpec.describe MergeRequestPolicy, feature_category: :code_review_workflow do
     let(:subject) { permissions(user, merge_request) }
 
     context 'when admin mode is enabled', :enable_admin_mode do
-      it { is_expected.to be_allowed(:approve_merge_request) }
+      it { is_expected.to be_allowed(:read_external_status_checks) }
     end
 
     context 'when admin mode is disabled' do
-      it { is_expected.to be_disallowed(:approve_merge_request) }
+      it { is_expected.to be_disallowed(:read_external_status_checks) }
     end
   end
 

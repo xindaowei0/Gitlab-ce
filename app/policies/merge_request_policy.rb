@@ -19,6 +19,7 @@ class MergeRequestPolicy < IssuablePolicy
 
   rule { can_approve }.policy do
     enable :approve_merge_request
+    enable :read_external_status_checks
   end
 
   rule { can?(:approve_merge_request) & bot }.policy do
@@ -49,7 +50,7 @@ class MergeRequestPolicy < IssuablePolicy
   end
 
   rule { admin }.policy do
-    enable :approve_merge_request
+    enable :read_external_status_checks
   end
 
   private
