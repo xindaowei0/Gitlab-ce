@@ -18,6 +18,7 @@ module Ci
 
     validates :build, presence: true
     validates :runner_manager, presence: true
+    before_validation :set_project_id, on: :create
 
     scope :for_build, ->(build_id) { where(build_id: build_id) }
 

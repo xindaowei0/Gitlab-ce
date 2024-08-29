@@ -34,6 +34,17 @@ RSpec.shared_examples 'desired sharding key backfill job' do
   let!(:connection) { table(batch_table).connection }
   let!(:starting_id) { table(batch_table).pluck(:id).min }
   let!(:end_id) { table(batch_table).pluck(:id).max }
+  let(:job_arguments) do
+    args = [
+      backfill_column,
+      backfill_via_table,
+      backfill_via_column,
+      backfill_via_foreign_key
+    ]
+    args << partition_column if defined?(partition_column)
+    args
+  end
+
   let!(:migration) do
     described_class.new(
       start_id: starting_id,

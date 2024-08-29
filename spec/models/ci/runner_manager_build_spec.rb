@@ -103,4 +103,19 @@ RSpec.describe Ci::RunnerManagerBuild, model: true, feature_category: :fleet_vis
       it { is_expected.to be_empty }
     end
   end
+
+  describe '#set_project_id' do
+    it 'sets the project_id before validation' do
+      runner_machine_build = build(:ci_runner_machine_build)
+
+      expect(runner_machine_build.project_id).to eq(runner_machine_build.build.project.id)
+    end
+
+    it 'does not override the project_id if set' do
+      another_project = create(:project)
+      runner_machine_build = build(:ci_runner_machine_build, project_id: another_project.id)
+
+      expect(runner_machine_build.project_id).to eq(another_project.id)
+    end
+  end
 end
