@@ -20230,7 +20230,8 @@ CREATE TABLE wiki_page_meta (
     project_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    title character varying(255) NOT NULL
+    title character varying(255) NOT NULL,
+    namespace_id bigint
 );
 
 CREATE SEQUENCE wiki_page_meta_id_seq
@@ -34172,6 +34173,9 @@ ALTER TABLE ONLY issue_assignment_events
 
 ALTER TABLE ONLY custom_emoji
     ADD CONSTRAINT fk_custom_emoji_creator_id FOREIGN KEY (creator_id) REFERENCES users(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY wiki_page_meta
+    ADD CONSTRAINT fk_d054484f21 FOREIGN KEY (namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY bulk_import_entities
     ADD CONSTRAINT fk_d06d023c30 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
