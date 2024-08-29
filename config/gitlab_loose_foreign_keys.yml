@@ -74,9 +74,6 @@ ci_pending_builds:
   - table: projects
     column: project_id
     on_delete: async_delete
-  - table: plans
-    column: plan_id
-    on_delete: async_delete
 ci_pipeline_artifacts:
   - table: projects
     column: project_id
@@ -338,21 +335,7 @@ p_ci_builds_metadata:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_finished_pipeline_ch_sync_events:
-  - table: namespaces
-    column: project_namespace_id
-    on_delete: async_delete
 p_ci_job_artifacts:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-p_ci_pipelines:
-  - table: merge_requests
-    column: merge_request_id
-    on_delete: async_delete
-  - table: users
-    column: user_id
-    on_delete: async_nullify
   - table: projects
     column: project_id
     on_delete: async_delete
@@ -505,10 +488,6 @@ vulnerability_occurrences:
   - table: ci_pipelines
     column: latest_pipeline_id
     on_delete: async_nullify
-vulnerability_remediations:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_scanners:
   - table: projects
     column: project_id
