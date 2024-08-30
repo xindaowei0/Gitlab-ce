@@ -7,7 +7,7 @@ class WebHookLog < ApplicationRecord
   include PartitionedTable
 
   OVERSIZE_REQUEST_DATA = { 'oversize' => true }.freeze
-  MAX_RECENT_DAYS = 7
+  MAX_RECENT_DAYS = 14
 
   attr_accessor :interpolated_url
 
