@@ -28,6 +28,10 @@ module LooseForeignKeys
       loose_foreign_key_definition.on_delete == :async_nullify
     end
 
+    def update_column_to?
+      loose_foreign_key_definition.on_delete == :update_column_to
+    end
+
     private
 
     attr_reader :loose_foreign_key_definition, :connection, :deleted_parent_records, :with_skip_locked, :logger
@@ -36,7 +40,10 @@ module LooseForeignKeys
       query = if async_delete?
                 delete_query
               elsif async_nullify?
-                update_query
+                update_query(column: loose_foreign_key_definition.column, value: nil)
+              elsif update_column_to?
+                options = loose_foreign_key_definition.options
+                update_query(column: options[:target_column], value: options[:target_value])
               else
                 logger.error("Invalid on_delete argument: #{loose_foreign_key_definition.on_delete}")
                 return ""
@@ -69,10 +76,10 @@ module LooseForeignKeys
       add_in_query_with_limit(query, DELETE_LIMIT)
     end
 
-    def update_query
+    def update_query(column:, value:)
       query = Arel::UpdateManager.new
       query.table(quoted_table_name)
-      query.set([[arel_table[loose_foreign_key_definition.column], nil]])
+      query.set([[arel_table[column], value]])
 
       add_in_query_with_limit(query, UPDATE_LIMIT)
     end
@@ -90,6 +97,11 @@ module LooseForeignKeys
       in_query = Arel::SelectManager.new
       in_query.from(quoted_table_name)
       in_query.where(arel_table[loose_foreign_key_definition.column].in(deleted_parent_records.map(&:primary_key_value)))
+
+      if loose_foreign_key_definition.options[:target_column] && loose_foreign_key_definition.options[:target_value]
+        in_query.where(arel_table[loose_foreign_key_definition.options[:target_column]].not_eq(loose_foreign_key_definition.options[:target_value]))
+      end
+
       in_query.projections = primary_keys
       in_query.take(limit)
       in_query.lock(Arel.sql('FOR UPDATE SKIP LOCKED')) if with_skip_locked
