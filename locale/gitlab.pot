@@ -3059,6 +3059,9 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
+msgid "Actions for"
+msgstr ""
+
 msgid "Activate Service Desk"
 msgstr ""
 
@@ -8403,6 +8406,9 @@ msgid "Because you enabled auto-banning, we have also automatically banned this 
 msgstr ""
 
 msgid "Before inserting code, be sure to read the comment that separated each code group."
+msgstr ""
+
+msgid "Before upgrading to GitLab version 17.5, OpenSSL version 3 is required for all incoming connections to GitLab. %{link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "Begin with the selected commit"
@@ -13877,6 +13883,9 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Policies"
 msgstr ""
 
+msgid "ComplianceFrameworksReport|Use the compliance framework ID in configuration or API requests."
+msgstr ""
+
 msgid "ComplianceFrameworksReport|Use the compliance framework ID in configuration or API requests. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -14327,6 +14336,9 @@ msgid "ComplianceViolations|Your Compliance Violations CSV export for the group 
 msgstr ""
 
 msgid "ComplianceViolations|Your Compliance Violations CSV export for the group %{group_link} has been attached to this email."
+msgstr ""
+
+msgid "Compliance|Framework deleted successfully"
 msgstr ""
 
 msgid "Component"
@@ -37590,6 +37602,9 @@ msgid "OpenAPI Specification file URL"
 msgstr ""
 
 msgid "OpenAPI Specification file path or URL"
+msgstr ""
+
+msgid "OpenSSL version 3"
 msgstr ""
 
 msgid "OpenSearch's region."
