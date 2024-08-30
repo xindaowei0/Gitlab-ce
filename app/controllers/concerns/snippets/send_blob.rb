@@ -9,8 +9,7 @@ module Snippets::SendBlob
     send_blob(
       snippet.repository,
       blob,
-      inline: content_disposition == 'inline',
-      allow_caching: snippet.public?
+      inline: content_disposition == 'inline'
     )
   end
 
