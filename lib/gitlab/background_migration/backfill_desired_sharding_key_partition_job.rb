@@ -8,6 +8,7 @@ module Gitlab
         :backfill_via_table,
         :backfill_via_column,
         :backfill_via_foreign_key,
+        :batch_column,
         :partition_column
 
       def construct_query(sub_batch:)
@@ -17,7 +18,7 @@ module Gitlab
           FROM #{backfill_via_table}
           WHERE #{backfill_via_table}.id = #{batch_table}.#{backfill_via_foreign_key}
           AND #{backfill_via_table}.#{partition_column} = #{batch_table}.#{partition_column}
-          AND #{batch_table}.id IN (#{sub_batch.select(:id).to_sql})
+          AND #{batch_table}.#{batch_column} IN (#{sub_batch.select(:id).to_sql})
         SQL
       end
     end
