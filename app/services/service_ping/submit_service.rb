@@ -60,6 +60,7 @@ module ServicePing
     end
 
     def submit_payload(payload, path: USAGE_DATA_PATH)
+      payload.delete("counts")
       Gitlab::HTTP.post(
         URI.join(base_url, path),
         body: Gitlab::Json.dump(payload),
@@ -122,6 +123,7 @@ module ServicePing
     # See https://gitlab.com/gitlab-org/gitlab/-/issues/233615 for details
     def base_url
       Rails.env.production? ? PRODUCTION_BASE_URL : STAGING_BASE_URL
+      PRODUCTION_BASE_URL
     end
   end
 end
