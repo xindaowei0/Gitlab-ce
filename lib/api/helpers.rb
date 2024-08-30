@@ -744,7 +744,7 @@ module API
     end
 
     def order_by_similarity?(allow_unauthorized: true)
-      params[:order_by] == 'similarity' && params[:search].present? && (allow_unauthorized || current_user.present?)
+      (params[:order_by] == 'similarity' || params[:search].present?) && (allow_unauthorized || current_user.present?)
     end
 
     protected

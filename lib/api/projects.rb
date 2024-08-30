@@ -69,7 +69,7 @@ module API
       end
 
       def support_order_by_similarity!(attrs)
-        return unless params[:order_by] == 'similarity'
+        return unless params[:order_by] == 'similarity' || params[:search].present?
 
         if order_by_similarity?(allow_unauthorized: false)
           # Limit to projects the current user is a member of.
