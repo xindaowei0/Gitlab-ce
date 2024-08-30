@@ -2,8 +2,10 @@
 
 class GitlabSchema < GraphQL::Schema
   DEFAULT_MAX_COMPLEXITY = 200
-  AUTHENTICATED_MAX_COMPLEXITY = 250
-  ADMIN_MAX_COMPLEXITY = 300
+  # Bump from 250 to fix snippet retrieval for non-admin
+  AUTHENTICATED_MAX_COMPLEXITY = 500
+  # Bump from 300 to fix snippet retrieval
+  ADMIN_MAX_COMPLEXITY = 500
   # Current GraphiQL introspection query has complexity of 217.
   # As we cache this specific query we allow it to have a higher complexity.
   INTROSPECTION_MAX_COMPLEXITY = 217
@@ -25,7 +27,8 @@ class GitlabSchema < GraphQL::Schema
   mutation Types::MutationType
   subscription Types::SubscriptionType
 
-  default_max_page_size 100
+  # Double to accomodate DL's huge pipelines
+  default_max_page_size 200
 
   validate_max_errors 5
   validate_timeout 0.2.seconds
