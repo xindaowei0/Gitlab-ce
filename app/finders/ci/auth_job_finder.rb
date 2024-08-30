@@ -38,19 +38,56 @@ module Ci
       validate_job_not_erased!(job)
       validate_project_presence!(job)
 
+      log_successful_job_auth(job)
       true
     end
 
     def validate_running_job!(job)
-      raise NotRunningJobError, 'Job is not running' unless job.running?
+      return if job.running?
+
+      log_job_not_running(job)
+      raise NotRunningJobError, 'Job is not running'
     end
 
     def validate_job_not_erased!(job)
-      raise ErasedJobError, 'Job has been erased!' if job.erased?
+      return unless job.erased?
+
+      log_job_erased(job)
+      raise ErasedJobError, 'Job has been erased!'
     end
 
     def validate_project_presence!(job)
-      raise DeletedProjectError, 'Project has been deleted!' if job.project.nil? || job.project.pending_delete?
+      return unless job.project.nil? || job.project.pending_delete?
+
+      log_job_project_deleted(job)
+      raise DeletedProjectError, 'Project has been deleted!'
+    end
+
+    def log_job_not_running(job)
+      log_attempt(job, { message: 'job not running' })
+    end
+
+    def log_job_erased(job)
+      log_attempt(job, { message: 'job erased' })
+    end
+
+    def log_job_project_deleted(job)
+      log_attempt(job, { message: 'job found but project is undergoing deletion' })
+    end
+
+    def log_successful_job_auth(job)
+      log_attempt(job, { message: 'job token auth successful', success: true })
+    end
+
+    def log_attempt(job, info)
+      Gitlab::AppLogger.info({
+        class: self.class,
+        token_type: 'job token',
+        job_id: job.id,
+        user_id: job.user_id,
+        project_id: job.project_id,
+        success: false
+      }.merge(info))
     end
   end
 end
