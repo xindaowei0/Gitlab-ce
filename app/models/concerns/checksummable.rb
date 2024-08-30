@@ -9,7 +9,15 @@ module Checksummable
     end
 
     def sha256_hexdigest(path)
-      ::Digest::SHA256.file(path).hexdigest
+      # Only checksum first 5M of large files
+      if File.size(path) >= LARGE_FILE_SIZE
+        chunk = File.open(path).read(LARGE_FILE_SIZE)
+        sha = Digest::SHA256.new
+        sha << chunk
+        sha.hexdigest
+      else
+        ::Digest::SHA256.file(path).hexdigest
+      end
     end
 
     def md5_hexdigest(path)
