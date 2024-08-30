@@ -80,6 +80,8 @@ class WebHookService
 
     start_time = Gitlab::Metrics::System.monotonic_time
 
+    data[:epoch_timestamp_ms] = (Time.now.to_f * 1000).floor
+
     response = if parsed_url.userinfo.blank?
                  make_request(parsed_url.to_s)
                else
