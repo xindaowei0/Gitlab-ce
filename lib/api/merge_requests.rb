@@ -825,6 +825,26 @@ module API
         data.as_json
       end
 
+      # Add mentions_issues
+      desc 'List issues that are mentioned' do
+        success Entities::MRNote
+      end
+      params do
+        use :pagination
+      end
+      get ':id/merge_requests/:merge_request_iid/mentions_issues' do
+        merge_request = find_merge_request_with_access(params[:merge_request_iid])
+        issues = ::Kaminari.paginate_array(merge_request.issues_mentioned_but_not_closing(current_user))
+        issues = paginate(issues)
+
+        external_issues, internal_issues = issues.partition { |issue| issue.is_a?(ExternalIssue) }
+
+        data = Entities::IssueBasic.represent(internal_issues, current_user: current_user)
+        data += Entities::ExternalIssue.represent(external_issues, current_user: current_user)
+
+        data.as_json
+      end
+
       desc 'List issues related to merge request' do
         detail 'Get all the related issues from title, description, commits, comments and discussions of the merge request.'
         failure [
