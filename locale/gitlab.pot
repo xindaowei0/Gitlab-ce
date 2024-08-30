@@ -49709,6 +49709,9 @@ msgstr ""
 msgid "SecurityReports|Report has expired"
 msgstr ""
 
+msgid "SecurityReports|Resolve Vulnerability with Suggestion"
+msgstr ""
+
 msgid "SecurityReports|Results show vulnerability findings from the latest successful %{helpPageLinkStart}pipeline%{helpPageLinkEnd}."
 msgstr ""
 
