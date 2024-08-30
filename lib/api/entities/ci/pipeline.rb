@@ -24,6 +24,9 @@ module API
         expose :detailed_status, using: DetailedStatusEntity do |pipeline, options|
           pipeline.detailed_status(options[:current_user])
         end
+        expose :triggered_pipelines, using: ::API::Entities::Ci::PipelineBasic do |pipeline, _options|
+          pipeline.triggered_pipelines
+        end
       end
     end
   end
