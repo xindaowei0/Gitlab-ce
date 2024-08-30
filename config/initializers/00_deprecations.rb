@@ -17,11 +17,6 @@ deprecators =
 silenced = Rails.env.production? && !Gitlab::Utils.to_boolean(ENV['GITLAB_LOG_DEPRECATIONS'])
 deprecators.silenced = silenced
 
-ignored_warnings = [
-  /`Rails.application.secrets` is deprecated in favor of `Rails.application.credentials`/,
-  /Please pass the (coder|class) as a keyword argument/
-]
-
 if Rails.env.production?
   deprecators.behavior = :notify
   # Disallowed deprecation warnings are silenced in production. For performance
@@ -30,6 +25,8 @@ if Rails.env.production?
   # See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/92557#note_1032212676 for benchmarks.
   deprecators.disallowed_behavior = :silence
 else
+  deprecators.behavior = [:stderr, :notify]
+
   # rubocop:disable Lint/RaiseException
   # Raising an `Exception` instead of `DeprecationException` or `StandardError`
   # increases the probability that this exception is not caught in application
@@ -42,16 +39,6 @@ else
   rails7_deprecation_warnings = []
   view_component_3_warnings = []
   deprecators.disallowed_warnings = rails7_deprecation_warnings + view_component_3_warnings
-
-  if ::Gitlab.next_rails?
-    Rails.application.deprecators.behavior = ->(message, callstack, deprecator) do
-      if ignored_warnings.none? { |warning| warning.match?(message) }
-        ActiveSupport::Deprecation::DEFAULT_BEHAVIORS.slice(:stderr, :notify).each_value do |behavior|
-          behavior.call(message, callstack, deprecator)
-        end
-      end
-    end
-  end
 end
 
 unless silenced
@@ -70,8 +57,6 @@ unless silenced
 
   # Log deprecation warnings emitted from Rails (see ActiveSupport::Deprecation).
   ActiveSupport::Notifications.subscribe('deprecation.rails') do |_name, _start, _finish, _id, payload|
-    if !::Gitlab.next_rails? || ignored_warnings.none? { |warning| warning.match?(payload[:message]) }
-      Gitlab::DeprecationJsonLogger.info(message: payload[:message].strip, source: 'rails')
-    end
+    Gitlab::DeprecationJsonLogger.info(message: payload[:message].strip, source: 'rails')
   end
 end
