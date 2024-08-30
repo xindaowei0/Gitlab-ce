@@ -235,6 +235,20 @@ module API
           end
         end
 
+        # Expose metrics report
+        desc 'Gets the metrics report for a given pipeline' do
+          detail 'Feature'
+          success Pipeline::MetricsEntity
+        end
+        params do
+          requires :pipeline_id, type: Integer, desc: 'The pipeline ID'
+        end
+        get ':id/pipelines/:pipeline_id/metrics_report', feature_category: :code_testing do
+          authorize! :read_build, pipeline
+
+          present pipeline.metrics_report, with: Pipeline::MetricsEntity
+        end
+
         desc 'Gets the test report summary for a given pipeline' do
           detail 'This feature was introduced in GitLab 14.2'
           success status: 200, model: TestReportSummaryEntity
