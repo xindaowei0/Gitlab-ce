@@ -43,8 +43,4 @@ fragment MergeRequestFragment on MergeRequest {
       detailsPath
     }
   }
-  conflicts
-  commitCount
-  sourceBranchExists
-  targetBranchExists
 }
