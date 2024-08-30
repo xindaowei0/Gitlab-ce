@@ -108,9 +108,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to delegate_method(:home_organization_id).to(:user_preference) }
     it { is_expected.to delegate_method(:home_organization_id=).to(:user_preference).with_arguments(:args) }
 
-    it { is_expected.to delegate_method(:dpop_enabled).to(:user_preference) }
-    it { is_expected.to delegate_method(:dpop_enabled=).to(:user_preference).with_arguments(:args) }
-
     it { is_expected.to delegate_method(:job_title).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:job_title=).to(:user_detail).with_arguments(:args).allow_nil }
 
@@ -131,9 +128,6 @@ RSpec.describe User, feature_category: :user_profile do
 
     it { is_expected.to delegate_method(:linkedin).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:linkedin=).to(:user_detail).with_arguments(:args).allow_nil }
-
-    it { is_expected.to delegate_method(:bluesky).to(:user_detail).allow_nil }
-    it { is_expected.to delegate_method(:bluesky=).to(:user_detail).with_arguments(:args).allow_nil }
 
     it { is_expected.to delegate_method(:mastodon).to(:user_detail).allow_nil }
     it { is_expected.to delegate_method(:mastodon=).to(:user_detail).with_arguments(:args).allow_nil }
@@ -250,6 +244,7 @@ RSpec.describe User, feature_category: :user_profile do
     describe 'organizations association' do
       it 'does not create a cross-database query' do
         user = create(:user)
+        create(:organization_user, user: user)
 
         with_cross_joins_prevented do
           expect(user.organizations.count).to eq(1)
@@ -769,6 +764,9 @@ RSpec.describe User, feature_category: :user_profile do
 
     it { is_expected.to validate_presence_of(:projects_limit) }
     it { is_expected.to define_enum_for(:project_view).with_values(%i[readme activity files wiki]) }
+    it { is_expected.to validate_inclusion_of(:hide_no_ssh_key).in_array([true, false]) }
+    it { is_expected.to validate_inclusion_of(:hide_no_password).in_array([true, false]) }
+    it { is_expected.to validate_inclusion_of(:notified_of_own_activity).in_array([true, false]) }
     it { is_expected.to validate_numericality_of(:projects_limit) }
     it { is_expected.to allow_value(0).for(:projects_limit) }
     it { is_expected.not_to allow_value(-1).for(:projects_limit) }
@@ -1485,19 +1483,6 @@ RSpec.describe User, feature_category: :user_profile do
       end
     end
 
-    describe '.without_active' do
-      let_it_be(:user1) { create(:user) }
-      let_it_be(:user2) { create(:user, :ghost) }
-      let_it_be(:user3) { create(:user, :external) }
-      let_it_be(:user4) { create(:user, state: 'blocked') }
-      let_it_be(:user5) { create(:user, state: 'banned') }
-      let_it_be(:user6) { create(:user, :deactivated) }
-
-      it 'returns users who are not active' do
-        expect(described_class.without_active).to match_array([user2, user4, user5, user6])
-      end
-    end
-
     describe '.for_todos' do
       let_it_be(:user1) { create(:user) }
       let_it_be(:user2) { create(:user) }
@@ -1808,6 +1793,53 @@ RSpec.describe User, feature_category: :user_profile do
       it 'synchronizes the gpg keys when the email is updated' do
         expect(user).to receive(:update_invalid_gpg_signatures).at_most(:twice)
         user.update!(email: 'shawnee.ritchie@denesik.com')
+      end
+    end
+  end
+
+  context 'when after_update_commit :update_default_organization_user on default organization' do
+    let_it_be(:default_organization) { create(:organization, :default) }
+
+    context 'when user is changed to an instance admin' do
+      let_it_be(:user) { create(:user) }
+
+      it 'changes user to owner in the organization' do
+        expect(default_organization.owner?(user)).to be(false)
+
+        expect { user.update!(admin: true) }.not_to change { Organizations::OrganizationUser.count }
+        expect(default_organization.owner?(user)).to be(true)
+      end
+
+      context 'when non admin attribute is updated' do
+        it 'does not change the organization_user' do
+          expect(default_organization.owner?(user)).to be(false)
+
+          expect { user.update!(name: 'Bob') }.not_to change { Organizations::OrganizationUser.count }
+          expect(default_organization.owner?(user)).to be(false)
+        end
+      end
+    end
+
+    context 'when user is changed from admin to regular user' do
+      let_it_be(:user) { create(:admin) }
+
+      it 'changes user to default access_level in organization' do
+        expect(default_organization.owner?(user)).to be(true)
+
+        expect { user.update!(admin: false) }.not_to change { Organizations::OrganizationUser.count }
+        expect(default_organization.owner?(user)).to be(false)
+        expect(default_organization.user?(user)).to be(true)
+      end
+    end
+
+    context 'when user did not already exist in the default organization' do
+      let_it_be(:user) { create(:user, :without_default_org) }
+
+      it 'changes user to owner in the organization' do
+        expect(default_organization.user?(user)).to be(false)
+
+        expect { user.update!(admin: true) }.to change { Organizations::OrganizationUser.count }
+        expect(default_organization.owner?(user)).to be(true)
       end
     end
   end
@@ -2958,25 +2990,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'creates a BannedUser record' do
         expect { user.ban }.to change { Users::BannedUser.count }.by(1)
         expect(Users::BannedUser.last.user_id).to eq(user.id)
-      end
-
-      context 'when the user authored todos' do
-        let_it_be(:todo_users) { create_list(:user, 3) }
-
-        it 'invalidates the cached todo count for users with pending todos authored by the user', :use_clean_rails_redis_caching do
-          todo_users.each do |todo_user|
-            create(:todo, :pending, author: user, user: todo_user)
-            create(:todo, :done, author: user, user: todo_user)
-          end
-
-          expect { user.ban }
-            .to change { todo_users.map(&:todos_pending_count).uniq }.from([1]).to([0])
-                .and not_change { todo_users.map(&:todos_done_count) }
-
-          expect { user.unban }
-          .to change { todo_users.map(&:todos_pending_count).uniq }.from([0]).to([1])
-              .and not_change { todo_users.map(&:todos_done_count) }
-        end
       end
 
       context 'when GitLab.com' do

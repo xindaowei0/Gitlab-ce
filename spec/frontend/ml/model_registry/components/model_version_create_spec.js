@@ -14,7 +14,6 @@ import waitForPromises from 'helpers/wait_for_promises';
 
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { MODEL_VERSION_CREATION_MODAL_ID } from '~/ml/model_registry/constants';
-import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { createModelVersionResponses } from '../graphql_mock_data';
 
 Vue.use(VueApollo);
@@ -54,7 +53,6 @@ describe('ModelVersionCreate', () => {
         projectPath: 'some/project',
         maxAllowedFileSize: 99999,
         latestVersion: null,
-        markdownPreviewPath: '/markdown-preview',
         ...provide,
       },
       directives: {
@@ -82,7 +80,6 @@ describe('ModelVersionCreate', () => {
     await waitForPromises();
   };
   const artifactZoneLabel = () => wrapper.findByTestId('uploadArtifactsHeader');
-  const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
 
   describe('Initial state', () => {
     beforeEach(() => {
@@ -91,14 +88,9 @@ describe('ModelVersionCreate', () => {
 
     it('renders the modal button', () => {
       expect(findModalButton().text()).toBe('Create model version');
-      expect(findModalButton().attributes('variant')).toBe('confirm');
-      expect(findModalButton().attributes('category')).toBe('primary');
       expect(getBinding(findModalButton().element, 'gl-modal').value).toBe(
         MODEL_VERSION_CREATION_MODAL_ID,
       );
-      expect(findModalButton().attributes('disabled')).toBeUndefined();
-      expect(findModalButton().attributes('category')).toBe('primary');
-      expect(findModalButton().attributes('variant')).toBe('confirm');
     });
 
     describe('Modal open', () => {
@@ -132,7 +124,7 @@ describe('ModelVersionCreate', () => {
         expect(findGlModal().props()).toMatchObject({
           modalId: 'create-model-version-modal',
           title: 'Create model version & import artifacts',
-          size: 'lg',
+          size: 'sm',
         });
       });
 
@@ -156,26 +148,6 @@ describe('ModelVersionCreate', () => {
 
       it('displays the title of the artifacts uploader', () => {
         expect(artifactZoneLabel().attributes('label')).toBe('Upload artifacts');
-      });
-    });
-  });
-
-  describe('Markdown editor', () => {
-    it('should show markdown editor', () => {
-      createWrapper();
-
-      expect(findMarkdownEditor().exists()).toBe(true);
-
-      expect(findMarkdownEditor().props()).toMatchObject({
-        enableContentEditor: true,
-        formFieldProps: {
-          id: 'model-version-description',
-          name: 'model-version-description',
-          placeholder: 'Enter a model version description',
-        },
-        markdownDocsPath: '/help/user/markdown',
-        renderMarkdownPath: '/markdown-preview',
-        uploadsPath: '',
       });
     });
   });

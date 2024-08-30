@@ -5,6 +5,7 @@ import {
   GlForm,
   GlFormGroup,
   GlFormInput,
+  GlFormTextarea,
   GlModal,
   GlModalDirective,
 } from '@gitlab/ui';
@@ -29,6 +30,7 @@ export default {
     GlForm,
     GlFormGroup,
     GlFormInput,
+    GlFormTextarea,
     ImportArtifactZone: () => import('./import_artifact_zone.vue'),
   },
   directives: {
@@ -36,6 +38,11 @@ export default {
   },
   inject: ['projectPath', 'maxAllowedFileSize', 'markdownPreviewPath'],
   props: {
+    initialValue: {
+      type: String,
+      required: false,
+      default: '',
+    },
     disableAttachments: {
       type: Boolean,
       required: false,
@@ -46,14 +53,13 @@ export default {
     return {
       name: null,
       version: null,
-      description: '',
-      versionDescription: '',
+      description: this.initialValue || '',
+      versionDescription: null,
       errorMessage: null,
       selectedFile: emptyArtifactFile,
       modelData: null,
       versionData: null,
       markdownDocPath: helpPagePath('user/markdown'),
-      markdownEditorRestrictedToolBarItems: ['full-screen'],
     };
   },
   computed: {
@@ -167,12 +173,12 @@ export default {
     },
     resetModal() {
       this.name = null;
+      this.modelData = null;
+      this.description = null;
       this.version = null;
-      this.description = '';
-      this.versionDescription = '';
+      this.versionDescription = null;
       this.errorMessage = null;
       this.selectedFile = emptyArtifactFile;
-      this.modelData = null;
       this.versionData = null;
     },
     hideAlert() {
@@ -181,11 +187,6 @@ export default {
     setDescription(newText) {
       if (!this.isSubmitting) {
         this.description = newText;
-      }
-    },
-    setVersionDescription(newVersionText) {
-      if (!this.isSubmitting) {
-        this.versionDescription = newVersionText;
       }
     },
   },
@@ -228,7 +229,7 @@ export default {
       ),
       variant: 'warning',
     },
-    optionalText: s__('MlModelRegistry|(Optional)'),
+    optionalText: s__('MlModelRegistry|Optional'),
   },
 };
 </script>
@@ -241,7 +242,7 @@ export default {
       :title="$options.modal.title"
       :action-primary="actionPrimary"
       :action-secondary="$options.modal.actionSecondary"
-      size="lg"
+      size="sm"
       @primary="create"
       @secondary="resetModal"
     >
@@ -265,11 +266,10 @@ export default {
         </gl-form-group>
         <gl-form-group
           :label="$options.modal.modelDescription"
-          data-testid="descriptionGroupId"
           label-for="descriptionId"
           optional
           :optional-text="$options.modal.optionalText"
-          class="common-note-form gfm-form js-main-target-form new-note gl-grow"
+          class="common-note-form gfm-form js-main-target-form gl-flex-grow-1 new-note"
         >
           <markdown-editor
             ref="markdownEditor"
@@ -283,7 +283,6 @@ export default {
             :markdown-docs-path="markdownDocPath"
             :disable-attachments="disableAttachments"
             :placeholder="$options.modal.nameDescriptionPlaceholder"
-            :restricted-tool-bar-items="markdownEditorRestrictedToolBarItems"
             @input="setDescription"
           />
         </gl-form-group>
@@ -310,26 +309,15 @@ export default {
         </gl-form-group>
         <gl-form-group
           :label="$options.modal.versionDescriptionTitle"
-          data-testid="versionDescriptionGroupId"
           label-for="versionDescriptionId"
           optional
           :optional-text="$options.modal.optionalText"
-          class="common-note-form gfm-form js-main-target-form new-note gl-grow"
         >
-          <markdown-editor
-            ref="markdownEditor"
+          <gl-form-textarea
+            id="versionDescriptionId"
+            v-model="versionDescription"
             data-testid="versionDescriptionId"
-            :value="versionDescription"
-            enable-autocomplete
-            :autocomplete-data-sources="autocompleteDataSources"
-            :enable-content-editor="true"
-            :form-field-props="$options.descriptionFormFieldProps"
-            :render-markdown-path="markdownPreviewPath"
-            :markdown-docs-path="markdownDocPath"
-            :disable-attachments="disableAttachments"
             :placeholder="$options.modal.versionDescriptionPlaceholder"
-            :restricted-tool-bar-items="markdownEditorRestrictedToolBarItems"
-            @input="setVersionDescription"
           />
         </gl-form-group>
         <gl-form-group

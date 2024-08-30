@@ -4,11 +4,6 @@ require 'spec_helper'
 require 'tty/prompt/test'
 require_relative '../../../scripts/internal_events/cli'
 
-# Debugging tips:
-# 1. Include a `binding.pry` at the start of #queue_cli_inputs to pause execution & run the script manually
-#       -> because these tests add/remove fixtures from the actual definition directories,
-#          the CLI can run with the exact same initial state in another window
-# 2. Add `puts prompt.output.string` before `thread.exit` to see the full output from the test run
 RSpec.describe Cli, feature_category: :service_ping do
   include WaitHelpers
 
@@ -475,6 +470,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         track_internal_event(
           'internal_events_cli_used',
           project: project,
+          namespace: project.namespace,
           user: user
         )
 
@@ -489,8 +485,9 @@ RSpec.describe Cli, feature_category: :service_ping do
 
         it_behaves_like 'internal event tracking' do
           let(:event) { 'internal_events_cli_used' }
-          let(:project) { create(:project) }
-          let(:user) { create(:user) }
+          let(:project) { project }
+          let(:namespace) { project.namespace }
+          let(:user) { user }
         end
 
         --------------------------------------------------
@@ -763,6 +760,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         track_internal_event(
           'internal_events_cli_used',
           project: project,
+          namespace: project.namespace,
           user: user
         )
 
@@ -825,6 +823,7 @@ RSpec.describe Cli, feature_category: :service_ping do
         track_internal_event(
           'internal_events_cli_used',
           project: project,
+          namespace: project.namespace,
           user: user,
           additional_properties: {
             label: 'string', # TODO
@@ -843,14 +842,11 @@ RSpec.describe Cli, feature_category: :service_ping do
 
         it_behaves_like 'internal event tracking' do
           let(:event) { 'internal_events_cli_used' }
-          let(:project) { create(:project) }
-          let(:user) { create(:user) }
-          let(:additional_properties) do
-            {
-              label: 'string',
-              value: 72
-            }
-          end
+          let(:project) { project }
+          let(:namespace) { project.namespace }
+          let(:user) { user }
+          let(:label) { 'string' }
+          let(:value) { 72 }
         end
 
         --------------------------------------------------
@@ -1035,7 +1031,7 @@ RSpec.describe Cli, feature_category: :service_ping do
           "1\n", # Enum-select: New Event -- start tracking when an action or scenario occurs on gitlab instances
           "Internal Event CLI is opened\n", # Submit description
           "internal_events_cli_opened\n", # Submit action name
-          "7\n", # Select: None
+          "6\n", # Select: None
           "\n", # Select: None! Continue to next section!
           "\n", # Skip MR URL
           "analytics_instrumentation\n", # Input group
@@ -1108,7 +1104,7 @@ RSpec.describe Cli, feature_category: :service_ping do
           "1\n", # Enum-select: New Event -- start tracking when an action or scenario occurs on gitlab instances
           "Internal Event CLI is opened\n", # Submit description
           "internal_events_cli_opened\n", # Submit action name
-          "7\n", # Select: None
+          "6\n", # Select: None
           "\n", # Select: None! Continue to next section!
           "\n", # Skip MR URL
           "instrumentation\n", # Filter & select group
@@ -1157,7 +1153,7 @@ RSpec.describe Cli, feature_category: :service_ping do
 
       with_cli_thread do
         expect { plain_last_lines(30) }
-          .to eventually_include_cli_text("Okay! The next step is adding a new event! (~5-10 min)")
+          .to eventually_include_cli_text("Okay! The next step is adding a new event! (~5 min)")
       end
     end
 
@@ -1172,7 +1168,7 @@ RSpec.describe Cli, feature_category: :service_ping do
 
       with_cli_thread do
         expect { plain_last_lines(30) }
-          .to eventually_include_cli_text("Amazing! The next step is adding a new metric! (~8-15 min)")
+          .to eventually_include_cli_text("Amazing! The next step is adding a new metric! (~8 min)")
       end
     end
   end
@@ -1180,8 +1176,6 @@ RSpec.describe Cli, feature_category: :service_ping do
   private
 
   def queue_cli_inputs(keystrokes)
-    # # Debugging tip #1 -- Uncomment me to pause execution after test setup and separately run the CLI manually!
-    # binding.pry
     prompt.input << keystrokes.join('')
     prompt.input.rewind
   end
@@ -1241,8 +1235,6 @@ RSpec.describe Cli, feature_category: :service_ping do
 
     yield thread
   ensure
-    # # Debugging tip #2 -- Uncomment me to see full CLI output from the test run!
-    # puts prompt.output.string
     thread.exit
   end
 end

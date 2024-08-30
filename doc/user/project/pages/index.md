@@ -232,12 +232,6 @@ The number of extra deployments is limited by the root-level namespace. For spec
 - Self-managed GitLab instances, see
   [Number of extra Pages deployments when using multiple deployments](../../../administration/instance_limits.md#number-of-extra-pages-deployments-when-using-multiple-deployments).
 
-### Expiration
-
-By default, extra deployments expire after 24 hours, after which they are deleted.
-If you're using a self-hosted instance, your instance admin can
-[configure a different duration](../../../administration/pages/index.md#configure-the-default-expiry-for-extra-deployments).
-
 ### Path clash
 
 `pages.path_prefix` can take dynamic values from [CI/CD variables](../../../ci/variables/index.md)
@@ -283,8 +277,7 @@ pages:
 Some other examples of mixing [variables](../../../ci/variables/index.md) with strings for dynamic prefixes:
 
 - `pages.path_prefix: 'mr-$CI_COMMIT_REF_SLUG'`: Branch or tag name prefixed with `mr-`, like `mr-branch-name`.
-- `pages.path_prefix: '_${CI_MERGE_REQUEST_IID}_'`: Merge request number
-  prefixed ans suffixed with `_`, like `_123_`.
+- `pages.path_prefix: '-${CI_MERGE_REQUEST_IID}-'`: Merge request number prefixed and suffixed with `-`, like `-123-`.
 
 ### Use multiple deployments to create pages environments
 
@@ -309,7 +302,7 @@ pages:
   rules:
     - if: $CI_COMMIT_BRANCH == "staging" # ensure to run on master (with default PAGES_PREFIX)
       variables:
-        PAGES_PREFIX: '_stg' # prefix with _stg for the staging branch
+        PAGES_PREFIX: '-stg' # prefix with _stg for the staging branch
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" # conditionally change the prefix on Merge Requests
       when: manual # run pages manually on Merge Requests
       variables:

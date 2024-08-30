@@ -1,9 +1,7 @@
 <script>
 import { GlDrawer, GlButton, GlFormGroup, GlFormCheckbox } from '@gitlab/ui';
-import { __ } from '~/locale';
 import { DRAWER_Z_INDEX } from '~/lib/utils/constants';
 import { getContentWrapperHeight } from '~/lib/utils/dom_utils';
-import { USERS_TYPE, GROUPS_TYPE } from '~/vue_shared/components/list_selector/constants';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   ACCESS_LEVEL_DEVELOPER_INTEGER,
@@ -20,13 +18,6 @@ export default {
   ACCESS_LEVEL_DEVELOPER_INTEGER,
   ACCESS_LEVEL_MAINTAINER_INTEGER,
   ACCESS_LEVEL_ADMIN_INTEGER,
-  ACCESS_LEVEL_NO_ACCESS_INTEGER,
-  USERS_TYPE,
-  GROUPS_TYPE,
-  i18n: {
-    saveChanges: __('Save changes'),
-    cancel: __('Cancel'),
-  },
   components: {
     GlDrawer,
     GlButton,
@@ -52,13 +43,7 @@ export default {
     },
     roles: {
       type: Array,
-      required: false,
-      default: () => [],
-    },
-    deployKeys: {
-      type: Array,
-      required: false,
-      default: () => [],
+      required: true,
     },
     title: {
       type: String,
@@ -78,11 +63,9 @@ export default {
     return {
       updatedGroups: this.groups,
       updatedUsers: this.users,
-      updatedDeployKeys: this.deployKeys,
       isAdminSelected: null,
       isMaintainersSelected: null,
       isDevelopersAndMaintainersSelected: null,
-      isNoOneSelected: null,
       isRuleUpdated: false,
     };
   },
@@ -90,30 +73,25 @@ export default {
     getDrawerHeaderHeight() {
       return getContentWrapperHeight();
     },
+    isNoOneSelected() {
+      return (
+        !this.isAdminSelected &&
+        !this.isMaintainersSelected &&
+        !this.isDevelopersAndMaintainersSelected
+      );
+    },
   },
   watch: {
     isOpen() {
       this.isAdminSelected = this.roles.includes(ACCESS_LEVEL_ADMIN_INTEGER);
       this.isMaintainersSelected = this.roles.includes(ACCESS_LEVEL_MAINTAINER_INTEGER);
       this.isDevelopersAndMaintainersSelected = this.roles.includes(ACCESS_LEVEL_DEVELOPER_INTEGER);
-      this.isNoOneSelected = this.roles.includes(ACCESS_LEVEL_NO_ACCESS_INTEGER);
 
       this.updatedGroups = this.groups;
       this.updatedUsers = this.users;
-      this.updatedDeployKeys = this.deployKeys;
     },
   },
   methods: {
-    handleNoOneSelected() {
-      this.isRuleUpdated = true;
-      this.isAdminSelected = false;
-      this.isMaintainersSelected = false;
-      this.isDevelopersAndMaintainersSelected = false;
-    },
-    handleAccessLevelSelected() {
-      this.isRuleUpdated = true;
-      this.isNoOneSelected = false;
-    },
     handleRuleDataUpdate(namespace, items) {
       this.isRuleUpdated = true;
       this[namespace] = items;
@@ -122,25 +100,23 @@ export default {
       return items.map((item) => ({ [keyName]: convertToGraphQLId(type, item.id) }));
     },
     getRuleEditData() {
-      const ruleEditRoles = [
+      let ruleEditData = [
         ...this.formatItemsData(this.updatedUsers, 'userId', 'User'), // eslint-disable-line @gitlab/require-i18n-strings
         ...this.formatItemsData(this.updatedGroups, 'groupId', 'Group'), // eslint-disable-line @gitlab/require-i18n-strings
-        ...this.formatItemsData(this.updatedDeployKeys, 'deployKeyId', 'DeployKey'),
       ];
-      let ruleEditAccessLevels = [];
       if (this.isAdminSelected) {
-        ruleEditAccessLevels.push({ accessLevel: ACCESS_LEVEL_ADMIN_INTEGER });
+        ruleEditData.push({ accessLevel: ACCESS_LEVEL_ADMIN_INTEGER });
       }
       if (this.isMaintainersSelected) {
-        ruleEditAccessLevels.push({ accessLevel: ACCESS_LEVEL_MAINTAINER_INTEGER });
+        ruleEditData.push({ accessLevel: ACCESS_LEVEL_MAINTAINER_INTEGER });
       }
       if (this.isDevelopersAndMaintainersSelected) {
-        ruleEditAccessLevels.push({ accessLevel: ACCESS_LEVEL_DEVELOPER_INTEGER });
+        ruleEditData.push({ accessLevel: ACCESS_LEVEL_DEVELOPER_INTEGER });
       }
       if (this.isNoOneSelected) {
-        ruleEditAccessLevels = [{ accessLevel: ACCESS_LEVEL_NO_ACCESS_INTEGER }];
+        ruleEditData = [{ accessLevel: ACCESS_LEVEL_NO_ACCESS_INTEGER }];
       }
-      return [...ruleEditRoles, ...ruleEditAccessLevels];
+      return ruleEditData;
     },
     formatItemsIds(items) {
       return items.map((item) => ({ ...item, id: getIdFromGraphQLId(item.id) }));
@@ -161,60 +137,57 @@ export default {
     v-on="$listeners"
   >
     <template #title>
-      <h2 class="gl-my-0 gl-text-size-h2">{{ title }}</h2>
+      <h2 class="gl-font-size-h2 gl-mt-0">{{ title }}</h2>
     </template>
 
+    <template #header>
+      <gl-button
+        variant="confirm"
+        :disabled="!isRuleUpdated"
+        :loading="isLoading"
+        data-testid="save-allowed-to-merge"
+        @click="editRule()"
+      >
+        {{ __('Save changes') }}
+      </gl-button>
+      <gl-button variant="confirm" category="secondary" @click="$emit('close')">
+        {{ __('Cancel') }}
+      </gl-button>
+    </template>
     <template #default>
       <gl-form-group class="gl-border-none">
-        <gl-form-checkbox v-model="isAdminSelected" @change="handleAccessLevelSelected">
+        <gl-form-checkbox v-model="isAdminSelected" @change="isRuleUpdated = true">
           {{ $options.accessLevelsConfig[$options.ACCESS_LEVEL_ADMIN_INTEGER].accessLevelLabel }}
         </gl-form-checkbox>
-        <gl-form-checkbox v-model="isMaintainersSelected" @change="handleAccessLevelSelected">
+        <gl-form-checkbox v-model="isMaintainersSelected" @change="isRuleUpdated = true">
           {{
             $options.accessLevelsConfig[$options.ACCESS_LEVEL_MAINTAINER_INTEGER].accessLevelLabel
           }}
         </gl-form-checkbox>
         <gl-form-checkbox
           v-model="isDevelopersAndMaintainersSelected"
-          @change="handleAccessLevelSelected"
+          @change="isRuleUpdated = true"
         >
           {{
             $options.accessLevelsConfig[$options.ACCESS_LEVEL_DEVELOPER_INTEGER].accessLevelLabel
           }}
         </gl-form-checkbox>
-        <gl-form-checkbox v-model="isNoOneSelected" @change="handleNoOneSelected">
-          {{
-            $options.accessLevelsConfig[$options.ACCESS_LEVEL_NO_ACCESS_INTEGER].accessLevelLabel
-          }}
-        </gl-form-checkbox>
 
         <items-selector
-          :type="$options.USERS_TYPE"
+          type="users"
           :items="formatItemsIds(users)"
           :users-options="$options.projectUsersOptions"
           data-testid="users-selector"
           @change="handleRuleDataUpdate('updatedUsers', $event)"
         />
         <items-selector
-          :type="$options.GROUPS_TYPE"
+          type="groups"
+          disable-namespace-dropdown
+          is-project-scoped
           :items="formatItemsIds(groups)"
           data-testid="groups-selector"
           @change="handleRuleDataUpdate('updatedGroups', $event)"
         />
-        <div class="gl-mt-5 gl-flex gl-gap-3">
-          <gl-button
-            variant="confirm"
-            :disabled="!isRuleUpdated"
-            :loading="isLoading"
-            data-testid="save-allowed-to-merge"
-            @click="editRule()"
-          >
-            {{ $options.i18n.saveChanges }}
-          </gl-button>
-          <gl-button variant="confirm" category="secondary" @click="$emit('close')">
-            {{ $options.i18n.cancel }}
-          </gl-button>
-        </div>
       </gl-form-group>
     </template>
   </gl-drawer>

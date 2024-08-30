@@ -503,15 +503,6 @@ module Gitlab
         Set.new(branches)
       end
 
-      # Returns an array of DiffBlob objects that represent a diff between
-      # two blobs in a repository. For each diff generated, the pre-image and
-      # post-image blob IDs should be obtained using `find_changed_paths` method.
-      def diff_blobs(...)
-        wrapped_gitaly_errors do
-          gitaly_diff_client.diff_blobs(...)
-        end
-      end
-
       # Return an array of Diff objects that represent the diff
       # between +from+ and +to+.  See Diff::filter_diff_options for the allowed
       # diff options.  The +options+ hash can also include :break_rewrites to
@@ -656,9 +647,9 @@ module Gitlab
         end
       end
 
-      def rm_branch(branch_name, user:, target_sha: nil)
+      def rm_branch(branch_name, user:)
         wrapped_gitaly_errors do
-          gitaly_operation_client.user_delete_branch(branch_name, user, target_sha: target_sha)
+          gitaly_operation_client.user_delete_branch(branch_name, user)
         end
       end
 
@@ -1014,7 +1005,6 @@ module Gitlab
       # @param [String] start_sha: The sha to be used as the parent of the commit.
       # @param [Gitlab::Git::Repository] start_repository: The repository that contains the start branch or sha. Defaults to use this repository.
       # @param [Boolean] force: Force update the branch.
-      # @param [String] target_sha: The latest sha of the target branch (optional). Used to prevent races in updates between different clients.
       # @return [Gitlab::Git::OperationService::BranchUpdate]
       #
       # rubocop:disable Metrics/ParameterLists
@@ -1022,12 +1012,12 @@ module Gitlab
         user, branch_name:, message:, actions:,
         author_email: nil, author_name: nil,
         start_branch_name: nil, start_sha: nil, start_repository: nil,
-        force: false, sign: true, target_sha: nil)
+        force: false, sign: true)
 
         wrapped_gitaly_errors do
           gitaly_operation_client.user_commit_files(user, branch_name,
-            message, actions, author_email, author_name, start_branch_name,
-            start_repository, force, start_sha, sign, target_sha)
+            message, actions, author_email, author_name,
+            start_branch_name, start_repository, force, start_sha, sign)
         end
       end
       # rubocop:enable Metrics/ParameterLists
@@ -1064,10 +1054,6 @@ module Gitlab
 
       def gitaly_blob_client
         @gitaly_blob_client ||= Gitlab::GitalyClient::BlobService.new(self)
-      end
-
-      def gitaly_diff_client
-        @gitaly_diff_client ||= Gitlab::GitalyClient::DiffService.new(self)
       end
 
       def gitaly_conflicts_client(our_commit_oid, their_commit_oid)

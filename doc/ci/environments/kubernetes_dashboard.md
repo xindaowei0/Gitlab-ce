@@ -35,7 +35,7 @@ add one when you create an environment.
 
 Prerequisites:
 
-- A GitLab agent for Kubernetes is [installed](../../user/clusters/agent/install/index.md) and [`user_access`](../../user/clusters/agent/user_access.md) for the environment's project or its parent group.
+- A GitLab agent for Kubernetes is [configured](../../user/clusters/agent/install/index.md) and shared with the environment's project, or its parent group, using the [`user_access`](../../user/clusters/agent/user_access.md) keyword.
 
 ::Tabs
 
@@ -102,38 +102,6 @@ A dashboard displays one of the following status badges:
 | **Failed** | The deployment couldn't reconcile because of an unrecoverable error. |
 | **Unknown** | The sync status of the deployment couldn't be retrieved. |
 | **Unavailable** | The `Kustomization` or `HelmRelease` resource couldn't be retrieved. |
-
-## Trigger Flux reconciliation
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/434248) in GitLab 17.3.
-
-You can trigger the reconciliation of a Flux recourse (`Kustomization` or `HelmRelease`) manually from the Kubernetes dashboard.
-
-To trigger reconciliation:
-
-1. From a dashboard, select the sync status badge of a Flux deployment.
-1. Select  **Actions > Trigger reconciliation** (**{retry}**).
-
-## Delete a pod
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/467653) in GitLab 17.3.
-
-You can delete a pod from the Kubernetes dashboard to restart a failed pod.
-
-To delete a pod:
-
-::Tabs
-
-:::TabTitle From the pods list
-
-- Select **Actions** (**{ellipsis_v}**), then **Delete pod**.
-
-:::TabTitle From the pods details view
-
-1. Select a pod from the pod list to view its details.
-1. Select **Actions > Delete pod** (**{remove}**).
-
-::EndTabs
 
 ## View pod logs
 

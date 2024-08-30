@@ -1,8 +1,8 @@
 ---
 stage: Create
-group: Remote Development
+group: IDE
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: "Configure the GitLab agent for workspaces."
+description: "Configure the GitLab agent for remote development as part of setting up a workspace."
 ---
 
 # GitLab agent configuration
@@ -15,7 +15,7 @@ DETAILS:
 > - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
 
-When you [set up workspace infrastructure](configuration.md#set-up-workspace-infrastructure), you must configure a GitLab agent to support workspaces. This guide assumes that a GitLab agent is already installed in the Kubernetes cluster.
+As part of [setting up workspace infrastructure](configuration.md#set-up-workspace-infrastructure), you must configure a GitLab agent to support workspaces. This guide assumes that a GitLab Agent is already installed in the Kubernetes cluster.
 
 Prerequisites:
 
@@ -23,7 +23,7 @@ Prerequisites:
 - The agent must be **allowed** in a group for the purpose of creating workspaces. During workspace creation, users can select allowed agents that are associated with any parent group of the workspace project.
 - The workspace creator must have the Developer role to the project of the agent.
 
-## Agent authorization in a group for creating workspaces
+## Agent authorization in a Group for creating workspaces
 
 > - New authorization strategy [introduced](https://gitlab.com/groups/gitlab-org/-/epics/14025) in GitLab 17.2.
 
@@ -41,7 +41,7 @@ graph TD;
     topGroup[Top Group, allowed Agent 1]
     subgroup1[Subgroup 1, allowed Agent 2]
     subgroup2[Subgroup 2, allowed Agent 3]
-    wp(Workspace Project, Agent 1, 2 & 3 all available)
+    wp(Woekspace Project, Agent 1, 2 & 3 all available)
 
     topGroup --> subgroup1
     subgroup1 --> subgroup2
@@ -86,12 +86,11 @@ To remove an allowed cluster agent from a group:
 
 The status of the selected agent is updated to **Blocked**, and the agent is removed from the **Allowed agents** tab.
 
-Removing an allowed cluster agent from a group does not immediately stop running workspaces using this agent.
-Running workspaces stop when they are automatically terminated or manually stopped.
+Removing an allowed cluster agent from a group does not immediately stop running workspaces using this agent. Running workspaces will stop after the configured termation period, or being manually stopped.
 
 ## Legacy agent authorization strategy
 
-In GitLab 17.1 and earlier, an agent doesn't have to be allowed to be available in a group for creating workspaces. You can use an agent present anywhere in the top-level group (or the root group) of a workspace project to create a workspace, as long as the remote development module is enabled and you have at least the Developer role for the root group.
+In GitLab 17.1 and earlier, an agent doesn't have to be allowed to be available in a group for creating workspaces. You can use an agent present anywhere in the top-level group (or the root group) of a workspace project to create a workspace, as long as the remote development module is enabled and you have at least the Developer role in the root group.
 For example, if the path to your workspace project is `top-group/subgroup-1/subgroup-2/workspace-project`,
 you can use any configured agent in `top-group` and in any of its subgroups.
 
@@ -107,8 +106,6 @@ you can use any configured agent in `top-group` and in any of its subgroups.
 | [`max_resources_per_workspace`](#max_resources_per_workspace)                             | No       | `{}`                                    | Maximum requests and limits for CPU and memory per workspace. |
 | [`workspaces_quota`](#workspaces_quota)                                                   | No       | `-1`                                    | Maximum number of workspaces for the GitLab agent. |
 | [`workspaces_per_user_quota`](#workspaces_per_user_quota)                                 | No       | `-1`                                    | Maximum number of workspaces per user. |
-| [`default_max_hours_before_termination`](#default_max_hours_before_termination)           | No       | `24`                                    | Default number of hours until a workspace automatically terminates. |
-| [`max_hours_before_termination_limit`](#max_hours_before_termination_limit)               | No       | `120`                                   | Maximum number of hours until a workspace automatically terminates. |
 
 NOTE:
 If a setting has an invalid value, it's not possible to update any setting until you fix that value.
@@ -326,44 +323,6 @@ Possible values are greater than or equal to `-1`.
 ```yaml
 remote_development:
   workspaces_per_user_quota: 3
-```
-
-### `default_max_hours_before_termination`
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11631) in GitLab 17.4.
-
-Use this setting to define the default number of hours until a workspace automatically terminates.
-
-This setting does not affect existing workspaces.
-
-The default value is `24`.
-Possible values are greater than `0` and less than or equal to
-[`max_hours_before_termination_limit`](#max_hours_before_termination_limit).
-
-**Example configuration:**
-
-```yaml
-remote_development:
-  default_max_hours_before_termination: 8
-```
-
-### `max_hours_before_termination_limit`
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11631) in GitLab 17.4.
-
-Use this setting to define the maximum number of hours until a workspace automatically terminates.
-
-This setting does not affect existing workspaces.
-
-The default value is `120`.
-Possible values are greater than `0`
-and less than or equal to `8760` (one year).
-
-**Example configuration:**
-
-```yaml
-remote_development:
-  max_hours_before_termination_limit: 60
 ```
 
 ## Configuring user access with remote development

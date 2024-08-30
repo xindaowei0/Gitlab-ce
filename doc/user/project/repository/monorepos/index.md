@@ -122,28 +122,6 @@ test:
     - ls -al
 ```
 
-#### Avoid shallow clones for development
-
-Avoid shallow clones for development because they greatly increase the time it takes to push changes. Shallow clones
-work well with CI/CD jobs because the repository contents aren't changed after being checked out.
-
-Instead, for local development use
-[partial clones](https://www.git-scm.com/docs/git-clone#Documentation/git-clone.txt---filterltfilter-specgt) to:
-
-1. Filter out blobs:
-
-   ```shell
-   git clone --filter=blob:none
-   ```
-
-1. Filter out trees:
-
-   ```shell
-   git clone --filter=tree:0
-   ```
-
-For more information, see [Reduce clone size](../../../../topics/git/clone.md#reduce-clone-size).
-
 ### Git strategy
 
 Use `git fetch` instead of `git clone` on CI/CD systems if it's possible to keep
@@ -240,25 +218,7 @@ performance problems.
 You can use [`git-sizer`](https://github.com/github/git-sizer) to get a snapshot
 of repository characteristics and discover problem aspects of your monorepo.
 
-To get a _full_ clone of your repository, you need a full Git mirror or bare clone to
-ensure all Git references are present. To profile your repository:
-
-1. [Install `git-sizer`](https://github.com/github/git-sizer?tab=readme-ov-file#getting-started).
-1. Get a full clone of your repository:
-
-   ```shell
-   git clone --mirror <git_repo_url>
-   ```
-    
-   After cloning, the repository will be in the bare Git format that is compatible with `git-sizer`.
-1. Run `git-sizer` with all statistics in the directory of your Git repository:
-
-   ```shell
-   git-sizer -v
-   ```
-
-After processing, the output of `git-sizer` should look like the following with a level of concern
-on each aspect of the repository:
+For example:
 
 ```shell
 Processing blobs: 1652370
