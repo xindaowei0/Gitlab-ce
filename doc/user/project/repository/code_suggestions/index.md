@@ -92,7 +92,7 @@ To get the best results from code generation:
 - Add additional information, like the framework or library you want to use.
 - Add a space or new line after each comment.
   This space tells the code generator that you have completed your instructions.
-- In GitLab 17.2 and later, when the `advanced_context_resolver` and `code_suggestions_context`
+- In GitLab 17.1 and later, when the `advanced_context_resolver` and `code_suggestions_context`
   feature flags are enabled, open related files in other tabs to expand the
   [inference window context](#inference-window-context).
 
@@ -114,11 +114,14 @@ For use cases and best practices, follow the [GitLab Duo examples documentation]
 
 #### Use open tabs as context
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.2 [with a flag](../../../../administration/feature_flags.md) named `advanced_context_resolver`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.2 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_context`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/276) in GitLab VS Code Extension 4.20.0.
-> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/462) in GitLab Duo for JetBrains 2.7.0.
-> - [Added](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/merge_requests/152) to the GitLab Neovim plugin on July 16, 2024.
+DETAILS:
+**Status:** Beta
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `advanced_context_resolver`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_context`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.3.
+> - [Enabled on self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161538) in GitLab 17.4.
+> - Minimum language server client version requirement [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/479286) in GitLab 17.4 and backported to GitLab 17.3.1, GitLab 17.2.4, and GitLab 17.1.6.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -135,8 +138,12 @@ Code Suggestions offers you suggestions in the new file.
 
 Prerequisites:
 
-- Requires GitLab 17.2 and later. Earlier GitLab versions that support Code Suggestions
+- Requires GitLab 17.1 and later. Earlier GitLab versions that support Code Suggestions
   cannot weight the content of open tabs more heavily than other files in your project.
+- Requires a supported IDE extension.
+  - For Visual Studio Code, requires [GitLab Workflow 5.9.0](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1899) or later.
+  - For JetBrains IDEs, requires [GitLab Duo 2.10.2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/merge_requests/885) or later.
+  - For Neovim, requires [GitLab Neovim plugin 2.0.0](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/merge_requests/161) from August 28, 2024.
 - Requires a [supported code language](#advanced-context-supported-languages).
 
 1. Open the files you want to provide for context. Advanced Context uses the most recently
@@ -222,14 +229,14 @@ In GitLab 17.3 and earlier, follow these instructions to disable direct connecti
 ## Inference window context
 
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/435271) in GitLab 16.8.
-> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/206) open tabs context in GitLab 17.2 [with flags](../../../../administration/feature_flags.md) named `advanced_context_resolver` and `code_suggestions_context`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/206) open tabs context in GitLab 17.1 [with flags](../../../../administration/feature_flags.md) named `advanced_context_resolver` and `code_suggestions_context`. Disabled by default.
 
 Code Suggestions inferences against:
 
 - The currently opened file
 - The content before and after the cursor
 - The filename and extension.
-- In GitLab 17.2 and later when the `advanced_context_resolver` and `code_suggestions_context` feature flags are enabled.
+- In GitLab 17.1 and later when the `advanced_context_resolver` and `code_suggestions_context` feature flags are enabled.
   - Files opened in other tabs.
   - User instructions
 

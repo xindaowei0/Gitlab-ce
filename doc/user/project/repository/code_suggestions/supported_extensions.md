@@ -147,7 +147,18 @@ To do this:
 
 ## Use open tabs as context
 
-> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/206) in GitLab 17.2.
+DETAILS:
+**Status:** Beta
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `advanced_context_resolver`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462750) in GitLab 17.1 [with a flag](../../../../administration/feature_flags.md) named `code_suggestions_context`. Disabled by default.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/464767) in GitLab 17.3.
+> - [Enabled on self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161538) in GitLab 17.4.
+> - Minimum language server client version requirement [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/479286) in GitLab 17.4 and backported to GitLab 17.3.1, GitLab 17.2.4, and GitLab 17.1.6.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 To enhance the accuracy and relevance of GitLab Duo Code Suggestions, enable the use of
 open tabs as context in your IDE settings. This feature uses the contents of files most recently
@@ -164,30 +175,27 @@ Open tabs as context supports these languages:
 - Code Generation: Go, Java, JavaScript, Kotlin, Python, Ruby, Rust, TypeScript (`.ts` and `.tsx` files),
   Vue, and YAML.
 
-## Enable open tabs as context
-
-Prerequisites:
-
-- Requires GitLab 17.1 or later.
-- For GitLab self-managed instances, enable the `code_suggestions_context`and the
-  `advanced_context_resolver` [feature flags](../../../feature_flags.md).
-- GitLab Duo Code Suggestions enabled for your project
-- For Visual Studio Code, requires the GitLab Workflow extension, version 4.14.2 or later.
-
 ::Tabs
 
 :::TabTitle Visual Studio Code
 
-1. Install the [GitLab Workflow extension](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
+1. Install the [GitLab Workflow](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
    from the Visual Studio Marketplace.
+
+   1. Optional. Update to GitLab Workflow 5.9.0 or later where open tabs context was [introduced](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/1899).
+
 1. Configure the extension following the
    [setup instructions](https://gitlab.com/gitlab-org/gitlab-vscode-extension#extension-settings).
 1. Enable the feature by toggling the `gitlab.duoCodeSuggestions.enabledSupportedLanguages` setting.
 
 :::TabTitle JetBrains IDEs
 
-For installation instructions for JetBrains IDEs, see the
-[GitLab JetBrains Plugin documentation](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin#toggle-sending-open-tabs-as-context).
+1. [Download GitLab Duo plugin](../../../../editor_extensions/jetbrains_ide/index.md#download-the-extension).
+1. Update to [GitLab Duo 2.10.2](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/merge_requests/885) or later.
+
+:::TabTitle Neovim
+
+1. For Neovim, update the [GitLab Neovim plugin](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/merge_requests/161) from August 28, 2024.
 
 ::EndTabs
 
