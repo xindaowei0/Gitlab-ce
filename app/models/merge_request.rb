@@ -1698,7 +1698,11 @@ class MergeRequest < ApplicationRecord
 
     return true if project.allow_merge_on_skipped_pipeline?(inherit_group_setting: true) && diff_head_pipeline.skipped?
 
-    diff_head_pipeline.success?
+    no_pipelines_being_created? && diff_head_pipeline.success?
+  end
+
+  def no_pipelines_being_created?
+    ::Ci::PipelineCreationMetadata.where(merge_request: self, status: :creating).empty?
   end
 
   def environments_in_head_pipeline(deployment_status: nil)

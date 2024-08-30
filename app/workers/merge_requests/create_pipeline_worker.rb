@@ -29,13 +29,26 @@ module MergeRequests
 
       allow_duplicate = params.with_indifferent_access[:allow_duplicate]
       push_options = params.with_indifferent_access[:push_options]
+      pipeline_creation = ::Ci::PipelineCreationMetadata.new(
+        id: params[:pipeline_creation_id],
+        project: project,
+        merge_request: merge_request
+      )
 
-      MergeRequests::CreatePipelineService
+      pipeline_creation.save
+
+      create_pipeline_result = MergeRequests::CreatePipelineService
         .new(
           project: project,
           current_user: user,
           params: { allow_duplicate: allow_duplicate, push_options: push_options }
         ).execute(merge_request)
+
+      if create_pipeline_result.success?
+        pipeline_creation.update(status: :succeeded, pipeline_id: create_pipeline_result.payload.id)
+      else
+        pipeline_creation.update(status: :failed, errors: [create_pipeline_result.message])
+      end
 
       merge_request.update_head_pipeline
 

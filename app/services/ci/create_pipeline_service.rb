@@ -67,6 +67,8 @@ module Ci
 
       validate_options!(options)
 
+      sleep 60
+
       command = Gitlab::Ci::Pipeline::Chain::Command.new(
         source: source,
         origin_ref: params[:ref],
