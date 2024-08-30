@@ -147,6 +147,37 @@ module API
           legacy_send_artifacts_entry(build.artifacts_file, path)
         end
 
+        # Enable downloading of a specific report
+        desc 'Download a specific report from artifacts archive' do
+          failure [
+            { code: 400, message: 'Bad request' },
+            { code: 401, message: 'Unauthorized' },
+            { code: 403, message: 'Forbidden' },
+            { code: 404, message: 'Not found' }
+          ]
+        end
+        params do
+          requires :job_id, type: Integer, desc: 'The ID of a job'
+          requires :report_type, type: String, desc: 'Type of downloadable report .'
+          optional :job_token, type: String,
+            desc: 'To be used with triggers for multi-project pipelines, ' \
+                  'available only on Premium and Ultimate tiers.'
+        end
+        route_setting :authentication, job_token_allowed: true
+        get ':id/jobs/:job_id/reports', urgency: :low, format: false do
+          authorize_download_artifacts!
+
+          build = find_build!(params[:job_id])
+          authorize_read_job_artifacts!(build)
+
+          not_found! unless build.has_job_artifacts?
+
+          report = build.artifact_for_type(params[:report_type])
+          not_found! unless report.present?
+
+          present_carrierwave_file!(report.file)
+        end
+
         desc 'Keep the artifacts to prevent them from being deleted' do
           success ::API::Entities::Ci::Job
           failure [
