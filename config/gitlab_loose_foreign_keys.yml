@@ -338,10 +338,6 @@ p_ci_builds_metadata:
   - table: projects
     column: project_id
     on_delete: async_delete
-p_ci_finished_pipeline_ch_sync_events:
-  - table: namespaces
-    column: project_namespace_id
-    on_delete: async_delete
 p_ci_job_artifacts:
   - table: projects
     column: project_id
@@ -426,10 +422,6 @@ sbom_occurrences:
   - table: projects
     column: project_id
     on_delete: async_delete
-sbom_occurrences_vulnerabilities:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 sbom_source_packages:
   - table: organizations
     column: organization_id
@@ -470,42 +462,9 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
-virtual_registries_packages_maven_cached_responses:
-  - table: virtual_registries_packages_maven_upstreams
-    column: upstream_id
-    on_delete: async_nullify
-vulnerabilities:
-  - table: users
-    column: dismissed_by_id
-    on_delete: async_nullify
-  - table: users
-    column: resolved_by_id
-    on_delete: async_nullify
-  - table: users
-    column: confirmed_by_id
-    on_delete: async_nullify
-  - table: users
-    column: author_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_export_parts:
   - table: organizations
     column: organization_id
-    on_delete: async_delete
-vulnerability_exports:
-  - table: organizations
-    column: organization_id
-    on_delete: async_delete
-  - table: namespaces
-    column: group_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: author_id
     on_delete: async_delete
 vulnerability_feedback:
   - table: ci_pipelines
@@ -526,13 +485,6 @@ vulnerability_flags:
 vulnerability_historical_statistics:
   - table: projects
     column: project_id
-    on_delete: async_delete
-vulnerability_merge_request_links:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: merge_requests
-    column: merge_request_id
     on_delete: async_delete
 vulnerability_namespace_historical_statistics:
   - table: namespaces
