@@ -1,0 +1,10 @@
+---
+name: user_authenticated_using_job_token
+description: Audit event triggered when a user is authenticated using job token
+introduced_by_issue: https://gitlab.com/gitlab-org/gitlab/-/issues/481325
+introduced_by_mr: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161060
+feature_category: compliance_management
+milestone: '17.3'
+saved_to_database: true
+streamed: true
+scope: [Instance]
