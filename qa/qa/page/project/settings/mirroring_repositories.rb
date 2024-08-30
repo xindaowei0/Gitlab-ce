@@ -105,6 +105,10 @@ module QA
             row_index = find_repository_row_index(url)
 
             wait_until(sleep_interval: 1) do
+              if has_element?('mirror-error-badge-content', wait: 0)
+                raise "Mirroring failed with: #{find_element('mirror-error-badge-content')['title']}"
+              end
+
               within_element_by_index('mirrored-repository-row-container', row_index) do
                 last_update = find_element('mirror-last-update-at-content', wait: 0)
                 last_update.has_text?('just now') || last_update.has_text?('seconds')
