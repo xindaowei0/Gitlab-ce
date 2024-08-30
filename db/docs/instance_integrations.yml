@@ -1,0 +1,11 @@
+---
+table_name: instance_integrations
+classes:
+- Integration
+feature_categories:
+- integrations
+description: Support 3rd party instance-wide integrations
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/tbd
+milestone: '17.4'
+gitlab_schema: gitlab_main_clusterwide
+sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/463856
