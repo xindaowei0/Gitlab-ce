@@ -1,0 +1,9 @@
+---
+migration_job_name: BackfillSecurityPolicies
+description: # Please capture what BackfillSecurityPolicies does
+feature_category: security_policy_management
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163945
+milestone: '17.4'
+queued_migration_version: 20240830123829
+finalize_after: '2024-10-22'
+finalized_by: # version of the migration that finalized this BBM
