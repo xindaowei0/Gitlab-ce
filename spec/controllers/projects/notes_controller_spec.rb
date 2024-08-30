@@ -1071,6 +1071,125 @@ RSpec.describe Projects::NotesController, type: :controller, feature_category: :
     specify { expect(get(:outdated_line_change, params: request_params)).to have_request_urgency(:low) }
   end
 
+  describe 'POST resolve' do
+    let(:note) { create(:note, noteable: issue, project: project) }
+
+    before do
+      sign_in(user)
+      project.add_developer(user)
+    end
+
+    subject(:request) { post(:resolve, params: request_params) }
+
+    it 'returns not found when note is not resolvable' do
+      request
+
+      expect(response).to have_gitlab_http_status(:not_found)
+    end
+
+    context 'when note is resolvable' do
+      let(:note) { create(:discussion_note, :on_issue, noteable: issue, project: project) }
+
+      context 'when the response is not build with a serializer' do
+        before do
+          request_params.merge!(html: true)
+        end
+
+        it 'resolves the given note' do
+          expect { request }
+            .to change { note.reload.resolved? }
+              .from(false).to(true)
+
+          expect(response).to have_gitlab_http_status(:ok)
+
+          expect(json_response).to eq(
+            "resolved_by" => user.name,
+            "discussion_headline_html" => ""
+          )
+        end
+      end
+
+      context 'when the response is build with a serializer' do
+        it 'resolves the given note' do
+          expect_next_instance_of(ProjectNoteSerializer) do |serializer|
+            expect(serializer)
+              .to receive(:represent)
+                .with(note, render_truncated_diff_lines: true)
+          end
+
+          expect { request }
+            .to change { note.reload.resolved? }
+              .from(false).to(true)
+
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+      end
+    end
+  end
+
+  describe 'DELETE unresolve' do
+    let(:note) { create(:note, noteable: issue, project: project) }
+
+    before do
+      sign_in(user)
+      project.add_developer(user)
+    end
+
+    subject(:request) { delete(:unresolve, params: request_params) }
+
+    it 'returns not found when note is not resolvable' do
+      request
+
+      expect(response).to have_gitlab_http_status(:not_found)
+    end
+
+    context 'when note is resolvable' do
+      let(:note) do
+        create(
+          :discussion_note,
+          :resolved,
+          :on_issue,
+          noteable: issue,
+          project: project
+        )
+      end
+
+      context 'when the response is not build with a serializer' do
+        before do
+          request_params.merge!(html: true)
+        end
+
+        it 'unresolves the given note' do
+          expect { request }
+            .to change { note.reload.resolved? }
+              .from(true).to(false)
+
+          expect(response).to have_gitlab_http_status(:ok)
+
+          expect(json_response).to eq(
+            "discussion_headline_html" => ""
+          )
+        end
+      end
+
+      context 'when the response is build with a serializer' do
+        it 'unresolves the given note' do
+          expect_next_instance_of(ProjectNoteSerializer) do |serializer|
+            expect(serializer)
+              .to receive(:represent)
+                .with(note, render_truncated_diff_lines: true)
+          end
+
+          expect { request }
+            .to change { note.reload.resolved? }
+              .from(true).to(false)
+
+          expect(response).to have_gitlab_http_status(:ok)
+        end
+      end
+    end
+  end
+
   # Convert a time to an integer number of microseconds
   def microseconds(time)
     (time.to_i * 1_000_000) + time.usec
