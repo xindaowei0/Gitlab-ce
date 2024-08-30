@@ -79,7 +79,8 @@ module Gitlab
       def find_artifacts
         Open3.popen3(*find_command) do |stdin, stdout, stderr, status_thread|
           stdout.each_line do |line|
-            yield line.chomp
+            # Ignore snapshots
+            yield line.chomp unless line.include? ".snapshot"
           end
 
           log_error(Rainbow(stderr.read).red) unless status_thread.value.success?
@@ -101,6 +102,9 @@ module Gitlab
 
           # Intentionally exclude pipeline artifacts which match the same path
           cmd += %w[-not -path */pipelines/*]
+
+          # Skip snapshots
+          cmd += %w[-not -path */.snapshot/*]
 
           # Artifact directories are named on their ID
           cmd += %w[-type d]
