@@ -1018,7 +1018,6 @@ export const workItemDevelopmentFragmentResponse = (
 
 export const workItemResponseFactory = ({
   iid = '1',
-  id = 'gid://gitlab/WorkItem/1',
   canUpdate = false,
   canDelete = false,
   canCreateNote = false,
@@ -1070,13 +1069,11 @@ export const workItemResponseFactory = ({
   editableWeightWidget = true,
   hasParent = false,
   healthStatus = 'onTrack',
-  rolledUpWeight = 0,
-  rolledUpCompletedWeight = 0,
 } = {}) => ({
   data: {
     workItem: {
       __typename: 'WorkItem',
-      id,
+      id: 'gid://gitlab/WorkItem/1',
       iid,
       archived: false,
       title: 'Updated title',
@@ -1164,8 +1161,7 @@ export const workItemResponseFactory = ({
           ? {
               type: 'WEIGHT',
               weight: null,
-              rolledUpWeight,
-              rolledUpCompletedWeight,
+              rolledUpWeight: 0,
               widgetDefinition: {
                 editable: editableWeightWidget,
                 rollUp: !editableWeightWidget,

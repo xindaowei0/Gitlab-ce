@@ -41,7 +41,8 @@ export default {
     },
     isGroup: {
       type: Boolean,
-      required: true,
+      required: false,
+      default: false,
     },
     workItemId: {
       type: String,

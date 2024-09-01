@@ -89,8 +89,8 @@ describe('WorkItemLabels component', () => {
         workItemId,
         workItemIid,
         canUpdate,
-        isGroup,
         fullPath: 'test-project-path',
+        isGroup,
         workItemType: 'Task',
       },
     });

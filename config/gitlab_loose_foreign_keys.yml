@@ -426,10 +426,6 @@ sbom_occurrences:
   - table: projects
     column: project_id
     on_delete: async_delete
-sbom_occurrences_vulnerabilities:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 sbom_source_packages:
   - table: organizations
     column: organization_id
@@ -470,26 +466,6 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
-virtual_registries_packages_maven_cached_responses:
-  - table: virtual_registries_packages_maven_upstreams
-    column: upstream_id
-    on_delete: async_nullify
-vulnerabilities:
-  - table: users
-    column: dismissed_by_id
-    on_delete: async_nullify
-  - table: users
-    column: resolved_by_id
-    on_delete: async_nullify
-  - table: users
-    column: confirmed_by_id
-    on_delete: async_nullify
-  - table: users
-    column: author_id
-    on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
 vulnerability_export_parts:
   - table: organizations
     column: organization_id
