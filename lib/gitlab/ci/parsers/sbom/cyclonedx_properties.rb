@@ -17,6 +17,7 @@ module Gitlab
           AQUASECURITY_PREFIX = 'aquasecurity:'
           SOURCE_PARSERS = {
             'dependency_scanning' => ::Gitlab::Ci::Parsers::Sbom::Source::DependencyScanning,
+            'component' => ::Gitlab::Ci::Parsers::Sbom::Source::ComponentDependencyScanning,
             'container_scanning' => ::Gitlab::Ci::Parsers::Sbom::Source::ContainerScanning,
             'container_scanning_for_registry' => ::Gitlab::Ci::Parsers::Sbom::Source::ContainerScanningForRegistry,
             'trivy' => ::Gitlab::Ci::Parsers::Sbom::Source::Trivy
@@ -29,6 +30,7 @@ module Gitlab
             dependency_scanning:source_file:path
             dependency_scanning:package_manager:name
             dependency_scanning:language:name
+            dependency_scanning:reachability
             container_scanning:image:name
             container_scanning:image:tag
             container_scanning:operating_system:name
@@ -47,6 +49,7 @@ module Gitlab
             trivy:FilePath
             trivy:LayerDigest
             trivy:LayerDiffID
+            component:reachability
           ].freeze
 
           def self.parse_source(...)
@@ -95,6 +98,8 @@ module Gitlab
                 name.delete_prefix(GITLAB_PREFIX)
               elsif name.start_with?(AQUASECURITY_PREFIX)
                 name.delete_prefix(AQUASECURITY_PREFIX)
+              else
+                name
               end
 
             return unless namespaced_name && SUPPORTED_PROPERTIES.include?(namespaced_name)
@@ -108,6 +113,8 @@ module Gitlab
             # and the value `package-lock.json` should be transformed into
             # this data:
             # {"dependency_scanning": {"input_file": {"path": "package-lock.json"}}}
+            return { name => value } if name.count(":") == 0
+
             keys = name.split(':')
 
             # Remove last item from the keys and use it to create
