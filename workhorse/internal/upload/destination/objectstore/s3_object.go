@@ -3,12 +3,15 @@ package objectstore
 import (
 	"context"
 	"io"
+	"path"
 	"time"
 
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/awserr"
-	"github.com/aws/aws-sdk-go/service/s3"
-	"github.com/aws/aws-sdk-go/service/s3/s3manager"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	awsConfig "github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"gitlab.com/gitlab-org/labkit/log"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/config"
@@ -24,6 +27,18 @@ type S3Object struct {
 	*uploader
 }
 
+// normalizeKey preserves the behavior of AWS SDK v1 of dropping leading slashes in object names.
+// Previously URLs would be cleaned unless DisableRestProtocolURICleaning were set to true;
+// this no longer happens in AWS SDK v2.
+// In practice, we generally don't create objects with these slashes present, but we saw test
+// failures when we mixed the new AWS SDK v2 code with the test set up that used AWS SDK v1.
+// See https://docs.aws.amazon.com/sdk-for-go/api/aws/#Config
+// and https://github.com/aws/aws-sdk-go/blob/02c1f723b528251a45068001bee8b56d904d7484/private/protocol/rest/build.go#L137-L139
+// for more details.
+func normalizeKey(key string) string {
+	return path.Clean(key)
+}
+
 // NewS3Object creates a new S3Object with the provided object name, S3 credentials, and S3 config.
 func NewS3Object(objectName string, s3Credentials config.S3Credentials, s3Config config.S3Config) (*S3Object, error) {
 	o := &S3Object{
@@ -36,11 +51,11 @@ func NewS3Object(objectName string, s3Credentials config.S3Credentials, s3Config
 	return o, nil
 }
 
-func setEncryptionOptions(input *s3manager.UploadInput, s3Config config.S3Config) {
+func setEncryptionOptions(input *s3.PutObjectInput, s3Config config.S3Config) {
 	if s3Config.ServerSideEncryption != "" {
-		input.ServerSideEncryption = aws.String(s3Config.ServerSideEncryption)
+		input.ServerSideEncryption = types.ServerSideEncryption(s3Config.ServerSideEncryption)
 
-		if s3Config.ServerSideEncryption == s3.ServerSideEncryptionAwsKms && s3Config.SSEKMSKeyID != "" {
+		if s3Config.ServerSideEncryption == string(types.ServerSideEncryptionAwsKms) && s3Config.SSEKMSKeyID != "" {
 			input.SSEKMSKeyId = aws.String(s3Config.SSEKMSKeyID)
 		}
 	}
@@ -48,27 +63,26 @@ func setEncryptionOptions(input *s3manager.UploadInput, s3Config config.S3Config
 
 // Upload uploads the S3 object with the provided context and reader.
 func (s *S3Object) Upload(ctx context.Context, r io.Reader) error {
-	sess, err := setupS3Session(s.credentials, s.config)
+	client, err := setupS3Client(s.credentials, s.config)
 	if err != nil {
-		log.WithError(err).Error("error creating S3 session")
+		log.WithError(err).Error("error setting up S3 client in upload")
 		return err
 	}
 
-	uploader := s3manager.NewUploader(sess)
+	uploader := manager.NewUploader(client)
 
-	input := &s3manager.UploadInput{
+	input := &s3.PutObjectInput{
 		Bucket: aws.String(s.config.Bucket),
-		Key:    aws.String(s.objectName),
+		Key:    aws.String(normalizeKey(s.objectName)),
 		Body:   r,
 	}
 
 	setEncryptionOptions(input, s.config)
 
-	_, err = uploader.UploadWithContext(ctx, input)
+	_, err = uploader.Upload(ctx, input)
 	if err != nil {
 		log.WithError(err).Error("error uploading S3 session")
-		// Get the root cause, such as ErrEntityTooLarge, so we can return the proper HTTP status code
-		return unwrapAWSError(err)
+		return err
 	}
 
 	s.uploaded = true
@@ -92,16 +106,15 @@ func (s *S3Object) Delete() {
 		return
 	}
 
-	session, err := setupS3Session(s.credentials, s.config)
+	client, err := setupS3Client(s.credentials, s.config)
 	if err != nil {
-		log.WithError(err).Error("error setting up S3 session in delete")
+		log.WithError(err).Error("error setting up S3 client in delete")
 		return
 	}
 
-	svc := s3.New(session)
 	input := &s3.DeleteObjectInput{
 		Bucket: aws.String(s.config.Bucket),
-		Key:    aws.String(s.objectName),
+		Key:    aws.String(normalizeKey(s.objectName)),
 	}
 
 	// We can't use the request context because in a successful
@@ -109,17 +122,35 @@ func (s *S3Object) Delete() {
 	deleteCtx, cancel := context.WithTimeout(context.Background(), 60*time.Second) // lint:allow context.Background
 	defer cancel()
 
-	_, err = svc.DeleteObjectWithContext(deleteCtx, input)
+	_, err = client.DeleteObject(deleteCtx, input)
 	if err != nil {
 		log.WithError(err).Error("error deleting S3 object", err)
 	}
 }
 
-// This is needed until https://github.com/aws/aws-sdk-go/issues/2820 is closed.
-func unwrapAWSError(e error) error {
-	if awsErr, ok := e.(awserr.Error); ok {
-		return unwrapAWSError(awsErr.OrigErr())
+// setupS3Config sets up the S3 configuration, including credentials and region.
+func setupS3Client(s3Creds config.S3Credentials, s3Config config.S3Config) (*s3.Client, error) {
+	options := []func(*awsConfig.LoadOptions) error{
+		awsConfig.WithRegion(s3Config.Region),
 	}
 
-	return e
+	if s3Creds.AwsAccessKeyID != "" && s3Creds.AwsSecretAccessKey != "" {
+		options = append(options,
+			awsConfig.WithCredentialsProvider(
+				credentials.NewStaticCredentialsProvider(s3Creds.AwsAccessKeyID, s3Creds.AwsSecretAccessKey, "")))
+	}
+
+	cfg, err := awsConfig.LoadDefaultConfig(context.TODO(), options...)
+	if err != nil {
+		return nil, err
+	}
+
+	client := s3.NewFromConfig(cfg, func(o *s3.Options) {
+		if s3Config.Endpoint != "" {
+			o.BaseEndpoint = aws.String(s3Config.Endpoint)
+		}
+		o.UsePathStyle = s3Config.PathStyle
+	})
+
+	return client, nil
 }

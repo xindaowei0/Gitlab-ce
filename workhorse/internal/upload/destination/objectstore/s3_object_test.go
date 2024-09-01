@@ -139,7 +139,7 @@ func TestS3ObjectUploadCancel(t *testing.T) {
 
 	_, err = object.Consume(ctx, strings.NewReader(test.ObjectContent), deadline)
 	require.Error(t, err)
-	require.Equal(t, "context canceled", err.Error())
+	require.Equal(t, "read upload data failed: context canceled", err.Error())
 }
 
 func TestS3ObjectUploadLimitReached(t *testing.T) {
@@ -155,5 +155,5 @@ func TestS3ObjectUploadLimitReached(t *testing.T) {
 
 	_, err = object.Consume(context.Background(), &failedReader{}, deadline)
 	require.Error(t, err)
-	require.Equal(t, "entity is too large", err.Error())
+	require.Equal(t, "read upload data failed: Read: read failed\ncaused by: entity is too large", err.Error())
 }
