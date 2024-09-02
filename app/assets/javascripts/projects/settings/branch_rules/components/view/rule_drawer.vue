@@ -35,6 +35,9 @@ export default {
     ItemsSelector: () =>
       import('ee_component/projects/settings/branch_rules/components/view/items_selector.vue'),
   },
+  inject: {
+    showEnterpriseAccessLevels: { default: false },
+  },
   props: {
     isOpen: {
       type: Boolean,
@@ -189,6 +192,7 @@ export default {
         </gl-form-checkbox>
 
         <items-selector
+          v-if="showEnterpriseAccessLevels"
           :type="$options.USERS_TYPE"
           :items="formatItemsIds(users)"
           :users-options="$options.projectUsersOptions"
@@ -196,6 +200,7 @@ export default {
           @change="handleRuleDataUpdate('updatedUsers', $event)"
         />
         <items-selector
+          v-if="showEnterpriseAccessLevels"
           :type="$options.GROUPS_TYPE"
           :items="formatItemsIds(groups)"
           data-testid="groups-selector"
