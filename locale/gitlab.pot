@@ -48864,6 +48864,9 @@ msgstr ""
 msgid "SecurityOrchestration|Logic error"
 msgstr ""
 
+msgid "SecurityOrchestration|Maximum action limit for scan execution policy will be enabled in  18.0"
+msgstr ""
+
 msgid "SecurityOrchestration|Merge request approval"
 msgstr ""
 
@@ -49031,7 +49034,13 @@ msgstr ""
 msgid "SecurityOrchestration|Scan execution policies using `custom` scan action have been detected. Policies using this action will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to remove the deprecated action. Learn more about the %{linkStart}pipeline execution policy%{linkEnd}."
 msgstr ""
 
+msgid "SecurityOrchestration|Scan execution policies with exceeding number of actions detected. Policies with over %{maxCount} actions will not work after GitLab 18.0 (May 10, 2025). You must edit these policies to edit number of actions. Learn more about the %{linkStart}pipeline execution policy%{linkEnd}."
+msgstr ""
+
 msgid "SecurityOrchestration|Scan execution policy"
+msgstr ""
+
+msgid "SecurityOrchestration|Scan execution policy may defined up to %{maxScanExecutionPolicyActions} scan actions. For details on its replacement, see the %{linkStart}policy documentation%{linkEnd}."
 msgstr ""
 
 msgid "SecurityOrchestration|Scan will automatically choose a runner to run on because there are no tags exist on runners. You can %{linkStart}create a new tag in settings%{linkEnd}."
