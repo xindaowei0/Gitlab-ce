@@ -18,6 +18,10 @@ module Ci
     include UpdatedAtFilterable
     include EachBatch
     include FastDestroyAll::Helpers
+    include IgnorableColumns
+
+    # column is used in ee/app/models/ee/ci/pipeline.rb
+    ignore_column :state_changed_at_pipeline_id, remove_with: '17.5', remove_after: '2024-09-19'
 
     self.primary_key = :id
     self.sequence_name = :ci_pipelines_id_seq
