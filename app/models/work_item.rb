@@ -138,6 +138,7 @@ class WorkItem < Issue
   rescue NameError
     nil
   end
+  alias_method :widget, :get_widget
 
   def ancestors
     hierarchy.ancestors(hierarchy_order: :asc)

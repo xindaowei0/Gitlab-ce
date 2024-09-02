@@ -392,12 +392,9 @@ export const setNewWorkItemCache = async (
       if (widgetName === WIDGET_TYPE_ROLLEDUP_DATES) {
         widgets.push({
           type: 'ROLLEDUP_DATES',
+          isFixed: null,
           dueDate: null,
-          dueDateFixed: null,
-          dueDateIsFixed: null,
           startDate: null,
-          startDateFixed: null,
-          startDateIsFixed: null,
           __typename: 'WorkItemWidgetRolledupDates',
         });
       }

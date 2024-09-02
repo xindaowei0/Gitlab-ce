@@ -35,21 +35,11 @@ const updateHealthStatusWidget = (draftData, healthStatus) => {
 const updateRolledUpDatesWidget = (draftData, rolledUpDates) => {
   if (!rolledUpDates) return;
 
-  const dueDateFixed = rolledUpDates.dueDateFixed
-    ? pikadayToString(rolledUpDates.dueDateFixed)
-    : null;
-  const startDateFixed = rolledUpDates.startDateFixed
-    ? pikadayToString(rolledUpDates.startDateFixed)
-    : null;
-
   const widget = findWidget(WIDGET_TYPE_ROLLEDUP_DATES, draftData.workspace.workItem);
   Object.assign(widget, {
-    dueDate: dueDateFixed,
-    dueDateFixed,
-    dueDateIsFixed: rolledUpDates.dueDateIsFixed,
-    startDate: startDateFixed,
-    startDateFixed,
-    startDateIsFixed: rolledUpDates.startDateIsFixed,
+    isFixed,
+    dueDate,
+    startDate,
     __typename: 'WorkItemWidgetRolledupDates',
   });
 };
