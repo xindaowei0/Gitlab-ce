@@ -102,6 +102,8 @@ export default {
     anchor-name="designs"
     :title="s__('DesignManagement|Designs')"
     data-testid="designs-root"
+    class="gl-mt-5"
+    is-collapsible
   >
     <template #title>
       <design-version-dropdown :all-versions="allVersions" />
