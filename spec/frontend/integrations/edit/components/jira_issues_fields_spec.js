@@ -1,6 +1,6 @@
 import { GlFormCheckbox, GlFormInput } from '@gitlab/ui';
 import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
-
+import JiraIssueCreationVulnerabilities from 'ee_component/integrations/edit/components/jira_issue_creation_vulnerabilities.vue';
 import JiraIssuesFields from '~/integrations/edit/components/jira_issues_fields.vue';
 import { createStore } from '~/integrations/edit/store';
 
@@ -25,7 +25,7 @@ describe('JiraIssuesFields', () => {
     wrapper = mountFn(JiraIssuesFields, {
       propsData: { ...defaultProps, ...props },
       store,
-      stubs: ['jira-issue-creation-vulnerabilities'],
+      stubs: { JiraIssueCreationVulnerabilities },
       ...options,
     });
   };
@@ -119,7 +119,7 @@ describe('JiraIssuesFields', () => {
       });
     });
 
-    describe('when section is issue creation (for vulnarabilities)', () => {
+    describe('when section is issue creation (for vulnerabilities)', () => {
       const jiraIssueType = 'some-jira-issue-type';
 
       beforeEach(() => {
@@ -127,15 +127,23 @@ describe('JiraIssuesFields', () => {
           mountFn: shallowMountExtended,
           props: {
             isIssueCreation: true,
+            initialEnableJiraVulnerabilities: false,
             initialVulnerabilitiesIssuetype: jiraIssueType,
+            initialCustomizeJiraIssueEnabled: true,
+            isValidated: true,
+            initialProjectKey: 'TP',
           },
         });
       });
 
       it('renders "Jira for vulnerabilities" component', () => {
-        expect(findJiraForVulnerabilities().attributes()).toMatchObject({
-          'show-full-feature': 'true',
-          'initial-issue-type-id': jiraIssueType,
+        expect(findJiraForVulnerabilities().props()).toMatchObject({
+          showFullFeature: true,
+          initialIssueTypeId: jiraIssueType,
+          initialCustomizeJiraIssueEnabled: true,
+          initialIsEnabled: false,
+          initialProjectKey: 'TP',
+          isValidated: true,
         });
       });
 
