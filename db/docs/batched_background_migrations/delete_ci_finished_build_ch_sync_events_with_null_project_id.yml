@@ -1,0 +1,9 @@
+---
+migration_job_name: DeleteCiFinishedBuildChSyncEventsWithNullProjectId
+description: Deletes p_ci_finished_build_ch_sync_events records with a NULL project_id field.
+feature_category: fleet_visibility
+introduced_by_url: # TODO
+milestone: '17.4'
+queued_migration_version: 20240902114825
+finalize_after: "2024-09-19"
+finalized_by: # version of the migration that finalized this BBM
