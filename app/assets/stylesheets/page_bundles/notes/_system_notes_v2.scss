@@ -96,3 +96,10 @@
     margin-left: $gl-spacing-scale-5;
   }
 }
+
+// Timeline avatars
+
+.timeline-avatar {
+  @apply gl-bg-default;
+  border-radius: 50%;
+}
