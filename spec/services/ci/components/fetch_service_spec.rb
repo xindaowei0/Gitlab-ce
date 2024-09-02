@@ -138,8 +138,9 @@ RSpec.describe Ci::Components::FetchService, feature_category: :pipeline_composi
           it 'returns an error' do
             expect(result).to be_error
             expect(result.message).to eq(
+              "Component '#{current_host}/#{component_path}@~latest' - " \
               'The ~latest version reference is not supported for non-catalog resources. ' \
-              'Use a tag, branch, or SHA instead'
+              'Use a tag, branch, or commit SHA instead.'
             )
             expect(result.reason).to eq(:invalid_usage)
           end
