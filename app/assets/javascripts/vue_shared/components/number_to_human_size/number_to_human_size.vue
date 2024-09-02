@@ -47,11 +47,14 @@ export default {
     label() {
       return this.formattedValue[1];
     },
+    labelWithWhitespacePrefix() {
+      return ` ${this.label}`;
+    },
   },
 };
 </script>
 <template>
   <span
-    >{{ number }}<span v-if="label" :class="labelClass"> {{ label }}</span></span
+    >{{ number }}<span v-if="label" :class="labelClass">{{ labelWithWhitespacePrefix }}</span></span
   >
 </template>
