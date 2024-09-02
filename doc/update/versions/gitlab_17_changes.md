@@ -110,25 +110,12 @@ date set at one year from the date of upgrade.
 Before this automatic expiry date is applied, you should do the following to minimize disruption:
 
 1. [Identify any access tokens without an expiration date](../../security/tokens/token_troubleshooting.md#find-tokens-with-no-expiration-date).
-1. [Give those tokens an expiration date](../../security/tokens/token_troubleshooting.md#extend-token-lifetime).
+1. [Give those tokens an expiration date](../../security/tokens/index.md#extend-token-lifetime).
 
 For more information, see the:
 
 - [Deprecations and removals documentation](../../update/deprecations.md#non-expiring-access-tokens).
 - [Deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/369122).
-
-## Issues to be aware of when upgrading from 17.1 and earlier
-
-- If the customer is using GitLab Duo and upgrading to GitLab 17.2.3 or earlier, they must do both of the following:
-  - Resynchronize their license.
-  - Restart the server after the upgrade.
-- If the customer is using GitLab Duo and upgrading to GitLab 17.2.4 or later, they must do either of the following: 
-  - Resynchronize their license.
-  - Wait until the next scheduled license synchronization, which happens every 24 hours.
-
-After the customer has upgraded to GitLab 17.2.4 or later, these steps are not required for future upgrades.
-
-For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/issues/480328).
 
 ## Issues to be aware of when upgrading from 17.3
 
@@ -218,19 +205,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
   1. Upgrade to GitLab 17.2.1 or higher.
 
-### Geo installations
-
-- In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  All                    | None     |
-  | 17.0                    |  All                    | None     |
-  | 17.1                    |  All                    | None     |
-  | 17.2                    |  All                    | None     |
-
 ## 17.1.0
 
 - Bitbucket identities with untrusted `extern_uid` are deleted.
@@ -243,31 +217,3 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
   in a failure when running the migrations.
   This is due to a bug.
   [Issue 468875](https://gitlab.com/gitlab-org/gitlab/-/issues/468875) has been fixed with GitLab 17.1.2.
-
-### Geo installations
-
-- In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  All                    | None     |
-  | 17.0                    |  All                    | None     |
-  | 17.1                    |  All                    | None     |
-  | 17.2                    |  All                    | None     |
-
-## 17.0.0
-
-### Geo installations
-
-- In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  All                    | None     |
-  | 17.0                    |  All                    | None     |
-  | 17.1                    |  All                    | None     |
-  | 17.2                    |  All                    | None     |
