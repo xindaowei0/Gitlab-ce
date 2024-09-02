@@ -35203,8 +35203,14 @@ LLMs supported by the self-hosted model features.
 | <a id="aiacceptedselfhostedmodelscodestral"></a>`CODESTRAL` | Codestral 22B: Suitable for code completion and code generation. |
 | <a id="aiacceptedselfhostedmodelsdeepseekcoder"></a>`DEEPSEEKCODER` | Deepseek Coder 1.3b, 6.7b and 33b base or instruct. |
 | <a id="aiacceptedselfhostedmodelsmistral"></a>`MISTRAL` | Mistral 7B: Suitable for code generation and duo chat. |
+| <a id="aiacceptedselfhostedmodelsmistral_instruct_v03"></a>`MISTRAL_INSTRUCT_V03` | Mistral-7B-Instruct-v0.3: Suitable for code completion. |
+| <a id="aiacceptedselfhostedmodelsmistral_v03"></a>`MISTRAL_V03` | Mistral-7B-v0.3: Suitable for code completion. |
 | <a id="aiacceptedselfhostedmodelsmixtral"></a>`MIXTRAL` | Mixtral 8x7B: Suitable for code generation and duo chat. |
 | <a id="aiacceptedselfhostedmodelsmixtral_8x22b"></a>`MIXTRAL_8X22B` | Mixtral 8x22B: Suitable for code generation and duo chat. |
+| <a id="aiacceptedselfhostedmodelsmixtral_8x22b_instruct_v01"></a>`MIXTRAL_8X22B_INSTRUCT_V01` | Mixtral-8x22B-v0.1: Suitable for code completion. |
+| <a id="aiacceptedselfhostedmodelsmixtral_8x22b_v01"></a>`MIXTRAL_8X22B_V01` | Mixtral-8x22B-v0.1: Suitable for code completion. |
+| <a id="aiacceptedselfhostedmodelsmixtral_instruct_v01"></a>`MIXTRAL_INSTRUCT_V01` | Mixtral-8x7B-Instruct-v0.1: Suitable for code completion. |
+| <a id="aiacceptedselfhostedmodelsmixtral_v01"></a>`MIXTRAL_V01` | Mixtral-8x7B-v0.1: Suitable for code completion. |
 
 ### `AiAction`
 
