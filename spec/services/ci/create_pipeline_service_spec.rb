@@ -407,6 +407,27 @@ RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness, :
         end
       end
 
+      context 'when project id and iid records are not unique' do
+        before do
+          InternalId.create!(project_id: project.id, usage: :ci_pipelines, last_value: 200)
+        end
+
+        it 'flushes internal ids and raises error' do
+          allow_next_instance_of(Gitlab::Ci::Pipeline::Chain::Sequence) do |instance|
+            allow(instance)
+              .to receive(:build!)
+              .and_raise(ActiveRecord::RecordNotUnique, "duplicate key value violates unique constraint")
+          end
+
+          response = execute_service
+
+          expect(InternalId).to receive(:flush_records!).with(project: project)
+          expect(InternalId.find_by_project_id_and_usage(project.id, :ci_pipelines)).to be_nil
+          expect(response).to be_error
+          expect(response.message).to eq('duplicate key value violates unique constraint')
+        end
+      end
+
       def previous_commit_sha_from_ref(ref)
         project.commit(ref).parent.sha
       end

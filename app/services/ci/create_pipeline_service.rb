@@ -116,6 +116,10 @@ module Ci
         ServiceResponse.success(payload: pipeline)
       end
 
+    rescue ActiveRecord::RecordNotUnique
+      InternalId.flush_records!(project: project)
+      raise
+
     ensure
       @logger.commit(pipeline: pipeline, caller: self.class.name)
       @command_logger.commit(pipeline: pipeline, command: command) if command
