@@ -45,6 +45,16 @@ module Import
             columns: { "author_id" => "author_id" }
           }
         },
+        "DiffNote" => {
+          1 => {
+            model: DiffNote,
+            columns: {
+              "author_id" => "author_id",
+              "updated_by_id" => "updated_by_id",
+              "resolved_by_id" => "resolved_by_id"
+            }
+          }
+        },
         "Event" => {
           1 => {
             model: Event,
@@ -60,7 +70,12 @@ module Import
         "Issue" => {
           1 => {
             model: Issue,
-            columns: { "author_id" => "author_id" }
+            columns: {
+              "author_id" => "author_id",
+              "closed_by_id" => "closed_by_id",
+              "last_edited_by_id" => "last_edited_by_id",
+              "updated_by_id" => "updated_by_id"
+            }
           }
         },
         "IssueAssignee" => {
@@ -69,16 +84,34 @@ module Import
             columns: { "user_id" => "user_id", "issue_id" => "issue_id" }
           }
         },
+        "LegacyDiffNote" => {
+          1 => {
+            model: LegacyDiffNote,
+            columns: {
+              "author_id" => "author_id",
+              "updated_by_id" => "updated_by_id",
+              "resolved_by_id" => "resolved_by_id"
+            }
+          }
+        },
         "MergeRequest" => {
           1 => {
             model: MergeRequest,
-            columns: { "author_id" => "author_id" }
+            columns: {
+              "author_id" => "author_id",
+              "last_edited_by_id" => "last_edited_by_id",
+              "merge_user_id" => "merge_user_id",
+              "updated_by_id" => "updated_by_id"
+            }
           }
         },
         "MergeRequest::Metrics" => {
           1 => {
             model: MergeRequest::Metrics,
-            columns: { "merged_by_id" => "merged_by_id" }
+            columns: {
+              "merged_by_id" => "merged_by_id",
+              "latest_closed_by_id" => "latest_closed_by_id"
+            }
           }
         },
         "MergeRequestAssignee" => {
@@ -96,6 +129,16 @@ module Import
         "Note" => {
           1 => {
             model: Note,
+            columns: {
+              "author_id" => "author_id",
+              "updated_by_id" => "updated_by_id",
+              "resolved_by_id" => "resolved_by_id"
+            }
+          }
+        },
+        "Release" => {
+          1 => {
+            model: Release,
             columns: { "author_id" => "author_id" }
           }
         },
