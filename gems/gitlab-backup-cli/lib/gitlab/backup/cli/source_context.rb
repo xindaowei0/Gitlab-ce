@@ -30,6 +30,14 @@ module Gitlab
           absolute_path(path)
         end
 
+        # TODO What should be the correct path to backup blobs?
+        def backup_basepath
+          path = gitlab_config.dig(env, 'backups', 'path') ||
+            gitlab_shared_path.join(DEFAULT_PAGES)
+
+          absolute_path(path)
+        end
+
         # CI Builds basepath
         def ci_builds_path
           path = gitlab_config.dig(env, 'gitlab_ci', 'builds_path') || DEFAULT_CI_BUILDS_PATH
@@ -138,11 +146,11 @@ module Gitlab
         def gitlab_basepath
           return Pathname.new(GITLAB_PATH) if GITLAB_PATH
 
-          raise ::Gitlab::Backup::Cli::Error, 'GITLAB_PATH is missing'
+          raise Gitlab::Backup::Cli::Error, 'GITLAB_PATH is missing'
         end
 
         def gitlab_config
-          @gitlab_config ||= Gitlab::Backup::Cli::GitlabConfig.new(gitlab_basepath.join('config/gitlab.yml'))
+          @gitlab_config ||= GitlabConfig.new(gitlab_basepath.join('config/gitlab.yml'))
         end
       end
     end

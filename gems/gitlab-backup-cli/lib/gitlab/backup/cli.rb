@@ -11,22 +11,26 @@ module Gitlab
   module Backup
     # GitLab Backup CLI
     module Cli
+      Error = Class.new(StandardError)
+
       autoload :BackupExecutor, 'gitlab/backup/cli/backup_executor'
       autoload :Commands, 'gitlab/backup/cli/commands'
       autoload :Dependencies, 'gitlab/backup/cli/dependencies'
+      autoload :Errors, 'gitlab/backup/cli/errors'
       autoload :GitlabConfig, 'gitlab/backup/cli/gitlab_config'
+      autoload :Helper, 'gitlab/backup/cli/helper'
       autoload :Metadata, 'gitlab/backup/cli/metadata'
+      autoload :Options, 'gitlab/backup/cli/options'
       autoload :Output, 'gitlab/backup/cli/output'
       autoload :RestoreExecutor, 'gitlab/backup/cli/restore_executor'
       autoload :Runner, 'gitlab/backup/cli/runner'
       autoload :SourceContext, 'gitlab/backup/cli/source_context'
       autoload :Shell, 'gitlab/backup/cli/shell'
+      autoload :Strategy, 'gitlab/backup/cli/strategy'
       autoload :Targets, 'gitlab/backup/cli/targets'
       autoload :Tasks, 'gitlab/backup/cli/tasks'
       autoload :Utils, 'gitlab/backup/cli/utils'
       autoload :VERSION, 'gitlab/backup/cli/version'
-
-      Error = Class.new(StandardError)
 
       def self.rails_environment!
         require File.join(GITLAB_PATH, 'config/application')
