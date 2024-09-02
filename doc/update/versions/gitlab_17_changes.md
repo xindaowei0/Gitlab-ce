@@ -87,49 +87,6 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   the upgrade. This bug has been fixed with GitLab 17.1.2 and upgrading from GitLab 16.x directly to 17.1.2 will not
   cause these issues.
 
-### Linux package installations
-
-Specific information applies to Linux package installations:
-
-- The binaries for PostgreSQL 13 have been removed.
-
-  Prior to upgrading, you must ensure your installation is using
-  [PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).
-
-### Non-expiring access tokens
-
-Access tokens that have no expiration date are valid indefinitely, which is a
-security risk if the access token is divulged.
-
-When you upgrade to GitLab 16.0 and later, any [personal](../../user/profile/personal_access_tokens.md),
-[project](../../user/project/settings/project_access_tokens.md), or
-[group](../../user/group/settings/group_access_tokens.md) access
-token that does not have an expiration date automatically has an expiration
-date set at one year from the date of upgrade.
-
-Before this automatic expiry date is applied, you should do the following to minimize disruption:
-
-1. [Identify any access tokens without an expiration date](../../security/tokens/token_troubleshooting.md#find-tokens-with-no-expiration-date).
-1. [Give those tokens an expiration date](../../security/tokens/token_troubleshooting.md#extend-token-lifetime).
-
-For more information, see the:
-
-- [Deprecations and removals documentation](../../update/deprecations.md#non-expiring-access-tokens).
-- [Deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/369122).
-
-## Issues to be aware of when upgrading from 17.1 and earlier
-
-- If the customer is using GitLab Duo and upgrading to GitLab 17.2.3 or earlier, they must do both of the following:
-  - Resynchronize their license.
-  - Restart the server after the upgrade.
-- If the customer is using GitLab Duo and upgrading to GitLab 17.2.4 or later, they must do either of the following: 
-  - Resynchronize their license.
-  - Wait until the next scheduled license synchronization, which happens every 24 hours.
-
-After the customer has upgraded to GitLab 17.2.4 or later, these steps are not required for future upgrades.
-
-For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/issues/480328).
-
 ## Issues to be aware of when upgrading from 17.3
 
 - Migration failures when upgrading from GitLab 17.3.
@@ -179,6 +136,36 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
    agent_configs_to_remove.delete_all
    ```
 
+### Linux package installations
+
+Specific information applies to Linux package installations:
+
+- The binaries for PostgreSQL 13 have been removed.
+
+  Prior to upgrading, you must ensure your installation is using
+  [PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).
+
+### Non-expiring access tokens
+
+Access tokens that have no expiration date are valid indefinitely, which is a
+security risk if the access token is divulged.
+
+When you upgrade to GitLab 16.0 and later, any [personal](../../user/profile/personal_access_tokens.md),
+[project](../../user/project/settings/project_access_tokens.md), or
+[group](../../user/group/settings/group_access_tokens.md) access
+token that does not have an expiration date automatically has an expiration
+date set at one year from the date of upgrade.
+
+Before this automatic expiry date is applied, you should do the following to minimize disruption:
+
+1. [Identify any access tokens without an expiration date](../../security/tokens/token_troubleshooting.md#find-tokens-with-no-expiration-date).
+1. [Give those tokens an expiration date](../../security/tokens/index.md#extend-token-lifetime).
+
+For more information, see the:
+
+- [Deprecations and removals documentation](../../update/deprecations.md#non-expiring-access-tokens).
+- [Deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/369122).
+
 ## 17.3.0
 
 - Git 2.45.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
@@ -218,19 +205,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
 
   1. Upgrade to GitLab 17.2.1 or higher.
 
-### Geo installations
-
-- In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  All                    | None     |
-  | 17.0                    |  All                    | None     |
-  | 17.1                    |  All                    | None     |
-  | 17.2                    |  All                    | None     |
-
 ## 17.1.0
 
 - Bitbucket identities with untrusted `extern_uid` are deleted.
@@ -243,31 +217,3 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
   in a failure when running the migrations.
   This is due to a bug.
   [Issue 468875](https://gitlab.com/gitlab-org/gitlab/-/issues/468875) has been fixed with GitLab 17.1.2.
-
-### Geo installations
-
-- In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  All                    | None     |
-  | 17.0                    |  All                    | None     |
-  | 17.1                    |  All                    | None     |
-  | 17.2                    |  All                    | None     |
-
-## 17.0.0
-
-### Geo installations
-
-- In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
-
-  **Affected releases**:
-
-  | Affected minor releases | Affected patch releases | Fixed in |
-  | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  All                    | None     |
-  | 17.0                    |  All                    | None     |
-  | 17.1                    |  All                    | None     |
-  | 17.2                    |  All                    | None     |

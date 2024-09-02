@@ -145,7 +145,8 @@ DETAILS:
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../../user/custom_roles.md) with the`manage_security_policy_link` permission to link to the security policy project. For more information, see [separation of duties](#separation-of-duties).
+- You must have the Owner role with proper permissions to link to the security policy project. For
+  more information, see [separation of duties](#separation-of-duties).
 
 The high-level workflow for enforcing policies globally across all subgroups and projects in your GitLab.com namespace:
 
@@ -189,7 +190,8 @@ DETAILS:
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../../user/custom_roles.md) with the`manage_security_policy_link` permission to link to the security policy project. For more information, see [separation of duties](#separation-of-duties).
+- You must have the Owner role (with proper permissions) to link to the security policy project. For more information, see
+  [separation of duties](#separation-of-duties).
 - To support approval groups globally across your instance, enable `security_policy_global_group_approvers_enabled` in your [GitLab instance application settings](../../../api/settings.md).
 
 The high-level workflow for enforcing policies across multiple groups:
@@ -238,7 +240,8 @@ granularly per policy, you can set a "policy scope" in each policy.
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../../user/custom_roles.md) with the`manage_security_policy_link` permission to link to the security policy project. For more information, see [separation of duties](#separation-of-duties).
+- You must have the Owner role (with proper permissions) to link to the security policy project.
+  For more information, see [separation of duties](#separation-of-duties).
 
 To link a group, subgroup, or project to a security policy project:
 
@@ -255,33 +258,6 @@ the dialog.
 
 All users who have access to the project policy page and are not project owners instead view a
 button linking out to the associated security policy project.
-
-## Policy recommendations
-
-When implementing policies, consider the following recommendations.
-
-### Branch names
-
-When specifying branch names in a policy, use a generic category of protected branches, such as
-**default branch** or **all protected branches**, not individual branch names.
-
-A policy is enforced on a project only if the specified branch exists in that project. For example,
-if your policy enforces rules on branch `main` but some projects in scope are using `production` as
-their default branch, the policy is not applied for the latter.
-
-### Push rules
-
-In GitLab 17.3 and earlier, if you use push rules to
-[validate branch names](../../project/repository/push_rules.md#validate-branch-names)
-ensure they allow creation of branches with the prefix `update-policy-`. This branch naming prefix
-is used when a security policy is created or amended. For example, `update-policy-1659094451`, where
-`1659094451` is the timestamp. If push rules block the creation of the branch the following error
-occurs:
-
-> Branch name `update-policy-<timestamp>` does not follow the pattern `<branch_name_regex>`.
-
-In [GitLab 17.4 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/463064), security policy
-projects are excluded from push rules that enforce branch name validation.
 
 ## Policy management
 
@@ -341,18 +317,44 @@ instructions and a demonstration of how to use the Vulnerability-Check Migration
 
 ## Troubleshooting
 
-When working with security policies, consider these troubleshooting tips:
+### `Branch name 'update-policy-<timestamp>' does not follow the pattern '<branch_name_regex>'`
+
+When you create a new security policy or change an existing policy, a new branch is automatically
+created with the branch name following the pattern `update-policy-<timestamp>`. For example:
+`update-policy-1659094451`.
+
+If you have group or instance [push rules that do not allow branch name patterns](../../project/repository/push_rules.md#validate-branch-names) that contain the text `update-policy-<timestamp>`, you will get an error that states `Branch name 'update-policy-<timestamp>' does not follow the pattern '<branch_name_regex>'`.
+
+The workaround is to amend your group or instance push rules to allow branches following the pattern `update-policy-` followed by an integer timestamp.
+
+Starting from GitLab 17.4, newly created security policy projects will bypass the existing group or instance push rules to allow branches and commit message with any patterns. This exception applies only to the security policy project and does not affect other projects.
+
+### Troubleshooting common security policy issues
 
 - Confirm that scanners are properly configured and producing results for the latest branch.
   Security Policies are designed to require approval when there are no results (no security report),
   as this ensures that no vulnerabilities are introduced. We cannot know if there are any
   vulnerabilities unless the scans enforced by the policy complete successfully and are evaluated.
+- For merge request approval policies, we require artifacts for each scanner defined in the policy
+  for both the source and target branch. To ensure merge request approval policies capture the
+  necessary results, confirm your scan execution is properly implemented and enforced. If using scan
+  execution policies, enforcing on `all branches` often addresses this need.
+- Comparison in merge request approval policies depends on a successful and completed merge base
+  pipeline. If the merge base pipeline is [skipped](../../../ci/pipelines/index.md#skip-a-pipeline),
+  merge requests with the merge base pipeline are blocked.
 - When running scan execution policies based on a SAST action, ensure target repositories contain
   proper code files. SAST runs different analyzers
   [based on the types of files in the repository](../sast/index.md#supported-languages-and-frameworks),
   and if no supported files are found it does not run any jobs. See the
   [SAST CI template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml)
   for more details.
+- Check for any branch configuration conflicts. For example, if your policy is configured to enforce
+  rules on `main` but some projects in the scope are using `master` as their default branch, the
+  policy is not applied for the latter. You can define policies to enforce rules generically on
+  `default` branches regardless of the name used in the project or on `all protected branches` to
+  address this issue.
+- Merge request approval policies created at the group or subgroup level can take some time to apply
+  to all the merge requests in the group.
 - Scheduled scan execution policies run with a minimum 15 minute cadence. Learn more
   [about the schedule rule type](../policies/scan_execution_policies.md#schedule-rule-type).
 - When scheduling pipelines, keep in mind that CRON scheduling is based on UTC on GitLab SaaS and is
@@ -366,6 +368,9 @@ When working with security policies, consider these troubleshooting tips:
   rules from the merge request approval policies not being applied to merge requests in the development project.
 - When creating a merge request approval policy, neither the array `severity_levels` nor the array
   `vulnerability_states` in the [`scan_finding` rule](../policies/merge_request_approval_policies.md#scan_finding-rule-type)
-  can be left empty. For a working rule, at least one entry must exist for each array.
+  can be left empty. For a working rule, at least one entry must exist.
+- When merge request approval policies are enforced on projects containing manual jobs in their
+  pipeline, policies evaluate the completed pipeline jobs and ignore the manual jobs. When the
+  manual jobs are run, the policy re-evaluates the MR.
 
 If you are still experiencing issues, you can [view recent reported bugs](https://gitlab.com/gitlab-org/gitlab/-/issues/?sort=popularity&state=opened&label_name%5B%5D=group%3A%3Asecurity%20policies&label_name%5B%5D=type%3A%3Abug&first_page_size=20) and raise new unreported issues.

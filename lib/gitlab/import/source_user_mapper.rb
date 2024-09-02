@@ -6,12 +6,9 @@ module Gitlab
       include Gitlab::ExclusiveLeaseHelpers
 
       LRU_CACHE_SIZE = 8000
-      LOCK_TTL = 15.seconds.freeze
-      LOCK_SLEEP = 0.3.seconds.freeze
-      LOCK_RETRIES = 100
 
       def initialize(namespace:, import_type:, source_hostname:)
-        @namespace = namespace.root_ancestor
+        @namespace = namespace
         @import_type = import_type
         @source_hostname = source_hostname
       end
@@ -48,9 +45,7 @@ module Gitlab
       end
 
       def create_source_user(source_name:, source_username:, source_user_identifier:)
-        in_lock(
-          lock_key(source_user_identifier), ttl: LOCK_TTL, sleep_sec: LOCK_SLEEP, retries: LOCK_RETRIES
-        ) do |retried|
+        in_lock(lock_key(source_user_identifier), sleep_sec: 2.seconds) do |retried|
           if retried
             source_user = find_source_user(source_user_identifier)
             next source_user if source_user
@@ -78,8 +73,7 @@ module Gitlab
       end
 
       def create_placeholder_user(source_name, source_username)
-        return namespace_import_user if placeholder_user_limit_exceeded?
-
+        # If limit is reached, get import user instead, but that's not implemented yet
         Gitlab::Import::PlaceholderUserCreator.new(
           import_type: import_type,
           source_hostname: source_hostname,
@@ -87,14 +81,6 @@ module Gitlab
           source_username: source_username,
           namespace: namespace
         ).execute
-      end
-
-      def namespace_import_user
-        Gitlab::Import::ImportUserCreator.new(portable: namespace).execute
-      end
-
-      def placeholder_user_limit_exceeded?
-        ::Import::PlaceholderUserLimit.new(namespace: namespace).exceeded?
       end
 
       def lock_key(source_user_identifier)

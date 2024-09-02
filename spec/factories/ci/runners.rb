@@ -104,7 +104,7 @@ FactoryBot.define do
       end
     end
 
-    trait :paused do
+    trait :inactive do
       active { false }
     end
 

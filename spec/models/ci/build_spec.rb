@@ -905,8 +905,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         it { is_expected.to be_truthy }
       end
 
-      context 'that is paused' do
-        let(:runner_traits) { [:online, :paused] }
+      context 'that is inactive' do
+        let(:runner_traits) { [:online, :inactive] }
 
         it { is_expected.to be_falsey }
       end
@@ -1898,6 +1898,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         expect(build.tags).to be_empty
+        expect(build.tag_links).to be_empty
+      end
+    end
+
+    context 'with write_to_ci_build_tags disabled' do
+      before do
+        stub_feature_flags(write_to_ci_build_tags: false)
+      end
+
+      it 'does not save tag_links' do
+        build.save!
+
+        expect(build.tags.count).to eq(1)
+        expect(build.tags.first.name).to eq('tag')
         expect(build.tag_links).to be_empty
       end
     end

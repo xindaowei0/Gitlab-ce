@@ -510,7 +510,6 @@ export default {
                 class="js-assignee gl-mb-5"
                 :can-update="canUpdate"
                 :full-path="fullPath"
-                :is-group="isGroup"
                 :work-item-id="workItemId"
                 :assignees="workItemAssignees.assignees.nodes"
                 :participants="workItemParticipantNodes"
@@ -521,12 +520,21 @@ export default {
                 @error="$emit('error', $event)"
               />
             </template>
+            <template v-if="workItemCrmContacts">
+              <work-item-crm-contacts
+                class="gl-mb-5"
+                :full-path="fullPath"
+                :work-item-id="workItemId"
+                :work-item-iid="workItemIid"
+                :work-item-type="selectedWorkItemTypeName"
+                @error="$emit('error', $event)"
+              />
+            </template>
             <template v-if="workItemLabels">
               <work-item-labels
                 class="js-labels gl-mb-5"
                 :can-update="canUpdate"
                 :full-path="fullPath"
-                :is-group="isGroup"
                 :work-item-id="workItemId"
                 :work-item-iid="workItemIid"
                 :work-item-type="selectedWorkItemTypeName"
@@ -564,16 +572,6 @@ export default {
                 :work-item="workItem"
                 :full-path="fullPath"
                 :can-update="canUpdate"
-                @error="$emit('error', $event)"
-              />
-            </template>
-            <template v-if="workItemCrmContacts">
-              <work-item-crm-contacts
-                class="gl-mb-5"
-                :full-path="fullPath"
-                :work-item-id="workItemId"
-                :work-item-iid="workItemIid"
-                :work-item-type="selectedWorkItemTypeName"
                 @error="$emit('error', $event)"
               />
             </template>
