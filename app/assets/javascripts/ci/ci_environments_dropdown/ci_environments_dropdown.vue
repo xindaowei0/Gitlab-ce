@@ -112,7 +112,9 @@ export default {
       }
 
       return (
-        this.searchTerm && ![...this.environments, this.customEnvScope].includes(this.searchTerm)
+        this.searchTerm &&
+        this.searchTerm.includes('*') &&
+        ![...this.environments, this.customEnvScope].includes(this.searchTerm)
       );
     },
     shouldRenderDivider() {
@@ -146,7 +148,7 @@ export default {
   ENVIRONMENT_QUERY_LIMIT,
   i18n: {
     maxEnvsNote: s__(
-      'CiVariable|Maximum of %{limit} environments listed. For more environments, enter a search query.',
+      'CiVariable|Enter a search query to find more environments, or use * to create a wildcard.',
     ),
   },
 };
