@@ -106,6 +106,10 @@ model_list:
     litellm_params:
       model: ollama/codegemma:code
       api_base: YOUR_HOSTING_SERVER
+  - model_name: mistral_nemo
+    litellm_params:
+      model: ollama/mistral_nemo:latest
+      api_base: YOUR_HOSTING_SERVER
 ```
 
 ## Step 2: Install the GitLab AI Gateway
