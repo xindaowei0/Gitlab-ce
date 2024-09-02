@@ -214,6 +214,7 @@ export default {
       <work-item-link-child-metadata
         :reference="displayReference"
         :iid="childItem.iid"
+        :child-item-state="childItem.state"
         :metadata-widgets="metadataWidgets"
         class="ml-xl-0"
       />
