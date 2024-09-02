@@ -11,7 +11,6 @@ import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import { stubComponent, RENDER_ALL_SLOTS_TEMPLATE } from 'helpers/stub_component';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import RuleView from '~/projects/settings/branch_rules/components/view/index.vue';
 import RuleDrawer from '~/projects/settings/branch_rules/components/view/rule_drawer.vue';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
@@ -38,7 +37,7 @@ import {
   matchingBranchesCount,
   protectableBranchesMockResponse,
   allowedToMergeDrawerProps,
-  protectionPropsMock,
+  protectionMockProps,
 } from 'ee_else_ce_jest/projects/settings/branch_rules/components/view/mock_data';
 
 jest.mock('~/lib/utils/url_utility', () => ({
@@ -126,7 +125,8 @@ describe('View branch rules', () => {
 
   const findBranchName = () => wrapper.findByTestId('branch');
   const findAllBranches = () => wrapper.findByTestId('all-branches');
-  const findSettingsSection = () => wrapper.findComponent(SettingsSection);
+  const findBranchProtectionCrud = () => wrapper.findByTestId('status-checks');
+  const findBranchProtectionTitle = () => wrapper.findByTestId('crud-title');
   const findAllowedToMerge = () => wrapper.findByTestId('allowed-to-merge-content');
   const findAllowedToPush = () => wrapper.findByTestId('allowed-to-push-content');
   const findAllowForcePushToggle = () => wrapper.findByTestId('force-push-content');
@@ -176,19 +176,20 @@ describe('View branch rules', () => {
   });
 
   it('renders a branch protection title', () => {
-    expect(findSettingsSection().attributes('heading')).toBe('Protect branch');
+    expect(findBranchProtectionTitle().exists()).toBe(true);
   });
 
   it('renders a branch protection component for push rules', () => {
     expect(findAllowedToPush().props()).toMatchObject({
-      roles: protectionPropsMock.roles,
-      header: 'Allowed to push and merge',
-      count: 2,
+      header: sprintf(I18N.allowedToPushHeader, {
+        total: 2,
+      }),
+      ...protectionMockProps,
     });
   });
 
   it('passes expected roles for push rules via props', () => {
-    expect(findAllowedToPush().props('roles')).toEqual(protectionPropsMock.roles);
+    expect(findAllowedToPush().props('roles')).toEqual(protectionMockProps.roles);
   });
 
   it('does not render Allow force push toggle if there are no push rules set', async () => {
@@ -223,14 +224,15 @@ describe('View branch rules', () => {
 
   it('renders a branch protection component for merge rules', () => {
     expect(findAllowedToMerge().props()).toMatchObject({
-      roles: protectionPropsMock.roles,
-      header: 'Allowed to merge',
-      count: 2,
+      header: sprintf(I18N.allowedToMergeHeader, {
+        total: 2,
+      }),
+      ...protectionMockProps,
     });
   });
 
   it('passes expected roles form merge rules via props', () => {
-    expect(findAllowedToMerge().props('roles')).toEqual(protectionPropsMock.roles);
+    expect(findAllowedToMerge().props('roles')).toEqual(protectionMockProps.roles);
   });
 
   it('does not render a branch protection component for approvals', () => {
@@ -383,7 +385,7 @@ describe('View branch rules', () => {
     });
 
     it('does not render Protect Branch section', () => {
-      expect(findSettingsSection().exists()).toBe(false);
+      expect(findBranchProtectionCrud().exists()).toBe(false);
     });
   });
 

@@ -1,6 +1,6 @@
 ---
-stage: Verify
-group: Hosted Runners
+stage: SaaS Platforms
+group: GitLab Dedicated
 description: Use hosted runners to run your CI/CD jobs on GitLab Dedicated.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -144,7 +144,7 @@ Available configuration options include:
 
 - [Change the maximum job timeout](../../ci/runners/configure_runners.md#for-an-instance-runner).
 - [Set the runner to run tagged or untagged jobs](../../ci/runners/configure_runners.md#for-an-instance-runner-2).
-
+ 
 NOTE:
 Any changes to the runner description and the runner tags are not controlled by GitLab.
 

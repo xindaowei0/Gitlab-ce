@@ -33,19 +33,19 @@ export default {
 </script>
 <template>
   <div data-testid="work-item-linked-items-list">
-    <h3
+    <h4
       v-if="heading"
       data-testid="work-items-list-heading"
-      class="gl-mx-5 gl-mb-2 gl-mt-4 gl-text-sm gl-font-semibold gl-text-subtle"
+      class="gl-font-sm gl-font-semibold gl-text-gray-700 gl-mt-3 gl-mb-2 gl-ml-3"
     >
       {{ heading }}
-    </h3>
+    </h4>
     <div class="work-items-list-body">
       <ul ref="list" class="work-items-list content-list">
         <li
           v-for="linkedItem in linkedItems"
           :key="linkedItem.workItem.id"
-          class="!-gl-mx-3 !gl-border-b-0 !gl-py-0"
+          class="gl-pt-0! gl-pb-0! gl-border-b-0!"
         >
           <work-item-link-child-contents
             :child-item="linkedItem.workItem"
