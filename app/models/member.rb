@@ -66,11 +66,7 @@ class Member < ApplicationRecord
   end
 
   scope :in_hierarchy, ->(source) do
-    for_self_and_descendants(source.root_ancestor)
-  end
-
-  scope :for_self_and_descendants, ->(source) do
-    groups = source.self_and_descendants
+    groups = source.root_ancestor.self_and_descendants
     group_members = Member.default_scoped.where(source: groups).select(*Member.cached_column_list)
 
     projects = source.root_ancestor.all_projects
@@ -158,7 +154,6 @@ class Member < ApplicationRecord
   scope :not_accepted_invitations_by_user, ->(user) { not_accepted_invitations.where(created_by: user) }
   scope :not_expired, ->(today = Date.current) { where(arel_table[:expires_at].gt(today).or(arel_table[:expires_at].eq(nil))) }
   scope :expiring_and_not_notified, ->(date) { where("expiry_notified_at is null AND expires_at >= ? AND expires_at <= ?", Date.current, date) }
-  scope :with_created_by, -> { where.associated(:created_by) }
 
   scope :created_today, -> do
     now = Date.current
@@ -190,7 +185,6 @@ class Member < ApplicationRecord
 
   scope :with_source_id, ->(source_id) { where(source_id: source_id) }
   scope :including_source, -> { includes(:source) }
-  scope :including_user, -> { includes(:user) }
 
   scope :distinct_on_user_with_max_access_level, ->(for_object) do
     valid_objects = %w[Project Namespace]
@@ -415,15 +409,13 @@ class Member < ApplicationRecord
       pluck(:user_id)
     end
 
-    def with_group_group_sharing_access(shared_groups, custom_role_for_group_link_enabled)
-      columns = member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
-
+    def with_group_group_sharing_access(shared_groups)
       joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
-        .select(columns)
+        .select(member_columns_with_group_sharing_access)
         .where(group_group_links: { shared_group_id: shared_groups })
     end
 
-    def member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
+    def member_columns_with_group_sharing_access
       group_group_link_table = GroupGroupLink.arel_table
 
       column_names.map do |column_name|
@@ -432,7 +424,7 @@ class Member < ApplicationRecord
           args = [group_group_link_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
         when 'member_role_id'
-          member_role_id(group_group_link_table, custom_role_for_group_link_enabled)
+          member_role_id(group_group_link_table, arel_table)
         else
           arel_table[column_name]
         end
@@ -444,8 +436,8 @@ class Member < ApplicationRecord
     end
 
     # overriden in EE
-    def member_role_id(_group_link_table, _custom_role_for_group_link_enabled)
-      arel_table[:member_role_id]
+    def member_role_id(_group_group_link_table, group_member_table)
+      group_member_table[:member_role_id]
     end
   end
 
@@ -534,9 +526,7 @@ class Member < ApplicationRecord
 
     generate_invite_token! unless @raw_invite_token
 
-    run_after_commit_or_now do
-      Members::InviteReminderMailer.email(self, @raw_invite_token, reminder_index).deliver_later
-    end
+    run_after_commit_or_now { notification_service.invite_member_reminder(self, @raw_invite_token, reminder_index) }
   end
 
   def create_notification_setting

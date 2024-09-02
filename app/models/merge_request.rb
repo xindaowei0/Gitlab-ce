@@ -19,12 +19,15 @@ class MergeRequest < ApplicationRecord
   include FromUnion
   include DeprecatedAssignee
   include ShaAttribute
+  include IgnorableColumns
   include MilestoneEventable
   include StateEventable
   include Approvable
   include IdInOrdered
   include Todoable
   include Spammable
+
+  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.4', remove_after: '2024-08-14'
 
   extend ::Gitlab::Utils::Override
 
@@ -462,16 +465,6 @@ class MergeRequest < ApplicationRecord
       reviewers_subquery
         .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
         .exists
-    )
-  end
-
-  scope :assignee_or_reviewer, ->(user, assigned_review_states, reviewer_state) do
-    assigned_to_scope = assigned_to(user)
-    assigned_to_scope = assigned_to_scope.review_states(assigned_review_states) if assigned_review_states
-
-    from_union(
-      assigned_to_scope,
-      review_requested_to(user, reviewer_state)
     )
   end
 
@@ -1473,6 +1466,9 @@ class MergeRequest < ApplicationRecord
   def cache_merge_request_closes_issues!(current_user = self.author)
     return if closed? || merged?
 
+    issue_ids_existing = merge_requests_closing_issues
+      .from_mr_description
+      .pluck(:issue_id)
     issues_to_close_ids = closes_issues(current_user).reject { |issue| issue.is_a?(ExternalIssue) }.map(&:id)
 
     transaction do
@@ -1488,23 +1484,29 @@ class MergeRequest < ApplicationRecord
       end
 
       issue_ids_to_create = issues_to_close_ids - issue_ids_to_update
-      next unless issue_ids_to_create.any?
 
-      now = Time.zone.now
-      new_associations = issue_ids_to_create.map do |issue_id|
-        MergeRequestsClosingIssues.new(
-          issue_id: issue_id,
-          merge_request_id: id,
-          from_mr_description: true,
-          created_at: now,
-          updated_at: now
-        )
+      if issue_ids_to_create.any?
+        now = Time.zone.now
+        new_associations = issue_ids_to_create.map do |issue_id|
+          MergeRequestsClosingIssues.new(
+            issue_id: issue_id,
+            merge_request_id: id,
+            from_mr_description: true,
+            created_at: now,
+            updated_at: now
+          )
+        end
+
+        # We can't skip validations here in bulk insert as we don't have a unique constraint on the DB.
+        # We can skip validations once we have validated the unique constraint
+        # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
+        MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
       end
+    end
 
-      # We can't skip validations here in bulk insert as we don't have a unique constraint on the DB.
-      # We can skip validations once we have validated the unique constraint
-      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
-      MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
+    ids_for_trigger = (issue_ids_existing + issues_to_close_ids).uniq
+    WorkItem.id_in(ids_for_trigger).find_each(batch_size: 100) do |work_item|
+      GraphqlTriggers.work_item_updated(work_item)
     end
   end
 

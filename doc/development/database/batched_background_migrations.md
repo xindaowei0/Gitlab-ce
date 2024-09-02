@@ -129,7 +129,7 @@ rectangle Runner {
 
 Batched background migrations are executed in a context of a Sidekiq process.
 The usual Sidekiq rules apply, especially the rule that jobs should be small
-and idempotent. Ensure that in the case where your migration job is retried, data
+and idempotent. Make sure that in case that your migration job is retried, data
 integrity is guaranteed.
 
 See [Sidekiq best practices guidelines](https://github.com/mperham/sidekiq/wiki/Best-Practices)
@@ -141,47 +141,6 @@ After each job execution, a verification takes place to check if the migration c
 The optimization underlying mechanic is based on the concept of time efficiency. It calculates
 the exponential moving average of time efficiencies for the last N jobs and updates the batch
 size of the batched background migration to its optimal value.
-
-#### For GitLab SAAS
-
-When updating a large dataset specify different batch sizes for GitLab SAAS.
-
-```ruby
-# frozen_string_literal: true
-
-class BatchedMigration < Gitlab::Database::Migration[2.2]
-  BATCH_SIZE = 1000
-  SUB_BATCH_SIZE = 100
-  GITLAB_OPTIMIZED_BATCH_SIZE = 75_000
-  GITLAB_OPTIMIZED_SUB_BATCH_SIZE = 250
-
-  def up
-    queue_batched_background_migration(
-      MIGRATION,
-      TABLE_NAME,
-      COLUMN_NAME,
-      job_interval: DELAY_INTERVAL,
-      **batch_sizes
-    )
-  end
-
-  private
-
-  def batch_sizes
-    if Gitlab.com_except_jh?
-      {
-        batch_size: GITLAB_OPTIMIZED_BATCH_SIZE,
-        sub_batch_size: GITLAB_OPTIMIZED_SUB_BATCH_SIZE
-      }
-    else
-      {
-        batch_size: BATCH_SIZE,
-        sub_batch_size: SUB_BATCH_SIZE
-      }
-    end
-  end
-end
-```
 
 ### Job retry mechanism
 
@@ -818,7 +777,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command listing all the active batched background migrations.](img/list_v15_4.png)
+![List command](img/list_v15_4.png)
 
 NOTE:
 ChatOps returns 20 batched background migrations order by `created_at` (DESC).
@@ -843,7 +802,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command to know the progress and status of a specific batched background migration using MIGRATION_ID.](img/status_v15_4.png)
+![Status command](img/status_v15_4.png)
 
 `Progress` represents the percentage of the background migration that has been completed.
 
@@ -877,7 +836,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command to pause a specific batched background migration using MIGRATION_ID.](img/pause_v15_4.png)
+![Pause command](img/pause_v15_4.png)
 
 NOTE:
 You can pause only `active` batched background migrations.
@@ -902,7 +861,7 @@ This command supports the following options:
 
 Output example:
 
-![Output of the ChatOps command to resume a specific batched background migration using MIGRATION_ID.](img/resume_v15_4.png)
+![Resume command](img/resume_v15_4.png)
 
 NOTE:
 You can resume only `active` batched background migrations

@@ -856,7 +856,8 @@ module EE
 end
 ```
 
-We need to use the full qualifier for some constants due to namespace differences.
+Note that due to namespace differences, we need to use the full qualifier for some
+constants.
 
 #### EE parameters
 
@@ -1004,7 +1005,7 @@ end
 API::MergeRequests.prepend_mod_with('API::MergeRequests')
 ```
 
-`update_merge_request_ee` doesn't do anything in CE, but
+Note that `update_merge_request_ee` doesn't do anything in CE, but
 then we could override it in EE:
 
 ```ruby
@@ -1187,7 +1188,7 @@ Instead place EE specs in the `ee/spec` folder.
 
 Use `FactoryBot.modify` to extend factories already defined in CE.
 
-You cannot define new factories (even nested ones) inside the `FactoryBot.modify` block. You can do so in a
+Note that you cannot define new factories (even nested ones) inside the `FactoryBot.modify` block. You can do so in a
 separate `FactoryBot.define` block as shown in the example below:
 
 ```ruby

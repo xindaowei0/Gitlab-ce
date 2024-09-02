@@ -17,8 +17,7 @@ platform for software development. GitLab adds many powerful
 
 | | | |
 |--|--|--|
-| [**Get started**](get_started.md)<br>Overview of how features fit together. | [**Install Git**](how_to_install_git/index.md)<br>Download, configuration, system requirements. | [**Tutorial: Create your first commit**](../../tutorials/make_first_git_commit/index.md)<br>Initial commit, Git basics, repository setup. |
-| [**Clone a repository to your local machine**](clone.md)<br>Local repository, clone, remote repository, SSH. | [**Create a branch for your changes**](branch.md)<br>Branching, branch switch, checkout. | [**Add files to your branch**](add_files.md)<br>Git add, staging changes, file management, commits. |
-| [**Stash changes for later**](stash.md)<br>Temporary storage, work in progress, context switching. | [**Undo changes**](undo.md)<br>Reverting commits, removing changes, Git reset, unstage. | [**Tutorial: Update Git commit messages**](../../tutorials/update_commit_messages/index.md)<br>Commit message editing, version history, best practices. |
-| [**Rebase to address merge conflicts**](git_rebase.md)<br>Conflict resolution, rebase, branch management. | [**Common Git commands**](commands.md)<br>Git cheatsheet, basic operations, command line. | [**Tutorial: Update Git remote URLs**](../../tutorials/update_git_remote_url/index.md)<br>Change the push/pull URL on a working copy. |
-| [**Troubleshooting**](troubleshooting_git.md)<br>Error resolution, common issues, debugging, Git problems. | | |
+| [**Get started**](get_started.md) **{chevron-right}** | [**Install Git**](how_to_install_git/index.md) **{chevron-right}** | [**Tutorial: Create your first commit**](../../tutorials/make_first_git_commit/index.md) **{chevron-right}** |
+| [**Clone a repository to your local machine**](clone.md) **{chevron-right}** | [**Create a branch for your changes**](branch.md) **{chevron-right}** | [**Add files to your branch**](../../gitlab-basics/add-file.md) **{chevron-right}** |
+| [**Stash changes for later**](stash.md) **{chevron-right}** | [**Undo changes**](undo.md) **{chevron-right}** | [**Tutorial: Update Git commit messages**](../../tutorials/update_commit_messages/index.md) **{chevron-right}** |
+| [**Rebase to address merge conflicts**](git_rebase.md) **{chevron-right}** | [**Common Git commands**](../../gitlab-basics/start-using-git.md) **{chevron-right}** | [**Troubleshooting**](troubleshooting_git.md) **{chevron-right}** |
