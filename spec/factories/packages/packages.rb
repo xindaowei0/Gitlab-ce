@@ -139,9 +139,7 @@ FactoryBot.define do
       end
     end
 
-    # TODO: Remove with the rollout of the FF generic_extract_generic_package_model
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/479933
-    factory :generic_package_legacy do
+    factory :generic_package do
       sequence(:name) { |n| "generic-package-#{n}" }
       version { '1.0.0' }
       package_type { :generic }
